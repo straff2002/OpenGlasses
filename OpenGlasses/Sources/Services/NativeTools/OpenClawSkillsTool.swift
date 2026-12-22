@@ -32,6 +32,8 @@ struct OpenClawSkillsTool: NativeTool {
     weak var openClawBridge: OpenClawBridge?
 
     func execute(args: [String: Any]) async throws -> String {
+        // Every action here asks what the gateway can do. None uses a skill.
+        ActivityToolReporting.noRow()
         guard MedicalEgressGuard.allows(.openClawSkillCatalog) else { return MedicalEgressRefusal.userMessage }
         guard let action = args["action"] as? String else {
             return "No action specified."

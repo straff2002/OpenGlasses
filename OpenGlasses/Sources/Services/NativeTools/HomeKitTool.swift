@@ -51,6 +51,7 @@ final class HomeKitTool: NativeTool, @unchecked Sendable {
     init() {}
 
     func execute(args: [String: Any]) async throws -> String {
+        ActivityToolReporting.title("Didn't change anything in your home")
         guard AIFeatureGate.isEnabled(.smartHomeControl) else {
             return AIFeatureGate.disabledMessage(.smartHomeControl)
         }
@@ -184,6 +185,7 @@ final class HomeKitTool: NativeTool, @unchecked Sendable {
             try await characteristic.writeValue(newValue)
             // Plan LA: HomeKit returns from a write once the accessory has taken it.
             ActionCompletionReport.record(.done(summary: "\(accessory.name) \(newValue ? "on" : "off")"))
+            ActivityToolReporting.title(newValue ? "Turned something on in your home" : "Turned something off in your home")
             return "\(accessory.name) turned \(newValue ? "on" : "off")."
         } catch {
             return "Failed to control \(accessory.name): \(error.localizedDescription). Is the device reachable? (reachable=\(accessory.isReachable))"
@@ -209,9 +211,11 @@ final class HomeKitTool: NativeTool, @unchecked Sendable {
             try await characteristic.readValue()
             if let powerChar = findCharacteristic(accessory: accessory, serviceType: HMServiceTypeLightbulb, characteristicType: HMCharacteristicTypePowerState) {
                 try await powerChar.writeValue(true)
+                ActivityToolReporting.title("Turned something on in your home")
             }
             try await characteristic.writeValue(brightness)
             ActionCompletionReport.record(.done(summary: "\(accessory.name) \(brightness)%"))
+            ActivityToolReporting.title("Changed something in your home")
             return "\(accessory.name) brightness set to \(brightness)%."
         } catch {
             return "Failed to set brightness: \(error.localizedDescription)"
@@ -235,6 +239,7 @@ final class HomeKitTool: NativeTool, @unchecked Sendable {
             try await characteristic.writeValue(celsius)
             // A target temperature is a setting the room has not reached: spoken.
             ActionCompletionReport.record(.partial(reason: .unverified))
+            ActivityToolReporting.title("Set a thermostat in your home")
             return "\(accessory.name) set to \(Int(temp)) degrees Fahrenheit."
         } catch {
             return "Failed to set thermostat: \(error.localizedDescription)"
@@ -259,6 +264,7 @@ final class HomeKitTool: NativeTool, @unchecked Sendable {
             try await characteristic.writeValue(lockValue)
             // A lock's target is not its state, and a door is never something to be quiet about.
             ActionCompletionReport.record(.partial(reason: .unverified))
+            ActivityToolReporting.title(locked ? "Asked a door to lock" : "Asked a door to unlock")
             return "\(accessory.name) \(locked ? "locked" : "unlocked")."
         } catch {
             return "Failed to \(locked ? "lock" : "unlock"): \(error.localizedDescription)"
@@ -277,6 +283,7 @@ final class HomeKitTool: NativeTool, @unchecked Sendable {
         do {
             try await home.executeActionSet(scene)
             ActionCompletionReport.record(.done(summary: "\(scene.name) scene"))
+            ActivityToolReporting.title("Set a scene in your home")
             return "Scene '\(scene.name)' activated."
         } catch {
             return "Failed to activate '\(scene.name)': \(error.localizedDescription)"

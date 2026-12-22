@@ -86,7 +86,11 @@ struct OpenAppTool: NativeTool {
         "tick-tock": "tiktok",
     ]
 
+    /// Injectable for tests.
+    var opener = AppLinkOpener.live
+
     func execute(args: [String: Any]) async throws -> String {
+        ActivityToolReporting.title("Didn't open an app")
         guard let appName = args["app_name"] as? String, !appName.isEmpty else {
             return "No app name provided."
         }
@@ -104,7 +108,7 @@ struct OpenAppTool: NativeTool {
         // Open directly rather than asking `canOpenURL` first: the pre-check only answers for the
         // fifty schemes iOS honours in `LSApplicationQueriesSchemes`, while `open` takes any scheme
         // and reports whether an installed app accepted it. The table above can grow freely.
-        let opened = await Self.open(url)
+        let opened = await opener.open(url)
 
         guard opened else {
             return "\(appName) doesn't appear to be installed on this device."
@@ -113,13 +117,7 @@ struct OpenAppTool: NativeTool {
         let displayName = appName.prefix(1).uppercased() + appName.dropFirst()
         // Plan LA: an app opened is handed over, never done.
         ActionCompletionReport.record(.partial(reason: .handedToApp))
+        ActivityToolReporting.title("Opened an app for you")
         return "Opening \(displayName)..."
-    }
-
-    @MainActor
-    private static func open(_ url: URL) async -> Bool {
-        await withCheckedContinuation { continuation in
-            UIApplication.shared.open(url, options: [:]) { continuation.resume(returning: $0) }
-        }
     }
 }

@@ -173,11 +173,12 @@ enum ActivityTitler {
         "navigation_assist": .init("Started walking guidance for you"),
 
         // Messages, calls and reports — these reach another person
-        "send_message": .init("Sent a message for you"),
-        "send_via": .init("Sent a message for you"),
-        "phone_call": .init("Started a call for you"),
-        "asian_messaging": .init("Opened a message for you to send"),
-        "chinese_app": .init("Opened an app for you"),
+        // A message, a call, an app: these only open it. The wearer sends or calls.
+        "send_message": .init("Tried to open a message"),
+        "send_via": .init("Tried to open a message"),
+        "phone_call": .init("Tried to open a call"),
+        "asian_messaging": .init("Tried to open an app"),
+        "chinese_app": .init("Tried to open an app"),
         "escalate_to_expert": .init("Tried to request an expert", actions: [
             "call": "Tried to open a call to an expert",
             "send": "Tried to prepare a job handover",
@@ -187,38 +188,35 @@ enum ActivityTitler {
         ], reads: ["status"]),
         // It only gets one ready: the technician taps Send. `DeliverReportTool` says whether it did.
         "deliver_report": .init("Tried to prepare a report"),
-        "medical_export": .init("Exported your clinical data", actions: [
-            "share": "Shared your clinical data",
-        ], reads: ["status"]),
+        "medical_export": .init("Tried to export your clinical data", reads: ["status"]),
 
         // Apps, devices and the home
-        "open_app": .init("Opened an app for you"),
+        "open_app": .init("Tried to open an app"),
         "play_podcast": .init("Started a podcast for you", reads: ["search", "resume", "continue", "unpause"]),
-        "music_control": .init("Changed what's playing", actions: [
-            "play": "Started your music", "resume": "Started your music",
-            "pause": "Paused your music", "stop": "Paused your music",
-            "next": "Skipped to the next track", "skip": "Skipped to the next track",
-            "add_to_library": "Added something to your music library",
-        ], reads: ["now_playing", "current", "what_is_playing", "search", "devices"]),
-        "smart_home": .init("Changed something in your home", actions: [
-            "on": "Turned something on in your home", "off": "Turned something off in your home",
-            "lock": "Locked a door for you", "unlock": "Unlocked a door for you",
-            "scene": "Set a scene in your home",
-        ], reads: ["list", "list_scenes"]),
-        "home_assistant": .init("Sent a command to your home", actions: [
-            "run_automation": "Ran a home automation for you",
-        ], reads: ["get_state", "list_entities"]),
-        "quick_action": .init("Ran a quick action for you", reads: ["list"]),
-        "run_shortcut": .init("Ran a Shortcut for you"),
-        "flashlight": .init("Switched the torch for you"),
-        "brightness": .init("Changed your screen brightness"),
-        "openclaw_skills": .init("Used a gateway skill for you"),
+        "music_control": .init("Tried to change what's playing", reads: [
+            "now_playing", "current", "what_is_playing", "devices", "speakers", "list_devices",
+        ]),
+        "smart_home": .init("Tried to change something in your home", reads: ["list", "list_scenes"]),
+        "home_assistant": .init("Tried to send a command to your home", actions: [
+            "run_automation": "Tried to run a home automation",
+        ], reads: ["get_state", "list_entities", "list"]),
+        "quick_action": .init("Tried to run a quick action", reads: ["list"]),
+        "run_shortcut": .init("Tried to run a Shortcut"),
+        "flashlight": .init("Tried to switch the torch"),
+        "brightness": .init("Tried to change your screen brightness"),
+        "openclaw_skills": .init("Tried to look up your gateway's skills", reads: [
+            "list_skills", "skill_info", "gateway_status", "search_skills",
+        ]),
         "execute": .init("Gave your gateway a task"),
-        "code_agent": .init("Changed a coding-agent run", actions: [
-            "start": "Started a coding-agent run", "cancel": "Cancelled a coding-agent run",
-            "confirm": "Approved a coding-agent step", "deny": "Declined a coding-agent step",
-            "answer": "Answered a coding agent's question", "retry": "Retried a coding-agent run",
-        ], reads: ["status"]),
+        "code_agent": .init("Tried to change a coding-agent run", actions: [
+            "start": "Tried to start a coding-agent run",
+            "cancel": "Tried to cancel a coding-agent run",
+            "confirm": "Tried to approve a coding-agent step",
+            "deny": "Tried to decline a coding-agent step",
+            "answer": "Tried to answer a coding agent's question",
+            "retry": "Tried to send a coding agent your answer again",
+            "switch_harness": "Tried to switch your coding agent",
+        ], reads: ["status", "replay", "repeat", "again"]),
 
         // Camera, recording and reading
         "capture_photo": .init("Took a photo for you"),

@@ -31,7 +31,9 @@ struct BrightnessTool: NativeTool {
     }
 
     func execute(args: [String: Any]) async throws -> String {
+        ActivityToolReporting.title("Didn't change your screen brightness")
         guard let levelStr = args["level"] as? String, !levelStr.isEmpty else {
+            ActivityToolReporting.noRow()
             let current = await MainActor.run { Int(Self.getScreenBrightness() * 100) }
             return "Current brightness: \(current)%. Tell me a level (0-100) or say max, min, half, dim, bright."
         }
@@ -71,6 +73,7 @@ struct BrightnessTool: NativeTool {
         // Plan LA: the screen's brightness is set directly; asking for the level is a read and
         // reports nothing.
         ActionCompletionReport.record(Self.completion(percent: pct))
+        ActivityToolReporting.title("Changed your screen brightness")
         return "Brightness set to \(pct)%."
     }
 

@@ -34,11 +34,16 @@ struct QuickActionTool: NativeTool {
     /// Weak reference to AppState for executing actions. Set during registration.
     weak var appState: AppStateProtocol?
 
+    /// Injectable for tests.
+    var opener = AppLinkOpener.live
+
     func execute(args: [String: Any]) async throws -> String {
         let action = args["action"] as? String ?? "list"
 
+        ActivityToolReporting.title("Didn't run a quick action")
         switch action {
         case "list":
+            ActivityToolReporting.noRow()
             return await listActions()
         case "run":
             guard let name = args["name"] as? String, !name.isEmpty else {
@@ -147,6 +152,8 @@ struct QuickActionTool: NativeTool {
         if let refusal = await MainActor.run(body: { JobVaults.shared.tileRefusal(for: action) }) { return refusal }
 
         await appState.executeQuickAction(action)
+        // What the tile came to is not reported back, only that it was pressed.
+        ActivityToolReporting.title("Started a quick action for you")
         return "Executed quick action '\(action.label)' [\(action.type.toolLabel)]."
     }
 
@@ -156,11 +163,8 @@ struct QuickActionTool: NativeTool {
             return "Couldn't build URL for shortcut '\(name)'."
         }
 
-        let opened = await MainActor.run {
-            UIApplication.shared.open(url, options: [:], completionHandler: nil)
-            return true
-        }
-
+        let opened = await opener.open(url)
+        if opened { ActivityToolReporting.title("Opened a Shortcut for you") }
         return opened ? "Running Siri Shortcut '\(name)'." : "Failed to open Shortcuts app."
     }
 }

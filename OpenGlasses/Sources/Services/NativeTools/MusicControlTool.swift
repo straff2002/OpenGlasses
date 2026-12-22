@@ -55,6 +55,7 @@ struct MusicControlTool: NativeTool {
     var makeEnvironment: @MainActor () -> MusicControlEnvironment = { MusicControlEnvironment.live() }
 
     func execute(args: [String: Any]) async throws -> String {
+        ActivityToolReporting.title("Didn't change what's playing")
         guard let action = args["action"] as? String else {
             return "No action provided. Use: play, pause, toggle, next, previous, or now_playing."
         }
@@ -70,7 +71,34 @@ struct MusicControlTool: NativeTool {
         if let completion = Self.completion(for: request, result: result, route: route) {
             ActionCompletionReport.record(completion)
         }
+        Self.title(request, result: result, route: route)
         return result.spoken
+    }
+
+    /// The Activity trail's title: from what the player answered, never from what was asked.
+    @MainActor
+    private static func title(_ request: MusicToolRequest, result: MusicCommandResult,
+                              route: MusicControlEnvironment.RouteTaken) {
+        if result.handedToApp { return ActivityToolReporting.title("Opened a music search for you") }
+        guard case .command(let command) = request.parsed else { return }
+        switch command {
+        case .nowPlaying, .search, .devices:
+            return ActivityToolReporting.noRow()
+        default:
+            break
+        }
+        guard result.outcome == .done else { return }
+        switch command {
+        case .play: ActivityToolReporting.title("Started your music")
+        case .pause: ActivityToolReporting.title("Paused your music")
+        case .next: ActivityToolReporting.title("Skipped to the next track")
+        case .volumeUp, .volumeDown, .volumeSet: ActivityToolReporting.title("Changed the volume")
+        case .addToLibrary: ActivityToolReporting.title("Added something to your music library")
+        // A speaker is asked for something by name and doesn't say whether it found it.
+        case .playByName where route == .homeAssistant: ActivityToolReporting.title("Asked a speaker to play something")
+        case .playByName, .toggle, .previous, .shuffle: ActivityToolReporting.title("Changed what's playing")
+        case .nowPlaying, .search, .devices: break
+        }
     }
 
     /// Plan LA §1: a `music_control` call's completion. Pure.

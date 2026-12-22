@@ -119,7 +119,7 @@ final class ActivityFeederTests: XCTestCase {
         XCTAssertEqual(recorder.entries.count, 1)
         let entry = recorder.entries[0]
         XCTAssertEqual(entry.authorisation, .asked)
-        XCTAssertEqual(entry.title, "Sent a message for you")
+        XCTAssertEqual(entry.title, "Tried to open a message", "this stand-in never says what it did")
         XCTAssertEqual(entry.detail, "You approved: Send a message to Mere")
         XCTAssertFalse((entry.detail ?? "").contains("running late"))
     }

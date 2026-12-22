@@ -22,6 +22,7 @@ struct FlashlightTool: NativeTool {
     }
 
     func execute(args: [String: Any]) async throws -> String {
+        ActivityToolReporting.title("Didn't switch the torch")
         guard let device = AVCaptureDevice.default(for: .video),
               device.hasTorch else {
             return "This device doesn't have a flashlight."
@@ -46,10 +47,12 @@ struct FlashlightTool: NativeTool {
             if newState {
                 try device.setTorchModeOn(level: AVCaptureDevice.maxAvailableTorchLevel)
                 ActionCompletionReport.record(Self.completion(turnedOn: true))
+                ActivityToolReporting.title("Switched the torch for you")
                 return "Flashlight turned on."
             } else {
                 device.torchMode = .off
                 ActionCompletionReport.record(Self.completion(turnedOn: false))
+                ActivityToolReporting.title("Switched the torch for you")
                 return "Flashlight turned off."
             }
         } catch {
