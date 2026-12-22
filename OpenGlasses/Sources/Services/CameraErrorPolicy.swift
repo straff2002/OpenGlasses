@@ -42,6 +42,11 @@ enum CameraErrorPolicy {
             return String(localized: "The glasses camera hit an internal error — try again.")
         case .photoCaptureFailed:
             return String(localized: "The glasses couldn't take that photo — try again.")
+        case .localNetworkPermissionDenied:
+            // DAT 1.2.0: glasses video rides Wi-Fi, which iOS puts behind Local Network. Before
+            // this case existed the same failure read as "glasses disconnected".
+            return String(localized: "Glasses video needs Local Network access. Turn it on for Avenkin in Settings › Privacy & Security › Local Network.",
+                          comment: "The glasses camera could not stream over Wi-Fi because the app's Local Network permission is off.")
         @unknown default:
             return error.errorDescription ?? String(localized: "The glasses camera hit an error.")
         }
@@ -62,6 +67,7 @@ enum CameraErrorPolicy {
         case .audioStreamingError: return "audioStreamingError"
         case .internalError: return "internalError"
         case .photoCaptureFailed: return "photoCaptureFailed"
+        case .localNetworkPermissionDenied: return "localNetworkPermissionDenied"
         @unknown default: return "unknown"
         }
     }
@@ -75,7 +81,8 @@ enum CameraErrorPolicy {
     static func abortsCapture(_ error: StreamError) -> Bool {
         switch error {
         case .hingesClosed, .timeout, .thermalHot, .peakPowerLimit, .batteryLow,
-             .permissionDenied, .deviceNotConnected, .deviceNotFound, .photoCaptureFailed:
+             .permissionDenied, .deviceNotConnected, .deviceNotFound, .photoCaptureFailed,
+             .localNetworkPermissionDenied:
             // .photoCaptureFailed (0.9.0, replaces the never-emitted CaptureError) is the
             // device saying THIS capture is dead — fall back to the latest frame now.
             return true
@@ -147,7 +154,9 @@ enum CameraErrorPolicy {
              .hingesClosed,
              // Device conditions. The glasses have switched the camera off to protect themselves;
              // a retry every 1.5 s neither cools them down nor charges them.
-             .thermalHot, .peakPowerLimit, .batteryLow:
+             .thermalHot, .peakPowerLimit, .batteryLow,
+             // DAT 1.2.0: a permission only the wearer can turn back on, in iOS Settings.
+             .localNetworkPermissionDenied:
             return .stopRetrying(notice: message(for: error))
         case .timeout, .videoStreamingError, .audioStreamingError, .internalError,
              // Deliberately transient: the link flapping is the ordinary case the ladder exists
@@ -171,6 +180,10 @@ enum CameraErrorPolicy {
         switch error {
         case .dwaUnavailable:
             return .stopRetrying(notice: DeviceSessionFailureReason.developerAppUnavailable.notice)
+        case .deviceNotWorn:
+            // DAT 1.2.0. The same physical cause as `hingesClosed` on a doff: the camera is off
+            // because the glasses are off, and putting them on is the wearer's to do.
+            return .stopRetrying(notice: DeviceSessionFailureReason.deviceNotWorn.notice)
         case .datAppOnTheGlassesUpdateRequired,
              // DAT 1.0: terminal — the glasses refuse an app built against this SDK. Only a newer
              // OpenGlasses build fixes it, so the notice says to update the app.
