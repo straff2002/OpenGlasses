@@ -154,7 +154,7 @@ final class TourFileUITests: AccessibilityAuditCase {
         types: .dynamicType,
         reason: "The system navigation bar doesn't scale its buttons with the text size.",
         matches: { issue in
-            ["tourFile.close", "bookingFile.close", "bookingReview.keep"].contains(issue.element?.identifier ?? "")
+            ["tourFile.close", "bookingFile.close", "bookingReview.keep", "tripReminders.done"].contains(issue.element?.identifier ?? "")
                 || (issue.element?.elementType == .button && ["Booking", "Back"].contains(issue.element?.label ?? ""))
         })
 
@@ -187,6 +187,15 @@ final class TourFileUITests: AccessibilityAuditCase {
         XCTAssertTrue(row.label.contains("ZQ 481") && row.label.contains("Alfama"), row.label)
         attach(app, "tour-bookings-ax5")
         audit(app, screen: "Tour bookings, AX5", deferring: [Self.bookingBarButtons, .secondaryCopyContrast])
+
+        // Plan OK P2: a kept booking offers the calendar and the reminders.
+        XCTAssertTrue(reach("tourBookings.calendar", in: app).isEnabled)
+        tap(reach("tourBookings.reminders", in: app), until: element("tripReminders.enabled", in: app), named: "Trip reminders", timeout: 30)
+        attach(app, "trip-reminders-ax5")
+        audit(app, screen: "Trip reminders, AX5", deferring: [Self.bookingBarButtons, .secondaryCopyContrast])
+        _ = reach("tripReminders.checkIn", in: app)
+        attach(app, "trip-reminders-times-ax5")
+        audit(app, screen: "Trip reminders, the times, AX5", deferring: [Self.bookingBarButtons, .secondaryCopyContrast])
     }
 
     private func attach(_ app: XCUIApplication, _ name: String) {

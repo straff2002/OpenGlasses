@@ -9,6 +9,7 @@ import UIKit
 /// - 10 minutes before a calendar event starts
 /// - When an event is about to start (1 minute)
 /// - Daily morning briefing reminder (configurable)
+/// - When a tour's booking has a reminder due (Plan OK P2), and when to leave for its flight
 @MainActor
 final class ProactiveAlertService: ObservableObject {
     @Published var isRunning = false
@@ -42,6 +43,14 @@ final class ProactiveAlertService: ObservableObject {
     /// An event just started with a list-formatted agenda and agenda offers are on. Only ever
     /// offers it: starting the agenda is the wearer's choice.
     var onMeetingAgenda: ((MeetingAgendaOffer) -> Void)?
+
+    /// A tour's reminders due now (Plan OK P2), and what to do with each the first time it is seen. The
+    /// notification for it is already waiting on the phone (`BookingReminderScheduler`), so none is
+    /// posted here.
+    var bookingReminders: ((Date) -> [BookingReminder])?
+    var onBookingReminder: ((BookingReminder) -> Void)?
+    /// The tours' flights between two times, for the leave-by alert.
+    var tripTravel: ((_ now: Date, _ end: Date) -> TripTravel)?
 
     /// Runs at the top of every check, so an offer can lapse when its meeting ends.
     var onCheck: ((Date) -> Void)?
@@ -109,7 +118,7 @@ final class ProactiveAlertService: ObservableObject {
         }
     }
 
-    private func checkForAlerts() async {
+    func checkForAlerts() async {
         guard isRunning else { return }
 
         onCheck?(Date())
@@ -123,21 +132,29 @@ final class ProactiveAlertService: ObservableObject {
             return
         }
 
-        // Check calendar access
-        guard eventStore.hasCalendarReadAccess else { return }
-
         let now = Date()
+        for reminder in bookingReminders?(now) ?? [] where !alertedEventIds.contains(reminder.identifier) {
+            alertedEventIds.insert(reminder.identifier)
+            onBookingReminder?(reminder)
+        }
+
+        let travelEnd = Calendar.current.date(byAdding: .hour, value: 6, to: now) ?? now
+        let trips = Config.myDayEnabled ? tripTravel?(now, travelEnd) ?? TripTravel() : TripTravel()
+
+        // Check calendar access. A flight on a tour needs none.
+        let readsCalendar = eventStore.hasCalendarReadAccess
+        guard readsCalendar || !trips.events.isEmpty else { return }
+
         let lookAhead = Calendar.current.date(byAdding: .minute, value: earlyAlertMinutes + 1, to: now)!
 
-        let events = eventStore.calendarEvents(from: now, to: lookAhead)
+        let events = (readsCalendar ? eventStore.calendarEvents(from: now, to: lookAhead) : [])
             .filter { !$0.isAllDay }
             .sorted { $0.startDate < $1.startDate }
 
         var travelEstimate: MyDayTravelEstimate?
         var leaveByAlert: MyDayLeaveByAlert?
         if Config.myDayEnabled, let travelSource {
-            let travelEnd = Calendar.current.date(byAdding: .hour, value: 6, to: now) ?? lookAhead
-            let travelEvents = eventStore.calendarEvents(from: now, to: travelEnd).map {
+            let calendarEvents = (readsCalendar ? eventStore.calendarEvents(from: now, to: travelEnd) : []).map {
                 MyDayCalendarEvent(
                     id: $0.id,
                     title: $0.title,
@@ -147,7 +164,7 @@ final class ProactiveAlertService: ObservableObject {
                     location: $0.location
                 )
             }
-            let load = await travelSource.loadTravel(for: travelEvents, now: now)
+            let load = await travelSource.loadTravel(for: trips.candidates(with: calendarEvents), now: now)
             guard isRunning else { return }
             travelEstimate = load.value
             if let estimate = load.value {

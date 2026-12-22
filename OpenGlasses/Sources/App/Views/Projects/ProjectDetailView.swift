@@ -40,6 +40,9 @@ struct ProjectDetailView: View {
     @State private var documentAfterBooking: DocumentStore.DocumentRef?
     @State private var typingBooking = false
     @State private var pickingBookingFile = false
+    /// Plan OK P2: the reminder settings, and what the calendar answered.
+    @State private var showingReminders = false
+    @State private var calendarMessage: String?
 
     init(project: Persona) {
         self.project = project
@@ -91,6 +94,8 @@ struct ProjectDetailView: View {
                                     onFindInDocuments: findBookingsInDocuments,
                                     onAddFile: { pickingBookingFile = true; importingFile = true },
                                     onType: { typingBooking = true },
+                                    onAddAllToCalendar: { Task { calendarMessage = await addToCalendar(tour?.bookings ?? []) } },
+                                    onReminders: { showingReminders = true },
                                     hasDocuments: !documents.isEmpty)
             } else {
                 Section {
@@ -206,14 +211,16 @@ struct ProjectDetailView: View {
                 let document = booking.documentId.flatMap { id in documents.first { $0.id == id } }
                 BookingDetailSheet(booking: booking, stopTitle: BookingPlacement.stop(for: booking, in: plan)?.title,
                                    documentName: document?.name,
-                                   onSave: { tour?.replaceBooking($0) },
-                                   onDelete: { tour?.removeBooking(id: booking.id) },
-                                   onOpenDocument: document.map { doc in { documentAfterBooking = doc } })
+                                   onSave: saveBooking,
+                                   onDelete: { deleteBooking(booking, alsoFromCalendar: $0) },
+                                   onOpenDocument: document.map { doc in { documentAfterBooking = doc } },
+                                   onAddToCalendar: { await addToCalendar([booking]) })
             }
         }
         .sheet(isPresented: $typingBooking) {
             BookingEditorSheet { tour?.addBookings([$0]) }
         }
+        .modifier(TourBookingExtras(showsReminders: $showingReminders, calendarMessage: $calendarMessage))
         .alert("Document", isPresented: .constant(replaceMessage != nil)) {
             Button("OK") { replaceMessage = nil }
         } message: { Text(replaceMessage ?? "") }
@@ -415,6 +422,39 @@ struct ProjectDetailView: View {
         updated.addBookings(BookingIntake.keeping(item.reading.bookings, chosen: chosen, documentId: documentId, on: updated))
         if let start { updated = updated.dated(startingOn: start).plan }
         tour = updated
+    }
+
+    // MARK: - Calendar (Plan OK P2)
+
+    /// Adds bookings to the wearer's calendar, asking for access here and never before. Gives what went
+    /// wrong, or nil.
+    private func addToCalendar(_ bookings: [TourBooking]) async -> String? {
+        let outcome = await BookingCalendar.add(bookings, tourName: project.displayName, to: appState.eventKitStore)
+        for (id, eventId) in outcome.added { tour?.setCalendarEvent(eventId, forBooking: id) }
+        return outcome.problem
+    }
+
+    /// Saves a changed booking, and the event it was added as.
+    private func saveBooking(_ booking: TourBooking) {
+        tour?.replaceBooking(booking)
+        guard booking.calendarEventId != nil else { return }
+        Task {
+            switch await BookingCalendar.update(booking, tourName: project.displayName, in: appState.eventKitStore) {
+            case .inStep: break
+            case .gone: tour?.setCalendarEvent(nil, forBooking: booking.id)
+            case .failed: calendarMessage = String(localized: "The booking was changed, but its event in your calendar couldn't be.")
+            }
+        }
+    }
+
+    private func deleteBooking(_ booking: TourBooking, alsoFromCalendar: Bool) {
+        tour?.removeBooking(id: booking.id)
+        guard alsoFromCalendar else { return }
+        Task {
+            if await !BookingCalendar.remove(booking, from: appState.eventKitStore) {
+                calendarMessage = String(localized: "The booking was deleted, but its event is still in your calendar.")
+            }
+        }
     }
 
     private func openDocumentAfterBooking() {
