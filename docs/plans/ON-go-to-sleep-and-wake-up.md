@@ -1,6 +1,6 @@
 # Plan ON — Go to Sleep, Wake Up (the wake phrase alone stops starting conversations until you say "wake up")
 
-**Status:** 📋 Planned 2026-12-23, nothing built. Five decisions owed (below).
+**Status:** 📋 Planned 2026-12-23, decisions taken the same day as recommended (owner: "build them").
 **Origin:** a tester's feedback, passed on by the owner 2026-12-23: at home, the app should be told to go
 to sleep, yawn, and then need "wake up" after the wake phrase before it answers again.
 **Track:** consumer. Phone first; works with or without glasses.
@@ -108,7 +108,7 @@ transcripts can hold both phrases in one token, so the position is measured in c
 - "Hey Avenkin… wake up" with a one-second pause, on the phone's mic across a room and on the glasses' mic.
 - The phone locked, asleep for over an hour, then woken by voice.
 
-## Decisions owed
+## Decisions taken (owner, 2026-12-23, all as recommended)
 
 1. **Does "go to sleep" always mean this, or only once switched on?** Recommended: always. It is what the
    words say, and design 7 tells people who used it as a goodbye. "Goodbye" and "that's all" stay as they are.

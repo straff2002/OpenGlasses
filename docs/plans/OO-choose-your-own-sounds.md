@@ -1,6 +1,6 @@
 # Plan OO — Choose Your Own Sounds (a set, or your own sound, for each moment of a conversation)
 
-**Status:** 📋 Planned 2026-12-23, nothing built. Five decisions owed (below).
+**Status:** 📋 Planned 2026-12-23, decisions taken the same day as recommended (owner: "build them").
 **Origin:** a tester's feedback, passed on by the owner 2026-12-23: let people set their own wake-up,
 listening, processing and answer sounds.
 **Track:** consumer. Phone first; the glasses only play the result.
@@ -106,7 +106,7 @@ names say how they sound.
   itself doesn't turn up in the transcript.
 - The answer sound's delay before the first word of a streamed reply.
 
-## Decisions owed
+## Decisions taken (owner, 2026-12-23, all as recommended)
 
 1. **Sets first, or your own sounds in the same release?** Recommended: both in P1. The feedback asked for own
    sounds, and the sets alone don't answer it.
