@@ -1,7 +1,8 @@
 # Plan OF — A Pocket Controller, and One Map of What Every Button Does
 
 **Status:** 🚧 P0 built 2026-12-22 (headless, draft PR; CI and a Release build owed). See *P0 as built*.
-No controller does anything in the app yet: P1, the wiring and the screen, is next, in the same PR.
+No controller does anything in the app yet: P1, the wiring and the screen, is a follow-up PR stacked
+on this one (owner, 2026-12-22).
 Drafted 2026-12-18; all six decisions taken as recommended by the owner the same day (see *Decisions
 taken*).
 **Track:** Input and accessibility. Every build, including the phone-only store build: the controller
@@ -163,7 +164,7 @@ carries the temple tap decisions.
   the bindings in persisted form, and the last ten engine decisions (fired, or the reason it was
   ignored).
 
-## Phases (one PR)
+## Phases (P0 and P1 are a PR each)
 
 - **P0, the headless core:**
   - `InputSource`, `InputGesture`, `InputBindingMap`, `InputContext` with its claim stack, and
