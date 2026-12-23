@@ -34,7 +34,10 @@ final class RegistrationFlowTests: XCTestCase {
         XCTAssertTrue(copy.contains("Meta AI opens next"), "say the app is about to leave")
         XCTAssertTrue(copy.contains("invited"), "the release channel is one way through")
         XCTAssertTrue(copy.contains("Developer Mode"), "Developer Mode is the other")
+        XCTAssertTrue(copy.contains("verified Meta developers"),
+                      "Meta switches Developer Mode on only for a verified developer account")
         XCTAssertTrue(copy.contains("five times"), "say how to reach Developer Mode")
+        XCTAssertTrue(copy.contains("Settings › App Info"), "the path Meta's own guide gives")
         XCTAssertTrue(copy.contains("\"Internal error\""), "quote Meta AI's refusal so it is recognisable")
         XCTAssertTrue(copy.contains("Avenkin"), "name the app Meta AI will ask about")
         XCTAssertFalse(copy.contains(where: \.isNumber), "no state numbers in wearer-facing copy")
@@ -235,6 +238,8 @@ final class RegistrationFlowTests: XCTestCase {
         XCTAssertTrue(message.contains("invite-only"))
         XCTAssertTrue(message.contains("tester group"))
         XCTAssertTrue(message.contains("Developer Mode"))
+        XCTAssertTrue(message.contains("verified Meta developer account"),
+                      "Developer Mode is not a way in for a wearer without one")
         XCTAssertFalse(message.contains(where: \.isNumber), "no internal state numbers")
     }
 

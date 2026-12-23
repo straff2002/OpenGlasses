@@ -60,8 +60,13 @@ enum RegistrationFlow {
     /// "Internal error — The operation could not be completed" and nothing that names the gate.
     /// Three testers reported exactly that on 2026-10-08. The after-the-fact copy
     /// (`notApprovedMessage`) still applies; this one spares them the round trip.
+    ///
+    /// Developer Mode is named as a developer's route, not anyone's: since 2026-12-09 Meta lets
+    /// only a verified developer account switch it on, so a tester told to "turn on Developer
+    /// Mode" would find a switch that does nothing for them. The path is Meta's own, from its
+    /// getting-started guide: Settings › App Info, then the version number five times.
     static func beforeHandoffMessage(appName: String = RegistrationFlow.appName) -> String {
-        String(localized: "Meta AI opens next to approve \(appName). Meta only completes this for testers invited to \(appName)'s beta, or with Developer Mode turned on in Meta AI (Settings › About › tap the version number five times). An \"Internal error\" in Meta AI means neither applies yet.")
+        String(localized: "Meta AI opens next to approve \(appName). Meta only completes this for testers invited to \(appName)'s beta, or for verified Meta developers with Developer Mode turned on in Meta AI (Settings › App Info › tap the version number five times). An \"Internal error\" in Meta AI means neither applies yet.")
     }
 
     /// The full explanation for a wearer Meta did not let in.
@@ -70,8 +75,11 @@ enum RegistrationFlow {
     /// release channel. Everyone else is refused inside Meta AI and lands back here with the
     /// registration never completing — which, before this copy, showed them either nothing or
     /// advice about AppLink domains meant for people building the app themselves.
+    ///
+    /// The tester group is the way in for a wearer; Developer Mode is said to need a verified Meta
+    /// developer account, so nobody without one goes looking for it.
     static func notApprovedMessage(appName: String = RegistrationFlow.appName) -> String {
-        String(localized: "Meta didn't approve \(appName) for your glasses. Glasses access is invite-only for now: ask to join the tester group, or turn on Developer Mode in the Meta AI app.")
+        String(localized: "Meta didn't approve \(appName) for your glasses. Glasses access is invite-only for now: ask to join the tester group. Developer Mode in the Meta AI app also works, but only with a verified Meta developer account.")
     }
 
     /// What to tell the wearer when Meta AI's callback reports a failure, or nil when the failure
