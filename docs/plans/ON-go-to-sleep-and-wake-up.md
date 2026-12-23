@@ -1,9 +1,9 @@
 # Plan ON — Go to Sleep, Wake Up (the wake phrase alone stops starting conversations until you say "wake up")
 
-**Status:** 🚧 P0, P1 and P2 built 2026-12-23 on one branch. Decisions taken the same day as recommended,
-except the yawn (decision 3). Run so far, on a Mac and outside the app: the policy, phrase, parser, matcher,
-sound-file and source-guard tests. Owed: CI (nothing here has been compiled as the app yet), a Release build,
-the phone checks below, and the string catalogs' sync.
+**Status:** 🚧 P0, P1 and P2 built and merged 2026-12-23 (PR 1524). Decisions taken the same day as
+recommended, except the yawn (decision 3). CI compiled the app with it, built the phone-only variant and
+passed the unit tests. Owed: a Release build, the phone checks below, and the string catalogs' sync. Nothing
+has been heard on a phone or glasses.
 **Origin:** a tester's feedback, passed on by the owner 2026-12-23: at home, the app should be told to go
 to sleep, yawn, and then need "wake up" after the wake phrase before it answers again.
 **Track:** consumer. Phone first; works with or without glasses.

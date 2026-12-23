@@ -1,9 +1,9 @@
 # Plan OO — Choose Your Own Sounds (a set, or your own sound, for each moment of a conversation)
 
-**Status:** 🚧 P0, P1 and recording a sound (P2) built 2026-12-23. A different set for each mode is not built.
-Checked on a Mac outside the app: the core, the recorder's logic and the service's sound code run their tests
-there, and the screens were type-checked against stand-ins. Not yet compiled as the app, and nothing has been
-heard on a phone or glasses. See "Built" below.
+**Status:** 🚧 P0, P1 and recording a sound (P2) built and merged 2026-12-23 (PR 1527). A different set for
+each mode is not built. CI compiled the app with it, built the phone-only variant and passed the unit tests.
+The screens have not been looked at in the app, and nothing has been heard on a phone or glasses. See "Built"
+below.
 **Origin:** a tester's feedback, passed on by the owner 2026-12-23: let people set their own wake-up,
 listening, processing and answer sounds.
 **Track:** consumer. Phone first; the glasses only play the result.
@@ -113,7 +113,7 @@ Where it differs from the design above, or settles something the design left ope
 
 Owed:
 
-- CI, a Release build, the phone and glasses checks below, and the catalog sync for the new wording.
+- A Release build, the phone and glasses checks below, and the catalog sync for the new wording.
 - A different set for each mode (P2's other half).
 - With the listening or heard sound off, VoiceOver says nothing in its place. It never has, because the sound
   was always there.
