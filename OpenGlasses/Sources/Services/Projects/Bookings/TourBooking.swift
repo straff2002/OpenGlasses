@@ -6,7 +6,8 @@ import Foundation
 /// Every text in it was read from something the person added, and is kept as that field's text and
 /// nothing else (§ Imported text is data): on one line, without characters that draw nothing, and
 /// no longer than its field allows. A booking reference stays with its booking and is said only when
-/// the person asks about that booking (decision 6). Names of the people travelling are not kept.
+/// the person asks about that booking (decision 6). Names of the people travelling are not kept: who it
+/// is for is a label the person types.
 struct TourBooking: Codable, Equatable, Identifiable {
     var id: String
     var details: Details
@@ -20,15 +21,18 @@ struct TourBooking: Codable, Equatable, Identifiable {
     /// The event the person added to their calendar from it (Plan OK P2), so a change to the booking
     /// changes the event. Nil until Add to Calendar is pressed.
     var calendarEventId: String?
+    /// Who it is for, as the person typed it: "Mum", "Kids" (Plan OK P5). Never read from a booking.
+    var traveller: String?
 
     init(id: String = UUID().uuidString, details: Details, origin: Origin, documentId: String? = nil,
-         reference: String? = nil, calendarEventId: String? = nil) {
+         reference: String? = nil, calendarEventId: String? = nil, traveller: String? = nil) {
         self.id = id
         self.details = details
         self.origin = origin
         self.documentId = documentId
         self.reference = reference
         self.calendarEventId = calendarEventId
+        self.traveller = traveller
     }
 
     enum Origin: String, Codable, Equatable {
@@ -38,6 +42,8 @@ struct TourBooking: Codable, Equatable, Identifiable {
         /// Pointed at by the person's AI model in a document's text (Plan OK P4).
         case model
         case typed
+        /// Came with a tour somebody sent (Plan OK P5).
+        case received
     }
 
     enum Kind: String, Equatable {
@@ -78,6 +84,17 @@ struct TourBooking: Codable, Equatable, Identifiable {
         case .stay(let stay): return stay.checkIn
         case .groundTransport(let transport): return transport.departure
         case .ticket(let ticket): return ticket.time
+        }
+    }
+
+    /// When it ends where it ends: a landing, a check-out, an arrival. Nil for a ticket, or when the
+    /// booking doesn't say.
+    var endsAt: BookingTime? {
+        switch details {
+        case .flight(let flight): return flight.arrival
+        case .stay(let stay): return stay.checkOut
+        case .groundTransport(let transport): return transport.arrival
+        case .ticket: return nil
         }
     }
 

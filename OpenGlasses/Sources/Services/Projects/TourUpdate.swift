@@ -8,7 +8,7 @@ import Foundation
 /// it. Removed here, leave it removed.
 ///
 /// **Always the receiver's own:** the tour's name and settings, its conversations, the stop they are
-/// at, and documents they added themselves.
+/// at, and documents and bookings they added themselves (`TourBookingMerge`).
 struct TourUpdate: Equatable {
 
     enum Mode: Equatable {
@@ -26,9 +26,14 @@ struct TourUpdate: Equatable {
             case newDocument, changedDocument, removedDocument
             /// Changed on both phones: mine stays and theirs is added.
             case bothStops, bothDocuments
+            case newBooking, changedBooking, removedBooking
+            /// Changed on both phones: mine stays, and `detail` says what theirs is.
+            case bothBookings
         }
         let kind: Kind
         let name: String
+        /// For a booking, what is different.
+        var detail: String? = nil
     }
 
     /// A document to save before the plan is switched. Until it is, `plan` names it by `token`.
@@ -43,6 +48,9 @@ struct TourUpdate: Equatable {
     let incoming: [Incoming]
     /// This phone's documents to forget once the plan is switched.
     let outgoing: [String]
+    /// Bookings in this phone's calendar that the update changes or removes.
+    let changedEvents: [TourBooking]
+    let removedEvents: [TourBooking]
     private let plan: TourPlan
 
     /// The plan to save, once every incoming document has an id here.
@@ -98,6 +106,10 @@ struct TourUpdate: Equatable {
         let mine = Mine(plan: plan, documents: documents, timeZone: timeZone)
         for document in version.documents {
             guard let source = mine.shared[document.id], mine.isUnchanged(source, since: document) else { return true }
+        }
+        for known in version.bookings ?? [] {
+            guard let booking = plan.bookings.first(where: { $0.id == known.id }),
+                  TourFile.Booking(booking).fingerprint == known.fingerprint else { return true }
         }
         guard plan.stops.map(\.id) == version.stops.map(\.id),
               TourFileCodec.language(plan.spokenLanguage) == version.spokenLanguage else { return true }
@@ -349,6 +361,19 @@ struct TourUpdate: Equatable {
             stopChanges.append(Change(kind: .newLanguage, name: tour.spokenLanguage ?? ""))
         }
 
+        // Bookings. One that named a replaced document names what took its place.
+        let merge = TourBookingMerge(
+            theirs: tour.bookings, mine: plan.bookings,
+            versions: .init(base: base, known: known, mayRemove: mayRemove, replacing: replacing,
+                            leftOut: Set(share.leftOutBookings ?? [])),
+            document: { resolved[$0] })
+        result.bookings = merge.bookings.map { booking in
+            guard let local = booking.documentId, gone.contains(local) else { return booking }
+            var moved = booking
+            moved.documentId = mine.sharedIds[local].flatMap { resolved[$0] }
+            return moved
+        }
+
         if let identity = tour.identity {
             var ids = mine.sharedIds.filter { !gone.contains($0.key) }
             for (id, here) in resolved { ids[here] = id }
@@ -366,7 +391,8 @@ struct TourUpdate: Equatable {
                 documents: tour.documents.map {
                     TourVersion.Document(id: $0.id, fingerprint: TourVersion.fingerprint(name: $0.name, text: $0.text),
                                          localId: asTheirs.contains($0.id) ? resolved[$0.id] : nil)
-                })
+                },
+                bookings: tour.fileBookings.map(TourVersion.Booking.init))
             // An older line of changes is taken in, and the tour here stays the newer one.
             if identity.revision >= share.revision {
                 next.revision = identity.revision
@@ -380,8 +406,9 @@ struct TourUpdate: Equatable {
         }
 
         let edited = known.last.map { isEdited(plan, documents: documents, since: $0, timeZone: timeZone) } ?? true
-        return TourUpdate(changes: stopChanges + documentChanges, editedHere: edited, incoming: incoming,
-                          outgoing: outgoing, plan: result)
+        return TourUpdate(changes: stopChanges + documentChanges + merge.changes, editedHere: edited, incoming: incoming,
+                          outgoing: outgoing, changedEvents: merge.changedEvents, removedEvents: merge.removedEvents,
+                          plan: result)
     }
 
     // MARK: - Order and the current stop
@@ -427,6 +454,11 @@ extension TourPlan {
         copy.stops = stops.map { stop in
             var moved = stop
             moved.documentIds = stop.documentIds.map(map)
+            return moved
+        }
+        copy.bookings = bookings.map { booking in
+            var moved = booking
+            moved.documentId = booking.documentId.map(map)
             return moved
         }
         return copy

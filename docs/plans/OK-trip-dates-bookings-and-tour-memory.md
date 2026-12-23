@@ -1,6 +1,6 @@
 # Plan OK — Trip Dates, Bookings and Tour Memory (date a whole trip at once, read flights and stays from what the wearer adds, remind them in time, and keep what they say for the trip with the trip)
 
-**Status:** 🚧 P0 merged 2026-12-21 (PR 1498, f49f72c3d): `TourBooking` on `TourPlan` (not sent with a tour yet), "Trip starts on" and "Move the trip" as pure edits, the Wallet pass, email markup and plain-text readers, a bundled public-domain airport table (4,080 airports, 21 without a zone rather than a guessed one) and `BookingPlacement`. P1 merged 2026-12-22 (PR 1504, f47471588): "Trip starts on" and "Move the trip" on the tour's screen, a Bookings section (found in the tour's documents, added from a boarding pass, a booking email or a page, or typed in; every one reviewed before it is kept), a booking's screen with the system's flight card on its number, passes and emails opened from Wallet, Mail, Files and the share sheet onto a chosen tour, and today's or the next booking in the prompt line (never a reference or a seat), with a flight's status searched on the web when the wearer asks. Not in P1: the airline's status page (decision 1, option 3) needs a checked table of airlines' pages; catalog sync for its strings. Its UI test passed locally at the largest text size 2026-12-22. P2 merged 2026-12-22 (PR 1512, bd4662b2a): check-in, airport and stay reminders as notifications, spoken through glasses being worn or a headset, their times in "Trip reminders…" on the tour, leave-by for a tour's flight, and Add to Calendar for one booking or all of them (§ Reminders and the calendar, As built). Owed from P2: a phone check (a real notification, its tap, a real calendar) and catalog sync for its strings. P3 merged 2026-12-22 (PR 1514, 5737b08b8): what is said on a trip kept with the tour, and asked about once when it is over (see *As built* under Tour memory); a real trip on the glasses and catalog sync owed. P4 merged 2026-12-23 (PR 1519, d045f33c8): the wearer's model asked about one document no reader found a booking in, after saying what is sent, with every value checked against the document's words (see *As built* under Bookings); a real confirmation with a real model, its on-screen test's first run and catalog sync owed. A tour with bookings and no documents, or no stops, says its bookings in the prompt since the fix after P4 (P1 said them only beside documents). P5 not started. All seven decisions taken by the owner 2026-12-21, as recommended (§ Decisions for Greig).
+**Status:** 🚧 P0 merged 2026-12-21 (PR 1498, f49f72c3d): `TourBooking` on `TourPlan` (not sent with a tour yet), "Trip starts on" and "Move the trip" as pure edits, the Wallet pass, email markup and plain-text readers, a bundled public-domain airport table (4,080 airports, 21 without a zone rather than a guessed one) and `BookingPlacement`. P1 merged 2026-12-22 (PR 1504, f47471588): "Trip starts on" and "Move the trip" on the tour's screen, a Bookings section (found in the tour's documents, added from a boarding pass, a booking email or a page, or typed in; every one reviewed before it is kept), a booking's screen with the system's flight card on its number, passes and emails opened from Wallet, Mail, Files and the share sheet onto a chosen tour, and today's or the next booking in the prompt line (never a reference or a seat), with a flight's status searched on the web when the wearer asks. Not in P1: the airline's status page (decision 1, option 3) needs a checked table of airlines' pages; catalog sync for its strings. Its UI test passed locally at the largest text size 2026-12-22. P2 merged 2026-12-22 (PR 1512, bd4662b2a): check-in, airport and stay reminders as notifications, spoken through glasses being worn or a headset, their times in "Trip reminders…" on the tour, leave-by for a tour's flight, and Add to Calendar for one booking or all of them (§ Reminders and the calendar, As built). Owed from P2: a phone check (a real notification, its tap, a real calendar) and catalog sync for its strings. P3 merged 2026-12-22 (PR 1514, 5737b08b8): what is said on a trip kept with the tour, and asked about once when it is over (see *As built* under Tour memory); a real trip on the glasses and catalog sync owed. P4 merged 2026-12-23 (PR 1519, d045f33c8): the wearer's model asked about one document no reader found a booking in, after saying what is sent, with every value checked against the document's words (see *As built* under Bookings); a real confirmation with a real model, its on-screen test's first run and catalog sync owed. A tour with bookings and no documents, or no stops, says its bookings in the prompt since the fix after P4 (P1 said them only beside documents). P5 built 2026-12-23: a booking says who it is for, goes with the tour on its own switch without its reference or seat, and is updated when the tour comes again (see *As built* under Several travellers); a two-phone check and catalog sync owed, and no local app build. All seven decisions taken by the owner 2026-12-21, as recommended (§ Decisions for Greig).
 Order: P0, P1, P2, then P3; P4 and P5 after, each its own PR.
 **Track:** consumer, free. Phone first; nothing here needs glasses, and the glasses get spoken
 reminders and answers as they do today.
@@ -228,6 +228,39 @@ seat and traveller label are said only when the wearer asks about that booking (
   travel. Bookings join that list, each with its own switch; references start off.
 - **Sent again.** When OG P2 updates a copy already received, its bookings update too, and a changed
   time is said once ("Mum's flight now lands at 16:50").
+
+#### As built (P5)
+
+- **Who it is for** is typed on the booking's screen and shown on its row, its reminders and its
+  calendar event. No reader sets it, and no passenger name is kept. People on the same flight share
+  one reminder. The same flight for two people is two bookings: a second boarding pass with another
+  seat is kept once the first has a name on it.
+- **The prompt line** names the person beside the booking, and adds the next booking of up to four
+  other named people and any flight landing today, so "when does Mum land?" has an answer. That
+  puts the label in the prompt, which decision 6 left to when it is asked about: without it the
+  model could not tell whose flight it is. The line asks for it to be said only then, or to tell two
+  people's bookings apart. References and seats stay out.
+- **In the file** a booking has its own fields (`TourFile.Booking`), and there is none for a seat, a
+  gate, a boarding group or a calendar event. A tour with bookings is file version 3, which an
+  earlier build refuses as newer; one without keeps the version it had. Each booking has a switch on
+  the send screen, on to start with, and its reference a second one, off to start with. The screen
+  says that a document sent beside it can still have the reference in its text.
+- **A booking with no name** counts as the receiver's own on their phone, which is right for a family
+  on one flight. The send screen says so.
+- **Coming in,** every field is checked and a file that breaks a rule is refused whole. A label or a
+  name that reads as an instruction is replaced, as a stop's title is.
+- **Sent again,** `TourBookingMerge` follows Plan OG P2's rules, with one difference: a booking
+  changed on both phones keeps mine and lists what theirs says, since two copies of one flight would
+  both be reminded of. A phone's own seat, gate, boarding group, reference and calendar event stay.
+  An event in the calendar moves or goes with its booking. The same booking typed on two phones
+  becomes one. What is remembered of a version is a digest, never a reference.
+- **A changed time** is said once, in the update's review ("ZQ 481 now lands Tue 12 May, 16:50."),
+  which the receiver reads before pressing Update. It is not also spoken.
+- A project file still carries no bookings.
+
+**Tests:** the file round trip, each switch, what is refused, each merge case, labels, reminders and
+the prompt line. The merge, file and wording tests also ran on a Mac outside the app. **Phone check:**
+two phones, a flight sent, changed and sent again, with its calendar event.
 
 ## Live flight status (decision 1)
 

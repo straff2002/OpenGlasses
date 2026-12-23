@@ -41,6 +41,7 @@ built), Plan [JS](JS-licence-sales-and-device-seats.md) (the licence service), P
 |---|---|
 | Tour name, stops (title, date, place), which document belongs to which stop, `plannedOn` | Yes |
 | Every document's name and text, including documents in no stop | Yes, after the sender has seen the list and can leave any out. Trip documents hold booking references and passport details |
+| Flights, stays and tickets (Plan [OK](OK-trip-dates-bookings-and-tour-memory.md) P5) | Each on its own switch. A reference only when its own switch is turned on; a seat, gate or calendar event never |
 | `currentStopId`, `handMovedOn` | No. Where the sender is in the trip is the sender's |
 | `modelId`, the sender's id for a saved model (an id only, never a key) | No |
 | `presetId`, the id of the sender's prompt preset | No. The receiver gets the Travel Guide preset |

@@ -91,7 +91,7 @@ struct TourFileReviewSheet: View {
         .confirmationDialog("Replace your copy?", isPresented: $confirmingReplace, titleVisibility: .visible) {
             Button("Replace mine with this one", role: .destructive) { Task { await service.update(.replacingMine) } }
         } message: {
-            Text("Your changes to its stops and documents are lost. Documents you added and never sent stay, and so do your conversations.")
+            Text("Your changes to its stops, documents and bookings are lost. Documents and bookings you added and never sent stay, and so do your conversations.")
         }
     }
 
@@ -175,6 +175,22 @@ struct TourFileReviewSheet: View {
             }
         }
 
+        if !tour.bookings.isEmpty {
+            Section("Bookings") {
+                ForEach(tour.bookings.sorted(by: BookingPlacement.startsBefore)) { booking in
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(verbatim: BookingWording.title(booking))
+                        Text(verbatim: [booking.traveller, BookingWording.time(booking.startsAt)].compactMap { $0 }.joined(separator: " · "))
+                            .font(.footnote)
+                            .foregroundStyle(.secondary)
+                    }
+                    .fixedSize(horizontal: false, vertical: true)
+                    .accessibilityElement(children: .combine)
+                    .accessibilityIdentifier("tourFile.booking")
+                }
+            }
+        }
+
         if review.update == nil { Section {
             if let phrase = review.wakePhrase {
                 Text("Say \u{201C}\(phrase)\u{201D} to start it once it's added.")
@@ -232,15 +248,16 @@ struct TourFileReviewSheet: View {
                     Text(verbatim: TourFileWording.line(for: change.kind))
                         .font(TourFileWording.name(of: change) == nil ? .body : .footnote)
                         .foregroundStyle(TourFileWording.name(of: change) == nil ? .primary : .secondary)
+                    if let detail = change.detail { Text(verbatim: detail).font(.footnote) }
                 }
                 .fixedSize(horizontal: false, vertical: true)
                 .accessibilityElement(children: .combine)
-                .accessibilityIdentifier("tourFile.change")
+                .accessibilityIdentifier(change.kind.isAboutABooking ? "tourFile.change.booking" : "tourFile.change")
             }
         } header: {
             Text("What changes")
         } footer: {
-            Text("Your conversations and the documents you added yourself stay as they are.")
+            Text("Your conversations, and the documents and bookings you added yourself, stay as they are.")
         }
     }
 
@@ -268,6 +285,7 @@ struct TourFileReviewSheet: View {
         Section {
             OGStatusLabel(message, kind: .ok)
                 .accessibilityIdentifier(identifier)
+            if let problem = added.calendarProblem { OGStatusLabel(problem, kind: .warn) }
             if !added.canAnswer { Text(verbatim: TourFileWording.noAI) }
         }
         Section {
@@ -304,6 +322,7 @@ enum TourFileWording {
             stops == 1 ? String(localized: "1 stop") : String(localized: "\(stops) stops"),
             days(tour.stops.compactMap(\.date), now: now, calendar: calendar, locale: locale),
             documents(tour.documents.count),
+            tour.bookings.isEmpty ? nil : bookings(tour.bookings.count),
         ]
         return parts.compactMap { $0 }.joined(separator: " · ")
     }
@@ -338,6 +357,10 @@ enum TourFileWording {
         case .newDocument: return String(localized: "New document")
         case .changedDocument: return String(localized: "Changed document")
         case .removedDocument: return String(localized: "Removed document")
+        case .newBooking: return String(localized: "New booking")
+        case .changedBooking: return String(localized: "Changed booking")
+        case .removedBooking: return String(localized: "Removed booking")
+        case .bothBookings: return String(localized: "You both changed this booking. Yours stays as it is.")
         case .bothStops, .bothDocuments: return String(localized: "You both changed this. Yours stays and theirs is added beside it.")
         }
     }
@@ -349,6 +372,10 @@ enum TourFileWording {
             stop.spokenLanguage.map { SpokenLanguageCatalog.name($0) },
         ]
         return parts.compactMap { $0 }.joined(separator: " · ")
+    }
+
+    private static func bookings(_ count: Int) -> String {
+        count == 1 ? String(localized: "1 booking") : String(localized: "\(count) bookings")
     }
 
     private static func documents(_ count: Int) -> String {
@@ -370,6 +397,16 @@ enum TourFileWording {
 
     static var noAI: String {
         String(localized: "You can read this tour and move through its stops now. To ask questions about it, set up an AI first.")
+    }
+}
+
+private extension TourUpdate.Change.Kind {
+    var isAboutABooking: Bool {
+        switch self {
+        case .newBooking, .changedBooking, .removedBooking, .bothBookings: return true
+        case .newStop, .changedStop, .removedStop, .newOrder, .newLanguage, .newDocument, .changedDocument,
+             .removedDocument, .bothStops, .bothDocuments: return false
+        }
     }
 }
 

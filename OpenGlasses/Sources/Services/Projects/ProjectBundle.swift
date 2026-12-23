@@ -14,7 +14,7 @@ struct ProjectBundle: Codable, Equatable {
     init(persona: Persona, documents: [BundledDocument], version: Int = ProjectBundle.currentVersion) {
         self.version = version
         var persona = persona
-        // A tour's bookings are not sent yet (Plan OK P5 adds them, each with its own switch).
+        // Bookings go only in a tour file, where the sender chooses each one (Plan OK P5).
         persona.tour?.bookings = []
         self.persona = persona
         self.documents = documents

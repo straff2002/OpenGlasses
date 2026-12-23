@@ -73,7 +73,7 @@ final class TourBookingTests: XCTestCase {
         XCTAssertEqual(F.time(2026, 12, 31, 9, 0).addingDays(1).dayString, "2027-01-01")
     }
 
-    // MARK: - Not sent yet (P5)
+    // MARK: - A project carries none
 
     private func tourWithBookings() -> TourPlan {
         var plan = TourPlan()
@@ -81,28 +81,6 @@ final class TourBookingTests: XCTestCase {
         plan.bookings = [F.flight(leaves: F.time(2026, 5, 12, 9, 0, zone: "Pacific/Auckland"), reference: "QXT7RM"),
                          F.stay(checkIn: F.time(2026, 5, 12, 15, 0))]
         return plan
-    }
-
-    func testATourFileCarriesNoBookings() throws {
-        let plan = tourWithBookings()
-        let sent = TourSending.file(name: "Lowmere", plan: plan,
-                                    documents: [.init(id: "doc-pass", name: "Pass", sourceType: "file", text: "Boarding pass")],
-                                    leavingOut: [], newId: { "id-\(UUID().uuidString.prefix(8))" })
-        let data = try TourFileCodec.encode(sent.file)
-        let json = String(decoding: data, as: UTF8.self)
-        for word in ["QXT7RM", "GH4821", "Gullhaven", "booking", "ZQ"] {
-            XCTAssertFalse(json.contains(word), "a sent tour file must not carry \(word)")
-        }
-        guard case .success(let read) = TourFileCodec.decode(data) else { return XCTFail("the file should read back") }
-        XCTAssertEqual(ReceivedTour(read).plan(newIds: [:], asSecondCopy: false).bookings, [])
-    }
-
-    func testATourFileThatClaimsToCarryBookingsIsRefused() throws {
-        let sent = TourSending.file(name: "Lowmere", plan: tourWithBookings(), documents: [], leavingOut: [])
-        var object = try XCTUnwrap(JSONSerialization.jsonObject(with: TourFileCodec.encode(sent.file)) as? [String: Any])
-        object["bookings"] = [["reference": "QXT7RM"]]
-        let data = try JSONSerialization.data(withJSONObject: object)
-        XCTAssertEqual(TourFileCodec.decode(data).failureValue, .unknownField("bookings"))
     }
 
     func testAProjectBundleCarriesNoBookings() throws {

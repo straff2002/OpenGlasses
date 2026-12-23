@@ -36,6 +36,8 @@ final class TourFileService: ObservableObject {
         let name: String
         let documents: Int
         let canAnswer: Bool
+        /// What an update couldn't do in the calendar.
+        var calendarProblem: String? = nil
     }
 
     /// Documents saved, and the ones that weren't, before the tour itself is.
@@ -77,6 +79,9 @@ final class TourFileService: ObservableObject {
         var documents: @MainActor (_ namespace: String) -> [TourSending.Source] = { _ in [] }
         var forgetDocument: @MainActor (String) -> Void = { _ in }
         var saveTour: @MainActor (TourPlan, _ personaId: String) -> Void = { _, _ in }
+        /// Keeps the calendar in step with the bookings an update changed and removed.
+        var keepCalendarInStep: @MainActor (_ changed: [TourBooking], _ removed: [TourBooking], _ tourName: String) async
+            -> BookingCalendar.InStep = { _, _, _ in .init() }
         /// How many conversations a project has, whether or not the project is still here.
         var conversations: @MainActor (_ personaId: String) -> Int = { _ in 0 }
         var removedProject: @MainActor (_ tourId: String) -> String? = { RemovedTours.projectId(ofTour: $0) }
@@ -318,7 +323,22 @@ final class TourFileService: ObservableObject {
         seams.saveTour(updated, existing.id)
         update.outgoing.forEach(seams.forgetDocument)
         seams.setUnfinishedUpdate(nil)
-        stage = .updated(Added(id: existing.id, name: existing.name, documents: update.incoming.count, canAnswer: seams.canAnswer()))
+        let problem = await keepCalendarInStep(update, tour: existing)
+        stage = .updated(Added(id: existing.id, name: existing.name, documents: update.incoming.count,
+                               canAnswer: seams.canAnswer(), calendarProblem: problem))
+    }
+
+    /// Changes the events of bookings the update changed or removed, and gives what went wrong. An event
+    /// the person had taken out of the calendar isn't put back.
+    private func keepCalendarInStep(_ update: TourUpdate, tour: Existing) async -> String? {
+        guard !update.changedEvents.isEmpty || !update.removedEvents.isEmpty else { return nil }
+        let result = await seams.keepCalendarInStep(update.changedEvents, update.removedEvents, tour.name)
+        if !result.gone.isEmpty, var plan = plan(of: tour.id) {
+            result.gone.forEach { plan.setCalendarEvent(nil, forBooking: $0) }
+            seams.saveTour(plan, tour.id)
+        }
+        return result.failed == 0 ? nil
+            : String(localized: "The bookings were updated, but some of their events in your calendar couldn't be.")
     }
 
     private func plan(of id: String) -> TourPlan? { seams.personas().first { $0.id == id }?.tour }
@@ -369,7 +389,7 @@ final class TourFileService: ObservableObject {
 extension TourFileService.Seams {
     /// The app's own documents, conversations and saved personas.
     @MainActor
-    static func live(store: DocumentStore, conversations: ConversationStore,
+    static func live(store: DocumentStore, conversations: ConversationStore, calendar: BookingCalendarStoring,
                      saveTour: @escaping @MainActor (TourPlan, String) -> Void) -> TourFileService.Seams {
         var seams = TourFileService.Seams()
         seams.ingest = { document, namespace in
@@ -386,6 +406,9 @@ extension TourFileService.Seams {
         }
         seams.forgetDocument = { store.forget(documentId: $0) }
         seams.saveTour = saveTour
+        seams.keepCalendarInStep = { changed, removed, name in
+            await BookingCalendar.keepInStep(changed: changed, removed: removed, tourName: name, in: calendar)
+        }
         seams.conversations = { conversations.threads(forPersona: $0).count }
         return seams
     }

@@ -17,6 +17,10 @@ struct TourShare: Codable, Equatable {
     /// What the last few versions sent or received held, oldest first (Plan OG P2). The last one is
     /// `version`. Nil for a tour shared before that was kept.
     var known: [TourVersion]?
+    /// Bookings the sender left out last time, and the ones whose reference was sent (Plan OK P5), so
+    /// the switches start the same way the next time.
+    var leftOutBookings: [String]?
+    var sentReferences: [String]?
 }
 
 /// Making the file a tour is sent as (Plan OG P1). Pure apart from reading the documents' text.
@@ -31,11 +35,13 @@ enum TourSending {
     }
 
     /// The file for `plan`, and what the phone should remember of having sent it. `leavingOut` holds
-    /// this phone's document ids.
+    /// this phone's document ids, `leavingOutBookings` the ids of bookings, and only the bookings in
+    /// `sendingReferences` have their reference in the file.
     ///
     /// A tour sent again unchanged is the same revision. One with a change rises by one and says
     /// which version it was changed from.
     static func file(name: String, plan: TourPlan, documents: [Source], leavingOut: Set<String>,
+                     leavingOutBookings: Set<String> = [], sendingReferences: Set<String> = [],
                      newId: () -> String = { UUID().uuidString },
                      timeZone: TimeZone = .current) -> (file: TourFile, share: TourShare) {
         var ids = plan.share?.documentIds ?? [:]
@@ -44,6 +50,11 @@ enum TourSending {
         }
         for document in sent where ids[document.id] == nil { ids[document.id] = newId() }
         let sentIds = Set(sent.map(\.id))
+        let sendable = bookings(of: plan)
+        let sentBookings = sendable.filter { !leavingOutBookings.contains($0.id) }.map { booking in
+            TourFile.Booking(booking, reference: sendingReferences.contains(booking.id),
+                             document: booking.documentId.flatMap { sentIds.contains($0) ? ids[$0] : nil })
+        }
 
         let contents = TourFile.Contents(
             name: TourText.oneLine(name, limit: TourFile.Limit.titleCharacters),
@@ -61,7 +72,8 @@ enum TourSending {
                                       sourceType: source.sourceType, text: source.text)
                 }
             },
-            spokenLanguage: plan.spokenLanguage.flatMap { TourFileCodec.isLanguage($0) ? $0 : nil })
+            spokenLanguage: plan.spokenLanguage.flatMap { TourFileCodec.isLanguage($0) ? $0 : nil },
+            bookings: sentBookings)
 
         let version = contents.version
         let left = documents.map(\.id).filter(leavingOut.contains)
@@ -73,11 +85,18 @@ enum TourSending {
         } else {
             share = TourShare(tourId: newId(), revision: 1, version: version, basedOn: nil, documentIds: ids, leftOut: left)
         }
+        share.leftOutBookings = sendable.map(\.id).filter(leavingOutBookings.contains)
+        share.sentReferences = sentBookings.filter { $0.reference != nil }.map(\.id)
         share.remember(TourVersion(version: version, plan: plan,
                                    shared: sent.compactMap { source in ids[source.id].map { (id: $0, source: source) } },
-                                   timeZone: timeZone))
+                                   bookings: sentBookings, timeZone: timeZone))
         let file = TourFile(tourId: share.tourId, revision: share.revision, basedOn: share.basedOn, contents: contents)
         return (file, share)
+    }
+
+    /// The tour's bookings that a file can carry, in the order they start: what the send screen lists.
+    static func bookings(of plan: TourPlan) -> [TourBooking] {
+        plan.bookings.sorted(by: BookingPlacement.startsBefore).filter { TourFile.Booking($0).booking != nil }
     }
 
     /// A tour's documents with their text, in the order the project lists them. The text is rebuilt

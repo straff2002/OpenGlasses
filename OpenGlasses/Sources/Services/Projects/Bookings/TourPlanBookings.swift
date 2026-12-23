@@ -5,11 +5,12 @@ import Foundation
 extension TourPlan {
 
     /// Keeps `bookings`, leaving out any that is the same trip as one already kept or one earlier in
-    /// the list (a pass and the email for the same flight). Returns how many were kept.
+    /// the list (a pass and the email for the same flight), unless it says it is for someone else.
+    /// Returns how many were kept.
     @discardableResult
     mutating func addBookings(_ bookings: [TourBooking]) -> Int {
         var added = 0
-        for booking in bookings where !self.bookings.contains(where: { $0.id == booking.id || $0.details.sameTrip(as: booking.details) }) {
+        for booking in bookings where !self.bookings.contains(where: { $0.id == booking.id || $0.standsFor(booking) }) {
             self.bookings.append(booking)
             added += 1
         }
@@ -43,6 +44,6 @@ extension TourPlan {
     /// The bookings that already stand for one in `found`, by the same trip, so a review can say
     /// "already kept" rather than offer it twice.
     func keeps(_ found: TourBooking) -> Bool {
-        bookings.contains { $0.details.sameTrip(as: found.details) }
+        bookings.contains { $0.standsFor(found) }
     }
 }

@@ -47,7 +47,7 @@ struct BookingCalendarEntry: Equatable {
             location = ticket.place
             end = nil
         }
-        title = BookingWording.title(booking)
+        title = BookingWording.named(booking)
         lines.append(String(localized: "Times are as booked."))
         notes = lines.joined(separator: "\n")
 
@@ -146,6 +146,28 @@ enum BookingCalendar {
         } catch {
             return .failed
         }
+    }
+
+    /// What an update to the whole tour did to the calendar (Plan OK P5).
+    struct InStep: Equatable {
+        /// Bookings whose event the wearer had taken out of the calendar.
+        var gone: [String] = []
+        var failed = 0
+    }
+
+    /// Brings the events of changed bookings up to date, and takes removed bookings' events out.
+    static func keepInStep(changed: [TourBooking], removed: [TourBooking], tourName: String,
+                           in store: BookingCalendarStoring, airports: AirportTable = .bundled) async -> InStep {
+        var result = InStep()
+        for booking in changed {
+            switch await update(booking, tourName: tourName, in: store, airports: airports) {
+            case .inStep: break
+            case .gone: result.gone.append(booking.id)
+            case .failed: result.failed += 1
+            }
+        }
+        for booking in removed where await !remove(booking, from: store) { result.failed += 1 }
+        return result
     }
 
     /// Takes a booking's event out of the calendar. False when it couldn't be.

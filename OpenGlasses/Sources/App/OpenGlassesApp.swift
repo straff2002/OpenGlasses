@@ -2724,7 +2724,7 @@ class AppState: ObservableObject, AppStateProtocol {
             speak: { [weak self] line in
                 Task { await self?.speechService.speak(line, source: .job) }
             }))
-        tourFiles.connect(.live(store: documentStore, conversations: conversationStore) { [weak self] plan, id in
+        tourFiles.connect(.live(store: documentStore, conversations: conversationStore, calendar: eventKitStore) { [weak self] plan, id in
             self?.setTour(plan, forPersonaId: id)
         })
         // The blur the phone-sourced evidence goes through. Wired here rather than constructed

@@ -63,7 +63,7 @@ struct TourBookingsSection: View {
         } header: {
             Text("Bookings (\(placed.count))")
         } footer: {
-            Text("Each booking sits on the stop dated for its day, at the place it happens. Times are as booked, on that place's clock. While this tour is in use, today's or the next booking goes to your AI model with your questions, without its reference or your seat.")
+            Text("Each booking sits on the stop dated for its day, at the place it happens. Times are as booked, on that place's clock. While this tour is in use, today's bookings or the next one, and the next for anyone else you've named, go to your AI model with your questions, without references or seats.")
         }
     }
 }
@@ -416,6 +416,10 @@ struct BookingDetailSheet: View {
                     LabeledContent("Day") {
                         Text(verbatim: stopTitle ?? String(localized: "On no stop's day"))
                     }
+                    if let traveller = booking.traveller {
+                        LabeledContent("Who it's for") { Text(verbatim: traveller) }
+                            .accessibilityIdentifier("bookingDetail.traveller")
+                    }
                 }
                 details
                 if let reference = booking.reference {
@@ -507,6 +511,7 @@ struct BookingDetailSheet: View {
         case .text: return String(localized: "Read from a document's text.")
         case .model: return String(localized: "Found in a document by your AI model.")
         case .typed: return String(localized: "Typed in.")
+        case .received: return String(localized: "Came with the tour somebody sent you.")
         }
     }
 
@@ -629,6 +634,12 @@ struct BookingEditorView: View {
                 }
             }
             fields
+            Section {
+                TextField("Who it's for, like Mum (optional)", text: $draft.traveller)
+                    .accessibilityIdentifier("bookingEditor.traveller")
+            } footer: {
+                Text("Leave it empty for your own. The name is in this booking's reminders, and goes to your AI model with it.")
+            }
             Section {
                 TextField("Booking reference (optional)", text: $draft.reference)
                     .textInputAutocapitalization(.characters)

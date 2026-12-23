@@ -31,6 +31,8 @@ struct TourFile: Equatable {
         var documents: [Document]
         /// The language spoken on the tour, as a locale such as "vi-VN" (Plan OH). Version 2.
         var spokenLanguage: String? = nil
+        /// The bookings the sender chose to send (Plan OK P5). Version 3.
+        var bookings: [Booking] = []
 
         /// A digest of everything here. Two files with the same contents have the same version,
         /// whoever sent them and however often.
@@ -38,21 +40,24 @@ struct TourFile: Equatable {
             struct Summary: Encodable {
                 let name: String, plannedOn: String?, stops: [Stop], documents: [[String]]
                 let spokenLanguage: String?
+                /// Nil without any, so a tour with none keeps the version it had before bookings were sent.
+                let bookings: [Booking]?
             }
             let summary = Summary(name: name, plannedOn: plannedOn, stops: stops,
                                   documents: documents.map { [$0.id, $0.name, $0.sourceType, $0.digest] },
-                                  spokenLanguage: spokenLanguage)
+                                  spokenLanguage: spokenLanguage, bookings: bookings.isEmpty ? nil : bookings)
             let encoder = JSONEncoder()
             encoder.outputFormatting = [.sortedKeys, .withoutEscapingSlashes]
             let data = (try? encoder.encode(summary)) ?? Data()
             return TourFile.digest(data)
         }
 
-        /// The oldest format version that can carry this: 2 once a language is set, else 1, so a tour
-        /// without one still opens on a phone that only knows version 1, and one with it is refused
-        /// there as newer.
+        /// The oldest format version that can carry this: 3 with a booking, 2 once a language is set,
+        /// else 1, so a tour without either still opens on a phone that only knows version 1, and one
+        /// with more is refused there as newer.
         var formatVersion: Int {
-            spokenLanguage == nil && stops.allSatisfy { $0.spokenLanguage == nil } ? 1 : 2
+            guard bookings.isEmpty else { return 3 }
+            return spokenLanguage == nil && stops.allSatisfy { $0.spokenLanguage == nil } ? 1 : 2
         }
     }
 
@@ -94,12 +99,13 @@ struct TourFile: Equatable {
     static let fileExtension = "avenkintour"
     static let typeIdentifier = "com.openglasses.app.tour"
     static let formatName = "avenkin.tour/"
-    static let currentVersion = 2
+    static let currentVersion = 3
 
     enum Limit {
         static let bytes = 10 * 1024 * 1024
         static let stops = 100
         static let documents = 200
+        static let bookings = 200
         static let titleCharacters = 80
         static let documentNameCharacters = 120
         static let idCharacters = 64
@@ -153,6 +159,7 @@ enum TourFileCodec {
         case unknownField(String)
         case tooManyStops
         case tooManyDocuments
+        case tooManyBookings
         case damaged
     }
 
@@ -166,6 +173,7 @@ enum TourFileCodec {
         var stops: [TourFile.Stop]
         var documents: [TourFile.Document]
         var spokenLanguage: String?
+        var bookings: [TourFile.Booking]?
     }
 
     /// The file's bytes, or why it can't be sent. The limits are the reader's, so nothing is sent
@@ -173,10 +181,12 @@ enum TourFileCodec {
     static func encode(_ file: TourFile) throws -> Data {
         guard file.contents.stops.count <= TourFile.Limit.stops else { throw Refusal.tooManyStops }
         guard file.contents.documents.count <= TourFile.Limit.documents else { throw Refusal.tooManyDocuments }
+        guard file.contents.bookings.count <= TourFile.Limit.bookings else { throw Refusal.tooManyBookings }
         let wire = Wire(format: "\(TourFile.formatName)\(file.contents.formatVersion)", tourId: file.tourId,
                         revision: file.revision, basedOn: file.basedOn, name: file.contents.name,
                         plannedOn: file.contents.plannedOn, stops: file.contents.stops,
-                        documents: file.contents.documents, spokenLanguage: file.contents.spokenLanguage)
+                        documents: file.contents.documents, spokenLanguage: file.contents.spokenLanguage,
+                        bookings: file.contents.bookings.isEmpty ? nil : file.contents.bookings)
         let encoder = JSONEncoder()
         encoder.outputFormatting = [.prettyPrinted, .sortedKeys, .withoutEscapingSlashes]
         let data = try encoder.encode(wire)
@@ -197,17 +207,18 @@ enum TourFileCodec {
         guard let wire = try? JSONDecoder().decode(Wire.self, from: data) else { return .failure(.damaged) }
         guard wire.stops.count <= TourFile.Limit.stops else { return .failure(.tooManyStops) }
         guard wire.documents.count <= TourFile.Limit.documents else { return .failure(.tooManyDocuments) }
+        guard (wire.bookings ?? []).count <= TourFile.Limit.bookings else { return .failure(.tooManyBookings) }
         let file = TourFile(tourId: wire.tourId, revision: wire.revision, basedOn: wire.basedOn,
                             contents: .init(name: wire.name, plannedOn: wire.plannedOn,
                                             stops: wire.stops, documents: wire.documents,
-                                            spokenLanguage: wire.spokenLanguage))
+                                            spokenLanguage: wire.spokenLanguage, bookings: wire.bookings ?? []))
         return isSound(file) ? .success(file) : .failure(.damaged)
     }
 
     // MARK: - Checks
 
     private static let rootFields: Set<String> = ["format", "tourId", "revision", "basedOn", "name", "plannedOn",
-                                                  "stops", "documents", "spokenLanguage"]
+                                                  "stops", "documents", "spokenLanguage", "bookings"]
     private static let stopFields: Set<String> = ["id", "title", "date", "place", "documents", "spokenLanguage"]
     private static let placeFields: Set<String> = ["latitude", "longitude", "radiusMeters"]
     private static let documentFields: Set<String> = ["id", "name", "sourceType", "text", "digest"]
@@ -224,6 +235,12 @@ enum TourFileCodec {
         }
         for document in root["documents"] as? [[String: Any]] ?? [] {
             if let field = extra(document, documentFields) { return field }
+        }
+        for booking in root["bookings"] as? [[String: Any]] ?? [] {
+            if let field = extra(booking, TourFile.Booking.fields) { return field }
+            for time in ["starts", "ends"].compactMap({ booking[$0] as? [String: Any] }) {
+                if let field = extra(time, TourFile.BookingClock.fields) { return field }
+            }
         }
         return nil
     }
@@ -247,7 +264,11 @@ enum TourFileCodec {
             if let language = stop.spokenLanguage, !isLanguage(language) { return false }
             return true
         }
-        return stopsSound && file.contents.documents.allSatisfy { document in
+        let bookings = file.contents.bookings
+        let bookingsSound = Set(bookings.map(\.id)).count == bookings.count && bookings.allSatisfy { booking in
+            booking.booking != nil && booking.document.map(known.contains) ?? true
+        }
+        return stopsSound && bookingsSound && file.contents.documents.allSatisfy { document in
             !document.text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
                 && document.digest == TourFile.digest(Data(document.text.utf8))
         }
@@ -293,6 +314,8 @@ extension TourFileCodec.Refusal {
             return String(localized: "This tour has more than \(TourFile.Limit.stops) stops, so it can't be opened or sent as one file.")
         case .tooManyDocuments:
             return String(localized: "This tour has more than \(TourFile.Limit.documents) documents, so it can't be opened or sent as one file.")
+        case .tooManyBookings:
+            return String(localized: "This tour has more than \(TourFile.Limit.bookings) bookings, so it can't be opened or sent as one file.")
         case .damaged:
             return String(localized: "This tour file is damaged. Ask for it to be sent again.")
         }

@@ -115,10 +115,16 @@ struct UITestTourFile: View {
                 .init(id: "packing", name: "What to pack", sourceType: "text", text: "Good shoes. The hills are steep."),
             ]))
         if changed {
-            // The same tour sent again: a stop renamed above, and a document's text here.
+            // The same tour sent again: a stop renamed above, a document's text and somebody's flight here.
             file.revision = 2
             file.contents.documents[2] = .init(id: "packing", name: "What to pack", sourceType: "text",
                                                text: "Good shoes and a raincoat.")
+            if let day = days.first {
+                file.contents.bookings = [.init(id: "mum", kind: "flight", traveller: "Mum", reference: "QXT7RM",
+                                                starts: .init(day: day, time: "09:00", zone: "Europe/Lisbon"),
+                                                ends: .init(day: day, time: "10:00", zone: "Europe/Lisbon"),
+                                                name: "Zephyr Air", from: "OPO", to: "LIS", service: "ZQ 481")]
+            }
         }
         guard let written = try? TourSending.write(file) else { return }
         appState.tourFiles.open(written.url)

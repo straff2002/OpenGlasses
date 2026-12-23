@@ -29,6 +29,25 @@ struct TourVersion: Codable, Equatable {
         var localId: String?
     }
 
+    struct Booking: Codable, Equatable {
+        /// The id every phone knows it by.
+        var id: String
+        /// `TourFile.Booking.fingerprint`.
+        var fingerprint: String
+        /// A digest of its reference, or nil when the file had none.
+        var reference: String?
+
+        init(_ booking: TourFile.Booking) {
+            id = booking.id
+            fingerprint = booking.fingerprint
+            reference = booking.reference.map { Self.digest(reference: $0, of: booking.id) }
+        }
+
+        static func digest(reference: String, of id: String) -> String {
+            TourFile.digest(Data((id + "\n" + reference).utf8))
+        }
+    }
+
     /// `TourFile.Contents.version`.
     var version: String
     var plannedOn: String?
@@ -36,9 +55,12 @@ struct TourVersion: Codable, Equatable {
     var spokenLanguage: String? = nil
     var stops: [Stop]
     var documents: [Document]
+    /// Nil for a version kept before bookings were sent (Plan OK P5).
+    var bookings: [Booking]? = nil
 
     func stop(_ id: String) -> Stop? { stops.first { $0.id == id } }
     func document(_ id: String) -> Document? { documents.first { $0.id == id } }
+    func booking(_ id: String) -> Booking? { bookings?.first { $0.id == id } }
 
     /// How many versions a tour remembers. Enough for a few turns each way; an older file is then
     /// judged by its revision alone.
@@ -53,8 +75,9 @@ struct TourVersion: Codable, Equatable {
     }
 
     /// `plan` as it stands on this phone, with the documents in `shared`: pairs of the id other
-    /// phones know and this phone's copy.
-    init(version: String, plan: TourPlan, shared: [(id: String, source: TourSending.Source)], timeZone: TimeZone = .current) {
+    /// phones know and this phone's copy. `bookings` are the ones the file has.
+    init(version: String, plan: TourPlan, shared: [(id: String, source: TourSending.Source)],
+         bookings: [TourFile.Booking] = [], timeZone: TimeZone = .current) {
         let ids = Dictionary(shared.map { ($0.source.id, $0.id) }, uniquingKeysWith: { first, _ in first })
         self.version = version
         plannedOn = plan.plannedOn.map { TourDay.string(from: $0, timeZone: timeZone) }
@@ -69,14 +92,17 @@ struct TourVersion: Codable, Equatable {
         documents = shared.map {
             Document(id: $0.id, fingerprint: Self.fingerprint(name: $0.source.name, text: $0.source.text), localId: $0.source.id)
         }
+        self.bookings = bookings.map(Booking.init)
     }
 
-    init(version: String, plannedOn: String?, spokenLanguage: String?, stops: [Stop], documents: [Document]) {
+    init(version: String, plannedOn: String?, spokenLanguage: String?, stops: [Stop], documents: [Document],
+         bookings: [Booking]) {
         self.version = version
         self.plannedOn = plannedOn
         self.spokenLanguage = spokenLanguage
         self.stops = stops
         self.documents = documents
+        self.bookings = bookings
     }
 }
 
