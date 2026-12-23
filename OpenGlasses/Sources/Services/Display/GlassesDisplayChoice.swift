@@ -3,20 +3,21 @@ import Foundation
 
 /// Which display the wearer has, as the glasses page shows it and asks for it.
 ///
-/// `DisplayBackendChoice` says where a frame would be sent, and it always has an answer: Ray-Ban
-/// Display until something else is chosen. Shown as it stands, that told everyone with camera-only
+/// `DisplayBackendChoice` says where a frame would be sent, and it always has an answer: Rokid for a
+/// Rokid SDK wearer, Ray-Ban Display otherwise. Shown as it stands, that told everyone with camera-only
 /// glasses that they had a display. So the page shows this instead: none, until display glasses have
 /// been connected or chosen. Nothing about sending changes: glasses without a display are never sent
 /// a frame (`GlassesDisplayService.deviceSupportsDisplay()`), and display glasses are still
 /// recognised, and offered, the first time they connect.
 enum GlassesDisplayChoice: String, CaseIterable {
-    case none, metaRayBan, evenG2
+    case none, metaRayBan, evenG2, rokidRV101
 
     var displayName: String {
         switch self {
         case .none: return String(localized: "None")
         case .metaRayBan: return DisplayBackendChoice.metaRayBan.displayName
         case .evenG2: return DisplayBackendChoice.evenG2.displayName
+        case .rokidRV101: return DisplayBackendChoice.rokidRV101.displayName
         }
     }
 
@@ -27,12 +28,15 @@ enum GlassesDisplayChoice: String, CaseIterable {
     /// - `displaySeen`: display glasses have been connected to this phone.
     /// - `displayEnabled`: the in-lens display switch is on.
     static func shown(stored: DisplayBackendChoice?, declined: Bool, displaySeen: Bool,
-                      displayEnabled: Bool) -> GlassesDisplayChoice {
+                      displayEnabled: Bool, defaultRokid: Bool = false) -> GlassesDisplayChoice {
         if declined, !displayEnabled { return .none }
         switch stored {
         case .evenG2?: return .evenG2
         case .metaRayBan?: return .metaRayBan
-        case nil: return displaySeen || displayEnabled ? .metaRayBan : .none
+        case .rokidRV101?: return .rokidRV101
+        case nil:
+            if defaultRokid { return .rokidRV101 }
+            return displaySeen || displayEnabled ? .metaRayBan : .none
         }
     }
 }
@@ -41,7 +45,8 @@ extension Config {
     static var glassesDisplayChoice: GlassesDisplayChoice {
         GlassesDisplayChoice.shown(
             stored: UserDefaults.standard.string(forKey: "displayBackend").flatMap(DisplayBackendChoice.init(rawValue:)),
-            declined: displayDeclined, displaySeen: displayGlassesSeen, displayEnabled: glassesDisplayEnabled)
+            declined: displayDeclined, displaySeen: displayGlassesSeen, displayEnabled: glassesDisplayEnabled,
+            defaultRokid: defaultRokidDisplay)
     }
 
     /// The wearer's choice. **None** switches the in-lens display off and goes back to the default
@@ -56,6 +61,7 @@ extension Config {
             displayOfferAnswered = displayGlassesSeen
         case .metaRayBan: displayBackend = .metaRayBan
         case .evenG2: displayBackend = .evenG2
+        case .rokidRV101: displayBackend = .rokidRV101
         }
     }
 }

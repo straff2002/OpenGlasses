@@ -146,7 +146,8 @@ enum GlassesFamilyStatus {
 
     /// The short status the Devices & Privacy row shows beside "Glasses".
     static func rowStatus(family: GlassesFamily, metaPhase: GlassesConnectionPhase, metaPaused: Bool,
-                          heyCyan: HeyCyanLinkReading, audioGlasses: AudioGlassesPresence) -> String {
+                          heyCyan: HeyCyanLinkReading, audioGlasses: AudioGlassesPresence,
+                          rokidStatus: String = String(localized: "Can't connect")) -> String {
         switch family {
         case .meta:
             if metaPaused { return String(localized: "Paused") }
@@ -158,6 +159,8 @@ enum GlassesFamilyStatus {
             }
         case .heyCyan:
             return heyCyanRow(heyCyan).status
+        case .rokid:
+            return rokidStatus
         case .voiceOnly:
             return voiceOnlyRow(audioGlasses).status
         }
@@ -204,6 +207,7 @@ enum GlassesFamilyStatus {
     /// Why HeyCyan glasses are not connected. They never reconnect by themselves, so the first
     /// thing to say is that a press is needed.
     static let notConnectedDetail = String(localized: "These glasses connect only when you press Connect, while the app is open. If they don't, close the HeyCyan app fully: the glasses talk to one app at a time.")
+
 
     static let notThisFamilyDetail = String(localized: "The chosen device doesn't answer the way HeyCyan glasses do. Pair again and pick your glasses from the list.")
 }

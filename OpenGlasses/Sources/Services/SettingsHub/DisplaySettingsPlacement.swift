@@ -29,13 +29,14 @@ enum DisplaySettingsPlacement {
         var displayOfferAnswered = false
         /// The EVEN G2 display backend is chosen: glasses that are nothing but a display.
         var evenBackendChosen = false
+        var rokidBackendChosen = false
         /// An organisation's lockdown leaves Display & HUD open where it is locked by default: it
         /// wants its technicians to reach the display settings.
         var organisationOpensDisplay = false
 
         var hasDisplayGlasses: Bool {
             displayGlassesSeen || displayEnabled || displayOfferAnswered || evenBackendChosen
-                || organisationOpensDisplay
+                || rokidBackendChosen || organisationOpensDisplay
         }
     }
 

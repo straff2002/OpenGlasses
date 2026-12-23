@@ -113,11 +113,13 @@ final class EvenDisplayBackend: GlassesDisplayBackend {
 enum DisplayBackendChoice: String, CaseIterable {
     case metaRayBan
     case evenG2
+    case rokidRV101
 
     var displayName: String {
         switch self {
         case .metaRayBan: return "Ray-Ban Display"
         case .evenG2: return "EVEN G2"
+        case .rokidRV101: return "Rokid RV101"
         }
     }
 }
@@ -125,10 +127,14 @@ enum DisplayBackendChoice: String, CaseIterable {
 
 extension Config {
     #if !AVENKIN_PHONE_ONLY
+    /// A new Rokid wearer has a display even before any Meta device has been seen.
+    /// Preserve every explicit display choice, including mixed camera/HUD setups.
+    static var defaultRokidDisplay: Bool { RokidSession.included && cameraBackend == .rokidRV101 }
+
     static var displayBackend: DisplayBackendChoice {
         get {
             UserDefaults.standard.string(forKey: "displayBackend")
-                .flatMap(DisplayBackendChoice.init(rawValue:)) ?? .metaRayBan
+                .flatMap(DisplayBackendChoice.init(rawValue:)) ?? (defaultRokidDisplay ? .rokidRV101 : .metaRayBan)
         }
         set { UserDefaults.standard.set(newValue.rawValue, forKey: "displayBackend") }
     }

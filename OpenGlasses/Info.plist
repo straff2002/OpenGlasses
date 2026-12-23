@@ -341,6 +341,7 @@
 				<string>openglasses</string>
 				<string>avenkin</string>
 				<string>avenkin-entra</string>
+				<string>$(PRODUCT_BUNDLE_IDENTIFIER:lower).rokid</string>
 			</array>
 		</dict>
 	</array>
@@ -359,6 +360,7 @@
 	<key>LSApplicationQueriesSchemes</key>
 	<array>
 		<string>fb-viewapp</string>
+		<string>rokidai</string>
 		<string>comgooglemaps</string>
 		<string>waze</string>
 		<string>podcasts</string>
@@ -391,7 +393,6 @@
 		<string>lyft</string>
 		<string>weixin</string>
 		<string>alipay</string>
-		<string>alipays</string>
 		<string>baidumap</string>
 		<string>iosamap</string>
 		<string>mqq</string>

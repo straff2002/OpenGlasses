@@ -264,6 +264,34 @@ for label, url_var, sha_var in [
         ],
     })
 
+# Rokid glasses (Plan JU): Rokid's CXR-L iPhone SDK and the two libraries it needs. Fetched, not
+# committed; the pins live in the prepare script. RGCxrClient arrives built; the other two are
+# compiled from the pinned source archives.
+rokid = read("Scripts/rokid/prepare.sh")
+for label, prefix, acquisition in [
+    ("RGCxrClient", "RGCXRCLIENT", "fetched at build time as a built framework; not committed"),
+    ("RGCoreKit", "RGCOREKIT", "source fetched and compiled at build time; not committed"),
+    ("CocoaLumberjack", "COCOALUMBERJACK", "source fetched and compiled at build time; not committed"),
+]:
+    version = one(r'^%s_VERSION="([^"]+)"' % prefix, rokid, "%s_VERSION in Scripts/rokid/prepare.sh" % prefix)[0]
+    url = one(r'^%s_URL="([^"]+)"' % prefix, rokid, "%s_URL in Scripts/rokid/prepare.sh" % prefix)[0]
+    digest = one(r'^%s_SHA256="([0-9a-f]{64})"' % prefix, rokid,
+                 "%s_SHA256 in Scripts/rokid/prepare.sh" % prefix)[0]
+    add({
+        "type": "library",
+        "bom-ref": "vendor/%s" % label.lower(),
+        "name": label,
+        "version": version,
+        "externalReferences": [{"type": "distribution",
+                                "url": url.replace("${%s_VERSION}" % prefix, version)}],
+        "hashes": [{"alg": "SHA-256", "content": digest}],
+        "properties": [
+            {"name": "openglasses:acquisition", "value": acquisition},
+            {"name": "openglasses:source", "value": "Scripts/rokid/prepare.sh"},
+            {"name": "openglasses:scope", "value": "glasses builds for a real iPhone; never the phone-only product"},
+        ],
+    })
+
 # --- Verified build and scan tooling ----------------------------------------------------------
 
 xcodegen = key_values(read("Scripts/xcodegen-pin.env"))

@@ -22,7 +22,11 @@ struct EvenDisplaySettingsView: View {
                 // Every choice in view: behind a menu, the one showing read as the only one.
                 .pickerStyle(.inline)
                 .labelsHidden()
-                .onChange(of: choice) { _, newValue in
+                .onChange(of: choice) { oldValue, newValue in
+                    if oldValue == .rokidRV101 {
+                        if GlassesFamily.chosen == .rokid { Task { try? await RokidSession.shared.clear() } }
+                        else { RokidSession.shared.disconnect() }
+                    }
                     Config.chooseGlassesDisplay(newValue)
                     if newValue == .none { Task { await appState.glassesDisplay.shutdown() } }
                 }
@@ -74,10 +78,16 @@ struct EvenDisplaySettingsView: View {
                     Text("The EVEN protocol support is early: it is based on a community reconstruction and hasn't been validated against hardware yet. The display path stays inert until lenses are paired here.")
                 }
             }
+
+            if choice == .rokidRV101 {
+                RokidGlassesSection(forCamera: GlassesFamily.chosen == .rokid)
+            }
         }
         .navigationTitle("Display Backend")
         .ogFormStyle()
-        .onDisappear { scanner.stopScan() }
+        .onDisappear {
+            scanner.stopScan()
+        }
     }
 
     @ViewBuilder

@@ -123,7 +123,7 @@ class CameraService: ObservableObject, FilteredStillProviding {
     /// Fail a glasses camera start at once when the glasses have refused this build, before the
     /// backend is asked for a session that can only be refused again.
     private func refuseIfSDKRefused() throws {
-        guard let refusal = sdkRefusal.startRefusal else { return }
+        guard !backend.judgesItsOwnLink, let refusal = sdkRefusal.startRefusal else { return }
         PrivacyLog.camera(.glasses, .startRefusedByLatch)
         throw CameraError.incompatible(refusal)
     }
@@ -216,7 +216,7 @@ class CameraService: ObservableObject, FilteredStillProviding {
         let backend = backend ?? GlassesBackendFactory.camera()
         self.backend = backend
         self.phoneSource = phoneCamera ?? PhoneCameraSource()
-        backendEvents = backend.events.sink { [weak self] event in
+        backendEvents = self.backend.events.sink { [weak self] event in
             self?.handle(event)
         }
     }
@@ -273,6 +273,17 @@ class CameraService: ObservableObject, FilteredStillProviding {
     /// "up" so a camera built without a connection owner (tests, previews) is judged by its
     /// backend alone.
     var isGlassesLinkUp: () -> Bool = { true }
+
+    /// Photo entry points must use the installed camera's link, even when no Meta pair
+    /// has ever been registered. Meta can still ask for permission after connecting.
+    var hasPhotoLink: Bool {
+        if backend.judgesItsOwnLink {
+            return backend.capabilities.stillCapture && backend.isReady(configuringIfNeeded: false)
+        }
+        return isGlassesLinkUp()
+    }
+
+    var waitsForMetaLink: Bool { !backend.judgesItsOwnLink }
 
     /// The listed device whose link is connected, from the same owner (wired by `AppState`), handed
     /// to the backend so its session binds to the pair being worn rather than the first listed.

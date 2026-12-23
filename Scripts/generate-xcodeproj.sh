@@ -129,6 +129,45 @@ if [[ "$experimental" == "1" && "$phone_only" == "1" ]]; then
   exit 1
 fi
 
+# Rokid glasses (Plan JU) are part of every glasses build, like the other glasses families. They
+# need Rokid's SDK, which is fetched and built here and never committed (Scripts/rokid/prepare.sh).
+#   unset            include it; if it can't be prepared (no network on a cold run), say so loudly
+#                    and generate without it, so a checkout can always be generated
+#   AVENKIN_ROKID=1  include it or fail: use this for a build that goes to testers
+#   AVENKIN_ROKID=0  leave it out
+# GitHub Actions leaves it out unless asked: its jobs build for the simulator, where Rokid's
+# iPhone-only SDK is not linked. The phone-only store product never has it.
+rokid="${AVENKIN_ROKID:-auto}"
+rokid_left_out=""
+case "$rokid" in
+  0) rokid_left_out="AVENKIN_ROKID=0" ;;
+  1)
+    if [[ "$phone_only" == 1 ]]; then
+      echo "AVENKIN_ROKID=1 needs the glasses build; it can't be combined with OPENGLASSES_PHONE_ONLY=1." >&2
+      exit 1
+    fi
+    ./Scripts/rokid/prepare.sh
+    ;;
+  auto)
+    if [[ "$phone_only" == 1 ]]; then
+      rokid=0
+      rokid_left_out="the phone-only product has no glasses"
+    elif [[ -n "${GITHUB_ACTIONS:-}" ]]; then
+      rokid=0
+      rokid_left_out="simulator-only CI"
+    elif ./Scripts/rokid/prepare.sh; then
+      rokid=1
+    else
+      rokid=0
+      rokid_left_out="Scripts/rokid/prepare.sh failed, see above"
+    fi
+    ;;
+  *)
+    echo "AVENKIN_ROKID must be 0 or 1" >&2
+    exit 1
+    ;;
+esac
+
 # The office transport (the embedded sync engine) is part of every build, so that a phone which
 # joins an Avenkin office has what it needs; it stays idle until one does. OPENGLASSES_OFFICE_TRANSPORT=0
 # leaves it out, for a checkout that can't or needn't build the Go framework.
@@ -152,6 +191,9 @@ spec_file=.xcodegen-spec.yml
   echo "  - project.base.yml"
   if [[ "$phone_only" != "1" ]]; then
     echo "  - project.glasses-sdk.yml"
+    if [[ "$rokid" == 1 ]]; then
+      echo "  - project.rokid.yml"
+    fi
   fi
   if [[ "${OPENGLASSES_SKIP_WATCH:-}" != "1" ]]; then
     echo "  - project.watch.yml"
@@ -188,6 +230,14 @@ if [[ "${OPENGLASSES_SKIP_WATCH:-}" != "1" ]] && [[ -f xcshareddata/xcschemes/Op
 fi
 
 echo "Generated OpenGlasses.xcodeproj"
+if [[ "$rokid" == 1 ]]; then
+  echo "Rokid glasses can be connected in this build (Rokid's SDK is included)." >&2
+elif [[ "$phone_only" != "1" ]]; then
+  echo "" >&2
+  echo "  ROKID GLASSES LEFT OUT of this build ($rokid_left_out)." >&2
+  echo "  Rokid can still be chosen, and says it can't be connected. AVENKIN_ROKID=1 makes this a failure." >&2
+  echo "" >&2
+fi
 if [[ "$experimental" == "1" ]]; then
   echo "Our own experimental features are in this build (AVENKIN_EXPERIMENTAL=0 leaves them out)." >&2
 else

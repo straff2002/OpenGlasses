@@ -26,7 +26,7 @@ final class DisplaySettingsPlacementTests: XCTestCase {
     /// Each piece of evidence alone, then none.
     private var eachPieceOfEvidence: [Placement.Evidence] {
         [.init(displayGlassesSeen: true), .init(displayEnabled: true), .init(displayOfferAnswered: true),
-         .init(evenBackendChosen: true), .init(organisationOpensDisplay: true)]
+         .init(evenBackendChosen: true), .init(rokidBackendChosen: true), .init(organisationOpensDisplay: true)]
     }
 
     // MARK: - Who sees it

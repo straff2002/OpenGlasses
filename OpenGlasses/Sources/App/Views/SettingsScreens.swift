@@ -1057,6 +1057,7 @@ struct ConnectionsSections: View {
 /// get the glasses working) and the routing disclosure (a description, not a setting): those two
 /// rows stay open and the rest are not shown to the technician (Plan HA C2, C4).
 struct GlassesPrivacySettingsScreen: View {
+    @ObservedObject private var rokid = RokidSession.shared
     @ObservedObject var appState: AppState
     /// Plan KH P2: the other categories the hub's row shows on this page, in order. This screen
     /// keeps the page because its saved state and `onDisappear` belong to the Form, not a section.
@@ -1095,7 +1096,8 @@ struct GlassesPrivacySettingsScreen: View {
                                              audioGlasses: .resolve(
                                                 ports: bluetoothAudio.ports,
                                                 chosenName: Config.chosenGlassesPortName,
-                                                metaLinkConnected: appState.glassesPhase.isConnected))
+                                                metaLinkConnected: appState.glassesPhase.isConnected),
+                                             rokidStatus: rokid.status.label)
     }
 
     var body: some View {

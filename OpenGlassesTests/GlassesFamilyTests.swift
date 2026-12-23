@@ -40,6 +40,17 @@ final class GlassesFamilyTests: XCTestCase {
                        .degraded(String(localized: "Captures from these glasses take several seconds — they're fetched from the glasses rather than streamed.")))
     }
 
+    func testRokidUsesOnlyItsOwnCompanionWhenIncluded() {
+        let rokid = GlassesFamily.rokid.descriptor
+        XCTAssertEqual(rokid.connection, RokidSession.included ? .throughHiRokid : .notAvailableYet)
+        XCTAssertEqual(rokid.setupSteps, [])
+        XCTAssertEqual(rokid.lens, .allModels)
+        XCTAssertFalse(rokid.usesMetaSDK)
+        XCTAssertFalse(rokid.reconnectsByItself)
+        XCTAssertFalse(rokid.testedByUs)
+        XCTAssertFalse(rokid.streamsLiveVideo)
+    }
+
     /// Plan MF P0: a Bluetooth headset and nothing more, so nothing is claimed that needs a camera or
     /// a lens, and iOS does the connecting.
     func testVoiceOnlyHasNoCameraNoLensAndNothingToConnect() {
@@ -82,6 +93,23 @@ final class GlassesFamilyTests: XCTestCase {
     @MainActor
     func testTheTableMatchesTheHeyCyanBackend() {
         XCTAssertEqual(GlassesFamily.heyCyan.descriptor.capabilities, HeyCyanCameraBackend.declaredCapabilities)
+    }
+
+    @MainActor
+    func testTheTableMatchesTheRokidBackend() {
+        XCTAssertEqual(GlassesFamily.rokid.descriptor.capabilities,
+                       RokidCameraBackend().capabilities)
+    }
+
+    /// A family the app cannot connect says only that, not what the glasses could do.
+    func testRokidConnectionInstructionsMatchBuild() {
+        if RokidSession.included {
+            XCTAssertTrue(GlassesFamily.rokid.choiceSubtitle.contains("Hi Rokid"))
+            return
+        }
+        XCTAssertEqual(GlassesFamily.rokid.descriptor.abilityLines, [GlassesFamilyDescriptor.notAvailableYetLine])
+        XCTAssertTrue(GlassesFamily.rokid.choiceSubtitle.contains("can't be connected from this app"))
+        XCTAssertFalse(GlassesFamilyDescriptor.notAvailableYetLine.lowercased().contains("beta"))
     }
 
     /// Every family is offered plainly (owner decision 2026-12-20): no label on one of them.
@@ -132,6 +160,8 @@ final class GlassesFamilyTests: XCTestCase {
             (.meta, false, false),
             (.heyCyan, true, false),
             (.heyCyan, false, false),
+            (.rokid, true, false),
+            (.rokid, false, false),
             (.voiceOnly, true, false),
             (.voiceOnly, false, false),
         ]
@@ -308,6 +338,9 @@ final class GlassesFamilyStatusTests: XCTestCase {
             XCTAssertEqual(GlassesFamilyStatus.rowStatus(family: .heyCyan, metaPhase: phase, metaPaused: false,
                                                          heyCyan: .nothingChosen,
                                                          audioGlasses: .none), "Not set up")
+            XCTAssertEqual(GlassesFamilyStatus.rowStatus(family: .rokid, metaPhase: phase, metaPaused: false,
+                                                         heyCyan: reading(.ready, .open), audioGlasses: .none,
+                                                         rokidStatus: "Connected"), "Connected")
         }
     }
 
@@ -339,6 +372,12 @@ final class GlassesFamilyStatusTests: XCTestCase {
                                                          glassesSupported: true, heyCyan: .nothingChosen,
                                                          audioGlasses: .none, metaRegisteredBefore: true),
                      "no pair chosen: the card says nothing about glasses, even with Meta's linked")
+        for phase in phases {
+            XCTAssertNil(SessionCardGlassesPill.presentation(family: .rokid, link: phase, stoodDown: false,
+                                                             glassesSupported: true, heyCyan: reading(.ready, .open),
+                                                             audioGlasses: .none, metaRegisteredBefore: true),
+                         "The Rokid card must ignore the Meta link")
+        }
     }
 
     private func card(_ family: GlassesFamily, _ link: GlassesConnectionPhase, _ audio: AudioGlassesPresence,
