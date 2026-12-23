@@ -24,6 +24,8 @@ extension AppState {
             Config.interpreterGateInputs(pair: pair, usesGeminiLive: true)) {
             return refusal.spokenReason
         }
+        // It starts after the reply, so all that is known here is that it was asked for.
+        ActivityToolReporting.title("Asked for the interpreter")
         Task { @MainActor [weak self] in await self?.runInterpreter(pair) }
         return "Starting the interpreter between \(TranslationPromptBuilder.languageName(pair.wearer)) and "
             + "\(TranslationPromptBuilder.languageName(pair.other)). Hold the phone between you. "

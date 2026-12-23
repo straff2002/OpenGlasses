@@ -33,6 +33,7 @@ final class DocumentScanTool: NativeTool, @unchecked Sendable {
     }
 
     func execute(args: [String: Any]) async throws -> String {
+        ActivityToolReporting.title("Didn't scan a document")
         let enhance = (args["enhance"] as? Bool) ?? true
         let autoTranslate = (args["translate"] as? Bool) ?? true
 
@@ -62,6 +63,7 @@ final class DocumentScanTool: NativeTool, @unchecked Sendable {
         if extractedText.isEmpty {
             return "No text detected in the image. Try holding the document closer or in better lighting."
         }
+        ActivityToolReporting.title("Scanned a document for you")
 
         let charCount = extractedText.count
         let lineCount = extractedText.components(separatedBy: "\n").count

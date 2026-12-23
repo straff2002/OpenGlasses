@@ -433,7 +433,9 @@ class AgentDocumentStore: ObservableObject {
         return defaultContent
     }
 
-    func save(_ type: DocumentType, content: String) {
+    /// False when the words are only in memory: the file couldn't be written.
+    @discardableResult
+    func save(_ type: DocumentType, content: String) -> Bool {
         let url = path(for: type)
         // If the last load couldn't read this file, its on-disk content may still be the user's
         // real document — move it aside (rename needs no read access) before writing.
@@ -455,13 +457,15 @@ class AgentDocumentStore: ObservableObject {
                 case .skills: skills = content
                 case .memory: memory = content
                 }
-                return
+                return false
             }
             unreadable.remove(type)
         }
+        var written = true
         do {
             try content.write(to: url, atomically: true, encoding: .utf8)
         } catch {
+            written = false
             PrivacyLog.store(.agentDocuments, .saveFailed, slot: PrivacyToken(type.rawValue),
                              error: SafeErrorSummary(error))
         }
@@ -472,6 +476,7 @@ class AgentDocumentStore: ObservableObject {
         }
         PrivacyLog.store(.agentDocuments, .saved, slot: PrivacyToken(type.rawValue),
                          characters: content.count)
+        return written
     }
 
     func content(for type: DocumentType) -> String {

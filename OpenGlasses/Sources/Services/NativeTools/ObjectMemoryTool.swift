@@ -22,6 +22,7 @@ struct ObjectMemoryTool: NativeTool {
     }
 
     func execute(args: [String: Any]) async throws -> String {
+        ActivityToolReporting.title("Didn't change where you put something")
         let action = (args["action"] as? String ?? "list").lowercased()
         let objectName = (args["object"] as? String)?.lowercased().trimmingCharacters(in: .whitespacesAndNewlines)
 
@@ -42,9 +43,11 @@ struct ObjectMemoryTool: NativeTool {
                 savedAt: Date()
             )
             ObjectMemoryStore.shared.save(entry)
+            ActivityToolReporting.title("Remembered where you put something")
             return "Got it — I'll remember your \(name) is at \(locationDesc)."
 
         case "find", "where", "locate":
+            ActivityToolReporting.noRow()
             guard let name = objectName, !name.isEmpty else {
                 return "What are you looking for?"
             }
@@ -72,6 +75,7 @@ struct ObjectMemoryTool: NativeTool {
             return response
 
         case "list":
+            ActivityToolReporting.noRow()
             let entries = ObjectMemoryStore.shared.all()
             if entries.isEmpty {
                 return "I'm not remembering any objects right now. Say something like: remember my keys are on the hall table."
@@ -84,6 +88,7 @@ struct ObjectMemoryTool: NativeTool {
                 return "Which object should I forget?"
             }
             if ObjectMemoryStore.shared.delete(name) {
+                ActivityToolReporting.title("Forgot where something was")
                 return "Forgotten. I no longer remember where your \(name) is."
             }
             return "I wasn't remembering your \(name) anyway."

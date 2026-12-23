@@ -79,6 +79,8 @@ struct PlaybookTool: NativeTool {
     ]
 
     func execute(args: [String: Any]) async throws -> String {
+        // `PlaybookStore` titles the call where it makes the change.
+        ActivityToolReporting.title("Didn't change a playbook")
         guard let store = playbookStore else {
             return "Playbook system not initialized."
         }
@@ -89,6 +91,7 @@ struct PlaybookTool: NativeTool {
 
         switch action {
         case "list":
+            ActivityToolReporting.noRow()
             let playbooks = await MainActor.run { store.playbooks }
             if playbooks.isEmpty {
                 return "No playbooks available. Create one with action 'create'."
@@ -119,6 +122,7 @@ struct PlaybookTool: NativeTool {
             }
 
         case "status":
+            ActivityToolReporting.noRow()
             return await MainActor.run { store.currentStatus() }
 
         case "next":
@@ -155,6 +159,7 @@ struct PlaybookTool: NativeTool {
             let playbook = Playbook(name: name, steps: steps, referenceText: referenceText)
 
             await MainActor.run { store.add(playbook) }
+            ActivityToolReporting.title("Made a new playbook")
             return "Created playbook '\(name)' with \(steps.count) steps."
 
         // MARK: - Adaptive Replanning Actions

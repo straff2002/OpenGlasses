@@ -64,19 +64,31 @@ struct BuildAddOnTool: NativeTool, ConditionallyOfferedTool {
 
     @MainActor
     private func perform(_ args: [String: Any]) -> String {
+        ActivityToolReporting.title("Didn't start building an add-on")
         let action = (args["action"] as? String)?.lowercased() ?? "status"
         guard let service = service() else {
             return String(localized: "Building add-ons isn't available right now.")
         }
-        if action == "status" { return service.status() }
-        if action == "cancel" { return service.cancel() }
+        if action == "status" {
+            ActivityToolReporting.noRow()
+            return service.status()
+        }
+        if action == "cancel" {
+            let building = service.session.map { !$0.phase.isTerminal } ?? false
+            ActivityToolReporting.title(building ? "Stopped building an add-on" : "Didn't stop building an add-on")
+            return service.cancel()
+        }
         if let reason = availability() { return AddOnAuthoringAvailability.message(reason) }
         let goal = (args["goal"] as? String) ?? ""
         switch action {
         case "start":
-            return service.start(goal: goal).text
+            let outcome = service.start(goal: goal)
+            if case .started = outcome { ActivityToolReporting.title("Started building an add-on for you") }
+            return outcome.text
         case "improve":
-            return service.improve(addOnNamed: (args["addon"] as? String) ?? "", goal: goal).text
+            let outcome = service.improve(addOnNamed: (args["addon"] as? String) ?? "", goal: goal)
+            if case .started = outcome { ActivityToolReporting.title("Started improving an add-on for you") }
+            return outcome.text
         default:
             // Read only by the model, and the four words are the tool's literal action values:
             // kept in English, not localized.

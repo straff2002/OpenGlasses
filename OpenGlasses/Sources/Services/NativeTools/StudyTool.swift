@@ -34,6 +34,8 @@ struct StudyTool: NativeTool {
     }
 
     func execute(args: [String: Any]) async throws -> String {
+        // `StudyService` titles the call where a session moves on.
+        ActivityToolReporting.title("Didn't change your study session")
         let service = StudyService.shared
         let deckArg = (args["deck"] as? String)?.trimmingCharacters(in: .whitespacesAndNewlines)
         let value = (args["value"] as? String)?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
@@ -52,15 +54,18 @@ struct StudyTool: NativeTool {
                 } else {
                     return "Tell me what to study — scan a page, give a document name ('deck'), or some 'text'."
                 }
+                ActivityToolReporting.title("Made a study deck for you")
                 return "Made deck “\(deck.summary.title)”: \(deck.flashcards.count) flashcards, \(deck.quiz.count) quiz questions. Say \"quiz me\" or \"review\"."
             } catch {
                 return error.localizedDescription
             }
 
         case "scan":
+            ActivityToolReporting.title("Didn't scan a page to study")
             return await service.scanPage()
 
         case "list":
+            ActivityToolReporting.noRow()
             let decks = service.store.decks
             guard !decks.isEmpty else { return "No study decks yet. Say \"make flashcards from <document>\"." }
             return "Your decks:\n" + decks.prefix(10).map { "• \($0.summary.title) — \($0.flashcards.count) cards, \($0.quiz.count) quiz" }.joined(separator: "\n")
@@ -84,6 +89,9 @@ struct StudyTool: NativeTool {
             return service.gradeCard(correct: Self.isPositive(value))
 
         case "stop":
+            if service.quizSession != nil || service.reviewSession != nil {
+                ActivityToolReporting.title("Stopped studying")
+            }
             service.stop()
             return "Study session stopped."
 

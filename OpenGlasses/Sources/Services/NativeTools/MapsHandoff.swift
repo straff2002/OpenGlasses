@@ -149,4 +149,10 @@ enum MapsLauncher {
         if let car = CarPlaySceneDelegate.current, car.openOnCarScreen(handoff.url) { return }
         UIApplication.shared.open(handoff.url, options: [:], completionHandler: nil)
     }
+
+    /// As `open`, and says whether the route really opened.
+    static func openReporting(_ handoff: MapsHandoff) async -> Bool {
+        if let car = CarPlaySceneDelegate.current, car.openOnCarScreen(handoff.url) { return true }
+        return await UIApplication.shared.open(handoff.url)
+    }
 }

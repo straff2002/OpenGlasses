@@ -74,6 +74,7 @@ struct GolfModeTool: NativeTool {
     // MARK: - Execute
 
     func execute(args: [String: Any]) async throws -> String {
+        ActivityToolReporting.title("Didn't change your golf round")
         let action = args["action"] as? String ?? ""
 
         switch action {
@@ -84,6 +85,7 @@ struct GolfModeTool: NativeTool {
         case "track_shot":
             return await trackShot(club: args["club"] as? String)
         case "club_recommendation":
+            ActivityToolReporting.noRow()
             return clubRecommendation(
                 distanceYards: args["distance_yards"] as? Int,
                 lie: args["lie"] as? String,
@@ -97,8 +99,10 @@ struct GolfModeTool: NativeTool {
                 par: args["par"] as? Int
             )
         case "round_summary":
+            ActivityToolReporting.noRow()
             return roundSummary()
         case "strategy":
+            ActivityToolReporting.noRow()
             return strategyAdvice(
                 distanceYards: args["distance_yards"] as? Int,
                 lie: args["lie"] as? String,
@@ -117,6 +121,7 @@ struct GolfModeTool: NativeTool {
         }
         Self.activeRound = GolfRound(startDate: Date(), holes: [], shotLog: [])
         Self.lastShotLocation = nil
+        ActivityToolReporting.title("Started a golf round")
         return "Golf round started! I'll track your shots and scores. Say 'track shot' after each swing, and 'log score' at the end of each hole."
     }
 
@@ -127,6 +132,7 @@ struct GolfModeTool: NativeTool {
         let summary = buildSummary(round)
         Self.activeRound = nil
         Self.lastShotLocation = nil
+        ActivityToolReporting.title("Finished a golf round")
         return "Round complete!\n\n\(summary)"
     }
 
@@ -135,6 +141,7 @@ struct GolfModeTool: NativeTool {
             return "No active round. Start one with action='start_round'."
         }
 
+        ActivityToolReporting.title("Didn't mark a golf shot")
         let currentLocation = await locationService.awaitFix(timeout: 2.0)
         if let currentLocation, let refusal = LocationFreshness.refusalForHere(currentLocation) {
             return "I couldn't mark that shot. \(refusal)"
@@ -162,6 +169,7 @@ struct GolfModeTool: NativeTool {
         }
 
         Self.lastShotLocation = currentLocation
+        if currentLocation != nil { ActivityToolReporting.title("Marked a golf shot") }
         return result
     }
 
@@ -232,6 +240,7 @@ struct GolfModeTool: NativeTool {
         let holeScore = HoleScore(number: holeNum, par: holePar, strokes: score)
         Self.activeRound?.holes.append(holeScore)
         Self.lastShotLocation = nil  // Reset for new hole
+        ActivityToolReporting.title("Logged a golf score")
 
         let diff = score - holePar
         let scoreName: String

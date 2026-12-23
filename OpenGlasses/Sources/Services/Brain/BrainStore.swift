@@ -194,6 +194,20 @@ final class BrainStore: ObservableObject {
         return names
     }
 
+    /// Whether anything is kept under this name, so there is something for `forget` to remove.
+    func knows(entityName: String) -> Bool {
+        let norm = escapedSQL(entityName.lowercased())
+        let sql = """
+        SELECT EXISTS(SELECT 1 FROM entities WHERE normalized = '\(norm)')
+            OR EXISTS(SELECT 1 FROM encounters WHERE lower(person) = '\(norm)')
+            OR EXISTS(SELECT 1 FROM needs WHERE lower(person) = '\(norm)')
+        """
+        var stmt: OpaquePointer?
+        guard sqlite3_prepare_v2(db, sql, -1, &stmt, nil) == SQLITE_OK else { return false }
+        defer { sqlite3_finalize(stmt) }
+        return sqlite3_step(stmt) == SQLITE_ROW && sqlite3_column_int(stmt, 0) != 0
+    }
+
     /// Remove an entity (by name, any kind) plus all its edges, encounters, and needs.
     func forget(entityName: String) {
         let norm = escapedSQL(entityName.lowercased())

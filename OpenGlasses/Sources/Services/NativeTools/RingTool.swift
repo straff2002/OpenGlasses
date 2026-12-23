@@ -107,6 +107,7 @@ final class RingTool: NativeTool, ConditionallyOfferedTool {
     // MARK: - Execute
 
     func execute(args: [String: Any]) async throws -> String {
+        ActivityToolReporting.title("Didn't use your ring")
         guard enabled() else { return Self.notPaired }
         guard let action = (args["action"] as? String).flatMap(Action.init(rawValue:)) else {
             return "Unknown action. Use one of: \(Action.allCases.map(\.rawValue).joined(separator: ", "))."
@@ -115,6 +116,7 @@ final class RingTool: NativeTool, ConditionallyOfferedTool {
 
         switch action {
         case .battery:
+            ActivityToolReporting.noRow()
             guard let battery = ring.battery else {
                 return ring.isConnected ? "The ring hasn't reported its battery yet." : Self.notConnected
             }
@@ -123,28 +125,38 @@ final class RingTool: NativeTool, ConditionallyOfferedTool {
                 : "The ring isn't connected; its battery was at \(battery) percent when it was last seen."
 
         case .lastSync:
+            ActivityToolReporting.noRow()
             guard let last = ring.lastSync else { return "The ring hasn't synced to Apple Health yet." }
             return "The ring last synced to Apple Health \(Self.relative(last, now: clock(), locale: locale))."
 
         case .sync:
+            ActivityToolReporting.title("Didn't sync your ring")
             guard ring.isConnected else { return Self.notConnected }
             ring.syncNow()
+            // The ring sends its readings later, so this only asks for them.
+            ActivityToolReporting.title("Asked your ring to sync")
             return "Syncing the ring now. Its readings reach Apple Health within a minute or so."
 
         case .find:
+            ActivityToolReporting.title("Didn't light up your ring")
             guard ring.isConnected else { return Self.notConnected }
-            return await ring.findRing()
+            let answered = await ring.findRing()
+            if answered { ActivityToolReporting.title("Lit up your ring") }
+            return answered
                 ? "The ring is lit up for a few seconds."
                 : "The ring didn't answer. It may be out of range."
 
         case .heartRate:
+            ActivityToolReporting.title("Didn't measure your heart rate")
             guard ring.isConnected else { return Self.notConnected }
             if let live = ring.freshHeartRate {
+                ActivityToolReporting.title("Read your heart rate from your ring")
                 return await deliver(Self.heartRateSentence(live))
             }
             return await deliver(measurement: await measured(.spotHeartRate, on: ring))
 
         case .oxygen:
+            ActivityToolReporting.title("Didn't measure your blood oxygen")
             guard ring.isConnected else { return Self.notConnected }
             // The run starts first, so the instruction does not add to the wait.
             let run = Task { @MainActor in await self.measured(.oxygen, on: ring) }
@@ -186,8 +198,12 @@ final class RingTool: NativeTool, ConditionallyOfferedTool {
 
     private func deliver(measurement outcome: RingService.MeasurementOutcome) async -> String {
         switch outcome {
-        case .heartRate(let bpm): return await deliver(Self.heartRateSentence(bpm))
-        case .oxygen(let percent): return await deliver(Self.oxygenSentence(percent))
+        case .heartRate(let bpm):
+            ActivityToolReporting.title("Measured your heart rate with your ring")
+            return await deliver(Self.heartRateSentence(bpm))
+        case .oxygen(let percent):
+            ActivityToolReporting.title("Measured your blood oxygen with your ring")
+            return await deliver(Self.oxygenSentence(percent))
         case .noReading: return "The ring finished without a reading. Keep the ring snug and the hand still, then try again."
         case .notPaired: return Self.notPaired
         case .notConnected: return Self.notConnected

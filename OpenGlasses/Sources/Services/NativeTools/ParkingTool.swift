@@ -95,6 +95,7 @@ final class ParkingTool: NativeTool {
     }
 
     func execute(args: [String: Any]) async throws -> String {
+        ActivityToolReporting.title("Didn't change where you parked")
         let details = (args["details"] as? String)?.trimmingCharacters(in: .whitespacesAndNewlines)
         let defaultAction = (details?.isEmpty == false) ? "save" : "where"
         let action = (args["action"] as? String ?? defaultAction).lowercased()
@@ -111,8 +112,10 @@ final class ParkingTool: NativeTool {
         case "clear", "forget", "delete", "found":
             return clear()
         case "history", "list":
+            ActivityToolReporting.noRow()
             return history()
         default:
+            ActivityToolReporting.noRow()
             return await recall()
         }
     }
@@ -128,6 +131,7 @@ final class ParkingTool: NativeTool {
                                savedAt: now, capture: .voice)
         spot.merge(fields)
         let saved = seams.store().saveManual(spot, now: now)
+        ActivityToolReporting.title("Saved where you parked")
         feedGraph(saved)
         return saveReply(saved, hadFix: location != nil, photoNote: nil)
     }
@@ -144,6 +148,7 @@ final class ParkingTool: NativeTool {
             spot.capture = .voice
             spot.merge(spoken)
             let saved = seams.store().saveManual(spot, now: now)
+            ActivityToolReporting.title("Saved where you parked")
             return saveReply(saved, hadFix: location != nil,
                              photoNote: "The camera isn't available, so there's no photo — you can add one from the Parking card on the phone.")
         }
@@ -153,6 +158,7 @@ final class ParkingTool: NativeTool {
             spot.merge(reading.fields)
             spot.merge(spoken)   // what the wearer said beats what the sign seemed to say
             let saved = seams.store().saveManual(spot, photo: jpeg, now: now)
+            ActivityToolReporting.title("Saved a photo of your parking spot")
             feedGraph(saved)
             if reading.isEmpty, spoken.isEmpty {
                 return saveReply(saved, hadFix: location != nil,
@@ -169,6 +175,7 @@ final class ParkingTool: NativeTool {
             spot.capture = .voice
             spot.merge(spoken)
             let saved = seams.store().saveManual(spot, now: now)
+            ActivityToolReporting.title("Saved where you parked")
             let why = reason == .filterUnavailable || reason == .filterNotWired
                 ? "Face blur is on and couldn't run just now, so I saved the spot without the photo."
                 : "I couldn't get a picture of the sign, so I saved the spot without it."
@@ -177,6 +184,7 @@ final class ParkingTool: NativeTool {
             spot.capture = .voice
             spot.merge(spoken)
             let saved = seams.store().saveManual(spot, now: now)
+            ActivityToolReporting.title("Saved where you parked")
             return saveReply(saved, hadFix: location != nil,
                              photoNote: "The picture couldn't be kept, so I saved the spot without it.")
         }
@@ -187,6 +195,7 @@ final class ParkingTool: NativeTool {
         guard let spot = seams.store().updateActive(fields) else {
             return "I don't have a parking spot saved to correct. Say where you parked and I'll save it."
         }
+        ActivityToolReporting.title("Corrected where you parked")
         let details = ParkingRecallPhraser.detailPhrase(spot) ?? "your spot"
         return "Updated — \(details)."
     }
@@ -218,6 +227,7 @@ final class ParkingTool: NativeTool {
     }
 
     private func directions() async -> String {
+        ActivityToolReporting.title("Didn't start directions back to your car")
         guard let spot = seams.store().active else {
             return "I don't have a parking spot saved, so I can't take you back to it."
         }
@@ -229,7 +239,9 @@ final class ParkingTool: NativeTool {
             return "Walking directions aren't available right now."
         }
         do {
-            return try await startDirections(coordinate, "your car")
+            let line = try await startDirections(coordinate, "your car")
+            ActivityToolReporting.title("Started directions back to your car")
+            return line
         } catch {
             return error.localizedDescription
         }
@@ -239,6 +251,7 @@ final class ParkingTool: NativeTool {
         let store = seams.store()
         guard store.active != nil else { return "There's no parking spot saved." }
         store.clear()
+        ActivityToolReporting.title("Cleared your parking spot")
         return "Okay, I've forgotten where you parked."
     }
 

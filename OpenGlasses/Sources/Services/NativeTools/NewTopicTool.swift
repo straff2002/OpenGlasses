@@ -58,6 +58,7 @@ final class NewTopicTool: NativeTool {
     /// selected backends have actually crossed the reset boundary. The model's own wording for
     /// this turn belongs to the retired context and is suppressed by the generation gate.
     func execute(args: [String: Any]) async throws -> String {
+        ActivityToolReporting.title("Didn't start a new topic")
         // Refused before the notification is posted, so a misfire costs nothing: no speech is cut,
         // no backend is retired, no thread is opened. See `NewTopicRequestGate`.
         if let utterance = currentUtterance()?.trimmingCharacters(in: .whitespacesAndNewlines),
@@ -67,6 +68,8 @@ final class NewTopicTool: NativeTool {
             return NewTopicRequestGate.refusal
         }
         NotificationCenter.default.post(name: .ogNewTopicRequested, object: nil)
+        // The app starts it later, once the context is really cleared.
+        ActivityToolReporting.title("Asked for a new topic")
         return "Conversation reset requested. The app confirms it out loud once the context is "
             + "actually cleared — say nothing further."
     }

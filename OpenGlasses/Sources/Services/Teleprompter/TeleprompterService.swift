@@ -251,6 +251,7 @@ final class TeleprompterService: ObservableObject {
         }
         scanBuffer += (scanBuffer.isEmpty ? "" : "\n\n") + text
         scanPages += 1
+        ActivityToolReporting.title("Scanned a page for the teleprompter")
         return "Captured page \(scanPages) (\(text.count) characters). Scan another page, or start the teleprompter."
     }
 

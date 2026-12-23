@@ -5,6 +5,20 @@ import Foundation
 /// itself lives on AppState (`FramePin`); this tool is a thin voice adapter over it.
 struct PinFrameTool: NativeTool {
     let name = "pin_frame"
+
+    /// What the tool does with the pinned picture. A seam for tests.
+    struct Controls {
+        var pinnedAt: () -> Date?
+        var pin: () -> Bool
+        var release: () -> Void
+    }
+
+    var controls: @MainActor () -> Controls? = {
+        guard let appState = AppStateProvider.shared else { return nil }
+        return Controls(pinnedAt: { appState.framePin.pinnedAt },
+                        pin: { appState.pinCurrentFrame() },
+                        release: { appState.releaseFramePin(trigger: .explicitUnpin) })
+    }
     let description = """
         Pin the current camera frame so 'this' keeps meaning the same thing while the user \
         looks around: while pinned you receive the pinned frame instead of live video, so keep \
@@ -24,7 +38,8 @@ struct PinFrameTool: NativeTool {
     ]
 
     func execute(args: [String: Any]) async throws -> String {
-        guard let appState = AppStateProvider.shared else {
+        ActivityToolReporting.title("Didn't pin a picture")
+        guard let controls = controls() else {
             return "Frame pinning isn't available right now."
         }
         guard Config.framePinEnabled else {
@@ -34,18 +49,23 @@ struct PinFrameTool: NativeTool {
         let action = (args["action"] as? String ?? "status").lowercased()
         switch action {
         case "pin":
-            if appState.framePin.isPinned {
+            if controls.pinnedAt() != nil {
                 return "A frame is already pinned. Say unpin first to pin a new one."
             }
-            return appState.pinCurrentFrame()
+            let pinned = controls.pin()
+            if pinned { ActivityToolReporting.title("Pinned a picture from the camera") }
+            return pinned
                 ? "Pinned the current frame. I'll keep looking at this scene until you unpin."
                 : "No camera frame available to pin — is the camera streaming?"
         case "unpin", "release":
-            guard appState.framePin.isPinned else { return "Nothing is pinned." }
-            appState.releaseFramePin(trigger: .explicitUnpin)
+            ActivityToolReporting.title("Didn't let go of a pinned picture")
+            guard controls.pinnedAt() != nil else { return "Nothing is pinned." }
+            controls.release()
+            ActivityToolReporting.title("Let go of the pinned picture")
             return "Unpinned — back to live view."
         default:
-            if let pinnedAt = appState.framePin.pinnedAt {
+            ActivityToolReporting.noRow()
+            if let pinnedAt = controls.pinnedAt() {
                 let seconds = Int(Date().timeIntervalSince(pinnedAt))
                 return "A frame is pinned (\(seconds)s ago). Say unpin to release it."
             }

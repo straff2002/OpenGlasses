@@ -36,6 +36,7 @@ final class SaveLocationTool: NativeTool, @unchecked Sendable {
     }
 
     func execute(args: [String: Any]) async throws -> String {
+        ActivityToolReporting.title("Didn't save a place")
         guard let label = args["label"] as? String, !label.isEmpty else {
             return "No label provided. Tell me what to call this spot, like 'hotel' or 'meeting point'."
         }
@@ -62,6 +63,7 @@ final class SaveLocationTool: NativeTool, @unchecked Sendable {
             locations = Array(locations.suffix(Self.maxLocations))
         }
         saveLocations(locations)
+        ActivityToolReporting.title("Saved a place for you")
         // Plan LA: the place is saved.
         ActionCompletionReport.record(.done(summary: "Saved \(label)"))
 

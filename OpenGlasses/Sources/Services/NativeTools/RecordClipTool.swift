@@ -77,19 +77,24 @@ struct RecordClipTool: NativeTool {
     }
 
     func execute(args: [String: Any]) async throws -> String {
+        ActivityToolReporting.title("Didn't record a clip")
         guard Config.fieldAssistActive else {
             return "Field Assist is disabled. Enable it in Settings → Field Assist."
         }
         switch (args["action"] as? String)?.lowercased() ?? "start" {
         case "stop":
+            ActivityToolReporting.title("Didn't stop a clip")
             guard seams.isRecording() else { return "No clip is being recorded." }
             guard let finished = await seams.stop() else {
+                ActivityToolReporting.title("Stopped a clip, but it wasn't saved")
                 return "The clip stopped, but nothing could be saved — no video was written."
             }
+            ActivityToolReporting.title("Recorded a clip for you")
             return finished.spoken + " It stays with the job until you choose what goes to the "
                 + "customer when the job is closed."
 
         case "status":
+            ActivityToolReporting.noRow()
             guard seams.isRecording() else { return "No clip is being recorded." }
             let elapsed = Int(seams.elapsed().rounded())
             return "Recording a clip — \(elapsed) second\(elapsed == 1 ? "" : "s") so far."
@@ -102,6 +107,7 @@ struct RecordClipTool: NativeTool {
             case .failure(let refusal):
                 return refusal.spoken
             case .success(let cap):
+                ActivityToolReporting.title("Started recording a clip")
                 let whole = Int(cap.rounded())
                 var line = "Recording — up to \(whole) second\(whole == 1 ? "" : "s"). "
                     + "Say stop the clip when you've got it, or it stops itself at the limit."
