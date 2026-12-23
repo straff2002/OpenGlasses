@@ -534,8 +534,8 @@ struct HeyCyanTryListView: View {
 
 /// Onboarding's "Which glasses do you have?" (Plan OC P1), shown once the wearer taps Add smart
 /// glasses. Meta keeps the existing camera and Meta AI rows (drawn by the onboarding page); HeyCyan
-/// offers the pairing flow; voice-only glasses are paired in iOS, so it says where; "not sure yet"
-/// records nothing.
+/// offers the pairing flow; Rokid explains companion authorisation; voice-only glasses are paired in iOS,
+/// so it says where; "not sure yet" records nothing.
 struct OnboardingGlassesFamilyRows: View {
     enum Answer: Hashable {
         case family(GlassesFamily)
@@ -578,6 +578,9 @@ struct OnboardingGlassesFamilyRows: View {
                         }
                 }
             }
+        }
+        if case .family(.rokid)? = answer {
+            RokidConnectionRows(forCamera: true)
         }
         if case .family(.voiceOnly)? = answer {
             Text(GlassesFamily.voiceOnly.descriptor.abilityLines.joined(separator: " "))

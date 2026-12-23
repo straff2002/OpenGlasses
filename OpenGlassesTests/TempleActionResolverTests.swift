@@ -265,7 +265,7 @@ final class TempleActionResolverTests: XCTestCase {
         XCTAssertEqual(TempleGestureDispatcher.logToken(.run(.talkAboutView(interrupting: true))),
                        "interruptAndTalkAboutView")
         // A ring clench takes a picture only on a double, as for the other photo actions.
-        XCTAssertTrue(RingTriggerSetting.needsDoubleClench(.talkAboutView))
+        XCTAssertTrue(RingTriggerSetting.needsDoubleClench(.talkAboutView, quickActions: []))
     }
 
     func testTheReportTokenNeverCarriesAQuickActionsID() {

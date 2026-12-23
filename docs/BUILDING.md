@@ -156,6 +156,16 @@ revision pinned in `Vendor/LlamaCpp/REVISION`, then recorded in `SHA256SUMS`). B
 idempotent — re-running them after the first time costs a second. The llama build needs `cmake`;
 it will tell you rather than installing anything itself.
 
+#### Rokid glasses
+
+Generating the project also fetches Rokid's iPhone SDK (pinned by checksum, about 2 MB) and builds
+the two small libraries it needs, the first time; later runs and other worktrees reuse a cache in
+`~/Library/Caches/Avenkin/rokid`. Nothing of Rokid's is committed. If it can't be fetched, the
+generator says **ROKID GLASSES LEFT OUT** and carries on: Rokid can then be chosen in the app but
+not connected. `AVENKIN_ROKID=1` makes that a failure (use it for a build that goes to testers),
+`AVENKIN_ROKID=0` leaves it out. The SDK is for a real iPhone only, so a simulator build leaves it
+out by itself. See [Rokid RV101 on iPhone](rokid-rv101.md).
+
 #### Builds with the experimental features
 
 Unfinished features are in a build unless they are left out, when the project is generated:

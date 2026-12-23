@@ -49,12 +49,10 @@ struct RingTriggerSetting: Equatable, Sendable {
             action: defaults.string(forKey: actionKey).map(TempleAction.init(rawValue:)) ?? recommended.action)
     }
 
-    /// The shared rule for a camera action (`InputTriggerPolicy`): on the ring, a double clench.
-    static func needsDoubleClench(_ action: TempleAction) -> Bool {
-        InputTriggerPolicy.needsDeliberateGesture(action)
+    /// The shared rule for a photo or recording (`InputTriggerPolicy`): on the ring, a double clench.
+    static func needsDoubleClench(_ action: TempleAction, quickActions: [QuickAction]) -> Bool {
+        InputTriggerPolicy.needsDeliberateGesture(action, quickActions: quickActions)
     }
-
-    var needsDoubleClench: Bool { Self.needsDoubleClench(action) }
 }
 
 /// From a clench to an action, or to the reason nothing happens (Plan MZ §8). Pure.
@@ -71,11 +69,13 @@ struct RingTriggerEngine: Equatable, Sendable {
     private(set) var engine = InputTriggerEngine(policy: .ring)
 
     mutating func handleClench(at now: Date, setting: RingTriggerSetting,
-                               activity: TempleContext.Activity) -> Decision {
+                               activity: TempleContext.Activity,
+                               quickActions: @autoclosure () -> [QuickAction]) -> Decision {
         guard setting.enabled else { return .ignored(.off) }
         let clench = classifier.classify(at: now)
         return engine.handle(setting.action, deliberate: clench == .double,
-                             at: now.timeIntervalSinceReferenceDate, activity: activity)
+                             at: now.timeIntervalSinceReferenceDate, activity: activity,
+                             quickActions: quickActions())
     }
 
     mutating func reset() {

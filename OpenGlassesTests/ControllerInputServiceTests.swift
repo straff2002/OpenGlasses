@@ -48,6 +48,7 @@ final class ControllerInputServiceTests: XCTestCase {
     private var pageTurns = true
     private var typing = false
     private var awake: [Bool] = []
+    private var quickActions: [QuickAction] = []
 
     private static let pad = ConnectedController(id: 1, name: "Invented Pad", category: "Invented Gamepad",
                                                  elementCount: 20, elements: ControllerElement.gamepadElements,
@@ -74,7 +75,8 @@ final class ControllerInputServiceTests: XCTestCase {
     private func makeService() -> ControllerInputService {
         let sleeper = self.sleeper!
         let service = ControllerInputService(defaults: defaults, clock: { [unowned self] in self.now },
-                                             sleep: { _ in await sleeper.sleep() })
+                                             sleep: { _ in await sleeper.sleep() },
+                                             quickActions: { [unowned self] in self.quickActions })
         service.performer = app
         service.turnPage = { [unowned self] command, surface in
             self.turned.append("\(command.rawValue).\(surface.rawValue)")
@@ -144,6 +146,24 @@ final class ControllerInputServiceTests: XCTestCase {
         down(.buttonX)
         await holdTimerFires()
         XCTAssertEqual(app.effects, [.photoDescribe])
+    }
+
+    func testAQuickActionThatTakesAPictureNeedsAHoldAndOthersRunOnAPress() async {
+        quickActions = [QuickAction(id: "look", label: "Invented", icon: "eye", type: .photoThenPrompt),
+                        QuickAction(id: "ask", label: "Invented", icon: "text.bubble", type: .prompt)]
+        app.context.quickActionIDs = ["look", "ask"]
+        let store = InputBindingStore(defaults: defaults)
+        store.assign(.quickAction("look"), to: .controller(.press(.leftShoulder)))
+        store.assign(.quickAction("ask"), to: .controller(.press(.rightShoulder)))
+        await press(.leftShoulder)
+        XCTAssertTrue(app.effects.isEmpty)
+        XCTAssertEqual(outcomes, ["ignored.needsHold"])
+        await press(.rightShoulder)
+        XCTAssertEqual(app.effects, [.quickAction("ask")])
+
+        down(.leftShoulder)
+        await holdTimerFires()
+        XCTAssertEqual(app.effects, [.quickAction("ask"), .quickAction("look")])
     }
 
     func testAKeyWithNoActionIsSilentAndLeavesNoTrace() async {
@@ -328,21 +348,39 @@ final class InputGestureCopyTests: XCTestCase {
     }
 
     func testRules() throws {
+        let saved = [QuickAction(id: "look", label: "Invented", icon: "eye", type: .photo),
+                     QuickAction(id: "ask", label: "Invented", icon: "text.bubble", type: .prompt)]
         var bindings = ControllerBindings()
-        XCTAssertNil(InputGestureCopy.rule(for: .press(.buttonA), in: bindings))
-        XCTAssertNil(InputGestureCopy.rule(for: .hold(.buttonA), in: bindings), "it has an action of its own")
-        XCTAssertNotNil(InputGestureCopy.rule(for: .hold(.buttonB), in: bindings), "it follows the press")
-        XCTAssertNil(InputGestureCopy.rule(for: .hold(.options), in: bindings), "nothing to follow")
-        XCTAssertTrue(try XCTUnwrap(InputGestureCopy.rule(for: .press(.dpadLeft), in: bindings)).contains("page"))
+        XCTAssertNil(InputGestureCopy.rule(for: .press(.buttonA), in: bindings, quickActions: saved))
+        XCTAssertNil(InputGestureCopy.rule(for: .hold(.buttonA), in: bindings, quickActions: saved), "it has an action of its own")
+        XCTAssertNotNil(InputGestureCopy.rule(for: .hold(.buttonB), in: bindings, quickActions: saved), "it follows the press")
+        XCTAssertNil(InputGestureCopy.rule(for: .hold(.options), in: bindings, quickActions: saved), "nothing to follow")
+        XCTAssertTrue(try XCTUnwrap(InputGestureCopy.rule(for: .press(.dpadLeft), in: bindings, quickActions: saved)).contains("page"))
         bindings.chosen = [.press(.buttonB): .toggleRecording, .hold(.buttonB): .nothing]
-        XCTAssertTrue(try XCTUnwrap(InputGestureCopy.rule(for: .press(.buttonB), in: bindings)).contains("hold"))
-        XCTAssertNil(InputGestureCopy.rule(for: .hold(.buttonB), in: bindings), "chosen")
+        XCTAssertTrue(try XCTUnwrap(InputGestureCopy.rule(for: .press(.buttonB), in: bindings, quickActions: saved)).contains("hold"))
+        XCTAssertNil(InputGestureCopy.rule(for: .hold(.buttonB), in: bindings, quickActions: saved), "chosen")
+        bindings.chosen = [.press(.leftShoulder): .quickAction("look"), .press(.rightShoulder): .quickAction("ask")]
+        XCTAssertTrue(try XCTUnwrap(InputGestureCopy.rule(for: .press(.leftShoulder), in: bindings, quickActions: saved))
+            .contains("hold"))
+        XCTAssertNil(InputGestureCopy.rule(for: .press(.rightShoulder), in: bindings, quickActions: saved))
 
         let rules = [RingTriggerSetting(enabled: false, action: .startTalking),
                      RingTriggerSetting(enabled: true, action: .photoDescribe),
-                     RingTriggerSetting(enabled: true, action: .startTalking)].map(InputGestureCopy.ringRule)
+                     RingTriggerSetting(enabled: true, action: .startTalking)]
+            .map { InputGestureCopy.ringRule($0, quickActions: saved) }
         XCTAssertEqual(Set(rules).count, 3)
+        XCTAssertEqual(InputGestureCopy.ringRule(RingTriggerSetting(enabled: true, action: .quickAction("look")),
+                                                 quickActions: saved), rules[1])
         XCTAssertNotEqual(InputGestureCopy.bandAction(.left), InputGestureCopy.bandAction(.right))
+    }
+
+    func testTheMetaRowsAreListedOnlyForMetaGlasses() {
+        for family in GlassesFamily.allCases {
+            XCTAssertEqual(InputGestureCopy.listsMetaRows(family: family, captureButtonRuns: true, bandSwipesRun: true),
+                           family == .meta, family.rawValue)
+        }
+        XCTAssertTrue(InputGestureCopy.listsMetaRows(family: .meta, captureButtonRuns: false, bandSwipesRun: true))
+        XCTAssertFalse(InputGestureCopy.listsMetaRows(family: .meta, captureButtonRuns: false, bandSwipesRun: false))
     }
 
     func testTheRowsAreWhatIsConnectedThenWhatTheWearerChose() {

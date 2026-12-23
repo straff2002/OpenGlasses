@@ -41,9 +41,42 @@ class PhoneOnlyBuildTests(unittest.TestCase):
         self.assertTrue(any("AvenkinBuildVariant" in error for error in errors))
         self.assertTrue(any("MWDAT" in error for error in errors))
 
+    def test_the_glasses_build_can_reach_hi_rokid_and_the_phone_product_cannot(self):
+        # iOS answers canOpenURL for fifty declared schemes only, and Rokid's SDK asks it for Hi Rokid.
+        queries = self.common["LSApplicationQueriesSchemes"]
+        self.assertLessEqual(len(queries), 50)
+        self.assertIn("rokidai", queries)
+        schemes = [scheme for entry in self.common["CFBundleURLTypes"] for scheme in entry["CFBundleURLSchemes"]]
+        self.assertIn("$(PRODUCT_BUNDLE_IDENTIFIER:lower).rokid", schemes)
+        phone = prepare.phone_info(self.common)
+        self.assertNotIn("rokidai", phone["LSApplicationQueriesSchemes"])
+        self.assertFalse([scheme for entry in phone["CFBundleURLTypes"] for scheme in entry["CFBundleURLSchemes"]
+                          if scheme.endswith(".rokid")])
+
+    def test_rokid_sdk_is_fetched_by_digest_and_left_out_of_simulator_builds(self):
+        script = (ROOT / "Scripts/rokid/prepare.sh").read_text()
+        for name in ("RGCXRCLIENT", "RGCOREKIT", "COCOALUMBERJACK"):
+            self.assertRegex(script, rf'(?m)^{name}_SHA256="[0-9a-f]{{64}}"$')
+        self.assertIn("shasum -a 256 -c", script)
+        spec = (ROOT / "project.rokid.yml").read_text()
+        self.assertIn("EXCLUDED_SOURCE_FILE_NAMES[sdk=iphonesimulator*]", spec)
+        for name in ("RGCxrClient", "RGCoreKit", "CocoaLumberjack"):
+            self.assertIn(f".generated/rokid/Frameworks/{name}.framework", spec)
+        # The build consumes the authored Info.plist; no lane generates one over the top of it.
+        self.assertNotIn("INFOPLIST_FILE", spec)
+        self.assertNotIn("SUPPORTED_PLATFORMS", spec)
+
+    def test_rokid_frameworks_are_excluded(self):
+        for name in ("RGCxrClient", "RGCoreKit"):
+            self.assertRegex(f"@rpath/{name}.framework/{name}", check.SDK)
+            self.assertRegex(f"$s{len(name)}{name}", check.SYMBOL)
+
     def test_reintroduced_hardware_metadata_is_detected(self):
         for key, value in (("MWDAT", {}), ("NSBluetoothAlwaysUsageDescription", "Bluetooth"),
                            ("UIBackgroundModes", ["audio", "external-accessory"]),
+                           ("LSApplicationQueriesSchemes", ["rokidai"]),
+                           ("CFBundleURLTypes", [{"CFBundleURLSchemes": ["cxrl"]}]),
+                           ("CFBundleURLTypes", [{"CFBundleURLSchemes": ["com.openglasses.app.rokid"]}]),
                            ("CFBundleURLTypes", [{"CFBundleURLSchemes": ["mwdat-123"]}])):
             phone = prepare.phone_info(self.common)
             phone[key] = value
@@ -240,6 +273,28 @@ class ArtifactTextTests(unittest.TestCase):
     def test_missing_string_tables_fail_closed(self):
         errors = self.inspected(lambda app: (app / "en.lproj/Localizable.strings").unlink())
         self.assertEqual(errors, ["No compiled string tables found; localized text could not be checked"])
+
+    def test_a_linked_accessory_framework_is_found(self):
+        loaded = "\t/System/Library/Frameworks/ExternalAccessory.framework/ExternalAccessory (compatibility version 1.0.0)\n"
+
+        def inspected_with(loaded_text):
+            with tempfile.TemporaryDirectory() as directory:
+                app = Path(directory) / "Avenkin.app"
+                (app / "Metadata.appintents").mkdir(parents=True)
+                (app / "en.lproj").mkdir()
+                info = {"AvenkinBuildVariant": "phone-only", "CFBundleExecutable": "OpenGlasses"}
+                (app / "Info.plist").write_bytes(plistlib.dumps(info))
+                (app / "Metadata.appintents/extract.actionsdata").write_text('{"actions": {}}')
+                (app / "OpenGlasses").write_bytes(b"\xcf\xfa\xed\xfe\x00")
+                (app / "en.lproj/Localizable.strings").write_bytes(plistlib.dumps({"Save": "Save"}, fmt=plistlib.FMT_BINARY))
+                unsigned = types.SimpleNamespace(returncode=1, stdout=b"")
+                otool = lambda *args: loaded_text if args[:2] == ("xcrun", "otool") else ""
+                with mock.patch.object(check, "run", side_effect=otool), \
+                        mock.patch.object(check.subprocess, "run", return_value=unsigned), mock.patch("builtins.print"):
+                    return check.check(app)[0]
+
+        self.assertEqual(inspected_with(loaded), ["ExternalAccessory linked into OpenGlasses"])
+        self.assertEqual(inspected_with("\t/System/Library/Frameworks/CoreBluetooth.framework/CoreBluetooth\n"), [])
 
     def test_a_test_bundles_fixtures_are_not_product_text(self):
         def test_bundle(app):

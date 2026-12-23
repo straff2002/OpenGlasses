@@ -14,6 +14,8 @@ enum GlassesBackendFactory {
         switch Config.cameraBackend {
         case .metaRayBan:
             return MetaCameraBackend()
+        case .rokidRV101:
+            return RokidCameraBackend()
         case .heyCyan:
             return HeyCyanCameraBackend(session: .shared)
         case .voiceOnly:

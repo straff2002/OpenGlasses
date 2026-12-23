@@ -1,8 +1,9 @@
 # Plan OF — A Pocket Controller, and One Map of What Every Button Does
 
-**Status:** 🚧 P0 and P1 built 2026-12-22, a draft PR each, P1 stacked on P0. Owed before they merge:
-CI and a Release build. Owed after: the catalog strings and P2, the pass with real controllers. No
-real controller has been tried yet. See *P0 as built* and *P1 as built*.
+**Status:** 🚧 P0 merged 2026-12-22 and P1 2026-12-23. The Buttons and Gestures screen was checked in
+the simulator on 2026-12-23, which found two faults, fixed in a follow-up (*After the simulator
+check*). Owed: the catalog strings and P2, the pass with real controllers. No real controller has
+been tried yet. See *P0 as built* and *P1 as built*.
 Drafted 2026-12-18; all six decisions taken as recommended by the owner the same day (see *Decisions
 taken*).
 **Track:** Input and accessibility. Every build, including the phone-only store build: the controller
@@ -83,7 +84,8 @@ tell them from the glasses' taps (decision 3).
 behaviour. Its tests move unchanged and must stay green. The policy covers three things:
 
 - **A deliberate gesture for the camera.** Photo, recording and talk-about-what-I-see need a double
-  clench on the ring and a hold on a controller (decision 1).
+  clench on the ring and a hold on a controller (decision 1). So does a Quick Action that takes a
+  picture or records.
 - **`TriggerGate`'s debounce and suppression.**
 - **The background microphone gate.** On a controller it can never fire, because there is no
   background input. It stays in the engine for the media-remote path.
@@ -246,6 +248,18 @@ differs from the design, or the design left a choice:
   their own switch is off. The band's are listed, not chosen.
 - **`GCSupportsControllerUserInteraction` is not set.** Apple's page describes a store badge and
   remapping in iOS Settings, and nothing there says input needs it. P2 confirms that.
+
+## After the simulator check (2026-12-23)
+
+- **A Quick Action that takes a picture or records needs the deliberate gesture too.** The rule looked
+  only at the built-in actions, so one like Describe or Record ran on a short press or a single
+  clench, while the screen said a press never takes a picture. `QuickAction.takesPictureOrRecords`
+  decides: Take Photo, Photo + Prompt, Record Meeting, and the job tiles whose tool takes the photo.
+  What a wearer's own text prompt or Shortcut leads to can't be known, so those run on a press.
+- **The rules say "takes a picture or records",** since a meeting recording uses no camera.
+- **The capture button and band rows are listed only for Meta glasses.** They showed for any family.
+- **Not seen in the simulator:** the screen with no controller connected, the keyboard row and what
+  Test Buttons shows after a press. P2 covers them.
 
 ## Decisions taken (owner, 2026-12-18, as recommended)
 

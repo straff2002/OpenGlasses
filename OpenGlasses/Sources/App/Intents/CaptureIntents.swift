@@ -21,7 +21,7 @@ struct CaptureGlassesPhotoIntent: AppIntent {
         guard let appState = AppStateProvider.shared else {
             throw IntentError.appNotRunning
         }
-        guard appState.isConnected else {
+        guard appState.cameraService.hasPhotoLink else {
             throw IntentError.glassesNotConnected
         }
         await appState.capturePhotoSilently()

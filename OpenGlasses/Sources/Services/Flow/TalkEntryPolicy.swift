@@ -352,6 +352,9 @@ extension SessionCardGlassesPill {
             return GlassesFamilyStatus.voiceOnlyPill(audioGlasses, couldDoMore: false,
                                                      glassesSupported: glassesSupported)
                 .map(presentation(of:))
+        case .rokid:
+            // Hi Rokid reports its own connection in Settings. Ignore Meta's phase here.
+            return nil
         }
     }
 

@@ -227,7 +227,7 @@ targets:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.openglasses.app
         MARKETING_VERSION: "2026.12"
-        CURRENT_PROJECT_VERSION: "891"
+        CURRENT_PROJECT_VERSION: "893"
         # The commit the project was generated at, for support reports (AppBuildIdentity).
         # Scripts/generate-xcodeproj.sh exports it; the Info.plist reads it as $(...). Stamped at
         # generation, not by a build phase: script sandboxing keeps a phase out of .git.
@@ -257,7 +257,7 @@ targets:
         # Compiles the real on-device sherpa-onnx inference paths — Kokoro TTS (Additional
         # Capabilities #1, `#if KOKORO_ENABLED`) and SenseVoice ASR (#8, `#if SHERPA_ONNX_ENABLED`).
         # The vendored sherpa-onnx binary (Vendor/SherpaOnnx) provides the C API for both.
-        OTHER_SWIFT_FLAGS: "$(inherited) -D KOKORO_ENABLED -D SHERPA_ONNX_ENABLED $(AVENKIN_OFFICE_TRANSPORT_FLAGS) $(AVENKIN_EXPERIMENTAL_FLAGS)"
+        OTHER_SWIFT_FLAGS: "$(inherited) -D KOKORO_ENABLED -D SHERPA_ONNX_ENABLED $(AVENKIN_OFFICE_TRANSPORT_FLAGS) $(AVENKIN_ROKID_FLAGS) $(AVENKIN_EXPERIMENTAL_FLAGS)"
         SKIP_INSTALL: "NO"
       configs:
         # MediaPipe looks up graphs/calculators by name, so ordinary archive linking loses
@@ -341,7 +341,7 @@ targets:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.openglasses.app.GlassesActivityWidget
         MARKETING_VERSION: "2026.12"
-        CURRENT_PROJECT_VERSION: "891"
+        CURRENT_PROJECT_VERSION: "893"
         SWIFT_VERSION: "5.9"
         SKIP_INSTALL: "YES"
         CODE_SIGN_STYLE: Automatic
@@ -379,7 +379,7 @@ targets:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.openglasses.app.ShareExtension
         MARKETING_VERSION: "2026.12"
-        CURRENT_PROJECT_VERSION: "891"
+        CURRENT_PROJECT_VERSION: "893"
         SWIFT_VERSION: "5.9"
         SKIP_INSTALL: "YES"
         CODE_SIGN_STYLE: Automatic

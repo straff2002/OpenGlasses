@@ -47,12 +47,12 @@ def phone_info(info):
     info["UIBackgroundModes"] = [value for value in info.get("UIBackgroundModes", [])
                                  if value not in ("external-accessory", "bluetooth-central", "bluetooth-peripheral")]
     info["LSApplicationQueriesSchemes"] = [value for value in info.get("LSApplicationQueriesSchemes", [])
-                                          if value != "fb-viewapp"]
+                                          if value not in ("fb-viewapp", "rokidai")]
     url_types = []
     for entry in info.get("CFBundleURLTypes", []):
         entry = dict(entry)
         entry["CFBundleURLSchemes"] = [value for value in entry.get("CFBundleURLSchemes", [])
-                                       if not value.startswith("mwdat-")]
+                                       if not value.startswith("mwdat-") and not value.endswith(".rokid")]
         if entry["CFBundleURLSchemes"]:
             url_types.append(entry)
     info["CFBundleURLTypes"] = url_types

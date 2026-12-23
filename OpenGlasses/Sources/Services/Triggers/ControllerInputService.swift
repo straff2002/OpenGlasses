@@ -54,6 +54,7 @@ final class ControllerInputService: ObservableObject {
     private let defaults: UserDefaults
     private let clock: () -> TimeInterval
     private let sleep: (TimeInterval) async -> Void
+    private let quickActions: () -> [QuickAction]
     private var source: ControllerInputProviding?
     private var decoder = ControllerGestureDecoder()
     private var deduplicator = MediaKeyDeduplicator()
@@ -69,14 +70,17 @@ final class ControllerInputService: ObservableObject {
     /// - Parameters:
     ///   - clock: seconds, the one the source and `MediaTriggerService` use.
     ///   - sleep: the wait behind a hold (a test drives it).
+    ///   - quickActions: the wearer's Quick Actions; one that takes a picture needs a hold.
     init(defaults: UserDefaults = .standard,
          clock: @escaping () -> TimeInterval = { Date().timeIntervalSinceReferenceDate },
          sleep: @escaping (TimeInterval) async -> Void = { seconds in
              try? await Task.sleep(nanoseconds: UInt64(max(0, seconds) * 1_000_000_000))
-         }) {
+         },
+         quickActions: @escaping () -> [QuickAction] = { Config.quickActions }) {
         self.defaults = defaults
         self.clock = clock
         self.sleep = sleep
+        self.quickActions = quickActions
         keepScreenOn = defaults.bool(forKey: Self.keepScreenOnKey)
     }
 
@@ -184,7 +188,7 @@ final class ControllerInputService: ObservableObject {
             record(gesture, "\(turned ? "page" : "noPage").\(command.rawValue).\(surface.rawValue)")
         case .action(let action):
             switch engine.handle(action, deliberate: gesture.kind == .hold, at: event.pressedAt,
-                                 activity: performer.templeContext().activity) {
+                                 activity: performer.templeContext().activity, quickActions: quickActions()) {
             case .ignored(.unassigned):
                 // Most keys of a keyboard: not logged or kept, so what is typed never is either.
                 return

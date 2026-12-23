@@ -13,8 +13,10 @@ import re
 import subprocess
 from pathlib import Path
 
-SDK = re.compile(r"MWDAT(?:Core|Camera|Display|MockDevice)|MetaWearablesDAT")
-SYMBOL = re.compile(r"(?:\$s|\$S)(?:9MWDATCore|11MWDATCamera|12MWDATDisplay|15MWDATMockDevice)")
+SDK = re.compile(r"MWDAT(?:Core|Camera|Display|MockDevice)|MetaWearablesDAT|RGCxrClient|RGCoreKit")
+SYMBOL = re.compile(r"(?:\$s|\$S)(?:9MWDATCore|11MWDATCamera|12MWDATDisplay|15MWDATMockDevice|11RGCxrClient|9RGCoreKit)")
+# ExternalAccessory belongs only in the glasses product.
+ACCESSORY = re.compile(r"/ExternalAccessory\.framework/")
 # Product and company text. The bare word "Meta" is allowed because it means "goal" in several
 # translations and is a device kind in llama.cpp, so only a phrase counts. Boundaries are ASCII so
 # that a phrase next to CJK text still matches. "Oakley-EC2N" is a key-exchange group in WebRTC, and
@@ -53,7 +55,11 @@ def metadata_errors(info):
         errors.append("Unexpected glasses background modes")
     if "fb-viewapp" in info.get("LSApplicationQueriesSchemes", []):
         errors.append("Unexpected Meta companion query scheme")
+    if "rokidai" in info.get("LSApplicationQueriesSchemes", []):
+        errors.append("Unexpected Hi Rokid query scheme")
     for entry in info.get("CFBundleURLTypes", []):
+        if any(scheme == "cxrl" or scheme.endswith(".rokid") for scheme in entry.get("CFBundleURLSchemes", [])):
+            errors.append("Unexpected Rokid callback scheme")
         if any(scheme.startswith("mwdat-") for scheme in entry.get("CFBundleURLSchemes", [])):
             errors.append("Unexpected Meta callback scheme")
     return errors
@@ -174,6 +180,8 @@ def check(path, require_signed=False):
         symbols = run("xcrun", "nm", "-j", str(item))
         if SDK.search(loaded) or SYMBOL.search(symbols):
             errors.append(f"SDK linked into {item.relative_to(path)}")
+        if ACCESSORY.search(loaded):
+            errors.append(f"ExternalAccessory linked into {item.relative_to(path)}")
         if not is_test_bundle_content(item, path):
             terms = binary_terms(item)
             if terms:
