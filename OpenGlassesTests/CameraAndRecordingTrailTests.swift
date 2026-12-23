@@ -263,9 +263,24 @@ final class CameraAndRecordingTrailTests: XCTestCase {
     }
 
     func testSafetyChecks() async {
+        // Offered only with Field Assist on.
+        let fieldAssist = UserDefaults.standard.object(forKey: "fieldAssistEnabled")
+        UserDefaults.standard.set(true, forKey: "fieldAssistEnabled")
+        let entitlement = EntitlementTestScope.grant(tier: .team)
+        defer {
+            EntitlementTestScope.restore(entitlement)
+            UserDefaults.standard.set(fieldAssist, forKey: "fieldAssistEnabled")
+        }
         let service = SafetyAssessmentService.shared
         let (store, analyze, vision) = (service.store, service.analyze, service.structuredVision)
-        defer { service.store = store; service.analyze = analyze; service.structuredVision = vision }
+        let appCamera = service.camera
+        defer {
+            service.store = store
+            service.analyze = analyze
+            service.structuredVision = vision
+            service.camera = appCamera
+        }
+        service.camera = camera
         service.store = SafetyAssessmentStore(directory: root)
         service.structuredVision = StructuredVisionService()
         await expect(nil, SafetyAssessmentTool(), ["action": "history"])

@@ -417,8 +417,36 @@ final class GeneralToolTrailTests: XCTestCase {
         await expect(nil, tool, ["action": "search", "query": "The Morning Ledger"])
     }
 
-    func testBuildAddOnWithNothingToBuildWith() async {
-        await expect("Didn't start building an add-on", BuildAddOnTool(), ["action": "start", "goal": "tide times"])
+    func testBuildingAnAddOn() async {
+        let clock = FakeAddOnClock()
+        let store = AddOnStore(directory: root.appendingPathComponent("addons"), backupDirectory: root)
+        let model = ScriptedAuthoringModel()
+        model.holdFirstReply = true
+        let service = AddOnAuthoringService(
+            store: store,
+            drafts: AddOnDraftStore(directory: root.appendingPathComponent("drafts"), backupDirectory: root),
+            install: AddOnInstallService(store: store, context: { .init() }, fetch: { _ in Data() },
+                                         networkDecision: .allowHardenedFetch),
+            dependencies: .init(
+                model: model, search: { _ in "" }, docs: FakeDocsFetcher(),
+                transport: FakeAddOnHTTPTransport(clock: clock, json: "{}"), clock: clock,
+                consent: { _ in .declined }, conditions: { .init(agentModeEnabled: true) },
+                runContext: { _ in
+                    RecipeRunContext(now: clock.now(), timeZone: .gmt, locale: Locale(identifier: "en_NZ"),
+                                     units: .metric, location: nil)
+                }))
+        defer { model.release() }
+        var tool = BuildAddOnTool()
+        tool.service = { service }
+        tool.availability = { nil }
+        await expect("Didn't stop building an add-on", tool, ["action": "cancel"], "nothing is being built")
+        await expect("Didn't start building an add-on", tool,
+                     ["action": "improve", "addon": "Ferry Times", "goal": "weekends"], "there is no such add-on")
+        await expect("Started building an add-on for you", tool, ["action": "start", "goal": "tide times at the coast"])
+        await expect("Didn't start building an add-on", tool, ["action": "start", "goal": "ferry times"],
+                     "one is already being built")
+        await expect(nil, tool, ["action": "status"])
+        await expect("Stopped building an add-on", tool, ["action": "cancel"])
     }
 
     func testNewTopicIsOnlyAskedFor() async {
