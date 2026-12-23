@@ -116,7 +116,9 @@ final class RealtimeAudioEngine {
     // capture start, on the lifecycle queue — because voice processing (Plan CC) only behaves when
     // enabled on a fresh engine before any wiring or format read. Never swapped mid-capture, so
     // the recovery paths (interruption/route reset) always see the live container.
-    private var audioEngine = AVAudioEngine()
+    private var audioEngine = AVAudioEngine() {
+        didSet { if oldValue !== audioEngine { AudioEngineRetirement.retire(oldValue) } }
+    }
     private let playerNode = AVAudioPlayerNode()
 
     /// What this capture actually achieved (Plan CC): `.echoCancelled` when voice-processing IO
@@ -186,6 +188,7 @@ final class RealtimeAudioEngine {
 
     deinit {
         removeObservers()
+        AudioEngineRetirement.retire(audioEngine)
     }
 
     /// Set this from the session manager to enable/disable interrupt detection (OpenAI VAD).

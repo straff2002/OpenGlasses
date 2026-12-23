@@ -49,10 +49,16 @@ extension AppState {
         if today != tour { setTour(today, forPersonaId: persona.id) }
     }
 
-    /// Takes a tour off the phone with every document it holds, and stops using it if it was in use.
+    /// Takes a tour off the phone with every document it holds and every fact kept for the trip
+    /// (Plan OK P3), and stops using it if it was in use.
+    /// Its conversations stay in History, and go back with it if it is sent here again.
     func removeTour(_ persona: Persona) {
+        // Read from the saved copy: a screen's own may be from before it was first sent.
+        RemovedTours.remember(Config.savedPersonas.first { $0.id == persona.id } ?? persona)
         if activePersona?.id == persona.id { activePersona = nil }
         ProjectExporter.removeTour(persona, from: documentStore)
+        userMemory.forgetAll(namespace: persona.id)
+        TripMemoryAnswers.save(nil, for: persona.id)
     }
 
     /// Stops using the active tour. The tour stays saved; the phone goes back to no persona.

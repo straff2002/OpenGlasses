@@ -255,7 +255,14 @@ final class MetaInputsChannel: InputsChannel {
         // The session's state stream finishes once it reaches `.stopped` (DAT 0.9.0).
         let states = session.stateStream()
         sessionTask = Task { @MainActor [weak self] in
-            for await _ in states {}
+            var last: DeviceSessionState?
+            for await state in states {
+                // Only a change between started and paused is a pause or a resume; the stream may
+                // open with the state it is in.
+                if last == .started, state == .paused { handlers.onSessionPaused(true) }
+                if last == .paused, state == .started { handlers.onSessionPaused(false) }
+                last = state
+            }
             // The coordinator lends an ended session to no one (`hasEnded`), so nothing is reset
             // here: the probe is told and hands its hold back.
             guard !Task.isCancelled, let self, !self.stopped else { return }
@@ -264,6 +271,11 @@ final class MetaInputsChannel: InputsChannel {
     }
 
     var state: InputsProbeState { MetaInputsSource.state(inputs.state) }
+
+    func resumeSession() {
+        guard !stopped, session.state == .paused else { return }
+        session.resume()
+    }
 
     /// Also the way out after an error: a failed capability stays attached until it is removed.
     func stop() {

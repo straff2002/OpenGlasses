@@ -38,7 +38,7 @@ final class GroqReasoningShapeTests: XCTestCase {
     func testOneShotRequestsGetTheEffortAndARaisedCap() {
         for cap in [5, 512, 1024] {
             var body: [String: Any] = ["model": "openai/gpt-oss-120b", "max_tokens": cap]
-            LLMService.applyGroqOneShotReasoning(to: &body, config: config(.groq, "openai/gpt-oss-120b"))
+            LLMService.applyOneShotReasoning(to: &body, config: config(.groq, "openai/gpt-oss-120b"))
             XCTAssertEqual(body["max_tokens"] as? Int, ReasoningPolicy.groqLowEffortOutputFloor, "cap \(cap)")
             XCTAssertEqual(body["reasoning_effort"] as? String, "low")
             XCTAssertEqual(body["include_reasoning"] as? Bool, false)
@@ -47,7 +47,7 @@ final class GroqReasoningShapeTests: XCTestCase {
         // carried into a one-shot: the classifier has five seconds.
         var body: [String: Any] = ["model": "openai/gpt-oss-120b", "max_tokens": 6000,
                                    "tools": [["type": "function"]]]
-        LLMService.applyGroqOneShotReasoning(to: &body, config: config(.groq, "openai/gpt-oss-120b", effort: .high))
+        LLMService.applyOneShotReasoning(to: &body, config: config(.groq, "openai/gpt-oss-120b", effort: .high))
         XCTAssertEqual(body["max_tokens"] as? Int, 6000)
         XCTAssertEqual(body["reasoning_effort"] as? String, "low")
     }
@@ -81,7 +81,7 @@ final class GroqReasoningShapeTests: XCTestCase {
         ]
         for config in others {
             var body: [String: Any] = ["model": config.model, "max_tokens": 5, "temperature": 0]
-            LLMService.applyGroqOneShotReasoning(to: &body, config: config)
+            LLMService.applyOneShotReasoning(to: &body, config: config)
             XCTAssertEqual(Set(body.keys), ["model", "max_tokens", "temperature"], "\(config.provider) \(config.model)")
             XCTAssertEqual(body["max_tokens"] as? Int, 5, "\(config.provider) \(config.model)")
         }

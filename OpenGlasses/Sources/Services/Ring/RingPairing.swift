@@ -88,18 +88,18 @@ extension Config {
 
     /// The clench trigger. On by default once a ring is paired (Plan MZ decision 8).
     static var ringTriggerEnabled: Bool {
-        get { UserDefaults.standard.object(forKey: "ringTriggerEnabled") as? Bool ?? true }
-        set { UserDefaults.standard.set(newValue, forKey: "ringTriggerEnabled") }
+        get { UserDefaults.standard.object(forKey: RingTriggerSetting.enabledKey) as? Bool ?? true }
+        set { UserDefaults.standard.set(newValue, forKey: RingTriggerSetting.enabledKey) }
     }
 
     /// What a clench does, as `TempleAction.rawValue`. Decision 8: start talking.
     static var ringTriggerActionRaw: String {
-        get { UserDefaults.standard.string(forKey: "ringTriggerAction") ?? TempleAction.startTalking.rawValue }
-        set { UserDefaults.standard.set(newValue, forKey: "ringTriggerAction") }
+        get { UserDefaults.standard.string(forKey: RingTriggerSetting.actionKey) ?? TempleAction.startTalking.rawValue }
+        set { UserDefaults.standard.set(newValue, forKey: RingTriggerSetting.actionKey) }
     }
 
     static var ringTriggerSetting: RingTriggerSetting {
-        RingTriggerSetting(enabled: ringTriggerEnabled, action: TempleAction(rawValue: ringTriggerActionRaw))
+        RingTriggerSetting.load()
     }
 
     /// The note that the ring's own app still holds it (decision 9) was shown. Cleared by Forget.

@@ -28,6 +28,11 @@ struct ProjectNoteTool: NativeTool {
 
     func execute(args: [String: Any]) async throws -> String {
         let action = (args["action"] as? String ?? "list").lowercased()
+        switch action {
+        case "save", "add", "note": ActivityToolReporting.title("Didn't save a project note")
+        case "clear": ActivityToolReporting.title("Didn't clear your project notes")
+        default: ActivityToolReporting.noRow()
+        }
 
         guard let session = FieldSessionService.shared.activeSession, session.isActive else {
             return "Project notes need an active Field Assist job. Start a session first, then I can keep track of what you're working on."
@@ -42,6 +47,7 @@ struct ProjectNoteTool: NativeTool {
                 return "What should I note about this job?"
             }
             brain.addProjectMemory(projectTag: tag, text: text)
+            ActivityToolReporting.title("Saved a project note")
             return "Noted for this job: \(text)"
 
         case "list", "show":
@@ -53,6 +59,7 @@ struct ProjectNoteTool: NativeTool {
         case "clear":
             let count = brain.projectMemories(for: tag).count
             brain.clearProjectMemories(for: tag)
+            if count > 0 { ActivityToolReporting.title("Cleared your project notes") }
             return "Cleared \(count) note\(count == 1 ? "" : "s") for this job."
 
         default:

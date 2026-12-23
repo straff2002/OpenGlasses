@@ -277,7 +277,7 @@ final class NativeToolRegistry {
             register(VanStockTool())
             // What a supplier's branch has (Plan NS): read from the supplier's own sheet, offered
             // only while a supplier is set (`ConditionallyOfferedTool`).
-            register(SupplierStockTool(location: { [weak locationService] in locationService?.currentLocation }))
+            register(SupplierStockTool(location: { [weak locationService] in locationService?.lastKnownFix() }))
             // "Note this for the team" (Plan FP P1): a finding filed for a supervisor's review. The
             // tool checks Field Assist; the team-learning capability is checked by its service.
             register(TeamLearningTool())
@@ -375,9 +375,9 @@ final class NativeToolRegistry {
         // An encounter the user logs without naming a place records where the phone is.
         brainTool.currentPlace = { [weak locationService] in
             guard let locationService else { return nil }
-            let coordinate = locationService.currentLocation?.coordinate
-            guard locationService.locationContext != nil || coordinate != nil else { return nil }
-            return BrainTool.EncounterPlace(name: locationService.locationContext,
+            let coordinate = locationService.recentFix()?.coordinate
+            guard locationService.recentPlaceLabel != nil || coordinate != nil else { return nil }
+            return BrainTool.EncounterPlace(name: locationService.recentPlaceLabel,
                                             latitude: coordinate?.latitude,
                                             longitude: coordinate?.longitude)
         }

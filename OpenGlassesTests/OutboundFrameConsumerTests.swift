@@ -456,17 +456,21 @@ final class OutboundFrameConsumerTests: XCTestCase {
         XCTAssertTrue(try allHits().filter { $0.file == "PhoneViewfinder.swift" }.isEmpty)
     }
 
-    /// Phone frames do not pass the blur, so they go to the encoder and nowhere else: a second
-    /// taker of them would be an unfiltered egress nobody argued for.
-    func testPhoneCameraFramesReachOnlyTheEncoder() throws {
-        var takers: [String] = []
-        for file in SourceTree.appSources() where file.mentions(".claimFrames(") {
-            let code = file.lines
-                .map { $0.trimmingCharacters(in: .whitespaces) }
-                .filter { !$0.hasPrefix("//") }
-            if code.contains(where: { $0.contains(".claimFrames(") }) { takers.append(file.name) }
+    /// Phone frames do not pass the blur, so they go to the live stream's encoder and, since Plan
+    /// OM, a two-camera recording, each of which uses none while the blur is on. Another taker of
+    /// them would be an unfiltered egress nobody argued for.
+    func testPhoneCameraFramesReachOnlyTheEncoderAndTheTwoCameraRecording() throws {
+        for (call, owner) in [(".claimFrames(", "BroadcastService.swift"),
+                              (".claimRecordingFrames(", "TwoCameraRecording.swift")] {
+            var takers: [String] = []
+            for file in SourceTree.appSources() where file.mentions(call) {
+                let code = file.lines
+                    .map { $0.trimmingCharacters(in: .whitespaces) }
+                    .filter { !$0.hasPrefix("//") }
+                if code.contains(where: { $0.contains(call) }) { takers.append(file.name) }
+            }
+            XCTAssertEqual(takers, [owner], call)
         }
-        XCTAssertEqual(takers, ["BroadcastService.swift"])
     }
 
     /// Plan GH: the parking sign photo — glasses and phone — is on the roster, filtered at a

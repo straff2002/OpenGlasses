@@ -40,9 +40,10 @@ final class SaveLocationTool: NativeTool, @unchecked Sendable {
             return "No label provided. Tell me what to call this spot, like 'hotel' or 'meeting point'."
         }
 
-        guard let location = await MainActor.run(body: { locationService.currentLocation }) else {
+        guard let location = await locationService.awaitFix(timeout: 2.0) else {
             return "I don't have your current location. Make sure location services are enabled."
         }
+        if let refusal = LocationFreshness.refusalForHere(location) { return "I haven't saved '\(label)'. \(refusal)" }
 
         // Reverse geocode for a human-readable address
         let address = await reverseGeocode(location)
@@ -146,7 +147,7 @@ final class ListSavedLocationsTool: NativeTool, @unchecked Sendable {
             locations = allLocations
         }
 
-        let currentLocation = await MainActor.run(body: { locationService.currentLocation })
+        let currentLocation = await MainActor.run(body: { locationService.recentFix(within: LocationFreshness.area) })
         let formatter = DateFormatter()
         formatter.dateFormat = "MMM d"
 

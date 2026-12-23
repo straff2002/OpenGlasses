@@ -59,6 +59,8 @@ enum SettingsIndexGate: Hashable, Sendable {
 enum SettingsScreenID: String, CaseIterable, Sendable {
     // AI & Personality
     case realtimeModels, personas, systemPrompt, smartRouting, visionImages, agenticFeatures
+    // Voice & Triggers
+    case buttonsAndGestures
     // Everyday
     case memory, goals, activity, myDayContents, preparedCards, myDayDelivery, scheduledTasks
     case navigation, parking, music, homeAssistant, translation, health
@@ -68,7 +70,7 @@ enum SettingsScreenID: String, CaseIterable, Sendable {
     // Accessibility
     case readinessCheck, scanAssist, fingerspelling
     // Look & Feel
-    case languages
+    case languages, character
     // Tools & Actions
     case quickActions, tools, customVaults, personalNotes, studyMode, reading, healthVault, customTools
     case skillPacks, addOns, siriSearch, mcpServer, playbooks, skillStore, voiceSkills, suggestedSkills
@@ -303,14 +305,21 @@ enum SettingsIndex {
                                      gate: [SettingsIndexGate] = []) -> [SettingsIndexEntry] {
         ExperimentalFeature.features(in: area).map { feature in
             let gates = gate + [feature.metaFeature == nil ? .experimental : .metaExperimental]
-            guard feature != .templeTaps else {
+            switch feature {
+            case .templeTaps:
                 return screen(feature.indexID, feature.title,
                               String(localized: "tap, touchpad, gesture, media controls", comment: "Settings search keywords, comma-separated")
                                   + ", " + experimentalKeyword,
                               in: category, opens: .screen(.templeTaps), gate: gates)
+            case .ownCharacter:
+                return screen(feature.indexID, feature.title,
+                              String(localized: "memoji, sticker, avatar, mood, animation", comment: "Settings search keywords, comma-separated")
+                                  + ", " + experimentalKeyword,
+                              in: category, opens: .screen(.character), gate: gates)
+            default:
+                return setting(feature.indexID, feature.title, experimentalKeyword, in: category, on: destination,
+                               gate: gates)
             }
-            return setting(feature.indexID, feature.title, experimentalKeyword, in: category, on: destination,
-                           gate: gates)
         }
     }
 
@@ -417,6 +426,12 @@ enum SettingsIndex {
                     in: .voice),
             setting("hands-free-triggers", String(localized: "Hands-Free Triggers"),
                     String(localized: "shake, trigger", comment: "Settings search keywords, comma-separated"), in: .voice),
+            screen("buttons-and-gestures", String(localized: "Buttons and Gestures"),
+                   String(localized: "controller, gamepad, Bluetooth controller, remote, keyboard, button, gesture, map", comment: "Settings search keywords, comma-separated"),
+                   in: .voice, opens: .screen(.buttonsAndGestures)),
+            setting("controller-keeps-screen-on", String(localized: "Keep the screen on"),
+                    String(localized: "controller, auto-lock, sleep, awake", comment: "Settings search keywords, comma-separated"),
+                    in: .voice, on: .screen(.buttonsAndGestures)),
         ]
         return entries + experimental(.voice, in: .voice)
     }
@@ -697,7 +712,7 @@ enum SettingsIndex {
     // MARK: Look & Feel
 
     private static var lookAndFeel: [SettingsIndexEntry] {
-        [
+        let entries: [SettingsIndexEntry] = [
             categoryScreen(.lookAndFeel, String(localized: "theme, dark mode, colour, color, language", comment: "Settings search keywords, comma-separated")),
             setting("theme", String(localized: "Theme"),
                     String(localized: "dark, dark mode, light, appearance", comment: "Settings search keywords, comma-separated"),
@@ -709,6 +724,7 @@ enum SettingsIndex {
                    String(localized: "language, download", comment: "Settings search keywords, comma-separated"),
                    in: .lookAndFeel, opens: .screen(.languages)),
         ]
+        return entries + experimental(.lookAndFeel, in: .lookAndFeel)
     }
 
     // MARK: Tools & Actions

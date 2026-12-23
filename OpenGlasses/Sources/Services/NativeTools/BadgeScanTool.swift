@@ -24,6 +24,7 @@ struct BadgeScanTool: NativeTool {
     }
 
     func execute(args: [String: Any]) async throws -> String {
+        ActivityToolReporting.title("Didn't scan a badge")
         guard let image = await currentFrame() else {
             return CameraRefusalReply.reply("Could not get a picture from the camera. Point it at the badge and try again.", refusal: await cameraService.cameraRefusalNotice())
         }
@@ -62,7 +63,7 @@ struct BadgeScanTool: NativeTool {
                          contact.email.map { "email \($0)" },
                          contact.website.map { "web \($0)" }]
             .compactMap { $0 }.joined(separator: ", ")
-        let place = await MainActor.run { locationService.geocodedPlace }
+        let place = await MainActor.run { locationService.geocodedPlace == nil ? nil : locationService.recentPlaceLabel }
         let met = DateFormatter.localizedString(from: Date(), dateStyle: .medium, timeStyle: .short)
 
         var record = "Met \(personName)"
@@ -86,6 +87,7 @@ struct BadgeScanTool: NativeTool {
             BrainStore.shared.ingest(text: record, subject: personName, sourceKind: "badge_scan", origin: .fromScan)
         }
 
+        ActivityToolReporting.title("Scanned a badge for you")
         var reply = "Saved \(personName)"
         if !detail.isEmpty { reply += ", \(detail)" }
         if reconciliation.qrTrusted, contact.phone != nil || contact.email != nil {

@@ -923,17 +923,32 @@ struct DocumentChunker {
 
     /// Trailing sentences whose cumulative length fits within `overlapChars`, in original order.
     private static func overlapTail(_ sentences: [Sentence], overlapChars: Int) -> [Sentence] {
-        guard overlapChars > 0 else { return [] }
-        var tail: [Sentence] = []
-        var len = 0
-        for sentence in sentences.reversed() {
-            let next = len + sentence.text.count + 1
-            if next > overlapChars && !tail.isEmpty { break }
-            tail.append(sentence)
-            len = next
-            if len >= overlapChars { break }
+        Array(sentences.suffix(tailCount(sentences.map(\.text.count), overlapChars: overlapChars)))
+    }
+
+    /// How many of a chunk's last sentences, given their lengths, are carried into the next: as many
+    /// as fit in `overlapChars`, and always the last one, however long.
+    private static func tailCount(_ lengths: [Int], overlapChars: Int) -> Int {
+        guard overlapChars > 0 else { return 0 }
+        var count = 0
+        var total = 0
+        for length in lengths.reversed() {
+            let next = total + length + 1
+            if next > overlapChars && count > 0 { break }
+            count += 1
+            total = next
+            if total >= overlapChars { break }
         }
-        return tail.reversed()
+        return count
+    }
+
+    /// How many of `next`'s first sentences were carried over from `previous`, the chunk before it:
+    /// the ones this chunker would have carried, or none where it started afresh. A chunk always
+    /// says something of its own, so its last sentence is never one of them.
+    static func carriedCount(from previous: [String], into next: [String], overlapChars: Int) -> Int {
+        let count = tailCount(previous.map(\.count), overlapChars: overlapChars)
+        guard count > 0, count < next.count, previous.suffix(count).elementsEqual(next.prefix(count)) else { return 0 }
+        return count
     }
 
     /// Split an oversized sentence on word boundaries into pieces no larger than `maxChars`,

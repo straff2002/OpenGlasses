@@ -131,6 +131,7 @@ final class RefrigerantGaugeTool: NativeTool {
     }
 
     func execute(args: [String: Any]) async throws -> String {
+        ActivityToolReporting.title("Didn't read the gauges")
         guard fieldAssistActive() else {
             return "Field Assist is disabled. Enable it in Settings → Field Assist."
         }
@@ -161,6 +162,8 @@ final class RefrigerantGaugeTool: NativeTool {
             case .failure(let problem): return problem.text + " " + Self.voiceOffer(request.calculations)
             }
         }
+
+        if !capture.readings.isEmpty { ActivityToolReporting.title("Read the gauges for you") }
 
         let outcome = RefrigerantGaugeChain.run(readings: capture.readings, request: request) { [bundle] designation in
             SaturationTableCatalog.table(for: designation, bundle: bundle)

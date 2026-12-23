@@ -10,6 +10,9 @@ struct ChatListView: View {
     @State private var projectScoped = false
     /// Raised when "New chat" would take the technician out of an open job (Plan FO P1).
     @State private var pendingLeaveJob: JobThreadQuestion?
+    @State private var query = ""
+    /// The last finished search, or nil when nothing is being searched for.
+    @State private var hits: [ConversationSearch.Hit]?
 
     private var store: ConversationStore { appState.conversationStore }
     private var activeProjectId: String? { appState.activePersona?.id }
@@ -20,6 +23,32 @@ struct ChatListView: View {
             ? store.threads(forPersona: activeProjectId)
             : store.threads
         return base.sorted { $0.updatedAt > $1.updatedAt }
+    }
+
+    /// What a search depends on: a new message, a deletion or another project searches again.
+    private struct SearchKey: Equatable {
+        let query: String
+        let threadIDs: [String]
+        let newest: Date?
+    }
+
+    private var searchKey: SearchKey {
+        let threads = sortedThreads
+        return SearchKey(query: query, threadIDs: threads.map(\.id), newest: threads.first?.updatedAt)
+    }
+
+    private func search() async {
+        let words = query
+        guard !ConversationSearch.words(in: words).isEmpty else {
+            hits = nil
+            return
+        }
+        // Wait for a pause in the typing; the next key cancels this.
+        try? await Task.sleep(for: .milliseconds(150))
+        guard !Task.isCancelled else { return }
+        let found = await ConversationSearch.hits(for: words, in: sortedThreads)
+        guard !Task.isCancelled else { return }
+        hits = found
     }
 
     var body: some View {
@@ -75,7 +104,8 @@ struct ChatListView: View {
                 }
             }
             .navigationDestination(for: String.self) { id in
-                ChatThreadView(threadId: id)
+                ChatThreadView(threadId: id,
+                               openAtMessageID: hits?.first { $0.threadID == id }?.messageID)
             }
         }
         // The bottom strip (Plan KY): New conversation, unless the store is locked, and out of the
@@ -116,13 +146,17 @@ struct ChatListView: View {
         // One snapshot for the rows and the swipe: the offsets `onDelete` hands back index the
         // rows as drawn, and the store can re-sort or prune them before the swipe lands.
         // Each section's offsets index that section's rows, so each deletes from its own slice.
-        let sections = ConversationContinuity.dateSections(sortedThreads)
+        let found = hits.map { Dictionary($0.map { ($0.threadID, $0) }, uniquingKeysWith: { first, _ in first }) }
+        let words = ConversationSearch.words(in: query)
+        let sections = ConversationContinuity.dateSections(
+            sortedThreads.filter { found == nil || found?[$0.id] != nil })
         return List {
+            SearchHelpLine("Search titles and messages", query: query)
             ForEach(sections) { section in
                 Section(ConversationContinuity.title(for: section.bucket)) {
                     ForEach(section.threads) { thread in
                         NavigationLink(value: thread.id) {
-                            ThreadRow(thread: thread)
+                            ThreadRow(thread: thread, excerpt: found?[thread.id]?.excerpt, words: words)
                         }
                     }
                     .onDelete { offsets in
@@ -133,6 +167,11 @@ struct ChatListView: View {
             }
         }
         .ogFormStyle()
+        .overlay {
+            if hits?.isEmpty == true { ContentUnavailableView.search(text: query) }
+        }
+        .searchable(text: $query)
+        .task(id: searchKey) { await search() }
     }
 
     private var emptyView: some View {
@@ -196,6 +235,9 @@ struct ChatListView: View {
 
 private struct ThreadRow: View {
     let thread: ConversationThread
+    /// The part of a message a search matched, shown in place of the summary.
+    var excerpt: String?
+    var words: [String] = []
 
     private var displaySummary: String? {
         // Plan LQ §6: the conversation's note, when it has one, in place of the word-prefix summary.
@@ -215,7 +257,12 @@ private struct ThreadRow: View {
                     .foregroundStyle(.secondary)
             }
 
-            if let summary = displaySummary {
+            if let excerpt {
+                Text(ConversationSearch.emphasized(excerpt, words: words))
+                    .font(.subheadline)
+                    .foregroundStyle(.secondary)
+                    .lineLimit(3)
+            } else if let summary = displaySummary {
                 Text(summary)
                     .font(.subheadline)
                     .foregroundStyle(.secondary)
@@ -241,6 +288,6 @@ private struct ThreadRow: View {
         }
         .padding(.vertical, 4)
         .accessibilityElement(children: .combine)
-        .accessibilityLabel("\(thread.title). \(displaySummary ?? ""). \(thread.messages.filter { $0.role == "user" }.count) turns. \(thread.mode) mode")
+        .accessibilityLabel("\(thread.title). \(excerpt ?? displaySummary ?? ""). \(thread.messages.filter { $0.role == "user" }.count) turns. \(thread.mode) mode")
     }
 }

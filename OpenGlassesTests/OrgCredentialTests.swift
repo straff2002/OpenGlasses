@@ -58,7 +58,7 @@ final class OrgCredentialTests: XCTestCase {
         s.resolvableVaultIds = { [] }; s.installEnvelope = { _, _ in }; s.clearEnvelope = {}
         s.fetch = { _ in self.response }; s.activeJobId = { nil }; s.withholdLicence = { _ in }
         s.closeManagedAccess = { _ in }
-        s.loadModels = { [] }; s.saveModels = { _ in }; s.activeModelId = { "" }; s.setActiveModelId = { _ in }
+        s.loadModels = { [] }; s.saveModels = { _ in true }; s.activeModelId = { "" }; s.setActiveModelId = { _ in }
         s.forgetAdminCard = {}
         s.syncCredentials = { self.sync.apply($0) }
         s.beginDeparture = { _, _, _ in self.sync.forget() }

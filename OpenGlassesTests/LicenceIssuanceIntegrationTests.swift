@@ -71,7 +71,7 @@ final class LicenceIssuanceIntegrationTests: XCTestCase {
         s.fetch = { _ in self.response }; s.activeJobId = { nil }; s.withholdLicence = { _ in }
         s.beginDeparture = { _, _, _ in self.departures += 1; self.localRecords.removeAll() }
         s.closeManagedAccess = { _ in XCTFail("the profile lease must not lapse") }
-        s.loadModels = { [] }; s.saveModels = { _ in }; s.activeModelId = { "" }; s.setActiveModelId = { _ in }
+        s.loadModels = { [] }; s.saveModels = { _ in true }; s.activeModelId = { "" }; s.setActiveModelId = { _ in }
         return OrgProfileManager(seams: s)
     }
     func testProvisionalLapsePreservesStateAndDailyHostedRenewalRestoresEntitlement() async throws {

@@ -23,6 +23,9 @@ final class MyDayService: ObservableObject {
     /// The calendar accounts iOS Calendar has, for the Google calendar hint. Read only after a
     /// Calendar load succeeded.
     var calendarSources: () -> [CalendarSourceRecord] = { [] }
+    /// The tours' flights between two times (Plan OK P2), which the leave-by row works on beside the
+    /// calendar's events.
+    var tripTravel: ((_ now: Date, _ end: Date) -> TripTravel)?
     /// After every change to the feed — the cards' notifications read it.
     var onFeedChanged: ((TodayFeed, Date) -> Void)?
 
@@ -129,9 +132,11 @@ final class MyDayService: ObservableObject {
         async let digestLoad = loadDigest(enabled: selection.digest, now: now)
         async let goalsLoad = loadGoals(enabled: selection.goals)
         let events = await loadEvents(enabled: selection.calendar, from: start, to: end)
+        let calendarEvents = events?.value ?? []
+        let travelEvents = tripTravel?(now, end).candidates(with: calendarEvents) ?? calendarEvents
         async let travelLoad = loadTravel(
             enabled: selection.travel,
-            for: events?.value ?? [],
+            for: travelEvents,
             now: now
         )
         let reminders = await loadReminders(enabled: selection.reminders)

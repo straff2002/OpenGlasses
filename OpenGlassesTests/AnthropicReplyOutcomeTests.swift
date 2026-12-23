@@ -112,6 +112,16 @@ final class AnthropicReplyOutcomeTests: XCTestCase {
         }
     }
 
+    func testTheRefusalCategoryIsRead() {
+        XCTAssertEqual(AnthropicReply.refusalCategory(
+            stopReason: "refusal", stopDetails: ["type": "refusal", "category": "reasoning_extraction"]),
+                       "reasoning_extraction")
+        XCTAssertEqual(AnthropicReply.refusalCategory(
+            stopReason: "refusal", stopDetails: ["type": "refusal", "category": NSNull()] as [String: Any]), "uncategorised")
+        XCTAssertEqual(AnthropicReply.refusalCategory(stopReason: "refusal", stopDetails: nil), "uncategorised")
+        XCTAssertNil(AnthropicReply.refusalCategory(stopReason: "end_turn", stopDetails: NSNull()))
+    }
+
     // MARK: - A declined reply
 
     func testADeclinedReplyIsItsOwnError() async {

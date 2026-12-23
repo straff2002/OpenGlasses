@@ -29,7 +29,11 @@ struct MultiChannelMessageTool: NativeTool {
         "required": ["channel", "body"]
     ]
 
+    /// Injectable for tests.
+    var opener = AppLinkOpener.live
+
     func execute(args: [String: Any]) async throws -> String {
+        ActivityToolReporting.title("Didn't open a message")
         guard AIFeatureGate.isEnabled(.messaging) else {
             return AIFeatureGate.disabledMessage(.messaging)
         }
@@ -149,10 +153,9 @@ struct MultiChannelMessageTool: NativeTool {
     // MARK: - Helpers
 
     private func openURL(_ url: URL) async -> Bool {
-        return await MainActor.run {
-            guard UIApplication.shared.canOpenURL(url) else { return false }
-            UIApplication.shared.open(url, options: [:], completionHandler: nil)
-            return true
-        }
+        guard opener.canOpen(url), await opener.open(url) else { return false }
+        // Only the message is ready: the wearer sends it in the app that opened.
+        ActivityToolReporting.title("Opened a message for you to send")
+        return true
     }
 }

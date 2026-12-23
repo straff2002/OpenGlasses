@@ -48,6 +48,10 @@ final class QualificationRunner: ObservableObject {
         var toolTemperature: Float?
         /// An experiment: P1's tool guide instead of today's (`LLMService.qualificationUsesOriginalToolGuide`).
         var originalToolGuide = false
+        /// An experiment: instead of the corpus, generate one plain reply (no tools) for each
+        /// `{id, system, user}` in this JSON file in Documents, and append the texts to
+        /// Documents/replies-out.jsonl. For reading what the model says, not grading it.
+        var repliesFile: String?
 
         static func parse(_ arguments: [String]) -> Options {
             var options = Options()
@@ -73,6 +77,7 @@ final class QualificationRunner: ObservableObject {
                 case "--fresh": options.fresh = true
                 case "--transcripts": options.transcripts = true
                 case "--original-tool-guide": options.originalToolGuide = true
+                case "--replies": if let v = value() { options.repliesFile = v }
                 case "--tool-temperature": if let v = value().flatMap(Float.init), v >= 0 { options.toolTemperature = v }
                 case "--categories":
                     if let v = value() {
@@ -199,6 +204,7 @@ final class QualificationRunner: ObservableObject {
             return
         }
         Config.assistantName = fixture.assistantName
+        if let file = options.repliesFile { return await runReplies(file) }
 
         // Apple's model and a GGUF model read Gemma 4 E2B's fixture prompt: the same 4,096 window
         // and the same compact job tier (a GGUF run is the same model on the other runtime).
@@ -356,6 +362,62 @@ final class QualificationRunner: ObservableObject {
         record?.stopReason = reason
         write()
         status = "Stopped: \(reason)"
+    }
+
+    // MARK: - Replies only
+
+    private struct ReplyCase: Decodable { let id: String; let system: String; let user: String }
+    private struct ReplyLine: Codable { let id: String; let repeatIndex: Int; let seconds: Double; let text: String }
+
+    /// `--replies`: each case's plain reply, `options.repeats` times, appended as it finishes so a
+    /// relaunch carries on where it stopped.
+    private func runReplies(_ file: String) async {
+        let documents = Self.resultsURL.deletingLastPathComponent()
+        guard let data = try? Data(contentsOf: documents.appendingPathComponent(file)),
+              let cases = try? JSONDecoder().decode([ReplyCase].self, from: data) else {
+            status = "No readable \(file) in Documents."
+            return
+        }
+        let outURL = documents.appendingPathComponent("replies-out.jsonl")
+        let done = Set(((try? String(contentsOf: outURL, encoding: .utf8)) ?? "").split(separator: "\n").compactMap {
+            (try? JSONDecoder().decode(ReplyLine.self, from: Data($0.utf8))).map { "\($0.id)#\($0.repeatIndex)" }
+        })
+        total = cases.count * options.repeats
+        completed = done.count
+        do { try await prepareModel() } catch {
+            status = "Stopped: loadFailed-\(String(describing: type(of: error)))"
+            return
+        }
+        for index in 0..<options.repeats {
+            for item in cases where !done.contains("\(item.id)#\(index)") {
+                guard !Task.isCancelled else { return }
+                status = "Reply \(completed + 1) of \(total)"
+                let system = item.system.replacingOccurrences(of: LocalModelQualificationFixture.dateTimePlaceholder,
+                                                              with: LLMService.currentDateTimeLine())
+                let begun = Date()
+                let text: String
+                do {
+                    text = try await service.generateTurn(MLXTurnInput(
+                        userMessage: item.user, systemPrompt: system, history: [], imageData: nil,
+                        onToken: nil, toolTurn: nil)).text
+                } catch {
+                    guard !Task.isCancelled else { return }
+                    text = "<error \(String(describing: type(of: error)))>"
+                }
+                guard !Task.isCancelled else { return }
+                let line = ReplyLine(id: item.id, repeatIndex: index, seconds: Date().timeIntervalSince(begun), text: text)
+                if let encoded = try? JSONEncoder().encode(line) {
+                    let row = encoded + Data("\n".utf8)
+                    if let handle = try? FileHandle(forWritingTo: outURL) {
+                        handle.seekToEndOfFile(); handle.write(row); try? handle.close()
+                    } else {
+                        try? row.write(to: outURL)
+                    }
+                }
+                completed += 1
+            }
+        }
+        status = "Finished: \(completed) replies in Documents/replies-out.jsonl."
     }
 
     // MARK: - The model

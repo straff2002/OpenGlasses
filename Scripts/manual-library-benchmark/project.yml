@@ -10,6 +10,7 @@ targets:
       - App.swift
       - Stubs.swift
       - ../../OpenGlasses/Sources/Services/RAG/DocumentStore.swift
+      - ../../OpenGlasses/Sources/Services/RAG/DocumentTextRebuild.swift
       - ../../OpenGlasses/Sources/Services/RAG/DocumentReconstructor.swift
       - ../../OpenGlasses/Sources/Services/RAG/DocumentChunker.swift
       - ../../OpenGlasses/Sources/Services/RAG/Embedder.swift

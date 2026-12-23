@@ -13,8 +13,7 @@ enum ProcedureRunModeEnvironment {
         // Apple's on-device model is saved on every phone but answers only where the system has it.
         let configured = model.map {
             ScenarioToolOffer.modelCanAnswer(provider: $0.llmProvider, apiKey: $0.apiKey, baseURL: $0.baseURL,
-                                             accountConnected: ClaudeOAuthService.shared.isConnected
-                                                 || XAIOAuthService.shared.isConnected)
+                                             accountConnected: XAIOAuthService.shared.isConnected)
                 && ($0.llmProvider != .appleOnDevice || FirstRunDefaults.appleIntelligenceAvailable)
         } ?? false
         return ProcedureRunMode.Inputs(

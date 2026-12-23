@@ -16,6 +16,12 @@ final class ProjectContextService {
     /// The active project's tour (Plan NV), if it is one.
     var activeTour: (() -> TourPlan?)?
 
+    /// A usable tour is the active project (Plan OL P0): a turn then declares the travel tools in
+    /// its core set (`ToolExposureCore.travel`) and offers an on-device model the tour's own tools
+    /// (`LLMService.localToolNames`). The same closure the prompt's tour line reads, so the tools and
+    /// the line never disagree; a signed tour past its use (`TourLock`) counts as none.
+    var tourActive: Bool { activeTour?() != nil }
+
     private init() {}
 
     func configure(documentStore: DocumentStore,
@@ -29,7 +35,8 @@ final class ProjectContextService {
     }
 
     /// The "Project Knowledge" block for injection, or `nil` when the active project
-    /// has no documents (so the knowledge base isn't advertised over an empty scope).
+    /// has no documents (so the knowledge base isn't advertised over an empty scope) and is not a
+    /// tour with a booking today or ahead.
     func promptContext() -> String? {
         guard let store = documentStore else { return nil }
         let namespace = activeProjectId?() ?? "global"

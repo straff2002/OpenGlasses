@@ -21,12 +21,24 @@ struct TourPlan: Codable, Equatable {
     /// `TourScope.planAgeNoticeWeeks`, so a price or an opening time is given as planned, not as
     /// current. Nil for a tour made here, which says nothing of its age.
     var plannedOn: Date?
+    /// The old conversations it was made or joined from (Plan NZ P6), so the same trip imported
+    /// again joins it. Nil for a tour made here that no import has joined.
+    var assistantImport: TourImportRecord?
+    /// The day it arrived from a tour file somebody sent (Plan OG), signed or not. Such a tour is
+    /// the sender's, so an import never joins it (Plan NZ decision 12). Nil for a tour made here,
+    /// and for one received before this was kept, unless it is signed (`provenance`).
+    var receivedOn: Date?
     /// The language people speak on this tour, as a recogniser locale such as "vi-VN" (Plan OH P2).
     /// Captions listen for it and translate it while the tour is in use.
     var spokenLanguage: String?
     /// What this phone remembers of sending or receiving the tour (Plan OG). Nil until either
     /// happens, and never written into the file that is sent.
     var share: TourShare?
+    /// The trip's flights, stays, ground transport and tickets (Plan OK), each read from a document
+    /// the person added or typed in, and pointing at that document. Records on the tour, never
+    /// memory facts. A tour file carries the ones the sender leaves switched on, without seats
+    /// (`TourFile.Booking`); a project bundle carries none. A tour saved before them decodes with none.
+    @EmptyIfMissing var bookings: [TourBooking] = []
 
     init(stops: [TourStop] = [], currentStopId: String? = nil, handMovedOn: Date? = nil,
          provenance: TourProvenance? = nil, plannedOn: Date? = nil, spokenLanguage: String? = nil,

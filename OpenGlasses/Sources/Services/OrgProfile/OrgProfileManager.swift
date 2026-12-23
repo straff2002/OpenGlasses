@@ -268,7 +268,8 @@ final class OrgProfileManager: ObservableObject {
         var withholdLicence: (String?) -> Void = { PolicyEnvelope.withholdLicence($0) }
         var installPack: @MainActor (String) async -> OrgPackInstaller.Outcome = { await OrgPackInstaller.install(packId: $0) }
         var loadModels: () -> [ModelConfig] = { Config.savedModels }
-        var saveModels: ([ModelConfig]) -> Void = { Config.setSavedModels($0) }
+        /// False when the list could not be stored; whatever it was for is then still to do.
+        var saveModels: ([ModelConfig]) -> Bool = { Config.setSavedModels($0) }
         var activeModelId: () -> String = { Config.activeModelId }
         var setActiveModelId: (String) -> Void = { Config.setActiveModelId($0) }
         var newModelConfigId: () -> String = { UUID().uuidString }
@@ -1035,7 +1036,7 @@ final class OrgProfileManager: ObservableObject {
                 models[index].model = updated.model
                 models[index].baseURL = updated.baseURL
                 models[index].apiKey = updated.apiKey
-                seams.saveModels(models)
+                guard seams.saveModels(models) else { return }
             }
             record.modelSetupPending = nil
             return
@@ -1071,23 +1072,28 @@ final class OrgProfileManager: ObservableObject {
             return false
         }
         if model.access == .key && model.keyProblem(apiKey) != nil { return false }
-        installModel(model, apiKey: apiKey, organizationName: profile.organizationName, record: &current)
+        guard installModel(model, apiKey: apiKey, organizationName: profile.organizationName, record: &current) else {
+            return false
+        }
         seams.saveRecord(current)
         record = current
         return true
     }
 
+    /// Returns false, with the record as it was, when the model could not be stored.
+    @discardableResult
     private func installModel(_ model: OrgAIModel, apiKey: String, organizationName: String,
-                              record: inout OrgEnrolmentRecord) {
+                              record: inout OrgEnrolmentRecord) -> Bool {
         var models = seams.loadModels()
         if let previous = record.modelConfigId { models.removeAll { $0.id == previous } }
         let config = model.makeConfig(id: seams.newModelConfigId(), apiKey: apiKey,
                                       organizationName: organizationName)
         models.append(config)
-        seams.saveModels(models)
+        guard seams.saveModels(models) else { return false }
         seams.setActiveModelId(config.id)
         record.modelConfigId = config.id
         record.modelSetupPending = nil
+        return true
     }
 
     // MARK: - The lease (Plan CT PR 2b)
@@ -1119,10 +1125,12 @@ final class OrgProfileManager: ObservableObject {
         current.leaseLock = lock
         if locked, let id = current.modelConfigId {
             let remaining = seams.loadModels().filter { $0.id != id }
-            seams.saveModels(remaining)
-            if seams.activeModelId() == id, let next = remaining.first { seams.setActiveModelId(next.id) }
-            current.modelConfigId = nil
-            current.modelSetupPending = organizationModel != nil ? true : nil
+            // Not stored: the id stays on the record, so the next look at the lease tries again.
+            if seams.saveModels(remaining) {
+                if seams.activeModelId() == id, let next = remaining.first { seams.setActiveModelId(next.id) }
+                current.modelConfigId = nil
+                current.modelSetupPending = organizationModel != nil ? true : nil
+            }
         }
         // Plan CT PR 4: the organisation's opt-in — erase its content once the lease has been lapsed
         // this long without a renewal. Jobs are already closed when access locks.
@@ -1599,8 +1607,7 @@ final class OrgProfileManager: ObservableObject {
         if let id = current.modelConfigId {
             var models = seams.loadModels()
             models.removeAll { $0.id == id }
-            seams.saveModels(models)
-            if seams.activeModelId() == id, let next = models.first { seams.setActiveModelId(next.id) }
+            if seams.saveModels(models), seams.activeModelId() == id, let next = models.first { seams.setActiveModelId(next.id) }
         }
         seams.forgetAdminCard()
         // Removal is treated exactly as revocation, or removing would be the way to keep the

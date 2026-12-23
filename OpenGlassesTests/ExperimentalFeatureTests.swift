@@ -58,7 +58,7 @@ final class ExperimentalFeatureTests: XCTestCase {
             [Config.mediaTriggerEnabled, Config.standbyClaimMode == .pauseThenResume, Config.wakeSpeechGateEnabled,
              Config.acousticEndOfTurnEnabled, Config.dictationVoiceProcessingEnabled,
              Config.geminiLiveStartSensitivity == .low, Config.manualQueryVariantsEnabled,
-             Config.manualQueryRewriteEnabled, Config.manualRevisionsEnabled]
+             Config.manualQueryRewriteEnabled, Config.manualRevisionsEnabled, Config.ownCharacterEnabled]
         }
         XCTAssertEqual(read().count, switches.count, "a switch was added: read it here too")
         ExperimentalFeaturePolicy.includedForTesting = false
@@ -258,7 +258,7 @@ final class ExperimentalFeatureGuardTests: XCTestCase {
     func testEveryAreaScreenDrawsItsSection() throws {
         let screens: [(area: String, file: String)] = [
             (".glasses", "App/Views/SettingsView.swift"), (".voice", "App/Views/SettingsScreens.swift"),
-            (".myManuals", "App/Views/MyManualsView.swift"),
+            (".myManuals", "App/Views/MyManualsView.swift"), (".lookAndFeel", "App/Views/SettingsScreens.swift"),
         ]
         for (area, file) in screens {
             let source = try XCTUnwrap(SourceTree.appSource(file))

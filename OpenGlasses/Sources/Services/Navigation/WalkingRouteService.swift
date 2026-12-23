@@ -63,7 +63,12 @@ final class WalkingRouteService: ObservableObject {
         stop(announce: false)
         state = .resolving(query)
 
-        guard let origin = await currentOrigin() else {
+        let fix: CLLocation?
+        do { fix = try await currentOrigin() } catch {
+            state = .idle
+            throw error
+        }
+        guard let origin = fix else {
             state = .idle
             throw NavigationError.noLocation
         }
@@ -110,7 +115,12 @@ final class WalkingRouteService: ObservableObject {
         stop(announce: false)
         state = .resolving(label)
 
-        guard let origin = await currentOrigin() else {
+        let fix: CLLocation?
+        do { fix = try await currentOrigin() } catch {
+            state = .idle
+            throw error
+        }
+        guard let origin = fix else {
             state = .idle
             throw NavigationError.noLocation
         }
@@ -133,9 +143,12 @@ final class WalkingRouteService: ObservableObject {
         return "Starting walking directions to \(label) — \(distance), about \(eta)."
     }
 
-    private func currentOrigin() async -> CLLocation? {
+    private func currentOrigin() async throws -> CLLocation? {
         if let originFix { return await originFix() }
-        return await locationService?.awaitFix(timeout: 3)
+        let fix = await locationService?.awaitFix(timeout: 3)
+        // Directions from where the wearer was earlier would start with a wrong turn.
+        if let fix, let refusal = LocationFreshness.refusalForHere(fix) { throw NavigationError.oldLocation(refusal) }
+        return fix
     }
 
     func stop(announce: Bool) {
@@ -338,6 +351,8 @@ final class WalkingRouteService: ObservableObject {
 
 enum NavigationError: LocalizedError, Equatable {
     case noLocation
+    /// The phone is locked and the last location is too old to start from; carries the sentence.
+    case oldLocation(String)
     case noMatch(String)
     case noRoute
 
@@ -345,6 +360,8 @@ enum NavigationError: LocalizedError, Equatable {
         switch self {
         case .noLocation:
             return "I couldn't get your location — check location permissions."
+        case .oldLocation(let reason):
+            return reason
         case .noMatch(let query):
             return "I couldn't find \(query) nearby."
         case .noRoute:

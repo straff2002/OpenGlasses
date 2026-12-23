@@ -117,6 +117,41 @@ final class EventKitDayStore {
         try eventStore.save(event, span: .thisEvent)
     }
 
+    // MARK: - A tour's bookings (Plan OK P2)
+
+    func saveBookingEvent(_ entry: BookingCalendarEntry, replacing id: String?) throws -> String? {
+        let event: EKEvent
+        if let id {
+            guard let existing = eventStore.event(withIdentifier: id) else { return nil }
+            event = existing
+        } else {
+            event = EKEvent(eventStore: eventStore)
+            event.calendar = eventStore.defaultCalendarForNewEvents
+        }
+        event.title = entry.title
+        event.location = entry.location
+        event.notes = entry.notes
+        switch entry.when {
+        case .timed(let start, let end, let zone):
+            event.isAllDay = false
+            // Nil keeps the time on the clock wherever the phone is.
+            event.timeZone = zone
+            event.startDate = start
+            event.endDate = end
+        case .allDay(let first, let last):
+            event.isAllDay = true
+            event.startDate = first
+            event.endDate = last
+        }
+        try eventStore.save(event, span: .thisEvent, commit: true)
+        return event.eventIdentifier
+    }
+
+    func removeBookingEvent(id: String) throws {
+        guard let event = eventStore.event(withIdentifier: id) else { return }
+        try eventStore.remove(event, span: .thisEvent, commit: true)
+    }
+
     func incompleteReminders() async -> [EventKitReminderRecord] {
         let calendars = eventStore.calendars(for: .reminder)
         let predicate = eventStore.predicateForIncompleteReminders(
@@ -185,6 +220,8 @@ final class EventKitDayStore {
         )
     }
 }
+
+extension EventKitDayStore: BookingCalendarStoring {}
 
 extension EventKitParticipantRecord {
     /// Copies what the mapper needs out of EventKit.

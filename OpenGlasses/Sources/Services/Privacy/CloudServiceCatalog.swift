@@ -140,7 +140,6 @@ enum CloudServiceFactsProvider {
         let connected: Bool
         switch model.llmProvider {
         case .chatgpt: connected = ChatGPTOAuthService.shared.isConnected
-        case .anthropic: connected = ClaudeOAuthService.shared.isConnected
         case .xai: connected = XAIOAuthService.shared.isConnected
         case .geminiVertex: connected = GoogleOAuthService.shared.isConnected
         default: connected = false

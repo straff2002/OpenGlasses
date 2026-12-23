@@ -45,6 +45,7 @@ struct MedicalExportTool: NativeTool {
     }
 
     func execute(args: [String: Any]) async throws -> String {
+        ActivityToolReporting.title("Didn't export your clinical data")
         guard let action = args["action"] as? String else {
             return "Please specify an action: export_fhir, export_file, share, or status."
         }
@@ -81,6 +82,7 @@ struct MedicalExportTool: NativeTool {
             await MainActor.run { service.lastExportResult = result }
 
             if result.success {
+                ActivityToolReporting.title("Exported your clinical data")
                 return "Transcript uploaded to FHIR server successfully. \(result.message)"
             } else {
                 return "FHIR export failed: \(result.message) You can try again or use the share sheet instead."
@@ -93,6 +95,7 @@ struct MedicalExportTool: NativeTool {
                     try service.createExportLease(transcript: transcript, duration: duration,
                                                   date: now, format: format, origin: origin)
                 }
+                ActivityToolReporting.title("Made a file of your clinical data")
                 return "Export file created: \(lease.displayName) (\(format.rawValue)). It is held in protected storage for sharing and is removed once the share finishes."
             } catch {
                 return "Failed to create export file: \(MedicalExportFailure(error).message)"
@@ -114,6 +117,7 @@ struct MedicalExportTool: NativeTool {
                         userInfo: ["lease": lease]
                     )
                 }
+                ActivityToolReporting.title("Prepared your clinical data for you to share")
                 return "Share sheet opening with the transcript file (\(format.rawValue)). Choose your preferred sharing method."
             } catch {
                 return "Failed to create export file for sharing: \(MedicalExportFailure(error).message)"

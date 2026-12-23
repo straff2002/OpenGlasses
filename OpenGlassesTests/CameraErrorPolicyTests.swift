@@ -11,7 +11,7 @@ final class CameraErrorPolicyTests: XCTestCase {
     /// Cases that should abandon a pending capture immediately (the photo won't arrive).
     private let terminal: [StreamError] = [
         .hingesClosed, .timeout, .thermalHot, .peakPowerLimit, .batteryLow, .permissionDenied,
-        .deviceNotConnected("dev"), .deviceNotFound("dev"),
+        .deviceNotConnected("dev"), .deviceNotFound("dev"), .localNetworkPermissionDenied,
     ]
     /// Transient cases where the capture or the timeout backstop may still resolve.
     private let transient: [StreamError] = [.internalError, .videoStreamingError]
@@ -66,6 +66,18 @@ final class CameraErrorPolicyTests: XCTestCase {
         XCTAssertTrue(CameraErrorPolicy.message(for: .thermalHot).localizedCaseInsensitiveContains("hot"))
         XCTAssertTrue(CameraErrorPolicy.message(for: .batteryLow).localizedCaseInsensitiveContains("battery"))
         XCTAssertTrue(CameraErrorPolicy.message(for: .permissionDenied).localizedCaseInsensitiveContains("permission"))
+    }
+
+    /// DAT 1.2.0: without Local Network the stream cannot use Wi-Fi, and no retry turns it on. The
+    /// notice names the switch rather than calling it a Bluetooth disconnection.
+    func testLocalNetworkDeniedStopsRetryingAndNamesTheSetting() {
+        let message = CameraErrorPolicy.message(for: .localNetworkPermissionDenied)
+        XCTAssertTrue(message.contains("Local Network"), message)
+        XCTAssertFalse(message.contains("Bluetooth"), message)
+        XCTAssertTrue(SpokenErrorPolicy.looksHuman(message), "the notice must survive the spoken-error gate")
+        XCTAssertEqual(CameraErrorPolicy.retryDisposition(for: .localNetworkPermissionDenied),
+                       .stopRetrying(notice: message))
+        XCTAssertEqual(CameraErrorPolicy.token(for: .localNetworkPermissionDenied), "localNetworkPermissionDenied")
     }
 
     /// DAT 1.0 `.audioStreamingError`: only reachable with camera audio enabled, which is

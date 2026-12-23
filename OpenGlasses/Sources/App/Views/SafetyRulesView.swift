@@ -85,7 +85,7 @@ struct SafetyRulesView: View {
             SafetySettings.setHomeRegion(nil)
             return
         }
-        guard let loc = appState.locationService.currentLocation else {
+        guard let loc = appState.locationService.recentFix() else {
             hasHome = false
             homeError = String(localized: "No location available yet. Allow location access and try again.")
             return

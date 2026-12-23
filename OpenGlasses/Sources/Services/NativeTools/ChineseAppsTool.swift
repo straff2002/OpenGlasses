@@ -35,7 +35,11 @@ struct ChineseAppsTool: NativeTool {
         "required": ["app"]
     ]
 
+    /// Injectable for tests.
+    var opener = AppLinkOpener.live
+
     func execute(args: [String: Any]) async throws -> String {
+        ActivityToolReporting.title("Didn't open an app")
         guard let appName = args["app"] as? String else {
             return "请指定要打开的应用名称。"
         }
@@ -141,14 +145,8 @@ struct ChineseAppsTool: NativeTool {
             return "无法生成 \(displayName) 的链接。"
         }
 
-        let opened = await MainActor.run {
-            UIApplication.shared.canOpenURL(installedProbe.flatMap(URL.init(string:)) ?? url)
-        }
-
-        if opened {
-            await MainActor.run {
-                UIApplication.shared.open(url, options: [:], completionHandler: nil)
-            }
+        if opener.canOpen(installedProbe.flatMap(URL.init(string:)) ?? url), await opener.open(url) {
+            ActivityToolReporting.title("Opened an app for you")
             let actionDesc: String
             switch action {
             case "scan": actionDesc = "扫一扫"

@@ -11,6 +11,8 @@ struct ChatThreadView: View {
     /// activates on appear; Memory opens a conversation to read, and only a message sent from it
     /// makes it the one the next voice turn joins.
     let activation: ChatThreadActivation
+    /// The message to open at, from the Chat list's search; nil opens at the newest.
+    let openAtMessageID: String?
 
     @EnvironmentObject var appState: AppState
     @Environment(\.appAccent) private var accent
@@ -34,9 +36,10 @@ struct ChatThreadView: View {
 
     private let bottomAnchor = "chat-bottom"
 
-    init(threadId: String, activation: ChatThreadActivation = .onAppear) {
+    init(threadId: String, activation: ChatThreadActivation = .onAppear, openAtMessageID: String? = nil) {
         self.threadId = threadId
         self.activation = activation
+        self.openAtMessageID = openAtMessageID
         _opening = State(initialValue: ChatThreadOpening(activation: activation))
     }
 
@@ -183,7 +186,13 @@ struct ChatThreadView: View {
             .onChange(of: showsPrivate) { _, _ in scrollToBottom(proxy, animated: false) }
             .onChange(of: isThinking) { _, _ in scrollToBottom(proxy) }
             .onChange(of: streamingText) { _, _ in scrollToBottom(proxy) }
-            .onAppear { scrollToBottom(proxy, animated: false) }
+            .onAppear {
+                if let openAtMessageID, !showsPrivate {
+                    proxy.scrollTo(openAtMessageID, anchor: .center)
+                } else {
+                    scrollToBottom(proxy, animated: false)
+                }
+            }
             // A citation under an answer opens the page it came from (Plan EK P3). Handed down
             // rather than reached for, so a bubble stays ignorant of vaults.
             .environment(\.citationOpener, appState.citationOpener)

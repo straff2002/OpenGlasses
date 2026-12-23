@@ -25,6 +25,11 @@ struct HomeAssistantTool: NativeTool {
     }
 
     func execute(args: [String: Any]) async throws -> String {
+        switch (args["action"] as? String ?? "").lowercased() {
+        case "run_automation": ActivityToolReporting.title("Didn't run a home automation")
+        case "get_state", "list_entities", "list": ActivityToolReporting.noRow()
+        default: ActivityToolReporting.title("Didn't send a command to your home")
+        }
         guard MedicalEgressGuard.allows(.homeAssistantCommand) else { return MedicalEgressRefusal.userMessage }
         guard !Config.homeAssistantURL.isEmpty else {
             return "Home Assistant not configured. Add your HA URL and access token in Settings → Everyday → Home, Music & Messages → Home Assistant."
@@ -153,6 +158,8 @@ struct HomeAssistantTool: NativeTool {
 
         do {
             let data = try await haRequest(url: url, method: "POST", body: body)
+            // The home took the words. What it did with them is only its own reply.
+            ActivityToolReporting.title("Sent a command to your home")
             if let json = try JSONSerialization.jsonObject(with: data) as? [String: Any],
                let response = json["response"] as? [String: Any],
                let speech = response["speech"] as? [String: Any],
@@ -200,6 +207,8 @@ struct HomeAssistantTool: NativeTool {
         do {
             let response = try await haRequest(url: url, method: "POST", body: body)
             PrivacyLog.homeOperation(.callService, success: true)
+            ActivityToolReporting.title(domain == "automation" && service == "trigger"
+                                        ? "Asked your home to run an automation" : "Sent a command to your home")
             // Plan LA: done only when Home Assistant says the entity is now in the state asked for.
             ActionCompletionReport.record(HomeAssistantCompletion.completion(
                 service: service, entityId: entityId, responseBody: response))

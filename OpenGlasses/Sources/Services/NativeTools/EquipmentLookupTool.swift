@@ -93,8 +93,25 @@ final class EquipmentLookupTool: NativeTool {
         // Plan GD2: an identification that attaches work already recorded says so, whichever of
         // this tool's routes made it (a spoken model, a nameplate read, a correction).
         let markerBefore = session.activeSession?.earlierWorkAttachedAt
+        Self.titleUnchanged(args)
         let reply = try await lookUp(args: args)
         return FieldSessionTool.withEarlierWorkNote(reply, markerBefore: markerBefore, service: session)
+    }
+
+    /// What the row says unless the call goes on to change or read something. A typed or spoken
+    /// search is a read, and makes none.
+    private static func titleUnchanged(_ args: [String: Any]) {
+        if (args["clear_equipment"] as? Bool) == true {
+            ActivityToolReporting.title("Didn't clear the equipment on the job")
+        } else if args["set_equipment"] != nil {
+            ActivityToolReporting.title("Didn't record the equipment on the job")
+        } else if args["serial"] != nil || args["field_name"] != nil {
+            ActivityToolReporting.title("Didn't record a nameplate detail on the job")
+        } else if (args["use_camera"] as? Bool) == true {
+            ActivityToolReporting.title("Didn't read anything with the camera")
+        } else {
+            ActivityToolReporting.noRow()
+        }
     }
 
     private func lookUp(args: [String: Any]) async throws -> String {
@@ -122,6 +139,7 @@ final class EquipmentLookupTool: NativeTool {
            let field = session.recordIdentityField(name: name, value: value, source: .spoken) {
             recordedFields.append(field.summary)
         }
+        if !recordedFields.isEmpty { ActivityToolReporting.title("Recorded a nameplate detail on the job") }
         var fieldsNote = recordedFields.isEmpty ? "" : "Recorded " + recordedFields.joined(separator: "; ") + "."
         // A serial at another documented site than the one the technician chose (Plan MD §3):
         // asked once, in the app's words, and the site is not switched.
@@ -135,6 +153,7 @@ final class EquipmentLookupTool: NativeTool {
         if (args["clear_equipment"] as? Bool) == true {
             let previous = session.activeEquipment?.modelToken
             session.clearEquipment()
+            if previous != nil { ActivityToolReporting.title("Cleared the equipment on the job") }
             return previous.map { "Cleared the active equipment (was \($0))." }
                 ?? "No active equipment was set."
         }
@@ -154,6 +173,7 @@ final class EquipmentLookupTool: NativeTool {
             guard cameraService != nil else {
                 return "Specify what to look up (an error code, fault, or model number)."
             }
+            if recordedFields.isEmpty { ActivityToolReporting.title("Didn't read anything with the camera") }
             return await lookupViaCamera(store: store, restrictTo: restrictTo)
         }
 
@@ -198,6 +218,7 @@ final class EquipmentLookupTool: NativeTool {
                 // The same machine, said more fully: the job log, the Unit card and the title keep
                 // what was stated, and nothing changes scope, so nothing needs saying.
                 session.correctEquipment(identity)
+                Self.titleRecorded(from: source)
                 return (nil, nil)
             case .firstUnit, .anotherUnit:
                 return record(identity)
@@ -224,10 +245,17 @@ final class EquipmentLookupTool: NativeTool {
                         + "the session stays on \(current) until they answer. Do not ask or answer "
                         + "that question yourself.", nil)
             }
+            Self.titleRecorded(from: identity.source)
             return (withSiteSystem(Self.announcement(for: identity)), nil)
         }
         session.setEquipment(identity)
+        Self.titleRecorded(from: identity.source)
         return (withSiteSystem(Self.announcement(for: identity)), nil)
+    }
+
+    private static func titleRecorded(from source: EquipmentIdentity.Source) {
+        ActivityToolReporting.title(source == .nameplate ? "Identified equipment with the camera"
+                                                         : "Recorded the equipment on the job")
     }
 
     /// A recorded unit's announcement, with "Part of the Hillside house system with 2 other units."
@@ -276,6 +304,7 @@ final class EquipmentLookupTool: NativeTool {
         if resolution.isCovered {
             let identity = EquipmentRecognition.identity(stated: fragment, resolution: resolution, source: .spoken)
             let recorded = session.correctEquipment(identity)
+            ActivityToolReporting.title("Recorded the equipment on the job")
             return withSiteSystem(Self.announcement(for: recorded))
                 + "\n\n=== \(recorded.file) ===\n\(recorded.heading)"
         }
@@ -286,6 +315,7 @@ final class EquipmentLookupTool: NativeTool {
                 statedModel: wholeModel ? fragment : model.name,
                 vaultMatch: .init(heading: model.heading, section: model.name, kind: .partial))
             let recorded = session.correctEquipment(identity)
+            ActivityToolReporting.title("Recorded the equipment on the job")
             return withSiteSystem(recorded.announcement) + "\n\n=== \(model.file) ===\n\(model.heading)"
         }
         if matches.count > 1 {
@@ -294,6 +324,7 @@ final class EquipmentLookupTool: NativeTool {
         guard VaultModelIndex.isModelLike(fragment) else { return index.scopeSentence(unknown: fragment) }
         let recorded = session.correctEquipment(
             EquipmentRecognition.identity(stated: fragment, resolution: .unmatched, source: .spoken))
+        ActivityToolReporting.title("Recorded the equipment on the job")
         return recorded.announcement + " Recorded as the technician said it. Answers from these manuals "
             + "are for other models; say so when you use one."
     }
@@ -338,6 +369,7 @@ final class EquipmentLookupTool: NativeTool {
             return "I couldn't read any text on the label. Try moving closer or improving the lighting, or read the code aloud."
         }
 
+        ActivityToolReporting.title("Read a label with the camera")
         let label = "Read from the label: \(ocrText.replacingOccurrences(of: "\n", with: " "))\n\n"
 
         // The nameplate is the strongest identification there is, so this is where the session

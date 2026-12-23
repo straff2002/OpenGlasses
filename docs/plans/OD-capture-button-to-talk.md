@@ -149,6 +149,32 @@ settings screen no longer restarts the listener under a conversation. Not yet pr
 Seen on the same run, for P3: the glasses' mic took 1.3 to 2.8 s to come up after a press, and two of
 the five presses fell back to the phone's mic after about 4 s.
 
+## A tap on the touchpad (2026-12-22)
+
+The owner, with the switch on: a tap no longer plays or pauses music. Meta's Inputs guide explains it:
+while a session runs and the lens shows nothing interactive, a one-finger tap pauses or resumes the
+**session**, and tap and hold stops it. Neither reaches the app or the phone's player, and this
+channel keeps a session open the whole time the glasses are connected.
+
+The app does see the session go from `started` to `paused`, so (`SessionTapPolicy`) half a second after
+a pause:
+
+- the capture button alone is on the session, the glasses are not known to be off, and it is still
+  paused: do what the tap would have done, then `resume()` the session. That is play or pause music, or
+  the wearer's one-tap action while the temple taps hold Now Playing;
+- another app Avenkin can't control is playing (a podcast): resume, the refused tone, and nothing
+  started over it;
+- the camera, the lens or a probe shares the session, or the glasses are off: left alone.
+
+"Play or pause music" is the temple taps' action, so it reaches Apple Music and Home Assistant speakers
+only. The report's line counts the pauses and says what the last one came to; the log has
+`captureButtonSession` and `captureButtonTap`.
+
+**Not yet seen on glasses**, all for P3: that a tap does pause a session holding only Inputs; that
+taking the glasses off reads as not worn within the half second; that `resume()` brings the button back;
+what two and three taps do while a session is open; and tap and hold, which ends the session and so
+leaves the button silent until the glasses reconnect.
+
 ## Risks
 
 - **Meta takes the photo anyway.** Then a short press both talks and photographs. Decision 3's pickers

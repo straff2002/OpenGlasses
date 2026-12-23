@@ -480,7 +480,8 @@ single-unit legacy record is byte-identical; a legacy identity decodes; the dige
   entries **without** requiring the close review. The thumbnail toggle is bound to the existing
   setter (`liveSelection` → `applyEvidenceSelection`), and a new `evidence` tool handles
   `exclude|include latest|<id>` by voice. The exporter and `evidencePlan` read the effective
-  selection.
+  selection. An id that isn't on the job decides nothing (fixed 2026-12-23; it used to decide the
+  latest photo instead).
 - **Verification.**
   - `Transition.arrivedAtTerminal(step)`, and `requires_confirmation` on terminal steps
     (decode-if-present in the procedure schema). The runner shows the terminal instruction and

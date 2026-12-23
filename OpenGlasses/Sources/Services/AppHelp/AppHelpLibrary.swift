@@ -72,6 +72,10 @@ extension AppHelp {
               "set up siri|use siri|action button|hands free control|set a shortcut|temple tap|smart ring",
               handsFreeControls,
               setting: "siri-search"),
+        .init("controller", .devices, String(localized: "Use a Bluetooth controller"),
+              "bluetooth controller|game controller|gamepad|buttons and gestures|controller buttons",
+              String(localized: "Pair a small Bluetooth controller in iOS Settings, then open Buttons and Gestures to choose what each button does. Its arrows turn the page while an answer, a manual page or the teleprompter is open. It works only while Avenkin is open on screen."),
+              setting: "buttons-and-gestures"),
         .init("camera", .capture, String(localized: "Capture an image or scan a code"),
               "take a photo|use the camera|attach a photo|scan a code|scan a barcode|read a label|capture an image|camera permission",
               String(localized: "Use the camera or image picker on the conversation. Allow camera access if prompted. Ask the assistant to read text or a code, or choose a vision-capable model for a question about the scene.")),
@@ -229,6 +233,6 @@ extension AppHelp {
         guard ExperimentalFeaturePolicy.isIncluded else {
             return String(localized: "Use Siri & Search to choose which Avenkin actions are available in Shortcuts. Choose a shortcut in iOS Action Button settings to run it from the button.")
         }
-        return String(localized: "Use Siri & Search to choose which Avenkin actions are available in Shortcuts. Choose a shortcut in iOS Action Button settings to run it from the button. Configure supported glasses taps and rings in their own settings.")
+        return String(localized: "Use Siri & Search to choose which Avenkin actions are available in Shortcuts. Choose a shortcut in iOS Action Button settings to run it from the button. Configure supported glasses taps and rings in their own settings. A Bluetooth media remote's play or pause, next and previous keys count as one, two and three taps.")
     }
 }

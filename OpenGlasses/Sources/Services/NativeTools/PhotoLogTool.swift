@@ -45,6 +45,7 @@ final class PhotoLogTool: NativeTool {
     }
 
     func execute(args: [String: Any]) async throws -> String {
+        ActivityToolReporting.title("Didn't log a photo")
         guard Config.fieldAssistActive else {
             return "Field Assist is disabled. Enable it in Settings → Field Assist."
         }
@@ -66,6 +67,7 @@ final class PhotoLogTool: NativeTool {
             return "Captured the photo but could not attach it to the session log."
         }
 
+        ActivityToolReporting.title("Logged a photo for you")
         let sizeKB = imageData.count / 1024
         // Archive the full-res original (attachPhoto above); cap only the copy bound for the LLM.
         let base64 = LLMImagePreparer.prepared(imageData).base64EncodedString()

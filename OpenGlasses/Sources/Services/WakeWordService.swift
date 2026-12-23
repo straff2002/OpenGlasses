@@ -41,7 +41,9 @@ class WakeWordService: NSObject, ObservableObject {
     /// Whether silence was already reported (prevents repeated callbacks).
     private var silenceReported: Bool = false
 
-    private var audioEngine: AVAudioEngine?
+    private var audioEngine: AVAudioEngine? {
+        didSet { if oldValue !== audioEngine { AudioEngineRetirement.retire(oldValue) } }
+    }
     /// Set before an *intentional* recognition cancel (e.g. pausing the wake-word task so
     /// only the buffer forwarder feeds TranscriptionService). Tells `handleRecognitionResult`
     /// to ignore the resulting cancellation error instead of auto-restarting a competing recognizer.
@@ -2049,7 +2051,9 @@ class WakeWordService: NSObject, ObservableObject {
     private var wakeCandidates: [WakePhraseMatcher.Candidate] {
         let configured = Config.enabledPersonas.filter { !$0.wakePhrase.isEmpty }.flatMap { persona in
             [WakePhraseMatcher.Candidate(phrase: persona.wakePhrase)] +
-            persona.alternativeWakePhrases.map {
+            // `allPhrases` starts with the wake phrase; the rest are its alternatives, a shipped
+            // mode's Chinese phrases included.
+            persona.allPhrases.dropFirst().map {
                 WakePhraseMatcher.Candidate(phrase: $0, primary: persona.wakePhrase)
             }
         } + [WakePhraseMatcher.Candidate(phrase: wakePhrase)]

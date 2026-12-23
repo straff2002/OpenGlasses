@@ -153,7 +153,7 @@ enum ActivityFeed {
             guard let words = ActivityTitler.title(tool: tool, actionKey: actionKey,
                                                    approvalSummary: approvalSummary,
                                                    effectClass: effectClass) else { return nil }
-            var title = RuleChainTool.trailTitle(words.title, tool: tool, actionKey: actionKey, outcome: outcome)
+            var title = words.title
             if case .completed = outcome, let report {
                 switch report {
                 case .titled(let reported): title = ActivityEntry.clamp(reported, to: ActivityEntry.titleLength)

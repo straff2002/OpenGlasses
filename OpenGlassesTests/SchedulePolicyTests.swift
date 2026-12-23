@@ -192,6 +192,12 @@ final class SchedulePolicyTests: XCTestCase {
 
     // MARK: - The scheduler's write
 
+    func testADeclinedRunSaysTheAIDeclined() {
+        let declined = ScheduledTaskRunStatus.failed(
+            SanitizedTaskFailure(LLMError.modelDeclined(provider: "Anthropic")))
+        XCTAssertEqual(ScheduledRunWording.outcome(declined), String(localized: "Failed: the AI declined to answer"))
+    }
+
     func testOnlyASuccessAdvancesTheTasksRecurrence() throws {
         let key = "agentScheduledTasks"
         let saved = UserDefaults.standard.data(forKey: key)

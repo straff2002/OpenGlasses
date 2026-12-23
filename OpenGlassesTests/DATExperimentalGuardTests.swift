@@ -41,6 +41,9 @@ final class DATExperimentalGuardTests: XCTestCase {
         #"\bremoveInputs\b"#, #"\bInputsConfiguration\b"#, #"\bInputsState\b"#, #"\bInputsError\b"#,
         #"\bInputSource\b"#, #"\bNavDirection\b"#, #"\bCapturePressType\b"#, #"\bDragAction\b"#,
         #"\bconsumeBack\b"#,
+        // Wi-Fi Aware pairing (DAT 1.2.0), in `MWDATCore`, which every glasses build links.
+        #"\bwiFiAwarePairingUpdates\b"#, #"\bWiFiAwarePairingHandle\b"#,
+        #"\bWiFiAwarePairingState\b"#, #"\bWiFiAwarePairingResult\b"#,
         // Motion (Plan NB §5): its types and calls, which only the lane's files may name. The
         // app's own `MotionSample` (the parking drive detector's) is not the SDK's, so only its
         // qualified name is listed.
@@ -172,6 +175,21 @@ final class DATExperimentalGuardTests: XCTestCase {
                                     "both refusals exit")
         XCTAssertTrue(script.contains("TESTFLIGHT ONLY — never submit for review"),
                       "a flagged generation says loudly what it made")
+    }
+
+    /// Wi-Fi Aware (DAT 1.2.0, [Experimental]) has no module to link and no call to make: the SDK
+    /// uses it as soon as the app declares it. So the declaration is what is kept out: Apple's
+    /// `WiFiAwareServices` Info.plist key and `com.apple.developer.wifi-aware` entitlement.
+    func testNothingOutsideTheLaneDeclaresWiFiAware() throws {
+        let specs = try FileManager.default.contentsOfDirectory(atPath: Self.repoRoot.path)
+            .filter { $0.hasPrefix("project.") && $0.hasSuffix(".yml") && $0 != Self.laneSpec }
+        XCTAssertTrue(specs.contains("project.glasses-sdk.yml"), "the glasses spec has gone; update this guard with it")
+        for path in specs + ["OpenGlasses/Info.plist", "OpenGlasses/OpenGlasses.entitlements"] {
+            let declared = try text(path).lowercased()
+            for key in ["wifiawareservices", "developer.wifi-aware"] {
+                XCTAssertFalse(declared.contains(key), "\(path) declares Wi-Fi Aware (\(key)), which published apps may not use")
+            }
+        }
     }
 
     // MARK: - 3. Sources

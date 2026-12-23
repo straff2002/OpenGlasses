@@ -5,6 +5,11 @@ enum AnswerOutcome: Equatable {
     case accepted(next: String)      // stored; here's the next prompt
     case rejected(reason: String)    // failed validation → re-prompt the same step
     case finished                    // that was the last step — call finish
+
+    var isRejected: Bool {
+        if case .rejected = self { return true }
+        return false
+    }
 }
 
 enum FinishOutcome: Equatable {

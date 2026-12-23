@@ -38,11 +38,16 @@ struct ReceivedTour: Equatable {
     let plannedOn: Date?
     let stops: [Stop]
     let documents: [Document]
+    /// Its flights, stays and tickets (Plan OK P5), each naming one of `documents` by the file's id.
+    let bookings: [TourBooking]
     /// The language spoken on the tour, which captions listen for while it is in use (Plan OH).
     let spokenLanguage: String?
     let identity: Identity?
     /// How many of the name and the titles were replaced, for the review to say so.
     let replacedTitles: Int
+    /// Where this phone was when the file was read. Its days are the start of the day there, so they
+    /// are read back as days there too, even if the phone has crossed a time zone since.
+    let timeZone: TimeZone
 
     /// The documents in no stop, for the whole trip.
     var generalDocuments: [Document] {
@@ -52,6 +57,11 @@ struct ReceivedTour: Equatable {
 
     func documents(of stop: Stop) -> [Document] {
         stop.documentIds.compactMap { id in documents.first { $0.id == id } }
+    }
+
+    /// The bookings as the file has them, for remembering what this version held.
+    var fileBookings: [TourFile.Booking] {
+        bookings.map { TourFile.Booking($0, reference: $0.reference != nil, document: $0.documentId) }
     }
 
     // MARK: - From a file
@@ -67,9 +77,11 @@ struct ReceivedTour: Equatable {
                   documents: file.contents.documents.map {
                       Document(id: $0.id, name: $0.name, sourceType: $0.sourceType, text: $0.text)
                   },
+                  bookings: file.contents.bookings.compactMap(\.booking),
                   spokenLanguage: file.contents.spokenLanguage,
                   identity: Identity(tourId: file.tourId, revision: file.revision, basedOn: file.basedOn,
-                                     version: file.contents.version))
+                                     version: file.contents.version),
+                  timeZone: timeZone)
     }
 
     /// The tour in a project file an earlier version sent, or why not. Its persona, model, prompt,
@@ -95,13 +107,13 @@ struct ReceivedTour: Equatable {
                               spokenLanguage: stop.spokenLanguage.flatMap { TourFileCodec.isLanguage($0) ? $0 : nil }))
         }
         return .success(ReceivedTour(name: bundle.persona.name, plannedOn: plan.plannedOn, stops: stops,
-                                     documents: documents,
+                                     documents: documents, bookings: [],
                                      spokenLanguage: plan.spokenLanguage.flatMap { TourFileCodec.isLanguage($0) ? $0 : nil },
-                                     identity: nil))
+                                     identity: nil, timeZone: .current))
     }
 
     private init(name: String, plannedOn: Date?, stops: [Stop], documents: [Document],
-                 spokenLanguage: String?, identity: Identity?) {
+                 bookings: [TourBooking], spokenLanguage: String?, identity: Identity?, timeZone: TimeZone) {
         var replaced = 0
         /// The title as it may be used, or its stand-in. An empty one is only missing, not replaced.
         func safe(_ title: String, or fallback: String) -> String {
@@ -122,10 +134,44 @@ struct ReceivedTour: Equatable {
                             sourceType: Self.sourceTypes.contains(document.sourceType) ? document.sourceType : "file",
                             text: document.text)
         }
+        /// Words in a booking that go into the prompt with it, or nil when they read as an instruction.
+        func plain(_ words: String?) -> String? {
+            guard let words, Self.readsAsInstruction(words) else { return words }
+            replaced += 1
+            return nil
+        }
+        self.bookings = bookings.map { booking in
+            var clean = booking
+            clean.traveller = plain(booking.traveller)
+            let kind = BookingWording.kindName(booking)
+            switch booking.details {
+            case .flight(var flight):
+                flight.airlineName = plain(flight.airlineName)
+                flight.departureTerminal = plain(flight.departureTerminal)
+                flight.arrivalTerminal = plain(flight.arrivalTerminal)
+                clean.details = .flight(flight)
+            case .stay(var stay):
+                stay.name = plain(stay.name) ?? kind
+                stay.address = plain(stay.address)
+                clean.details = .stay(stay)
+            case .groundTransport(var transport):
+                transport.operatorName = plain(transport.operatorName)
+                transport.service = plain(transport.service)
+                transport.from = plain(transport.from)
+                transport.to = plain(transport.to)
+                clean.details = .groundTransport(transport)
+            case .ticket(var ticket):
+                ticket.title = plain(ticket.title) ?? kind
+                ticket.place = plain(ticket.place)
+                clean.details = .ticket(ticket)
+            }
+            return clean
+        }
         self.plannedOn = plannedOn
         self.spokenLanguage = spokenLanguage
         self.identity = identity
         self.replacedTitles = replaced
+        self.timeZone = timeZone
     }
 
     /// Whether a title reads as something to tell the assistant to do. "Stop 2: the Forum" is how a
@@ -154,10 +200,24 @@ struct ReceivedTour: Equatable {
                      documentIds: stop.documentIds.compactMap { newIds[$0] },
                      spokenLanguage: stop.spokenLanguage)
         }, currentStopId: stops.first?.id, plannedOn: plannedOn, spokenLanguage: spokenLanguage)
+        plan.bookings = bookings.map { booking in
+            var kept = booking
+            kept.documentId = booking.documentId.flatMap { newIds[$0] }
+            return kept
+        }
         if let identity, !asSecondCopy {
-            plan.share = TourShare(tourId: identity.tourId, revision: identity.revision, version: identity.version,
-                                   basedOn: identity.basedOn,
-                                   documentIds: Dictionary(newIds.map { ($0.value, $0.key) }, uniquingKeysWith: { first, _ in first }))
+            var share = TourShare(tourId: identity.tourId, revision: identity.revision, version: identity.version,
+                                  basedOn: identity.basedOn,
+                                  documentIds: Dictionary(newIds.map { ($0.value, $0.key) }, uniquingKeysWith: { first, _ in first }))
+            // Only what was saved: a document that couldn't be is then new again in the next update,
+            // not one this phone removed.
+            share.remember(TourVersion(version: identity.version, plan: plan, shared: documents.compactMap { document in
+                newIds[document.id].map {
+                    (id: document.id, source: TourSending.Source(id: $0, name: document.name, sourceType: document.sourceType,
+                                                                 text: document.text))
+                }
+            }, bookings: fileBookings, timeZone: timeZone))
+            plan.share = share
         }
         return plan
     }

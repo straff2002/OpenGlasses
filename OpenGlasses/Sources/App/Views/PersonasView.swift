@@ -12,6 +12,7 @@ struct PersonasView: View {
     @State private var newTour: Persona?
     @State private var importingProject = false
     @State private var importMessage: String?
+    @State private var removingTour: Persona?
     @EnvironmentObject private var appState: AppState
 
     var body: some View {
@@ -76,7 +77,13 @@ struct PersonasView: View {
                     .accessibilityLabel(spokenLabel(for: persona))
                     .accessibilityHint("Double-tap to edit")
                     .swipeActions(edge: .trailing) {
-                        if personas.count > 1 {
+                        if personas.count > 1, persona.tour != nil {
+                            // Asks first. The destructive role would take the row away before the answer.
+                            Button { removingTour = persona } label: {
+                                Label("Delete", systemImage: "trash")
+                            }
+                            .tint(.red)
+                        } else if personas.count > 1 {
                             Button(role: .destructive) {
                                 deletePersona(persona)
                             } label: {
@@ -127,7 +134,23 @@ struct PersonasView: View {
         // A tour added from its review belongs in this list at once: an edit here saves the whole
         // list, and an older copy would drop it.
         .onReceive(appState.tourFiles.$stage) { stage in
-            if case .added = stage { personas = Config.savedPersonas }
+            switch stage {
+            case .added, .updated: personas = Config.savedPersonas
+            default: break
+            }
+        }
+        .confirmationDialog("Remove this tour?", isPresented: Binding(get: { removingTour != nil },
+                                                                      set: { if !$0 { removingTour = nil } }),
+                            titleVisibility: .visible, presenting: removingTour) { tour in
+            Button("Remove tour and its documents", role: .destructive) { deletePersona(tour) }
+        } message: { tour in
+            if TourLock.isSigned(tour.tour) {
+                Text("It leaves this phone, and what was remembered for the trip is forgotten. To use it again you would need it from its issuer.")
+            } else if tour.tour?.share != nil {
+                Text("Its conversations stay in History. If this tour is sent to you again, they go back with it. What was remembered for the trip is forgotten.")
+            } else {
+                Text("Its conversations stay in History. The tour, its documents and what was remembered for the trip can't be brought back.")
+            }
         }
         .alert("Project import", isPresented: .constant(importMessage != nil)) {
             Button("OK") { importMessage = nil }
@@ -381,10 +404,7 @@ struct PersonaEditorView: View {
     }
 
     private func save() {
-        let alts = wakeAlts
-            .split(separator: ",")
-            .map { $0.trimmingCharacters(in: .whitespaces).lowercased() }
-            .filter { !$0.isEmpty }
+        let alts = Persona.alternativePhrases(from: wakeAlts)
 
         // Start from the persona being edited, so what this screen doesn't show (a tour's stops, the
         // icon, a tool limit) is kept rather than rebuilt empty.

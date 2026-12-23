@@ -28,7 +28,11 @@ struct SendMessageTool: NativeTool {
         "required": ["to", "body"]
     ]
 
+    /// Injectable for tests.
+    var opener = AppLinkOpener.live
+
     func execute(args: [String: Any]) async throws -> String {
+        ActivityToolReporting.title("Didn't open a message")
         guard AIFeatureGate.isEnabled(.messaging) else {
             return AIFeatureGate.disabledMessage(.messaging)
         }
@@ -85,9 +89,11 @@ struct SendMessageTool: NativeTool {
             return "Couldn't compose the message."
         }
 
-        await MainActor.run {
-            UIApplication.shared.open(url, options: [:], completionHandler: nil)
+        guard await opener.open(url) else {
+            return "Messages didn't open, so no message was written or sent."
         }
+        // Only the message is ready: the wearer taps Send in Messages.
+        ActivityToolReporting.title("Opened a message for you to send")
 
         return "Opening Messages to \(displayName) (\(phoneNumber)). Please confirm and send."
     }

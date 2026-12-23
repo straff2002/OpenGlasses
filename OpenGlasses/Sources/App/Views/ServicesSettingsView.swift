@@ -53,6 +53,9 @@ struct ServicesSettingsView: View {
     @State private var cameraCodec: String = Config.cameraCodec
     /// Recording bitrate override in bits/sec; 0 means "let VideoBitratePolicy derive it".
     @State private var recordingBitrate: Int = Config.recordingBitrateOverride ?? 0
+    @State private var recordingPhoneCamera = Config.recordingPhoneCamera
+    @State private var recordingLayout = Config.recordingLayout
+    @State private var phoneCameraDenied = false
     @State private var showFolderPicker = false
     @State private var showRecordingFolderPicker = false
     @State private var recordingSaveToPhotos: Bool = Config.recordingSaveToPhotos
@@ -723,6 +726,8 @@ struct ServicesSettingsView: View {
                     Config.setRecordingBitrate(value == 0 ? nil : value)
                 }
 
+                twoCameraRows
+
                 Toggle("Also Save to Photos", isOn: $recordingSaveToPhotos)
                     .onChange(of: recordingSaveToPhotos) { _, value in
                         Config.setRecordingSaveToPhotos(value)
@@ -985,6 +990,45 @@ struct ServicesSettingsView: View {
             }
         }
     }
+
+    #if !AVENKIN_PHONE_ONLY
+    /// Plan OM: the phone camera beside the glasses in a saved recording.
+    @ViewBuilder
+    private var twoCameraRows: some View {
+        Picker("Add Phone Camera", selection: $recordingPhoneCamera) {
+            Text("Off").tag(RecordingPhoneCamera.off)
+            Text("Phone (Back)").tag(RecordingPhoneCamera.back)
+            Text("Phone (Front)").tag(RecordingPhoneCamera.front)
+        }
+        .onChange(of: recordingPhoneCamera) { _, value in
+            Config.setRecordingPhoneCamera(value)
+            guard value != .off else { return }
+            // Asked for here, by the person choosing it, and never by a recording starting.
+            Task { phoneCameraDenied = await !AVCaptureDevice.requestAccess(for: .video) }
+        }
+
+        if recordingPhoneCamera != .off {
+            Picker("Phone Picture", selection: $recordingLayout) {
+                Text("Bottom Right").tag(TwoCameraLayout.bottomRight)
+                Text("Bottom Left").tag(TwoCameraLayout.bottomLeft)
+                Text("Top Right").tag(TwoCameraLayout.topRight)
+                Text("Top Left").tag(TwoCameraLayout.topLeft)
+                Text("Half and Half").tag(TwoCameraLayout.half)
+            }
+            .onChange(of: recordingLayout) { _, value in Config.setRecordingLayout(value) }
+
+            Text(phoneCameraDenied
+                 ? "Avenkin isn't allowed to use the phone camera, so recordings have the glasses alone. Allow it in iOS Settings › Avenkin."
+                 : "Recordings show the glasses and phone cameras together. The phone camera works only while Avenkin is on screen, and it can't be blurred, so it's left out while Blur Bystander Faces is on. The glasses keep recording either way.")
+                .font(.footnote)
+                .foregroundStyle(.secondary)
+                .onAppear {
+                    let status = AVCaptureDevice.authorizationStatus(for: .video)
+                    phoneCameraDenied = status == .denied || status == .restricted
+                }
+        }
+    }
+    #endif
 
     /// "Automatic (~8 Mbps at 720p)" — previews what `VideoBitratePolicy` will pick for the
     /// resolution and frame rate currently selected above, so the row means something. The

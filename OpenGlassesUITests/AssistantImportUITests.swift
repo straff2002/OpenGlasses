@@ -23,6 +23,13 @@ final class AssistantImportUITests: AccessibilityAuditCase {
         for _ in 0..<8 where !(target.exists && target.isHittable) { app.swipeUp() }
     }
 
+    /// After an audit, which draws the screen at other sizes, a row may have scrolled away in
+    /// either direction: look below, then above.
+    private func refind(_ target: XCUIElement, in app: XCUIApplication) {
+        for _ in 0..<6 where !(target.exists && target.isHittable) { app.swipeUp() }
+        for _ in 0..<12 where !(target.exists && target.isHittable) { app.swipeDown() }
+    }
+
     /// Scroll on until the row starts in the top half of the screen, clear of the Search bar, which
     /// at the largest text size covers most of a row that has only just appeared: a swipe across
     /// that row lands on Search.
@@ -44,8 +51,8 @@ final class AssistantImportUITests: AccessibilityAuditCase {
     }
 
     /// At this size the Memory screen's first page is text alone: its buttons are below the fold.
-    private func launchAtTheLargestTextSize() -> XCUIApplication {
-        launch([.configured, .assistantImport],
+    private func launchAtTheLargestTextSize(withTours: Bool = false) -> XCUIApplication {
+        launch([.configured, .assistantImport] + (withTours ? [.assistantImportTours] : []),
                contentSizeCategory: "UICTContentSizeCategoryAccessibilityXXXL",
                firstShown: { $0.staticTexts["Nothing saved yet"] })
     }
@@ -486,5 +493,174 @@ final class AssistantImportUITests: AccessibilityAuditCase {
                 return ["Kettle Bay", "Morrowdeep", "Quillhaven", "Notes from the conversation", "Make this tour"]
                     .contains { label.hasPrefix($0) }
             })
+    }
+
+    // MARK: - Plan NZ P6: a trip that is already a tour
+
+    /// The tours `UITestAssistantImport.tours(now:)` plants.
+    private enum PlantedTours {
+        static let imported = "Fenmarrow weekend"
+        static let own = "Island hop"
+        static let received = "Tour from a friend"
+        static let signed = "Signed harbour walk"
+    }
+
+    /// The Fenmarrow trip's plan is already in a tour an import made, so its row says joining adds
+    /// the other conversation, and the review suggests that tour first. Added, the row then says
+    /// the trip is in your tours and opens the tour, where what was added is removed as a group.
+    func testATripThatIsAlreadyATourIsAddedToItAndTakenBack() {
+        executionTimeAllowance = 600
+        let app = launch([.configured, .assistantImport, .assistantImportTours])
+        dismissConsent(app)
+        openSurvey(app)
+
+        let shared = trip(Planted.sharedTripPlace, in: app)
+        reveal(shared, in: app)
+        awaitScreen(shared, named: "The trip already in a tour", timeout: 10)
+        XCTAssertTrue(shared.label.contains("Already a tour: adds 1"), "The row doesn't say it is a tour: \(shared.label)")
+        shared.tap()
+
+        // The three buttons, the last of them on screen: the list may not have drawn it yet.
+        let suggested = app.buttons["tourDraft.addToSuggested"]
+        let makeNew = app.buttons["tourDraft.make"]
+        reveal(makeNew, in: app)
+        awaitScreen(makeNew, named: "The Make a new tour button", timeout: 20)
+        awaitScreen(suggested, named: "The suggested tour's button", timeout: 10)
+        XCTAssertEqual(suggested.label, "Add to “\(PlantedTours.imported)”")
+        XCTAssertEqual(app.buttons["tourDraft.addToTour"].label, "Add to another tour")
+        XCTAssertEqual(app.buttons["tourDraft.make"].label, "Make a new tour")
+        XCTAssertTrue(suggested.frame.minY < app.buttons["tourDraft.make"].frame.minY, "The suggested tour isn't first")
+        audit(app, screen: "A trip that is already a tour", deferring: formDeferrals + [tourDraftPredictions])
+
+        refind(suggested, in: app)
+        suggested.tap()
+        let add = app.buttons["tourJoin.add"]
+        awaitScreen(add, named: "The join's Add button", timeout: 20)
+        XCTAssertTrue(element("tourJoin.adds", in: app).label.hasPrefix("1 conversation"),
+                      "Not only the conversation the tour lacks: \(element("tourJoin.adds", in: app).label)")
+        XCTAssertFalse(element("tourJoin.stopChoice", in: app).exists, "A plan with no days asks nothing about stops")
+        audit(app, screen: "Add to a tour, documents only", deferring: formDeferrals)
+        add.tap()
+
+        let joined = element("tourDraft.joined", in: app)
+        awaitScreen(joined, named: "What was added", timeout: 60)
+        XCTAssertTrue(joined.label.contains(PlantedTours.imported), joined.label)
+        app.buttons["tourDraft.back"].tap()
+        awaitScreen(element("exportSurvey.summary", in: app), named: "Back on What's in your export", timeout: 10)
+
+        reveal(shared, in: app)
+        awaitScreen(shared, named: "The trip, now in a tour", timeout: 10)
+        XCTAssertTrue(shared.label.contains("Already in your tours"), shared.label)
+        shared.tap()
+        let group = element("tourJoin.group", in: app)
+        awaitScreen(group, named: "What the import added, in the tour", timeout: 20)
+        XCTAssertTrue(group.label.contains("from ChatGPT"), group.label)
+        audit(app, screen: "A tour with what an import added", deferring: formDeferrals)
+        app.buttons["tourJoin.removeGroup"].tap()
+        let confirm = app.sheets.buttons["Remove what this added"].firstMatch
+        awaitScreen(confirm, named: "The question before removing", timeout: 10)
+        confirm.tap()
+        XCTAssertTrue(group.waitForNonExistence(timeout: 10), "What the import added is still there")
+    }
+
+    /// The Quillhaven ride matches no tour an import made: "Make a new tour" comes first, then "Add
+    /// to a tour", which lists the tour made by hand (its dates overlap) before the imported one,
+    /// and never the received or the signed one. That tour has stops, so the pick of three shows;
+    /// the plan's days are added, then removed again.
+    func testATripJoinsAnotherTourWithThePickOfStops() {
+        executionTimeAllowance = 600
+        let app = launch([.configured, .assistantImport, .assistantImportTours])
+        dismissConsent(app)
+        openSurvey(app)
+
+        let upcoming = trip(Planted.upcomingTrip, in: app)
+        reveal(upcoming, in: app)
+        awaitScreen(upcoming, named: "The upcoming trip's row", timeout: 10)
+        XCTAssertFalse(upcoming.label.contains("Already"), upcoming.label)
+        upcoming.tap()
+
+        let make = app.buttons["tourDraft.make"]
+        reveal(make, in: app)
+        awaitScreen(make, named: "The Make a new tour button", timeout: 20)
+        XCTAssertEqual(make.label, "Make a new tour")
+        XCTAssertFalse(app.buttons["tourDraft.addToSuggested"].exists, "A tour is suggested with no match")
+        // Second, below "Make a new tour": the list may not have drawn it yet.
+        let addToTour = app.buttons["tourDraft.addToTour"]
+        reveal(addToTour, in: app)
+        awaitScreen(addToTour, named: "The Add to a tour button", timeout: 10)
+        XCTAssertEqual(addToTour.label, "Add to a tour")
+        XCTAssertTrue(make.frame.minY < addToTour.frame.minY, "Make a new tour isn't first")
+        addToTour.tap()
+
+        let tours = app.descendants(matching: .any).matching(identifier: "tourJoin.tour")
+        awaitScreen(tours.firstMatch, named: "The list of tours", timeout: 20)
+        XCTAssertEqual(tours.count, 2, "Not every tour the trip may join, or one it may not")
+        XCTAssertTrue(tours.element(boundBy: 0).label.hasPrefix(PlantedTours.own), tours.element(boundBy: 0).label)
+        XCTAssertTrue(tours.element(boundBy: 0).label.contains("dates overlap"), tours.element(boundBy: 0).label)
+        XCTAssertTrue(tours.element(boundBy: 1).label.hasPrefix(PlantedTours.imported), tours.element(boundBy: 1).label)
+        XCTAssertFalse(element(containing: PlantedTours.received, in: app).exists, "A received tour is listed")
+        XCTAssertFalse(element(containing: PlantedTours.signed, in: app).exists, "A signed tour is listed")
+        audit(app, screen: "Add to a tour, the list", deferring: formDeferrals)
+        refind(tours.element(boundBy: 0), in: app)
+        tours.element(boundBy: 0).tap()
+
+        let choice = app.buttons["Add this plan's days to the tour's stops"].firstMatch
+        reveal(choice, in: app)
+        awaitScreen(choice, named: "The pick of stops", timeout: 20)
+        XCTAssertTrue(app.buttons["Keep the tour's stops"].firstMatch.isSelected, "Keeping the stops isn't the default")
+        choice.tap()
+        audit(app, screen: "Add to a tour, the pick of stops", deferring: formDeferrals)
+        let add = app.buttons["tourJoin.add"]
+        reveal(add, in: app)
+        add.tap()
+
+        let joined = element("tourDraft.joined", in: app)
+        awaitScreen(joined, named: "What was added", timeout: 60)
+        XCTAssertTrue(joined.label.contains("3 days"), "The plan's days weren't added: \(joined.label)")
+        XCTAssertTrue(joined.label.contains(PlantedTours.own), joined.label)
+        app.buttons["tourDraft.removeJoin"].tap()
+        awaitScreen(element("tourDraft.joinRemoved", in: app), named: "Taken back", timeout: 20)
+    }
+
+    /// The review's buttons, the list of tours and the pick of stops at the largest text size,
+    /// audited with no clipping deferral.
+    func testJoiningATourAtTheLargestTextSize() {
+        executionTimeAllowance = 600
+        let app = launchAtTheLargestTextSize(withTours: true)
+        dismissConsent(app)
+        openSurvey(app)
+        let upcoming = trip(Planted.upcomingTrip, in: app)
+        reveal(upcoming, in: app)
+        awaitScreen(upcoming, named: "The upcoming trip's row", timeout: 10)
+        upcoming.tap()
+
+        let addToTour = app.buttons["tourDraft.addToTour"]
+        for _ in 0..<16 where !(addToTour.exists && addToTour.isHittable) { app.swipeUp() }
+        awaitScreen(addToTour, named: "The Add to a tour button", timeout: 20)
+        audit(app, screen: "A tour from an old conversation, two buttons, largest text", deferring: formDeferrals)
+        refind(addToTour, in: app)
+        addToTour.tap()
+
+        let tour = app.descendants(matching: .any).matching(identifier: "tourJoin.tour").firstMatch
+        awaitScreen(tour, named: "The list of tours", timeout: 20)
+        audit(app, screen: "Add to a tour, the list, largest text", deferring: formDeferrals)
+        refind(tour, in: app)
+        tour.tap()
+
+        let adds = element("tourJoin.adds", in: app)
+        awaitScreen(adds, named: "What the join adds", timeout: 20)
+        let shot = XCTAttachment(screenshot: app.screenshot())
+        shot.name = "nz-tour-join-ax5"
+        shot.lifetime = .keepAlways
+        add(shot)
+        audit(app, screen: "Add to a tour, largest text", deferring: formDeferrals)
+        let choice = app.buttons["Use this plan's days instead"].firstMatch
+        reveal(choice, in: app)
+        XCTAssertTrue(choice.exists, "No pick of stops at the largest size")
+        audit(app, screen: "Add to a tour, the pick of stops, largest text", deferring: formDeferrals)
+        let addButton = app.buttons["tourJoin.add"]
+        reveal(addButton, in: app)
+        XCTAssertTrue(addButton.exists, "No Add button at the largest size")
+        audit(app, screen: "Add to a tour, the button, largest text", deferring: formDeferrals)
     }
 }

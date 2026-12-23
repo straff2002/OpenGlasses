@@ -48,7 +48,9 @@ enum StandaloneMicTapError: LocalizedError {
 final class StandaloneMicTapService: ObservableObject, CaptureAudioEngineProviding {
     @Published private(set) var isRunning = false
 
-    private var engine: AVAudioEngine?
+    private var engine: AVAudioEngine? {
+        didSet { if oldValue !== engine { AudioEngineRetirement.retire(oldValue) } }
+    }
     private var sessionLease: AudioSessionLease?
     private var consumers: [String: @Sendable (AVAudioPCMBuffer) -> Void] = [:]
     private let fanout = CaptureAudioFanout()
@@ -116,6 +118,7 @@ final class StandaloneMicTapService: ObservableObject, CaptureAudioEngineProvidi
 
     private func createAndStartEngine() throws {
         let engine = AVAudioEngine()
+        defer { if self.engine !== engine { AudioEngineRetirement.retire(engine) } }
         let inputNode = engine.inputNode
         let format = inputNode.outputFormat(forBus: 0)
 

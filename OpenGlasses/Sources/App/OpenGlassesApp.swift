@@ -297,6 +297,9 @@ struct OpenGlassesApp: App {
         // The web mirror of the lens was retired (2026-11-23): delete its access token and its
         // preferences. Until it completes once.
         RetiredWebMirrorCleanup.run()
+        // Claude account sign-in was removed (2026-12-21): delete the tokens it left in the
+        // Keychain. Until it completes once.
+        RetiredClaudeSignInCleanup.run()
         // And the encounter log face recognition filled: its rows can't be told from ones the
         // wearer logged, so the log is emptied once; the people and their facts stay.
         RetiredFaceDataCleanup.eraseEncounterLog()
@@ -440,6 +443,12 @@ struct OpenGlassesApp: App {
                 // AirDrop, or picked in Personas. Nothing is kept before its review's button.
                 TourFileReviewHost(service: appState.tourFiles, appState: appState)
 
+                // A boarding pass or a booking email, opened from Wallet, Mail, Files or the share
+                // sheet (Plan OK P1). Reading it changes nothing; its review's button is the write.
+                BookingFileHost(service: appState.bookingFiles, appState: appState)
+                TripReminderHost(reminders: appState.bookingReminders, appState: appState)
+                TripMemoryHost(appState: appState)
+
                 // A spreadsheet of van stock, opened from Mail or Files or picked on the Van Stock
                 // screen (Plan IH P3). Reading it changes nothing — this raises the review, and its
                 // one button is the write.
@@ -509,7 +518,7 @@ struct OpenGlassesApp: App {
                 // Plan NS: the suppliers in force, and a read of any copy over an hour old. The phone's
                 // last location (read, never asked for) orders a supplier card's branches in its review.
                 SupplierStockService.shared.location = { [weak locationService = appState.locationService] in
-                    locationService?.currentLocation
+                    locationService?.lastKnownFix()
                 }
                 SupplierStockService.shared.start()
                 if scenePhase != .background { await SupplierStockService.shared.appBecameActive() }
@@ -566,6 +575,8 @@ struct OpenGlassesApp: App {
                     // The app event log's earlier runs, if a locked launch could not read them.
                     DiagnosticRing.shared.protectedDataDidBecomeAvailable()
                     LastScreensStore.shared.protectedDataDidBecomeAvailable()
+                    // The saved models, if a launch before the first unlock could not read them.
+                    appState.llmService.refreshActiveModel()
                     // Retry a migration that deferred while locked, then sweep abandoned exports.
                     FHIRConfigurationStore.shared.migrateIfNeeded()
                     appState.medicalExportService.leases.scavenge()
@@ -599,6 +610,12 @@ struct OpenGlassesApp: App {
                     // A tour somebody sent (Plan OG P1). Files only, like a job file.
                     if TourFileService.isTourFile(url) {
                         Task { @MainActor in appState.tourFiles.open(url) }
+                        return
+                    }
+                    // A boarding pass or a booking email for a tour (Plan OK P1). Read into a
+                    // review; the wearer chooses the tour and what to keep.
+                    if BookingIntake.isBookingFile(url) {
+                        Task { @MainActor in appState.bookingFiles.open(url) }
                         return
                     }
                     // An `.ogcase` (Plan KM P1–P3). A job handover sent to this phone's owner as
@@ -1583,6 +1600,7 @@ class AppState: ObservableObject, AppStateProtocol {
         // view layer to ask which one is active.
         didSet {
             userMemory.activePersonaId = activePersona?.id
+            userMemory.isTripActive = activePersona?.tour.map { TourLock.isUsable($0) } ?? false
             Config.setActivePersonaId(activePersona?.id)
             // A tour or a stop in another language: captions already running change over (Plan OH).
             if tourSpokenLanguage(oldValue) != tourSpokenLanguage(activePersona), ambientCaptions.isActive {
@@ -1787,6 +1805,9 @@ class AppState: ObservableObject, AppStateProtocol {
     /// consumers subscribe to `outboundFrames.publisher`, never to `cameraService.framePublisher`
     /// directly — that is what keeps "which consumers are filtered" a single decision.
     lazy var outboundFrames = OutboundFrameRelay(filter: privacyFilter)
+    /// Plan OM: the phone camera beside the glasses in a saved recording, when the wearer added it.
+    lazy var twoCameraRecording = TwoCameraRecordingFeed(phone: broadcastService.phoneVideoSource,
+                                                         isBlurOn: { [privacyFilter] in privacyFilter.isEnabled })
     let webRTCStreaming = WebRTCStreamingService()
     let liveActivityManager = LiveActivityManager()
     let agentDocs = AgentDocumentStore()
@@ -2308,6 +2329,8 @@ class AppState: ObservableObject, AppStateProtocol {
     let mediaTrigger = MediaTriggerService()
     /// What each temple tap does, resolved against the conversation state (Plan GJ).
     let templeTaps = TempleGestureDispatcher()
+    /// A Bluetooth controller's buttons (Plan OF), wired in `AppState+ControllerInput.swift`.
+    let controllerInput = ControllerInputService()
     /// The next utterance goes to the wearer's agent rather than the model (a temple tap assigned
     /// to "ask my agent"). One-shot; cleared when the conversation ends.
     var pendingAgentTurn = false
@@ -2603,6 +2626,8 @@ class AppState: ObservableObject, AppStateProtocol {
         jobSendNotificationRouter?.openSubscription = { [weak self] in self?.subscriptionSheetPresented = true }
         // Plan MY §6: a tap on the weekly count reminder opens the stock screen's count sheet.
         jobSendNotificationRouter?.openJobList = { [weak self] request in self?.openJobs(request) }
+        // Plan OK P2: a tap on a trip reminder opens its tour.
+        jobSendNotificationRouter?.openTour = { [weak self] id in self?.bookingReminders.openTour(id: id) }
         UNUserNotificationCenter.current().delegate = jobSendNotificationRouter
         // Plan LM P2: the app's notification buttons, registered once, beside the one delegate that
         // routes their presses.
@@ -2709,7 +2734,9 @@ class AppState: ObservableObject, AppStateProtocol {
             speak: { [weak self] line in
                 Task { await self?.speechService.speak(line, source: .job) }
             }))
-        tourFiles.connect(.live(store: documentStore))
+        tourFiles.connect(.live(store: documentStore, conversations: conversationStore, calendar: eventKitStore) { [weak self] plan, id in
+            self?.setTour(plan, forPersonaId: id)
+        })
         // The blur the phone-sourced evidence goes through. Wired here rather than constructed
         // with the service, because `privacyFilter` is built alongside it and a filter that is
         // merely absent would fail every attachment closed.
@@ -3100,6 +3127,9 @@ class AppState: ObservableObject, AppStateProtocol {
     /// A tour somebody sent, while it is being reviewed (Plan OG P1). Nothing is kept without the
     /// button on its sheet.
     let tourFiles = TourFileService()
+    /// A boarding pass or booking email handed to the app, while its tour is chosen and it is
+    /// reviewed (Plan OK P1). Nothing is kept without the button on its sheet.
+    let bookingFiles = BookingFileService()
     /// "Record experience" on the phone and in the car (Plan IM P1). Its seams are in
     /// `AppState+ExperienceRecorder.swift`.
     lazy var experienceRecorder: ExperienceRecorder = makeExperienceRecorder()
@@ -3242,13 +3272,16 @@ class AppState: ObservableObject, AppStateProtocol {
             protectedDataAvailable: { UIApplication.shared.isProtectedDataAvailable })
         // Plan NZ P3: a tour or a project made from an old conversation goes into the app's own
         // documents and personas, and only the wearer's configured model may be asked.
-        services.projectMaker = .live(documentStore: documentStore, llm: llmService)
+        services.projectMaker = .live(documentStore: documentStore, llm: llmService,
+                                      setTour: { [weak self] plan, id in self?.setTour(plan, forPersonaId: id) })
         return services
     }()
 
     /// Set when a spoken forget or correction matched several facts: the phrase the wearer used,
     /// so the Memory screen opens filtered to the candidates. Cleared when the sheet closes.
     @Published var memoryHandOffQuery: MemoryHandOff?
+    /// Plan OK P3: a trip that is over and has facts to keep or forget, asked about once.
+    @Published var tripMemoryQuestion: TripMemoryQuestion?
 
     /// The wearer-memory block for a prompt, and the record of what it contained (Plan FC P3).
     ///
@@ -3766,6 +3799,7 @@ class AppState: ObservableObject, AppStateProtocol {
             Task { @MainActor in self?.objectWillChange.send() }
         }
         videoRecorder.audioProvider = captureAudioRouter
+        twoCameraRecording.follow(recording: videoRecorder.$isRecording)
         videoRecorder.ambientCaptionService = ambientCaptions
         // Stream-death auto-stop: announce it — the user can't tell from inside a pocket that
         // the glasses died and the recording was ended and saved.
@@ -3884,6 +3918,7 @@ class AppState: ObservableObject, AppStateProtocol {
         llmService.openClawBridge = openClawBridge
         geminiLiveSession.openClawBridge = openClawBridge
         userMemory.openClawBridge = openClawBridge
+        userMemory.isTrip = { id in Config.savedPersonas.contains { $0.id == id && $0.tour != nil } }
 
         // Wire native tool router to LLM service and Gemini Live
         llmService.nativeToolRouter = nativeToolRouter
@@ -3922,7 +3957,7 @@ class AppState: ObservableObject, AppStateProtocol {
         // and stamp each captured value with the current GPS for provenance.
         CaptureFlowService.shared.offlineQueue = offlineQueue
         CaptureFlowService.shared.location = { [weak self] in
-            self?.locationService.currentLocation.map { (lat: $0.coordinate.latitude, lon: $0.coordinate.longitude) }
+            self?.locationService.recentFix().map { (lat: $0.coordinate.latitude, lon: $0.coordinate.longitude) }
         }
 
         // Offline field queue (Plan T): feed captured photos into the durable queue, surface the
@@ -4256,6 +4291,7 @@ class AppState: ObservableObject, AppStateProtocol {
         proactiveAlerts.onCheck = { [weak self] now in
             self?.playbookStore.expireMeetingAgenda(now: now)
         }
+        wireTripReminders()
         proactiveAlerts.start()
 
         // Configure Live Coach (Plan C) with this AppState's services so the live_coach tool can run.
@@ -5838,6 +5874,8 @@ class AppState: ObservableObject, AppStateProtocol {
         // Plan MZ P4: the ring's clench reaches the same performer as a temple tap.
         setUpRing()
         #endif
+        // Plan OF: and so does a controller's button, in every build.
+        setUpControllerInput()
         mediaTrigger.realtimeSessionActive = { [weak self] in
             (self?.geminiLiveSession.isActive ?? false) || (self?.openAIRealtimeSession.isActive ?? false)
         }
@@ -6652,6 +6690,11 @@ class AppState: ObservableObject, AppStateProtocol {
     let preparedCardNotifier = PreparedCardNotifier()
     /// The Evening Check-in's notifications: one per evening, content-free (Plan LE §5, P2).
     lazy var checkInNotifications = CheckInNotificationScheduler(center: SystemCheckInNotificationCenter())
+    /// The tours' booking reminders: check-in, the airport and stays (Plan OK P2).
+    lazy var bookingReminders = BookingReminderScheduler(center: SystemBookingReminderCenter())
+    /// The model asked, a document at a time and only when pressed, about bookings no reader found
+    /// (Plan OK P4). A UI test puts a stand-in here.
+    lazy var bookingModel = BookingModelAsker.live(llm: llmService)
     /// What the check-in's wiring watches (Plan LE P2).
     var checkInSubscriptions: Set<AnyCancellable> = []
     /// Held so the notification centre's delegate is not deallocated the moment it is set.
@@ -7909,11 +7952,13 @@ class AppState: ObservableObject, AppStateProtocol {
                 }
                 let frameSize = cameraService.latestStillSize ?? CGSize(width: 720, height: 1280)
                 try videoRecorder.startRecording(
-                    from: outboundFrames.publisher,   // CP: blurred before it reaches disk
+                    // CP: blurred before it reaches disk
+                    from: twoCameraRecording.frames(from: outboundFrames.publisher),
                     bitrate: Config.recordingBitrateOverride,   // nil → derived from frameSize
                     outputSize: frameSize
                 )
             } catch {
+                twoCameraRecording.stop()
                 errorMessage = String(localized: "Recording failed: \(error.localizedDescription)")
             }
         }
@@ -9603,7 +9648,6 @@ class AppState: ObservableObject, AppStateProtocol {
             let fingerprint = CredentialNoticeLatch.Fingerprint(
                 provider: from.llmProvider, hasKey: CredentialGap.hasKey(from),
                 keyDigest: from.apiKey.trimmingCharacters(in: .whitespacesAndNewlines).hashValue,
-                claudeConnected: ClaudeOAuthService.shared.isConnected,
                 chatgptConnected: ChatGPTOAuthService.shared.isConnected,
                 googleConnected: GoogleOAuthService.shared.isConnected,
                 xaiConnected: XAIOAuthService.shared.isConnected)
@@ -10543,7 +10587,7 @@ class AppState: ObservableObject, AppStateProtocol {
                     // Periodic nudge: after N turns, inject a hidden review prompt
                     // into the LLM history so the next response considers what to remember
                     if userMemory.incrementTurnAndCheckNudge() {
-                        llmService.injectSystemMessage(SemanticMemoryStore.nudgePrompt)
+                        llmService.injectSystemMessage(userMemory.reviewPrompt)
                     }
                     // Plan NA §4: screened by the function the stream used, so `accept`, the card,
                     // the whole-reply speech and the history all get what is heard.
@@ -11311,7 +11355,8 @@ class AppState: ObservableObject, AppStateProtocol {
                 }
                 let frameSize = self.cameraService.latestStillSize ?? CGSize(width: 720, height: 1280)
                 try self.videoRecorder.startRecording(
-                    from: self.outboundFrames.publisher,   // CP
+                    // CP. The glasses alone: a remote agent never turns the phone camera on (Plan OM).
+                    from: self.outboundFrames.publisher,
                     bitrate: Config.recordingBitrateOverride,   // nil → derived from frameSize
                     outputSize: frameSize
                 )

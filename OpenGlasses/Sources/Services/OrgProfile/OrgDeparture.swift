@@ -68,8 +68,24 @@ struct OrgDeparture: Codable, Equatable, Sendable {
     /// succeeds. Absent on every departure recorded before company vaults.
     var companyVaultIds: [String]?
     var contentErasedAt: Date?
+    /// The Settings notices the person has dismissed, by `Notice` raw value. Strings rather than
+    /// the enum, so a name this build doesn't know can't make what is owed unreadable. Absent on
+    /// every departure recorded before they could be dismissed.
+    var dismissedNotices: [String]?
+
+    /// What Settings says while the firm's records are still owed.
+    enum Notice: String, CaseIterable, Sendable {
+        /// The phone has left, and where its records go and by when they are erased.
+        case left
+        /// What the erasure can't reach.
+        case erasureLimits
+    }
 
     var isPending: Bool { settledAt == nil }
+
+    func shows(_ notice: Notice) -> Bool { !(dismissedNotices ?? []).contains(notice.rawValue) }
+
+    var visibleNotices: [Notice] { Notice.allCases.filter(shows) }
 }
 
 /// Plan CT PR 4 — leaving the firm: the organisation's content goes at once, and its records go to
@@ -186,6 +202,15 @@ final class OrgDepartureService: ObservableObject {
         seams.eraseRecords(current.sessionIds)
         current.settledAt = now
         current.deliveredToFirm = delivered
+        departure = current
+        seams.save(current)
+    }
+
+    /// Hides one Settings notice for this departure, for good. Only the notice goes: the records are
+    /// still delivered, and still erased on the same date. A later departure shows its own.
+    func dismissNotice(_ notice: OrgDeparture.Notice) {
+        guard var current = departure, current.shows(notice) else { return }
+        current.dismissedNotices = (current.dismissedNotices ?? []) + [notice.rawValue]
         departure = current
         seams.save(current)
     }

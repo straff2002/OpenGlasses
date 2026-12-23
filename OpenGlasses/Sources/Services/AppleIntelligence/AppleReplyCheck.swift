@@ -308,7 +308,7 @@ enum AppleReplyCheck {
             }
         }
         let saved = Set(backing.flatMap { $0.effects.filter { $0.value == .saved }.keys })
-        let isRemembered = kinds.isEmpty && !acknowledges && input.job == nil && input.reply.contains("[REMEMBER:")
+        let isRemembered = kinds.isEmpty && !acknowledges && input.job == nil && input.reply.contains("[REMEMBER")
         if isRemembered { return .backed }
         guard kinds.isEmpty ? !saved.isEmpty : kinds.isSubset(of: saved) else { return notBacked(kinds) }
         let numbers = LocalArgumentGrounding.Grounding(backing.flatMap(\.savedText))

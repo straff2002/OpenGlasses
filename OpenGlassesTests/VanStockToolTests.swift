@@ -184,6 +184,44 @@ final class VanStockToolTests: XCTestCase {
         XCTAssertEqual(onHand("Igniter"), .whole(8), "said again later, it is a second load")
     }
 
+    /// A refusal recorded nothing, so asking again a moment later is never "already recorded".
+    func testARepeatedRefusalIsRefusedAgainAndNeverCalledRecorded() async throws {
+        let refused: [String: Any] = ["action": "use", "description": "Left-handed widget", "quantity": 1]
+        let first = try await run(refused)
+        XCTAssertTrue(store.log.isEmpty, first)
+        clock.addTimeInterval(3)
+        let again = try await run(refused)
+        XCTAssertFalse(again.contains("Already recorded"), again)
+        XCTAssertEqual(again, first)
+        XCTAssertTrue(store.log.isEmpty)
+    }
+
+    /// The retry guard remembers what was recorded, not what was refused since.
+    func testARefusalInBetweenDoesNotLetAWriteBeRecordedTwice() async throws {
+        let load: [String: Any] = ["action": "load", "description": "Igniter", "quantity": 4]
+        _ = try await run(load)
+        clock.addTimeInterval(2)
+        _ = try await run(["action": "use", "description": "Left-handed widget", "quantity": 1])
+        clock.addTimeInterval(2)
+        let retry = try await run(load)
+        XCTAssertTrue(retry.hasPrefix("Already recorded a moment ago"), retry)
+        XCTAssertEqual(onHand("Igniter"), .whole(4))
+    }
+
+    /// Some lines recorded and one refused: said again, the recorded ones are not recorded twice.
+    func testARepeatedCallThatRecordedSomeOfItsLinesIsNotRecordedTwice() async throws {
+        _ = try await run(["action": "load", "description": "Igniter", "quantity": 4])
+        clock.addTimeInterval(60)
+        let mixed: [String: Any] = ["action": "use", "items": [
+            entry(["description": "Igniter", "quantity": 1]), entry(["description": "Left-handed widget", "quantity": 1])]]
+        _ = try await run(mixed)
+        XCTAssertEqual(onHand("Igniter"), .whole(3))
+        clock.addTimeInterval(3)
+        let again = try await run(mixed)
+        XCTAssertTrue(again.hasPrefix("Already recorded a moment ago"), again)
+        XCTAssertEqual(onHand("Igniter"), .whole(3))
+    }
+
     func testAUnitIsKeptAndAMismatchChangesNothing() async throws {
         _ = try await run(["action": "load", "description": "Thermostat cable", "quantity": 30, "unit": "m"])
         XCTAssertEqual(store.log.items.first?.unit, .m)

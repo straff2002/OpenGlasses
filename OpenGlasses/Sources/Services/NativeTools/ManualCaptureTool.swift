@@ -8,12 +8,28 @@ final class ManualCaptureTool: NativeTool {
         "action":["type":"string","enum":["start","status","list","discard"]],
         "title":["type":"string"],"id":["type":"string"]],"required":["action"]]
     func execute(args:[String:Any]) async throws -> String {
+        switch args["action"] as? String {
+        case "start": ActivityToolReporting.title("Didn't open the camera for a manual")
+        case "discard": ActivityToolReporting.title("Didn't remove a photographed manual")
+        default: ActivityToolReporting.noRow()
+        }
         if !ManualAuthority.isWork {
             let action = args["action"] as? String ?? "status"
-            if action == "start" { return await PersonalManualCapture.shared.start(title: args["title"] as? String ?? "Photographed manual") }
+            if action == "start" {
+                let capture = PersonalManualCapture.shared
+                let waiting = capture.request?.id
+                let reply = await capture.start(title: args["title"] as? String ?? "Photographed manual")
+                if let opened = capture.request?.id, opened != waiting {
+                    ActivityToolReporting.title("Opened the camera for pages of a manual")
+                }
+                return reply
+            }
             if action == "discard", let id = args["id"] as? String,
                let manual = PersonalManualLibrary.shared.manuals.first(where: { $0.id == id && $0.document.personalCapture == true }) {
                 await PersonalManualLibrary.shared.remove(manual)
+                if !PersonalManualLibrary.shared.manuals.contains(where: { $0.id == id }) {
+                    ActivityToolReporting.title("Removed a photographed manual")
+                }
                 return PersonalManualLibrary.shared.status
             }
             guard PersonalManualLibrary.canManage else { return MyManualsPaywallCopy.locked }
@@ -25,12 +41,24 @@ final class ManualCaptureTool: NativeTool {
         let action = args["action"] as? String ?? "status"
         if action == "discard" {
             guard let id = args["id"] as? String else { return "Name the exact photographed-manual id to forget." }
-            do { try service.discard(id);return service.status }
+            // Forgetting an id that names nothing succeeds, so only one that was there counts.
+            let known = service.holds(id)
+            do {
+                try service.discard(id)
+                if known { ActivityToolReporting.title("Removed a photographed manual") }
+                return service.status
+            }
             catch { return "The manual could not be fully removed. Unlock the phone and try again." }
         }
         guard CapturedManualCatalog.mayUse else { return "Photographed manuals are unavailable under the current Field Assist, privacy or organisation policy." }
         switch action {
-        case "start":return service.start(title:args["title"] as? String)
+        case "start":
+            let waiting = service.request != nil
+            let reply = service.start(title: args["title"] as? String)
+            if !waiting, service.request != nil {
+                ActivityToolReporting.title("Opened the camera for pages of a manual")
+            }
+            return reply
         case "status","list":return service.list().isEmpty ? "No photographed manuals are saved." : service.list()
         default:return "Use start, status, list or discard."
         }

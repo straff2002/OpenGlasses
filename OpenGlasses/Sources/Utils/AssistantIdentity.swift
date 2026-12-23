@@ -140,6 +140,15 @@ enum AssistantIdentity {
             case .phone: return "用户的手机上"
             }
         }
+
+        /// `phraseZH` in Traditional characters, as Taiwan says it.
+        var phraseZHHant: String {
+            switch self {
+            case .glasses: return "智慧眼鏡上"
+            case .watch: return "使用者的手錶上"
+            case .phone: return "使用者的手機上"
+            }
+        }
     }
 
     /// The English device phrase for an identity line.

@@ -32,6 +32,17 @@ struct ProjectDetailView: View {
     @State private var docRefresh = 0
     @State private var replaceMessage: String?
     @State private var confirmingRemove = false
+    /// Plan OK P1: dating the trip, and its bookings. The one file picker reads a booking file when
+    /// `pickingBookingFile` was set as it opened.
+    @State private var tripSheet: TripSheet?
+    @State private var bookingReview: BookingReviewItem?
+    @State private var showingBookingId: String?
+    @State private var documentAfterBooking: DocumentStore.DocumentRef?
+    @State private var typingBooking = false
+    @State private var pickingBookingFile = false
+    /// Plan OK P2: the reminder settings, and what the calendar answered.
+    @State private var showingReminders = false
+    @State private var calendarMessage: String?
 
     init(project: Persona) {
         self.project = project
@@ -76,7 +87,16 @@ struct ProjectDetailView: View {
                                    onRemove: { confirmingRemove = true })
             } else if let binding = Binding($tour) {
                 TourStopsSection(project: project, tour: binding, editingStopId: $editingStopId,
-                                 onSend: { sending = true })
+                                 onSend: { sending = true },
+                                 onStartTrip: { tripSheet = .start }, onMoveTrip: { tripSheet = .move })
+                TourBookingsSection(tour: binding.wrappedValue,
+                                    onShow: { showingBookingId = $0.id },
+                                    onFindInDocuments: findBookingsInDocuments,
+                                    onAddFile: { pickingBookingFile = true; importingFile = true },
+                                    onType: { typingBooking = true },
+                                    onAddAllToCalendar: { Task { calendarMessage = await addToCalendar(tour?.bookings ?? []) } },
+                                    onReminders: { showingReminders = true },
+                                    hasDocuments: !documents.isEmpty)
             } else {
                 Section {
                     Button {
@@ -91,7 +111,26 @@ struct ProjectDetailView: View {
                 }
             }
 
+            // What was kept for the trip (Plan OK P3). The wearer's own, whatever the tour's terms.
+            if let plan = tour {
+                TourMemorySection(tourId: project.id, plan: plan, memory: appState.userMemory)
+            }
+
             documentsSection
+
+            // What each import added to this tour, to take back as a group (Plan NZ P6).
+            if let plan = tour, !signed {
+                TourJoinGroupsSection(plan: plan) { joinId in
+                    guard let current = tour, let removal = TourJoin.removing(joinId, from: current) else { return }
+                    var updated = removal.plan
+                    for id in removal.documentIds {
+                        documentStore.forget(documentId: id)
+                        updated.forgetDocument(id)
+                    }
+                    tour = updated
+                    docRefresh += 1
+                }
+            }
 
             Section("Conversations (\(threads.count))") {
                 if threads.isEmpty {
@@ -120,10 +159,17 @@ struct ProjectDetailView: View {
         .onChange(of: tour) { _, newValue in
             appState.setTour(newValue, forPersonaId: project.id)
         }
+        // An update saved from its review changes the tour under this screen, whose older copy would
+        // otherwise be saved over it by the next edit.
+        .onReceive(appState.tourFiles.$stage) { stage in
+            guard case .updated(let updated) = stage, updated.id == project.id else { return }
+            tour = Config.savedPersonas.first { $0.id == project.id }?.tour
+            docRefresh += 1
+        }
         .sheet(item: $readingDocument, onDismiss: sheetClosed) { doc in
             DocumentTextSheet(documentId: doc.id, name: doc.name, canEdit: !signed,
                               onSave: { text in await replaceDocument(doc, text: text, sourceType: doc.sourceType) },
-                              onReplaceFile: { replacingDocumentId = doc.id; importingFile = true },
+                              onReplaceFile: { replacingDocumentId = doc.id; pickingBookingFile = false; importingFile = true },
                               onChooseStops: tour == nil ? nil : { place(PlacedDocument(id: doc.id, name: doc.name)) })
         }
         .sheet(isPresented: $pasting, onDismiss: sheetClosed) {
@@ -137,8 +183,50 @@ struct ProjectDetailView: View {
             }
         }
         .fileImporter(isPresented: $importingFile,
-                      allowedContentTypes: [.pdf, .plainText, .text, .commaSeparatedText],
-                      allowsMultipleSelection: false) { pickedFile($0) }
+                      allowedContentTypes: pickingBookingFile ? BookingIntake.pickerTypes
+                                                              : [.pdf, .plainText, .text, .commaSeparatedText],
+                      allowsMultipleSelection: false) { result in
+            if pickingBookingFile {
+                pickingBookingFile = false
+                pickedBookingFile(result)
+            } else {
+                pickedFile(result)
+            }
+        }
+        .sheet(item: $tripSheet) { which in
+            if let binding = Binding($tour) {
+                switch which {
+                case .start: TripStartSheet(tour: binding)
+                case .move: TripMoveSheet(tour: binding)
+                }
+            }
+        }
+        .sheet(item: $bookingReview) { item in
+            if let plan = tour {
+                BookingReviewSheet(source: item.source, found: item.reading.bookings,
+                                   incomplete: item.reading.incomplete, tour: plan,
+                                   unread: item.unread, asker: appState.bookingModel) { bookings, start in
+                    Task { await keepBookings(item, bookings: bookings, startingOn: start) }
+                }
+            }
+        }
+        .sheet(item: Binding(get: { showingBookingId.map(StopSheetID.init) },
+                             set: { showingBookingId = $0?.id }),
+               onDismiss: openDocumentAfterBooking) { item in
+            if let plan = tour, let booking = plan.bookings.first(where: { $0.id == item.id }) {
+                let document = booking.documentId.flatMap { id in documents.first { $0.id == id } }
+                BookingDetailSheet(booking: booking, stopTitle: BookingPlacement.stop(for: booking, in: plan)?.title,
+                                   documentName: document?.name,
+                                   onSave: saveBooking,
+                                   onDelete: { deleteBooking(booking, alsoFromCalendar: $0) },
+                                   onOpenDocument: document.map { doc in { documentAfterBooking = doc } },
+                                   onAddToCalendar: { await addToCalendar([booking]) })
+            }
+        }
+        .sheet(isPresented: $typingBooking) {
+            BookingEditorSheet { tour?.addBookings([$0]) }
+        }
+        .modifier(TourBookingExtras(showsReminders: $showingReminders, calendarMessage: $calendarMessage))
         .alert("Document", isPresented: .constant(replaceMessage != nil)) {
             Button("OK") { replaceMessage = nil }
         } message: { Text(replaceMessage ?? "") }
@@ -160,7 +248,7 @@ struct ProjectDetailView: View {
                 dismiss()
             }
         } message: {
-            Text("It leaves this phone. To use it again you would need it from its issuer.")
+            Text("It leaves this phone, and what was remembered for the trip is forgotten. To use it again you would need it from its issuer.")
         }
         .toolbar {
             ToolbarItemGroup(placement: .topBarTrailing) {
@@ -220,11 +308,12 @@ struct ProjectDetailView: View {
                     ListDeletion.ids(at: idx, in: documents).forEach { id in
                         documentStore.forget(documentId: id)
                         tour?.detachEverywhere(documentId: id)
+                        tour?.forgetDocument(id)
                     }
                 })
             }
             if !signed {
-                Button { replacingDocumentId = nil; importingFile = true } label: {
+                Button { replacingDocumentId = nil; pickingBookingFile = false; importingFile = true } label: {
                     Label("Add a PDF or text file…", systemImage: "doc.badge.plus")
                 }
                 .accessibilityIdentifier("project.addFile")
@@ -273,6 +362,122 @@ struct ProjectDetailView: View {
     }
 
     private struct StopSheetID: Identifiable { let id: String }
+
+    private enum TripSheet: String, Identifiable {
+        case start, move
+        var id: String { rawValue }
+    }
+
+    /// Bookings read and waiting for their review, with the text to keep as a document beside them.
+    private struct BookingReviewItem: Identifiable {
+        let id = UUID()
+        let source: String
+        let reading: BookingReading
+        let document: BookingIntake.Document?
+        /// The documents no booking was read from, which the wearer's model may be asked about.
+        let unread: [BookingModelReader.Document]
+    }
+
+    // MARK: - Bookings (Plan OK P1)
+
+    /// Every document in the tour read for bookings, into one review.
+    private func findBookingsInDocuments() {
+        var reading = BookingReading()
+        var unread: [BookingModelReader.Document] = []
+        for doc in documents {
+            guard let text = documentStore.fullText(documentId: doc.id) else { continue }
+            let found = BookingIntake.read(documentText: text, documentId: doc.id)
+            reading.bookings += found.bookings
+            reading.incomplete += found.incomplete
+            if found.bookings.isEmpty, !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+                unread.append(.init(id: doc.id, name: doc.name, text: text, documentId: doc.id, incomplete: found.incomplete))
+            }
+        }
+        bookingReview = BookingReviewItem(source: String(localized: "This tour's documents"), reading: reading, document: nil,
+                                          unread: unread)
+    }
+
+    /// A boarding pass, an email or a page picked for the tour, read into a review.
+    private func pickedBookingFile(_ result: Result<[URL], Error>) {
+        guard !signed, case let .success(urls) = result, let url = urls.first else { return }
+        let scoped = url.startAccessingSecurityScopedResource()
+        defer { if scoped { url.stopAccessingSecurityScopedResource() } }
+        let size = (try? url.resourceValues(forKeys: [.fileSizeKey]))?.fileSize ?? 0
+        guard size <= BookingIntake.maximumFileBytes, let data = try? Data(contentsOf: url) else {
+            replaceMessage = BookingFileService.sentence(size > BookingIntake.maximumFileBytes ? .tooLarge : .unreadable)
+            return
+        }
+        switch BookingIntake.read(data: data, fileName: url.lastPathComponent) {
+        case .failure(let refusal):
+            replaceMessage = BookingFileService.sentence(refusal)
+        case .success(let found):
+            bookingReview = BookingReviewItem(source: found.document?.name ?? url.lastPathComponent,
+                                              reading: found.reading, document: found.document,
+                                              unread: [found.unread].compactMap { $0 })
+        }
+    }
+
+    /// Keeps the ticked bookings: an email's text is saved as the tour's document first, so each
+    /// booking can open it, and nothing is kept if it can't be.
+    private func keepBookings(_ item: BookingReviewItem, bookings: [TourBooking], startingOn start: Date?) async {
+        guard !signed, let plan = tour else { return }
+        let chosen = Set(bookings.map(\.id))
+        var documentId: String?
+        if let document = item.document,
+           !BookingIntake.keeping(bookings, chosen: chosen, documentId: nil, on: plan).isEmpty {
+            guard let ref = await documentStore.ingest(name: document.name, text: document.text, sourceType: "booking",
+                                                       namespace: project.id) else {
+                replaceMessage = String(localized: "The email couldn't be saved with the tour, so nothing was kept.")
+                return
+            }
+            documentId = ref.id
+            docRefresh += 1
+        }
+        guard var updated = tour else { return }
+        updated.addBookings(BookingIntake.keeping(bookings, chosen: chosen, documentId: documentId, on: updated))
+        if let start { updated = updated.dated(startingOn: start).plan }
+        tour = updated
+    }
+
+    // MARK: - Calendar (Plan OK P2)
+
+    /// Adds bookings to the wearer's calendar, asking for access here and never before. Gives what went
+    /// wrong, or nil.
+    private func addToCalendar(_ bookings: [TourBooking]) async -> String? {
+        let outcome = await BookingCalendar.add(bookings, tourName: project.displayName, to: appState.eventKitStore)
+        for (id, eventId) in outcome.added { tour?.setCalendarEvent(eventId, forBooking: id) }
+        return outcome.problem
+    }
+
+    /// Saves a changed booking, and the event it was added as.
+    private func saveBooking(_ booking: TourBooking) {
+        tour?.replaceBooking(booking)
+        guard booking.calendarEventId != nil else { return }
+        Task {
+            switch await BookingCalendar.update(booking, tourName: project.displayName, in: appState.eventKitStore) {
+            case .inStep: break
+            case .gone: tour?.setCalendarEvent(nil, forBooking: booking.id)
+            case .failed: calendarMessage = String(localized: "The booking was changed, but its event in your calendar couldn't be.")
+            }
+        }
+    }
+
+    private func deleteBooking(_ booking: TourBooking, alsoFromCalendar: Bool) {
+        tour?.removeBooking(id: booking.id)
+        guard alsoFromCalendar else { return }
+        Task {
+            if await !BookingCalendar.remove(booking, from: appState.eventKitStore) {
+                calendarMessage = String(localized: "The booking was deleted, but its event is still in your calendar.")
+            }
+        }
+    }
+
+    private func openDocumentAfterBooking() {
+        guard let document = documentAfterBooking else { return }
+        documentAfterBooking = nil
+        sheetIsUp = true
+        readingDocument = document
+    }
     private struct PlacedDocument: Identifiable { let id: String; let name: String }
 
     /// Adds a document to the project. In a tour it starts as the whole trip's, and the next

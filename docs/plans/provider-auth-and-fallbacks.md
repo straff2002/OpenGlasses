@@ -20,13 +20,17 @@ prompt, camera images, tool definitions, and gets back streamed text + structure
 tool calls. That needs a genuine **completions API**.
 
 A consumer **subscription** (ChatGPT Plus, Gemini Advanced / Google One AI) generally does
-**not** expose such an API to third-party apps. Two qualifications learned since the first
-draft: **Anthropic now does** (Sign in with Claude, shipped in-app — below), and the app
-already supports three **subscription-billed coding-plan endpoints** (`.zai`, `.qwen`,
+**not** expose such an API to third-party apps. One qualification learned since the first
+draft: the app already supports three **subscription-billed coding-plan endpoints** (`.zai`, `.qwen`,
 `.minimax`, `LLMService.swift:27-29,68-70`). "OAuth + full functionality" is therefore real
 where the vendor offers an account-scoped completions endpoint; elsewhere it remains key-based.
 
-## ✅ Shipped since first draft: Sign in with Claude (in-app OAuth)
+## ❌ Removed 2026-12-21: Sign in with Claude (in-app OAuth)
+
+Anthropic's [published terms](https://code.claude.com/docs/en/legal-and-compliance) do not let other
+developers' apps offer a Claude.ai sign-in or send requests on a subscription's credentials, so it
+was removed from every build. Claude takes an API key. See Plan
+[MH](MH-app-store-compliance-gaps.md) P3. What follows is the record of what shipped in July.
 
 Commit `32c2f9d` (2026-07-03) shipped the path this doc's first draft said didn't exist:
 
@@ -50,8 +54,8 @@ requests on a subscription via in-app OAuth — the sanctioned programmatic path
 | Path | Auth | Vision + native tools | Who bills | In OpenGlasses |
 |---|---|---|---|---|
 | **Anthropic API** | API key | ✅ full | Anthropic (key) | ✅ supported |
-| **Anthropic — Sign in with Claude** | **OAuth (in-app PKCE)** | ✅ full | Claude subscription* | ✅ **shipped** (`32c2f9d`) |
-| **Claude via local CLI bridge** | OAuth (Claude Code on a Mac/host) | ✅ full | Claude subscription* | ⚠️ model-listing + save work keyless, but **keyless sends throw** (`LLMService.swift:1343-1345` key guard is unconditional) — bug tracked separately; superseded for most users by in-app OAuth anyway |
+| **Anthropic — Sign in with Claude** | OAuth (in-app PKCE) | — | Claude subscription | ❌ **removed 2026-12-21**: not allowed for third-party apps |
+| **Claude via local CLI bridge** | OAuth (Claude Code on a Mac/host) | ✅ full | Claude subscription* | ⚠️ model-listing + save work keyless, but **keyless sends throw** (`LLMService.swift:1343-1345` key guard is unconditional) — bug tracked separately; the in-app sign-in that superseded it is gone |
 | **OpenAI API** | API key | ✅ full | OpenAI (key) | ✅ supported |
 | **Groq / xAI / OpenRouter** | API key | ✅ per model | vendor (key) | ✅ supported (OpenAI-compatible) |
 | **z.ai / Qwen / MiniMax coding plans** | API key (subscription-billed) | ✅ per model | vendor subscription | ✅ supported ("(Subscription)" providers) |
@@ -62,8 +66,7 @@ requests on a subscription via in-app OAuth — the sanctioned programmatic path
 | **Local MLX / Apple on-device** | none | text (+ tools, no vision) | free | ✅ supported |
 | **Claude app "Ask Claude" (Shortcut)** | on-device Claude app | ❌ text only, no tools | Claude subscription | ❌ demoted — appendix |
 
-\* Subscription-serving-app-requests is a ToS gray area regardless of transport (CLI or in-app
-OAuth). The sanctioned programmatic path is an API key.
+\* Serving app requests on a Claude subscription is ruled out by Anthropic's terms. The sanctioned programmatic path is an API key.
 
 ## "Through my Google account" — the specifics
 
@@ -120,7 +123,7 @@ originate here:
 ## Recommendation
 
 - **Least effort, full functionality** → Gemini AI Studio key (already supported).
-- **No key, full functionality, hands-free** → **Sign in with Claude** (shipped).
+- **No key, full functionality, hands-free** → sign in with ChatGPT (Plan BW). Claude needs a key.
 - **True OAuth on Google** → the Vertex item above (one PR, core-first).
 - The CLI bridge and the Shortcut are both effectively superseded; fix the keyless-Custom send
   bug on its own merits.

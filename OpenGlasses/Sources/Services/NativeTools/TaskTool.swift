@@ -111,6 +111,7 @@ final class TaskTool: NativeTool {
     private var session: FieldSessionService { injectedSession ?? .shared }
 
     func execute(args: [String: Any]) async throws -> String {
+        ActivityToolReporting.title("Didn't change a job task")
         guard Config.fieldAssistActive else {
             return "Field Assist is disabled. Enable it in Settings → Field Assist."
         }
@@ -119,6 +120,7 @@ final class TaskTool: NativeTool {
         }
 
         if (args["read_back"] as? Bool) == true, args["verb"] == nil {
+            ActivityToolReporting.noRow()
             return readBack()
         }
 
@@ -164,6 +166,7 @@ final class TaskTool: NativeTool {
             }
             do {
                 _ = try session.decideTask(id: existing.id, decision: .accept, startImmediately: false)
+                ActivityToolReporting.title("Accepted a job task")
                 return "Queued \(existing.title) in Work. Say 'start' when you get to it."
             } catch {
                 return error.localizedDescription
@@ -175,6 +178,7 @@ final class TaskTool: NativeTool {
                 why: (args["why"] as? String)?.trimmingCharacters(in: .whitespacesAndNewlines),
                 startImmediately: !planned)
             if !planned { lastStartedId = task.id }
+            ActivityToolReporting.title("Added a task to the job")
             if planned { return "Added \(task.title) to Work as planned. Say 'start' when you get to it." }
             return "Added \(task.title) to the job and started it. Nobody recommended this one — "
                 + "it is recorded as the technician's own. Say 'done' when it is finished."
@@ -205,10 +209,13 @@ final class TaskTool: NativeTool {
             if result.task.status == .inProgress { lastStartedId = result.task.id }
             switch decision {
             case .decline:
+                ActivityToolReporting.title("Declined a job task")
                 return "Declined \(result.task.title). It stays on the record as recommended and not done."
             case .defer_:
+                ActivityToolReporting.title("Put off a job task")
                 return "Deferred \(result.task.title). It stays on the record for the next visit."
             case .accept:
+                ActivityToolReporting.title("Accepted a job task")
                 var lines = ["Accepted \(result.task.title)."]
                 if let step = result.procedureStep {
                     lines.append("Starting \(result.task.procedureId ?? "the procedure"): \(step.title). \(step.instruction)")
@@ -241,6 +248,8 @@ final class TaskTool: NativeTool {
         do {
             let started = try session.startTask(id: task.id)
             lastStartedId = started.id
+            // One already in progress carries on as it was.
+            if task.status != .inProgress { ActivityToolReporting.title("Started a job task") }
             return "Started \(started.title). Readings, photos and pages go on it from here."
         } catch {
             return error.localizedDescription
@@ -265,6 +274,7 @@ final class TaskTool: NativeTool {
             let closed = verb == "done"
                 ? try session.completeTask(id: task.id, note: note, confirmed: verified)
                 : try session.abandonTask(id: task.id, note: note)
+            ActivityToolReporting.title(verb == "done" ? "Finished a job task" : "Dropped a job task")
             openQuestion = nil
             if let job = session.activeSession {
                 lastClose = LastClose(turn: currentTurn(), taskId: closed.id, verb: verb,
@@ -466,6 +476,7 @@ final class TaskTool: NativeTool {
             do {
                 let started = try session.startTask(id: existing.id)
                 lastStartedId = started.id
+                ActivityToolReporting.title("Started a job task")
                 return "'\(started.title)' was already on this job, so it was started rather than "
                     + "added again. Say 'done' on it when the technician says it is finished."
             } catch {

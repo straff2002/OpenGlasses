@@ -12,12 +12,14 @@ final class CaptureButtonTalkServiceTests: XCTestCase {
     private final class FakeChannel: InputsChannel {
         let handlers: InputsChannelHandlers
         var stopCount = 0
+        var resumeCount = 0
         var state: InputsProbeState
         init(handlers: InputsChannelHandlers, state: InputsProbeState) {
             self.handlers = handlers
             self.state = state
         }
         func stop() { stopCount += 1 }
+        func resumeSession() { resumeCount += 1 }
     }
 
     @MainActor
@@ -56,10 +58,19 @@ final class CaptureButtonTalkServiceTests: XCTestCase {
     private var ledger = CaptureButtonLedger()
     private var enabled = true
     private var map = CaptureButtonMap.defaults
+    private var shared = false
+    private var worn: Bool? = true
+    private var otherAppPlaying = false
+    private var tapAction = TempleAction.musicPlayPause
 
     private func service() -> CaptureButtonTalkService {
         let service = CaptureButtonTalkService(source: source, isEnabled: { [unowned self] in self.enabled },
-                                               loadMap: { [unowned self] in self.map }, ledger: ledger)
+                                               loadMap: { [unowned self] in self.map }, ledger: ledger,
+                                               sessionShared: { [unowned self] in self.shared },
+                                               worn: { [unowned self] in self.worn },
+                                               otherAppPlaying: { [unowned self] in self.otherAppPlaying },
+                                               tapAction: { [unowned self] in self.tapAction },
+                                               sleep: { _ in await Task.yield() })
         service.performer = app
         return service
     }
@@ -218,6 +229,77 @@ final class CaptureButtonTalkServiceTests: XCTestCase {
         XCTAssertEqual(app.effects, [.endConversation])
         XCTAssertEqual(ledger.record.holds, 1)
         XCTAssertEqual(ledger.record.totalPresses, 1)
+    }
+
+    // MARK: - A touchpad tap, which the glasses show only as the session pausing
+
+    private func listening() async -> CaptureButtonTalkService {
+        let button = service()
+        button.update(connectedDeviceIds: ["pair-1"])
+        await settle()
+        return button
+    }
+
+    func testATapPlaysOrPausesTheMusicAndTheSessionCarriesOn() async {
+        let button = await listening()
+        source.last?.handlers.onSessionPaused(true)
+        await settle()
+        XCTAssertEqual(app.effects, [.musicPlayPause])
+        XCTAssertEqual(source.last?.resumeCount, 1)
+        XCTAssertEqual(ledger.record.lastTap, .resolved(.run(.musicPlayPause)))
+        source.last?.handlers.onSessionPaused(false)
+        await settle()
+        XCTAssertEqual(app.effects.count, 1, "our own resume is not a tap")
+        source.last?.handlers.onSessionPaused(true)
+        await settle()
+        XCTAssertEqual(app.effects, [.musicPlayPause, .musicPlayPause], "the next tap toggles it back")
+        XCTAssertEqual(ledger.record.sessionPauses, 2)
+        XCTAssertTrue(button.isListening)
+        XCTAssertEqual(ledger.record.totalPresses, 0, "a tap is not a press")
+    }
+
+    func testTakingTheGlassesOffOrASharedSessionStartsNothing() async {
+        let button = await listening()
+        worn = false
+        source.last?.handlers.onSessionPaused(true)
+        await settle()
+        XCTAssertEqual(ledger.record.lastTap, .left(.notWorn))
+        source.last?.handlers.onSessionPaused(false)
+        worn = true
+        shared = true
+        source.last?.handlers.onSessionPaused(true)
+        await settle()
+        XCTAssertEqual(ledger.record.lastTap, .left(.sessionShared))
+        XCTAssertTrue(app.effects.isEmpty)
+        XCTAssertTrue(app.earcons.isEmpty)
+        XCTAssertEqual(source.last?.resumeCount, 0)
+        XCTAssertTrue(button.isListening)
+    }
+
+    func testAnotherAppsAudioGetsTheRefusedToneAndTheButtonKeepsListening() async {
+        let button = await listening()
+        otherAppPlaying = true
+        source.last?.handlers.onSessionPaused(true)
+        await settle()
+        XCTAssertTrue(app.effects.isEmpty)
+        XCTAssertEqual(app.earcons, [.refused])
+        XCTAssertEqual(source.last?.resumeCount, 1)
+        XCTAssertTrue(button.isListening)
+    }
+
+    func testATapDoesTheTempleTapsActionAndNothingOnceTheChannelIsClosed() async {
+        let button = await listening()
+        tapAction = .startTalking
+        source.last?.handlers.onSessionPaused(true)
+        await settle()
+        XCTAssertEqual(app.effects, [.startListening])
+        source.last?.handlers.onSessionPaused(false)
+        source.last?.handlers.onSessionPaused(true)
+        button.update(connectedDeviceIds: [])
+        await settle()
+        source.opened[0].channel.handlers.onSessionPaused(true)
+        await settle()
+        XCTAssertEqual(app.effects.count, 1, "a pause the link dropped under is not a tap")
     }
 
     func testAPressFromTheChannelReachesTheApp() async {

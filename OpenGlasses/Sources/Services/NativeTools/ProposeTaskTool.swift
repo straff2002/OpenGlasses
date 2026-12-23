@@ -66,6 +66,7 @@ final class ProposeTaskTool: NativeTool {
     private var session: FieldSessionService { injectedSession ?? .shared }
 
     func execute(args: [String: Any]) async throws -> String {
+        ActivityToolReporting.title("Didn't suggest a task for the job")
         guard Config.fieldAssistActive else {
             return "Field Assist is disabled. Enable it in Settings → Field Assist."
         }
@@ -120,6 +121,7 @@ final class ProposeTaskTool: NativeTool {
             return error.localizedDescription
         }
 
+        ActivityToolReporting.title("Suggested a task for the job")
         var lines = ["I recommend \(task.title). Say 'do it' to add it to the job."]
         if let note = task.safetyNote, !note.isEmpty { lines.append("Safety first: \(note).") }
         if !task.parts.isEmpty {

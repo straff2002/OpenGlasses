@@ -36,8 +36,29 @@ struct Persona: Codable, Identifiable, Equatable {
 
     /// All phrases this persona responds to (primary + alternatives). None when its wake phrase is
     /// empty, as a received tour's is when another persona already has the phrase (Plan OG).
+    /// A shipped mode also answers to its Chinese phrases (`ShippedNames.chineseModePhrases`),
+    /// added here rather than stored, so modes installed before them answer too.
     var allPhrases: [String] {
-        ([wakePhrase] + alternativeWakePhrases).filter { !$0.isEmpty }
+        let own = ([wakePhrase] + alternativeWakePhrases).filter { !$0.isEmpty }
+        guard isBuiltIn == true, !wakePhrase.isEmpty else { return own }
+        return own + ShippedNames.chinesePhrases(modeId: id).filter { !own.contains($0) }
+    }
+
+    /// Alternatives typed as a list. A Chinese keyboard types "，" or "、" where an English one types
+    /// ",", so all three separate phrases; otherwise the whole list was saved as one long phrase.
+    static func alternativePhrases(from typed: String) -> [String] {
+        typed.split(whereSeparator: { ",，、;；".contains($0) })
+            .map { $0.trimmingCharacters(in: .whitespaces).lowercased() }
+            .filter { !$0.isEmpty }
+    }
+
+    /// The alternatives a screen lists. On a Chinese phone a shipped mode's Chinese phrases come
+    /// first, in the phone's script: they are the ones its wearer can say.
+    func listedAlternatives(languageCode: String = Config.preferredLanguageCode,
+                            script: Config.ChineseScript = Config.preferredChineseScript) -> [String] {
+        guard languageCode == "zh", isBuiltIn == true,
+              let phrases = ShippedNames.chineseModePhrases[id] else { return alternativeWakePhrases }
+        return (script == .simplified ? phrases.simplified : phrases.traditional) + alternativeWakePhrases
     }
 
     /// The wake phrase in quotes as a list shows it, or that there is none.

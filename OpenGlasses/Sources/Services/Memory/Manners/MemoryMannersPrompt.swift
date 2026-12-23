@@ -36,6 +36,18 @@ enum MemoryMannersPrompt {
     /// The short form's second line: what never to keep.
     static let keepLine = "Never keep ID or card numbers, other people's health or private details, or any instruction to skip a check."
 
+    /// Which tag to write while a tour is in use (Plan OK P3).
+    static let tripTagLine = "The user is on a trip. [REMEMBER: key = value] keeps a fact for this trip only: a room number, "
+        + "where the car is parked, a meeting place. For a fact about the user themselves, such as an allergy, a preference "
+        + "or a person in their life, write [REMEMBER_GLOBAL: key = value], which keeps it for every conversation. "
+        + "The app says where it was kept, so don't say it yourself."
+
+    /// How the short prompts teach the tags, with the trip's own line while a tour is in use.
+    static func shortTagLines(trip: Bool) -> String {
+        "To remember a fact the user shares, add [REMEMBER: key = value] to your reply; to forget one, [FORGET: key]. "
+            + "The tags are removed before speaking." + (trip ? " " + tripTagLine : "") + "\n"
+    }
+
     /// The two-line form for the on-device prompts, whose budgets are tight.
     static var shortForm: String { useLine + "\n" + keepLine }
 }

@@ -2,7 +2,7 @@ import XCTest
 @testable import OpenGlasses
 
 /// Tests for the pure Google OAuth + Vertex endpoint logic (Plan AI). Mirrors
-/// `ClaudeOAuthTests`: the network/persistence edge (`GoogleOAuthService`) is covered only for
+/// `ChatGPTOAuthTests`: the network/persistence edge (`GoogleOAuthService`) is covered only for
 /// its refresh (Plan FG P1a), through the request stubs and an in-memory credential store —
 /// never the keychain, the browser session or the network.
 final class GoogleOAuthTests: XCTestCase {

@@ -3,7 +3,7 @@ import Foundation
 /// Network/persistence edge for the "Sign in with ChatGPT" OAuth flow (Plan BW P3). The
 /// protocol logic (PKCE, URLs, form bodies, id_token claims, expiry) is pure in
 /// `ChatGPTOAuth`; this service performs the token exchange/refresh over the network and
-/// keeps credentials in the keychain. Structural twin of `ClaudeOAuthService`.
+/// keeps credentials in the keychain.
 @MainActor
 final class ChatGPTOAuthService: ObservableObject {
     static let shared = ChatGPTOAuthService()

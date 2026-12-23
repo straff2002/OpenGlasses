@@ -87,6 +87,15 @@ enum MemoryOrigin: Hashable, Sendable {
     /// Whether the assistant decided this on its own. Drives the "inferred" badge and the
     /// tombstone rule: an inferred write of a forgotten fact is dropped, a told-me write wins.
     var isInferred: Bool { self == .inferred }
+
+    /// Written by an add-on or brought from another assistant: never about the trip the wearer
+    /// happens to be on (Plan OK P3).
+    var isAddOnOrImport: Bool {
+        switch self {
+        case .fromAddOn, .imported: return true
+        case .toldMe, .inferred, .fromMeeting, .fromScan, .legacyUnknown: return false
+        }
+    }
 }
 
 /// How the wearer thinks about their facts. Health sits apart and is collapsed by default.

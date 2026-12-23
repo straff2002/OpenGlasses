@@ -69,6 +69,13 @@ class SemanticMemoryStore: ObservableObject {
         }
     }
 
+    /// The active persona is a tour in use (Plan OK P3): its facts are the trip's, and a reply's
+    /// tags say whether each fact is for the trip or for everything.
+    var isTripActive = false
+
+    /// Whether a namespace is a tour's, in use or not. Set by the app, which knows its personas.
+    var isTrip: (String) -> Bool = { _ in false }
+
     weak var openClawBridge: OpenClawBridge?
 
     private(set) var turnsSinceLastNudge = 0
@@ -193,7 +200,9 @@ class SemanticMemoryStore: ObservableObject {
                    confirmedByWearer: Bool = false) -> FactWriteOutcome {
         let k = normalise(key)
         guard !k.isEmpty, !value.isEmpty else { return .failed }
-        let namespace = global ? "global" : (activePersonaId ?? "global")
+        let onTrip = isTripActive && activePersonaId != nil
+        let everything = global || (onTrip && origin.isAddOnOrImport)
+        let namespace = everything ? "global" : (activePersonaId ?? "global")
         let isGlobal = namespace == "global"
         let decision = MemoryWriteGate.decide(key: key, value: value, origin: origin,
                                               destination: .memory,
@@ -208,8 +217,34 @@ class SemanticMemoryStore: ObservableObject {
         let outcome = write(key: k, value: value, namespace: namespace,
                             maxChars: isGlobal ? maxGlobalChars : maxPersonaChars,
                             origin: origin, sourceRef: sourceRef,
-                            syncsToGateway: decision == .keep)
+                            // A trip's fact stays on this phone (Plan OK P3): the gateway would hand
+                            // it back in every conversation, and can't be made to let it go.
+                            syncsToGateway: decision == .keep && (isGlobal || !onTrip))
         return outcome == .failed ? .failed : .saved
+    }
+
+    /// One fact from a reply's tag. During a trip `TripMemoryScope` settles where it goes; at any
+    /// other time the tag does. Returns where it was kept, for the line that says so.
+    ///
+    /// `keptForEverything` is the keys kept for everything, and not for the trip, before this reply's
+    /// own forgets ran.
+    private func storeTagged(_ key: String, value: String, global: Bool, said: TripMemoryScope?,
+                             keptForEverything: Set<String>, origin: MemoryOrigin, sourceRef: String?,
+                             readUntrustedOutput: Bool) -> (outcome: FactWriteOutcome, scope: TripMemoryScope) {
+        var scope: TripMemoryScope = global ? .everything : .trip
+        let k = normalise(key)
+        if isTripActive {
+            scope = TripMemoryScope.decide(tagged: scope, said: said, key: key, value: value, origin: origin,
+                                           keptForEverythingOnly: keptForEverything.contains(k))
+        }
+        let outcome = storeFact(key, value: value, origin: origin, sourceRef: sourceRef,
+                                global: scope == .everything, turnReadUntrustedOutput: readUntrustedOutput)
+        // Now kept for everything: the trip's older copy would answer first.
+        if isTripActive, outcome == .saved, scope == .everything, personaMemories[k] != nil,
+           let trip = activePersonaId {
+            forget(key: k, namespace: trip)
+        }
+        return (outcome, scope)
     }
 
     /// How many saved facts this store has offered to the gateway since it opened — whether or not
@@ -266,7 +301,9 @@ class SemanticMemoryStore: ObservableObject {
     func forget(_ key: String) -> Bool {
         let k = normalise(key)
         let ok: Bool
-        if let pid = activePersonaId {
+        // During a trip a fact may be in either place, and "forget that" means the one there is.
+        let onlyForEverything = isTripActive && personaMemories[k] == nil && memories[k] != nil
+        if let pid = activePersonaId, !onlyForEverything {
             ok = deleteMemory(key: k, namespace: pid)
             refreshPersonaCache()
         } else {
@@ -291,6 +328,27 @@ class SemanticMemoryStore: ObservableObject {
     /// screen; prompt assembly and the model's tools keep their own namespace scoping.
     func allEntries() -> [MemoryEntry] {
         fetchAllMemories(namespace: nil)
+    }
+
+    /// One namespace's facts, newest first. A tour's own are the trip's memory (Plan OK P3).
+    func entries(namespace: String) -> [MemoryEntry] {
+        fetchAllMemories(namespace: namespace).sorted { ($1.createdAt, $0.id) < ($0.createdAt, $1.id) }
+    }
+
+    /// Let go of everything kept for one trip, or with a tour that is being removed. Returns how
+    /// many facts went. Never the shared facts.
+    ///
+    /// No tombstone is left: the wearer is done with the trip, not saying these must not be learned
+    /// again, and the next hotel may well have a room 412.
+    @discardableResult
+    func forgetAll(namespace: String) -> Int {
+        guard !namespace.isEmpty, namespace != "global" else { return 0 }
+        for row in fetchAllMemories(namespace: namespace) { dropGatewayEcho(key: row.keyName, value: row.value) }
+        guard run("DELETE FROM memories WHERE namespace = ?", [.text(namespace)]) else { return 0 }
+        let removed = Int(sqlite3_changes(db))
+        refreshPersonaCache()
+        PrivacyLog.store(.semanticMemory, .cleared, scope: .persona, count: removed)
+        return removed
     }
 
     /// One fact by its row id (`"<namespace>:<key>"`).
@@ -353,8 +411,10 @@ class SemanticMemoryStore: ObservableObject {
         let cap = found.namespace == "global" ? maxGlobalChars : maxPersonaChars
         // The wearer's own edit on the phone is kept as they typed it, but goes to the gateway only
         // when the gate would keep it there too (Plan LN decision 1).
-        let syncs = MemoryWriteGate.decide(key: found.keyName, value: value, origin: .toldMe,
-                                           destination: .memory) == .keep
+        // A trip's fact is never sent (Plan OK P3).
+        let syncs = !isTrip(found.namespace)
+            && MemoryWriteGate.decide(key: found.keyName, value: value, origin: .toldMe,
+                                      destination: .memory) == .keep
         return write(key: found.keyName, value: value, namespace: found.namespace, maxChars: cap,
                      origin: .toldMe, sourceRef: nil, syncsToGateway: syncs) == .saved
     }
@@ -561,7 +621,9 @@ class SemanticMemoryStore: ObservableObject {
         let hasPersona = !personaMemories.isEmpty
         let hasGateway = !gatewayMemories.isEmpty
         let stored = memories.count + personaMemories.count + gatewayMemories.count
-        guard hasGlobal || hasPersona || hasGateway else {
+        // A trip with nothing kept still says so: the tags' instructions travel with this block, and
+        // the first thing worth keeping on a trip is said before anything has been.
+        guard hasGlobal || hasPersona || hasGateway || (isTripActive && isStorageAvailable) else {
             return Rendered(text: nil, stored: stored, retrieved: 0, included: 0, clampedValues: 0)
         }
 
@@ -604,7 +666,10 @@ class SemanticMemoryStore: ObservableObject {
             retrieved += sorted.count
             included += kept.count
             let lines = kept.map { "- \($0.key): \(clampValue($0.value))" }
-            sections.append("PERSONA MEMORY (\(pid)):\n\(lines.joined(separator: "\n"))")
+            let title = isTripActive ? "TRIP MEMORY (kept for this trip only)" : "PERSONA MEMORY (\(pid))"
+            sections.append("\(title):\n\(lines.joined(separator: "\n"))")
+        } else if isTripActive {
+            sections.append("TRIP MEMORY (kept for this trip only): nothing yet.")
         }
 
         if hasGateway {
@@ -795,9 +860,13 @@ class SemanticMemoryStore: ObservableObject {
         let skipsRememberGlobal = PrivateConversationGate.skips(.rememberGlobalTag)
         let skipsDiary = PrivateConversationGate.skips(.diaryTag)
         var skippedPrivately = 0
-        func note(_ outcome: FactWriteOutcome) {
-            switch outcome {
-            case .saved: break
+        // Plan OK P3: where each fact went, when the wearer is on a trip and didn't say.
+        let said = isTripActive ? TripMemoryScope.said(in: userUtterance) : nil
+        let keptForEverything = isTripActive ? Set(memories.keys).subtracting(personaMemories.keys) : []
+        var keptIn: Set<TripMemoryScope> = []
+        func note(_ result: (outcome: FactWriteOutcome, scope: TripMemoryScope)) {
+            switch result.outcome {
+            case .saved: keptIn.insert(result.scope)
             case .failed: anySaveFailed = true
             case .declined(let decision):
                 if refusalNotice == nil { refusalNotice = decision.spokenNotice }
@@ -809,6 +878,18 @@ class SemanticMemoryStore: ObservableObject {
         // removing from the already-shortened text cut at the wrong offsets when a reply mixed
         // tag kinds.) Removal runs in reverse so earlier ranges stay valid within a pass.
 
+        // Forgets first: a correction is written as "[FORGET: room] [REMEMBER: room = 415]", and
+        // forgetting last would drop the value just saved.
+        let forgetPattern = #"\[FORGET:\s*(.+?)\]"#
+        if let regex = try? NSRegularExpression(pattern: forgetPattern) {
+            let source = cleaned
+            let matches = regex.matches(in: source, range: NSRange(source.startIndex..., in: source))
+            for match in matches.reversed() {
+                if let kr = Range(match.range(at: 1), in: source) { forget(String(source[kr])) }
+                if let fr = Range(match.range, in: cleaned) { cleaned.removeSubrange(fr) }
+            }
+        }
+
         let globalPattern = #"\[REMEMBER_GLOBAL:\s*(.+?)\s*=\s*(.+?)\]"#
         if let regex = try? NSRegularExpression(pattern: globalPattern) {
             let source = cleaned
@@ -818,9 +899,9 @@ class SemanticMemoryStore: ObservableObject {
                     skippedPrivately += 1
                 } else if let kr = Range(match.range(at: 1), in: source),
                    let vr = Range(match.range(at: 2), in: source) {
-                    note(storeFact(String(source[kr]), value: String(source[vr]), origin: origin,
-                                   sourceRef: threadID, global: true,
-                                   turnReadUntrustedOutput: readUntrustedOutput))
+                    note(storeTagged(String(source[kr]), value: String(source[vr]), global: true, said: said,
+                                     keptForEverything: keptForEverything, origin: origin, sourceRef: threadID,
+                                     readUntrustedOutput: readUntrustedOutput))
                 }
                 if let fr = Range(match.range, in: cleaned) { cleaned.removeSubrange(fr) }
             }
@@ -835,20 +916,10 @@ class SemanticMemoryStore: ObservableObject {
                     skippedPrivately += 1
                 } else if let kr = Range(match.range(at: 1), in: source),
                    let vr = Range(match.range(at: 2), in: source) {
-                    note(storeFact(String(source[kr]), value: String(source[vr]), origin: origin,
-                                   sourceRef: threadID, global: false,
-                                   turnReadUntrustedOutput: readUntrustedOutput))
+                    note(storeTagged(String(source[kr]), value: String(source[vr]), global: false, said: said,
+                                     keptForEverything: keptForEverything, origin: origin, sourceRef: threadID,
+                                     readUntrustedOutput: readUntrustedOutput))
                 }
-                if let fr = Range(match.range, in: cleaned) { cleaned.removeSubrange(fr) }
-            }
-        }
-
-        let forgetPattern = #"\[FORGET:\s*(.+?)\]"#
-        if let regex = try? NSRegularExpression(pattern: forgetPattern) {
-            let source = cleaned
-            let matches = regex.matches(in: source, range: NSRange(source.startIndex..., in: source))
-            for match in matches.reversed() {
-                if let kr = Range(match.range(at: 1), in: source) { forget(String(source[kr])) }
                 if let fr = Range(match.range, in: cleaned) { cleaned.removeSubrange(fr) }
             }
         }
@@ -876,7 +947,8 @@ class SemanticMemoryStore: ObservableObject {
             if origin == .toldMe, refusalNotice == nil { refusalNotice = PrivateConversationLines.wontRemember }
         }
         let trimmed = cleaned.trimmingCharacters(in: .whitespacesAndNewlines)
-        let notices = [refusalNotice, anySaveFailed ? Self.saveFailedNotice : nil].compactMap { $0 }
+        let keptLine = isTripActive && origin == .toldMe && said == nil ? TripMemoryLines.kept(keptIn) : nil
+        let notices = [keptLine, refusalNotice, anySaveFailed ? Self.saveFailedNotice : nil].compactMap { $0 }
         guard !notices.isEmpty else { return trimmed }
         let notice = notices.joined(separator: " ")
         return trimmed.isEmpty ? notice : trimmed + " " + notice
@@ -909,6 +981,12 @@ class SemanticMemoryStore: ObservableObject {
     emit [DIARY: your observation here]. \
     If nothing is worth recording, do nothing — do NOT mention this review to the user.]
     """
+
+    /// The review for this turn. On a trip, what it finds is about the wearer, not the trip.
+    var reviewPrompt: String {
+        guard isTripActive else { return Self.nudgePrompt }
+        return Self.nudgePrompt + " [SYSTEM: \(MemoryMannersPrompt.tripTagLine)]"
+    }
 
     // MARK: - Gateway Sync (legacy key-value compat)
 

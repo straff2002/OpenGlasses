@@ -19,6 +19,9 @@ final class HermesBridgeProbeTests: XCTestCase {
         let answersPing: Bool
         private var _sent: [String] = []
         var sent: [String] { lock.withLock { _sent } }
+        var isCancelled: Bool { lock.withLock { cancelled } }
+        /// Runs inside `send` for a question, before it returns.
+        var onQuery: ((ProbeSocket) async throws -> Void)?
 
         init(greet: Bool, answersPing: Bool = true, failWith failure: Error? = nil,
              evidence: HermesSocketDiagnostics = HermesSocketDiagnostics(),
@@ -34,6 +37,7 @@ final class HermesBridgeProbeTests: XCTestCase {
 
         func send(_ text: String) async throws {
             lock.withLock { _sent.append(text) }
+            if text.contains(#""query""#) { try await onQuery?(self) }
             if text.contains(#""ping""#), answersPing {
                 Task { [weak self] in
                     try? await Task.sleep(nanoseconds: 5_000_000)
@@ -42,7 +46,7 @@ final class HermesBridgeProbeTests: XCTestCase {
             }
         }
 
-        private func push(_ text: String) {
+        func push(_ text: String) {
             let waiter: CheckedContinuation<HermesFrame, Error>? = lock.withLock {
                 if !waiters.isEmpty { return waiters.removeFirst() }
                 inbound.append(text)
@@ -206,6 +210,184 @@ final class HermesBridgeProbeTests: XCTestCase {
         let diagnosis = await bridge.checkConnection(timeout: 0.3)
         XCTAssertEqual(diagnosis, .noHost)
         XCTAssertFalse(dialled)
+    }
+
+    // MARK: - A question ends exactly once
+
+    /// A question asked in the background. `result` stays nil for as long as `ask` has not
+    /// returned, so a stuck `ask` fails a test instead of hanging the suite.
+    @MainActor private final class Question {
+        private(set) var result: Result<String, Error>?
+        private var task: Task<Void, Never>?
+
+        init(_ text: String, to bridge: HermesBridgeService) {
+            task = Task { @MainActor in
+                do { self.result = .success(try await bridge.ask(text)) } catch { self.result = .failure(error) }
+            }
+        }
+
+        func cancel() { task?.cancel() }
+
+        var reply: String? { try? result?.get() }
+        var error: Error? {
+            guard case .failure(let error) = result else { return nil }
+            return error
+        }
+    }
+
+    private func wait(upTo seconds: TimeInterval = 2, until condition: () -> Bool) async {
+        let deadline = Date().addingTimeInterval(seconds)
+        while !condition(), Date() < deadline { try? await Task.sleep(nanoseconds: 10_000_000) }
+    }
+
+    private func assertBridgeError(_ error: Error?, _ expected: HermesBridgeService.BridgeError,
+                                   file: StaticString = #filePath, line: UInt = #line) {
+        XCTAssertEqual(error as? HermesBridgeService.BridgeError, expected,
+                       "got \(String(describing: error))", file: file, line: line)
+    }
+
+    /// The regression: the timer fired, but the task group then waited for a child nobody would
+    /// ever resume, so `ask` never returned.
+    func testASilentBridgeTimesOut() async {
+        let bridge = HermesBridgeService(socketFactory: { _ in ProbeSocket(greet: true) }, queryTimeout: 0.2)
+        let question = Question("anyone there?", to: bridge)
+        await wait { question.result != nil }
+        assertBridgeError(question.error, .timedOut)
+        bridge.disconnect()
+    }
+
+    func testCancellingTheTurnEndsTheQuestion() async {
+        let socket = ProbeSocket(greet: true)
+        let bridge = HermesBridgeService(socketFactory: { _ in socket }, queryTimeout: 30)
+        let question = Question("never mind", to: bridge)
+        await wait { !socket.sent.isEmpty }
+        question.cancel()
+        await wait { question.result != nil }
+        XCTAssertTrue(question.error is CancellationError, "\(String(describing: question.error))")
+        bridge.disconnect()
+    }
+
+    func testDisconnectingEndsTheQuestion() async {
+        let socket = ProbeSocket(greet: true)
+        let bridge = HermesBridgeService(socketFactory: { _ in socket }, queryTimeout: 30)
+        let question = Question("still there?", to: bridge)
+        await wait { !socket.sent.isEmpty }
+        bridge.disconnect()
+        await wait { question.result != nil }
+        assertBridgeError(question.error, .closed)
+    }
+
+    /// A question answered in time leaves no timer behind to end the next one.
+    func testAnAnswerIsReturnedAndItsTimerIsSpent() async {
+        let socket = ProbeSocket(greet: true)
+        socket.onQuery = { $0.push(#"{"type":"response","text":"yes"}"#) }
+        let bridge = HermesBridgeService(socketFactory: { _ in socket }, queryTimeout: 0.4)
+        let first = Question("one", to: bridge)
+        await wait { first.result != nil }
+        XCTAssertEqual(first.reply, "yes")
+
+        try? await Task.sleep(nanoseconds: 250_000_000)
+        socket.onQuery = nil
+        let second = Question("two", to: bridge)
+        // Past the first question's deadline, short of the second's.
+        try? await Task.sleep(nanoseconds: 250_000_000)
+        XCTAssertNil(second.result, "the first question's timer must not end the second")
+        socket.push(#"{"type":"response","text":"two it is"}"#)
+        await wait { second.result != nil }
+        XCTAssertEqual(second.reply, "two it is")
+        bridge.disconnect()
+    }
+
+    /// The bridge can answer before `send` has returned; the answer must find somebody waiting.
+    func testAnAnswerThatBeatsTheSendIsKept() async {
+        let socket = ProbeSocket(greet: true)
+        socket.onQuery = { socket in
+            socket.push(#"{"type":"response","text":"quick"}"#)
+            try await Task.sleep(nanoseconds: 100_000_000)
+        }
+        let bridge = HermesBridgeService(socketFactory: { _ in socket }, queryTimeout: 1)
+        let question = Question("quick one", to: bridge)
+        await wait { question.result != nil }
+        XCTAssertEqual(question.reply, "quick")
+        bridge.disconnect()
+    }
+
+    /// Answers carry no question id, so the socket a question was given up on is not reused: its
+    /// late answer would be taken for the next question's.
+    func testALateAnswerIsNotGivenToTheNextQuestion() async {
+        let abandoned = ProbeSocket(greet: true)
+        let fresh = ProbeSocket(greet: true)
+        fresh.onQuery = { $0.push(#"{"type":"response","text":"new answer"}"#) }
+        var sockets = [abandoned, fresh]
+        let bridge = HermesBridgeService(socketFactory: { _ in sockets.removeFirst() }, queryTimeout: 0.2)
+        let first = Question("old", to: bridge)
+        await wait { first.result != nil }
+        assertBridgeError(first.error, .timedOut)
+        XCTAssertTrue(abandoned.isCancelled)
+
+        abandoned.push(#"{"type":"response","text":"old answer"}"#)
+        let second = Question("new", to: bridge)
+        await wait { second.result != nil }
+        XCTAssertEqual(second.reply, "new answer")
+        bridge.disconnect()
+    }
+
+    /// An open connection comes back after a timeout: a "new topic" reaches only a connected bridge.
+    func testAnOpenConnectionIsReopenedAfterATimeout() async {
+        let saved = (Config.hermesBridgeEnabled, Config.agentModeEnabled,
+                     UserDefaults.standard.string(forKey: Config.hermesConnectionKindKey))
+        Config.setHermesBridgeEnabled(true)
+        Config.setAgentModeEnabled(true)
+        Config.setHermesConnectionKind(.bridgeScript)
+        defer {
+            Config.setHermesBridgeEnabled(saved.0)
+            Config.setAgentModeEnabled(saved.1)
+            UserDefaults.standard.set(saved.2, forKey: Config.hermesConnectionKindKey)
+        }
+        var dialled = 0
+        let bridge = HermesBridgeService(socketFactory: { _ in dialled += 1; return ProbeSocket(greet: true) },
+                                         queryTimeout: 0.2)
+        let question = Question("anyone there?", to: bridge)
+        await wait { question.result != nil }
+        assertBridgeError(question.error, .timedOut)
+        await wait { bridge.status == .connected }
+        XCTAssertEqual(bridge.status, .connected)
+        XCTAssertEqual(dialled, 2)
+        bridge.disconnect()
+    }
+
+    /// The refusal has to arrive as itself: the caller stops the turn on it, and sends the turn to
+    /// another model on anything else.
+    func testARefusalToShareIsReportedAsOneWhicheverSideHearsItFirst() async {
+        let socket = ProbeSocket(greet: false, failWith: CloudProcessingRefusal.declined)
+        socket.onQuery = { _ in
+            try await Task.sleep(nanoseconds: 100_000_000)
+            throw CloudProcessingRefusal.declined
+        }
+        let bridge = HermesBridgeService(socketFactory: { _ in socket }, queryTimeout: 1)
+        let question = Question("anyone there?", to: bridge)
+        await wait { question.result != nil }
+        XCTAssertTrue(question.error is CloudProcessingRefusal, "\(String(describing: question.error))")
+        bridge.disconnect()
+    }
+
+    func testAPhotoStillBeingTakenWhenTheQuestionEndsIsNotSent() async {
+        let socket = ProbeSocket(greet: true)
+        socket.onQuery = { $0.push(#"{"type":"capture_photo"}"#) }
+        let bridge = HermesBridgeService(socketFactory: { _ in socket }, queryTimeout: 0.2)
+        var taken = false
+        bridge.photoProvider = {
+            // Detached so that ending the question does not cut the exposure short.
+            await Task.detached { try? await Task.sleep(nanoseconds: 500_000_000) }.value
+            taken = true
+            return Data([0xFF])
+        }
+        let question = Question("what is this?", to: bridge)
+        await wait { question.result != nil && taken }
+        await wait(upTo: 0.2) { false }
+        XCTAssertTrue(taken)
+        XCTAssertFalse(socket.sent.contains { $0.contains(#""type":"photo""#) }, "\(socket.sent)")
+        bridge.disconnect()
     }
 
     // MARK: - The debug line

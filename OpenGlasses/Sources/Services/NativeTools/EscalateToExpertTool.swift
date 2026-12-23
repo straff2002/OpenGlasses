@@ -121,6 +121,7 @@ final class EscalateToExpertTool: NativeTool {
     }
 
     func execute(args: [String: Any]) async throws -> String {
+        ActivityToolReporting.title("Didn't request an expert")
         guard Config.fieldAssistActive else {
             return "Field Assist is disabled. Enable it in Settings → Field Assist."
         }
@@ -128,6 +129,7 @@ final class EscalateToExpertTool: NativeTool {
             return "No action specified. Use 'request', 'status', 'resolve', or 'cancel'."
         }
 
+        Self.titleUnchanged(action)
         let coordinator = EscalationCoordinator.shared
         guard coordinator.sessionService.activeSession != nil || action == "status" else {
             return "No active Field Assist session to escalate."
@@ -139,7 +141,12 @@ final class EscalateToExpertTool: NativeTool {
             if coordinator.hasNamedExperts {
                 return offer(args: args, coordinator: coordinator)
             }
+            let logged = coordinator.sessionService.activeSession?.escalations.count ?? 0
             let state = await coordinator.requestExpert(reason: reason)
+            // On the job's record even when paging failed. Who it reached is not known here.
+            if (coordinator.sessionService.activeSession?.escalations.count ?? 0) > logged {
+                ActivityToolReporting.title("Logged a request for an expert")
+            }
             if case .failed(let message) = state {
                 return "Escalation recorded, but paging had an issue: \(message)"
             }
@@ -150,19 +157,48 @@ final class EscalateToExpertTool: NativeTool {
             return send(args: args, coordinator: coordinator)
         case "send_it":
             guard let sends = coordinator.sends else { return "This phone can't stage a handover right now." }
-            return sends.confirmHandover()
+            let waiting = sends.handoverDraft != nil
+            let reply = sends.confirmHandover()
+            // The draft is let go only once its composer is opened.
+            if waiting, sends.handoverDraft == nil {
+                ActivityToolReporting.title("Opened a job handover for you to send")
+            }
+            return reply
         case "status":
             if let offer = coordinator.noAnswerOffer { return "\(coordinator.statusSummary()) \(offer)" }
             return coordinator.statusSummary()
         case "resolve":
+            let open = Self.openRequests(coordinator)
             await coordinator.resolve(note: args["note"] as? String)
+            if Self.openRequests(coordinator) < open {
+                ActivityToolReporting.title("Resolved a request for an expert")
+            }
             return "Escalation resolved and logged to the session audit."
         case "cancel":
+            let active = coordinator.isEscalationActive
             await coordinator.cancel()
+            if active { ActivityToolReporting.title("Cancelled a request for an expert") }
             return "Escalation cancelled."
         default:
             return "Unknown action '\(action)'. Use 'request', 'call', 'send', 'send_it', 'status', 'resolve', or 'cancel'."
         }
+    }
+
+    /// What the row says unless the call goes on to change something.
+    private static func titleUnchanged(_ action: String) {
+        switch action {
+        case "call": ActivityToolReporting.title("Didn't open a call to an expert")
+        case "send": ActivityToolReporting.title("Didn't prepare a job handover")
+        case "send_it": ActivityToolReporting.title("Didn't open a job handover")
+        case "status": ActivityToolReporting.noRow()
+        case "resolve": ActivityToolReporting.title("Didn't resolve a request for an expert")
+        case "cancel": ActivityToolReporting.title("Didn't cancel a request for an expert")
+        default: break
+        }
+    }
+
+    private static func openRequests(_ coordinator: EscalationCoordinator) -> Int {
+        coordinator.sessionService.activeSession?.escalations.filter { $0.resolvedAt == nil }.count ?? 0
     }
 
     // MARK: - Named experts (Plan KM P0)
@@ -195,6 +231,7 @@ final class EscalateToExpertTool: NativeTool {
         case .failure(let refusal):
             return refusal.message
         case .success(let draft):
+            ActivityToolReporting.title("Prepared a job handover for you to send")
             return sends.proposeHandover(draft)
         }
     }
@@ -217,6 +254,8 @@ final class EscalateToExpertTool: NativeTool {
               let offered = pick.offered else {
             return "No experts are listed on this phone."
         }
+        // An offer is a question: nobody was called and nothing was logged.
+        ActivityToolReporting.noRow()
         let others = pick.ordered.dropFirst().prefix(3).map { candidate in
             "\(candidate.contact.name)\(candidate.isOnCall ? "" : " (not on call)")"
         }
@@ -254,6 +293,7 @@ final class EscalateToExpertTool: NativeTool {
         case .refused(let message):
             return message
         case .placed(let called, let via):
+            ActivityToolReporting.title("Opened a call to an expert for you to make")
             let name = ExpertPicker.spokenName(called, among: experts)
             let how = via == .phone ? "Calling \(name)." : "Starting a FaceTime call to \(name)."
             return "\(how) Your phone will ask you to tap Call."

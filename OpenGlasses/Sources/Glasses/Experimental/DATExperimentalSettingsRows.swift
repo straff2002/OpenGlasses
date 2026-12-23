@@ -84,6 +84,11 @@ struct DATExperimentalSettingsRows: View {
             Text("Press the capture button on your glasses to talk to Avenkin. Holding it stays with your glasses. Meta may also take a photo when you press. Keeps the glasses' session open, which uses some battery.")
                 .font(.caption)
                 .foregroundStyle(.secondary)
+            if captureButtonOn {
+                Text("While this is on, your glasses keep a single tap for themselves, so Avenkin plays or pauses the music for you. That works for Apple Music and Home Assistant speakers, not for other apps. With Temple Taps on, it does what you chose for one tap.")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
             if let heldReason {
                 Text(heldReason)
                     .font(.caption)

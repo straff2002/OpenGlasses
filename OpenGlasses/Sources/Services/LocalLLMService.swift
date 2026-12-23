@@ -222,10 +222,10 @@ final class LocalLLMService: ObservableObject {
         preparation = .downloading(fraction: hasMeasurableTotal ? 0 : nil)
         // A multi-GB pull dies when iOS auto-locks the screen (the app suspends and the transfer
         // is torn down), so keep the display awake for the duration. Restored in the defer on
-        // every exit path — completion, cancel, or error. No other feature owns this flag.
-        UIApplication.shared.isIdleTimerDisabled = true
+        // every exit path — completion, cancel, or error.
+        ScreenAwakeHolds.shared.set(.modelDownload, awake: true)
         defer {
-            UIApplication.shared.isIdleTimerDisabled = false
+            ScreenAwakeHolds.shared.set(.modelDownload, awake: false)
             activeDownloadTask = nil
         }
 
@@ -311,7 +311,7 @@ final class LocalLLMService: ObservableObject {
     /// activated. The user is told which of the two happened rather than being shown a Cancel
     /// that appears to have done nothing.
     func cancelDownload() {
-        UIApplication.shared.isIdleTimerDisabled = false   // belt-and-braces with downloadModel's defer
+        ScreenAwakeHolds.shared.set(.modelDownload, awake: false)   // belt-and-braces with downloadModel's defer
         switch preparation {
         case .loading:
             cancelledPreparationGeneration = preparationGeneration

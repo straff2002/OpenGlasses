@@ -65,7 +65,7 @@ final class LocationSearchTool: NativeTool, @unchecked Sendable {
 
     convenience init(locationService: LocationService) {
         self.init(seams: Seams(currentLocation: { [weak locationService] in
-            await MainActor.run { locationService?.currentLocation }
+            await locationService?.awaitFix(timeout: 2.0)
         }))
     }
 
@@ -93,7 +93,10 @@ final class LocationSearchTool: NativeTool, @unchecked Sendable {
 
         do {
             let found = try await seams.search(request)
-            if nearest { return distanceTo(query: query, items: found, from: location, asked: asked) }
+            if nearest {
+                return LocationFreshness.labelled(distanceTo(query: query, items: found, from: location, asked: asked),
+                                                  for: location, now: seams.now())
+            }
 
             let items = Array(Self.closestFirst(found, from: location).prefix(limit))
 
@@ -124,7 +127,9 @@ final class LocationSearchTool: NativeTool, @unchecked Sendable {
             }
 
             publishPlaces(query: query, items: items, from: location, asked: asked)
-            return "Found \(items.count) result\(items.count == 1 ? "" : "s") for '\(query)': \(results.joined(separator: ". "))."
+            return LocationFreshness.labelled(
+                "Found \(items.count) result\(items.count == 1 ? "" : "s") for '\(query)': \(results.joined(separator: ". ")).",
+                for: location, now: seams.now())
         } catch {
             return "Search failed: \(error.localizedDescription)"
         }

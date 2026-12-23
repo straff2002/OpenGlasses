@@ -29,11 +29,11 @@ final class AIPersonalitySettingsWordingTests: XCTestCase {
     /// Auth is key OR account OR on-device; the badge must never warn about a provider that
     /// cannot take the missing thing.
     func testModelAuthBadgeTruthTable() {
-        func badge(_ p: LLMProvider, key: Bool = false, claude: Bool = false,
+        func badge(_ p: LLMProvider, key: Bool = false,
                    chatgpt: Bool = false, google: Bool = false)
             -> AIPersonalitySettingsScreen.ModelAuthBadge {
             AIPersonalitySettingsScreen.modelAuthBadge(
-                provider: p, hasKey: key, claudeConnected: claude,
+                provider: p, hasKey: key,
                 chatgptConnected: chatgpt, googleConnected: google)
         }
         // On-device providers are always ready and never mention keys.
@@ -46,12 +46,10 @@ final class AIPersonalitySettingsWordingTests: XCTestCase {
         XCTAssertEqual(badge(.geminiVertex, google: true),
                        .init(label: "Google account connected", isReady: true))
         XCTAssertEqual(badge(.geminiVertex), .init(label: "Not signed in", isReady: false))
-        // Anthropic: explicit key wins, account suffices, neither warns.
-        XCTAssertEqual(badge(.anthropic, key: true, claude: true),
-                       .init(label: "Key set", isReady: true))
-        XCTAssertEqual(badge(.anthropic, claude: true),
-                       .init(label: "Claude account connected", isReady: true))
-        XCTAssertEqual(badge(.anthropic), .init(label: "No account or key", isReady: false))
+        // Anthropic takes a key and nothing else.
+        XCTAssertEqual(badge(.anthropic, key: true), .init(label: "Key set", isReady: true))
+        XCTAssertEqual(badge(.anthropic, chatgpt: true, google: true),
+                       .init(label: "No API key", isReady: false))
         // Custom servers often need no key; absence is not a warning.
         XCTAssertEqual(badge(.custom), .init(label: "Key optional", isReady: true))
         XCTAssertEqual(badge(.custom, key: true), .init(label: "Key set", isReady: true))
@@ -59,7 +57,7 @@ final class AIPersonalitySettingsWordingTests: XCTestCase {
         XCTAssertEqual(badge(.openai), .init(label: "No API key", isReady: false))
         XCTAssertEqual(badge(.openai, key: true), .init(label: "Key set", isReady: true))
         // A connected account for a different provider changes nothing.
-        XCTAssertEqual(badge(.openai, claude: true, chatgpt: true, google: true),
+        XCTAssertEqual(badge(.openai, chatgpt: true, google: true),
                        .init(label: "No API key", isReady: false))
     }
 }

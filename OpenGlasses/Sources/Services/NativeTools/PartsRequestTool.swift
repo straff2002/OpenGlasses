@@ -114,6 +114,7 @@ final class PartsRequestTool: NativeTool {
     private var vanStock: VanStockService { injectedVanStock ?? .shared }
 
     func execute(args: [String: Any]) async throws -> String {
+        ActivityToolReporting.title("Didn't request a part")
         guard Config.fieldAssistActive else {
             return "Field Assist is disabled. Enable it in Settings → Field Assist."
         }
@@ -126,6 +127,7 @@ final class PartsRequestTool: NativeTool {
 
         let action = (args["action"] as? String)?.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
         if action == "send" || action == "order" || action == "email" {
+            ActivityToolReporting.title("Didn't prepare a parts order")
             return sendOrder(to: args["to"] as? String,
                              requestId: (requestId?.isEmpty == true) ? nil : requestId,
                              note: args["note"] as? String)
@@ -133,6 +135,7 @@ final class PartsRequestTool: NativeTool {
 
         if let answer = (args["answer"] as? String)?.trimmingCharacters(in: .whitespacesAndNewlines),
            !answer.isEmpty {
+            ActivityToolReporting.title("Didn't file an answer about a part")
             return record(answer: answer, requestId: requestId, part: part)
         }
 
@@ -165,6 +168,7 @@ final class PartsRequestTool: NativeTool {
             onVan: onVan) else {
             return "No active Field Assist session."
         }
+        ActivityToolReporting.title("Requested a part for you")
         // A replacement for stock is something the van is waiting for; a part to be fitted is not.
         let forVanStock = onVan || ((args["for_van_stock"] as? Bool) ?? false)
         let vanNote = forVanStock
@@ -225,6 +229,7 @@ final class PartsRequestTool: NativeTool {
         case .ready(let channel, let recipients):
             let request = DeliveryRequest.make(partsOrder: order, channel: channel, recipients: recipients)
             session.stageDelivery(request)
+            ActivityToolReporting.title("Prepared a parts order for you to send")
             return request.confirmation
         }
     }
@@ -234,6 +239,7 @@ final class PartsRequestTool: NativeTool {
             id: (requestId?.isEmpty == true) ? nil : requestId, part: part, answer: answer) else {
             return "There is no parts request on this job to attach that answer to."
         }
+        ActivityToolReporting.title("Filed an answer about a part")
         return "Base says, about \(updated.quantity) × \(updated.part.number): \(answer)\n"
             + "Filed against the request. It does not change the recommendation or the task — "
             + "tell the technician and let them decide."

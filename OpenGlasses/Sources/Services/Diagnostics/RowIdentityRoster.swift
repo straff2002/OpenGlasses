@@ -64,6 +64,8 @@ enum RowIdentityRoster {
             .init(.distinct, #"built from the keys of the shared-tariff dictionary (BillingExportReader.swift:152)"#),
         #"BillingCheckSheet.swift|result.reconciliation.unmatchedVaccines|\.vaccine"#:
             .init(.distinct, #"built from the keys of the unmatched-vaccine dictionary (ImmunisationReconciliation.swift:197)"#),
+        #"ButtonsAndGesturesView.swift|options|\.self"#:
+            .init(.picker, #"a gesture's Picker; distinct builtIns, quick actions by unique id, current added if missing (TempleTapSettingsView.swift:176)"#),
         #"DiarizationSettingsView.swift|models|\.self"#:
             .init(.picker, #"Model Picker options; literal [nova-3, nova-2, nova-2-meeting] (DiarizationSettingsView.swift:14)"#),
         #"DocumentsView.swift|groups|\.namespace"#:

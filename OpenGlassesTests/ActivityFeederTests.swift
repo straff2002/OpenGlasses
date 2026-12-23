@@ -119,7 +119,7 @@ final class ActivityFeederTests: XCTestCase {
         XCTAssertEqual(recorder.entries.count, 1)
         let entry = recorder.entries[0]
         XCTAssertEqual(entry.authorisation, .asked)
-        XCTAssertEqual(entry.title, "Sent a message for you")
+        XCTAssertEqual(entry.title, "Tried to open a message", "this stand-in never says what it did")
         XCTAssertEqual(entry.detail, "You approved: Send a message to Mere")
         XCTAssertFalse((entry.detail ?? "").contains("running late"))
     }
@@ -189,6 +189,37 @@ final class ActivityFeederTests: XCTestCase {
         XCTAssertEqual(recorder.entries.map(\.authorisation),
                        [.refused(reason: ToolRefusalReason.packChaining.rawValue)])
         XCTAssertEqual(recorder.entries.first?.outcome, .failed)
+    }
+
+    /// A tool that has another do part of its work: each says what its own call came to.
+    private final class ComposingTool: NativeTool {
+        let name = "calendar"
+        let description = "activity feeder fixture"
+        let executionSemantics = ToolExecutionSemantics.local()
+        var parametersSchema: [String: Any] { ["type": "object"] }
+        weak var router: NativeToolRouter?
+
+        func execute(args: [String: Any]) async throws -> String {
+            guard let router, let call = ToolInvocationScope.current else { return "nothing to call" }
+            _ = await router.execute(call.child(name: "task", arguments: ToolArguments(), composerID: "tidy"))
+            return "done"
+        }
+    }
+
+    func testACallMadeByAnotherToolTitlesOnlyItself() async {
+        let restoreFieldAssist = turnOnFieldAssist()
+        defer { restoreFieldAssist() }
+        let registry = NativeToolRegistry(locationService: LocationService())
+        let composer = ComposingTool()
+        registry.register(composer)
+        registry.register(FakeTool("task", .local(), report: .titled("Didn't change a job task")))
+        let router = NativeToolRouter(registry: registry)
+        router.operationJournal = ProtectedOperationJournal(directory: journalDirectory)
+        let recorder = FakeActivityRecorder()
+        router.activityRecorder = recorder
+        composer.router = router
+        _ = await router.executeRoot(name: "calendar", args: ["action": "create"])
+        XCTAssertEqual(recorder.entries.map(\.title), ["Didn't change a job task", "Added an event to your calendar"])
     }
 
     func testANoCoordinatorRefusalIsRecorded() async {

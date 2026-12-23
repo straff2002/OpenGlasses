@@ -13,6 +13,9 @@ struct ProjectBundle: Codable, Equatable {
 
     init(persona: Persona, documents: [BundledDocument], version: Int = ProjectBundle.currentVersion) {
         self.version = version
+        var persona = persona
+        // Bookings go only in a tour file, where the sender chooses each one (Plan OK P5).
+        persona.tour?.bookings = []
         self.persona = persona
         self.documents = documents
     }

@@ -32,7 +32,8 @@ final class JobUpdateNotificationsTests: XCTestCase {
     func testOnlyAnUpdateMakesASoundWhileTheAppIsOpen() {
         XCTAssertEqual(JobSendNotificationRouter.presentation(identifier: JobUpdateNotifications.identifier(jobID: "job-2031")),
                        [.banner, .list, .sound])
-        // Held while away is shown too, without a sound (HeldRecommendationNotificationTests).
+        // Held while away is shown too, without a sound (HeldRecommendationNotificationTests), and a
+        // trip reminder as an update is (BookingReminderTests).
         for other in [JobSendNotifications.identifier, "timer-1", "alarm", "geofence.home", ""] {
             XCTAssertEqual(JobSendNotificationRouter.presentation(identifier: other), [], other)
         }

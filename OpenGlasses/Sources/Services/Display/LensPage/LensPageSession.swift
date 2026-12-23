@@ -200,6 +200,8 @@ final class LensPageSession: ObservableObject {
     /// Plan MU §7: one band send in flight at a time, and the frame it is waiting on.
     private var bandGate = LensBandNavGate()
     private var bandPendingKey: String?
+    /// What asked for the send in flight, for the log.
+    private var turnedBy = TurnSource.band
     /// Plan NB §3: the press that ends a twist or an arm move is not Back.
     private var pressGuard = ClutchPressGuard()
 
@@ -357,7 +359,7 @@ final class LensPageSession: ObservableObject {
             self.shownState = state
             self.shownScreen = screen
             self.viewPresses = 0
-            Self.logShown(state, band: false)
+            Self.logShown(state, turnedBy: nil)
             self.stats.update(self.backend()) { entry in
                 entry.viewsOpened += 1
                 if state.isReading { entry.readingViews += 1 }
@@ -638,15 +640,42 @@ final class LensPageSession: ObservableObject {
             stats.update(backend()) { $0.bandOther += 1 }
             return .notMapped
         }
+        return turn(nav, shown: shown, by: .band) { change in stats.update(backend(), change) }
+    }
+
+    /// Plan OF §3: a controller's arrow, while the page view is what the lens shows. Left and right
+    /// turn it as a band swipe does, through the same gate; up and down move a zoomed page as "up"
+    /// and "down" by voice do. True when the view moved. Not counted as a swipe.
+    func handleController(_ command: InputPageCommand) -> Bool {
+        guard isViewOnLens, let shown = shownState else { return false }
+        switch command {
+        case .previous, .next:
+            let outcome = turn(command == .next ? .right : .left, shown: shown, by: .controller) { _ in }
+            guard case .sent = outcome else { return false }
+            return true
+        case .scrollUp: return handle(.move(.up))
+        case .scrollDown: return handle(.move(.down))
+        }
+    }
+
+    /// What turned the page, as the log names it.
+    private enum TurnSource: String {
+        case band, controller
+    }
+
+    /// One step left or right (`LensBandNavMap`). `count` notes it for the band's part of the report.
+    private func turn(_ nav: LensBandNav, shown: HUDPageViewState, by source: TurnSource,
+                      count: ((inout LensPageStats.Backend) -> Void) -> Void) -> LensBandOutcome {
         let context = LensBandNavMap.Context(shown, pageIndex: pageIndex, pageCount: pages.count)
         guard let action = LensBandNavMap.action(for: nav, in: context) else {
-            stats.update(backend()) { $0.bandNothingToDo += 1 }
+            count { $0.bandNothingToDo += 1 }
             return .nothingToDo
         }
         guard bandGate.admit(at: clock()) else {
-            stats.update(backend()) { $0.bandDropped += 1 }
+            count { $0.bandDropped += 1 }
             return .dropped
         }
+        turnedBy = source
         let revision = display.heldScreenRevision
         switch action {
         case .rightHalf, .leftHalf:
@@ -656,13 +685,13 @@ final class LensPageSession: ObservableObject {
             next = next.framed()
             guard next != shown else {
                 bandGate.finished()
-                stats.update(backend()) { $0.bandNothingToDo += 1 }
+                count { $0.bandNothingToDo += 1 }
                 return .nothingToDo
             }
-            stats.update(backend()) { $0.bandSwipes += 1; $0.bandHalves += 1 }
+            count { $0.bandSwipes += 1; $0.bandHalves += 1 }
             draw(next, event: .closeUp, issuedAgainst: revision, band: true)
         case .previousPage, .nextPage:
-            stats.update(backend()) { $0.bandSwipes += 1; $0.bandPages += 1 }
+            count { $0.bandSwipes += 1; $0.bandPages += 1 }
             goToPage(pageIndex + (action == .nextPage ? 1 : -1), atFitWidth: true,
                      issuedAgainst: revision, band: true)
         case .panLeft, .panRight:
@@ -673,26 +702,26 @@ final class LensPageSession: ObservableObject {
             next = next.framed()
             guard next != shown else {
                 bandGate.finished()
-                stats.update(backend()) { $0.bandNothingToDo += 1 }
+                count { $0.bandNothingToDo += 1 }
                 return .nothingToDo
             }
-            stats.update(backend()) { $0.bandSwipes += 1; $0.bandPans += 1 }
+            count { $0.bandSwipes += 1; $0.bandPans += 1 }
             draw(next, event: .moved, issuedAgainst: revision, band: true)
         case .nextText, .previousText:
             // Reading mode, as Next › and ‹ Back turn it; the map has already checked the ends.
             guard var next = Self.turnedText(shown, forward: action == .nextText) else {
                 bandGate.finished()
-                stats.update(backend()) { $0.bandNothingToDo += 1 }
+                count { $0.bandNothingToDo += 1 }
                 return .nothingToDo
             }
             next.isFirstFrame = false
             next = next.framed()
-            stats.update(backend()) { $0.bandSwipes += 1; $0.bandTexts += 1 }
+            count { $0.bandSwipes += 1; $0.bandTexts += 1 }
             draw(next, event: .readPage, issuedAgainst: revision, band: true)
         case .previousPageAsOpened, .nextPageAsOpened:
             // The whole page, or reading mode past its ends: the staged page as it opens, as
             // Next page › opens it.
-            stats.update(backend()) { $0.bandSwipes += 1; $0.bandPages += 1 }
+            count { $0.bandSwipes += 1; $0.bandPages += 1 }
             goToPage(pageIndex + (action == .nextPageAsOpened ? 1 : -1), issuedAgainst: revision, band: true)
         }
         return .sent(action)
@@ -720,6 +749,7 @@ final class LensPageSession: ObservableObject {
             stats.update(backend()) { $0.twistDropped += 1 }
             return .dropped
         }
+        turnedBy = .band
         stats.update(backend()) { $0.twistRungs += 1 }
         draw(next, event: .zoomed, issuedAgainst: display.heldScreenRevision, band: true)
         return .sent
@@ -741,6 +771,7 @@ final class LensPageSession: ObservableObject {
             stats.update(backend()) { $0.armPanDropped += 1 }
             return .dropped
         }
+        turnedBy = .band
         stats.update(backend()) { $0.armPanSteps += 1 }
         draw(next, event: .moved, issuedAgainst: display.heldScreenRevision, band: true)
         return .sent
@@ -968,7 +999,7 @@ final class LensPageSession: ObservableObject {
             if band { self.bandPendingKey = screen.renderKey }
             self.shownState = next
             self.shownScreen = screen
-            Self.logShown(next, band: band)
+            Self.logShown(next, turnedBy: band ? self.turnedBy : nil)
             self.noteSent(screen)
             self.stats.update(self.backend()) { entry in
                 switch event {
@@ -1072,7 +1103,7 @@ final class LensPageSession: ObservableObject {
             self.pageIndex = target
             self.shownState = state
             self.shownScreen = screen
-            Self.logShown(state, band: band)
+            Self.logShown(state, turnedBy: band ? self.turnedBy : nil)
             self.stats.update(self.backend()) { entry in
                 if forward { entry.nextPages += 1 }
                 if atFitWidth { entry.fitWidths += 1 }
@@ -1253,10 +1284,11 @@ final class LensPageSession: ObservableObject {
     }
 
     /// Each frame of the view handed to the lens, by its view (build 770: the report could not say
-    /// which view a wearer had reached). `detail` is `band` for a frame a band swipe drew.
-    private static func logShown(_ state: HUDPageViewState, band: Bool) {
+    /// which view a wearer had reached). `detail` is `band` for a frame a band swipe drew,
+    /// `controller` for one a controller's arrow did.
+    private static func logShown(_ state: HUDPageViewState, turnedBy: TurnSource?) {
         PrivacyLog.device(.hud, .lensPageShown, state: PrivacyToken(state.view.token),
-                          detail: band ? PrivacyToken("band") : nil)
+                          detail: turnedBy.map { PrivacyToken($0.rawValue) })
     }
 
     private func renderFailed(_ page: Page) {

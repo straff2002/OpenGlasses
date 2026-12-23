@@ -30,7 +30,7 @@ final class AircraftOverheadTool: NativeTool {
 
     func execute(args: [String: Any]) async throws -> String {
         guard MedicalEgressGuard.allows(.aircraftOverhead) else { return MedicalEgressRefusal.userMessage }
-        guard let location = locationService.currentLocation else {
+        guard let location = await locationService.awaitFix(timeout: 2.0) else {
             return "I don't have your location yet. Make sure location access is enabled and try again."
         }
         let radiusMiles = min(max((args["radius_miles"] as? Int) ?? 25, 1), 200)
@@ -52,7 +52,7 @@ final class AircraftOverheadTool: NativeTool {
                   let aircraft = json["ac"] as? [[String: Any]] else {
                 return "Couldn't reach the aircraft feed right now. Try again in a moment."
             }
-            return summarize(aircraft, origin: location, radiusMiles: radiusMiles)
+            return LocationFreshness.labelled(summarize(aircraft, origin: location, radiusMiles: radiusMiles), for: location)
         } catch {
             return "Aircraft lookup failed: \(error.localizedDescription)"
         }

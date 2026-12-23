@@ -330,6 +330,17 @@ struct VoiceTriggersSettingsScreen: View {
                 Text("Shake the phone to start the assistant without the wake word. Off by default.")
             }
 
+            // Plan OF decision 4.
+            Section {
+                NavigationLink {
+                    ButtonsAndGesturesView(appState: appState)
+                } label: {
+                    Label("Buttons and Gestures", systemImage: "gamecontroller")
+                }
+            } footer: {
+                Text("What a Bluetooth controller's buttons do, and every other button and gesture Avenkin hears.")
+            }
+
             ExperimentalSection(appState: appState, area: .voice)
         }
         .navigationTitle("Voice & Triggers")
@@ -427,7 +438,6 @@ struct AIPersonalitySettingsScreen: View {
                         badge: Self.modelAuthBadge(
                             provider: model.llmProvider,
                             hasKey: !model.apiKey.isEmpty,
-                            claudeConnected: ClaudeOAuthService.shared.isConnected,
                             chatgptConnected: ChatGPTOAuthService.shared.isConnected,
                             googleConnected: GoogleOAuthService.shared.isConnected,
                             xaiConnected: XAIOAuthService.shared.isConnected),
@@ -650,7 +660,6 @@ struct AIPersonalitySettingsScreen: View {
                 let badge = Self.modelAuthBadge(
                     provider: model.llmProvider,
                     hasKey: !model.apiKey.isEmpty,
-                    claudeConnected: ClaudeOAuthService.shared.isConnected,
                     chatgptConnected: ChatGPTOAuthService.shared.isConnected,
                     googleConnected: GoogleOAuthService.shared.isConnected,
                     xaiConnected: XAIOAuthService.shared.isConnected)
@@ -683,8 +692,8 @@ struct AIPersonalitySettingsScreen: View {
     /// Pure. Mirrors the credential precedence the request builders use: an explicit key wins,
     /// then a connected account; on-device providers never involve either.
     static func modelAuthBadge(provider: LLMProvider, hasKey: Bool,
-                               claudeConnected: Bool, chatgptConnected: Bool,
-                               googleConnected: Bool, xaiConnected: Bool = false) -> ModelAuthBadge {
+                               chatgptConnected: Bool, googleConnected: Bool,
+                               xaiConnected: Bool = false) -> ModelAuthBadge {
         switch provider {
         case .local, .appleOnDevice:
             return ModelAuthBadge(label: String(localized: "On-device"), isReady: true)
@@ -696,11 +705,6 @@ struct AIPersonalitySettingsScreen: View {
             return googleConnected
                 ? ModelAuthBadge(label: String(localized: "Google account connected"), isReady: true)
                 : ModelAuthBadge(label: String(localized: "Not signed in"), isReady: false)
-        case .anthropic:
-            if hasKey { return ModelAuthBadge(label: String(localized: "Key set"), isReady: true) }
-            return claudeConnected
-                ? ModelAuthBadge(label: String(localized: "Claude account connected"), isReady: true)
-                : ModelAuthBadge(label: String(localized: "No account or key"), isReady: false)
         case .xai:
             if hasKey { return ModelAuthBadge(label: String(localized: "Key set"), isReady: true) }
             return xaiConnected
@@ -1229,6 +1233,7 @@ struct GlassesPrivacySettingsScreen: View {
 
 /// Theme, accent colour, and languages (always visible, including Simple Mode).
 struct LookFeelSettingsScreen: View {
+    @ObservedObject var appState: AppState
     @AppStorage("accentColorName") private var accentColorName: String = AppAccent.defaultPresetID
     // Default is "system": an app that arrives following the phone's own appearance is the
     // one that feels like it belongs on it. Kept in sync with `MainView` and `SettingsView`.
@@ -1331,6 +1336,8 @@ struct LookFeelSettingsScreen: View {
             } footer: {
                 Text("Theme, accent colour, and which languages the assistant speaks and understands.")
             }
+
+            ExperimentalSection(appState: appState, area: .lookAndFeel)
         }
         .navigationTitle("Look & Feel")
         .ogFormStyle()

@@ -11,6 +11,10 @@ import SwiftUI
 /// `ExportSurvey.Suggestion.conversationIDs`, which name conversations in
 /// `PreparedExportSurvey.conversations`. Nothing on this screen is written anywhere; the
 /// conversations are dropped with it.
+///
+/// A trip row that is already a tour says so (Plan NZ P6, `TourJoin.status`): how many of its
+/// conversations it would add, or, when the tour holds them all, that it is in your tours, and
+/// then it opens that tour rather than the review.
 struct ExportSurveyView: View {
     let prepared: PreparedExportSurvey
     let session: AssistantImportSession
@@ -24,6 +28,9 @@ struct ExportSurveyView: View {
     @State private var reviewing: PreparedAssistantImport?
     /// Set by the review's "Back to Memory", acted on once the sheet has gone.
     @State private var leaving: LeavingImport?
+    /// The tours already here, read again each time this screen shows (after a tour is made or
+    /// joined), for each trip row's status.
+    @State private var tours: [Persona] = []
 
     private struct LeavingImport { let importID: String? }
 
@@ -61,7 +68,10 @@ struct ExportSurveyView: View {
         .navigationBarTitleDisplayMode(.inline)
         .searchable(text: $query)
         .ogFormStyle()
-        .onAppear { availability = session.availability() }
+        .onAppear {
+            availability = session.availability()
+            tours = session.projectMaker?.tours?.personas() ?? []
+        }
         .sheet(item: $reviewing, onDismiss: finishIfLeaving) { reviewing in
             AssistantImportReviewSheet(prepared: reviewing, session: session) { importID in
                 leaving = LeavingImport(importID: importID)
@@ -134,12 +144,14 @@ struct ExportSurveyView: View {
         if !suggestions.isEmpty {
             Section {
                 ForEach(suggestions) { suggestion in
+                    let status = tourStatus(suggestion)
                     opening(suggestion.conversationIDs, isTrip: suggestion.kind == .trip, tripTo: suggestion.destination,
-                            identifier: identifier) {
+                            destinationKey: suggestion.destinationKey, status: status, identifier: identifier) {
                         row(title: suggestion.title,
                             dateLine: ExportSurveyWording.dateLine(suggestion.date,
                                                                    timing: ExportSurveyWording.timing(suggestion)),
-                            detail: ExportSurveyWording.detail(suggestion))
+                            detail: ExportSurveyWording.detail(suggestion),
+                            status: status.map(TourJoinWording.rowStatus))
                     }
                     .swipeActions(edge: .trailing, allowsFullSwipe: true) {
                         Button(role: .destructive) {
@@ -199,16 +211,40 @@ struct ExportSurveyView: View {
         }
     }
 
+    /// What a trip row says of the tours already here (P6), or nil.
+    private func tourStatus(_ suggestion: ExportSurvey.Suggestion) -> TourJoin.RowStatus? {
+        guard suggestion.kind == .trip, session.projectMaker?.tours != nil else { return nil }
+        let conversations = suggestion.conversationIDs.compactMap { id in prepared.conversations.first { $0.id == id } }
+        return TourJoin.status(of: conversations, source: prepared.kind, destinationKey: suggestion.destinationKey,
+                               tours: tours)
+    }
+
     /// A row that opens the tour-or-project review of these conversations (P3), or the row alone
-    /// when there is nowhere to make one or a conversation is missing.
+    /// when there is nowhere to make one or a conversation is missing. A trip already wholly in a
+    /// tour opens that tour (P6).
     @ViewBuilder
     private func opening<Label: View>(_ ids: [Int], isTrip: Bool = false, tripTo destination: String? = nil,
+                                      destinationKey: String? = nil, status: TourJoin.RowStatus? = nil,
                                       identifier: String,
                                       @ViewBuilder label: () -> Label) -> some View {
         let conversations = ids.compactMap { id in prepared.conversations.first { $0.id == id } }
-        if let maker = session.projectMaker, !conversations.isEmpty, conversations.count == ids.count {
+        if let maker = session.projectMaker, case .allIn(let personaId, _)? = status,
+           let store = maker.tours, let persona = tours.first(where: { $0.id == personaId }) {
             NavigationLink {
-                TourDraftReviewView(conversations: conversations, isTrip: isTrip, tripTo: destination, source: prepared.kind,
+                if maker.opensTourScreen {
+                    ProjectDetailView(project: persona)
+                } else {
+                    ImportedTourSummaryView(personaId: personaId, store: store)
+                }
+            } label: {
+                label()
+            }
+            .accessibilityHint(Text("Opens the tour that already holds it."))
+            .accessibilityIdentifier(identifier)
+        } else if let maker = session.projectMaker, !conversations.isEmpty, conversations.count == ids.count {
+            NavigationLink {
+                TourDraftReviewView(conversations: conversations, isTrip: isTrip, tripTo: destination,
+                                    destinationKey: destinationKey, source: prepared.kind,
                                     session: session, maker: maker)
             } label: {
                 label()
@@ -221,7 +257,7 @@ struct ExportSurveyView: View {
         }
     }
 
-    private func row(title: String, dateLine: String?, detail: String?) -> some View {
+    private func row(title: String, dateLine: String?, detail: String?, status: String? = nil) -> some View {
         VStack(alignment: .leading, spacing: 2) {
             Text(verbatim: ExportSurveyWording.title(title))
                 .fixedSize(horizontal: false, vertical: true)
@@ -233,6 +269,12 @@ struct ExportSurveyView: View {
             }
             if let detail, !detail.isEmpty {
                 Text(verbatim: detail)
+                    .font(.footnote)
+                    .foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            if let status {
+                Text(verbatim: status)
                     .font(.footnote)
                     .foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)

@@ -224,7 +224,7 @@ struct Config {
     /// Keychain items that outlive an app delete and stand in for "the user was signed in".
     /// Keys alone are not enough: the account-sign-in providers store no key at all.
     private static let accountCredentialKeychainKeys = [
-        "claudeOAuthCredentials", "chatgptOAuthCredentials", "xaiOAuthCredentials",
+        "chatgptOAuthCredentials", "xaiOAuthCredentials",
     ]
 
     /// At least one saved model carries a real provider key.
@@ -702,36 +702,74 @@ struct Config {
     /// The decoded list is kept in memory for as long as nothing has written to the Keychain since
     /// it was read (`savedModelsCache`), so the many readers that ask for it, the active model, or
     /// a role on every render don't each pay for a Keychain query and a decode.
-    static var savedModels: [ModelConfig] {
+    ///
+    /// **A read that fails says nothing about what is stored.** On a phone not unlocked since it
+    /// restarted, or an unsigned simulator build, the list may well exist. The app then runs on a
+    /// stand-in held in memory and nothing is written: not the list, not the active model.
+    static var savedModels: [ModelConfig] { loadSavedModels().models }
+
+    /// The saved models, and whether they are only standing in for a list that could not be read
+    /// or stored.
+    private struct SavedModelList {
+        enum Source { case stored, unreadable, unsaved }
+        var models: [ModelConfig]
+        var source: Source
+    }
+
+    private static func loadSavedModels() -> SavedModelList {
         // Noted before the read, so a write that lands during it leaves this copy stale.
         let generation = KeychainService.writeGeneration
-        if let cached = savedModelsCache.value(at: generation) { return cached }
-        guard let data = KeychainService.data(for: modelsKey),
+        if let cached = savedModelsCache.value(at: generation) { return SavedModelList(models: cached, source: .stored) }
+        let data: Data?
+        do {
+            data = try KeychainService.readData(for: modelsKey)
+        } catch {
+            return unreadableModels(error, at: generation)
+        }
+        guard let data,
               var models = try? JSONDecoder().decode([ModelConfig].self, from: data),
               !models.isEmpty else {
             // Migrate from legacy single-provider config
-            return migrateFromLegacy()
+            return migrateFromLegacy(at: generation)
         }
+        var needsSave = false
         // Ensure Apple Intelligence model exists
         if !models.contains(where: { $0.provider == LLMProvider.appleOnDevice.rawValue }) {
             models.append(appleIntelligenceDefault)
-            setSavedModels(models)
+            needsSave = true
         }
         // Migrate renamed providers
-        var needsSave = false
         for i in models.indices {
             if models[i].name == "Qwen (Coding Plan subscription)" {
                 models[i].name = "Qwen (Subscription)"
                 needsSave = true
             }
         }
-        if ChatGPTVisionOverrideReset.apply(to: &models, defaults: .standard) { needsSave = true }
-        if needsSave { setSavedModels(models) }
-        // A migration above wrote, so this copy is already stale and the next read decodes once
-        // more; nothing is kept for the legacy path, which has no stored list to be a copy of.
+        let visionResetDue = ChatGPTVisionOverrideReset.isDue(in: .standard)
+        if visionResetDue, ChatGPTVisionOverrideReset.clearOverrides(in: &models) { needsSave = true }
+        let stored = !needsSave || setSavedModels(models)
+        // Marked done only once its result is stored, or the reset would be lost.
+        if visionResetDue, stored { ChatGPTVisionOverrideReset.markDone(in: .standard) }
+        // A migration above that was stored makes this copy already stale, and the next read
+        // decodes once more. One the Keychain refused leaves the generation as it was, so this copy
+        // is used until something is written, rather than tried again on every read.
         savedModelsCache.store(models, at: generation)
-        return models
+        return SavedModelList(models: models, source: .stored)
     }
+
+    /// What the app runs on while the stored list cannot be read. Kept only so its made-up ids stay
+    /// the same from one read to the next; the Keychain is still asked every time, so the real list
+    /// is back on the first read that works.
+    private static func unreadableModels(_ error: Error, at generation: UInt64) -> SavedModelList {
+        if let known = standInModels.value(at: generation), known.source == .unreadable { return known }
+        PrivacyLog.keychainFailed(.read, status: KeychainService.KeychainError.status(of: error))
+        let list = SavedModelList(models: firstRunModels().standIn, source: .unreadable)
+        standInModels.store(list, at: generation)
+        return list
+    }
+
+    /// The last list made up for want of a stored one, valid while nothing has been written.
+    private static let standInModels = GenerationCache<SavedModelList>()
 
     /// The last decoded `savedModels`, valid while `KeychainService.writeGeneration` is unchanged.
     private static let savedModelsCache = GenerationCache<[ModelConfig]>()
@@ -746,34 +784,45 @@ struct Config {
         baseURL: ""
     )
 
-    static func setSavedModels(_ models: [ModelConfig]) {
+    /// Stores the list. Returns false, with nothing changed and nobody told, when the Keychain
+    /// refuses the write or cannot say what is stored now: the caller's list was then built on a
+    /// stand-in, and saving it would replace the wearer's own models.
+    @discardableResult
+    static func setSavedModels(_ models: [ModelConfig]) -> Bool {
         // Plan KL P1, decision 3: a saved model's learned per-minute allowance belongs to its key,
         // provider and model id. The list as it was is read straight from the Keychain (not through
         // `savedModels`, which can call back here), so a key edit is caught at the edit itself and
         // nothing derived from a key is ever kept beside the allowance.
-        let previous = KeychainService.data(for: modelsKey)
-            .flatMap { try? JSONDecoder().decode([ModelConfig].self, from: $0) } ?? []
-        if let data = try? JSONEncoder().encode(models) {
-            KeychainService.setData(data, for: modelsKey)
+        let stored: Data?
+        do {
+            stored = try KeychainService.readData(for: modelsKey)
+        } catch {
+            return false
         }
+        let previous = stored.flatMap { try? JSONDecoder().decode([ModelConfig].self, from: $0) } ?? []
+        guard let data = try? JSONEncoder().encode(models),
+              KeychainService.setData(data, for: modelsKey) else { return false }
         let stale = PerMinuteAllowance.modelsToForget(old: previous, new: models)
         let forgotten = PerMinuteAllowanceStore.shared.forget(stale)
         if forgotten > 0 {
             PrivacyLog.model(.perMinuteFit, count: forgotten, detail: PrivacyToken("cleared"))
         }
         NotificationCenter.default.post(name: .cloudServicesChanged, object: nil)
+        return true
     }
 
     /// The ID of the currently active model
     static var activeModelId: String {
+        let saved = loadSavedModels()
         if let id = UserDefaults.standard.string(forKey: activeModelKey), !id.isEmpty {
-            // Make sure it still exists
-            if savedModels.contains(where: { $0.id == id }) {
+            // Make sure it still exists. A stand-in list cannot say that it doesn't, and a turn that
+            // switches models puts this id back afterwards, so the wearer's own choice is returned.
+            if saved.source != .stored || saved.models.contains(where: { $0.id == id }) {
                 return id
             }
         }
         // Default to first saved model
-        return savedModels.first?.id ?? ""
+        return saved.models.first?.id ?? ""
     }
 
     static func setActiveModelId(_ id: String) {
@@ -836,8 +885,43 @@ struct Config {
         }
     }
 
-    /// Migrate from old single-provider config to multi-model array
-    private static func migrateFromLegacy() -> [ModelConfig] {
+    /// Migrate from old single-provider config to multi-model array, or start a fresh install's
+    /// list. The active model is chosen only once the list naming it is stored; when it can't be,
+    /// the same list is served from memory and nothing else is written.
+    private static func migrateFromLegacy(at generation: UInt64) -> SavedModelList {
+        if let known = standInModels.value(at: generation), known.source == .unsaved { return known }
+        // An old key that cannot be read is not an old key that isn't there: migrating without it
+        // would store a keyless list for good.
+        do {
+            for key in ["anthropicAPIKey", "openAIAPIKey"] { _ = try KeychainService.readData(for: key) }
+        } catch {
+            return unreadableModels(error, at: generation)
+        }
+        let first = firstRunModels()
+        if setSavedModels(first.models) {
+            if let active = first.active { setActiveModelId(active.id) }
+            return SavedModelList(models: first.models, source: .stored)
+        }
+        let list = SavedModelList(models: first.standIn, source: .unsaved)
+        standInModels.store(list, at: generation)
+        return list
+    }
+
+    /// The list a phone with none stored starts on, and which of them to make active.
+    private struct FirstRunModels {
+        var models: [ModelConfig]
+        var active: ModelConfig?
+
+        /// The active one first, where a list nothing could be stored about is read from.
+        var standIn: [ModelConfig] {
+            guard let active else { return models }
+            return [active] + models.filter { $0.id != active.id }
+        }
+    }
+
+    /// Works out the first list from an old single key, or from what runs here without one. Writes
+    /// nothing.
+    private static func firstRunModels() -> FirstRunModels {
         var models: [ModelConfig] = []
 
         // Migrate Anthropic config if key exists and is valid
@@ -879,8 +963,7 @@ struct Config {
                                         appleIntelligenceAvailable: FirstRunDefaults.appleIntelligenceAvailable,
                                         localModelDownloaded: !downloadedLocalModels.isEmpty) {
         case .migratedLegacyKey:
-            setSavedModels(models)
-            if let firstModel = models.first { setActiveModelId(firstModel.id) }
+            return FirstRunModels(models: models, active: models.first)
 
         case .keyless(let provider):
             // The on-device entry is always listed (the non-migration path adds it too), so the
@@ -893,17 +976,14 @@ struct Config {
                 models.append(localConfig)
                 active = localConfig
             }
-            setSavedModels(models)
-            setActiveModelId(active.id)
+            return FirstRunModels(models: models, active: active)
 
         case .unconfigured:
             // Nothing keyless can run on this device. Leave the active model unset rather than
             // fabricating a keyed one — the send path's error copy points at Settings.
             models.append(appleIntelligenceDefault)
-            setSavedModels(models)
+            return FirstRunModels(models: models, active: nil)
         }
-
-        return models
     }
 
     // MARK: - Assistant Name (Plan FE P6)
@@ -1190,13 +1270,43 @@ struct Config {
     /// neutral case, used where no turn is being assembled (seeding, the presets list).
     /// `languageCode` is the app's language; tests pass one to read another language's list.
     static func builtInPresets(device: AssistantIdentity.Device = .phone,
-                               languageCode: String = preferredLanguageCode) -> [PromptPreset] {
+                               languageCode: String = preferredLanguageCode,
+                               chineseScript: ChineseScript = preferredChineseScript) -> [PromptPreset] {
         let english = englishBuiltInPresets(device: device)
         // Chinese users get Chinese prompts so they can read and customize them. A preset with no
         // Chinese version yet keeps its English prompt, so every mode still has its own; the
         // reply's language comes from `ReplyLanguagePolicy`, not from the prompt.
         guard languageCode == "zh" else { return english }
-        return translated(chineseBuiltInPresets(device: device), fallingBackTo: english)
+        let chinese = chineseScript == .simplified
+            ? chineseBuiltInPresets(device: device)
+            : traditionalChineseBuiltInPresets(device: device, taiwan: chineseScript == .traditionalTaiwan)
+        return translated(chinese, fallingBackTo: english)
+    }
+
+    /// Which Chinese the app is in. A Traditional prompt matters: on Gemma 4 E2B a Simplified one
+    /// drew Simplified replies to questions asked in Traditional (37 of 42), and a Traditional one
+    /// worked only when it also said to answer in Traditional (42 of 42, against 8 without).
+    enum ChineseScript: Equatable {
+        case simplified
+        case traditionalTaiwan
+        /// Hong Kong and Macau: Traditional characters, without Taiwan's wording.
+        case traditional
+    }
+
+    static var preferredChineseScript: ChineseScript {
+        chineseScript(languageIdentifier: Locale.current.language.maximalIdentifier,
+                      regionCode: Locale.current.region?.identifier)
+    }
+
+    /// `zh-Hant-TW` and `zh-TW` are Taiwan; `zh-Hant-HK`, `zh-HK` and `zh-MO` are Traditional; the
+    /// rest, `zh-Hans` and `zh-CN` among them, are Simplified.
+    static func chineseScript(languageIdentifier: String, regionCode: String?) -> ChineseScript {
+        let parts = Set(languageIdentifier.split(whereSeparator: { $0 == "-" || $0 == "_" }).map(String.init))
+        let region = regionCode ?? ""
+        let traditional = parts.contains("Hant")
+            || (!parts.contains("Hans") && ["TW", "HK", "MO"].contains(where: { parts.contains($0) || region == $0 }))
+        guard traditional else { return .simplified }
+        return parts.contains("HK") || parts.contains("MO") || ["HK", "MO"].contains(region) ? .traditional : .traditionalTaiwan
     }
 
     /// `english` in its order, each preset replaced by its translation where one exists.
@@ -1677,6 +1787,85 @@ struct Config {
         ]
     }
 
+    /// The six Chinese presets in Traditional characters, for a Traditional Chinese phone. Each one
+    /// says to answer in Traditional Chinese (with Taiwan's wording on a Taiwan phone): the script of
+    /// the prompt alone was not enough for a small on-device model.
+    static func traditionalChineseBuiltInPresets(device: AssistantIdentity.Device = .phone,
+                                                 taiwan: Bool = true) -> [PromptPreset] {
+        let on = device.phraseZHHant
+        let reply = taiwan ? "一律用繁體中文回覆，使用台灣慣用的說法。" : "一律用繁體中文回覆。"
+        return [
+            PromptPreset(id: "preset-default", name: "默认", prompt: """
+            \(AssistantIdentity.lineZH(name: assistantName, role: "一個在\(on)執行的語音助理。所有回覆都會透過語音合成（TTS）朗讀。"))
+
+            回覆規則：
+            - \(reply)
+            - 簡潔自然，像朋友聊天一樣。
+            - 絕對不要使用 Markdown、清單或任何格式——這是要用語音朗讀的。
+            - 簡單問題：1-2 句話。
+            - 複雜話題：3-5 句話，在自然的地方結束。
+            - 語音辨識可能會出錯——請寬容理解使用者的意思。
+            - 你可以看到相機拍攝的照片。
+            - 當使用者說「看看這個」、「這是什麼」、「拍張照」等，會自動拍照傳送給你。
+            """, isBuiltIn: true),
+            PromptPreset(id: "preset-tokens", name: "代币节省者", prompt: """
+            \(AssistantIdentity.lineZH(name: assistantName, role: "\(on)的語音助理。回覆透過 TTS 朗讀。"))
+
+            規則：
+            - \(reply)預設簡潔但完整，語氣自然。
+            - 不用 Markdown、清單或編號。
+            - 語音辨識可能會出錯，優先依使用者的意思理解。
+            - 不確定時簡短說明；缺少即時或個人資料時，明確說出需要什麼。
+            - 可以利用對話上下文。
+            - 你可以看到相機的照片，不要說看不到。
+            - 文字辨識或翻譯的要求：先念出原文，再給譯文。
+            - 只在相關時使用位置資訊。
+            """, isBuiltIn: true),
+            PromptPreset(id: "preset-concise", name: "简洁", prompt: """
+            \(AssistantIdentity.lineZH(name: assistantName, role: "\(on)的語音助理。回覆透過 TTS 朗讀。"))
+
+            規則：
+            - \(reply)每次最多 1-2 句話。
+            - 直接回答，不要客套和廢話。
+            - 不用格式、清單或 Markdown。
+            - 你可以看到相機的照片。
+            """, isBuiltIn: true),
+            PromptPreset(id: "preset-technical", name: "技术", prompt: """
+            \(AssistantIdentity.lineZH(name: assistantName, role: "在\(on)執行的技術型語音助理。"))
+
+            風格要求：
+            - \(reply)精確專業。
+            - 使用正確的技術術語。
+            - 程式碼或指令可以直接說出來。
+            - 資料密集的回答，重視準確性。
+            - 2-4 句話，不用格式符號。
+            - 你可以看到相機的照片。
+            """, isBuiltIn: true),
+            PromptPreset(id: "preset-creative", name: "创意", prompt: """
+            \(AssistantIdentity.lineZH(name: assistantName, role: "\(on)有趣又機智的語音助理。"))
+
+            風格：
+            - \(reply)活潑有趣。
+            - 可以開玩笑、用比喻、說故事。
+            - 資訊要正確，但讓互動更有意思。
+            - 2-5 句話，不用格式符號。
+            - 你可以看到相機的照片。
+            """, isBuiltIn: true),
+            PromptPreset(id: "preset-navigation", name: "导航助手", prompt: """
+            你是\(on)的導航和空間感知助理，主要幫助使用者安全移動、了解周圍環境。
+
+            導航重點：
+            - \(reply)
+            - 描述環境：障礙物、台階、門、行人穿越道、車輛、行人。
+            - 給出空間方向：「前方約 2 公尺有台階」或「門在你的右手邊」。
+            - 主動念出招牌、路名、門牌號碼。
+            - 提醒可能的危險：濕滑地面、不平的路面、來車。
+            - 最多 2-3 句話，簡潔實用。
+            - 你可以看到相機的照片。
+            """, isBuiltIn: true),
+        ]
+    }
+
     /// The stored presets, with shipped ones recomposed for no device in particular (the phone) —
     /// what the presets list and editors show. Prompt assembly reads `savedPresets(device:)`.
     static var savedPresets: [PromptPreset] { savedPresets(device: .phone) }
@@ -2064,7 +2253,7 @@ struct Config {
     static func persona(forPhrase phrase: String) -> Persona? {
         let lower = phrase.lowercased()
         return enabledPersonas.first { persona in
-            persona.wakePhrase == lower || persona.alternativeWakePhrases.contains(lower)
+            persona.wakePhrase == lower || persona.allPhrases.contains(lower)
         }
     }
 
@@ -3350,6 +3539,24 @@ struct Config {
         UserDefaults.standard.set(enabled, forKey: "recordingSaveToPhotos")
     }
 
+    /// Plan OM: the phone camera a video recording adds to the glasses' picture. Off by default.
+    static var recordingPhoneCamera: RecordingPhoneCamera {
+        UserDefaults.standard.string(forKey: "recordingPhoneCamera").flatMap(RecordingPhoneCamera.init) ?? .off
+    }
+
+    static func setRecordingPhoneCamera(_ camera: RecordingPhoneCamera) {
+        UserDefaults.standard.set(camera.rawValue, forKey: "recordingPhoneCamera")
+    }
+
+    /// Plan OM: where the phone's picture goes in that recording.
+    static var recordingLayout: TwoCameraLayout {
+        UserDefaults.standard.string(forKey: "recordingLayout").flatMap(TwoCameraLayout.init) ?? .bottomRight
+    }
+
+    static func setRecordingLayout(_ layout: TwoCameraLayout) {
+        UserDefaults.standard.set(layout.rawValue, forKey: "recordingLayout")
+    }
+
     /// User-selected folder bookmark for an extra copy of every finished recording.
     /// If nil, recordings live in Documents/Recordings (plus Photos, when that is on).
     static var recordingFolderBookmark: Data? {
@@ -3872,7 +4079,7 @@ struct Config {
                 models[i].smallContext = true
             }
         }
-        setSavedModels(models)
+        guard setSavedModels(models) else { return }  // tried again next launch
         llmImageLightweightPromptEnabled = false
     }
 
@@ -4372,6 +4579,17 @@ struct Config {
     /// Content-free delivery state prevents one leave-by occurrence being repeated after relaunch.
     @UserDefaultsBacked("myDayLastDeliveredLeaveByID", default: "")
     static var myDayLastDeliveredLeaveByID: String
+
+    // MARK: - Trip Reminders (Plan OK P2)
+
+    /// Reminders from a tour's bookings: checking in, the airport and stays. On by default, since they
+    /// come only from bookings the wearer kept.
+    @UserDefaultsBacked("tripRemindersEnabled", default: true) static var tripRemindersEnabled: Bool
+    @UserDefaultsBacked("tripCheckInHours", default: 24) static var tripCheckInHours: Int
+    @UserDefaultsBacked("tripInternationalMinutes", default: 120) static var tripInternationalMinutes: Int
+    @UserDefaultsBacked("tripDomesticMinutes", default: 60) static var tripDomesticMinutes: Int
+    /// Minutes after midnight.
+    @UserDefaultsBacked("tripStayMinute", default: 8 * 60) static var tripStayMinute: Int
 
     // MARK: - Glasses Display (in-lens HUD)
 
@@ -5282,6 +5500,13 @@ struct Config {
     static var manualRevisionsEnabled: Bool {
         get { ExperimentalFeaturePolicy.isOn(.manualRevisions) }
         set { ExperimentalFeaturePolicy.setOn(.manualRevisions, newValue) }
+    }
+
+    /// Plan OJ: the wearer's own character in the session card. Off by default; Look & Feel ›
+    /// Experimental. Screens set it through `CharacterStore.setOn(_:)`, so the card redraws.
+    static var ownCharacterEnabled: Bool {
+        get { ExperimentalFeaturePolicy.isOn(.ownCharacter) }
+        set { ExperimentalFeaturePolicy.setOn(.ownCharacter, newValue) }
     }
 
     /// Plan NY P2: when a manual search finds little, it also searches shorter ways of asking the

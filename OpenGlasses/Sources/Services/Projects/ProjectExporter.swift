@@ -55,6 +55,8 @@ enum ProjectExporter {
         persona.tour = persona.tour?.remappingDocumentIds(newIds)
         // A plain file can't claim to be signed: provenance comes only from a verified tour.
         if persona.tour != nil { persona.tour?.provenance = provenance }
+        // Bookings arrive only in a tour file (Plan OK P5), whatever a project claims to carry.
+        persona.tour?.bookings = []
         addPersona(persona)
         return persona
     }

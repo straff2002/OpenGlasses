@@ -1,7 +1,10 @@
 # Plan OF — A Pocket Controller, and One Map of What Every Button Does
 
-**Status:** 📝 Drafted 2026-12-18. Nothing built. All six decisions taken as recommended by the owner
-2026-12-18 (see *Decisions taken*); ready for P0.
+**Status:** 🚧 P0 and P1 built 2026-12-22, a draft PR each, P1 stacked on P0. Owed before they merge:
+CI and a Release build. Owed after: the catalog strings and P2, the pass with real controllers. No
+real controller has been tried yet. See *P0 as built* and *P1 as built*.
+Drafted 2026-12-18; all six decisions taken as recommended by the owner the same day (see *Decisions
+taken*).
 **Track:** Input and accessibility. Every build, including the phone-only store build: the controller
 lane uses Apple's public GameController framework and nothing from Meta's SDK.
 **Comes from:** the owner, 2026-12-18, after a survey of other smart-glasses platforms. Several of
@@ -161,7 +164,7 @@ carries the temple tap decisions.
   the bindings in persisted form, and the last ten engine decisions (fired, or the reason it was
   ignored).
 
-## Phases (one PR)
+## Phases (P0 and P1 are a PR each)
 
 - **P0, the headless core:**
   - `InputSource`, `InputGesture`, `InputBindingMap`, `InputContext` with its claim stack, and
@@ -185,6 +188,64 @@ carries the temple tap decisions.
   - Check the screen-on battery cost over an hour.
   - Check whether iOS Switch Control, when the wearer has it on, takes the pad's buttons before the
     app sees them.
+  - Check that Return in a text field never starts Avenkin listening, on a real keyboard.
+
+## P0 as built (2026-12-22)
+
+In `Services/Triggers/`: `InputTriggerEngine.swift`, `ControllerGesture.swift` and
+`InputBindingMap.swift`, with a test class each. `RingTriggerEngine` is now the shared engine behind
+the ring's clench classifier, and `RingTriggerTests` is unchanged. Where the design left a choice, or
+the code needed a different one:
+
+- **`InputSource` is `InputBindingSource`.** Meta's Inputs module has an `InputSource`, which the
+  flagged build uses by that name; an app type would have shadowed it there.
+- **A controller isn't suppressed during a conversation, and has no 2 s debounce.** Under the ring's
+  rules Hang up and Mute would be ignored exactly when they are wanted, and pages could turn only once
+  every two seconds. The decoder's 150 ms rule drops repeats, and `TempleActionResolver` decides what a
+  press means mid-conversation, as it does for a temple tap.
+- **A hold with no action of its own does what the press does.** So a camera action given to a button
+  is taken by holding that button, and a button held a moment too long still works. A hold the wearer
+  sets to Nothing stays nothing.
+- **An unassigned key is silent.** A keyboard-mode pad has many keys with no action, and a refusal
+  tone for each would be noise.
+- **Paging is its own answer, not a `TempleAction`.** The map returns either an action or a page
+  command for the open surface. "Next page of an answer" means the answer card alone, and nothing in
+  the action list scrolls. Page up and page down turn pages as the arrows do. An open surface wins over
+  an action the wearer gave an arrow.
+- **The controller's choices are one settings entry** holding only what the wearer chose, so a
+  changed default reaches everyone who never chose. Entries this build can't read are kept.
+- **A media key that arrives before its press** has already acted, so the press is dropped instead.
+  P1 must give both paths the same clock, and ask only for buttons that do something there (`binds`).
+- **The background microphone gate stays in `RingTriggerRunner`,** unchanged. A controller has no
+  background input, and media remotes arrive as temple taps.
+
+## P1 as built (2026-12-22)
+
+In `Services/Triggers/`: `ControllerInputSource.swift` (the only file that imports GameController),
+`ControllerInputService.swift`, `InputGestureCopy.swift` and `TextEntryMonitor.swift`. The app side is
+`App/AppState+ControllerInput.swift`, the screen `App/Views/ButtonsAndGesturesView.swift`. Where it
+differs from the design, or the design left a choice:
+
+- **All keyboards are one.** iOS joins every connected keyboard into one, and can't tell a pad in
+  keyboard mode from a keyboard. The screen says "Keyboard, or a controller in keyboard mode". With
+  the defaults, Space or Return on any connected keyboard starts Avenkin listening when no text field
+  is open. The wearer can set either to Nothing.
+- **A key with no action is never kept or logged.** Otherwise the ledger would hold what was typed.
+  Test mode keeps the keys it hears in memory, so the screen can offer a row for each.
+- **A keyboard's name is not shown or reported.** It is often its owner's name.
+- **Just after a text field closes still counts as typing,** for 0.4 s, because the Return that closed
+  it can arrive after the field has gone.
+- **The page view turns through the band's own path.** Left and right share its one-send-at-a-time
+  gate, but aren't counted as swipes in the report. Up and down move a zoomed page as the spoken words
+  do. An answer card takes left and right only.
+- **The teleprompter plays no tone,** since the wearer is reading aloud to people.
+- **Four features now share one hold on the screen** (`ScreenAwakeHolds`). Captions, model downloads
+  and job recordings each wrote iOS's flag themselves, and one ending could undo another. A test fails
+  on any other writer.
+- **Ring and glasses rows are the same settings** as on their own screens, and disabled there when
+  their own switch is off. The band's are listed, not chosen.
+- **`GCSupportsControllerUserInteraction` is not set.** Apple's page describes a store badge and
+  remapping in iOS Settings, and nothing there says input needs it. P2 confirms that.
 
 ## Decisions taken (owner, 2026-12-18, as recommended)
 
@@ -192,7 +253,9 @@ carries the temple tap decisions.
    gloves.
 2. **Keep the screen on is a toggle, off by default.**
 3. **Media remotes are named in the help text** as acting like temple taps.
-4. **Buttons and Gestures sits in Voice & Triggers,** beside Temple Taps.
+4. **Buttons and Gestures sits in Voice & Triggers,** beside Temple Taps. Since then
+   [Plan OI](OI-experimental-sections-and-the-meta-review-build.md) has moved Temple Taps to Glasses › Experimental, so its rows
+   appear on this screen only in a build with our experiments, and only where Advanced would be shown.
 5. **The default bindings are the ones in §4.**
 6. **The phone-only store build includes it.** It needs no glasses and uses a public framework.
 

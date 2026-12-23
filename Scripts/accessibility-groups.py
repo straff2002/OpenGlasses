@@ -21,13 +21,16 @@ GROUPS = {
     "jobs": ["JobTabAccessibilityTests"],
     "workiz-dark": ["WorkizDarkAccessibilityTests", "WorkizLargestDarkAccessibilityTests"],
     # About 21 minutes of tests on 19 December 2026. The report screen's 5 were here too until then.
-    "workiz-light": ["WorkizLightAccessibilityTests", "WorkizLargestLightAccessibilityTests"],
+    # The booking model suite is estimated at 3 (one launch, 3 audits).
+    "workiz-light": ["WorkizLightAccessibilityTests", "WorkizLargestLightAccessibilityTests",
+                     "BookingModelUITests"],
     "signoff-settings": ["JobSignOffScreenshotTests", "SettingsAccessibilityTests",
                          "ProcedureStepScreenTests"],
     "day-debrief": ["GoalsActivityAccessibilityTests", "JobDebriefScreenshotTests",
                     "AdaptiveWorkspaceUITests", "PreparedCardUITests"],
     # 21 minutes for the whole job on 17 December 2026, the shortest then. The tour file suite is
-    # estimated at 4 (4 launches, 2 audits).
+    # estimated at 4 (4 launches, 2 audits), and its two trip tests take 12 on a Mac (22 December
+    # 2026), which puts the group near the limit: move the suite if the next complete run says so.
     "conversation-setup": ["OnboardingAccessibilityTests", "ManagedOnboardingUITests",
                            "SessionSurfaceAccessibilityTests", "ConversationPageTests",
                            "PrivateConversationUITests", "LiveHintsAccessibilityTests",
@@ -39,7 +42,8 @@ GROUPS = {
                "DynamicTypeAccessibilityTests", "GlassesFamilyAccessibilityTests"],
     # The import suite is 13 minutes on a Mac (seven tests, 19 audits), the report screen 5. The
     # import suite ran in "vaults" until 20 December 2026, when the two together hit the limit on
-    # three runs.
+    # three runs. Plan NZ P6 added three tests and 11 audits (estimated 7 minutes) on 21 December
+    # 2026; if the group nears the limit, the report screen moves to the shortest group.
     "import-report": ["AssistantImportUITests", "ReportScreenUITests"],
 }
 

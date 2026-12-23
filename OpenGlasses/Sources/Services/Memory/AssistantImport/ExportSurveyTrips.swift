@@ -46,7 +46,7 @@ extension ExportSurvey {
         var trips = alone.map { trip([$0], named: nil, now: now, calendar: calendar) }
         for (destination, readings) in byPlace.values {
             for members in nearInTime(readings) {
-                trips.append(trip(members, named: destination.name, now: now, calendar: calendar))
+                trips.append(trip(members, named: destination, now: now, calendar: calendar))
             }
         }
         return trips
@@ -116,7 +116,7 @@ extension ExportSurvey {
     }
 
     /// One suggestion from one conversation, or from several about one trip.
-    private static func trip(_ readings: [TripReading], named destination: String?, now: Date,
+    private static func trip(_ readings: [TripReading], named destination: Destination?, now: Date,
                              calendar: Calendar) -> (suggestion: Suggestion, timing: Int) {
         // Ranked by the trip's rule, as its tour is, so the row and the tour open on one plan.
         let ordered = TourDraftBuilder.bestPlanFirst(readings.map(\.conversation), calendar: calendar, byDay: true)
@@ -147,9 +147,9 @@ extension ExportSurvey {
         if timing == 0 { signals.append(.upcoming) }
         if timing == 1 { signals.append(.recent) }
         let score = 3 * min(days, 10) + 2 * min(placeCount, 10) + 2 * min(travelCount, 8) + (long ? 3 : 0)
-        let title = ordered.count > 1 ? destination : ordered.first?.title
+        let title = ordered.count > 1 ? destination?.name : ordered.first?.title
         return (Suggestion(kind: .trip, conversationIDs: ordered.map(\.id), title: title ?? "",
-                           date: date, signals: signals, score: score), timing)
+                           date: date, signals: signals, score: score, destinationKey: destination?.key), timing)
     }
 
     // MARK: - Names and destinations
@@ -271,7 +271,7 @@ extension ExportSurvey {
         }
     }
 
-    private static func foldedName(_ name: String) -> String {
+    static func foldedName(_ name: String) -> String {
         name.folding(options: [.caseInsensitive, .diacriticInsensitive, .widthInsensitive], locale: nil)
     }
 }

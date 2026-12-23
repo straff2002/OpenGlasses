@@ -29,7 +29,7 @@ enum DraftCloudTransport {
         var body: [String: Any]
         switch config.llmProvider {
         case .anthropic:
-            guard !key.isEmpty else { throw DraftCloudTransportError.missingKey }
+            guard !key.isEmpty, !AnthropicAuth.isSignInToken(key) else { throw DraftCloudTransportError.missingKey }
             guard let url = URL(string: LLMProvider.anthropic.defaultBaseURL) else {
                 throw DraftCloudTransportError.invalidEndpoint
             }
@@ -73,7 +73,7 @@ enum DraftCloudTransport {
                     ["role": "user", "content": prompt],
                 ],
             ]
-            LLMService.applyGroqOneShotReasoning(to: &body, config: config)
+            LLMService.applyOneShotReasoning(to: &body, config: config)
             LLMService.applyOpenAITokenLimitShape(to: &body, provider: config.llmProvider, baseURL: url.absoluteString)
         }
         request.httpMethod = "POST"

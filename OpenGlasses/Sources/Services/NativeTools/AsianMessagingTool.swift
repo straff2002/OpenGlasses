@@ -22,7 +22,11 @@ struct AsianMessagingTool: NativeTool {
         "required": ["app"]
     ]
 
+    /// Injectable for tests.
+    var opener = AppLinkOpener.live
+
     func execute(args: [String: Any]) async throws -> String {
+        ActivityToolReporting.title("Didn't open an app")
         guard AIFeatureGate.isEnabled(.messaging) else {
             return AIFeatureGate.disabledMessage(.messaging)
         }
@@ -51,12 +55,8 @@ struct AsianMessagingTool: NativeTool {
             return "Could not open \(displayName)."
         }
 
-        let canOpen = await MainActor.run { UIApplication.shared.canOpenURL(url) }
-
-        if canOpen {
-            await MainActor.run {
-                UIApplication.shared.open(url, options: [:], completionHandler: nil)
-            }
+        if opener.canOpen(url), await opener.open(url) {
+            ActivityToolReporting.title("Opened an app for you")
             return "Opening \(displayName)."
         } else {
             return "\(displayName) is not installed."
