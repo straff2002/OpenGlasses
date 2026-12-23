@@ -57,6 +57,17 @@ struct QuickAction: Codable, Identifiable, Equatable {
         }
     }
 
+    /// Whether running it takes a picture or starts a recording, so a button or a clench must be
+    /// deliberate (`InputTriggerPolicy`). A job tile whose prompt has a tool take the photo counts.
+    /// What the wearer's own prompt or Shortcut leads to can't be known here.
+    var takesPictureOrRecords: Bool {
+        switch type {
+        case .photo, .photoThenPrompt, .toggleRecording: return true
+        case .prompt: return PhoneCapturePolicy.preCaptureTiles[id] != nil
+        case .homeAssistant, .siriShortcut, .openApp: return false
+        }
+    }
+
     /// The prompt text (for .prompt and .photoThenPrompt types)
     var promptText: String?
     /// Home Assistant service call (e.g., "light.turn_off") for .homeAssistant type

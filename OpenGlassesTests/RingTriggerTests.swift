@@ -26,42 +26,54 @@ final class RingTriggerTests: XCTestCase {
 
     func testASingleClenchStartsTalkingAndTheDebounceHoldsTheNext() {
         var engine = RingTriggerEngine()
-        XCTAssertEqual(engine.handleClench(at: t0, setting: talk, activity: .standby), .fire(.startTalking))
-        XCTAssertEqual(engine.handleClench(at: t0.addingTimeInterval(1.5), setting: talk, activity: .standby),
+        XCTAssertEqual(engine.handleClench(at: t0, setting: talk, activity: .standby, quickActions: []), .fire(.startTalking))
+        XCTAssertEqual(engine.handleClench(at: t0.addingTimeInterval(1.5), setting: talk, activity: .standby, quickActions: []),
                        .ignored(.debounced))
-        XCTAssertEqual(engine.handleClench(at: t0.addingTimeInterval(2.1), setting: talk, activity: .standby),
+        XCTAssertEqual(engine.handleClench(at: t0.addingTimeInterval(2.1), setting: talk, activity: .standby, quickActions: []),
                        .fire(.startTalking))
     }
 
     func testAPhotoActionRefusesASingleClench() {
         var engine = RingTriggerEngine()
-        XCTAssertEqual(engine.handleClench(at: t0, setting: photo, activity: .standby), .ignored(.awaitingDouble))
-        XCTAssertEqual(engine.handleClench(at: t0.addingTimeInterval(0.6), setting: photo, activity: .standby),
+        XCTAssertEqual(engine.handleClench(at: t0, setting: photo, activity: .standby, quickActions: []), .ignored(.awaitingDouble))
+        XCTAssertEqual(engine.handleClench(at: t0.addingTimeInterval(0.6), setting: photo, activity: .standby, quickActions: []),
                        .fire(.photoDescribe))
-        XCTAssertEqual(engine.handleClench(at: t0.addingTimeInterval(5), setting: photo, activity: .standby),
+        XCTAssertEqual(engine.handleClench(at: t0.addingTimeInterval(5), setting: photo, activity: .standby, quickActions: []),
                        .ignored(.awaitingDouble))
-        XCTAssertEqual(engine.handleClench(at: t0.addingTimeInterval(7), setting: photo, activity: .standby),
+        XCTAssertEqual(engine.handleClench(at: t0.addingTimeInterval(7), setting: photo, activity: .standby, quickActions: []),
                        .ignored(.awaitingDouble), "two seconds apart is two singles")
-        XCTAssertTrue(RingTriggerSetting.needsDoubleClench(.photoToCameraRoll))
-        XCTAssertTrue(RingTriggerSetting.needsDoubleClench(.toggleRecording))
-        XCTAssertFalse(RingTriggerSetting.needsDoubleClench(.startTalking))
-        XCTAssertFalse(RingTriggerSetting.needsDoubleClench(.quickAction("q")))
+        XCTAssertTrue(RingTriggerSetting.needsDoubleClench(.photoToCameraRoll, quickActions: []))
+        XCTAssertTrue(RingTriggerSetting.needsDoubleClench(.toggleRecording, quickActions: []))
+        XCTAssertFalse(RingTriggerSetting.needsDoubleClench(.startTalking, quickActions: []))
+    }
+
+    func testAQuickActionThatTakesAPictureRefusesASingleClench() {
+        let saved = [QuickAction(id: "look", label: "Invented", icon: "eye", type: .photoThenPrompt),
+                     QuickAction(id: "ask", label: "Invented", icon: "text.bubble", type: .prompt)]
+        let look = RingTriggerSetting(enabled: true, action: .quickAction("look"))
+        var engine = RingTriggerEngine()
+        XCTAssertEqual(engine.handleClench(at: t0, setting: look, activity: .standby, quickActions: saved),
+                       .ignored(.awaitingDouble))
+        XCTAssertEqual(engine.handleClench(at: t0.addingTimeInterval(0.6), setting: look, activity: .standby,
+                                           quickActions: saved), .fire(.quickAction("look")))
+        XCTAssertTrue(RingTriggerSetting.needsDoubleClench(look.action, quickActions: saved))
+        XCTAssertFalse(RingTriggerSetting.needsDoubleClench(.quickAction("ask"), quickActions: saved))
     }
 
     func testListeningSpeakingAndLiveSessionsSuppressIt() {
         for activity in [TempleContext.Activity.listening, .speaking, .liveSession] {
             var engine = RingTriggerEngine()
-            XCTAssertEqual(engine.handleClench(at: t0, setting: talk, activity: activity), .ignored(.suppressed))
+            XCTAssertEqual(engine.handleClench(at: t0, setting: talk, activity: activity, quickActions: []), .ignored(.suppressed))
         }
         var engine = RingTriggerEngine()
-        XCTAssertEqual(engine.handleClench(at: t0, setting: talk, activity: .thinking), .fire(.startTalking),
+        XCTAssertEqual(engine.handleClench(at: t0, setting: talk, activity: .thinking, quickActions: []), .fire(.startTalking),
                        "the resolver, not the gate, turns this one down")
     }
 
     func testOffIgnoresEveryClench() {
         var engine = RingTriggerEngine()
         let off = RingTriggerSetting(enabled: false, action: .startTalking)
-        XCTAssertEqual(engine.handleClench(at: t0, setting: off, activity: .standby), .ignored(.off))
+        XCTAssertEqual(engine.handleClench(at: t0, setting: off, activity: .standby, quickActions: []), .ignored(.off))
     }
 
     // MARK: - Defaults (decision 8)

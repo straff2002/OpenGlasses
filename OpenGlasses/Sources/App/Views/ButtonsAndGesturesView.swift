@@ -125,13 +125,14 @@ struct ButtonsAndGesturesView: View {
             ForEach(elements.map { Row(gesture: ControllerGesture(kind: kind, element: $0)) }) { row in
                 actionRow(InputGestureCopy.name(of: row.gesture.element, names: input.elementNames),
                           for: .controller(row.gesture),
-                          rule: InputGestureCopy.rule(for: row.gesture, in: map.controller))
+                          rule: InputGestureCopy.rule(for: row.gesture, in: map.controller,
+                                                      quickActions: quickActions))
             }
         } header: {
             Text(kind == .press ? "When You Press" : "When You Hold")
         } footer: {
             if kind == .hold {
-                Text("Hold for half a second. Photo and recording actions only run on a hold, so a button pressed in a pocket never takes a picture.")
+                Text("Hold for half a second. Actions that take a picture or start a recording only run on a hold, so a button pressed by accident doesn't set them off.")
             }
         }
     }
@@ -160,7 +161,8 @@ struct ButtonsAndGesturesView: View {
         if devices.isShown, appState.ringService.isPaired {
             Section {
                 // One action for both clenches.
-                actionRow(String(localized: "A clench"), for: .ring(.single), rule: InputGestureCopy.ringRule(map.ring))
+                actionRow(String(localized: "A clench"), for: .ring(.single),
+                          rule: InputGestureCopy.ringRule(map.ring, quickActions: quickActions))
                     .disabled(!map.ring.enabled || !devices.isEditable)
             } header: {
                 Text("Smart Ring")
@@ -190,7 +192,8 @@ struct ButtonsAndGesturesView: View {
                     Text("A Bluetooth media remote counts as taps too, even with your phone locked: play or pause is one tap, next is two and previous is three.")
                 }
             }
-            if captureButtonRuns || bandSwipesRun {
+            if InputGestureCopy.listsMetaRows(family: GlassesFamily.chosen, captureButtonRuns: captureButtonRuns,
+                                              bandSwipesRun: bandSwipesRun) {
                 ExperimentalOnly { metaSection }
             }
         }

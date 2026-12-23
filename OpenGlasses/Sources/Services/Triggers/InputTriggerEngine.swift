@@ -27,12 +27,17 @@ struct InputTriggerPolicy: Equatable, Sendable {
 
     /// An action that takes a picture or starts a recording needs a deliberate gesture, a double
     /// clench on the ring and a hold on a controller, so a stray movement or a pocket never takes
-    /// one.
-    static func needsDeliberateGesture(_ action: TempleAction) -> Bool {
+    /// one. A Quick Action is held to what it does (`QuickAction.takesPictureOrRecords`), so
+    /// `quickActions`, the wearer's own list, has no default: a caller can't leave it out.
+    static func needsDeliberateGesture(_ action: TempleAction,
+                                       quickActions: @autoclosure () -> [QuickAction]) -> Bool {
         switch action {
         case .photoDescribe, .photoToCameraRoll, .toggleRecording, .talkAboutView: return true
         case .nothing, .startTalking, .hangUp, .mute, .readDigest, .musicPlayPause, .askAgent,
-             .answerNextPage, .answerPreviousPage, .saveReplay, .today, .quickAction: return false
+             .answerNextPage, .answerPreviousPage, .saveReplay, .today: return false
+        // One that was removed runs nothing: the resolver turns it down.
+        case .quickAction(let id):
+            return quickActions().first { $0.id == id }?.takesPictureOrRecords ?? false
         }
     }
 }
@@ -40,7 +45,7 @@ struct InputTriggerPolicy: Equatable, Sendable {
 /// From a gesture's assigned action to that action, or to the reason nothing happens (Plan OF §2).
 /// Pure. The ring's engine (`RingTriggerEngine`) is this one behind its clench classifier.
 ///
-/// The order: an unassigned gesture; the deliberate gesture for a camera action; suppression
+/// The order: an unassigned gesture; the deliberate gesture for a photo or recording; suppression
 /// during a conversation; then `TriggerGate`'s debounce, which only a fire restarts. What it
 /// returns is resolved by `TempleActionResolver` and carried out by the temple taps' performer.
 struct InputTriggerEngine: Equatable, Sendable {
@@ -85,10 +90,12 @@ struct InputTriggerEngine: Equatable, Sendable {
     /// - Parameters:
     ///   - deliberate: the gesture was the source's deliberate one: a double clench, a hold.
     ///   - now: seconds, on one clock for the life of the engine.
+    ///   - quickActions: the wearer's Quick Actions, read only when the action is one of them.
     mutating func handle(_ action: TempleAction, deliberate: Bool, at now: TimeInterval,
-                         activity: TempleContext.Activity) -> Decision {
+                         activity: TempleContext.Activity,
+                         quickActions: @autoclosure () -> [QuickAction]) -> Decision {
         if policy.dropsUnassigned, action == .nothing { return .ignored(.unassigned) }
-        if InputTriggerPolicy.needsDeliberateGesture(action), !deliberate {
+        if !deliberate, InputTriggerPolicy.needsDeliberateGesture(action, quickActions: quickActions()) {
             return .ignored(policy.missingDeliberateGesture)
         }
         if policy.suppressedWhileConversing, Self.isConversing(activity) { return .ignored(.suppressed) }

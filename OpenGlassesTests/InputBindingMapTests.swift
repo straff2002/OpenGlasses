@@ -42,7 +42,7 @@ final class InputBindingMapTests: XCTestCase {
 
     func testNoDefaultPressIsACameraAction() {
         for (gesture, action) in ControllerBindings.defaults where gesture.kind == .press {
-            XCTAssertFalse(InputTriggerPolicy.needsDeliberateGesture(action), gesture.persisted)
+            XCTAssertFalse(InputTriggerPolicy.needsDeliberateGesture(action, quickActions: []), gesture.persisted)
         }
     }
 
