@@ -6395,12 +6395,13 @@ class AppState: ObservableObject, AppStateProtocol {
     }
 
     /// Master listening toggle — stops/starts wake word detection and Live Activity.
+    ///
+    /// Off then on is awake again (Plan ON). The sleep is read back rather than set, because the
+    /// widget may have switched listening off and on, and so cleared it, while the app was away.
     func setListeningEnabled(_ enabled: Bool) {
         let changed = listeningEnabled != enabled
         listeningEnabled = enabled
         Config.setListeningEnabled(enabled)
-        // Off then on is awake again (Plan ON). Read back rather than set, because the widget may
-        // have switched listening off and on, and so cleared the sleep, while the app was away.
         assistantAsleep = Self.savedAssistantAsleep()
         // The widget and the listening control draw the shared flag; tell them it moved. Only on
         // a change: WidgetKit budgets reloads, and this is called again with the same value on
