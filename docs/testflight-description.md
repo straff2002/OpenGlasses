@@ -3,16 +3,24 @@
 Pasted into App Store Connect → TestFlight → Test Information → **Beta App Description**
 (one per localisation; 4,000-character limit). Per-build notes go in **What to Test**, not here.
 
-Last updated 2026-10-15.
+Last updated 2026-12-24.
 
 ```
-A hands-free AI assistant for iPhone, with or without smart glasses. Ask a question out loud and hear the answer through Meta glasses, AirPods or your phone.
+A hands-free AI assistant for iPhone, with or without smart glasses. Ask a question out loud and hear the answer through your glasses, AirPods or your phone.
 
 WHAT IT DOES
 • Looks for you – describe a scene, read signs, labels, documents and gauges through the glasses camera or your iPhone's
 • Gets things done by voice – notes, reminders, timers, calendar, messages, directions, web search and smart home
-• Captures hands-free – photos, video and live streaming from your glasses
+• Captures hands-free – photos from your glasses, with video and live streaming on Meta glasses
 • Catches what you missed – "what did they just say?" replay of the last few minutes, and meeting summaries with decisions and action items
+
+YOUR CHOICE OF GLASSES
+Say which kind you have in Settings › Devices & Privacy › Glasses.
+• Meta glasses (Ray-Ban, Oakley): photos, live video and voice. Ray-Ban Display also shows answers and captions in the lens
+• HeyCyan glasses: photos and voice. A photo takes a few seconds
+• Rokid Glasses: text in the lens and photos, through the Hi Rokid app
+• Other Bluetooth glasses: voice. Photos and video use your iPhone's camera
+We run Meta glasses ourselves and have no HeyCyan or Rokid pair of our own. If you have one, please send a report from the app and tell us how it goes.
 
 MEMORY
 Say "remember that…" and Avenkin keeps it, so you can correct it or have it forgotten whenever you like. Saved conversations let it remember who you are across sessions. You choose how long history is kept, and anything past that is deleted, not hidden.
