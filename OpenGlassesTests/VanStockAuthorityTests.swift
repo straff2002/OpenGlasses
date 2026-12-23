@@ -250,6 +250,30 @@ final class VanStockToolAuthorityTests: XCTestCase {
         XCTAssertEqual(h.staged.count, 1)
     }
 
+    /// The retry guard remembers what was noted, not what was refused since.
+    func testARefusalInBetweenDoesNotLetAUseBeNotedTwice() async throws {
+        h.job = .init(sessionID: "S1", reference: nil)
+        try h.connect()
+        _ = try await h.run(["action": "use", "part": "ZX-455"])
+        let refused = try await h.run(["action": "use", "part": "QQ-000"])
+        XCTAssertFalse(refused.hasPrefix("I've noted"), refused)
+        XCTAssertEqual(h.staged.count, 1)
+        let again = try await h.run(["action": "use", "part": "ZX-455"])
+        XCTAssertTrue(again.hasPrefix("Already noted a moment ago"), again)
+        XCTAssertEqual(h.staged.count, 1)
+    }
+
+    /// A refusal said again is refused again, never answered as already noted.
+    func testARepeatedRefusalIsNeverAlreadyNoted() async throws {
+        h.job = .init(sessionID: "S1", reference: nil)
+        try h.connect()
+        let first = try await h.run(["action": "use", "part": "QQ-000"])
+        let again = try await h.run(["action": "use", "part": "QQ-000"])
+        XCTAssertEqual(again, first)
+        XCTAssertFalse(again.hasPrefix("Already noted"), again)
+        XCTAssertTrue(h.staged.isEmpty)
+    }
+
     func testAScannedUseInAMeasuredUnitIsStagedInThatUnit() async throws {
         h.job = .init(sessionID: "S1", reference: nil)
         try h.connect()
