@@ -282,7 +282,7 @@ struct RingSettingsView: View {
         default:
             base = action.displayName
         }
-        return RingTriggerSetting.needsDoubleClench(action)
+        return RingTriggerSetting.needsDoubleClench(action, quickActions: quickActions)
             ? String(localized: "\(base) (two clenches)") : base
     }
 }

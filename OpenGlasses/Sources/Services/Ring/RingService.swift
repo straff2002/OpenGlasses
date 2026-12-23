@@ -124,6 +124,7 @@ final class RingService: ObservableObject {
     private let now: () -> Date
     private let timeZone: () -> TimeZone
     private let settings: () -> Settings
+    private let quickActions: () -> [QuickAction]
     private let posture: () -> PowerPosture
     private let noticeShown: () -> Bool
     private let setNoticeShown: (Bool) -> Void
@@ -156,6 +157,7 @@ final class RingService: ObservableObject {
          now: @escaping () -> Date = Date.init,
          timeZone: @escaping () -> TimeZone = { TimeZone.current },
          settings: @escaping () -> Settings = { Settings.current },
+         quickActions: @escaping () -> [QuickAction] = { Config.quickActions },
          posture: @escaping () -> PowerPosture = { .normal },
          noticeShown: @escaping () -> Bool = { Config.ringOtherAppNoticeShown },
          setNoticeShown: @escaping (Bool) -> Void = { Config.ringOtherAppNoticeShown = $0 }) {
@@ -167,6 +169,7 @@ final class RingService: ObservableObject {
         self.now = now
         self.timeZone = timeZone
         self.settings = settings
+        self.quickActions = quickActions
         self.posture = posture
         self.noticeShown = noticeShown
         self.setNoticeShown = setNoticeShown
@@ -574,7 +577,7 @@ final class RingService: ObservableObject {
 
     private func handleClench() {
         let decision = triggerEngine.handleClench(at: now(), setting: settings().trigger,
-                                                  activity: triggerActivity())
+                                                  activity: triggerActivity(), quickActions: quickActions())
         switch decision {
         case .fire(let action):
             PrivacyLog.device(.ring, .ringTrigger, state: PrivacyToken("fired"))

@@ -84,12 +84,13 @@ enum InputGestureCopy {
 
     // MARK: - Rules
 
-    static func rule(for gesture: ControllerGesture, in bindings: ControllerBindings) -> String? {
+    static func rule(for gesture: ControllerGesture, in bindings: ControllerBindings,
+                     quickActions: [QuickAction]) -> String? {
         let action = bindings.action(for: gesture)
         switch gesture.kind {
         case .press:
-            if InputTriggerPolicy.needsDeliberateGesture(action) {
-                return String(localized: "Needs a hold, because it uses the camera. A short press does nothing.")
+            if InputTriggerPolicy.needsDeliberateGesture(action, quickActions: quickActions) {
+                return String(localized: "Needs a hold, because it takes a picture or records. A short press does nothing.")
             }
             if gesture.element.pageCommand != nil {
                 return String(localized: "Turns the page while an answer, a manual page or the teleprompter is open.")
@@ -102,17 +103,23 @@ enum InputGestureCopy {
         }
     }
 
-    static func ringRule(_ setting: RingTriggerSetting) -> String {
+    static func ringRule(_ setting: RingTriggerSetting, quickActions: [QuickAction]) -> String {
         guard setting.enabled else {
             return String(localized: "Off. Turn on Clench to trigger in Smart Ring to use it.")
         }
-        if setting.needsDoubleClench {
-            return String(localized: "Needs two clenches in quick succession, because it uses the camera.")
+        if RingTriggerSetting.needsDoubleClench(setting.action, quickActions: quickActions) {
+            return String(localized: "Needs two clenches in quick succession, because it takes a picture or records.")
         }
         return String(localized: "Nothing happens while the assistant is listening or speaking.")
     }
 
     // MARK: - Which buttons the screen lists
+
+    /// Whether the capture button and Neural Band rows are listed: only for someone whose glasses
+    /// are Meta's, and only while one of them runs.
+    static func listsMetaRows(family: GlassesFamily, captureButtonRuns: Bool, bandSwipesRun: Bool) -> Bool {
+        family.descriptor.usesMetaSDK && (captureButtonRuns || bandSwipesRun)
+    }
 
     /// The buttons of what is connected, then any the wearer has given an action, so a choice can be
     /// changed with the controller away.
