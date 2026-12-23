@@ -504568,6 +504568,107 @@
         }
       }
     },
+    "Meta AI opens next to approve %@. Meta only completes this for testers invited to %@'s beta, or for verified Meta developers with Developer Mode turned on in Meta AI (Settings › App Info › tap the version number five times). An \"Internal error\" in Meta AI means neither applies yet." : {
+      "comment" : "Glasses: shown before the Meta AI app opens to approve this app. Both %@ are the app's name; Settings › App Info is a path in the Meta AI app.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "سيُفتح Meta AI بعد ذلك للموافقة على %1$@. لا تُكمل Meta ذلك إلا للمختبرين المدعوين إلى النسخة التجريبية من %2$@، أو لمطوري Meta الذين تم التحقق منهم عند تشغيل وضع المطور في Meta AI (الإعدادات › معلومات التطبيق › اضغط على رقم الإصدار خمس مرات). وتعني رسالة \"خطأ داخلي\" في Meta AI أن أيًّا من ذلك لا ينطبق بعد."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Meta AI opens next to approve %1$@. Meta only completes this for testers invited to %2$@'s beta, or for verified Meta developers with Developer Mode turned on in Meta AI (Settings › App Info › tap the version number five times). An \"Internal error\" in Meta AI means neither applies yet."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Meta AI se abrirá a continuación para aprobar %1$@. Meta solo completa esto para testers invitados a la beta de %2$@, o para desarrolladores de Meta verificados con el Modo de desarrollador activado en Meta AI (Ajustes › Información de la app › toca cinco veces el número de versión). Un \"Error interno\" en Meta AI significa que todavía no se cumple ninguna de las dos cosas."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Meta AI se abrirá a continuación para aprobar %1$@. Meta solo completa esto para testers invitados a la beta de %2$@, o para desarrolladores de Meta verificados con el Modo de desarrollador activado en Meta AI (Configuración › Información de la app › toca cinco veces el número de versión). Un \"Error interno\" en Meta AI significa que todavía no se cumple ninguna de las dos cosas."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Meta AI s’ouvre ensuite pour approuver %1$@. Meta ne termine cette étape que pour les testeurs invités à la bêta de %2$@, ou pour les développeurs Meta vérifiés dont le mode développeur est activé dans Meta AI (Réglages › Infos sur l’application › touchez cinq fois le numéro de version). Une « Erreur interne » dans Meta AI signifie qu’aucune de ces conditions n’est encore remplie."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ezután megnyílik a Meta AI a(z) %1$@ jóváhagyásához. A Meta ezt csak a(z) %2$@ bétájára meghívott tesztelőknek végzi el, vagy olyan ellenőrzött Meta-fejlesztőknek, akiknél a Meta AI-ban be van kapcsolva a fejlesztői mód (Beállítások › Alkalmazásinformáció › koppintson ötször a verziószámra). Ha a Meta AI „Belső hiba” üzenetet mutat, egyik feltétel sem teljesül még."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Meta AI si apre subito dopo per approvare %1$@. Meta completa questa operazione solo per i tester invitati alla beta di %2$@, oppure per gli sviluppatori Meta verificati con la Modalità sviluppatore attivata in Meta AI (Impostazioni › Informazioni sull'app › tocca cinque volte il numero di versione). Un \"Errore interno\" in Meta AI significa che nessuna delle due condizioni vale ancora."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "次にMeta AIが開き、%1$@を承認します。Metaがこれを完了するのは、%2$@のベータに招待されたテスターの場合か、認証済みのMeta開発者がMeta AIで開発者モードをオンにしている場合（設定 › アプリ情報 › バージョン番号を5回タップ）だけです。Meta AIで「内部エラー」と表示される場合は、まだどちらにも当てはまっていません。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "다음으로 Meta AI가 열려 %1$@을(를) 승인합니다. Meta는 %2$@ 베타에 초대된 테스터이거나, 인증된 Meta 개발자가 Meta AI에서 개발자 모드를 켠 경우(설정 › 앱 정보 › 버전 번호를 다섯 번 탭)에만 이 과정을 완료합니다. Meta AI에 \"내부 오류\"가 표시되면 아직 둘 다 해당하지 않는다는 뜻입니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hierna opent Meta AI om %1$@ goed te keuren. Meta voltooit dit alleen voor testers die zijn uitgenodigd voor de bèta van %2$@, of voor geverifieerde Meta-ontwikkelaars met de ontwikkelaarsmodus ingeschakeld in Meta AI (Instellingen › App-info › tik vijf keer op het versienummer). Een \"Interne fout\" in Meta AI betekent dat geen van beide al van toepassing is."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Em seguida, o Meta AI abre para aprovar %1$@. A Meta só conclui isso para testadores convidados para o beta de %2$@, ou para desenvolvedores verificados da Meta com o Modo de desenvolvedor ativado no Meta AI (Configurações › Informações do app › toque cinco vezes no número da versão). Um \"Erro interno\" no Meta AI significa que nenhuma das duas condições se aplica ainda."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Далее откроется Meta AI, чтобы одобрить %1$@. Meta завершает это только для тестировщиков, приглашённых в бета-версию %2$@, или для подтверждённых разработчиков Meta с включённым режимом разработчика в Meta AI («Настройки › О приложении» › коснитесь номера версии пять раз). «Внутренняя ошибка» в Meta AI означает, что ни то, ни другое пока не выполнено."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Далі відкриється Meta AI, щоб схвалити %1$@. Meta завершує це лише для тестувальників, запрошених до бета-версії %2$@, або для підтверджених розробників Meta з увімкненим режимом розробника в Meta AI (Налаштування › Про застосунок › торкніться номера версії п’ять разів). «Внутрішня помилка» в Meta AI означає, що жодна з цих умов поки не виконана."
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "اس کے بعد %1$@ کو منظور کرنے کے لیے Meta AI کھلے گا۔ Meta یہ صرف ان ٹیسٹرز کے لیے مکمل کرتا ہے جنہیں %2$@ کے بیٹا میں مدعو کیا گیا ہو، یا ان تصدیق شدہ Meta ڈیولپرز کے لیے جن کے Meta AI میں ڈیولپر موڈ آن ہو (ترتیبات › ایپ کی معلومات › ورژن نمبر پر پانچ بار تھپتھپائیں)۔ Meta AI میں \"اندرونی خرابی\" کا مطلب ہے کہ ابھی ان میں سے کوئی بھی شرط پوری نہیں ہوئی۔"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "接下来会打开 Meta AI 以批准 %1$@。只有受邀参加 %2$@ 测试版的测试者，或在 Meta AI 中开启了开发者模式的已验证 Meta 开发者（设置 › 应用信息 › 轻点版本号五次），Meta 才会完成此步骤。如果 Meta AI 显示“内部错误”，说明这两项都还不满足。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "接下來會開啟 Meta AI 以核准 %1$@。只有受邀參加 %2$@ 測試版的測試者，或在 Meta AI 中開啟了開發者模式的已驗證 Meta 開發者（設定 › 應用程式資訊 › 點一下版本號碼五次），Meta 才會完成此步驟。如果 Meta AI 顯示「內部錯誤」，表示這兩項都還不符合。"
+          }
+        }
+      }
+    },
     "Meta AI opens next to approve %@. Meta only completes this for testers invited to %@'s beta, or with Developer Mode turned on in Meta AI (Settings › About › tap the version number five times). An \"Internal error\" in Meta AI means neither applies yet." : {
       "comment" : "Glasses: shown before the Meta AI app opens to approve this app. Both %@ are the app's name; Settings › About is a path in the Meta AI app.",
       "localizations" : {
@@ -504760,6 +504861,101 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Meta 未核准 %@ 用於你的眼鏡。眼鏡存取目前僅限受邀者：請申請加入測試者群組，或在 Meta AI 應用程式中開啟開發者模式。"
+          }
+        }
+      }
+    },
+    "Meta didn't approve %@ for your glasses. Glasses access is invite-only for now: ask to join the tester group. Developer Mode in the Meta AI app also works, but only with a verified Meta developer account." : {
+      "comment" : "Glasses connection failure. %@ is the app's name.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "لم توافق Meta على %@ لنظاراتك. الوصول إلى النظارات بالدعوة فقط حاليًا: اطلب الانضمام إلى مجموعة المختبرين. يمكن أيضًا استخدام وضع المطور في تطبيق Meta AI، ولكن فقط بحساب مطور Meta تم التحقق منه."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Meta no aprobó %@ para tus gafas. Por ahora, el acceso a las gafas es solo por invitación: pide unirte al grupo de testers. El Modo de desarrollador de la app Meta AI también sirve, pero solo con una cuenta de desarrollador de Meta verificada."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Meta no aprobó %@ para tus lentes. Por ahora, el acceso a los lentes es solo por invitación: pide unirte al grupo de testers. El Modo de desarrollador de la app Meta AI también sirve, pero solo con una cuenta de desarrollador de Meta verificada."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Meta n’a pas approuvé %@ pour vos lunettes. Pour l’instant, l’accès aux lunettes se fait sur invitation seulement : demandez à rejoindre le groupe de testeurs. Le mode développeur de l’application Meta AI fonctionne aussi, mais seulement avec un compte de développeur Meta vérifié."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A Meta nem hagyta jóvá a(z) %@ alkalmazást a szemüvegéhez. A szemüveghez egyelőre csak meghívással lehet hozzáférni: kérje felvételét a tesztelői csoportba. A Meta AI alkalmazás fejlesztői módja is működik, de csak ellenőrzött Meta-fejlesztői fiókkal."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Meta non ha approvato %@ per i tuoi occhiali. Per ora l'accesso agli occhiali è solo su invito: chiedi di entrare nel gruppo di tester. Funziona anche la Modalità sviluppatore nell'app Meta AI, ma solo con un account sviluppatore Meta verificato."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Metaはメガネでの%@の利用を承認しませんでした。メガネへのアクセスは現在招待制です。テスターグループへの参加を申請してください。Meta AIアプリの開発者モードも使えますが、認証済みのMeta開発者アカウントが必要です。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Meta가 안경에서 %@ 사용을 승인하지 않았습니다. 현재 안경 접근은 초대받은 경우에만 가능합니다. 테스터 그룹 참여를 요청하세요. Meta AI 앱의 개발자 모드로도 가능하지만, 인증된 Meta 개발자 계정이 있어야 합니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Meta heeft %@ niet goedgekeurd voor uw bril. Toegang tot de bril is voorlopig alleen op uitnodiging: vraag om lid te worden van de testersgroep. De ontwikkelaarsmodus in de Meta AI-app werkt ook, maar alleen met een geverifieerd Meta-ontwikkelaarsaccount."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A Meta não aprovou %@ para seus óculos. Por enquanto, o acesso aos óculos é só por convite: peça para entrar no grupo de testadores. O Modo de desenvolvedor no aplicativo Meta AI também funciona, mas só com uma conta de desenvolvedor da Meta verificada."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Meta не одобрила %@ для ваших очков. Доступ к очкам пока только по приглашению: попросите добавить вас в группу тестировщиков. Режим разработчика в приложении Meta AI тоже подойдёт, но только с подтверждённым аккаунтом разработчика Meta."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Meta не схвалила %@ для ваших окулярів. Доступ до окулярів поки лише за запрошенням: попросіть додати вас до групи тестувальників. Режим розробника в застосунку Meta AI теж підійде, але лише з підтвердженим обліковим записом розробника Meta."
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Meta نے آپ کی عینک کے لیے %@ کو منظور نہیں کیا۔ فی الحال عینک تک رسائی صرف دعوت پر ہے: ٹیسٹر گروپ میں شامل ہونے کی درخواست کریں۔ Meta AI ایپ کا ڈیولپر موڈ بھی کام کرتا ہے، لیکن صرف تصدیق شدہ Meta ڈیولپر اکاؤنٹ کے ساتھ۔"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Meta 未批准 %@ 用于你的眼镜。眼镜访问目前仅限受邀用户：请申请加入测试者群组。也可以使用 Meta AI 应用中的开发者模式，但必须有已验证的 Meta 开发者账号。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Meta 未核准 %@ 用於你的眼鏡。眼鏡存取目前僅限受邀者：請申請加入測試者群組。也可以使用 Meta AI 應用程式中的開發者模式，但必須有已驗證的 Meta 開發者帳號。"
           }
         }
       }
