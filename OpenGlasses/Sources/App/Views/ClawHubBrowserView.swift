@@ -655,7 +655,7 @@ struct SkillDetailSheet: View {
         do {
             content = try await ClawHubService.shared.downloadSkillContent(slug: skill.slug)
         } catch {
-            content = "Failed to load: \(error.localizedDescription)"
+            content = String(localized: "Failed to load: \(error.localizedDescription)")
         }
         isLoadingContent = false
     }

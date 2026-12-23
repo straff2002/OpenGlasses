@@ -161,7 +161,7 @@ struct TourStopEditor: View {
                             get: { tour.stops[index].date != nil },
                             set: { tour.setDate($0 ? (tour.stops[index].date ?? Date()) : nil, forStop: stopId) }))
                         if let date = tour.stops[index].date {
-                            DatePicker("Day", selection: Binding(get: { date },
+                            DatePicker("Date", selection: Binding(get: { date },
                                                                  set: { tour.setDate($0, forStop: stopId) }),
                                        displayedComponents: .date)
                         }
@@ -643,7 +643,7 @@ struct SignedStopView: View {
                 if let stop = plan.stops.first(where: { $0.id == stopId }) {
                     Section {
                         if let date = stop.date {
-                            LabeledContent("Day", value: date.formatted(date: .complete, time: .omitted))
+                            LabeledContent("Date", value: date.formatted(date: .complete, time: .omitted))
                         }
                         if let language = stop.spokenLanguage {
                             LabeledContent("Language spoken", value: SpokenLanguageCatalog.name(language))

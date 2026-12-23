@@ -413,7 +413,7 @@ struct BookingDetailSheet: View {
                     LabeledContent(BookingWording.kindName(booking)) {
                         Text(verbatim: BookingWording.title(booking))
                     }
-                    LabeledContent("Day") {
+                    LabeledContent("Day of the trip") {
                         Text(verbatim: stopTitle ?? String(localized: "On no stop's day"))
                     }
                     if let traveller = booking.traveller {
@@ -538,16 +538,16 @@ struct BookingDetailSheet: View {
             }
         case .groundTransport(let transport):
             Section {
-                if let name = transport.operatorName { LabeledContent("Operator") { Text(verbatim: name) } }
-                if let from = transport.from { LabeledContent("From") { Text(verbatim: from) } }
-                if let to = transport.to { LabeledContent("To") { Text(verbatim: to) } }
+                if let name = transport.operatorName { LabeledContent("Operated by") { Text(verbatim: name) } }
+                if let from = transport.from { LabeledContent("Leaves from") { Text(verbatim: from) } }
+                if let to = transport.to { LabeledContent("Goes to") { Text(verbatim: to) } }
                 timeRow("Leaves", transport.departure, airport: nil)
                 if let arrival = transport.arrival { timeRow("Arrives", arrival, airport: nil) }
             }
         case .ticket(let ticket):
             Section {
                 if let place = ticket.place { LabeledContent("Where") { Text(verbatim: place) } }
-                timeRow("When", ticket.time, airport: nil)
+                timeRow("Date and time", ticket.time, airport: nil)
             }
         }
     }
@@ -697,8 +697,8 @@ struct BookingEditorView: View {
                 }
                 TextField("Operator (optional)", text: $draft.name)
                 TextField("Train number or service (optional)", text: $draft.service)
-                TextField("From", text: $draft.from)
-                TextField("To", text: $draft.to)
+                TextField("Leaves from", text: $draft.from)
+                TextField("Goes to", text: $draft.to)
             }
             times(start: "Leaves", end: "Arrives", endToggle: "Arrival time known")
         case .ticket:
@@ -706,7 +706,7 @@ struct BookingEditorView: View {
                 TextField("What it's for", text: $draft.name)
                 TextField("Where (optional)", text: $draft.place)
             }
-            times(start: "When", end: nil, endToggle: nil)
+            times(start: "Date and time", end: nil, endToggle: nil)
         }
     }
 

@@ -1,6 +1,6 @@
 # Plan JU — Rokid RV101 glasses
 
-**Status:** 🚧 Built on Rokid's CXR-L iPhone SDK (2026-12-23), not yet run on the glasses.
+**Status:** 🚧 Built on Rokid's CXR-L iPhone SDK and merged (PR 852, 2026-12-23, build 892), not yet run on the glasses.
 **Owner decisions, 2026-12-23** (they replace the 2026-10-26 hold): Rokid is an ordinary glasses
 choice in every glasses build, like HeyCyan, which has not been tried on hardware either; and
 Rokid publishing CXR-L as public is taken as its permission to ship the SDK. Every glasses build

@@ -159,7 +159,7 @@ struct HomeActionEditorSheet: View {
                             .contentShape(Rectangle())
                     }
                     .buttonStyle(.plain)
-                    .accessibilityLabel("\(name) icon\(draft.icon == symbol ? ", selected" : "")")
+                    .accessibilityLabel("\(name) icon\(draft.icon == symbol ? String(localized: ", selected") : "")")
                     .accessibilityAddTraits(draft.icon == symbol ? .isSelected : [])
                 }
             }

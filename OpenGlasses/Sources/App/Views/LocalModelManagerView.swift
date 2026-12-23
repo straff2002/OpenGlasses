@@ -542,8 +542,7 @@ struct LocalModelManagerView: View {
                 .controlSize(.small)
                 .tint(.primary)
                 .disabled(!fit.canInstall || acquisition.isWorking)
-                .accessibilityLabel("Download \(entry.descriptor.displayName), "
-                                        + LocalModelPresentation.formatBytes(fit.downloadBytes))
+                .accessibilityLabel("Download \(entry.descriptor.displayName), \(LocalModelPresentation.formatBytes(fit.downloadBytes))")
                 .accessibilityHint(fit.canInstall
                                        ? LocalModelPresentation.verdictText(fit.loadVerdict)
                                        : (fit.blockers.first?.localizedMessage ?? ""))

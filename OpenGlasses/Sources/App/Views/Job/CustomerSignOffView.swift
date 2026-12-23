@@ -86,7 +86,7 @@ struct JobSignOffStepView: View {
                     Text("Customer sign-off")
                 } footer: {
                     Text(required
-                         ? SignOffPolicy.blockedReason
+                         ? LocalizedStringKey(SignOffPolicy.blockedReason)
                          : "Sign-off is optional. If you skip it, the record says the customer did not sign, and you can still ask on this job's page until the report has been sent.")
                 }
             }

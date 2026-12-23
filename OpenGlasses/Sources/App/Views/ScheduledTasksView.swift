@@ -501,7 +501,7 @@ private struct AddTaskSheet: View {
                     Button("Add") {
                         let task = AgentScheduler.ScheduledTask(
                             id: "user-\(UUID().uuidString.prefix(8).lowercased())",
-                            name: name.isEmpty ? "Untitled Task" : name,
+                            name: name.isEmpty ? String(localized: "Untitled Task") : name,
                             prompt: prompt,
                             intervalMinutes: intervalMinutes,
                             enabled: true,

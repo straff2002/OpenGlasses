@@ -680,7 +680,7 @@ struct OrganisationProfilePage: View {
                 lines([packId])
             }
         }
-        let supplies = review.organizationLines + (review.carriesLicence ? ["A Field Assist licence"] : [])
+        let supplies = review.organizationLines + (review.carriesLicence ? [String(localized: "A Field Assist licence")] : [])
             + review.aiModelLines
         if !supplies.isEmpty {
             OGSection(header: "Supplies") {

@@ -26,7 +26,7 @@ struct TripReminderSettingsSheet: View {
                 if enabled {
                     if notificationsOff { notificationsSection }
                     Section {
-                        Picker("Check in", selection: $checkInHours) {
+                        Picker("Flight check-in", selection: $checkInHours) {
                             ForEach(Self.choices(BookingReminderSettings.checkInChoices, with: checkInHours), id: \.offset) { _, hours in
                                 Text(verbatim: Self.length(hours * 60)).tag(hours)
                             }

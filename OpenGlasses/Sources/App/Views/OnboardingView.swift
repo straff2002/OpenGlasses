@@ -1408,7 +1408,8 @@ struct OnboardingView: View {
             permissionIcon(icon)
 
             VStack(alignment: .leading, spacing: 2) {
-                Text(title)
+                // `title` is also the row's identity, so it stays in English and is translated here.
+                Text(LocalizedStringKey(title))
                     .font(.body)
                 Text(detail)
                     .font(.footnote)

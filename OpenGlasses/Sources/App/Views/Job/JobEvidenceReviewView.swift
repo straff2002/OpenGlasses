@@ -178,7 +178,7 @@ struct JobEvidenceReviewView: View {
                 .foregroundStyle(Color.primary)
         }
         .buttonStyle(.plain)
-        .accessibilityLabel("\(role.label) — \(isOn ? "marked" : "not marked")")
+        .accessibilityLabel("\(role.label) — \(isOn ? String(localized: "marked") : String(localized: "not marked"))")
         .accessibilityHint("Optional. Marks what this picture shows, and groups it in the report.")
     }
 

@@ -53,7 +53,7 @@ struct FieldAssistManualsView: View {
         guard let manifest = VaultRegistry.shared.manifest(id: manual.vaultId),
               let document = manifest.documents.first(where: { $0.file == manual.file }),
               let url = FieldAssistManualFiles.url(manifest: manifest, document: document) else {
-            problem = "\(manual.title) is no longer on this phone."
+            problem = String(localized: "\(manual.title) is no longer on this phone.")
             return
         }
         previewURL = url

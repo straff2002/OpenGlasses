@@ -173,7 +173,7 @@ struct MedicalCompliancePaywallView: View {
                                 OGBadge(text: "Best Value", prominent: true)
                             }
                         }
-                        Text(product.displayPrice + (isAnnual ? "/year" : "/month"))
+                        Text(product.displayPrice + (isAnnual ? String(localized: "/year") : String(localized: "/month")))
                             .font(.subheadline)
                             .foregroundStyle(.secondary)
                         if let terms = storeKit.offerTerms(for: product) {

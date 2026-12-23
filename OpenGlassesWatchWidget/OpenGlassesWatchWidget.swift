@@ -95,7 +95,7 @@ struct ListenComplicationView: View {
     @Environment(\.widgetFamily) var family
 
     private var icon: String { entry.state.isListening ? "mic.fill" : "mic.slash.fill" }
-    private var label: String { entry.state.isListening ? "Listening" : "Listen" }
+    private var label: String { entry.state.isListening ? String(localized: "Listening") : String(localized: "Listen") }
     private var tint: Color { entry.state.isListening ? .green : .primary }
 
     var body: some View {
@@ -140,7 +140,7 @@ struct RecordComplicationView: View {
     @Environment(\.widgetFamily) var family
 
     private var icon: String { entry.state.isRecording ? "record.circle.fill" : "record.circle" }
-    private var label: String { entry.state.isRecording ? "Recording" : "Transcribe" }
+    private var label: String { entry.state.isRecording ? String(localized: "Recording") : String(localized: "Transcribe") }
     private var tint: Color { entry.state.isRecording ? .red : .primary }
 
     var body: some View {

@@ -144,7 +144,7 @@ struct TripMoveSheet: View {
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
                 ToolbarItem(placement: .confirmationAction) {
-                    Button("Move") {
+                    Button("Move Dates") {
                         tour = moved
                         dismiss()
                     }

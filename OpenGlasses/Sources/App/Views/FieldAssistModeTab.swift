@@ -352,7 +352,7 @@ private struct FieldAssistModeTabContent: View {
     }
 
     private func stepCount(_ proc: Procedure) -> String {
-        "\(proc.steps.count) step\(proc.steps.count == 1 ? "" : "s")"
+        proc.steps.count == 1 ? String(localized: "1 step") : String(localized: "\(proc.steps.count) steps")
     }
 
     private func scenarioSpoken(_ proc: Procedure) -> String {
@@ -436,7 +436,7 @@ private struct FieldAssistModeTabContent: View {
         guard let manifest = VaultRegistry.shared.manifest(id: manual.vaultId),
               let document = manifest.documents.first(where: { $0.file == manual.file }),
               let url = FieldAssistManualFiles.url(manifest: manifest, document: document) else {
-            problem = "\(manual.title) can't be opened — its file is no longer on this phone."
+            problem = String(localized: "\(manual.title) can't be opened — its file is no longer on this phone.")
             return
         }
         previewURL = url

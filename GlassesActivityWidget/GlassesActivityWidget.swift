@@ -185,7 +185,7 @@ struct GlassesActivityWidget: Widget {
         let items = Array(actionItems(for: state).prefix(plan.actionCount))
         HStack(spacing: 8) {
             if plan.showsConnect {
-                rowButton(label: "Connect", icon: "antenna.radiowaves.left.and.right",
+                rowButton(label: String(localized: "Connect"), icon: "antenna.radiowaves.left.and.right",
                           url: DeepLinkTrust.signedURL("openglasses://connect")!,
                           tint: AccentColors.aiCoral, strong: true, filled: true,
                           style: plan.style)
@@ -313,9 +313,9 @@ struct GlassesActivityWidget: Widget {
             }
         } else {
             return [
-                ActionItem(id: "ask", label: "Ask", icon: "mic.fill",
+                ActionItem(id: "ask", label: String(localized: "Ask"), icon: "mic.fill",
                            url: DeepLinkTrust.signedURL("openglasses://action/ask")!, accent: true),
-                ActionItem(id: "photo", label: "Photo", icon: "camera.fill",
+                ActionItem(id: "photo", label: String(localized: "Photo"), icon: "camera.fill",
                            url: DeepLinkTrust.signedURL("openglasses://action/photo")!, accent: false),
             ]
         }
@@ -370,14 +370,14 @@ struct GlassesActivityWidget: Widget {
             return String(localized: "Live hints: listening",
                           comment: "Live Activity: a live-hints session is running and listening to the room.")
         }
-        if state.isListening { return "Listening..." }
-        if state.isProcessing { return "Thinking..." }
-        if state.isSpeaking { return "Speaking..." }
+        if state.isListening { return String(localized: "Listening...") }
+        if state.isProcessing { return String(localized: "Thinking...") }
+        if state.isSpeaking { return String(localized: "Speaking...") }
         if state.asleep == true {
             return String(localized: "Asleep", comment: "The assistant was told to go to sleep.")
         }
-        if state.isConnected { return state.deviceName ?? "Connected" }
-        return "Disconnected"
+        if state.isConnected { return state.deviceName ?? String(localized: "Connected") }
+        return String(localized: "Disconnected")
     }
 
     private func statusColor(for state: GlassesActivityAttributes.ContentState) -> Color {

@@ -97,7 +97,7 @@ private struct RecordingOverlayButton: View {
         Button(action: execute) {
             OverlayButtonLabel(
                 icon: controller.isRecording ? "stop.circle.fill" : action.icon,
-                label: controller.isRecording ? "Recording" : action.label,
+                label: controller.isRecording ? String(localized: "Recording") : action.label,
                 iconColor: controller.isRecording ? OGTheme.mediaErrorLabel : OGTheme.onMedia
             )
         }
