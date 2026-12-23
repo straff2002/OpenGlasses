@@ -1184,7 +1184,7 @@ struct GlassesSettingsView: View {
                 RokidGlassesSection()
             }
             if family == .even {
-                EvenGlassesSection()
+                EvenGlassesSection(appState: appState)
             }
             if family == .voiceOnly {
                 VoiceOnlyGlassesSection(bluetoothAudio: bluetoothAudio, presence: audioGlasses)
