@@ -72,9 +72,26 @@ Download the models once, select the local engines, and enable Offline Mode for 
 
 You also control which tools are enabled, inspect the context sent to the assistant, and review network activity.
 
-Check AI, speech recognition, spoken voice and remote tools separately: selecting a local model alone does not make the whole conversation local. With glasses, choosing another AI still uses Meta's glasses integration and setup.
+Check AI, speech recognition, spoken voice and remote tools separately: selecting a local model alone does not make the whole conversation local. With Meta glasses, choosing another AI still uses Meta's glasses integration and setup.
 
 [Choose your AI →](docs/CAPABILITIES.md#choose-your-ai) · [Privacy controls →](docs/CAPABILITIES.md#privacy-and-control)
+
+## Your glasses, too
+
+Avenkin isn't tied to one maker of glasses. Say which kind you have in **Settings → Devices & Privacy → Glasses**, or when you first set up the app.
+
+| Glasses | What you get |
+|---|---|
+| **Meta glasses** (Ray-Ban, Oakley) | Photos, live video and voice, linked through the Meta AI app. Ray-Ban Display adds answers, captions and task controls in the lens. |
+| **HeyCyan glasses** | Photos, and voice once they are paired as a Bluetooth headset. A photo takes a few seconds. Connected from Avenkin over Bluetooth while the app is open. No live video. |
+| **Rokid Glasses** | Text in the lens and photos, connected through the Hi Rokid app. Voice over Bluetooth. No live video. |
+| **Other Bluetooth glasses** | Voice. You talk and listen through the glasses, and photos and video use your iPhone's camera. |
+
+We run Meta glasses ourselves. HeyCyan, Rokid and other Bluetooth glasses have not been on hardware of our own yet, so a report from someone who owns a pair is how they get checked. The [HeyCyan checklist](docs/heycyan-hardware-validation.md) and the [Rokid checklist](docs/rokid-hardware-validation.md) say what to try and what to send back.
+
+The choice of glasses is in the TestFlight beta. The App Store version is the [phone-only build](docs/app-store-phone-only-build.md), which has no glasses choice.
+
+[Compare devices and displays →](docs/CAPABILITIES.md#devices-and-displays)
 
 ## Expertise where the work happens
 
@@ -88,16 +105,16 @@ Security, privacy and AI engineering is documented against SOC 2, ISO 27001, ISO
 
 ## Quick Start
 
-Start on an **iPhone running iOS 26+**; the phone is enough on its own. Add compatible **Meta smart glasses** for hands-free camera and audio.
+Start on an **iPhone running iOS 26+**; the phone is enough on its own. Add **smart glasses** to go hands-free: Meta, HeyCyan, Rokid, or any Bluetooth pair for voice.
 
 Avenkin is in beta. The quickest way in is TestFlight, Apple's app for pre-release builds; building from source is the route for contributors. See [availability and the first-use checklist](docs/BUILDING.md#availability-and-first-use) before starting.
 
 1. **Install the app.** [Join the beta on TestFlight](https://testflight.apple.com/join/1dcAytte), or follow the [source setup guide](docs/BUILDING.md) for Xcode 26+, dependencies, signing, and Meta developer configuration.
 2. **Choose your AI.** Open **Settings → Assistant → AI Models** and connect a provider or download a compatible local model.
-3. **Add glasses, if you use them.** Pair them in the Meta AI app, complete developer setup, then connect and grant camera access in Avenkin.
+3. **Add glasses, if you use them.** Choose your kind in **Settings → Devices & Privacy → Glasses** and follow the steps there. Meta glasses pair in the Meta AI app, need developer setup, then connect and get camera access in Avenkin. [The other kinds](#your-glasses-too) connect over Bluetooth or through Hi Rokid, with no Meta account.
 4. **Start talking.** Enable listening and say **“Avenkin”**, or tap the microphone. Try asking about something in front of you.
 
-Camera and display features depend on the device and SDK support. Ray-Ban Display has an in-lens display path; **EVEN G2 support is experimental**. See [device notes](docs/CAPABILITIES.md#devices-and-displays) before choosing a setup.
+Camera and display features depend on the device and SDK support. Ray-Ban Display and Rokid Glasses have an in-lens display path. **EVEN G2 support is experimental**. See [device notes](docs/CAPABILITIES.md#devices-and-displays) before choosing a setup.
 
 **Where it's available.** Avenkin is listed in every EU and EEA App Store storefront except France, and works the same in every region; see [Jurisdictions and legal basis](privacy.html#jurisdictions) in the privacy notice.
 
@@ -120,4 +137,4 @@ Found a security defect? Please report it privately—see [SECURITY.md](SECURITY
 
 Avenkin is **source-available under [BSL 1.1](LICENSE)**, with non-commercial use permitted and a stated change date of March 24, 2030 to Apache 2.0. Commercial use requires a separate licence: [g@skunkworks.kiwi](mailto:g@skunkworks.kiwi).
 
-Built by [Skunk0](https://github.com/straff2002) at **SKUNKWORKS NZ LIMITED**. Independent of Meta and Anthropic.
+Built by [Skunk0](https://github.com/straff2002) at **SKUNKWORKS NZ LIMITED**. Independent of Meta, Rokid, HeyCyan and Anthropic.
