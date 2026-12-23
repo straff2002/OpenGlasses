@@ -33,13 +33,19 @@ enum TurnAudioRelease {
         let rearm: @MainActor () async -> Void
         /// The re-arm was skipped: make sure nothing is left running or held.
         let stayReleased: @MainActor () -> Void
+        /// A new conversation began while a sound longer than the standard pair played out (Plan
+        /// OO), and the engine and session are now its own.
+        var overtaken: @MainActor () -> Bool = { false }
     }
 
+    /// False when a new conversation overtook the hand-back, which then leaves everything to it.
     @MainActor
-    static func run(_ deps: Deps, rearm: Bool) async {
+    @discardableResult
+    static func run(_ deps: Deps, rearm: Bool) async -> Bool {
         deps.playDisconnectTone()
         let spoke = await deps.announceResumingMedia()
         if !spoke { await deps.settle() }
+        guard !deps.overtaken() else { return false }
         deps.stopRecognizerAndEngine()
         await deps.handBack()
         if rearm {
@@ -47,5 +53,6 @@ enum TurnAudioRelease {
         } else {
             deps.stayReleased()
         }
+        return true
     }
 }

@@ -1,6 +1,9 @@
 # Plan OO — Choose Your Own Sounds (a set, or your own sound, for each moment of a conversation)
 
-**Status:** 📋 Planned 2026-12-23, decisions taken the same day as recommended (owner: "build them").
+**Status:** 🚧 P0, P1 and recording a sound (P2) built 2026-12-23. A different set for each mode is not built.
+Checked on a Mac outside the app: the core, the recorder's logic and the service's sound code run their tests
+there, and the screens were type-checked against stand-ins. Not yet compiled as the app, and nothing has been
+heard on a phone or glasses. See "Built" below.
 **Origin:** a tester's feedback, passed on by the owner 2026-12-23: let people set their own wake-up,
 listening, processing and answer sounds.
 **Track:** consumer. Phone first; the glasses only play the result.
@@ -80,6 +83,42 @@ listening, processing and answer sounds.
 Standard (today's), **Soft** (lower, slower attack), **Bright** (higher, shorter) and **Wood** (struck notes).
 All made in code, all inside the call band, each keeping the rule that listening rises and heard falls. The
 names say how they sound.
+
+## Built (2026-12-23)
+
+`Services/Audio/ConversationSounds/` holds the core; `SoundsSettingsView` and `MomentSoundView` are the screens.
+
+- **One call.** `TextToSpeechService.playConversationSound(_:)` plays a moment. With nothing chosen it calls the
+  function that always played it, so the standard sounds are the same samples. `startThinkingSound()` asks for
+  the working sound.
+- **Fixed sounds.** The photo and an agent's message have `playShutterTone()` and `playAgentMessageChime()`. A test
+  reads the source and fails if a fixed sound looks at the wearer's choices.
+- **Longer sounds are waited for.** The end-of-conversation hand-back, "Resuming…" and the repeat of the working
+  sound stretch to fit. A conversation begun during a long ended sound keeps its microphone. With the standard
+  sounds each wait is the one it was.
+- **The store.** `SoundStore`, registered as `conversationSounds`; one own sound a moment, no file names kept, in
+  the phone's backup like the character. Reset All Sounds deletes it all.
+
+Where it differs from the design above, or settles something the design left open:
+
+- Answer stays silent when a set is chosen, not only by default. It sounds only when it is chosen itself.
+- Choosing a set keeps a moment's own sound and keeps a moment that is off. A moment given another set's sound
+  follows the new set.
+- On a hands-free link, and when a file is missing, the sound that plays instead is the chosen set's, which may
+  not be the standard one.
+- "Too little" inside 300–3400 Hz is less than a fifth of the sound's energy. It is measured after the cut.
+- Working has no Off of its own: the Thinking Sound switch is that.
+- An own working sound is played as quietly as the standard pad, which is very quiet.
+- A file is read for its first two minutes.
+
+Owed:
+
+- CI, a Release build, the phone and glasses checks below, and the catalog sync for the new wording.
+- A different set for each mode (P2's other half).
+- With the listening or heard sound off, VoiceOver says nothing in its place. It never has, because the sound
+  was always there.
+- A long ended sound holds back the wake phrase until it finishes: up to 3 s, where it was 0.3 s.
+- In Push-to-Talk the ended sound can still be playing when a quick reply begins.
 
 ## Phases
 

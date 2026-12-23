@@ -3351,7 +3351,7 @@ class AppState: ObservableObject, AppStateProtocol {
         },
         onFinished: { [weak self] in
             guard let self, self.isProcessing else { return }
-            self.speechService.startThinkingSound()
+            self.speechService.startThinkingSound(resuming: true)
         })
     /// Plan KR P5: a Direct turn in flight when the app leaves the foreground finishes inside a
     /// background task, and a reply it could not speak while away is mentioned on return.
@@ -7263,7 +7263,7 @@ class AppState: ObservableObject, AppStateProtocol {
         phonePhotos.onWaitEnded = { [weak self] in
             guard let self, self.thinkingSoundPausedForPhonePhoto else { return }
             self.thinkingSoundPausedForPhonePhoto = false
-            self.speechService.startThinkingSound()
+            self.speechService.startThinkingSound(resuming: true)
         }
         let token = phonePhotos.$pending
             .removeDuplicates()
@@ -8683,7 +8683,7 @@ class AppState: ObservableObject, AppStateProtocol {
             snapshotNowPlaying: { [self] in nowPlayingAtStart = NowPlayingSnapshot.current() },
             pauseOtherAudio: { [self] in await wakeWordService.pauseOtherAudio() },
             handOffMic: { [self] in await wakeWordService.handOffMic() },
-            playAcknowledgmentTone: { [self] in speechService.playAcknowledgmentTone() },
+            playAcknowledgmentTone: { [self] in speechService.playConversationSound(.listening) },
             startRecording: { [self] in
                 dictationIsFollowUp = false
                 // Plan LC §4: the wearer started this turn; the lens shows Listening.
@@ -9157,7 +9157,7 @@ class AppState: ObservableObject, AppStateProtocol {
                 // Start capture immediately — play the shutter tone, no spoken "taking a picture".
                 // Plan OD decision 5: a "talk about what I see" turn adds no tone; the thinking
                 // sound says the question went.
-                if !talksAboutView { self.speechService.playAcknowledgmentTone() }
+                if !talksAboutView { self.speechService.playShutterTone() }
                 self.speechService.startThinkingSound()
                 // Plan OD: the wearer's own words are the prompt either way; this says whether the
                 // still went with them.
@@ -10106,7 +10106,7 @@ class AppState: ObservableObject, AppStateProtocol {
         turnUtterance = heard
         isListening = false
         errorMessage = nil
-        speechService.playEndListeningTone()
+        speechService.playConversationSound(.heard)
         PrivacyLog.speech(.dictation, .transcriptDelivered, characters: heard.count)
         // Plan LU §6: the length only, for every conversation. The debug log has no switch, is
         // shown in the Developer panel and goes in the support report, so it never keeps the words.
@@ -11880,19 +11880,34 @@ class AppState: ObservableObject, AppStateProtocol {
         // Push-to-talk re-arms "because they were just talking", but the listener refuses push-to-
         // talk anyway — so the engine is wanted only when a listener will actually run.
         let listenerWanted = rearm && !Config.silentMode
-        await TurnAudioRelease.run(.init(
+        // How long the wearer's sound for the end runs (Plan OO), 0 for none. The standard pair is
+        // the one the waits below were made for, so with it they are what they always were.
+        let endedSeconds: @MainActor () -> TimeInterval = { [self] in
+            skipsTone ? 0 : speechService.endedSoundSeconds
+        }
+        let overtaken: @MainActor () -> Bool = { [self] in
+            inConversation && ConversationSoundTiming.endedHold(seconds: endedSeconds()) > 0
+        }
+        let released = await TurnAudioRelease.run(.init(
             playDisconnectTone: { [self] in
                 guard !skipsTone else { return }
-                speechService.playDisconnectTone()
+                speechService.playConversationSound(.ended)
             },
             announceResumingMedia: { [self] in
                 // Announce what's resuming (e.g. "Resuming Hardcore History by Dan Carlin")
                 guard let media = resumedMedia else { return false }
+                let hold = ConversationSoundTiming.endedHold(seconds: endedSeconds())
+                if hold > 0 {
+                    try? await Task.sleep(nanoseconds: UInt64(hold * 1_000_000_000))
+                    if overtaken() { return true }
+                }
                 await speechService.speak(String(localized: "Resuming \(media.displayName)."), source: .acknowledgement)
                 return true
             },
             settle: {
-                try? await Task.sleep(nanoseconds: UInt64(TurnAudioRelease.toneSettleSeconds * 1_000_000_000))
+                let settle = ConversationSoundTiming.endedSettle(seconds: endedSeconds(),
+                                                                 standard: TurnAudioRelease.toneSettleSeconds)
+                try? await Task.sleep(nanoseconds: UInt64(settle * 1_000_000_000))
             },
             stopRecognizerAndEngine: { [self] in
                 wakeWordService.stopConversationEngine(listenerWanted: listenerWanted)
@@ -11903,8 +11918,11 @@ class AppState: ObservableObject, AppStateProtocol {
                 wakeRearmRetry = nil
                 await armWakeWord()
             },
-            stayReleased: { [self] in wakeWordService.ensureReleasedAfterTurn() }
+            stayReleased: { [self] in wakeWordService.ensureReleasedAfterTurn() },
+            overtaken: overtaken
         ), rearm: rearm)
+        // The wearer began another conversation during the sound: its own end does the rest.
+        guard released else { return }
         updateLiveActivity()
         // The saved conversation carries on: the next turn joins it (`JobThreadPolicy`). A new one
         // starts only on an explicit New conversation or after the idle gap, decided when the

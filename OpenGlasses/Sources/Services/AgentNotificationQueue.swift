@@ -194,7 +194,7 @@ class AgentNotificationQueue: ObservableObject {
         }
 
         // Play soft notification chime
-        appState.speechService.playAcknowledgmentTone()
+        appState.speechService.playAgentMessageChime()
         try? await Task.sleep(nanoseconds: 500_000_000)
 
         // If from a specific persona, activate it and prefix the message

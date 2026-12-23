@@ -103,6 +103,8 @@ final class SettingsHubTests: XCTestCase {
         ("FieldAssistSettingsView", .fieldAssist, []),
         // Plan OF: every button and gesture, in Voice & Triggers.
         ("ButtonsAndGesturesView", .voice, ["VoiceTriggersSettingsScreen"]),
+        // Plan OO: a sound for each moment of a conversation.
+        ("SoundsSettingsView", .voice, ["VoiceTriggersSettingsScreen"]),
         // AI & Personality.
         ("PersonasView", .intelligence, ["AIPersonalitySettingsScreen"]),
         ("PromptPresetsView", .intelligence, ["AIPersonalitySettingsScreen"]),

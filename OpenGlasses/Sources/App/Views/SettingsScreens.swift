@@ -30,9 +30,6 @@ struct VoiceTriggersSettingsScreen: View {
     // Plan LA — the done tone after an action. Hidden in Simple Mode, which always speaks.
     @AppStorage("quietAfterActionsEnabled") private var quietAfterActions = false
     @AppStorage("simpleModeEnabled") private var simpleModeEnabled = false
-    // The thinking pad's switch, seeded from Config and written straight back. Shown in Simple
-    // Mode too: it is the one way to silence the pad.
-    @State private var thinkingSoundEnabled = Config.thinkingSoundEnabled
 
     private let wakePhrasePresets = Config.wakePhrasePresets
 
@@ -215,17 +212,12 @@ struct VoiceTriggersSettingsScreen: View {
                     )
                 }
 
-                InfoToggle(
-                    title: "Thinking Sound",
-                    isOn: Binding(
-                        get: { thinkingSoundEnabled },
-                        set: { newValue in
-                            thinkingSoundEnabled = newValue
-                            Config.thinkingSoundEnabled = newValue
-                        }
-                    ),
-                    info: "A soft sound that repeats while the assistant works on your request. Over call-quality Bluetooth audio it plays higher, so the link can carry it. Turn it off for silence; with VoiceOver on, you hear \"Thinking\" instead."
-                )
+                // Plan OO: a sound for each moment of a conversation, and the Thinking Sound switch.
+                NavigationLink {
+                    SoundsSettingsView(appState: appState)
+                } label: {
+                    Label("Sounds", systemImage: "speaker.wave.2")
+                }
 
                 // Plan HP P2 item 10. An organisation may pin it on (drawn read-only, with its
                 // name), never off.

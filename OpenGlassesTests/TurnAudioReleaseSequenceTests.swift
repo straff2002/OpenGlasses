@@ -55,4 +55,14 @@ final class TurnAudioReleaseSequenceTests: XCTestCase {
         XCTAssertEqual(log.value.last, "stayReleased")
         XCTAssertTrue(log.value.contains("deactivate"), "the hand-back still happens")
     }
+
+    /// Plan OO: during a longer sound the wearer can begin again, and the engine is then theirs.
+    func testAConversationBegunDuringTheSoundKeepsItsEngine() async {
+        let log = Box<[String]>([])
+        var deps = self.deps(log, announces: false)
+        deps.overtaken = { true }
+        let released = await TurnAudioRelease.run(deps, rearm: true)
+        XCTAssertFalse(released)
+        XCTAssertEqual(log.value, ["tone", "settle"])
+    }
 }
