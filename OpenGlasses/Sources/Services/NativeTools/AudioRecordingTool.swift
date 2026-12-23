@@ -32,6 +32,7 @@ struct AudioRecordingTool: NativeTool {
     weak var audioRecorder: AudioRecordingService?
 
     func execute(args: [String: Any]) async throws -> String {
+        ActivityToolReporting.title("Didn't change an audio recording")
         guard let action = args["action"] as? String else {
             return "Please specify an action: start, stop, or status."
         }
@@ -52,12 +53,14 @@ struct AudioRecordingTool: NativeTool {
                     recorder.autoTranscribe = true
                     try recorder.startRecording()
                 }
+                ActivityToolReporting.title("Started recording audio")
                 return "Audio recording started. Live transcription and meeting assistant are running — you'll get periodic summaries and suggested questions on your lock screen. Say 'stop recording' when done. You can also say 'take a picture' at any time to add a visual note to the transcript."
             } catch {
                 return "Could not start audio recording: \(error.localizedDescription)"
             }
 
         case "stop":
+            ActivityToolReporting.title("Didn't stop an audio recording")
             let isRecording = await MainActor.run { recorder.isRecording }
             guard isRecording else {
                 return "No audio recording in progress."
@@ -68,8 +71,10 @@ struct AudioRecordingTool: NativeTool {
 
             var response: String
             if let url {
+                ActivityToolReporting.title("Stopped recording audio")
                 response = "Recording stopped (\(duration)). Audio saved to \(url.lastPathComponent)."
             } else {
+                ActivityToolReporting.title("Stopped recording audio, but it wasn't saved")
                 response = "Recording stopped (\(duration)) but the file could not be saved."
             }
 
@@ -84,6 +89,7 @@ struct AudioRecordingTool: NativeTool {
             return response
 
         case "status":
+            ActivityToolReporting.noRow()
             let isRecording = await MainActor.run { recorder.isRecording }
             if isRecording {
                 let duration = await MainActor.run { recorder.formattedDuration }

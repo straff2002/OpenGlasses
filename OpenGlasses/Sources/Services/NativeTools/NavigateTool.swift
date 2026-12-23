@@ -5,6 +5,8 @@ import Foundation
 /// `AppStateProvider` at execution time — the service is per-app-state).
 struct NavigateTool: NativeTool {
     let name = "navigate"
+    /// The app's walking route. A seam for tests.
+    var route: @MainActor () -> WalkingRouteService? = { AppStateProvider.shared?.walkingRoute }
     #if AVENKIN_PHONE_ONLY
     private static let turnDelivery = "is spoken at the right moment"
     #else
@@ -33,26 +35,35 @@ struct NavigateTool: NativeTool {
     ]
 
     func execute(args: [String: Any]) async throws -> String {
-        guard let appState = AppStateProvider.shared else {
+        ActivityToolReporting.title("Didn't start navigation")
+        guard let route = route() else {
             return "Navigation isn't available right now."
         }
         let action = (args["action"] as? String ?? "start").lowercased()
 
         switch action {
         case "stop", "cancel", "end":
-            guard appState.walkingRoute.state != .idle else { return "Navigation isn't running." }
-            appState.walkingRoute.stop(announce: false)
+            ActivityToolReporting.title("Didn't stop navigation")
+            guard route.state != .idle else { return "Navigation isn't running." }
+            route.stop(announce: false)
+            ActivityToolReporting.title("Stopped navigation for you")
             return "Navigation stopped."
         case "status", "eta", "remaining":
-            return appState.walkingRoute.statusSummary()
+            ActivityToolReporting.noRow()
+            return route.statusSummary()
         default:
             guard let destination = (args["destination"] as? String)?
                 .trimmingCharacters(in: .whitespacesAndNewlines), !destination.isEmpty else {
                 return "Where to? Give me a destination."
             }
+            let wasGuiding = route.state != .idle
             do {
-                return try await appState.walkingRoute.start(destination: destination)
+                let line = try await route.start(destination: destination)
+                ActivityToolReporting.title("Started navigation for you")
+                return line
             } catch {
+                // Starting ends the route that was running, even when the new one can't be found.
+                if wasGuiding, route.state == .idle { ActivityToolReporting.title("Stopped navigation for you") }
                 return error.localizedDescription
             }
         }

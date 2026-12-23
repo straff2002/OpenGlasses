@@ -825,8 +825,23 @@ struct Config {
         return saved.models.first?.id ?? ""
     }
 
+    /// Stores the model in use and nothing else. For a turn that borrows a model and puts the
+    /// wearer's back, and for the fallbacks after a model is deleted. A model somebody picked goes
+    /// through `chooseAssistantModel`.
     static func setActiveModelId(_ id: String) {
         UserDefaults.standard.set(id, forKey: activeModelKey)
+    }
+
+    /// The wearer, or their organisation, picked the assistant's model. It is stored as the model
+    /// in use and on the modes that follow a pick (`AssistantModelChoice`), so the next wake
+    /// phrase doesn't put the mode's older model back.
+    static func chooseAssistantModel(_ id: String) {
+        setActiveModelId(id)
+        guard !id.isEmpty,
+              let personas = AssistantModelChoice.applying(modelId: id, activePersonaId: activePersonaId,
+                                                           to: savedPersonas, mainWakePhrase: wakePhrase)
+        else { return }
+        setSavedPersonas(personas)
     }
 
     /// Switches to the model a persona names, when this phone has it. A persona may name none
@@ -2234,14 +2249,6 @@ struct Config {
         if let data = try? JSONEncoder().encode(personas) {
             UserDefaults.standard.set(data, forKey: "savedPersonas")
         }
-    }
-
-    /// Update a persona's modelId in storage (keeps persona in sync when user switches LLM).
-    static func updatePersonaModelId(_ personaId: String, modelId: String) {
-        var personas = savedPersonas
-        guard let idx = personas.firstIndex(where: { $0.id == personaId }) else { return }
-        personas[idx].modelId = modelId
-        setSavedPersonas(personas)
     }
 
     /// All enabled personas.
@@ -4324,6 +4331,8 @@ struct Config {
     static func setListeningEnabled(_ enabled: Bool) {
         UserDefaults.standard.set(enabled, forKey: "listeningEnabled")
         SharedAppState.defaults.set(enabled, forKey: "listeningEnabled")
+        // Off then on is awake again (Plan ON).
+        if !enabled { AssistantSleepStore().since = nil }
     }
 
     // MARK: - Scene Narration (Plan CV)

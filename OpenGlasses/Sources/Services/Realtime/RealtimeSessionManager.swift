@@ -117,6 +117,9 @@ class RealtimeSessionManager: ObservableObject {
     /// controls do; with nobody listening, the session stops itself.
     var onSaidGoodbye: (() -> Void)?
     private var voiceEnd = LiveVoiceEndTracker()
+    /// The wearer told this session to go to sleep (Plan ON). Called once it has stopped.
+    var onAskedToSleep: (() -> Void)?
+    private var sleepAsked = false
     /// Whether the model has said anything in the turn under way.
     private var turnHadReply = false
     /// The idle warning is being spoken by the model, so its audio answers nobody.
@@ -513,6 +516,7 @@ class RealtimeSessionManager: ObservableObject {
                 let replied = self.finishTurnForVoiceEnd(wearer: wearer)
                 guard !interpreting else { return }
                 if let turn = self.completeTranscripts.turnEnded(modelReplied: replied) {
+                    self.noteSleepIfAsked(wearer: turn.text, modelReplied: turn.modelReplied)
                     self.onWearerTurnFinished?(turn)
                 }
                 await self.jobBridge.turnCompleted()
@@ -555,6 +559,7 @@ class RealtimeSessionManager: ObservableObject {
                     if self.isActive, self.sessionIdentity == identity,
                        let turn = self.completeTranscripts.transcriptArrived(
                         text, resetGeneration: generation, consumedByJob: consumed) {
+                        self.noteSleepIfAsked(wearer: turn.text, modelReplied: turn.modelReplied)
                         self.onWearerTurnFinished?(turn)
                     }
                 }
@@ -947,6 +952,10 @@ class RealtimeSessionManager: ObservableObject {
         if let held = lateInput.sessionEnded() {
             finaliseHeldTurn(held, identity: sessionIdentity, sessionEnding: true)
         }
+        // The model may end the session before the turn that asked for it is filed.
+        noteSleepIfAsked(wearer: userTranscript, modelReplied: false)
+        let sleeps = sleepAsked
+        sleepAsked = false
         completeTranscripts = CompleteTranscriptPairing()
         turnResetGeneration = nil
         idleClock.stop()
@@ -1012,6 +1021,7 @@ class RealtimeSessionManager: ObservableObject {
             Task { await stopCamera() }
         }
         if wasInterpreting { onInterpreterEnded?() }
+        if sleeps { onAskedToSleep?() }
     }
 
     // MARK: - Idle end (Plan HY P1)
@@ -1096,6 +1106,8 @@ class RealtimeSessionManager: ObservableObject {
 
     /// The goodbye backstop on a finished turn's words.
     private func applyVoiceEndBackstop(wearer: String, modelReplied replied: Bool) {
+        // Before the pending check: the model may have ended the session for the same words.
+        noteSleepIfAsked(wearer: wearer, modelReplied: replied)
         guard !voiceEnd.isPending else { return }
         let parser = VoiceCommandParser.default.named(Config.assistantName)
         if LiveVoiceEndPolicy.backstopApplies(
@@ -1104,6 +1116,17 @@ class RealtimeSessionManager: ObservableObject {
             interpreting: interpreterRouter != nil, parser: parser) {
             voiceEnd.request(now: Date(), turnAlreadyEnded: true)
         }
+    }
+
+    /// "Go to sleep" in the wearer's own words (Plan ON). It ends the session as a goodbye does,
+    /// and the assistant sleeps once the session has stopped.
+    private func noteSleepIfAsked(wearer: String, modelReplied replied: Bool) {
+        guard !sleepAsked, !wearer.isEmpty, LiveVoiceEndPolicy.asksForSleep(
+            transcript: wearer, modelReplied: replied, sessionEnding: voiceEnd.isPending,
+            jobActive: FieldSessionService.shared.activeSession != nil,
+            interpreting: interpreterRouter != nil, parser: .wearers) else { return }
+        sleepAsked = true
+        voiceEnd.request(now: Date(), turnAlreadyEnded: true)
     }
 
     // MARK: - Late input (streaming providers)

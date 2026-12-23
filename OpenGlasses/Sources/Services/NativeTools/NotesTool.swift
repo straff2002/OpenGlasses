@@ -64,6 +64,7 @@ struct SaveNoteTool: NativeTool {
     }
 
     func execute(args: [String: Any]) async throws -> String {
+        ActivityToolReporting.title("Didn't save a note")
         guard let content = args["content"] as? String, !content.isEmpty else {
             return "No content provided for the note."
         }
@@ -75,6 +76,7 @@ struct SaveNoteTool: NativeTool {
                              origin: SavedNoteOrigin.assistant)
         notes.append(note)
         NotesStorage.saveNotes(notes)
+        ActivityToolReporting.title("Saved a note for you")
         // Plan LA: the note is on disk.
         ActionCompletionReport.record(Self.completion(title: title))
 

@@ -35,9 +35,12 @@ enum ListeningIntentWrite {
     static func apply(_ enabled: Bool) {
         Config.setListeningEnabled(enabled)
         if let appState = AppStateProvider.shared {
+            // Asked to listen, so it is awake (Plan ON).
+            if enabled { appState.wakeAssistant(PrivacyToken("listeningOn")) }
             // Updates observable state immediately and redraws the widget on a change.
             appState.setListeningEnabled(enabled)
         } else {
+            if enabled { AssistantSleepStore().since = nil }
             WidgetCenterReloader().reloadListeningSurfaces()
         }
     }

@@ -66,6 +66,7 @@ struct TeleprompterTool: NativeTool {
     ]
 
     func execute(args: [String: Any]) async throws -> String {
+        ActivityToolReporting.title("Didn't change the teleprompter")
         let action = (args["action"] as? String)?.lowercased() ?? ""
         let text = (args["text"] as? String)?.trimmingCharacters(in: .whitespacesAndNewlines)
         let title = (args["title"] as? String)?.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -75,13 +76,16 @@ struct TeleprompterTool: NativeTool {
 
         switch action {
         case "start":
+            ActivityToolReporting.title("Didn't start the teleprompter")
             if let text, !text.isEmpty {
                 let parsed = TeleprompterScript.parse(title: title ?? SavedScript.deriveTitle(from: text), text: text)
                 service.start(parsed, mode: mode)
+                ActivityToolReporting.title("Started the teleprompter")
                 return "Teleprompter started: \(parsed.title) (\(parsed.wordCount) words, \(service.mode.toolName))."
             }
             if let scriptName, let saved = service.store.script(named: scriptName) {
                 service.start(savedID: saved.id, mode: mode)
+                ActivityToolReporting.title("Started the teleprompter")
                 return "Teleprompter started: \(saved.title) (\(service.mode.toolName))."
             }
             if scriptName != nil {
@@ -97,11 +101,13 @@ struct TeleprompterTool: NativeTool {
                                                       text: DocumentReconstructor.scriptLines(raw))
                 guard parsed.wordCount > 0 else { return "\"\(doc.name)\" had no readable text to prompt." }
                 service.start(parsed, mode: mode)
+                ActivityToolReporting.title("Started the teleprompter")
                 return "Teleprompter started from document: \(doc.name) (\(parsed.wordCount) words, \(service.mode.toolName))."
             }
             if service.hasScannedPages {
                 let pages = service.scanPages
                 service.startScannedScript(title: title, mode: mode)
+                ActivityToolReporting.title("Started the teleprompter")
                 return "Teleprompter started from \(pages) scanned page\(pages == 1 ? "" : "s") (\(service.mode.toolName))."
             }
             return "Provide the script text, a saved script name, a document name, or scan a page first."
@@ -109,64 +115,88 @@ struct TeleprompterTool: NativeTool {
         case "stop":
             guard service.isActive else { return "The teleprompter isn't running." }
             service.stop()
+            ActivityToolReporting.title("Stopped the teleprompter")
             return "Teleprompter stopped."
 
         case "pause":
             guard service.isActive else { return "The teleprompter isn't running." }
+            if !service.isPaused { ActivityToolReporting.title("Paused the teleprompter") }
             service.pause()
             return "Paused."
 
         case "resume":
             guard service.isActive else { return "The teleprompter isn't running." }
+            if service.isPaused { ActivityToolReporting.title("Resumed the teleprompter") }
             service.resume()
             return "Resumed."
 
         case "next":
             guard service.isActive else { return "The teleprompter isn't running." }
+            let before = service.cursor
             service.advance()
+            // Moving past the last line finishes the script.
+            if service.cursor != before || !service.isActive {
+                ActivityToolReporting.title("Moved the teleprompter on")
+            }
             return "Next line."
 
         case "back":
             guard service.isActive else { return "The teleprompter isn't running." }
+            if service.cursor > 0 { ActivityToolReporting.title("Moved the teleprompter back") }
             service.back()
             return "Back one line."
 
         case "restart":
             guard service.isActive else { return "The teleprompter isn't running." }
+            if service.cursor > 0 { ActivityToolReporting.title("Took the teleprompter back to the top") }
             service.restart()
             return "Back to the top."
 
         case "faster":
             guard service.isActive else { return "The teleprompter isn't running." }
-            service.nudgeSpeed(faster: true)
+            nudgeSpeed(faster: true)
             return "Faster."
 
         case "slower":
             guard service.isActive else { return "The teleprompter isn't running." }
-            service.nudgeSpeed(faster: false)
+            nudgeSpeed(faster: false)
             return "Slower."
 
         case "list":
+            ActivityToolReporting.noRow()
             let scripts = service.store.scripts
             guard !scripts.isEmpty else { return "No saved scripts yet. Save one with action=save." }
             let names = scripts.prefix(20).map { "• \($0.title)" }.joined(separator: "\n")
             return "Saved scripts:\n\(names)"
 
         case "scan":
+            ActivityToolReporting.title("Didn't scan a page for the teleprompter")
             return await service.scanPage()
 
         case "save":
+            ActivityToolReporting.title("Didn't save a teleprompter script")
             if let text, !text.isEmpty {
                 let saved = service.store.add(title: title ?? "", text: text)
+                ActivityToolReporting.title("Saved a teleprompter script")
                 return "Saved teleprompter script \"\(saved.title)\"."
             }
             if let saved = service.saveScannedScript(title: title) {
+                ActivityToolReporting.title("Saved a teleprompter script")
                 return "Saved scanned teleprompter script \"\(saved.title)\"."
             }
             return "Provide the script text to save, or scan a page first."
 
         default:
             return "Unknown action. Use start, stop, pause, resume, next, back, restart, faster, slower, list, save, or scan."
+        }
+    }
+
+    /// The speed stops at its slowest and fastest, so the trail says it changed only when it did.
+    private func nudgeSpeed(faster: Bool) {
+        let before = service.pacing
+        service.nudgeSpeed(faster: faster)
+        if service.pacing.wpm != before.wpm || service.pacing.responsiveness != before.responsiveness {
+            ActivityToolReporting.title(faster ? "Sped up the teleprompter" : "Slowed down the teleprompter")
         }
     }
 

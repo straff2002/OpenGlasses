@@ -112,6 +112,7 @@ extension AppState: LiveSessionActivationOwner {
             cameraGranted: AVCaptureDevice.authorizationStatus(for: .video) == .authorized,
             glassesReady: glassesReady,
             silentMode: Config.silentMode,
+            asleep: assistantAsleep,
             sessionAlreadyActive: isSessionActive(mode),
             stoppedByUserThisForeground: liveActivator.stoppedByUserThisForeground)
     }
@@ -120,6 +121,7 @@ extension AppState: LiveSessionActivationOwner {
     /// Announces the reason when it does not.
     @discardableResult
     func activateBlindAssistant(source: LiveActivationSource) async -> LiveSessionActivator.Outcome {
+        if source.isExplicit { wakeAssistant(PrivacyToken("liveSession")) }
         let mode = blindAssistantTargetMode
         let awaitRegistration = (source == .launch)
         return await liveActivator.activate(.init(mode: mode, source: source) { [weak self] in
@@ -147,7 +149,14 @@ extension AppState: LiveSessionActivationOwner {
     func requestLiveSession(_ mode: AppMode,
                             source: LiveActivationSource,
                             restartIfActive: Bool = false) async -> LiveSessionActivator.Outcome {
-        await liveActivator.activate(.init(mode: mode, source: source,
+        // Plan ON: a start the wearer asked for wakes the assistant; one the app begins by itself
+        // (a session resumed when the signal returns) leaves it asleep.
+        if source.isExplicit {
+            wakeAssistant(PrivacyToken("liveSession"))
+        } else if assistantAsleep {
+            return .skipped(.asleep)
+        }
+        return await liveActivator.activate(.init(mode: mode, source: source,
                                            restartIfActive: restartIfActive))
     }
 

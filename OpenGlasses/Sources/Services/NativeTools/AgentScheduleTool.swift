@@ -73,6 +73,7 @@ struct AgentScheduleTool: NativeTool {
 
     @MainActor
     private func executeOnMainActor(args: [String: Any]) -> String {
+        ActivityToolReporting.title("Didn't change a scheduled task")
         guard let action = args["action"] as? String else {
             return "Specify an action: list, create, enable, disable, delete"
         }
@@ -81,6 +82,7 @@ struct AgentScheduleTool: NativeTool {
 
         switch action {
         case "list":
+            ActivityToolReporting.noRow()
             if tasks.isEmpty {
                 return "No scheduled tasks. Create one with action 'create'."
             }
@@ -105,6 +107,7 @@ struct AgentScheduleTool: NativeTool {
                 updated[idx].enabled = true
                 let saved = updated
                 AgentScheduler.saveTasks(saved)
+                if !tasks[idx].enabled { ActivityToolReporting.title("Turned on a scheduled task") }
                 return "Enabled task '\(tasks[idx].name)'."
             }
             return "Task '\(taskId)' not found."
@@ -118,6 +121,7 @@ struct AgentScheduleTool: NativeTool {
                 updated[idx].enabled = false
                 let saved = updated
                 AgentScheduler.saveTasks(saved)
+                if tasks[idx].enabled { ActivityToolReporting.title("Turned off a scheduled task") }
                 return "Disabled task '\(tasks[idx].name)'."
             }
             return "Task '\(taskId)' not found."
@@ -132,6 +136,7 @@ struct AgentScheduleTool: NativeTool {
                 updated.remove(at: idx)
                 let saved = updated
                 AgentScheduler.saveTasks(saved)
+                ActivityToolReporting.title("Deleted a scheduled task")
                 return "Deleted task '\(name)'."
             }
             return "Task '\(taskId)' not found."
@@ -185,6 +190,7 @@ struct AgentScheduleTool: NativeTool {
 
         let updatedTasks = tasks + [newTask]
         AgentScheduler.saveTasks(updatedTasks)
+        ActivityToolReporting.title("Scheduled a task for you")
 
         let cadence = interval == 0 ? "once daily" : "every \(interval) min"
         var details = "Created task '\(taskName)' (ID: \(id), \(cadence)"

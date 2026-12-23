@@ -27,6 +27,7 @@ struct MemoryRewindTool: NativeTool {
     }
 
     func execute(args: [String: Any]) async throws -> String {
+        ActivityToolReporting.title("Didn't change memory rewind")
         guard let service = rewindService else {
             return "Memory rewind service not available."
         }
@@ -35,6 +36,8 @@ struct MemoryRewindTool: NativeTool {
 
         switch action {
         case "start":
+            ActivityToolReporting.title("Didn't start memory rewind")
+            let wasActive = service.isActive
             let refusal = await MainActor.run { service.start() }
             switch refusal {
             case .medicalCompliance?:
@@ -42,14 +45,17 @@ struct MemoryRewindTool: NativeTool {
             case .privateConversation?:
                 return "This conversation is private, so memory rewind did not start: nothing is buffered or remembered."
             case nil:
+                if !wasActive { ActivityToolReporting.title("Started memory rewind") }
                 return "Memory rewind enabled. I'm now buffering ambient audio. Ask me 'what did they just say?' anytime to rewind."
             }
 
         case "stop":
+            ActivityToolReporting.title(service.isActive ? "Stopped memory rewind" : "Didn't stop memory rewind")
             await MainActor.run { service.stop() }
             return "Memory rewind disabled. Audio buffer cleared."
 
         case "status":
+            ActivityToolReporting.noRow()
             let active = await MainActor.run { service.isActive }
             let duration = await MainActor.run { service.bufferDurationMinutes }
             if active {
@@ -59,6 +65,7 @@ struct MemoryRewindTool: NativeTool {
             }
 
         case "rewind":
+            ActivityToolReporting.noRow()
             let active = await MainActor.run { service.isActive }
             guard active else {
                 return "Memory rewind is not active. Say 'start memory rewind' to enable it first."

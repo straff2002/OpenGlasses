@@ -23,7 +23,7 @@ enum ModelRoleWriter {
         case .model(let id):
             guard Config.savedModels.contains(where: { $0.id == id }) else { return missingModel }
             if role == .assistant {
-                Config.setActiveModelId(id)
+                Config.chooseAssistantModel(id)
                 CloudSharingReview.shared.run(pickedModelId: id)
                 return .assistantChanged
             }

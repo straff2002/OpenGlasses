@@ -60,7 +60,7 @@ enum SettingsScreenID: String, CaseIterable, Sendable {
     // AI & Personality
     case realtimeModels, personas, systemPrompt, smartRouting, visionImages, agenticFeatures
     // Voice & Triggers
-    case buttonsAndGestures
+    case buttonsAndGestures, sounds
     // Everyday
     case memory, goals, activity, myDayContents, preparedCards, myDayDelivery, scheduledTasks
     case navigation, parking, music, homeAssistant, translation, health
@@ -392,6 +392,9 @@ enum SettingsIndex {
             setting("listen-for-wake-phrase", String(localized: "Listen for Wake Phrase"),
                     String(localized: "wake word, hey, listening, hands-free", comment: "Settings search keywords, comma-separated"),
                     in: .voice),
+            setting("go-to-sleep", String(localized: "Go to Sleep"),
+                    String(localized: "sleep, asleep, wake up, quiet, at home, stop listening", comment: "Settings search keywords, comma-separated"),
+                    in: .voice),
             setting("wake-phrase", String(localized: "Wake Phrase"),
                     String(localized: "wake word, Hey Avenkin, Hey Claude, custom phrase", comment: "Settings search keywords, comma-separated"),
                     in: .voice),
@@ -403,9 +406,12 @@ enum SettingsIndex {
             setting("quiet-after-actions", String(localized: "Quiet After Actions"),
                     String(localized: "tone, done", comment: "Settings search keywords, comma-separated"),
                     in: .voice, gate: [.notSimpleMode]),
+            screen("sounds", String(localized: "Sounds"),
+                   String(localized: "sound, tone, chime, ding, beep, listening sound, wake sound, answer sound, my own sound, record a sound", comment: "Settings search keywords, comma-separated"),
+                   in: .voice, opens: .screen(.sounds)),
             setting("thinking-sound", String(localized: "Thinking Sound"),
                     String(localized: "thinking, processing, working, sound, tone, buzz", comment: "Settings search keywords, comma-separated"),
-                    in: .voice),
+                    in: .voice, on: .screen(.sounds)),
             setting("connecting-cue", String(localized: "Say \"Connecting to Avenkin AI\" at Voice Startup"),
                     String(localized: "startup, announcement", comment: "Settings search keywords, comma-separated"),
                     in: .voice, gate: [.managed(.key(.aiConnectionCueEnabled))]),

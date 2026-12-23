@@ -451,7 +451,7 @@ final class VanStockTrailTests: XCTestCase {
     /// A tool that reports nothing is titled by its action, as before.
     func testOtherToolsKeepTheirTitles() {
         let done = ToolExecutionOutcome.completed("Done.")
-        XCTAssertEqual(entry(done, tool: "calendar", action: "create")?.title, "Added an event to your calendar")
+        XCTAssertEqual(entry(done, tool: "calendar", action: "create")?.title, "Tried to add an event to your calendar")
         XCTAssertEqual(entry(done, tool: "field_session")?.title, "Tried to update your job session")
         XCTAssertEqual(entry(done, tool: "rule_chain", action: "start")?.title, "Tried to start a rule chain")
         XCTAssertEqual(entry(done, report: .unlisted), nil)

@@ -41,13 +41,16 @@ final class AppleRemindersTool: NativeTool, @unchecked Sendable {
     }
 
     func execute(args: [String: Any]) async throws -> String {
+        ActivityToolReporting.title("Didn't change your reminders")
         guard try await eventStore.requestRemindersAccess() else {
             return "Reminders access denied. Please enable it in iPhone Settings > Privacy & Security > Reminders."
         }
 
         switch (args["action"] as? String ?? "create").lowercased() {
         case "create", "add", "set": return try createReminder(args: args)
-        case "list", "show": return await listReminders(offset: args["offset"] as? Int ?? 0)
+        case "list", "show":
+            ActivityToolReporting.noRow()
+            return await listReminders(offset: args["offset"] as? Int ?? 0)
         case "complete", "done", "finish": return await completeReminder(args: args)
         default: return "Unknown action. Use: create, list, or complete."
         }
@@ -58,6 +61,7 @@ final class AppleRemindersTool: NativeTool, @unchecked Sendable {
     }
 
     private func createReminder(args: [String: Any]) throws -> String {
+        ActivityToolReporting.title("Didn't set a reminder")
         guard let title = (args["title"] as? String)?.trimmingCharacters(in: .whitespacesAndNewlines),
               !title.isEmpty else {
             return "No reminder text provided."
@@ -83,6 +87,7 @@ final class AppleRemindersTool: NativeTool, @unchecked Sendable {
         }
 
         try eventStore.saveReminder(title: title, dueDate: due, hasTime: due != nil)
+        ActivityToolReporting.title("Set a reminder for you")
         // Plan LA: adding is the reviewed action; completing and listing report nothing.
         ActionCompletionReport.record(Self.addedCompletion(title: title))
         var response = "Reminder set: '\(title)'"
@@ -103,6 +108,7 @@ final class AppleRemindersTool: NativeTool, @unchecked Sendable {
     }
 
     private func completeReminder(args: [String: Any]) async -> String {
+        ActivityToolReporting.title("Didn't complete a reminder")
         if let id = (args["id"] as? String)?.trimmingCharacters(in: .whitespacesAndNewlines), !id.isEmpty {
             return await completeExact(id: id)
         }
@@ -125,6 +131,7 @@ final class AppleRemindersTool: NativeTool, @unchecked Sendable {
             guard let title = try await eventStore.completeReminder(id: id) else {
                 return "That reminder is no longer available."
             }
+            ActivityToolReporting.title("Completed a reminder")
             return "Marked '\(title)' as complete."
         } catch {
             return "Couldn't complete reminder: \(error.localizedDescription)"

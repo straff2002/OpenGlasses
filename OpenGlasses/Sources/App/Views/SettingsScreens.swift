@@ -30,9 +30,6 @@ struct VoiceTriggersSettingsScreen: View {
     // Plan LA — the done tone after an action. Hidden in Simple Mode, which always speaks.
     @AppStorage("quietAfterActionsEnabled") private var quietAfterActions = false
     @AppStorage("simpleModeEnabled") private var simpleModeEnabled = false
-    // The thinking pad's switch, seeded from Config and written straight back. Shown in Simple
-    // Mode too: it is the one way to silence the pad.
-    @State private var thinkingSoundEnabled = Config.thinkingSoundEnabled
 
     private let wakePhrasePresets = Config.wakePhrasePresets
 
@@ -55,6 +52,36 @@ struct VoiceTriggersSettingsScreen: View {
             Config.setAlternativeWakePhrases(Config.defaultAlternativesForPhrase(phrase))
         }
         wakePhrase = phrase.lowercased()
+    }
+
+    /// Plan ON: what "go to sleep" does, and a button for each way. The words shown are the ones the
+    /// speech recogniser's language listens for.
+    @ViewBuilder
+    private var sleepControls: some View {
+        let phrases = AssistantSleepPhrases.set(forLanguage: SpeechLocaleResolver.current.identifier)
+        Group {
+            if let sleep = phrases?.sleep.first, let wake = phrases?.wake.first {
+                Text("Say “\(sleep)” and the assistant ignores its wake phrase until you say the wake phrase and then “\(wake)”, or tap the mic. The microphone stays on while it's asleep. To close the microphone, turn off Listen for Wake Phrase.")
+            } else {
+                Text("Go to Sleep ends the conversation. Your wake phrase or a tap on the mic wakes the assistant. The microphone stays on while it's asleep. To close the microphone, turn off Listen for Wake Phrase.")
+            }
+        }
+        .font(.footnote)
+        .foregroundStyle(.secondary)
+
+        if appState.assistantAsleep {
+            Button {
+                appState.wakeAssistant(PrivacyToken("settings"))
+            } label: {
+                Label("Wake Up", systemImage: "sun.max")
+            }
+        } else {
+            Button {
+                Task { await appState.putAssistantToSleep(.settings) }
+            } label: {
+                Label("Go to Sleep", systemImage: "moon.zzz")
+            }
+        }
     }
 
     var body: some View {
@@ -107,6 +134,8 @@ struct VoiceTriggersSettingsScreen: View {
                         .font(.footnote)
                         .foregroundStyle(OGTheme.warnLabel)
                 }
+
+                if appState.assistantCanSleep { sleepControls }
 
                 Picker("Wake Phrase", selection: Binding(
                     get: { wakePhrase.isEmpty ? Config.defaultWakePhrase : wakePhrase },
@@ -183,17 +212,12 @@ struct VoiceTriggersSettingsScreen: View {
                     )
                 }
 
-                InfoToggle(
-                    title: "Thinking Sound",
-                    isOn: Binding(
-                        get: { thinkingSoundEnabled },
-                        set: { newValue in
-                            thinkingSoundEnabled = newValue
-                            Config.thinkingSoundEnabled = newValue
-                        }
-                    ),
-                    info: "A soft sound that repeats while the assistant works on your request. Over call-quality Bluetooth audio it plays higher, so the link can carry it. Turn it off for silence; with VoiceOver on, you hear \"Thinking\" instead."
-                )
+                // Plan OO: a sound for each moment of a conversation, and the Thinking Sound switch.
+                NavigationLink {
+                    SoundsSettingsView(appState: appState)
+                } label: {
+                    Label("Sounds", systemImage: "speaker.wave.2")
+                }
 
                 // Plan HP P2 item 10. An organisation may pin it on (drawn read-only, with its
                 // name), never off.

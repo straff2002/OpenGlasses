@@ -55,6 +55,7 @@ final class ReadingAccessibilityTool: NativeTool {
     }
 
     func execute(args: [String: Any]) async throws -> String {
+        ActivityToolReporting.title("Didn't read anything with the camera")
         guard Config.accessibilityModeEnabled else {
             return "Reading Accessibility is disabled. Enable it in Settings → Accessibility."
         }
@@ -68,6 +69,8 @@ final class ReadingAccessibilityTool: NativeTool {
 
         // 'define' can work from a spoken term without capturing anything.
         if mode == .define, let term = (args["term"] as? String)?.trimmingCharacters(in: .whitespacesAndNewlines), !term.isEmpty {
+            // A word to explain, with no picture taken.
+            ActivityToolReporting.noRow()
             return "\(directive)\n\nTERM:\n\(term)"
         }
 
@@ -88,6 +91,7 @@ final class ReadingAccessibilityTool: NativeTool {
         // Plan NA §2: what the phone actually read, for the reply check's number check. Memory
         // only, for this turn.
         ReadingEvidenceBoard.shared.publish(text, source: .readingTool)
+        ActivityToolReporting.title("Read what's in front of you")
 
         if mode == .ask {
             let question = (args["question"] as? String)?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""

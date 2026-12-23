@@ -30,8 +30,8 @@ enum LiveVoiceEndPolicy {
     static let declaration: [String: Any] = [
         "name": toolName,
         "description": """
-            End this voice session because the user is saying goodbye to you. Never call it for a \
-            goodbye said to someone else, or for a question about a word.
+            End this voice session because the user is saying goodbye to you, or telling you to go \
+            to sleep. Never call it for a goodbye said to someone else, or for a question about a word.
             """,
         "parameters": [
             "type": "object",
@@ -57,6 +57,18 @@ enum LiveVoiceEndPolicy {
         guard modelReplied, !jobActive, !interpreting else { return false }
         guard PhraseMatcher.tokenize(transcript).count <= maxBackstopWords else { return false }
         return parser.isGoodbye(transcript)
+    }
+
+    /// Whether a finished turn told the assistant to go to sleep (Plan ON). The wearer's words
+    /// decide, never the tool: it says the session is over, not that nobody may start another.
+    ///
+    /// The same three conditions as a goodbye, except that a session already ending answers the
+    /// first two: the model heard itself spoken to.
+    static func asksForSleep(transcript: String, modelReplied: Bool, sessionEnding: Bool,
+                             jobActive: Bool, interpreting: Bool,
+                             parser: VoiceCommandParser) -> Bool {
+        guard !interpreting, sessionEnding || (modelReplied && !jobActive) else { return false }
+        return parser.isSleep(transcript)
     }
 }
 
@@ -123,7 +135,7 @@ enum LiveAddressingInstruction {
             sections.append("""
             ENDING THE SESSION:
             When the user is saying goodbye to you, in any language ("bye", "I've got to go", \
-            "talk to you later"), say one short goodbye and call \(LiveVoiceEndPolicy.toolName).
+            "talk to you later") or telling you to go to sleep, say one short goodbye and call \(LiveVoiceEndPolicy.toolName).
             """)
         }
         return sections.joined(separator: "\n\n")

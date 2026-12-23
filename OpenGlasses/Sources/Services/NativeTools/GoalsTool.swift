@@ -96,6 +96,7 @@ final class GoalsTool: NativeTool {
     // MARK: - Execute
 
     func execute(args: [String: Any]) async throws -> String {
+        ActivityToolReporting.title("Didn't change a goal")
         let action = (args["action"] as? String ?? "list").trimmingCharacters(in: .whitespaces).lowercased()
         let now = clock()
         let calendar = calendar()
@@ -110,6 +111,7 @@ final class GoalsTool: NativeTool {
 
         switch action {
         case "list":
+            ActivityToolReporting.noRow()
             return list(store.goals, phraser: phraser)
 
         case "status":
@@ -128,6 +130,7 @@ final class GoalsTool: NativeTool {
             let cadence = Self.cadence(args["check_in"] as? String)
             switch drafter.accept(checkIn: cadence, persona: persona(), store: store, now: now) {
             case .stored(let goal):
+                ActivityToolReporting.title("Added a goal for you")
                 return Self.savedLine(goal, now: now, calendar: calendar)
             case .nothingPending:
                 return "There's no goal waiting for a yes. Tell me the goal and I'll suggest steps."
@@ -286,6 +289,7 @@ final class GoalsTool: NativeTool {
             changed.steps[index].state = state
             changed.steps[index].doneAt = state == .done ? now : nil
         }) else { return "That goal can't be changed right now." }
+        ActivityToolReporting.title(state == .done ? "Marked a goal step done" : "Skipped a goal step")
         let done = state == .done ? "Marked done: \(step.title)." : "Skipped: \(step.title)."
         if updated.state == .active, GoalAdvancePolicy.nextStep(in: updated) == nil {
             return done + " That was the last step. Want me to mark the goal done?"
@@ -306,6 +310,7 @@ final class GoalsTool: NativeTool {
             guard let updated = store.update(goal.id, { $0.state = state }) else {
                 return "That goal can't be changed right now."
             }
+            ActivityToolReporting.title(Self.changedTitle(state))
             return said(updated)
         }
     }
@@ -401,6 +406,7 @@ final class GoalsTool: NativeTool {
         guard store.update(goal.id, { $0 = working }) != nil else {
             return "That goal can't be changed right now."
         }
+        ActivityToolReporting.title("Changed a goal")
         return "Done: I " + SpokenPhrasing.joined(changes) + ". " + phraser.progress(of: working)
     }
 
@@ -428,6 +434,16 @@ final class GoalsTool: NativeTool {
         case "weekly": return .weekly
         case "before_due": return .beforeDue(days: CheckInCadence.defaultBeforeDueDays)
         default: return nil
+        }
+    }
+
+    /// The trail's words for a goal that changed to `state`.
+    private static func changedTitle(_ state: GoalState) -> StaticString {
+        switch state {
+        case .active: return "Picked a goal back up"
+        case .paused: return "Paused a goal"
+        case .done: return "Marked a goal done"
+        case .abandoned: return "Set a goal aside"
         }
     }
 

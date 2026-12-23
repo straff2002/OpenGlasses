@@ -24,6 +24,7 @@ struct TimerTool: NativeTool {
     var utterance: () -> String? = RelativeTimeGuard.utteranceForCurrentCall
 
     func execute(args: [String: Any]) async throws -> String {
+        ActivityToolReporting.title("Didn't start a timer")
         // "Set a timer for 15 minutes" in the wearer's own words beats the model's conversion
         // (see `RelativeTimeGuard`).
         let resolution = TimerDurationResolution.resolve(modelArgument: args["seconds"],
@@ -52,6 +53,7 @@ struct TimerTool: NativeTool {
         }
 
         let requestId = try await Self.scheduleNotification(seconds: seconds, label: label)
+        ActivityToolReporting.title("Started a timer for you")
         // Plan LC §6: the lens's timer card hears it finish while the app runs.
         let fireAt = Date().addingTimeInterval(TimeInterval(seconds))
         await MainActor.run {

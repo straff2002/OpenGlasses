@@ -26,6 +26,7 @@ final class LiveCoachTool: NativeTool {
     ]
 
     func execute(args: [String: Any]) async throws -> String {
+        ActivityToolReporting.title("Didn't change live coaching")
         let action = (args["action"] as? String)?.lowercased() ?? "status"
         let service = LiveCoachService.shared
 
@@ -49,11 +50,14 @@ final class LiveCoachTool: NativeTool {
             let started = service.start(domain: domain, customPrompt: customPrompt,
                                         intervalSeconds: interval, maxWords: maxWords, maxDurationMinutes: maxDuration)
             guard started else { return "Could not start Live Coach." }
+            ActivityToolReporting.title("Started live coaching")
             return "Live Coach started for \(domain.rawValue.replacingOccurrences(of: "_", with: " ")). I'll give you brief feedback every \(Int(interval))s. Say 'stop coaching' to end."
         case "stop":
+            if service.isActive { ActivityToolReporting.title("Stopped live coaching") }
             service.stop()
             return "Live Coach stopped."
         case "status":
+            ActivityToolReporting.noRow()
             return service.statusSummary()
         default:
             return "Unknown action '\(action)'. Use 'start', 'stop', or 'status'."

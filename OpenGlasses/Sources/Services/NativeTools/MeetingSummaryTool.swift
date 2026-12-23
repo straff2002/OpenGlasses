@@ -31,7 +31,17 @@ struct MeetingSummaryTool: NativeTool {
     }
 
     func execute(args: [String: Any]) async throws -> String {
-        await summarize(args: args).text
+        ActivityToolReporting.title("Didn't save a meeting summary")
+        let output = await summarize(args: args)
+        if output.facts != nil {
+            // Without 'save' it is only told to the wearer.
+            if args["save"] as? Bool ?? true {
+                ActivityToolReporting.title("Saved a meeting summary as a note")
+            } else {
+                ActivityToolReporting.noRow()
+            }
+        }
+        return output.text
     }
 
     /// The summary as the tool says it, and — when there was a conversation to summarise — the

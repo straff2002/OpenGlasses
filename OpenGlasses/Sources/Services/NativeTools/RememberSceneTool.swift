@@ -60,6 +60,7 @@ final class RememberSceneTool: NativeTool {
     }
 
     func execute(args: [String: Any]) async throws -> String {
+        ActivityToolReporting.title("Didn't remember a scene")
         try Task.checkCancellation()
         guard memoryEnabled() else {
             return "Saved memory is turned off. Turn it on in Settings before remembering a scene."
@@ -108,6 +109,7 @@ final class RememberSceneTool: NativeTool {
               store.entry(id: "\(namespace):\(key)")?.value == value else {
             return "I couldn't save this scene to memory. It hasn't been remembered."
         }
+        ActivityToolReporting.title("Remembered a scene for you")
         if summary.isEmpty {
             return "Remembered the readable text from this scene. A visual description wasn't available. You can ask about it later or find it in Memory."
         }

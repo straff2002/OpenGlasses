@@ -53,12 +53,14 @@ struct AgentDocumentTool: NativeTool {
     weak var agentDocs: AgentDocumentStore?
 
     func execute(args: [String: Any]) async throws -> String {
+        ActivityToolReporting.title("Didn't change my instructions")
         guard let action = args["action"] as? String else {
             return "Specify an action: read, append, replace_section, list_personas"
         }
 
         // List available personas
         if action == "list_personas" {
+            ActivityToolReporting.noRow()
             let personas = await MainActor.run { Config.enabledPersonas }
             if personas.isEmpty {
                 return "No personas configured. You can only edit the main agent's documents."
@@ -89,6 +91,7 @@ struct AgentDocumentTool: NativeTool {
 
         switch action {
         case "read":
+            ActivityToolReporting.noRow()
             let content = await MainActor.run { store.content(for: docType) }
             return "## \(docType.filename)\n\n\(content)"
 
@@ -98,7 +101,9 @@ struct AgentDocumentTool: NativeTool {
             }
             await MainActor.run {
                 let current = store.content(for: docType)
-                store.save(docType, content: current + "\n\n" + content)
+                if store.save(docType, content: current + "\n\n" + content) {
+                    ActivityToolReporting.title("Updated my instructions")
+                }
             }
             return "Appended to \(docType.filename)."
 
@@ -114,7 +119,9 @@ struct AgentDocumentTool: NativeTool {
                 guard let updated = replaceSection(in: current, header: header, newContent: newContent) else {
                     return "Section '\(header)' not found in \(docType.filename)."
                 }
-                store.save(docType, content: updated)
+                if store.save(docType, content: updated) {
+                    ActivityToolReporting.title("Updated my instructions")
+                }
                 return "Replaced section '\(header)' in \(docType.filename)."
             }
             return result
@@ -139,6 +146,7 @@ struct AgentDocumentTool: NativeTool {
 
         switch action {
         case "read":
+            ActivityToolReporting.noRow()
             let soul = personas[idx].soulOverride ?? "(using default soul — no custom override)"
             return "## \(personas[idx].displayName) soul.md\n\n\(soul)"
 
@@ -149,6 +157,7 @@ struct AgentDocumentTool: NativeTool {
             updated[idx].soulOverride = current + "\n\n" + content
             let saved = updated
             await MainActor.run { Config.setSavedPersonas(saved) }
+            ActivityToolReporting.title("Updated my instructions")
             return "Appended to \(personas[idx].displayName)'s soul."
 
         case "replace_section":
@@ -166,6 +175,7 @@ struct AgentDocumentTool: NativeTool {
             updated[idx].soulOverride = replaced
             let saved = updated
             await MainActor.run { Config.setSavedPersonas(saved) }
+            ActivityToolReporting.title("Updated my instructions")
             return "Replaced '\(header)' in \(personas[idx].displayName)'s soul."
 
         default:

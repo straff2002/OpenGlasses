@@ -99,8 +99,10 @@ class WatchConnectivityManager: NSObject, ObservableObject {
         stateObservers.removeAll()
         // Plan LU P1b: and when a private conversation starts or ends, so the wrist's badge and
         // its idle summary follow the phone however it was started or ended.
-        Publishers.Merge3(appState.$isListening.removeDuplicates().dropFirst(),
+        // Plan ON: and when the assistant goes to sleep or wakes.
+        Publishers.Merge4(appState.$isListening.removeDuplicates().dropFirst(),
                           appState.$isConnected.removeDuplicates().dropFirst(),
+                          appState.$assistantAsleep.removeDuplicates().dropFirst(),
                           appState.privateConversation.$state.map(\.isActive).removeDuplicates().dropFirst())
             .receive(on: DispatchQueue.main)
             .sink { [weak self] _ in self?.sendStatusUpdate() }
@@ -340,6 +342,8 @@ class WatchConnectivityManager: NSObject, ObservableObject {
         if appState.isListening { return "listening" }
         if appState.isProcessing { return "processing" }
         if appState.speechService.isSpeaking { return "speaking" }
+        // Plan ON. A watch app from before it shows this as it shows "idle".
+        if appState.assistantAsleep { return "asleep" }
         return "idle"
     }
 }

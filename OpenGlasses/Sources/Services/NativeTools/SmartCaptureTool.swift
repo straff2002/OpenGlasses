@@ -29,6 +29,7 @@ final class SmartCaptureTool: NativeTool {
     }
 
     func execute(args: [String: Any]) async throws -> String {
+        ActivityToolReporting.title("Didn't capture any details with the camera")
         guard let mode = (args["mode"] as? String)?.lowercased() else {
             return "Specify a mode: 'contact', 'receipt', or 'event'."
         }
@@ -70,6 +71,7 @@ final class SmartCaptureTool: NativeTool {
         if lines.isEmpty {
             return "\(title): I couldn't extract clear details. Read them to me or try a clearer shot."
         }
+        ActivityToolReporting.title("Captured what you're looking at")
         return "\(title) detected:\n" + lines.joined(separator: "\n") + "\n\n[\(action)]"
     }
 }

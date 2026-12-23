@@ -40,6 +40,7 @@ struct PomodoroTool: NativeTool {
     }
 
     func execute(args: [String: Any]) async throws -> String {
+        ActivityToolReporting.title("Didn't change your focus session")
         let action = (args["action"] as? String ?? "start").lowercased()
 
         switch action {
@@ -48,6 +49,7 @@ struct PomodoroTool: NativeTool {
         case "start_break", "break":
             return await startSession(args: args, isBreak: true)
         case "status", "check":
+            ActivityToolReporting.noRow()
             return checkStatus()
         case "stop", "cancel", "end":
             return stopSession()
@@ -82,6 +84,7 @@ struct PomodoroTool: NativeTool {
             sessionsCompleted: sessionsCompleted
         )
         saveState(state)
+        ActivityToolReporting.title(isBreak ? "Started a break" : "Started a focus session")
 
         // Schedule notification
         let center = UNUserNotificationCenter.current()
@@ -165,6 +168,7 @@ struct PomodoroTool: NativeTool {
         // Remove notification
         UNUserNotificationCenter.current().removePendingNotificationRequests(withIdentifiers: ["pomodoro-timer"])
         clearState()
+        ActivityToolReporting.title(state.isBreak ? "Ended your break" : "Ended your focus session")
         ActionCompletionReport.record(.done(summary: state.isBreak ? "Break stopped" : "Focus session stopped"))
 
         return "Stopped \(kind) after \(elapsed / 60) minutes. Total sessions completed: \(state.sessionsCompleted)."

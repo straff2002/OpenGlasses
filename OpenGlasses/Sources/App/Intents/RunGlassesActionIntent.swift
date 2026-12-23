@@ -195,6 +195,7 @@ enum BuiltinActionRunner {
 
         case "listening_on":
             UserDefaults.standard.set(true, forKey: "listeningEnabled")
+            appState.wakeAssistant(PrivacyToken("listeningOn"))
             appState.setListeningEnabled(true)
             return String(localized: "Listening enabled.")
 
@@ -202,6 +203,18 @@ enum BuiltinActionRunner {
             UserDefaults.standard.set(false, forKey: "listeningEnabled")
             appState.setListeningEnabled(false)
             return String(localized: "Listening disabled.")
+
+        case "assistant_sleep":
+            guard appState.assistantCanSleep else {
+                return String(localized: "The assistant isn't listening for its wake phrase, so there's nothing to put to sleep.")
+            }
+            await appState.putAssistantToSleep(.siri)
+            return String(localized: "Asleep. Tap the mic to wake it.")
+
+        case "assistant_wake":
+            guard appState.assistantAsleep else { return String(localized: "The assistant is already awake.") }
+            appState.wakeAssistant(PrivacyToken("siri"))
+            return String(localized: "Awake.")
 
         case "gemini_live_toggle":
             // Plan FF P1/PR3 — through the one activation owner, like every other entry point.

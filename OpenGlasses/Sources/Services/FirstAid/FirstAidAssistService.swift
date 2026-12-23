@@ -45,24 +45,30 @@ final class FirstAidAssistService: ObservableObject {
     }
 
     /// Advance to the next step (voice "next" / band button). Starts the CPR metronome when the step
-    /// calls for compressions.
-    func next() {
-        guard var current = runner else { return }
+    /// calls for compressions. False when there was no step to move to.
+    @discardableResult
+    func next() -> Bool {
+        guard var current = runner else { return false }
         guard let step = current.advance() else {
             announce(text: String(localized: "Keep going until help arrives or they start breathing normally."))
-            return
+            return false
         }
         runner = current
         if step.startsCPR { startMetronome() } else { stopMetronome() }
         announce(step)
+        return true
     }
 
-    func back() {
-        guard var current = runner else { return }
+    /// False when it was already on the first step.
+    @discardableResult
+    func back() -> Bool {
+        guard var current = runner else { return false }
+        let before = current.index
         let step = current.back()
         runner = current
         if !step.startsCPR { stopMetronome() }
         announce(step)
+        return current.index != before
     }
 
     func stop() {
@@ -86,6 +92,7 @@ final class FirstAidAssistService: ObservableObject {
                 announce(text: String(localized: "No defibrillator found nearby."))
                 return "No AED found within range."
             }
+            ActivityToolReporting.title("Found a defibrillator near you")
             let metres = Int(AEDFinder.distanceMeters(fromLat: coordinate.latitude, lon: coordinate.longitude,
                                                        toLat: aed.latitude, lon: aed.longitude))
             let place = aed.name ?? "a defibrillator"
