@@ -65,7 +65,7 @@
 <main>
 
 <h1>Avenkin Privacy Policy</h1>
-<p class="meta">Effective 2 December 2026</p>
+<p class="meta">Effective 24 December 2026</p>
 
 <div class="summary">
 <p><strong>The short version</strong></p>
@@ -215,7 +215,17 @@
 <tr>
   <td>Meta (glasses connection)</td>
   <td>What the Meta Wearables SDK needs to pair with your glasses and check that the app is allowed to talk to them. The SDK's own analytics and crash reporting are switched off in the app, and the app also blocks those uploads if the SDK tries to send them anyway.</td>
-  <td>When you pair and connect your glasses.</td>
+  <td>When you pair and connect Meta glasses.</td>
+</tr>
+<tr>
+  <td>Rokid (glasses connection)</td>
+  <td>When you connect Rokid glasses, the app asks the Hi Rokid app on your phone to approve it. Hi Rokid is Rokid's own app. It receives this app's name and identifier and the access asked for: the camera, or media when only the in-lens display is used. After you approve, the app talks to the glasses over Bluetooth. The text it shows in the lens goes to the glasses, and the photos you take come back. Rokid's connection software inside Avenkin was read before it was added, and it contacts no server. What Hi Rokid and the glasses do with what they receive follows Rokid's own terms and privacy policy.</td>
+  <td>When you choose Rokid glasses and connect them through Hi Rokid.</td>
+</tr>
+<tr>
+  <td>HeyCyan glasses (direct Bluetooth)</td>
+  <td>No outside service. The app talks to the glasses itself over Bluetooth and uses none of their maker's software. It sends commands, the date and time and your phone's language. It receives the photos you take, sound from the glasses' microphone when you start it, the battery level and the glasses' version. Avenkin sends nothing to the glasses' maker.</td>
+  <td>When you choose HeyCyan glasses and press Connect.</td>
 </tr>
 <tr>
   <td>Apple</td>
@@ -225,6 +235,8 @@
 </tbody>
 </table>
 </div>
+
+<p><strong>Other Bluetooth glasses</strong> are a headset to your iPhone. iOS connects them, and the app plays sound and hears you through them. It sends them nothing else.</p>
 
 <p><strong>Support reports</strong> are for getting help with a problem. They're separate from job reports. To make one, go to Settings, "Advanced &amp; Support", "Send a Report". You can also start one from "Report this reply" on an AI reply, from the Jobs tab, from the offers the app makes after an AI request fails or after it closes unexpectedly, and from pilot reports if they're on. They all open the same screen. It replaces Report a Problem, Copy Report, Export Diagnostics, Send Last Conversation, Send Today's Activity and Send a Day's Activity in earlier versions. Nothing is made until you open it. It shows what the report includes, who it's addressed to and the whole file. A support report is never sent automatically.</p>
 <p><strong>Technical details</strong> are the smaller kind of report, and what the screen starts with when you open it from Settings. They include:</p>
@@ -361,6 +373,7 @@
   <li><a href="https://huggingface.co/privacy">Hugging Face</a></li>
   <li><a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement">GitHub</a></li>
   <li><a href="https://www.meta.com/legal/privacy-policy/">Meta</a></li>
+  <li><a href="https://global.rokid.com/policies/privacy-policy">Rokid</a> (the Hi Rokid app, when you use Rokid glasses)</li>
   <li><a href="https://www.apple.com/legal/privacy/">Apple</a></li>
   <li><a href="https://www.cloudflare.com/privacypolicy/">Cloudflare</a> (carries connections to our licence service)</li>
 </ul>
