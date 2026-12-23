@@ -272,7 +272,9 @@ struct EvenSessionMachine: Sendable {
     private var setup = Setup.none
     private var command: Command?
     private var page: Page?
-    private var wanted: String?
+    /// What the lens should show, as it will be sent. Whatever is wanted and not yet shown is still
+    /// owed; once this lets go of a text, that text is not coming.
+    private(set) var wanted: String?
     private var heartbeatDue = false
     private var reassembler = EvenReassembler()
     private var lastMagic: UInt8 = 0
@@ -299,7 +301,7 @@ struct EvenSessionMachine: Sendable {
         case .connectRequested(let firstPairing):
             connect(firstPairing: firstPairing, into: &effects)
         case .disconnectRequested:
-            // A page left up closes by itself within the glasses' 15 s.
+            // A page left up is assumed to close by itself once the heartbeat stops.
             end(failure: nil, into: &effects)
         case .show(let text):
             // Nothing is kept for a link the wearer has yet to ask for: it would be stale by then.
@@ -664,8 +666,8 @@ struct EvenSessionMachine: Sendable {
     private mutating func lose(_ side: EvenSide, _ reason: EvenFailure.Reason, into effects: inout [Effect]) {
         failure = EvenFailure(reason: reason, side: side)
         close(side, into: &effects)
-        // Take the page off the lens that is left. Its answer is not waited for: the page would close by
-        // itself in 15 s.
+        // Take the page off the lens that is left. Its answer is not waited for: the page is
+        // assumed to close by itself once the heartbeat stops.
         if page != nil, temple(EvenHubCommands.side).phase == .signedIn,
            let write = makeWrite(EvenHubCommands.shutDownPage(magic: takeMagic()), service: EvenService.evenHub,
                                  flags: EvenHubCommands.flags, sequence: takeSequence(), to: EvenHubCommands.side) {
@@ -752,6 +754,8 @@ struct EvenSessionMachine: Sendable {
         }
         guard next != phase else { return }
         phase = next
+        // A text given while connecting is stale by the time the wearer connects again.
+        if next != .connecting, !next.isConnected { wanted = nil }
         effects.append(.phaseChanged(next))
     }
 

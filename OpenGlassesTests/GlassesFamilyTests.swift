@@ -455,7 +455,7 @@ final class GlassesFamilyStatusTests: XCTestCase {
         XCTAssertTrue(left.contains("left temple") && left.contains("both temples close"))
         XCTAssertTrue(right.contains("right temple") && right.contains("both temples close"))
         let away = try XCTUnwrap(GlassesFamilyStatus.evenRow(even(.disconnected)).detail)
-        XCTAssertTrue(away.contains("only when you press Connect") && away.contains("close the Even app fully"))
+        XCTAssertTrue(away.contains("when you press Connect") && away.contains("close the Even app fully"))
     }
 
     func testTheCardForEvenGlassesReadsOnlyTheirOwnLink() {

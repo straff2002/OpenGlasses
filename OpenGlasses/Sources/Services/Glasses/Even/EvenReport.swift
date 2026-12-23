@@ -34,6 +34,8 @@ struct EvenReportRecord: Equatable, Sendable {
         var signIn: EvenSignInOutcome
         /// What one write may hold, once the service was found.
         var maximumWriteLength: Int?
+        /// How its writes go out, once the service was found.
+        var writeType: EvenWriteType? = nil
     }
 
     var phase: EvenLinkPhase
@@ -45,6 +47,7 @@ struct EvenReportRecord: Equatable, Sendable {
     /// The latest commands after sign-in, oldest first.
     var commands: [EvenCommandRecord]
     var frameLog: [EvenFrameLog.Entry]
+    var bluetooth: EvenBluetoothState? = nil
 }
 
 extension EvenReportRecord {
@@ -76,6 +79,7 @@ enum EvenReport {
         guard let record else { return [] }
         var lines = ["Even G2 glasses"]
         lines.append("Link: \(record.phase.name); connects pressed: \(record.attempts); last connect: \(record.lastConnect.name)")
+        if let bluetooth = record.bluetooth { lines.append("Bluetooth: \(bluetooth.rawValue)") }
         lines.append(line("Left", record.left))
         lines.append(line("Right", record.right))
         lines.append("Page up: " + (record.isPageUp ? "yes" : "no"))
@@ -94,6 +98,7 @@ enum EvenReport {
     private static func line(_ name: String, _ temple: EvenReportRecord.Temple) -> String {
         "\(name) temple: \(temple.phase.rawValue); sign-in: \(temple.signIn.rawValue); write length: "
             + (temple.maximumWriteLength.map { "\($0) bytes" } ?? "not known")
+            + (temple.writeType.map { "; write type: \($0.rawValue)" } ?? "")
     }
 
     // MARK: - Identifiers

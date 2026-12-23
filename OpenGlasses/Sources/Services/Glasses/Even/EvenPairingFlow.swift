@@ -222,7 +222,7 @@ extension EvenPairingFlow {
         String(localized: "Take the glasses out of their case, unfold them and keep them close to the phone. Each temple connects by itself, and both are needed."),
         String(localized: "These glasses have no camera and no speaker. Photos and video use this iPhone's camera, and you talk and listen through the phone or earbuds."),
         String(localized: "If the glasses' own assistant answers when you talk to this app, switch its wake word off in the Even app."),
-        String(localized: "Connecting happens only when you press it, and only while this app is open."),
+        String(localized: "The glasses connect when you press Connect, or once by themselves when the app first has something to show, and only while this app is open."),
     ]
 
     /// A pair in the list: the last four characters of its serial number, never the whole of it.

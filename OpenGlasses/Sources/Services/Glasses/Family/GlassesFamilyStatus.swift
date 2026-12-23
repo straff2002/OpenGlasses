@@ -226,7 +226,7 @@ enum GlassesFamilyStatus {
         }
     }
 
-    static let evenNotConnectedDetail = String(localized: "These glasses connect only when you press Connect, while the app is open. If they don't, close the Even app fully: the glasses talk to one app at a time.")
+    static let evenNotConnectedDetail = String(localized: "These glasses connect when you press Connect, or once by themselves when the app first has something to show. Keep the app open. If they don't, close the Even app fully: the glasses talk to one app at a time.")
 
     // MARK: Voice only
 

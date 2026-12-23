@@ -4,7 +4,7 @@ import XCTest
 @testable import OpenGlasses
 
 /// Plan AH — the deterministic EVEN G2 stack: the CRC (the frame codec is `EvenPacketTests`),
-/// renderer mappings, the backend over a packet-recording mock transport, and the
+/// renderer mappings, the backend over the real session and a pretend pair of glasses, and the
 /// decision-branch voice selection that replaces the Neural Band on EVEN.
 @MainActor
 final class EvenDisplayBackendTests: XCTestCase {
@@ -81,39 +81,96 @@ final class EvenDisplayBackendTests: XCTestCase {
         XCTAssertTrue(lines[1].hasPrefix("three"), "head of the message survives, tail is cut")
     }
 
-    // MARK: - Backend over a mock transport
+    // MARK: - Backend over pretend glasses
 
-    private final class MockTransport: EvenTransporting {
-        var isConnected = false
-        var sent: [[UInt8]] = []
-        var onEvent: (([UInt8]) -> Void)?
-        var onDisconnect: ((Error?) -> Void)?
-        func connect() async throws { isConnected = true }
-        func disconnect() { isConnected = false }
-        func sendRenderPacket(_ bytes: [UInt8]) async throws { sent.append(bytes) }
+    private func backend(_ bench: EvenSessionBench, inForeground: Bool = true) -> EvenDisplayBackend {
+        EvenDisplayBackend(session: bench.session, isInForeground: { inForeground })
     }
 
-    func testScreenSendProducesDecodablePacketStream() async throws {
-        let transport = MockTransport()
-        let backend = EvenDisplayBackend(transport: transport)
-        let screen = HUDScreen(title: "Menu", items: [
-            HUDItem(id: "a", label: "First") {},
-            HUDItem(id: "b", label: "Second") {},
-        ])
-        try await backend.send(screen: screen)
+    private let menu = HUDScreen(title: "Menu", items: [
+        HUDItem(id: "a", label: "First") {},
+        HUDItem(id: "b", label: "Second") {},
+    ])
 
-        XCTAssertTrue(transport.isConnected, "lazy connect on first render")
-        let packets = transport.sent.compactMap { EvenPacket.decode($0) }
-        XCTAssertEqual(packets.count, transport.sent.count, "every packet decodes")
-        XCTAssertTrue(packets.allSatisfy { $0.service == EvenService.evenHub })
-        let payload = try XCTUnwrap(EvenPacket.reassemble(packets))
-        let update = try XCTUnwrap(EvenWire.Message(payload)?.message(9), "an update of the page's text")
-        XCTAssertEqual(update.bytes(5), .value(Array("Menu\n1. First\n2. Second".utf8)))
+    /// How a send failed, or nil when it didn't.
+    private func failure(_ send: () async throws -> Void) async -> GlassesDisplayError? {
+        do {
+            try await send()
+            return nil
+        } catch {
+            return error as? GlassesDisplayError
+        }
+    }
+
+    func testTheFirstScreenConnectsAndIsDrawn() async throws {
+        let bench = EvenSessionBench(remembered: true)
+        let backend = backend(bench)
+        XCTAssertTrue(backend.isAvailable)
+        try await backend.send(screen: menu)
+        XCTAssertEqual(bench.session.phase, .ready, "lazy connect on the first render")
+        XCTAssertEqual(bench.glasses.texts, ["Menu\n1. First\n2. Second"])
+        XCTAssertEqual(bench.glasses.packets.compactMap { EvenPacket.decode($0) }.count, bench.glasses.packets.count,
+                       "every packet decodes")
+    }
+
+    func testWithNoPairNothingIsTried() async {
+        let bench = EvenSessionBench(remembered: false)
+        let backend = backend(bench)
+        XCTAssertFalse(backend.isAvailable)
+        let failed = await failure { try await backend.send(screen: self.menu) }
+        guard case .noDisplay? = failed else { return XCTFail("\(String(describing: failed))") }
+        XCTAssertTrue(bench.glasses.calls.isEmpty)
+    }
+
+    func testAnAppInTheBackgroundDoesNotSpendTheOneAttempt() async {
+        let bench = EvenSessionBench(remembered: true)
+        let failed = await failure { try await self.backend(bench, inForeground: false).send(screen: self.menu) }
+        guard case .sessionUnavailable? = failed else { return XCTFail("\(String(describing: failed))") }
+        XCTAssertEqual(bench.session.phase, .idle)
+        XCTAssertTrue(bench.glasses.calls.isEmpty)
+    }
+
+    /// Every frame after a drop would otherwise be another attempt.
+    func testALinkThatWentDownIsNotReconnectedByAFrame() async throws {
+        let bench = EvenSessionBench(remembered: true)
+        let backend = backend(bench)
+        var errors = 0
+        backend.onTransportError = { _ in errors += 1 }
+        try await backend.send(screen: menu)
+        bench.glasses.drop(.right)
+        XCTAssertEqual(errors, 1)
+        let connects = bench.glasses.connects.count
+        let failed = await failure { try await backend.send(screen: self.menu) }
+        guard case .sessionUnavailable? = failed else { return XCTFail("\(String(describing: failed))") }
+        XCTAssertEqual(bench.glasses.connects.count, connects)
+        XCTAssertEqual(errors, 1, "the send says its own error")
+    }
+
+    func testARefusedTextIsAnErrorAndTheLinkIsKept() async {
+        let bench = EvenSessionBench(remembered: true)
+        let backend = backend(bench)
+        bench.glasses.refusals = [.createPage: 3]
+        let failed = await failure { try await backend.showContent(title: nil, body: "hello", icon: .none) }
+        guard case .displayDidNotStart? = failed else { return XCTFail("\(String(describing: failed))") }
+        backend.resetAfterError()
+        XCTAssertEqual(bench.session.phase, .ready)
+    }
+
+    func testReadyIsSaidOnlyWhenNothingIsOnItsWay() async throws {
+        let bench = EvenSessionBench(remembered: true)
+        let backend = backend(bench)
+        var readies = 0
+        backend.onReady = { readies += 1 }
+        try await backend.send(screen: menu)
+        XCTAssertEqual(readies, 0, "a redraw now would replace the screen that connected")
+        bench.session.disconnect()
+        bench.session.connectRemembered()
+        XCTAssertEqual(readies, 1)
     }
 
     func testSelectionRoundTripAndBounds() async throws {
-        let transport = MockTransport()
-        let backend = EvenDisplayBackend(transport: transport)
+        let bench = EvenSessionBench(remembered: true)
+        let backend = backend(bench)
         var selected: [String] = []
         backend.onItemSelected = { selected.append($0) }
         let screen = HUDScreen(items: [
@@ -123,7 +180,7 @@ final class EvenDisplayBackendTests: XCTestCase {
         try await backend.send(screen: screen)
 
         backend.selectItem(index: 2)
-        backend.selectItem(index: 0)   // out of range — 1-based
+        backend.selectItem(index: 0)   // out of range: 1-based
         backend.selectItem(index: 3)   // out of range
         XCTAssertEqual(selected, ["ok"])
 
@@ -133,13 +190,18 @@ final class EvenDisplayBackendTests: XCTestCase {
         XCTAssertEqual(selected, ["ok"])
     }
 
-    func testClearTakesThePageDown() async throws {
-        let transport = MockTransport()
-        let backend = EvenDisplayBackend(transport: transport)
+    func testClearAndShutdownTakeThePageDownAndKeepTheLink() async throws {
+        let bench = EvenSessionBench(remembered: true)
+        let backend = backend(bench)
         try await backend.clear()
-        let packets = transport.sent.compactMap { EvenPacket.decode($0) }
-        XCTAssertEqual(packets.count, 1)
-        XCTAssertEqual(EvenWire.Message(packets[0].body)?.number(1), .value(9))
+        XCTAssertTrue(bench.glasses.calls.isEmpty, "nothing is connected to clear a lens with nothing on it")
+        try await backend.send(screen: menu)
+        try await backend.clear()
+        XCTAssertEqual(bench.glasses.writes.last, "right shutDownPage")
+        try await backend.send(screen: menu)
+        await backend.shutdown()
+        XCTAssertEqual(bench.glasses.writes.last, "right shutDownPage")
+        XCTAssertEqual(bench.session.phase, .ready)
     }
 
     // MARK: - Service routing (regression)

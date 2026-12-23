@@ -143,7 +143,7 @@ final class EvenPairingFlowTests: XCTestCase {
         XCTAssertTrue(notes.contains("Close the Even app fully"))
         XCTAssertTrue(notes.contains("no camera and no speaker"))
         XCTAssertTrue(notes.contains("wake word"))
-        XCTAssertTrue(notes.contains("only when you press it"))
+        XCTAssertTrue(notes.contains("when you press Connect") && notes.contains("only while this app is open"))
         XCTAssertFalse(notes.lowercased().contains("beta"))
     }
 

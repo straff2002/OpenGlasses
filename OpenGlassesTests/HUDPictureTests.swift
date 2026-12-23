@@ -59,25 +59,16 @@ final class HUDPictureTests: XCTestCase {
         XCTAssertEqual(actions.count, 1)
     }
 
-    private final class RecordingTransport: EvenTransporting {
-        var isConnected = false
-        var sent: [[UInt8]] = []
-        var onEvent: (([UInt8]) -> Void)?
-        var onDisconnect: ((Error?) -> Void)?
-        func connect() async throws { isConnected = true }
-        func disconnect() { isConnected = false }
-        func sendRenderPacket(_ bytes: [UInt8]) async throws { sent.append(bytes) }
-    }
-
     func testTheEvenBackendNeverGetsAPicture() async throws {
-        let withPicture = RecordingTransport()
-        let withoutPicture = RecordingTransport()
-        let even = EvenDisplayBackend(transport: withPicture)
+        let withPicture = EvenSessionBench(remembered: true)
+        let withoutPicture = EvenSessionBench(remembered: true)
+        let even = EvenDisplayBackend(session: withPicture.session, isInForeground: { true })
         XCTAssertFalse(even.drawsPictures)
         try await even.send(screen: screen(picture("a")))
-        try await EvenDisplayBackend(transport: withoutPicture).send(screen: screen(nil))
-        XCTAssertFalse(withPicture.sent.isEmpty)
-        XCTAssertEqual(withPicture.sent, withoutPicture.sent, "the same text frame, byte for byte")
+        try await EvenDisplayBackend(session: withoutPicture.session, isInForeground: { true })
+            .send(screen: screen(nil))
+        XCTAssertFalse(withPicture.glasses.packets.isEmpty)
+        XCTAssertEqual(withPicture.glasses.packets, withoutPicture.glasses.packets, "the same text frame, byte for byte")
         XCTAssertNil(even.lastPictureBytes)
     }
 

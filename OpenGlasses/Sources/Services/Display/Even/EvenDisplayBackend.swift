@@ -1,54 +1,48 @@
 import Foundation
-
-/// Transport seam for the EVEN backend: real CoreBluetooth (`EvenBLETransport`) in
-/// production, a packet-recording mock in tests. Mirrored frames go to both lenses
-/// (L/R policy decided: same frame both sides — the G2 is a binocular display).
-@MainActor
-protocol EvenTransporting: AnyObject {
-    var isConnected: Bool { get }
-    func connect() async throws
-    func disconnect()
-    /// Write one encoded render packet to the rendering characteristic of both lenses.
-    func sendRenderPacket(_ bytes: [UInt8]) async throws
-    /// Notify-characteristic traffic (responses, temple-gesture events).
-    var onEvent: (([UInt8]) -> Void)? { get set }
-    var onDisconnect: ((Error?) -> Void)? { get set }
-}
-
-/// Plan AH — the first true second renderer: `HUDScreen`/content → `EvenFrame` →
-/// framed packets → BLE. Everything up to the transport is deterministic and tested
-/// against a mock.
 #if !AVENKIN_PHONE_ONLY
+import Combine
+import UIKit
+
+/// The HUD on Even G2 glasses (Plans AH, OP): a screen becomes lines of text (`EvenScreenRenderer`),
+/// and `EvenSession` puts the text on the lens. The link belongs to the session, which the glasses
+/// screens and the session card share: nothing here disconnects it.
 @MainActor
 final class EvenDisplayBackend: GlassesDisplayBackend {
 
     var onItemSelected: ((String) -> Void)?
     var onTransportError: ((Error) -> Void)?
+    /// The lens can be drawn again, and nothing of ours is on its way to it.
+    var onReady: (() -> Void)?
 
-    private let transport: EvenTransporting
-    private var sequence: UInt8 = 0
-    /// Item ids of the last interactive screen, in rendered (numbered) order — a future
-    /// temple-gesture "select N" event resolves through this.
+    private let session: EvenSession
+    private let isInForeground: @MainActor () -> Bool
+    private var observations = Set<AnyCancellable>()
+    /// Sends under way. Their own errors say a lost link.
+    private var sending = 0
+    /// Something of ours is on the lens.
+    private var showing = false
+    /// Item ids of the last interactive screen, in rendered (numbered) order: "select N" resolves
+    /// through this.
     private(set) var currentItemIds: [String] = []
 
-    /// The page's name on the glasses. Plan OP P1: goes with `push(_:)`, when the session owns the page.
-    private let page = EvenHubPage(session: 1)
-
-    init(transport: EvenTransporting? = nil) {
-        self.transport = transport ?? EvenBLETransport()
-        self.transport.onDisconnect = { [weak self] error in
-            self?.onTransportError?(error ?? GlassesDisplayError.sessionUnavailable)
-        }
-        self.transport.onEvent = { _ in
-            // Temple-gesture format is unknown until capture logs exist (Phase 2);
-            // events are surfaced for logging only. Selection meanwhile arrives via
-            // `selectItem(index:)` (voice grammar / tests).
-        }
+    init(session: EvenSession? = nil,
+         isInForeground: @escaping @MainActor () -> Bool = { UIApplication.shared.applicationState != .background }) {
+        self.session = session ?? .shared
+        self.isInForeground = isInForeground
+        self.session.ready.sink { [weak self] in
+            guard let self, self.sending == 0 else { return }
+            self.onReady?()
+        }.store(in: &observations)
+        self.session.lost.sink { [weak self] in
+            guard let self, self.showing, self.sending == 0 else { return }
+            self.resetAfterError()
+            self.onTransportError?(GlassesDisplayError.sessionUnavailable)
+        }.store(in: &observations)
     }
 
     // MARK: - GlassesDisplayBackend
 
-    var isAvailable: Bool { Config.evenPairingConfigured }
+    var isAvailable: Bool { session.hasRememberedPair }
 
     /// Plan KV §6: monochrome text cells. A screen's picture is never drawn here; the screen's
     /// text lines are, as before.
@@ -64,23 +58,24 @@ final class EvenDisplayBackend: GlassesDisplayBackend {
         currentItemIds = screen.items.map(\.id)
     }
 
+    /// Takes the page down. With no link there is nothing on the lens, and none is made for this.
     func clear() async throws {
-        try await push(EvenScreenRenderer.clearFrame())
-        currentItemIds = []
+        resetAfterError()
+        try await session.show(nil)
     }
 
     func shutdown() async {
-        transport.disconnect()
-        currentItemIds = []
+        // The glasses may still be the chosen ones, so the link stays up.
+        try? await clear()
     }
 
+    /// A failed send leaves the link alone: the session has already ended it if it is broken.
     func resetAfterError() {
-        transport.disconnect()
+        showing = false
         currentItemIds = []
     }
 
-    /// Select the N-th rendered item (1-based, matching the numbered labels). Voice
-    /// ("one", "two") and future temple-gesture parsing both land here.
+    /// Select the N-th rendered item (1-based, matching the numbered labels).
     func selectItem(index: Int) {
         guard index >= 1, index <= currentItemIds.count else { return }
         onItemSelected?(currentItemIds[index - 1])
@@ -88,29 +83,62 @@ final class EvenDisplayBackend: GlassesDisplayBackend {
 
     // MARK: - Pipeline
 
-    /// Plan OP P1: replaced by the length the link negotiates.
-    private static let assumedWriteLength = 244
-
-    private func push(_ frame: EvenFrame) async throws {
-        if !transport.isConnected {
-            try await transport.connect()
+    /// Connects the remembered pair if nothing has tried to since the app started, and returns once
+    /// pages can be drawn. After a disconnect, a failure or a drop it throws at once: connecting again
+    /// is the wearer's press, or every frame would be another attempt.
+    func start() async throws {
+        guard isAvailable else { throw GlassesDisplayError.noDisplay }
+        if session.phase == .idle {
+            // Bluetooth answers this app only while it is open, so an attempt now would be wasted.
+            guard isInForeground() else { throw GlassesDisplayError.sessionUnavailable }
+            session.connectRemembered()
         }
-        // Plan OP P1: hand the text to the session (`EvenSessionMachine.Input.show`), which signs in,
-        // creates the page before updating it, and keeps it alive. This builds the right commands and
-        // does none of that.
-        sequence = sequence == .max ? 1 : sequence + 1
-        let text = frame.pageText
-        let payload = text.isEmpty ? EvenHubCommands.shutDownPage(magic: sequence)
-            : EvenHubCommands.updateText(page, text: text, magic: sequence)
-        guard let packets = EvenPacket.fragments(service: EvenService.evenHub, flags: EvenHubCommands.flags,
-                                                 sequence: sequence, payload: payload,
-                                                 maximumWriteLength: Self.assumedWriteLength) else {
-            throw GlassesDisplayError.sessionUnavailable
-        }
-        for packet in packets {
-            try await transport.sendRenderPacket(packet.encoded())
+        do {
+            try await session.waitUntilReady()
+        } catch {
+            throw Self.displayError(error)
         }
     }
+
+    private func push(_ frame: EvenFrame) async throws {
+        let text = frame.pageText
+        guard !text.isEmpty else { return try await clear() }
+        sending += 1
+        defer { sending -= 1 }
+        try await start()
+        do {
+            try await session.show(text)
+        } catch {
+            throw Self.displayError(error)
+        }
+        showing = true
+    }
+
+    private static func displayError(_ error: Error) -> GlassesDisplayError {
+        switch error as? EvenShowFailure {
+        case .notShown?: return .displayDidNotStart
+        case .notConnected?, nil: return .sessionUnavailable
+        }
+    }
+}
+
+extension EvenSession {
+    /// The one session: a second would open a second link to the same glasses.
+    static let shared = EvenSession(transport: EvenBLETransport(), store: .app)
+}
+
+extension EvenPairStore {
+    static let app = EvenPairStore(
+        load: {
+            guard let left = Config.evenLeftPeripheralID.flatMap(UUID.init(uuidString:)),
+                  let right = Config.evenRightPeripheralID.flatMap(UUID.init(uuidString:)) else { return nil }
+            return EvenRememberedPair(left: left, right: right, serialTail: Config.evenPairSerialTail)
+        },
+        save: { pair in
+            Config.evenLeftPeripheralID = pair?.left.uuidString
+            Config.evenRightPeripheralID = pair?.right.uuidString
+            Config.evenPairSerialTail = pair?.serialTail
+        })
 }
 #endif
 
@@ -156,8 +184,8 @@ extension Config {
     }
     #endif
 
-    /// Persisted CoreBluetooth peripheral identifiers — left/right lenses are separate
-    /// peripherals and both are paired. Single-lens degraded state: right may be nil.
+    /// The remembered pair: a CoreBluetooth peripheral identifier for each temple, local to this
+    /// iPhone. Both are needed.
     static var evenLeftPeripheralID: String? {
         get { UserDefaults.standard.string(forKey: "evenLeftPeripheralID") }
         set { UserDefaults.standard.set(newValue, forKey: "evenLeftPeripheralID") }
@@ -168,5 +196,12 @@ extension Config {
         set { UserDefaults.standard.set(newValue, forKey: "evenRightPeripheralID") }
     }
 
-    static var evenPairingConfigured: Bool { evenLeftPeripheralID != nil }
+    /// The last four characters of the pair's serial number, which is what the wearer picked it by.
+    /// The whole of it is never stored.
+    static var evenPairSerialTail: String? {
+        get { UserDefaults.standard.string(forKey: "evenPairSerialTail") }
+        set { UserDefaults.standard.set(newValue, forKey: "evenPairSerialTail") }
+    }
+
+    static var evenPairingConfigured: Bool { evenLeftPeripheralID != nil && evenRightPeripheralID != nil }
 }

@@ -1,7 +1,8 @@
 import Foundation
 
-/// One page on the lens: a single text container that fills it. The glasses keep a page for 15 s after
-/// the last sign of life, so whoever puts one up keeps a heartbeat going.
+/// One page on the lens: a single text container that fills it. Whoever puts a page up
+/// keeps a heartbeat going, as the vendor does. We assume the glasses take a page down by themselves
+/// when the heartbeat stops; the vendor's material does not say so, or after how long.
 struct EvenHubPage: Equatable, Sendable {
     /// Where the text sits on the 576 × 288 panel: the vendor's own one-container page.
     static let panelWidth = 576
@@ -25,8 +26,8 @@ struct EvenHubPage: Equatable, Sendable {
 /// Requests to the Even Hub service, which draws the lens. Pure. Field numbers, limits and success
 /// codes are the vendor's published command contract.
 ///
-/// The vendor sends every one of these to the **right** temple only; the glasses mirror the page to
-/// both lenses themselves.
+/// The vendor sends every one of these to the **right** temple only. We take that to mean the glasses
+/// put the page on both lenses themselves, which the vendor's material does not say.
 enum EvenHubCommands {
 
     static let side = EvenSide.right
