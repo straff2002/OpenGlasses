@@ -482,16 +482,18 @@ class AgentScheduler: ObservableObject {
             return .couldNotCheck(reason: failure)
         }
 
-        // The task's model is borrowed for the run and never stored: the wearer's choice is as it
-        // was whether the run finishes, overlaps a conversation turn, or dies with the app.
+        // The task's model and its mode's prompt are borrowed for the run and never stored: the
+        // wearer's choices are as they were whether the run finishes, overlaps a conversation
+        // turn, or dies with the app.
         var modelBorrow: BorrowedModels.Token?
+        var promptBorrow: BorrowedPrompt?
         var personaName: String?
 
         // Switch to the task's persona/model if specified
         if let personaId = task.personaId,
            let persona = Config.enabledPersonas.first(where: { $0.id == personaId }) {
             modelBorrow = Config.borrowPersonaModel(persona.modelId)
-            Config.setActivePresetId(persona.presetId)
+            promptBorrow = Config.borrowPrompt(persona.presetId)
             appState.llmService.refreshActiveModel()
             personaName = persona.displayName
             // Persona names are omitted rather than fingerprinted: the set is small and
@@ -514,7 +516,9 @@ class AgentScheduler: ObservableObject {
             Self.recordRun(of: task, result: result, recorder: activityRecorder, at: Date())
         }
 
-        // Hand the task's model back
+        // Hand the mode's prompt and the task's model back. A spoken result is already queued:
+        // if the wearer answers it, the queue borrows the mode again for the reply (`NoticeMode`).
+        Config.returnPrompt(promptBorrow)
         if let modelBorrow {
             Config.returnModel(modelBorrow)
             appState.llmService.refreshActiveModel()

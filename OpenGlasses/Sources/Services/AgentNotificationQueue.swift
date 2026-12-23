@@ -39,7 +39,26 @@ class AgentNotificationQueue: ObservableObject {
     /// (Plan LE P1).
     var pendingNotifications: [QueuedNotification] { queue.filter { !$0.delivered } }
 
-    weak var appState: AppState?
+    weak var appState: AppState? {
+        didSet { noticeMode.hands = appState.map { Self.noticeModeHands($0) } }
+    }
+
+    /// The mode that spoke a result, on loan while the wearer answers it (`NoticeMode`).
+    let noticeMode = NoticeModeKeeper()
+
+    /// A reply's mode, model and prompt are borrowed: nothing here stores the wearer's choice.
+    private static func noticeModeHands(_ appState: AppState) -> NoticeModeKeeper.Hands {
+        NoticeModeKeeper.Hands(
+            modeInUse: { [weak appState] in appState?.activePersona },
+            savedMode: { id in Config.enabledPersonas.first { $0.id == id } },
+            inConversation: { [weak appState] in appState?.inConversation ?? false },
+            setMode: { [weak appState] in appState?.activePersona = $0 },
+            borrowModel: { Config.borrowPersonaModel($0) },
+            returnModel: { Config.returnModel($0) },
+            borrowPrompt: { Config.borrowPrompt($0) },
+            returnPrompt: { Config.returnPrompt($0) },
+            modelInUseChanged: { [weak appState] in appState?.llmService.refreshActiveModel() })
+    }
 
     /// Plan BZ: fires when a notification is queued (not delivered immediately), so the
     /// digest can aggregate it. Wired by AppState.
@@ -153,7 +172,9 @@ class AgentNotificationQueue: ObservableObject {
     // MARK: - Delivery
 
     /// Speak a message and optionally wait for the user's response.
-    /// If from a specific persona, announce which agent and activate that persona's wake word.
+    /// A result from a mode is said under the mode's name. If the microphone then opens for a
+    /// reply, that mode answers it: the mode, its prompt and its model are on loan until the
+    /// conversation ends (`NoticeMode`), and the wearer's own are never stored over.
     private func deliverImmediately(message: String, waitForResponse: Bool, personaId: String? = nil, personaName: String? = nil, source: String = "") async {
         guard let appState else { return }
 
@@ -197,14 +218,6 @@ class AgentNotificationQueue: ObservableObject {
         appState.speechService.playAgentMessageChime()
         try? await Task.sleep(nanoseconds: 500_000_000)
 
-        // If from a specific persona, activate it and prefix the message
-        if let personaId, let persona = Config.enabledPersonas.first(where: { $0.id == personaId }) {
-            appState.activePersona = persona
-            Config.adoptPersonaModel(persona.modelId)
-            Config.setActivePresetId(persona.presetId)
-            appState.llmService.refreshActiveModel()
-        }
-
         let spokenMessage: String
         if let name = personaName {
             spokenMessage = "\(name) here. \(message)"
@@ -227,7 +240,11 @@ class AgentNotificationQueue: ObservableObject {
 
         // Asleep (Plan ON), the message is still said, but the microphone isn't opened for an answer.
         if waitForResponse, !appState.assistantAsleep {
-            // Turn on mic — the active persona's wake word is now listening
+            // The mode that spoke answers the reply, and only the reply: a result that opens no
+            // microphone changes nothing.
+            if let personaId, let persona = Config.enabledPersonas.first(where: { $0.id == personaId }) {
+                noticeMode.replyOpens(for: persona)
+            }
             PrivacyLog.agent(.notifications, .awaitingOperator)
             appState.inConversation = true
             appState.isListening = true

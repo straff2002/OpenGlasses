@@ -25,15 +25,12 @@ final class TurnModelBorrowGuardTests: XCTestCase {
     ]
 
     /// How many times each file may make a mode's model the wearer's choice. Each is the wearer
-    /// switching mode, except the last.
+    /// switching mode. A spoken result from a mode borrows it for the reply (`NoticeMode`).
     private static let adoptsAModesModel: [String: Int] = [
         "OpenGlassesApp.swift": 2,          // a mode's wake phrase; the lens launcher's mode list
         "PersonaPickerSheet.swift": 2,      // the mode picker, as a sheet and as a tab
         "CarPlaySceneDelegate.swift": 1,    // CarPlay's mode list
         "WatchConnectivityManager.swift": 1, // the watch's mode list
-        // The app's own doing: a spoken result from a mode makes it the mode in use, and stays.
-        // Counted so that a second one fails here.
-        "AgentNotificationQueue.swift": 1,
     ]
 
     /// Every Swift source with its comment lines taken out, by file name.

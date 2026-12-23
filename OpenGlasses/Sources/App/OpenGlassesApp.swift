@@ -1605,6 +1605,8 @@ class AppState: ObservableObject, AppStateProtocol {
             userMemory.activePersonaId = activePersona?.id
             userMemory.isTripActive = activePersona?.tour.map { TourLock.isUsable($0) } ?? false
             Config.setActivePersonaId(activePersona?.id)
+            // Another mode while a result's reply has one on loan is the wearer switching.
+            agentNotificationQueue.noticeMode.modeChanged(to: activePersona?.id)
             // A tour or a stop in another language: captions already running change over (Plan OH).
             if tourSpokenLanguage(oldValue) != tourSpokenLanguage(activePersona), ambientCaptions.isActive {
                 ambientCaptions.tourLanguageChanged()
@@ -3414,7 +3416,15 @@ class AppState: ObservableObject, AppStateProtocol {
     var inConversation: Bool = false {
         didSet {
             guard inConversation != oldValue else { return }
-            if inConversation { recentConversation.began() } else { recentConversation.ended(at: Date()) }
+            if inConversation {
+                recentConversation.began()
+                agentNotificationQueue.noticeMode.conversationBegan()
+            } else {
+                recentConversation.ended(at: Date())
+                // Every way a conversation ends comes through here, so this is where a mode on
+                // loan for a result's reply goes back (`NoticeMode`).
+                agentNotificationQueue.noticeMode.conversationEnded()
+            }
         }
     }
 
@@ -4248,6 +4258,10 @@ class AppState: ObservableObject, AppStateProtocol {
         // Agent personality: start scheduler if enabled
         agentScheduler.appState = self
         agentNotificationQueue.appState = self
+        // No mode is in use at launch (`activePersona` starts nil and nothing reads it back), so
+        // its stored mirror must not still name the mode in use when the app last died: one put
+        // in use for a result's reply, a Siri ask, or a conversation.
+        Config.setActivePersonaId(nil)
         if Config.agentModeEnabled {
             agentScheduler.start()
         }
@@ -6455,7 +6469,7 @@ class AppState: ObservableObject, AppStateProtocol {
             isListening = false
             isProcessing = false
             inConversation = false
-            activePersona = nil
+            activePersona = agentNotificationQueue.noticeMode.modeAfterConversation
             PrivacyLog.app(.listeningDisabled)
         }
     }
@@ -6496,7 +6510,7 @@ class AppState: ObservableObject, AppStateProtocol {
         isListening = false
         inConversation = false
         lastResponse = String(localized: "Cancelled")
-        activePersona = nil
+        activePersona = agentNotificationQueue.noticeMode.modeAfterConversation
         updateLiveActivity()
         Task {
             if saysCancelled {
@@ -11152,19 +11166,20 @@ class AppState: ObservableObject, AppStateProtocol {
     /// the persona's model. The wake-word path (`applyPersonaRouting`) is a pick and
     /// stores it; this one is a borrow and stores nothing.
     func askUnderPersona(_ persona: Persona, question: String) async {
-        let prevPresetId = Config.activePresetId
         let prevPersona = activePersona
 
         activePersona = persona
         let modelBorrow = Config.borrowPersonaModel(persona.modelId)
-        applyActivePresetChange(persona.presetId, clearActivePersona: false)
+        let promptBorrow = Config.borrowPrompt(persona.presetId)
+        llmService.invalidateOnDeviceSession()
         llmService.refreshActiveModel()
 
         await sendTextMessage(question, speakResponse: false)
 
         Config.returnModel(modelBorrow)
-        Config.setActivePresetId(prevPresetId)
+        Config.returnPrompt(promptBorrow)
         activePersona = prevPersona
+        llmService.invalidateOnDeviceSession()
         llmService.refreshActiveModel()
     }
 
@@ -11254,7 +11269,9 @@ class AppState: ObservableObject, AppStateProtocol {
     /// - Parameter promptTextChanged: the *contents* of the active preset were edited. The id is
     ///   unchanged, so nothing below would fire, but every cached copy of the prompt is stale.
     func applyActivePresetChange(_ id: String, promptTextChanged: Bool = false, clearActivePersona: Bool = true) {
-        let presetChanged = Config.activePresetId != id
+        // Against the choice as well as the prompt in use: picking the prompt a run has borrowed
+        // must still store it, or the pick is gone when the run hands its prompt back.
+        let presetChanged = Config.activePresetId != id || Config.chosenPresetId != id
         guard presetChanged || promptTextChanged else { return }
 
         Config.setActivePresetId(id)
@@ -11895,7 +11912,8 @@ class AppState: ObservableObject, AppStateProtocol {
 
         isListening = false
         inConversation = false
-        activePersona = nil
+        // No mode, or the one the wearer had before a result's reply borrowed this conversation.
+        activePersona = agentNotificationQueue.noticeMode.modeAfterConversation
         manuallyTriggered = false
         pendingAgentTurn = false
         talkAboutView.clear()
