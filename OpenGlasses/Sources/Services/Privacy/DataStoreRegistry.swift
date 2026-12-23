@@ -70,6 +70,8 @@ enum SensitiveStore: String, CaseIterable {
     case writingStyle
     /// The wearer's own character (Plan OJ): a sticker for each mood.
     case characterStickers
+    /// The sounds the wearer chose for a conversation, and any they brought (Plan OO).
+    case conversationSounds
 
     // Media
     case recordings
@@ -614,6 +616,19 @@ enum SensitiveStore: String, CaseIterable {
                           owner: "CharacterStore",
                           ownerPaths: ["OpenGlasses/Sources/Services/Character/CharacterStore.swift"],
                           location: "Application Support/Character/")
+
+        case .conversationSounds:
+            // Which sound each moment of a conversation plays, and the wearer's own (Plan OO). A
+            // recorded one may hold somebody's voice; nothing here says whose, so the erasure walk
+            // can't find a person in it. Backed up for the same reason as the character.
+            return Record(store: self, dataClass: .media, subjectLinkage: .wearer,
+                          protection: .completeUntilFirstUserAuthentication, backupExcluded: false,
+                          retention: .policy("until the wearer deletes a sound or resets them all; one of their own a moment"),
+                          deleteAll: .api("SoundStore.deleteAll()"),
+                          deleteSubject: .unavailable("a sound is not indexed by whose voice is in it; Reset All Sounds deletes them all"),
+                          owner: "SoundStore",
+                          ownerPaths: ["OpenGlasses/Sources/Services/Audio/ConversationSounds/SoundStore.swift"],
+                          location: "Application Support/ConversationSounds/")
 
         case .recordings:
             return Record(store: self, dataClass: .media, subjectLinkage: .thirdPartySubject,

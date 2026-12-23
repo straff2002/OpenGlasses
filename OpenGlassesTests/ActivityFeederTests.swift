@@ -96,7 +96,7 @@ final class ActivityFeederTests: XCTestCase {
         XCTAssertEqual(outcome, .completed("done"))
         XCTAssertEqual(recorder.entries.count, 1)
         let entry = recorder.entries[0]
-        XCTAssertEqual(entry.title, "Added an event to your calendar")
+        XCTAssertEqual(entry.title, "Tried to add an event to your calendar")
         XCTAssertEqual(entry.kind, .action)
         XCTAssertEqual(entry.authorisation, .asked)
         XCTAssertEqual(entry.origin, .wearer)
@@ -140,7 +140,7 @@ final class ActivityFeederTests: XCTestCase {
         _ = await router.executeRoot(name: "manual_figure", args: ["page": 2])
         _ = await router.executeRoot(name: "show_source", args: [:])
         _ = await router.executeRoot(name: "calendar", args: ["action": "create"])
-        XCTAssertEqual(recorder.entries.map(\.title), ["Showed a page", "Added an event to your calendar"])
+        XCTAssertEqual(recorder.entries.map(\.title), ["Showed a page", "Tried to add an event to your calendar"])
         ActivityToolReporting.record(.titled("Nobody's call"))
         XCTAssertNil(ActivityToolReporting.slot)
     }
@@ -219,7 +219,7 @@ final class ActivityFeederTests: XCTestCase {
         router.activityRecorder = recorder
         composer.router = router
         _ = await router.executeRoot(name: "calendar", args: ["action": "create"])
-        XCTAssertEqual(recorder.entries.map(\.title), ["Didn't change a job task", "Added an event to your calendar"])
+        XCTAssertEqual(recorder.entries.map(\.title), ["Didn't change a job task", "Tried to add an event to your calendar"])
     }
 
     func testANoCoordinatorRefusalIsRecorded() async {

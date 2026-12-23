@@ -21,6 +21,7 @@ struct SocialContextTool: NativeTool {
     }
 
     func execute(args: [String: Any]) async throws -> String {
+        ActivityToolReporting.title("Didn't change what you've noted about anyone")
         let action = (args["action"] as? String ?? "list").lowercased()
         let personName = (args["person"] as? String)?.trimmingCharacters(in: .whitespacesAndNewlines)
 
@@ -39,6 +40,7 @@ struct SocialContextTool: NativeTool {
             guard decision.isKept else {
                 return decision.spokenNotice ?? MemoryRefusalNotice.sentence(for: decision.declinedCategory ?? .health)
             }
+            ActivityToolReporting.title("Noted something about someone")
             // Feed the knowledge graph: the person becomes an entity (so meetings can
             // link to them) and "works at Stripe" becomes a typed edge.
             BrainStore.shared.upsertEntity(kind: "person", name: name)
@@ -47,6 +49,7 @@ struct SocialContextTool: NativeTool {
             return "Noted about \(name): \(fact). I now have \(count) fact\(count == 1 ? "" : "s") about them."
 
         case "recall", "about", "who":
+            ActivityToolReporting.noRow()
             guard let name = personName, !name.isEmpty else {
                 return "Who do you want to know about?"
             }
@@ -58,6 +61,7 @@ struct SocialContextTool: NativeTool {
             return "About \(name): \(profile.facts.joined(separator: ". ")). First noted \(profile.timeKnownString) ago, \(profile.facts.count) facts."
 
         case "list", "people":
+            ActivityToolReporting.noRow()
             let people = SocialContextStore.shared.allPeople()
             if people.isEmpty {
                 return "I don't have notes about anyone yet. Tell me about someone you meet."
@@ -72,7 +76,9 @@ struct SocialContextTool: NativeTool {
             guard let name = personName, !name.isEmpty else {
                 return "Who should I forget about?"
             }
+            let hadNotes = !SocialContextStore.shared.facts(for: name).isEmpty
             SocialContextStore.shared.clearFacts(for: name)
+            if hadNotes { ActivityToolReporting.title("Cleared what you've noted about someone") }
             return "Cleared all notes about \(name)."
 
         default:

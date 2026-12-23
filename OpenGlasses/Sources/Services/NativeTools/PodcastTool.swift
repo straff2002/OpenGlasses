@@ -47,11 +47,14 @@ struct PodcastTool: NativeTool {
     var makeEnvironment: @MainActor () -> PodcastToolEnvironment = { PodcastToolEnvironment.live() }
 
     func execute(args: [String: Any]) async throws -> String {
+        ActivityToolReporting.title("Didn't open a podcast")
         let action = (args["action"] as? String)?.lowercased() ?? "play"
         let named = (args["query"] as? String)?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
         // A paused podcast with no show named. Nothing leaves the phone, so no egress check. With a
         // show named it is a play like any other.
         if ["resume", "continue", "unpause"].contains(action), named.isEmpty {
+            // It only says how to start it: nothing is opened or played.
+            ActivityToolReporting.noRow()
             let environment = await MainActor.run { makeEnvironment() }
             let tapsWereHeld = await environment.holdsTempleTaps()
             environment.playbackRequested()
@@ -64,6 +67,7 @@ struct PodcastTool: NativeTool {
         let environment = await MainActor.run { makeEnvironment() }
 
         if action == "search" {
+            ActivityToolReporting.noRow()
             let shows: [PodcastShow]
             do {
                 shows = try await environment.directory.searchShows(matching: MusicRequestParser.spokenForm(query), limit: 5)
@@ -93,11 +97,13 @@ struct PodcastTool: NativeTool {
             guard let url = PodcastDeepLink.openable(show.pageURL) else { return PodcastPhraser.noLink(show.title) }
             environment.playbackRequested()
             guard await environment.open(url) else { return PodcastPhraser.podcastsAppMissing }
+            ActivityToolReporting.title("Opened a podcast for you")
             return PodcastPhraser.openingShow(show)
         }
         guard let url = PodcastDeepLink.openable(pick.episode.pageURL) else { return PodcastPhraser.noLink(show.title) }
         environment.playbackRequested()
         guard await environment.open(url) else { return PodcastPhraser.podcastsAppMissing }
+        ActivityToolReporting.title("Opened a podcast for you")
         return PodcastPhraser.opening(pick, of: show, asked: request.episode)
     }
 }

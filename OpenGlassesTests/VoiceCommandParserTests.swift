@@ -32,7 +32,23 @@ final class VoiceCommandParserTests: XCTestCase {
         XCTAssertTrue(parser.isGoodbye("goodbye"))
         XCTAssertTrue(parser.isGoodbye("okay, thanks Claude, bye"))
         XCTAssertTrue(parser.isGoodbye("I'm done"))
-        XCTAssertTrue(parser.isGoodbye("go to sleep"))
+    }
+
+    // MARK: - Go to sleep (Plan ON)
+
+    func testGoToSleepIsItsOwnCommandAndNotAGoodbye() {
+        let parser = VoiceCommandParser.default.named("Avenkin")
+            .hearingSleep(language: "en-NZ", names: ["hey avenkin"])
+        for text in ["go to sleep", "Okay, go to sleep now.", "Avenkin, go to sleep", "Go to sleep, please",
+                     "Hey Avenkin, go to sleep"] {
+            XCTAssertTrue(parser.isSleep(text), text)
+            XCTAssertFalse(parser.isGoodbye(text), text)
+        }
+        for text in ["my son won't go to sleep", "why won't he go to sleep", "what time should I go to sleep",
+                     "tell me a story to go to sleep", "don't go to sleep", "goodbye", ""] {
+            XCTAssertFalse(parser.isSleep(text), text)
+        }
+        XCTAssertFalse(parser.isGoodbye("my son won't go to sleep"))
     }
 
     func testGoodbyeDoesNotMatchUnrelated() {

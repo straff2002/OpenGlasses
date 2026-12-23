@@ -99,6 +99,7 @@ struct FitnessCoachingTool: NativeTool {
     }
 
     func execute(args: [String: Any]) async throws -> String {
+        ActivityToolReporting.title("Didn't change your workout")
         guard AIFeatureGate.isEnabled(.fitnessCoaching) else {
             return AIFeatureGate.disabledMessage(.fitnessCoaching)
         }
@@ -112,12 +113,15 @@ struct FitnessCoachingTool: NativeTool {
         case "stop_workout":
             return await stopWorkout()
         case "status":
+            ActivityToolReporting.noRow()
             return await workoutStatus()
         case "log_exercise":
             return logExercise(args: args)
         case "check_form":
+            ActivityToolReporting.noRow()
             return await checkForm(args: args)
         case "workout_history":
+            ActivityToolReporting.noRow()
             return await getWorkoutHistory()
         case "step_goal":
             return handleStepGoal(args: args)
@@ -141,6 +145,7 @@ struct FitnessCoachingTool: NativeTool {
             exercises: [],
             caloriesEstimate: 0
         )
+        ActivityToolReporting.title("Started a workout")
         // The ring streams the heart rate for as long as the workout runs; its readings go to
         // Apple Health as they arrive.
         resolvedHeartRateSource()?.beginWorkoutHeartRate()
@@ -186,6 +191,7 @@ struct FitnessCoachingTool: NativeTool {
         }
 
         Self.activeWorkout = nil
+        ActivityToolReporting.title("Finished your workout")
 
         // Also save to local notes for reference
         if let noteSaver { noteSaver(summary) } else { saveWorkoutNote(summary: summary) }
@@ -266,6 +272,7 @@ struct FitnessCoachingTool: NativeTool {
 
         workout.exercises.append((name: exercise, sets: sets, reps: reps, weight: weight))
         Self.activeWorkout = workout
+        ActivityToolReporting.title("Logged an exercise")
 
         var response = "Logged: \(exercise), \(sets) set\(sets == 1 ? "" : "s") of \(reps) rep\(reps == 1 ? "" : "s")"
         if let w = weight {
@@ -388,8 +395,10 @@ struct FitnessCoachingTool: NativeTool {
     private func handleStepGoal(args: [String: Any]) -> String {
         if let goal = args["daily_step_goal"] as? Int {
             UserDefaults.standard.set(goal, forKey: "fitnessStepGoal")
+            ActivityToolReporting.title("Set your step goal")
             return "Daily step goal set to \(goal.formatted()) steps."
         } else {
+            ActivityToolReporting.noRow()
             let current = UserDefaults.standard.integer(forKey: "fitnessStepGoal")
             if current > 0 {
                 return "Your daily step goal is \(current.formatted()) steps. Use the step_count tool to check today's progress."

@@ -194,7 +194,7 @@ class AgentNotificationQueue: ObservableObject {
         }
 
         // Play soft notification chime
-        appState.speechService.playAcknowledgmentTone()
+        appState.speechService.playAgentMessageChime()
         try? await Task.sleep(nanoseconds: 500_000_000)
 
         // If from a specific persona, activate it and prefix the message
@@ -225,7 +225,8 @@ class AgentNotificationQueue: ObservableObject {
         // the original while local speech was playing.
         if appState.geminiLiveSession.isActive || appState.openAIRealtimeSession.isActive { return }
 
-        if waitForResponse {
+        // Asleep (Plan ON), the message is still said, but the microphone isn't opened for an answer.
+        if waitForResponse, !appState.assistantAsleep {
             // Turn on mic — the active persona's wake word is now listening
             PrivacyLog.agent(.notifications, .awaitingOperator)
             appState.inConversation = true

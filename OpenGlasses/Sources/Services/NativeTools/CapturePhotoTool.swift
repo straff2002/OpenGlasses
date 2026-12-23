@@ -32,12 +32,14 @@ struct CapturePhotoTool: NativeTool {
     ]
 
     func execute(args: [String: Any]) async throws -> String {
+        ActivityToolReporting.title("Didn't take a photo")
         let reason = (args["reason"] as? String)?.trimmingCharacters(in: .whitespacesAndNewlines)
         // Two requests rather than one `.cachedFrameThenPhoto`, so the log still distinguishes a
         // reused stream frame from a fresh shutter — the two have different battery and latency
         // stories and the diagnostics pane reads them apart.
         if let still = await cameraService.filteredStill(for: .toolPhotoCapture).still,
            let raw = still.jpegData(compressionQuality: 0.8) {
+            ActivityToolReporting.title("Took a photo for you")
             fileOnTheJob(raw, reason: reason)
             return reply(LLMImagePreparer.prepared(raw), event: .captureFallbackUsed)
         }
@@ -50,6 +52,7 @@ struct CapturePhotoTool: NativeTool {
         guard let raw = captured.jpegData(compressionQuality: 0.8) else {
             return Self.unavailableReply(refusal: await cameraService.cameraRefusalNotice())
         }
+        ActivityToolReporting.title("Took a photo for you")
         fileOnTheJob(raw, reason: reason)
         return reply(LLMImagePreparer.prepared(raw), event: .photoCaptured)
     }

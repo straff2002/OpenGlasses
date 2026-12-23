@@ -136,6 +136,7 @@ final class BlindAssistantLaunchPolicyTests: XCTestCase {
             (.sessionAlreadyRunning, { $0.sessionAlreadyActive = true }),
             (.stoppedByUser, { $0.stoppedByUserThisForeground = true }),
             (.silentMode, { $0.silentMode = true }),
+            (.asleep, { $0.asleep = true }),
             (.microphonePermissionOff, { $0.microphoneGranted = false }),
             (.speechPermissionOff, { $0.speechRecognitionGranted = false }),
             (.providerNotConfigured(.gemini), { $0.providerConfigured = false }),
@@ -169,7 +170,7 @@ final class BlindAssistantLaunchPolicyTests: XCTestCase {
     func testEverySkipHasASummaryAndOnlySpokenOnesHaveALine() {
         let all: [Policy.SkipReason] = [
             .settingOff, .setupNotFinished, .differentAssistantSelected, .sessionAlreadyRunning,
-            .stoppedByUser, .silentMode, .microphonePermissionOff, .speechPermissionOff,
+            .stoppedByUser, .silentMode, .asleep, .microphonePermissionOff, .speechPermissionOff,
             .providerNotConfigured(.gemini), .providerNotConfigured(.openAIRealtime),
         ]
         for reason in all {

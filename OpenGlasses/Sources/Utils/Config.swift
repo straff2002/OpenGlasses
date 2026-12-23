@@ -840,13 +840,26 @@ struct Config {
         return saved.models.first?.id ?? ""
     }
 
-    /// Stores the wearer's choice of model, and ends every borrow so the choice is in use at once
-    /// and stays when a turn in flight ends. Only for a pick, first-run setup, and the fallback
-    /// after a model is deleted. A turn that needs another model for a while calls `borrowModel`:
-    /// `TurnModelBorrowGuardTests` fails on a call from anywhere else.
+    /// Stores the wearer's choice of model and nothing else, and ends every borrow so the choice is
+    /// in use at once and stays when a turn in flight ends. For first-run setup, the fallbacks
+    /// after a model is deleted, and a mode the wearer switched to. A model somebody picked goes
+    /// through `chooseAssistantModel`. A turn that needs another model for a while calls
+    /// `borrowModel`: `TurnModelBorrowGuardTests` fails on a call from anywhere else.
     static func setActiveModelId(_ id: String) {
         UserDefaults.standard.set(id, forKey: activeModelKey)
         borrowedModels.picked()
+    }
+
+    /// The wearer, or their organisation, picked the assistant's model. It is stored as their
+    /// choice and on the modes that follow a pick (`AssistantModelChoice`), so the next wake
+    /// phrase doesn't put the mode's older model back.
+    static func chooseAssistantModel(_ id: String) {
+        setActiveModelId(id)
+        guard !id.isEmpty,
+              let personas = AssistantModelChoice.applying(modelId: id, activePersonaId: activePersonaId,
+                                                           to: savedPersonas, mainWakePhrase: wakePhrase)
+        else { return }
+        setSavedPersonas(personas)
     }
 
     /// Puts `id` in use until the token is handed back (`returnModel`). Nothing is stored, so the
@@ -2289,14 +2302,6 @@ struct Config {
         if let data = try? JSONEncoder().encode(personas) {
             UserDefaults.standard.set(data, forKey: "savedPersonas")
         }
-    }
-
-    /// Update a persona's modelId in storage (keeps persona in sync when user switches LLM).
-    static func updatePersonaModelId(_ personaId: String, modelId: String) {
-        var personas = savedPersonas
-        guard let idx = personas.firstIndex(where: { $0.id == personaId }) else { return }
-        personas[idx].modelId = modelId
-        setSavedPersonas(personas)
     }
 
     /// All enabled personas.
@@ -4379,6 +4384,8 @@ struct Config {
     static func setListeningEnabled(_ enabled: Bool) {
         UserDefaults.standard.set(enabled, forKey: "listeningEnabled")
         SharedAppState.defaults.set(enabled, forKey: "listeningEnabled")
+        // Off then on is awake again (Plan ON).
+        if !enabled { AssistantSleepStore().since = nil }
     }
 
     // MARK: - Scene Narration (Plan CV)

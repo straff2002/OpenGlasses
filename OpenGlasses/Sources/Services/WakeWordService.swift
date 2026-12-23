@@ -216,6 +216,13 @@ class WakeWordService: NSObject, ObservableObject {
     /// the convenient one. The barge-in branch below only runs while `listenForStop` is set, i.e.
     /// while a reply is being read out, and an unwired app has no way to tell an echo from speech.
     var assistantSpeechContext: (@MainActor () -> BargeInPolicy.AssistantSpeech)?
+    /// Whether the wearer has told the assistant to go to sleep (Plan ON). Read as each transcript
+    /// arrives; unset means awake.
+    var assistantAsleep: (@MainActor () -> Bool)?
+    /// Follows the transcripts while asleep, so "wake up" is matched against what came before it.
+    private var sleepListener = AssistantSleepListener()
+    /// One log line per stretch of sleep, not one per partial.
+    private var loggedIgnoredAsleep = false
     /// Our claim on the shared session with the coordinator. Wake word is the always-on baseline
     /// owner: it self-activates with its tuned config and registers ownership so a live session
     /// (Gemini/OpenAI) supersedes it cleanly, and its release deactivates only if still current.
@@ -1719,8 +1726,12 @@ class WakeWordService: NSObject, ObservableObject {
         // another script, the spellings it would give them (WakePhraseScript).
         let personaPhrases = Config.allActiveWakePhrases
         let latinPhrases = personaPhrases.isEmpty ? [wakePhrase] : personaPhrases
+        // Asleep, the words that wake it are boosted too (Plan ON).
+        let wakeUpPhrases = isAssistantAsleep
+            ? AssistantSleepPhrases.wakePhrases(forLanguage: recognizerLocaleIdentifier) ?? [] : []
         let contextPhrases = latinPhrases
             + WakePhraseScript.transliterations(of: latinPhrases, scriptCode: recognizerScriptCode)
+            + wakeUpPhrases
         request.contextualStrings = contextPhrases
         // The contextual-boost list *is* the wake phrases, and the persona names beside them are
         // what the wearer called their assistants — often a real name. Only how many there are.
@@ -1936,8 +1947,12 @@ class WakeWordService: NSObject, ObservableObject {
     }
 
     private func generalBargeInEnabled() -> Bool {
-        generalBargeInEnabledOverride?() ?? Config.speechBargeInEnabled
+        // Asleep, talking over an alert must not start a conversation. "Stop" still stops it.
+        guard !isAssistantAsleep else { return false }
+        return generalBargeInEnabledOverride?() ?? Config.speechBargeInEnabled
     }
+
+    private var isAssistantAsleep: Bool { assistantAsleep?() ?? false }
 
     private func assistantSpeech() -> BargeInPolicy.AssistantSpeech {
         assistantSpeechContext?() ?? .speaking(text: nil)
@@ -2091,6 +2106,10 @@ class WakeWordService: NSObject, ObservableObject {
     /// Whole-token matching first, then a length-scaled fuzzy pass — see `WakePhraseMatcher` for
     /// why a single-word phrase gets no fuzzy allowance at all. A start-only alternative matches
     /// only where an utterance starts in `segments` (`WakeAlternativePosition`).
+    ///
+    /// While the assistant is asleep a wake phrase counts only with "wake up" straight after it
+    /// (`AssistantSleepPolicy`). Until then nothing fires and recognition carries on, so the next
+    /// partial is read afresh.
     private func matchedWakePhrase(_ transcript: String,
                                    segments: [WakeAlternativePosition.Segment]) -> String? {
         let tokens = PhraseMatcher.tokenize(transcript)
@@ -2100,8 +2119,23 @@ class WakeWordService: NSObject, ObservableObject {
             utteranceStarts: WakeAlternativePosition.utteranceStarts(tokenCount: tokens.count,
                                                                      segments: segments),
             openers: WakeAlternativePosition.openers(forLanguage: recognizerLocaleIdentifier))
-        guard let match = WakePhraseMatcher.detailedMatch(tokens: tokens, candidates: wakeCandidates,
-                                                          allowedStarts: starts) else { return nil }
+        let match: WakePhraseMatcher.Match
+        let candidates = wakeCandidates
+        let asleep = isAssistantAsleep
+        if !asleep { loggedIgnoredAsleep = false }
+        switch sleepListener.hear(tokens: tokens, candidates: candidates, allowedStarts: starts,
+                                  asleep: asleep, language: recognizerLocaleIdentifier, now: Date()) {
+        case .startConversation(let heard), .wake(let heard):
+            match = heard
+        case .ignore:
+            if asleep, !loggedIgnoredAsleep,
+               WakePhraseMatcher.detailedMatch(tokens: tokens, candidates: candidates,
+                                               allowedStarts: starts) != nil {
+                loggedIgnoredAsleep = true
+                PrivacyLog.wakeWord(.ignoredAsleep)
+            }
+            return nil
+        }
         if match.kind != .exact {
             PrivacyLog.wakeWord(.fuzzyDetected, distance: match.distance)
         }

@@ -380,10 +380,10 @@ struct PersonaEditorView: View {
                     selectedPresetId = p.presetId
                     enabled = p.enabled
                 } else {
-                    // Default for new persona
-                    if let firstModel = Config.savedModels.first {
-                        selectedModelId = firstModel.id
-                    }
+                    // A new mode starts on the model the wearer chose, not one a turn in flight has
+                    // borrowed. The first saved model is often Apple Intelligence, and the mode's
+                    // wake phrase would then switch the wearer to it.
+                    selectedModelId = Config.chosenModelId
                 }
             }
             // Edit the selected preset in place — same editor and fork-on-save

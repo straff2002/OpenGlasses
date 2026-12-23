@@ -272,7 +272,9 @@ final class OrgProfileManager: ObservableObject {
         var saveModels: ([ModelConfig]) -> Bool = { Config.setSavedModels($0) }
         /// The wearer's choice: what a removed model is compared with, never a turn's borrowed one.
         var activeModelId: () -> String = { Config.chosenModelId }
-        var setActiveModelId: (String) -> Void = { Config.setActiveModelId($0) }
+        /// The organisation's model, or the one left when it goes, becomes the assistant's: stored
+        /// on the main assistant too, so its wake phrase doesn't put an older model back.
+        var setActiveModelId: (String) -> Void = { Config.chooseAssistantModel($0) }
         var newModelConfigId: () -> String = { UUID().uuidString }
         /// Plan CT 3b: an administrator phone's kept card goes with the enrolment it belonged to.
         var forgetAdminCard: @MainActor () -> Void = { AdminGate.shared.stopBeingAdministratorPhone() }

@@ -56,6 +56,7 @@ struct VideoRecordingTool: NativeTool {
     }
 
     func execute(args: [String: Any]) async throws -> String {
+        ActivityToolReporting.title("Didn't change a video recording")
         guard let action = args["action"] as? String else {
             return "Please specify an action: start, stop, or status."
         }
@@ -65,6 +66,7 @@ struct VideoRecordingTool: NativeTool {
 
         switch action {
         case "start":
+            ActivityToolReporting.title("Didn't start recording video")
             let isRecording = await MainActor.run { recorder.isRecording }
             if isRecording {
                 let duration = await MainActor.run { recorder.formattedDuration }
@@ -112,6 +114,7 @@ struct VideoRecordingTool: NativeTool {
                         throw error
                     }
                 }
+                ActivityToolReporting.title("Started recording video")
                 var response = "Recording started with audio from the glasses microphone. The video is saved automatically when you stop."
                 if transcribe {
                     response += " Live transcription is running — a text transcript will be saved alongside the video."
@@ -127,6 +130,7 @@ struct VideoRecordingTool: NativeTool {
             }
 
         case "stop":
+            ActivityToolReporting.title("Didn't stop a video recording")
             let isRecording = await MainActor.run { recorder.isRecording }
             guard isRecording else {
                 return "No recording in progress."
@@ -139,6 +143,7 @@ struct VideoRecordingTool: NativeTool {
 
             var response: String
             if url != nil {
+                ActivityToolReporting.title("Stopped recording video")
                 // Name the destinations that actually took, rather than the ones we hoped for.
                 // `summary` is a whole sentence either way, including the one that has to admit
                 // nothing landed — so it is appended rather than folded into a lead-in that
@@ -146,6 +151,7 @@ struct VideoRecordingTool: NativeTool {
                 response = "Recording stopped (\(duration)). "
                          + (saveSummary ?? "The video with audio was saved.")
             } else {
+                ActivityToolReporting.title("Stopped recording video, but it wasn't saved")
                 response = "Recording stopped (\(duration)) but the file could not be saved."
             }
 
@@ -198,6 +204,7 @@ struct VideoRecordingTool: NativeTool {
             return response
 
         case "status":
+            ActivityToolReporting.noRow()
             let isRecording = await MainActor.run { recorder.isRecording }
             if isRecording {
                 let duration = await MainActor.run { recorder.formattedDuration }

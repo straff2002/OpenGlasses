@@ -39,6 +39,10 @@ struct GlassesActivityAttributes: ActivityAttributes {
         /// of the job or the narration goes on the activity.
         var talkThroughRunning: Bool? = nil
 
+        /// The assistant was told to go to sleep (Plan ON). Optional so a state encoded by an
+        /// earlier build still decodes; nil reads as awake.
+        var asleep: Bool? = nil
+
         struct PersonaButton: Codable, Hashable {
             var id: String
             var name: String

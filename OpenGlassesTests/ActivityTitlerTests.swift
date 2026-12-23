@@ -60,7 +60,7 @@ final class ActivityTitlerTests: XCTestCase {
         for (tool, action) in [("calendar", "today"), ("calendar", "upcoming"), ("reminder", "list"),
                                ("van_stock", "check"), ("van_stock", "top_up"), ("van_stock", "report"), ("smart_home", "list"), ("brain", "recall"),
                                ("field_session", "status"), ("manage_schedule", "list"),
-                               ("play_podcast", "search"), ("play_podcast", "resume")] {
+                               ("play_podcast", "search")] {
             XCTAssertNil(ActivityTitler.title(tool: tool, actionKey: action, effectClass: .write), "\(tool) \(action)")
         }
     }
@@ -69,10 +69,10 @@ final class ActivityTitlerTests: XCTestCase {
 
     func testTheActionKeySharpensTheTitle() {
         let cases: [(String, String?, ToolEffectClass, String)] = [
-            ("calendar", "create", .write, "Added an event to your calendar"),
-            ("calendar", " Add ", .write, "Added an event to your calendar"),
-            ("calendar", nil, .write, "Changed your calendar"),
-            ("reminder", "create", .write, "Set a reminder for you"),
+            ("calendar", "create", .write, "Tried to add an event to your calendar"),
+            ("calendar", " Add ", .write, "Tried to add an event to your calendar"),
+            ("calendar", nil, .write, "Tried to change your calendar"),
+            ("reminder", "create", .write, "Tried to set a reminder for you"),
             // Before the tool says what its call did, nothing is claimed (`VanStockTrailTests`).
             ("van_stock", "use", .write, "Tried to update your stock"),
             ("van_stock", "count", .write, "Tried to update your stock"),

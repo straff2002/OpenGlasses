@@ -229,7 +229,6 @@ final class PhraseMatchingTests: XCTestCase {
             "that's all, thanks for the help",
             "that's all for now",
             "I'm done",
-            "go to sleep",
             "end conversation",
         ] {
             XCTAssertTrue(parser.isGoodbye(text), "must end the conversation: '\(text)'")
@@ -260,7 +259,7 @@ final class PhraseMatchingTests: XCTestCase {
     // MARK: - No match at all
 
     func testUnrelatedSpeechMatchesNothing() {
-        for command in [VoiceCommandParser.Command.stop, .goodbye, .photo] {
+        for command in [VoiceCommandParser.Command.stop, .sleep, .goodbye, .photo] {
             XCTAssertNil(parser.match(command, in: "what's the weather in wellington"), command.rawValue)
         }
         XCTAssertNil(parser.match(.photo, in: ""))

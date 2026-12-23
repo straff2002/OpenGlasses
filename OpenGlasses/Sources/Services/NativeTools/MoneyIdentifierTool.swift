@@ -20,12 +20,15 @@ final class MoneyIdentifierTool: NativeTool {
     init(cameraService: any FilteredStillProviding) { self.cameraService = cameraService }
 
     func execute(args: [String: Any]) async throws -> String {
+        ActivityToolReporting.title("Didn't take a picture of a banknote")
         let data = await cameraService.filteredStill(for: .toolPhotoCapture,
                                                      source: .cachedFrameThenPhoto)
             .jpegData(compressionQuality: 0.85)
         guard let data else {
             return CameraRefusalReply.reply("I couldn't capture the note. Hold it flat in view and try again.", refusal: await cameraService.cameraRefusalNotice())
         }
+        // Only the picture is taken here: the model says what the note is, or that it isn't one.
+        ActivityToolReporting.title("Took a picture to check a banknote")
         let directive = "Identify this banknote for a low-vision user: state the currency and " +
             "denomination in one short sentence (e.g. 'This is a US 20 dollar bill'). If it isn't a " +
             "clearly visible banknote, say so — do not guess."

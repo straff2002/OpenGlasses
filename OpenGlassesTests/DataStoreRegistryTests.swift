@@ -393,6 +393,7 @@ final class DataStoreRegistryTests: XCTestCase {
             (.preparedCards, PreparedCardStore.fileProtection),
             (.writingStyle, WritingStyleStore.fileProtection),
             (.characterStickers, CharacterStore.fileProtection),
+            (.conversationSounds, SoundStore.fileProtection),
             (.activityTrail, ActivityStore.fileProtection),
             (.captionSessions, CaptionSessionStore.fileProtection),
             (.owedMeetingNotes, MeetingNotesOwedStore.fileProtection),
@@ -451,6 +452,17 @@ final class DataStoreRegistryTests: XCTestCase {
         try assertAttributes(of: workspace.appendingPathComponent("character.json"), match: .characterStickers)
         let sticker = try XCTUnwrap(store.character.choice(for: .ready).stickers.first)
         try assertAttributes(of: store.pictureURL(sticker), match: .characterStickers)
+    }
+
+    /// The index and each sound: both stay in the wearer's backup.
+    @MainActor
+    func testSoundStoreAttributesMatchTheRegistry() throws {
+        let store = SoundStore(directory: workspace)
+        let tone = (0..<8_820).map { Float(sin(Double($0) / 10)) }
+        XCTAssertTrue(store.add(try SoundPreparation.prepare(tone, from: 0, for: .heard), for: .heard))
+        try assertAttributes(of: workspace.appendingPathComponent("sounds.json"), match: .conversationSounds)
+        let sound = try XCTUnwrap(store.profile.ownSound(for: .heard))
+        try assertAttributes(of: store.fileURL(sound), match: .conversationSounds)
     }
 
     @MainActor

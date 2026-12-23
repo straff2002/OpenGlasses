@@ -98,12 +98,15 @@ struct AlarmTool: NativeTool {
     }
 
     func execute(args: [String: Any]) async throws -> String {
+        ActivityToolReporting.title("Didn't set an alarm")
         let action = (args["action"] as? String ?? "set").lowercased()
 
         switch action {
         case "list", "show":
+            ActivityToolReporting.noRow()
             return await listAlarms()
         case "cancel_all", "cancel", "clear":
+            ActivityToolReporting.title("Didn't cancel an alarm")
             return await cancelAllAlarms()
         default:
             return await setAlarm(args: args)
@@ -164,6 +167,7 @@ struct AlarmTool: NativeTool {
         if case .alarmKit = choice, let realAlarm {
             do {
                 _ = try await realAlarm.schedule(plan)
+                ActivityToolReporting.title("Set an alarm for you")
                 // Plan LC §6: the lens hears it ring (the permission may have just been granted).
                 await MainActor.run { TimerCompletionWatch.shared.startWatchingAlarms() }
                 // Plan LA: a real alarm is on the clock.
@@ -180,6 +184,7 @@ struct AlarmTool: NativeTool {
         }
         do {
             _ = try await fallback.schedule(plan)
+            ActivityToolReporting.title("Set a notification alarm for you")
         } catch {
             return "Couldn't set alarm: \(error.localizedDescription)"
         }
@@ -201,6 +206,7 @@ struct AlarmTool: NativeTool {
     private func cancelAllAlarms() async -> String {
         let real = await realAlarm?.cancelAll() ?? 0
         let notifications = await fallback.cancelAll()
+        if real + notifications > 0 { ActivityToolReporting.title("Cancelled your alarms") }
         return Wording.cancelled(real + notifications)
     }
 

@@ -597,6 +597,12 @@ class TextToSpeechService: NSObject, ObservableObject, AVSpeechSynthesizerDelega
                 PrivacyLog.tts(.staleGeneration, detail: PrivacyToken("beforeTask"))
                 return
             }
+            await self.playAnswerSoundIfOwed(before: source)
+            // The sound takes up to a second, and something newer may have taken the floor in it.
+            guard gen == self.speechGeneration else {
+                PrivacyLog.tts(.staleGeneration, detail: PrivacyToken("duringAnswerSound"))
+                return
+            }
             await self.speakThroughEngineChain(text: text, source: source, urgency: urgency,
                                                generation: gen, onDeviceOnly: onDeviceOnly)
         }
@@ -1002,11 +1008,123 @@ class TextToSpeechService: NSObject, ObservableObject, AVSpeechSynthesizerDelega
         playEarcon(ListeningCuePolicy.end, label: "listenEnd")
     }
 
+    // MARK: - The wearer's sounds (Plan OO)
+
+    /// What each moment of a conversation plays. Everything outside this section is fixed.
+    lazy var conversationSounds = ConversationSoundPlayer()
+    private var answerSound = AnswerSoundGate()
+    /// When the heard sound last began, and its length: the working sound waits for a long one.
+    private var heardSound: (at: Date, seconds: TimeInterval)?
+    /// How long the last ended sound runs, 0 when it was silent: the hand-back waits for it.
+    private(set) var endedSoundSeconds: TimeInterval = 0
+
+    /// Play a moment's sound: the one the wearer chose, or the one the app has always made. Returns
+    /// how long it runs, 0 for none. `.working` is `startThinkingSound()`, because it repeats.
+    @discardableResult
+    func playConversationSound(_ moment: ConversationSound) -> TimeInterval {
+        let seconds = play(conversationSounds.playback(for: moment), for: moment)
+        switch moment {
+        case .heard:
+            answerSound.requestBegan()
+            heardSound = (Date(), seconds)
+        case .ended:
+            endedSoundSeconds = seconds
+        case .listening, .working, .answer, .asleep:
+            break
+        }
+        return seconds
+    }
+
+    /// Play a sound once as a moment would, for the play buttons in Settings.
+    func preview(_ playback: ConversationSoundPlayer.Playback, for moment: ConversationSound) {
+        play(playback, for: moment)
+    }
+
+    @discardableResult
+    private func play(_ playback: ConversationSoundPlayer.Playback, for moment: ConversationSound) -> TimeInterval {
+        switch playback {
+        case .silent:
+            return 0
+        case .standard:
+            return playStandardSound(moment)
+        case .clip(let clip):
+            do {
+                tones.play(try makeTone(clip.data, clip.volume))
+                return clip.seconds
+            } catch {
+                PrivacyLog.tts(.toneFailed, detail: PrivacyToken("chosenSound"), error: SafeErrorSummary(error))
+                // A cue is never lost to a sound that won't play.
+                let other = conversationSounds.substitute(for: moment)
+                return other == playback ? 0 : play(other, for: moment)
+            }
+        }
+    }
+
+    /// The sound a moment has always had.
+    private func playStandardSound(_ moment: ConversationSound) -> TimeInterval {
+        switch moment {
+        case .listening:
+            playAcknowledgmentTone()
+            return ListeningCuePolicy.seconds(ListeningCuePolicy.start)
+        case .heard:
+            playEndListeningTone()
+            return ListeningCuePolicy.seconds(ListeningCuePolicy.end)
+        case .ended:
+            playDisconnectTone()
+            return Self.disconnectToneSeconds
+        case .asleep:
+            return playYawn()
+        case .working:
+            // One breath of the pad, for its play button.
+            do {
+                tones.play(try makeTone(ThinkingSoundVoicing.current.wavData(), ThinkingSoundVoicing.playerVolume))
+            } catch {
+                PrivacyLog.tts(.toneFailed, detail: PrivacyToken("thinking"), error: SafeErrorSummary(error))
+            }
+            return ThinkingSoundVoicing.duration
+        case .answer:
+            return 0   // `SoundSetCatalog` makes every set's answer sound.
+        }
+    }
+
+    /// The answer sound, where the wearer has chosen one: before the first words of a reply they
+    /// asked for, and before nothing else (`AnswerSoundGate`). Returns once it has sounded.
+    private func playAnswerSoundIfOwed(before source: SpeechSource) async {
+        guard answerSound.take(before: source) else { return }
+        let seconds = playConversationSound(.answer)
+        guard seconds > 0 else { return }
+        try? await Task.sleep(nanoseconds: UInt64((seconds + 0.05) * 1_000_000_000))
+    }
+
+    // MARK: - Sounds that never change
+
+    /// A picture is being taken. The listening pair, whatever the wearer chose for listening:
+    /// people nearby may know it as the shutter.
+    func playShutterTone() { playAcknowledgmentTone() }
+
+    /// An agent has a message. The same pair, for the same reason: it isn't the wearer's wake sound.
+    func playAgentMessageChime() { playAcknowledgmentTone() }
+
+    /// Play a fixed sound once, for the list in Settings.
+    func preview(_ sound: FixedSound) {
+        switch sound {
+        case .photo: playShutterTone()
+        case .agentMessage: playAgentMessageChime()
+        case .done: playEarcon(QuietDoneCue.notes, label: "quietDone", volume: QuietDoneCue.volume)
+        case .glassesConnected: playConnectTone()
+        case .glassesLost: playLinkLostTone()
+        case .connectionBack: playRecoveryTone()
+        case .failed: playFailureTone()
+        }
+    }
+
     /// Plan LA §5: the done tone — what the wearer hears instead of a spoken reply when everything
     /// they asked for has happened (`QuietDoneCue`). It goes the way speech goes, so it reaches the
     /// glasses on the same route, and waits (briefly) for anything still speaking to finish rather
     /// than playing over it.
     func playQuietDoneTone() async {
+        // It stands in for the reply, so there is none for the answer sound to come before.
+        answerSound.close()
         var waited = 0
         while isSpeaking, waited < 60 {
             try? await Task.sleep(nanoseconds: 50_000_000)
@@ -1016,6 +1134,28 @@ class TextToSpeechService: NSObject, ObservableObject, AVSpeechSynthesizerDelega
         // Returns once it has sounded, so the next cue (the listening tone as the mic reopens)
         // follows it rather than landing on top of it.
         try? await Task.sleep(nanoseconds: UInt64((QuietDoneCue.seconds + 0.15) * 1_000_000_000))
+    }
+
+    /// The assistant going to sleep (Plan ON): the wearer's sound for it, or the yawn. Returns once
+    /// it has sounded, so the line about waking it doesn't talk over it. A cue played meanwhile
+    /// replaces it, as with every other tone.
+    func playSleepCue() async {
+        let seconds = playConversationSound(.asleep)
+        guard seconds > 0 else { return }
+        try? await Task.sleep(nanoseconds: UInt64((seconds + 0.15) * 1_000_000_000))
+    }
+
+    /// The recorded yawn, or `SleepCuePolicy.notes` when the file can't be read. Returns its length.
+    private func playYawn() -> TimeInterval {
+        do {
+            guard let url = SleepCuePolicy.recordingURL else { throw CocoaError(.fileNoSuchFile) }
+            tones.play(try makeTone(try Data(contentsOf: url), SleepCuePolicy.volume))
+            return SleepCuePolicy.recordingSeconds
+        } catch {
+            PrivacyLog.tts(.toneFailed, detail: PrivacyToken("sleepYawn"), error: SafeErrorSummary(error))
+            playEarcon(SleepCuePolicy.notes, label: "sleep", volume: SleepCuePolicy.volume)
+            return SleepCuePolicy.seconds
+        }
     }
 
     /// Play a short earcon as one sound. One buffer rather than a tone per note: a new
@@ -1034,6 +1174,9 @@ class TextToSpeechService: NSObject, ObservableObject, AVSpeechSynthesizerDelega
     func playMetronomeTick() {
         playTone(frequency: 1000, duration: 0.045)
     }
+
+    /// How long the disconnect tone lasts (`generateDescendingToneData`: 0.1 s, a 0.04 s gap, 0.1 s).
+    static let disconnectToneSeconds: TimeInterval = 0.24
 
     /// Descending two-note tone — conversation ended, back to wake word
     func playDisconnectTone() {
@@ -1851,22 +1994,46 @@ class TextToSpeechService: NSObject, ObservableObject, AVSpeechSynthesizerDelega
     /// Off, nothing plays and `isPlayingThinkingSound` stays false, so the announcer still gives a
     /// VoiceOver user its spoken "Thinking". The voicing is read from the route at every start: on a
     /// Bluetooth call link the low pad turns into a buzz, so it plays in the speech band there
-    /// (`ThinkingSoundVoicing`).
-    func startThinkingSound() {
+    /// (`ThinkingSoundVoicing`). Plan OO: a sound the wearer chose plays in its place, repeated in
+    /// the same way.
+    ///
+    /// `resuming` is a request already under way whose sound was interrupted: it doesn't owe the
+    /// answer sound a second time.
+    func startThinkingSound(resuming: Bool = false) {
         stopThinkingSound()
+        if !resuming { answerSound.requestBegan() }
         guard Config.thinkingSoundEnabled else { return }
 
-        // Gentle ambient breath — a soft pad with a slow swell, not a bleep.
-        let wav = ThinkingSoundVoicing.current.wavData()
+        let sound: SoundClip
+        switch conversationSounds.playback(for: .working) {
+        case .silent:
+            return
+        case .standard:
+            // Gentle ambient breath — a soft pad with a slow swell, not a bleep.
+            sound = SoundClip(data: ThinkingSoundVoicing.current.wavData(), volume: ThinkingSoundVoicing.playerVolume,
+                              seconds: ThinkingSoundVoicing.duration)
+        case .clip(let clip):
+            sound = clip
+        }
+        // A heard sound longer than the standard pair finishes first. 0 for the standard one.
+        let delay = heardSound.map {
+            ConversationSoundTiming.workingDelay(heardSeconds: $0.seconds, sinceHeard: Date().timeIntervalSince($0.at))
+        } ?? 0
 
         do {
-            thinkingPlayer = try AVAudioPlayer(data: wav)
-            thinkingPlayer?.volume = ThinkingSoundVoicing.playerVolume
+            thinkingPlayer = try AVAudioPlayer(data: sound.data)
+            thinkingPlayer?.volume = sound.volume
 
-            // Soft ambient breath every 2 seconds
-            thinkingPlayer?.play()
+            // Soft ambient breath every 2 seconds; a longer sound every time it has finished.
+            if delay > 0, let player = thinkingPlayer {
+                player.play(atTime: player.deviceCurrentTime + delay)
+            } else {
+                thinkingPlayer?.play()
+            }
             isPlayingThinkingSound = true
-            thinkingTimer = Timer.scheduledTimer(withTimeInterval: 2.0, repeats: true) { [weak self] _ in
+            // The wait is in every period, so the first repeat can't cut a delayed start short.
+            let period = ConversationSoundTiming.workingPeriod(seconds: sound.seconds) + delay
+            thinkingTimer = Timer.scheduledTimer(withTimeInterval: period, repeats: true) { [weak self] _ in
                 Task { @MainActor in
                     self?.thinkingPlayer?.currentTime = 0
                     self?.thinkingPlayer?.play()
@@ -2012,6 +2179,8 @@ extension TextToSpeechService: StreamedSpeechBackend, StreamedReplySpeaking {
         let spoken = SpokenSymbolExpander.spokenForm(of: text)
         let task = Task { @MainActor [weak self] in
             guard let self, gen == self.speechGeneration else { return }
+            await self.playAnswerSoundIfOwed(before: source)
+            guard !Task.isCancelled, gen == self.speechGeneration else { return }
             switch audio {
             case .audio(let data):
                 do {

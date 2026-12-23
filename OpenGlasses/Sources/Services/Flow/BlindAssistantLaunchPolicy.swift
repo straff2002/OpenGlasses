@@ -56,6 +56,8 @@ enum BlindAssistantLaunchPolicy {
         /// the decision is made — a wearer is not left holding a phone that never answers.
         var glassesReady: Bool
         var silentMode: Bool
+        /// Told to go to sleep and not yet woken (Plan ON).
+        var asleep: Bool
         var sessionAlreadyActive: Bool
         /// The wearer stopped a session with their own hands. See
         /// `LiveSessionActivator.stoppedByUserThisForeground` for why it outlives a foreground cycle.
@@ -71,6 +73,7 @@ enum BlindAssistantLaunchPolicy {
              cameraGranted: Bool = true,
              glassesReady: Bool = true,
              silentMode: Bool = false,
+             asleep: Bool = false,
              sessionAlreadyActive: Bool = false,
              stoppedByUserThisForeground: Bool = false) {
             self.settingEnabled = settingEnabled
@@ -83,6 +86,7 @@ enum BlindAssistantLaunchPolicy {
             self.cameraGranted = cameraGranted
             self.glassesReady = glassesReady
             self.silentMode = silentMode
+            self.asleep = asleep
             self.sessionAlreadyActive = sessionAlreadyActive
             self.stoppedByUserThisForeground = stoppedByUserThisForeground
         }
@@ -96,6 +100,7 @@ enum BlindAssistantLaunchPolicy {
         case sessionAlreadyRunning
         case stoppedByUser
         case silentMode
+        case asleep
         case microphonePermissionOff
         case speechPermissionOff
         case providerNotConfigured(Provider)
@@ -115,6 +120,8 @@ enum BlindAssistantLaunchPolicy {
                 return String(localized: "You stopped the assistant, so it won't start again on its own.")
             case .silentMode:
                 return String(localized: "Silent Mode is on, so nothing starts on its own.")
+            case .asleep:
+                return String(localized: "The assistant is asleep, so it won't start on its own.")
             case .microphonePermissionOff:
                 return String(localized: "Microphone permission is off. Turn it on in iOS Settings, under Avenkin.")
             case .speechPermissionOff:
@@ -145,6 +152,8 @@ enum BlindAssistantLaunchPolicy {
                 return String(localized: "setup isn't finished yet.")
             case .differentAssistantSelected:
                 return String(localized: "Blind Assistant isn't the selected live mode.")
+            case .asleep:
+                return String(localized: "it's asleep. Tap the mic to wake it.")
             case .microphonePermissionOff:
                 return String(localized: "microphone permission is off. Turn it on in iOS Settings, under Avenkin.")
             case .speechPermissionOff:
@@ -231,6 +240,7 @@ enum BlindAssistantLaunchPolicy {
         guard !inputs.sessionAlreadyActive else { return .skip(.sessionAlreadyRunning) }
         guard !inputs.stoppedByUserThisForeground else { return .skip(.stoppedByUser) }
         guard !inputs.silentMode else { return .skip(.silentMode) }
+        guard !inputs.asleep else { return .skip(.asleep) }
         guard inputs.microphoneGranted else { return .skip(.microphonePermissionOff) }
         guard inputs.speechRecognitionGranted else { return .skip(.speechPermissionOff) }
         guard inputs.providerConfigured else { return .skip(.providerNotConfigured(inputs.provider)) }

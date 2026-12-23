@@ -70,6 +70,7 @@ final class StudyService: ObservableObject {
         guard !text.isEmpty else { return "I couldn't read any text on that page. Try again with better lighting." }
         scanBuffer += (scanBuffer.isEmpty ? "" : "\n\n") + text
         scanPages += 1
+        ActivityToolReporting.title("Scanned a page to study")
         return "Captured page \(scanPages) (\(text.count) characters). Say \"scan\" for another page, or \"make deck\" to build."
     }
 
@@ -139,6 +140,7 @@ final class StudyService: ObservableObject {
     func startQuiz(deckID: String) -> String? {
         guard let deck = store.deck(id: deckID), !deck.quiz.isEmpty else { return nil }
         quizSession = QuizSession(deckID: deckID, questions: deck.quiz, index: 0, answers: [:])
+        ActivityToolReporting.title("Started a quiz")
         return questionText(deck.quiz[0], number: 1, total: deck.quiz.count)
     }
 
@@ -149,6 +151,7 @@ final class StudyService: ObservableObject {
             return "I didn't catch which option. Say the number or read the answer."
         }
         session.answers[question.id] = option.id
+        ActivityToolReporting.title("Answered a quiz question")
         session.index += 1
         if session.index >= session.questions.count {
             let result = grader.grade(session.questions, answers: session.answers)
@@ -168,6 +171,7 @@ final class StudyService: ObservableObject {
         let records = deck.flashcards.map { store.reviewRecord(cardID: $0.id) ?? spaced.newRecord(cardID: $0.id, now: now) }
         let ordered = spaced.dueOrder(records, now: now).compactMap { rec in deck.flashcards.first { $0.id == rec.cardID } }
         reviewSession = ReviewSession(deckID: deckID, cards: ordered, index: 0, showingBack: false)
+        ActivityToolReporting.title("Started going over your flashcards")
         return "Card 1 of \(ordered.count): \(ordered[0].front)"
     }
 
@@ -175,6 +179,7 @@ final class StudyService: ObservableObject {
         guard var session = reviewSession, session.index < session.cards.count else { return "No card to flip." }
         session.showingBack = true
         reviewSession = session
+        ActivityToolReporting.title("Turned over a flashcard")
         return session.cards[session.index].back
     }
 
@@ -185,6 +190,7 @@ final class StudyService: ObservableObject {
         let now = clock()
         let record = store.reviewRecord(cardID: card.id) ?? spaced.newRecord(cardID: card.id, now: now)
         store.saveReviewRecord(spaced.update(record, correct: correct, now: now))
+        ActivityToolReporting.title("Marked a flashcard")
         session.index += 1
         session.showingBack = false
         if session.index >= session.cards.count {

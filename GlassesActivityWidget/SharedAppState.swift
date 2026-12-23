@@ -18,6 +18,9 @@ enum SharedAppState {
     static let appGroup = "group.com.openglasses.app"
     static let listeningChangedNotification = "com.openglasses.app.listening-changed"
 
+    /// When the assistant was told to go to sleep; absent while it is awake (`AssistantSleepStore`).
+    static let assistantAsleepSinceKey = "assistantAsleepSince"
+
     static var defaults: UserDefaults {
         UserDefaults(suiteName: appGroup) ?? .standard
     }
@@ -29,6 +32,8 @@ enum SharedAppState {
         get { defaults.object(forKey: "listeningEnabled") as? Bool ?? true }
         set {
             defaults.set(newValue, forKey: "listeningEnabled")
+            // Off then on is awake again (Plan ON), and the app may not be running to see the off.
+            defaults.removeObject(forKey: assistantAsleepSinceKey)
             postListeningChanged()
             WidgetCenter.shared.reloadAllTimelines()
         }

@@ -2210,7 +2210,8 @@ struct OnboardingView: View {
             models.append(model)
         }
         Config.setSavedModels(models)
-        Config.setActiveModelId(model.id)
+        // Stored on the first assistant too, so its wake phrase doesn't put an older model back.
+        Config.chooseAssistantModel(model.id)
 
         // Update the LLM service so the UI reflects the chosen model immediately
         appState.llmService.refreshActiveModel()
@@ -2221,12 +2222,6 @@ struct OnboardingView: View {
         if !keyCardOffered {
             keyCardOffered = true
             keyCard = ModelRoleKeyCard.forAdded(model, listed: availableModels)
-        }
-
-        // Ensure the default persona uses this model (so wake-word doesn't revert to a stale model)
-        let personas = Config.savedPersonas
-        if personas.count <= 1, let only = personas.first {
-            Config.updatePersonaModelId(only.id, modelId: model.id)
         }
     }
 

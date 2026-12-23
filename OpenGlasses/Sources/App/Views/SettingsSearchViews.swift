@@ -240,6 +240,8 @@ struct SettingsIndexDestinationScreen: View {
         // Voice & Triggers
         case .buttonsAndGestures:
             return AnyView(ButtonsAndGesturesView(appState: appState))
+        case .sounds:
+            return AnyView(SoundsSettingsView(appState: appState))
         // Everyday
         case .memory:
             return AnyView(MemoryView(model: appState.memoryFacts.makeScreenModel()))

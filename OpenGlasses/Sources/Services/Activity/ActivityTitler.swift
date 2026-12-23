@@ -80,97 +80,128 @@ enum ActivityTitler {
 
     static let templates: [String: Template] = [
         // Notes, memory and the assistant's own stores
-        "save_note": .init("Saved a note for you"),
-        "build_addon": .init("Started building an add-on for you", actions: [
-            "improve": "Started improving an add-on for you", "cancel": "Stopped building an add-on",
+        "save_note": .init("Tried to save a note"),
+        "build_addon": .init("Tried to build an add-on", actions: [
+            "improve": "Tried to improve an add-on", "cancel": "Tried to stop building an add-on",
         ], reads: ["status"]),
-        "notes_vault": .init("Added a note to your vault", reads: ["query", "recall"]),
-        "health_vault": .init("Logged a health entry for you", reads: ["query"]),
-        "contextual_note": .init("Saved a note about where you are"),
+        "notes_vault": .init("Tried to add a note to your vault", reads: ["query", "recall"]),
+        "health_vault": .init("Tried to log a health entry", reads: ["query"]),
+        "contextual_note": .init("Tried to change your notes about places", actions: [
+            "save": "Tried to save a note about where you are",
+            "note": "Tried to save a note about where you are",
+            "remember": "Tried to save a note about where you are",
+            "delete": "Tried to delete a note about a place",
+        ], reads: ["search", "find", "list", "recent"]),
         "project_note": .init("Tried to save a project note", actions: [
             "clear": "Tried to clear your project notes",
         ], reads: ["list", "show"]),
-        "playbook": .init("Updated a playbook", actions: [
-            "start": "Started a playbook", "finish": "Finished a playbook",
-            "create": "Made a new playbook", "add_note": "Added a note to the playbook",
-            "add_result": "Recorded a result in the playbook", "skip": "Skipped a playbook step",
+        "playbook": .init("Tried to change a playbook", actions: [
+            "start": "Tried to start a playbook", "finish": "Tried to finish a playbook",
+            "create": "Tried to make a new playbook", "add_note": "Tried to add a note to the playbook",
+            "add_result": "Tried to record a result in the playbook",
+            "skip": "Tried to skip a playbook step",
         ], reads: ["list", "status"]),
-        "meeting_summary": .init("Saved a meeting summary as a note"),
-        "social_context": .init("Updated what you've noted about someone"),
-        "brain": .init("Updated your memory", actions: [
-            "save_need": "Noted something you need to follow up",
-            "resolve_need": "Marked a follow-up as done", "link": "Linked two things in your memory",
-            "forget": "Forgot something you asked me to", "log_encounter": "Noted who you met",
-        ], reads: ["query", "recall", "insights", "person", "encounters", "needs", "status"]),
-        "my_memory": .init("Updated what I remember about you", actions: [
-            "forget": "Forgot something you asked me to", "correct": "Corrected something I remembered",
+        "meeting_summary": .init("Tried to save a meeting summary"),
+        "social_context": .init("Tried to change what you've noted about someone", reads: [
+            "recall", "about", "who", "list", "people",
+        ]),
+        "brain": .init("Tried to change your memory", actions: [
+            "save_need": "Tried to note something you need to follow up",
+            "resolve_need": "Tried to mark a follow-up as done",
+            "link": "Tried to link two things in your memory",
+            "forget": "Tried to forget something you asked me to",
+            "log_encounter": "Tried to note who you met",
+        ], reads: [
+            "query", "search", "ask", "recall", "remember", "history", "insights", "usage", "recap",
+            "person", "dossier", "who", "encounters", "sightings", "needs", "follow_ups", "followups",
+            "todos", "status", "stats",
+        ]),
+        "my_memory": .init("Tried to change what I remember about you", actions: [
+            "forget": "Tried to forget something you asked me to",
+            "correct": "Tried to correct something I remembered",
         ], reads: ["list", "about"]),
-        "agent_diary": .init("Wrote in my diary"),
-        "edit_agent_docs": .init("Updated my instructions"),
+        "agent_diary": .init("Tried to write in my diary", reads: ["read", "search"]),
+        "edit_agent_docs": .init("Tried to change my instructions", reads: ["read", "list_personas"]),
         // Plan IW P1. Proposing, revising and declining a goal change nothing stored — the goal is
         // kept only on 'accept' — so they are not actions here.
-        "goals": .init("Changed a goal", actions: [
-            "accept": "Added a goal for you", "step_done": "Marked a goal step done",
-            "skip": "Skipped a goal step", "complete": "Marked a goal done", "pause": "Paused a goal",
-            "resume": "Picked a goal back up", "abandon": "Set a goal aside", "edit": "Changed a goal",
+        "goals": .init("Tried to change a goal", actions: [
+            "accept": "Tried to add a goal for you", "step_done": "Tried to mark a goal step done",
+            "skip": "Tried to skip a goal step", "complete": "Tried to mark a goal done",
+            "pause": "Tried to pause a goal", "resume": "Tried to pick a goal back up",
+            "abandon": "Tried to set a goal aside",
         ], reads: ["list", "status", "next", "add", "revise", "decline"]),
-        "manage_schedule": .init("Changed a scheduled task", actions: [
-            "create": "Scheduled a task for you", "enable": "Turned on a scheduled task",
-            "disable": "Turned off a scheduled task", "delete": "Deleted a scheduled task",
+        "manage_schedule": .init("Tried to change a scheduled task", actions: [
+            "create": "Tried to schedule a task for you", "enable": "Tried to turn on a scheduled task",
+            "disable": "Tried to turn off a scheduled task", "delete": "Tried to delete a scheduled task",
         ], reads: ["list"]),
-        "document_knowledge": .init("Added a document to your library", actions: [
-            "forget": "Removed a document from your library",
+        "document_knowledge": .init("Tried to add a document to your library", actions: [
+            "forget": "Tried to remove a document from your library",
         ], reads: ["query", "list"]),
-        "voice_skills": .init("Saved a voice skill", actions: [
-            "delete": "Deleted a voice skill", "clear": "Cleared your voice skills",
+        "voice_skills": .init("Tried to change your voice skills", actions: [
+            "save": "Tried to save a voice skill", "learn": "Tried to save a voice skill",
+            "teach": "Tried to save a voice skill", "delete": "Tried to delete a voice skill",
+            "forget": "Tried to delete a voice skill", "remove": "Tried to delete a voice skill",
+            "clear": "Tried to clear your voice skills",
         ], reads: ["list"]),
-        "object_memory": .init("Remembered where you put something", actions: [
-            "forget": "Forgot where something was",
+        "object_memory": .init("Tried to remember where you put something", actions: [
+            "forget": "Tried to forget where something was",
+            "remove": "Tried to forget where something was",
+            "delete": "Tried to forget where something was",
         ], reads: ["find", "where", "locate", "list"]),
-        "copy_to_clipboard": .init("Copied something to your clipboard"),
-        "new_topic": .init("Started a new topic"),
-        "pin_frame": .init("Pinned a picture from the camera"),
+        "copy_to_clipboard": .init("Tried to copy something to your clipboard"),
+        "new_topic": .init("Tried to start a new topic"),
+        "pin_frame": .init("Tried to pin a picture from the camera", actions: [
+            "unpin": "Tried to let go of the pinned picture",
+            "release": "Tried to let go of the pinned picture",
+        ], reads: ["status"]),
         // `ReadingTool` titles every call that returns (`ActivityToolReport`).
         "reading": .init("Tried to record a reading", actions: ["correct_reading": "Tried to correct a reading"]),
 
         // Time and places
-        "calendar": .init("Changed your calendar", actions: [
-            "create": "Added an event to your calendar", "add": "Added an event to your calendar",
+        "calendar": .init("Tried to change your calendar", actions: [
+            "create": "Tried to add an event to your calendar",
+            "add": "Tried to add an event to your calendar",
         ], reads: ["today", "schedule", "next", "upcoming", "week", "this_week", "tomorrow"]),
-        "reminder": .init("Changed your reminders", actions: [
-            "create": "Set a reminder for you", "add": "Set a reminder for you",
-            "set": "Set a reminder for you", "complete": "Completed a reminder",
-            "done": "Completed a reminder", "finish": "Completed a reminder",
+        "reminder": .init("Tried to set a reminder for you", actions: [
+            "complete": "Tried to complete a reminder", "done": "Tried to complete a reminder",
+            "finish": "Tried to complete a reminder",
         ], reads: ["list", "show"]),
-        "set_alarm": .init("Set an alarm for you", actions: [
-            "cancel_all": "Cancelled your alarms", "cancel": "Cancelled your alarms",
-            "clear": "Cancelled your alarms",
+        "set_alarm": .init("Tried to set an alarm for you", actions: [
+            "cancel_all": "Tried to cancel your alarms", "cancel": "Tried to cancel your alarms",
+            "clear": "Tried to cancel your alarms",
         ], reads: ["list", "show"]),
-        "set_timer": .init("Started a timer for you"),
-        "pomodoro": .init("Changed your focus session", actions: [
-            "start": "Started a focus session", "begin": "Started a focus session",
-            "focus": "Started a focus session", "start_break": "Started a break",
-            "break": "Started a break", "stop": "Ended your focus session",
-            "cancel": "Ended your focus session", "end": "Ended your focus session",
+        "set_timer": .init("Tried to start a timer for you"),
+        "pomodoro": .init("Tried to start a focus session", actions: [
+            "start_break": "Tried to start a break", "break": "Tried to start a break",
+            "stop": "Tried to end your focus session", "cancel": "Tried to end your focus session",
+            "end": "Tried to end your focus session",
         ], reads: ["status", "check"]),
-        "tour": .init("Changed the stop of your tour", actions: [
-            "next": "Moved your tour to the next stop", "back": "Moved your tour back a stop",
-            "go_to": "Moved your tour to a stop",
+        "tour": .init("Tried to change the stop of your tour", actions: [
+            "start": "Tried to start a tour",
         ], reads: ["where", "list"]),
-        "save_location": .init("Saved a place for you"),
-        "geofence": .init("Changed your place alerts", actions: [
-            "create": "Set an alert for when you reach a place",
-            "delete": "Removed a place alert", "clear": "Removed your place alerts",
+        "save_location": .init("Tried to save a place for you"),
+        "geofence": .init("Tried to change your place alerts", actions: [
+            "create": "Tried to set a place alert", "delete": "Tried to remove a place alert",
+            "clear": "Tried to remove your place alerts",
         ], reads: ["list"]),
-        "parking": .init("Saved where you parked", actions: [
-            "photo": "Saved a photo of your parking spot", "update": "Corrected where you parked",
-            "directions": "Started directions back to your car",
-            "clear": "Cleared your parking spot", "forget": "Cleared your parking spot",
-            "found": "Cleared your parking spot",
+        "parking": .init("Tried to save where you parked", actions: [
+            "update": "Tried to correct where you parked", "correct": "Tried to correct where you parked",
+            "fix": "Tried to correct where you parked",
+            "directions": "Tried to start directions back to your car",
+            "navigate": "Tried to start directions back to your car",
+            "guide": "Tried to start directions back to your car",
+            "take_me": "Tried to start directions back to your car",
+            "clear": "Tried to clear your parking spot", "forget": "Tried to clear your parking spot",
+            "delete": "Tried to clear your parking spot", "found": "Tried to clear your parking spot",
         ], reads: ["where", "history", "list"]),
-        "get_directions": .init("Opened directions for you"),
-        "navigate": .init("Started navigation for you"),
-        "navigation_assist": .init("Started walking guidance for you"),
+        "get_directions": .init("Tried to open directions for you"),
+        "navigate": .init("Tried to start navigation for you", actions: [
+            "stop": "Tried to stop navigation", "cancel": "Tried to stop navigation",
+            "end": "Tried to stop navigation",
+        ], reads: ["status", "eta", "remaining"]),
+        "navigation_assist": .init("Tried to start walking guidance", actions: [
+            "stop": "Tried to stop walking guidance",
+        ], reads: ["status"]),
 
         // Messages, calls and reports — these reach another person
         // A message, a call, an app: these only open it. The wearer sends or calls.
@@ -192,7 +223,7 @@ enum ActivityTitler {
 
         // Apps, devices and the home
         "open_app": .init("Tried to open an app"),
-        "play_podcast": .init("Started a podcast for you", reads: ["search", "resume", "continue", "unpause"]),
+        "play_podcast": .init("Tried to open a podcast for you", reads: ["search"]),
         "music_control": .init("Tried to change what's playing", reads: [
             "now_playing", "current", "what_is_playing", "devices", "speakers", "list_devices",
         ]),
@@ -219,45 +250,62 @@ enum ActivityTitler {
         ], reads: ["status", "replay", "repeat", "again"]),
 
         // Camera, recording and reading
-        "capture_photo": .init("Took a photo for you"),
+        "capture_photo": .init("Tried to take a photo"),
         "photo_log": .init("Tried to log a photo"),
         "refrigerant_gauges": .init("Tried to read the gauges"),
-        "audio_recording": .init("Changed an audio recording", actions: [
-            "start": "Started recording audio", "stop": "Stopped recording audio",
+        "audio_recording": .init("Tried to change an audio recording", actions: [
+            "start": "Tried to start recording audio", "stop": "Tried to stop recording audio",
         ], reads: ["status"]),
-        "video_recording": .init("Changed a video recording", actions: [
-            "start": "Started recording video", "stop": "Stopped recording video",
+        "video_recording": .init("Tried to change a video recording", actions: [
+            "start": "Tried to start recording video", "stop": "Tried to stop recording video",
         ], reads: ["status"]),
-        "record_clip": .init("Recorded a clip for you", actions: ["stop": "Stopped the clip"],
-                             reads: ["status"]),
-        "instant_replay": .init("Kept a replay for you", reads: ["status"]),
-        "memory_rewind": .init("Changed memory rewind", actions: [
-            "start": "Started memory rewind", "stop": "Stopped memory rewind",
+        "record_clip": .init("Tried to record a clip for you", actions: [
+            "stop": "Tried to stop the clip",
+        ], reads: ["status"]),
+        "instant_replay": .init("Tried to keep a replay for you", reads: ["status"]),
+        "memory_rewind": .init("Tried to change memory rewind", actions: [
+            "start": "Tried to start memory rewind", "stop": "Tried to stop memory rewind",
         ], reads: ["rewind", "status"]),
-        "scan_document": .init("Scanned a document for you"),
-        "smart_capture": .init("Captured what you're looking at"),
-        "remember_scene": .init("Remembered a scene for you"),
-        "look_closely": .init("Took a closer look with the camera"),
-        "reading_assist": .init("Read what's in front of you"),
-        "reading_session": .init("Started a reading session"),
-        "identify_medication": .init("Checked a medication with the camera"),
-        "identify_money": .init("Checked a note with the camera"),
-        "live_translate": .init("Started live translation"),
-        "teleprompter": .init("Changed the teleprompter"),
-        "study": .init("Changed your study session"),
-        "safety_assessment": .init("Ran a safety check with the camera"),
-        "first_aid": .init("Started first-aid guidance"),
-        "live_coach": .init("Changed live coaching"),
-        "fitness_coach": .init("Updated your workout", actions: [
-            "start_workout": "Started a workout", "stop_workout": "Finished your workout",
-            "log_exercise": "Logged an exercise", "step_goal": "Set your step goal",
+        "scan_document": .init("Tried to scan a document"),
+        "smart_capture": .init("Tried to capture what you're looking at"),
+        "remember_scene": .init("Tried to remember a scene"),
+        "look_closely": .init("Tried to take a closer look with the camera"),
+        "reading_assist": .init("Tried to read what's in front of you"),
+        "reading_session": .init("Tried to change your reading session", actions: [
+            "start": "Tried to start a reading session", "end": "Tried to finish a reading session",
+        ], reads: ["status", "where_was_i"]),
+        "identify_medication": .init("Tried to read a medication label"),
+        "identify_money": .init("Tried to take a picture of a banknote"),
+        "live_translate": .init("Tried to change live translation", actions: [
+            "start": "Tried to start live translation", "stop": "Tried to stop live translation",
+        ], reads: ["status"]),
+        "teleprompter": .init("Tried to change the teleprompter", actions: [
+            "start": "Tried to start the teleprompter", "stop": "Tried to stop the teleprompter",
+        ], reads: ["list"]),
+        "study": .init("Tried to change your study session", reads: ["list"]),
+        "safety_assessment": .init("Tried to run a safety check", actions: [
+            "export": "Tried to prepare a safety report",
+        ], reads: ["last", "score", "history", "ask"]),
+        "first_aid": .init("Tried to change first-aid guidance", actions: [
+            "start": "Tried to start first-aid guidance", "stop": "Tried to stop first-aid guidance",
+            "aed": "Tried to find a defibrillator near you",
+        ]),
+        "live_coach": .init("Tried to change live coaching", actions: [
+            "start": "Tried to start live coaching", "stop": "Tried to stop live coaching",
+        ], reads: ["status"]),
+        "fitness_coach": .init("Tried to change your workout", actions: [
+            "start_workout": "Tried to start a workout", "stop_workout": "Tried to finish your workout",
+            "log_exercise": "Tried to log an exercise", "step_goal": "Tried to set your step goal",
         ], reads: ["workout_history", "check_form", "status"]),
-        "ring": .init("Used your smart ring", actions: [
-            "heart_rate": "Measured your heart rate with your ring",
-            "oxygen": "Measured your blood oxygen with your ring",
-            "find": "Lit up your ring", "sync": "Synced your ring to Apple Health",
+        "ring": .init("Tried to use your ring", actions: [
+            "heart_rate": "Tried to measure your heart rate with your ring",
+            "oxygen": "Tried to measure your blood oxygen with your ring",
+            "find": "Tried to light up your ring", "sync": "Tried to sync your ring",
         ], reads: ["battery", "last_sync"]),
-        "golf_mode": .init("Changed golf mode"),
+        "golf_mode": .init("Tried to change your golf round", actions: [
+            "start_round": "Tried to start a golf round", "end_round": "Tried to finish a golf round",
+            "track_shot": "Tried to mark a golf shot", "log_score": "Tried to log a golf score",
+        ], reads: ["club_recommendation", "round_summary", "strategy"]),
 
         // Field work: a technician's day
         // Each of these tools titles every call that returns (`ActivityToolReport`), so these are

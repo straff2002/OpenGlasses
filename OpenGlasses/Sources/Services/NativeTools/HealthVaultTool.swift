@@ -40,6 +40,7 @@ final class HealthVaultTool: NativeTool {
     private static let logFiles = ["biometrics", "conditions", "dietary_context", "lab_baselines", "medications", "wearables"]
 
     func execute(args: [String: Any]) async throws -> String {
+        ActivityToolReporting.title("Didn't log a health entry")
         guard AIFeatureGate.isEnabled(.healthVault) else {
             return AIFeatureGate.disabledMessage(.healthVault)
         }
@@ -53,6 +54,7 @@ final class HealthVaultTool: NativeTool {
 
         switch action {
         case "query":
+            ActivityToolReporting.noRow()
             return query(args: args, store: store)
         case "log", "add":
             return log(args: args, store: store)
@@ -102,6 +104,7 @@ final class HealthVaultTool: NativeTool {
         }
         do {
             try store.append("\(fileKey).md", entry: entry)
+            ActivityToolReporting.title("Logged a health entry for you")
             return "Logged to \(fileKey): \"\(entry)\"."
         } catch {
             return "Could not log the entry: \(error.localizedDescription)"
