@@ -28,11 +28,19 @@ struct SiriShortcutsTool: NativeTool {
     /// Shortcut's, so `PromptInjectionPolicy` frames it as untrusted data. Outside the foreground
     /// nothing is opened, and the reply says so rather than claiming a run.
     func execute(args: [String: Any]) async throws -> String {
+        ActivityToolReporting.title("Didn't run a Shortcut")
         guard let shortcutName = (args["shortcut_name"] as? String)?
             .trimmingCharacters(in: .whitespacesAndNewlines), !shortcutName.isEmpty else {
             return "No shortcut name provided."
         }
-        return await ShortcutRunner.run(shortcutName: shortcutName, input: args["input"] as? String,
-                                        toolName: name, isAppActive: isAppActive)
+        let run = await ShortcutRunner.runToEnding(shortcutName: shortcutName, input: args["input"] as? String,
+                                                   toolName: name, isAppActive: isAppActive)
+        switch run.ending {
+        case .notRun: break
+        case .finished: ActivityToolReporting.title("Ran a Shortcut for you")
+        case .stopped: ActivityToolReporting.title("Opened a Shortcut that didn't finish")
+        case .noReply: ActivityToolReporting.title("Opened a Shortcut for you")
+        }
+        return run.reply
     }
 }

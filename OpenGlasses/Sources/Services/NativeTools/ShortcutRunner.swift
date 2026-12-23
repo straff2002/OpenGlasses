@@ -49,31 +49,51 @@ enum ShortcutRunner {
         "Shortcut '\(shortcutName)' sent nothing back within \(Int(callbackTimeout)) seconds. It may still be running."
     }
 
+    /// How a run ended, for the Activity trail.
+    enum Ending: Equatable {
+        /// Nothing was opened.
+        case notRun
+        case finished
+        /// Cancelled, or stopped on an error.
+        case stopped
+        /// Shortcuts opened and nothing came back in time.
+        case noReply
+    }
+
     /// Run `shortcutName` and return its output, the reason it couldn't run, or `noReplyMessage`.
     /// - Parameter isAppActive: whether the app is in front; tests pass their own.
     static func run(shortcutName: String, input: String?, toolName: String,
                     isAppActive: @MainActor () -> Bool = ShortcutRunner.appIsActive) async -> String {
+        await runToEnding(shortcutName: shortcutName, input: input, toolName: toolName, isAppActive: isAppActive).reply
+    }
+
+    /// `run`, with how it ended.
+    static func runToEnding(shortcutName: String, input: String?, toolName: String,
+                            isAppActive: @MainActor () -> Bool = ShortcutRunner.appIsActive)
+        async -> (reply: String, ending: Ending) {
         guard isAppActive() else {
             // A fixed tool label: a custom tool's name is the wearer's own words.
             PrivacyLog.toolRun(.failed, tool: "run_shortcut", detail: PrivacyToken("notInForeground"))
-            return notInForegroundMessage
+            return (notInForegroundMessage, .notRun)
         }
         let callbackToken = ShortcutCallbackManager.makeCallbackToken()
         guard let url = runURL(shortcutName: shortcutName, input: input, callbackToken: callbackToken) else {
-            return "Couldn't build a link for Shortcut '\(shortcutName)'."
+            return ("Couldn't build a link for Shortcut '\(shortcutName)'.", .notRun)
         }
         guard UIApplication.shared.canOpenURL(url) else {
-            return "The Shortcuts app isn't available, so Shortcut '\(shortcutName)' was not run."
+            return ("The Shortcuts app isn't available, so Shortcut '\(shortcutName)' was not run.", .notRun)
         }
 
         ShortcutCallbackManager.shared.setPending(toolName: toolName, callbackToken: callbackToken)
         let opened = await UIApplication.shared.open(url)
         guard opened else {
             ShortcutCallbackManager.shared.cancelPending(callbackToken: callbackToken)
-            return "Shortcuts didn't open, so Shortcut '\(shortcutName)' was not run."
+            return ("Shortcuts didn't open, so Shortcut '\(shortcutName)' was not run.", .notRun)
         }
-        let result = await ShortcutCallbackManager.shared.waitForResult(timeout: callbackTimeout)
-        return result ?? noReplyMessage(shortcutName: shortcutName)
+        guard let reply = await ShortcutCallbackManager.shared.waitForReply(timeout: callbackTimeout) else {
+            return (noReplyMessage(shortcutName: shortcutName), .noReply)
+        }
+        return (reply.text, reply.finished ? .finished : .stopped)
     }
 
     /// A query value with every delimiter encoded, so a name or input holding `&`, `=`, `+`, `#`

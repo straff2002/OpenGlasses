@@ -80,18 +80,23 @@ final class TeamLearningTool: NativeTool {
     static let notInUse = "It isn't used to answer anyone's questions, yours included, until your supervisor approves it."
 
     func execute(args: [String: Any]) async throws -> String {
+        ActivityToolReporting.title("Didn't change your team notes")
         guard Config.fieldAssistActive else {
             return "Field Assist is disabled. Enable it in Settings → Field Assist."
         }
         let action = (args["action"] as? String)?.trimmingCharacters(in: .whitespacesAndNewlines).lowercased() ?? ""
         switch action {
         case "note", "file", "add":
+            ActivityToolReporting.title("Didn't save a note for your team")
             return note(args)
         case "list", "read", "status":
+            ActivityToolReporting.noRow()
             return list()
         case "amend", "edit", "change", "update":
+            ActivityToolReporting.title("Didn't change a team note")
             return amend(args)
         case "withdraw", "retract", "delete", "remove":
+            ActivityToolReporting.title("Didn't withdraw a team note")
             return withdraw(args)
         default:
             return "Say what to do with a team learning: 'note' to file one, 'list' to hear yours, "
@@ -106,6 +111,7 @@ final class TeamLearningTool: NativeTool {
                             fix: Self.string(args["fix"]), spokenModel: Self.string(args["model"])) {
         case .failure(let refusal): return refusal.spoken
         case .success(let candidate):
+            ActivityToolReporting.title("Saved a note for your team")
             var lines = ["Filed for the team, awaiting your supervisor's review (id \(candidate.shortHandle))."]
             lines.append(Self.readBack(candidate))
             if let machine = candidate.modelToken ?? candidate.spokenModel {
@@ -141,6 +147,7 @@ final class TeamLearningTool: NativeTool {
                              symptom: Self.string(args["symptom"]), fix: Self.string(args["fix"])) {
         case .failure(let refusal): return refusal.spoken
         case .success(let candidate):
+            ActivityToolReporting.title("Changed a team note")
             var lines = ["Amended team learning \(candidate.shortHandle); it still awaits review."]
             lines.append(Self.readBack(candidate))
             if let masked = Self.maskedPhrase(candidate.redactions) { lines.append(masked) }
@@ -153,6 +160,7 @@ final class TeamLearningTool: NativeTool {
         switch service.withdraw(handle: Self.string(args["id"])) {
         case .failure(let refusal): return refusal.spoken
         case .success(let candidate):
+            ActivityToolReporting.title("Withdrew a team note")
             return "Withdrew team learning \(candidate.shortHandle). The job still records that one was "
                 + "filed and taken back; what it said is gone."
         }

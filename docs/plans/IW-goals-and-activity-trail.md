@@ -1,6 +1,6 @@
 # Plan IW — Goals and the Activity Trail ("what are we working on, what did you do, what's next")
 
-**Status:** ✅ P0–P2 built 2026-10-19; device pass owed (a three-step goal over two days with one check-in heard at the right time; the Activity screen after a morning of normal use reads as a sensible story; a scheduled task's result visible without `speakResult`); Home tile deferred (decision 5); catalog sync owed for the new screens' strings. Drafted 2026-10-18. See [P0 as built](#p0-as-built), [P1 as built](#p1-as-built) and [P2 as built](#p2-as-built).
+**Status:** ✅ P0–P2 built 2026-10-19; device pass owed (a three-step goal over two days with one check-in heard at the right time; the Activity screen after a morning of normal use reads as a sensible story; a scheduled task's result visible without `speakResult`; what Activity says for Field Assist, messages, sharing and devices, §B); Home tile deferred (decision 5); catalog sync owed for the new screens' strings. Drafted 2026-10-18. See [P0 as built](#p0-as-built), [P1 as built](#p1-as-built) and [P2 as built](#p2-as-built).
 **Builds on:** Plan [S](S-plan-then-execute-and-safety-supervisor.md) (`AgentPlan`/`AgentPlanner`/
 `PlanValidator`/`PlanExecutor`/`AgentRunner`), `AgentScheduler` + `manage_schedule`,
 `AgentNotificationQueue`, Plan [BZ](BZ-notification-digest.md) (digest), Plan
@@ -279,8 +279,7 @@ inputs.
   native tool, sharpened by the action key; read actions of a writing tool and every read return
   nil; the approval line the wearer saw becomes the detail ("You approved: Send a message to Sam"),
   cut before any quoted body. Tools with no template (MCP, user-authored) get "Used the … tool".
-  The template does not see the tool's reply. A rule chain that did not start is retitled from it
-  (`RuleChainTool.trailTitle`).
+  The template does not see the tool's reply.
 - **What a call came to** (`ActivityToolReport`, 2026-12-01). A refusal or a question is a reply too,
   so a title picked from the action said "Loaded parts onto your van" for a refused load, "Sent a
   report for you" for a report that was only staged, and "Showed a figure from a manual" when nothing
@@ -300,8 +299,41 @@ inputs.
   - `reading` (2026-12-02): "Recorded a reading" or "Corrected a reading" only when one was saved,
     otherwise "Didn't record a reading" or "Didn't correct a reading" (Plan
     [GB](GB-field-test-round-3.md), P3).
-  - **Not changed:** every other tool is still titled by its action. `task`, `field_session`,
-    `parts_request` and others can refuse too, and have not been checked.
+  - **Field Assist, messages, sharing and devices (2026-12-23).** The rest of the field tools, and the
+    ones that open a message, share data or control a device, were run through the real router on the
+    unchanged code. Each titled a refusal or a question as done ("Ended your job session" for a job
+    that stayed open, "Sent a message for you" for one nobody had sent). 35 tools now say what their
+    own call came to:
+    - `ActivityToolReporting.title(_:)` takes a `StaticString`, so a title is always words written in
+      the code. A tool says "Didn't …" at the top of `execute` and says otherwise only where the
+      change is made, so a refusal added later is titled truthfully without having to say so.
+    - **Field Assist:** `task`, `field_session`, `parts_request`, `propose_task`, `evidence`,
+      `procedure_runner`, `capture_flow`, `escalate_to_expert`, `rule_chain`, `propose_chain`,
+      `team_learning`, `project_note`, `manual_capture`, `manual_lookup`, `equipment_lookup`,
+      `photo_log`, `refrigerant_gauges`, `scan_badge` and `scan_assist`. `RuleChainTool.trailTitle`,
+      which read a chain's reply, is gone.
+    - **Only opened, never sent:** `send_message`, `send_via`, `phone_call`, a call to an expert, a
+      parts order, a job handover and shared chains say "Opened …" or "Prepared … for you to send".
+      `asian_messaging` carries no message, so it says "Opened an app for you".
+      `AppLinkOpener` asks iOS whether the app opened. When it didn't, `send_message` and
+      `phone_call` now say so aloud too; they used to say they were opening it.
+    - **Asked, not confirmed:** a door is "Asked a door to lock", and a Home Assistant automation is
+      "Asked your home to run an automation", because neither says what it did.
+    - **Also:** `chinese_app`, `open_app`, `medical_export`, `music_control`, `smart_home`,
+      `home_assistant`, `quick_action`, `run_shortcut`, `flashlight`, `brightness`, `code_agent` and
+      `openclaw_skills` (which only looks skills up, so it has no row).
+    - Asking for a status or a list makes no row, however the action is spelled.
+    - **Found by these tests:** `evidence` with a photo id that isn't on the job left out the *latest*
+      photo and said "That photo is left out of the report." It now changes nothing and says there is
+      no such photo (`FieldSessionService.decideEvidence`, Plan [GB](GB-field-test-round-3.md) P3).
+  - **Checked, not changed (2026-12-23):** 56 general tools (notes, memory, goals, calendar, reminders,
+    timers, places, navigation, camera, recording, reading, coaching). 30 of them could be run the
+    same way. 29 title a refusal or a plain read as done: "Set an alarm for you" when no time was
+    given, "Started navigation for you" for `stop`, "Remembered where you put something" for a list.
+    `new_topic` says a topic started when it was only asked for. The other 26 could not be run in the
+    test host and look the same in the code. `table_lookup` is right as it is, and `execute` is the
+    gateway's own row, not a native tool's.
+  - **Phone check owed (2026-12-23):** in `consolidated-partials.md` (§B).
   - **Phone check owed (2026-12-01):** ask by voice to send a job report to a channel that isn't
     allowed, then to one that is, and close the composer without sending. Activity says "Didn't
     prepare a report", then "Prepared a report for you to send", and never "Sent". Ask for a figure

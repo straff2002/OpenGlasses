@@ -39,17 +39,26 @@ final class CaptureFlowTool: NativeTool {
         "required": ["action"]
     ]
 
+    /// Injectable for tests; nil means the app's own.
+    private let service: CaptureFlowService?
+
+    init(service: CaptureFlowService? = nil) {
+        self.service = service
+    }
+
     func execute(args: [String: Any]) async throws -> String {
+        ActivityToolReporting.title("Didn't change a checklist")
         guard Config.fieldAssistActive else {
             return "Field Assist is disabled. Enable it in Settings → Field Assist."
         }
-        let service = CaptureFlowService.shared
+        let service = self.service ?? .shared
         guard let action = (args["action"] as? String)?.lowercased() else {
             return "No action specified. Use 'list', 'start', 'answer', 'skip', 'back', 'status', 'finish', or 'cancel'."
         }
 
         switch action {
         case "list":
+            ActivityToolReporting.noRow()
             let flows = service.availableFlows()
             var out = flows.isEmpty
                 ? "No capture flows are available in the active vault."
@@ -62,6 +71,7 @@ final class CaptureFlowTool: NativeTool {
             return out
 
         case "start":
+            ActivityToolReporting.title("Didn't start a checklist")
             guard let id = (args["flow_id"] as? String), !id.isEmpty else {
                 return "Specify 'flow_id'. Use action 'list' to see available flows."
             }
@@ -69,16 +79,27 @@ final class CaptureFlowTool: NativeTool {
             catch { return "Could not start capture flow: \(error.localizedDescription)" }
 
         case "answer":
+            ActivityToolReporting.title("Didn't record an answer in a checklist")
             guard let value = args["value"] as? String else {
                 return "Provide 'value' — the user's answer for the current step."
             }
             return service.answer(value)
 
-        case "skip":              return service.skip()
-        case "back", "previous":  return service.back()
-        case "status":            return service.status()
-        case "finish", "complete": return service.finish()
-        case "cancel":            return service.cancel()
+        case "skip":
+            ActivityToolReporting.title("Didn't skip a checklist question")
+            return service.skip()
+        case "back", "previous":
+            ActivityToolReporting.title("Didn't go back a checklist question")
+            return service.back()
+        case "status":
+            ActivityToolReporting.noRow()
+            return service.status()
+        case "finish", "complete":
+            ActivityToolReporting.title("Didn't finish a checklist")
+            return service.finish()
+        case "cancel":
+            ActivityToolReporting.title("Didn't cancel a checklist")
+            return service.cancel()
         default:
             return "Unknown action '\(action)'. Use 'list', 'start', 'answer', 'skip', 'back', 'status', 'finish', or 'cancel'."
         }

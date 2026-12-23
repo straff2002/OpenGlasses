@@ -62,12 +62,17 @@ struct AgentControlTool: NativeTool {
     }
 
     func execute(args: [String: Any]) async throws -> String {
+        let action = (args["action"] as? String ?? "start").lowercased()
+        Self.titleUnchanged(action)
         guard Config.agentModeEnabled else {
             return "Agent Mode is off. Turn it on in Settings → Assistant → Agentic Features to dispatch or control a remote coding agent."
         }
 
         let session = AgentSessionService.shared
-        let action = (args["action"] as? String ?? "start").lowercased()
+        let delivered = session.deliveredReplies
+        // Only an answer the agent took is one: the wearer may have said no at the prompt, and the
+        // agent may not have been reached.
+        defer { if session.deliveredReplies > delivered { Self.titleDelivered(action, session.lastDeliveredBody) } }
 
         switch action {
         case "start":
@@ -82,8 +87,10 @@ struct AgentControlTool: NativeTool {
                                               project: project?.isEmpty == false ? project : nil,
                                               explicitAttach: args["attach"] as? Bool) {
             case .started(let run):
+                ActivityToolReporting.title("Started a coding-agent run")
                 return "Started the agent on \(run.project ?? "your task"). I'll let you know when it's done."
             case .steered:
+                ActivityToolReporting.title("Passed something on to your coding agent")
                 return "Passed that on to the job that's already running."
             case .keptRunning:
                 return "The user chose to keep the running job, so no new job was started."
@@ -101,9 +108,13 @@ struct AgentControlTool: NativeTool {
             return session.currentStatusLine()
 
         case "cancel":
-            return await session.cancel()
-                ? "Cancelling the agent run."
-                : AgentSummarizer.cancelUnconfirmedLine
+            let running = session.activeRun.map { !$0.status.isTerminal } ?? false
+            guard await session.cancel() else { return AgentSummarizer.cancelUnconfirmedLine }
+            // It may have finished by itself while the request was out.
+            if running, session.activeRun?.status == .cancelled {
+                ActivityToolReporting.title("Cancelled a coding-agent run")
+            }
+            return "Cancelling the agent run."
 
         case "confirm", "approve", "yes":
             // BN P1: the tool call only ASKS — approval comes from the user-distinct consent
@@ -141,10 +152,37 @@ struct AgentControlTool: NativeTool {
                 return "\(kind.displayName) isn't configured. Set it up in Settings → Assistant → Agentic Features → Remote Agents."
             }
             Config.setDefaultAgentHarness(kind)
+            ActivityToolReporting.title("Switched your coding agent")
             return "Switched the agent backend to \(kind.displayName)."
 
         default:
             return "Unknown agent action '\(action)'. Try start, status, cancel, confirm, deny, answer, retry, or replay."
+        }
+    }
+
+    /// What the row says unless the call goes on to change something.
+    private static func titleUnchanged(_ action: String) {
+        switch action {
+        case "start": ActivityToolReporting.title("Didn't start a coding-agent run")
+        case "cancel": ActivityToolReporting.title("Didn't cancel a coding-agent run")
+        case "confirm", "approve", "yes": ActivityToolReporting.title("Didn't approve a coding-agent step")
+        case "deny", "decline", "no": ActivityToolReporting.title("Didn't decline a coding-agent step")
+        case "answer", "reply": ActivityToolReporting.title("Didn't answer a coding agent's question")
+        case "retry", "retry_answer", "resend": ActivityToolReporting.title("Didn't send a coding agent your answer again")
+        case "switch_harness", "switch": ActivityToolReporting.title("Didn't switch your coding agent")
+        case "status", "replay", "repeat", "again": ActivityToolReporting.noRow()
+        default: ActivityToolReporting.title("Didn't change a coding-agent run")
+        }
+    }
+
+    private static func titleDelivered(_ action: String, _ body: AgentReply.Body?) {
+        switch (action, body) {
+        case ("retry", _), ("retry_answer", _), ("resend", _):
+            ActivityToolReporting.title("Sent a coding agent your answer again")
+        case (_, .approve): ActivityToolReporting.title("Approved a coding-agent step")
+        case (_, .deny): ActivityToolReporting.title("Declined a coding-agent step")
+        case (_, .text): ActivityToolReporting.title("Answered a coding agent's question")
+        case (_, nil): break
         }
     }
 }

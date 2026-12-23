@@ -16,7 +16,11 @@ struct PhoneCallTool: NativeTool {
         "required": ["number"]
     ]
 
+    /// Injectable for tests.
+    var opener = AppLinkOpener.live
+
     func execute(args: [String: Any]) async throws -> String {
+        ActivityToolReporting.title("Didn't open a call")
         guard let input = args["number"] as? String, !input.isEmpty else {
             return "No phone number or contact name provided."
         }
@@ -62,16 +66,19 @@ struct PhoneCallTool: NativeTool {
             return "Invalid phone number: \(phoneNumber)"
         }
 
-        let canOpen = await MainActor.run {
-            UIApplication.shared.canOpenURL(url)
-        }
-
-        guard canOpen else {
+        guard opener.canOpen(url) else {
             return "This device can't make phone calls."
         }
 
-        await MainActor.run {
-            UIApplication.shared.open(url, options: [:], completionHandler: nil)
+        switch await opener.openCall(url) {
+        case false?:
+            return "The call didn't open, so nobody was called."
+        case true?:
+            // iOS asks the wearer to tap Call.
+            ActivityToolReporting.title("Opened a call for you to make")
+        case nil:
+            // Most likely still asking them, but nothing has said so.
+            ActivityToolReporting.title("Tried to open a call")
         }
 
         return "Calling \(displayName) (\(phoneNumber))..."

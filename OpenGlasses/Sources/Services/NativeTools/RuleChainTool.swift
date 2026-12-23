@@ -100,6 +100,7 @@ final class RuleChainTool: NativeTool {
     }
 
     func execute(args: [String: Any]) async throws -> String {
+        ActivityToolReporting.title("Didn't change a rule chain")
         guard Config.fieldAssistActive else {
             return "Field Assist is disabled. Enable it in Settings → Field Assist."
         }
@@ -107,6 +108,7 @@ final class RuleChainTool: NativeTool {
         guard let action = (args["action"] as? String)?.lowercased().trimmingCharacters(in: .whitespaces) else {
             return "No action given. Use \(actions)."
         }
+        Self.titleUnchanged(action)
         let session = injectedSession ?? FieldSessionService.shared
         guard session.activeSession != nil else {
             return FieldSessionService.ChainError.noSession.errorDescription ?? ""
@@ -120,6 +122,7 @@ final class RuleChainTool: NativeTool {
         case "status": result = status(session)
         case "stop", "cancel":
             if let run = session.stopChain() {
+                ActivityToolReporting.title("Stopped a rule chain")
                 result = "Stopped the chain '\(run.chain.name)' at step \(run.state.position + 1). Nothing was recorded on the job."
             } else {
                 result = "No rule chain is running."
@@ -131,6 +134,19 @@ final class RuleChainTool: NativeTool {
         }
         guard let header = Self.runningNow(session.activeChain, wasRunning: before != nil) else { return result }
         return header + "\n" + result
+    }
+
+    /// What the row says unless the call goes on to change something.
+    private static func titleUnchanged(_ action: String) {
+        switch action {
+        case "start": ActivityToolReporting.title("Didn't start a rule chain")
+        case "answer": ActivityToolReporting.title("Didn't answer a rule chain's question")
+        case "stop", "cancel": ActivityToolReporting.title("Didn't stop a rule chain")
+        case "keep", "save": ActivityToolReporting.title("Didn't keep a rule chain")
+        case "share": ActivityToolReporting.title("Didn't prepare the kept rule chains")
+        case "list", "status": ActivityToolReporting.noRow()
+        default: break
+        }
     }
 
     /// What every result opens with while a chain runs (Plan KD P2): the chain and the step it is
@@ -297,36 +313,21 @@ final class RuleChainTool: NativeTool {
         var lines: [String] = []
         if let replaced = session.activeChain {
             session.stopChain()
+            ActivityToolReporting.title("Stopped a rule chain")
             lines.append("Stopped '\(replaced.chain.name)' at step \(replaced.state.position + 1); nothing was recorded.")
         }
         do {
             let progress = try session.startChain(chain, tables: tables, origin: entry.origin,
                                                   sources: entry.sources, turn: currentTurn())
+            ActivityToolReporting.title("Started a rule chain")
             note(progress, session: session)
             let marked = entry.origin.marking.map { " (\($0))" } ?? ""
-            lines.append(Self.startedMarker + "\(chain.name)'\(marked).\n" + present(progress))
+            lines.append("Started the chain '\(chain.name)'\(marked).\n" + present(progress))
             return lines.joined(separator: " ")
         } catch {
             return (lines + [error.localizedDescription]).joined(separator: " ")
         }
     }
-
-    /// How a start that went ahead opens its line: the Activity trail tells it from a refusal by it.
-    nonisolated static let startedMarker = "Started the chain '"
-
-    /// The Activity trail's title for a `rule_chain` call (a tester's trail read "Started a rule
-    /// chain" three times for three refused starts, and nothing had run): a `start` whose result
-    /// does not say the chain started is recorded as not started. Every other call keeps `title`.
-    /// Pure, and nonisolated so the recorder can call it from anywhere.
-    nonisolated static func trailTitle(_ title: String, tool: String, actionKey: String?,
-                                       outcome: ToolExecutionOutcome) -> String {
-        guard tool == "rule_chain",
-              actionKey?.trimmingCharacters(in: .whitespacesAndNewlines).lowercased() == "start",
-              case .completed(let output) = outcome, !output.contains(startedMarker) else { return title }
-        return notStartedTitle
-    }
-
-    nonisolated static let notStartedTitle = "Didn't start a rule chain"
 
     /// Why the model's `start` is refused, or nil when the technician asked for the chain (Plan KD
     /// P0): their words name it, ask to run a chain, or say yes to the chain offered last turn —
@@ -523,6 +524,12 @@ final class RuleChainTool: NativeTool {
         }
         do {
             let progress = try session.answerChain(value, tables: tables(session), turn: turn)
+            // An answer that did not fit is asked for again: the chain still waits at the same step.
+            var waiting: Int?
+            if case .ask(let next) = progress.step { waiting = next.stepIndex }
+            if waiting != pending.stepIndex {
+                ActivityToolReporting.title("Answered a rule chain's question")
+            }
             note(progress, session: session)
             return present(progress)
         } catch {
@@ -584,6 +591,7 @@ final class RuleChainTool: NativeTool {
         case .failed(let reason):
             return reason
         case .kept(let kept, let review):
+            ActivityToolReporting.title("Kept a rule chain on this phone")
             var lines = ["Kept '\(kept.name)' on this phone, \(ChainOrigin.kept.marking ?? "unreviewed"). It is offered "
                          + "in the list on this phone only, and runs like any other chain. A chain your organisation "
                          + "adds to the vault's chains.md under the same name replaces it."]
@@ -614,6 +622,7 @@ final class RuleChainTool: NativeTool {
         let request = DeliveryRequest.make(ruleChains: share, channel: .shareSheet, recipients: [],
                                            attachment: attachment)
         session.stageDelivery(request)
+        ActivityToolReporting.title("Prepared the kept rule chains for you to share")
         return request.confirmation
     }
 

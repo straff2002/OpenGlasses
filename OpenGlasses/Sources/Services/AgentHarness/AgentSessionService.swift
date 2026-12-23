@@ -25,6 +25,11 @@ final class AgentSessionService: ObservableObject {
     @Published private(set) var pendingReply: AgentReply?
     /// How the last reply attempt ended. `nil` once a reply is confirmed delivered.
     @Published private(set) var lastReplyOutcome: AgentReplyOutcome?
+    /// How many replies this service has seen accepted, and what the last one said. `lastReplyOutcome`
+    /// keeps an earlier call's answer when a call returns before sending anything; a count that went
+    /// up is this call's own.
+    private(set) var deliveredReplies = 0
+    private(set) var lastDeliveredBody: AgentReply.Body?
     /// A decline we relayed and the endpoint has not yet acted on. The run is not ours to call
     /// stopped: we know only that we said no.
     @Published private(set) var declineAwaitingEndpoint = false
@@ -893,6 +898,8 @@ final class AgentSessionService: ObservableObject {
         pendingQuestion = nil
         pendingReply = nil
         lastReplyOutcome = .delivered
+        deliveredReplies += 1
+        lastDeliveredBody = reply.body
         let line: String
         switch reply.body {
         case .approve:

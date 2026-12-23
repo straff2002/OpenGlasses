@@ -85,6 +85,8 @@ final class ManualLookupTool: NativeTool {
     }
 
     func execute(args: [String: Any]) async throws -> String {
+        // A search is a read. Only one that used the camera has anything to show in the trail.
+        ActivityToolReporting.noRow()
         if !ManualAuthority.isWork {
             // Records nothing for a support report, so the report shows its size only (Plan NI).
             return PersonalManualLibrary.shared.lookup(args, documentStore: documentStore)
@@ -132,6 +134,7 @@ final class ManualLookupTool: NativeTool {
             guard let cameraService else {
                 return "Specify what to look up in the manuals (a fault code, model, or component)."
             }
+            ActivityToolReporting.title("Didn't read anything with the camera")
             // On-device OCR of a nameplate or fault code; the still never leaves (W04.1).
             let data = await cameraService.filteredStill(for: .onDeviceVision,
                                                         source: .cachedFrameThenPhoto)
@@ -144,6 +147,7 @@ final class ManualLookupTool: NativeTool {
                 return "I couldn't read any text on the label. Try moving closer or improving the lighting, or read the code aloud."
             }
             ocrText = text
+            ActivityToolReporting.title("Read a label with the camera")
         }
 
         let editions = session.documentEditions(of: store)
@@ -187,6 +191,7 @@ final class ManualLookupTool: NativeTool {
                                                 with: retriever, store: store, documentIds: documentIds,
                                                 editionRequest: editionRequest, rewrites: rewrites)
         let outcome = search.outcome
+        if ocrText != nil { ActivityToolReporting.title("Looked something up in a manual with the camera") }
         // Support report counts (Plan NY P7): what this lookup decided, never its words.
         ManualLookupRecorder.record(.tool, outcome: outcome, editions: editions)
         let disclosure = session.noteRetrieval(outcome)

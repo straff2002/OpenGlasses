@@ -4801,13 +4801,15 @@ final class FieldSessionService: ObservableObject {
 
     /// Include or leave out one piece of evidence as the technician's own choice (Plan GB P3) —
     /// a tap on its thumbnail, or "leave that photo out". `itemId` nil means the latest one.
-    /// Returns the item decided, or nil when there is nothing to decide about.
+    /// Returns the item decided, or nil when there is nothing to decide about. An id that isn't on
+    /// the job decides nothing: the latest photo is never left out in place of the one asked for.
     @discardableResult
     func decideEvidence(itemId: String?, included: Bool) -> JobMediaItem? {
         guard isOpenForEvidence else { return nil }
-        guard let item = itemId.flatMap({ id in jobMedia.first { $0.id == id } }) ?? jobMedia.last else {
-            return nil
-        }
+        let media = jobMedia
+        let named: JobMediaItem?
+        if let itemId { named = media.first { $0.id == itemId } } else { named = media.last }
+        guard let item = named else { return nil }
         var selection = evidenceSelection()
         selection.decide(item.id, included: included)
         setEvidenceSelection(selection)

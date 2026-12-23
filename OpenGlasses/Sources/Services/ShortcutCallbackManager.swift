@@ -21,7 +21,7 @@ class ShortcutCallbackManager {
 
     private var pendingToolName: String?
     private var pendingToken: String?
-    private var continuation: CheckedContinuation<String?, Never>?
+    private var continuation: CheckedContinuation<Reply?, Never>?
 
     /// A fresh callback token. 128 bits, URL-safe: it rides *unencoded* inside the outer
     /// `shortcuts://x-callback-url` query, so the alphabet must avoid `&`, which is a delimiter
@@ -71,6 +71,18 @@ class ShortcutCallbackManager {
     /// `setPending`, so the older one can no longer be answered: its wait ends now with nil rather
     /// than being left unresumed. Each timeout ends only the wait it was set for.
     func waitForResult(timeout: TimeInterval = 30) async -> String? {
+        await waitForReply(timeout: timeout)?.text
+    }
+
+    /// What came back from a Shortcut, and how it said it ended.
+    struct Reply: Equatable, Sendable {
+        let text: String
+        /// False when it was cancelled or stopped on an error.
+        let finished: Bool
+    }
+
+    /// `waitForResult`, with how the Shortcut ended.
+    func waitForReply(timeout: TimeInterval = 30) async -> Reply? {
         let token = pendingToken
         return await withCheckedContinuation { cont in
             if let superseded = self.continuation {
@@ -116,12 +128,12 @@ class ShortcutCallbackManager {
             PrivacyLog.deepLink(route: .shortcutCallback, source: PrivacyToken("shortcuts"),
                                 verdict: .handled, action: PrivacyToken("result"))
             PrivacyLog.toolRun(.succeeded, tool: "run_shortcut", characters: result.count)
-            resume(with: result)
+            resume(with: Reply(text: result, finished: true))
 
         case "shortcut-cancel":
             PrivacyLog.deepLink(route: .shortcutCallback, source: PrivacyToken("shortcuts"),
                                 verdict: .handled, action: PrivacyToken("cancelled"))
-            resume(with: "Shortcut was cancelled.")
+            resume(with: Reply(text: "Shortcut was cancelled.", finished: false))
 
         case "shortcut-error":
             let error = output ?? "Shortcut encountered an error."
@@ -129,7 +141,7 @@ class ShortcutCallbackManager {
             // choked on, so it is the same class as the result.
             PrivacyLog.deepLink(route: .shortcutCallback, source: PrivacyToken("shortcuts"),
                                 verdict: .failed, action: PrivacyToken("error"))
-            resume(with: "Shortcut error: \(error)")
+            resume(with: Reply(text: "Shortcut error: \(error)", finished: false))
 
         default:
             break
@@ -138,7 +150,7 @@ class ShortcutCallbackManager {
 
     /// Resolve the pending wait and burn the token, so the same callback URL can't be replayed
     /// against whatever invocation comes next.
-    private func resume(with result: String?) {
+    private func resume(with result: Reply?) {
         let pending = continuation
         clearPending()
         pending?.resume(returning: result)

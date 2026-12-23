@@ -80,10 +80,11 @@ final class ActivityTitlerTests: XCTestCase {
             ("reading", "record_reading", .write, "Tried to record a reading"),
             ("reading", "correct_reading", .write, "Tried to correct a reading"),
             ("van_stock", "send_to_base", .write, "Tried to prepare your stock list for review"),
-            ("smart_home", "unlock", .physicalActuation, "Unlocked a door for you"),
-            ("send_message", nil, .messaging, "Sent a message for you"),
-            ("parts_request", nil, .messaging, "Requested a part for you"),
-            ("task", "done", .write, "Finished a job task"),
+            ("smart_home", "unlock", .physicalActuation, "Tried to change something in your home"),
+            ("send_message", nil, .messaging, "Tried to open a message"),
+            ("parts_request", nil, .messaging, "Tried to request a part"),
+            ("task", "done", .write, "Tried to change a job task"),
+            ("field_session", "end", .write, "Tried to end your job session"),
         ]
         for (tool, action, effectClass, expected) in cases {
             XCTAssertEqual(ActivityTitler.title(tool: tool, actionKey: action, effectClass: effectClass)?.title,
@@ -98,7 +99,7 @@ final class ActivityTitlerTests: XCTestCase {
                                                           args: ["to": "Sam", "body": "running late"])
         let title = ActivityTitler.title(tool: "send_message", actionKey: nil, approvalSummary: summary,
                                          effectClass: .messaging)
-        XCTAssertEqual(title, ActivityTitle(title: "Sent a message for you",
+        XCTAssertEqual(title, ActivityTitle(title: "Tried to open a message",
                                             detail: "You approved: Send a message to Sam"))
         XCTAssertFalse(title?.detail?.contains("running late") ?? true)
 

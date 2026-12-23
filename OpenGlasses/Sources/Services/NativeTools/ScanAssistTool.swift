@@ -51,6 +51,7 @@ struct ScanAssistTool: NativeTool {
     var serviceProvider: @MainActor () -> ScanAssistService? = { ScanAssistService.shared }
 
     func execute(args: [String: Any]) async throws -> String {
+        ActivityToolReporting.title("Didn't change a scan")
         guard let service = serviceProvider() else {
             return "Scan Assist isn't available right now."
         }
@@ -60,6 +61,11 @@ struct ScanAssistTool: NativeTool {
         let side = (args["side"] as? String)
             .map { $0.trimmingCharacters(in: .whitespacesAndNewlines).lowercased() }
             .flatMap(ScanAssistSide.init(rawValue:))
+
+        let was = (live: service.state.isLive, running: service.state.isRunning, side: service.settings.side)
+        // Said from what the service is doing after the call: it ignores a start on a live session,
+        // and a pause, resume or stop with nothing to act on.
+        defer { Self.title(action, was: was, service: service) }
 
         switch action {
         case "set_side":
@@ -98,6 +104,31 @@ struct ScanAssistTool: NativeTool {
         default:
             return "Scan Assist can start, pause, resume or stop reminders, set which side they "
                 + "point to, or say which side is set."
+        }
+    }
+
+    private static func title(_ action: String, was: (live: Bool, running: Bool, side: ScanAssistSide?),
+                              service: ScanAssistService) {
+        let now = service.state
+        switch action {
+        case "status":
+            ActivityToolReporting.noRow()
+        case "start", "set_side":
+            if !was.live, now.isLive {
+                ActivityToolReporting.title("Started a scan")
+            } else if was.side != service.settings.side {
+                ActivityToolReporting.title("Changed a scan")
+            } else {
+                ActivityToolReporting.title("Didn't start a scan")
+            }
+        case "pause":
+            ActivityToolReporting.title(was.running && !now.isRunning ? "Paused a scan" : "Didn't pause a scan")
+        case "resume":
+            ActivityToolReporting.title(!was.running && now.isRunning ? "Resumed a scan" : "Didn't resume a scan")
+        case "stop":
+            ActivityToolReporting.title(was.live && !now.isLive ? "Finished a scan" : "Didn't finish a scan")
+        default:
+            break
         }
     }
 

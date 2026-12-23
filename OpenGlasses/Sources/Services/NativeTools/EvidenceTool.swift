@@ -39,6 +39,7 @@ final class EvidenceTool: NativeTool {
     private var session: FieldSessionService { injectedSession ?? .shared }
 
     func execute(args: [String: Any]) async throws -> String {
+        ActivityToolReporting.title("Didn't change what goes in the work record")
         guard Config.fieldAssistActive else {
             return "Field Assist is disabled. Enable it in Settings → Field Assist."
         }
@@ -54,16 +55,20 @@ final class EvidenceTool: NativeTool {
             guard let decided = session.decideEvidence(itemId: itemId, included: include) else {
                 return "No photo or clip with id '\(item ?? "")' on this job."
             }
+            ActivityToolReporting.title("Changed what goes in the work record")
             let what = decided.kind == .clip ? "clip" : "photo"
             return include ? "That \(what) goes with the report." : "That \(what) is left out of the report."
         case "keep":
             session.decideAllEvidence(included: nil)
+            ActivityToolReporting.title("Changed what goes in the work record")
             return "The photos and clips go as they are."
         case "include_all":
             session.decideAllEvidence(included: true)
+            ActivityToolReporting.title("Changed what goes in the work record")
             return "Every photo and clip goes with the report."
         case "exclude_all":
             session.decideAllEvidence(included: false)
+            ActivityToolReporting.title("Changed what goes in the work record")
             return "No photos or clips go with the report."
         default:
             return "Say which: exclude, include, keep, include_all or exclude_all."
