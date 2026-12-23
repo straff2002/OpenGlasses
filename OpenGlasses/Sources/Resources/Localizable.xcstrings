@@ -404559,6 +404559,100 @@
         }
       }
     },
+    "Hold for half a second. Actions that take a picture or start a recording only run on a hold, so a button pressed by accident doesn't set them off." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "اضغط مطوّلًا لمدة نصف ثانية. الإجراءات التي تلتقط صورة أو تبدأ تسجيلًا لا تعمل إلا بالضغط المطوّل، لذا لا يشغّلها زر ضُغط بالخطأ."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mantén presionado medio segundo. Las acciones que toman una foto o inician una grabación solo se ejecutan al mantener presionado, así que un botón presionado por accidente no las activa."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mantén presionado medio segundo. Las acciones que toman una foto o inician una grabación solo se ejecutan al mantener presionado, así que un botón presionado por accidente no las activa."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Maintenez enfoncé pendant une demi-seconde. Les actions qui prennent une photo ou lancent un enregistrement ne s’exécutent que par un appui long; un bouton enfoncé par accident ne les déclenche donc pas."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tartsa lenyomva fél másodpercig. A fényképet készítő vagy felvételt indító műveletek csak hosszú nyomásra futnak, így egy véletlenül megnyomott gomb nem indítja el őket."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tieni premuto per mezzo secondo. Le azioni che scattano una foto o avviano una registrazione partono solo con una pressione prolungata, così un pulsante premuto per sbaglio non le attiva."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "0.5秒間押し続けてください。写真を撮るアクションや、録音・録画を始めるアクションは長押しでのみ実行されるため、誤ってボタンが押されても作動しません。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "0.5초 동안 누르고 계세요. 사진을 찍거나 녹음·녹화를 시작하는 작업은 길게 누를 때만 실행되므로 버튼이 실수로 눌려도 작동하지 않습니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Houd een halve seconde ingedrukt. Acties die een foto maken of een opname starten, werken alleen als u ingedrukt houdt, zodat een knop die per ongeluk wordt ingedrukt ze niet activeert."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mantenha pressionado por meio segundo. As ações que tiram uma foto ou iniciam uma gravação só são executadas ao manter pressionado, então um botão pressionado por acidente não as aciona."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Удерживайте полсекунды. Действия, которые делают снимок или начинают запись, запускаются только при удержании, поэтому случайно нажатая кнопка их не запустит."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Утримуйте пів секунди. Дії, які роблять знімок або починають запис, запускаються лише після утримання, тож випадково натиснута кнопка їх не запустить."
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "آدھے سیکنڈ تک دبائے رکھیں۔ تصویر لینے یا ریکارڈنگ شروع کرنے والے ایکشنز صرف دبائے رکھنے پر چلتے ہیں، اس لیے غلطی سے دب جانے والا بٹن انہیں نہیں چلاتا۔"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "按住半秒钟。拍照或开始录制的操作只在长按时执行，因此误按按钮不会触发这些操作。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "按住半秒鐘。拍照或開始錄製的動作只在長按時執行，因此誤按按鈕不會觸發這些動作。"
+          }
+        }
+      }
+    },
     "Hold for half a second. Photo and recording actions only run on a hold, so a button pressed in a pocket never takes a picture." : {
       "localizations" : {
         "ar" : {
@@ -524632,6 +524726,100 @@
         }
       }
     },
+    "Needs a hold, because it takes a picture or records. A short press does nothing." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يحتاج إلى ضغط مطوّل، لأنه يلتقط صورة أو يسجّل. الضغطة القصيرة لا تفعل شيئًا."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hay que mantenerlo presionado, porque toma una foto o graba. Una pulsación corta no hace nada."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hay que mantenerlo presionado, porque toma una foto o graba. Una pulsación corta no hace nada."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Exige un appui long, parce que cette action prend une photo ou enregistre. Un appui court ne fait rien."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hosszú nyomás kell hozzá, mert fényképet vagy felvételt készít. A rövid nyomás nem csinál semmit."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Richiede una pressione prolungata, perché scatta una foto o registra. Una pressione breve non fa nulla."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "写真の撮影や録音・録画をするため、長押しが必要です。短く押しても何も起きません。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "사진을 찍거나 녹음·녹화하므로 길게 눌러야 합니다. 짧게 누르면 아무 일도 일어나지 않습니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "U moet ingedrukt houden, omdat dit een foto maakt of opneemt. Kort drukken doet niets."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "É preciso manter pressionado, porque tira uma foto ou grava. Um toque curto não faz nada."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Нужно удержание, потому что это действие делает снимок или ведёт запись. Короткое нажатие ничего не делает."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Потрібне утримання, бо ця дія робить знімок або веде запис. Коротке натискання нічого не робить."
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "دبائے رکھنا ضروری ہے، کیونکہ یہ تصویر لیتا ہے یا ریکارڈ کرتا ہے۔ مختصر دبانے سے کچھ نہیں ہوتا۔"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "因为会拍照或录制，所以需要长按。短按不会有任何反应。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "因為會拍照或錄製，所以需要長按。短按不會有任何反應。"
+          }
+        }
+      }
+    },
     "Needs a hold, because it uses the camera. A short press does nothing." : {
       "localizations" : {
         "ar" : {
@@ -525851,6 +526039,100 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "需要手機"
+          }
+        }
+      }
+    },
+    "Needs two clenches in quick succession, because it takes a picture or records." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يحتاج إلى قبضتين متتاليتين بسرعة، لأنه يلتقط صورة أو يسجّل."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Necesita dos apretones seguidos, porque toma una foto o graba."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Necesita dos apretones seguidos, porque toma una foto o graba."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Exige deux serrements rapprochés, parce que cette action prend une photo ou enregistre."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Két gyors egymásutáni ökölszorítás kell hozzá, mert fényképet vagy felvételt készít."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Richiede due strette in rapida successione, perché scatta una foto o registra."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "写真の撮影や録音・録画をするため、続けて2回握る必要があります。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "사진을 찍거나 녹음·녹화하므로 주먹을 연달아 두 번 쥐어야 합니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "U moet twee keer snel achter elkaar een vuist ballen, omdat dit een foto maakt of opneemt."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Exige dois apertos seguidos, porque tira uma foto ou grava."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Нужны два сжатия подряд, потому что это действие делает снимок или ведёт запись."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Потрібні два стискання поспіль, бо ця дія робить знімок або веде запис."
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "جلدی جلدی دو بار مٹھی بھینچنا ضروری ہے، کیونکہ یہ تصویر لیتا ہے یا ریکارڈ کرتا ہے۔"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "因为会拍照或录制，所以需要快速连续握拳两次。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "因為會拍照或錄製，所以需要快速連續握拳兩次。"
           }
         }
       }
