@@ -1432,6 +1432,11 @@ class AppState: ObservableObject, AppStateProtocol {
                 errorMessage = GlassesFamilyDescriptor.notAvailableYetLine
             }
             return
+        case .even:
+            // Plan OP P1: connect the remembered pair through the session, and say this only when
+            // there is none.
+            errorMessage = String(localized: "Pair your glasses first, in Settings › Devices & Privacy › Glasses.")
+            return
         case .heyCyan:
             if !HeyCyanGlassesSession.shared.connectRemembered() {
                 errorMessage = String(localized: "Pair your glasses first, in Settings › Devices & Privacy › Glasses.")
@@ -9575,6 +9580,7 @@ class AppState: ObservableObject, AppStateProtocol {
         if leavingRokid && Config.glassesDisplayChoice != .rokidRV101 {
             RokidSession.shared.disconnect()
         }
+        // Plan OP P1: leaving Even with another display chosen disconnects its session the same way.
         Task { @MainActor [weak self] in
             guard let self,
                   GlassesFamily.cameraBuiltFor != family,

@@ -1091,6 +1091,7 @@ struct GlassesPrivacySettingsScreen: View {
         #else
         let heyCyan = HeyCyanGlassesSession.shared.linkReading
         #endif
+        // Plan OP P1: pass the Even session's own reading as `even:`.
         return GlassesFamilyStatus.rowStatus(family: GlassesFamily.chosen, metaPhase: appState.glassesPhase,
                                              metaPaused: appState.glassesPaused, heyCyan: heyCyan,
                                              audioGlasses: .resolve(

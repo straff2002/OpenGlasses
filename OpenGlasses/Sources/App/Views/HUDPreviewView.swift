@@ -46,7 +46,7 @@ struct HUDPreviewView: View {
     /// Where a button press goes; nil leaves the preview view-only.
     var onPress: (@MainActor @Sendable (String) -> Void)?
 
-    @AppStorage("displayBackend") private var displayBackendRaw = DisplayBackendChoice.metaRayBan.rawValue
+    @AppStorage("displayBackend") private var displayBackendRaw = Config.displayBackend.rawValue
     @Environment(\.displayScale) private var displayScale
 
     init(screen: HUDScreen, canvas: HUDCanvas? = nil,

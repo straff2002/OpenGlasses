@@ -85,6 +85,7 @@ extension AppState {
         glasses.motionProbe = MotionProbeLedger.shared.record
         glasses.captureButton = CaptureButtonLedger.shared.snapshot()
         // Plan OC: the HeyCyan section, only while that family is chosen.
+        // Plan OP P1: with Even chosen, add `EvenReport.lines(for:)` from the session as its own section.
         if GlassesFamily.chosen == .heyCyan {
             glasses.heyCyan = HeyCyanGlassesSession.shared.reportRecord(
                 cameraIsTheseGlasses: GlassesFamily.cameraBuiltFor == .heyCyan)

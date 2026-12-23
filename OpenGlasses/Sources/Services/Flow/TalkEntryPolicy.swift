@@ -327,7 +327,7 @@ extension SessionCardGlassesPill {
 
     /// The pill for whichever glasses family is chosen. Meta's is exactly
     /// `presentation(link:stoodDown:glassesSupported:)`, read from Meta's link; HeyCyan's is read from
-    /// the HeyCyan session (`GlassesFamilyStatus`), and never from Meta's; voice-only glasses' from the
+    /// the HeyCyan session (`GlassesFamilyStatus`), and never from Meta's; Even's likewise; voice-only glasses' from the
     /// audio devices in view.
     ///
     /// One addition for Meta (Plan MF P0): where this app was never registered with Meta AI, the card
@@ -336,7 +336,8 @@ extension SessionCardGlassesPill {
     /// yet, which is every launch; there the pill waits for Meta's own word.
     static func presentation(family: GlassesFamily, link: GlassesConnectionPhase, stoodDown: Bool,
                              glassesSupported: Bool, heyCyan: HeyCyanLinkReading,
-                             audioGlasses: AudioGlassesPresence, metaRegisteredBefore: Bool) -> Presentation? {
+                             audioGlasses: AudioGlassesPresence, metaRegisteredBefore: Bool,
+                             even: EvenLinkReading = .nothingChosen) -> Presentation? {
         switch family {
         case .meta:
             if link == .noGlassesAdded, !metaRegisteredBefore {
@@ -351,6 +352,9 @@ extension SessionCardGlassesPill {
         case .voiceOnly:
             return GlassesFamilyStatus.voiceOnlyPill(audioGlasses, couldDoMore: false,
                                                      glassesSupported: glassesSupported)
+                .map(presentation(of:))
+        case .even:
+            return GlassesFamilyStatus.evenPill(even, glassesSupported: glassesSupported)
                 .map(presentation(of:))
         case .rokid:
             // Hi Rokid reports its own connection in Settings. Ignore Meta's phase here.

@@ -1039,7 +1039,8 @@ struct GlassesSettingsView: View {
         GlassesDisplayChoice.shown(stored: displayBackendRaw.flatMap(DisplayBackendChoice.init(rawValue:)),
                                    declined: displayDeclined, displaySeen: displayGlassesSeen,
                                    displayEnabled: glassesDisplayEnabled,
-                                   defaultRokid: family == .rokid && RokidSession.included).displayName
+                                   defaultRokid: family == .rokid && RokidSession.included,
+                                   defaultEven: family == .even).displayName
     }
 
     /// Whether this page carries the link to Display & HUD: only for someone with display glasses,
@@ -1052,7 +1053,7 @@ struct GlassesSettingsView: View {
                 displayGlassesSeen: displayGlassesSeen || appState.glassesDisplay.hasDisplayCapability,
                 displayEnabled: glassesDisplayEnabled,
                 displayOfferAnswered: displayOfferAnswered,
-                evenBackendChosen: displayBackendRaw == DisplayBackendChoice.evenG2.rawValue,
+                evenBackendChosen: family == .even || displayBackendRaw == DisplayBackendChoice.evenG2.rawValue,
                 rokidBackendChosen: RokidSession.included && (family == .rokid || displayBackendRaw == DisplayBackendChoice.rokidRV101.rawValue),
                 organisationOpensDisplay: DisplaySettingsPlacement.organisationOpensDisplay(context.lockdown)))
     }
@@ -1181,6 +1182,9 @@ struct GlassesSettingsView: View {
             }
             if family == .rokid {
                 RokidGlassesSection()
+            }
+            if family == .even {
+                EvenGlassesSection()
             }
             if family == .voiceOnly {
                 VoiceOnlyGlassesSection(bluetoothAudio: bluetoothAudio, presence: audioGlasses)

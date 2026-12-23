@@ -58,7 +58,7 @@ struct GlassesFamilyChoiceSection: View {
         } header: {
             Text("Which glasses")
         } footer: {
-            if waitsForRelaunch, chosen == .voiceOnly {
+            if waitsForRelaunch, !chosen.descriptor.takesPhotos {
                 Text("The app switches to this iPhone's camera the next time you open Avenkin. Close it fully in the app switcher, then open it again.")
             } else if waitsForRelaunch {
                 Text("The app's camera switches to these glasses the next time you open Avenkin. Close it fully in the app switcher, then open it again.")
@@ -73,6 +73,25 @@ struct GlassesFamilyChoiceSection: View {
         // which launch skipped while another family was chosen. Nothing is asked of Meta AI here.
         if family.descriptor.usesMetaSDK { appState.glassesService.startObserving() }
         SessionAnnouncer.say(String(localized: "\(family.displayName) chosen."))
+    }
+}
+
+// MARK: - Even G2 on the glasses screen
+
+/// The Even G2 part of Devices & Privacy › Glasses.
+///
+/// Plan OP P1: the session's own reading, the row's one button, then pairing, the Glasses check and
+/// What to try.
+struct EvenGlassesSection: View {
+    private var row: GlassesFamilyStatus.Row { GlassesFamilyStatus.evenRow(.nothingChosen) }
+
+    var body: some View {
+        Section {
+            LabeledContent("Even G2 glasses", value: row.status)
+                .accessibilityElement(children: .combine)
+        } footer: {
+            Text(GlassesFamily.even.descriptor.abilityLines.joined(separator: " "))
+        }
     }
 }
 
@@ -581,6 +600,13 @@ struct OnboardingGlassesFamilyRows: View {
         }
         if case .family(.rokid)? = answer {
             RokidConnectionRows(forCamera: true)
+        }
+        if case .family(.even)? = answer {
+            // Plan OP P1: the "Pair your glasses" button, as HeyCyan's.
+            Text(GlassesFamily.even.descriptor.abilityLines.joined(separator: " "))
+                .font(.footnote)
+                .foregroundStyle(.secondary)
+                .fixedSize(horizontal: false, vertical: true)
         }
         if case .family(.voiceOnly)? = answer {
             Text(GlassesFamily.voiceOnly.descriptor.abilityLines.joined(separator: " "))

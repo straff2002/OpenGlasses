@@ -386,6 +386,7 @@ struct StatusIndicator: View {
         #else
         let heyCyan = heyCyanSession.linkReading
         #endif
+        // Plan OP P1: pass the Even session's own reading as `even:`.
         return SessionCardGlassesPill.presentation(family: GlassesFamily.chosen,
                                                    link: appState.glassesPhase,
                                                    stoodDown: appState.glassesStoodDown,
@@ -486,7 +487,9 @@ struct StatusIndicator: View {
         case .connect:
             // HeyCyan glasses: one connect to the remembered pair; the pill shows it coming up.
             #if !AVENKIN_PHONE_ONLY
-            heyCyanSession.connectRemembered()
+            // Plan OP P1: Even glasses connect through their own session here, and disconnect
+            // through it in the pill's confirmation. Until then their pill is not drawn.
+            if GlassesFamily.chosen == .heyCyan { heyCyanSession.connectRemembered() }
             #endif
         case .none:
             break

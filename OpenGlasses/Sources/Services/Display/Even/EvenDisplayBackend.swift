@@ -139,11 +139,18 @@ extension Config {
     /// A new Rokid wearer has a display even before any Meta device has been seen.
     /// Preserve every explicit display choice, including mixed camera/HUD setups.
     static var defaultRokidDisplay: Bool { RokidSession.included && cameraBackend == .rokidRV101 }
+    /// The same for Even G2 glasses, which are nothing but a display (Plan OP).
+    static var defaultEvenDisplay: Bool { cameraBackend == .evenG2 }
+
+    private static var defaultDisplayBackend: DisplayBackendChoice {
+        if defaultRokidDisplay { return .rokidRV101 }
+        return defaultEvenDisplay ? .evenG2 : .metaRayBan
+    }
 
     static var displayBackend: DisplayBackendChoice {
         get {
             UserDefaults.standard.string(forKey: "displayBackend")
-                .flatMap(DisplayBackendChoice.init(rawValue:)) ?? (defaultRokidDisplay ? .rokidRV101 : .metaRayBan)
+                .flatMap(DisplayBackendChoice.init(rawValue:)) ?? defaultDisplayBackend
         }
         set { UserDefaults.standard.set(newValue.rawValue, forKey: "displayBackend") }
     }
