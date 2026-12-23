@@ -266,7 +266,7 @@ final class ControllerInputServiceTests: XCTestCase {
         XCTAssertEqual(app.lines, ["Cross Button. Assigned to Start talking."])
 
         await press(.key(0x05))
-        XCTAssertEqual(app.lines.last, "B key. Not assigned.")
+        XCTAssertEqual(app.lines.last, "Key B. Not assigned.")
         XCTAssertEqual(service.seenKeys, [.key(0x05)], "so the screen can offer it")
 
         service.surface(.answerCard, isOpen: true)
