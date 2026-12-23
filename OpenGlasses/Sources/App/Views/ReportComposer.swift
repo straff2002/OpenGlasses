@@ -63,7 +63,7 @@ enum ReportComposerOutcome {
         case .sent: return .sent
         // A draft in the Drafts folder is not a report anybody has received.
         case .saved: return .saved
-        case .failed: return .failed("Mail could not send the report.")
+        case .failed: return .failed(String(localized: "Mail could not send the report."))
         default: return .cancelled
         }
     }
@@ -71,7 +71,7 @@ enum ReportComposerOutcome {
     static func message(result: Int) -> DeliveryOutcome {
         switch MessageComposeResult(rawValue: result) {
         case .sent: return .sent
-        case .failed: return .failed("Messages could not send the report.")
+        case .failed: return .failed(String(localized: "Messages could not send the report."))
         default: return .cancelled
         }
     }
@@ -94,10 +94,10 @@ enum ReportComposerAvailability {
         switch channel {
         case .email where !canSendMail:
             return Resolution(channel: .shareSheet,
-                              note: "This device has no Mail account set up, so the report is in the share sheet with both files.")
+                              note: String(localized: "This device has no Mail account set up, so the report is in the share sheet with both files."))
         case .messages where !canSendText:
             return Resolution(channel: .shareSheet,
-                              note: "This device can't send messages, so the report is in the share sheet with both files.")
+                              note: String(localized: "This device can't send messages, so the report is in the share sheet with both files."))
         default:
             return Resolution(channel: channel, note: nil)
         }

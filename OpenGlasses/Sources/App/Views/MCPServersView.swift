@@ -82,7 +82,7 @@ private struct MCPServersList: View {
                             .labelsHidden()
                         }
                         .accessibilityElement(children: .combine)
-                        .accessibilityLabel("\(server.label), \(server.enabled ? "enabled" : "disabled"). \(server.url)")
+                        .accessibilityLabel("\(server.label), \(server.enabled ? String(localized: "enabled") : String(localized: "disabled")). \(server.url)")
                         .accessibilityHint("Double-tap to edit")
                         .swipeActions(edge: .trailing, allowsFullSwipe: true) {
                             Button(role: .destructive) {

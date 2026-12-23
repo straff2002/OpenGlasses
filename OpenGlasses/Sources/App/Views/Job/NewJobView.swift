@@ -168,7 +168,7 @@ struct NewJobView: View {
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 .frame(minHeight: OGMetrics.minTouchTarget)
-                .accessibilityHint("Their next Workiz jobs start at \(pick.siteLabel ?? "this site") without choosing it again. Kept on this phone only.")
+                .accessibilityHint("Their next Workiz jobs start at \(pick.siteLabel ?? String(localized: "this site")) without choosing it again. Kept on this phone only.")
             }
 
             if sitePick != nil {

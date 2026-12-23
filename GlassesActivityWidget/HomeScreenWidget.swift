@@ -234,10 +234,10 @@ struct HomeWidgetView: View {
                 .padding(.vertical, 14)
             }
             HStack(spacing: 8) {
-                quickActionLink(url: "openglasses://action/ask", icon: "questionmark.circle.fill", label: "Ask")
-                quickActionLink(url: "openglasses://action/photo", icon: "camera.fill", label: "Photo")
+                quickActionLink(url: "openglasses://action/ask", icon: "questionmark.circle.fill", label: String(localized: "Ask"))
+                quickActionLink(url: "openglasses://action/photo", icon: "camera.fill", label: String(localized: "Photo"))
                     .opacity(photoOpacity)
-                quickActionLink(url: "openglasses://action/describe", icon: "eye.fill", label: "Describe")
+                quickActionLink(url: "openglasses://action/describe", icon: "eye.fill", label: String(localized: "Describe"))
             }
         }
     }

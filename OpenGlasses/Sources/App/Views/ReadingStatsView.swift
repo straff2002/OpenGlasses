@@ -51,8 +51,8 @@ private struct ReadingBookRow: View {
     }
 
     private func summaryLine(_ stats: ReadingStats) -> String {
-        var parts = ["\(stats.pageCount) page\(stats.pageCount == 1 ? "" : "s")",
-                     "\(stats.sessionCount) sitting\(stats.sessionCount == 1 ? "" : "s")"]
+        var parts = [stats.pageCount == 1 ? String(localized: "1 page") : String(localized: "\(stats.pageCount) pages"),
+                     stats.sessionCount == 1 ? String(localized: "1 sitting") : String(localized: "\(stats.sessionCount) sittings")]
         if let progress = store.progress(forBook: bookID), progress > 0 {
             parts.insert("\(min(100, max(1, Int((progress * 100).rounded()))))%", at: 0)
         }

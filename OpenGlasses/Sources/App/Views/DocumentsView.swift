@@ -38,7 +38,7 @@ struct DocumentsView: View {
                                        description: Text("Add text, or import a PDF or text file, such as a trip itinerary. The assistant looks things up in them, and they stay on this phone."))
             } else {
                 ForEach(groups, id: \.namespace) { group in
-                    Section(group.namespace == "global" ? "Global" : projectName(for: group.namespace)) {
+                    Section(group.namespace == "global" ? String(localized: "Global") : projectName(for: group.namespace)) {
                         ForEach(group.docs) { doc in
                             VStack(alignment: .leading, spacing: 2) {
                                 Text(doc.name).font(.subheadline)

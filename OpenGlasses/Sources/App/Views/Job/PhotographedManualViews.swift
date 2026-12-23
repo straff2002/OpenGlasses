@@ -38,10 +38,10 @@ struct ManualDocumentCamera: UIViewControllerRepresentable {
             Task { @MainActor [onSave] in onSave(transfer.scan) }
         }
         func documentCameraViewControllerDidCancel(_ controller:VNDocumentCameraViewController) {
-            Task { @MainActor [onCancel] in onCancel("Manual capture cancelled.") }
+            Task { @MainActor [onCancel] in onCancel(String(localized: "Manual capture cancelled.")) }
         }
         func documentCameraViewController(_ controller:VNDocumentCameraViewController,didFailWithError error:Error) {
-            Task { @MainActor [onCancel] in onCancel("The document camera could not save these pages. Check camera access and try again.") }
+            Task { @MainActor [onCancel] in onCancel(String(localized: "The document camera could not save these pages. Check camera access and try again.")) }
         }
     }
 }

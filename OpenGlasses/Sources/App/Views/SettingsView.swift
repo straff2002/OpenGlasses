@@ -1331,14 +1331,12 @@ struct GlassesSettingsView: View {
                         given: appState.cameraService.activeCapabilities ?? .unavailable
                     )
                     if !blocked.isEmpty {
-                        Text("Unavailable on these glasses: "
-                             + blocked.map(\.displayName).joined(separator: ", "))
+                        Text("Unavailable on these glasses: \(blocked.map(\.displayName).joined(separator: ", "))")
                             .font(.caption)
                             .foregroundStyle(.secondary)
                     }
                 } else {
-                    Text("No glasses detected. Pair them in iOS Settings — any glasses that "
-                         + "connect as a Bluetooth headset can run the voice features.")
+                    Text("No glasses detected. Pair them in iOS Settings — any glasses that connect as a Bluetooth headset can run the voice features.")
                         .font(.caption)
                         .foregroundStyle(.secondary)
                 }
