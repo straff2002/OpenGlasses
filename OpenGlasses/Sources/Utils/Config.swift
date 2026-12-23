@@ -4331,6 +4331,8 @@ struct Config {
     static func setListeningEnabled(_ enabled: Bool) {
         UserDefaults.standard.set(enabled, forKey: "listeningEnabled")
         SharedAppState.defaults.set(enabled, forKey: "listeningEnabled")
+        // Off then on is awake again (Plan ON).
+        if !enabled { AssistantSleepStore().since = nil }
     }
 
     // MARK: - Scene Narration (Plan CV)

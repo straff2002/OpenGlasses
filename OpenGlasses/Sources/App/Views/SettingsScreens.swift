@@ -57,6 +57,36 @@ struct VoiceTriggersSettingsScreen: View {
         wakePhrase = phrase.lowercased()
     }
 
+    /// Plan ON: what "go to sleep" does, and a button for each way. The words shown are the ones the
+    /// speech recogniser's language listens for.
+    @ViewBuilder
+    private var sleepControls: some View {
+        let phrases = AssistantSleepPhrases.set(forLanguage: SpeechLocaleResolver.current.identifier)
+        Group {
+            if let sleep = phrases?.sleep.first, let wake = phrases?.wake.first {
+                Text("Say “\(sleep)” and the assistant ignores its wake phrase until you say the wake phrase and then “\(wake)”, or tap the mic. The microphone stays on while it's asleep. To close the microphone, turn off Listen for Wake Phrase.")
+            } else {
+                Text("Go to Sleep ends the conversation. Your wake phrase or a tap on the mic wakes the assistant. The microphone stays on while it's asleep. To close the microphone, turn off Listen for Wake Phrase.")
+            }
+        }
+        .font(.footnote)
+        .foregroundStyle(.secondary)
+
+        if appState.assistantAsleep {
+            Button {
+                appState.wakeAssistant(PrivacyToken("settings"))
+            } label: {
+                Label("Wake Up", systemImage: "sun.max")
+            }
+        } else {
+            Button {
+                Task { await appState.putAssistantToSleep(.settings) }
+            } label: {
+                Label("Go to Sleep", systemImage: "moon.zzz")
+            }
+        }
+    }
+
     var body: some View {
         Form {
             // MARK: Assistant Name (Plan FE P6)
@@ -107,6 +137,8 @@ struct VoiceTriggersSettingsScreen: View {
                         .font(.footnote)
                         .foregroundStyle(OGTheme.warnLabel)
                 }
+
+                if appState.assistantCanSleep { sleepControls }
 
                 Picker("Wake Phrase", selection: Binding(
                     get: { wakePhrase.isEmpty ? Config.defaultWakePhrase : wakePhrase },

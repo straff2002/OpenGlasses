@@ -108,7 +108,8 @@ class LiveActivityManager {
         batteryLevel: Int? = nil,
         instantReplayRunning: Bool = false,
         liveHintsRunning: Bool = false,
-        talkThroughRunning: Bool = false
+        talkThroughRunning: Bool = false,
+        asleep: Bool = false
     ) {
         guard let activity = currentActivity else { return }
 
@@ -129,7 +130,8 @@ class LiveActivityManager {
             quickActionButtons: quickActionButtons(),
             instantReplayRunning: instantReplayRunning ? true : nil,
             liveHintsRunning: (liveHintsRunning || talkThroughRunning) ? true : nil,
-            talkThroughRunning: talkThroughRunning ? true : nil
+            talkThroughRunning: talkThroughRunning ? true : nil,
+            asleep: asleep ? true : nil
         )
 
         Task {

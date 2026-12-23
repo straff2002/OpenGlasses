@@ -224,6 +224,16 @@ struct WatchMainView: View {
                  : "Not Reachable")
                 .font(.caption2)
                 .foregroundStyle(.secondary)
+            // The assistant was told to go to sleep on the phone. Listen wakes it.
+            if connectivity.isReachable, connectivity.status == "asleep" {
+                Image(systemName: "moon.zzz.fill")
+                    .font(.caption2)
+                    .foregroundStyle(.secondary)
+                    .accessibilityHidden(true)
+                Text("Asleep")
+                    .font(.caption2)
+                    .foregroundStyle(.secondary)
+            }
             Spacer(minLength: 0)
             if let battery = connectivity.batteryLevel, battery > 0 {
                 Text("\(battery)%")

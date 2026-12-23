@@ -352,6 +352,8 @@ struct GlassesActivityWidget: Widget {
             Image(systemName: "brain")
         } else if state.isSpeaking {
             Image(systemName: "speaker.wave.2.fill")
+        } else if state.asleep == true {
+            Image(systemName: "moon.zzz.fill")
         } else if state.isConnected {
             Image(systemName: "checkmark.circle")
         } else {
@@ -371,6 +373,9 @@ struct GlassesActivityWidget: Widget {
         if state.isListening { return "Listening..." }
         if state.isProcessing { return "Thinking..." }
         if state.isSpeaking { return "Speaking..." }
+        if state.asleep == true {
+            return String(localized: "Asleep", comment: "The assistant was told to go to sleep.")
+        }
         if state.isConnected { return state.deviceName ?? "Connected" }
         return "Disconnected"
     }
@@ -380,6 +385,7 @@ struct GlassesActivityWidget: Widget {
         if state.isListening { return AccentColors.aiCoral }
         if state.isProcessing { return .orange }
         if state.isSpeaking { return .green }
+        if state.asleep == true { return .gray }
         if state.isConnected { return .green }
         return .gray
     }

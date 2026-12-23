@@ -1018,6 +1018,22 @@ class TextToSpeechService: NSObject, ObservableObject, AVSpeechSynthesizerDelega
         try? await Task.sleep(nanoseconds: UInt64((QuietDoneCue.seconds + 0.15) * 1_000_000_000))
     }
 
+    /// The assistant going to sleep (Plan ON): the recorded yawn, or `SleepCuePolicy.notes` when
+    /// the file can't be read. Returns once it has sounded, so the line about waking it doesn't
+    /// talk over it. A cue played meanwhile replaces it, as with every other tone.
+    func playSleepCue() async {
+        var seconds = SleepCuePolicy.recordingSeconds
+        do {
+            guard let url = SleepCuePolicy.recordingURL else { throw CocoaError(.fileNoSuchFile) }
+            tones.play(try makeTone(try Data(contentsOf: url), SleepCuePolicy.volume))
+        } catch {
+            PrivacyLog.tts(.toneFailed, detail: PrivacyToken("sleepYawn"), error: SafeErrorSummary(error))
+            playEarcon(SleepCuePolicy.notes, label: "sleep", volume: SleepCuePolicy.volume)
+            seconds = SleepCuePolicy.seconds
+        }
+        try? await Task.sleep(nanoseconds: UInt64((seconds + 0.15) * 1_000_000_000))
+    }
+
     /// Play a short earcon as one sound. One buffer rather than a tone per note: a new
     /// tone cuts off the one before it, so a second note on a timer could cut the first short.
     private func playEarcon(_ notes: [GlassesLinkCuePolicy.Note], label: String, volume: Float = 0.7) {
