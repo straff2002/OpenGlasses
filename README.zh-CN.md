@@ -85,9 +85,10 @@ Avenkin 不绑定某一家的眼镜。在 **设置 → 设备与隐私 → 眼�
 | **Meta 眼镜**（Ray-Ban、Oakley） | 拍照、实时视频和语音，通过 Meta AI 应用连接。Ray-Ban Display 还能在镜片内显示回答、字幕和任务控制。 |
 | **HeyCyan 眼镜** | 拍照。在 iPhone 上配对为蓝牙耳机后，还可以语音对话。每张照片需要几秒钟。应用打开时，由 Avenkin 通过蓝牙连接。不支持实时视频。 |
 | **Rokid Glasses** | 在镜片内显示文字，并可拍照，通过 Hi Rokid 应用连接。语音走蓝牙。不支持实时视频。 |
+| **Even G2 眼镜** | 在镜片内显示文字。应用打开时，由 Avenkin 通过蓝牙连接。没有相机，也没有扬声器：通过手机或耳机说话和收听，拍照和视频使用 iPhone 的相机。 |
 | **其他 Bluetooth 眼镜** | 语音。通过眼镜说话和收听，拍照和视频使用 iPhone 的相机。 |
 
-Meta 眼镜我们自己在用。HeyCyan、Rokid 和其他蓝牙眼镜还没有在我们自己的硬件上运行过，所以要靠拥有这些眼镜的人反馈来验证。[HeyCyan 检查清单](docs/heycyan-hardware-validation.md)和 [Rokid 检查清单](docs/rokid-hardware-validation.md)（英文）写明了要试什么、要发回什么。
+Meta 眼镜我们自己在用。HeyCyan、Rokid、Even G2 和其他蓝牙眼镜还没有在我们自己的硬件上运行过，所以要靠拥有这些眼镜的人反馈来验证。[HeyCyan 检查清单](docs/heycyan-hardware-validation.md)、[Rokid 检查清单](docs/rokid-hardware-validation.md)和 [Even G2 检查清单](docs/even-g2-hardware-validation.md)（英文）写明了要试什么、要发回什么。
 
 眼镜类型的选择目前在 TestFlight 公测版中提供。App Store 版本是[仅手机版](docs/app-store-phone-only-build.md)，没有眼镜选项。
 
@@ -105,7 +106,7 @@ Meta 眼镜我们自己在用。HeyCyan、Rokid 和其他蓝牙眼镜还没有�
 
 ## 开始使用
 
-准备一台运行 **iOS 26 或更高版本的 iPhone**，仅用手机就够了。添加**智能眼镜**即可免手持使用：Meta、HeyCyan、Rokid，或任何一副蓝牙眼镜（仅语音）。
+准备一台运行 **iOS 26 或更高版本的 iPhone**，仅用手机就够了。添加**智能眼镜**即可免手持使用：Meta、HeyCyan、Rokid、Even G2，或任何一副蓝牙眼镜（仅语音）。
 
 Avenkin 正在公测。最快的方式是通过 TestFlight（Apple 的预发布版本测试应用）安装；从源码构建是贡献者的途径。开始前请查看[安装途径与首次使用检查](docs/BUILDING.md#availability-and-first-use)。
 
@@ -114,7 +115,7 @@ Avenkin 正在公测。最快的方式是通过 TestFlight（Apple 的预发布�
 3. **如果你使用眼镜，添加眼镜。** 在 **设置 → 设备与隐私 → 眼镜** 中选择眼镜类型，按其中的步骤操作。Meta 眼镜需在 Meta AI 应用中配对，完成开发者设置，然后在 Avenkin 中连接并授予相机权限。[其他类型](#眼镜也由你选)通过蓝牙或 Hi Rokid 连接，不需要 Meta 账户。
 4. **开口试试。** 启用监听，说出 **“Avenkin”**，或轻点麦克风。先问问眼前的东西是什么。
 
-相机与显示功能取决于设备及 SDK 支持。Ray-Ban Display 和 Rokid Glasses 提供镜内显示接入。**EVEN G2 支持仍处于实验阶段**。选择设备组合前，请查看[设备说明](docs/CAPABILITIES.md#devices-and-displays)。
+相机与显示功能取决于设备及 SDK 支持。Ray-Ban Display、Rokid Glasses 和 Even G2 眼镜提供镜内显示接入。选择设备组合前，请查看[设备说明](docs/CAPABILITIES.md#devices-and-displays)。
 
 **可用地区与地区差异。** Avenkin 列于除法国以外的所有欧盟及欧洲经济区 App Store 商店，各地区功能相同。详见隐私声明中的[司法管辖与法律依据](privacy.html#jurisdictions)。
 
@@ -137,4 +138,4 @@ Avenkin 正在公测。最快的方式是通过 TestFlight（Apple 的预发布�
 
 Avenkin 采用 **[BSL 1.1](LICENSE)，源代码可用**，允许非商业用途，注明于 2030 年 3 月 24 日转为 Apache 2.0。商业用途需要另行授权，请联系 [g@skunkworks.kiwi](mailto:g@skunkworks.kiwi)。
 
-由 **SKUNKWORKS NZ LIMITED** 的 [Skunk0](https://github.com/straff2002) 开发。本项目独立于 Meta、Rokid、HeyCyan 和 Anthropic。
+由 **SKUNKWORKS NZ LIMITED** 的 [Skunk0](https://github.com/straff2002) 开发。本项目独立于 Meta、Rokid、HeyCyan、Even Realities 和 Anthropic。

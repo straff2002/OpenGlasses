@@ -4,7 +4,8 @@
 publishes a native SDK whose contract contradicts the transport's placeholder service id and
 characteristics; step 5 has a decision to make (see the amendment at the end). **2026-12-24:** that
 decision is taken in [Plan OP](OP-even-g2-glasses-family.md): consumer pairs only, our own transport
-corrected from the vendor's published material, the enterprise SDK not adopted. The widened `GlassesDisplayBackend`
+corrected from the vendor's published material, the enterprise SDK not adopted. Plan OP P1 (built 2026-12-24)
+replaced the dark transport with one shared session; this backend now draws through it, as one text page. The widened `GlassesDisplayBackend`
 seam is real: `MetaDisplayBackend` extracted as a pure refactor (render queue / interactive gate /
 flash-then-restore stay backend-neutral in `GlassesDisplayService`; all pre-existing HUD tests
 green untouched), `HUDIcon` + condensing moved next to the DSL (`HUDTextShaper`; nested typealias

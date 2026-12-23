@@ -85,9 +85,10 @@ Avenkin isn't tied to one maker of glasses. Say which kind you have in **Setting
 | **Meta glasses** (Ray-Ban, Oakley) | Photos, live video and voice, linked through the Meta AI app. Ray-Ban Display adds answers, captions and task controls in the lens. |
 | **HeyCyan glasses** | Photos, and voice once they are paired as a Bluetooth headset. A photo takes a few seconds. Connected from Avenkin over Bluetooth while the app is open. No live video. |
 | **Rokid Glasses** | Text in the lens and photos, connected through the Hi Rokid app. Voice over Bluetooth. No live video. |
+| **Even G2 glasses** | Text in the lens, connected from Avenkin over Bluetooth while the app is open. No camera and no speaker: you talk and listen through the phone or earbuds, and photos and video use your iPhone's camera. |
 | **Other Bluetooth glasses** | Voice. You talk and listen through the glasses, and photos and video use your iPhone's camera. |
 
-We run Meta glasses ourselves. HeyCyan, Rokid and other Bluetooth glasses have not been on hardware of our own yet, so a report from someone who owns a pair is how they get checked. The [HeyCyan checklist](docs/heycyan-hardware-validation.md) and the [Rokid checklist](docs/rokid-hardware-validation.md) say what to try and what to send back.
+We run Meta glasses ourselves. HeyCyan, Rokid, Even G2 and other Bluetooth glasses have not been on hardware of our own yet, so a report from someone who owns a pair is how they get checked. The [HeyCyan checklist](docs/heycyan-hardware-validation.md), the [Rokid checklist](docs/rokid-hardware-validation.md) and the [Even G2 checklist](docs/even-g2-hardware-validation.md) say what to try and what to send back.
 
 The choice of glasses is in the TestFlight beta. The App Store version is the [phone-only build](docs/app-store-phone-only-build.md), which has no glasses choice.
 
@@ -105,7 +106,7 @@ Security, privacy and AI engineering is documented against SOC 2, ISO 27001, ISO
 
 ## Quick Start
 
-Start on an **iPhone running iOS 26+**; the phone is enough on its own. Add **smart glasses** to go hands-free: Meta, HeyCyan, Rokid, or any Bluetooth pair for voice.
+Start on an **iPhone running iOS 26+**; the phone is enough on its own. Add **smart glasses** to go hands-free: Meta, HeyCyan, Rokid, Even G2, or any Bluetooth pair for voice.
 
 Avenkin is in beta. The quickest way in is TestFlight, Apple's app for pre-release builds; building from source is the route for contributors. See [availability and the first-use checklist](docs/BUILDING.md#availability-and-first-use) before starting.
 
@@ -114,7 +115,7 @@ Avenkin is in beta. The quickest way in is TestFlight, Apple's app for pre-relea
 3. **Add glasses, if you use them.** Choose your kind in **Settings → Devices & Privacy → Glasses** and follow the steps there. Meta glasses pair in the Meta AI app, need developer setup, then connect and get camera access in Avenkin. [The other kinds](#your-glasses-too) connect over Bluetooth or through Hi Rokid, with no Meta account.
 4. **Start talking.** Enable listening and say **“Avenkin”**, or tap the microphone. Try asking about something in front of you.
 
-Camera and display features depend on the device and SDK support. Ray-Ban Display and Rokid Glasses have an in-lens display path. **EVEN G2 support is experimental**. See [device notes](docs/CAPABILITIES.md#devices-and-displays) before choosing a setup.
+Camera and display features depend on the device and SDK support. Ray-Ban Display, Rokid Glasses and Even G2 glasses have an in-lens display path. See [device notes](docs/CAPABILITIES.md#devices-and-displays) before choosing a setup.
 
 **Where it's available.** Avenkin is listed in every EU and EEA App Store storefront except France, and works the same in every region; see [Jurisdictions and legal basis](privacy.html#jurisdictions) in the privacy notice.
 
@@ -137,4 +138,4 @@ Found a security defect? Please report it privately—see [SECURITY.md](SECURITY
 
 Avenkin is **source-available under [BSL 1.1](LICENSE)**, with non-commercial use permitted and a stated change date of March 24, 2030 to Apache 2.0. Commercial use requires a separate licence: [g@skunkworks.kiwi](mailto:g@skunkworks.kiwi).
 
-Built by [Skunk0](https://github.com/straff2002) at **SKUNKWORKS NZ LIMITED**. Independent of Meta, Rokid, HeyCyan and Anthropic.
+Built by [Skunk0](https://github.com/straff2002) at **SKUNKWORKS NZ LIMITED**. Independent of Meta, Rokid, HeyCyan, Even Realities and Anthropic.
