@@ -2001,13 +2001,44 @@ struct Config {
         }
     }
 
+    /// The prompts runs are borrowing, by the rules of `borrowedModels` and as little stored.
+    private static let borrowedPrompts = BorrowedModels.Store()
+
+    /// The prompt in use: the one a run has borrowed (`borrowPrompt`), else the wearer's choice.
     static var activePresetId: String {
+        borrowedPrompts.modelId ?? chosenPresetId
+    }
+
+    /// The prompt the wearer chose, whatever a run is borrowing. What Settings marks as selected
+    /// (it reads the stored key itself), and what a new mode starts on.
+    static var chosenPresetId: String {
         UserDefaults.standard.string(forKey: "activePromptPresetId") ?? "preset-default"
     }
 
+    /// Stores the wearer's choice of prompt, and ends every borrow so the choice is in use at once
+    /// and stays when a run in flight ends. For a prompt somebody picked and a mode the wearer
+    /// switched to. A run under a mode calls `borrowPrompt`: `PromptBorrowGuardTests` fails on a
+    /// call from anywhere else.
     static func setActivePresetId(_ id: String) {
         UserDefaults.standard.set(id, forKey: "activePromptPresetId")
+        borrowedPrompts.picked()
     }
+
+    /// Puts the prompt `id` in use until it is handed back (`returnPrompt`). Nothing is stored, so
+    /// the wearer's choice is untouched whatever happens to the run.
+    static func borrowPrompt(_ id: String) -> BorrowedPrompt {
+        BorrowedPrompt(token: borrowedPrompts.borrow(id))
+    }
+
+    /// Ends a borrow. The newest borrow still out is then in use, else the wearer's choice.
+    /// Nil, a prompt handed back before, and one a pick has ended all do nothing.
+    static func returnPrompt(_ prompt: BorrowedPrompt?) {
+        guard let prompt else { return }
+        borrowedPrompts.handBack(prompt.token)
+    }
+
+    /// The prompt a run has borrowed, if any. For tests and the support trace.
+    static var borrowedPresetId: String? { borrowedPrompts.modelId }
 
     static var activePreset: PromptPreset? {
         savedPresets.first { $0.id == activePresetId }
@@ -2147,7 +2178,7 @@ struct Config {
             wakePhrase: wakePhrase,
             alternativeWakePhrases: alternativeWakePhrases,
             modelId: chosenModelId,
-            presetId: activePresetId,
+            presetId: chosenPresetId,
             enabled: true
         )
         let personas = [migrated]
