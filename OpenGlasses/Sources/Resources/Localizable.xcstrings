@@ -14928,7 +14928,7 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "أيقونات %1$@"
+            "value" : "أيقونة %1$@%2$@"
           }
         },
         "en" : {
@@ -14952,43 +14952,43 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Icônes %1$@"
+            "value" : "Icône %1$@%2$@"
           }
         },
         "hu" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@ ikonok"
+            "value" : "%1$@ ikon%2$@"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Icone %1$@"
+            "value" : "Icona %1$@%2$@"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@ アイコン"
+            "value" : "%1$@のアイコン%2$@"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@ 아이콘"
+            "value" : "%1$@ 아이콘%2$@"
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@-pictogrammen"
+            "value" : "Pictogram %1$@%2$@"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ícones %1$@"
+            "value" : "Ícone %1$@%2$@"
           }
         },
         "ru" : {
@@ -15012,13 +15012,13 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@ 图标"
+            "value" : "%1$@ 图标%2$@"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@ 圖標"
+            "value" : "%1$@ 圖標%2$@"
           }
         }
       }
@@ -208858,7 +208858,7 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "التغيير"
+            "value" : "تغيير"
           }
         },
         "es" : {
@@ -208882,13 +208882,13 @@
         "hu" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Változás"
+            "value" : "Módosítás"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Cambiare"
+            "value" : "Cambia"
           }
         },
         "ja" : {
@@ -208906,13 +208906,13 @@
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Verandering"
+            "value" : "Wijzigen"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mudança"
+            "value" : "Alterar"
           }
         },
         "ru" : {
@@ -229709,7 +229709,7 @@
         "hu" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Világos"
+            "value" : "Törlés"
           }
         },
         "it" : {
@@ -404375,7 +404375,7 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "التاريخ"
+            "value" : "السجل"
           }
         },
         "es" : {
@@ -404405,7 +404405,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Storia"
+            "value" : "Cronologia"
           }
         },
         "ja" : {
@@ -404417,7 +404417,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "역사"
+            "value" : "기록"
           }
         },
         "nl" : {
@@ -404429,7 +404429,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "História"
+            "value" : "Histórico"
           }
         },
         "ru" : {
@@ -441696,7 +441696,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Le sue conversazioni restano in Storia. Se questo tour ti viene inviato di nuovo, tornano insieme a esso."
+            "value" : "Le sue conversazioni restano in Cronologia. Se questo tour ti viene inviato di nuovo, tornano insieme a esso."
           }
         },
         "ja" : {
@@ -441720,7 +441720,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "As conversas dele ficam em História. Se este roteiro for enviado a você de novo, elas voltam junto."
+            "value" : "As conversas dele ficam em Histórico. Se este roteiro for enviado a você de novo, elas voltam junto."
           }
         },
         "ru" : {
@@ -441884,7 +441884,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Le sue conversazioni restano in Storia. Il tour e i suoi documenti non si possono recuperare."
+            "value" : "Le sue conversazioni restano in Cronologia. Il tour e i suoi documenti non si possono recuperare."
           }
         },
         "ja" : {
@@ -441908,7 +441908,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "As conversas dele ficam em História. O roteiro e seus documentos não podem ser recuperados."
+            "value" : "As conversas dele ficam em Histórico. O roteiro e seus documentos não podem ser recuperados."
           }
         },
         "ru" : {
@@ -450697,7 +450697,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Conserva la storia"
+            "value" : "Conserva la cronologia"
           }
         },
         "ja" : {
@@ -458694,13 +458694,13 @@
         "hu" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Kedves"
+            "value" : "Típus"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Gentile"
+            "value" : "Tipo"
           }
         },
         "ja" : {
@@ -458724,7 +458724,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Gentil"
+            "value" : "Tipo"
           }
         },
         "ru" : {
@@ -602736,7 +602736,7 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "افتح التاريخ واضغط على المحادثة التي تريد إعادة فتحها. تظهر المحادثات هناك عند تمكين السجل. تنتهي المحادثات الخاصة دون ترك محادثة محفوظة."
+            "value" : "افتح السجل واضغط على المحادثة التي تريد إعادة فتحها. تظهر المحادثات هناك عند تمكين السجل. تنتهي المحادثات الخاصة دون ترك محادثة محفوظة."
           }
         },
         "es" : {
@@ -607373,7 +607373,7 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "افتح ما يتذكره Avenkin لمراجعة التفاصيل المحفوظة أو تصحيحها أو نسيانها. استخدم التاريخ للمحادثات المحفوظة. يمكن لإعادة التقديم للذاكرة استرجاع الكلام الأخير فقط إذا كانت مفعّلة مسبقًا."
+            "value" : "افتح ما يتذكره Avenkin لمراجعة التفاصيل المحفوظة أو تصحيحها أو نسيانها. استخدم السجل للمحادثات المحفوظة. يمكن لإعادة التقديم للذاكرة استرجاع الكلام الأخير فقط إذا كانت مفعّلة مسبقًا."
           }
         },
         "es" : {
@@ -612801,7 +612801,7 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "يفتح علامة تبويب التاريخ في محادثة هذه الوظيفة."
+            "value" : "يفتح علامة تبويب السجل في محادثة هذه الوظيفة."
           }
         },
         "es" : {
