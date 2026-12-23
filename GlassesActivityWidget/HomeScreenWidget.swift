@@ -199,7 +199,7 @@ struct HomeWidgetView: View {
                         .foregroundStyle(glasses.tone == .connected ? accent : Color.secondary)
                         .widgetAccentable(glasses.tone == .connected)
                     VStack(alignment: .leading, spacing: 2) {
-                        Text(glasses.deviceName ?? "Glasses")
+                        Text(glasses.deviceName ?? String(localized: "Glasses"))
                             .font(.subheadline.weight(.semibold))
                             .foregroundStyle(.primary)
                             .lineLimit(1)
