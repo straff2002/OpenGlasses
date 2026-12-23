@@ -3,7 +3,7 @@ import Combine
 import XCTest
 @testable import OpenGlasses
 
-/// Plan AH — the deterministic EVEN G2 stack: packet codec + CRC, fragmentation,
+/// Plan AH — the deterministic EVEN G2 stack: the CRC (the frame codec is `EvenPacketTests`),
 /// renderer mappings, the backend over a packet-recording mock transport, and the
 /// decision-branch voice selection that replaces the Neural Band on EVEN.
 @MainActor
@@ -16,51 +16,6 @@ final class EvenDisplayBackendTests: XCTestCase {
         // published algorithm parameters, not copied from community capture logs.
         XCTAssertEqual(CRC16CCITT.compute(Array("123456789".utf8)), 0x29B1)
         XCTAssertEqual(CRC16CCITT.compute([]), 0xFFFF)
-    }
-
-    // MARK: - Packet codec
-
-    func testPacketRoundTrip() {
-        let packet = EvenPacket(type: .command, sequence: 7, service: 0x0102,
-                                payload: Array("hello".utf8))
-        let encoded = packet.encoded()
-        XCTAssertEqual(encoded[0], 0xAA)
-        XCTAssertEqual(encoded[1], 0x21)
-        XCTAssertEqual(encoded[3], UInt8("hello".utf8.count + 2), "len = payload + CRC")
-        XCTAssertEqual(EvenPacket.decode(encoded), packet)
-    }
-
-    func testCorruptCRCAndFramingRejected() {
-        var encoded = EvenPacket(type: .response, sequence: 1, service: 1,
-                                 payload: [1, 2, 3]).encoded()
-        encoded[encoded.count - 1] ^= 0xFF
-        XCTAssertNil(EvenPacket.decode(encoded), "bad CRC must be dropped")
-        XCTAssertNil(EvenPacket.decode(Array(encoded.prefix(5))), "truncated frame")
-        var wrongHeader = EvenPacket(type: .command, sequence: 1, service: 1, payload: []).encoded()
-        wrongHeader[0] = 0xAB
-        XCTAssertNil(EvenPacket.decode(wrongHeader))
-    }
-
-    func testFragmentationAndReassembly() {
-        let payload = (0..<500).map { UInt8(truncatingIfNeeded: $0) }
-        let fragments = EvenPacket.fragments(type: .command, sequence: 9, service: 1,
-                                             payload: payload)
-        XCTAssertEqual(fragments.count, 3, "500 bytes at a 194-byte budget")
-        XCTAssertTrue(fragments.allSatisfy { $0.sequence == 9 && $0.packetTotal == 3 })
-        XCTAssertEqual(fragments.map(\.packetSerial), [1, 2, 3])
-        // Every fragment must survive its own encode/decode.
-        for fragment in fragments {
-            XCTAssertEqual(EvenPacket.decode(fragment.encoded()), fragment)
-        }
-        XCTAssertEqual(EvenPacket.reassemble(fragments.shuffled()), payload,
-                       "reassembly orders by serial")
-        XCTAssertNil(EvenPacket.reassemble(Array(fragments.dropFirst())), "incomplete set")
-    }
-
-    func testEmptyPayloadStillFrames() {
-        let fragments = EvenPacket.fragments(type: .command, sequence: 1, service: 1, payload: [])
-        XCTAssertEqual(fragments.count, 1)
-        XCTAssertEqual(EvenPacket.reassemble(fragments), [])
     }
 
     // MARK: - Renderer
@@ -108,6 +63,15 @@ final class EvenDisplayBackendTests: XCTestCase {
     func testClearFrameIsEmpty() {
         XCTAssertEqual(EvenScreenRenderer.clearFrame(), .lines([]))
         XCTAssertEqual(EvenScreenRenderer.clearFrame().payloadBytes, [])
+        XCTAssertEqual(EvenScreenRenderer.clearFrame().pageText, "")
+    }
+
+    func testAFullScreenOfLinesFitsAPage() {
+        let lines = [String](repeating: String(repeating: "界", count: EvenScreenRenderer.charBudget),
+                             count: EvenScreenRenderer.maxLines)
+        let text = EvenFrame.lines(lines).pageText
+        XCTAssertEqual(text, lines.joined(separator: "\n"), "three bytes a character still fits one update")
+        XCTAssertLessThanOrEqual(text.utf8.count, EvenHubCommands.maximumUpdateTextBytes)
     }
 
     func testWrapIsHeadBiased() {
@@ -141,10 +105,10 @@ final class EvenDisplayBackendTests: XCTestCase {
         XCTAssertTrue(transport.isConnected, "lazy connect on first render")
         let packets = transport.sent.compactMap { EvenPacket.decode($0) }
         XCTAssertEqual(packets.count, transport.sent.count, "every packet decodes")
-        let payload = EvenPacket.reassemble(packets)
-        XCTAssertNotNil(payload)
-        let text = String(decoding: payload ?? [], as: UTF8.self)
-        XCTAssertEqual(text, "Menu\n1. First\n2. Second")
+        XCTAssertTrue(packets.allSatisfy { $0.service == EvenService.evenHub })
+        let payload = try XCTUnwrap(EvenPacket.reassemble(packets))
+        let update = try XCTUnwrap(EvenWire.Message(payload)?.message(9), "an update of the page's text")
+        XCTAssertEqual(update.bytes(5), .value(Array("Menu\n1. First\n2. Second".utf8)))
     }
 
     func testSelectionRoundTripAndBounds() async throws {
@@ -169,13 +133,13 @@ final class EvenDisplayBackendTests: XCTestCase {
         XCTAssertEqual(selected, ["ok"])
     }
 
-    func testClearSendsEmptyFrame() async throws {
+    func testClearTakesThePageDown() async throws {
         let transport = MockTransport()
         let backend = EvenDisplayBackend(transport: transport)
         try await backend.clear()
         let packets = transport.sent.compactMap { EvenPacket.decode($0) }
         XCTAssertEqual(packets.count, 1)
-        XCTAssertEqual(packets[0].payload, [])
+        XCTAssertEqual(EvenWire.Message(packets[0].body)?.number(1), .value(9))
     }
 
     // MARK: - Service routing (regression)

@@ -17,8 +17,7 @@ protocol EvenTransporting: AnyObject {
 
 /// Plan AH — the first true second renderer: `HUDScreen`/content → `EvenFrame` →
 /// framed packets → BLE. Everything up to the transport is deterministic and tested
-/// against a mock; the BLE edge ships dark until hardware validates the community
-/// protocol reconstruction.
+/// against a mock.
 #if !AVENKIN_PHONE_ONLY
 @MainActor
 final class EvenDisplayBackend: GlassesDisplayBackend {
@@ -32,9 +31,8 @@ final class EvenDisplayBackend: GlassesDisplayBackend {
     /// temple-gesture "select N" event resolves through this.
     private(set) var currentItemIds: [String] = []
 
-    /// Render-payload service id — placeholder pending capture-log validation (the
-    /// packet layer, not this constant, is what the tests pin down).
-    static let renderServiceId: UInt16 = 0x0001
+    /// The page's name on the glasses. Plan OP P1: goes with `push(_:)`, when the session owns the page.
+    private let page = EvenHubPage(session: 1)
 
     init(transport: EvenTransporting? = nil) {
         self.transport = transport ?? EvenBLETransport()
@@ -90,14 +88,25 @@ final class EvenDisplayBackend: GlassesDisplayBackend {
 
     // MARK: - Pipeline
 
+    /// Plan OP P1: replaced by the length the link negotiates.
+    private static let assumedWriteLength = 244
+
     private func push(_ frame: EvenFrame) async throws {
         if !transport.isConnected {
             try await transport.connect()
         }
-        sequence &+= 1
-        let packets = EvenPacket.fragments(type: .command, sequence: sequence,
-                                           service: Self.renderServiceId,
-                                           payload: frame.payloadBytes)
+        // Plan OP P1: hand the text to the session (`EvenSessionMachine.Input.show`), which signs in,
+        // creates the page before updating it, and keeps it alive. This builds the right commands and
+        // does none of that.
+        sequence = sequence == .max ? 1 : sequence + 1
+        let text = frame.pageText
+        let payload = text.isEmpty ? EvenHubCommands.shutDownPage(magic: sequence)
+            : EvenHubCommands.updateText(page, text: text, magic: sequence)
+        guard let packets = EvenPacket.fragments(service: EvenService.evenHub, flags: EvenHubCommands.flags,
+                                                 sequence: sequence, payload: payload,
+                                                 maximumWriteLength: Self.assumedWriteLength) else {
+            throw GlassesDisplayError.sessionUnavailable
+        }
         for packet in packets {
             try await transport.sendRenderPacket(packet.encoded())
         }

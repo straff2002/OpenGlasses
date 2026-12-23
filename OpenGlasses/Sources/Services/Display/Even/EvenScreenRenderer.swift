@@ -1,13 +1,17 @@
 import Foundation
 
-/// Plan AH — the renderer's typed output. The community reconstruction leaves the `…6402`
-/// rendering payload ambiguous (text-command wire vs 1-bit framebuffer), so the renderer
-/// targets this intermediate and only the packetizer cares which variant the device speaks.
-/// v1 emits `.lines`; the bitmap variant exists so a framebuffer wire is a packetizer
-/// change, not a renderer rewrite.
+/// Plan AH — the renderer's typed output. `.lines` is what a page's text container takes
+/// (Plan OP); nothing draws `.bitmap`.
 enum EvenFrame: Equatable {
     case lines([String])
     case bitmap(width: Int, height: Int, bits: [UInt8])
+
+    /// What the page's one text container shows: the lines, within the most one update may hold.
+    /// Empty for a frame that clears the lens.
+    var pageText: String {
+        guard case .lines(let lines) = self else { return "" }
+        return EvenHubText.fitted(lines.joined(separator: "\n"), maximumBytes: EvenHubCommands.maximumUpdateTextBytes)
+    }
 
     /// The text wire's payload: lines joined by `\n`, UTF-8.
     var payloadBytes: [UInt8] {
