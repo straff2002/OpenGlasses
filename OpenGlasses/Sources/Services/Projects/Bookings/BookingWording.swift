@@ -40,7 +40,7 @@ enum BookingWording {
         case .bus: return String(localized: "Bus")
         case .ferry: return String(localized: "Ferry")
         case .carHire: return String(localized: "Car hire")
-        case .other: return String(localized: "Transport")
+        case .other: return String(localized: "Other transport")
         }
     }
 

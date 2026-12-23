@@ -320,8 +320,8 @@ final class InputGestureCopyTests: XCTestCase {
         let elements = ControllerElement.gamepadElements + (0x04...0x65).map(ControllerElement.key)
         let names = elements.map { InputGestureCopy.name(of: $0) }
         XCTAssertEqual(Set(names).count, names.count)
-        XCTAssertEqual(InputGestureCopy.name(of: .key(0x1D)), "Z key")
-        XCTAssertEqual(InputGestureCopy.name(of: .key(0x27)), "0 key")
+        XCTAssertEqual(InputGestureCopy.name(of: .key(0x1D)), "Key Z")
+        XCTAssertEqual(InputGestureCopy.name(of: .key(0x27)), "Key 0")
         XCTAssertEqual(InputGestureCopy.name(of: .key(0x3A)), "Key 58")
         XCTAssertEqual(InputGestureCopy.name(of: .buttonB, names: [.buttonB: "Circle Button"]), "Circle Button")
         XCTAssertEqual(InputGestureCopy.name(of: .hold(.buttonA)), "Hold: A button")

@@ -31,7 +31,7 @@ enum InputGestureCopy {
         case .upArrow: return String(localized: "Up arrow key")
         case .downArrow: return String(localized: "Down arrow key")
         case .key(let code):
-            if let character = character(forKey: code) { return String(localized: "\(character) key") }
+            if let character = character(forKey: code) { return String(localized: "Key \(character)") }
             return String(localized: "Key \(code)")
         }
     }

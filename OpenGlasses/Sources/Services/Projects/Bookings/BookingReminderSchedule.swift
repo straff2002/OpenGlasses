@@ -304,7 +304,7 @@ enum BookingReminderSchedule {
 
     // MARK: - Words
 
-    /// "today at 14:05", "tomorrow at 14:05", "on Tue 12 May at 14:05", as heard at `fire`.
+    /// "today at 14:05", "tomorrow at 14:05", "on Tue 12 May at 14:05" or "Tue 12 May", as heard at `fire`.
     private static func when(_ time: BookingTime, from fire: Date, clock: Clock, locale: Locale) -> String {
         let today = clock.time(of: fire)
         let at = clockTime(time, locale: locale)
@@ -321,7 +321,7 @@ enum BookingReminderSchedule {
         dayOnly.minute = nil
         let day = BookingWording.time(dayOnly, locale: locale)
         return at.map { String(localized: "on \(day) at \($0)", comment: "Part of a trip reminder. A day, then a time.") }
-            ?? String(localized: "on \(day)", comment: "Part of a trip reminder. A day.")
+            ?? day
     }
 
     private static func clockTime(_ time: BookingTime, locale: Locale) -> String? {
