@@ -5115,26 +5115,37 @@ class AppState: ObservableObject, AppStateProtocol {
         }
     }
 
-    /// The active model id before a Field Assist session swapped in the vault's model.
-    private var modelBeforeFieldSession: String?
+    /// The vault's model, borrowed while a Field Assist session runs.
+    private var fieldSessionModelBorrow: BorrowedModels.Token?
 
-    /// Apply a vault's linked model for the lifetime of a Field Assist session, then
-    /// restore. `session == nil` means the session ended.
+    /// Apply a vault's linked model for the lifetime of a Field Assist session, then hand it
+    /// back. `session == nil` means the session ended.
+    ///
+    /// Borrowed, never stored. A job started by voice starts mid-turn, under that turn's own
+    /// borrow: the vault's model outlasts it, and the wearer's choice is back when the job ends.
+    /// A model the wearer picks during the job ends the borrow and stays.
     private func applyFieldSessionModel(for session: FieldSession?) {
-        if let session {
-            guard let modelId = Config.fieldAssistVaultModelId(for: session.vaultId),
-                  Config.savedModels.contains(where: { $0.id == modelId }),
-                  modelId != Config.activeModelId else { return }
-            if modelBeforeFieldSession == nil { modelBeforeFieldSession = Config.activeModelId }
-            Config.setActiveModelId(modelId)
+        // The last session's model goes back first, whether the job ended or another replaced it.
+        let hadBorrowed = fieldSessionModelBorrow != nil
+        Config.returnModel(fieldSessionModelBorrow)
+        fieldSessionModelBorrow = nil
+        guard let session else {
+            guard hadBorrowed else { return }
             llmService.refreshActiveModel()
-            PrivacyLog.app(.fieldSessionStarted, model: PrivacyToken(modelName: modelId))
-        } else if let prev = modelBeforeFieldSession {
-            Config.setActiveModelId(prev)
-            llmService.refreshActiveModel()
-            PrivacyLog.app(.fieldSessionEnded, model: PrivacyToken(modelName: prev))
-            modelBeforeFieldSession = nil
+            PrivacyLog.app(.fieldSessionEnded, model: PrivacyToken(modelName: Config.activeModelId))
+            return
         }
+        // Against the choice, not the model in use: a turn in flight may have borrowed this same
+        // model for one attempt, and the job outlasts the turn.
+        guard let modelId = Config.fieldAssistVaultModelId(for: session.vaultId),
+              Config.savedModels.contains(where: { $0.id == modelId }),
+              modelId != Config.chosenModelId else {
+            if hadBorrowed { llmService.refreshActiveModel() }
+            return
+        }
+        fieldSessionModelBorrow = Config.borrowModel(modelId)
+        llmService.refreshActiveModel()
+        PrivacyLog.app(.fieldSessionStarted, model: PrivacyToken(modelName: modelId))
     }
 
     /// A spoken transcript becomes a turn — straight from dictation, or after the review's
@@ -10386,7 +10397,10 @@ class AppState: ObservableObject, AppStateProtocol {
         // active one; this applies the chosen route's side effects.
         didNarrateModelSwitchThisTurn = false   // BK P2c: fresh per-turn narration budget
         _ = nativeToolRouter.takeTurnToolNames()  // a cancelled or failed prior turn's tools are not this turn's
-        var originalModelId: String?
+        // The turn's model is borrowed and handed back in `finish`. Nothing is stored, so the
+        // wearer's choice survives a turn that never gets there.
+        var turnModelBorrow: BorrowedModels.Token?
+        var tookOfflineHandoff = false
         var useLocalAgent = false
         let cloudAgentId = Config.savedModels
             .first { $0.id == Config.agentModelId && !LLMService.isOnDeviceProvider($0.llmProvider) }?.id
@@ -10407,10 +10421,10 @@ class AppState: ObservableObject, AppStateProtocol {
         case .phoneHandoff(let id):
             // Plan GE: straight to the on-device model with the offline tool set — no cloud attempt
             // to time out first. Announced once by the handoff, so no per-turn switch narration.
-            originalModelId = Config.activeModelId
-            Config.setActiveModelId(id)
+            turnModelBorrow = Config.borrowModel(id)
             llmService.refreshActiveModel()
             llmService.offlineHandoffTurn = true
+            tookOfflineHandoff = true
             llmService.lastLocalTurnMissed = false
             PrivacyLog.model(.offlineTurn, detail: PrivacyToken("phoneModel"))
         case .localAgent:
@@ -10419,14 +10433,12 @@ class AppState: ObservableObject, AppStateProtocol {
         case .cloudAgent(let id):
             // Not narrated like a tier switch: this runs on every fast turn, by the wearer's choice.
             if id != Config.activeModelId {
-                originalModelId = Config.activeModelId
-                Config.setActiveModelId(id)
+                turnModelBorrow = Config.borrowModel(id)
                 llmService.refreshActiveModel()
             }
             PrivacyLog.model(.agentSelected, model: PrivacyToken(modelName: id), detail: PrivacyToken("cloud"))
         case .switchModel(let id):
-            originalModelId = Config.activeModelId
-            Config.setActiveModelId(id)
+            turnModelBorrow = Config.borrowModel(id)
             llmService.refreshActiveModel()
             PrivacyLog.model(.agentSelected, model: PrivacyToken(modelName: id),
                              detail: PrivacyToken(classification.modelTier.rawValue))
@@ -10447,7 +10459,17 @@ class AppState: ObservableObject, AppStateProtocol {
         }
 
         // Normal message — send to LLM (with Tier 1 prompt trimming via sections)
-        guard spokenTurnGate.ownsRouting(admissionID) else { return }
+        guard spokenTurnGate.ownsRouting(admissionID) else {
+            // Nothing suspends between the routing check before the route above and this one, so
+            // this is not taken today. A turn that does leave here never reaches `finish`, so its
+            // model goes back now.
+            if tookOfflineHandoff { llmService.offlineHandoffTurn = false }
+            if let turnModelBorrow {
+                Config.returnModel(turnModelBorrow)
+                llmService.refreshActiveModel()
+            }
+            return
+        }
         isProcessing = true
         if !turnAnnouncement.isPending { speechService.startThinkingSound() }
 
@@ -10740,9 +10762,9 @@ class AppState: ObservableObject, AppStateProtocol {
                     endDirectReplyCheck()
                     hudAnswerCard.endTurn()
                     llmService.offlineHandoffTurn = false
-                    // Restore original model if we switched for this request
-                    if let originalId = originalModelId {
-                        Config.setActiveModelId(originalId)
+                    // Hand back the model borrowed for this request
+                    if let turnModelBorrow {
+                        Config.returnModel(turnModelBorrow)
                         llmService.refreshActiveModel()
                     }
 
@@ -10918,11 +10940,10 @@ class AppState: ObservableObject, AppStateProtocol {
             if speakResponse { await speechService.speak(line, source: .phoneAnswer) }
             return
         }
-        var phoneOriginalModelId: String?
+        var phoneModelBorrow: BorrowedModels.Token?
         var answeredOnPhone = false
         if case .phoneModel(let configId) = handoffPlan {
-            phoneOriginalModelId = Config.activeModelId
-            Config.setActiveModelId(configId)
+            phoneModelBorrow = Config.borrowModel(configId)
             llmService.refreshActiveModel()
             llmService.offlineHandoffTurn = true
             llmService.lastLocalTurnMissed = false
@@ -11101,8 +11122,8 @@ class AppState: ObservableObject, AppStateProtocol {
                     if speakResponse { hudAnswerCard.endTurn() }
                     if answeredOnPhone {
                         llmService.offlineHandoffTurn = false
-                        if let phoneOriginalModelId {
-                            Config.setActiveModelId(phoneOriginalModelId)
+                        if let phoneModelBorrow {
+                            Config.returnModel(phoneModelBorrow)
                             llmService.refreshActiveModel()
                         }
                     }
@@ -11127,18 +11148,21 @@ class AppState: ObservableObject, AppStateProtocol {
     /// Run a one-shot query under a specific persona, then restore the prior
     /// active model/preset/persona. Used by the Siri persona intent so a persona
     /// ask doesn't permanently switch the user's active setup. `sendMessage`
-    /// reads `Config.activeModel` per call, so switching here routes this turn to
-    /// the persona's model (mirrors the wake-word persona-routing path).
+    /// reads `Config.activeModel` per call, so borrowing here routes this turn to
+    /// the persona's model. The wake-word path (`applyPersonaRouting`) is a pick and
+    /// stores it; this one is a borrow and stores nothing.
     func askUnderPersona(_ persona: Persona, question: String) async {
-        let prevModelId = Config.activeModelId
         let prevPresetId = Config.activePresetId
         let prevPersona = activePersona
 
-        applyPersonaRouting(persona)
+        activePersona = persona
+        let modelBorrow = Config.borrowPersonaModel(persona.modelId)
+        applyActivePresetChange(persona.presetId, clearActivePersona: false)
+        llmService.refreshActiveModel()
 
         await sendTextMessage(question, speakResponse: false)
 
-        Config.setActiveModelId(prevModelId)
+        Config.returnModel(modelBorrow)
         Config.setActivePresetId(prevPresetId)
         activePersona = prevPersona
         llmService.refreshActiveModel()

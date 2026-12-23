@@ -54,7 +54,7 @@ struct UITestTourFile: View {
     /// carries, and the app coming to the front the day after.
     private func endTrip() {
         guard let day = Calendar.current.date(byAdding: .day, value: -1, to: Date()) else { return }
-        var tour = Persona.makeTour(named: Self.name, modelId: Config.activeModelId, id: Self.endedTourId)
+        var tour = Persona.makeTour(named: Self.name, modelId: Config.chosenModelId, id: Self.endedTourId)
         tour.tour = TourPlan(stops: [TourStop(title: "Alfama", date: day)])
         Config.addPersona(tour)
         appState.activePersona = tour
@@ -69,7 +69,7 @@ struct UITestTourFile: View {
     /// words the readers take nothing from, opened as Files would open an email.
     private func openUnreadBooking() {
         guard let day = Calendar.current.date(byAdding: .day, value: 12, to: Date()) else { return }
-        var tour = Persona.makeTour(named: Self.name, modelId: Config.activeModelId, id: Self.endedTourId)
+        var tour = Persona.makeTour(named: Self.name, modelId: Config.chosenModelId, id: Self.endedTourId)
         tour.tour = TourPlan(stops: [TourStop(title: "Alfama", date: day)])
         Config.addPersona(tour)
         let date = TourDay.string(from: day)

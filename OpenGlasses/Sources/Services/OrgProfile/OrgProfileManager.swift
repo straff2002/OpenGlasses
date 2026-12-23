@@ -270,7 +270,8 @@ final class OrgProfileManager: ObservableObject {
         var loadModels: () -> [ModelConfig] = { Config.savedModels }
         /// False when the list could not be stored; whatever it was for is then still to do.
         var saveModels: ([ModelConfig]) -> Bool = { Config.setSavedModels($0) }
-        var activeModelId: () -> String = { Config.activeModelId }
+        /// The wearer's choice: what a removed model is compared with, never a turn's borrowed one.
+        var activeModelId: () -> String = { Config.chosenModelId }
         /// The organisation's model, or the one left when it goes, becomes the assistant's: stored
         /// on the main assistant too, so its wake phrase doesn't put an older model back.
         var setActiveModelId: (String) -> Void = { Config.chooseAssistantModel($0) }

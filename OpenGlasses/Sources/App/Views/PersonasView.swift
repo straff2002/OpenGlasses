@@ -161,7 +161,7 @@ struct PersonasView: View {
             if let tour = newTour { projectForDetail = tour; newTour = nil }
         }) {
             TourCreateSheet { name in
-                let tour = Persona.makeTour(named: name, modelId: Config.activeModelId)
+                let tour = Persona.makeTour(named: name, modelId: Config.chosenModelId)
                 personas.append(tour)
                 Config.setSavedPersonas(personas)
                 newTour = tour
@@ -216,7 +216,7 @@ struct PersonasView: View {
         // A tour goes to the review every received tour gets. Any other project is added here, with
         // this phone's own model.
         appState.tourFiles.open(url) { bundle in
-            let ours = bundle.usingThisPhone(modelId: Config.activeModelId, presetIds: Set(Config.savedPresets.map(\.id)))
+            let ours = bundle.usingThisPhone(modelId: Config.chosenModelId, presetIds: Set(Config.savedPresets.map(\.id)))
             Task {
                 let imported = await ProjectExporter.importBundle(ours, into: appState.documentStore)
                 personas = Config.savedPersonas
@@ -380,9 +380,10 @@ struct PersonaEditorView: View {
                     selectedPresetId = p.presetId
                     enabled = p.enabled
                 } else {
-                    // A new mode starts on the model in use. The first saved model is often Apple
-                    // Intelligence, and the mode's wake phrase would then switch the wearer to it.
-                    selectedModelId = Config.activeModelId
+                    // A new mode starts on the model the wearer chose, not one a turn in flight has
+                    // borrowed. The first saved model is often Apple Intelligence, and the mode's
+                    // wake phrase would then switch the wearer to it.
+                    selectedModelId = Config.chosenModelId
                 }
             }
             // Edit the selected preset in place — same editor and fork-on-save

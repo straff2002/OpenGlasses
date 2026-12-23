@@ -127,7 +127,7 @@ final class AssistantModelChoiceTests: XCTestCase {
         XCTAssertEqual(Config.savedPersonas.map(\.modelId), ["claude", "claude", "apple-intelligence"])
     }
 
-    func testATurnBorrowingAModelLeavesEveryModeAsItWas() {
+    func testStoringTheChoiceAloneLeavesEveryModeAsItWas() {
         Config.setSavedPersonas([main, museum])
         Config.setWakePhrase("avenkin")
         Config.setActivePersonaId(nil)
@@ -135,6 +135,6 @@ final class AssistantModelChoiceTests: XCTestCase {
         Config.setActiveModelId("gem")
 
         XCTAssertEqual(Config.savedPersonas.map(\.modelId), ["apple-intelligence", "gem"],
-                       "a fallback or a scheduled run puts the wearer's model back; it picks nothing")
+                       "a mode the wearer switched to, or the fallback after a deleted model, picks nothing")
     }
 }
