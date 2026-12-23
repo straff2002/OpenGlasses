@@ -104,9 +104,10 @@ clinic's or a stock system's list too, and always said "van". `count` changed th
   load of 4, a refused use, and the same load again put 8 on the van. `write` now remembers only a
   call that recorded at least one line, and a refusal leaves that memory alone. A call that recorded
   some of its lines is still not recorded twice.
-- **Read in the code, not run:** `stage`, the same guard for uses noted while a stock system holds the
-  count, never calls a refusal recorded, but a refusal still clears its memory, so a repeated use may
-  be noted twice.
+- **The same guard for a stock system's uses (fixed 2026-12-23, headless).** `stage`, which notes uses
+  while a stock system holds the count, never called a refusal noted, but a refusal cleared its memory
+  too: one capacitor used, a part refused, and the same use again noted two for the technician to
+  confirm. A refusal now leaves the last noting alone here as well.
 
 *Owed (phone):* by voice, load a part, use one that isn't on the list, count one, ask what to top up,
 and undo the count. Activity has "Loaded parts onto your van", "Didn't update your stock", "Recorded a
