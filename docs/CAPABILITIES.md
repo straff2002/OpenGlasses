@@ -189,11 +189,18 @@ The app targets **iOS 26+**; source builds require **Xcode 26+**. See [Building 
 | iPhone | Runs the app and models; provides microphone and camera fallback for phone-based use |
 | Compatible Meta glasses | Hands-free audio and camera through the Meta integration; pair with Meta AI and complete registration and permissions |
 | Ray-Ban Display | In-lens answers, captions, cards, and task controls on display-capable hardware |
+| HeyCyan glasses | Photos, and voice once they are paired as a Bluetooth headset in the iPhone's settings. A photo takes a few seconds and is small. No live video and no in-lens display. Connected from this app over Bluetooth when you press Connect, and only while the app is open |
+| Rokid Glasses (RV101) | Text on the in-lens display and photos, connected through the Hi Rokid app. Voice uses Bluetooth. No live video |
+| Other Bluetooth glasses | Voice only. You talk and listen through the glasses, and photos and video use the iPhone's camera. Paired in the iPhone's Bluetooth settings, like a headset |
 | EVEN Realities G2 | Experimental alternate display backend; hardware protocol validation is incomplete |
 | Apple Watch | Companion controls and status, including photo and video controls, map cards, and Today (Now Playing, the next of today's calendar items, today's weather) |
 | CarPlay | Voice-assistant interface on the vehicle display |
 
-**Meta display session limitation:** the current display backend owns a device session separately from the camera. While that display session is held, the camera may need the iPhone fallback. Do not assume simultaneous glasses-camera and HUD access.
+**Choosing your glasses:** say which kind you have in **Settings → Devices & Privacy → Glasses**, or in the device step of first setup. The choice applies to the glasses screens at once and to the app's camera from the next launch. It is in the TestFlight beta. The App Store version is the [phone-only build](app-store-phone-only-build.md), which has no glasses choice.
+
+**Meta camera and display:** the camera and the in-lens display share one session with the glasses, so one does not shut the other out. Taking a photo can stop the display for a moment, and the app draws it again.
+
+**HeyCyan, Rokid and other Bluetooth glasses:** these need no Meta account and no Meta AI app. HeyCyan glasses talk to one app at a time, so close the HeyCyan app fully before connecting, and a photo waits while the glasses' microphone is in use. Rokid Glasses need the Hi Rokid app installed and signed in on the same iPhone. None of the three has been run on hardware of our own yet. If you own a pair, the [HeyCyan checklist](heycyan-hardware-validation.md) and the [Rokid checklist](rokid-hardware-validation.md) say what to try and what to send back.
 
 **EVEN G2 status:** rendering and transport code exist, but the render service identifier is a placeholder awaiting validation and temple-gesture decoding is not implemented. Treat it as development support. It is a display backend, not a camera or audio replacement.
 
