@@ -2,7 +2,9 @@
 
 **Status:** ✅ Steps 1–4 shipped + step 5 dark (2026-08-02). **Amended 2026-12-13:** the vendor now
 publishes a native SDK whose contract contradicts the transport's placeholder service id and
-characteristics; step 5 has a decision to make (see the amendment at the end). The widened `GlassesDisplayBackend`
+characteristics; step 5 has a decision to make (see the amendment at the end). **2026-12-24:** that
+decision is taken in [Plan OP](OP-even-g2-glasses-family.md): consumer pairs only, our own transport
+corrected from the vendor's published material, the enterprise SDK not adopted. The widened `GlassesDisplayBackend`
 seam is real: `MetaDisplayBackend` extracted as a pure refactor (render queue / interactive gate /
 flash-then-restore stay backend-neutral in `GlassesDisplayService`; all pre-existing HUD tests
 green untouched), `HUDIcon` + condensing moved next to the DSL (`HUDTextShaper`; nested typealias
@@ -312,3 +314,11 @@ shows `GlassesDisplayChoice`: None until display glasses have been connected or 
 picked, which switches the in-lens display off. The choices are listed openly instead of behind a menu,
 and the card at the top of Settings leaves out Display and HUD for glasses that have neither. Display
 glasses are still recognised, and offered their display, the first time they connect.
+
+## Step 5 decided (2026-12-24)
+
+Open question 6 is closed by [Plan OP](OP-even-g2-glasses-family.md). The owner chose consumer pairs
+only, so option 1 (the enterprise SDK) is out. The transport is rewritten on the older service from the
+vendor's published wire format, which needs no licence and no captured handshake, and the G2 becomes a
+glasses family beside HeyCyan and Rokid. Plan OP owns step 5, Phase 2 input and the pairing screen from
+here.
