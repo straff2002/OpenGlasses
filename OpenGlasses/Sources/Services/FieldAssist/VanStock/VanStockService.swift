@@ -208,7 +208,8 @@ final class VanStockService {
         }
         let result = run()
         let answer = Self.saying(result.answer, result.done)
-        lastWrite = result.done.isEmpty ? nil : (signature, at, answer)
+        // As in `write`: a refusal is not the end of the last noting, which is still not noted twice.
+        if !result.done.isEmpty { lastWrite = (signature, at, answer) }
         return answer
     }
 
