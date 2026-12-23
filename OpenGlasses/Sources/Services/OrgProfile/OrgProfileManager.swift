@@ -270,7 +270,8 @@ final class OrgProfileManager: ObservableObject {
         var loadModels: () -> [ModelConfig] = { Config.savedModels }
         /// False when the list could not be stored; whatever it was for is then still to do.
         var saveModels: ([ModelConfig]) -> Bool = { Config.setSavedModels($0) }
-        var activeModelId: () -> String = { Config.activeModelId }
+        /// The wearer's choice: what a removed model is compared with, never a turn's borrowed one.
+        var activeModelId: () -> String = { Config.chosenModelId }
         var setActiveModelId: (String) -> Void = { Config.setActiveModelId($0) }
         var newModelConfigId: () -> String = { UUID().uuidString }
         /// Plan CT 3b: an administrator phone's kept card goes with the enrolment it belonged to.

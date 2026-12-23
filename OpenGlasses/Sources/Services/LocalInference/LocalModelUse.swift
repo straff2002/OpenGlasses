@@ -45,7 +45,7 @@ enum LocalModelUse {
         // Read after selecting, which may have changed the saved model id.
         let made = configurations(using: id, runtime: runtime,
                                   supportsVision: runtime == .mlx && LocalLLMService.isVisionCapable(modelId: id.rawValue),
-                                  saved: Config.savedModels, activeId: Config.activeModelId)
+                                  saved: Config.savedModels, activeId: Config.chosenModelId)
         if made.saved != Config.savedModels { Config.setSavedModels(made.saved) }
         if case .pinned(let organization) = ModelRoleCatalog.availability(of: .assistant, inputs: .live) {
             return .chosenOnly(organization: organization)
@@ -56,9 +56,10 @@ enum LocalModelUse {
         return .inUse(configId: made.configId)
     }
 
-    /// The model that answers the assistant's turns, when it is a downloaded one.
+    /// The model the wearer chose to answer the assistant's turns, when it is a downloaded one.
+    /// The choice, not a model one turn has borrowed: this marks the selected row in a picker.
     static func inUse() -> LocalModelID? {
-        guard let active = Config.activeModel, active.llmProvider == .local else { return nil }
+        guard let active = Config.chosenModel, active.llmProvider == .local else { return nil }
         return LocalModelSelection.modelForTurn(configured: active.model)
     }
 

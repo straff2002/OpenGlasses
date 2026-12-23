@@ -178,7 +178,8 @@ struct ModelPickerSheet: View {
     }
 
     private func modelRows(_ models: [ModelConfig]) -> some View {
-        let activeId = Config.activeModelId
+        // The wearer's choice, not a model a turn in flight has borrowed.
+        let activeId = Config.chosenModelId
         return ForEach(Array(models), id: \.id) { (model: ModelConfig) in
             OGSelectionRow(
                 title: model.name,

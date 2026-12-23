@@ -760,7 +760,7 @@ extension ModelRoleInputs {
 extension ModelRoleState {
     /// Each role's value from the setting it is.
     static var live: ModelRoleState {
-        ModelRoleState(assistantId: Config.activeModelId,
+        ModelRoleState(assistantId: Config.chosenModelId,
                        visionModelId: Config.visionRoleModelId,
                        voice: Config.ttsEnginePreference,
                        liveModelId: Config.liveRoleModelId,

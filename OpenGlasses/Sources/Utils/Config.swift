@@ -811,12 +811,27 @@ struct Config {
         return true
     }
 
-    /// The ID of the currently active model
+    /// The models turns are borrowing. In memory only: nothing borrowed outlives the app.
+    private static let borrowedModels = BorrowedModels.Store()
+
+    /// The model in use: the one a turn has borrowed (`borrowModel`), else the wearer's choice.
     static var activeModelId: String {
+        let chosen = chosenModelId
+        guard let borrowed = borrowedModels.modelId else { return chosen }
+        let saved = loadSavedModels()
+        // A stand-in list cannot say that a model is gone.
+        return BorrowedModels.modelInUse(borrowed: borrowed, chosen: chosen) { id in
+            saved.source != .stored || saved.models.contains(where: { $0.id == id })
+        }
+    }
+
+    /// The model the wearer chose, whatever a turn is borrowing. What a picker marks as selected,
+    /// and what a new mode or tour starts on.
+    static var chosenModelId: String {
         let saved = loadSavedModels()
         if let id = UserDefaults.standard.string(forKey: activeModelKey), !id.isEmpty {
-            // Make sure it still exists. A stand-in list cannot say that it doesn't, and a turn that
-            // switches models puts this id back afterwards, so the wearer's own choice is returned.
+            // Make sure it still exists. A stand-in list cannot say that it doesn't, so the
+            // wearer's own choice is returned.
             if saved.source != .stored || saved.models.contains(where: { $0.id == id }) {
                 return id
             }
@@ -825,22 +840,62 @@ struct Config {
         return saved.models.first?.id ?? ""
     }
 
+    /// Stores the wearer's choice of model, and ends every borrow so the choice is in use at once
+    /// and stays when a turn in flight ends. Only for a pick, first-run setup, and the fallback
+    /// after a model is deleted. A turn that needs another model for a while calls `borrowModel`:
+    /// `TurnModelBorrowGuardTests` fails on a call from anywhere else.
     static func setActiveModelId(_ id: String) {
         UserDefaults.standard.set(id, forKey: activeModelKey)
+        borrowedModels.picked()
     }
 
-    /// Switches to the model a persona names, when this phone has it. A persona may name none
-    /// ("keep the user's model"), or one this phone never had: a tour or project imported before
-    /// Plan OG kept its sender's model id. Storing either made `activeModelId` fall back to the
-    /// first saved model, so both leave the model in use alone.
+    /// Puts `id` in use until the token is handed back (`returnModel`). Nothing is stored, so the
+    /// wearer's choice is untouched whatever happens to the turn.
+    static func borrowModel(_ id: String) -> BorrowedModels.Token {
+        borrowedModels.borrow(id)
+    }
+
+    /// Ends a borrow. The newest borrow still out is then in use, else the wearer's choice.
+    /// Nil, a token handed back before, and one a pick has ended all do nothing.
+    static func returnModel(_ token: BorrowedModels.Token?) {
+        guard let token else { return }
+        borrowedModels.handBack(token)
+    }
+
+    /// The model a turn has borrowed, if any. For tests and the support trace.
+    static var borrowedModelId: String? { borrowedModels.modelId }
+
+    /// Whether a persona names a model this phone has. A persona may name none ("keep the user's
+    /// model"), or one this phone never had: a tour or project imported before Plan OG kept its
+    /// sender's model id. Storing either made `activeModelId` fall back to the first saved model,
+    /// so both leave the model in use alone.
+    private static func hasPersonaModel(_ id: String) -> Bool {
+        !id.isEmpty && savedModels.contains(where: { $0.id == id })
+    }
+
+    /// The wearer switched to a persona (its wake phrase, the mode picker): its model becomes
+    /// their choice, when this phone has it.
     static func adoptPersonaModel(_ id: String) {
-        guard !id.isEmpty, savedModels.contains(where: { $0.id == id }) else { return }
+        guard hasPersonaModel(id) else { return }
         setActiveModelId(id)
     }
 
-    /// The currently active model configuration
+    /// One run under a persona (a scheduled task, a Siri ask): its model is borrowed, when this
+    /// phone has it. Nil when the run stays on the model in use.
+    static func borrowPersonaModel(_ id: String) -> BorrowedModels.Token? {
+        guard hasPersonaModel(id) else { return nil }
+        return borrowModel(id)
+    }
+
+    /// The configuration of the model in use.
     static var activeModel: ModelConfig? {
         let id = activeModelId
+        return savedModels.first(where: { $0.id == id }) ?? savedModels.first
+    }
+
+    /// The configuration of the model the wearer chose.
+    static var chosenModel: ModelConfig? {
+        let id = chosenModelId
         return savedModels.first(where: { $0.id == id }) ?? savedModels.first
     }
 
@@ -1954,7 +2009,7 @@ struct Config {
 
     /// Built-in persona mode templates that users can install.
     /// These are not auto-installed — users browse and activate the ones they want.
-    /// Each template uses `activeModelId` so it works with whatever model the user has configured.
+    /// Each template uses `chosenModelId` so it works with whatever model the user has configured.
     static func builtInPersonaTemplates() -> [Persona] {
         [
             Persona(id: "mode-museum-guide", name: "Museum Guide", wakePhrase: "hey museum",
@@ -2023,12 +2078,12 @@ struct Config {
         ]
     }
 
-    /// Install a persona mode template. Uses the user's currently active model.
+    /// Install a persona mode template. Uses the model the user chose.
     static func installPersonaMode(_ template: Persona) {
         var persona = template
-        // Use the user's active model so the mode works immediately
+        // Use the user's chosen model so the mode works immediately
         if persona.modelId.isEmpty {
-            persona.modelId = activeModelId
+            persona.modelId = chosenModelId
         }
         var personas = savedPersonas
         // Replace if already installed (update), otherwise append
@@ -2078,7 +2133,7 @@ struct Config {
             name: AssistantIdentity.defaultName,
             wakePhrase: wakePhrase,
             alternativeWakePhrases: alternativeWakePhrases,
-            modelId: activeModelId,
+            modelId: chosenModelId,
             presetId: activePresetId,
             enabled: true
         )

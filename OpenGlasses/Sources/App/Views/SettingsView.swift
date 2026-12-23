@@ -351,7 +351,7 @@ struct SettingsView: View {
     }
 
     private var displayedActiveModelName: String? {
-        Config.savedModels.first { $0.id == activeModelId }?.name ?? Config.activeModel?.name
+        Config.savedModels.first { $0.id == activeModelId }?.name ?? Config.chosenModel?.name
     }
 
     /// A hub row wrapped in a plain-styled NavigationLink — outside a List,

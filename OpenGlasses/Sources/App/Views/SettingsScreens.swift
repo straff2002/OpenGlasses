@@ -745,7 +745,7 @@ struct AIPersonalitySettingsScreen: View {
     private func saveSettings() {
         Config.setSavedModels(modelConfigs)
 
-        if !modelConfigs.contains(where: { $0.id == Config.activeModelId }) {
+        if !modelConfigs.contains(where: { $0.id == Config.chosenModelId }) {
             if let first = modelConfigs.first {
                 Config.setActiveModelId(first.id)
             }

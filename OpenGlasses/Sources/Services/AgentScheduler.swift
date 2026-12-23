@@ -482,14 +482,15 @@ class AgentScheduler: ObservableObject {
             return .couldNotCheck(reason: failure)
         }
 
-        // Save current model so we can restore after
-        let previousModelId = Config.activeModelId
+        // The task's model is borrowed for the run and never stored: the wearer's choice is as it
+        // was whether the run finishes, overlaps a conversation turn, or dies with the app.
+        var modelBorrow: BorrowedModels.Token?
         var personaName: String?
 
         // Switch to the task's persona/model if specified
         if let personaId = task.personaId,
            let persona = Config.enabledPersonas.first(where: { $0.id == personaId }) {
-            Config.adoptPersonaModel(persona.modelId)
+            modelBorrow = Config.borrowPersonaModel(persona.modelId)
             Config.setActivePresetId(persona.presetId)
             appState.llmService.refreshActiveModel()
             personaName = persona.displayName
@@ -497,7 +498,7 @@ class AgentScheduler: ObservableObject {
             // wearer-visible, so a stable hash would not anonymise which persona was in use.
             PrivacyLog.agent(.scheduler, .personaSwitched, model: PrivacyToken(modelName: persona.modelId))
         } else if let modelId = task.modelId {
-            Config.setActiveModelId(modelId)
+            modelBorrow = Config.borrowModel(modelId)
             appState.llmService.refreshActiveModel()
             PrivacyLog.agent(.scheduler, .modelSwitched, model: PrivacyToken(modelName: modelId))
         }
@@ -513,11 +514,11 @@ class AgentScheduler: ObservableObject {
             Self.recordRun(of: task, result: result, recorder: activityRecorder, at: Date())
         }
 
-        // Restore previous model
-        if task.personaId != nil || task.modelId != nil {
-            Config.setActiveModelId(previousModelId)
+        // Hand the task's model back
+        if let modelBorrow {
+            Config.returnModel(modelBorrow)
             appState.llmService.refreshActiveModel()
-            PrivacyLog.agent(.scheduler, .modelRestored, model: PrivacyToken(modelName: previousModelId))
+            PrivacyLog.agent(.scheduler, .modelRestored, model: PrivacyToken(modelName: Config.activeModelId))
         }
 
         return run.status

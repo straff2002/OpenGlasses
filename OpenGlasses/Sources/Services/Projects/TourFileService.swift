@@ -67,7 +67,7 @@ final class TourFileService: ObservableObject {
         var personas: @MainActor () -> [Persona] = { Config.savedPersonas }
         /// The phrase that wakes the app whoever is active, and its alternatives.
         var appWakePhrases: @MainActor () -> [String] = { [Config.wakePhrase] + Config.alternativeWakePhrases }
-        var modelId: @MainActor () -> String = { Config.activeModelId }
+        var modelId: @MainActor () -> String = { Config.chosenModelId }
         var canAnswer: @MainActor () -> Bool = { TourFileService.activeModelCanAnswer }
         var ingest: @MainActor (ReceivedTour.Document, _ namespace: String) async -> String? = { _, _ in nil }
         var removeDocuments: @MainActor (_ namespace: String) -> Void = { _ in }

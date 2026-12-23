@@ -1394,12 +1394,13 @@ class LLMService: ObservableObject {
         if let pending = pendingJobRouteNotice, pending.configId == modelConfig.id {
             jobRouteNotice = pending.notice
         }
-        // The turn's model is the active one while it runs, as in a cascade: what reads the setting
+        // The turn's model is the one in use while it runs, as in a cascade: what reads the setting
         // mid-turn (the vault's size bound, the support trace) then reads the model answering.
-        var restoreActiveModelId: String?
+        // Borrowed, never stored: the wearer's choice is as it was however the turn ends.
+        var jobRouteBorrow: BorrowedModels.Token?
         defer {
-            if let restoreActiveModelId {
-                Config.setActiveModelId(restoreActiveModelId)
+            if let jobRouteBorrow {
+                Config.returnModel(jobRouteBorrow)
                 refreshActiveModel()
             }
         }
@@ -1408,8 +1409,7 @@ class LLMService: ObservableObject {
             modelConfig = routed.config
             jobRouteNotice = routed.notice
             if Config.savedModels.contains(where: { $0.id == routed.config.id }) {
-                restoreActiveModelId = Config.activeModelId
-                Config.setActiveModelId(routed.config.id)
+                jobRouteBorrow = Config.borrowModel(routed.config.id)
             }
         }
 
@@ -2560,11 +2560,13 @@ class LLMService: ObservableObject {
             pendingJobRouteNotice = nil
         }
 
-        let startId = Config.activeModelId
         let historySnapshot = conversationHistory
         let savedById = Dictionary(Config.savedModels.map { ($0.id, $0) }, uniquingKeysWith: { a, _ in a })
+        // Each attempt borrows its candidate and nothing is stored, so the model in use afterwards
+        // is whatever it was before: the wearer's choice, or the model of a turn this one runs in.
+        var attemptBorrow: BorrowedModels.Token?
         defer {
-            Config.setActiveModelId(startId)
+            Config.returnModel(attemptBorrow)
             refreshActiveModel()
         }
 
@@ -2601,9 +2603,11 @@ class LLMService: ObservableObject {
                 attempting = candidate.id
                 self.cascadeHasNextCandidate = candidate.id != candidates.last?.id
                 // Start each attempt from the clean pre-turn history so a failed hop doesn't leave a
-                // dangling/duplicated turn, and point the active model at this candidate.
+                // dangling/duplicated turn, and put this candidate in use. Handed back and borrowed
+                // again for each attempt, so the candidate is the newest borrow when `send` reads it.
                 self.conversationHistory = historySnapshot
-                Config.setActiveModelId(candidate.id)
+                Config.returnModel(attemptBorrow)
+                attemptBorrow = Config.borrowModel(candidate.id)
                 self.refreshActiveModel()
                 return try await send()
             }

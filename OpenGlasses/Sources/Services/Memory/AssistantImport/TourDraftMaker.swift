@@ -183,7 +183,7 @@ struct AssistantImportProjectMaker {
                      setTour: @escaping @MainActor (TourPlan, String) -> Void) -> AssistantImportProjectMaker {
         AssistantImportProjectMaker(
             make: { bundle in await ProjectExporter.importBundle(bundle, into: documentStore) },
-            modelId: { Config.activeModelId },
+            modelId: { Config.chosenModelId },
             modelAvailability: {
                 TourDraftModelFallback.availability(medicalCompliance: Config.hipaaMode,
                                                     provider: Config.activeModel?.llmProvider,
