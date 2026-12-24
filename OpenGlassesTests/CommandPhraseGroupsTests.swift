@@ -68,7 +68,7 @@ final class CommandPhraseGroupsTests: XCTestCase {
         // What only adds a plural or a contraction to a phrase is listed, and so is "where is", which
         // counted because it holds "here is". They still look.
         for text in ["what birds live in this forest", "what colours are on the flag by the door",
-                     "where is the light switch",
+                     "where is the light switch", "describe what's on the table",
                      "can you read these numbers out loud", "this isn't working like it should", "that's nice"] {
             XCTAssertTrue(looks(text), text)
         }
@@ -303,6 +303,8 @@ final class CommandPhraseGroupsTests: XCTestCase {
         }
         XCTAssertEqual(PhraseMatcher.tokenize("say \u{2018}stop\u{2019} or 'stop' '"), ["say", "stop", "or", "stop"],
                        "a quotation mark is not part of the word")
+        // So a stop a recogniser put in quotation marks is a stop, where it was missed before.
+        XCTAssertTrue(VoiceCommandParser(language: "en").isStop("please 'stop'"))
     }
 
     func testLettersWrittenTwoWaysAreOneSpelling() {

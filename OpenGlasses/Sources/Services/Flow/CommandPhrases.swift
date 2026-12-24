@@ -294,7 +294,7 @@ struct CommandPhrases: Equatable, Sendable {
         "look at", "looking at", "what do you see", "what can you see",
         "what am i looking at", "what is this", "what's this", "what is that", "what's that",
         "what are these", "what are those",
-        "show me", "describe what", "tell me what you see",
+        "show me", "describe what", "describe what's", "tell me what you see",
         "in front of me", "ahead of me", "around me",
 
         // Reading/text recognition
