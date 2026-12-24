@@ -6,7 +6,7 @@ import Foundation
 
 /// The settings area a feature belongs to, and whose Experimental section holds it.
 enum ExperimentalArea: String, CaseIterable, Identifiable, Sendable {
-    case glasses, voice, myManuals, lookAndFeel, models
+    case glasses, voice, myManuals, lookAndFeel, models, agentMode
 
     var id: String { rawValue }
 
@@ -18,6 +18,7 @@ enum ExperimentalArea: String, CaseIterable, Identifiable, Sendable {
         case .myManuals: return String(localized: "My Manuals")
         case .lookAndFeel: return String(localized: "Look & Feel")
         case .models: return String(localized: "AI Models")
+        case .agentMode: return String(localized: "Agentic Features")
         }
     }
 }
@@ -36,6 +37,8 @@ enum ExperimentalFeature: String, CaseIterable, Identifiable, Sendable {
     case ownCharacter
     // AI Models
     case openAIGPTLive, localNetworkScan
+    // Agentic Features
+    case ownAgents
 
     var id: String { rawValue }
 
@@ -52,6 +55,8 @@ enum ExperimentalFeature: String, CaseIterable, Identifiable, Sendable {
             return .lookAndFeel
         case .openAIGPTLive, .localNetworkScan:
             return .models
+        case .ownAgents:
+            return .agentMode
         }
     }
 
@@ -95,6 +100,7 @@ enum ExperimentalFeature: String, CaseIterable, Identifiable, Sendable {
         case .manualRevisions: return .flag(key: "manualRevisionsEnabled")
         case .ownCharacter: return .flag(key: "ownCharacterEnabled")
         case .openAIGPTLive: return .flag(key: "openAIGPTLiveEnabled")
+        case .ownAgents: return .flag(key: "agentAddressesEnabled")
         case .heyMeta, .lensPageSwipes, .lensTwistZoom, .lensArmPan, .captureButtonTalk, .localNetworkScan:
             return nil
         }
@@ -120,6 +126,7 @@ enum ExperimentalFeature: String, CaseIterable, Identifiable, Sendable {
         case .ownCharacter: return String(localized: "Character")
         case .openAIGPTLive: return String(localized: "OpenAI GPT-Live models")
         case .localNetworkScan: return String(localized: "Scan local network")
+        case .ownAgents: return String(localized: "Connect your own agents")
         }
     }
 
@@ -147,6 +154,8 @@ enum ExperimentalFeature: String, CaseIterable, Identifiable, Sendable {
         case .openAIGPTLive:
             let what = String(localized: "Lets you choose OpenAI's GPT-Live models for live conversations. The glasses camera is sent as video while the camera is on.")
             return [what, GPTLiveCost.priceLine, GPTLiveCost.extrasLine].joined(separator: " ")
+        case .ownAgents:
+            return String(localized: "Gives each of your AI agents a private address. With it an agent can say something through your glasses, add a note or set a reminder, and you choose what each one may do. Off, nothing from them is fetched or said, and the addresses you made are kept.")
         case .templeTaps, .heyMeta, .lensPageSwipes, .lensTwistZoom, .lensArmPan, .captureButtonTalk,
              .localNetworkScan:
             return ""
@@ -173,6 +182,7 @@ enum ExperimentalFeature: String, CaseIterable, Identifiable, Sendable {
         case .ownCharacter: return "character"
         case .openAIGPTLive: return "openai-gpt-live-models"
         case .localNetworkScan: return "scan-local-network"
+        case .ownAgents: return "connect-your-own-agents"
         }
     }
 

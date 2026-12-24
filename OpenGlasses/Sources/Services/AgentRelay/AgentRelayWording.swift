@@ -1,0 +1,149 @@
+import Foundation
+
+/// Which rows of "Your agents" are drawn (Plan OB P2). Pure.
+///
+/// It asks whether there is a relay rather than reading `AgentRelayAvailability`'s reason, because a
+/// mode that comes first in that order would hide that there is none. In Medical Compliance the rows
+/// stay, as the gateways' do: the screen says agents can't be connected, and an address can still be
+/// deleted.
+struct AgentRelayPlacement: Equatable, Sendable {
+    /// Connect your own agents, and with it the Experimental section it is in.
+    let showsSwitch: Bool
+    /// Your agents and Agent activity.
+    let showsScreens: Bool
+
+    init(agentModeOn: Bool, hasRelay: Bool, switchedOn: Bool) {
+        showsSwitch = agentModeOn && hasRelay
+        showsScreens = showsSwitch && switchedOn
+    }
+}
+
+/// The words on the "Your agents" and "Agent activity" screens that depend on something (Plan OB P2).
+enum AgentRelayWording {
+
+    // MARK: - Tools
+
+    /// The tools with a picker. Shortcuts and what an agent may read are not offered yet.
+    static let settableTools: [AgentTool] = [.tellWearer, .addNote, .addReminder, .mailboxStatus]
+
+    /// What the tool does, in the wearer's words. nil for one that isn't offered.
+    static func words(for tool: AgentTool) -> String? { words(forWireName: tool.wireName) }
+
+    static func words(forWireName name: String) -> String? {
+        switch name {
+        case AgentTool.tellWearer.wireName: return String(localized: "Say something through your glasses", comment: "What an agent may do.")
+        case AgentTool.addNote.wireName: return String(localized: "Add a note", comment: "What an agent may do.")
+        case AgentTool.addReminder.wireName: return String(localized: "Set a reminder", comment: "What an agent may do.")
+        case AgentTool.mailboxStatus.wireName:
+            return String(localized: "Check whether you got its last message", comment: "What an agent may do.")
+        default: return nil
+        }
+    }
+
+    /// What the picker offers. The relay answers `mailbox_status` by itself, so there is no moment
+    /// at which the wearer could be asked, and Ask first is not offered for it.
+    static func levels(for tool: AgentTool) -> [AgentGrant.Level] {
+        tool == .mailboxStatus ? [.always, .never] : [.askFirst, .always, .never]
+    }
+
+    /// The level the picker shows: for `mailbox_status`, asking first is the same as Always.
+    static func shownLevel(_ grant: AgentGrant, for tool: AgentTool) -> AgentGrant.Level {
+        let level = grant.level(for: tool)
+        return levels(for: tool).contains(level) ? level : .always
+    }
+
+    static func label(for level: AgentGrant.Level) -> String {
+        switch level {
+        case .askFirst: return String(localized: "Ask first", comment: "How an agent's requests are handled: the wearer is asked every time.")
+        case .always: return String(localized: "Always")
+        case .never: return String(localized: "Never")
+        }
+    }
+
+    /// Said under a tool set to Always that is still asked about once, because it was Never before.
+    static func firstRunNote(_ grant: AgentGrant, for tool: AgentTool) -> String? {
+        guard tool != .mailboxStatus, grant.level(for: tool) == .always, !grant.hasRun(tool) else { return nil }
+        return String(localized: "You'll be asked the first time.", comment: "Under a tool an agent may always use, until it has been used once.")
+    }
+
+    // MARK: - An address
+
+    /// In a list row. nil while it works.
+    static func standing(_ standing: AgentRelayWire.Standing) -> String? {
+        switch standing {
+        case .active: return nil
+        case .paused: return String(localized: "Paused: your subscription has ended")
+        case .gone: return String(localized: "This address no longer works")
+        }
+    }
+
+    /// On the address's own screen. nil while it works.
+    static func standingDetail(_ standing: AgentRelayWire.Standing) -> String? {
+        switch standing {
+        case .active: return nil
+        case .paused:
+            return String(localized: "Paused because your subscription has ended. Messages already waiting can still be read. The address is deleted 30 days after the subscription ended.")
+        case .gone:
+            return String(localized: "The relay no longer has this address, so the agent can't reach you with it. Replace it and give the agent the new one, or delete the agent.")
+        }
+    }
+
+    static func lastMessage(_ date: Date?) -> String {
+        guard let date else { return String(localized: "No messages yet") }
+        return relative(date)
+    }
+
+    static func lastCheckIn(_ date: Date?) -> String {
+        guard let date else { return String(localized: "Not checked in yet") }
+        return relative(date)
+    }
+
+    /// Under the agent's name in the list.
+    static func lastMessageLine(_ date: Date?) -> String {
+        guard let date else { return String(localized: "No messages yet") }
+        return String(localized: "Last message \(relative(date))", comment: "The value is a relative time, such as '5 minutes ago'.")
+    }
+
+    private static func relative(_ date: Date) -> String { date.formatted(.relative(presentation: .named)) }
+
+    // MARK: - Checking in
+
+    /// nil when there was nothing to check.
+    static func outcome(of result: AgentRelayCoordinator.CheckInResult) -> String? {
+        switch result {
+        case .skipped: return nil
+        case .done(let count) where count > 0: return String(localized: "New messages: \(count)")
+        case .done: return String(localized: "No new messages")
+        case .failed: return String(localized: "The relay couldn't be reached. Try again in a moment.")
+        }
+    }
+
+    // MARK: - Agent activity
+
+    static func dayName(_ day: AgentActivityRules.Day) -> String {
+        switch day.name {
+        case .today: return String(localized: "Today")
+        case .yesterday: return String(localized: "Yesterday")
+        case .date: return day.start.formatted(date: .complete, time: .omitted)
+        }
+    }
+
+    /// What the agent tried to do. nil when the message could not be read, or none was.
+    static func tool(of entry: AgentActivityEntry) -> String? {
+        guard let name = entry.tool else { return nil }
+        return words(forWireName: name) ?? name
+    }
+
+    /// How it was decided.
+    static func decision(of entry: AgentActivityEntry) -> String {
+        if entry.decision == .droppedOverLimit, let count = entry.count {
+            return String(localized: "Messages dropped because too many were waiting: \(count)")
+        }
+        return entry.decision.label
+    }
+
+    /// "Allowed · 3:04 PM"
+    static func decisionLine(of entry: AgentActivityEntry) -> String {
+        "\(decision(of: entry)) · \(entry.at.formatted(date: .omitted, time: .shortened))"
+    }
+}

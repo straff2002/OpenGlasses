@@ -27,7 +27,10 @@ extension SettingsSearchConditions {
             watchInstalled: WatchConnectivityManager.shared.isWatchAppInstalled,
             myDayOn: Config.myDayEnabled,
             experimental: ExperimentalFeaturePolicy.isIncluded,
-            metaExperimental: DATExperimentalPolicy.isCompiledIn)
+            metaExperimental: DATExperimentalPolicy.isCompiledIn,
+            agentRelayPresent: AgentRelayAvailability.relay(host: Config.agentRelayHost,
+                                                            testRelayOn: Config.agentRelayUsesOnPhoneTest) != nil,
+            ownAgentsOn: Config.agentAddressesEnabled)
     }
 }
 
@@ -237,6 +240,10 @@ struct SettingsIndexDestinationScreen: View {
         case .agenticFeatures:
             return AnyView(AgenticFeaturesView(agentDocs: appState.agentDocs, localLLM: appState.localLLMService)
                 .environmentObject(appState))
+        case .yourAgents:
+            return AnyView(YourAgentsView(relay: appState.agentRelay))
+        case .agentActivity:
+            return AnyView(AgentActivityView(log: appState.agentRelay.activity))
         // Voice & Triggers
         case .buttonsAndGestures:
             return AnyView(ButtonsAndGesturesView(appState: appState))

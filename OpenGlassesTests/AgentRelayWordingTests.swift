@@ -1,0 +1,133 @@
+import XCTest
+@testable import OpenGlasses
+
+/// Plan OB P2: which rows of "Your agents" are drawn, and the words on its screens.
+final class AgentRelayWordingTests: XCTestCase {
+
+    private typealias Wording = AgentRelayWording
+
+    private func placement(agent: Bool = true, relay: Bool = true, on: Bool = true) -> AgentRelayPlacement {
+        AgentRelayPlacement(agentModeOn: agent, hasRelay: relay, switchedOn: on)
+    }
+
+    // MARK: - Rows
+
+    func testTheRowsAreDrawnOnlyWithAgentModeAndARelay() {
+        XCTAssertTrue(placement().showsSwitch && placement().showsScreens)
+        XCTAssertTrue(placement(on: false).showsSwitch)
+        XCTAssertFalse(placement(on: false).showsScreens)
+        for hidden in [placement(agent: false), placement(relay: false)] {
+            XCTAssertFalse(hidden.showsSwitch || hidden.showsScreens)
+        }
+    }
+
+    /// The reason alone would not do: the mode outranks the missing relay.
+    func testARelayIsLookedForWhateverTheMode() {
+        XCTAssertNil(AgentRelayAvailability.relay(host: "", testRelayOn: false))
+        XCTAssertNil(AgentRelayAvailability.relay(host: AgentRelayAvailability.testRelayHost, testRelayOn: false))
+        XCTAssertEqual(AgentRelayAvailability.relay(host: "", testRelayOn: true), .onPhoneTest)
+        XCTAssertEqual(AgentRelayAvailability.relay(host: "relay.example.test", testRelayOn: false),
+                       .hosted(host: "relay.example.test"))
+    }
+
+    // MARK: - Tools
+
+    func testEveryToolOfferedHasWordsAndTheOthersNone() {
+        let words = Wording.settableTools.compactMap(Wording.words(for:))
+        XCTAssertEqual(Set(words).count, 4)
+        XCTAssertNil(Wording.words(for: .runShortcut(name: "Log water")))
+        XCTAssertNil(Wording.words(for: .requestStatus))
+        for category in AgentReadCategory.allCases { XCTAssertNil(Wording.words(for: .read(category))) }
+    }
+
+    func testAskFirstIsOfferedOnlyWhereTheWearerCanBeAsked() {
+        for tool in [AgentTool.tellWearer, .addNote, .addReminder] {
+            XCTAssertEqual(Wording.levels(for: tool), [.askFirst, .always, .never])
+        }
+        XCTAssertEqual(Wording.levels(for: .mailboxStatus), [.always, .never])
+        var grant = AgentGrant.defaults
+        XCTAssertEqual(Wording.shownLevel(grant, for: .addReminder), .askFirst)
+        grant.set(.askFirst, for: .mailboxStatus)
+        XCTAssertEqual(Wording.shownLevel(grant, for: .mailboxStatus), .always)
+        grant.set(.never, for: .mailboxStatus)
+        XCTAssertEqual(Wording.shownLevel(grant, for: .mailboxStatus), .never)
+        XCTAssertEqual(Set(AgentGrant.Level.allCases.map(Wording.label(for:))).count, 3)
+    }
+
+    func testTheFirstRunIsMentionedOnlyWhileItIsOwedAndAlwaysIsSet() {
+        var grant = AgentGrant.defaults
+        XCTAssertNil(Wording.firstRunNote(grant, for: .tellWearer), "allowed from the start")
+        grant.set(.never, for: .tellWearer)
+        XCTAssertNil(Wording.firstRunNote(grant, for: .tellWearer))
+        grant.set(.askFirst, for: .tellWearer)
+        XCTAssertNil(Wording.firstRunNote(grant, for: .tellWearer), "every one is asked")
+        grant.set(.always, for: .tellWearer)
+        XCTAssertNotNil(Wording.firstRunNote(grant, for: .tellWearer))
+        grant.recordRun(.tellWearer)
+        XCTAssertNil(Wording.firstRunNote(grant, for: .tellWearer))
+        grant.set(.never, for: .mailboxStatus)
+        grant.set(.always, for: .mailboxStatus)
+        XCTAssertNil(Wording.firstRunNote(grant, for: .mailboxStatus), "the relay answers it, nobody is asked")
+    }
+
+    // MARK: - An address
+
+    func testStandingIsSaidOnlyWhenItIsNotWorking() {
+        XCTAssertNil(Wording.standing(.active))
+        XCTAssertNil(Wording.standingDetail(.active))
+        for standing in [AgentRelayWire.Standing.paused, .gone] {
+            XCTAssertNotNil(Wording.standing(standing))
+            XCTAssertNotNil(Wording.standingDetail(standing))
+        }
+        let days = Int(AgentRelayLimits.lapsedMailboxDeletionDelay / AgentRelayLimits.day)
+        XCTAssertEqual(Wording.standingDetail(.paused)?.contains("\(days) days"), true)
+    }
+
+    func testAnAddressThatHasHadNothingSaysSo() {
+        XCTAssertEqual(Wording.lastMessage(nil), "No messages yet")
+        XCTAssertEqual(Wording.lastMessageLine(nil), "No messages yet")
+        XCTAssertEqual(Wording.lastCheckIn(nil), "Not checked in yet")
+        let hourAgo = Date().addingTimeInterval(-3_700)
+        XCTAssertTrue(Wording.lastMessageLine(hourAgo).hasPrefix("Last message "))
+        XCTAssertNotEqual(Wording.lastCheckIn(hourAgo), "Not checked in yet")
+    }
+
+    func testWhatACheckInFound() {
+        XCTAssertNil(Wording.outcome(of: .skipped))
+        XCTAssertEqual(Wording.outcome(of: .done(newMessages: 0)), "No new messages")
+        XCTAssertEqual(Wording.outcome(of: .done(newMessages: 3)), "New messages: 3")
+        XCTAssertNotNil(Wording.outcome(of: .failed))
+    }
+
+    // MARK: - Agent activity
+
+    private func entry(tool: String? = "add_note", decision: AgentActivityEntry.Decision, count: Int? = nil) -> AgentActivityEntry {
+        AgentActivityEntry(at: Date(timeIntervalSince1970: 1_800_000_000), addressID: UUID(), addressName: "Claude",
+                           tool: tool, decision: decision, count: count)
+    }
+
+    func testAnEntrySaysTheToolAndHowItWasDecided() {
+        XCTAssertEqual(Wording.tool(of: entry(decision: .allowed)), "Add a note")
+        XCTAssertEqual(Wording.tool(of: entry(tool: "new_tool", decision: .refused)), "new_tool", "one this build has no words for")
+        XCTAssertNil(Wording.tool(of: entry(tool: nil, decision: .unreadable)))
+        XCTAssertEqual(Wording.decision(of: entry(decision: .askedAndAllowed)), "Asked and allowed")
+        XCTAssertEqual(Wording.decision(of: entry(tool: nil, decision: .droppedOverLimit, count: 2)),
+                       "Messages dropped because too many were waiting: 2")
+        XCTAssertTrue(Wording.decisionLine(of: entry(decision: .refused)).hasPrefix("Refused · "))
+    }
+
+    func testDaysAreNamed() {
+        func name(_ name: AgentActivityRules.Day.Name) -> String {
+            Wording.dayName(.init(start: Date(timeIntervalSince1970: 1_800_000_000), name: name, entries: []))
+        }
+        XCTAssertEqual(name(.today), "Today")
+        XCTAssertEqual(name(.yesterday), "Yesterday")
+        XCTAssertTrue(name(.date).contains("2027"))
+    }
+
+    /// The numbers written into the Agent activity footer are the ones the log keeps.
+    func testTheFooterSaysWhatIsKept() {
+        XCTAssertEqual(AgentActivityRules.horizon, 14 * AgentRelayLimits.day)
+        XCTAssertEqual(AgentActivityRules.maxEntriesPerAddress, 100)
+    }
+}

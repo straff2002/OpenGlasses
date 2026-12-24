@@ -145,6 +145,30 @@ class StoreKitService: ObservableObject {
         Task { await loadProducts() }
     }
 
+    /// An active subscription as Apple signed it (Plan OB P2): the proof the agent relay checks.
+    struct SignedSubscription {
+        let originalTransactionID: UInt64
+        let expiration: Date
+        /// The signed transaction. Never logged.
+        let signedTransaction: String
+    }
+
+    /// The active subscription that lasts longest, whichever product it is. nil without one; a vault
+    /// pack is a purchase, not a subscription.
+    static func longestActiveSubscription() async -> SignedSubscription? {
+        let subscriptions = medicalProductIds.union(fieldAssistSubscriptionIds)
+            .union(myManualsSubscriptionIds).union(standardSubscriptionIds)
+        var longest: SignedSubscription?
+        for await result in Transaction.currentEntitlements {
+            guard case .verified(let transaction) = result, transaction.revocationDate == nil,
+                  subscriptions.contains(transaction.productID), let expiration = transaction.expirationDate,
+                  expiration > (longest?.expiration ?? .distantPast) else { continue }
+            longest = SignedSubscription(originalTransactionID: transaction.originalID, expiration: expiration,
+                                         signedTransaction: result.jwsRepresentation)
+        }
+        return longest
+    }
+
     private static func currentEntitlements() async -> [Entitlement] {
         var entitlements: [Entitlement] = []
         for await result in Transaction.currentEntitlements {

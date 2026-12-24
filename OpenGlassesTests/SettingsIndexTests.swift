@@ -54,7 +54,8 @@ final class SettingsIndexTests: XCTestCase {
                                             phoneOnlyBuild: phoneOnly, assistingPresent: switches,
                                             agentMode: switches, fieldAssistUnlocked: switches,
                                             fieldAssistOn: switches, watchInstalled: switches, myDayOn: switches,
-                                            experimental: switches, metaExperimental: switches)))
+                                            experimental: switches, metaExperimental: switches,
+                                            agentRelayPresent: switches, ownAgentsOn: switches)))
                         }
                     }
                 }
@@ -70,7 +71,8 @@ final class SettingsIndexTests: XCTestCase {
     private let everythingOn = SettingsSearchConditions(assistingPresent: true, agentMode: true,
                                                         fieldAssistUnlocked: true, fieldAssistOn: true,
                                                         watchInstalled: true, myDayOn: true,
-                                                        experimental: true, metaExperimental: true)
+                                                        experimental: true, metaExperimental: true,
+                                                        agentRelayPresent: true, ownAgentsOn: true)
 
     // MARK: - Nothing hidden leaks
 
@@ -225,12 +227,29 @@ final class SettingsIndexTests: XCTestCase {
         let on = ids(everythingOn)
         for id in ["scheduled-tasks", "suggested-skills", "mcp-server", "let-agents-see", "run-on-device-model",
                    "my-day-contents", "scheduled-delivery", "my-day-on-home", "apple-watch", "field-sync",
-                   "experts", "workiz", "category-assisting"] {
+                   "experts", "workiz", "category-assisting", "connect-your-own-agents", "your-agents",
+                   "agent-activity"] {
             XCTAssertFalse(off.contains(id), id)
             XCTAssertTrue(on.contains(id), id)
         }
         XCTAssertTrue(off.contains("agentic-features"), "its own switch is on it")
         XCTAssertTrue(off.contains("enable-field-assist"))
+    }
+
+    /// The two screens are found only where their rows are: Agent Mode, a relay, the switch, and a
+    /// build that has unfinished features. The switch itself needs all but the switch.
+    func testTheWearersOwnAgentsAreFoundOnlyWhereTheirRowsAre() {
+        let screens: Set<String> = ["your-agents", "agent-activity"]
+        for (label, change) in [("no Agent Mode", { $0.agentMode = false }), ("no relay", { $0.agentRelayPresent = false }),
+                                ("switched off", { $0.ownAgentsOn = false }), ("not in the build", { $0.experimental = false })]
+            as [(String, (inout SettingsSearchConditions) -> Void)] {
+            var conditions = everythingOn
+            change(&conditions)
+            XCTAssertTrue(ids(conditions).isDisjoint(with: screens), label)
+            XCTAssertEqual(ids(conditions).contains("connect-your-own-agents"), label == "switched off", label)
+        }
+        XCTAssertEqual(SettingsIndex.entry("your-agents").map { SettingsIndex.breadcrumb(for: $0, on: SettingsHubPhone(glassesSupported: true)) }?
+            .hasSuffix("Agentic Features"), true)
     }
 
     func testHealthAndFitnessIsUnderDevicesOnlyWhereEverydayIsNotOnTheHub() {
@@ -248,7 +267,7 @@ final class SettingsIndexTests: XCTestCase {
         "system-prompt", "keep-talking-without-signal", "smart-routing", "auto-model-routing",
         "model-fallback", "stuck-reply", "narrate-model-switches", "vision-images", "agentic-features",
         "let-agents-see", "run-on-device-model", "look-up-tools", "openai-gpt-live-models", "scan-local-network",
-        "category-voice", "assistant-name",
+        "connect-your-own-agents", "your-agents", "agent-activity", "category-voice", "assistant-name",
         "listen-for-wake-phrase", "go-to-sleep", "wake-phrase", "push-to-talk", "siri-questions", "quiet-after-actions",
         "sounds", "thinking-sound", "connecting-cue", "pause-before-answering", "interrupt-when-you-speak", "one-question-at-a-time",
         "check-before-sending", "ignore-nearby-chatter", "hands-free-triggers", "buttons-and-gestures",
@@ -429,7 +448,8 @@ final class SettingsIndexTests: XCTestCase {
     static let expectedTypes: [SettingsScreenID: String] = [
         .realtimeModels: "RealtimeModelsView", .personas: "PersonasView", .systemPrompt: "PromptPresetsView",
         .smartRouting: "SmartRoutingView", .visionImages: "LLMImageSettingsView",
-        .agenticFeatures: "AgenticFeaturesView", .templeTaps: "TempleTapSettingsView",
+        .agenticFeatures: "AgenticFeaturesView", .yourAgents: "YourAgentsView", .agentActivity: "AgentActivityView",
+        .templeTaps: "TempleTapSettingsView",
         .buttonsAndGestures: "ButtonsAndGesturesView", .sounds: "SoundsSettingsView", .memory: "MemoryView",
         .goals: "GoalsView", .activity: "ActivityView", .myDayContents: "MyDayContentsSettingsView",
         .preparedCards: "PreparedCardSettingsView", .myDayDelivery: "MyDayDeliverySettingsView",
