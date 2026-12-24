@@ -11,6 +11,10 @@ struct LiveAIMode: Codable, Identifiable, Hashable {
     /// `TranslationPromptBuilder.spokenInstruction` replaces the whole prompt.
     static let interpreterID = "interpreter"
 
+    /// Observation, Audio Description, Find Something and Silent (Plan OR). Kept out of `builtIn`
+    /// until a session drives them, so no list offers a mode that would only change the prompt.
+    static let watchModes: [LiveAIMode] = WatchMode.allCases.map(\.liveMode)
+
     static let builtIn: [LiveAIMode] = [
         LiveAIMode(id: "standard", name: "Standard", icon: "bubble.left", promptPrefix: ""),
         LiveAIMode(id: "museum", name: "Museum Guide", icon: "building.columns", promptPrefix: "You are acting as a museum docent and art expert. When the user shows you artwork, sculptures, or exhibits, identify them and provide engaging context: the artist, period, technique, and cultural significance. Be enthusiastic and educational.\n\n"),
