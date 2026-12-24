@@ -1,6 +1,8 @@
 # Plan OV — Spoken Commands in Your Language (Dutch first, then each language as it is read)
 
-**Status:** 📝 Drafted 2026-12-24. Nothing built. Decisions taken 2026-12-24, all as recommended.
+**Status:** 🚧 P0 built 2026-12-24 and in review as PR 1552, not merged: the table and the parsers
+reading it, with no change to what any language matches. P1 (Dutch) onward not started. Two questions
+P0 leaves for P1 are under *Phases*. Decisions taken 2026-12-24, all as recommended.
 **Track:** Voice, every build.
 **Comes from:** a Dutch-speaking blind tester's report, 2026-12-24, and a check of what a Dutch wearer
 can actually say. The screens are in Dutch. Most of what the app listens for is English.
@@ -121,6 +123,11 @@ native read recorded. A language's row in the plan says which tier it has reache
 | P3 | Tier 2 in Dutch, a feature at a time | one each |
 | P4 | Tier 1 for each other complete language, each with its read | one per batch |
 | P5 | Tier 3, language by language, only after its read | one each |
+
+Two questions P0 leaves for P1. A stop is never demoted by a question lead-in today, and a test pins
+that, so "kun je stoppen met…" needs a rule of its own. And each phrase is judged by its own
+language's rules, so an English lead-in does not demote a Dutch phrase: "how do I say tot ziens" would
+count as a goodbye.
 
 ## Tests
 
