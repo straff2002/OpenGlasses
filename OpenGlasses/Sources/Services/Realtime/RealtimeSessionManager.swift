@@ -211,7 +211,30 @@ class RealtimeSessionManager: ObservableObject {
     var onRequestStopCamera: (() async -> Void)?
 
     /// Whether the camera is actively streaming frames (used to conditionalise the vision prompt).
-    var isCameraStreaming: Bool = false
+    /// Goes false mid-session when the pictures stop; ``cameraClaimed`` remembers the claim.
+    var isCameraStreaming: Bool = false {
+        didSet { if isCameraStreaming { cameraClaimed = true } }
+    }
+    /// Whether this session has had the camera at all, so the end gives the claim back and a
+    /// reconnect still looks for pictures even when the camera has stopped in between.
+    private var cameraClaimed = false
+    /// Set once startup is done with the camera; from then on a change in the pictures refreshes
+    /// the model's instructions (`followCamera`).
+    private var followsCamera = false
+    private var cameraWatch = LiveCameraWatch()
+    /// What the model's instructions last said about having pictures.
+    private var toldItHasPictures = false
+    /// The handover block the instructions carry, kept so a refresh does not drop it.
+    private var instructionHandover: String?
+
+    /// Why this session has no pictures, or `nil` while it has them. Never for the interpreter,
+    /// which takes none.
+    var cameraAbsence: LiveCameraAbsence? {
+        guard interpreterPair == nil, !isCameraStreaming else { return nil }
+        return .current(modelTakesPictures: supportsVision, audioOnly: Config.audioOnlyMode,
+                        hadPictures: cameraClaimed, phase: cameraReadiness?().phase,
+                        notice: cameraFailureNotice?())
+    }
 
     /// The camera's own readiness snapshot (Plan FD P0), supplied by AppState. Read on reconnect to
     /// decide whether a camera start is even permissible — a paused stream is waited out, never
@@ -240,6 +263,7 @@ class RealtimeSessionManager: ObservableObject {
             }
             return
         }
+        cameraWatch.notePicture()
         if !isCameraStreaming {
             isCameraStreaming = true
             PrivacyLog.realtimeSession(logProvider, .firstCameraFrame)
@@ -349,6 +373,7 @@ class RealtimeSessionManager: ObservableObject {
         // from attempting tool calls that will fail when gateway is unreachable).
         let resumeContext = pendingResumeContext
         pendingResumeContext = nil
+        instructionHandover = resumeContext
         let systemInstruction = buildSystemInstruction(recoveredContext: resumeContext)
         // The instruction embeds location, the mode prefix and the live contexts (vault, visual
         // state, project, reading) — its length is what a context-overflow report needs, and all
@@ -367,6 +392,7 @@ class RealtimeSessionManager: ObservableObject {
         }
         let toolDefs = sessionToolDeclarations(includeOpenClaw: includeOpenClaw)
         providerSession.configure(systemInstruction: systemInstruction, toolDeclarations: toolDefs)
+        toldItHasPictures = isCameraStreaming
 
         // Wire microphone capture to the selected provider
         // Echo suppression is a policy of the reached duplex tier (Plan CC), not a blanket mute:
@@ -757,6 +783,7 @@ class RealtimeSessionManager: ObservableObject {
                         self.applyInterpreter(self.interpreterRouter?.interrupted())
                     }
                 }
+                self.followCamera(now: Date())
                 if let bridge = self.openClawBridge {
                     if self.toolCallStatus != bridge.lastToolCallStatus {
                         self.toolCallStatus = bridge.lastToolCallStatus
@@ -857,11 +884,7 @@ class RealtimeSessionManager: ObservableObject {
             if cameraOk {
                 isCameraStreaming = true
                 // Refresh instructions now that camera frames are available
-                let updatedInstruction = buildSystemInstruction()
-                providerSession.configure(systemInstruction: updatedInstruction,
-                                          toolDeclarations: sessionToolDeclarations(includeOpenClaw: hasOpenClaw))
-                let visionNow = updatedInstruction.contains("You CAN see")
-                PrivacyLog.realtimeSession(self.logProvider, .visionReconfigured, success: visionNow)
+                refreshInstructionForCamera(includeOpenClaw: hasOpenClaw)
                 // Switch to glasses audio mode since camera implies glasses are connected
                 if audioManager.route == .lensPhoneMic {
                     // Plan LC §5: the lens keeps the mic on the phone; the camera changes nothing.
@@ -894,7 +917,40 @@ class RealtimeSessionManager: ObservableObject {
         _ = onLifecycle?(.sessionStarted(.init(audioSessionActive: true,
                                            sessionConnected: providerSession.connectionState == .ready,
                                            microphoneListening: true)))
+        // Said once, here, and after the session is usable: a session that cannot see says why.
+        if providerSession.connectionState == .ready, let absence = cameraAbsence {
+            _ = onLifecycle?(.startedWithoutPictures(absence))
+        }
+        followsCamera = startsCamera
         startAllowanceMeter(identity: identity)
+    }
+
+    // MARK: - Camera changes mid-session
+
+    /// Keep the model's instructions in step with the camera: once when the pictures stop, once
+    /// when they come back. Read from the 100 ms observation loop, so nothing here is per frame.
+    private func followCamera(now: Date) {
+        guard followsCamera else { return }
+        if isCameraStreaming, cameraWatch.hasLostPictures(phase: cameraReadiness?().phase, now: now) {
+            isCameraStreaming = false
+        }
+        let busy = isBusyForInjection || toolCallRouter?.hasInFlightCalls == true
+            || recoveryDriver?.isRecovering == true
+        guard LiveInstructionRefreshPolicy.isDue(
+            toldItHasPictures: toldItHasPictures, hasPictures: isCameraStreaming, sessionActive: isActive,
+            connectionReady: providerSession.connectionState == .ready, busy: busy) else { return }
+        refreshInstructionForCamera(includeOpenClaw: Config.isOpenClawAgentActive && openClawBridge != nil)
+    }
+
+    /// Rebuild the instructions for the camera as it is now and hand them to the provider. The JSON
+    /// protocols take them at once; Gemini Live has no such message, so there they are what the
+    /// next connection opens with.
+    private func refreshInstructionForCamera(includeOpenClaw: Bool) {
+        providerSession.configure(
+            systemInstruction: buildSystemInstruction(recoveredContext: instructionHandover),
+            toolDeclarations: withoutSuspendedTools(sessionToolDeclarations(includeOpenClaw: includeOpenClaw)))
+        toldItHasPictures = isCameraStreaming
+        PrivacyLog.realtimeSession(logProvider, .visionReconfigured, success: isCameraStreaming)
     }
 
     // MARK: - Daily allowance (Plan NH)
@@ -973,7 +1029,7 @@ class RealtimeSessionManager: ObservableObject {
         // Plan FC P3: the connect-time snapshot describes a session that no longer exists. Drop it
         // rather than let a diagnostics export age it forever.
         MemoryContextRecorder.forgetLive(memoryRoute)
-        let hadCameraClaim = isCameraStreaming
+        let hadCameraClaim = cameraClaimed
         toolCallRouter?.cancelAll()
         toolCallRouter = nil
         // FF P1/PR5: a stop cancels a recovery still working, and forgets the record it would have
@@ -993,6 +1049,11 @@ class RealtimeSessionManager: ObservableObject {
         isActive = false
         micMuted = false
         isCameraStreaming = false
+        cameraClaimed = false
+        followsCamera = false
+        cameraWatch = LiveCameraWatch()
+        toldItHasPictures = false
+        instructionHandover = nil
         connectionState = .disconnected
         isModelSpeaking = false
         userTranscript = ""
@@ -1250,23 +1311,18 @@ class RealtimeSessionManager: ObservableObject {
                     in: journal, since: self.sessionStartedAt)
             },
             cameraReadiness: { [weak self] in self?.cameraReadiness?() },
-            sessionNeedsVision: { [weak self] in self?.isCameraStreaming ?? false },
+            sessionNeedsVision: { [weak self] in self?.cameraClaimed ?? false },
             reconfigure: { [weak self] handover in
                 guard let self else { return }
                 // Re-configure with current settings (including fresh location).
                 let includeOpenClaw = Config.isOpenClawAgentActive   // BK P0: gate on Agent Mode too
-                var toolDefs = self.sessionToolDeclarations(includeOpenClaw: includeOpenClaw)
-                // BR P1: breaker-suspended tools stay out of the re-declared list — the new setup
-                // message must not re-offer what this session already tripped on.
-                if let suspended = self.toolCallRouter?.suspendedToolNames, !suspended.isEmpty {
-                    toolDefs = toolDefs.filter { decl in
-                        guard let name = decl["name"] as? String else { return true }
-                        return !suspended.contains(name)
-                    }
-                }
+                let toolDefs = self.withoutSuspendedTools(
+                    self.sessionToolDeclarations(includeOpenClaw: includeOpenClaw))
+                self.instructionHandover = handover
                 self.providerSession.configure(
                     systemInstruction: self.buildSystemInstruction(recoveredContext: handover),
                     toolDeclarations: toolDefs, recoveredContext: handover)
+                self.toldItHasPictures = self.isCameraStreaming
             },
             restartMicrophone: { [weak self] in
                 guard let self else { return }
@@ -1289,14 +1345,44 @@ class RealtimeSessionManager: ObservableObject {
             return canHandleToolCalls ? [LiveVoiceEndPolicy.declaration] : []
         }
         var declarations: [[String: Any]]
-        if sessionModel?.profile?.isOpenAIShape == true {
-            declarations = ToolDeclarations.declarations(registry: nativeToolRouter?.registry, names: LiveJobContract.jobToolNames)
+        if isOpenAIShape {
+            declarations = builtInToolDeclarations()
         } else {
             declarations = ToolDeclarations.allDeclarations(registry: nativeToolRouter?.registry, includeOpenClaw: includeOpenClaw)
         }
         if canHandleToolCalls { declarations.append(LiveVoiceEndPolicy.declaration) }
         return declarations
     }
+
+    private var isOpenAIShape: Bool { sessionModel?.profile?.isOpenAIShape == true }
+
+    /// The built-in tools this session declares. The one answer both the declarations and the
+    /// prompt's TOOLS section are made from. An OpenAI-shape session gets a short list
+    /// (`OpenAIShapeLiveTools`); every other one gets the registry's.
+    private func builtInToolDeclarations() -> [[String: Any]] {
+        guard isOpenAIShape else {
+            return ToolDeclarations.nativeToolDeclarations(registry: nativeToolRouter?.registry)
+        }
+        return OpenAIShapeLiveTools.declarations(registry: nativeToolRouter?.registry, takesCamera: startsCamera,
+                                                 suspended: toolCallRouter?.suspendedToolNames ?? [])
+    }
+
+    /// BR P1: breaker-suspended tools stay out of a re-declared list — it must not re-offer what
+    /// this session already tripped on.
+    private func withoutSuspendedTools(_ declarations: [[String: Any]]) -> [[String: Any]] {
+        guard let suspended = toolCallRouter?.suspendedToolNames, !suspended.isEmpty else { return declarations }
+        return declarations.filter { declaration in
+            guard let name = declaration["name"] as? String else { return true }
+            return !suspended.contains(name)
+        }
+    }
+
+    /// Stand in for the model a start would pick, so what a session declares and is told can be read
+    /// without one. Test-only.
+    func useModelForTesting(_ model: RealtimeModelConfig?) { sessionModel = model }
+
+    /// The tools a session would declare now, without the gateway. Test-only.
+    func toolDeclarationsForTesting() -> [[String: Any]] { sessionToolDeclarations(includeOpenClaw: false) }
 
     /// Whether a tool call from the model has anywhere to go: the condition `onToolCall` is wired
     /// on, read before that wiring has run.
@@ -1352,7 +1438,7 @@ class RealtimeSessionManager: ObservableObject {
             \(SystemPromptBuilder.visionAmbiguityLine)
             """
         } else {
-            prompt += LiveCameraFailureInstruction.unavailable(reason: cameraFailureNotice?())
+            prompt += LiveCameraFailureInstruction.unavailable(cameraAbsence ?? .startFailedWithoutNotice)
         }
 
         // Where the assistant's own settings live — the same block Direct Mode carries.
@@ -1366,7 +1452,10 @@ class RealtimeSessionManager: ObservableObject {
         let hasNativeTools = nativeToolRouter != nil
         // BK P0: don't advertise the gateway with Agent Mode off. Plan KE: nor on a vault-only job.
         let hasOpenClaw = Config.isOpenClawAgentActive && !VaultOnlyPolicy.jobIsSealed
-        if hasNativeTools || hasOpenClaw {
+        if isOpenAIShape {
+            // Only what is declared: no custom tools, Shortcuts or gateway, which this session lacks.
+            prompt += OpenAIShapeLiveTools.promptSection(for: builtInToolDeclarations())
+        } else if hasNativeTools || hasOpenClaw {
             var toolSection = """
 
 
@@ -1375,8 +1464,9 @@ class RealtimeSessionManager: ObservableObject {
             """
 
             if let router = nativeToolRouter {
-                // Plan GD3: the list the declarations beside it carry (the field-mode profile).
-                let names = FieldToolProfile.current(router.registry.toolNames)
+                // Plan GD3: the list the declarations beside it carry (the field-mode profile),
+                // read from those declarations.
+                let names = builtInToolDeclarations().compactMap { $0["name"] as? String }
                 toolSection += "\nBuilt-in tools: \(names.joined(separator: ", "))."
                 // Plan BG P1: generated from each NativeTool's own `description` — the single source
                 // shared with Direct Mode and the tool schemas, so the three can no longer drift.
