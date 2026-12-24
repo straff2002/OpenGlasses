@@ -19,7 +19,8 @@ protocol MusicProvider: AnyObject {
 protocol MusicLibraryPlaying: AnyObject {
     func play()
     func pause()
-    var isPlaying: Bool { get }
+    // No `isPlaying`: `MPMusicPlayerController.playbackState` waits on the same music service as
+    // `nowPlayingItem`, on the main thread. Whether music is playing is `nowPlaying()`'s state.
     func skipToNext()
     func skipToPrevious()
     /// Shuffle the whole library and play.
