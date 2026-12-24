@@ -1,0 +1,777 @@
+{
+ "language": "es",
+ "serves": [
+  "es-ES",
+  "es-MX",
+  "es-419"
+ ],
+ "isUnspaced": false,
+ "questionLeadIns": [
+  "cómo",
+  "como",
+  "por qué",
+  "para qué",
+  "qué pasa si",
+  "qué pasa cuando",
+  "qué ocurre si",
+  "qué sucede si",
+  "qué hace",
+  "qué significa",
+  "es posible",
+  "sabes cómo",
+  "sabés cómo",
+  "sabe cómo",
+  "cuál es la mejor manera de",
+  "cuál es la mejor forma de",
+  "de qué manera",
+  "de qué forma"
+ ],
+ "groups": {
+  "stop": {
+   "phrases": [
+    "detente",
+    "deténgase",
+    "stop",
+    "pará",
+    "párale",
+    "para para",
+    "para por favor",
+    "basta",
+    "basta ya",
+    "ya basta",
+    "cállate",
+    "callate",
+    "cállese",
+    "guarda silencio",
+    "para de hablar",
+    "deja de hablar",
+    "dejá de hablar",
+    "olvídalo",
+    "olvidalo",
+    "déjalo así",
+    "dejalo así",
+    "cancela eso",
+    "cancelá eso"
+   ],
+   "joinedEndings": []
+  },
+  "interrupt": {
+   "phrases": [
+    "detente",
+    "pará",
+    "para para"
+   ]
+  },
+  "goodbye": {
+   "phrases": [
+    "adiós",
+    "chao",
+    "chau",
+    "bye",
+    "hasta luego",
+    "hasta pronto",
+    "hasta la próxima",
+    "nos vemos",
+    "eso es todo",
+    "es todo por ahora",
+    "es todo por hoy",
+    "nada más gracias",
+    "ya terminé",
+    "he terminado",
+    "termina la conversación",
+    "terminar la conversación",
+    "finaliza la conversación",
+    "me voy",
+    "me tengo que ir",
+    "tengo que irme",
+    "hablamos luego",
+    "hablamos después",
+    "hablamos más tarde"
+   ],
+   "around": [
+    "ahora",
+    "ya",
+    "pues",
+    "entonces",
+    "vale",
+    "ok",
+    "okay",
+    "bueno",
+    "gracias",
+    "muchas",
+    "muchísimas",
+    "mil",
+    "por",
+    "todo",
+    "la",
+    "el",
+    "ayuda",
+    "tu",
+    "su",
+    "de",
+    "momento",
+    "hoy",
+    "adiós",
+    "chao",
+    "chau",
+    "bye",
+    "hasta",
+    "luego",
+    "pronto",
+    "próxima",
+    "mañana",
+    "después",
+    "nos",
+    "vemos",
+    "que",
+    "tengas",
+    "tenga",
+    "te",
+    "vaya",
+    "bien",
+    "muy",
+    "amable",
+    "buen",
+    "buena",
+    "buenas",
+    "noche",
+    "noches",
+    "tarde",
+    "tardes",
+    "día",
+    "un",
+    "una",
+    "lindo",
+    "linda",
+    "feliz",
+    "favor",
+    "y",
+    "a",
+    "ti",
+    "usted",
+    "cuídate",
+    "cuidate",
+    "saludos",
+    "perfecto",
+    "genial",
+    "eso",
+    "es"
+   ],
+   "thanks": [
+    "gracias",
+    "muchas gracias",
+    "mil gracias",
+    "muchísimas gracias"
+   ],
+   "ambiguous": [
+    "me voy",
+    "me tengo que ir",
+    "tengo que irme",
+    "ya terminé",
+    "he terminado"
+   ],
+   "questionWords": [
+    "cómo",
+    "como",
+    "dónde",
+    "donde",
+    "adónde",
+    "cuándo",
+    "cuando",
+    "qué",
+    "quién",
+    "cuál",
+    "cuánto",
+    "cuánta",
+    "cuántos",
+    "cuántas"
+   ]
+  },
+  "photo": {
+   "phrases": [
+    "haz una foto",
+    "hazme una foto",
+    "saca una foto",
+    "sácame una foto",
+    "sacá una foto",
+    "sacame una foto",
+    "toma una foto",
+    "tómame una foto",
+    "tomá una foto",
+    "tomame una foto",
+    "echa una foto",
+    "tira una foto",
+    "toma una fotografía",
+    "haga una foto",
+    "saque una foto",
+    "tome una foto",
+    "puedes hacer una foto",
+    "puedes sacar una foto",
+    "puedes tomar una foto",
+    "podés sacar una foto",
+    "puede tomar una foto",
+    "puede sacar una foto"
+   ]
+  },
+  "newTopic": {
+   "phrases": [
+    "nuevo tema",
+    "tema nuevo",
+    "cambio de tema",
+    "cambiemos de tema",
+    "cambia de tema",
+    "cambiá de tema",
+    "nueva conversación",
+    "conversación nueva",
+    "empecemos de nuevo",
+    "empezar de nuevo",
+    "empieza de nuevo",
+    "empezá de nuevo",
+    "empecemos de cero",
+    "empezar de cero",
+    "borra la conversación",
+    "borrá la conversación",
+    "borrar la conversación",
+    "olvida esta conversación",
+    "olvida eso",
+    "olvidá eso",
+    "reinicia la conversación"
+   ]
+  },
+  "narrationStopNarrating": {
+   "phrases": [
+    "deja de describir",
+    "dejá de describir",
+    "deje de describir",
+    "para de describir",
+    "pará de describir",
+    "deja de narrar",
+    "dejá de narrar",
+    "deje de narrar",
+    "para de narrar",
+    "no describas más",
+    "deja de decirme lo que ves",
+    "deja de contarme lo que ves",
+    "detén la narración",
+    "detén la descripción"
+   ]
+  },
+  "narrationStop": {
+   "phrases": [
+    "deja de mirar",
+    "dejá de mirar",
+    "deje de mirar",
+    "para de mirar",
+    "pará de mirar",
+    "deja de observar",
+    "no mires más",
+    "apaga la narración",
+    "apagá la narración",
+    "desactiva la narración",
+    "desactivá la narración",
+    "apaga la descripción"
+   ]
+  },
+  "narrationStartNarrating": {
+   "phrases": [
+    "empieza a describir",
+    "empezá a describir",
+    "empiece a describir",
+    "comienza a describir",
+    "empieza a narrar",
+    "empezá a narrar",
+    "comienza a narrar",
+    "describe lo que ves",
+    "describí lo que ves",
+    "describa lo que ve",
+    "narra lo que ves",
+    "ve describiendo lo que ves",
+    "cuéntame lo que vas viendo",
+    "contame lo que vas viendo",
+    "dime lo que vas viendo",
+    "sigue describiendo",
+    "seguí describiendo",
+    "narra la escena",
+    "activa la narración",
+    "activá la narración"
+   ]
+  },
+  "narrationStart": {
+   "phrases": [
+    "empieza a mirar",
+    "empezá a mirar",
+    "empiece a mirar",
+    "comienza a mirar",
+    "empieza a observar",
+    "observa la escena",
+    "observa lo que veo",
+    "sigue mirando",
+    "seguí mirando",
+    "siga mirando",
+    "sigue observando",
+    "mantente atento",
+    "mantente atenta"
+   ]
+  },
+  "cameraQuestion": {
+   "phrases": [
+    "mira esto",
+    "mirá esto",
+    "mire esto",
+    "mira eso",
+    "mirá eso",
+    "mira aquí",
+    "mira acá",
+    "mirá acá",
+    "qué ves",
+    "qué ve usted",
+    "qué estás viendo",
+    "qué puedes ver",
+    "qué podés ver",
+    "qué estoy viendo",
+    "qué estoy mirando",
+    "dime lo que ves",
+    "decime lo que ves",
+    "descríbeme lo que ves",
+    "qué es esto",
+    "qué es eso",
+    "qué es aquello",
+    "qué son estos",
+    "qué son estas",
+    "qué son esos",
+    "qué son esas",
+    "describe esto",
+    "describí esto",
+    "describe eso",
+    "describe la escena",
+    "describe lo que hay",
+    "describe lo que tengo",
+    "qué hay delante",
+    "qué hay enfrente",
+    "qué tengo delante",
+    "qué tengo enfrente",
+    "delante de mí",
+    "enfrente de mí",
+    "frente a mí",
+    "a mi alrededor",
+    "lee esto",
+    "lea esto",
+    "lee eso",
+    "léeme esto",
+    "leeme esto",
+    "léeme eso",
+    "lee lo que dice",
+    "lee lo que pone",
+    "lee el cartel",
+    "lee el letrero",
+    "lee el menú",
+    "lee la carta",
+    "lee la etiqueta",
+    "lee el texto",
+    "qué dice aquí",
+    "qué dice acá",
+    "qué dice ahí",
+    "qué dice esto",
+    "qué dice eso",
+    "qué dice este",
+    "qué dice esta",
+    "qué dice ese",
+    "qué dice el cartel",
+    "qué dice el letrero",
+    "qué dice la etiqueta",
+    "qué pone aquí",
+    "qué pone ahí",
+    "qué pone en",
+    "qué está escrito",
+    "qué hay escrito",
+    "identifica esto",
+    "identificá esto",
+    "identifica eso",
+    "reconoces esto",
+    "reconocés esto",
+    "reconoces eso",
+    "qué tipo de",
+    "qué clase de",
+    "qué marca",
+    "qué modelo",
+    "qué planta",
+    "qué flor",
+    "qué árbol",
+    "qué pájaro",
+    "qué ave es",
+    "qué animal",
+    "qué bicho",
+    "qué insecto",
+    "qué cuadro",
+    "qué pintura",
+    "qué obra de arte",
+    "quién pintó",
+    "quién hizo",
+    "dónde estoy",
+    "qué edificio",
+    "qué calle",
+    "qué tienda",
+    "por dónde se va",
+    "hacia dónde",
+    "a qué distancia",
+    "cómo llego",
+    "qué comida",
+    "qué plato",
+    "cuántas calorías",
+    "qué ingredientes",
+    "cuánto cuesta",
+    "cuánto vale",
+    "qué precio",
+    "escanea esto",
+    "escaneá esto",
+    "escanea eso",
+    "escanea el código",
+    "escaneá el código",
+    "escanea el qr",
+    "escaneá el qr",
+    "traduce esto",
+    "traducí esto",
+    "tradúceme esto",
+    "traducime esto",
+    "traduce eso",
+    "traduce el cartel",
+    "traduce el letrero",
+    "traduce el menú",
+    "qué idioma es",
+    "en qué idioma",
+    "qué color",
+    "echa un vistazo",
+    "échale un vistazo",
+    "ves esto",
+    "ves eso",
+    "puedes ver",
+    "podés ver"
+   ]
+  },
+  "cameraPointing": {
+   "phrases": [
+    "esto es",
+    "es esto",
+    "es eso",
+    "estos son",
+    "estas son",
+    "esto de aquí",
+    "esto de acá",
+    "eso de ahí",
+    "este de aquí",
+    "esta de aquí",
+    "ese de ahí",
+    "esa de ahí",
+    "aquí mismo",
+    "acá mismo",
+    "ahí mismo",
+    "allí mismo"
+   ]
+  },
+  "cameraShort": {
+   "phrases": [
+    "esto",
+    "mira",
+    "mirá",
+    "lee",
+    "léelo",
+    "leelo",
+    "escanea",
+    "escaneá",
+    "descríbelo",
+    "describilo",
+    "qué dice",
+    "qué pone"
+   ]
+  }
+ },
+ "notes": [
+  {
+   "group": "stop",
+   "phrase": "para",
+   "note": "LEFT OUT alone, and it matters: bare \"para\" is the most natural way to say stop in Spain and much of Latin America, but it is also the preposition \"for\". As a stop phrase it would swallow \"para mañana qué tiempo hace\". \"para para\", \"para por favor\" and \"para de hablar\" are in. Bare \"para\" would be safe only if the app took it when it is the whole of what was said."
+  },
+  {
+   "group": "stop",
+   "phrase": "para ya",
+   "note": "LEFT OUT: it closes \"lo necesito para ya\". \"ya para\" opens \"ya para terminar\"."
+  },
+  {
+   "group": "stop",
+   "phrase": "pará",
+   "note": "voseo (Argentina, Uruguay, parts of Central America). Depends on the recogniser writing the accent; an es-MX or es-ES recogniser will usually write \"para\"."
+  },
+  {
+   "group": "stop",
+   "phrase": "párale",
+   "note": "Mexico."
+  },
+  {
+   "group": "stop",
+   "phrase": "callate",
+   "note": "voseo, stress on the second syllable, so no accent; the same for olvidalo, dejalo, sacame, leeme, contame, decime, traducime."
+  },
+  {
+   "group": "stop",
+   "phrase": "silencio",
+   "note": "LEFT OUT alone: it closes \"pon el teléfono en silencio\". \"guarda silencio\" is in."
+  },
+  {
+   "group": "stop",
+   "phrase": "déjalo",
+   "note": "LEFT OUT alone: it opens \"déjalo para mañana\". \"déjalo así\" is in."
+  },
+  {
+   "group": "stop",
+   "phrase": "cancela",
+   "note": "LEFT OUT alone: it opens \"cancela la reunión\"."
+  },
+  {
+   "group": "stop",
+   "phrase": "alto",
+   "note": "LEFT OUT: it closes \"más alto\", asking for more volume."
+  },
+  {
+   "group": "stop",
+   "phrase": "joinedEndings",
+   "note": "EMPTY: Spanish recognisers write the following word separately, and the pronouns that do join change the accent (párate). No case known."
+  },
+  {
+   "group": "interrupt",
+   "phrase": "detente",
+   "note": "first because it is the only bare stop word safe anywhere in a sentence; Spanish speakers say \"para\" more. \"basta\" is out because \"basta con\" is ordinary speech. English \"stop\" is heard beside Spanish anyway."
+  },
+  {
+   "group": "goodbye",
+   "phrase": "chau",
+   "note": "Argentina, Uruguay, Peru, Bolivia; \"chao\" elsewhere; \"bye\" is common in Mexico."
+  },
+  {
+   "group": "goodbye",
+   "phrase": "he terminado",
+   "note": "Spain; \"ya terminé\" in Latin America."
+  },
+  {
+   "group": "goodbye",
+   "phrase": "nada más",
+   "note": "LEFT OUT alone: in Mexico it means \"only\" (\"quiero dos nada más\"). \"nada más gracias\" is in."
+  },
+  {
+   "group": "goodbye",
+   "phrase": "ya está",
+   "note": "LEFT OUT: ordinary (\"la cena ya está\")."
+  },
+  {
+   "group": "goodbye",
+   "phrase": "hasta mañana",
+   "note": "LEFT OUT: it closes \"pospón la alarma hasta mañana\"."
+  },
+  {
+   "group": "goodbye",
+   "phrase": "que",
+   "note": "LEFT OUT of questionWords unaccented: it would block \"creo que me tengo que ir\". The question word \"qué\" is in."
+  },
+  {
+   "group": "questionLeadIns",
+   "phrase": "cómo",
+   "note": "One bare word on purpose, with the unaccented form a recogniser may write. A longer lead-in (\"cómo puedes\") would let \"cómo puedes tomar una foto\" take a photo, because the photo phrase begins inside it."
+  },
+  {
+   "group": "photo",
+   "phrase": "haz una foto",
+   "note": "Spain. \"saca una foto\": Spain and much of South America. \"toma una foto\": Mexico, Central America, Colombia and most of Latin America."
+  },
+  {
+   "group": "photo",
+   "phrase": "sacá una foto",
+   "note": "voseo, Argentina and Uruguay; \"tomá una foto\" is voseo in Central America."
+  },
+  {
+   "group": "photo",
+   "phrase": "echa una foto",
+   "note": "Spain, colloquial."
+  },
+  {
+   "group": "photo",
+   "phrase": "tira una foto",
+   "note": "Caribbean, and colloquial in parts of Spain."
+  },
+  {
+   "group": "photo",
+   "phrase": "tome una foto",
+   "note": "usted form, the everyday form in much of Colombia and Costa Rica; also \"saque\" and \"haga\"."
+  },
+  {
+   "group": "narrationStopNarrating",
+   "phrase": "para de describir",
+   "note": "here \"para\" is safe because \"de describir\" follows."
+  },
+  {
+   "group": "narrationStopNarrating",
+   "phrase": "pará de describir",
+   "note": "opens with the stop phrase \"pará\", as \"stop narrating\" opens with \"stop\" in English."
+  },
+  {
+   "group": "narrationStart",
+   "phrase": "mira conmigo",
+   "note": "LEFT OUT: it would open with the short camera form \"mira\"."
+  },
+  {
+   "group": "cameraQuestion",
+   "phrase": "muéstrame",
+   "note": "LEFT OUT (\"show me\"): said for anything on the phone."
+  },
+  {
+   "group": "cameraQuestion",
+   "phrase": "lee el",
+   "note": "LEFT OUT (\"read the\"): it matches \"lee el correo\". The things one reads in view are listed instead."
+  },
+  {
+   "group": "cameraQuestion",
+   "phrase": "qué pone aquí",
+   "note": "Spain; Latin America says \"qué dice\". The same for \"lee lo que pone\"."
+  },
+  {
+   "group": "cameraQuestion",
+   "phrase": "qué dice acá",
+   "note": "\"acá\" is the usual word in the Southern Cone and common across Latin America; \"aquí\" in Spain and Mexico."
+  },
+  {
+   "group": "cameraQuestion",
+   "phrase": "lee la carta",
+   "note": "\"carta\" is the menu in Spain and a letter everywhere; \"menú\" is in for Latin America."
+  },
+  {
+   "group": "cameraQuestion",
+   "phrase": "leé esto",
+   "note": "LEFT OUT: the voseo form is normally written \"lee\" by the recogniser; \"leeme esto\" covers it."
+  },
+  {
+   "group": "cameraPointing",
+   "phrase": "eso es",
+   "note": "LEFT OUT: it sits inside \"peso es\" and \"proceso es\", and \"eso es verdad\" is an everyday reply."
+  },
+  {
+   "group": "cameraPointing",
+   "phrase": "por aquí",
+   "note": "LEFT OUT: it closes nearby searches (\"hay una farmacia por aquí\"). \"aquí está\" is out as ordinary speech."
+  },
+  {
+   "group": "cameraShort",
+   "phrase": "eso",
+   "note": "LEFT OUT: short triggers are looked for inside words, and \"eso\" sits in \"peso\", \"queso\" and \"acceso\"."
+  },
+  {
+   "group": "cameraShort",
+   "phrase": "describe",
+   "note": "LEFT OUT: it is the opening of the narration phrase \"describe lo que ves\". \"descríbelo\" is in."
+  },
+  {
+   "group": "cameraShort",
+   "phrase": "ver",
+   "note": "LEFT OUT: it sits in \"verdad\" and \"verano\"."
+  }
+ ],
+ "uncertain": [
+  {
+   "group": "stop",
+   "phrase": "basta",
+   "why": "also opens \"basta con ...\", ordinary though unlikely from the wearer."
+  },
+  {
+   "group": "stop",
+   "phrase": "para por favor",
+   "why": "safe only if nobody opens a sentence with \"for, please\"."
+  },
+  {
+   "group": "stop",
+   "phrase": "para para",
+   "why": "a stammer on the preposition would match it, in stop and in interrupt."
+  },
+  {
+   "group": "stop",
+   "phrase": "cancela eso",
+   "why": "may be meant for a reminder or meeting just mentioned."
+  },
+  {
+   "group": "goodbye",
+   "phrase": "eso es todo",
+   "why": "in Spanish the question \"¿eso es todo?\" has the same words; only the intonation differs."
+  },
+  {
+   "group": "goodbye",
+   "phrase": "finaliza la conversación",
+   "why": "correct but formal."
+  },
+  {
+   "group": "goodbye",
+   "phrase": "me voy",
+   "why": "also ordinary (\"mañana me voy\"); question words before it are handled, a plain statement is not."
+  },
+  {
+   "group": "photo",
+   "phrase": "toma una foto",
+   "why": "also \"he or she takes a photo\" (\"mi hija toma una foto\"); the same for saca, tira and echa."
+  },
+  {
+   "group": "photo",
+   "phrase": "puede sacar una foto",
+   "why": "can also mean \"one may take a photo\" (\"aquí se puede sacar una foto\")."
+  },
+  {
+   "group": "questionLeadIns",
+   "phrase": "como",
+   "why": "unaccented it can open a non-question (\"como te dije ...\"), and a photo asked for after it would be ignored."
+  },
+  {
+   "group": "newTopic",
+   "phrase": "olvida eso",
+   "why": "some speakers mean \"never mind\" by it."
+  },
+  {
+   "group": "narrationStart",
+   "phrase": "mantente atento",
+   "why": "understandable, but perhaps not what one says to a device; Spain also says \"estate atento\"."
+  },
+  {
+   "group": "narrationStart",
+   "phrase": "observa lo que veo",
+   "why": "a rendering of the English; natural enough but not a set phrase."
+  },
+  {
+   "group": "narrationStop",
+   "phrase": "no mires más",
+   "why": "may be said to a person."
+  },
+  {
+   "group": "cameraQuestion",
+   "phrase": "qué ves",
+   "why": "sits inside \"qué vestido\"."
+  },
+  {
+   "group": "cameraQuestion",
+   "phrase": "hacia dónde",
+   "why": "also asked about things not in view."
+  },
+  {
+   "group": "cameraPointing",
+   "phrase": "esto es",
+   "why": "sits inside \"el resto es\" and \"el impuesto es\"."
+  },
+  {
+   "group": "cameraPointing",
+   "phrase": "es eso",
+   "why": "also \"es eso verdad\"."
+  },
+  {
+   "group": "cameraShort",
+   "phrase": "esto",
+   "why": "sits inside \"resto\" and \"presupuesto\"."
+  },
+  {
+   "group": "cameraShort",
+   "phrase": "qué dice",
+   "why": "also \"qué dice Juan\", which is three words."
+  }
+ ]
+}

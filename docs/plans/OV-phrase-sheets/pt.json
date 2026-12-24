@@ -1,0 +1,823 @@
+{
+ "language": "pt",
+ "serves": [
+  "pt-BR",
+  "pt-PT"
+ ],
+ "isUnspaced": false,
+ "questionLeadIns": [
+  "como",
+  "por que",
+  "porque",
+  "porquê",
+  "o que acontece se",
+  "o que acontece quando",
+  "o que é que acontece se",
+  "o que faz",
+  "o que significa",
+  "para que serve",
+  "é possível",
+  "você sabe como",
+  "sabe como",
+  "sabes como",
+  "qual é a melhor maneira de",
+  "qual a melhor maneira de",
+  "qual é a melhor forma de",
+  "qual a melhor forma de"
+ ],
+ "groups": {
+  "stop": {
+   "phrases": [
+    "pare",
+    "pára",
+    "para para",
+    "para por favor",
+    "pode parar",
+    "para com isso",
+    "para de falar",
+    "pare de falar",
+    "pára de falar",
+    "cala a boca",
+    "cale a boca",
+    "cala-te",
+    "cale-se",
+    "fica quieto",
+    "faz silêncio",
+    "já chega",
+    "deixa pra lá",
+    "deixa para lá",
+    "deixa quieto",
+    "deixa estar",
+    "cancela isso"
+   ],
+   "joinedEndings": []
+  },
+  "interrupt": {
+   "phrases": [
+    "pare",
+    "pára",
+    "para para"
+   ]
+  },
+  "goodbye": {
+   "phrases": [
+    "tchau",
+    "xau",
+    "adeus",
+    "até logo",
+    "até mais",
+    "até breve",
+    "até a próxima",
+    "até à próxima",
+    "é só isso",
+    "era só isso",
+    "isso é tudo",
+    "é tudo por hoje",
+    "é tudo por agora",
+    "já terminei",
+    "encerra a conversa",
+    "encerrar a conversa",
+    "termina a conversa",
+    "terminar a conversa",
+    "tenho que ir",
+    "tenho de ir",
+    "preciso ir",
+    "já vou indo",
+    "vou embora",
+    "a gente se fala",
+    "a gente se vê",
+    "falamos depois",
+    "falamos mais tarde"
+   ],
+   "around": [
+    "agora",
+    "então",
+    "ok",
+    "okay",
+    "tá",
+    "está",
+    "bom",
+    "bem",
+    "obrigado",
+    "obrigada",
+    "brigado",
+    "brigada",
+    "muito",
+    "muita",
+    "valeu",
+    "por",
+    "pela",
+    "pelo",
+    "ajuda",
+    "tudo",
+    "hoje",
+    "enquanto",
+    "mesmo",
+    "só",
+    "isso",
+    "é",
+    "e",
+    "a",
+    "o",
+    "um",
+    "uma",
+    "boa",
+    "noite",
+    "tarde",
+    "dia",
+    "ótimo",
+    "ótima",
+    "tenha",
+    "tchau",
+    "xau",
+    "adeus",
+    "até",
+    "logo",
+    "mais",
+    "depois",
+    "próxima",
+    "à",
+    "amanhã",
+    "embora",
+    "beijo",
+    "beijos",
+    "abraço",
+    "abraços",
+    "viu",
+    "favor",
+    "já",
+    "gente",
+    "se",
+    "fala",
+    "vê"
+   ],
+   "thanks": [
+    "obrigado",
+    "obrigada",
+    "muito obrigado",
+    "muito obrigada",
+    "brigado",
+    "brigada",
+    "valeu"
+   ],
+   "ambiguous": [
+    "tenho que ir",
+    "tenho de ir",
+    "preciso ir",
+    "vou embora",
+    "já terminei"
+   ],
+   "questionWords": [
+    "como",
+    "onde",
+    "aonde",
+    "quando",
+    "o que",
+    "que horas",
+    "que dia",
+    "quem",
+    "qual",
+    "quanto",
+    "quantos",
+    "por que",
+    "porquê"
+   ]
+  },
+  "photo": {
+   "phrases": [
+    "tira uma foto",
+    "tire uma foto",
+    "tira foto",
+    "tire foto",
+    "tira outra foto",
+    "tire outra foto",
+    "tira uma fotografia",
+    "tire uma fotografia",
+    "bate uma foto",
+    "bata uma foto",
+    "faz uma foto",
+    "faça uma foto",
+    "você pode tirar uma foto",
+    "pode tirar uma foto pra mim",
+    "pode tirar uma foto para mim",
+    "consegue tirar uma foto",
+    "podes tirar uma foto"
+   ]
+  },
+  "newTopic": {
+   "phrases": [
+    "novo assunto",
+    "assunto novo",
+    "outro assunto",
+    "mudar de assunto",
+    "muda de assunto",
+    "vamos mudar de assunto",
+    "nova conversa",
+    "conversa nova",
+    "começar de novo",
+    "começa de novo",
+    "comece de novo",
+    "vamos começar de novo",
+    "começar do zero",
+    "limpa a conversa",
+    "limpar a conversa",
+    "apaga a conversa",
+    "apagar a conversa",
+    "esquece essa conversa",
+    "esquece esta conversa",
+    "esquece isso",
+    "reinicia a conversa"
+   ]
+  },
+  "narrationStopNarrating": {
+   "phrases": [
+    "para de descrever",
+    "pare de descrever",
+    "pára de descrever",
+    "deixa de descrever",
+    "para de narrar",
+    "pare de narrar",
+    "pára de narrar",
+    "não descreva mais",
+    "não descrevas mais",
+    "para de dizer o que você vê",
+    "pare de dizer o que você vê",
+    "pare a narração",
+    "pare a descrição"
+   ]
+  },
+  "narrationStop": {
+   "phrases": [
+    "para de olhar",
+    "pare de olhar",
+    "pára de olhar",
+    "deixa de olhar",
+    "para de observar",
+    "pare de observar",
+    "não olhe mais",
+    "desliga a narração",
+    "desligue a narração",
+    "desligar a narração",
+    "desativa a narração",
+    "desative a narração",
+    "desliga a descrição"
+   ]
+  },
+  "narrationStartNarrating": {
+   "phrases": [
+    "começa a descrever",
+    "comece a descrever",
+    "começa a narrar",
+    "comece a narrar",
+    "descreve o que você vê",
+    "descreva o que você vê",
+    "descreva o que vê",
+    "descreve o que vês",
+    "descreve o que você está vendo",
+    "descreva o que você está vendo",
+    "vai descrevendo",
+    "vá descrevendo",
+    "vai me contando o que você vê",
+    "vai me dizendo o que você vê",
+    "vai dizendo o que vês",
+    "continua descrevendo",
+    "continue descrevendo",
+    "continua a descrever",
+    "narra a cena",
+    "narre a cena",
+    "liga a narração",
+    "ligue a narração",
+    "ativa a narração"
+   ]
+  },
+  "narrationStart": {
+   "phrases": [
+    "começa a olhar",
+    "comece a olhar",
+    "começa a observar",
+    "comece a observar",
+    "fica olhando",
+    "fique olhando",
+    "continua olhando",
+    "continue olhando",
+    "continua a olhar",
+    "fica de olho",
+    "fique de olho",
+    "observa a cena",
+    "observe a cena",
+    "acompanha o que eu vejo"
+   ]
+  },
+  "cameraQuestion": {
+   "phrases": [
+    "olha isso",
+    "olha isto",
+    "olhe isso",
+    "olhe isto",
+    "olha aqui",
+    "olha aquilo",
+    "dá uma olhada",
+    "dê uma olhada",
+    "o que você vê",
+    "o que você está vendo",
+    "o que você tá vendo",
+    "o que você consegue ver",
+    "o que vês",
+    "o que estás a ver",
+    "o que consegues ver",
+    "o que estou vendo",
+    "o que eu estou vendo",
+    "o que eu tô vendo",
+    "o que estou a ver",
+    "o que é isso",
+    "o que é isto",
+    "o que é aquilo",
+    "o que são esses",
+    "o que são essas",
+    "o que são estes",
+    "o que são estas",
+    "o que são aqueles",
+    "que coisa é essa",
+    "descreve isso",
+    "descreva isso",
+    "descreve isto",
+    "descreve a cena",
+    "descreva a cena",
+    "descreve o ambiente",
+    "descreva o ambiente",
+    "na minha frente",
+    "à minha frente",
+    "ao meu redor",
+    "à minha volta",
+    "lê isso",
+    "leia isso",
+    "lê isto",
+    "leia isto",
+    "lê aquilo",
+    "leia aquilo",
+    "lê pra mim",
+    "lê para mim",
+    "leia para mim",
+    "leia pra mim",
+    "lê a placa",
+    "leia a placa",
+    "lê o cardápio",
+    "leia o cardápio",
+    "lê a ementa",
+    "lê o menu",
+    "leia o menu",
+    "lê o rótulo",
+    "leia o rótulo",
+    "lê a etiqueta",
+    "leia a etiqueta",
+    "lê o texto",
+    "leia o texto",
+    "o que está escrito",
+    "o que tá escrito",
+    "o que diz aqui",
+    "o que diz aí",
+    "o que diz isso",
+    "o que diz isto",
+    "o que diz ali",
+    "o que diz a placa",
+    "o que diz essa",
+    "o que diz esta",
+    "identifica isso",
+    "identifique isso",
+    "identifica isto",
+    "reconhece isso",
+    "reconheces isto",
+    "que tipo de",
+    "qual tipo de",
+    "que espécie de",
+    "que marca é",
+    "de que marca",
+    "qual a marca",
+    "qual é a marca",
+    "que modelo é",
+    "qual o modelo",
+    "qual é o modelo",
+    "que planta é",
+    "que flor é",
+    "que árvore é",
+    "que pássaro é",
+    "que ave é",
+    "que animal é",
+    "que bicho é",
+    "que inseto é",
+    "que quadro é",
+    "que obra é",
+    "quem pintou",
+    "quem fez",
+    "onde estou",
+    "onde eu estou",
+    "onde é que estou",
+    "onde eu tô",
+    "que prédio é",
+    "que edifício é",
+    "que rua é",
+    "que loja é",
+    "para que lado",
+    "pra que lado",
+    "a que distância",
+    "qual a distância",
+    "como chego",
+    "como eu chego",
+    "que comida é",
+    "que prato é",
+    "quantas calorias",
+    "quais ingredientes",
+    "quais são os ingredientes",
+    "que ingredientes",
+    "quanto custa",
+    "quanto é que custa",
+    "qual o preço",
+    "qual é o preço",
+    "escaneia isso",
+    "escaneie isso",
+    "escaneia o código",
+    "escaneie o código",
+    "escaneia o qr",
+    "digitaliza isto",
+    "lê o código",
+    "leia o código",
+    "traduz isso",
+    "traduza isso",
+    "traduz isto",
+    "traduz a placa",
+    "traduza a placa",
+    "traduz o cardápio",
+    "traduza o cardápio",
+    "traduz a ementa",
+    "traduz o menu",
+    "que língua é",
+    "que idioma é",
+    "em que língua",
+    "em que idioma",
+    "que cor é",
+    "de que cor",
+    "qual a cor",
+    "qual é a cor",
+    "está vendo isso",
+    "tá vendo isso",
+    "estás a ver isto",
+    "consegue ver",
+    "consegues ver"
+   ]
+  },
+  "cameraPointing": {
+   "phrases": [
+    "isso aqui",
+    "isto aqui",
+    "esse aqui",
+    "essa aqui",
+    "este aqui",
+    "esta aqui",
+    "esses aqui",
+    "essas aqui",
+    "aquilo ali",
+    "aquele ali",
+    "aquela ali",
+    "esse aí",
+    "essa aí",
+    "esses são",
+    "essas são",
+    "estes são",
+    "estas são",
+    "bem aqui",
+    "bem ali",
+    "logo ali"
+   ]
+  },
+  "cameraShort": {
+   "phrases": [
+    "leia",
+    "lê",
+    "isto",
+    "escaneia",
+    "escaneie",
+    "o que diz",
+    "me descreve"
+   ]
+  }
+ },
+ "notes": [
+  {
+   "group": "stop",
+   "phrase": "para",
+   "note": "LEFT OUT alone, and it matters: bare \"para\" is the most natural way to say stop in both countries, but it is also the preposition \"to/for\". As a stop phrase it would swallow \"para onde vai este ônibus\". \"para para\", \"para por favor\" and \"para de falar\" are in. Bare \"para\" would be safe only if the app took it when it is the whole of what was said."
+  },
+  {
+   "group": "stop",
+   "phrase": "para aí",
+   "note": "LEFT OUT: it closes \"já vou para aí\". European \"para já\" means \"for now\"."
+  },
+  {
+   "group": "stop",
+   "phrase": "pára",
+   "note": "the older spelling, unambiguous. It helps only where the recogniser still writes it, more likely in pt-PT; the current spelling is \"para\". The same for every phrase here with \"pára\"."
+  },
+  {
+   "group": "stop",
+   "phrase": "cala-te",
+   "note": "European Portuguese (tu). The hyphen counts as a space. \"cale-se\" is the você form."
+  },
+  {
+   "group": "stop",
+   "phrase": "deixa pra lá",
+   "note": "Brazil; \"deixa estar\" is European."
+  },
+  {
+   "group": "stop",
+   "phrase": "deixa lá",
+   "note": "LEFT OUT: European \"never mind\", but it opens \"deixa lá ver\", let me see."
+  },
+  {
+   "group": "stop",
+   "phrase": "esquece",
+   "note": "LEFT OUT alone: it is the opening of the newTopic phrase \"esquece isso\"."
+  },
+  {
+   "group": "stop",
+   "phrase": "chega",
+   "note": "LEFT OUT alone: it closes \"a que horas ele chega\". \"basta\" is out because \"basta clicar\" is ordinary speech."
+  },
+  {
+   "group": "stop",
+   "phrase": "silêncio",
+   "note": "LEFT OUT alone: it closes \"coloca o celular no silêncio\". \"faz silêncio\" is in."
+  },
+  {
+   "group": "stop",
+   "phrase": "cancela",
+   "note": "LEFT OUT alone: it opens \"cancela a reunião\"."
+  },
+  {
+   "group": "stop",
+   "phrase": "joinedEndings",
+   "note": "EMPTY: no case known of a Portuguese recogniser running a word onto \"pare\"."
+  },
+  {
+   "group": "goodbye",
+   "phrase": "é isso",
+   "note": "LEFT OUT, though Brazilians close with it: it is also the end of \"o que é isso\", which would end the conversation instead of answering."
+  },
+  {
+   "group": "goodbye",
+   "phrase": "xau",
+   "note": "European spelling of tchau."
+  },
+  {
+   "group": "goodbye",
+   "phrase": "até à próxima",
+   "note": "European; Brazil writes \"até a próxima\". \"tenho de ir\" is European, \"tenho que ir\" and \"preciso ir\" Brazilian."
+  },
+  {
+   "group": "goodbye",
+   "phrase": "até amanhã",
+   "note": "LEFT OUT: it closes \"adia o alarme até amanhã\"."
+  },
+  {
+   "group": "goodbye",
+   "phrase": "falou",
+   "note": "LEFT OUT: Brazilian slang for bye, but it closes \"o que ele falou\"."
+  },
+  {
+   "group": "goodbye",
+   "phrase": "valeu",
+   "note": "Brazil; thanks, and counts as a goodbye with the assistant's name."
+  },
+  {
+   "group": "goodbye",
+   "phrase": "que",
+   "note": "LEFT OUT of questionWords alone: it would block \"acho que tenho que ir\". \"que horas\" and \"que dia\" are in."
+  },
+  {
+   "group": "questionLeadIns",
+   "phrase": "como",
+   "note": "One bare word on purpose. A longer lead-in (\"como você pode\") would let \"como você pode tirar uma foto\" take a photo, because the photo phrase begins inside it."
+  },
+  {
+   "group": "questionLeadIns",
+   "phrase": "dá pra",
+   "note": "LEFT OUT: \"dá pra tirar uma foto\" is a polite request."
+  },
+  {
+   "group": "photo",
+   "phrase": "tira uma foto",
+   "note": "the everyday spoken form in Brazil and the tu form in Portugal; \"tire uma foto\" is the você form, both countries."
+  },
+  {
+   "group": "photo",
+   "phrase": "bate uma foto",
+   "note": "Brazil, colloquial."
+  },
+  {
+   "group": "photo",
+   "phrase": "podes tirar uma foto",
+   "note": "European; \"tira uma fotografia\" is also commoner there."
+  },
+  {
+   "group": "photo",
+   "phrase": "pode tirar uma foto",
+   "note": "LEFT OUT without \"você\" or \"pra mim\": it also asks whether photos are allowed (\"aqui pode tirar uma foto\"), and would fire the shutter."
+  },
+  {
+   "group": "narrationStopNarrating",
+   "phrase": "pare de descrever",
+   "note": "opens with the stop phrase \"pare\", as \"stop narrating\" opens with \"stop\" in English."
+  },
+  {
+   "group": "narrationStopNarrating",
+   "phrase": "para a narração",
+   "note": "LEFT OUT: it is also \"to the narration\" (\"volta para a narração\"). \"pare a narração\" is in."
+  },
+  {
+   "group": "narrationStartNarrating",
+   "phrase": "descreve o que vês",
+   "note": "European; also \"vai dizendo o que vês\" and \"continua a descrever\". Brazil: \"você vê\", \"continua descrevendo\"."
+  },
+  {
+   "group": "narrationStart",
+   "phrase": "continua a olhar",
+   "note": "European; Brazil says \"continua olhando\"."
+  },
+  {
+   "group": "cameraQuestion",
+   "phrase": "o que é isso",
+   "note": "Brazil uses \"isso\" for things near the speaker too; Portugal says \"o que é isto\". Both are in throughout."
+  },
+  {
+   "group": "cameraQuestion",
+   "phrase": "o que é esse",
+   "note": "LEFT OUT: it sits inside \"o que é essencial\"."
+  },
+  {
+   "group": "cameraQuestion",
+   "phrase": "me mostra",
+   "note": "LEFT OUT (\"show me\"): said for anything on the phone."
+  },
+  {
+   "group": "cameraQuestion",
+   "phrase": "que cor",
+   "note": "LEFT OUT alone, with \"que marca\", \"que planta\" and the rest: \"que\" is also the conjunction, so they sit inside \"que corre\", \"tenho que marcar uma consulta\", \"que plantar\". Each has \"é\" after it instead."
+  },
+  {
+   "group": "cameraQuestion",
+   "phrase": "lê a ementa",
+   "note": "\"ementa\" is the menu in Portugal, \"cardápio\" in Brazil."
+  },
+  {
+   "group": "cameraQuestion",
+   "phrase": "lê isso",
+   "note": "the recogniser may write \"ler isso\" for this in Brazil; \"leia\" is the form it gets right."
+  },
+  {
+   "group": "cameraQuestion",
+   "phrase": "digitaliza isto",
+   "note": "European; Brazil says \"escaneia\"."
+  },
+  {
+   "group": "cameraPointing",
+   "phrase": "isso é",
+   "note": "LEFT OUT: \"isso é verdade\" is an everyday reply. \"isto é\" also means \"that is to say\", and \"é isso\" means \"that's right\"."
+  },
+  {
+   "group": "cameraPointing",
+   "phrase": "isso aí",
+   "note": "LEFT OUT: Brazilian for \"that's right\"."
+  },
+  {
+   "group": "cameraShort",
+   "phrase": "isso",
+   "note": "LEFT OUT: \"isso mesmo\", \"é isso\" and \"só isso\" are everyday short replies."
+  },
+  {
+   "group": "cameraShort",
+   "phrase": "olha",
+   "note": "LEFT OUT: short triggers are looked for inside words, and \"olha\" sits in \"escolha\" and \"folha\", \"olhe\" in \"escolher\", \"veja\" in \"cerveja\". With whole-word matching all three could come in. \"olha isso\" is in cameraQuestion."
+  },
+  {
+   "group": "cameraShort",
+   "phrase": "descreve",
+   "note": "LEFT OUT: it is the opening of the narration phrase \"descreve o que você vê\". \"me descreve\" is in."
+  }
+ ],
+ "uncertain": [
+  {
+   "group": "stop",
+   "phrase": "pode parar",
+   "why": "natural in Brazil, but it also opens \"pode parar a música\", and the music would play on."
+  },
+  {
+   "group": "stop",
+   "phrase": "já chega",
+   "why": "may close \"o ônibus já chega\"."
+  },
+  {
+   "group": "stop",
+   "phrase": "para com isso",
+   "why": "said to a person who annoys you; perhaps not to a device."
+  },
+  {
+   "group": "stop",
+   "phrase": "deixa quieto",
+   "why": "Brazilian slang for never mind; younger speakers."
+  },
+  {
+   "group": "stop",
+   "phrase": "fica quieto",
+   "why": "assumes a masculine assistant; a woman's voice might get \"fica quieta\"."
+  },
+  {
+   "group": "stop",
+   "phrase": "para para",
+   "why": "a stammer on the preposition would match it, in stop and in interrupt."
+  },
+  {
+   "group": "stop",
+   "phrase": "cancela isso",
+   "why": "may be meant for a reminder or meeting just mentioned."
+  },
+  {
+   "group": "interrupt",
+   "phrase": "pare",
+   "why": "also a subjunctive (\"quero que ele pare\"), rare while the assistant is speaking."
+  },
+  {
+   "group": "goodbye",
+   "phrase": "é só isso",
+   "why": "also a question with the same words (\"é só isso?\")."
+  },
+  {
+   "group": "goodbye",
+   "phrase": "até mais",
+   "why": "may close \"espera até mais tarde\", since \"tarde\" may follow a goodbye."
+  },
+  {
+   "group": "goodbye",
+   "phrase": "vou embora",
+   "why": "also ordinary (\"amanhã vou embora\"); question words before it are handled, a plain statement is not."
+  },
+  {
+   "group": "goodbye",
+   "phrase": "encerra a conversa",
+   "why": "correct but formal."
+  },
+  {
+   "group": "photo",
+   "phrase": "tira uma foto",
+   "why": "also \"he or she takes a photo\" (\"minha filha tira uma foto\")."
+  },
+  {
+   "group": "photo",
+   "phrase": "você pode tirar uma foto",
+   "why": "can also mean \"one can take a photo\"."
+  },
+  {
+   "group": "questionLeadIns",
+   "phrase": "porque",
+   "why": "means \"because\", but recognisers write it for \"por que\"; opening a command with it is unlikely."
+  },
+  {
+   "group": "newTopic",
+   "phrase": "esquece isso",
+   "why": "most Brazilians mean \"never mind\" by it; it may belong in stop."
+  },
+  {
+   "group": "narrationStart",
+   "phrase": "fica de olho",
+   "why": "also \"fica de olho no preço\", a request to track something."
+  },
+  {
+   "group": "narrationStart",
+   "phrase": "acompanha o que eu vejo",
+   "why": "a rendering of the English, not a set phrase."
+  },
+  {
+   "group": "narrationStart",
+   "phrase": "observa a cena",
+   "why": "formal; few would say it unprompted."
+  },
+  {
+   "group": "narrationStop",
+   "phrase": "não olhe mais",
+   "why": "may be said to a person."
+  },
+  {
+   "group": "cameraQuestion",
+   "phrase": "que espécie de",
+   "why": "bookish; \"que tipo de\" is what people say."
+  },
+  {
+   "group": "cameraShort",
+   "phrase": "isto",
+   "why": "sits inside \"visto\" and \"previsto\"."
+  },
+  {
+   "group": "cameraShort",
+   "phrase": "o que diz",
+   "why": "also asked about a message or a person."
+  }
+ ]
+}

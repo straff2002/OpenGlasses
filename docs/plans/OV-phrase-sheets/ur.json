@@ -1,0 +1,736 @@
+{
+ "language": "ur",
+ "serves": [
+  "ur-PK",
+  "ur-IN"
+ ],
+ "isUnspaced": false,
+ "questionLeadIns": [
+  "کیسے",
+  "میں کیسے",
+  "ہم کیسے",
+  "آپ کیسے",
+  "تم کیسے",
+  "یہ کیسے",
+  "کس طرح",
+  "میں کس طرح",
+  "آپ کس طرح",
+  "طریقہ کیا ہے",
+  "سب سے اچھا طریقہ کیا ہے",
+  "بہترین طریقہ کیا ہے",
+  "کیا آپ کو پتہ ہے کیسے",
+  "کیا تمہیں پتہ ہے کیسے",
+  "کیا ہوگا اگر",
+  "کیا ہو گا اگر",
+  "کیا ہوتا ہے جب",
+  "کیا ہوتا ہے اگر",
+  "اگر میں کہوں",
+  "آپ کیوں",
+  "تم کیوں",
+  "یہ کیوں"
+ ],
+ "groups": {
+  "stop": {
+   "phrases": [
+    "رکو",
+    "رکیں",
+    "رکیے",
+    "رک جاؤ",
+    "رک جاو",
+    "رک جائیں",
+    "اسٹاپ",
+    "سٹاپ",
+    "بس کرو",
+    "بس کریں",
+    "چپ",
+    "چپ کرو",
+    "چپ رہو",
+    "چپ ہو جاؤ",
+    "چپ ہو جائیں",
+    "خاموش",
+    "خاموش ہو جاؤ",
+    "خاموش ہو جائیں",
+    "بولنا بند کرو",
+    "بولنا بند کریں",
+    "رہنے دو",
+    "رہنے دیں",
+    "چھوڑو",
+    "کینسل"
+   ],
+   "joinedEndings": []
+  },
+  "interrupt": {
+   "phrases": [
+    "رکو",
+    "رک جاؤ",
+    "رکو رکو"
+   ]
+  },
+  "goodbye": {
+   "phrases": [
+    "خدا حافظ",
+    "خداحافظ",
+    "اللہ حافظ",
+    "بائے",
+    "باۓ",
+    "بائے بائے",
+    "بس اتنا ہی",
+    "بس اتنا ہی تھا",
+    "بس یہی تھا",
+    "میرا کام ہو گیا",
+    "میرا کام ہوگیا",
+    "گفتگو ختم کرو",
+    "گفتگو ختم کریں",
+    "بات چیت ختم کرو",
+    "بات چیت ختم کریں",
+    "بعد میں بات کرتے ہیں",
+    "پھر بات کرتے ہیں",
+    "پھر بات کریں گے",
+    "بعد میں بات ہوگی",
+    "پھر ملیں گے",
+    "مجھے جانا ہے",
+    "مجھے جانا ہوگا",
+    "مجھے جانا ہو گا",
+    "اب چلتا ہوں",
+    "اب چلتی ہوں"
+   ],
+   "around": [
+    "اب",
+    "ابھی",
+    "پھر",
+    "تو",
+    "ٹھیک ہے",
+    "اوکے",
+    "اچھا",
+    "جی",
+    "چلو",
+    "چلیں",
+    "شکریہ",
+    "بہت",
+    "بہت شکریہ",
+    "بہت بہت شکریہ",
+    "آپ کا",
+    "تمہارا",
+    "آپ کا شکریہ",
+    "مدد کا",
+    "مدد کے لیے",
+    "مدد کے لئے",
+    "سب کے لیے",
+    "تھینک یو",
+    "تھینکس",
+    "پلیز",
+    "مہربانی",
+    "جزاک اللہ",
+    "یار",
+    "دوست",
+    "بائے",
+    "خدا حافظ",
+    "اللہ حافظ",
+    "شب بخیر",
+    "گڈ نائٹ",
+    "کل ملتے ہیں",
+    "پھر ملیں گے",
+    "پھر ملتے ہیں",
+    "بعد میں",
+    "اپنا خیال رکھنا",
+    "اپنا خیال رکھیں",
+    "آپ کا دن اچھا گزرے"
+   ],
+   "thanks": [
+    "شکریہ",
+    "بہت شکریہ",
+    "بہت بہت شکریہ",
+    "آپ کا شکریہ",
+    "تھینک یو",
+    "تھینکس"
+   ],
+   "ambiguous": [
+    "مجھے جانا ہے",
+    "مجھے جانا ہوگا",
+    "مجھے جانا ہو گا"
+   ],
+   "questionWords": [
+    "کیا",
+    "کہاں",
+    "کدھر",
+    "کب",
+    "کیسے",
+    "کیوں",
+    "کتنا",
+    "کتنی",
+    "کتنے",
+    "کون",
+    "کونسا",
+    "کونسی",
+    "کونسے",
+    "کس"
+   ]
+  },
+  "photo": {
+   "phrases": [
+    "تصویر لو",
+    "تصویر لیں",
+    "تصویر لے لو",
+    "تصویر لے لیں",
+    "تصویر لیجیے",
+    "تصویر کھینچو",
+    "تصویر کھینچیں",
+    "تصویر کھینچ لو",
+    "تصویر کھینچ دو",
+    "فوٹو لو",
+    "فوٹو لیں",
+    "فوٹو لے لو",
+    "فوٹو لے لیں",
+    "فوٹو کھینچو",
+    "فوٹو کھینچیں",
+    "فوٹو کھینچ لو",
+    "پکچر لو",
+    "تصویر لے سکتے ہیں",
+    "تصویر لے سکتے ہو"
+   ]
+  },
+  "newTopic": {
+   "phrases": [
+    "نیا موضوع",
+    "نیا ٹاپک",
+    "موضوع بدلو",
+    "موضوع بدلیں",
+    "نئی گفتگو",
+    "نئی بات چیت",
+    "نئی چیٹ",
+    "نئی گفتگو شروع کرو",
+    "نئی گفتگو شروع کریں",
+    "نئی چیٹ شروع کرو",
+    "دوبارہ شروع کرو",
+    "دوبارہ شروع کریں",
+    "نئے سرے سے شروع کرو",
+    "نئے سرے سے شروع کریں",
+    "شروع سے شروع کرو",
+    "گفتگو صاف کرو",
+    "گفتگو صاف کریں",
+    "چیٹ صاف کرو",
+    "چیٹ کلیئر کرو",
+    "یہ گفتگو بھول جاؤ",
+    "یہ گفتگو بھول جائیں",
+    "اسے بھول جاؤ",
+    "اسے بھول جائیں"
+   ]
+  },
+  "narrationStopNarrating": {
+   "phrases": [
+    "بیان کرنا بند",
+    "بیان بند",
+    "بیان کرنا روک",
+    "بیان روک",
+    "بتانا بند",
+    "کمنٹری بند",
+    "کمنٹری روک"
+   ]
+  },
+  "narrationStop": {
+   "phrases": [
+    "دیکھنا بند",
+    "نظر رکھنا بند",
+    "نگرانی بند",
+    "نگرانی روک",
+    "بیان آف",
+    "کمنٹری آف",
+    "مت دیکھو"
+   ]
+  },
+  "narrationStartNarrating": {
+   "phrases": [
+    "بیان کرنا شروع",
+    "بیان شروع",
+    "بتانا شروع",
+    "کمنٹری شروع",
+    "کمنٹری آن",
+    "منظر بیان کرو",
+    "منظر بیان کریں",
+    "بتاتے رہو",
+    "بتاتے رہیں",
+    "بتاتے جاؤ",
+    "بتاتے جائیں",
+    "جو نظر آئے وہ بتاؤ"
+   ]
+  },
+  "narrationStart": {
+   "phrases": [
+    "دیکھنا شروع",
+    "دیکھتے رہو",
+    "دیکھتے رہیں",
+    "نظر رکھو",
+    "نظر رکھیں",
+    "منظر پر نظر",
+    "نگرانی شروع"
+   ]
+  },
+  "cameraQuestion": {
+   "phrases": [
+    "یہ دیکھو",
+    "یہ دیکھیں",
+    "اسے دیکھو",
+    "اسے دیکھیں",
+    "وہ دیکھو",
+    "ادھر دیکھو",
+    "ادھر دیکھیں",
+    "ایک نظر ڈالو",
+    "ایک نظر ڈالیں",
+    "مجھے دکھاؤ",
+    "مجھے دکھائیں",
+    "کیا دیکھ رہے ہو",
+    "کیا دیکھ رہے ہیں",
+    "کیا دیکھ رہی ہو",
+    "کیا دیکھ رہا ہوں",
+    "کیا نظر آ رہا",
+    "کیا نظر آرہا",
+    "کیا دکھائی دے رہا",
+    "دیکھ سکتے ہو",
+    "دیکھ سکتے ہیں",
+    "کیا دکھ رہا",
+    "یہ کیا ہے",
+    "یہ کیا ہیں",
+    "یہ کیا چیز",
+    "وہ کیا ہے",
+    "وہ کیا چیز",
+    "یہ کون سا",
+    "یہ کون سی",
+    "یہ کون سے",
+    "یہ کونسا",
+    "یہ کونسی",
+    "یہ کس قسم",
+    "اس کا نام کیا",
+    "اس چیز کا نام",
+    "میرے سامنے",
+    "سامنے کیا",
+    "میرے آس پاس",
+    "میرے ارد گرد",
+    "میرے اردگرد",
+    "یہ پڑھو",
+    "یہ پڑھیں",
+    "اسے پڑھو",
+    "اسے پڑھیں",
+    "پڑھ کر سناؤ",
+    "پڑھ کر سنائیں",
+    "پڑھ کے سناؤ",
+    "بورڈ پڑھو",
+    "مینو پڑھو",
+    "لیبل پڑھو",
+    "کیا لکھا",
+    "یہاں لکھا",
+    "اسے پہچانو",
+    "اسے پہچانیں",
+    "یہ پہچانو",
+    "کس برانڈ",
+    "کون سا برانڈ",
+    "کونسا برانڈ",
+    "کس کمپنی کا",
+    "کس کمپنی کی",
+    "کون سا ماڈل",
+    "کونسا ماڈل",
+    "کون سا پودا",
+    "کونسا پودا",
+    "کون سا پھول",
+    "کونسا پھول",
+    "کون سا پرندہ",
+    "کونسا پرندہ",
+    "کون سا جانور",
+    "کونسا جانور",
+    "کون سا کیڑا",
+    "کونسا کیڑا",
+    "یہ پینٹنگ",
+    "یہ کس نے بنایا",
+    "یہ کس نے بنائی",
+    "میں کہاں ہوں",
+    "ہم کہاں ہیں",
+    "کون سی عمارت",
+    "کونسی عمارت",
+    "کون سی بلڈنگ",
+    "کون سی سڑک",
+    "کونسی سڑک",
+    "کون سی دکان",
+    "کونسی دکان",
+    "کس طرف جانا",
+    "کس طرف جاؤں",
+    "کتنی دور",
+    "کتنا دور",
+    "کیسے پہنچوں",
+    "کیسے جاؤں",
+    "کون سا کھانا",
+    "کونسا کھانا",
+    "کون سی ڈش",
+    "کونسی ڈش",
+    "کتنی کیلوریز",
+    "اس میں کیا کیا",
+    "اس کے اجزا",
+    "یہ کتنے کا",
+    "یہ کتنے کی",
+    "کتنے کا ہے",
+    "کتنے کی ہے",
+    "اس کی قیمت",
+    "اسکی قیمت",
+    "سکین کرو",
+    "سکین کریں",
+    "سکین کر دو",
+    "کوڈ پڑھو",
+    "اس کا ترجمہ",
+    "اسکا ترجمہ",
+    "بورڈ کا ترجمہ",
+    "مینو کا ترجمہ",
+    "یہ ٹرانسلیٹ",
+    "اسے ٹرانسلیٹ",
+    "کس زبان میں لکھا",
+    "کون سا رنگ",
+    "کونسا رنگ",
+    "کس رنگ کا",
+    "کس رنگ کی",
+    "رنگ کیا ہے",
+    "کیا رنگ ہے"
+   ]
+  },
+  "cameraPointing": {
+   "phrases": [
+    "کیا یہ",
+    "یہ والا",
+    "یہ والی",
+    "یہ والے",
+    "وہ والا",
+    "وہ والی",
+    "وہ والے",
+    "یہ چیز",
+    "وہ چیز",
+    "اس چیز",
+    "اس والے",
+    "یہاں کیا",
+    "وہاں کیا",
+    "ادھر کیا",
+    "یہ رہا",
+    "یہ رہی"
+   ]
+  },
+  "cameraShort": {
+   "phrases": [
+    "یہ کیا",
+    "وہ کیا",
+    "اور یہ",
+    "اور وہ",
+    "پڑھو",
+    "پڑھیں",
+    "دیکھو",
+    "دیکھیں",
+    "اسکین",
+    "سکین",
+    "بیان کرو"
+   ]
+  }
+ },
+ "notes": [
+  {
+   "group": "(all)",
+   "phrase": "",
+   "note": "Informal تم forms (رکو، لو، پڑھو) and polite آپ forms (رکیں، لیں، پڑھیں) are both listed. The تو forms (رک، لے) are left out as too short and too blunt. Pakistani and Indian Urdu share nearly all of these; ur-IN speakers may use more Hindi and English words."
+  },
+  {
+   "group": "(all)",
+   "phrase": "",
+   "note": "Spacing varies in what a recogniser writes: کون سا / کونسا, ہو گیا / ہوگیا, آ رہا / آرہا, اس کی / اسکی are listed both ways where a phrase depends on it. A zero-width non-joiner inside a word would also break a match and should be dropped before comparing."
+  },
+  {
+   "group": "(all)",
+   "phrase": "",
+   "note": "Letters are the Urdu ones: ک ی ہ, not the Arabic ك ي ه. Recognisers for Urdu write these; text from an Arabic keyboard would not match. جاؤ is sometimes written جاو, listed for the stop phrase only."
+  },
+  {
+   "group": "(all)",
+   "phrase": "",
+   "note": "Urdu puts the verb last, so a bare 'stop/cancel it' verb closes every ordinary order to turn something off. This decided what is in stop."
+  },
+  {
+   "group": "stop",
+   "phrase": "joinedEndings",
+   "note": "Empty: no gluing after a one-word stop phrase is known in Urdu."
+  },
+  {
+   "group": "stop",
+   "phrase": "بند کرو / بند کریں",
+   "note": "Left out, though it is the plainest 'stop': لائٹ بند کرو, دروازہ بند کرو and الارم بند کرو all end on it and would be swallowed. بولنا بند کرو (stop talking) is listed."
+  },
+  {
+   "group": "stop",
+   "phrase": "کینسل کرو / روکو",
+   "note": "Left out for the same reason (الارم کینسل کرو، ٹائمر روکو). کینسل alone is listed."
+  },
+  {
+   "group": "stop",
+   "phrase": "بس",
+   "note": "Left out: 'enough', but also 'just' and 'bus'; it opens ordinary sentences (بس یہ بتاؤ). بس کرو is listed."
+  },
+  {
+   "group": "interrupt",
+   "phrase": "اسٹاپ",
+   "note": "Left out: looked for anywhere, it would match بس اسٹاپ (bus stop). A recogniser writing stop in Latin letters is caught by English."
+  },
+  {
+   "group": "goodbye",
+   "phrase": "میں چلتا ہوں",
+   "note": "Left out: also 'I walk'. اب چلتا ہوں and اب چلتی ہوں are the leaving forms, masculine and feminine speaker."
+  },
+  {
+   "group": "goodbye",
+   "phrase": "ambiguous",
+   "note": "Mostly a safeguard: the question word usually falls inside the phrase (مجھے کہاں جانا ہے), which already stops the match."
+  },
+  {
+   "group": "goodbye",
+   "phrase": "thanks",
+   "note": "The name may also come first (کلاڈ شکریہ), which the app does not count as a goodbye."
+  },
+  {
+   "group": "questionLeadIns",
+   "phrase": "کیسے",
+   "note": "Urdu usually puts 'how' before the verb, not first (تصویر کیسے لوں). That already breaks the photo phrases, so few openings are needed."
+  },
+  {
+   "group": "questionLeadIns",
+   "phrase": "کیوں",
+   "note": "Left out alone: کیوں نہ تصویر لیں is a suggestion ('why don't we'). Given with a subject instead."
+  },
+  {
+   "group": "questionLeadIns",
+   "phrase": "کیا یہ ممکن ہے",
+   "note": "Left out, though English has 'is it possible to': in Urdu it is a polite request."
+  },
+  {
+   "group": "photo",
+   "phrase": "تصویر بناؤ",
+   "note": "Left out: some speakers say it for a photo, but it is also 'draw/make a picture', which is a different request."
+  },
+  {
+   "group": "photo",
+   "phrase": "تصویر لے سکتے ہیں",
+   "note": "Polite request: کیا آپ تصویر لے سکتے ہیں."
+  },
+  {
+   "group": "narrationStopNarrating",
+   "phrase": "بیان کرنا بند, ...",
+   "note": "The narration groups are matched inside the sentence, so these stop before the ending: بند is followed by کرو, کریں, کر دو or کر دیں, and شروع likewise."
+  },
+  {
+   "group": "narrationStopNarrating",
+   "phrase": "کمنٹری",
+   "note": "The cricket word, and the everyday word for a running spoken description."
+  },
+  {
+   "group": "cameraQuestion",
+   "phrase": "سکین",
+   "note": "Also matches اسکین, which contains it, and so بارکوڈ اسکین کرو."
+  },
+  {
+   "group": "cameraQuestion",
+   "phrase": "کس قسم / کس نے بنایا / کون سی زبان / قیمت کیا ہے",
+   "note": "English 'what kind of', 'who made', 'what language is' and 'what's the price' are narrowed to a thing in view (یہ کس قسم، یہ کس نے بنایا، یہ کون سی، اس کی قیمت): the bare forms are general-knowledge questions."
+  },
+  {
+   "group": "cameraPointing",
+   "phrase": "یہ ہے / وہ ہے",
+   "note": "Left out: بات یہ ہے کہ ('the thing is that') is in constant use."
+  },
+  {
+   "group": "cameraPointing",
+   "phrase": "کیا وہ",
+   "note": "Left out: it is 'is he/she' or 'did they' far more often than 'is that'."
+  },
+  {
+   "group": "cameraPointing",
+   "phrase": "اس کے بارے میں",
+   "note": "English 'about this' left out: it is also 'about him/her/it' for anything already mentioned. اس چیز is listed."
+  },
+  {
+   "group": "cameraPointing",
+   "phrase": "یہاں / وہاں",
+   "note": "Bare 'here' and 'there' left out: ordinary words. Given with کیا."
+  },
+  {
+   "group": "cameraShort",
+   "phrase": "یہ / وہ",
+   "note": "Left out alone: matched as text, یہ is inside شکریہ (thanks) and وہ inside گروہ; یہ also opens a newTopic phrase."
+  }
+ ],
+ "uncertain": [
+  {
+   "group": "stop",
+   "phrase": "اسٹاپ",
+   "why": "Really said, but closes a phrase like قریب ترین بس اسٹاپ (nearest bus stop)."
+  },
+  {
+   "group": "stop",
+   "phrase": "سٹاپ",
+   "why": "Spelling variant, same doubt."
+  },
+  {
+   "group": "stop",
+   "phrase": "چپ",
+   "why": "Rude to some ears; also opens چپ چاپ (quietly)."
+  },
+  {
+   "group": "stop",
+   "phrase": "چھوڑو",
+   "why": "'Never mind', but also closes orders such as میرا ہاتھ چھوڑو."
+  },
+  {
+   "group": "stop",
+   "phrase": "رہنے دو",
+   "why": "'Leave it', but also closes اسے وہیں رہنے دو (let it stay there)."
+  },
+  {
+   "group": "stop",
+   "phrase": "رک جائیں",
+   "why": "Also 'if they stop' in the middle of a longer sentence."
+  },
+  {
+   "group": "stop",
+   "phrase": "خاموش",
+   "why": "'Quiet': closes or opens few sentences, but is also an adjective."
+  },
+  {
+   "group": "stop",
+   "phrase": "رکیے",
+   "why": "Very polite; may be rare with a device."
+  },
+  {
+   "group": "goodbye",
+   "phrase": "میرا کام ہو گیا",
+   "why": "'I'm done', but also 'my work got done' as news."
+  },
+  {
+   "group": "goodbye",
+   "phrase": "پھر بات کرتے ہیں",
+   "why": "Also 'let's talk about it again' at the end of an ordinary sentence."
+  },
+  {
+   "group": "goodbye",
+   "phrase": "گفتگو ختم کرو",
+   "why": "Correct but bookish; written for 'end conversation'."
+  },
+  {
+   "group": "goodbye",
+   "phrase": "باۓ",
+   "why": "Depends on the recogniser's spelling of بائے."
+  },
+  {
+   "group": "photo",
+   "phrase": "تصویر لے سکتے ہیں",
+   "why": "Also 'can we take photos here' (کیا ہم یہاں تصویر لے سکتے ہیں), which would take one."
+  },
+  {
+   "group": "photo",
+   "phrase": "تصویر لیں",
+   "why": "Also 'shall we take a photo'."
+  },
+  {
+   "group": "photo",
+   "phrase": "پکچر لو",
+   "why": "Heard among English-mixing speakers; not sure how common."
+  },
+  {
+   "group": "newTopic",
+   "phrase": "شروع سے شروع کرو",
+   "why": "Repeats شروع; natural in speech, but a reader may prefer نئے سرے سے."
+  },
+  {
+   "group": "newTopic",
+   "phrase": "گفتگو صاف کرو",
+   "why": "A literal 'clear the conversation'; چیٹ کلیئر کرو may be what people say."
+  },
+  {
+   "group": "narrationStopNarrating",
+   "phrase": "بیان بند",
+   "why": "بیان is also a public statement; as a word for narration it is formal."
+  },
+  {
+   "group": "narrationStopNarrating",
+   "phrase": "بتانا بند",
+   "why": "'Stop telling' in general, not only the scene."
+  },
+  {
+   "group": "narrationStop",
+   "phrase": "مت دیکھو",
+   "why": "'Don't look', also said about a person."
+  },
+  {
+   "group": "narrationStop",
+   "phrase": "نگرانی بند",
+   "why": "نگرانی is 'supervision' or 'surveillance'; it may sound official."
+  },
+  {
+   "group": "narrationStart",
+   "phrase": "نظر رکھو",
+   "why": "Also 'keep an eye on' something not in view (قیمتوں پر نظر رکھو)."
+  },
+  {
+   "group": "narrationStart",
+   "phrase": "دیکھتے رہو",
+   "why": "Also 'just you watch'."
+  },
+  {
+   "group": "narrationStartNarrating",
+   "phrase": "بتاتے رہو",
+   "why": "'Keep telling me' about anything."
+  },
+  {
+   "group": "cameraQuestion",
+   "phrase": "وہ کیا ہے",
+   "why": "Also opens وہ کیا ہے کہ ('the thing is'), a filler."
+  },
+  {
+   "group": "cameraQuestion",
+   "phrase": "دیکھ سکتے ہیں",
+   "why": "'Can you see', but also 'we can see that'."
+  },
+  {
+   "group": "cameraQuestion",
+   "phrase": "کیا لکھا",
+   "why": "Also 'what did he write' about a message."
+  },
+  {
+   "group": "cameraQuestion",
+   "phrase": "مجھے دکھاؤ",
+   "why": "As broad as English 'show me'."
+  },
+  {
+   "group": "cameraQuestion",
+   "phrase": "کیسے جاؤں",
+   "why": "As broad as English 'how do i get'."
+  },
+  {
+   "group": "cameraQuestion",
+   "phrase": "کیا دکھ رہا",
+   "why": "Closer to Hindi; more likely in India. دکھ is also 'sorrow'."
+  },
+  {
+   "group": "cameraQuestion",
+   "phrase": "کس کمپنی کا",
+   "why": "May ask about something not in view."
+  },
+  {
+   "group": "cameraPointing",
+   "phrase": "کیا یہ",
+   "why": "Also کیا یہ سچ ہے (is it true), and inside کیا یہاں (is there here)."
+  },
+  {
+   "group": "cameraPointing",
+   "phrase": "یہ چیز",
+   "why": "Also 'this matter' in an argument."
+  },
+  {
+   "group": "cameraShort",
+   "phrase": "دیکھو",
+   "why": "Also an opening filler, 'look', in a very short sentence."
+  },
+  {
+   "group": "cameraShort",
+   "phrase": "بیان کرو",
+   "why": "Correct for 'describe' but formal; people may say بتاؤ, which is too general to list."
+  }
+ ]
+}
