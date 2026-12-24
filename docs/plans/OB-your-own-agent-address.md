@@ -251,6 +251,116 @@ part of this plan.
 - The privacy manifest and the in-app privacy text say what goes to the relay, in the same PR that
   first sends it (P2).
 
+## The phone's side of the relay (P2)
+
+The contract the phone is built to, as coded in `AgentRelayWire`, `AgentRelayCredentials` and
+`HTTPAgentRelayClient`. The relay is built to this. `InMemoryAgentRelay` answers the same calls inside
+the app, for tests and for a developer's phone.
+
+### The three calls
+
+| Call | Request | Answer |
+|---|---|---|
+| Make a mailbox | `PUT /a/<mailbox id>.<secret>/phone/mailbox` | `{v, standing}` |
+| Check in | `POST /a/<mailbox id>.<secret>/phone/check-in` | `{v, standing, waiting, dropped}` |
+| Delete the mailbox | `DELETE /a/<mailbox id>.<secret>/phone/mailbox` | any 2xx; the body is not read |
+
+- HTTPS only, JSON bodies, `v` is 1, unknown keys ignored on both sides. The phone waits 15 seconds,
+  reads at most 2 MB, keeps no cookies or cache, and follows no redirect.
+- Every call carries `Authorization: Bearer <owner token>`: 32 random bytes, base64url without
+  padding, made with the mailbox. The agent holds the address too, so the address alone does not prove
+  a caller is the phone. The relay stores a hash of the owner token and a hash of the address's
+  secret, and neither value.
+- The secret is only ever in the path. The relay must keep the path out of its logs.
+
+**Make:** `{v, phone_key, proof, tools, reasons, replaces?}`
+- `phone_key`: the 32-byte X25519 public key messages are sealed to, base64url without padding.
+- `proof`: `{kind, token}`. `app_store` is the signed StoreKit transaction; `team_licence` is the
+  signed licence code.
+- `tools`: the tool names this address may use. A call to any other is refused at once.
+- `reasons`: whether the agent may hear why. False makes the relay say `not_now` for every reason,
+  its own `not_checked_in_since` included.
+- `replaces`: the mailbox id a rotation takes over from. The relay lets a rotation go one over the
+  cap of five, because the phone deletes the old mailbox next.
+- The same address and owner token again is the same mailbox, so a lost answer can be retried.
+- The wearer's name for the address is not sent.
+
+**Check in:** `{v, proof?, tools, reasons, reachability?, finished}`
+- `proof` is there when it is seven days since it was last sent, and at every check-in while paused.
+- `reachability` is `quiet_hours`, `glasses_off`, `phone_locked`, `needs_first_run` or `not_now`, and
+  absent when nothing stands in the way.
+- `finished` is a list of `{id, outcome}`: `delivered` (said, listed, noted or set), `refused`,
+  `no_answer`, `expired` or `failed`. The relay deletes those messages and keeps the outcome for the
+  agent.
+- `standing` is `active`, `paused` or `gone`. `gone` is a 200 answer, not an error.
+- `waiting` is oldest first, each `{id, sealed}`. `sealed` is `AgentRelaySealing`'s message format. The
+  id is also inside the seal and must match; it is outside so a message that cannot be opened can
+  still be finished with. An id is 1–64 of `A–Z a–z 0–9 - _`.
+- `dropped` counts messages dropped over 100 since the mailbox was made. It is a running total, so a
+  lost answer loses no count.
+- **A message is waiting until the phone names it in `finished`.** One held for a pause or for the
+  wearer's answer comes back at every check-in and is recognised by its id, so the phone never writes
+  an opened message to disk while it waits.
+
+**Errors:** a 4xx carries `{v, error}`, with `unauthorised`, `proof_refused`, `mailbox_limit`,
+`mailbox_exists`, `gone`, `too_many_requests` or `bad_request`. Without a readable code the phone goes by
+the status (401; 402 or 403; 404 or 410; 409; 429; other 4xx). Those mean nothing was made. A 5xx, a
+timeout or an unreadable answer may have made a mailbox, so the phone keeps its secrets until it has
+been deleted.
+
+### Where things are kept
+
+- `Application Support/AgentRelay/addresses.json`: names, grants, ids and times. No secret and no
+  message text. Out of backup.
+- Keychain, this device only: one item per address with the address, the phone's private key and the
+  owner token.
+- `Application Support/AgentRelay/activity.json`: the activity list. 100 entries per address and 14
+  days, the numbers the remote command audit and the activity trail use.
+- A message put on the notification list is also in that list's own file until it is read or a day
+  has passed.
+
+### Choices made in P2
+
+- **The feature is unavailable** with Agent Mode off, in Medical Compliance, or with no relay host in the
+  build and the test relay off. Nothing checks in and nothing is said. Nothing is deleted either.
+- **The hour to answer runs from when the phone first received the request**, not from when the agent
+  sent it, and carries on across a relaunch.
+- **Checking in:** when the app comes forward, every 5 minutes while the wake word or a live
+  conversation runs, and in the shared background wake (asked for 30 minutes after the last one). Never
+  twice in a minute by itself.
+- **When the app cannot speak** (in the background with no voice session) the glasses count as not
+  worn: messages go to the list and asks become notifications. The same while the assistant is asleep.
+- **A live conversation is not a pause.** An agent's words are never put into one.
+- **A line that could not be said goes on the list** and is not tried again.
+- **The notification list** shows an agent's message as it came. The queue does not say it when the
+  glasses reconnect, and no model summarises or rewrites it.
+- **Asking:** if another question is open, the ask is tried again 30 seconds later. The question reads
+  out at most 300 characters; the card shows everything. An Ask first message to be said is asked
+  about without being read out. The microphone opens after the question, so yes or no needs no wake word.
+- **The notification** names the agent and the kind of request, never its words. With notifications
+  off, only the screen asks.
+- **An answer pressed before the app has the message** (a notification that launched it) is
+  remembered until the check-in that brings the message back.
+- **A rotation does not carry waiting messages over.** Someone whose subscription has ended can
+  delete an address but not rotate it.
+- **A deleted or rotated mailbox** leaves the phone at once. The relay is asked to delete it then and
+  at every check-in until it has, or until the 60 days after which it goes by itself.
+- **A note from an agent** is titled with its name and marked as an agent's, and the model reads saved
+  notes as untrusted text.
+- **Relay calls are left out of the app's own network list**, because the path holds the secret.
+
+### Still open
+
+- The relay's host name. `Config.agentRelayDefaultHost` is empty until there is one.
+- **Before a build has a host:** the privacy manifest must declare purchase history (the proof), the
+  route's `subscriptionProof` must map to it, and the in-app privacy text must say what goes to the
+  relay. `AgentRelayWiringTests` fails until the manifest side is done.
+- **A wearer at their desk is told twice** (the P0 lesson). No rule has been chosen.
+- Whether the relay counts tool calls or HTTP requests against the 60 an hour. The in-app relay counts
+  tool calls; the phone's check-ins must not count.
+- Not yet run on a phone: the spoken question and its microphone, the notification buttons from a
+  cold launch, and check-ins in the background.
+
 ## Phases
 
 **P0: spike, no app code.** Deploy a throwaway endpoint with one tool, `tell_wearer`, that only logs.
