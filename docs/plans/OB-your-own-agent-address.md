@@ -16,7 +16,8 @@ start (`tell_wearer`, `add_note`, `mailbox_status`) owe no first-run ask; anythi
 does. **P0, desk agents: passed 2026-12-19.** Claude Code and Codex both call a test address without
 being asked, so decision 4 lets P2 go ahead (see "P0 results"). **Not done:** the relay Worker and its
 subscription-proof check (private repository); the rest of P0 (Duet, a Dot, HPKE in Workers, the
-price) and P0b (Shortcuts without Avenkin in front) are still owed; nothing is wired into the app
+price) is still owed (P0b, Shortcuts without Avenkin in front, was run on a phone 2026-12-24 and
+found a path that runs with the phone locked: see "P0b results"); nothing is wired into the app
 (P2). Drafted 2026-12-13. Revised 2026-12-19: one address per agent; a grant
 per agent and per tool (Ask first, Always, Never); approval by voice or by notification; the reason
 the wearer can't be reached goes back to the agent; one activity list; desk coding agents as
@@ -76,7 +77,8 @@ restricted-scope verification from Google.
   only for an app in the foreground, so `ShortcutRunner` refuses and says so when Avenkin is in the
   background. Other iOS 27 apps say they run some Shortcuts while the phone is locked, and mark the
   ones that need it unlocked. We have not found the path they use. P0b looks for it (added
-  2026-12-19).
+  2026-12-19). *P0b, 2026-12-24: an app still cannot start a Shortcut from the background, but the
+  wearer's own Shortcuts automation can, with the phone locked (see "P0b results").*
 
 ## Design
 
@@ -297,6 +299,106 @@ Workers, and the price.
 of the wearer's Shortcuts while the phone is locked or Avenkin is in the background: App Intents, a
 Shortcuts automation, or a notification action. Record which Shortcuts need the phone unlocked. If no
 path exists, P5 ships with Ask first only, and Allow brings Avenkin forward.
+
+**P0b results (2026-12-24).** Run on the owner's phone: iPhone Air, iOS 27.4 (24D5036h), with a
+throwaway test app and widget extension built with Xcode 27.3 (not in this repository). Two test
+Shortcuts: one takes text and returns "ok" plus the text; one opens Settings and then returns a
+value, to stand for a Shortcut that needs the phone unlocked. "Locked" means locked with the side
+button and Face ID blocked. In the rows marked *log*, the test app's own log also showed protected
+data unavailable at that moment.
+
+**Conclusion for P5: Always can run locked**, through the wearer's own Shortcuts automation and
+not through any call Avenkin makes. iOS 27 has an automation trigger "When I receive a notification
+from *an app*". The wearer attaches it to one relay Shortcut of four actions: ask Avenkin for the
+name of the waiting Shortcut, ask for its input, **Run Shortcut** with that name and input, hand the
+result back to Avenkin. Avenkin posts a notification, and Shortcuts does the rest with no tap and no
+prompt. The limits are listed under "Limits of the automation path". Ask first is unchanged: the
+notification fallback of decision 5 works end to end.
+
+| Path | App in the background, phone unlocked | Phone locked |
+|---|---|---|
+| 1. `UIApplication.open` of `shortcuts://run-shortcut` or the `x-callback-url` form, from a background task | Refused: `open` returned false, every time | Refused: `open` returned false (*log*) |
+| 1. The same, from a notification action without the foreground option | Refused: the handler ran in the background and `open` returned false | Not reached: the phone asked for the passcode before it showed the buttons |
+| 2. Ask notification: tap it, or tap Allow (foreground option); the app comes forward and runs the x-callback route | Ran. One tap; the app was active 0.9 s later and the Shortcut's output was back 1.8 s after the tap | Asked to unlock, on a tap and on a press and hold alike. After the passcode it ran, and the output was back about 2 s after the app came forward (5 of 5) |
+| 3a. An App Intent that runs in the background and returns `opensIntent: OpenURLIntent(…)` with the Shortcuts link, on a widget button | Shortcuts opened. Needs the tap. No output comes back on this link, and we did not confirm the Shortcut finished | Live Activity button: asked for the passcode; no intent ran |
+| 3b. An App Intent that runs in the background and calls `UIApplication.open` itself | Refused: `open` returned false | Not reached |
+| 3c. An App Intent that asks for the foreground (`supportedModes` `.foreground(.immediate)`), on a widget button | Ran. The app was active 0.5 s after the tap; output back in 1.6 s | Not tried: the button is not live until the phone is unlocked |
+| 3d. An App Intent that starts in the background and calls `continueInForeground(alwaysConfirm: false)` | Ran with no question asked; output back 1.7 s after the tap | Not tried, as 3c |
+| 4. **The wearer's automation** on a notification from the app, running the relay Shortcut | **Ran**, no tap, no prompt. Result back 1.6 to 2.3 s after the notification, with the app in front, in the background, or killed beforehand (iOS started it in the background) | **Ran**, no tap, no prompt, 6 of 6. Result back 2.4 to 6.4 s after the notification (*log*) |
+| 4. The same, when the Shortcut to run opens an app | Ran; the phone ended in Settings; result back 3.6 s after the notification | Waited. The relay started, then Shortcuts posted its own notification: the Shortcut's name, "Open App", "Tap to run “Open App”". After a tap and an unlock it ran, and the result came back (3 min after the request, at the owner's pace) |
+| 5. `RunSystemShortcutIntent` (new in iOS 27) on a widget button, for a Shortcut the wearer picked in the widget's settings | Tapped once: nothing showed. Not confirmed that the Shortcut ran | Not tried on the phone |
+| 5. The app calling `RunSystemShortcutIntent(shortcut:).perform()` itself, with the Shortcut read from the widget's settings | Refused, in front and in the background: "This current action is not allowed" | Not tried |
+| 5. A picked Shortcut (`SystemShortcut`) as a parameter of an ordinary App Intent or of a Control button | Does not build: "can only be used in an AppIntent conforming to WidgetConfigurationIntent" | Does not build |
+
+For reference, with the app in front the x-callback route returned the text Shortcut's output 2.5 s
+after the call.
+
+**The two Shortcuts differ like this.** The text one ran everywhere a path reached Shortcuts at all,
+and its output always came back. The one that opens an app ran from the app in front, but left the
+phone in Settings: nothing came back while Settings was in front, and its output reached the app
+2 min 15 s later, in the same instant the app was next started. From the automation on a locked
+phone it waited behind the "Tap to run" notification above. So a result within seconds needs a
+Shortcut that opens nothing, which is what the "text in, short text out" template of P5 asks for.
+
+**First runs.** The owner reports one permission question during the first runs, answered with
+Always Allow; its wording, and which run raised it, were not recorded. The first run of the relay
+by the automation finished in 2.3 s with the phone unlocked, so nothing was asked there.
+Not tested: a Shortcut whose own privacy question is still unanswered when the automation runs it
+on a locked phone. The first-run rule in "Grants" covers it: the first run is the wearer's.
+
+**Limits of the automation path.**
+
+- **The wearer sets it up once.** The relay Shortcut, the Notification trigger with Avenkin as the
+  app, the trigger's **Notify** switch off, and **Allow Running When Locked** on under the
+  Shortcut's Privacy settings. That is how it was set for every run above; it was not tried with
+  Allow Running When Locked off. P5 can offer the relay as a template beside the "text in, short
+  text out" one.
+- **One relay runs any Shortcut by name.** Run Shortcut took a variable for which Shortcut to run:
+  handed one name it ran the text Shortcut, handed the other it opened Settings. So the allowed
+  list must be Avenkin's. The intent that hands out the next request returns only a name on that
+  address's list whose grant is Always and whose first run is done, and nothing otherwise.
+- **Every notification from the app starts the relay.** The trigger has an Add Filter option (not
+  tried). With no request waiting the relay must stop at once, or P5 uses the filter.
+- **A notification has to be posted.** A quiet one (`interruptionLevel` `.passive`) started the
+  relay on a locked phone, and three posted 4 s apart each ran. The wearer still gets one
+  notification a run in the list.
+- **Avenkin has to learn of the request first.** It posts the notification when it checks in, so
+  Always is only as quick as check-ins until P4. Whether a remote push starts the trigger without
+  Avenkin running was not tested, and is the first thing P4 should check.
+- **A Shortcut with a step that needs the phone unlocked waits** for a tap and an unlock. P5 can
+  report that as `phone_locked` after a short wait, not as a failure.
+- **Input and output both pass.** The input went in through the relay and the output came back as
+  a parameter of Avenkin's intent, which ran in the background with the phone locked. It is the
+  Shortcut's own text, so it is framed as untrusted and cut to 2 KB like every other result.
+- **Apple does not promise this.** Its list of automations that can run without asking does not
+  name the Notification trigger. It ran without asking on iOS 27.4; a later release could change it.
+- **Not tested:** a Focus, Avenkin's notifications silenced, summarised or turned off, Low Power
+  Mode, a restart before the first unlock, iOS 27.0 to 27.3, and Siri.
+
+**The other automation triggers** (read in Apple's Shortcuts guide for iOS 27, not run on the
+phone). Apple lists these as able to run without asking: Time of Day, Alarm, Sleep, Arrive, Leave,
+CarPlay, Email, Message, Transaction, Wi-Fi, Bluetooth, Apple Watch Workout, NFC, App, Airplane
+Mode, Do Not Disturb, Low Power Mode, Battery Level, Charger, Sound Recognition. None of them is
+something Avenkin can cause from the background when a request arrives. App fires when the wearer
+opens or closes an app, which is the foreground again, and Time of Day repeats daily at most. The
+owner's phone showed the Notification trigger in the list as "When I receive a notification from
+News", beside App, Wallet, Workout and Screenshot.
+
+**Read, not run on the phone.** Apple's page for `RunSystemShortcutIntent` says it works only on a
+button in a widget, gives the app no input, output or detail of the Shortcut, and may open
+Shortcuts when the Shortcut needs the person. Apple's widget article says widget and Live Activity
+buttons stay inactive on a locked phone until it is unlocked; the one Live Activity tap above
+agrees. `OpenURLIntent` is documented for an app's own universal links, yet in 3a it opened the
+Shortcuts link, so that row rests on behaviour Apple does not describe. Nothing else in the iOS
+27.3 interfaces of AppIntents, Intents, IntentsUI, UIKit, WidgetKit, ActivityKit or
+UserNotifications was found to run or open one of the wearer's Shortcuts.
+
+**What P5 builds from this.** Ask first as planned: voice, or the notification, where Allow brings
+Avenkin forward and `ShortcutRunner` runs the Shortcut. Always, only for a wearer who has set up
+the relay: two intents that hand the relay the next allowed request and take its result, a quiet
+notification to start it, and a wait that ends in `phone_locked` or "no answer". Without the relay
+an Always grant behaves as Ask first. `ShortcutRunner` needs no change: an app still cannot start
+a Shortcut from the background.
 
 **P1: the pure core (headless).** `AgentRelayAddress` (make, parse, rotate), `AgentRelaySealing` (open
 sealed messages; fixtures sealed by the relay code), `AgentRelayMessage` (schema, size limits,
