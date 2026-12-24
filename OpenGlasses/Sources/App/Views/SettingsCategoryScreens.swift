@@ -168,7 +168,7 @@ struct DisplayHUDSections: View {
     @AppStorage(LensAnswerLifetime.storageKey) private var answerLifetime: LensAnswerLifetime = .untilClosed
     #if !AVENKIN_PHONE_ONLY
     // The phone-only build excludes the display backends, so only glasses builds read the choice.
-    @AppStorage("displayBackend") private var displayBackendRaw = DisplayBackendChoice.metaRayBan.rawValue
+    @AppStorage("displayBackend") private var displayBackendRaw = Config.displayBackend.rawValue
     #endif
 
     var body: some View {

@@ -1,8 +1,8 @@
 import XCTest
 
 /// Plan OC — "which glasses", where a wearer meets it: the first run's device page, and Settings ›
-/// Devices & Privacy › Glasses with each family chosen, down to the HeyCyan pairing and What to try
-/// screens. No glasses are involved: a simulator has no Bluetooth, so each screen is audited in the
+/// Devices & Privacy › Glasses with each family chosen, down to the HeyCyan and Even G2 pairing, check
+/// and What to try screens. No glasses are involved: a simulator has no Bluetooth, so each screen is audited in the
 /// state it opens in, which is the state every wearer reads first.
 final class GlassesFamilyAccessibilityTests: AccessibilityAuditCase {
 
@@ -84,6 +84,44 @@ final class GlassesFamilyAccessibilityTests: AccessibilityAuditCase {
         scrollClearOfTheBottomStrip(whatToTry, in: app)
         tap(whatToTry, until: app.navigationBars["What to try"], named: "The What to try screen")
         audit(app, screen: "HeyCyan — What to try",
+              deferring: formDeferrals + [.contentUnderTheTabBar(of: app)])
+    }
+
+    /// Even G2 chosen the same way: its own section, then the screens it leads to. Nothing here scans or
+    /// connects, so iOS has no Bluetooth question to ask.
+    func testEvenGlassesSettingsPassAccessibilityAudit() {
+        executionTimeAllowance = 600
+        let app = launch([.configured])
+        openGlassesSettings(app)
+
+        let even = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Even G2 glasses'")).firstMatch
+        awaitScreen(even, named: "The Even G2 glasses choice")
+        let pair = app.buttons["Pair glasses"]
+        tap(even, until: pair, named: "The Even G2 section")
+        XCTAssertTrue(even.isSelected, "The chosen family is not said to be selected")
+        audit(app, screen: "Glasses settings — which glasses, Even G2 chosen",
+              deferring: formDeferrals + [.contentUnderTheTabBar(of: app)])
+
+        scrollClearOfTheBottomStrip(pair, in: app)
+        tap(pair, until: app.navigationBars["Pair glasses"], named: "The pairing screen")
+        awaitScreen(app.buttons["Continue"], named: "The pairing screen's Continue")
+        audit(app, screen: "Even G2 — Pair glasses, before you start",
+              deferring: formDeferrals + [.contentUnderTheTabBar(of: app)])
+        app.navigationBars["Pair glasses"].buttons.firstMatch.tap()
+
+        let check = app.buttons["Glasses check"]
+        awaitScreen(check, named: "The Glasses check row")
+        scrollClearOfTheBottomStrip(check, in: app)
+        tap(check, until: app.navigationBars["Glasses check"], named: "The Glasses check screen")
+        audit(app, screen: "Even G2 — Glasses check",
+              deferring: formDeferrals + [.contentUnderTheTabBar(of: app)])
+        app.navigationBars["Glasses check"].buttons.firstMatch.tap()
+
+        let whatToTry = app.buttons["What to try"]
+        awaitScreen(whatToTry, named: "The What to try row")
+        scrollClearOfTheBottomStrip(whatToTry, in: app)
+        tap(whatToTry, until: app.navigationBars["What to try"], named: "The What to try screen")
+        audit(app, screen: "Even G2 — What to try",
               deferring: formDeferrals + [.contentUnderTheTabBar(of: app)])
     }
 

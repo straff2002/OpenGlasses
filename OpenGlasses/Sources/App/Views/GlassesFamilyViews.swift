@@ -58,7 +58,7 @@ struct GlassesFamilyChoiceSection: View {
         } header: {
             Text("Which glasses")
         } footer: {
-            if waitsForRelaunch, chosen == .voiceOnly {
+            if waitsForRelaunch, !chosen.descriptor.takesPhotos {
                 Text("The app switches to this iPhone's camera the next time you open Avenkin. Close it fully in the app switcher, then open it again.")
             } else if waitsForRelaunch {
                 Text("The app's camera switches to these glasses the next time you open Avenkin. Close it fully in the app switcher, then open it again.")
@@ -534,8 +534,8 @@ struct HeyCyanTryListView: View {
 
 /// Onboarding's "Which glasses do you have?" (Plan OC P1), shown once the wearer taps Add smart
 /// glasses. Meta keeps the existing camera and Meta AI rows (drawn by the onboarding page); HeyCyan
-/// offers the pairing flow; Rokid explains companion authorisation; voice-only glasses are paired in iOS,
-/// so it says where; "not sure yet" records nothing.
+/// and Even G2 offer their pairing flows; Rokid explains companion authorisation; voice-only
+/// glasses are paired in iOS, so it says where; "not sure yet" records nothing.
 struct OnboardingGlassesFamilyRows: View {
     enum Answer: Hashable {
         case family(GlassesFamily)
@@ -546,6 +546,7 @@ struct OnboardingGlassesFamilyRows: View {
     /// Stores the answer and hands the camera over (`AppState.chooseGlassesFamily`).
     let choose: (GlassesFamily) -> Void
     @State private var showsPairing = false
+    @State private var showsEvenPairing = false
 
     var body: some View {
         Picker("Which glasses do you have?", selection: $answer) {
@@ -581,6 +582,27 @@ struct OnboardingGlassesFamilyRows: View {
         }
         if case .family(.rokid)? = answer {
             RokidConnectionRows(forCamera: true)
+        }
+        if case .family(.even)? = answer {
+            Text(GlassesFamily.even.descriptor.abilityLines.joined(separator: " "))
+                .font(.footnote)
+                .foregroundStyle(.secondary)
+                .fixedSize(horizontal: false, vertical: true)
+            Button {
+                showsEvenPairing = true
+            } label: {
+                Label("Pair your glasses", systemImage: "antenna.radiowaves.left.and.right")
+            }
+            .sheet(isPresented: $showsEvenPairing) {
+                NavigationStack {
+                    EvenPairingView()
+                        .toolbar {
+                            ToolbarItem(placement: .confirmationAction) {
+                                Button("Done") { showsEvenPairing = false }
+                            }
+                        }
+                }
+            }
         }
         if case .family(.voiceOnly)? = answer {
             Text(GlassesFamily.voiceOnly.descriptor.abilityLines.joined(separator: " "))

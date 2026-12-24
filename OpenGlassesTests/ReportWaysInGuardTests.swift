@@ -160,6 +160,8 @@ final class ReportWaysInGuardTests: XCTestCase {
          text: "appState.openReport(.pastJob(sessionId: sessionId))", count: 1),
         (name: "What to try, for HeyCyan glasses", file: "App/Views/GlassesFamilyViews.swift",
          text: "appState.openReport(.settings)", count: 1),
+        (name: "What to try, for Even G2 glasses", file: "App/Views/EvenGlassesViews.swift",
+         text: "appState.openReport(.settings)", count: 1),
         (name: "every other screen", file: "App/Views/MainView.swift",
          text: ".sheet(item: $appState.reportRequest) { request in\n            ReportScreen(request: request, appState: appState)",
          count: 1),
@@ -169,7 +171,8 @@ final class ReportWaysInGuardTests: XCTestCase {
     private static let openers: [(text: String, places: [String])] = [
         (" ReportScreen(", ["App/Views/MainView.swift: 1", "App/Views/SupportReportViews.swift: 1",
                             "Utils/UITestReportScreen.swift: 1"]),
-        ("appState.openReport(", ["App/Views/DiagnosticsSupportView.swift: 2", "App/Views/GlassesFamilyViews.swift: 1",
+        ("appState.openReport(", ["App/Views/DiagnosticsSupportView.swift: 2", "App/Views/EvenGlassesViews.swift: 1",
+                                  "App/Views/GlassesFamilyViews.swift: 1",
                                   "App/Views/Job/JobTab.swift: 3",
                                   "App/Views/Job/PastJobView.swift: 1", "App/Views/MainView.swift: 1"]),
         ("openPilotReport(", ["\(reporting): 1", "App/Views/MainView.swift: 1"]),

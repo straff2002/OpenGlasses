@@ -20,6 +20,8 @@ enum GlassesBackendFactory {
             return HeyCyanCameraBackend(session: .shared)
         case .voiceOnly:
             return VoiceOnlyCameraBackend()
+        case .evenG2:
+            return VoiceOnlyCameraBackend(noCamera: VoiceOnlyCameraBackend.displayOnly)
         }
         #endif
     }

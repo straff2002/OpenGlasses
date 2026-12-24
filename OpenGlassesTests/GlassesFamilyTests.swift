@@ -66,7 +66,46 @@ final class GlassesFamilyTests: XCTestCase {
         XCTAssertFalse(voiceOnly.testedByUs)
     }
 
+    /// Plan OP: a display and nothing else, connected by this app when the wearer asks.
+    func testEvenIsADisplayWithNoCamera() {
+        let even = GlassesFamily.even.descriptor
+        XCTAssertEqual(even.capabilities, .unavailable)
+        XCTAssertFalse(even.takesPhotos)
+        XCTAssertFalse(even.streamsLiveVideo)
+        XCTAssertEqual(even.lens, .allModels)
+        XCTAssertEqual(even.connection, .bluetoothFromThisApp)
+        XCTAssertEqual(even.setupSteps, [.closeTheirOwnApp, .scanAndConnect, .testLensCard])
+        XCTAssertFalse(even.usesMetaSDK)
+        XCTAssertFalse(even.reconnectsByItself)
+        XCTAssertFalse(even.testedByUs)
+        XCTAssertEqual(GlassesFamily.even.cameraBackend, .evenG2)
+    }
+
     #if !AVENKIN_PHONE_ONLY
+    func testTheEvenWordsSayWhatTheGlassesHave() {
+        XCTAssertEqual(GlassesFamily.even.displayName, "Even G2 glasses")
+        let lines = GlassesFamily.even.descriptor.abilityLines
+        XCTAssertTrue(lines.contains("An in-lens display."))
+        XCTAssertTrue(lines.contains { $0.contains("this iPhone's camera") && $0.contains("phone or earbuds") })
+        XCTAssertTrue(lines.contains { $0.contains("only while the app is open") })
+        XCTAssertFalse(lines.contains { $0.contains("Photos only") || $0.contains("Live video") })
+    }
+
+    /// No camera to build, and the refusal says so of these glasses, not of voice-only ones.
+    @MainActor
+    func testTheEvenCameraIsNone() async {
+        let camera = VoiceOnlyCameraBackend(noCamera: VoiceOnlyCameraBackend.displayOnly)
+        XCTAssertFalse(camera.isReady(configuringIfNeeded: true))
+        XCTAssertEqual(camera.capabilities, GlassesFamily.even.descriptor.capabilities)
+        do {
+            _ = try await camera.capturePhoto()
+            XCTFail("There is no camera")
+        } catch {
+            XCTAssertEqual(error.localizedDescription, VoiceOnlyCameraBackend.displayOnly.localizedDescription)
+            XCTAssertNotEqual(error.localizedDescription, VoiceOnlyCameraBackend.noCamera.localizedDescription)
+        }
+    }
+
     /// The choice is for any pair, so its words name no maker.
     func testTheVoiceOnlyWordsNameNoMaker() {
         let family = GlassesFamily.voiceOnly
@@ -162,6 +201,8 @@ final class GlassesFamilyTests: XCTestCase {
             (.heyCyan, false, false),
             (.rokid, true, false),
             (.rokid, false, false),
+            (.even, true, false),
+            (.even, false, false),
             (.voiceOnly, true, false),
             (.voiceOnly, false, false),
         ]
@@ -377,6 +418,65 @@ final class GlassesFamilyStatusTests: XCTestCase {
                                                              glassesSupported: true, heyCyan: reading(.ready, .open),
                                                              audioGlasses: .none, metaRegisteredBefore: true),
                          "The Rokid card must ignore the Meta link")
+        }
+    }
+
+    // MARK: - Even G2
+
+    private func even(_ phase: EvenLinkPhase) -> EvenLinkReading {
+        EvenLinkReading(hasChosenGlasses: true, phase: phase)
+    }
+
+    func testTheEvenRowInEveryState() {
+        let none = GlassesFamilyStatus.evenRow(.nothingChosen)
+        XCTAssertEqual(none.status, "Not set up")
+        XCTAssertEqual(none.action, .pair)
+        let table: [(EvenLinkPhase, String, GlassesFamilyStatus.Row.Action?)] = [
+            (.idle, "Not connected", .connect),
+            (.disconnected, "Not connected", .connect),
+            (.connecting, "Connecting…", nil),
+            (.preparing, "Connected", .disconnect),
+            (.ready, "Connected", .disconnect),
+            (.oneSideConnected(missing: .left), "One side connected", .connect),
+        ]
+        for (phase, status, action) in table {
+            let row = GlassesFamilyStatus.evenRow(even(phase))
+            XCTAssertEqual(row.status, status, phase.name)
+            XCTAssertEqual(row.action, action, phase.name)
+            XCTAssertEqual(GlassesFamilyStatus.rowStatus(family: .even, metaPhase: .connected, metaPaused: false,
+                                                         heyCyan: .nothingChosen, audioGlasses: .none,
+                                                         even: even(phase)), status)
+        }
+    }
+
+    func testOneSideConnectedNamesTheMissingTemple() throws {
+        let left = try XCTUnwrap(GlassesFamilyStatus.evenRow(even(.oneSideConnected(missing: .left))).detail)
+        let right = try XCTUnwrap(GlassesFamilyStatus.evenRow(even(.oneSideConnected(missing: .right))).detail)
+        XCTAssertTrue(left.contains("left temple") && left.contains("both temples close"))
+        XCTAssertTrue(right.contains("right temple") && right.contains("both temples close"))
+        let away = try XCTUnwrap(GlassesFamilyStatus.evenRow(even(.disconnected)).detail)
+        XCTAssertTrue(away.contains("when you press Connect") && away.contains("close the Even app fully"))
+    }
+
+    func testTheCardForEvenGlassesReadsOnlyTheirOwnLink() {
+        let table: [(EvenLinkPhase, String, SessionCardGlassesPill.Action)] = [
+            (.disconnected, "Glasses away", .connect),
+            (.connecting, "Connecting…", .none),
+            (.ready, "Glasses attached", .disconnect),
+            (.oneSideConnected(missing: .right), "One side connected", .connect),
+        ]
+        for link in [GlassesConnectionPhase.noGlassesAdded, .connected] {
+            func pill(_ reading: EvenLinkReading, supported: Bool = true) -> SessionCardGlassesPill.Presentation? {
+                SessionCardGlassesPill.presentation(family: .even, link: link, stoodDown: false,
+                                                    glassesSupported: supported, heyCyan: .nothingChosen,
+                                                    audioGlasses: .none, metaRegisteredBefore: true, even: reading)
+            }
+            for (phase, word, action) in table {
+                XCTAssertEqual(pill(even(phase))?.word, word)
+                XCTAssertEqual(pill(even(phase))?.action, action)
+            }
+            XCTAssertNil(pill(.nothingChosen), "no pair chosen: the card says nothing about glasses")
+            XCTAssertNil(pill(even(.ready), supported: false))
         }
     }
 

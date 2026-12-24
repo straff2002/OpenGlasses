@@ -89,6 +89,10 @@ extension AppState {
             glasses.heyCyan = HeyCyanGlassesSession.shared.reportRecord(
                 cameraIsTheseGlasses: GlassesFamily.cameraBuiltFor == .heyCyan)
         }
+        // Even G2 glasses can be the chosen ones, or only the display beside another pair.
+        if GlassesFamily.chosen == .even || Config.glassesDisplayChoice == .evenG2 {
+            glasses.even = EvenSession.shared.reportRecord
+        }
         glasses.audioGlasses = AudioGlassesReportRecord(
             ports: BluetoothAudioPortMonitor.shared.ports, chosenName: Config.chosenGlassesPortName,
             familyChosen: GlassesFamily.chosen == .voiceOnly, metaLinkConnected: isConnected)

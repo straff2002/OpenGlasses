@@ -62,13 +62,16 @@ final class GlassesDisplayInteractiveTests: XCTestCase {
         let previousPolicy = GlassesSupportPolicy.overrideForTesting
         let previousBackend = Config.displayBackend
         let previousLeft = Config.evenLeftPeripheralID
+        let previousRight = Config.evenRightPeripheralID
         defer {
             GlassesSupportPolicy.overrideForTesting = previousPolicy
             Config.displayBackend = previousBackend
             Config.evenLeftPeripheralID = previousLeft
+            Config.evenRightPeripheralID = previousRight
         }
         Config.displayBackend = .evenG2
         Config.evenLeftPeripheralID = UUID().uuidString
+        Config.evenRightPeripheralID = UUID().uuidString
         svc.testCapabilityOverride = nil
 
         GlassesSupportPolicy.overrideForTesting = .supported

@@ -192,7 +192,7 @@ The app targets **iOS 26+**; source builds require **Xcode 26+**. See [Building 
 | HeyCyan glasses | Photos, and voice once they are paired as a Bluetooth headset in the iPhone's settings. A photo takes a few seconds and is small. No live video and no in-lens display. Connected from this app over Bluetooth when you press Connect, and only while the app is open |
 | Rokid Glasses (RV101) | Text on the in-lens display and photos, connected through the Hi Rokid app. Voice uses Bluetooth. No live video |
 | Other Bluetooth glasses | Voice only. You talk and listen through the glasses, and photos and video use the iPhone's camera. Paired in the iPhone's Bluetooth settings, like a headset |
-| EVEN Realities G2 | Experimental alternate display backend; hardware protocol validation is incomplete |
+| Even G2 glasses | Text on the in-lens display, as one page of text. No camera and no speaker: you talk and listen through the phone or earbuds, and photos and video use the iPhone's camera. Connected from this app over Bluetooth, and only while the app is open. Can also be the display beside another family's camera |
 | Apple Watch | Companion controls and status, including photo and video controls, map cards, and Today (Now Playing, the next of today's calendar items, today's weather) |
 | CarPlay | Voice-assistant interface on the vehicle display |
 
@@ -200,9 +200,9 @@ The app targets **iOS 26+**; source builds require **Xcode 26+**. See [Building 
 
 **Meta camera and display:** the camera and the in-lens display share one session with the glasses, so one does not shut the other out. Taking a photo can stop the display for a moment, and the app draws it again.
 
-**HeyCyan, Rokid and other Bluetooth glasses:** these need no Meta account and no Meta AI app. HeyCyan glasses talk to one app at a time, so close the HeyCyan app fully before connecting, and a photo waits while the glasses' microphone is in use. Rokid Glasses need the Hi Rokid app installed and signed in on the same iPhone. None of the three has been run on hardware of our own yet. If you own a pair, the [HeyCyan checklist](heycyan-hardware-validation.md) and the [Rokid checklist](rokid-hardware-validation.md) say what to try and what to send back.
+**HeyCyan, Rokid, Even G2 and other Bluetooth glasses:** these need no Meta account and no Meta AI app. HeyCyan glasses talk to one app at a time, so close the HeyCyan app fully before connecting, and a photo waits while the glasses' microphone is in use. Rokid Glasses need the Hi Rokid app installed and signed in on the same iPhone. Even G2 glasses talk to one app at a time too, so close the Even app fully before pairing, and both temples must be near and awake. None of these has been run on hardware of our own yet. If you own a pair, the [HeyCyan checklist](heycyan-hardware-validation.md), the [Rokid checklist](rokid-hardware-validation.md) and the [Even G2 checklist](even-g2-hardware-validation.md) say what to try and what to send back.
 
-**EVEN G2 status:** rendering and transport code exist, but the render service identifier is a placeholder awaiting validation and temple-gesture decoding is not implemented. Treat it as development support. It is a display backend, not a camera or audio replacement.
+**Even G2:** the app signs in to both temples and draws text on the right one's page, written from the vendor's published protocol material ([what the app sends](even-g2-protocol.md)). Temple taps are read during pairing only; they do not yet move through a menu. The glasses' own microphones are not used.
 
 Camera availability depends on SDK and glasses firmware compatibility, registration, permissions, and session state. The [troubleshooting guide](BUILDING.md#troubleshooting) covers common connection and camera failures.
 

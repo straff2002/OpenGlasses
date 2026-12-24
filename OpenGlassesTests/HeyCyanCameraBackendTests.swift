@@ -131,7 +131,7 @@ final class HeyCyanCameraBackendTests: XCTestCase {
         XCTAssertEqual(UserDefaults.standard.string(forKey: key), "heyCyan")
         UserDefaults.standard.set("something else", forKey: key)
         XCTAssertEqual(Config.cameraBackend, .metaRayBan)
-        XCTAssertEqual(CameraBackendChoice.allCases, [.metaRayBan, .heyCyan, .rokidRV101, .voiceOnly])
+        XCTAssertEqual(CameraBackendChoice.allCases, [.metaRayBan, .heyCyan, .rokidRV101, .evenG2, .voiceOnly])
     }
 }
 

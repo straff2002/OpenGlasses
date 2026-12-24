@@ -1,6 +1,6 @@
 # Plan DS — Even G2 Link Hardening and Display Fidelity
 
-**Status:** 📝 Drafted (2026-08-27) · amended 2026-10-10 (P0) and 2026-12-13 (width-table source, input debounce, page heartbeat) · **2026-12-24:** P0–P3 are folded into [Plan OP](OP-even-g2-glasses-family.md)'s session machine (both temples ready, per-temple keepalive, per-side reassembly, acknowledgements off the main actor); decision 2, switching off the glasses' own wake word, is reopened there as its decision 3; P4 (measured text fit) is Plan OP's P4
+**Status:** 📝 Drafted (2026-08-27) · amended 2026-10-10 (P0) and 2026-12-13 (width-table source, input debounce, page heartbeat) · **2026-12-24:** P0–P3 are folded into [Plan OP](OP-even-g2-glasses-family.md)'s session machine (both temples ready, per-temple keepalive, per-side reassembly, acknowledgements off the main actor); decision 2, switching off the glasses' own wake word, is reopened there as its decision 3; P4 (measured text fit) is Plan OP's P4 **Built there 2026-12-24:** side-keyed reassembly and the page heartbeat. Not built: acknowledgements resolved off the main queue, a background keepalive; the wake word is left alone.
 **Origin:** 2026-08-27 ecosystem review — protocol behaviors verified absent from our G2 backend,
 each one a class of field failure that bench testing (foregrounded, both lenses healthy) never shows.
 **Priority:** P1 (heartbeat) prevents silent background link death; P2 (wake word) prevents a

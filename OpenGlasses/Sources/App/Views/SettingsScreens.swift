@@ -1088,8 +1088,10 @@ struct GlassesPrivacySettingsScreen: View {
     private var glassesStatus: String {
         #if AVENKIN_PHONE_ONLY
         let heyCyan = HeyCyanLinkReading.nothingChosen
+        let even = EvenLinkReading.nothingChosen
         #else
         let heyCyan = HeyCyanGlassesSession.shared.linkReading
+        let even = EvenSession.shared.reading
         #endif
         return GlassesFamilyStatus.rowStatus(family: GlassesFamily.chosen, metaPhase: appState.glassesPhase,
                                              metaPaused: appState.glassesPaused, heyCyan: heyCyan,
@@ -1097,6 +1099,7 @@ struct GlassesPrivacySettingsScreen: View {
                                                 ports: bluetoothAudio.ports,
                                                 chosenName: Config.chosenGlassesPortName,
                                                 metaLinkConnected: appState.glassesPhase.isConnected),
+                                             even: even,
                                              rokidStatus: rokid.status.label)
     }
 

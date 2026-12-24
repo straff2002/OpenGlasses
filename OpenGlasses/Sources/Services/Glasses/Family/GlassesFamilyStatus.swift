@@ -16,12 +16,22 @@ struct HeyCyanLinkReading: Equatable, Sendable {
                                                   microphoneOpen: false, batteryLevel: nil)
 }
 
+/// What the Even G2 session says about its link, read off it in one go (Plan OP). Like the HeyCyan
+/// reading, nothing here is Meta's.
+struct EvenLinkReading: Equatable, Sendable {
+    /// A pair has been chosen on this phone.
+    var hasChosenGlasses: Bool
+    var phase: EvenLinkPhase
+
+    static let nothingChosen = EvenLinkReading(hasChosenGlasses: false, phase: .idle)
+}
+
 /// The glasses' status as the main screen and the glasses settings say it, for whichever family is
 /// chosen (Plan OC P0). Pure: given the family, Meta's phase and the HeyCyan reading, it gives the
 /// words, the tone and what a press does.
 ///
 /// For Meta it changes nothing: the card keeps `SessionCardGlassesPill` and the settings keep
-/// `GlassesConnectRow`, both read from Meta's own link. Only the HeyCyan family is worded here.
+/// `GlassesConnectRow`, both read from Meta's own link. Only the other families are worded here.
 enum GlassesFamilyStatus {
 
     enum Tone: Equatable, Sendable {
@@ -147,6 +157,7 @@ enum GlassesFamilyStatus {
     /// The short status the Devices & Privacy row shows beside "Glasses".
     static func rowStatus(family: GlassesFamily, metaPhase: GlassesConnectionPhase, metaPaused: Bool,
                           heyCyan: HeyCyanLinkReading, audioGlasses: AudioGlassesPresence,
+                          even: EvenLinkReading = .nothingChosen,
                           rokidStatus: String = String(localized: "Can't connect")) -> String {
         switch family {
         case .meta:
@@ -161,10 +172,61 @@ enum GlassesFamilyStatus {
             return heyCyanRow(heyCyan).status
         case .rokid:
             return rokidStatus
+        case .even:
+            return evenRow(even).status
         case .voiceOnly:
             return voiceOnlyRow(audioGlasses).status
         }
     }
+
+    // MARK: Even G2
+
+    /// The pill for Even G2 glasses, or nil while no pair has been chosen.
+    static func evenPill(_ reading: EvenLinkReading, glassesSupported: Bool) -> Pill? {
+        guard glassesSupported, reading.hasChosenGlasses else { return nil }
+        switch reading.phase {
+        case .preparing, .ready:
+            return Pill(word: String(localized: "Glasses attached"), tone: .ok, showsLiveDot: true,
+                        action: .disconnect,
+                        accessibilityHint: String(localized: "Double-tap to disconnect the glasses."), hint: nil)
+        case .connecting:
+            return Pill(word: String(localized: "Connecting…"), tone: .warn, showsLiveDot: false, action: .none,
+                        accessibilityHint: String(localized: "Glasses are linking up."), hint: nil)
+        case .oneSideConnected:
+            return Pill(word: String(localized: "One side connected"), tone: .warn, showsLiveDot: false,
+                        action: .connect,
+                        accessibilityHint: String(localized: "Double-tap to connect the other side."), hint: nil)
+        case .idle, .disconnected:
+            return Pill(word: String(localized: "Glasses away"), tone: .quiet, showsLiveDot: false,
+                        action: .connect,
+                        accessibilityHint: String(localized: "Double-tap to connect the glasses."), hint: nil)
+        }
+    }
+
+    /// The glasses settings' top row for Even G2 glasses. Connected means both temples.
+    static func evenRow(_ reading: EvenLinkReading) -> Row {
+        guard reading.hasChosenGlasses else {
+            return Row(status: String(localized: "Not set up"),
+                       detail: String(localized: "Pair your glasses from this app. It takes a minute, and ends with a test card on the lens."),
+                       action: .pair, tone: .quiet)
+        }
+        switch reading.phase {
+        case .preparing, .ready:
+            return Row(status: String(localized: "Connected"), detail: nil, action: .disconnect, tone: .ok)
+        case .connecting:
+            return Row(status: String(localized: "Connecting…"), detail: nil, action: nil, tone: .warn)
+        case .oneSideConnected(let missing):
+            let detail = missing == .left
+                ? String(localized: "The left temple is missing, so nothing is shown on the lens. Bring both temples close to the phone, then press Connect.")
+                : String(localized: "The right temple is missing, so nothing is shown on the lens. Bring both temples close to the phone, then press Connect.")
+            return Row(status: String(localized: "One side connected"), detail: detail, action: .connect, tone: .warn)
+        case .idle, .disconnected:
+            return Row(status: String(localized: "Not connected"), detail: evenNotConnectedDetail,
+                       action: .connect, tone: .quiet)
+        }
+    }
+
+    static let evenNotConnectedDetail = String(localized: "These glasses connect when you press Connect, or once by themselves when the app first has something to show. Keep the app open. If they don't, close the Even app fully: the glasses talk to one app at a time.")
 
     // MARK: Voice only
 

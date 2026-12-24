@@ -1,6 +1,11 @@
 # Plan OP — Even G2 Glasses (a glasses choice for consumer pairs, connected from this app)
 
-**Status:** 📝 Drafted 2026-12-24. Nothing built. Seven decisions owed, the first before any code.
+**Status:** 🚧 P0 and P1 built 2026-12-24, in one PR: Even G2 is a choice under "Which glasses", with
+pairing, Glasses check, What to try, the session card's pill and the report section. Checked against the
+vendor's example frames in unit tests only. **Not run on glasses by us**, and no Release build was made
+before the PR. Decision 1 is answered (no account); decisions 2–7 were built as recommended and can
+still be reversed. P2–P4 not started. Owed: a first pass on a real pair
+([checklist](../even-g2-hardware-validation.md)), the catalog sync for the new strings.
 **Owner decision, 2026-12-24:** consumer pairs only. The vendor's enterprise programme (a signed
 licence for each serial number) is not pursued.
 **Track:** Glasses. TestFlight builds only; the phone-only store build has none of it.
@@ -98,6 +103,10 @@ advice.
 
 ## Decisions owed
 
+**Where they stand (2026-12-24).** Decision 1 is answered by the owner: no one at Avenkin has such an
+account, and none is opened. The owner then said to merge this plan and build; decisions 2–7 were not
+answered one by one, so P0 and P1 take the recommended answer to each.
+
 1. **Has anyone at Avenkin accepted the vendor's developer platform terms** (an Even Hub developer
    account)? If so, section 5.1 applies to us and this plan stops for advice. If not, none is opened.
    *Must be answered before P0.*
@@ -171,11 +180,11 @@ and `docs/even-g2-hardware-validation.md` (the tester's checklist, in the shape 
 
 ## Phases
 
-**P0 — the core (headless).** The codecs against the vendor's frames, the session machine, discovery,
+**P0 — the core (headless).** ✅ Built 2026-12-24. The codecs against the vendor's frames, the session machine, discovery,
 the family and its descriptor, the pairing flow, the status, the report and the try list. The guard
 test for rule 5.
 
-**P1 — the edge and the screens.** The transport, the session, the pairing screen, the glasses
+**P1 — the edge and the screens.** ✅ Built 2026-12-24, not run on glasses. The transport, the session, the pairing screen, the glasses
 section, the pill, the display backend moved onto the session, the two documents, the screens added to
 the nightly accessibility audit. P0 and P1 are one PR, and together they are the stage this plan is
 for.
@@ -188,6 +197,35 @@ privacy copy and the manifest in the same PR.
 
 **P4 — fidelity.** Measured text fit (Plan DS P4), image containers for cards, and a look at keeping
 the link in the background.
+
+## As built (P0 and P1, 2026-12-24)
+
+What differs from the design above, and what the code assumes without a source:
+
+- **Bluetooth callbacks are handled on the main queue**, in order, as the HeyCyan transport does. The
+  design asked for acknowledgements to be resolved on the Bluetooth queue (Plan DS P3); that is not
+  built. If a busy main thread makes commands time out on hardware, this is the first thing to change.
+- **The role, the clock and every display command go to the right temple only**, as the vendor's
+  source sends them. Sign-in goes to both. Whether the glasses then draw in both lenses is *assumed*;
+  the checklist's step 3 tests it.
+- **A page is kept up by a heartbeat every 5 s** (published). That the glasses close a page left
+  without one is *assumed*, as is how long they wait.
+- **The role command has no published example frame.** It is built from rule 4's fact alone and no
+  test can check it against the vendor's material.
+- **The display connects the remembered pair by itself once per app run**, with the app open, when
+  Even is the display in use. After a disconnect, a failure or a drop, only a press connects. Nothing
+  retries.
+- **A timed-out clock command ends the attempt**; a refused one carries on. If consumer pairs never
+  answer it, nothing will draw, and the report will say `timeSyncTimedOut`.
+- **Subscribing for the first time waits 30 s** (our number, for iOS's pairing question); connecting
+  waits 15 s and every command 3 s (the vendor's).
+- **A pair tagged by hand in the old display screen** still counts as remembered, but its left and
+  right may be swapped. Pairing again fixes it.
+- **Forget glasses asks for no confirmation.**
+- **Two lens settings screens now open on the display in use** rather than on Meta's, which also
+  changes them for a Rokid wearer who never chose a display by hand.
+- The protocol document labels each fact *published by the vendor*, *taken from elsewhere*, *our
+  choice* or *assumed*.
 
 ## What a tester's first pass must show
 

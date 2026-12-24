@@ -46,6 +46,19 @@ final class GlassesDisplayChoiceTests: XCTestCase {
         XCTAssertFalse(Config.glassesDisplayEnabled)
     }
 
+    /// Even G2 glasses are nothing but a display, so choosing them chooses it (Plan OP).
+    func testEvenDefaultRespectsExplicitDisplayAndDecline() {
+        Config.cameraBackend = .evenG2
+        XCTAssertEqual(Config.displayBackend, .evenG2)
+        XCTAssertEqual(Config.glassesDisplayChoice, .evenG2)
+        XCTAssertFalse(Config.glassesDisplayEnabled, "the display switch stays the wearer's")
+        Config.chooseGlassesDisplay(.metaRayBan)
+        XCTAssertEqual(Config.displayBackend, .metaRayBan)
+        XCTAssertEqual(Config.glassesDisplayChoice, .metaRayBan)
+        Config.chooseGlassesDisplay(.none)
+        XCTAssertEqual(Config.glassesDisplayChoice, .none)
+    }
+
     func testAChoiceIsKept() {
         Config.chooseGlassesDisplay(.metaRayBan)
         XCTAssertEqual(Config.glassesDisplayChoice, .metaRayBan)

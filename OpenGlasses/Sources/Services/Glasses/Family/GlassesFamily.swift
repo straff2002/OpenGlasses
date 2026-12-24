@@ -5,7 +5,8 @@ import Foundation
 /// A family is a way of connecting and a set of abilities, not a model: "Meta" is every pair that
 /// reaches the app through Meta AI and its SDK; "HeyCyan" is every pair that speaks the HeyCyan
 /// Bluetooth protocol and is connected by this app itself; "Rokid" is the Rokid Glasses (RV101),
-/// which uses the optional Hi Rokid integration; "voice only" is every pair that is a Bluetooth headset to this iPhone and nothing
+/// which uses the optional Hi Rokid integration; "Even" is the Even G2, a display with no camera and
+/// no speaker, connected by this app itself; "voice only" is every pair that is a Bluetooth headset to this iPhone and nothing
 /// more to us, which is what Google's eyewear and Ray-Ban Meta Audio are today (Plan MF P0). Another
 /// family (Google's once it has an iPhone SDK) is one more case and one more descriptor here; the
 /// screens read the descriptor, not the case.
@@ -26,6 +27,7 @@ enum GlassesFamily: String, CaseIterable, Sendable, Identifiable {
     case meta
     case heyCyan
     case rokid
+    case even
     case voiceOnly
 
     var id: String { rawValue }
@@ -35,6 +37,7 @@ enum GlassesFamily: String, CaseIterable, Sendable, Identifiable {
         case .metaRayBan: self = .meta
         case .heyCyan: self = .heyCyan
         case .rokidRV101: self = .rokid
+        case .evenG2: self = .even
         case .voiceOnly: self = .voiceOnly
         }
     }
@@ -45,6 +48,7 @@ enum GlassesFamily: String, CaseIterable, Sendable, Identifiable {
         case .meta: return .metaRayBan
         case .heyCyan: return .heyCyan
         case .rokid: return .rokidRV101
+        case .even: return .evenG2
         case .voiceOnly: return .voiceOnly
         }
     }
@@ -93,6 +97,8 @@ struct GlassesFamilyDescriptor: Equatable, Sendable {
         case scanAndConnect
         /// Take one test photo, to show the camera works.
         case testPhoto
+        /// Show one test card on the lens, to show the display works.
+        case testLensCard
     }
 
     let family: GlassesFamily
@@ -132,6 +138,11 @@ struct GlassesFamilyDescriptor: Equatable, Sendable {
                 capabilities: CameraCapabilities(liveFrames: false, stillCapture: true, stillLatency: .seconds,
                                                  concurrentWithMic: true, hardwareEvents: false),
                 connection: RokidSession.included ? .throughHiRokid : .notAvailableYet, lens: .allModels, setupSteps: [],
+                usesMetaSDK: false, reconnectsByItself: false, testedByUs: false)
+        case .even:
+            return GlassesFamilyDescriptor(
+                family: .even, capabilities: .unavailable, connection: .bluetoothFromThisApp, lens: .allModels,
+                setupSteps: [.closeTheirOwnApp, .scanAndConnect, .testLensCard],
                 usesMetaSDK: false, reconnectsByItself: false, testedByUs: false)
         case .voiceOnly:
             return GlassesFamilyDescriptor(
@@ -228,6 +239,7 @@ extension GlassesFamily {
         case .meta: return String(localized: "Meta glasses")
         case .heyCyan: return String(localized: "HeyCyan glasses")
         case .rokid: return String(localized: "Rokid glasses")
+        case .even: return String(localized: "Even G2 glasses")
         case .voiceOnly: return String(localized: "Other Bluetooth glasses")
         }
     }
@@ -242,6 +254,8 @@ extension GlassesFamily {
         case .rokid:
             if RokidSession.included { return String(localized: "Authorise through Hi Rokid.") }
             return String(localized: "Rokid Glasses, with the in-lens display. They can't be connected from this app.")
+        case .even:
+            return String(localized: "Display glasses with no camera, connected from this app.")
         case .voiceOnly:
             return String(localized: "Voice only, for glasses that connect to this iPhone like a headset.")
         }
@@ -261,6 +275,9 @@ extension GlassesFamilyDescriptor {
         }
         if connection == .iPhoneBluetooth {
             lines.append(String(localized: "You talk and listen through the glasses. Photos and video use this iPhone's camera."))
+        }
+        if connection == .bluetoothFromThisApp && !takesPhotos {
+            lines.append(String(localized: "No camera and no speaker. Photos and video use this iPhone's camera, and you talk and listen through the phone or earbuds."))
         }
         if streamsLiveVideo {
             lines.append(String(localized: "Live video and photos."))

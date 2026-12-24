@@ -113,6 +113,9 @@ final class GlassesDisplayService: ObservableObject {
         if let rokid = backend as? RokidDisplayBackend {
             rokid.onReady = { [weak self] in self?.lensInterrupted() }
         }
+        if let even = backend as? EvenDisplayBackend {
+            even.onReady = { [weak self] in self?.lensInterrupted() }
+        }
         #endif
     }
 

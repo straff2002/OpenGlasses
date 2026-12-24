@@ -1432,6 +1432,11 @@ class AppState: ObservableObject, AppStateProtocol {
                 errorMessage = GlassesFamilyDescriptor.notAvailableYetLine
             }
             return
+        case .even:
+            if !EvenSession.shared.connectRemembered() {
+                errorMessage = String(localized: "Pair your glasses first, in Settings › Devices & Privacy › Glasses.")
+            }
+            return
         case .heyCyan:
             if !HeyCyanGlassesSession.shared.connectRemembered() {
                 errorMessage = String(localized: "Pair your glasses first, in Settings › Devices & Privacy › Glasses.")
@@ -9571,9 +9576,13 @@ class AppState: ObservableObject, AppStateProtocol {
     /// follows at the next launch, and the screens say so (`cameraWaitsForRelaunch`).
     func chooseGlassesFamily(_ family: GlassesFamily) {
         let leavingRokid = GlassesFamily.chosen == .rokid && family != .rokid
+        let leavingEven = GlassesFamily.chosen == .even && family != .even
         GlassesFamily.choose(family)
         if leavingRokid && Config.glassesDisplayChoice != .rokidRV101 {
             RokidSession.shared.disconnect()
+        }
+        if leavingEven && Config.glassesDisplayChoice != .evenG2 {
+            EvenSession.shared.disconnect()
         }
         Task { @MainActor [weak self] in
             guard let self,

@@ -1,15 +1,12 @@
 #if !AVENKIN_PHONE_ONLY
 import SwiftUI
 
-/// Settings for the display backend (Plan AH): Ray-Ban Display (DAT, default) or EVEN
-/// Realities G2 over BLE. The backend choice governs the DISPLAY only — camera and audio
-/// keep running on their own services, so pairing Meta glasses for camera while an EVEN G2
-/// renders the HUD is a supported hybrid.
+/// Which glasses show the HUD (Plan AH). The choice governs the display only: camera and audio keep
+/// running on their own services, so Meta glasses for the camera and Even G2 glasses for the lens work
+/// together, with Meta still the chosen family.
 struct EvenDisplaySettingsView: View {
     @ObservedObject var appState: AppState
     @State private var choice = Config.glassesDisplayChoice
-    @StateObject private var scanner = EvenBLETransport()
-    @State private var scanning = false
 
     var body: some View {
         Form {
@@ -27,55 +24,27 @@ struct EvenDisplaySettingsView: View {
                         if GlassesFamily.chosen == .rokid { Task { try? await RokidSession.shared.clear() } }
                         else { RokidSession.shared.disconnect() }
                     }
+                    if oldValue == .evenG2 {
+                        if GlassesFamily.chosen == .even { Task { try? await EvenSession.shared.show(nil) } }
+                        else { EvenSession.shared.disconnect() }
+                    }
                     Config.chooseGlassesDisplay(newValue)
                     if newValue == .none { Task { await appState.glassesDisplay.shutdown() } }
                 }
             } footer: {
-                Text("Which glasses render the in-lens HUD. Camera and voice are unaffected — Ray-Ban camera plus EVEN G2 display works together. Takes effect on the next HUD update.")
+                Text("Which glasses show text in the lens. The camera and voice stay as they are, so Meta glasses can take the photos while Even G2 glasses show the text. The change applies from the next thing shown.")
             }
 
             if choice == .evenG2 {
                 Section {
-                    pairedRow(title: "Left lens", id: Config.evenLeftPeripheralID)
-                    pairedRow(title: "Right lens", id: Config.evenRightPeripheralID)
-                    if Config.evenPairingConfigured {
-                        Button("Forget Pairing", role: .destructive) {
-                            Config.evenLeftPeripheralID = nil
-                            Config.evenRightPeripheralID = nil
-                        }
+                    EvenConnectionRows()
+                    NavigationLink {
+                        EvenDiagnosticsView()
+                    } label: {
+                        Label("Glasses check", systemImage: "stethoscope")
                     }
                 } header: {
-                    Text("Paired Lenses")
-                } footer: {
-                    Text("EVEN G2 lenses are two separate Bluetooth devices — pair both. One lens alone works in a degraded single-lens mode.")
-                }
-
-                Section {
-                    Button(scanning ? "Stop Scanning" : "Scan for Lenses") {
-                        scanning.toggle()
-                        if scanning { scanner.startScan() } else { scanner.stopScan() }
-                    }
-                    ForEach(scanner.discovered, id: \.id) { device in
-                        HStack {
-                            Text(device.name)
-                            Spacer()
-                            Button("Left") { Config.evenLeftPeripheralID = device.id.uuidString }
-                                .buttonStyle(.bordered)
-                            Button("Right") { Config.evenRightPeripheralID = device.id.uuidString }
-                                .buttonStyle(.bordered)
-                        }
-                    }
-                    if scanning && scanner.discovered.isEmpty {
-                        HStack {
-                            ProgressView()
-                            Text("Looking for \u{201C}Even G2\u{201D} devices\u{2026}")
-                                .foregroundStyle(.secondary)
-                        }
-                    }
-                } header: {
-                    Text("Pairing")
-                } footer: {
-                    Text("The EVEN protocol support is early: it is based on a community reconstruction and hasn't been validated against hardware yet. The display path stays inert until lenses are paired here.")
+                    Text("Even G2 glasses")
                 }
             }
 
@@ -85,19 +54,6 @@ struct EvenDisplaySettingsView: View {
         }
         .navigationTitle("Display Backend")
         .ogFormStyle()
-        .onDisappear {
-            scanner.stopScan()
-        }
-    }
-
-    @ViewBuilder
-    private func pairedRow(title: LocalizedStringKey, id: String?) -> some View {
-        HStack {
-            Text(title)
-            Spacer()
-            Text(id == nil ? "Not paired" : "Paired")
-                .foregroundStyle(id == nil ? .secondary : .primary)
-        }
     }
 }
 
