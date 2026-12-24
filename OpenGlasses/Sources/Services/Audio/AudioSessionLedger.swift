@@ -12,6 +12,8 @@ enum AudioSessionOwner: String, Sendable, CaseIterable {
     case liveTranslation
     case geminiLive
     case openAIRealtime
+    /// GPT-Live: the lease and the route are the app's, the capture and playback WebRTC's.
+    case openAILive
     case expertCall
     case textToSpeech
     /// Temple-tap media trigger's silent Now Playing claim (Plan CH) — only ever a coexisting

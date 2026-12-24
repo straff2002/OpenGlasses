@@ -350,7 +350,7 @@ final class LiveInjectionToolsOffTests: XCTestCase {
     func testEveryAnnouncementPathPassesToolsOff() throws {
         let manager = try source("Services/Realtime/RealtimeSessionManager.swift")
         XCTAssertTrue(manager.contains("providerSession?.sendText(text, completeTurn: true, toolsAllowed: false)"))
-        XCTAssertTrue(manager.contains("providerSession.sendText(LiveIdlePolicy.warningInstruction, completeTurn: true,\n                                     toolsAllowed: false)"))
+        XCTAssertTrue(manager.contains("providerSession.sendText(LiveIdlePolicy.warningInstruction(saying: line), completeTurn: true,\n                                     toolsAllowed: false)"))
         let delivery = try source("Services/Live/LiveInjection.swift")
         XCTAssertTrue(delivery.contains("injector.injectAnnouncement("))
         XCTAssertFalse(delivery.contains("injectText(AsyncDeliveryPhrasing.resultInstruction"))

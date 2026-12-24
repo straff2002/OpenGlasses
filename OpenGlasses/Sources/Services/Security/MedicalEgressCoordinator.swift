@@ -94,7 +94,8 @@ final class MedicalEgressCoordinator {
 // participant, not the service.
 extension OpenAIRealtimeSessionManager: MedicalEgressTeardown {
     var openRoutes: [NetworkRoute] {
-        [sessionMode == .openaiCompatibleRealtime ? .openAICompatibleRealtimeSession : .openAIRealtimeSession]
+        if sessionModel?.profile == .openAILiveV1 { return [.openAILiveSession] }
+        return [sessionMode == .openaiCompatibleRealtime ? .openAICompatibleRealtimeSession : .openAIRealtimeSession]
     }
     func tearDownForMedicalEgress() { stopSession() }
 }

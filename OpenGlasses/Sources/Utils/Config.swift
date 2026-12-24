@@ -2578,7 +2578,12 @@ struct Config {
     }
 
     static var activeLiveAIMode: LiveAIMode {
-        LiveAIMode.builtIn.first(where: { $0.id == activeLiveAIModeId }) ?? LiveAIMode.builtIn[0]
+        let id = activeLiveAIModeId
+        // The model is a Keychain read, and only the watch presets depend on it.
+        guard LiveWatchPolicy.watchPresets.contains(id) else {
+            return LiveWatchPolicy.preset(id: id, modelTakesVideo: false)
+        }
+        return LiveWatchPolicy.preset(id: id, modelTakesVideo: liveModelTakesVideo)
     }
 
     // MARK: - Translation Mic Source

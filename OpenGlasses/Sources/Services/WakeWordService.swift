@@ -264,18 +264,6 @@ class WakeWordService: NSObject, ObservableObject {
     /// all — which is precisely where it is needed, since a phrase nobody shipped is a phrase
     /// nobody tuned the recogniser against.
     private var alternativePhrases: [String] { Config.alternativeWakePhrases }
-    private let stopPhrases = ["stop", "stop stop"]
-
-    /// Dynamic stop phrases that include all persona wake words
-    private var allStopPhrases: [String] {
-        var phrases = stopPhrases
-        for persona in Config.enabledPersonas where !persona.wakePhrase.isEmpty {
-            let base = persona.wakePhrase.replacingOccurrences(of: "hey ", with: "")
-            phrases.append("\(persona.wakePhrase) stop")
-            phrases.append("\(base) stop")
-        }
-        return phrases
-    }
 
     override init() {
         super.init()
@@ -1554,7 +1542,7 @@ class WakeWordService: NSObject, ObservableObject {
     /// to start. Speech output and a standalone capture tap are not counted: they come and go.
     var liveSessionOwnsMicrophone: Bool {
         switch sessionCoordinator().currentOwner {
-        case .geminiLive, .openAIRealtime, .expertCall: return true
+        case .geminiLive, .openAIRealtime, .openAILive, .expertCall: return true
         default: return false
         }
     }
@@ -2053,10 +2041,10 @@ class WakeWordService: NSObject, ObservableObject {
     /// off — and worse, routed the utterance to `onStopCommand` (discarded) rather than `onBargeIn`
     /// (answered), so the user's sentence vanished instead of being replied to.
     ///
-    /// `.anywhere` here, unlike the parser's `.utteranceEdge`: this list is only "stop" plus persona
-    /// variants, and a missed stop means the user cannot interrupt.
+    /// The words are the running recogniser's language's, with English beside them.
     private func containsStopPhrase(_ transcript: String) -> Bool {
-        PhraseMatcher.containsStopPhrase(transcript, phrases: allStopPhrases, position: .anywhere)
+        VoiceCommandParser.interrupts(transcript, language: recognizerLocaleIdentifier,
+                                      wakePhrases: Config.enabledPersonas.map(\.wakePhrase).filter { !$0.isEmpty })
     }
 
     /// Every phrase that may wake the app: each enabled persona's, its alternatives (reporting the

@@ -9,35 +9,32 @@ import Foundation
 /// transcript is.
 struct VoiceCommandParser {
 
-    let stopPhrases: [String]
-    let goodbyePhrases: [String]
-    let photoPhrases: [String]
+    /// The recogniser's language, whose phrases are listened for alongside the English ones.
+    let language: String
+    private let table: CommandPhrases
+    /// Names that thanks may be addressed to, making them a goodbye.
+    private var thankedNames: [String] = []
     /// The recogniser's language, whose "go to sleep" is listened for alongside the English one.
     var sleepLanguage = "en"
     /// What the wearer may call the assistant around "go to sleep": its name and wake phrases.
     var sleepNames: [String] = []
 
-    /// The phrase sets currently used by the live flow. Kept here as the single source so the
-    /// matching rules and the phrases live together.
-    static let `default` = VoiceCommandParser(
-        stopPhrases: ["stop", "nevermind", "never mind", "cancel", "shut up", "be quiet", "quiet"],
-        goodbyePhrases: ["goodbye", "good bye", "bye", "that's all", "thats all",
-                         "i'm done", "im done", "end conversation",
-                         "got to go", "gotta go", "i have to go", "talk to you later",
-                         "talk later"],
-        photoPhrases: ["take a picture", "take a photo", "take photo", "take picture",
-                       "capture photo", "snap a photo", "snap a picture", "take a snap"]
-    )
+    init(language: String, table: CommandPhrases = .shipped) {
+        self.language = language
+        self.table = table
+    }
+
+    var stopPhrases: [String] { allPhrases(for: .stop) }
+    var goodbyePhrases: [String] { allPhrases(for: .goodbye) }
+    var photoPhrases: [String] { allPhrases(for: .photo) }
 
     /// The same parser, also taking "thanks" and "thank you" followed by the assistant's name,
     /// which the wearer can change.
     func named(_ assistantName: String) -> VoiceCommandParser {
-        let name = assistantName.lowercased()
-        return VoiceCommandParser(stopPhrases: stopPhrases,
-                                  goodbyePhrases: goodbyePhrases + ["thanks \(name)", "thank you \(name)"],
-                                  photoPhrases: photoPhrases,
-                                  sleepLanguage: sleepLanguage,
-                                  sleepNames: sleepNames + [assistantName])
+        var parser = self
+        parser.thankedNames.append(assistantName.lowercased())
+        parser.sleepNames.append(assistantName)
+        return parser
     }
 
     /// The same parser, hearing "go to sleep" in the recogniser's language and with any of the
@@ -54,6 +51,15 @@ struct VoiceCommandParser {
     /// The commands this parser recognises.
     enum Command: String {
         case stop, goodbye, photo, sleep
+
+        fileprivate var group: CommandPhrases.Group {
+            switch self {
+            case .stop: return .stop
+            case .goodbye: return .goodbye
+            case .photo: return .photo
+            case .sleep: return .sleep
+            }
+        }
     }
 
     /// Why a phrase match was demoted to ordinary speech.
@@ -83,94 +89,74 @@ struct VoiceCommandParser {
         var authorises: Bool { demotedBy == nil }
     }
 
-    /// Question lead-ins about method or cause.
-    ///
-    /// `"can you"`, `"could you"` and `"please"` are deliberately **absent**: they are polite
-    /// imperatives, and treating them as questions would turn the politest phrasing of a real
-    /// command into a no-op. The list stays narrow for the same reason — a lead-in that is only
-    /// *sometimes* interrogative (`"can i"`) costs a working command when it guesses wrong.
-    static let interrogativeLeadIns: [String] = [
-        "how do i", "how do you", "how does", "how can i", "how would i", "how do we",
-        "how to", "what happens if", "what happens when", "what does", "why does", "why do",
-        "is it possible to", "do you know how to", "what's the best way to",
-        "what is the best way to", "how did you", "how does it",
-    ]
-
-    /// Words allowed to trail a sign-off without breaking it: `"that's all, thanks for the help"`
-    /// is still a farewell.
-    static let closeTrailerWords: Set<String> = [
-        "now", "then", "ok", "okay", "thanks", "thank", "you", "please", "bye", "goodbye",
-        "for", "the", "help", "everything", "that", "all", "much", "very", "so", "again",
-        "later", "night", "and", "have", "a", "good", "one", "day", "cheers", "it", "was",
-        "great", "appreciate", "i",
-    ]
-
-    /// The sign-offs that are also ordinary words about going somewhere.
-    static let departurePhrases: Set<String> = ["got to go", "gotta go", "i have to go"]
-
-    /// Any of these before a departure phrase makes the utterance a question about it. Wider than
-    /// `interrogativeLeadIns` because the question can open anywhere: `"so how far do i have to go"`.
-    static let departureQuestionWords: Set<String> = [
-        "how", "where", "when", "what", "why", "who", "which", "do", "does", "did", "should", "must",
-    ]
-
     /// Test one command against a transcript. `nil` means no phrase matched at all.
+    ///
+    /// Each language's phrases are judged by that language's own rules (`CommandPhrases`), so a row
+    /// added beside the English one never changes what the English phrases match.
     ///
     /// When several phrases match, the command stands if **any** occurrence survives the rules —
     /// `"that's all i wanted to ask about the weather, goodbye"` really is a farewell.
     func match(_ command: Command, in text: String) -> CommandMatch? {
-        let tokens = PhraseMatcher.tokenize(text)
-        guard !tokens.isEmpty else { return nil }
+        guard !PhraseMatcher.tokenize(text).isEmpty else { return nil }
 
         // `.stop` is matched by the shared stop predicate and never demoted. Tightening it trades a
         // false positive for a false negative, and there the false negative means the user cannot
         // interrupt the assistant mid-sentence — the more dangerous direction.
         if command == .stop {
-            guard PhraseMatcher.containsStopPhrase(text, phrases: stopPhrases, position: .utteranceEdge)
-            else { return nil }
-            return CommandMatch(command: .stop, demotedBy: nil)
+            let isStop = table.heard(.stop, language: language).contains {
+                PhraseMatcher.containsStopPhrase(text, phrases: $0.set.phrases, position: .utteranceEdge,
+                                                 joinSuffixes: $0.set.joinedEndings, unspaced: $0.isUnspaced)
+            }
+            return isStop ? CommandMatch(command: .stop, demotedBy: nil) : nil
         }
 
         // `.sleep` is the whole utterance or nothing: "my son won't go to sleep" is a question
         // about a child, so there is no phrase to find inside a longer sentence (Plan ON).
         if command == .sleep {
-            return AssistantSleepPhrases.isSleepCommand(text, language: sleepLanguage, names: sleepNames)
+            return AssistantSleepPhrases.isSleepCommand(text, language: sleepLanguage, names: sleepNames,
+                                                        in: table)
                 ? CommandMatch(command: .sleep, demotedBy: nil) : nil
         }
 
-        let leadInEnd = Self.interrogativeLeadInEnd(in: tokens)
         var occurrences = 0
         var demotion: DemotionRule?
 
-        for phrase in phrases(for: command) {
-            for range in PhraseMatcher.ranges(of: phrase, in: tokens) {
-                occurrences += 1
+        for heard in table.heard(command.group, language: language) {
+            let tokens = PhraseMatcher.units(text, unspaced: heard.isUnspaced)
+            let leadInEnd = Self.leadInEnd(in: tokens, heard: heard)
 
-                // Rule A — interrogative frame (.photo and .goodbye).
-                if let leadInEnd, range.lowerBound >= leadInEnd {
-                    demotion = demotion ?? .interrogativeFrame
-                    continue
-                }
+            for phrase in phrases(in: heard) {
+                for range in PhraseMatcher.ranges(of: phrase, in: tokens, unspaced: heard.isUnspaced) {
+                    occurrences += 1
 
-                // Rule B — non-final close (.goodbye only; .photo takes legitimate objects, as in
-                // "take a picture of the sunset").
-                if command == .goodbye {
-                    let trailing = tokens[range.upperBound...]
-                    if !trailing.allSatisfy({ Self.closeTrailerWords.contains($0) }) {
-                        demotion = demotion ?? .nonFinalClose
+                    // Rule A — interrogative frame (.photo and .goodbye).
+                    if let leadInEnd, range.lowerBound >= leadInEnd {
+                        demotion = demotion ?? .interrogativeFrame
                         continue
                     }
 
-                    // Rule C — a question about going somewhere.
-                    if Self.departurePhrases.contains(phrase),
-                       tokens[..<range.lowerBound].contains(where: Self.departureQuestionWords.contains) {
-                        demotion = demotion ?? .questionAboutGoing
-                        continue
-                    }
-                }
+                    // Rule B — non-final close (.goodbye only; .photo takes legitimate objects, as
+                    // in "take a picture of the sunset").
+                    if command == .goodbye {
+                        let trailing = Array(tokens[range.upperBound...])
+                        if !PhraseMatcher.consists(trailing, of: heard.set.around, unspaced: heard.isUnspaced) {
+                            demotion = demotion ?? .nonFinalClose
+                            continue
+                        }
 
-                // Survived both rules — the command stands regardless of other occurrences.
-                return CommandMatch(command: command, demotedBy: nil)
+                        // Rule C — a question about going somewhere.
+                        let before = Array(tokens[..<range.lowerBound])
+                        if heard.set.ambiguous.contains(phrase), heard.set.questionWords.contains(where: {
+                            !PhraseMatcher.ranges(of: $0, in: before, unspaced: heard.isUnspaced).isEmpty
+                        }) {
+                            demotion = demotion ?? .questionAboutGoing
+                            continue
+                        }
+                    }
+
+                    // Survived the rules — the command stands regardless of other occurrences.
+                    return CommandMatch(command: command, demotedBy: nil)
+                }
             }
         }
 
@@ -178,22 +164,49 @@ struct VoiceCommandParser {
         return CommandMatch(command: command, demotedBy: demotion)
     }
 
-    /// Token index just past an interrogative lead-in at the start of the utterance, or `nil`.
-    private static func interrogativeLeadInEnd(in tokens: [String]) -> Int? {
-        for leadIn in interrogativeLeadIns {
-            let needle = PhraseMatcher.tokenize(leadIn)
-            guard !needle.isEmpty, tokens.count >= needle.count else { continue }
-            if Array(tokens[0..<needle.count]) == needle { return needle.count }
+    /// Token index just past a question lead-in at the start of the utterance, or `nil`.
+    private static func leadInEnd(in tokens: [String], heard: CommandPhrases.Heard) -> Int? {
+        for leadIn in heard.questionLeadIns {
+            let needle = PhraseMatcher.units(leadIn, unspaced: heard.isUnspaced)
+            if !needle.isEmpty, tokens.starts(with: needle) { return needle.count }
         }
         return nil
     }
 
-    private func phrases(for command: Command) -> [String] {
-        switch command {
-        case .stop: return stopPhrases
-        case .goodbye: return goodbyePhrases
-        case .photo: return photoPhrases
-        case .sleep: return []   // decided on the whole utterance, before the phrase walk
+    /// One language's phrases, with its thanks to the assistant by name.
+    private func phrases(in heard: CommandPhrases.Heard) -> [String] {
+        var phrases = heard.set.phrases
+        for name in thankedNames {
+            phrases += heard.set.thanks.map { "\($0) \(name)" }
+        }
+        return phrases
+    }
+
+    private func allPhrases(for command: Command) -> [String] {
+        table.heard(command.group, language: language).flatMap { phrases(in: $0) }
+    }
+
+    // MARK: - Stop, while the assistant is speaking
+
+    /// Whether a transcript heard over the assistant's own speech tells it to stop: a stop word
+    /// anywhere, alone or after one of the wake phrases.
+    ///
+    /// `.anywhere`, unlike `isStop`'s `.utteranceEdge`: this list is only "stop" and its wake-phrase
+    /// forms, and a missed stop means the wearer cannot interrupt.
+    static func interrupts(_ transcript: String, language: String, wakePhrases: [String],
+                           table: CommandPhrases = .shipped) -> Bool {
+        table.heard(.interrupt, language: language).contains { heard in
+            var phrases = heard.set.phrases
+            if let stop = phrases.first {
+                for wakePhrase in wakePhrases {
+                    let name = wakePhrase.replacingOccurrences(of: "hey ", with: "")
+                    phrases.append("\(wakePhrase) \(stop)")
+                    phrases.append("\(name) \(stop)")
+                }
+            }
+            return PhraseMatcher.containsStopPhrase(transcript, phrases: phrases, position: .anywhere,
+                                                    joinSuffixes: heard.set.joinedEndings,
+                                                    unspaced: heard.isUnspaced)
         }
     }
 

@@ -3,7 +3,8 @@ import Foundation
 // Plan KA P2 — whether a listed or saved model can be chosen for a job, beyond what kind it is:
 // whether the provider has shut it down (or says when it will), and whether the app has a
 // connection that can reach it. A model can be the right kind and still be unusable: OpenAI's
-// `gpt-live-1` is a live voice model, but it speaks a session API the app doesn't have.
+// `gpt-live-…` models are live voice models, and the app's connection for them (Plan OQ) is not
+// offered to wearers yet.
 
 /// The day a provider shuts a model down, as its list reports it (OpenAI's `shutdown_date`) or as
 /// its deprecations page dates it. Compared in UTC: on or after this day the id no longer answers.
@@ -164,15 +165,17 @@ enum ModelShutdownCalendar {
 ///
 /// - Voice: OpenAI's `/v1/audio/speech`, Gemini's speech models through `generateContent`, and
 ///   xAI's `/v1/tts`. A streaming-only speech model (`voxtral-mini-tts-realtime-3-0`) has none.
-/// - Live: OpenAI's realtime socket takes the `gpt-realtime…` models, not `gpt-live-1` (a separate
-///   sessions API) or `gpt-realtime-translate` (the translations endpoint). Gemini Live takes its
-///   live models except the translation ones; the Qwen live connection takes Qwen's.
+/// - Live: OpenAI's realtime socket takes the `gpt-realtime…` models, not `gpt-realtime-translate`
+///   (the translations endpoint). `gpt-live-1.1` and later use the GPT-Live connection (Plan OQ),
+///   which counts only while `GPTLiveConnection.isOffered`; `gpt-live-1` has none. Gemini Live takes
+///   its live models except the translation ones; the Qwen live connection takes Qwen's.
 /// - Dictation: OpenAI's upload endpoint (`/v1/audio/transcriptions`) only. Its streaming-session
 ///   models (`gpt-live-transcribe`, `gpt-realtime-whisper`) and the diarizing one, which needs a
 ///   different reply format, can't be used; nor can Gemini's `…-transcribe-live`.
 enum ModelTransport {
 
-    static func canUse(provider: LLMProvider, id: String, kind: ModelKind, for role: ModelRole) -> Bool {
+    static func canUse(provider: LLMProvider, id: String, kind: ModelKind, for role: ModelRole,
+                       gptLive: Bool = GPTLiveConnection.isOffered) -> Bool {
         guard kind == role.kind else { return false }
         let words = ModelKindClassifier.words(in: id)
         switch role {
@@ -190,7 +193,9 @@ enum ModelTransport {
         case .live:
             guard !words.contains("translate") else { return false }
             switch provider {
-            case .openai: return words.contains("realtime")
+            case .openai:
+                if words.contains("realtime") { return true }
+                return gptLive && GPTLiveModel.isReachable(id)
             case .gemini, .qwen: return true
             default: return false
             }
@@ -198,8 +203,10 @@ enum ModelTransport {
     }
 
     /// The same, reading the kind from the id.
-    static func canUse(provider: LLMProvider, id: String, for role: ModelRole) -> Bool {
-        canUse(provider: provider, id: id, kind: ModelKindClassifier.kind(provider: provider, id: id), for: role)
+    static func canUse(provider: LLMProvider, id: String, for role: ModelRole,
+                       gptLive: Bool = GPTLiveConnection.isOffered) -> Bool {
+        canUse(provider: provider, id: id, kind: ModelKindClassifier.kind(provider: provider, id: id), for: role,
+               gptLive: gptLive)
     }
 
     /// A speech or transcription model that only runs inside a streaming session.
@@ -246,11 +253,14 @@ enum ModelChoiceStatus: Equatable {
 
     /// A model's status for `role`: its kind first, then its shutdown day, then the connection.
     static func of(provider: LLMProvider, id: String, kind: ModelKind, shutdown listed: ModelShutdown? = nil,
-                   for role: ModelRole, today: Date = Date()) -> ModelChoiceStatus {
+                   for role: ModelRole, today: Date = Date(),
+                   gptLive: Bool = GPTLiveConnection.isOffered) -> ModelChoiceStatus {
         guard kind == role.kind else { return .wrongKind(kind) }
         let day = ModelShutdownCalendar.shutdown(provider: provider, id: id, listed: listed)
         if let day, day.hasPassed(on: today) { return .retired(day) }
-        guard ModelTransport.canUse(provider: provider, id: id, kind: kind, for: role) else { return .needsConnection }
+        guard ModelTransport.canUse(provider: provider, id: id, kind: kind, for: role, gptLive: gptLive) else {
+            return .needsConnection
+        }
         if let day, day.isWithin(days: ModelShutdownCalendar.warningDays, of: today) {
             return .choosable(retiring: day)
         }
@@ -261,7 +271,8 @@ enum ModelChoiceStatus: Equatable {
     /// what it is for, and — where the app has that job — whether it is retired or out of reach
     /// ("Live voice · Needs a connection the app doesn't have yet").
     static func assistantSectionLabel(provider: LLMProvider, id: String, kind: ModelKind,
-                                      shutdown listed: ModelShutdown? = nil, today: Date = Date()) -> String {
+                                      shutdown listed: ModelShutdown? = nil, today: Date = Date(),
+                                      gptLive: Bool = GPTLiveConnection.isOffered) -> String {
         // A chat model is out of the assistant's list only once it is retired.
         guard !kind.isChat else { return retiredLabel }
         var parts = [kind.label]
@@ -269,7 +280,7 @@ enum ModelChoiceStatus: Equatable {
         if let day, day.hasPassed(on: today) {
             parts.append(retiredLabel)
         } else if let role = ModelRole.shown.first(where: { $0 != .assistant && $0 != .vision && $0.kind == kind }),
-                  !ModelTransport.canUse(provider: provider, id: id, kind: kind, for: role) {
+                  !ModelTransport.canUse(provider: provider, id: id, kind: kind, for: role, gptLive: gptLive) {
             parts.append(needsConnectionLabel)
         }
         return parts.joined(separator: " · ")

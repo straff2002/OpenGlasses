@@ -153,6 +153,11 @@ final class BlindReplyGuardTests: XCTestCase {
                        .init(phrases: true, numbers: true))
         XCTAssertEqual(BlindReplyScreen.Scope.forTurn(activeModeId: "standard", enabled: true),
                        .init(phrases: false, numbers: true))
+        for id in ["observation", "audioDescription", "findSomething", "silent"] {
+            XCTAssertEqual(BlindReplyScreen.Scope.forTurn(activeModeId: id, enabled: true),
+                           .init(phrases: true, numbers: true), id)
+            XCTAssertEqual(BlindReplyScreen.Scope.forTurn(activeModeId: id, enabled: false), .off, id)
+        }
         XCTAssertEqual(BlindReplyScreen.Scope.forTurn(activeModeId: LiveAIMode.interpreterID, enabled: true), .off)
         XCTAssertEqual(BlindReplyScreen.Scope.forTurn(activeModeId: BlindAssistanceContract.presetID, enabled: false), .off)
         XCTAssertEqual(BlindReplyScreen.Scope.ambient(enabled: true), .init(phrases: true, numbers: false))

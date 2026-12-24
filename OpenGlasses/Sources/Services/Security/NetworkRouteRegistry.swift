@@ -154,6 +154,8 @@ enum NetworkRoute: String, CaseIterable, Sendable {
 
     // MARK: Realtime and translation
     case openAIRealtimeSession
+    /// Plan OQ: a GPT-Live session, created over HTTPS and then carried by WebRTC.
+    case openAILiveSession
     case openAICompatibleRealtimeSession
     case geminiLiveSession
     case geminiLiveModelCatalog
@@ -289,6 +291,7 @@ extension NetworkRoute {
         case .geminiSpeechSynthesis: return "Send the assistant's reply text to Google's Gemini speech model with the Gemini key and play back the returned audio."
         case .geminiSpeechModelCatalog: return "List the models the Gemini key may use, to offer its speech models in the voice picker."
         case .openAIRealtimeSession: return "Hold a live speech-to-speech session, streaming audio and optional frames both ways."
+        case .openAILiveSession: return "Create a GPT-Live session with the wearer's OpenAI key, then stream audio and optional camera video both ways."
         case .openAICompatibleRealtimeSession: return "Hold a live session with the OpenAI-compatible server explicitly configured by the wearer."
         case .geminiLiveSession: return "Hold a live multimodal session, streaming audio and optional frames both ways."
         case .geminiLiveModelCatalog: return "List the realtime models the configured key may use."
@@ -370,7 +373,7 @@ extension NetworkRoute {
              .geminiLiveModelCatalog, .providerModelCatalog,
              .gatewayConnectionTest, .fhirConnectionTest:
             return [.credential]
-        case .openAIRealtimeSession, .openAICompatibleRealtimeSession, .geminiLiveSession:
+        case .openAIRealtimeSession, .openAILiveSession, .openAICompatibleRealtimeSession, .geminiLiveSession:
             return [.audio, .transcript, .frame, .credential]
         case .cloudTranslationCaptions:
             return [.audio, .transcript, .credential]
@@ -458,7 +461,7 @@ extension NetworkRoute {
              .elevenLabsSpeechSynthesis, .elevenLabsVoiceCatalog,
              .openAISpeechSynthesis, .xaiSpeechSynthesis, .xaiVoiceCatalog,
              .geminiSpeechSynthesis, .geminiSpeechModelCatalog,
-             .openAIRealtimeSession, .geminiLiveSession, .geminiLiveModelCatalog,
+             .openAIRealtimeSession, .openAILiveSession, .geminiLiveSession, .geminiLiveModelCatalog,
              .cloudTranslationCaptions, .llmCompletion, .intentClassification,
              .providerModelCatalog, .conversationRecallSummary, .connectivityProbe,
              .customAgentHarness, .expertBridgeWebhook, .expertSignaling,
@@ -569,6 +572,7 @@ extension NetworkRoute {
              .openAISpeechSynthesis, .xaiSpeechSynthesis, .xaiVoiceCatalog,
              .geminiSpeechSynthesis, .geminiSpeechModelCatalog: return ["TextToSpeechService"]
         case .openAIRealtimeSession: return ["RealtimeJSONSessionService"]
+        case .openAILiveSession: return ["GPTLiveSessionService"]
         case .openAICompatibleRealtimeSession: return []
         case .geminiLiveSession: return ["GeminiLiveService"]
         case .geminiLiveModelCatalog: return ["GeminiLiveModelCatalog"]
