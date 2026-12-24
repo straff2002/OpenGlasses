@@ -5,7 +5,7 @@ import Foundation
 /// The blocks are instructions to the model, so they are not localized. None of them identifies a
 /// person: Meta's Acceptable Use Policy forbids it, and two of them say so to the model.
 enum LiveWatchPolicy {
-    // The first four are offered only on GPT-Live, by `offered(modelTakesVideo:)`.
+    // These four are offered only on GPT-Live, by `offered(modelTakesVideo:)`.
     static let observation = "observation"
     static let audioDescription = "audioDescription"
     static let findSomething = "findSomething"
@@ -23,14 +23,48 @@ enum LiveWatchPolicy {
         presetID == "reading" || presetID == silent ? .low : .medium
     }
 
-    /// The watch presets are offered only with a model that takes video.
-    static func offered(presetID: String, modelTakesVideo: Bool) -> Bool {
-        modelTakesVideo || !watchPresets.contains(presetID)
+    /// The presets that watch, kept out of `LiveAIMode.builtIn` because no other live model can run
+    /// them. Plan OR's `LiveAIMode.watchModes` replaces this list once it has merged.
+    ///
+    /// What each watches for, and when it speaks, is `watchBlock`'s; a prefix only has to be safe by
+    /// itself.
+    static let presets: [LiveAIMode] = [
+        LiveAIMode(id: observation, name: "Observation", icon: "eye",
+                   promptPrefix: "The wearer cannot see. Tell them about what is around them, and never guess at what "
+                    + "you can't make out.\n\n"),
+        LiveAIMode(id: audioDescription, name: "Audio Description", icon: "waveform.and.person.filled",
+                   promptPrefix: "Describe what is happening for someone who cannot see it. Never name or identify "
+                    + "anyone.\n\n"),
+        LiveAIMode(id: findSomething, name: "Find Something", icon: "magnifyingglass",
+                   promptPrefix: "Help the wearer find a thing they name. You can't identify people, so never look for "
+                    + "a particular person.\n\n"),
+        LiveAIMode(id: silent, name: "Silent", icon: "speaker.slash",
+                   promptPrefix: "Stay silent until the wearer speaks to you.\n\n"),
+    ]
+
+    /// Every offered preset's name, in the wearer's language.
+    static let names: [String: LocalizedStringResource] = [
+        "standard": "Standard",
+        "museum": "Museum Guide",
+        "accessibility": "Blind Assistant",
+        "reading": "Reading Assistant",
+        "translator": "Live Translator",
+        "interpreter": "Interpreter",
+        "tutor": "Language Tutor",
+        "golf": "Golf Caddy",
+        observation: "Observation",
+        audioDescription: "Audio Description",
+        findSomething: "Find Something",
+        silent: "Silent",
+    ]
+
+    static func displayName(of preset: LiveAIMode) -> String {
+        names[preset.id].map { String(localized: $0) } ?? preset.name
     }
 
-    /// The presets to list for the chosen live model. Every list of live presets asks this.
-    static func offered(modelTakesVideo: Bool, from presets: [LiveAIMode] = LiveAIMode.builtIn) -> [LiveAIMode] {
-        presets.filter { offered(presetID: $0.id, modelTakesVideo: modelTakesVideo) }
+    /// The presets the chosen live model can run.
+    static func offered(modelTakesVideo: Bool) -> [LiveAIMode] {
+        modelTakesVideo ? LiveAIMode.builtIn + presets : LiveAIMode.builtIn
     }
 
     /// Whether the presets that watch can run: a GPT-Live model that takes video, switched on.

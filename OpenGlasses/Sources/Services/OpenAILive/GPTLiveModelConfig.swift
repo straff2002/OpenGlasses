@@ -51,6 +51,8 @@ extension Config {
     /// Whether the live model in use can run the presets that watch. Direct mode has no live model of
     /// its own, so there it is the one its next live conversation would use.
     static var liveModelTakesVideo: Bool {
+        // The model is a Keychain read, and with the switch off it can't matter.
+        guard GPTLiveConnection.isOffered else { return false }
         let mode: AppMode = appMode == .direct ? .openaiCompatibleRealtime : appMode
         return LiveWatchPolicy.takesVideo(realtimeModel(for: mode))
     }

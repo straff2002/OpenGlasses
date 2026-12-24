@@ -28,20 +28,29 @@ final class LiveWatchPolicyTests: XCTestCase {
     func testTheWatchPresetsNeedAModelThatTakesVideo() {
         for id in LiveWatchPolicy.watchPresets {
             XCTAssertTrue(LiveWatchPolicy.wantsCamera(id), id)
-            XCTAssertTrue(LiveWatchPolicy.offered(presetID: id, modelTakesVideo: true), id)
-            XCTAssertFalse(LiveWatchPolicy.offered(presetID: id, modelTakesVideo: false), id)
+            XCTAssertTrue(LiveWatchPolicy.offered(modelTakesVideo: true).contains { $0.id == id }, id)
+            XCTAssertFalse(LiveWatchPolicy.offered(modelTakesVideo: false).contains { $0.id == id }, id)
         }
         for id in existing {
-            XCTAssertTrue(LiveWatchPolicy.offered(presetID: id, modelTakesVideo: false), id)
+            XCTAssertTrue(LiveWatchPolicy.offered(modelTakesVideo: false).contains { $0.id == id }, id)
         }
     }
 
-    func testTheIDsMatchTheBuiltInPresets() {
+    /// Every other live engine lists `builtIn`, and none of them can run these.
+    func testTheWatchPresetsAreNotBuiltIn() {
         let builtIn = Set(LiveAIMode.builtIn.map(\.id))
         XCTAssertTrue(Set(existing).isSubset(of: builtIn))
-        XCTAssertTrue(LiveWatchPolicy.watchPresets.isSubset(of: builtIn))
-        for preset in LiveAIMode.builtIn {
-            XCTAssertEqual(ShippedNames.livePresets[preset.id]?.key, preset.name, preset.id)
+        XCTAssertTrue(LiveWatchPolicy.watchPresets.isDisjoint(with: builtIn))
+    }
+
+    func testThePresetsAreTheOnesThePolicyWatchesFor() {
+        XCTAssertEqual(LiveWatchPolicy.presets.count, LiveWatchPolicy.watchPresets.count)
+        XCTAssertEqual(Set(LiveWatchPolicy.presets.map(\.id)), LiveWatchPolicy.watchPresets)
+    }
+
+    func testEveryPresetThePickerCanShowHasItsName() {
+        for preset in LiveWatchPolicy.offered(modelTakesVideo: true) {
+            XCTAssertEqual(LiveWatchPolicy.names[preset.id]?.key, preset.name, preset.id)
         }
     }
 
@@ -56,10 +65,8 @@ final class LiveWatchPolicyTests: XCTestCase {
         XCTAssertFalse(LiveWatchPolicy.takesVideo(model("gpt-live-1.1"), isOffered: true))
         XCTAssertFalse(LiveWatchPolicy.takesVideo(model("gpt-realtime-2.1", profile: .openAIRealtimeV1), isOffered: true))
         XCTAssertFalse(LiveWatchPolicy.takesVideo(nil, isOffered: true))
-        XCTAssertEqual(LiveWatchPolicy.offered(modelTakesVideo: true).count, LiveAIMode.builtIn.count)
-        let without = Set(LiveWatchPolicy.offered(modelTakesVideo: false).map(\.id))
-        XCTAssertTrue(without.isDisjoint(with: LiveWatchPolicy.watchPresets))
-        XCTAssertEqual(without.count, LiveAIMode.builtIn.count - 4)
+        XCTAssertEqual(LiveWatchPolicy.offered(modelTakesVideo: true), LiveAIMode.builtIn + LiveWatchPolicy.presets)
+        XCTAssertEqual(LiveWatchPolicy.offered(modelTakesVideo: false), LiveAIMode.builtIn)
     }
 
     func testAPresetTheModelCannotRunFallsBackToStandard() {

@@ -1,28 +1,44 @@
+import Combine
 import SwiftUI
 
-/// Which preset a live conversation starts with. The presets that watch are listed only while the
-/// chosen live model takes video.
+/// Which preset a live conversation starts with. It draws nothing unless the live model in use can
+/// run the presets that watch, so no other setup has the row.
 struct LivePresetPicker: View {
-    @State private var selection = Config.activeLiveAIMode.id
-    @State private var presets = LiveAIMode.builtIn
+    @StateObject private var choices = LivePresetChoices()
 
     var body: some View {
-        Picker("Live preset", selection: $selection) {
-            ForEach(presets) { preset in
-                Label(ShippedNames.livePreset(preset), systemImage: preset.icon).tag(preset.id)
+        if choices.takesVideo {
+            Picker("Live preset", selection: Binding(get: { choices.selection }, set: { choices.choose($0) })) {
+                ForEach(LiveWatchPolicy.offered(modelTakesVideo: true)) { preset in
+                    Label(LiveWatchPolicy.displayName(of: preset), systemImage: preset.icon).tag(preset.id)
+                }
             }
         }
-        .onAppear(perform: reload)
-        .onReceive(NotificationCenter.default.publisher(for: .cloudServicesChanged)) { _ in reload() }
-        .onChange(of: selection) { _, id in
-            // Showing Standard in place of a preset this model can't run must not forget the choice.
-            guard id != Config.activeLiveAIMode.id else { return }
-            Config.setActiveLiveAIModeId(id)
-        }
+    }
+}
+
+/// What the row shows. An object rather than view state: a row that draws nothing never appears, so
+/// it could not hear that it should.
+@MainActor
+private final class LivePresetChoices: ObservableObject {
+    @Published private(set) var takesVideo = Config.liveModelTakesVideo
+    @Published private(set) var selection = Config.activeLiveAIMode.id
+    private var changes: AnyCancellable?
+
+    init() {
+        // On the next turn of the run loop: a new model is made the active one just after it is saved.
+        changes = NotificationCenter.default.publisher(for: .cloudServicesChanged)
+            .receive(on: DispatchQueue.main)
+            .sink { [weak self] _ in MainActor.assumeIsolated { self?.reload() } }
+    }
+
+    func choose(_ id: String) {
+        Config.setActiveLiveAIModeId(id)
+        reload()
     }
 
     private func reload() {
-        presets = LiveWatchPolicy.offered(modelTakesVideo: Config.liveModelTakesVideo)
+        takesVideo = Config.liveModelTakesVideo
         selection = Config.activeLiveAIMode.id
     }
 }

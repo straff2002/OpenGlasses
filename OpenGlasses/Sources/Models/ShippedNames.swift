@@ -28,26 +28,6 @@ enum ShippedNames {
         "mode-feynman": "Researcher",
     ]
 
-    /// The live conversation presets (`LiveAIMode.builtIn`).
-    static let livePresets: [String: LocalizedStringResource] = [
-        "standard": "Standard",
-        "museum": "Museum Guide",
-        "accessibility": "Blind Assistant",
-        "reading": "Reading Assistant",
-        "translator": "Live Translator",
-        "interpreter": "Interpreter",
-        "tutor": "Language Tutor",
-        "golf": "Golf Caddy",
-        "observation": "Observation",
-        "audioDescription": "Audio Description",
-        "findSomething": "Find Something",
-        "silent": "Silent",
-    ]
-
-    static func livePreset(_ preset: LiveAIMode) -> String {
-        livePresets[preset.id].map { String(localized: $0) } ?? preset.name
-    }
-
     /// What each mode is for, in a few words: the gallery says this instead of a wake phrase to learn.
     static let modeSummaries: [String: LocalizedStringResource] = [
         "mode-museum-guide": "Explains art and exhibits",

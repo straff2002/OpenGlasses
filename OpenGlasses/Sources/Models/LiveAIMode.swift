@@ -24,11 +24,5 @@ struct LiveAIMode: Codable, Identifiable, Hashable {
         LiveAIMode(id: interpreterID, name: "Interpreter", icon: "person.2.wave.2", promptPrefix: ""),
         LiveAIMode(id: "tutor", name: "Language Tutor", icon: "graduationcap", promptPrefix: "You are a language tutor. Help the user practice the language of the text/signs they show you. Pronounce words clearly, explain grammar, suggest phrases for the situation. Be encouraging and patient.\n\n"),
         LiveAIMode(id: "golf", name: "Golf Caddy", icon: "figure.golf", promptPrefix: "You are a golf caddy \(GlassesSupportPolicy.assistantPlace). Help with club selection, read greens, track shots, and provide course strategy. Be confident and decisive. Keep advice brief during play — 1-2 sentences per decision. Celebrate good shots, stay positive on bad ones.\n\n"),
-        // What these watch for, and when they speak, is `LiveWatchPolicy`'s; each prefix only has to be
-        // safe by itself. They are listed only with a model that takes video.
-        LiveAIMode(id: LiveWatchPolicy.observation, name: "Observation", icon: "eye", promptPrefix: "The wearer cannot see. Tell them about what is around them, and never guess at what you can't make out.\n\n"),
-        LiveAIMode(id: LiveWatchPolicy.audioDescription, name: "Audio Description", icon: "waveform.and.person.filled", promptPrefix: "Describe what is happening for someone who cannot see it. Never name or identify anyone.\n\n"),
-        LiveAIMode(id: LiveWatchPolicy.findSomething, name: "Find Something", icon: "magnifyingglass", promptPrefix: "Help the wearer find a thing they name. You can't identify people, so never look for a particular person.\n\n"),
-        LiveAIMode(id: LiveWatchPolicy.silent, name: "Silent", icon: "speaker.slash", promptPrefix: "Stay silent until the wearer speaks to you.\n\n"),
     ]
 }
