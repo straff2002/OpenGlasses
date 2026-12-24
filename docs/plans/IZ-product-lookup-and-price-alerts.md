@@ -1,6 +1,8 @@
 # Plan IZ — Product Lookup and Price Alerts ("what is this, what does it cost, tell me if it drops")
 
-**Status:** 📝 Drafted (not scheduled), 2026-10-18 — nothing built.
+**Status:** 🚧 P0 built 2026-12-25 (headless, 97 tests; see "P0 as built"). Nothing reaches the wearer
+yet: no tool calls the core, `scan_code` is unchanged and `product_read` is not registered. The
+shopping and wine prompts were corrected in the same change. P1 and P2 not started.
 **Extends:** `BarcodeScannerTool` (`scan_code`), `WebSearchTool` (`web_search`), the structured-vision
 pattern (`StructuredVisionService` / `AssessmentSchema`), `AgentScheduler` (background checks).
 **Related:** Plan [GF](GF-recipe-add-ons.md) (`http`/`extract` steps — not the route, see Decisions),
@@ -169,6 +171,49 @@ decimals, "from", "save", percentages, review-count false positives, two stores 
 (each provider fixture → same shape; a provider with only `answer` yields zero priced results),
 `PriceWatchCheckerTests` (met rules, single-store "possibly", expiry, history cap),
 `ProductReadSchemaTests` (card from fixtures; floor).
+
+**P0 as built (2026-12-25).** In `Services/Shopping/`: `ProductCode` + `BarcodeDecoder`,
+`ProductQuery`, `SearchResultSet`, `PriceObservation` + `PriceExtractor` + `PriceSummary`,
+`ReviewSummary`, `ProductPhraser`, `PriceWatch` + `PriceWatchCodec` + `PriceWatchChecker`,
+`ProductRead`; and `StructuredVision/Schemas/ProductReadSchema`. The decisions were taken at their
+recommended defaults: native code (1), a camera-only read (3), prompts rewritten (4), every
+service through one parser (5). Decision 2, the cadence, belongs to P2.
+
+Where it differs from the design above:
+
+- **Prompts first.** The shopping and wine prompts could not wait for the tool they are to name:
+  they told the model it could look products up, and it answered from memory. They now say a
+  price is what is on the tag or what a web search returns, with its shop, and that a barcode
+  gives a number. P1 rewrites them again to name `product_lookup`. The "Price Check" quick action
+  only reads the tag in view and is unchanged.
+- **No `price` field on a result.** None of the five services sends a structured price, so the
+  field would always be empty. Prices come from `PriceExtractor` alone.
+- **2D codes.** `BarcodeDecoder` also reads a GS1 Digital Link (`…/01/<gtin>`) and a GS1 element
+  string in a QR, Data Matrix or Code 128, because retail packs now carry them. A plain Code 128
+  is still not a product.
+- **More is dropped than the list above.** Unit prices ("$2.40 per 100g", and "$4.80/kg" even when
+  it is the only amount), delivery charges, spending thresholds, instalments, subscriptions,
+  prizes, and any amount on a page that discusses prices without selling (Reddit, Wikipedia,
+  YouTube and the like). So loose produce priced by weight gets "I couldn't find a price".
+- **A bare "$".** A shop whose address ends in a dollar country (`.nz`, `.au`, `.ca`, `.sg`,
+  `.hk`, `.us`) settles it. Otherwise it is read as the wearer's currency when that is a dollar,
+  else US dollars, and marked assumed, which the spoken line says ("if that's in New Zealand
+  dollars"). `kr`, `zł` and `Kč` are not read.
+- **Three shapes, not two.** `PriceSummary` says "around" only when more than half the shops are
+  within 15 % of each other, so one bulk pack does not move it. Shops that disagree are a spread:
+  "prices vary, from $9.99 at … to $14.50 at …".
+- **A lower bound never meets a watch.** "From $9" beating the condition is "possibly", like a
+  single new shop. A shop becomes known once a check has recorded it, so the same price at the
+  next check meets the watch.
+- **Shop names** fall back to the address's own word ("paknsave.co.nz" → "Paknsave") when neither
+  the service nor the page title names the site. The device pass should judge how that sounds.
+
+Tests: `BarcodeDecoderTests`, `ProductQueryTests`, `SearchResultSetTests`, `PriceExtractorTests`
+(a table of 43 snippets), `PriceSummaryTests`, `ReviewSummaryTests`, `ProductPhraserTests`,
+`PriceWatchCheckerTests`, `ProductReadTests`, `ProductReadSchemaTests`, `ShoppingPresetTests`.
+The first ten were run with Swift 6.2 on Linux against the real sources (95 tests pass), with
+stand-ins for five app types the schema file touches. `ShoppingPresetTests` needs the app and has
+not been run; nor has the suite on a simulator.
 
 **P1 — Tool and surfaces.** `product_lookup` registered with every roster/table entry,
 `WebSearchTool.structured`, `scan_code` structured field, `StructuredVisionService` schema
