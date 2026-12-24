@@ -22,6 +22,10 @@ final class GPTLiveBackend {
     /// The tools that hand the model one still picture, which this connection has no way to carry.
     static let stillPictureTools: Set<String> = ["look_closely"]
 
+    /// The longest a stopped reply can keep the model silent. One that never says it has ended must
+    /// not silence the next.
+    static let silenceLimit: TimeInterval = 8
+
     static var noCameraLine: String { String(localized: "This conversation has no camera view.") }
     static var contentLine: String { String(localized: "OpenAI ended this conversation.") }
 
@@ -68,6 +72,8 @@ final class GPTLiveBackend {
     private var lastEnd: GPTLiveSessionMachine.EndReason?
     private var cancelRetry: (() -> Void)?
     private var isMuted = false
+    /// Set while a stopped reply is silenced: ends the wait to hear the model again.
+    private var cancelSilenceLimit: (() -> Void)?
     private var videoRefused = false
     private var hasSaidNoCamera = false
     private var hasSaidLocked = false
@@ -199,10 +205,13 @@ final class GPTLiveBackend {
         }
         service.onTurn = { [weak self, weak service] turn in
             guard let self, let service, self.service === service else { return }
+            // Before the turn is passed on: the reply check may stop it again as it ends.
+            if case .model = turn { self.endSilence() }
             self.deliver(self.turns.ended(turn))
         }
         service.onFragment = { [weak self, weak service] speaker, text in
             guard let self, let service, self.service === service else { return }
+            if speaker == .wearer, !self.turns.isWearerSpeaking { self.endSilence() }
             self.deliver(self.turns.fragment(speaker, text))
         }
         service.onToolCall = { [weak self, weak service] call in
@@ -288,6 +297,9 @@ final class GPTLiveBackend {
         earlierFrames += camera?.framesSent ?? 0
         camera?.stop()
         camera = nil
+        // The next session has a transport of its own, which starts out heard.
+        cancelSilenceLimit?()
+        cancelSilenceLimit = nil
         service = nil
         transport = nil
         recorder = nil
@@ -368,9 +380,21 @@ final class GPTLiveBackend {
         }
     }
 
-    /// The model stops by itself when it is talked over; this is for the app's own reply check.
+    /// The app's own reply check has stopped this reply. The model takes a moment to obey, so its
+    /// voice is silenced here first.
     func cancelResponse() {
+        guard connectionState == .ready else { return }
+        transport?.setOutputSilenced(true)
+        cancelSilenceLimit?()
+        cancelSilenceLimit = seams.schedule(Self.silenceLimit) { [weak self] in self?.endSilence() }
         instruct("Stop speaking now. Say nothing more until the wearer speaks again.")
+    }
+
+    private func endSilence() {
+        guard let cancel = cancelSilenceLimit else { return }
+        cancelSilenceLimit = nil
+        cancel()
+        transport?.setOutputSilenced(false)
     }
 
     func toolFinished(callID: String, output: String) {

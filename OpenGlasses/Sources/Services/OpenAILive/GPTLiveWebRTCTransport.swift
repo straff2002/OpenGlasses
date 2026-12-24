@@ -23,6 +23,7 @@ final class GPTLiveWebRTCTransport: GPTLiveMediaTransport {
     private var gathering: CheckedContinuation<Void, Error>?
     private var isClosed = false
     private let capturesMicrophone: Bool
+    private var audioTransceiver: RTCRtpTransceiver?
     private var microphoneTrack: RTCAudioTrack?
     private var isMicrophoneEnabled = true
     private var isAudioRunning = false
@@ -121,6 +122,10 @@ final class GPTLiveWebRTCTransport: GPTLiveMediaTransport {
         microphoneTrack?.isEnabled = enabled && isAudioRunning
     }
 
+    func setOutputSilenced(_ silenced: Bool) {
+        audioTransceiver?.receiver.track?.isEnabled = !silenced
+    }
+
     func attachCamera() {
         guard !isClosed, let factory, let videoTransceiver else { return }
         if videoTrack == nil {
@@ -153,6 +158,7 @@ final class GPTLiveWebRTCTransport: GPTLiveMediaTransport {
         capturer = nil
         videoTrack = nil
         videoTransceiver = nil
+        audioTransceiver = nil
         microphoneTrack = nil
         peerConnection = nil
         observer = nil
@@ -193,13 +199,17 @@ final class GPTLiveWebRTCTransport: GPTLiveMediaTransport {
     private func addAudio(to connection: RTCPeerConnection, factory: RTCPeerConnectionFactory) -> Bool {
         let settings = RTCRtpTransceiverInit()
         settings.direction = .sendRecv
-        guard capturesMicrophone else { return connection.addTransceiver(of: .audio, init: settings) != nil }
+        guard capturesMicrophone else {
+            audioTransceiver = connection.addTransceiver(of: .audio, init: settings)
+            return audioTransceiver != nil
+        }
         let constraints = RTCMediaConstraints(mandatoryConstraints: nil, optionalConstraints: nil)
         let source = factory.audioSource(with: constraints)
         let track = factory.audioTrack(with: source, trackId: "gpt_live_audio")
         track.isEnabled = false
         microphoneTrack = track
-        return connection.addTransceiver(with: track, init: settings) != nil
+        audioTransceiver = connection.addTransceiver(with: track, init: settings)
+        return audioTransceiver != nil
     }
 }
 

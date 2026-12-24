@@ -36,6 +36,7 @@ final class FakeGPTLiveTransport: GPTLiveMediaTransport {
     }
     private(set) var isAudioRunning = false
     private(set) var isMicrophoneEnabled = true
+    private(set) var isOutputSilenced = false
     private(set) var isCameraAttached = false
     private(set) var frames: [UIImage] = []
 
@@ -48,6 +49,7 @@ final class FakeGPTLiveTransport: GPTLiveMediaTransport {
         microphoneWasTouched = true
         isMicrophoneEnabled = enabled
     }
+    func setOutputSilenced(_ silenced: Bool) { isOutputSilenced = silenced }
     func attachCamera() {
         cameraWasTouched = true
         isCameraAttached = true

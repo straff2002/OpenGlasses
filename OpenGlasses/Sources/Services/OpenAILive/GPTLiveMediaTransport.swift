@@ -22,6 +22,8 @@ protocol GPTLiveMediaTransport: AnyObject {
     func stopAudio()
     /// The wearer's mute.
     func setMicrophoneEnabled(_ enabled: Bool)
+    /// Mutes the model's voice on the phone, whatever OpenAI goes on sending.
+    func setOutputSilenced(_ silenced: Bool)
     /// Puts the camera track on the video sender, with no new offer.
     func attachCamera()
     /// Takes it off again. The model keeps the frames it already has.

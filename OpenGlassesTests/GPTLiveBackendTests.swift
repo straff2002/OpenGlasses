@@ -261,6 +261,69 @@ final class GPTLiveBackendTests: XCTestCase {
         XCTAssertEqual(rig.transport.sentTypes, ["session.input_audio.mute", "session.input_audio.unmute"])
     }
 
+    // MARK: - A reply the app stops
+
+    /// A session whose model is part-way through a reply that has just been stopped.
+    private func stoppedReply() async -> Rig {
+        let rig = Rig(hasCamera: false)
+        await rig.start()
+        rig.say("output", "It is safe", from: 0, to: 400)
+        XCTAssertFalse(rig.transport.isOutputSilenced)
+        rig.backend.cancelResponse()
+        XCTAssertTrue(rig.transport.isOutputSilenced)
+        XCTAssertEqual(rig.appended("instructions").count, 1)
+        return rig
+    }
+
+    func testAStoppedReplyIsSilentUntilItsTurnEnds() async {
+        let rig = await stoppedReply()
+        rig.say("output", " to cross.", from: 400, to: 800)
+        XCTAssertTrue(rig.transport.isOutputSilenced, "the rest of the same reply")
+        rig.timers.fire(1.5)
+        XCTAssertFalse(rig.transport.isOutputSilenced)
+        XCTAssertFalse(rig.timers.waiting.contains(GPTLiveBackend.silenceLimit))
+    }
+
+    func testTheModelIsHeardAgainWhenTheWearerSpeaks() async {
+        let rig = await stoppedReply()
+        rig.say("input", "What?", from: 600, to: 900)
+        XCTAssertFalse(rig.transport.isOutputSilenced)
+        XCTAssertFalse(rig.timers.waiting.contains(GPTLiveBackend.silenceLimit))
+    }
+
+    func testAStoppedReplyNeverSilencesForLongerThanTheLimit() async {
+        let rig = await stoppedReply()
+        rig.backend.cancelResponse()
+        XCTAssertEqual(rig.timers.waiting.filter { $0 == 8 }.count, 1, "one wait, however often it is stopped")
+        rig.timers.fire(8)
+        XCTAssertFalse(rig.transport.isOutputSilenced)
+    }
+
+    /// The reply check can also stop a reply as its turn ends, with its last words still playing.
+    func testAReplyStoppedAsItEndsIsSilenced() async {
+        let rig = Rig(hasCamera: false)
+        await rig.start()
+        rig.backend.onTurnComplete = { [weak rig] in rig?.backend.cancelResponse() }
+        rig.say("output", "It is safe", from: 0, to: 400)
+        rig.timers.fire(1.5)
+        XCTAssertTrue(rig.transport.isOutputSilenced)
+        rig.timers.fire(8)
+        XCTAssertFalse(rig.transport.isOutputSilenced)
+    }
+
+    func testAReplacementSessionIsNeverSilent() async {
+        let rig = await stoppedReply()
+        rig.transport.onDisconnected?()
+        XCTAssertFalse(rig.timers.waiting.contains(8))
+        rig.timers.fire(1)
+        await waitForGPTLive({ rig.transports.count == 2 && rig.transport.appliedAnswer != nil }, "a second session")
+        rig.transport.startSession()
+        await waitForGPTLive({ rig.events.last == "reconnected" }, "reconnected")
+        XCTAssertFalse(rig.transport.isOutputSilenced)
+        rig.backend.cancelResponse()
+        XCTAssertTrue(rig.transport.isOutputSilenced, "and it can be stopped in its turn")
+    }
+
     // MARK: - Camera
 
     func testTheCameraIsSentWhileItIsOnAndTheModelIsToldWhenItGoes() async {
