@@ -67,7 +67,7 @@ final class GPTLiveEventTests: XCTestCase {
 
     func testADelegationsPictureIsDropped() throws {
         let event = try decode(#"{"type":"session.delegation.video.delta","delegation_id":"d","frame_index":0,"mime_type":"image/jpeg","delta":"QUJD"}"#)
-        XCTAssertEqual(event, .delegationVideoFrame(delegationID: "d"))
+        XCTAssertEqual(event, .delegationFrame(delegationID: "d"))
         XCTAssertFalse(String(describing: event).contains("QUJD"))
     }
 

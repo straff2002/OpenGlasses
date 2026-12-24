@@ -92,7 +92,7 @@ final class GPTLiveBackend {
     // MARK: - Configuration
 
     /// `declarations` are the app's tools in the OpenAI Realtime shape. `recovered` is the part of
-    /// `systemInstruction` that hands an earlier conversation over: it belongs to this session only.
+    /// `systemInstruction` that hands an earlier conversation over, which no later session is told again.
     func configure(systemInstruction: String, declarations: [[String: Any]], recovered: String?) {
         let offered = declarations.filter { !Self.stillPictureTools.contains($0["name"] as? String ?? "") }
         tools = GPTLiveSessionRequest.responsesTools(from: offered)
@@ -199,7 +199,7 @@ final class GPTLiveBackend {
 
     private func listen(to service: GPTLiveSessionService) {
         let record = GPTLiveSessionFigures.Recorder()
-        service.onReport = { [weak self, weak service] report in
+        service.onSessionReport = { [weak self, weak service] report in
             guard let self, let service, self.service === service else { return }
             self.reported(report)
         }

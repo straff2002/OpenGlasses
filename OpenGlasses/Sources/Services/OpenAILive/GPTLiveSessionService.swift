@@ -20,7 +20,7 @@ final class GPTLiveSessionService {
     typealias Gate = @MainActor (URL) async throws -> CloudProcessingLease?
 
     var onPhase: ((GPTLiveSessionMachine.Phase) -> Void)?
-    var onReport: ((GPTLiveSessionMachine.Report) -> Void)?
+    var onSessionReport: ((GPTLiveSessionMachine.Report) -> Void)?
     /// Called once. `lost` comes here as well as every other end.
     var onEnd: ((GPTLiveSessionMachine.EndReason) -> Void)?
     var onTurn: ((GPTLiveTurn) -> Void)?
@@ -127,7 +127,7 @@ final class GPTLiveSessionService {
             }
         case .cancelTimeout(let timer):
             timers.removeValue(forKey: timer)?()
-        case .report(let report): onReport?(report)
+        case .report(let report): onSessionReport?(report)
         case .releaseTransport: transport.close()
         }
     }

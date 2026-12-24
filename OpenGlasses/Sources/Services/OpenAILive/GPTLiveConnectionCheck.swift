@@ -157,7 +157,7 @@ private final class GPTLiveCheckRun {
         self.clock = clock
         lastStep = clock()
         service.onPhase = { [weak self] phase in self?.moved(to: phase) }
-        service.onReport = { [weak self] report in
+        service.onSessionReport = { [weak self] report in
             if report == .ready { self?.service.stop() }
         }
         service.onEvent = { [weak self] event in self?.note(event) }

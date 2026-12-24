@@ -162,7 +162,7 @@ final class GPTLiveSessionServiceTests: XCTestCase {
             service = GPTLiveSessionService(transport: transport, http: { try await http.send($0) },
                                             gate: { _ in lease },
                                             schedule: { timers.schedule($0, $1) })
-            service.onReport = { [weak self] in self?.reports.append($0) }
+            service.onSessionReport = { [weak self] in self?.reports.append($0) }
             service.onEnd = { [weak self] in self?.ends.append($0) }
             service.onTurn = { [weak self] in self?.turns.append($0) }
             service.onToolCall = { [weak self] in self?.calls.append($0) }

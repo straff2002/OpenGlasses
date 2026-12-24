@@ -44,7 +44,7 @@ enum GPTLiveEvent: Equatable, Sendable {
     case resumed
     case delegationCreated(id: String, target: String?, responseID: String?)
     /// A camera frame that went with a delegation. The picture itself is dropped here.
-    case delegationVideoFrame(delegationID: String?)
+    case delegationFrame(delegationID: String?)
     case responseCreated(delegationID: String?, responseID: String?)
     case functionCall(GPTLiveFunctionCall)
     case responseCompleted(delegationID: String?, responseID: String?, inputTokens: Int?, outputTokens: Int?)
@@ -85,7 +85,7 @@ enum GPTLiveEvent: Equatable, Sendable {
             let responseID = delegation?["response_id"] as? String ?? json["response_id"] as? String
             return .delegationCreated(id: id, target: delegation?["target"] as? String, responseID: responseID)
         case "session.delegation.video.delta":
-            return .delegationVideoFrame(delegationID: json["delegation_id"] as? String)
+            return .delegationFrame(delegationID: json["delegation_id"] as? String)
         case "response.event":
             return decodeResponse(json["event"] as? [String: Any] ?? [:],
                                   delegationID: json["delegation_id"] as? String)
