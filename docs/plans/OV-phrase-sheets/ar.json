@@ -1,0 +1,893 @@
+{
+ "language": "ar",
+ "serves": [
+  "ar-SA",
+  "ar-EG",
+  "ar-AE"
+ ],
+ "isUnspaced": false,
+ "questionLeadIns": [
+  "كيف",
+  "وكيف",
+  "إزاي",
+  "ازاي",
+  "شلون",
+  "ما هي طريقة",
+  "ما طريقة",
+  "ما هي أفضل طريقة",
+  "ما هي افضل طريقة",
+  "ما أفضل طريقة",
+  "هل تعرف كيف",
+  "هل تعرفين كيف",
+  "تعرف كيف",
+  "لماذا",
+  "ليش",
+  "ليه",
+  "ماذا يعني",
+  "ما معنى",
+  "وش معنى",
+  "ماذا يحدث إذا",
+  "ماذا يحدث اذا",
+  "ماذا يحدث لو",
+  "ماذا يحدث عندما",
+  "إيش يصير لو",
+  "ايش يصير لو",
+  "وش يصير لو",
+  "شو بصير إذا",
+  "شو بصير اذا",
+  "إيه اللي يحصل لو",
+  "ايه اللي يحصل لو"
+ ],
+ "groups": {
+  "stop": {
+   "phrases": [
+    "توقف",
+    "توقفي",
+    "قف",
+    "قفي",
+    "وقف",
+    "وقفي",
+    "ستوب",
+    "اسكت",
+    "اسكتي",
+    "اصمت",
+    "اصمتي",
+    "بطل كلام",
+    "بطلي كلام",
+    "إلغاء",
+    "الغاء",
+    "انس الأمر",
+    "انس الامر",
+    "انسى الموضوع",
+    "انسي الموضوع",
+    "كفى"
+   ],
+   "joinedEndings": []
+  },
+  "interrupt": {
+   "phrases": [
+    "توقف",
+    "توقفي",
+    "توقف توقف"
+   ]
+  },
+  "goodbye": {
+   "phrases": [
+    "مع السلامة",
+    "مع السلامه",
+    "وداعا",
+    "إلى اللقاء",
+    "الى اللقاء",
+    "باي",
+    "باي باي",
+    "في أمان الله",
+    "في امان الله",
+    "يلا سلام",
+    "هذا كل شيء",
+    "هذا كل شي",
+    "بس كذا",
+    "بس كده",
+    "خلاص شكرا",
+    "انتهيت",
+    "أنا خلصت",
+    "انا خلصت",
+    "أنه المحادثة",
+    "انه المحادثة",
+    "أنهي المحادثة",
+    "انهي المحادثة",
+    "إنهاء المحادثة",
+    "انهاء المحادثة",
+    "يجب أن أذهب",
+    "يجب ان اذهب",
+    "لازم أمشي",
+    "لازم امشي",
+    "لازم أروح",
+    "لازم اروح",
+    "نتكلم لاحقا",
+    "نتكلم بعدين",
+    "نحكي بعدين",
+    "أشوفك بعدين",
+    "اشوفك بعدين"
+   ],
+   "around": [
+    "الآن",
+    "الان",
+    "الحين",
+    "هلأ",
+    "دلوقتي",
+    "شكرا",
+    "شكرا لك",
+    "شكرا لك على",
+    "وشكرا",
+    "جزيلا",
+    "لك",
+    "حسنا",
+    "طيب",
+    "تمام",
+    "أوكي",
+    "اوكي",
+    "يلا",
+    "خلاص",
+    "من فضلك",
+    "لو سمحت",
+    "باي",
+    "سلام",
+    "والسلام",
+    "مع السلامة",
+    "مع السلامه",
+    "وداعا",
+    "إلى اللقاء",
+    "الى اللقاء",
+    "في أمان الله",
+    "في امان الله",
+    "على",
+    "كل",
+    "شيء",
+    "شي",
+    "المساعدة",
+    "المساعده",
+    "مساعدتك",
+    "كثير",
+    "كتير",
+    "جدا",
+    "أوي",
+    "اوي",
+    "بعدين",
+    "لاحقا",
+    "تسلم",
+    "تسلمي",
+    "مشكور",
+    "مشكورة",
+    "يعطيك العافية",
+    "تصبح على خير",
+    "تصبحين على خير",
+    "تصبحي على خير",
+    "ليلة سعيدة",
+    "يوم سعيد"
+   ],
+   "thanks": [
+    "شكرا",
+    "شكرا لك",
+    "شكرا يا",
+    "شكرا لك يا",
+    "مشكور يا",
+    "مشكورة يا",
+    "تسلم يا",
+    "تسلمي يا"
+   ],
+   "ambiguous": [
+    "يجب أن أذهب",
+    "يجب ان اذهب",
+    "لازم أمشي",
+    "لازم امشي",
+    "لازم أروح",
+    "لازم اروح"
+   ],
+   "questionWords": [
+    "كم",
+    "بكم",
+    "أين",
+    "اين",
+    "وين",
+    "لوين",
+    "فين",
+    "متى",
+    "إمتى",
+    "امتى",
+    "إيمتى",
+    "ايمتى",
+    "كيف",
+    "إزاي",
+    "ازاي",
+    "شلون",
+    "لماذا",
+    "ليش",
+    "ليه",
+    "ماذا",
+    "إيش",
+    "ايش",
+    "وش",
+    "شو",
+    "إيه",
+    "ايه",
+    "هل",
+    "مين",
+    "أي",
+    "اي"
+   ]
+  },
+  "photo": {
+   "phrases": [
+    "التقط صورة",
+    "التقط صوره",
+    "التقطي صورة",
+    "التقط لي صورة",
+    "التقط الصورة",
+    "التقاط صورة",
+    "خذ صورة",
+    "خذ صوره",
+    "خذي صورة",
+    "خذ لي صورة",
+    "خذلي صورة",
+    "خد صورة",
+    "خد صوره",
+    "خدي صورة",
+    "خدلي صورة",
+    "صور لي",
+    "صورلي",
+    "ممكن تلتقط صورة",
+    "ممكن تاخذ صورة",
+    "ممكن تاخد صورة"
+   ]
+  },
+  "newTopic": {
+   "phrases": [
+    "موضوع جديد",
+    "غير الموضوع",
+    "محادثة جديدة",
+    "محادثه جديده",
+    "ابدأ محادثة جديدة",
+    "ابدا محادثة جديدة",
+    "ابدأ من جديد",
+    "ابدا من جديد",
+    "ابدئي من جديد",
+    "نبدأ من جديد",
+    "نبدا من جديد",
+    "ابدأ من الأول",
+    "ابدا من الاول",
+    "امسح المحادثة",
+    "امسح المحادثه",
+    "امسحي المحادثة",
+    "انس هذه المحادثة",
+    "انسى المحادثة",
+    "انسي المحادثة",
+    "انس هذا"
+   ]
+  },
+  "narrationStopNarrating": {
+   "phrases": [
+    "أوقف الوصف",
+    "اوقف الوصف",
+    "أوقفي الوصف",
+    "اوقفي الوصف",
+    "إيقاف الوصف",
+    "ايقاف الوصف",
+    "أوقف وصف",
+    "اوقف وصف",
+    "عن الوصف",
+    "عن وصف ما تراه",
+    "عن وصف المشهد",
+    "لا تصف",
+    "بطل وصف",
+    "بطل توصف",
+    "كفاية وصف",
+    "يكفي وصف"
+   ]
+  },
+  "narrationStop": {
+   "phrases": [
+    "أوقف المراقبة",
+    "اوقف المراقبة",
+    "أوقفي المراقبة",
+    "اوقفي المراقبة",
+    "إيقاف المراقبة",
+    "ايقاف المراقبة",
+    "عن المراقبة",
+    "عن مراقبة المشهد",
+    "لا تراقب",
+    "بطل مراقبة",
+    "بطل تراقب",
+    "أطفئ الوصف",
+    "اطفئ الوصف",
+    "اطفي الوصف",
+    "سكر الوصف"
+   ]
+  },
+  "narrationStartNarrating": {
+   "phrases": [
+    "ابدأ الوصف",
+    "ابدا الوصف",
+    "ابدئي الوصف",
+    "ابدأ بالوصف",
+    "ابدا بالوصف",
+    "شغل الوصف",
+    "صف لي ما تراه",
+    "صف لي ما ترى",
+    "صفي لي ما ترين",
+    "صف لي المشهد",
+    "اوصف لي اللي تشوفه",
+    "اوصفلي اللي شايفه",
+    "اوصف المشهد",
+    "قل لي ما تراه وأنا أمشي"
+   ]
+  },
+  "narrationStart": {
+   "phrases": [
+    "ابدأ المراقبة",
+    "ابدا المراقبة",
+    "ابدئي المراقبة",
+    "شغل المراقبة",
+    "راقب المشهد",
+    "راقبي المشهد",
+    "راقب ما أراه",
+    "راقب ما اراه",
+    "راقب اللي قدامي",
+    "استمر في المراقبة",
+    "استمر بالمراقبة",
+    "خليك تراقب"
+   ]
+  },
+  "cameraQuestion": {
+   "phrases": [
+    "انظر إلى",
+    "انظر الى",
+    "انظري إلى",
+    "إلى ماذا أنظر",
+    "الى ماذا انظر",
+    "شوف هذا",
+    "شوف هذي",
+    "شوف ده",
+    "شوف هاد",
+    "بص على",
+    "بصي على",
+    "ألق نظرة",
+    "الق نظرة",
+    "القي نظرة",
+    "ماذا ترى",
+    "ماذا ترين",
+    "ما تراه",
+    "ما الذي تراه",
+    "إيش تشوف",
+    "ايش تشوف",
+    "وش تشوف",
+    "شو شايف",
+    "شايف إيه",
+    "شايف ايه",
+    "هل ترى",
+    "هل ترين",
+    "هل يمكنك رؤية",
+    "تقدر تشوف",
+    "شايف هذا",
+    "شايف ده",
+    "شايف هاد",
+    "ما هذا",
+    "ما هذه",
+    "ما هو هذا",
+    "ما هي هذه",
+    "ما ذلك",
+    "ما تلك",
+    "إيش هذا",
+    "ايش هذا",
+    "إيش هذي",
+    "ايش هذي",
+    "وش هذا",
+    "وش هذي",
+    "وش ذا",
+    "شنو هذا",
+    "شو هذا",
+    "شو هاد",
+    "شو هاي",
+    "شو هيدا",
+    "إيه ده",
+    "ايه ده",
+    "إيه دي",
+    "أرني",
+    "وريني",
+    "ورجيني",
+    "صف هذا",
+    "صف لي هذا",
+    "يوجد أمامي",
+    "يوجد امامي",
+    "الذي أمامي",
+    "ماذا أمامي",
+    "ما أمامي",
+    "قدامي",
+    "من حولي",
+    "حواليا",
+    "اقرأ هذا",
+    "اقرا هذا",
+    "اقرأ هذه",
+    "اقرئي هذا",
+    "اقرأ لي",
+    "اقرا لي",
+    "اقرالي",
+    "اقرأ اللافتة",
+    "اقرأ القائمة",
+    "اقرأ الملصق",
+    "اقرأ النص",
+    "اقرأ المكتوب",
+    "ماذا مكتوب",
+    "ما المكتوب",
+    "ما هو مكتوب",
+    "مكتوب هنا",
+    "إيش مكتوب",
+    "ايش مكتوب",
+    "وش مكتوب",
+    "شو مكتوب",
+    "مكتوب إيه",
+    "مكتوب ايه",
+    "تعرف على هذا",
+    "تعرف على هذه",
+    "ما اسم هذا",
+    "ما اسم هذه",
+    "وش اسم هذا",
+    "شو اسم هاد",
+    "ما نوع هذا",
+    "ما نوع هذه",
+    "وش نوع هذا",
+    "شو نوع هاد",
+    "ما ماركة",
+    "وش ماركة",
+    "شو ماركة",
+    "ما موديل",
+    "وش موديل",
+    "من رسم",
+    "مين رسم",
+    "من صنع هذا",
+    "مين عمل ده",
+    "أين أنا",
+    "اين انا",
+    "وين أنا",
+    "وين انا",
+    "أنا فين",
+    "انا فين",
+    "أي مبنى",
+    "اي مبنى",
+    "أي شارع",
+    "اي شارع",
+    "أي محل",
+    "اي محل",
+    "أي اتجاه",
+    "اي اتجاه",
+    "كم يبعد",
+    "كم تبعد",
+    "كيف أصل إلى",
+    "كيف اصل الى",
+    "كيف أروح",
+    "كيف اروح",
+    "إزاي أروح",
+    "ازاي اروح",
+    "كم سعرة",
+    "كم السعرات",
+    "ما مكونات",
+    "وش مكونات",
+    "شو مكونات",
+    "كم سعر هذا",
+    "كم سعر هذه",
+    "كم سعر هذي",
+    "كم سعره",
+    "كم ثمن هذا",
+    "بكم هذا",
+    "بكم هذه",
+    "بكم هذي",
+    "قديش سعر",
+    "بكام ده",
+    "بكام دي",
+    "ده بكام",
+    "دي بكام",
+    "امسح الرمز",
+    "امسح رمز",
+    "امسح الكود",
+    "امسح الباركود",
+    "اقرأ الباركود",
+    "ترجم هذا",
+    "ترجم هذه",
+    "ترجم هذي",
+    "ترجمي هذا",
+    "ترجم لي هذا",
+    "ترجم ده",
+    "ترجم لي ده",
+    "ترجم اللافتة",
+    "ترجم القائمة",
+    "ترجم المكتوب",
+    "بأي لغة",
+    "ما لون",
+    "ما اللون",
+    "إيش لون هذا",
+    "ايش لون هذا",
+    "وش لون هذا",
+    "وش لون هذي",
+    "شو لون",
+    "لونه إيه",
+    "لونه ايه"
+   ]
+  },
+  "cameraPointing": {
+   "phrases": [
+    "هذا هو",
+    "هذه هي",
+    "هل هذا",
+    "هل هذه",
+    "عن هذا",
+    "عن هذه",
+    "عن هذي",
+    "الذي هنا",
+    "اللي هنا",
+    "الذي هناك",
+    "اللي هناك",
+    "هنا بالضبط",
+    "هناك بالضبط"
+   ]
+  },
+  "cameraShort": {
+   "phrases": [
+    "هذه",
+    "هذي",
+    "وهذا",
+    "وهاد",
+    "وده",
+    "ما هذا",
+    "ما هذه",
+    "شو هاد",
+    "اقرأ",
+    "اقرا",
+    "انظر",
+    "شوف"
+   ]
+  }
+ },
+ "notes": [
+  {
+   "group": "(all)",
+   "phrase": "",
+   "note": "Matching is by exact letters and the app folds nothing, so أ/إ/آ/ا, ة/ه and ى/ي variants are listed where a recogniser commonly writes both. Not every combination is listed. Folding those letters on both sides in the app would catch more than any list and let these variants be dropped."
+  },
+  {
+   "group": "(all)",
+   "phrase": "شكرا / وداعا / لاحقا / حسنا",
+   "note": "Written without tanwin, as briefed. A recogniser that writes شكرًا or وداعًا would miss: combining marks (U+064B to U+0652) should be stripped from what was heard before matching."
+  },
+  {
+   "group": "(all)",
+   "phrase": "",
+   "note": "Regional forms: Gulf (وش، إيش، شنو، هذي، الحين، بس كذا، خذلي); Egyptian (إيه ده، بص، خد، بطل، كفاية، دلوقتي، فين، إزاي، بكام); Levantine (شو، هاد، هاي، هيدا، ورجيني، قديش، سكر، نحكي، هلأ). Maghrebi Arabic is not covered."
+  },
+  {
+   "group": "(all)",
+   "phrase": "",
+   "note": "Attached particles: و، ف، ب، ل، ال are written onto the next word, so whole-word groups miss وتوقف, وخذ صورة (and take a photo), فالتقط صورة. The definite التقط الصورة is listed on its own. In the narration and camera groups the text match finds these anyway: بهذا and لهذا contain هذا."
+  },
+  {
+   "group": "stop",
+   "phrase": "joinedEndings",
+   "note": "Empty: nothing is glued after a one-word stop in Arabic. The feminine ي (توقفي، قفي، اسكتي) is a real ending, but is listed as phrases instead."
+  },
+  {
+   "group": "stop",
+   "phrase": "بس",
+   "note": "Left out. The most common spoken 'enough', but it also means 'but' and 'only' and opens ordinary sentences all day (بس أنا أريد)."
+  },
+  {
+   "group": "stop",
+   "phrase": "خلاص",
+   "note": "Left out. 'Enough/done', but it closes and opens ordinary sentences (وصلنا خلاص). Kept only as خلاص شكرا under goodbye."
+  },
+  {
+   "group": "stop",
+   "phrase": "أوقف / اوقف",
+   "note": "Left out. It is 'stop something' and needs an object; as a stop phrase it would also open the narration stop phrases. The doubled-letter spoken form is written وقف and is listed."
+  },
+  {
+   "group": "stop",
+   "phrase": "هدوء",
+   "note": "English 'quiet' left out: هدوء closes ordinary sentences (أحتاج إلى هدوء)."
+  },
+  {
+   "group": "stop",
+   "phrase": "ستوب",
+   "note": "The loanword as Arabic speakers say it. The recogniser may write it in Latin letters, which the English row catches."
+  },
+  {
+   "group": "interrupt",
+   "phrase": "ستوب / وقف / اسكت",
+   "note": "Left out to keep the group narrow. وقف is also 'he stood' or 'it stopped' and would cut the assistant off mid-answer. توقفي is kept because it is only ever said to someone."
+  },
+  {
+   "group": "goodbye",
+   "phrase": "تصبح على خير",
+   "note": "Good night: allowed after a goodbye, not a goodbye itself, matching English."
+  },
+  {
+   "group": "goodbye",
+   "phrase": "سلام",
+   "note": "Not listed alone: it is also 'peace' and hello. يلا سلام is the Egyptian farewell."
+  },
+  {
+   "group": "goodbye",
+   "phrase": "من / ما",
+   "note": "Not question words here, though من is 'who' and ما 'what': written the same as 'from' and 'not', they would cancel real goodbyes (تأخرت على الشغل من بدري لازم أمشي)."
+  },
+  {
+   "group": "goodbye",
+   "phrase": "شكرا يا",
+   "note": "يا comes before a name when addressing someone (شكرا يا كلود), so the thanks forms are given with and without it."
+  },
+  {
+   "group": "questionLeadIns",
+   "phrase": "هل من الممكن أن",
+   "note": "Left out, though English has 'is it possible to': in Arabic this is a polite request."
+  },
+  {
+   "group": "questionLeadIns",
+   "phrase": "كيف",
+   "note": "One word, because the verb after it is conjugated many ways. It matters: 'how do I take a photo' (كيف ألتقط صورة) is often written كيف التقط صورة, the same letters as the command. It also demotes 'كيف حالك التقط صورة'."
+  },
+  {
+   "group": "photo",
+   "phrase": "تلتقط صورة",
+   "note": "Polite requests change the verb (ممكن تلتقط صورة), so they are listed with ممكن. The bare تلتقط صورة is left out because it is also 'she takes a photo'. هل يمكنك التقاط صورة is caught by التقاط صورة."
+  },
+  {
+   "group": "narrationStopNarrating",
+   "phrase": "عن الوصف / عن وصف ما تراه / عن وصف المشهد",
+   "note": "The natural sentences are توقف عن الوصف and توقف عن وصف ما تراه, but توقف is a stop phrase and may not open another command's. As this group is matched inside the sentence, the part after توقف is listed; it also covers توقفي. The narration check must stay ahead of the stop check, as it is now."
+  },
+  {
+   "group": "narrationStopNarrating",
+   "phrase": "وقف الوصف",
+   "note": "Left out: the stop phrase وقف opens it. Saying it only silences the assistant; narration carries on. If an exception is ever allowed, add this phrase and وقف المراقبة."
+  },
+  {
+   "group": "narrationStopNarrating",
+   "phrase": "لا توصف",
+   "note": "Left out: spelled the same as the set phrase 'indescribable' (فرحة لا توصف)."
+  },
+  {
+   "group": "narrationStartNarrating",
+   "phrase": "صف المشهد / صف ما تراه",
+   "note": "Left out although natural: صف sits inside وصف, so توقف عن وصف المشهد and وقف وصف المشهد would contain them, and a request to stop could start narration. The forms with لي (صف لي المشهد) do not have this problem."
+  },
+  {
+   "group": "cameraQuestion",
+   "phrase": "ده إيه / دي إيه",
+   "note": "The usual Egyptian order, left out: matched as text they sit inside عنده إيه (what does he have) and عندي إيه (what do I have). إيه ده is listed instead."
+  },
+  {
+   "group": "cameraQuestion",
+   "phrase": "ايه دي",
+   "note": "Only the إيه spelling is listed: ايه دي is found inside البدايه دي when ة is written ه."
+  },
+  {
+   "group": "cameraQuestion",
+   "phrase": "ارني",
+   "note": "Only أرني is listed: without the hamza it is inside زارني and قارني."
+  },
+  {
+   "group": "cameraQuestion",
+   "phrase": "أمامي",
+   "note": "Not listed alone: it is inside الأمامي (المقعد الأمامي, the front seat). Given with the word before it."
+  },
+  {
+   "group": "cameraQuestion",
+   "phrase": "حولي",
+   "note": "Given only as من حولي: حولي alone is a district of Kuwait and 'transfer' (feminine)."
+  },
+  {
+   "group": "cameraQuestion",
+   "phrase": "وش لون / إيش لون",
+   "note": "Given only with هذا or هذي: وش لونك is 'how are you' in the Gulf."
+  },
+  {
+   "group": "cameraQuestion",
+   "phrase": "ما نوع / كم سعر",
+   "note": "English 'what kind of' and 'how much does' are narrowed to a thing in view (ما نوع هذا، كم سعره): كم سعر الذهب اليوم is a very common question with nothing to see."
+  },
+  {
+   "group": "cameraQuestion",
+   "phrase": "امسح هذا",
+   "note": "English 'scan this' left out: امسح is also 'delete' and 'wipe'. Given with رمز, كود and باركود only."
+  },
+  {
+   "group": "cameraQuestion",
+   "phrase": "صف لي",
+   "note": "English 'describe what' given as صف لي هذا: صف لي alone would open the narration phrases."
+  },
+  {
+   "group": "cameraQuestion",
+   "phrase": "ما هذا الطبق, ما هذه النبتة, ...",
+   "note": "English 'what plant, what bird, what food, what building' are mostly said this way and are caught by ما هذا and ما هذه, and in dialect by وش هذا, شو هاد, إيه ده."
+  },
+  {
+   "group": "cameraPointing",
+   "phrase": "هناك",
+   "note": "Left out: it is also 'there is/are' and opens ordinary sentences. Given as الذي هناك and اللي هناك."
+  },
+  {
+   "group": "cameraShort",
+   "phrase": "هذا",
+   "note": "Left out alone: it opens the goodbye phrase هذا كل شيء. وهذا ('and this?') is listed."
+  },
+  {
+   "group": "cameraShort",
+   "phrase": "ده / بص / صف",
+   "note": "Left out: matched as text they are inside عنده, بصراحة and صفحة. اوصف is left out because it opens narration phrases."
+  }
+ ],
+ "uncertain": [
+  {
+   "group": "stop",
+   "phrase": "توقف",
+   "why": "Unavoidable, but also 'it stopped' and 'stopping': المطر توقف and بدون توقف end on it and would be taken as stop."
+  },
+  {
+   "group": "interrupt",
+   "phrase": "توقف",
+   "why": "بدون توقف (non-stop) heard while the assistant is talking will cut it off."
+  },
+  {
+   "group": "stop",
+   "phrase": "وقف",
+   "why": "The everyday spoken imperative in the Gulf, Egypt and the Levant, kept so a stop is not missed, but it is also 'he stood', 'it stopped' and 'endowment': الباص وقف ends on it. A native reader should decide."
+  },
+  {
+   "group": "stop",
+   "phrase": "وقفي",
+   "why": "Feminine of وقف, with the same doubt."
+  },
+  {
+   "group": "stop",
+   "phrase": "إلغاء",
+   "why": "Said to devices as 'cancel', but opens requests such as إلغاء الحجز."
+  },
+  {
+   "group": "stop",
+   "phrase": "كفى",
+   "why": "Correct, but formal; few would say it to a device."
+  },
+  {
+   "group": "stop",
+   "phrase": "بطل كلام",
+   "why": "Egyptian; blunt. بطل can also be written for 'hero'."
+  },
+  {
+   "group": "goodbye",
+   "phrase": "بس كذا",
+   "why": "Gulf 'that's all'. It can end an ordinary request (أبغى قهوة بس كذا), which would then be taken as goodbye."
+  },
+  {
+   "group": "goodbye",
+   "phrase": "بس كده",
+   "why": "Egyptian, same doubt."
+  },
+  {
+   "group": "goodbye",
+   "phrase": "باي",
+   "why": "Fine as goodbye, but may be how a recogniser writes بأي (which); so باي لغة is left out of the camera phrases."
+  },
+  {
+   "group": "goodbye",
+   "phrase": "أنه المحادثة",
+   "why": "Correct imperative; without the hamza it looks like 'that he'. People may say إنهاء المحادثة instead."
+  },
+  {
+   "group": "goodbye",
+   "phrase": "أنا خلصت",
+   "why": "Egyptian and Levantine 'I'm done'; also 'I finished' in the middle of telling something."
+  },
+  {
+   "group": "photo",
+   "phrase": "التقاط صورة",
+   "why": "Listed to catch هل يمكنك التقاط صورة, but matches a statement such as حاولت التقاط صورة."
+  },
+  {
+   "group": "photo",
+   "phrase": "صور لي",
+   "why": "Spoken 'take a photo for me'; also 'pictures of mine' (عندي صور لي)."
+  },
+  {
+   "group": "photo",
+   "phrase": "صورلي",
+   "why": "Egyptian and Levantine, same meaning; the joined spelling depends on the recogniser."
+  },
+  {
+   "group": "newTopic",
+   "phrase": "انس هذا",
+   "why": "Correct; in dialect people would more likely say انسى الموضوع, which is a stop phrase here (never mind)."
+  },
+  {
+   "group": "narrationStopNarrating",
+   "phrase": "عن الوصف",
+   "why": "يعجز عن الوصف (beyond description) contains it; rare in speech to a device."
+  },
+  {
+   "group": "narrationStopNarrating",
+   "phrase": "لا تصف",
+   "why": "Also inside لا تصفق (don't clap)."
+  },
+  {
+   "group": "narrationStopNarrating",
+   "phrase": "يكفي وصف",
+   "why": "Understandable; not sure it is the first thing people say."
+  },
+  {
+   "group": "narrationStop",
+   "phrase": "عن المراقبة",
+   "why": "Would match a question about surveillance (معلومات عن المراقبة)."
+  },
+  {
+   "group": "narrationStop",
+   "phrase": "سكر الوصف",
+   "why": "Gulf and Levantine 'close'; doubtful for a feature like this."
+  },
+  {
+   "group": "narrationStartNarrating",
+   "phrase": "قل لي ما تراه وأنا أمشي",
+   "why": "Correct but long; mirrors the English idea."
+  },
+  {
+   "group": "narrationStart",
+   "phrase": "راقب المشهد",
+   "why": "Correct; المراقبة can sound like surveillance. A native reader may prefer تابع."
+  },
+  {
+   "group": "narrationStart",
+   "phrase": "خليك تراقب",
+   "why": "Spoken, mixed register."
+  },
+  {
+   "group": "cameraQuestion",
+   "phrase": "ما تراه",
+   "why": "Needed for صف لي ما تراه when narration is off, but also 'whatever you think' (اختر ما تراه مناسبا)."
+  },
+  {
+   "group": "cameraQuestion",
+   "phrase": "هل ترى",
+   "why": "Also 'do you think that' (هل ترى أن)."
+  },
+  {
+   "group": "cameraQuestion",
+   "phrase": "اقرأ لي",
+   "why": "Also 'read me the news' or 'my messages'; as broad as English 'read the'."
+  },
+  {
+   "group": "cameraQuestion",
+   "phrase": "ماذا مكتوب",
+   "why": "Common in speech though not strictly correct."
+  },
+  {
+   "group": "cameraQuestion",
+   "phrase": "ما مكونات",
+   "why": "Also recipe questions with nothing in view."
+  },
+  {
+   "group": "cameraPointing",
+   "phrase": "هل هذا",
+   "why": "Also هل هذا صحيح (is that right), as in English."
+  },
+  {
+   "group": "cameraPointing",
+   "phrase": "هذا هو",
+   "why": "Also هذا هو السبب (that is the reason)."
+  },
+  {
+   "group": "cameraPointing",
+   "phrase": "عن هذا",
+   "why": "Also 'about that' for something just said."
+  },
+  {
+   "group": "cameraShort",
+   "phrase": "اقرا",
+   "why": "Also inside اقراص (tablets)."
+  }
+ ]
+}
