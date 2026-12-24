@@ -1,0 +1,144 @@
+{
+ "language": "ja",
+ "serves": ["ja-JP"],
+ "isUnspaced": true,
+ "questionLeadIns": [
+  "どうやって", "どうやったら", "どうすれば", "どうしたら", "どうして", "どのように", "なぜ", "なんで", "何で", "どんな方法で"
+ ],
+ "groups": {
+  "stop": {
+   "phrases": [
+    "ストップ", "止めて", "やめて", "キャンセル", "もういいよ", "もういいです", "やっぱりいいや", "やっぱりいいです",
+    "何でもない", "なんでもない", "静かにして", "黙ってて", "黙ってください"
+   ],
+   "joinedEndings": []
+  },
+  "interrupt": {
+   "phrases": ["ストップ", "止めて", "やめて", "ストップストップ"]
+  },
+  "goodbye": {
+   "phrases": [
+    "さようなら", "さよなら", "バイバイ", "じゃあね", "じゃあまた", "またね", "また後で", "またあとで", "また今度", "また明日",
+    "それだけです", "会話を終了", "会話を終了して", "会話を終わりにして", "会話を終わって",
+    "もう行かなきゃ", "もう行かないと", "そろそろ行かなきゃ", "そろそろ行かないと"
+   ],
+   "around": [
+    "じゃあ", "じゃ", "ね", "よ", "はい", "うん", "オッケー", "ok", "ありがとう", "ありがと", "ございます", "ございました", "どうも",
+    "本当に", "ほんとに", "いろいろ", "今日は", "助かった", "助かりました", "また", "後で", "あとで", "今度", "明日",
+    "さようなら", "さよなら", "バイバイ", "おやすみ", "おやすみなさい", "お疲れ様", "お疲れさま", "でした", "です", "ください", "お願いします", "元気で"
+   ],
+   "thanks": ["ありがとう", "ありがとうございます", "ありがとうございました", "ありがと", "サンキュー"],
+   "ambiguous": ["もう行かなきゃ", "もう行かないと", "そろそろ行かなきゃ", "そろそろ行かないと"],
+   "questionWords": ["どこ", "いつ", "何時", "なぜ", "なんで", "何で", "どうして", "どうやって", "誰", "どれくらい", "どのくらい", "どっち"]
+  },
+  "photo": {
+   "phrases": [
+    "写真を撮って", "写真撮って", "写真を撮ってください", "写真撮ってください", "写真とって", "写真を一枚撮って", "写真を1枚撮って", "写真一枚撮って", "写真1枚撮って",
+    "写真をお願い", "写真お願い", "撮影してください", "シャッターを切って", "シャッター切って"
+   ]
+  },
+  "newTopic": {
+   "phrases": [
+    "新しい話題", "別の話題", "話題を変えて", "話題を変えよう", "話を変えよう", "新しい会話", "新しい会話を始めて", "新しいチャット",
+    "最初から", "最初からやり直して", "やり直し", "やり直して", "会話をリセット", "会話をリセットして", "リセットして",
+    "会話を消して", "会話をクリア", "会話をクリアして", "この会話を忘れて", "この会話は忘れて", "今のは忘れて", "さっきのは忘れて"
+   ]
+  },
+  "narrationStopNarrating": {
+   "phrases": [
+    "説明をやめて", "説明を止めて", "説明やめて", "説明止めて", "説明しないで", "もう説明しなくていい",
+    "解説をやめて", "解説を止めて", "実況をやめて", "実況を止めて", "実況やめて", "実況ストップ",
+    "ナレーションをやめて", "ナレーションを止めて", "ナレーション止めて", "ナレーションストップ"
+   ]
+  },
+  "narrationStop": {
+   "phrases": [
+    "見るのをやめて", "見るのを止めて", "見るのやめて", "見守りをやめて", "見守りを止めて", "見守りをオフ", "見張るのをやめて", "見張るのを止めて",
+    "もう見なくていい", "もう見てなくていい", "もう見ていなくていい", "ナレーションをオフ", "実況をオフ"
+   ]
+  },
+  "narrationStartNarrating": {
+   "phrases": [
+    "説明を始めて", "解説を始めて", "実況して", "実況を始めて", "実況スタート", "ナレーションを始めて", "ナレーションを開始", "ナレーション開始", "ナレーションスタート",
+    "見えるものを説明して", "見えるものを教え続けて", "見えたものを教え続けて", "歩きながら説明して", "周りの様子を説明して", "周りの様子を教え続けて"
+   ]
+  },
+  "narrationStart": {
+   "phrases": [
+    "見守っていて", "見守ってて", "見守りを始めて", "見守りを開始", "見守り開始", "見張っていて", "見張ってて", "見続けて", "ずっと見ていて", "ずっと見てて",
+    "周りを見ていて", "周りを見てて", "周りに気をつけていて"
+   ]
+  },
+  "cameraQuestion": {
+   "phrases": [
+    "これは何", "これはなに", "これはなん", "これ何", "これなに", "これって何", "これってなに", "これは一体", "これなんだろう",
+    "それは何ですか", "それって何", "あれは何", "あれはなに", "あれって何", "これらは何",
+    "これを見て", "これ見て", "それを見て", "あれを見て", "あれ見て", "ちょっと見て", "これ見える", "これが見える", "何が見える", "何が見えます", "なにが見える", "見えるものを教えて", "何が写って", "何が映って",
+    "目の前にある", "目の前にいる", "目の前に何", "目の前のもの", "周りに何が", "周りにあるもの",
+    "これを読んで", "これ読んで", "それを読んで", "それ読んで", "これを読み上げて", "ここを読んで", "看板を読んで", "メニューを読んで", "ラベルを読んで",
+    "何て書いて", "なんて書いて", "何と書いて", "なんと書いて", "何が書いて", "何が書かれて",
+    "これを調べて", "これ調べて", "これを識別", "どんな種類", "何の種類", "何ていう種類", "どこのブランド", "どこのメーカー", "何の機種",
+    "何の花", "なんの花", "この花", "何の植物", "この植物", "何の木", "何の鳥", "この鳥", "何の動物", "この動物", "何の虫", "なんの虫", "この虫", "何の絵", "この絵", "誰が描いた", "これは誰が",
+    "ここはどこ", "ここどこ", "何の建物", "この建物", "何の店", "この店は", "この道は", "どっちに行けば", "どっちへ行けば", "ここからどのくらい", "ここからどれくらい", "ここからどうやって",
+    "何の料理", "この料理", "何カロリー", "これのカロリー", "何が入って", "原材料",
+    "これいくら", "これはいくら", "これの値段", "値段はいくら",
+    "これをスキャン", "これスキャン", "それをスキャン", "コードをスキャン", "バーコード", "qrコード",
+    "これを翻訳", "これ翻訳", "これを訳して", "これ訳して", "それを翻訳", "看板を翻訳", "メニューを翻訳", "何語で書", "何色ですか", "この色"
+   ]
+  },
+  "cameraPointing": {
+   "phrases": [
+    "これですか", "これなんですけど", "これなんだけど", "これについて", "これのこと", "これってどう",
+    "ここにある", "ここにいる", "そこにある", "そこにいる", "あそこにある", "あそこにいる", "あそこの", "あっちにある", "あちらにある"
+   ]
+  },
+  "cameraShort": {
+   "phrases": ["これ", "これは", "これ何", "読んで", "スキャン", "スキャンして", "見て", "見てみて", "説明して"]
+  }
+ },
+ "notes": [
+  {"group": "stop", "phrase": "joinedEndings", "note": "Empty: the language is matched by character, so a glued ending already matches at the start of what was said."},
+  {"group": "stop", "phrase": "止めて / やめて", "note": "止めて is read both tomete (stop it) and yamete (stop doing it), and a recogniser may write the second in kanji or hiragana. Both writings are given wherever a phrase has the verb."},
+  {"group": "stop", "phrase": "キャンセルして", "note": "Left out: アラームをキャンセルして (cancel the alarm) ends on it and would be swallowed."},
+  {"group": "stop", "phrase": "黙って, うるさい, もういい", "note": "Left out bare. 黙って opens 黙っている (is silent); うるさい ends 外がうるさい (it's noisy outside); もういい opens もういい時間 (it's getting late). Longer forms are listed for the first and third."},
+  {"group": "goodbye", "phrase": "以上です", "note": "The usual 'that's all', left out because it ends any statement of 'or more': 30度以上です (30 degrees or over)."},
+  {"group": "goodbye", "phrase": "これで終わり", "note": "Left out because the one-word camera form これ would open it."},
+  {"group": "goodbye", "phrase": "行かなきゃ", "note": "Left out without もう or そろそろ: 病院に行かなきゃ (I have to go to the hospital) ends on it."},
+  {"group": "goodbye", "phrase": "thanks", "note": "Japanese usually puts the name first (クロードありがとう), which 'thanks <name>' does not match. The name must also be compared as the recogniser writes it, in katakana."},
+  {"group": "photo", "phrase": "撮影して", "note": "Left out bare: it sits inside 撮影している (is filming). 撮影してください is listed."},
+  {"group": "narrationStopNarrating", "phrase": "説明をやめて", "note": "These forms end on a stop phrase, so they also match the general stop at the end of what was said, as English 'stop narrating' does at the start. Narration has to be checked first."},
+  {"group": "narrationStart", "phrase": "見守って, 見張って, 見ていて", "note": "Left out bare: they sit inside 見守っている, 見張っている and talk of watching television."},
+  {"group": "cameraQuestion", "phrase": "周りを見て", "note": "Left out: it would open 周りを見ていて, which starts scene watching."},
+  {"group": "cameraQuestion", "phrase": "それ何, あれ何", "note": "Left out: それ何時 and あれ何時だっけ (what time was it) contain them. Fuller forms are listed."},
+  {"group": "cameraQuestion", "phrase": "何色, 目の前, この通り", "note": "Left out bare: 何色が好き (what colour do you like), 締め切りが目の前 (the deadline is close), and この通り is also 'as you can see'."},
+  {"group": "cameraQuestion", "phrase": "show me", "note": "見せて is left out: it asks the app to show something."},
+  {"group": "cameraQuestion", "phrase": "読み上げて", "note": "Left out bare: メールを読み上げて (read out my mail)."},
+  {"group": "cameraPointing", "phrase": "これは, それは, これ, それ, あれ", "note": "Left out: they open a large share of ordinary sentences, and それは and あれ are also fillers."},
+  {"group": "cameraPointing", "phrase": "over here", "note": "こっち is left out: also 'my side' or 'as for me'."},
+  {"group": "cameraShort", "phrase": "all", "note": "The three-word limit has no meaning without spaces. A count of spaces makes any sentence one word, and これ would then match nearly everything. It needs a limit in characters (about five) or the whole utterance."},
+  {"group": "cameraShort", "phrase": "それ, あれ", "note": "Left out: それで, それは and あれ (huh) are common one-word replies."}
+ ],
+ "uncertain": [
+  {"group": "stop", "phrase": "ストップ", "why": "By character it also opens ストップウォッチ (stopwatch), so a request for a stopwatch would be swallowed. Kept because it is the commonest spoken stop; it needs an exception, or to count only as the whole utterance."},
+  {"group": "stop", "phrase": "止めて", "why": "Ends ordinary requests: 音楽を止めて, ここで車を止めて."},
+  {"group": "stop", "phrase": "キャンセル", "why": "Opens キャンセル料 (cancellation fee) and キャンセル待ち (waiting list)."},
+  {"group": "stop", "phrase": "静かにして", "why": "Opens 静かにしている (is being quiet), though rarely as a first word."},
+  {"group": "interrupt", "phrase": "止めて", "why": "火を止めて (turn off the heat) is in every recipe; if the assistant hears itself it would cut itself off."},
+  {"group": "goodbye", "phrase": "それだけです", "why": "Also ends a plain statement: 必要なのはそれだけです (that is all I need)."},
+  {"group": "goodbye", "phrase": "会話を終わって", "why": "Grammatical but less usual than 会話を終了して."},
+  {"group": "goodbye", "phrase": "また明日", "why": "Can end a sentence about tomorrow."},
+  {"group": "photo", "phrase": "写真を撮って, 写真撮って", "why": "By character they match inside 写真を撮っている人 (a person taking photos), 写真を撮ってもいいですか (may I take photos) and 写真を撮ってはいけない (no photos), and would take a picture each time. The natural command has no ending that avoids this; it needs a check on what follows."},
+  {"group": "photo", "phrase": "写真お願い", "why": "Also said when asking someone else to take a photo."},
+  {"group": "newTopic", "phrase": "やり直して", "why": "May mean 'do that last thing again' rather than a fresh conversation."},
+  {"group": "narrationStopNarrating", "phrase": "説明しないで", "why": "Could be said of one answer rather than the running description."},
+  {"group": "narrationStartNarrating", "phrase": "実況して", "why": "The liveliest word for a running commentary, but it belongs to games and sport; blind wearers may prefer 説明. It also sits inside 実況している."},
+  {"group": "narrationStart", "phrase": "周りに気をつけていて", "why": "Could sound like a warning to a person."},
+  {"group": "narrationStart", "phrase": "見守っていて", "why": "見守り is a care word (watching over someone); right in tone, but unconfirmed for this feature."},
+  {"group": "cameraQuestion", "phrase": "これ何, これは何", "why": "Also match これ何時から, これは何回 and これは何で, where a picture may not help."},
+  {"group": "cameraQuestion", "phrase": "ちょっと見て", "why": "Also in 予定をちょっと見て (have a look at my calendar)."},
+  {"group": "cameraQuestion", "phrase": "これを識別", "why": "Close to the English 'identify this'; people more often say これは何."},
+  {"group": "cameraQuestion", "phrase": "どんな種類, 何が入って", "why": "Also asked about things not in view."},
+  {"group": "cameraPointing", "phrase": "これについて, これのこと", "why": "May point at the last answer instead of a thing in view."},
+  {"group": "cameraPointing", "phrase": "ここにある, そこにある, あそこの", "why": "Also used about places under discussion."}
+ ]
+}

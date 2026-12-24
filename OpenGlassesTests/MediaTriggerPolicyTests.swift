@@ -188,7 +188,7 @@ final class MediaTriggerPolicyTests: XCTestCase {
     // MARK: - Session control (Plan GJ)
 
     func testOwnConversationOwnersSwitchToSessionControl() {
-        for owner: AudioSessionOwner in [.transcription, .geminiLive, .openAIRealtime] {
+        for owner: AudioSessionOwner in [.transcription, .geminiLive, .openAIRealtime, .openAILive] {
             XCTAssertEqual(MediaTriggerPolicy.classify(owner), .ownConversation)
             XCTAssertEqual(MediaTriggerPolicy.decide(conditions(owner: owner, claimed: .standby)),
                            .claim(.sessionControl), "\(owner) should keep the handlers")

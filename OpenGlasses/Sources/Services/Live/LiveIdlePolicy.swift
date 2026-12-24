@@ -65,11 +65,18 @@ struct LiveIdlePolicy: Equatable {
     /// How the warning is put to a model that composes its own speech: the exact line, said once,
     /// and nothing else — no question back, which would invite the wearer to answer a prompt they
     /// may not be there to hear.
-    static var warningInstruction: String {
+    static var warningInstruction: String { warningInstruction(saying: warningLine) }
+
+    static func warningInstruction(saying line: String) -> String {
         """
         The app needs the wearer to hear one exact sentence now. Say it once, word for word, and \
-        say nothing else: "\(warningLine)"
+        say nothing else: "\(line)"
         """
+    }
+
+    /// The warning for this policy's lead.
+    var spokenWarning: String {
+        warningLead >= 60 ? "I'll end this session in one minute unless you say something." : Self.warningLine
     }
 
     /// The Settings row's value: "Off", or the limit.

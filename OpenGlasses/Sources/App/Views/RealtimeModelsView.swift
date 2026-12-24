@@ -27,7 +27,8 @@ struct RealtimeModelForm: View {
             }
             if configuration.providerID == "compatible" || configuration.profile == nil
                 || RealtimeProviderCatalog.profiles(for: configuration.providerID).count > 1 {
-                Picker("Protocol", selection: $configuration.profileID) {
+                Picker("Protocol", selection: Binding(get: { configuration.profileID },
+                                                      set: { configuration = configuration.choosingProtocol($0) })) {
                     if configuration.profile == nil { Text(String(localized: "Unsupported version")).tag(configuration.profileID) }
                     ForEach(RealtimeProviderCatalog.profiles(for: configuration.providerID)) { profile in Text(profile.title).tag(profile.rawValue) }
                 }
@@ -37,11 +38,14 @@ struct RealtimeModelForm: View {
         } header: { Text("Realtime model") }
 
         Section {
-            TextField("WebSocket endpoint", text: $configuration.endpoint)
-                .accessibilityIdentifier("realtime.endpoint")
-                .keyboardType(.URL)
-                .textInputAutocapitalization(.never)
-                .autocorrectionDisabled()
+            // GPT-Live has one address, and the key may go nowhere else.
+            if configuration.profile != .openAILiveV1 {
+                TextField("WebSocket endpoint", text: $configuration.endpoint)
+                    .accessibilityIdentifier("realtime.endpoint")
+                    .keyboardType(.URL)
+                    .textInputAutocapitalization(.never)
+                    .autocorrectionDisabled()
+            }
             SecretInputField(placeholder: String(localized: "API key"), text: $configuration.apiKey)
             TextField("Model ID", text: $configuration.model)
                 .accessibilityIdentifier("realtime.model")
@@ -54,6 +58,14 @@ struct RealtimeModelForm: View {
             }
         } header: { Text("Connection") }
         footer: { Text(RealtimeProviderCatalog.template(configuration.providerID)?.help ?? String(localized: "Choose a supported protocol version.")) }
+        .onChange(of: configuration.model) { _, id in
+            // A typed GPT-Live id moves to its own connection. Saving settles the other direction,
+            // so an id that is still being typed isn't moved back and forth.
+            guard GPTLiveConnection.isOffered, GPTLiveModel.isLiveSessionModel(id) else { return }
+            configuration = configuration.matchingOpenAIConnection()
+        }
+
+        if configuration.profile == .openAILiveV1 { GPTLiveModelFields(backendModel: $configuration.backendModel) }
 
         Section {
             if let capabilities = configuration.capabilities {
@@ -105,6 +117,11 @@ struct RealtimeModelForm: View {
         configuration.apiKey = draft.apiKey
     }
     private func testConnection() {
+        if let refusal = GPTLiveConnection.refusal(for: configuration) {
+            testSucceeded = false
+            testResult = refusal.localizedDescription
+            return
+        }
         let session = RealtimeProviderSession(model: configuration)
         testingSession = session
         testResult = nil
@@ -118,6 +135,31 @@ struct RealtimeModelForm: View {
             else { testResult = String(localized: "The service did not finish session setup. Check the model settings.") }
             session.disconnect()
             testingSession = nil
+        }
+    }
+}
+
+/// What only a GPT-Live model has: the model behind its lookups, and what a conversation costs.
+private struct GPTLiveModelFields: View {
+    @Binding var backendModel: String?
+
+    var body: some View {
+        Section {
+            LabeledContent("Lookup model") {
+                TextField("Lookup model", text: Binding(get: { backendModel ?? "" },
+                                                        set: { backendModel = $0.isEmpty ? nil : $0 }),
+                          prompt: Text(verbatim: GPTLiveSessionRequest.defaultBackendModel))
+                    .multilineTextAlignment(.trailing)
+                    .textInputAutocapitalization(.never)
+                    .autocorrectionDisabled()
+                    .accessibilityIdentifier("realtime.backendModel")
+            }
+        } footer: {
+            VStack(alignment: .leading, spacing: 4) {
+                Text("The OpenAI model that does lookups and runs tools for the conversation.")
+                Text(verbatim: GPTLiveCost.priceLine)
+                Text(verbatim: GPTLiveCost.extrasLine)
+            }
         }
     }
 }
@@ -144,8 +186,7 @@ struct RealtimeModelEditorView: View {
                 ToolbarItem(placement: .confirmationAction) {
                     Button("Save") {
                         do {
-                            _ = try configuration.request()
-                            if onSave(configuration) { dismiss() }
+                            if onSave(try configuration.validatedForSaving()) { dismiss() }
                             else { errorMessage = String(localized: "Couldn't save the model to Keychain.") }
                         }
                         catch { errorMessage = error.localizedDescription }

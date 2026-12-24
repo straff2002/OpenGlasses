@@ -1,0 +1,198 @@
+{
+ "language": "uk",
+ "serves": ["uk-UA"],
+ "isUnspaced": false,
+ "questionLeadIns": [
+  "як мені", "як я можу", "як можна", "як зробити", "як ти", "як ви", "як це зробити", "як це працює",
+  "як краще", "як правильно", "як сказати", "яким чином",
+  "що буде якщо", "що буде коли", "що станеться якщо", "що станеться коли", "що означає", "що робить",
+  "чому", "навіщо", "чи можна", "чи можливо", "ти знаєш як", "чи знаєш ти як", "чи ти знаєш як", "знаєш як"
+ ],
+ "groups": {
+  "stop": {
+   "phrases": [
+    "стоп", "зупинись", "зупинися", "замовкни", "помовч", "помовчи", "замовкніть", "помовчіть", "заткнися",
+    "досить вже", "годі вже", "досить говорити", "годі говорити", "досить балакати",
+    "вже неважливо", "вже не важливо"
+   ],
+   "joinedEndings": []
+  },
+  "interrupt": {
+   "phrases": ["стоп", "стоп стоп"]
+  },
+  "goodbye": {
+   "phrases": [
+    "бувай", "бувайте", "па па", "до побачення", "на все добре", "прощавай", "до скорого",
+    "це все", "на цьому все", "на сьогодні все",
+    "я закінчив", "я закінчила",
+    "закінчи розмову", "заверши розмову", "закінчимо розмову", "кінець розмови",
+    "мені час йти", "мені час іти", "мені пора", "мені треба йти", "мені треба іти", "мені треба бігти", "мушу йти", "мушу іти", "мушу бігти",
+    "побачимось", "побачимося", "поговоримо пізніше", "поговоримо потім"
+   ],
+   "around": [
+    "дякую", "дякую тобі", "дякую вам", "дуже", "щиро", "спасибі", "велике спасибі", "будь ласка",
+    "за допомогу", "за все", "ти дуже допоміг", "ти дуже допомогла",
+    "ну", "і", "й", "та", "ок", "окей", "тоді", "на сьогодні", "на зараз", "поки що",
+    "бувай", "здоров", "здорова", "до побачення", "до зустрічі", "до завтра", "на все добре", "побачимось", "побачимося",
+    "всього найкращого", "всього доброго", "гарного дня", "гарного вечора", "хорошого дня", "на добраніч", "добраніч", "щасти"
+   ],
+   "thanks": ["дякую", "дякую тобі", "дякую вам", "дякую дуже", "спасибі"],
+   "ambiguous": [
+    "це все", "я закінчив", "я закінчила",
+    "мені час йти", "мені час іти", "мені пора", "мені треба йти", "мені треба іти", "мені треба бігти", "мушу йти", "мушу іти", "мушу бігти",
+    "побачимось", "побачимося"
+   ],
+   "questionWords": [
+    "як", "де", "коли", "що", "чого", "чим", "чому", "навіщо", "хто", "куди", "звідки", "скільки",
+    "який", "яка", "яке", "які", "яку", "якій", "якого", "якою", "котрій", "чи", "хіба", "далеко"
+   ]
+  },
+  "photo": {
+   "phrases": [
+    "зроби фото", "зроби фотографію", "зроби світлину", "зроби знімок", "зроби фотку", "сфотографуй", "сфоткай",
+    "зробіть фото", "сфотографуйте",
+    "можеш зробити фото", "можеш сфотографувати", "можете зробити фото", "давай зробимо фото"
+   ]
+  },
+  "newTopic": {
+   "phrases": [
+    "нова тема", "нова розмова", "новий чат", "новий діалог", "почни нову розмову", "розпочни нову розмову",
+    "почни спочатку", "почнімо спочатку", "почнемо спочатку", "давай спочатку", "почни заново", "почнемо заново", "з чистого аркуша",
+    "очисти розмову", "очисти чат", "скинь розмову", "забудь цю розмову", "забудь про це", "забудь це"
+   ]
+  },
+  "narrationStopNarrating": {
+   "phrases": [
+    "припини описувати", "перестань описувати", "досить описувати", "годі описувати", "не описуй",
+    "припини розповідати що бачиш", "перестань розповідати що бачиш", "досить розповідати що бачиш",
+    "не розповідай що бачиш", "не розповідай що ти бачиш",
+    "припини коментувати", "перестань коментувати", "досить коментувати", "не коментуй",
+    "зупини опис"
+   ]
+  },
+  "narrationStop": {
+   "phrases": [
+    "припини дивитися", "припини дивитись", "перестань дивитися", "перестань дивитись", "досить дивитися", "досить дивитись",
+    "припини спостерігати", "перестань спостерігати", "досить спостерігати", "не спостерігай", "перестань стежити", "досить стежити",
+    "припини спостереження", "зупини спостереження", "вимкни спостереження", "вимкни опис"
+   ]
+  },
+  "narrationStartNarrating": {
+   "phrases": [
+    "почни описувати", "описуй що бачиш", "описуй що ти бачиш", "описуй все що бачиш", "описуй усе що бачиш",
+    "описуй по дорозі", "описуй на ходу", "описуй обстановку",
+    "розповідай що бачиш", "розповідай що ти бачиш", "почни розповідати що бачиш",
+    "коментуй що бачиш", "почни коментувати", "увімкни опис", "ввімкни опис"
+   ]
+  },
+  "narrationStart": {
+   "phrases": [
+    "почни спостерігати", "почни дивитися", "почни дивитись", "спостерігай за обстановкою", "стеж за обстановкою",
+    "спостерігай за тим що я бачу", "стеж за тим що я бачу",
+    "продовжуй спостерігати", "продовжуй дивитися", "продовжуй дивитись",
+    "увімкни спостереження", "ввімкни спостереження"
+   ]
+  },
+  "cameraQuestion": {
+   "phrases": [
+    "подивись на", "подивися на", "подивіться на", "подивись сюди", "подивися сюди", "поглянь на", "поглянь сюди", "глянь на", "глянь сюди",
+    "що ти бачиш", "що бачиш", "що ви бачите", "ти бачиш", "ви бачите", "тобі видно", "бачиш це",
+    "на що я дивлюся", "на що я дивлюсь", "що я бачу", "що я тримаю", "що тут видно", "що там видно",
+    "що це таке", "що це за", "а що це",
+    "опиши що", "опиши це", "опиши обстановку",
+    "переді мною", "попереду мене", "навколо мене", "довкола мене",
+    "прочитай це", "прочитайте це", "прочитай мені це", "прочитай що",
+    "прочитай вивіску", "прочитай напис", "прочитай меню", "прочитай етикетку", "прочитай текст",
+    "що написано", "тут написано", "там написано", "що тут пише", "що там пише",
+    "визнач що це", "визнач це", "розпізнай це", "розпізнай текст",
+    "який це", "яка це", "які це", "яке це дерево", "яке це місце", "яке це місто",
+    "що за рослина", "що за квітка", "що за дерево", "що за птах", "що за пташка", "що за тварина", "що за комаха", "що за жук",
+    "що за картина", "що за будівля", "що за вулиця", "що за магазин", "що за страва", "що за машина", "що за марка",
+    "яка марка", "якої марки", "яка модель",
+    "хто намалював", "хто автор цієї картини", "хто це зробив", "хто виробник",
+    "де я зараз", "де я знаходжусь", "де я знаходжуся", "де я перебуваю", "де ми зараз", "на якій я вулиці", "на якій вулиці я",
+    "в який бік", "у який бік", "куди мені йти", "куди мені іти", "як пройти", "як дійти", "як дістатися", "як дістатись", "як далеко", "чи далеко",
+    "скільки калорій", "скільки тут калорій", "які інгредієнти", "який склад", "що в складі", "що у складі", "з чого це зроблено",
+    "скільки коштує", "скільки коштують", "скільки це коштує", "яка ціна", "яка тут ціна", "почім",
+    "скануй це", "скануй код", "скануй штрихкод", "скануй штрих код", "скануй qr",
+    "переклади це", "перекладіть це", "переклади вивіску", "переклади напис", "переклади меню", "переклади текст",
+    "якою це мовою", "якою мовою це", "якою мовою написано",
+    "якого кольору", "якого це кольору", "який колір"
+   ]
+  },
+  "cameraPointing": {
+   "phrases": [
+    "ось це", "ось цей", "ось ця", "ось цю", "оцей", "оця", "оцю", "отой",
+    "прямо тут", "прямо там", "у мене в руці", "у мене в руках"
+   ]
+  },
+  "cameraShort": {
+   "phrases": [
+    "що це", "це що", "а це", "ось це",
+    "прочитай", "скануй", "дивись", "дивися", "поглянь", "глянь", "опиши", "бачиш", "де я"
+   ]
+  }
+ },
+ "notes": [
+  {"group": "all", "phrase": "ти / ви", "note": "Informal ти forms throughout; the ви form (зробіть, замовкніть, прочитайте) only where people use it with a device."},
+  {"group": "all", "phrase": "-ся / -сь, йти / іти, у / в, увімкни / ввімкни", "note": "Ukrainian alternates these freely and a recogniser may write either, so both are listed where they matter. They are spelling and euphony variants, not regional ones."},
+  {"group": "all", "phrase": "Russianisms", "note": "LEFT OUT though heard in mixed speech: пока (bye), хватит, включи, виключи, відміна, сделай фото. A wearer who mixes Russian in will not be understood on these."},
+  {"group": "stop", "phrase": "досить", "note": "LEFT OUT bare, though it is the natural 'enough'. It also means 'rather': 'досить холодно сьогодні' opens with it, and 'мені цього досить' closes with it. It would be safe if a phrase could be marked to count only as the whole utterance."},
+  {"group": "stop", "phrase": "годі", "note": "LEFT OUT bare. 'Годі шукати', 'годі й казати' open ordinary sentences ('there is no point in ...'). 'Годі вже' is listed."},
+  {"group": "stop", "phrase": "відбій", "note": "LEFT OUT. It is said for 'cancel that', but in Ukraine it is above all the air raid all-clear: 'коли відбій' ends with it."},
+  {"group": "stop", "phrase": "неважливо", "note": "LEFT OUT bare: 'неважливо скільки коштує знайди ...' opens with it. 'Вже неважливо' and the split spelling 'вже не важливо' are used instead."},
+  {"group": "stop", "phrase": "тихо, тихіше, скасуй, скасувати, забудь", "note": "LEFT OUT. 'Чому так тихо' and 'зроби музику тихіше' end with the first two; 'скасуй зустріч' is a real request; 'як це скасувати' is a question; 'забудь' opens newTopic phrases."},
+  {"group": "stop", "phrase": "припини, перестань", "note": "LEFT OUT bare. They are the opening words of the narration stop phrases, and a phrase of one command may not open another's."},
+  {"group": "stop", "phrase": "стоп", "note": "'Стоп-сигнал' (brake light) becomes two words, so a sentence that opens with it, or ends with 'знак стоп', counts as stop. Rare, and the word cannot be dropped."},
+  {"group": "stop", "phrase": "joinedEndings", "note": "Empty on purpose. Ukrainian recognisers do not usually glue a word onto 'стоп', and стопа, стопка are ordinary words."},
+  {"group": "goodbye", "phrase": "па па", "note": "From 'па-па'; the hyphen becomes a space. A recogniser may write 'папа' ('pope'), which is not listed."},
+  {"group": "goodbye", "phrase": "до зустрічі, до завтра", "note": "LEFT OUT as commands, allowed as trailing words. 'Нагадай за годину до зустрічі' and 'відклади до завтра' end with them."},
+  {"group": "goodbye", "phrase": "around: добре, гаразд", "note": "LEFT OUT of the trailing words: 'це все добре' and 'це все гаразд' are statements."},
+  {"group": "goodbye", "phrase": "що (question word)", "note": "'Що' is also the conjunction 'that', so 'думаю що мені пора' is not taken as a goodbye."},
+  {"group": "photo", "phrase": "зробити фото", "note": "The bare infinitive is LEFT OUT: 'де можна зробити фото на паспорт' would fire the shutter. It is listed only after можеш/можете."},
+  {"group": "photo", "phrase": "зніми", "note": "LEFT OUT. It means film, take off and withdraw as well as photograph."},
+  {"group": "photo", "phrase": "зроби світлину", "note": "The native word, common in writing and among careful speakers; 'фото' is what most people say."},
+  {"group": "narrationStartNarrating", "phrase": "опиши що бачиш", "note": "Ukrainian separates one description (perfective опиши, розкажи) from a running one (imperfective описуй, розповідай). The perfective forms are in cameraQuestion, the imperfective ones here."},
+  {"group": "narrationStopNarrating", "phrase": "не описуй", "note": "Needed: 'не описуй що бачиш' contains the start phrase 'описуй що бачиш', so the negative must be caught among the stop forms, which are checked first."},
+  {"group": "cameraQuestion", "phrase": "що це", "note": "Bare 'що це' is only in cameraShort. Inside longer sentences it is mostly the conjunction: 'я думаю що це добре', 'тому що це'. 'Що це таке', 'що це за' and 'а що це' carry the question in longer ones."},
+  {"group": "cameraQuestion", "phrase": "що за", "note": "Not listed alone ('добре що за вікном сонце'), so common objects are listed one by one. Any object not listed is missed unless the wearer says 'що це за ...'."},
+  {"group": "cameraQuestion", "phrase": "яке це", "note": "Not listed alone: 'яке це має значення' ('what does it matter') is an everyday idiom."},
+  {"group": "cameraQuestion", "phrase": "покажи мені", "note": "'Show me' is LEFT OUT. In Ukrainian it asks to be shown something on a screen ('покажи мені погоду'), not to look at a thing in view."},
+  {"group": "cameraQuestion", "phrase": "прочитай", "note": "Nearest to 'read the'. Bare, it would match 'прочитай останнє повідомлення', so it is in cameraShort and appears here only with an object."},
+  {"group": "cameraQuestion", "phrase": "де я", "note": "Bare form only in cameraShort: 'де я працював', 'де яблука' contain it. Longer forms are listed here."},
+  {"group": "cameraQuestion", "phrase": "скануй це", "note": "Matched as text, it also covers відскануй and проскануй, the commoner forms. If matching becomes whole-word, those must be added."},
+  {"group": "cameraQuestion", "phrase": "хто це", "note": "Bare form LEFT OUT. It asks who a person is, and English has no such entry."},
+  {"group": "cameraQuestion", "phrase": "commas", "note": "Ukrainian puts a comma before що: 'прочитай, що', 'опиши, що'. VisionIntentDetector does not strip punctuation, so on a punctuated transcript those phrases match only once commas are removed. Narration matching strips them already."},
+  {"group": "cameraPointing", "phrase": "це", "note": "Ukrainian has no verb in 'this is', and 'це' is in nearly every sentence, so 'this is', 'is this' and 'these are' have no usable equivalent. The emphatic pointing forms are used."},
+  {"group": "cameraPointing", "phrase": "про це", "note": "'About this' is LEFT OUT: it normally refers to the topic of the talk, not to a thing in view."},
+  {"group": "cameraPointing", "phrase": "ось тут, ось там, ось ці", "note": "LEFT OUT because matching is inside words: 'щось тут', 'щось там' and 'щось цікаве' contain them. They are the natural forms and should be added if matching becomes whole-word."},
+  {"group": "cameraPointing", "phrase": "он там, он той, он та, онде", "note": "The natural 'over there' forms, LEFT OUT because matching is inside words: 'телефон там', 'балкон той', 'телефон та', 'конденсатор' contain them. Add if matching becomes whole-word."},
+  {"group": "cameraPointing", "phrase": "оце, оці, отам, ота", "note": "Natural, but LEFT OUT: процес contains оце, соціальний contains оці, котам contains отам, робота contains ота."},
+  {"group": "cameraShort", "phrase": "це", "note": "Bare 'це' is LEFT OUT: it is the first word of the goodbye 'це все' and of short remarks such as 'це правда'."},
+  {"group": "cameraShort", "phrase": "переклади", "note": "LEFT OUT, because 'переклади hello' is a translation request with nothing in view."}
+ ],
+ "uncertain": [
+  {"group": "stop", "phrase": "заткнися", "why": "Rude, as 'shut up' is, and close to the Russian 'заткнись'. 'Замовкни' does the same job; a reviewer may prefer to drop it."},
+  {"group": "stop", "phrase": "помовчи", "why": "Heard beside the more usual 'помовч'. A reviewer should say whether both are needed."},
+  {"group": "goodbye", "phrase": "до скорого", "why": "Used in speech, but some regard it as a calque of the Russian."},
+  {"group": "goodbye", "phrase": "мені пора", "why": "Widely said, but some prefer 'мені час'. It may be felt as Russian."},
+  {"group": "goodbye", "phrase": "це все", "why": "'Поясни мені це все' ('explain all this to me') ends with it and would end the conversation."},
+  {"group": "goodbye", "phrase": "я закінчив", "why": "Also a plain statement: 'роботу я закінчив'."},
+  {"group": "goodbye", "phrase": "мушу йти", "why": "Stronger in western Ukraine; elsewhere 'мені треба йти' is usual."},
+  {"group": "photo", "phrase": "зроби фото", "why": "'Зроби фото яскравішим' ('make the photo brighter') would take a picture."},
+  {"group": "newTopic", "phrase": "скинь розмову", "why": "'Скинь' is also slang for 'send me', so it may read as 'send me the conversation'."},
+  {"group": "newTopic", "phrase": "забудь про це", "why": "Closer to 'never mind' than to 'clear the conversation'; the English 'forget that' has the same doubt."},
+  {"group": "newTopic", "phrase": "з чистого аркуша", "why": "A real idiom for 'fresh start', but rarely said alone as a command."},
+  {"group": "narrationStop", "phrase": "досить дивитися", "why": "Can be said to somebody else: 'досить дивитися телевізор'. The same goes for 'досить дивитись'."},
+  {"group": "narrationStartNarrating", "phrase": "описуй на ходу", "why": "Possibly a calque; 'описуй по дорозі' is safer."},
+  {"group": "narrationStart", "phrase": "стеж за обстановкою", "why": "Correct and understood, but slightly military in tone. Speakers may have no fixed phrase for this feature."},
+  {"group": "narrationStart", "phrase": "продовжуй дивитися", "why": "Could be about a film or series. The same goes for 'продовжуй дивитись'."},
+  {"group": "cameraQuestion", "phrase": "що тут пише", "why": "Very common in speech, more so in the west, but style guides reject it in favour of 'що тут написано'. The same goes for 'що там пише', which can also mean 'what is he writing there'."},
+  {"group": "cameraQuestion", "phrase": "де я знаходжуся", "why": "Everyday speech, but criticised as a calque; 'де я перебуваю' is the approved form and sounds stiff."},
+  {"group": "cameraQuestion", "phrase": "а що це", "why": "Also matches 'а що це означає', about something said and not seen."},
+  {"group": "cameraQuestion", "phrase": "ти бачиш", "why": "Also matches figurative use: 'які ти бачиш варіанти'. English 'do you see' has the same doubt."},
+  {"group": "cameraPointing", "phrase": "ось це", "why": "The core pointing form, kept although 'щось це мені не подобається' and 'якось це' contain it. The cost is a picture nobody asked for."},
+  {"group": "cameraPointing", "phrase": "оцей", "why": "Colloquial fused forms (оцей, оця, оцю, отой). Natural in speech, but a recogniser may split or normalise them."},
+  {"group": "cameraShort", "phrase": "дивись", "why": "Often a filler, 'look, ...'. The three-word limit contains most of it."}
+ ]
+}

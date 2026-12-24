@@ -153,6 +153,8 @@ private struct ExperimentalFeatureToggle: View {
         // Read when listening starts, and at each claim, so do both again now.
         case .wakeSpeechGate: appState.restartWakeWordIfDirect()
         case .templePauseAfterTap: appState.mediaTrigger.refresh()
+        // The live preset row follows this switch.
+        case .openAIGPTLive: NotificationCenter.default.post(name: .cloudServicesChanged, object: nil)
         default: break
         }
     }

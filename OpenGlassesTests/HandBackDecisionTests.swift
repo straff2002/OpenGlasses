@@ -18,7 +18,7 @@ final class HandBackDecisionTests: XCTestCase {
     }
 
     func testARealtimeOwnerDefersTheDeactivate() {
-        for owner in [AudioSessionOwner.geminiLive, .openAIRealtime, .expertCall, .liveTranslation, .captureAudio] {
+        for owner in [AudioSessionOwner.geminiLive, .openAIRealtime, .openAILive, .expertCall, .liveTranslation, .captureAudio] {
             XCTAssertEqual(HandBackDecision.decide(owner: owner, coexisting: [], sharedConsumersActive: false),
                            .leaveToOwner(owner))
         }

@@ -1554,7 +1554,7 @@ class WakeWordService: NSObject, ObservableObject {
     /// to start. Speech output and a standalone capture tap are not counted: they come and go.
     var liveSessionOwnsMicrophone: Bool {
         switch sessionCoordinator().currentOwner {
-        case .geminiLive, .openAIRealtime, .expertCall: return true
+        case .geminiLive, .openAIRealtime, .openAILive, .expertCall: return true
         default: return false
         }
     }

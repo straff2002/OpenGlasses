@@ -68,6 +68,10 @@ enum OutboundFrameConsumer: String, CaseIterable {
     /// seam's type is what fixes, for every conforming transport, *which* publisher it can be
     /// handed — the relay's, never the camera's.
     case expertTransportProtocol
+    /// The video track of a GPT-Live session (Plan OQ). Camera-rate, so it is fed by the relay
+    /// where the other live sessions push stills through the chokepoint: with the blur on the model
+    /// gets blurred frames, and while the blur can't run it gets none.
+    case gptLiveVideoTrack
 
     // MARK: - Chokepoint-filtered model paths (~1 fps)
 
@@ -334,6 +338,7 @@ enum OutboundFrameConsumer: String, CaseIterable {
         case .expertMeetingLinkTransport: return "MeetingLinkTransport"
         case .expertPeerTransport: return "WebRTCPeerTransport"
         case .expertTransportProtocol: return "ExpertStreamTransport"
+        case .gptLiveVideoTrack: return "GPTLiveVideoFeed"
         case .sceneNarration: return "SceneNarrationService"
         case .livePreview: return "LivePreviewView"
         case .phoneViewfinder: return "PhoneViewfinder"
@@ -385,6 +390,7 @@ enum OutboundFrameConsumer: String, CaseIterable {
         case .expertStreamBridge, .expertMJPEGTransport, .expertMeetingLinkTransport,
              .expertPeerTransport, .expertTransportProtocol: return .expertStream
         case .liveSessionPush, .liveSessionPollFallback, .lookCloselyCapture: return .liveSession
+        case .gptLiveVideoTrack: return .liveSessionVideo
         case .directModelTurn: return .directModelTurn
         case .pinnedFrame: return .pinnedFrame
         case .agentAttachment, .hermesAgentTurnAttachment, .hermesBridgePhotoRequest: return .agentAttachment
@@ -418,7 +424,7 @@ enum OutboundFrameConsumer: String, CaseIterable {
              .rtmpBroadcast,
              .webRTCBrowserStream, .expertStreamBridge, .expertMJPEGTransport,
              .expertMeetingLinkTransport, .expertPeerTransport,
-             .expertTransportProtocol: return .outboundRelay
+             .expertTransportProtocol, .gptLiveVideoTrack: return .outboundRelay
         case .liveSessionPollFallback, .directModelTurn, .pinnedFrame, .agentAttachment,
              .hermesAgentTurnAttachment, .sceneNarration, .fitnessPoseFrame: return .latestFrameStill
         case .hermesBridgePhotoRequest: return .filteredStill
@@ -441,7 +447,7 @@ enum OutboundFrameConsumer: String, CaseIterable {
              .rtmpBroadcast,
              .webRTCBrowserStream, .expertStreamBridge, .expertMJPEGTransport,
              .expertMeetingLinkTransport, .expertPeerTransport,
-             .expertTransportProtocol: return .relay
+             .expertTransportProtocol, .gptLiveVideoTrack: return .relay
         case .liveSessionPush, .liveSessionPollFallback, .directModelTurn, .pinnedFrame,
              .agentAttachment, .hermesAgentTurnAttachment, .hermesBridgePhotoRequest: return .chokepoint
         case .sceneNarration, .livePreview, .phoneViewfinder, .readingCompanion,

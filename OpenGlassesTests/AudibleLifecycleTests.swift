@@ -587,4 +587,61 @@ final class AudibleLifecycleTests: XCTestCase {
         XCTAssertEqual(Set(notices.map(P.earcon(for:))).count, notices.count,
                        "four feedbacks the wearer cannot tell apart are one feedback")
     }
+
+    // MARK: - A session that starts without pictures
+
+    func testTheReasonFollowsReadyOnceTheRouteIsFree() {
+        let h = Harness()
+        let coordinator = makeCoordinator(h)
+        coordinator.handle(usableStart())
+        XCTAssertTrue(coordinator.handle(.startedWithoutPictures(.audioOnlyMode)))
+        XCTAssertEqual(h.spoken.count, 1, "not in the same breath as Ready")
+
+        h.route.assistantSpeaking = true
+        coordinator.pump()
+        XCTAssertEqual(h.spoken.count, 1)
+
+        h.route.assistantSpeaking = false
+        coordinator.pump()
+        coordinator.pump()
+        XCTAssertEqual(h.spoken.map(\.line), ["Ready. I'm listening.", LiveCameraAbsence.audioOnlyMode.wearerLine])
+        XCTAssertEqual(h.tones, [.ready], "it has no tone of its own")
+    }
+
+    func testTheReasonIsDroppedWhenTheCameraStartsMeanwhile() {
+        let h = Harness()
+        let coordinator = makeCoordinator(h)
+        coordinator.handle(usableStart())
+        coordinator.handle(.startedWithoutPictures(.startFailedWithoutNotice))
+        h.freshFrame = true
+        coordinator.pump()
+        XCTAssertEqual(h.spoken.count, 1)
+        XCTAssertFalse(coordinator.hasPendingWork)
+    }
+
+    /// There is no tone the wearer could have learned for it, so tones alone would lose it.
+    func testTheReasonIsSaidWithTonesOnlyToo() {
+        let h = Harness()
+        h.style = .tonesOnly
+        let coordinator = makeCoordinator(h)
+        coordinator.handle(usableStart())
+        coordinator.handle(.startedWithoutPictures(.modelTakesNoPictures))
+        coordinator.pump()
+        XCTAssertEqual(h.spoken.map(\.line), [LiveCameraAbsence.modelTakesNoPictures.wearerLine])
+    }
+
+    func testTheReasonIsNotClaimedWithoutTheBlindAssistantCues() {
+        let h = Harness()
+        h.active = false
+        XCTAssertFalse(makeCoordinator(h).handle(.startedWithoutPictures(.audioOnlyMode)))
+        XCTAssertTrue(h.events.isEmpty)
+    }
+
+    func testAReasonOutlivesNeitherItsSessionNorItsCause() {
+        typealias P = AudibleLifecyclePolicy
+        XCTAssertTrue(P.isUntrue(.noPictures(.audioOnlyMode), picturesArriving: false, sessionRunning: false))
+        XCTAssertFalse(P.isUntrue(.noPictures(.audioOnlyMode), picturesArriving: true, sessionRunning: true))
+        XCTAssertTrue(P.isUntrue(.noPictures(.startFailedWithoutNotice), picturesArriving: true, sessionRunning: true))
+        XCTAssertFalse(P.isUntrue(.connectionLost, picturesArriving: true, sessionRunning: false))
+    }
 }
