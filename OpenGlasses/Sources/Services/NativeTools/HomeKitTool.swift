@@ -403,7 +403,13 @@ private class HomeKitManager: NSObject, HMHomeManagerDelegate {
         return await withCheckedContinuation { (continuation: CheckedContinuation<HMHomeManagerAuthorizationStatus, Never>) in
             authorizationWaiters[waiter] = continuation
             Task { @MainActor in
-                try? await Task.sleep(for: .seconds(limit))
+                // The status is also read as it settles, in case no callback comes for an answer
+                // iOS already had.
+                let deadline = Date().addingTimeInterval(limit)
+                while Date() < deadline, self.authorizationWaiters[waiter] != nil,
+                      self.homeManager?.authorizationStatus.isEmpty != false {
+                    try? await Task.sleep(for: .milliseconds(500))
+                }
                 self.answerAuthorizationWaiter(waiter)
             }
         }
