@@ -130,4 +130,30 @@ final class BarcodeDecoderTests: XCTestCase {
         XCTAssertEqual(code(.code128, "(01)09419000030107(10)AB12")?.gtin, "09419000030107")
         XCTAssertEqual(failure(.dataMatrix, "010941900003010817271130"), .badCheckDigit)
     }
+
+    // MARK: - A number with no symbology (Plan IZ P1)
+
+    func testANumberReadOutIsDecodedByItsLength() {
+        func retail(_ number: String) -> String? { try? BarcodeDecoder.productCode(number: number).get().retailForm }
+        XCTAssertEqual(retail("9419000030107"), "9419000030107")
+        XCTAssertEqual(retail("9 419000 030107"), "9419000030107")
+        XCTAssertEqual(retail("036000291452"), "036000291452")
+        XCTAssertEqual(retail("0-36000-29145-2"), "036000291452")
+        XCTAssertEqual(retail("96385074"), "96385074")
+        XCTAssertEqual(retail("10012345678902"), "10012345678902")
+    }
+
+    func testANumberThatIsNotAProductsIsRefused() {
+        XCTAssertEqual(BarcodeDecoder.productCode(number: "9419000030108"), .failure(.badCheckDigit))
+        XCTAssertEqual(BarcodeDecoder.productCode(number: "12345"), .failure(.notAProductCode))
+        XCTAssertEqual(BarcodeDecoder.productCode(number: "the one on the back"), .failure(.notAProductCode))
+        XCTAssertEqual(BarcodeDecoder.productCode(number: ""), .failure(.notAProductCode))
+    }
+
+    func testEightDigitsThatAreNoEAN8AreTriedAsAUPCE() throws {
+        // 04252614 is the UPC-E for 042100005264; as an EAN-8 its check digit does not add up.
+        let code = try BarcodeDecoder.productCode(number: "04252614").get()
+        XCTAssertEqual(code.symbology, .upce)
+        XCTAssertEqual(code.gtin, "00042100005264")
+    }
 }

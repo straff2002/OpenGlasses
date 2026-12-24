@@ -1,8 +1,8 @@
 # Plan IZ — Product Lookup and Price Alerts ("what is this, what does it cost, tell me if it drops")
 
-**Status:** 🚧 P0 built 2026-12-25 (headless, 97 tests; see "P0 as built"). Nothing reaches the wearer
-yet: no tool calls the core, `scan_code` is unchanged and `product_read` is not registered. The
-shopping and wine prompts were corrected in the same change. P1 and P2 not started.
+**Status:** 🚧 P0 and P1 built 2026-12-25 (see "P0 as built" and "P1 as built"). `product_lookup`
+is registered: it names the product in front of the camera from its barcode or its pack, and gives
+what shops charge with each shop named. Not yet run on a phone or glasses. P2 (watches) not started.
 **Extends:** `BarcodeScannerTool` (`scan_code`), `WebSearchTool` (`web_search`), the structured-vision
 pattern (`StructuredVisionService` / `AssessmentSchema`), `AgentScheduler` (background checks).
 **Related:** Plan [GF](GF-recipe-add-ons.md) (`http`/`extract` steps — not the route, see Decisions),
@@ -221,6 +221,55 @@ registration, prompt rewrites, product card and HUD line, egress screen on the n
 this tool. Tests: `ProductLookupToolTests` (fake search + fake assess: barcode path, camera path,
 uncertain read, no price, Local Only), `OutboundFrameConsumerTests` / `OfflineToolPolicyTests` /
 `ToolEffectClassificationTests` green, `PromptInjectionPolicyTests` includes the tool.
+
+**P1 as built (2026-12-25).** `product_lookup` (`NativeTools/ProductLookupTool`) with actions
+`identify` and `price`, and arguments `product` (a name) and `barcode` (digits). With neither it
+takes one still. `WebSearchTool.structured(query:)` runs the same services in the same order over
+the same route, and each service's fetch is now shared between it and `web_search`.
+`ProductLookupReply` composes what the model is given.
+
+Where it differs from the design above:
+
+- **One still, one scope.** The tool takes its own still under `.visionAssessment` and reads the
+  barcode from it on the device (`ProductBarcodeReader`). Only with no barcode does the same
+  picture go to the model. So "what is this" is one call, not `scan_code` then `product_lookup`,
+  and there is no 60-second memory of the last scan. With the privacy filter unavailable nothing is
+  read; `scan_code` still reads a barcode then. A fresh photo is taken (`.photoOnly`), because the
+  stream's frame is too soft for bars.
+- **`product_read` is not a `vision_assess` kind.** A published assessment card ends "Have a
+  qualified person verify this before you act on it", which is wrong on a chocolate bar. The tool
+  calls `StructuredVisionService.read(_:imageData:note:)`, new here, which makes the same model
+  call and presents nothing. The schema stays unregistered.
+- **No product card.** The answer is in the conversation with its shop links, the way a web
+  search's is. The lens gets one line for eight seconds ("Whittaker's Dark Ghana, 250 g · ~$6.40").
+- **`identify` searches only for a barcode.** A pack the camera read has said what it is, so
+  nothing is searched until `price` is asked. A product the model names has nothing left to
+  identify, so it is priced whichever action was sent.
+- **An unnamed barcode is named by the model, from page titles.** The reply lists up to four
+  titles and says to name the product only if they agree. The tool's output is framed as outside
+  text (`untrustedOutputTools`).
+- **`scan_code` gains a note, not a field.** A tool returns text, so a retail barcode now reads
+  "EAN barcode: 9419000030107 (a retail product number: 9419000030107)", and a misread says so.
+- **Off in Local Only.** `product_lookup` is in `hipaaDisabledTools` with `web_search`, rather than
+  left on to name a code type: `scan_code` already does that. `OfflineToolPolicy` is `.needsNetwork`.
+- **The egress profile covers `product` and `barcode`.** A search phrase the tool builds from what
+  the camera read is not model-written and is not screened.
+- **No `PrivacyLog.shopping` event.** The search logs as a web search does (provider, status, error
+  class). A new event kind is left to P2, which has checks worth counting.
+- **Prompts name the tool by what it does** ("use the product lookup tool when you have it"),
+  because a prompt cannot know the tool is on offer: it is sealed on a vault-only job and off in
+  Local Only. `VisionIntentDetector` is unchanged: it decides whether a turn carries a picture and
+  never picks a tool.
+- **Not in the everyday tool set.** Like `scan_code`, it is declared in full where the model's
+  window allows and found through `lookup_tools` otherwise. Whether shopping asks reach it on a
+  small model is for the device pass.
+
+Tests: `ProductLookupToolTests` (barcode path, camera path, uncertain and unreadable reads, no
+picture, named product, bad numbers, no price, nothing found, Local Only), `ProductLookupReplyTests`,
+`ProductLookupSurfacesTests` (every table entry, and the `scan_code` note), more cases in
+`BarcodeDecoderTests`. The first two and the decoder cases were run with Swift 6.2 on Linux, the
+tool against stand-ins for the camera and app types (121 tests pass with P0's). The surfaces tests,
+the `web_search` change and the Vision reader compile only for iOS and first ran in CI.
 
 **P2 — Watches.** `PriceWatchStore` + registry entry, `PeriodicCheckService` (slots, budget,
 power, presence), `DigestSource.shopping` + My Day eligibility + exhaustive-switch updates,

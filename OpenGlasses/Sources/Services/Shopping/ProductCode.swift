@@ -92,6 +92,22 @@ enum BarcodeDecoder {
         }
     }
 
+    /// A number someone read out, or an earlier scan reported, with no symbology to go by: the 8,
+    /// 12, 13 or 14 digits under the bars. Spaces and hyphens are ignored. Eight digits are read
+    /// as an EAN-8 first and as a UPC-E when that check digit fails, since the two look alike.
+    static func productCode(number: String) -> Result<ProductCode, Failure> {
+        let digits = number.filter { !$0.isWhitespace && $0 != "-" }
+        guard isDigits(digits) else { return .failure(.notAProductCode) }
+        switch digits.count {
+        case 8:
+            if case .success(let code) = productCode(symbology: .ean8, payload: digits) { return .success(code) }
+            return productCode(symbology: .upce, payload: digits)
+        case 12, 13: return productCode(symbology: .ean13, payload: digits)
+        case 14: return productCode(symbology: .itf14, payload: digits)
+        default: return .failure(.notAProductCode)
+        }
+    }
+
     /// A UPC-E code as the 12-digit UPC-A it abbreviates. Takes the 8 digits printed (number
     /// system, six digits, check digit), or 7 or 6 when the scanner drops the outer ones; the
     /// check digit is then worked out. Nil for anything else, and for a number system other

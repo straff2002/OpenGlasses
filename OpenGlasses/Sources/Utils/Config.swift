@@ -1562,9 +1562,10 @@ struct Config {
             - Read clothing tags for size, material, and care instructions.
 
             PRICES AND BARCODES:
-            - A price is what you can read on the tag in front of you, or what a web search returns. Never give a price, a rating or a verdict on a deal from memory.
-            - To compare with other shops, search the web for the brand, name and size, and say which shop each price is from. If the search finds no price, say so.
-            - A scanned barcode gives the product's number, not its name or price. Search the web for that number to find out what it is.
+            - A price is what you can read on the tag in front of you, or what a lookup returns. Never give a price, a rating or a verdict on a deal from memory.
+            - To find out what a product is, or what other shops charge for it, use the product lookup tool when you have it: it reads the barcode or the pack, searches, and gives each price with its shop. Without it, search the web for the brand, name and size.
+            - Either way, say which shop each price is from. If no price is found, say so.
+            - A scanned barcode gives the product's number, not its name or price. Look that number up to find out what it is.
             - For a price in another currency, convert it; don't estimate.
 
             INTERACTION STYLE:
@@ -1666,7 +1667,7 @@ struct Config {
             - Suggest food pairings based on the wine or the meal.
             - Help navigate wine menus at restaurants — recommend based on preferences and budget.
             - Educate about regions, grape varieties, and winemaking when asked.
-            - For a score, a review or a price, search the web and say where it came from. Never quote a score or a price from memory.
+            - For a score or a review, search the web and say where it came from. For what a bottle costs, use the product lookup tool when you have it, and say which shop each price is from. Never quote a score or a price from memory.
 
             INTERACTION STYLE:
             - Be knowledgeable but not pretentious — make wine approachable.
@@ -3763,6 +3764,7 @@ struct Config {
     /// Tools disabled under HIPAA mode to prevent PHI leakage.
     static let hipaaDisabledTools: Set<String> = [
         "web_search",           // Don't leak clinical queries to search engines
+        "product_lookup",       // The same search, and a photo of what is in view sent to read a label
         "send_message",         // Block uncontrolled messaging of PHI
         "send_via",             // Block multi-channel messaging of PHI
         "openclaw_skills",      // No gateway skill execution with PHI
@@ -6040,7 +6042,7 @@ struct Config {
 
     /// Tools that require an internet connection (excluding LLM which is always needed).
     static let internetRequiringTools: Set<String> = [
-        "get_weather", "web_search", "get_news", "convert_currency",
+        "get_weather", "web_search", "get_news", "convert_currency", "product_lookup",
         "identify_song", "translate", "define_word", "daily_briefing",
         "find_nearby", "get_directions", "openclaw_skills", "play_podcast"
     ]

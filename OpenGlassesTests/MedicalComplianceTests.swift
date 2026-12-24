@@ -79,7 +79,9 @@ final class MedicalComplianceTests: XCTestCase {
                                      // build_addon: research, documentation pages and a test call are egress.
                                      "build_addon",
                                      // memory_rewind: a rolling buffer of the room's audio can hold a patient's words.
-                                     "memory_rewind"]
+                                     "memory_rewind",
+                                     // product_lookup: web_search's search, and a photo sent to read a label.
+                                     "product_lookup"]
         XCTAssertEqual(Config.hipaaDisabledTools, expected)
     }
 

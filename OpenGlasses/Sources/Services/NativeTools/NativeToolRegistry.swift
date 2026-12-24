@@ -73,6 +73,11 @@ final class NativeToolRegistry {
         register(ListNotesTool())
         register(WebSearchTool())
         register(newsTool)
+        // Plan IZ P1: what a product is and what shops charge. Its search is the web search's own,
+        // made here because this file is where a search tool may be constructed. Registered with
+        // or without a camera: a product named in words needs none.
+        register(ProductLookupTool(cameraService: cameraService,
+                                   search: { query in await WebSearchTool().structured(query: query) }))
         register(TranslationTool())
         register(TranslateSignMenuTool())
         register(AskLocalPhraseTool(locationService: locationService))

@@ -77,6 +77,11 @@ extension QRContextTool { var executionSemantics: ToolExecutionSemantics { .read
 extension VisionAssessTool {
     var executionSemantics: ToolExecutionSemantics { .read(timeout: .seconds(60)) }
 }
+/// A still, a model read of the pack when there is no barcode, then one web search (Plan IZ P1).
+/// Nothing is written until the watch actions arrive.
+extension ProductLookupTool {
+    var executionSemantics: ToolExecutionSemantics { .read(timeout: .seconds(60)) }
+}
 /// Reads EventKit and weather through the shared deterministic My Day service.
 extension DailyBriefingTool {
     var executionSemantics: ToolExecutionSemantics { .read(timeout: .seconds(45)) }
