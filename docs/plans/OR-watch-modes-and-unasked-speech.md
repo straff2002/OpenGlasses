@@ -1,10 +1,9 @@
 # Plan OR — Watch Modes and Speaking Unasked (observation, audio description, finding something and silent, on every live engine)
 
-**Status:** 🚧 P0 and the first part of P1 built 2026-12-24, each in a draft PR, on the recommended
+**Status:** 🚧 P0 (PR 1550) and the first part of P1 (PR 1557) built 2026-12-24, on the recommended
 answer to each decision below. P1 so far is the session wiring: a watch mode's driver, its session
-tools, the call that starts a mode and the idle rule. Their 150 tests pass in a scratch package on
-the Mac, and CI's unit tests passed on both before Plan OQ's code reached `main`. A Release build
-is owed. On GPT-Live the app now lists the four modes through Plan OQ's code, and the model speaks
+tools, the call that starts a mode and the idle rule. Their 150 tests pass in CI, beside Plan OQ's
+code. A Release build is owed. On GPT-Live the app now lists the four modes through Plan OQ's code, and the model speaks
 under OQ's own prompt. This plan's driver does not steer that engine yet, and no engine can be
 asked a question silently, so nothing here changes what a session does. Nothing has been run
 against a live model or tried on glasses.
