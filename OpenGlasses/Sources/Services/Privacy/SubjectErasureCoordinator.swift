@@ -792,7 +792,7 @@ final class SubjectErasureCoordinator {
         return .complete(.activityTrail, removed: activity.forget(matching: subject.searchToken))
     }
 
-    /// Agents' calls that name the person (Plan OB P2). The message itself was never kept elsewhere.
+    /// Agents' calls that name the person (Plan OB P2). A note the agent sent is in the saved notes, which are not indexed by person.
     private func eraseAgentActivity(_ subject: ErasureSubject) -> ErasureReceipt {
         guard let activity = stores.agentActivity else {
             return .unsupported(.agentActivityLog, "no agent activity list was supplied")
