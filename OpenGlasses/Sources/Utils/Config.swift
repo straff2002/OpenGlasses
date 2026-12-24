@@ -5338,6 +5338,13 @@ struct Config {
     /// nothing outside the phone can reach.
     @UserDefaultsBacked("agentRelayUsesOnPhoneTest", default: false) static var agentRelayUsesOnPhoneTest: Bool
 
+    /// Plan OB P2: whether the wearer's own agents may be connected. Off by default; Agentic Features ›
+    /// Experimental. Off, nothing checks in and nothing is said (`AgentRelayAvailability.switchedOff`).
+    static var agentAddressesEnabled: Bool {
+        get { ExperimentalFeaturePolicy.isOn(.ownAgents) }
+        set { ExperimentalFeaturePolicy.setOn(.ownAgents, newValue) }
+    }
+
     /// When on, an ambiguous request (action cues but no clear sequencer) is classified
     /// by a tiny LLM call to decide single- vs multi-step (Plan S Phase 2). Default off:
     /// the pure keyword heuristic alone decides, with no extra round-trip.

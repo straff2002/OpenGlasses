@@ -174,6 +174,7 @@ final class LiveAgentRelayEnvironment: AgentRelayEnvironment {
     var medicalMode: Bool { Config.hipaaMode }
     var relayHost: String { Config.agentRelayHost }
     var testRelayOn: Bool { Config.agentRelayUsesOnPhoneTest }
+    var switchedOn: Bool { Config.agentAddressesEnabled }
     var fieldAssistOn: Bool { Config.fieldAssistActive }
     var phoneLocked: Bool { !UIApplication.shared.isProtectedDataAvailable }
     var glassesWorn: Bool? { app?.glassesService.isWorn }
@@ -184,7 +185,7 @@ final class LiveAgentRelayEnvironment: AgentRelayEnvironment {
 
     var availability: AgentRelayAvailability {
         AgentRelayAvailability.decide(agentModeOn: agentModeOn, medicalMode: medicalMode,
-                                      host: relayHost, testRelayOn: testRelayOn)
+                                      host: relayHost, testRelayOn: testRelayOn, switchedOn: switchedOn)
     }
 
     /// The wake word is listening, or a live conversation is open.

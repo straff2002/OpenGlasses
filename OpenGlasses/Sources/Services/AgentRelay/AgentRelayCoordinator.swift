@@ -23,6 +23,8 @@ final class AgentRelayCoordinator: ObservableObject {
             case .unavailable(.agentModeOff): return String(localized: "Turn on Agent Mode to connect an agent.")
             case .unavailable(.medicalMode): return String(localized: "Agents can't be connected in Medical Compliance.")
             case .unavailable(.noRelay): return String(localized: "Connecting an agent isn't available in this version.")
+            case .unavailable(.switchedOff):
+                return String(localized: "Turn on Connect your own agents, in Agentic Features, to connect an agent.")
             case .needsSubscription: return String(localized: "Connecting an agent needs a subscription or a team licence.")
             case .subscriptionEnded: return String(localized: "Your subscription has ended. Renew it to connect another agent.")
             case .limitReached:
@@ -780,7 +782,8 @@ final class AgentRelayCoordinator: ObservableObject {
     private func publish() {
         let decided = AgentRelayAvailability.decide(
             agentModeOn: environment.agentModeOn, medicalMode: environment.medicalMode,
-            host: environment.relayHost, testRelayOn: environment.testRelayOn)
+            host: environment.relayHost, testRelayOn: environment.testRelayOn,
+            switchedOn: environment.switchedOn)
         if availability != decided { availability = decided }
         store.load()
         let block = block(countsTowardsCap: true)

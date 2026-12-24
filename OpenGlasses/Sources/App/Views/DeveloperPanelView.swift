@@ -152,6 +152,11 @@ struct DeveloperPanelView: View {
                 .padding(12)
             }
 
+            // Plan OB P2: absent where the wearer's own agents are.
+            if ExperimentalFeaturePolicy.isIncluded {
+                AgentRelayDeveloperSection(relay: appState.agentRelay)
+            }
+
             // Plan KQ P0: the search-trained embedding model on this phone. Files copied in by hand.
             OGSection(header: "Search Model") {
                 NavigationLink {

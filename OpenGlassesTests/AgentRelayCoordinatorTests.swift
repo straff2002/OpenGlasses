@@ -40,6 +40,7 @@ final class AgentRelayCoordinatorTests: XCTestCase {
         var medicalMode = false
         var relayHost = "relay.example.test"
         var testRelayOn = false
+        var switchedOn = true
         var glassesWorn: Bool? = true
         var canSpeak = true
         var inQuietHours = false
@@ -760,6 +761,36 @@ final class AgentRelayCoordinatorTests: XCTestCase {
         await coordinator.checkInNow()
         XCTAssertEqual(actions.listed, ["From Claude: Two"])
         XCTAssertEqual(coordinator.pendingAsks.count, 1)
+    }
+
+    /// Connect your own agents off: as in Medical Compliance, nothing is fetched, said, asked or
+    /// deleted, and it carries on when it is turned on again.
+    func testNothingHappensWhileSwitchedOff() async throws {
+        environment.glassesWorn = false
+        let claude = try await coordinator.make(name: "Claude")
+        try await call("add_reminder", "One", on: claude, when: tomorrow)
+        await coordinator.checkInNow()
+        try await call("tell_wearer", "Two", on: claude)
+        XCTAssertEqual(coordinator.pendingAsks.count, 1)
+        let before = await recorder.checkIns.count
+        environment.switchedOn = false
+        await coordinator.environmentChanged()
+        XCTAssertEqual(coordinator.availability, .unavailable(.switchedOff))
+        XCTAssertEqual(coordinator.makeBlock, .unavailable(.switchedOff))
+        XCTAssertTrue(coordinator.pendingAsks.isEmpty)
+        let result = await coordinator.checkInNow()
+        XCTAssertEqual(result, .skipped)
+        await coordinator.checkInIfDue()
+        do { _ = try await coordinator.make(name: "desk"); XCTFail("made") }
+        catch { XCTAssertEqual(error as? AgentRelayCoordinator.Problem, .blocked(.unavailable(.switchedOff))) }
+        let after = await recorder.checkIns.count
+        XCTAssertEqual(before, after)
+        XCTAssertTrue(actions.spoken.isEmpty && actions.listed.isEmpty && actions.reminders.isEmpty)
+        environment.switchedOn = true
+        await coordinator.environmentChanged()
+        await coordinator.checkInNow()
+        XCTAssertEqual(actions.listed, ["From Claude: Two"])
+        XCTAssertEqual(coordinator.records.map(\.name), ["Claude"])
     }
 
     func testNoHostMeansUnavailable() async throws {

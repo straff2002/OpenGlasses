@@ -29,6 +29,8 @@ protocol AgentRelayEnvironment: AnyObject {
     /// `Config.agentRelayHost`: empty until a relay exists.
     var relayHost: String { get }
     var testRelayOn: Bool { get }
+    /// `Config.agentAddressesEnabled`: off until the wearer turns it on.
+    var switchedOn: Bool { get }
     /// nil: not connected, or not known.
     var glassesWorn: Bool? { get }
     /// Whether the app may speak at all: it is in front, or a voice session is running.
