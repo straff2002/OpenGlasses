@@ -419,7 +419,155 @@ final class GPTLiveBackendTests: XCTestCase {
         XCTAssertFalse(rig.transport.cameraWasTouched)
     }
 
+    // MARK: - What the manager says about the camera
+
+    /// The live session manager's own instruction, with and without pictures.
+    private func managerInstruction(pictures: Bool) -> String {
+        let manager = RealtimeSessionManager()
+        manager.useModelForTesting(RealtimeModelConfig(
+            id: "m", name: "OpenAI", providerID: "openai", profileID: RealtimeProtocolProfile.openAILiveV1.rawValue,
+            endpoint: GPTLiveSessionRequest.endpoint, apiKey: "test-key", model: "gpt-live-1.2", voice: "marin"))
+        manager.isCameraStreaming = true
+        manager.isCameraStreaming = pictures
+        return manager.systemInstructionForTesting()
+    }
+
+    private func startedWithPictures() async -> Rig {
+        let rig = Rig()
+        rig.configure(managerInstruction(pictures: true))
+        let connected = await rig.connect()
+        XCTAssertTrue(connected)
+        XCTAssertEqual(rig.appended("instructions"), [])
+        return rig
+    }
+
+    func testPicturesThatStopAndReturnAreToldEachTime() async throws {
+        let audioOnly = Config.audioOnlyMode
+        Config.setAudioOnlyMode(false)
+        defer { Config.setAudioOnlyMode(audioOnly) }
+        let rig = await startedWithPictures()
+        let gone = "You are not receiving camera images now."
+        let here = "You can see through their camera"
+
+        rig.configure(managerInstruction(pictures: false))
+        rig.configure(managerInstruction(pictures: true))
+        var sent = rig.appended("instructions")
+        XCTAssertEqual(sent.count, 2)
+        guard sent.count == 2 else { return }
+        XCTAssertTrue(sent[0].contains(gone))
+        XCTAssertTrue(sent[1].contains(here))
+        XCTAssertFalse(sent[1].contains(gone))
+
+        rig.configure(managerInstruction(pictures: false))
+        sent = rig.appended("instructions")
+        XCTAssertEqual(sent.count, 3)
+        XCTAssertEqual(sent.last, sent.first)
+        for text in sent {
+            XCTAssertTrue(text.hasSuffix(GPTLiveCameraNotes.quietly))
+            XCTAssertLessThanOrEqual(GPTLiveTokens.estimate(text), GPTLiveContextChunker.maxTokensPerAppend)
+        }
+    }
+
+    func testTheSameCameraStateIsToldOnce() async {
+        let audioOnly = Config.audioOnlyMode
+        Config.setAudioOnlyMode(false)
+        defer { Config.setAudioOnlyMode(audioOnly) }
+        let rig = await startedWithPictures()
+        rig.configure(managerInstruction(pictures: true))
+        XCTAssertEqual(rig.appended("instructions"), [])
+        rig.configure(managerInstruction(pictures: false))
+        rig.configure(managerInstruction(pictures: false))
+        XCTAssertEqual(rig.appended("instructions").count, 1)
+    }
+
+    private let sees = "BASE.\n\nVISION:\nYou can see."
+    private let blind = "BASE.\n\nVISION:\nYou have no images."
+
+    /// The manager counts frames before the blur; the track carries them only after it.
+    func testReturningPicturesNeverPromiseAViewTheTrackDoesNotCarry() async {
+        let rig = Rig()
+        rig.configure(sees)
+        let connected = await rig.connect()
+        XCTAssertTrue(connected)
+        rig.camera.isBlurOn = true
+        rig.camera.isPhoneActive = false
+        rig.time += 3
+        rig.timers.fire(1)
+        rig.configure(blind)
+        rig.configure(sees)
+        XCTAssertEqual(rig.appended("instructions").last,
+                       "VISION:\nYou can see.\n" + GPTLiveCameraNotes.View.withheld.note)
+    }
+
+    func testASessionWhoseCameraWasRefusedIsNeverToldItCanSee() async {
+        let rig = Rig(answer: GPTLiveSDPFixture.answerWithoutVideo)
+        rig.configure(blind)
+        let connected = await rig.connect()
+        XCTAssertTrue(connected)
+        rig.configure(sees)
+        XCTAssertEqual(rig.appended("instructions"), [GPTLivePromptComposer.cameraOffLine])
+    }
+
+    func testAVaultParagraphThatLooksLikeTheCameraIsAnOrdinaryFact() async {
+        let rig = Rig()
+        rig.configure(sees)
+        let connected = await rig.connect()
+        XCTAssertTrue(connected)
+        rig.configure(sees + "\n\nVISION:\nYou need goggles.")
+        rig.configure(sees + "\n\nVISION:\nYou need goggles.")
+        XCTAssertEqual(rig.appended("instructions"), ["VISION:\nYou need goggles."])
+    }
+
     // MARK: - Ending
+
+    private func replace(_ rig: Rig) async {
+        let count = rig.transports.count
+        rig.transport.onDisconnected?()
+        rig.timers.fire(1)
+        await waitForGPTLive({ rig.transports.count > count && rig.transport.appliedAnswer != nil }, "a replacement")
+        rig.events = []
+        rig.transport.startSession()
+        await waitForGPTLive({ rig.events.last == "reconnected" }, "reconnected")
+    }
+
+    /// A camera refresh carries the handover inside the instruction and doesn't mark it.
+    func testARefreshNeitherRepeatsTheHandoverNorKeepsItForTheNextSession() async throws {
+        let rig = Rig()
+        rig.configure(sees)
+        let connected = await rig.connect()
+        XCTAssertTrue(connected)
+        await replace(rig)
+        let first = "EARLIER: a lamp."
+        rig.configure(sees + "\n\n" + first, recovered: first)
+        rig.configure(blind + "\n\n" + first)
+        rig.configure(sees + "\n\n" + first)
+        XCTAssertEqual(rig.appended("instructions").filter { $0.contains(first) }.count, 1)
+        XCTAssertEqual(rig.appended("instructions").count, 3)
+
+        await replace(rig)
+        let instructions = try XCTUnwrap(try rig.session()["instructions"] as? String)
+        XCTAssertFalse(instructions.contains(first), "the replacement gets a newer one")
+        let second = "EARLIER: a lamp, then a door."
+        rig.configure(sees + "\n\n" + second, recovered: second)
+        rig.configure(blind + "\n\n" + second)
+        XCTAssertEqual(rig.appended("instructions").filter { $0.contains(second) }.count, 1)
+        XCTAssertFalse(rig.appended("instructions").contains { $0.contains(first) })
+    }
+
+    /// A conversation carried over from another assistant comes in with the start, unmarked.
+    func testAHandoverTheSessionStartedWithIsNotSentAgain() async throws {
+        let rig = Rig()
+        let carried = "\n\nEARLIER: a lamp."
+        rig.configure(sees + carried)
+        let connected = await rig.connect()
+        XCTAssertTrue(connected)
+        let instructions = try XCTUnwrap(try rig.session()["instructions"] as? String)
+        XCTAssertTrue(instructions.contains("EARLIER: a lamp."))
+        rig.configure(blind + carried)
+        rig.configure(sees + carried)
+        XCTAssertEqual(rig.appended("instructions").count, 2)
+        XCTAssertFalse(rig.appended("instructions").contains { $0.contains("EARLIER") })
+    }
 
     func testALostSessionIsReplacedAndTheHandoverIsSentOnce() async throws {
         let rig = Rig(hasCamera: false)

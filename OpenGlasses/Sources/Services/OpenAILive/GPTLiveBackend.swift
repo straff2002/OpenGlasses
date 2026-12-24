@@ -63,6 +63,10 @@ final class GPTLiveBackend {
     private var instruction = ""
     /// What the running session has been told, so a reconfigure sends only what is new.
     private var told = ""
+    /// The camera paragraph the running session was last sent.
+    private var cameraStatement: String?
+    /// The last recovered conversation. The manager repeats it, unmarked, in every later instruction.
+    private var handover = ""
     private var tools: [[String: Any]] = []
     private var capabilities: [GPTLivePromptComposer.Capability] = []
 
@@ -97,19 +101,30 @@ final class GPTLiveBackend {
         let offered = declarations.filter { !Self.stillPictureTools.contains($0["name"] as? String ?? "") }
         tools = GPTLiveSessionRequest.responsesTools(from: offered)
         capabilities = GPTLivePromptComposer.capabilities(from: offered)
+        let bringsHandover = recovered?.isEmpty == false
+        if let recovered, bringsHandover { handover = recovered }
         instruction = systemInstruction
-        if let recovered, !recovered.isEmpty {
-            instruction = systemInstruction.replacingOccurrences(of: "\n\n" + recovered, with: "")
+        if !handover.isEmpty {
+            instruction = systemInstruction.replacingOccurrences(of: "\n\n" + handover, with: "")
         }
         guard connectionState == .ready else {
             // Not connected yet, so an earlier conversation can only come in with the start.
-            if service == nil { instruction = systemInstruction }
+            if service == nil, bringsHandover { instruction = systemInstruction }
             return
         }
         send(.updateBackend(instructions: backendInstructions, tools: tools, model: nil, eventID: nextID()))
-        let added = GPTLiveInstructionBudget.added(in: systemInstruction, since: told)
+        let statement = GPTLiveCameraNotes.statement(in: GPTLiveInstructionBudget.paragraphs(systemInstruction))
+        let added = GPTLiveInstructionBudget.added(in: systemInstruction, since: told).filter { $0 != statement }
         told += "\n\n" + added.joined(separator: "\n\n")
         instruct(added.joined(separator: "\n\n"))
+        tellCamera(statement)
+    }
+
+    /// A session with no camera track was told it has no view, which nothing here changes.
+    private func tellCamera(_ statement: String?) {
+        guard let camera, let statement, statement != cameraStatement else { return }
+        cameraStatement = statement
+        instruct(GPTLiveCameraNotes.update(statement, view: camera.view))
     }
 
     private var backendInstructions: String {
@@ -133,6 +148,7 @@ final class GPTLiveBackend {
         let start = GPTLivePromptComposer.start(instruction: instruction, modeID: presetID,
                                                 capabilities: capabilities, camera: view)
         told = instruction
+        cameraStatement = GPTLiveCameraNotes.statement(in: GPTLiveInstructionBudget.paragraphs(instruction))
         let delegation = GPTLiveSessionRequest.Delegation.responses(
             model: model.gptLiveBackendModel, instructions: backendInstructions, tools: tools)
         let request = GPTLiveSessionRequest(apiKey: model.apiKey, model: model.model, instructions: start.text,

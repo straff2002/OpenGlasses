@@ -27,6 +27,21 @@ struct GPTLiveCameraNotes {
         }
     }
 
+    static let quietly = "Don't announce this change."
+
+    /// The paragraph of the live session manager's instruction that says whether there are pictures.
+    /// It describes the moment, so it is compared with the last one sent and not with everything told.
+    /// The first one only: a vault or a carried conversation may hold a paragraph that looks alike.
+    static func statement(in paragraphs: [String]) -> String? {
+        paragraphs.first { $0.hasPrefix("VISION:\nYou ") }
+    }
+
+    /// `statement` for a running session. The manager doesn't know when the track is held or withheld,
+    /// so what the track is doing has the last word.
+    static func update(_ statement: String, view: View) -> String {
+        statement + "\n" + (view == .on ? quietly : view.note)
+    }
+
     private(set) var view: View
 
     /// `view` is what the session's instructions already say.
