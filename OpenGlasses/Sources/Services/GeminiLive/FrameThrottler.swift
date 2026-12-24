@@ -19,6 +19,11 @@ class FrameThrottler {
     /// Feeds Visual State Memory (Plan AV).
     var onKeyframe: ((UIImage) -> Void)?
 
+    /// The perceptual hash of every frame that passes the time gate, sent on or not, for a watch
+    /// mode's change detection (Plan OR). The image stays here. While nobody listens, no hash is
+    /// computed that was not computed before.
+    var onFrameHash: ((UInt64) -> Void)?
+
     private var lastFrameTime: Date = .distantPast
     private let interval: TimeInterval
     private var isPaused: Bool = false
@@ -93,7 +98,11 @@ class FrameThrottler {
 
         // Content gate runs after the time gate. dhash failure → fail open (send).
         var isKeyframe = false
+        if let onFrameHash, forced || frameGate == nil, let hash = PerceptualHash.dhash(image) {
+            onFrameHash(hash)
+        }
         if !forced, frameGate != nil, let hash = PerceptualHash.dhash(image) {
+            onFrameHash?(hash)
             let decision = frameGate!.evaluate(hash: hash, now: now.timeIntervalSinceReferenceDate)
             guard decision == .send else { return }
             // A heartbeat re-send is not evidence of a new scene, and neither is a forced one —

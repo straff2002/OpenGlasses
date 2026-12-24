@@ -1,9 +1,11 @@
 # Plan OR — Watch Modes and Speaking Unasked (observation, audio description, finding something and silent, on every live engine)
 
-**Status:** 🚧 P0 built 2026-12-24 (the headless core, in a draft PR, on the recommended answer to
-each decision below). Its 77 tests pass in a scratch package on the Mac. CI's compile of the app and a
-Release build are owed. Nothing is wired to a session, listed in the app, run against a live model
-or tried on glasses.
+**Status:** 🚧 P0 and the first part of P1 built 2026-12-24, each in a draft PR, on the recommended
+answer to each decision below. P1 so far is the session wiring: a watch mode's driver, its session
+tools, the call that starts a mode, the idle rule and the reply check. Their 151 tests pass in a
+scratch package on the Mac. CI's unit tests and a Release build are owed. No list in the app shows
+the modes yet and no engine can be asked a question silently, so no session runs one. Nothing has
+been run against a live model or tried on glasses.
 **Origin:** a blind TestFlight tester who uses VoiceOver asked for five ways of using a live
 conversation with the glasses camera: observation, audio description, reading, object search and a
 silent mode. Passed on by the owner 2026-12-24.
@@ -316,6 +318,51 @@ modes outside `builtIn`.
   5-minute limit does not wait.
 - The spoken lines are seven new strings, owed a catalog sync.
 
+### As built in P1, first part
+
+`WatchSessionDriver` puts the gate, the search and the commands behind one set of events and
+answers with what the session should do. `WatchSessionTool` holds the session's own tools.
+`LiveModeStart` is the call that starts a mode by id. `RealtimeSessionManager` feeds the driver and
+acts on what it decides, from one extension at the foot of the file and eight one-line hooks.
+
+- **Still not reachable.** The modes are not in `builtIn`, the picker or `ShippedNames`, and
+  `Config.activeLiveAIMode` does not resolve them. The picker work and Plan OQ's code change those
+  same lines and are still in review, so that step waits for them (the second part of P1).
+- **No engine is asked yet.** A session's drive is `asked` only once it can put a question without
+  the wearer hearing `NOTHING` (`WatchDrive.session`). No engine has that until P2, so today a
+  session can run Silent and nothing else, and the driver's `ask` and `speakLine` are acted on by
+  nobody. They are tested against a scripted engine.
+- **One question at a time.** A question the model has not answered is given up after 15 seconds.
+  An answer that arrives while the wearer is speaking, or after "quiet", is dropped.
+- **Session tools.** `watch_quiet` and `watch_resume` in Observation, Audio Description and Find
+  Something. `find_something` and `stop_looking` in Find Something only. Silent has none. They are
+  how quiet and naming a thing work in any language. A tool leaves the words to the model: its
+  result says what to tell the wearer, and the app's own line is left out.
+- **Naming a thing in another watch mode restarts into Find Something**, through the start call.
+  Section 7 said it would start a search without a restart. The gate and the question both belong
+  to the mode, so a search inside Observation would need a second gate. Not built.
+- **The search commands are read only in Find Something.** "Got it", "never mind" and "cancel"
+  are ordinary words in the other modes. "I've got it" is read only while there is a search.
+- **Naming a thing ends an earlier "quiet".** It is asking to be told.
+- **An engine that speaks by itself owns the search.** The phone screens the target for people and
+  passes it on as a note. No reminder and no time limit run on the phone, because it cannot know
+  that the model already said where the thing is.
+- **Starting a mode.** `LiveModeStart.perform` decides, keeps the choice, restarts the session and
+  says the mode's name, or says why not: the model can't see, there is no camera, or the model
+  can't be asked. Plan OU's triggers supply the restart and the voice. Nothing calls it yet.
+- **Idle.** A watch session runs 60 minutes without the wearer doing anything, longer when their
+  own limit is longer, and not at all when they turned the limit off. The warning is the existing
+  one, 30 seconds before. Section 8 said a minute: that line arrives with Plan OQ's code.
+- **The reply check** reads a watch mode's answers as it reads Blind Assistant's.
+- **Frames.** `FrameThrottler.onFrameHash` reports the hash of every frame that passes the time
+  gate. The image stays in the throttler, and no hash is computed for it while nobody listens.
+- **The confirming sound** is a hook (`onWatchConfirm`) with nothing behind it yet. It belongs with
+  the sounds of Plan OO.
+- **Not built:** pausing the questions while the glasses are off (`isWorn`), and the battery and
+  heat check before a watch mode starts. Both need the glasses' state, which the session manager
+  does not hold.
+- The refusals are four new strings, owed a catalog sync.
+
 ## Tests (P0)
 
 Every `hold` reason and their order. The change threshold, stillness, the ceiling and the glance
@@ -324,6 +371,16 @@ Every transition of `ObjectSearch`, its reminders and its time limit. The person
 command reader with sentences that only contain a command. The `NOTHING` reader. `WatchDrive` for
 every protocol profile. The prefixes: the people paragraph is in all four, none says "glasses", none
 ends on an offer, and none claims to speak unasked.
+
+## Tests (P1, first part)
+
+`WatchSessionDriverTests` runs each mode against a scripted engine: when it is asked, what is said,
+one question at a time, the timeout, never over the wearer, quiet and carry on by voice and by
+tool, a search from naming to sighting, "that's not it", the reminders and the five-minute end, a
+person refused, the camera lost, and the gaps under power pressure. `WatchSessionToolTests` covers
+the tools each mode has, what both wire shapes need of a declaration, and what the prompt says
+about them. `LiveModeStartTests` covers every refusal, a stored choice that can no longer start,
+the order of the start call, the drive a session really has, the idle rule and the reply check.
 
 ## Owed checks
 

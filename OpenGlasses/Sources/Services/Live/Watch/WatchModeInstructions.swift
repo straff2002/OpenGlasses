@@ -94,6 +94,46 @@ enum WatchModeInstructions {
     /// Quiet context for an engine that speaks by itself.
     static let quietNote = "The wearer asked for quiet. Say nothing until they speak to you."
     static let resumeNote = "The wearer asked you to carry on. You may speak again as this mode describes."
+
+    /// For an engine that speaks by itself, which looks without being asked. The target has been
+    /// through `ObjectSearchTarget.screen`.
+    static func searchNote(_ target: String) -> String {
+        "The wearer is looking for: \(target). When it is in view, say so and say where it is."
+    }
+
+    static let searchEndedNote = "The wearer is no longer looking for anything."
+
+    /// The second half of a question: the line the model wrote is said, word for word.
+    static func sayExactly(_ line: String) -> String {
+        """
+        \(cueMarker) Say this to the wearer once, word for word, and say nothing else: "\(line)"
+        """
+    }
+
+    /// What one session adds after the prefix: the asking protocol where the phone asks, and the
+    /// controls where the session can take a tool call. Nil when it adds nothing.
+    static func sessionBlock(for mode: WatchMode, drive: WatchDrive, takesTools: Bool) -> String? {
+        var parts: [String] = []
+        if drive == .asked, let asking = askingProtocol(for: mode) { parts.append(asking) }
+        if takesTools, let controls = toolProtocol(for: mode) { parts.append(controls) }
+        return parts.isEmpty ? nil : parts.joined(separator: "\n\n")
+    }
+
+    /// Added to the prompt when the session can take the mode's tool calls. Silent has none.
+    static func toolProtocol(for mode: WatchMode) -> String? {
+        guard mode.speaksUnasked else { return nil }
+        var lines: [String] = [
+            "WATCH CONTROLS:",
+            "When the wearer asks you to be quiet or to stop describing, in any language, call "
+                + "\(WatchSessionTool.quiet) and say nothing more.",
+            "When they ask you to carry on or to start describing again, call \(WatchSessionTool.resume).",
+        ]
+        if mode == .findSomething {
+            lines.append("When they name a thing to look for, call \(WatchSessionTool.find) with the thing "
+                + "in their words. When they ask you to stop looking, call \(WatchSessionTool.stopLooking).")
+        }
+        return lines.joined(separator: "\n")
+    }
 }
 
 /// One question the phone puts to the model when `UnaskedSpeechGate` allows a line.
