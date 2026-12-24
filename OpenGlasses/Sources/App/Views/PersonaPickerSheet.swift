@@ -110,12 +110,14 @@ struct PersonaPickerSheet: View {
     }
 
     private func activatePersona(_ persona: Persona) {
+        let previous = appState.activePersona?.id
         appState.activePersona = persona
         Config.adoptPersonaModel(persona.modelId)
         CloudSharingReview.shared.run(pickedModelId: persona.modelId)
         Config.setActivePresetId(persona.presetId)
         appState.llmService.refreshActiveModel()
         appState.llmService.clearHistory()
+        announceActiveMode(persona, previously: previous)
         dismiss()
     }
 
@@ -126,6 +128,15 @@ struct PersonaPickerSheet: View {
             activatePersona(installed)
         }
     }
+}
+
+/// Says which mode is active now, or nothing when it already was. It interrupts because picking one
+/// can close the screen it was picked on, and VoiceOver reading the next one would talk over it.
+@MainActor
+private func announceActiveMode(_ persona: Persona, previously previous: String?) {
+    guard let line = SelectionAnnouncement.activeMode(named: persona.displayName, id: persona.id,
+                                                      previously: previous) else { return }
+    SessionAnnouncer.say(line, interrupts: true)
 }
 
 // MARK: - Persona Tab (embedded in TabView)
@@ -314,12 +325,14 @@ struct PersonaModeSections: View {
     // Picking a persona never touches Field Assist (Plan HB): personas choose the model, prompt and
     // wake phrase; Field Assist is switched in Settings › Field Assist and nowhere else.
     private func activatePersona(_ persona: Persona) {
+        let previous = appState.activePersona?.id
         appState.activePersona = persona
         Config.adoptPersonaModel(persona.modelId)
         CloudSharingReview.shared.run(pickedModelId: persona.modelId)
         Config.setActivePresetId(persona.presetId)
         appState.llmService.refreshActiveModel()
         appState.llmService.clearHistory()
+        announceActiveMode(persona, previously: previous)
     }
 
     private func installAndActivate(_ template: Persona) {

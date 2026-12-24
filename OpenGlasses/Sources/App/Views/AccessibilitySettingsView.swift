@@ -19,6 +19,8 @@ struct AccessibilitySettingsView: View {
     @AppStorage("blindAssistantSpokenCues") private var spokenCues: Bool = true
     /// Plan FF P1/PR3 — start the assistant on opening the app.
     @AppStorage("startBlindAssistantOnLaunch") private var startOnLaunch: Bool = false
+    /// The selected live mode, watched so the launch line below follows a change of it.
+    @AppStorage("activeLiveAIModeId") private var liveModeID: String = "standard"
     /// The same launch decision the app makes, shown as a sentence, so the wearer can find out
     /// what will happen *before* the launch that does or does not happen.
     /// Never empty: an empty `Text` is an accessibility element with nothing to say, on the one
@@ -131,6 +133,9 @@ struct AccessibilitySettingsView: View {
                 Text("Describes the space around you as it changes, for moving through somewhere unfamiliar. Watching is silent — descriptions build up so questions about what you're looking at are answered instantly. Speaking them aloud is a separate switch.\n\nTurning watching on starts the glasses camera, and turning it off stops it again unless something else is using it. The camera takes a few seconds to come up, and it's the biggest drain on the glasses battery — so narration says when it's starting, and won't start it at all when the glasses are nearly flat or too warm.\n\nNot continuous coverage: descriptions are generated on this device, which can't run while the app is in the background or the phone is locked. Narration stops there and says so out loud. It also needs glasses that stream live video — on glasses that only take photos it can't run at all.\n\nLive captions take priority: while captions are running, narration keeps watching but stops speaking, so it doesn't talk over what people are saying or end up transcribed as if it were one of them.")
             }
             #endif
+
+            LiveModeSection()
+                .onChange(of: liveModeID) { _, _ in refreshLaunchStatus() }
 
             Section {
                 Toggle("Start Blind Assistant When I Open the App", isOn: $startOnLaunch)
