@@ -1,6 +1,6 @@
 # Plan OV — Spoken Commands in Your Language (every catalog language at once, each read as a reader comes)
 
-**Status:** 🚧 P0 built 2026-12-24 and in review as PR 1552, not merged: the table and the parsers
+**Status:** 🚧 P0 merged 2026-12-25 (PR 1552): the table and the parsers
 reading it, with no change to what any language matches. The writing half of P2 is done: tier 1 is
 written for all thirteen rows and passes the checker ([the sheets](OV-phrase-sheets/README.md), 3,699
 phrases, 293 flagged doubtful by their writers), read by no native speaker and by nothing in the app.
