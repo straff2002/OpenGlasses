@@ -59,7 +59,8 @@ enum RealtimeProtocolProfile: String, Codable, CaseIterable, Identifiable {
     var isOpenAIShape: Bool { self == .openAIRealtimeV1 || self == .openAIBetaV1 }
     var audioConfiguration: RealtimeAudioEngineConfig {
         let gemini = self == .geminiLiveV1
-        return .init(owner: gemini ? .geminiLive : .openAIRealtime,
+        let otherOwner: AudioSessionOwner = self == .openAILiveV1 ? .openAILive : .openAIRealtime
+        return .init(owner: gemini ? .geminiLive : otherOwner,
                      logPrefix: "[Realtime Audio]", lifecycleQueueLabel: "realtime.audio.lifecycle",
                      accumulatorQueueLabel: "realtime.audio.accumulator", inputSampleRate: inputSampleRate,
                      outputSampleRate: 24000, channels: 1, bitsPerSample: 16,
@@ -178,11 +179,11 @@ enum RealtimeProviderCatalog {
               help: String(localized: "Choose the protocol your server implements and enter the full WebSocket URL. Public endpoints require wss://."))
     ]
     static func template(_ id: String) -> RealtimeProviderTemplate? { templates.first { $0.id == id } }
-    static func profiles(for providerID: String) -> [RealtimeProtocolProfile] {
+    static func profiles(for providerID: String, gptLive: Bool = GPTLiveConnection.isOffered) -> [RealtimeProtocolProfile] {
         // GPT-Live is OpenAI's own service, never a compatible server's.
         if providerID == "compatible" { return RealtimeProtocolProfile.allCases.filter { $0 != .openAILiveV1 } }
         // OpenAI itself no longer serves the beta.
-        if providerID == "openai" { return GPTLiveConnection.isOffered ? [.openAIRealtimeV1, .openAILiveV1] : [.openAIRealtimeV1] }
+        if providerID == "openai" { return gptLive ? [.openAIRealtimeV1, .openAILiveV1] : [.openAIRealtimeV1] }
         if providerID == "qwen-audio" { return [.qwenAudioV1] }
         if providerID == "qwen" { return [.qwenOmniV1] }
         return RealtimeProtocolProfile.allCases.filter { $0.rawValue.hasPrefix(providerID + ".") }
@@ -218,6 +219,9 @@ struct RealtimeModelConfig: Codable, Equatable, Identifiable {
     var apiKey: String
     var model: String
     var voice: String
+    /// The OpenAI model that does a GPT-Live conversation's lookups and tool calls. Nil means the
+    /// app's default; no other protocol reads it.
+    var backendModel: String? = nil
     var profile: RealtimeProtocolProfile? { .init(rawValue: profileID) }
     var capabilities: RealtimeCapabilities? {
         guard let profile else { return nil }
@@ -320,9 +324,9 @@ extension Config {
         case .openaiRealtime:
             guard let source = openAIRealtimeModelConfig else { return nil }
             return .init(id: "legacy-openai", name: source.name, providerID: "openai", profileID: RealtimeProtocolProfile.openAIRealtimeV1.rawValue,
-                         endpoint: RealtimeConnectionConfiguration.openAIEndpoint, apiKey: source.apiKey, model: source.model, voice: "")
+                         endpoint: RealtimeConnectionConfiguration.openAIEndpoint, apiKey: source.apiKey, model: source.model, voice: "").matchingOpenAIConnection()
         case .openaiCompatibleRealtime:
-            if let activeRealtimeModel { return activeRealtimeModel }
+            if let activeRealtimeModel { return activeRealtimeModel.matchingOpenAIConnection() }
             let legacy = compatibleRealtimeConfiguration
             guard legacy.isConfigured else { return nil }
             return .init(id: "legacy-compatible", name: "Compatible Realtime", providerID: "compatible", profileID: RealtimeProtocolProfile.openAIBetaV1.rawValue,

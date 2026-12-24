@@ -37,7 +37,13 @@ final class GPTLiveModelTests: XCTestCase {
         }
     }
 
-    func testTheConnectionIsNotOffered() {
-        XCTAssertFalse(GPTLiveConnection.isOffered)
+    func testTokensAreCountedByTheKindOfCharacter() {
+        XCTAssertEqual(GPTLiveTokens.estimate(""), 0)
+        XCTAssertEqual(GPTLiveTokens.estimate("abc"), 1)
+        XCTAssertEqual(GPTLiveTokens.estimate("abcd"), 2)
+        XCTAssertEqual(GPTLiveTokens.estimate("你好吗"), 3)
+        XCTAssertEqual(GPTLiveTokens.estimate("abc你好"), 3)
+        XCTAssertEqual(GPTLiveTokens.prefix(of: "你好吗", maxTokens: 2), "你好")
+        XCTAssertEqual(GPTLiveTokens.prefix(of: "你", maxTokens: 0), "你", "never nothing, or a split never ends")
     }
 }

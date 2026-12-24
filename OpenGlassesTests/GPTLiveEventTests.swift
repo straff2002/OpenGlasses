@@ -164,4 +164,11 @@ final class GPTLiveCommandTests: XCTestCase {
         let bare: (String) -> String = { $0.filter { !$0.isWhitespace } }
         XCTAssertEqual(bare(chunks.joined()), bare(text))
     }
+
+    func testTextWithoutSpacesIsCountedByTheCharacter() {
+        let text = String(repeating: "漢", count: 1200)
+        let chunks = GPTLiveContextChunker.chunks(text)
+        XCTAssertEqual(chunks.map(\.count), [500, 500, 200])
+        XCTAssertEqual(chunks.joined(), text)
+    }
 }

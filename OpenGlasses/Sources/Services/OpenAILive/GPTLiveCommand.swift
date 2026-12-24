@@ -55,9 +55,9 @@ enum GPTLiveCommand {
 enum GPTLiveContextChunker {
     static let maxTokensPerAppend = 500
 
-    /// Tokens are estimated at three characters each (`GPTLiveTokens`).
+    /// Tokens are `GPTLiveTokens`' estimate.
     static func chunks(_ text: String, maxTokens: Int = maxTokensPerAppend) -> [String] {
-        let limit = max(1, maxTokens) * GPTLiveTokens.charactersPerToken
+        let limit = max(1, maxTokens)
         var chunks: [String] = []
         var current = ""
         func close() {
@@ -66,11 +66,12 @@ enum GPTLiveContextChunker {
             current = ""
         }
         for piece in pieces(of: text) {
-            if current.count + piece.count > limit { close() }
+            if GPTLiveTokens.estimate(current + piece) > limit { close() }
             var rest = Substring(piece)
             // One sentence longer than the limit: break it at a word, or anywhere if it has none.
-            while rest.count > limit {
-                let head = rest.prefix(limit)
+            while true {
+                let head = GPTLiveTokens.prefix(of: rest, maxTokens: limit)
+                guard head.endIndex < rest.endIndex else { break }
                 let cut = head.lastIndex(where: \.isWhitespace).flatMap { $0 > head.startIndex ? $0 : nil }
                     ?? head.endIndex
                 current = String(rest[..<cut])

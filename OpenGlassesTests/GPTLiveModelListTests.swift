@@ -18,7 +18,7 @@ final class GPTLiveModelListTests: XCTestCase {
     func testNoGPTLiveModelIsChoosableWhileTheConnectionIsNotOffered() {
         for id in ["gpt-live-1", "gpt-live-1.1", "gpt-live-1.2", "gpt-live-2"] {
             XCTAssertEqual(status(id, gptLive: false), .needsConnection, id)
-            XCTAssertFalse(ModelTransport.canUse(provider: .openai, id: id, for: .live), "the default, \(id)")
+            XCTAssertFalse(ModelTransport.canUse(provider: .openai, id: id, for: .live, gptLive: false), id)
         }
     }
 
@@ -45,7 +45,7 @@ final class GPTLiveModelListTests: XCTestCase {
 
     func testASavedModelIsDimmedUntilTheConnectionIsOffered() throws {
         let model = try saved("openai", "gpt-live-1.2")
-        XCTAssertEqual(ModelRoleCatalog.liveModelStatus(model, today: today), .needsConnection)
+        XCTAssertEqual(ModelRoleCatalog.liveModelStatus(model, today: today, gptLive: false), .needsConnection)
         XCTAssertTrue(ModelRoleCatalog.liveModelStatus(model, today: today, gptLive: true).isChoosable)
     }
 
@@ -75,10 +75,75 @@ final class GPTLiveModelListTests: XCTestCase {
         XCTAssertEqual(try saved("openai", "gpt-live-1.1").capabilities?.vision, false)
     }
 
-    func testTheProfileIsNotOfferedAnywhereYet() {
+    func testTheProtocolIsListedForOpenAIOnlyAndOnlyWhenOffered() {
         for provider in ["openai", "compatible", "gemini", "qwen"] {
-            XCTAssertFalse(RealtimeProviderCatalog.profiles(for: provider).contains(.openAILiveV1), provider)
+            let off = RealtimeProviderCatalog.profiles(for: provider, gptLive: false)
+            XCTAssertFalse(off.contains(.openAILiveV1), provider)
+            let on = RealtimeProviderCatalog.profiles(for: provider, gptLive: true)
+            XCTAssertEqual(on.contains(.openAILiveV1), provider == "openai", provider)
         }
+    }
+
+    // MARK: - What the form saves
+
+    private func typed(_ model: String, profile: RealtimeProtocolProfile = .openAIRealtimeV1,
+                       endpoint: String = RealtimeConnectionConfiguration.openAIEndpoint) -> RealtimeModelConfig {
+        RealtimeModelConfig(id: "m", name: "OpenAI", providerID: "openai", profileID: profile.rawValue,
+                            endpoint: endpoint, apiKey: "k", model: model, voice: "")
+    }
+
+    func testATypedLiveIDIsSavedOnTheLiveConnection() throws {
+        for id in ["gpt-live-1.2", " gpt-live-1.1 ", "gpt-live-1.2-2026-12-01"] {
+            let saved = try typed(id).validatedForSaving(isOffered: true)
+            XCTAssertEqual(saved.profile, .openAILiveV1, id)
+            XCTAssertEqual(saved.endpoint, "https://api.openai.com/v1/live/sessions", id)
+        }
+    }
+
+    func testARealtimeIDGoesBackToTheSocket() throws {
+        let live = typed("gpt-realtime-2.1", profile: .openAILiveV1, endpoint: GPTLiveSessionRequest.endpoint)
+        let saved = try live.validatedForSaving(isOffered: true)
+        XCTAssertEqual(saved.profile, .openAIRealtimeV1)
+        XCTAssertEqual(saved.endpoint, RealtimeConnectionConfiguration.openAIEndpoint)
+        let untouched = typed("gpt-realtime-2.1")
+        XCTAssertEqual(untouched.matchingOpenAIConnection(), untouched)
+    }
+
+    func testAnotherProvidersModelIsLeftAlone() {
+        var model = typed("gpt-live-1.2")
+        model.providerID = "compatible"
+        XCTAssertEqual(model.matchingOpenAIConnection(), model)
+    }
+
+    func testChoosingAProtocolBringsItsModelAndAddress() {
+        let live = typed("gpt-realtime-2.1").choosingProtocol(RealtimeProtocolProfile.openAILiveV1.rawValue)
+        XCTAssertEqual(live.model, "gpt-live-1.2")
+        XCTAssertEqual(live.endpoint, GPTLiveSessionRequest.endpoint)
+        let back = live.choosingProtocol(RealtimeProtocolProfile.openAIRealtimeV1.rawValue)
+        XCTAssertEqual(back.profile, .openAIRealtimeV1)
+        XCTAssertFalse(GPTLiveModel.isLiveSessionModel(back.model))
+        XCTAssertEqual(back.endpoint, RealtimeConnectionConfiguration.openAIEndpoint)
+    }
+
+    func testSwitchedOffASavedLiveModelIsRefusedInPlainWords() {
+        let live = typed("gpt-live-1.2").matchingOpenAIConnection()
+        XCTAssertEqual(GPTLiveConnection.refusal(for: live, isOffered: false), .switchedOff)
+        XCTAssertThrowsError(try live.validatedForSaving(isOffered: false))
+        XCTAssertNil(GPTLiveConnection.refusal(for: live, isOffered: true))
+        let first = typed("gpt-live-1").matchingOpenAIConnection()
+        XCTAssertEqual(GPTLiveConnection.refusal(for: first, isOffered: true), .modelNotSupported)
+        XCTAssertNil(GPTLiveConnection.refusal(for: typed("gpt-realtime-2.1"), isOffered: false))
+    }
+
+    func testAnOldSaveHasNoLookupModelAndANewOneKeepsIt() throws {
+        let old = #"{"id":"m","name":"n","providerID":"openai","profileID":"openai.live.v1","endpoint":"e","apiKey":"k","model":"gpt-live-1.2","voice":""}"#
+        var model = try JSONDecoder().decode(RealtimeModelConfig.self, from: Data(old.utf8))
+        XCTAssertNil(model.backendModel)
+        XCTAssertEqual(model.gptLiveBackendModel, "gpt-6-luna")
+        model.backendModel = "gpt-6-sol"
+        let copy = try JSONDecoder().decode(RealtimeModelConfig.self, from: JSONEncoder().encode(model))
+        XCTAssertEqual(copy, model)
+        XCTAssertEqual(copy.gptLiveBackendModel, "gpt-6-sol")
     }
 
     /// GPT-Live is not a JSON socket, so the socket engine has nothing to run it with.

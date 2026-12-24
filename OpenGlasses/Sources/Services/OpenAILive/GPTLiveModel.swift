@@ -51,17 +51,61 @@ enum GPTLiveModel {
 
 /// Whether a wearer can choose the GPT-Live connection.
 enum GPTLiveConnection {
-    /// False in every build: nothing wires a session to audio yet. Plan OQ P1 replaces the body
-    /// with the Experimental switch (Plan OI) once a session has a microphone and a speaker.
-    static var isOffered: Bool { false }
+    /// The Experimental switch: off until the wearer turns it on, and always off in a build without
+    /// our unfinished features.
+    static var isOffered: Bool { ExperimentalFeaturePolicy.isOn(.openAIGPTLive) }
+
+    enum Refusal: LocalizedError, Equatable {
+        case switchedOff, modelNotSupported
+
+        var errorDescription: String? {
+            switch self {
+            case .switchedOff:
+                return String(localized: "OpenAI GPT-Live models are switched off. Turn them on in Settings, or choose another realtime model.")
+            case .modelNotSupported:
+                return String(localized: "The app can't use this GPT-Live model. Choose gpt-live-1.2 or gpt-live-1.1.")
+            }
+        }
+    }
+
+    /// Why this model may not start or be saved, or nil. Any other protocol is none of its business.
+    static func refusal(for model: RealtimeModelConfig, isOffered: Bool = GPTLiveConnection.isOffered) -> Refusal? {
+        guard model.profile == .openAILiveV1 else { return nil }
+        guard isOffered else { return .switchedOff }
+        return GPTLiveModel.isReachable(model.model) ? nil : .modelNotSupported
+    }
+
+    static func check(_ model: RealtimeModelConfig, isOffered: Bool = GPTLiveConnection.isOffered) throws {
+        if let refusal = refusal(for: model, isOffered: isOffered) { throw refusal }
+    }
 }
 
-/// Token counts are estimated at three characters each, which over-counts English and so errs
-/// towards staying inside OpenAI's limits.
+/// Token counts are estimated: one for each character outside ASCII, since Chinese, Japanese,
+/// Korean and Arabic run close to that, and one for every three ASCII characters. Both over-count,
+/// which errs towards staying inside OpenAI's limits.
 enum GPTLiveTokens {
-    static let charactersPerToken = 3
+    /// Thirds of a token, so a running total has nothing to round.
+    static let thirdsPerToken = 3
 
     static func estimate(_ text: String) -> Int {
-        (text.count + charactersPerToken - 1) / charactersPerToken
+        let total = text.reduce(0) { $0 + thirds($1) }
+        return (total + thirdsPerToken - 1) / thirdsPerToken
+    }
+
+    static func thirds(_ character: Character) -> Int {
+        character.unicodeScalars.reduce(0) { $0 + ($1.isASCII ? 1 : thirdsPerToken) }
+    }
+
+    /// As much of the start of `text` as fits in `maxTokens`, and never less than one character.
+    static func prefix(of text: Substring, maxTokens: Int) -> Substring {
+        let limit = max(1, maxTokens) * thirdsPerToken
+        var total = 0
+        var end = text.startIndex
+        while end < text.endIndex {
+            total += thirds(text[end])
+            guard total <= limit || end == text.startIndex else { break }
+            end = text.index(after: end)
+        }
+        return text[..<end]
     }
 }
