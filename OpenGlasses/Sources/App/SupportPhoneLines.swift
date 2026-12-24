@@ -12,6 +12,8 @@ enum SupportPhoneLine: CaseIterable {
     /// The company, technician, licence and enrolment.
     case sender
     case glasses, displayReadings, bandCheck, lensPage, lensFitCheck, lensAnswers, glassesVideoLink
+    /// Plan OT: the camera while the phone was locked.
+    case lockedCamera
     case voiceInvocations, inputsProbe, motionProbe
     /// Plan OD: the capture button to talk.
     case captureButton
@@ -81,7 +83,7 @@ extension AppState {
         case .glasses:
             return glassesPhoneLines()
         case .displayReadings, .bandCheck, .lensPage, .lensFitCheck, .lensAnswers, .glassesVideoLink,
-             .voiceInvocations, .inputsProbe, .motionProbe, .captureButton:
+             .lockedCamera, .voiceInvocations, .inputsProbe, .motionProbe, .captureButton:
             return glassesRecordLines(for: line)
         case .replyCheck:
             // Plan NA §6: the reply check since the app started — sentences checked, each flag by
@@ -187,6 +189,10 @@ extension AppState {
             // says, and what the stream delivered. Always present: "not known" is an answer too.
             // A level and three numbers; no device is named.
             return [GlassesVideoLinkReport.line(for: GlassesTransportProbe.shared.snapshot)]
+        case .lockedCamera:
+            // Plan OT: where the app was when a camera stream last ended, and how many pictures live
+            // conversations sent while the phone was locked. A state and a count.
+            return [LockedSessionLedger.line(for: LockedSessionLedger.shared.record)]
         case .voiceInvocations:
             // Plan JV P1: each "Hey Meta, open Avenkin" request per glasses — the circumstances it
             // arrived in, how it was answered, and stream errors or a link drop after it, with

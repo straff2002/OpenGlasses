@@ -62,6 +62,7 @@ final class TechnicalDetailsTests: XCTestCase {
         case .lensFitCheck: return .glassesBuild("Lens fit check ")
         case .lensAnswers: return .glassesBuild("Answers on the lens: ")
         case .glassesVideoLink: return .glassesBuild("Glasses video link: ")
+        case .lockedCamera: return .glassesBuild("Camera while the phone was locked: ")
         case .voiceInvocations: return .glassesBuild("Voice invocations: ")
         case .inputsProbe: return .glassesBuild("Glasses inputs probe: ")
         case .motionProbe: return .glassesBuild("Glasses motion probe: ")

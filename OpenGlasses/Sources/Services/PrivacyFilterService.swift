@@ -275,9 +275,9 @@ class PrivacyFilterService: ObservableObject, StillImageFiltering {
     /// opaque frame.
     ///
     /// Both answers are fail-closed — neither ever returns unfiltered pixels — but they suit
-    /// different callers. A live session expects an image every poll and an opaque one is the least
-    /// disruptive way to say "not this frame". A still reader is about to spend a model call, a file
-    /// write or a Photos entry on this one image, and would rather be told it cannot have it.
+    /// different callers. A live session and a pin take `nil` and send nothing, because a model shown
+    /// an opaque image answers about it (Plan OT). A still reader is about to spend a model call, a
+    /// file write or a Photos entry on this one image, and would rather be told it cannot have it.
     func processFrameOrUnavailable(_ image: UIImage, mandatory: Bool = false) -> UIImage? {
         switch attemptProcess(image, mandatory: mandatory) {
         case .success(let processed):
@@ -368,7 +368,7 @@ class PrivacyFilterService: ObservableObject, StillImageFiltering {
     }
 
     /// A failure marker that contains none of the source pixels. The lower-rate filtering API is
-    /// intentionally nonoptional because live-session and pin call sites expect an image. An opaque
+    /// intentionally nonoptional because its remaining call sites expect an image. An opaque
     /// frame preserves that contract while making encoder success safe; zero-size/non-renderable
     /// inputs become an empty `UIImage`, which downstream encoders reject rather than expose.
     private func failClosedFrame(like image: UIImage, reason: String) -> UIImage {

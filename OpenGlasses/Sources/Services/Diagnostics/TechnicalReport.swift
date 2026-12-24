@@ -67,6 +67,7 @@ struct TechnicalReport {
         var fitReading: LensPictureScale.Reading?
         var answers = Answers()
         var videoLink = GlassesVideoLinkSnapshot.noVideo
+        var lockedCamera = LockedSessionLedger.Record()
         var voiceInvocations: [[VoiceInvocationLedger.Entry]] = []
         var inputsProbe = InputsProbeLedger.Record()
         var motionProbe = MotionProbeLedger.Record()
@@ -182,6 +183,7 @@ extension TechnicalReport {
         lines += LensReadingReport.lines(stats: glasses.answers.stats, heldTurns: glasses.answers.held,
                                          style: glasses.answers.style.rawValue)
         lines.append(GlassesVideoLinkReport.line(for: glasses.videoLink))
+        lines.append(LockedSessionLedger.line(for: glasses.lockedCamera))
         lines += VoiceInvocationLedger.lines(glasses.voiceInvocations, timeZone: timeZone,
                                              word: TechnicalWord.voiceOutcome)
         lines += InputsProbeLedger.lines(for: glasses.inputsProbe, timeZone: timeZone)
