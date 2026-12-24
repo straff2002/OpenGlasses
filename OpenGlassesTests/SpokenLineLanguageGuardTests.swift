@@ -56,6 +56,7 @@ final class SpokenLineLanguageGuardTests: XCTestCase {
         "Services/Accessibility/AudibleLifecyclePolicy.swift",
         "Services/Accessibility/SessionAnnouncementPolicy.swift",
         "Services/Flow/BlindAssistantLaunchPolicy.swift",
+        "Services/Live/LiveCameraAbsence.swift",
         "Services/Offline/Handoff/HandoffAnnouncer.swift",
     ]
 

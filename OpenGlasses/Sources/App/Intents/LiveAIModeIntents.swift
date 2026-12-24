@@ -49,7 +49,7 @@ struct StartLiveAIModeIntent: AppIntent {
         // below used to spell out — a running session has to come back under the newly selected
         // preset, and the settle between the two is `ModeSwitchPolicy.settleDelay` rather than a
         // second guess at the same handover.
-        await appState.requestLiveSession(.geminiLive, source: .siriShortcut, restartIfActive: true)
+        await appState.requestLiveSession(appState.liveTargetMode, source: .siriShortcut, restartIfActive: true)
 
         return .result()
     }
@@ -75,7 +75,7 @@ struct StartMuseumModeIntent: AppIntent {
             throw IntentError.appNotRunning
         }
         Config.setActiveLiveAIModeId("museum")
-        await appState.requestLiveSession(.geminiLive, source: .siriShortcut, restartIfActive: true)
+        await appState.requestLiveSession(appState.liveTargetMode, source: .siriShortcut, restartIfActive: true)
         return .result()
     }
 
@@ -100,7 +100,7 @@ struct StartAccessibilityModeIntent: AppIntent {
             throw IntentError.appNotRunning
         }
         Config.setActiveLiveAIModeId("accessibility")
-        await appState.requestLiveSession(.geminiLive, source: .siriShortcut, restartIfActive: true)
+        await appState.requestLiveSession(appState.liveTargetMode, source: .siriShortcut, restartIfActive: true)
         return .result()
     }
 
@@ -125,7 +125,7 @@ struct StartTranslatorModeIntent: AppIntent {
             throw IntentError.appNotRunning
         }
         Config.setActiveLiveAIModeId("translator")
-        await appState.requestLiveSession(.geminiLive, source: .siriShortcut, restartIfActive: true)
+        await appState.requestLiveSession(appState.liveTargetMode, source: .siriShortcut, restartIfActive: true)
         return .result()
     }
 

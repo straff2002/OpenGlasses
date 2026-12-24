@@ -335,11 +335,10 @@ enum ToolDeclarations {
     /// `openAITools` because passing the nested shape to `session.update` is accepted and then
     /// silently ignored, which is the worst of the three outcomes: no error, no tools.
     ///
-    /// `names`, when given, restricts the surface. Plan FO P3a declares only the Field Assist job
-    /// tools to this backend: it has never executed a tool of any kind, so handing it the whole
-    /// registry would be a far larger change than the guided flow needs and one no test here could
-    /// stand behind. With Field Assist off the list is empty and `session.update` carries no
-    /// `tools` key at all, so the wearer's existing session is byte-for-byte what it was.
+    /// `names`, when given, restricts the surface. A live session on this backend declares a short
+    /// list, chosen by `OpenAIShapeLiveTools`: the Field Assist job tools, and the sight tools while
+    /// the session takes the camera. Its instructions and tools share one small budget, so it is not
+    /// handed the whole registry. With no names to declare, `session.update` carries no `tools` key.
     @MainActor
     static func openAIRealtimeTools(registry: NativeToolRegistry?,
                                     names: Set<String>? = nil) -> [[String: Any]] {

@@ -270,4 +270,32 @@ final class SessionAnnouncementTests: XCTestCase {
         XCTAssertNil(announcer.announce(.cameraStreaming(true)))
         XCTAssertTrue(posted.isEmpty)
     }
+
+    // MARK: - A session that starts without pictures
+
+    private func held(_ absence: LiveCameraAbsence, stillTrue: Bool = true, speaking: Bool = false,
+                      voiceOver: Bool = true, announcing: Bool = false,
+                      blindCues: Bool = false) -> SessionAnnouncementPolicy.HeldDelivery {
+        var context = voiceOverOn(speaking: speaking)
+        context.voiceOverRunning = voiceOver
+        context.blindAssistantCuesActive = blindCues
+        return SessionAnnouncementPolicy.heldDelivery(for: .noPictures(absence), stillTrue: stillTrue,
+                                                      context: context, voiceOverAnnouncing: announcing)
+    }
+
+    func testTheReasonIsAnnouncedWithVoiceOver() {
+        let line = LiveCameraAbsence.audioOnlyMode.wearerLine
+        XCTAssertEqual(held(.audioOnlyMode), .say(SessionAnnouncement(message: line, interrupts: false)))
+    }
+
+    func testTheReasonWaitsForTheAssistantRatherThanBeingDropped() {
+        XCTAssertEqual(held(.startFailedWithoutNotice, speaking: true), .wait)
+        XCTAssertEqual(held(.startFailedWithoutNotice, announcing: true), .wait)
+    }
+
+    func testTheReasonIsDroppedOnceUntrueOrSomeoneElsesToSay() {
+        XCTAssertEqual(held(.startFailedWithoutNotice, stillTrue: false, speaking: true), .drop)
+        XCTAssertEqual(held(.startFailedWithoutNotice, voiceOver: false), .drop)
+        XCTAssertEqual(held(.startFailedWithoutNotice, blindCues: true), .drop, "the lifecycle cue says it")
+    }
 }

@@ -54,6 +54,8 @@ final class AudibleLifecycleCoordinator {
         case sessionEnded
         /// A capture the wearer asked for produced an image. Fired from the success boundary only.
         case requestedCaptureSucceeded
+        /// A session is up and has no pictures. Reported once, straight after `sessionStarted`.
+        case startedWithoutPictures(LiveCameraAbsence)
     }
 
     // MARK: - Dependencies
@@ -62,6 +64,7 @@ final class AudibleLifecycleCoordinator {
     private let style: () -> AudibleLifecyclePolicy.CueStyle
     private let route: () -> AudibleLifecyclePolicy.SpeechRoute
     private let visualEvidence: () -> Bool
+    private let sessionRunning: () -> Bool
     private let now: () -> Date
     private let playEarcon: (AudibleLifecyclePolicy.Earcon) -> Void
     /// `(line, interrupts)`. The sink decides how an interrupting line takes the floor.
@@ -72,6 +75,7 @@ final class AudibleLifecycleCoordinator {
          style: @escaping () -> AudibleLifecyclePolicy.CueStyle = { .tonesAndSpeech },
          route: @escaping () -> AudibleLifecyclePolicy.SpeechRoute = { .init() },
          visualEvidence: @escaping () -> Bool = { false },
+         sessionRunning: @escaping () -> Bool = { true },
          now: @escaping () -> Date = Date.init,
          autoPump: Bool = true,
          playEarcon: @escaping (AudibleLifecyclePolicy.Earcon) -> Void,
@@ -80,6 +84,7 @@ final class AudibleLifecycleCoordinator {
         self.style = style
         self.route = route
         self.visualEvidence = visualEvidence
+        self.sessionRunning = sessionRunning
         self.now = now
         self.autoPump = autoPump
         self.playEarcon = playEarcon
@@ -189,6 +194,12 @@ final class AudibleLifecycleCoordinator {
         case .requestedCaptureSucceeded:
             post(.captureSucceeded)
             accepted = true
+
+        case .startedWithoutPictures(let absence):
+            post(.noPictures(absence))
+            // Not pumped here: "Ready" went to the voice a moment ago and has not taken the route
+            // yet, and a second line now would cut it off. The next tick sees the route busy.
+            return true
         }
         pump()
         return accepted
@@ -296,6 +307,10 @@ final class AudibleLifecycleCoordinator {
             guard let stale = AudibleLifecyclePolicy.staleAfter(pending.notice) else { return false }
             return at.timeIntervalSince(pending.postedAt) > stale
         }
+        queue.removeAll { pending in
+            AudibleLifecyclePolicy.isUntrue(pending.notice, picturesArriving: visualEvidence(),
+                                            sessionRunning: sessionRunning())
+        }
 
         guard !queue.isEmpty else {
             cancelPumpIfIdle()
@@ -364,7 +379,7 @@ final class AudibleLifecycleCoordinator {
         if notice == .connectionLost { lossWasHeard = true }
 
         let cue = AudibleLifecyclePolicy.cue(for: notice, style: style())
-        playEarcon(cue.earcon)
+        if let earcon = cue.earcon { playEarcon(earcon) }
         if let spoken = cue.spoken { speak(spoken, cue.interrupts) }
         return true
     }

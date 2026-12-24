@@ -57,6 +57,24 @@ final class SessionAnnouncer {
         return announcement
     }
 
+    /// Announce a transition as soon as nobody is speaking, for as long as it stays true. Ends when
+    /// the line is said, stops being true, or the task it runs in is cancelled.
+    func announceWhenQuiet(_ transition: SessionTransition, while stillTrue: @escaping () -> Bool) async {
+        while !Task.isCancelled {
+            switch SessionAnnouncementPolicy.heldDelivery(
+                for: transition, stillTrue: stillTrue(), context: context(),
+                voiceOverAnnouncing: Self.isAnnouncingToVoiceOver) {
+            case .drop:
+                return
+            case .say:
+                announce(transition)
+                return
+            case .wait:
+                try? await Task.sleep(nanoseconds: UInt64(SessionAnnouncementPolicy.heldPollSeconds * 1_000_000_000))
+            }
+        }
+    }
+
     // MARK: - Is VoiceOver still reading one of ours?
 
     /// Announcements this app posted that have not reported finishing.
