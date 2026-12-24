@@ -5791,7 +5791,16 @@ class AppState: ObservableObject, AppStateProtocol {
             guard let player = self?.lensMediaPlayer, player.isAnswering else { return }
             switch action {
             case .previous: player.skipToPrevious()
-            case .toggle: player.isPlaying ? player.pause() : player.play()
+            case .toggle:
+                // From the bounded reader, never `playbackState` on the main thread (it waits on the
+                // music service with no limit). A player that does not answer is left alone.
+                Task { @MainActor in
+                    switch await player.nowPlaying() {
+                    case .notAnswering: break
+                    case .track(let summary) where summary.state == .playing: player.pause()
+                    case .track, .nothing: player.play()
+                    }
+                }
             case .next: player.skipToNext()
             case .close: break
             }

@@ -1639,6 +1639,11 @@ enum PrivacyLog {
         case idlePlanSelected, turnMicLive, turnMicFellBack, handedBack, handBackDeferred
         case gateOpened, gateClosed, gateAbandoned, highQualityRecordingSupport
         case engineConfigurationChanged, ownRouteChangeIgnored, replyRouteSelected
+        // A consumer change asked to move the idle session, but once it settled the plan matched
+        // what was applied, so nothing was re-tuned (`IdlePlanReapplyGate`).
+        case idlePlanReapplySettled
+        // Too many idle re-tunes lately: the next check waits; its delay in milliseconds.
+        case idlePlanReapplyDeferred
         // A turn whose conversation mic is Bluetooth put on the phone, with the reason token
         // (`stoodDown`, `notWorn`, `portUnavailable`).
         case turnMicOnPhone
