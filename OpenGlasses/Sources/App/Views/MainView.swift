@@ -165,7 +165,7 @@ struct MainView: View {
             .accessibilityHidden(showOnboarding || coveredByLaunchScreen)
 
             if showOnboarding {
-                OnboardingView(isVisible: $showOnboarding)
+                OnboardingView(isVisible: $showOnboarding, coveredByLaunchScreen: coveredByLaunchScreen)
                     .accessibilityHidden(coveredByLaunchScreen)
                     .transition(.opacity)
                     .zIndex(1)
