@@ -56,6 +56,7 @@ final class SpokenLineLanguageGuardTests: XCTestCase {
         "Services/Accessibility/AudibleLifecyclePolicy.swift",
         "Services/Accessibility/SessionAnnouncementPolicy.swift",
         "Services/Flow/BlindAssistantLaunchPolicy.swift",
+        "Services/Live/LiveCameraAbsence.swift",
         "Services/Offline/Handoff/HandoffAnnouncer.swift",
     ]
 
@@ -73,6 +74,14 @@ final class SpokenLineLanguageGuardTests: XCTestCase {
             " [cut short to fit",
             "Already fetched this turn",
             "\\n(\\(omitted) more",
+        ],
+        // What a live model is told about the camera: its instructions, in the language the rest
+        // of them are written in. The wearer's line inside each one is localised.
+        "Services/Live/LiveCameraAbsence.swift": [
+            "This session has no camera",
+            "Camera startup failed",
+            "The camera did not start",
+            "Camera images have stopped arriving",
         ],
     ]
 

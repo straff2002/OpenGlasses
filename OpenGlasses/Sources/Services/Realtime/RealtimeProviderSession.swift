@@ -8,6 +8,8 @@ final class RealtimeProviderSession {
     let model: RealtimeModelConfig
     private let gemini: GeminiLiveService?
     private let json: RealtimeJSONSessionService?
+    /// GPT-Live. The manager also asks it for what neither socket has: WebRTC's audio and video.
+    let live: GPTLiveBackend?
     var onAudioReceived: ((Data) -> Void)?
     var onTurnComplete: (() -> Void)?
     var onInterrupted: (() -> Void)?
@@ -26,21 +28,22 @@ final class RealtimeProviderSession {
     var playedAudioMilliseconds: (() -> Int)? {
         didSet { json?.playedAudioMilliseconds = playedAudioMilliseconds }
     }
-    var connectionState: RealtimeConnectionState { gemini?.connectionState ?? json?.connectionState ?? .disconnected }
-    var isModelSpeaking: Bool { gemini?.isModelSpeaking ?? json?.isModelSpeaking ?? false }
-    var isUserSpeaking: Bool { json?.isUserSpeaking ?? false }
-    var reconnecting: Bool { gemini?.reconnecting ?? json?.reconnecting ?? false }
+    var connectionState: RealtimeConnectionState { gemini?.connectionState ?? json?.connectionState ?? live?.connectionState ?? .disconnected }
+    var isModelSpeaking: Bool { gemini?.isModelSpeaking ?? json?.isModelSpeaking ?? live?.isModelSpeaking ?? false }
+    var isUserSpeaking: Bool { json?.isUserSpeaking ?? live?.isUserSpeaking ?? false }
+    var reconnecting: Bool { gemini?.reconnecting ?? json?.reconnecting ?? live?.reconnecting ?? false }
     var hasResumptionHandle: Bool { gemini?.hasResumptionHandle ?? false }
     var lastConnectResumedContext: Bool { gemini?.lastConnectResumedContext ?? false }
-    var videoFramesSent: Int { gemini?.videoFramesSent ?? 0 }
+    var videoFramesSent: Int { gemini?.videoFramesSent ?? live?.videoFramesSent ?? 0 }
     var lastCloseReason: String? { gemini?.lastCloseReason }
     var inputTranscriptionIsDelta: Bool { gemini != nil }
     var hasSentAudio: Bool { json?.hasSentAudio ?? true }
 
-    init(model: RealtimeModelConfig) {
+    init(model: RealtimeModelConfig, liveSeams: GPTLiveBackend.Seams = .init()) {
         self.model = model
-        if model.profile == .geminiLiveV1 { gemini = GeminiLiveService(); json = nil }
-        else { gemini = nil; json = RealtimeJSONSessionService() }
+        gemini = model.profile == .geminiLiveV1 ? GeminiLiveService() : nil
+        live = model.profile == .openAILiveV1 ? GPTLiveBackend(model: model, seams: liveSeams) : nil
+        json = gemini == nil && live == nil ? RealtimeJSONSessionService() : nil
         gemini?.configureConnection(model)
         gemini?.onAudioReceived = { [weak self] in self?.onAudioReceived?($0) }
         gemini?.onTurnComplete = { [weak self] in self?.onTurnComplete?() }
@@ -63,20 +66,35 @@ final class RealtimeProviderSession {
         json?.onReconnectExhausted = { [weak self] in self?.onReconnectExhausted?() }
         json?.onOperationRejected = { [weak self] in self?.onOperationRejected?($0) }
         json?.onToolCall = { [weak self] call in
-            guard let self else { return }
-            let args = call.argumentsJSON.data(using: .utf8).flatMap {
-                try? JSONSerialization.jsonObject(with: $0) as? [String: Any]
-            } ?? [:]
-            if let batch = GeminiToolCall(json: ["toolCall": ["functionCalls": [["id": call.callId, "name": call.name, "args": args]]]]) {
-                self.onToolCall?(batch)
-            }
+            self?.forwardToolCall(id: call.callId, name: call.name, argumentsJSON: call.argumentsJSON)
         }
+        live?.onTurnComplete = { [weak self] in self?.onTurnComplete?() }
+        live?.onInterrupted = { [weak self] in self?.onInterrupted?() }
+        live?.onDisconnected = { [weak self] in self?.onDisconnected?($0) }
+        live?.onInputTranscription = { [weak self] in self?.onInputTranscription?($0) }
+        live?.onUserSpeechStarted = { [weak self] in self?.onUserSpeechStarted?() }
+        live?.onOutputTranscription = { [weak self] in self?.onOutputTranscription?($0) }
+        live?.onReconnected = { [weak self] in self?.onReconnected?() }
+        live?.onReconnectExhausted = { [weak self] in self?.onReconnectExhausted?() }
+        live?.onToolCall = { [weak self] call in
+            self?.forwardToolCall(id: call.callID, name: call.name, argumentsJSON: call.argumentsJSON)
+        }
+    }
+    private func forwardToolCall(id: String, name: String, argumentsJSON: String) {
+        let args = argumentsJSON.data(using: .utf8).flatMap {
+            try? JSONSerialization.jsonObject(with: $0) as? [String: Any]
+        } ?? [:]
+        let call: [String: Any] = ["id": id, "name": name, "args": args]
+        if let batch = GeminiToolCall(json: ["toolCall": ["functionCalls": [call]]]) { onToolCall?(batch) }
     }
     func configure(systemInstruction: String, toolDeclarations: [[String: Any]], recoveredContext: String? = nil) {
         let ready = connectionState == .ready
         gemini?.configure(systemInstruction: systemInstruction, toolDeclarations: toolDeclarations)
         json?.configure(model: model, systemInstruction: systemInstruction,
                         toolDeclarations: ToolDeclarations.openAIRealtimeTools(declarations: toolDeclarations))
+        live?.configure(systemInstruction: systemInstruction,
+                        declarations: ToolDeclarations.openAIRealtimeTools(declarations: toolDeclarations),
+                        recovered: recoveredContext)
         if ready {
             json?.updateConfiguration()
             if let recoveredContext, !recoveredContext.isEmpty {
@@ -86,12 +104,14 @@ final class RealtimeProviderSession {
     }
     func connect() async -> Bool {
         if let gemini { return await gemini.connect() }
+        if let live { return await live.connect() }
         return await json?.connect() ?? false
     }
-    func disconnect() { gemini?.disconnect(); json?.disconnect() }
+    func disconnect() { gemini?.disconnect(); json?.disconnect(); live?.disconnect() }
     func sendAudio(data: Data) { gemini?.sendAudio(data: data); json?.sendAudio(data: data) }
-    func setMuted(_ muted: Bool) { json?.setMuted(muted) }
-    func cancelResponse() { json?.cancelResponse() }
+    func setMuted(_ muted: Bool) { json?.setMuted(muted); live?.setMuted(muted) }
+    func cancelResponse() { json?.cancelResponse(); live?.cancelResponse() }
+    /// GPT-Live takes no pictures one at a time: its camera is a video track.
     func sendVideoFrame(image: UIImage) { gemini?.sendVideoFrame(image: image); json?.sendImage(image: image) }
     func sendHighResImage(jpegData: Data) { gemini?.sendHighResImage(jpegData: jpegData); json?.sendHighResImage(jpegData: jpegData) }
     /// - Parameter toolsAllowed: `false` for an announcement (Plan HY P3). The JSON protocols carry
@@ -102,10 +122,12 @@ final class RealtimeProviderSession {
     func sendText(_ text: String, completeTurn: Bool, toolsAllowed: Bool = true) {
         gemini?.sendText(text, completeTurn: completeTurn)
         json?.sendText(text, completeTurn: completeTurn, toolsAllowed: toolsAllowed)
+        live?.sendText(text, completeTurn: completeTurn, toolsAllowed: toolsAllowed)
     }
     func updateContext(_ text: String, key: String) {
         gemini?.sendText(text, completeTurn: false)
         json?.updateContext(text, key: key)
+        live?.inform(text)
     }
     func speakText(_ text: String) { json?.speakText(text) }
     func sendToolResponse(_ response: [String: Any]) {
@@ -117,6 +139,7 @@ final class RealtimeProviderSession {
                   let data = try? JSONSerialization.data(withJSONObject: output),
                   let text = String(data: data, encoding: .utf8) else { continue }
             json?.sendToolResult(id: id, output: text)
+            live?.toolFinished(callID: id, output: text)
         }
     }
 }

@@ -97,6 +97,8 @@ enum AudibleLifecyclePolicy {
         case recoveryIncomplete
         /// The retry ladder gave up. Terminal: nothing further is coming without the wearer acting.
         case recoveryFailed
+        /// The session is up and has no pictures, for the reason given. Said once, at the start.
+        case noPictures(LiveCameraAbsence)
     }
 
     /// The learnable sounds. Deliberately five, deliberately distinct in contour rather than pitch —
@@ -128,7 +130,8 @@ enum AudibleLifecyclePolicy {
 
     /// One delivered feedback: what to play, what to say, and whether it may take the floor.
     struct Cue: Equatable {
-        let earcon: Earcon
+        /// `nil` for a notice none of the learned sounds stands for; its line carries it alone.
+        let earcon: Earcon?
         /// `nil` under ``CueStyle/tonesOnly``, or for a notice with nothing to add to its tone.
         let spoken: String?
         /// Whether the line may stop speech that is already running. Reserved for the terminal
@@ -206,19 +209,24 @@ enum AudibleLifecyclePolicy {
 
     // MARK: - Notice → cue
 
+    /// A notice with no sound of its own is said under ``CueStyle/tonesOnly`` too: there is no tone
+    /// the wearer could have learned for it, and silence would be the whole message lost.
     static func cue(for notice: Notice, style: CueStyle) -> Cue {
-        Cue(earcon: earcon(for: notice),
-            spoken: style == .tonesAndSpeech ? spokenLine(for: notice) : nil,
-            interrupts: isTerminal(notice))
+        let earcon = Self.earcon(for: notice)
+        return Cue(earcon: earcon,
+                   spoken: style == .tonesAndSpeech || earcon == nil ? spokenLine(for: notice) : nil,
+                   interrupts: isTerminal(notice))
     }
 
-    static func earcon(for notice: Notice) -> Earcon {
+    static func earcon(for notice: Notice) -> Earcon? {
         switch notice {
         case .sessionUsable: return .ready
         case .connectionLost: return .lost
         case .serviceRestored: return .restored
         case .captureSucceeded: return .captured
         case .recoveryIncomplete, .recoveryFailed: return .failed
+        // Not `.failed`: that sound says the assistant cannot carry on, and it can.
+        case .noPictures: return nil
         }
     }
 
@@ -244,6 +252,8 @@ enum AudibleLifecyclePolicy {
             return String(localized: "Connected again, but the microphone didn't come back. Stop and start the session to try again.")
         case .recoveryFailed:
             return String(localized: "Connection lost. I couldn't get it back.")
+        case .noPictures(let absence):
+            return absence.wearerLine
         }
     }
 
@@ -253,7 +263,7 @@ enum AudibleLifecyclePolicy {
         switch notice {
         case .recoveryFailed: return true
         case .sessionUsable, .connectionLost, .serviceRestored, .captureSucceeded,
-             .recoveryIncomplete: return false
+             .recoveryIncomplete, .noPictures: return false
         }
     }
 
@@ -263,6 +273,8 @@ enum AudibleLifecyclePolicy {
         switch notice {
         case .connectionLost, .recoveryIncomplete, .recoveryFailed: return true
         case .sessionUsable, .serviceRestored, .captureSucceeded: return false
+        // Audio-Only Mode doing what it says is not a failure; a camera that did not start is.
+        case .noPictures(let absence): return absence.isFailure
         }
     }
 
@@ -279,8 +291,17 @@ enum AudibleLifecyclePolicy {
         case .serviceRestored(.contextLost): return 65
         case .serviceRestored(.full): return 60
         case .sessionUsable: return 40
+        // After "Ready", which it qualifies.
+        case .noPictures: return 35
         case .captureSucceeded: return 30
         }
+    }
+
+    /// Whether a queued notice has stopped being true: the camera it reports missing is sending
+    /// pictures, or the session it is about has ended.
+    static func isUntrue(_ notice: Notice, picturesArriving: Bool, sessionRunning: Bool) -> Bool {
+        guard case .noPictures(let absence) = notice else { return false }
+        return !sessionRunning || (picturesArriving && absence.endsWhenPicturesArrive)
     }
 
     /// How long a queued notice stays worth saying. `nil` means it never goes stale by time — a
@@ -294,6 +315,8 @@ enum AudibleLifecyclePolicy {
         case .captureSucceeded: return 4
         case .sessionUsable: return 10
         case .serviceRestored: return 20
+        // About the start. Longer than `maxQueuedWait`, so a failed camera is always heard.
+        case .noPictures: return 20
         case .connectionLost, .recoveryIncomplete, .recoveryFailed: return nil
         }
     }
@@ -328,7 +351,7 @@ enum AudibleLifecyclePolicy {
     static func isRecoveryStatement(_ notice: Notice) -> Bool {
         switch notice {
         case .serviceRestored, .recoveryIncomplete: return true
-        case .sessionUsable, .connectionLost, .captureSucceeded, .recoveryFailed: return false
+        case .sessionUsable, .connectionLost, .captureSucceeded, .recoveryFailed, .noPictures: return false
         }
     }
 
@@ -343,7 +366,7 @@ enum AudibleLifecyclePolicy {
         case .serviceRestored(.full): return false
         case .serviceRestored(.cameraUnavailable), .serviceRestored(.contextLost),
              .serviceRestored(.cameraUnavailableAndContextLost), .recoveryIncomplete: return true
-        case .sessionUsable, .connectionLost, .captureSucceeded, .recoveryFailed: return true
+        case .sessionUsable, .connectionLost, .captureSucceeded, .recoveryFailed, .noPictures: return true
         }
     }
 

@@ -1,0 +1,196 @@
+{
+ "language": "ru",
+ "serves": ["ru-RU"],
+ "isUnspaced": false,
+ "questionLeadIns": [
+  "как мне", "как я могу", "как можно", "как сделать", "как ты", "как вы", "как это сделать", "как это работает",
+  "как лучше", "как правильно", "как сказать", "каким образом",
+  "что будет если", "что будет когда", "что произойдёт если", "что произойдет если", "что значит", "что означает", "что делает",
+  "почему", "зачем", "можно ли", "возможно ли", "ты знаешь как", "знаешь как"
+ ],
+ "groups": {
+  "stop": {
+   "phrases": [
+    "стоп", "остановись", "замолчи", "помолчи", "замолчите", "помолчите", "заткнись",
+    "ну хватит", "хватит уже", "хватит говорить", "хватит болтать",
+    "отмена", "уже неважно", "уже не важно"
+   ],
+   "joinedEndings": []
+  },
+  "interrupt": {
+   "phrases": ["стоп", "стоп стоп"]
+  },
+  "goodbye": {
+   "phrases": [
+    "пока", "пока пока", "до свидания", "до скорого", "прощай", "всего доброго", "всего хорошего",
+    "это всё", "это все", "на этом всё", "на этом все", "на сегодня всё", "на сегодня все",
+    "я закончил", "я закончила",
+    "закончи разговор", "заверши разговор", "закончим разговор", "конец разговора",
+    "мне пора", "мне пора идти", "мне пора бежать", "мне надо идти", "мне нужно идти", "мне надо бежать",
+    "я пошёл", "я пошел", "я пошла",
+    "увидимся", "поговорим позже", "поговорим потом"
+   ],
+   "around": [
+    "спасибо", "спасибо тебе", "спасибо вам", "большое", "огромное", "благодарю", "пожалуйста",
+    "за помощь", "за всё", "за все", "ты очень помог", "ты очень помогла",
+    "ну", "и", "ладно", "ок", "окей", "тогда", "на сегодня", "на сейчас",
+    "пока", "до свидания", "до скорого", "до встречи", "до завтра", "увидимся", "созвонимся",
+    "всего доброго", "всего хорошего", "хорошего дня", "хорошего вечера", "удачи", "спокойной ночи", "доброй ночи"
+   ],
+   "thanks": ["спасибо", "спасибо тебе", "спасибо вам", "спасибо большое", "благодарю"],
+   "ambiguous": [
+    "пока", "это всё", "это все", "я закончил", "я закончила",
+    "мне пора", "мне пора идти", "мне пора бежать", "мне надо идти", "мне нужно идти", "мне надо бежать",
+    "я пошёл", "я пошел", "я пошла", "увидимся"
+   ],
+   "questionWords": [
+    "как", "где", "когда", "что", "чего", "чем", "почему", "зачем", "кто", "куда", "откуда", "сколько",
+    "какой", "какая", "какое", "какие", "какую", "каком", "какого", "ли", "разве", "далеко"
+   ]
+  },
+  "photo": {
+   "phrases": [
+    "сделай фото", "сделай фотографию", "сделай снимок", "сделай фотку", "сфотографируй", "сфоткай",
+    "сделайте фото", "сделайте снимок", "сфотографируйте",
+    "можешь сделать фото", "можешь сфотографировать", "можете сделать фото", "давай сделаем фото"
+   ]
+  },
+  "newTopic": {
+   "phrases": [
+    "новая тема", "новый разговор", "новый чат", "новый диалог", "начни новый разговор",
+    "начни сначала", "начнём сначала", "начнем сначала", "давай начнём сначала", "давай начнем сначала", "давай сначала",
+    "начни заново", "начнём заново", "начнем заново", "с чистого листа",
+    "очисти разговор", "очисти чат", "сбрось разговор", "забудь этот разговор", "забудь об этом", "забудь это"
+   ]
+  },
+  "narrationStopNarrating": {
+   "phrases": [
+    "перестань описывать", "прекрати описывать", "хватит описывать", "не описывай",
+    "перестань рассказывать что видишь", "прекрати рассказывать что видишь", "хватит рассказывать что видишь",
+    "не рассказывай что видишь", "не рассказывай что ты видишь",
+    "перестань комментировать", "прекрати комментировать", "хватит комментировать", "не комментируй",
+    "останови описание"
+   ]
+  },
+  "narrationStop": {
+   "phrases": [
+    "перестань смотреть", "прекрати смотреть", "хватит смотреть",
+    "перестань наблюдать", "прекрати наблюдать", "хватит наблюдать", "не наблюдай", "перестань следить", "хватит следить",
+    "останови наблюдение", "прекрати наблюдение", "выключи наблюдение",
+    "выключи описание", "отключи описание"
+   ]
+  },
+  "narrationStartNarrating": {
+   "phrases": [
+    "начни описывать", "описывай что видишь", "описывай что ты видишь", "описывай всё что видишь", "описывай все что видишь",
+    "описывай по ходу", "описывай на ходу", "описывай обстановку",
+    "рассказывай что видишь", "рассказывай что ты видишь", "начни рассказывать что видишь",
+    "комментируй что видишь", "начни комментировать", "включи описание"
+   ]
+  },
+  "narrationStart": {
+   "phrases": [
+    "начни наблюдать", "начни смотреть", "наблюдай за обстановкой", "следи за обстановкой",
+    "наблюдай за тем что я вижу", "следи за тем что я вижу",
+    "продолжай наблюдать", "продолжай смотреть", "включи наблюдение"
+   ]
+  },
+  "cameraQuestion": {
+   "phrases": [
+    "посмотри на", "посмотрите на", "посмотри сюда", "посмотри что это", "взгляни на", "взгляни сюда", "глянь на", "глянь сюда",
+    "что ты видишь", "что видишь", "что вы видите", "ты видишь", "вы видите", "тебе видно", "видишь это",
+    "на что я смотрю", "что я вижу", "что я держу", "что тут видно", "что здесь видно", "что там видно",
+    "что это такое", "что это за", "а что это",
+    "опиши что", "опиши это", "опиши обстановку",
+    "передо мной", "впереди меня", "вокруг меня",
+    "прочитай это", "прочти это", "прочитайте это", "прочитай мне это", "прочитай что", "прочти что",
+    "прочитай вывеску", "прочитай надпись", "прочитай меню", "прочитай этикетку", "прочитай текст",
+    "что написано", "тут написано", "здесь написано", "там написано",
+    "определи что это", "определи это", "распознай это", "распознай текст",
+    "какой это", "какая это", "какие это", "какое это растение", "какое это дерево", "какое это животное", "какое это здание", "какое это блюдо",
+    "что за растение", "что за цветок", "что за дерево", "что за птица", "что за животное", "что за насекомое", "что за жук",
+    "что за картина", "что за здание", "что за улица", "что за магазин", "что за блюдо", "что за машина", "что за марка",
+    "какая марка", "какой марки", "какая модель",
+    "кто нарисовал", "кто написал эту картину", "кто автор этой картины", "кто это сделал", "кто производитель",
+    "где я сейчас", "где я нахожусь", "где мы сейчас", "где мы находимся", "на какой я улице", "на какой улице я",
+    "в какую сторону", "куда мне идти", "как пройти", "как добраться", "как дойти", "как далеко", "далеко ли",
+    "сколько калорий", "сколько тут калорий", "сколько здесь калорий", "какие ингредиенты", "какой состав", "что в составе", "из чего это сделано",
+    "сколько стоит", "сколько стоят", "сколько это стоит", "какая цена", "какая тут цена", "какая здесь цена", "почём это", "почем это",
+    "сканируй это", "сканируй код", "сканируй штрихкод", "сканируй штрих код", "сканируй qr",
+    "переведи это", "переведите это", "переведи вывеску", "переведи надпись", "переведи меню", "переведи текст",
+    "на каком это языке", "на каком языке это", "на каком языке написано",
+    "какого цвета", "какого это цвета", "какой цвет"
+   ]
+  },
+  "cameraPointing": {
+   "phrases": [
+    "вот это", "вот эта", "вот эту", "вот эти", "вон то", "вон та", "вон ту", "вон те",
+    "вот здесь", "вот тут", "вот там", "вон там", "прямо здесь", "прямо тут", "прямо там",
+    "у меня в руке", "у меня в руках"
+   ]
+  },
+  "cameraShort": {
+   "phrases": [
+    "что это", "это что", "а это", "вот это",
+    "прочитай", "прочти", "сканируй", "смотри", "взгляни", "глянь", "опиши", "видишь", "где я"
+   ]
+  }
+ },
+ "notes": [
+  {"group": "all", "phrase": "ё", "note": "The app does not fold ё to е (PhraseMatcher.tokenize only lowercases). Recognisers often write е, so both are listed wherever a phrase has ё: всё/все, начнём/начнем, пошёл/пошел, произойдёт/произойдет, почём/почем."},
+  {"group": "all", "phrase": "ты / вы", "note": "Informal ты forms throughout. The вы form (замолчите, сделайте, прочитайте) is given only where people really use it with a device. Russian varies little by region here, so there are no regional forms."},
+  {"group": "stop", "phrase": "хватит", "note": "LEFT OUT bare, though it is the commonest way to say 'enough, stop'. It opens and closes ordinary questions: 'хватит ли мне денег', 'двух литров хватит'. Longer forms are listed instead. It would be safe if a phrase could be marked to count only as the whole utterance."},
+  {"group": "stop", "phrase": "тихо, тише", "note": "LEFT OUT. 'Почему так тихо' and 'сделай музыку тише' end with them; 'тише' normally means turn the volume down."},
+  {"group": "stop", "phrase": "неважно", "note": "LEFT OUT bare. It also means 'unwell': 'я чувствую себя неважно' ends with it, and 'неважно сколько стоит' opens with it. 'Уже неважно' and the split spelling 'уже не важно' are used instead."},
+  {"group": "stop", "phrase": "отмени, забудь, не надо, достаточно", "note": "LEFT OUT. 'Отмени встречу' is a real request; 'забудь' opens the newTopic phrases; 'не надо' and 'достаточно' close ordinary sentences."},
+  {"group": "stop", "phrase": "перестань, прекрати", "note": "LEFT OUT bare. They are the opening words of the narration stop phrases, and a phrase of one command may not open another's."},
+  {"group": "stop", "phrase": "стоп", "note": "'Стоп-сигнал' (brake light) and 'стоп-кран' become two words, so a sentence that opens with either, or ends with 'знак стоп', counts as stop. Rare, and the word cannot be dropped."},
+  {"group": "stop", "phrase": "joinedEndings", "note": "Empty on purpose. Russian recognisers do not usually glue a word onto 'стоп', and стопа, стопка, стопор are ordinary words."},
+  {"group": "goodbye", "phrase": "до встречи, до завтра", "note": "LEFT OUT as commands, allowed as trailing words. 'Напомни за час до встречи' and 'отложи до завтра' end with them."},
+  {"group": "goodbye", "phrase": "around: хорошо", "note": "LEFT OUT of the trailing words: 'это всё хорошо' is a statement ('that is all very well')."},
+  {"group": "goodbye", "phrase": "у меня всё", "note": "LEFT OUT. It is said for 'that's all from me', but 'болит у меня всё' also ends with it."},
+  {"group": "goodbye", "phrase": "что (question word)", "note": "'Что' is also the conjunction 'that', so 'спасибо что помогла пока' is not taken as a goodbye. That is the price of not ending the conversation on 'что мне делать пока' ('what do I do meanwhile')."},
+  {"group": "photo", "phrase": "сделать фото", "note": "The bare infinitive is LEFT OUT: 'где можно сделать фото на паспорт' would fire the shutter. It is listed only after можешь/можете."},
+  {"group": "photo", "phrase": "сними", "note": "LEFT OUT. It means film, take off and rent as well as photograph."},
+  {"group": "narrationStartNarrating", "phrase": "опиши что видишь", "note": "Russian separates one description (perfective опиши, расскажи) from a running one (imperfective описывай, рассказывай). The perfective forms are in cameraQuestion, the imperfective ones here."},
+  {"group": "narrationStopNarrating", "phrase": "не описывай", "note": "Needed: 'не описывай что видишь' contains the start phrase 'описывай что видишь', so the negative must be caught among the stop forms, which are checked first."},
+  {"group": "narrationStop", "phrase": "не следи", "note": "LEFT OUT. It sits inside 'не следил' ('I wasn't following')."},
+  {"group": "narrationStart", "phrase": "смотри в оба", "note": "The idiom for 'keep an eye out' is LEFT OUT because its first word is the cameraShort phrase 'смотри'."},
+  {"group": "cameraQuestion", "phrase": "что это", "note": "Bare 'что это' is only in cameraShort. Inside longer sentences it is mostly the conjunction: 'я думаю что это хорошо', 'потому что это'. 'Что это такое', 'что это за' and 'а что это' carry the question in longer ones."},
+  {"group": "cameraQuestion", "phrase": "что за", "note": "Not listed alone ('хорошо что за окном солнце'), so common objects are listed one by one. Any object not listed is missed unless the wearer says 'что это за ...'."},
+  {"group": "cameraQuestion", "phrase": "какое это", "note": "Not listed alone: 'какое это имеет значение' ('what does it matter') is an everyday idiom. The neuter nouns are listed one by one."},
+  {"group": "cameraQuestion", "phrase": "покажи мне", "note": "'Show me' is LEFT OUT. In Russian it asks to be shown something on a screen ('покажи мне погоду'), not to look at a thing in view."},
+  {"group": "cameraQuestion", "phrase": "прочитай", "note": "Nearest to 'read the'. Bare, it would match 'прочитай последнее сообщение', so it is in cameraShort and appears here only with an object."},
+  {"group": "cameraQuestion", "phrase": "почём", "note": "Bare 'почем' sits inside 'почему' ('why'), so it is listed only as 'почём это' / 'почем это'."},
+  {"group": "cameraQuestion", "phrase": "где я", "note": "Bare form only in cameraShort: 'где я работал', 'где язык'. Longer forms are listed here."},
+  {"group": "cameraQuestion", "phrase": "сканируй это", "note": "Matched as text, it also covers отсканируй and просканируй, the commoner forms. If matching becomes whole-word, those must be added."},
+  {"group": "cameraQuestion", "phrase": "кто это", "note": "LEFT OUT. It asks who a person is, and English has no such entry."},
+  {"group": "cameraQuestion", "phrase": "commas", "note": "Russian puts a comma before что: 'прочитай, что', 'опиши, что'. VisionIntentDetector does not strip punctuation, so on a punctuated transcript those phrases match only once commas are removed. Narration matching strips them already."},
+  {"group": "cameraPointing", "phrase": "это", "note": "Russian has no verb in 'this is', and 'это' is in nearly every sentence, so 'this is', 'is this' and 'these are' have no usable equivalent. The emphatic pointing forms вот это / вон то are used."},
+  {"group": "cameraPointing", "phrase": "об этом, про это", "note": "'About this' is LEFT OUT: it normally refers to the topic of the talk, not to a thing in view."},
+  {"group": "cameraPointing", "phrase": "вот та", "note": "LEFT OUT. It sits inside 'вот так' ('like this', 'that's how it is')."},
+  {"group": "cameraShort", "phrase": "это", "note": "Bare 'это' is LEFT OUT: it is the first word of the goodbye 'это всё' and of short remarks such as 'это правда'."},
+  {"group": "cameraShort", "phrase": "переведи", "note": "LEFT OUT. 'Переведи деньги' means 'transfer the money'."}
+ ],
+ "uncertain": [
+  {"group": "stop", "phrase": "отмена", "why": "Common with Russian voice assistants, but it is a noun: 'отмена рейса что делать' opens with it and would be taken as stop."},
+  {"group": "stop", "phrase": "ну хватит", "why": "Natural, but 'ну хватит ли нам времени' would match."},
+  {"group": "stop", "phrase": "заткнись", "why": "Rude, as 'shut up' is. People do say it to devices; a reviewer may prefer to drop it."},
+  {"group": "goodbye", "phrase": "пока", "why": "The everyday 'bye' and also 'for now, meanwhile'. 'Подожди пока' ('wait for now') ends with it and would end the conversation. Only questions are protected."},
+  {"group": "goodbye", "phrase": "это всё", "why": "'Объясни мне это всё' ('explain all this to me') ends with it. The same goes for the spelling 'это все'."},
+  {"group": "goodbye", "phrase": "я закончил", "why": "Also a plain statement: 'запиши что я закончил' is protected by что, but 'работу я закончил' is not."},
+  {"group": "goodbye", "phrase": "я пошёл", "why": "Natural for 'I'm off', but also past tense: 'вчера в магазин я пошёл'."},
+  {"group": "photo", "phrase": "сделай фото", "why": "'Сделай фото ярче' ('make the photo brighter') would take a picture."},
+  {"group": "newTopic", "phrase": "забудь об этом", "why": "Closer to 'never mind' than to 'clear the conversation'; the English 'forget that' has the same doubt."},
+  {"group": "newTopic", "phrase": "с чистого листа", "why": "A real idiom for 'fresh start', but rarely said alone as a command."},
+  {"group": "narrationStop", "phrase": "хватит смотреть", "why": "Can be said to somebody else: 'хватит смотреть телевизор'."},
+  {"group": "narrationStart", "phrase": "следи за обстановкой", "why": "Correct and understood, but slightly military in tone. Speakers may have no fixed phrase for this feature."},
+  {"group": "narrationStart", "phrase": "продолжай смотреть", "why": "Could be about a film or series."},
+  {"group": "cameraQuestion", "phrase": "что это за", "why": "Also matches 'потому что это за городом'. Rare."},
+  {"group": "cameraQuestion", "phrase": "а что это", "why": "Also matches 'а что это значит', about something said and not seen."},
+  {"group": "cameraQuestion", "phrase": "ты видишь", "why": "Also matches figurative use: 'какие ты видишь варианты'. English 'do you see' has the same doubt."},
+  {"group": "cameraPointing", "phrase": "вот это", "why": "Also an exclamation: 'вот это да', 'вот это новость'."},
+  {"group": "cameraPointing", "phrase": "вот тут", "why": "Sometimes discourse, not pointing: 'вот тут я не согласен'. The same goes for 'вот здесь'."},
+  {"group": "cameraShort", "phrase": "смотри", "why": "Often a filler, 'look, ...'. The three-word limit contains most of it."}
+ ]
+}

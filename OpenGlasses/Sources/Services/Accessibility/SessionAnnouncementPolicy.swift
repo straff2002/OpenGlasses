@@ -19,6 +19,8 @@ enum SessionTransition: Equatable {
     case speaking(Bool)
     /// Glasses camera streaming to the model.
     case cameraStreaming(Bool)
+    /// A live session is up and has no pictures, for the reason given.
+    case noPictures(LiveCameraAbsence)
     /// The glasses link came up or went down.
     case glassesConnected(Bool)
     /// The microphone was muted or unmuted (the capsule's long-press).
@@ -111,7 +113,8 @@ enum SessionAnnouncementPolicy {
         // Plan FF P0/PR2: with the audible lifecycle running these three are exactly the events it
         // plays an earcon and speaks a line for — `sessionUsable`, `connectionLost` and the
         // recovery shapes. Without it, nothing else makes a sound for them and they stay announced.
-        case .liveSession, .reconnecting:
+        // The same goes for a session that starts without pictures.
+        case .liveSession, .reconnecting, .noPictures:
             return context.blindAssistantCuesActive
         case .cameraStreaming, .micMuted, .error:
             return false
@@ -139,6 +142,8 @@ enum SessionAnnouncementPolicy {
         case .cameraStreaming(let active):
             return SessionAnnouncement(message: active ? String(localized: "Camera started") : String(localized: "Camera stopped"),
                                        interrupts: false)
+        case .noPictures(let absence):
+            return SessionAnnouncement(message: absence.wearerLine, interrupts: false)
         case .micMuted(let muted):
             return SessionAnnouncement(message: muted ? String(localized: "Microphone muted") : String(localized: "Microphone on"),
                                        interrupts: false)
@@ -154,5 +159,31 @@ enum SessionAnnouncementPolicy {
         case .listening, .speaking:
             return nil   // unreachable: covered by `hasOwnAudioCue`
         }
+    }
+
+    // MARK: - A line that waits its turn
+
+    /// What to do now with a line that is still worth saying once the assistant has finished.
+    enum HeldDelivery: Equatable {
+        case say(SessionAnnouncement)
+        /// Something is being said. Look again shortly.
+        case wait
+        /// Untrue by now, or not this screen reader's to say.
+        case drop
+    }
+
+    /// How often a held line looks again.
+    static let heldPollSeconds: TimeInterval = 0.5
+
+    /// `announcement(for:context:)` drops a line that meets the assistant's voice. This keeps it
+    /// until the voice stops, for a fact the wearer has no other way to learn, and lets it go the
+    /// moment it stops being so.
+    static func heldDelivery(for transition: SessionTransition, stillTrue: Bool,
+                             context: AnnouncementContext, voiceOverAnnouncing: Bool) -> HeldDelivery {
+        guard stillTrue else { return .drop }
+        var quiet = context
+        quiet.assistantIsSpeaking = false
+        guard let announcement = Self.announcement(for: transition, context: quiet) else { return .drop }
+        return context.assistantIsSpeaking || voiceOverAnnouncing ? .wait : .say(announcement)
     }
 }

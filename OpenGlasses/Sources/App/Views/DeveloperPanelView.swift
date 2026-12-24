@@ -165,6 +165,8 @@ struct DeveloperPanelView: View {
                 .buttonStyle(.plain)
             }
 
+            GPTLiveCheckSection(appState: appState)
+
             OGSection(header: "Turn Latency") {
                 NavigationLink {
                     TurnTimelineDebugView(ledger: appState.turnLedger)
@@ -237,6 +239,49 @@ struct DeveloperPanelView: View {
             }
         }
         .navigationTitle("Developer")
+    }
+}
+
+/// Plan OQ P0: opens a GPT-Live session with the saved OpenAI key and shows what came back.
+private struct GPTLiveCheckSection: View {
+    @StateObject private var check: GPTLiveConnectionCheck
+    @ObservedObject private var figures = GPTLiveSessionFigures.shared
+
+    @MainActor init(appState: AppState) {
+        _check = StateObject(wrappedValue: GPTLiveConnectionCheck(isBusy: { [weak appState] in
+            ExpertCallAudioCoordinator.shared.isCallActive
+                || (appState?.geminiLiveSession.isActive ?? false)
+                || (appState?.openAIRealtimeSession.isActive ?? false)
+        }))
+    }
+
+    var body: some View {
+        OGSection(header: "GPT-Live", footer: LocalizedStringKey(GPTLiveCost.connectionCheckLine)) {
+            if let result = check.result { rows(result.rows) }
+            if let last = figures.last { rows(last.rows) }
+            Button {
+                Task { await check.run() }
+            } label: {
+                OGRow("Check the GPT-Live connection", icon: "network", mutedIcon: true, showsChevron: false)
+            }
+            .buttonStyle(.plain)
+            .disabled(check.isRunning)
+        }
+    }
+
+    private func rows(_ rows: [GPTLiveCheckResult.Row]) -> some View {
+        VStack(spacing: 0) {
+            VStack(alignment: .leading, spacing: 3) {
+                ForEach(Array(rows.enumerated()), id: \.offset) { _, row in
+                    Text(verbatim: row.text)
+                }
+            }
+            .font(.footnote)
+            .foregroundStyle(.secondary)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(12)
+            OGDivider()
+        }
     }
 }
 

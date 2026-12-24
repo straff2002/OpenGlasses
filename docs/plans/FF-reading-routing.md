@@ -22,6 +22,12 @@ being read, and what decides it?
 | Direct mode, `ConversationClassifier` Tier 0 | deterministic, by phrase | **No reading route exists.** Tier 0 covers time, music, flashlight, scan assist, steps, battery, weather, calendar, new topic |
 | Assistive mode / narration / navigation | a periodic loop, not a request | These describe the environment; they are not reading routes |
 
+**2026-12-24.** The live-session row was not true on OpenAI Realtime until this date. That backend was
+given only the job tools, while its prompt described `look_closely` along with every other built-in
+tool, so the model could offer a sharp photo and had no way to take one. A session that takes the
+camera now declares the sight tools there too (`LiveSightTools`: `look_closely`, `reading_assist`,
+`identify_color`), and its prompt lists only what it declares. A real session on glasses is still owed.
+
 ### Finding 1 — the model was never told the wearer's words
 
 `look_closely`'s description named "small print, receipt line items, serial numbers, gauge or

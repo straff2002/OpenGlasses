@@ -3319,6 +3319,8 @@ class AppState: ObservableObject, AppStateProtocol {
     /// Narrates session transitions to VoiceOver (Plan DF P2). Held so it outlives
     /// `configureAccessibilityAnnouncements`, since the repeat guard is its state.
     private var sessionAnnouncer: SessionAnnouncer?
+    /// The "no pictures" line waiting for the assistant to stop speaking.
+    private var noPicturesTask: Task<Void, Never>?
     /// Plan FF P0/PR2 — the audible session lifecycle for the Blind Assistant preset. Held for the
     /// life of the app: its queue, its generation counter and its bounded waits are the state that
     /// stops a stale "disconnected" playing after a recovery.
@@ -4249,10 +4251,15 @@ class AppState: ObservableObject, AppStateProtocol {
         }
         geminiLiveSession.onRequestStopCamera = cameraStopHandler
         openAIRealtimeSession.onRequestStopCamera = cameraStopHandler
+        connectGPTLive()
         // Plan FF P1/PR5 over FD P1: the reconnect path reads the camera's own snapshot before it
         // decides whether a start is even permissible. A paused stream is waited out, never started
         // into — `LiveRecoveryCameraPolicy` is where that is expressed.
+        // It is also how a session notices mid-conversation that the pictures stopped.
         geminiLiveSession.cameraReadiness = { [weak self] in
+            self?.cameraService.readinessNow ?? .cleared(session: 0)
+        }
+        openAIRealtimeSession.cameraReadiness = { [weak self] in
             self?.cameraService.readinessNow ?? .cleared(session: 0)
         }
 
@@ -8478,6 +8485,7 @@ class AppState: ObservableObject, AppStateProtocol {
     /// since switched away — or stay silent for one who has just switched in.
     static var blindAssistantCuesActive: Bool {
         Config.activeLiveAIModeId == BlindAssistanceContract.presetID
+            || LiveWatchPolicy.carriesBlindAssistance(Config.activeLiveAIModeId)
     }
 
     // MARK: - Audible Lifecycle (Plan FF P0/PR2)
@@ -8494,6 +8502,9 @@ class AppState: ObservableObject, AppStateProtocol {
             route: { [weak self] in self?.speechRoute ?? .init() },
             visualEvidence: { [weak self] in
                 self?.cameraService.readinessNow.hasFreshVisualEvidence ?? false
+            },
+            sessionRunning: { [weak self] in
+                self?.geminiLiveSession.isActive == true || self?.openAIRealtimeSession.isActive == true
             },
             playEarcon: { [weak self] earcon in
                 self?.speechService.playLifecycleEarcon(earcon)
@@ -8514,12 +8525,16 @@ class AppState: ObservableObject, AppStateProtocol {
         // reconnect" line from being said over the handoff's.
         geminiLiveSession.onLifecycle = { [weak self] signal in
             if case .reconnectExhausted = signal, self?.handOffLostLiveSession(.geminiLive) == true { return true }
-            return lifecycle.handle(signal)
+            let claimed = lifecycle.handle(signal)
+            if !claimed, let self { self.announceMissingPictures(signal, in: self.geminiLiveSession) }
+            return claimed
         }
         openAIRealtimeSession.onLifecycle = { [weak self] signal in
             if case .reconnectExhausted = signal, let self,
                self.handOffLostLiveSession(self.openAIRealtimeSession.sessionMode) { return true }
-            return lifecycle.handle(signal)
+            let claimed = lifecycle.handle(signal)
+            if !claimed, let self { self.announceMissingPictures(signal, in: self.openAIRealtimeSession) }
+            return claimed
         }
         // Plan NA §5: the reply check's correction, in the app's own voice — never the provider's
         // supplied speech and never a model turn asked to say it (decision 6).
@@ -8562,6 +8577,22 @@ class AppState: ObservableObject, AppStateProtocol {
             }
         }
         speechService.routeHeld = { [weak self] in self?.geminiLiveSession.interpreterIsOpen == true }
+    }
+
+    /// Tell a VoiceOver user why a live session cannot see, when the lifecycle cues are not the ones
+    /// telling them. Waits for the assistant to finish, and is dropped if the camera starts or the
+    /// session ends first.
+    private func announceMissingPictures(_ signal: AudibleLifecycleCoordinator.Signal,
+                                         in session: RealtimeSessionManager) {
+        guard case .startedWithoutPictures(let absence) = signal, let sessionAnnouncer else { return }
+        let identity = session.liveSessionIdentity
+        noPicturesTask?.cancel()
+        noPicturesTask = Task { @MainActor [weak session] in
+            await sessionAnnouncer.announceWhenQuiet(.noPictures(absence)) {
+                guard let session, session.isActive, session.liveSessionIdentity == identity else { return false }
+                return !(absence.endsWhenPicturesArrive && session.isCameraStreaming)
+            }
+        }
     }
 
     /// A capture the wearer asked for produced an image. Called from `look_closely` and from the

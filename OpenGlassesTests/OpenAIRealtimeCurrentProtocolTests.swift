@@ -30,7 +30,7 @@ final class OpenAIRealtimeCurrentProtocolTests: XCTestCase {
 
     func testTheOpenAITemplateUsesTheCurrentProtocolOnly() {
         XCTAssertEqual(RealtimeProviderCatalog.template("openai")?.profile, .openAIRealtimeV1)
-        XCTAssertEqual(RealtimeProviderCatalog.profiles(for: "openai"), [.openAIRealtimeV1])
+        XCTAssertEqual(RealtimeProviderCatalog.profiles(for: "openai", gptLive: false), [.openAIRealtimeV1])
         let compatible = RealtimeProviderCatalog.profiles(for: "compatible")
         XCTAssertTrue(compatible.contains(.openAIRealtimeV1))
         XCTAssertTrue(compatible.contains(.openAIBetaV1))

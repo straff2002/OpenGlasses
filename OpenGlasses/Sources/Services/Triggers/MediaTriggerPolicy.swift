@@ -122,7 +122,7 @@ enum MediaTriggerPolicy {
         switch owner {
         case nil, .wakeWord, .textToSpeech, .mediaTrigger, .captureAudio:
             return .ambient
-        case .transcription, .geminiLive, .openAIRealtime:
+        case .transcription, .geminiLive, .openAIRealtime, .openAILive:
             return .ownConversation
         case .liveTranslation, .expertCall:
             return .otherParty

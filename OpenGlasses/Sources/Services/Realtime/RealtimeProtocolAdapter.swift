@@ -67,6 +67,7 @@ enum RealtimeAdapterRegistry {
         case .qwenOmniV1: return QwenRealtimeAdapter(voice: model.voice)
         case .qwenAudioV1: return QwenAudioRealtimeAdapter(voice: model.voice)
         case .doubaoDuplexV3: return DoubaoRealtimeAdapter(model: model.model, voice: model.voice)
+        case .openAILiveV1: throw RealtimeAdapterError.unsupportedOperation(String(localized: "GPT-Live through a JSON-event adapter"))
         case .geminiLiveV1: throw RealtimeAdapterError.unsupportedOperation(String(localized: "Gemini through a JSON-event adapter"))
         }
     }

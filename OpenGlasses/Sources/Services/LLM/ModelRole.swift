@@ -604,6 +604,11 @@ enum ModelRoleCatalog {
         guard var config = RealtimeProviderCatalog.template(providerID)?.modelConfiguration() else { return nil }
         config.id = id
         config.model = model
+        // OpenAI's template is the realtime socket, which refuses GPT-Live models.
+        if providerID == "openai", GPTLiveModel.isLiveSessionModel(model) {
+            config.profileID = RealtimeProtocolProfile.openAILiveV1.rawValue
+            config.endpoint = GPTLiveSessionRequest.endpoint
+        }
         config.apiKey = apiKey.trimmingCharacters(in: .whitespacesAndNewlines)
         return config
     }
@@ -631,16 +636,19 @@ enum ModelRoleCatalog {
     }
 
     /// A saved live model's status. Only OpenAI's ids are read: its realtime socket takes the
-    /// `gpt-realtime…` models and not `gpt-live-1`, and its shutdown days are known. Gemini Live
-    /// picks the model it connects with from the account's own list, and a compatible server's
-    /// names are its own, so both stay choosable.
-    static func liveModelStatus(_ model: RealtimeModelConfig, today: Date) -> ModelChoiceStatus {
+    /// `gpt-realtime…` models, its GPT-Live connection takes `gpt-live-1.1` and later once it is
+    /// offered (Plan OQ), and its shutdown days are known. Gemini Live picks the model it connects
+    /// with from the account's own list, and a compatible server's names are its own, so both stay
+    /// choosable.
+    static func liveModelStatus(_ model: RealtimeModelConfig, today: Date,
+                                gptLive: Bool = GPTLiveConnection.isOffered) -> ModelChoiceStatus {
         guard model.providerID == "openai" else { return .choosable(retiring: nil) }
         let id = model.model.trimmingCharacters(in: .whitespacesAndNewlines)
         let day = ModelShutdownCalendar.shutdown(provider: .openai, id: id)
         if let day, day.hasPassed(on: today) { return .retired(day) }
         let kind = ModelKindClassifier.kind(provider: .openai, id: id)
-        if kind == .realtime, !ModelTransport.canUse(provider: .openai, id: id, kind: kind, for: .live) {
+        if kind == .realtime,
+           !ModelTransport.canUse(provider: .openai, id: id, kind: kind, for: .live, gptLive: gptLive) {
             return .needsConnection
         }
         if let day, day.isWithin(days: ModelShutdownCalendar.warningDays, of: today) {

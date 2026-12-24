@@ -4,8 +4,9 @@
 pairing, Glasses check, What to try, the session card's pill and the report section. Checked against the
 vendor's example frames in unit tests only. **Not run on glasses by us**, and no Release build was made
 before the PR. Decision 1 is answered (no account); decisions 2–7 were built as recommended and can
-still be reversed. P2–P4 not started. Owed: a first pass on a real pair
-([checklist](../even-g2-hardware-validation.md)), the catalog sync for the new strings.
+still be reversed. P2–P4 not started. The 89 new strings are in the catalog in all 15 languages
+(2026-12-24), not yet read by native speakers. Owed: a first pass on a real pair
+([checklist](../even-g2-hardware-validation.md)).
 **Owner decision, 2026-12-24:** consumer pairs only. The vendor's enterprise programme (a signed
 licence for each serial number) is not pursued.
 **Track:** Glasses. TestFlight builds only; the phone-only store build has none of it.
