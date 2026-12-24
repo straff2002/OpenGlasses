@@ -258,6 +258,8 @@ struct SettingsIndexDestinationScreen: View {
         case .scheduledTasks:
             return AnyView(ScheduledTasksView()
                 .environmentObject(appState))
+        case .priceWatches:
+            return AnyView(PriceWatchesSettingsView())
         case .navigation:
             return AnyView(NavigationSettingsView(glassesDisplay: appState.glassesDisplay))
         case .parking:

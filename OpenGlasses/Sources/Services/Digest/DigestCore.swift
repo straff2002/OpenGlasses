@@ -15,6 +15,8 @@ enum DigestSource: String, Codable, CaseIterable {
     /// A goal's check-in (Plan IW). The case and its tag land with the goal stores; the check-in
     /// that produces it is scheduled in a later phase.
     case goal
+    /// A price watch that has something to tell (Plan IZ P2): a drop, a possible drop, or its end.
+    case shopping
 
     /// The deterministic fallback line's tag: `[Calendar] Standup in 8 min`.
     var displayTag: String {
@@ -26,6 +28,7 @@ enum DigestSource: String, Codable, CaseIterable {
         case .reminder: return "Reminder"
         case .sync: return "Sync"
         case .goal: return "Goal"
+        case .shopping: return "Price"
         }
     }
 }

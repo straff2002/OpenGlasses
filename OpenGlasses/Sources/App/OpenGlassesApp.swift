@@ -1783,6 +1783,8 @@ class AppState: ObservableObject, AppStateProtocol {
     let notificationDigest = NotificationDigestService()
     /// My Day owns its own opt-in schedule; it does not depend on Agent Mode or an LLM.
     lazy var myDayDelivery = MyDayScheduledDeliveryService(myDayService: myDayService)
+    /// Checks the price watches twice a day while the app runs (Plan IZ P2).
+    lazy var priceChecks: PriceCheckService = makePriceCheckService()
     /// My Day's Waiting on you section (Plan LE P1), over the Evening Check-in.
     lazy var waitingOnYou: WaitingOnYouScreenModel = makeWaitingOnYouModel()
     /// Turn-by-turn walking navigation (Plan CA).
@@ -4336,6 +4338,7 @@ class AppState: ObservableObject, AppStateProtocol {
         // Wire the battery/thermal power posture (Plan BV) to the device signals.
         configurePower()
         myDayDelivery.start()
+        priceChecks.start()
 
         // Tell VoiceOver what the session is doing (Plan DF P2).
         configureAccessibilityAnnouncements()
@@ -8602,6 +8605,45 @@ class AppState: ObservableObject, AppStateProtocol {
     }
 
     // MARK: - Power Policy (Plan BV P2)
+
+    // MARK: - Price watches (Plan IZ P2)
+
+    /// The price watches' twice-daily check over the live stores and signals. Its search is the
+    /// registry's unattended one, which never puts a permission question on the screen. Held while
+    /// the tool is switched off or in HIPAA mode (where the tool to stop a watch is off too),
+    /// offline, or saving power.
+    private func makePriceCheckService() -> PriceCheckService {
+        PriceCheckService(seams: .init(
+            watches: { PriceWatchStore.shared.watches },
+            saveWatches: { _ = PriceWatchStore.shared.replace(with: $0) },
+            ledger: { Config.priceCheckLedger },
+            saveLedger: { Config.priceCheckLedger = $0 },
+            conditions: { [weak self] in
+                PriceCheckPlanner.Conditions(
+                    enabled: Config.priceChecksEnabled && Config.isToolEnabled("price_watch"),
+                    localOnly: Config.hipaaMode,
+                    online: (self?.reachability.isOnline ?? false) && !Config.offlineModeEnabled,
+                    reservePower: PowerPolicyService.shared.posture == .reserve)
+            },
+            search: nativeToolRegistry.unattendedSearch,
+            deliver: { [weak self] notice, watch in self?.deliverPriceNotice(notice, for: watch) }))
+    }
+
+    /// What a check found, filed in the digest: one item per watch, so a later notice replaces the
+    /// earlier one. A firm drop is also shown on the lens and said aloud, but only to someone who
+    /// is there, outside quiet hours and not mid-turn; otherwise the digest and My Day carry it.
+    private func deliverPriceNotice(_ notice: PriceWatchPhraser.Notice, for watch: PriceWatch) {
+        let id = "price-watch-\(watch.id.uuidString)"
+        notificationDigest.ingest(id: id, source: .shopping, title: notice.text,
+                                  priority: notice.isDrop ? .high : .medium, threadKey: id)
+        guard notice.isDrop else { return }
+        glassesDisplay.showNotification(title: nil, body: notice.text, icon: .info, duration: 8)
+        let quiet = MyDayDeliveryPolicy.isQuiet(at: Date(), calendar: .current, settings: .current)
+        let busy = isProcessing || isListening || speechService.isSpeaking
+        guard presenceMonitor.mode != .away, !quiet, !busy, !assistantAsleep else { return }
+        let line = notice.text
+        Task { [speechService] in await speechService.speak(line, source: .alert, mirrorToHUD: false) }
+    }
 
     /// Wire `PowerPolicyService.shared`'s signal sources to the live device signals and drive its
     /// re-evaluation. Phone signals are real (battery / thermals / Low Power Mode); glasses battery

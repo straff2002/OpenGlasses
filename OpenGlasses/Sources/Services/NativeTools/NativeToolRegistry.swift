@@ -11,6 +11,14 @@ final class NativeToolRegistry {
     /// can reach — the trail, the reminders My Day reads and the goals; AppState installs the
     /// digest, agent-result and job readers over its own services.
     let eveningCheckIn: EveningCheckInService
+    /// One web search nobody is waiting on, for the price watches' twice-daily check (Plan IZ P2).
+    /// Made here because this file is where a search tool may be constructed; it never asks for
+    /// permission (`WebSearchTool.asksForPermission`).
+    let unattendedSearch: @MainActor (String) async -> WebSearchTool.StructuredOutcome = { query in
+        var tool = WebSearchTool()
+        tool.asksForPermission = false
+        return await tool.structured(query: query)
+    }
     /// Where `lookup_tools` finds the MCP client, whose offered tools it may also describe (Plan
     /// IU). Set by `NativeToolRouter.init`, which owns the client; nil leaves the lookup native-only.
     var mcpClientSource: (@MainActor () -> MCPClient?)?
@@ -76,8 +84,14 @@ final class NativeToolRegistry {
         // Plan IZ P1: what a product is and what shops charge. Its search is the web search's own,
         // made here because this file is where a search tool may be constructed. Registered with
         // or without a camera: a product named in words needs none.
-        register(ProductLookupTool(cameraService: cameraService,
-                                   search: { query in await WebSearchTool().structured(query: query) }))
+        let productSearch: @MainActor (String) async -> WebSearchTool.StructuredOutcome = { query in
+            await WebSearchTool().structured(query: query)
+        }
+        register(ProductLookupTool(cameraService: cameraService, search: productSearch))
+        // Plan IZ P2: the watches the wearer asks for. The same search once, when a watch is set.
+        register(PriceWatchTool(seams: .init(search: productSearch,
+                                             watches: { PriceWatchStore.shared.watches },
+                                             saveWatches: { PriceWatchStore.shared.replace(with: $0) })))
         register(TranslationTool())
         register(TranslateSignMenuTool())
         register(AskLocalPhraseTool(locationService: locationService))

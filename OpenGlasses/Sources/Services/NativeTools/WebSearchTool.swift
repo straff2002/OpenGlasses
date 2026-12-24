@@ -26,6 +26,11 @@ struct WebSearchTool: NativeTool {
         "required": ["query"]
     ]
 
+    /// False for a search nobody is waiting on (a price watch's twice-daily check, Plan IZ P2). A
+    /// service the wearer has not allowed yet is then refused without a question being put on the
+    /// screen: the question belongs to a search somebody asked for.
+    var asksForPermission = true
+
     /// The refusal a wearer sees rather than a silently empty search.
     static let localOnlyMessage =
         "Cloud search is unavailable in medical local-only mode. "
@@ -155,6 +160,11 @@ struct WebSearchTool: NativeTool {
         let config = URLSessionConfiguration.default
         config.timeoutIntervalForRequest = timeout
         let session = URLSession(configuration: config)
+
+        if !asksForPermission, let url = request.url {
+            let allowed = await MainActor.run { CloudProcessingConsent.shared.hasApproval(url: url, scope: .webSearch) }
+            guard allowed else { return .refused(CloudProcessingRefusal.permissionRequired.localizedDescription) }
+        }
 
         do {
             let (data, response) = try await session.consentedData(for: request, scope: .webSearch)

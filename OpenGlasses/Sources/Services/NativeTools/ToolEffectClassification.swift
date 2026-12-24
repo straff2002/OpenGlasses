@@ -78,9 +78,13 @@ extension VisionAssessTool {
     var executionSemantics: ToolExecutionSemantics { .read(timeout: .seconds(60)) }
 }
 /// A still, a model read of the pack when there is no barcode, then one web search (Plan IZ P1).
-/// Nothing is written until the watch actions arrive.
+/// Nothing is written: a price watch is `price_watch`'s.
 extension ProductLookupTool {
     var executionSemantics: ToolExecutionSemantics { .read(timeout: .seconds(60)) }
+}
+/// 'set' makes one web search and files a watch on the phone; 'stop' changes the list (Plan IZ P2).
+extension PriceWatchTool {
+    var executionSemantics: ToolExecutionSemantics { .local(timeout: .seconds(60)) }
 }
 /// Reads EventKit and weather through the shared deterministic My Day service.
 extension DailyBriefingTool {

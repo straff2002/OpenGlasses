@@ -22,6 +22,8 @@ final class ShoppingPresetTests: XCTestCase {
             XCTAssertTrue(prompt.contains("say which shop each price is from"))
             XCTAssertTrue(prompt.contains("use the product lookup tool when you have it"))
             XCTAssertTrue(prompt.contains("A scanned barcode gives the product's number, not its name or price."))
+            XCTAssertTrue(prompt.contains("set a price watch when you have that tool"))
+            XCTAssertTrue(prompt.contains("promise no more than that"))
         }
     }
 

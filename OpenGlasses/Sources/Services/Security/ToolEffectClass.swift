@@ -197,6 +197,8 @@ enum ToolEffectClassifier {
         "field_session": ["status", "list", "vaults"],
         // `MemoryRewindTool`: "rewind" and "status" read the buffer; "start" and "stop" change it.
         "memory_rewind": ["rewind", "status"],
+        // `PriceWatchTool`: "list" says what is watched; "set" and "stop" change the list.
+        "price_watch": ["list"],
     ]
 
     /// Whether this call of a tool declared by its strongest (writing) action only reads — the

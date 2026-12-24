@@ -1,8 +1,10 @@
 # Plan IZ — Product Lookup and Price Alerts ("what is this, what does it cost, tell me if it drops")
 
-**Status:** 🚧 P0 and P1 built 2026-12-25 (see "P0 as built" and "P1 as built"). `product_lookup`
-is registered: it names the product in front of the camera from its barcode or its pack, and gives
-what shops charge with each shop named. Not yet run on a phone or glasses. P2 (watches) not started.
+**Status:** 🚧 P0, P1 and P2 built 2026-12-25 (see "P0 as built", "P1 as built" and "P2 as
+built"). `product_lookup` names the product in front of the camera from its barcode or its pack and
+gives what shops charge with each shop named. `price_watch` keeps a watch on a named product, and
+the app checks each watch twice a day while it runs. Not yet run on a phone or glasses: the device
+pass at the end of P2 is owed.
 **Extends:** `BarcodeScannerTool` (`scan_code`), `WebSearchTool` (`web_search`), the structured-vision
 pattern (`StructuredVisionService` / `AssessmentSchema`), `AgentScheduler` (background checks).
 **Related:** Plan [GF](GF-recipe-add-ons.md) (`http`/`extract` steps — not the route, see Decisions),
@@ -279,6 +281,61 @@ offline skips, a met watch enqueues once), `DigestCoreTests` update, `DataStoreR
 (ET matrix regenerated). Device pass (owed): ten real supermarket barcodes (hit rate of the identify
 step by provider), three camera-only products, a watch across two days, and the phone-locked check
 (expected: skipped until foreground — recorded as a limit).
+
+**P2 as built (2026-12-25).** A watch is set by `price_watch` (`NativeTools/PriceWatchTool`), kept
+by `PriceWatchStore` (`Application Support/Shopping/price-watches.json`, registered as
+`priceWatches`) and checked by `PriceCheckService`. What differs from the design above:
+
+- **A second tool, not three more actions.** `price_watch` has `set`, `list` and `stop`;
+  `product_lookup` keeps `identify` and `price` and stays a read. One tool with both would have
+  been declared a writer for every call: a timed-out lookup would read as "outcome unknown, do not
+  retry", and a plain "what is this" would be filed in the activity trail as a change.
+- **A watch needs a name in words.** `price_watch` has no camera. The model looks the product up
+  first, so the wearer hears what a pack was read as before thirty days of checks start on it. A
+  bare barcode number is refused for the same reason.
+- **Setting a watch is its first check.** `set` makes one search, records the best price and the
+  shops seen, and files the watch. A price already under the one asked for at two shops sets no
+  watch and says so. With no `below`, the watch is on any drop from the cheapest firm price found;
+  with no price found either, it asks for a price.
+- **Asking again replaces.** A second watch on the same product (same barcode, or the same name
+  with case, spacing and punctuation ignored) replaces the first. Twenty running watches at most;
+  the newest twenty finished ones are kept for the phone's screen.
+- **The schedule is its own, not My Day's.** `PriceCheckPlanner` (pure) opens a morning slot at
+  07:00 and an evening slot at 17:00, local time. A slot stays open until the next one, so a phone
+  first opened at two makes the morning's check then. Ten searches a day, five to a slot, the
+  longest-unchecked watches first; a watch checked in the last four hours waits for the next slot.
+  The day's count is three plain values in `UserDefaults`.
+- **Held, not skipped.** Offline or in reserve power the slot stays due and runs when the phone is
+  back. Checks never run with the switch off, with the `price_watch` tool switched off, or in
+  Medical Compliance mode (where the tool that stops a watch is off too).
+- **A check never asks for permission.** The timer's search goes through
+  `WebSearchTool.asksForPermission = false`: a search service the wearer has not allowed is refused
+  without a question on the screen, and the slot is spent so the refusal happens once.
+- **Told through the digest, not the agent queue.** `AgentNotificationQueue.enqueue` opens the
+  microphone for a reply and files its own digest item. A notice is instead filed under
+  `DigestSource.shopping` (tag "Price"), one item per watch. A firm drop is priority high, so it is
+  a My Day row, is shown on the lens for eight seconds, and is said aloud only when the wearer is
+  present, the assistant is awake, nobody is mid-turn and it is outside quiet hours. A possible
+  drop and an ended watch are priority medium and stay in the digest.
+- **Settings › Everyday › Price Watches**, under My Day & Routines, not a "Shopping" screen: the
+  running watches with what each last saw and when it ends, the finished ones, stop and delete,
+  delete all, and one switch for the check. Check frequency and the budget are fixed, not settings.
+- **No `PrivacyLog.shopping` event** here either. Each search logs as a web search does.
+- **Not a subject store.** `priceWatches` is the wearer's own list (`deleteSubject` n/a), first
+  unlock, excluded from backup. A file that cannot be read, or that a later build wrote, is left as
+  it is and nothing is written over it.
+
+Tests: `PriceWatchBookTests`, `PriceCheckPlannerTests`, `PriceWatchPhraserTests`,
+`PriceCheckServiceTests` (a fake clock and search: two slots a day, the budget stops at ten, reserve
+power, offline, Medical Compliance and the switch all hold, a drop is delivered once, one new shop
+is "possibly" and then met, a watch stopped mid-search stays stopped, a refused search spends the
+slot), `PriceWatchToolTests`, `PriceWatchStoreTests`, `PriceWatchSurfacesTests`. All but the last
+two were run with Swift 6.2 on Linux (169 tests pass with P0's and P1's). The store, the settings
+screen, the app wiring and the table entries compile only for iOS and first ran in CI.
+
+Owed, and not possible from a build machine: the device pass above. Also unchecked on a phone: how
+often the timer fires with the app in the background, and whether a shopping ask on a small model
+finds `price_watch` through `lookup_tools`.
 
 ## Risks
 

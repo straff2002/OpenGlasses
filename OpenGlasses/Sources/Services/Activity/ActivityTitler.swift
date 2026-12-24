@@ -194,6 +194,10 @@ enum ActivityTitler {
             "clear": "Tried to clear your parking spot", "forget": "Tried to clear your parking spot",
             "delete": "Tried to clear your parking spot", "found": "Tried to clear your parking spot",
         ], reads: ["where", "history", "list"]),
+        // Plan IZ P2.
+        "price_watch": .init("Tried to change a price watch", actions: [
+            "set": "Tried to start a price watch for you", "stop": "Tried to stop a price watch",
+        ], reads: ["list"]),
         "get_directions": .init("Tried to open directions for you"),
         "navigate": .init("Tried to start navigation for you", actions: [
             "stop": "Tried to stop navigation", "cancel": "Tried to stop navigation",

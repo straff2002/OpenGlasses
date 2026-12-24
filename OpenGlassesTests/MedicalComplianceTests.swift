@@ -81,7 +81,9 @@ final class MedicalComplianceTests: XCTestCase {
                                      // memory_rewind: a rolling buffer of the room's audio can hold a patient's words.
                                      "memory_rewind",
                                      // product_lookup: web_search's search, and a photo sent to read a label.
-                                     "product_lookup"]
+                                     "product_lookup",
+                                     // price_watch: the same search, repeated for as long as a watch runs.
+                                     "price_watch"]
         XCTAssertEqual(Config.hipaaDisabledTools, expected)
     }
 

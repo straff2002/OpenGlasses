@@ -10,7 +10,7 @@ import UIKit
 /// services as `web_search`. **Reply**: `ProductLookupReply` composes the price sentence from what
 /// the search returned, so every amount has its shop and none comes from the model's memory.
 ///
-/// It buys nothing, opens nothing and keeps nothing. Watches come with P2.
+/// It buys nothing, opens nothing and keeps nothing. A price watch is `price_watch`'s to set (P2).
 @MainActor
 final class ProductLookupTool: NativeTool {
     let name = "product_lookup"
@@ -162,7 +162,7 @@ final class ProductLookupTool: NativeTool {
     }
 
     /// An argument as text. A model may send a barcode as a number.
-    private static func text(_ value: Any?) -> String? {
+    static func text(_ value: Any?) -> String? {
         let raw: String?
         switch value {
         case let string as String: raw = string

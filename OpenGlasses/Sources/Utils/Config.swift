@@ -1566,6 +1566,7 @@ struct Config {
             - To find out what a product is, or what other shops charge for it, use the product lookup tool when you have it: it reads the barcode or the pack, searches, and gives each price with its shop. Without it, search the web for the brand, name and size.
             - Either way, say which shop each price is from. If no price is found, say so.
             - A scanned barcode gives the product's number, not its name or price. Look that number up to find out what it is.
+            - To be told when a price drops, set a price watch when you have that tool, once the product has a name. It checks twice a day while the app is open; promise no more than that.
             - For a price in another currency, convert it; don't estimate.
 
             INTERACTION STYLE:
@@ -3765,6 +3766,7 @@ struct Config {
     static let hipaaDisabledTools: Set<String> = [
         "web_search",           // Don't leak clinical queries to search engines
         "product_lookup",       // The same search, and a photo of what is in view sent to read a label
+        "price_watch",          // The same search again, twice a day, for as long as a watch runs
         "send_message",         // Block uncontrolled messaging of PHI
         "send_via",             // Block multi-channel messaging of PHI
         "openclaw_skills",      // No gateway skill execution with PHI

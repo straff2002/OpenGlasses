@@ -301,6 +301,12 @@ struct EverydaySettingsScreen: View {
             } label: {
                 Label("Walking Navigation", systemImage: "figure.walk")
             }
+        case .priceWatches:
+            NavigationLink {
+                PriceWatchesSettingsView()
+            } label: {
+                Label("Price Watches", systemImage: "tag")
+            }
         case .parking:
             NavigationLink {
                 ParkingSettingsView(appState: appState)

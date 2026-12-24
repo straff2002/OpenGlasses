@@ -67,6 +67,8 @@ enum PrivateToolRule {
         "tour": .wearerDirected,
         "save_location": .wearerDirected,
         "parking": .wearerDirected,
+        // Plan IZ P2: a watch is set only on the wearer's own ask, for a product they named.
+        "price_watch": .wearerDirected,
 
         // Wearer-directed, not named in §4. Notes, saves and alarms the wearer asks for by name.
         "notes_vault": .wearerDirected,
