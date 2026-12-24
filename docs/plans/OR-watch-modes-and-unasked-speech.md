@@ -12,7 +12,8 @@ covering plan), Plan [CV](CV-continuous-scene-narration.md) (Scene Narration on 
 model), Plan [CB](CB-live-vision-detail.md) (putting text and stills into a live session), Plan
 [CP](CP-outbound-frame-privacy.md) (the frame filter), Plan [HY](HY-live-session-hygiene.md) and Plan
 [NH](NH-daily-allowance-and-standard-subscription.md) (how long a live session may run), Plan
-[BV](BV-power-policy.md) (battery and heat), Plan [NA](NA-blind-reply-safety-check.md) (the reply check).
+[BV](BV-power-policy.md) (battery and heat), Plan [NA](NA-blind-reply-safety-check.md) (the reply check),
+Plan OU (starting and stopping by voice and from the glasses, being drafted; it owns the triggers).
 
 ## Outcome
 
@@ -231,12 +232,14 @@ Acceptable Use Policy, and it binds unpublished builds too.
 - **The Live Mode picker.** The four modes join `LiveAIMode.builtIn` and the picker in P1, listed
   only when `WatchDrive.offered` says so for the chosen live model with the camera on. A stored
   mode that is no longer offered falls back to Standard, and the wearer is told why.
-- **By voice, in a conversation.** "Start observation", "describe what's happening", "silent mode",
-  "find my keys", "back to normal". The model calls one session tool with the mode. The session
-  restarts in the new mode, as the picker does, and says its name. Find Something starts without a
-  restart when a watch mode is already running, since only the target changes.
-- **By voice, from idle, and Siri.** "Start Blind Assistant" exists. The four modes get the same
-  intent cases in P1.
+- **By voice, from the glasses and from Siri.** The triggers are Plan OU's, for these modes as for
+  every live mode. This plan gives OU one thing to call: start a mode by id, which restarts the
+  session in it as the picker does and says its name, or refuses with a spoken reason when
+  `WatchDrive.offered` says no. "Back to normal" is the same call with Standard.
+- **What stays here** is what only means something inside a watch mode: naming a thing to find
+  (section 4), and "stop", "quiet", "carry on" and "stop looking" (section 3). Naming a thing while
+  a watch mode is already running starts the search without a restart, since only the target
+  changes.
 - **What is heard.** Start: the mode's name. Quiet: one short sound. Find: "Looking for your keys."
   End of the conversation: as today. VoiceOver hears the same lines through the status line.
 
@@ -282,9 +285,10 @@ Two separate repairs, neither needed for the modes:
   `WatchQuietCommand`. `ObjectSearch` and the target check. The asking protocol, the questions and
   the `NOTHING` reader. `WatchDrive`. Unit tests for every decision. No engine, no screen.
 - **P1, headless wiring.** The modes join `builtIn`, the picker's list and `ShippedNames` behind
-  `WatchDrive.offered` (after the picker work in review has merged). The session tools. The gate
-  fed from `FrameThrottler` and the session's speaking flags. The idle rule. Siri cases. The reply
-  check's scope. Fake-engine tests.
+  `WatchDrive.offered` (after the picker work in review has merged). The one call that starts a mode,
+  for Plan OU's triggers. The session tools for quiet and for naming a thing. The gate fed from
+  `FrameThrottler` and the session's speaking flags. The idle rule. The reply check's scope.
+  Fake-engine tests.
 - **P2, needs keys.** OpenAI Realtime's silent check and spoken line. Gemini's proactive video
   setup, and whether `NOTHING` stays unspoken without it.
 - **P3, needs glasses and a blind participant.** The numbers, on a walked route. Each mode used
@@ -319,7 +323,8 @@ On glasses, with a blind participant (P3):
 7. "Stop" and "quiet" cut the line off, on each engine, through the glasses' microphone.
 8. Glasses battery, heat and capture time over a 30-minute watch session.
 9. The cost of an hour in each mode on each engine.
-10. Starting and stopping each mode by voice and with VoiceOver, without sighted help.
+10. Choosing each mode in the picker with VoiceOver, and naming a thing and asking for quiet by
+    voice, without sighted help. Starting a mode by voice or from the glasses is checked in Plan OU.
 
 ## Decisions for the owner
 
