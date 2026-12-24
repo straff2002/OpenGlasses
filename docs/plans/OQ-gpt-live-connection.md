@@ -8,8 +8,8 @@ real key, not on glasses, not as a local build. The tester's steps are in
 [gpt-live-validation.md](../gpt-live-validation.md). The four watch presets are kept in this
 connection's own code for now and are treated as Blind Assistant (its prompt contract, its reply
 check and its spoken cues); they fold into Plan [OR](OR-watch-modes-and-unasked-speech.md)'s watch
-modes once that lands. Owed: every check under "Owed checks", a Release build, the catalog sync for
-the new strings.
+modes once that lands. Its 56 strings are in the catalog in 15 languages (2026-12-25). Owed: every
+check under "Owed checks" and a Release build.
 **Origin:** a blind TestFlight tester on Ray-Ban Meta asked whether `gpt-live-1.2` is supported; the
 owner asked for the plan and the build, 2026-12-24.
 **Related:** Plan [FF](FF-blind-assistant-readiness.md) (blind wearers; the covering plan), Plan
