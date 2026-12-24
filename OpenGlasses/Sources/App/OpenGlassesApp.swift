@@ -4249,6 +4249,7 @@ class AppState: ObservableObject, AppStateProtocol {
         }
         geminiLiveSession.onRequestStopCamera = cameraStopHandler
         openAIRealtimeSession.onRequestStopCamera = cameraStopHandler
+        connectGPTLive()
         // Plan FF P1/PR5 over FD P1: the reconnect path reads the camera's own snapshot before it
         // decides whether a start is even permissible. A paused stream is waited out, never started
         // into — `LiveRecoveryCameraPolicy` is where that is expressed.
