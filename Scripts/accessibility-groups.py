@@ -36,10 +36,11 @@ GROUPS = {
                            "PrivateConversationUITests", "LiveHintsAccessibilityTests",
                            "RealtimeModelSetupUITests", "TourFileUITests"],
     # 18-19 minutes for the whole job on 2 and 13 December 2026. The glasses family suite is
-    # estimated at 5 (3 launches, 8 audits).
+    # estimated at 5 (3 launches, 8 audits), the chat list deletion suite at 1 (one launch, no audit).
     "vaults": ["VaultSetupUITests", "VaultLinkScreenshotTests", "VaultAuthoringUITests",
                "PublishedVaultRowUITests", "FieldAssistModeUITests",
-               "DynamicTypeAccessibilityTests", "GlassesFamilyAccessibilityTests"],
+               "DynamicTypeAccessibilityTests", "GlassesFamilyAccessibilityTests",
+               "ChatListDeletionUITests"],
     # The import suite is 13 minutes on a Mac (seven tests, 19 audits), the report screen 5. The
     # import suite ran in "vaults" until 20 December 2026, when the two together hit the limit on
     # three runs. Plan NZ P6 added three tests and 11 audits (estimated 7 minutes) on 21 December
