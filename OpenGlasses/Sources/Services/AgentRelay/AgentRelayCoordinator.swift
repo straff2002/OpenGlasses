@@ -468,7 +468,7 @@ final class AgentRelayCoordinator: ObservableObject {
         case .speakNow:
             held[key]?.acting = true
             isSpeaking = true
-            let said = await actions.speak(line)
+            let said = await actions.say(line)
             isSpeaking = false
             // Not said (muted, or the route refused it): it is not lost, and not tried in a loop.
             if !said { await actions.list(line) }
@@ -542,9 +542,11 @@ final class AgentRelayCoordinator: ObservableObject {
         voiceRetryAt = nil
         let question = ask
         voiceTask = Task { [weak self] in
-            guard let actions = self?.actions else { return }
+            // Taken back before it was asked.
+            guard let self, self.voiceAsk == id else { return }
+            let actions = self.actions
             let answer = await actions.askByVoice(question)
-            await self?.voiceEnded(id, key: key, answer)
+            await self.voiceEnded(id, key: key, answer)
         }
     }
 

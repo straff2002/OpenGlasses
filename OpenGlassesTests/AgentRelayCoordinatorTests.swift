@@ -60,7 +60,7 @@ final class AgentRelayCoordinatorTests: XCTestCase {
         var voiceAnswer: AgentVoiceAnswer?
         private var open: CheckedContinuation<AgentVoiceAnswer, Never>?
 
-        func speak(_ line: String) async -> Bool { if canBeHeard { spoken.append(line) }; return canBeHeard }
+        func say(_ line: String) async -> Bool { if canBeHeard { spoken.append(line) }; return canBeHeard }
         func list(_ line: String) async { listed.append(line) }
         func addNote(_ text: String, from addressName: String) async -> Bool { notes.append("\(addressName): \(text)"); return succeeds }
         func setReminder(_ text: String, when: Date, from addressName: String) async -> Bool {

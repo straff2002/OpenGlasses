@@ -7,6 +7,8 @@ import Foundation
 /// that without guessing from where the note happens to be stored.
 enum SavedNoteOrigin {
     static let assistant = "assistant"
+    /// One of the wearer's agents, through its address (Plan OB P2). The title says which.
+    static let agent = "agent"
 }
 
 private struct SavedNote: Codable {
@@ -37,6 +39,16 @@ private enum NotesStorage {
         if let data = try? JSONEncoder().encode(trimmed) {
             UserDefaults.standard.set(data, forKey: key)
         }
+    }
+}
+
+/// A note one of the wearer's agents sent (Plan OB P2). The words are the agent's.
+enum AgentSavedNotes {
+    static func add(_ text: String, from addressName: String, at now: Date = Date()) {
+        NotesStorage.saveNotes(NotesStorage.loadNotes() + [
+            SavedNote(title: String(localized: "From \(addressName)"), content: text, timestamp: now,
+                      origin: SavedNoteOrigin.agent),
+        ])
     }
 }
 

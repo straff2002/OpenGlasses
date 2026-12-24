@@ -39,6 +39,8 @@ extension PromptInjectionPolicy {
         "openclaw_skills",
         // A tour's name and its stops' titles may have come in somebody else's file (Plan OG).
         "tour",
+        // A saved note may be one that an agent sent to the wearer's address (Plan OB P2).
+        "list_notes",
     ]
 
     /// Whether a tool's output must be treated as untrusted data. The named tools above, the

@@ -8,6 +8,8 @@ enum RemoteActionSource: Equatable {
     case codingAgent            // Plan N remote agent run
     case gateway                // Plan BH gateway remote invoke
     case opsPeer(label: String) // Plan BL MCP peer
+    /// Plan OB: one of the wearer's agent addresses. `name` is the wearer's own word for it.
+    case agentAddress(id: UUID, name: String)
 
     /// The subject of the consent sentence: "The coding agent wants: …".
     var line: String {
@@ -16,6 +18,7 @@ enum RemoteActionSource: Equatable {
         case .codingAgent:        return "The coding agent"
         case .gateway:            return "The gateway"
         case .opsPeer(let label): return label.isEmpty ? "An ops platform" : label
+        case .agentAddress(_, let name): return name.isEmpty ? "An agent" : name
         }
     }
 }
@@ -92,6 +95,8 @@ enum RemoteActionConsentGate {
         case .codingAgent:        return "coding-agent"
         case .gateway:            return "gateway"
         case .opsPeer(let label): return "ops-peer:" + ToolAuthorizationEventLog.fingerprint(label)
+        // The record's own id: the same after a rename or a new address, and says nothing.
+        case .agentAddress(let id, _): return "agent-address:" + id.uuidString.lowercased()
         }
     }
 

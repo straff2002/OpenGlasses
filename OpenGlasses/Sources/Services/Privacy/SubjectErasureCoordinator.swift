@@ -133,6 +133,8 @@ final class SubjectErasureCoordinator {
         var companyExperience: CompanyExperienceStore?
         var goals: GoalStore?
         var activity: ActivityStore?
+        /// What the wearer's agents asked for (Plan OB P2).
+        var agentActivity: AgentActivityLog?
         /// The My Day cards' kept state and draft edits (Plan KT P1).
         var preparedCards: PreparedCardStore?
         /// The wearer's style note for drafts (Plan KT P2).
@@ -185,6 +187,7 @@ final class SubjectErasureCoordinator {
         .companyExperience,
         .assistingHandovers,
         .activityTrail,
+        .agentActivityLog,
         .goals,
         .preparedCards,
         .writingStyle,
@@ -286,6 +289,8 @@ final class SubjectErasureCoordinator {
                 receipt = eraseAssistingHandovers(subject)
             case .activityTrail:
                 receipt = eraseActivityTrail(subject)
+            case .agentActivityLog:
+                receipt = eraseAgentActivity(subject)
             case .goals:
                 receipt = eraseGoals(subject)
             case .preparedCards:
@@ -785,6 +790,15 @@ final class SubjectErasureCoordinator {
         }
         guard case .person = subject else { return .complete(.activityTrail) }
         return .complete(.activityTrail, removed: activity.forget(matching: subject.searchToken))
+    }
+
+    /// Agents' calls that name the person (Plan OB P2). The message itself was never kept elsewhere.
+    private func eraseAgentActivity(_ subject: ErasureSubject) -> ErasureReceipt {
+        guard let activity = stores.agentActivity else {
+            return .unsupported(.agentActivityLog, "no agent activity list was supplied")
+        }
+        guard case .person = subject else { return .complete(.agentActivityLog) }
+        return .complete(.agentActivityLog, removed: activity.forget(matching: subject.searchToken))
     }
 
     /// Goals that name the person, whole (Plan IW P1).

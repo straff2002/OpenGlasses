@@ -56,7 +56,7 @@ enum AgentVoiceAnswer: Equatable, Sendable {
 @MainActor
 protocol AgentRelayActions: AnyObject {
     /// Says a line in the wearer's ear. False when it was not said (muted, or the route refused it).
-    func speak(_ line: String) async -> Bool
+    func say(_ line: String) async -> Bool
     /// Puts a line on the notification list, without saying it.
     func list(_ line: String) async
     /// Adds a note marked as from the agent.
@@ -114,6 +114,18 @@ struct AgentRelayAsk: Equatable, Identifiable, Sendable {
             return String(localized: "\(addressName) wants to tell you something. Allow?")
         default:
             return String(localized: "\(addressName) wants to use Avenkin. Allow?")
+        }
+    }
+
+    /// What the consent card shows after "Claude wants: ".
+    var summary: String {
+        switch tool {
+        case .addReminder:
+            let time = when.map { $0.formatted(date: .abbreviated, time: .shortened) } ?? ""
+            return String(localized: "set a reminder: \(text), \(time)", comment: "Follows 'Claude wants: '. The reminder's words, then its time.")
+        case .addNote: return String(localized: "add a note: \(text)", comment: "Follows 'Claude wants: '.")
+        case .tellWearer: return String(localized: "tell you something", comment: "Follows 'Claude wants: '.")
+        default: return String(localized: "use Avenkin", comment: "Follows 'Claude wants: '.")
         }
     }
 

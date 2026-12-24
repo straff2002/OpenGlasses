@@ -46,11 +46,14 @@ struct DigestItem: Codable, Identifiable, Equatable {
     var awaitingReply: Bool
     /// Times this item has appeared in a presented digest; retires at the seen cap.
     var seenCount: Int
+    /// Text from outside the app (Plan OB P2): shown as it is, and no model rewrites a digest that
+    /// has it. nil, in digests saved before it, is false.
+    var isOutsideText: Bool?
 
     init(id: String = UUID().uuidString, source: DigestSource, title: String,
          rawBody: String = "", createdAt: Date, priority: NotificationPriority,
          threadKey: String? = nil, eventDate: Date? = nil, awaitingReply: Bool = false,
-         seenCount: Int = 0) {
+         seenCount: Int = 0, isOutsideText: Bool? = nil) {
         self.id = id
         self.source = source
         self.title = title
@@ -61,6 +64,7 @@ struct DigestItem: Codable, Identifiable, Equatable {
         self.eventDate = eventDate
         self.awaitingReply = awaitingReply
         self.seenCount = seenCount
+        self.isOutsideText = isOutsideText
     }
 }
 
