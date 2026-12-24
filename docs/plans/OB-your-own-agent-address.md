@@ -16,8 +16,15 @@ start (`tell_wearer`, `add_note`, `mailbox_status`) owe no first-run ask; anythi
 does. **P0, desk agents: passed 2026-12-19.** Claude Code and Codex both call a test address without
 being asked, so decision 4 lets P2 go ahead (see "P0 results"). **Not done:** the relay Worker and its
 subscription-proof check (private repository); the rest of P0 (Duet, a Dot, HPKE in Workers, the
-price) and P0b (Shortcuts without Avenkin in front) are still owed; nothing is wired into the app
-(P2). Drafted 2026-12-13. Revised 2026-12-19: one address per agent; a grant
+price) and P0b (Shortcuts without Avenkin in front) are still owed. **P2 is built headless
+(2026-12-24), services and screens**: Settings › Agentic Features › Experimental › Connect your own
+agents (off until turned on), and below it Your agents and Agent activity. **It is unavailable, and not
+drawn, in every build until there is a relay host.** Developer › Agent Relay has an on-phone test relay
+that stands in for one: it lives in the app's memory, nothing outside the phone can reach it, and
+addresses made on it do not survive a relaunch. A build without unfinished features (the phone-only
+store build) has none of this. **Never run:** any of it on a phone, anything against a real relay, the
+spoken question and its microphone, the notification buttons from a cold launch, check-ins in the
+background. The new strings owe a catalog sync. Drafted 2026-12-13. Revised 2026-12-19: one address per agent; a grant
 per agent and per tool (Ask first, Always, Never); approval by voice or by notification; the reason
 the wearer can't be reached goes back to the agent; one activity list; desk coding agents as
 callers; agent-run Shortcuts as P5, after a spike (P0b).
@@ -348,6 +355,17 @@ been deleted.
 - **A note from an agent** is titled with its name and marked as an agent's, and the model reads saved
   notes as untrusted text.
 - **Relay calls are left out of the app's own network list**, because the path holds the secret.
+- **One switch in front of it all**, Connect your own agents, off until turned on and kept with the
+  other unfinished features. Off is one more reason to be unavailable: nothing is fetched, said or
+  deleted. The relay goes on taking messages for an address meanwhile, under its own limits, and
+  deletes the mailbox after 60 days without a check-in.
+- **The rows are drawn only with Agent Mode on and a relay.** In Medical Compliance they stay, and the
+  screen says agents can't be connected; an address can still be deleted.
+- **`mailbox_status` offers Always and Never, not Ask first.** The relay answers it by itself, so there
+  is no moment to ask in.
+- **An address is shown once, when it is made.** After that it is only copied: to this phone's
+  clipboard, for two minutes. Rotating is called "Replace address" on the screen.
+- **No Run again in Agent activity.** It is a list to read and clear.
 
 ### Still open
 
@@ -359,7 +377,10 @@ been deleted.
 - Whether the relay counts tool calls or HTTP requests against the 60 an hour. The in-app relay counts
   tool calls; the phone's check-ins must not count.
 - Not yet run on a phone: the spoken question and its microphone, the notification buttons from a
-  cold launch, and check-ins in the background.
+  cold launch, check-ins in the background, and the screens (VoiceOver and the largest text sizes too).
+- The new strings are not in the catalog yet.
+- The feature is named as unfinished. When it leaves the Experimental section, decide whether the
+  switch stays.
 
 ## Phases
 
