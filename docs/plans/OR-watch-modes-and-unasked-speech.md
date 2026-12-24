@@ -13,7 +13,8 @@ model), Plan [CB](CB-live-vision-detail.md) (putting text and stills into a live
 [CP](CP-outbound-frame-privacy.md) (the frame filter), Plan [HY](HY-live-session-hygiene.md) and Plan
 [NH](NH-daily-allowance-and-standard-subscription.md) (how long a live session may run), Plan
 [BV](BV-power-policy.md) (battery and heat), Plan [NA](NA-blind-reply-safety-check.md) (the reply check),
-Plan OU (starting and stopping by voice and from the glasses, being drafted; it owns the triggers).
+Plan [OU](OU-hands-off-the-phone.md) (starting and stopping by voice and from the glasses; it owns the
+triggers).
 
 ## Outcome
 
