@@ -370,6 +370,25 @@ external audio; VoiceOver through the whole walk on hardware; and the audio-only
 the glasses with the phone pocketed. The headless tests assert the decisions. They cannot assert
 what a wearer hears.
 
+### Choosing and hearing the live mode with VoiceOver (2026-12-24)
+
+A blind wearer set up a live conversation and then could not tell which model, camera state or mode
+was active, or find how to choose Blind Assistant. Three changes, covered by headless tests:
+
+- **A Live Mode picker** in the model sheet (Realtime) and, always shown, in Accessibility settings
+  (`LiveModeSection`, `LiveModeChoice`). A running session restarts under the new choice on the
+  engine already running; with none running, nothing starts. The Interpreter is listed only while it
+  is the selected one, since it is started by voice with a language.
+- **The status line** VoiceOver reads names the model behind a live entry, the live mode when it is
+  not Standard, and the camera in every phase, "Camera off" included (`SessionCardSpokenStatus`).
+  Gemini Live gives no model id: it settles its model when it connects.
+- **Switches are announced**: the conversation mode, or why it was refused, the model, the live mode
+  and the active mode (`SelectionAnnouncement`). Picking what was already in use says nothing. The
+  Mode picker explains Direct and Realtime under it.
+
+Needs a device, heard with VoiceOver on a phone: the picker rows in swipe order, the status line in
+each mode, and each announcement, the ones made as a sheet closes above all.
+
 ## P1 / PR4 — Make reading requests reliably obtain usable detail
 
 - Reuse `look_closely` and existing reading tools; do not raise continuous streaming bandwidth globally.
