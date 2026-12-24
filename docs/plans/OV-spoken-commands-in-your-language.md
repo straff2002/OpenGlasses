@@ -1,7 +1,7 @@
 # Plan OV — Spoken Commands in Your Language (every catalog language at once, each read as a reader comes)
 
-**Status:** 🚧 P0 merged 2026-12-25 (PR 1552): the table and the parsers reading it. P1 built
-2026-12-25 and in review, not merged: questions that need the camera, new topic and scene narration
+**Status:** 🚧 P0 merged 2026-12-25 (PR 1552): the table and the parsers reading it. P1 merged
+2026-12-25 (PR 1571): questions that need the camera, new topic and scene narration
 read the table in the recogniser's language, as English rows, with the eight changes to the matching
 code (section 3) and the two questions P0 left settled (under *Phases*). The writing half of P2 is
 done: tier 1 is written for all thirteen rows and passes the checker
