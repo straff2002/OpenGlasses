@@ -345,6 +345,8 @@ struct AgenticFeaturesView: View {
                 } footer: {
                     Text("Resets soul, skills, and memory to factory defaults. Your learned memories will be lost.")
                 }
+
+                ExperimentalSection(appState: appState, area: .agentMode)
             }
         }
         .navigationTitle("Agentic Features")

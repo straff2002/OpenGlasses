@@ -21,6 +21,9 @@ class AgentNotificationQueue: ObservableObject {
         let createdAt: Date
         let priority: Priority
         var delivered: Bool = false
+        /// To be read, never said by this queue or given to its summary (Plan OB P2): a message from
+        /// one of the wearer's agent addresses. nil, in queues saved before it, is false.
+        var listOnly: Bool?
 
         /// Shared with the notification digest (Plan BZ) — same raw values, so persisted
         /// queue JSON keeps decoding; same staleness numbers, covered by this queue's tests.
@@ -122,6 +125,29 @@ class AgentNotificationQueue: ObservableObject {
         }
     }
 
+    /// How many list-only messages wait at once, and for how long.
+    static let listOnlyLimit = 50
+    static let listOnlyLifetime: TimeInterval = 24 * 60 * 60
+
+    /// Put a message on the list without saying it, now or when the glasses reconnect. For text
+    /// from outside the app that `AgentRelayCoordinator` has already decided not to say. It is `high`
+    /// so that one listed overnight is still there in the morning, and no model reads it.
+    func list(message: String, source: String) {
+        let now = Date()
+        let notification = QueuedNotification(id: UUID().uuidString, message: message, source: source,
+                                              personaId: nil, personaName: nil, createdAt: now,
+                                              priority: .high, listOnly: true)
+        queue.append(notification)
+        let listed = queue.filter { $0.listOnly == true }
+        let live = Set(listed.filter { now.timeIntervalSince($0.createdAt) < Self.listOnlyLifetime }
+            .suffix(Self.listOnlyLimit).map(\.id))
+        queue.removeAll { $0.listOnly == true && !live.contains($0.id) }
+        pendingCount = queue.filter { !$0.delivered }.count
+        save()
+        onQueued?(notification)
+        PrivacyLog.agent(.notifications, .queued, count: pendingCount, characters: message.count)
+    }
+
     /// Called when glasses reconnect. Reviews the queue and delivers relevant items.
     func onGlassesReconnected() {
         guard !queue.isEmpty else { return }
@@ -136,21 +162,23 @@ class AgentNotificationQueue: ObservableObject {
             PrivacyLog.agent(.notifications, .pruned, count: removed)
         }
 
-        guard !queue.isEmpty else {
-            pendingCount = 0
+        // A list-only message stays on the list.
+        let sayable = queue.filter { $0.listOnly != true }
+        guard !sayable.isEmpty else {
+            pendingCount = queue.count
             save()
             return
         }
 
-        PrivacyLog.agent(.notifications, .deliveryStarted, count: queue.count)
+        PrivacyLog.agent(.notifications, .deliveryStarted, count: sayable.count)
 
         // Deliver queued notifications
         Task {
             // If there's more than one, summarize instead of reading each one
-            if queue.count > 3 {
+            if sayable.count > 3 {
                 await deliverSummary()
             } else {
-                for notification in queue where !notification.delivered {
+                for notification in queue where !notification.delivered && notification.listOnly != true {
                     await deliverImmediately(
                         message: notification.message,
                         waitForResponse: notification.priority == .high,
@@ -162,9 +190,9 @@ class AgentNotificationQueue: ObservableObject {
             }
 
             // Mark all as delivered
-            for i in queue.indices { queue[i].delivered = true }
+            for i in queue.indices where queue[i].listOnly != true { queue[i].delivered = true }
             queue.removeAll { $0.delivered }
-            pendingCount = 0
+            pendingCount = queue.count
             save()
         }
     }
@@ -263,7 +291,7 @@ class AgentNotificationQueue: ObservableObject {
     private func deliverSummary() async {
         guard let appState else { return }
 
-        let items = queue.filter { !$0.delivered }
+        let items = queue.filter { !$0.delivered && $0.listOnly != true }
         let bulletPoints = items.map { "- [\($0.source)] \($0.message)" }.joined(separator: "\n")
 
         let prompt = """

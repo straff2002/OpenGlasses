@@ -59,7 +59,7 @@ final class ExperimentalFeatureTests: XCTestCase {
              Config.acousticEndOfTurnEnabled, Config.dictationVoiceProcessingEnabled,
              Config.geminiLiveStartSensitivity == .low, Config.manualQueryVariantsEnabled,
              Config.manualQueryRewriteEnabled, Config.manualRevisionsEnabled, Config.ownCharacterEnabled,
-             GPTLiveConnection.isOffered]
+             GPTLiveConnection.isOffered, Config.agentAddressesEnabled]
         }
         XCTAssertEqual(read().count, switches.count, "a switch was added: read it here too")
         ExperimentalFeaturePolicy.includedForTesting = false
@@ -142,8 +142,12 @@ final class ExperimentalFeatureTests: XCTestCase {
         }
         let ourIDs = Set(ours.map(\.indexID)).union(["experimental-features"])
         let metaIDs = Set(ExperimentalFeature.allCases.filter { $0.metaFeature != nil }.map(\.indexID))
-        let with = found(SettingsSearchConditions(experimental: true))
+        let with = found(SettingsSearchConditions(agentMode: true, experimental: true, agentRelayPresent: true))
         XCTAssertTrue(with.isSuperset(of: ourIDs), "\(ourIDs.subtracting(with))")
+        let agents = ExperimentalFeature.ownAgents.indexID
+        XCTAssertFalse(found(SettingsSearchConditions(agentMode: true, experimental: true)).contains(agents), "no relay")
+        XCTAssertFalse(found(SettingsSearchConditions(experimental: true, agentRelayPresent: true)).contains(agents),
+                       "Agent Mode is off")
         XCTAssertTrue(with.isDisjoint(with: metaIDs), "ours never bring Meta's in")
         XCTAssertTrue(found(SettingsSearchConditions(experimental: true, metaExperimental: true)).isSuperset(of: metaIDs))
         for without in [SettingsSearchConditions(),
@@ -261,6 +265,7 @@ final class ExperimentalFeatureGuardTests: XCTestCase {
             (".glasses", "App/Views/SettingsView.swift"), (".voice", "App/Views/SettingsScreens.swift"),
             (".myManuals", "App/Views/MyManualsView.swift"), (".lookAndFeel", "App/Views/SettingsScreens.swift"),
             (".models", "App/Views/SettingsScreens.swift"),
+            (".agentMode", "App/Views/AgenticFeaturesView.swift"),
         ]
         for (area, file) in screens {
             let source = try XCTUnwrap(SourceTree.appSource(file))

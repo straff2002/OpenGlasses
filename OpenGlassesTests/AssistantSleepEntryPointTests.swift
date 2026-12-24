@@ -66,8 +66,23 @@ final class AssistantSleepEntryPointTests: XCTestCase {
         let source = try XCTUnwrap(SourceTree.appSource("Services/AgentNotificationQueue.swift")).text
         XCTAssertTrue(source.contains("if waitForResponse, !appState.assistantAsleep {"))
         XCTAssertEqual(callers(of: "inConversation = true"),
-                       ["App/OpenGlassesApp.swift": 1, "Services/AgentNotificationQueue.swift": 1],
+                       ["App/AppState+AgentRelay.swift": 1, "App/OpenGlassesApp.swift": 1,
+                        "Services/AgentNotificationQueue.swift": 1],
                        "another way into a conversation: does it wake the assistant?")
+    }
+
+    /// The answer to a question one of the wearer's agents needs answered opens the microphone too,
+    /// and never asleep: asleep, that question is a notification and is not spoken at all.
+    func testAnAgentsQuestionDoesNotOpenTheMicrophoneAsleep() throws {
+        let body = try body(of: "private func openMicrophone(for id: String) async {",
+                            in: "App/AppState+AgentRelay.swift")
+        let guarded = try XCTUnwrap(body.range(of: "!app.assistantAsleep"))
+        let opened = try XCTUnwrap(body.range(of: "app.inConversation = true"))
+        XCTAssertLessThan(guarded.lowerBound, opened.lowerBound)
+
+        let relay = try XCTUnwrap(SourceTree.appSource("App/AppState+AgentRelay.swift")).text
+        XCTAssertTrue(relay.contains("guard let app, !app.assistantAsleep else { return false }"),
+                      "asleep, the app does not speak for an agent, so it asks by notification")
     }
 
     private static let conversationStarts: [String: Int] = [

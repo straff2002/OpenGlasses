@@ -1827,6 +1827,8 @@ class AppState: ObservableObject, AppStateProtocol {
     let agentDocs = AgentDocumentStore()
     let agentScheduler = AgentScheduler()
     let agentNotificationQueue = AgentNotificationQueue()
+    /// The wearer's agent addresses (Plan OB P2). See `AppState+AgentRelay.swift`.
+    lazy var agentRelayWiring = AgentRelayWiring(appState: self)
     let playbookStore = PlaybookStore()
     /// Interactive HUD (Display Phase 3 / Plan X): drives a Now/Next task card on the
     /// glasses from the active Playbook, navigable with the Neural Band.
@@ -2648,6 +2650,7 @@ class AppState: ObservableObject, AppStateProtocol {
         NotificationActionCatalog.register()
         // Plan LM P4: the Developer panel's test notification records its presses here.
         NotificationButtonTest.registerHandler()
+        registerAgentApprovalHandler()
     }
 
     private func configureGuidedJobFlow() {
@@ -3266,6 +3269,7 @@ class AppState: ObservableObject, AppStateProtocol {
         // Plan IW P1: goals and the activity trail can name a person; forgetting them reaches both.
         erasure.goals = GoalStore.shared
         erasure.activity = ActivityStore.shared
+        erasure.agentActivity = agentRelay.activity
         // Plan KT P1: a card's kept draft can name the person it is to.
         erasure.preparedCards = PreparedCardStore.shared
         erasure.writingStyle = WritingStyleStore.shared
@@ -3912,6 +3916,7 @@ class AppState: ObservableObject, AppStateProtocol {
             erasureStores.companyExperience = CompanyExperienceStore.shared
             erasureStores.goals = GoalStore.shared
             erasureStores.activity = ActivityStore.shared
+            erasureStores.agentActivity = agentRelay.activity
             erasureStores.preparedCards = PreparedCardStore.shared
             erasureStores.writingStyle = WritingStyleStore.shared
             erasureStores.tableChecks = TableCheckStore()
@@ -4283,6 +4288,7 @@ class AppState: ObservableObject, AppStateProtocol {
         // Plan LM P3: prompt tasks on a cloud model are the second, after the check-ins (which make
         // no model call and so go first in a short wake).
         BackgroundRefreshCoordinator.shared.add(agentScheduler.promptTaskBackgroundParticipant())
+        BackgroundRefreshCoordinator.shared.add(agentRelayBackgroundParticipant())
 
         setupServiceCallbacks()
 
@@ -5639,7 +5645,9 @@ class AppState: ObservableObject, AppStateProtocol {
         agentNotificationQueue.onQueued = { [weak self] notification in
             self?.notificationDigest.ingest(
                 source: .agent, title: notification.message, priority: notification.priority,
-                threadKey: notification.id, awaitingReply: notification.priority == .high)
+                threadKey: notification.id,
+                awaitingReply: notification.priority == .high && notification.listOnly != true,
+                isOutsideText: notification.listOnly == true)
         }
 
         myDayDelivery.presence = { [weak self] in self?.presenceMonitor.mode ?? .away }
@@ -5924,6 +5932,7 @@ class AppState: ObservableObject, AppStateProtocol {
         #endif
         // Plan OF: and so does a controller's button, in every build.
         setUpControllerInput()
+        startAgentRelay()
         mediaTrigger.realtimeSessionActive = { [weak self] in
             (self?.geminiLiveSession.isActive ?? false) || (self?.openAIRealtimeSession.isActive ?? false)
         }
