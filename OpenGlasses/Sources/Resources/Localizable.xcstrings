@@ -160755,6 +160755,106 @@
         }
       }
     },
+    "Audio-Only Mode is on, so I can't see. Turn it off in Settings, under %@, then %@." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "وضع الصوت فقط مفعّل، لذلك لا أستطيع الرؤية. أوقف تشغيله في الإعدادات، ضمن %1$@، ثم %2$@."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Audio-Only Mode is on, so I can't see. Turn it off in Settings, under %1$@, then %2$@."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El Modo de solo audio está activado, así que no puedo ver. Desactívalo en Ajustes, en %1$@ y luego %2$@."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El Modo de solo audio está activado, así que no puedo ver. Desactívalo en Configuración, en %1$@ y luego %2$@."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le Mode audio seul est activé, donc je ne vois rien. Désactivez-le dans Réglages, sous %1$@, puis %2$@."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A Csak hang mód be van kapcsolva, ezért nem látok. Kapcsolja ki a Beállításokban, itt: %1$@, majd %2$@."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La Modalità solo audio è attiva, quindi non vedo. Disattivala nelle Impostazioni, in %1$@, poi %2$@."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "音声のみモードがオンのため、見ることができません。設定の「%1$@」から「%2$@」へ進み、オフにしてください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "오디오 전용 모드가 켜져 있어 볼 수 없습니다. 설정에서 %1$@, %2$@ 순서로 들어가 끄세요."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De Alleen-audiomodus staat aan, dus ik kan niet zien. Zet hem uit in Instellingen, onder %1$@ en dan %2$@."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O Modo somente áudio está ativado, então não consigo ver. Desative-o nas Configurações, em %1$@ e depois %2$@."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Режим только звука включён, поэтому я не вижу. Выключите его в Настройках, в разделе «%1$@», затем «%2$@»."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Режим лише звуку ввімкнено, тому я не бачу. Вимкніть його в налаштуваннях, у розділі «%1$@», далі «%2$@»."
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "صرف آڈیو موڈ آن ہے، اس لیے میں دیکھ نہیں سکتا۔ اسے ترتیبات میں %1$@ کے تحت، پھر %2$@ میں بند کریں۔"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "仅音频模式已开启，所以我看不见。请在设置中依次进入“%1$@”和“%2$@”将其关闭。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "僅音訊模式已開啟，所以我看不見。請在設定中依序前往「%1$@」和「%2$@」將其關閉。"
+          }
+        }
+      }
+    },
     "Audio-only setup: camera access is off, so there is no camera to check." : {
       "localizations" : {
         "ar" : {
@@ -895514,6 +895614,100 @@
         }
       }
     },
+    "The camera couldn't start. Check the camera status in the app, then try again." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تعذر تشغيل الكاميرا. تحقق من حالة الكاميرا في التطبيق، ثم حاول مرة أخرى."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se pudo iniciar la cámara. Revisa el estado de la cámara en la app y luego intenta de nuevo."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se pudo iniciar la cámara. Revisa el estado de la cámara en la app y luego intenta de nuevo."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La caméra n’a pas pu démarrer. Vérifiez l’état de la caméra dans l’application, puis réessayez."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A kamera nem indult el. Ellenőrizze a kamera állapotát az alkalmazásban, majd próbálja újra."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossibile avviare la fotocamera. Controlla lo stato della fotocamera nell’app, poi riprova."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "カメラを起動できませんでした。アプリでカメラの状態を確認して、もう一度お試しください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "카메라를 시작할 수 없습니다. 앱에서 카메라 상태를 확인한 후 다시 시도하세요."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De camera kon niet starten. Controleer de camerastatus in de app en probeer het opnieuw."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Não foi possível iniciar a câmera. Verifique o estado da câmera no aplicativo e tente de novo."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не удалось запустить камеру. Проверьте состояние камеры в приложении и повторите попытку."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не вдалося запустити камеру. Перевірте стан камери в застосунку й спробуйте ще раз."
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "کیمرا شروع نہیں ہو سکا۔ ایپ میں کیمرے کی حالت چیک کریں، پھر دوبارہ کوشش کریں۔"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无法启动相机。请在 App 中查看相机状态，然后重试。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "無法啟動相機。請在 App 中查看相機狀態，然後重試。"
+          }
+        }
+      }
+    },
     "The camera didn't start." : {
       "localizations" : {
         "ar" : {
@@ -895796,6 +895990,100 @@
         }
       }
     },
+    "The camera is paused, so I can't see." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "الكاميرا متوقفة مؤقتًا، لذلك لا أستطيع الرؤية."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La cámara está en pausa, así que no puedo ver."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La cámara está en pausa, así que no puedo ver."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La caméra est en pause, donc je ne vois rien."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A kamera szünetel, ezért nem látok."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La fotocamera è in pausa, quindi non vedo."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "カメラは一時停止中のため、見ることができません。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "카메라가 일시 정지되어 볼 수 없습니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De camera is gepauzeerd, dus ik kan niet zien."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A câmera está pausada, então não consigo ver."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Камера приостановлена, поэтому я не вижу."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Камеру призупинено, тому я не бачу."
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "کیمرا رکا ہوا ہے، اس لیے میں دیکھ نہیں سکتا۔"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "相机已暂停，所以我看不见。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "相機已暫停，所以我看不見。"
+          }
+        }
+      }
+    },
     "The camera is paused. Put the glasses on, or check they aren't folded." : {
       "localizations" : {
         "ar" : {
@@ -895980,6 +896268,100 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "相機正在串流。"
+          }
+        }
+      }
+    },
+    "The camera stopped, so I can't see. Start the camera again in the app." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "توقفت الكاميرا، لذلك لا أستطيع الرؤية. شغّل الكاميرا مرة أخرى في التطبيق."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La cámara se detuvo, así que no puedo ver. Vuelve a iniciar la cámara en la app."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La cámara se detuvo, así que no puedo ver. Vuelve a iniciar la cámara en la app."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La caméra s’est arrêtée, donc je ne vois rien. Redémarrez la caméra dans l’application."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A kamera leállt, ezért nem látok. Indítsa el újra a kamerát az alkalmazásban."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La fotocamera si è fermata, quindi non vedo. Avvia di nuovo la fotocamera nell’app."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "カメラが停止したため、見ることができません。アプリでもう一度カメラを起動してください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "카메라가 중지되어 볼 수 없습니다. 앱에서 카메라를 다시 시작하세요."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De camera is gestopt, dus ik kan niet zien. Start de camera opnieuw in de app."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A câmera parou, então não consigo ver. Inicie a câmera de novo no aplicativo."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Камера остановилась, поэтому я не вижу. Запустите камеру снова в приложении."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Камера зупинилася, тому я не бачу. Запустіть камеру знову в застосунку."
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "کیمرا رک گیا، اس لیے میں دیکھ نہیں سکتا۔ ایپ میں کیمرا دوبارہ شروع کریں۔"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "相机已停止，所以我看不见。请在 App 中重新启动相机。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "相機已停止，所以我看不見。請在 App 中重新啟動相機。"
           }
         }
       }
@@ -971124,6 +971506,100 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "這裡列出了助理過去 14 天為你做的事——新增、傳送、等你確認而擱置的，或被拒絕的。它絕不會記錄你說過的話或查找過的內容。"
+          }
+        }
+      }
+    },
+    "This live model doesn't take pictures, so I can't see. Choose one that does to use the camera." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "هذا النموذج المباشر لا يقبل الصور، لذلك لا أستطيع الرؤية. اختر نموذجًا يقبلها لاستخدام الكاميرا."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este modelo en vivo no admite imágenes, así que no puedo ver. Elige uno que sí las admita para usar la cámara."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este modelo en vivo no admite imágenes, así que no puedo ver. Elige uno que sí las admita para usar la cámara."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ce modèle en direct n’accepte pas les images, donc je ne vois rien. Choisissez-en un qui les accepte pour utiliser la caméra."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ez az élő modell nem fogad képeket, ezért nem látok. A kamera használatához válasszon olyat, amelyik fogad."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Questo modello live non accetta immagini, quindi non vedo. Scegline uno che le accetti per usare la fotocamera."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "このライブモデルは画像を受け取れないため、見ることができません。カメラを使うには、画像に対応したモデルを選んでください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 라이브 모델은 이미지를 받지 못해 볼 수 없습니다. 카메라를 사용하려면 이미지를 받는 모델을 선택하세요."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dit livemodel accepteert geen beelden, dus ik kan niet zien. Kies een model dat dat wel doet om de camera te gebruiken."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este modelo ao vivo não aceita imagens, então não consigo ver. Escolha um que aceite para usar a câmera."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Эта живая модель не принимает изображения, поэтому я не вижу. Чтобы использовать камеру, выберите модель, которая их принимает."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ця модель для розмов наживо не приймає зображень, тому я не бачу. Щоб користуватися камерою, виберіть модель, яка їх приймає."
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "یہ لائیو ماڈل تصاویر قبول نہیں کرتا، اس لیے میں دیکھ نہیں سکتا۔ کیمرا استعمال کرنے کے لیے ایسا ماڈل منتخب کریں جو تصاویر قبول کرتا ہو۔"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "这个实时模型不接收图片，所以我看不见。要使用相机，请选择支持图片的模型。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "這個即時模型不接收圖片，所以我看不見。若要使用相機，請選擇支援圖片的模型。"
           }
         }
       }
