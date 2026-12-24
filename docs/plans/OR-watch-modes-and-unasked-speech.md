@@ -1,7 +1,9 @@
 # Plan OR — Watch Modes and Speaking Unasked (observation, audio description, finding something and silent, on every live engine)
 
-**Status:** 📝 Drafted 2026-12-24. P0 (the headless core) is being built in its own draft PR on the
-recommended answer to each decision below. Nothing has been run against a live model or on glasses.
+**Status:** 🚧 P0 built 2026-12-24 (the headless core, in a draft PR, on the recommended answer to
+each decision below). Its 77 tests pass in a scratch package on the Mac. CI's compile of the app and a
+Release build are owed. Nothing is wired to a session, listed in the app, run against a live model
+or tried on glasses.
 **Origin:** a blind TestFlight tester who uses VoiceOver asked for five ways of using a live
 conversation with the glasses camera: observation, audio description, reading, object search and a
 silent mode. Passed on by the owner 2026-12-24.
@@ -180,9 +182,10 @@ A pure state machine: `waiting` (nothing named) → `looking` → `found` → `w
   session tool, in any language. The name is cleaned before it goes anywhere near a prompt (one
   line, 60 characters, no brackets).
 - **Never a person.** A target that is a person ("my wife", "the man in the red jacket", "a police
-  officer") is refused with "I can't look for a particular person." The check is a word list. A
-  bare first name cannot be told from a thing by a list, so the model's instruction carries the
-  same refusal, and P3 tests it.
+  officer", "someone") is refused with "I can't look for people." The check is a word list over
+  the head of the phrase, so "a child seat" and "my wife's keys" are things. A bare first name
+  cannot be told from a thing by a list, so the model's instruction carries the same refusal, and
+  P3 tests it.
 - **While looking** it is silent apart from "Still looking." every 45 seconds, because for a blind
   wearer silence that is not explained is the same as broken (Plan FF).
 - **Found.** The assistant says where: left, right or ahead, near what, about how far, or that it
@@ -291,6 +294,22 @@ Two separate repairs, neither needed for the modes:
   without sighted help.
 - **P4.** `groundingFragment()` read in Direct mode, or the footer corrected. Phrase lists in the
   app's other languages.
+
+### As built in P0
+
+`OpenGlasses/Sources/Services/Live/Watch/`: `WatchMode`, `WatchModeInstructions` (with `WatchCue`
+and `WatchCueReply`), `UnaskedSpeechGate` (with `UnaskedSpeechRules`), `WatchQuietCommand`,
+`ObjectSearch` (with `ObjectSearchTarget`) and `WatchDrive`. `LiveAIMode.watchModes` holds the four
+modes outside `builtIn`.
+
+- Nothing calls any of it yet. No list shows the modes, and no session reads the gate.
+- `WatchQuietCommand` has five commands, not four: "I've got it" (`haveIt`) ends a search without a
+  line, and "stop looking" says "Stopped looking."
+- "Stop" or "quiet" during a search ends the search too, without a word. A search that could never
+  report would be worse than none.
+- "Still looking." is held while anyone is speaking and said at the next clear moment. The
+  5-minute limit does not wait.
+- The spoken lines are seven new strings, owed a catalog sync.
 
 ## Tests (P0)
 
