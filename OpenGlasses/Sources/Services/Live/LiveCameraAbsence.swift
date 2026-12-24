@@ -74,17 +74,18 @@ enum LiveCameraAbsence: Equatable, Sendable {
         }
     }
 
-    /// What the model is told, for its instructions.
+    /// What the model is told, for its instructions. English like the rest of the instructions,
+    /// carrying the wearer's line in the wearer's language for the model to say.
     var modelSentence: String {
         switch self {
         case .audioOnlyMode, .modelTakesNoPictures:
-            return String(localized: "This session has no camera. If the user asks you to look at something, tell them: \(wearerLine)")
+            return "This session has no camera. If the user asks you to look at something, tell them: \(wearerLine)"
         case .startFailed(let notice):
-            return String(localized: "Camera startup failed. Tell the user: \(notice)")
+            return "Camera startup failed. Tell the user: \(notice)"
         case .startFailedWithoutNotice:
-            return String(localized: "The camera did not start. No camera images are available. Tell the user to check the camera status in the app.")
+            return "The camera did not start. No camera images are available. Tell the user to check the camera status in the app."
         case .paused, .stopped:
-            return String(localized: "Camera images have stopped arriving. If the user asks you to look at something, tell them: \(wearerLine)")
+            return "Camera images have stopped arriving. If the user asks you to look at something, tell them: \(wearerLine)"
         }
     }
 }

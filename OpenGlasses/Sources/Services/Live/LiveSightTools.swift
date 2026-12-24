@@ -2,8 +2,8 @@ import Foundation
 
 /// The camera tools an OpenAI-shape live session declares beside the job tools.
 ///
-/// That session's instructions and tools share one budget of 16,384 tokens, so it cannot be handed
-/// the whole registry the way Gemini Live is. It is handed the job tools and these, and these only
+/// That session's instructions and tools share one small budget (OpenAI's developer notes give
+/// 16,384 tokens), so it cannot be handed the whole registry the way Gemini Live is. It is handed the job tools and these, and these only
 /// while the session takes the camera.
 ///
 /// A tool belongs here when all of this is true of its `execute`:
