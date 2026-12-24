@@ -1,0 +1,354 @@
+# Plan OR — Watch Modes and Speaking Unasked (observation, audio description, finding something and silent, on every live engine)
+
+**Status:** 📝 Drafted 2026-12-24. P0 (the headless core) is being built in its own draft PR on the
+recommended answer to each decision below. Nothing has been run against a live model or on glasses.
+**Origin:** a blind TestFlight tester who uses VoiceOver asked for five ways of using a live
+conversation with the glasses camera: observation, audio description, reading, object search and a
+silent mode. Passed on by the owner 2026-12-24.
+**Track:** accessibility first. The modes are for any wearer.
+**Related:** Plan [OQ](OQ-gpt-live-connection.md) (the same four modes on GPT-Live, where the model
+itself decides when to speak), Plan [FF](FF-blind-assistant-readiness.md) (blind wearers, the
+covering plan), Plan [CV](CV-continuous-scene-narration.md) (Scene Narration on the phone's own
+model), Plan [CB](CB-live-vision-detail.md) (putting text and stills into a live session), Plan
+[CP](CP-outbound-frame-privacy.md) (the frame filter), Plan [HY](HY-live-session-hygiene.md) and Plan
+[NH](NH-daily-allowance-and-standard-subscription.md) (how long a live session may run), Plan
+[BV](BV-power-policy.md) (battery and heat), Plan [NA](NA-blind-reply-safety-check.md) (the reply check),
+Plan [OU](OU-hands-off-the-phone.md) (starting and stopping by voice and from the glasses; it owns the
+triggers).
+
+## Outcome
+
+In a live conversation with the camera on, the wearer picks one of four new live modes:
+
+- **Observation.** The assistant says, unasked and in one short sentence, when something the wearer
+  needs to know comes into view: a step, a door, something moving toward them, a change of room.
+- **Audio Description.** It describes what is happening as it happens, in the gaps.
+- **Find Something.** The wearer names a thing. The assistant stays quiet until it sees it, says
+  where it is, and stops looking.
+- **Silent.** It watches and says nothing until asked.
+
+Reading stays with Reading Assistant, and asked-for description with Blind Assistant. Both exist.
+
+In every mode the assistant never talks over the wearer or over itself, and "stop" or "quiet"
+silences it at once until the wearer says otherwise.
+
+## How this sits beside Plan OQ
+
+Plan OQ gives these four modes to GPT-Live, where the camera goes up as video and the model
+decides when to speak. It leaves out every other engine, and says the model may need "a nudge from
+the phone's own change detection". This plan is that other half:
+
+- the four modes as `LiveAIMode` entries, with the **same ids and names** OQ's `LiveWatchPolicy`
+  uses (`observation`, `audioDescription`, `findSomething`, `silent`), so there is one set of modes
+  and whichever plan lands second finds them there,
+- the phone-side rule for when an unasked line is allowed, which drives the engines that only
+  answer when asked and is OQ's nudge on the engine that speaks by itself,
+- the object search and the "stop" and "quiet" rules, which are the same on every engine.
+
+OQ's P3 then adds only what is GPT-Live's own: its watch block and `speech_eagerness`.
+
+## What is there today (`main` @ `fa5790dd8`, build 897)
+
+**How a live mode reaches the model.** `Config.activeLiveAIMode` is read once, when a session
+starts, in `RealtimeSessionManager.buildSystemInstruction`. The mode's `promptPrefix` goes through
+`BlindAssistanceContract.composeLiveInstruction(modePrefix:basePrompt:modeID:)` in front of the
+wearer's own prompt, and the one finished string is handed to `providerSession.configure`. All four
+engines get it the same way (Gemini Live as `setup.systemInstruction`, the JSON engines as session
+instructions). Changing the mode means restarting the session. The mode changes the prompt and
+nothing else.
+
+**Nothing speaks without a turn.** Frames are appended to the model's context about once a second
+and no engine is asked to answer them. Gemini's setup message sends no `proactivity` field. The
+only ways the app can make a live model speak are the ones Plan CB built:
+
+| Engine (`RealtimeProtocolProfile`) | Sees frames | A text turn it answers | Exact words | Quiet context |
+|---|---|---|---|---|
+| Gemini Live | yes | `clientContent` with `turnComplete: true` | no | yes |
+| OpenAI Realtime (current and beta) | yes | `conversation.item.create` then `response.create` (`tool_choice: none` for an announcement) | no | yes |
+| Qwen Omni | yes | **no** | no | yes |
+| Qwen Audio | no | yes | no | yes |
+| Doubao | no | no | yes | yes |
+
+**What the injector allows.** `isBusyForInjection` is true while the model is speaking or the
+wearer is (Gemini reports only the model). `LiveInjectionAdmission` waits for quiet for up to 20
+seconds and then sends anyway, because it carries answers the wearer asked for and a clipped answer
+beats a lost one. That last step is wrong for a line nobody asked for, so unasked speech needs its
+own rule with no "anyway".
+
+**Frames.** `cameraService.onVideoFrame` passes each frame through
+`privacyFilter.filtered(_:for: .liveSession)` and then `submitVideoFrame`. `FrameThrottler` holds
+them to one a second (stretched 2× and 4× by the power posture), drops near-duplicates with
+`FrameGate` (Hamming distance 4 of 64, a forced frame every 12 s) and already reports genuine scene
+changes through `onKeyframe`.
+
+**Scene Narration's grounding has no reader.** `SceneNarrationService.groundingFragment()` returns
+a short block, "What you have recently seen through the wearer's glasses, oldest first", with up to
+a few aged lines ("just now", "a moment ago"). Plan CV built it so a question could be answered
+from what the phone had already looked at. Only tests call it. No prompt, in Direct or in a live
+session, includes it. During a live session narration also stops speaking (`.realtimeSession`),
+so today it adds nothing there.
+
+**What "Watch the scene" promises.** The Scene Narration footer says: "Watching is silent —
+descriptions build up so questions about what you're looking at are answered instantly." With no
+reader, that sentence is not true today. It also says, correctly, that descriptions are made on the
+phone and stop when the app is in the background or the phone is locked.
+
+**What the engines' own documentation offers (read 2026-12-24, nothing run).**
+
+- Gemini Live has **proactive audio**: the model "can proactively decide not to respond if the
+  content is not relevant". It is permanent on the newest Live models and a setup switch on some
+  older ones. It lets the model stay silent. It does not start a line.
+- Gemini Live also lists **proactive video**, off by default, on two of its Live model families:
+  the model "speaks unprompted only when the scene changes and visual help is useful". It needs
+  proactive audio and the turn coverage the app already sends.
+- OpenAI Realtime answers a `response.create` at any time. A response can carry its own
+  instructions, be text only, and be kept out of the conversation, which is what a silent check
+  needs.
+
+## Design
+
+### 1. Three ways an unasked line can be produced
+
+`WatchDrive` (pure) reads the engine's capabilities and answers one of:
+
+- **`engine`**: the model speaks by itself (GPT-Live with video under Plan OQ, Gemini Live with
+  proactive video). The phone's rule still decides quiet, and can still nudge.
+- **`asked`**: the engine answers only when asked, sees frames and takes a text turn (OpenAI
+  Realtime, Gemini Live without proactive video). The phone asks.
+- **`none`**: it cannot be asked (Qwen Omni) or cannot see (Qwen Audio, Doubao).
+
+A mode is offered only where it can keep its promise: Observation, Audio Description and Find
+Something need `engine` or `asked`. Silent needs only frames. Without the camera none is offered.
+`WatchDrive.offered(_:drive:seesFrames:)` is the one function every list of modes calls.
+
+### 2. When the assistant may speak unasked: `UnaskedSpeechGate`
+
+One pure value type, time passed in, in the shape of `FrameGate` and `NarrationGate`. It is fed
+frame hashes, when the wearer and the assistant last spoke, and "quiet" and "resume". Asked whether
+a line is allowed now, it answers `ask` with a reason or `hold` with a reason, checked in this order:
+
+1. **The mode is Silent.** Never.
+2. **Quiet was asked for.** Not until the wearer resumes it or the mode is started again.
+3. **The camera is off.**
+4. **The wearer is speaking.** Never over the wearer.
+5. **The assistant is speaking, or a tool is running.** Never over itself.
+6. **The wearer spoke a moment ago** (3 s). Their question is being answered.
+7. **The assistant finished a moment ago** (2 s).
+8. **Find Something has nothing to look for.**
+9. **Too soon after the last unasked line** (the minimum gap).
+10. **This hour's asks are spent.**
+11. **Nothing has changed, or the view is still moving.** The view must differ from the view last
+    spoken about by a threshold, and hold still for a moment. Walking never holds still, so after a
+    ceiling it is described anyway. A glance away and back is not a change.
+
+There is no "anyway". A line that cannot be said now is not queued: the next look at the view
+decides afresh, so the wearer never hears about a place they have left.
+
+The numbers per mode (reasoned, not measured, P3 sets them on a walk):
+
+| | Change (of 64) | Still for | Ceiling | Minimum gap | Asks an hour |
+|---|---|---|---|---|---|
+| Observation | 10 | 1 s | 4 s | 8 s | 120 |
+| Audio Description | 6 | 0.5 s | 3 s | 5 s | 240 |
+| Find Something (while looking) | 4, or every 4 s | none | none | 3 s | 300 |
+| Silent | never | | | | 0 |
+
+Battery and heat stretch the gaps and the search interval by the power posture's own multiplier
+and cut the hourly limit by the same factor.
+
+### 3. "Stop" and "quiet"
+
+`WatchQuietCommand` (pure) reads a finished line of the wearer's and answers `quiet`, `resume`,
+`stopLooking`, `keepLooking` or nothing. It is strict, as "go to sleep" is in Plan ON: the line must
+be the command, with only "please", "okay", "now" or "thanks" around it, so "tell him to be quiet"
+goes to the model.
+
+- **quiet** ("stop", "quiet", "be quiet", "stop talking", "that's enough"): the line being said is
+  cut off, nothing unasked is said again, and one short sound confirms it. The conversation and the
+  mode stay. The wearer can still ask anything and is answered.
+- **resume** ("carry on", "keep going", "start describing again").
+- **stopLooking** and **keepLooking** belong to Find Something, below.
+
+The engines already cut the model off when the wearer starts to speak. The gate adds that it stays
+quiet afterwards. Other languages go through the model, which is told to call a session tool when
+asked for quiet, the way `end_live_session` works. English also has the phrase list, so "stop" does
+not wait on a model.
+
+### 4. Find Something: `ObjectSearch`
+
+A pure state machine: `waiting` (nothing named) → `looking` → `found` → `waiting`.
+
+- **Naming.** "Find my keys", "look for…", "tell me when you see…". The model passes the thing to a
+  session tool, in any language. The name is cleaned before it goes anywhere near a prompt (one
+  line, 60 characters, no brackets).
+- **Never a person.** A target that is a person ("my wife", "the man in the red jacket", "a police
+  officer") is refused with "I can't look for a particular person." The check is a word list. A
+  bare first name cannot be told from a thing by a list, so the model's instruction carries the
+  same refusal, and P3 tests it.
+- **While looking** it is silent apart from "Still looking." every 45 seconds, because for a blind
+  wearer silence that is not explained is the same as broken (Plan FF).
+- **Found.** The assistant says where: left, right or ahead, near what, about how far, or that it
+  is not sure it is the same thing. Then it stops looking. "That's not it" or "keep looking" within
+  a minute starts again for the same thing.
+- **It ends** when the wearer has it or says stop, after 5 minutes ("I haven't seen your keys. I've
+  stopped looking."), or when the camera goes ("I can't see right now, so I've stopped looking.").
+
+### 5. What each mode tells the model
+
+Three layers, so no engine is told something it cannot do:
+
+- **The mode's prefix** (`LiveAIMode.promptPrefix`), safe by itself on any engine: what the mode is,
+  the rule on people, and the blind-assistance rules on distance, safety and aids composed from
+  `BlindAssistanceContract`, so Observation can never say a path is clear.
+- **The asking protocol**, added only where the phone asks: lines beginning `[Watch]` are from the
+  app, not the wearer. Answer with the one sentence asked for, or with the single word `NOTHING`.
+- **Plan OQ's watch block**, added only by GPT-Live.
+
+**People.** Every mode carries the same paragraph: describe a person only by what is visible and
+what they are doing. Never name anyone, never say who someone is or might be or that you recognise
+them, never guess age, identity, health or feelings. Never follow one person through the view or
+say where a particular person went. Asked who someone is: "I can't identify people." This is Meta's
+Acceptable Use Policy, and it binds unpublished builds too.
+
+### 6. How each engine is driven
+
+- **OpenAI Realtime (`asked`).** When the gate says `ask`, the phone sends a response request that
+  is text only and kept out of the conversation, with the mode's question. `NOTHING` costs a few
+  tokens and no sound. A sentence is then spoken by a second, ordinary response told to say exactly
+  that. The one active-response slot is why the gate holds while anything is being said.
+- **Gemini Live with proactive video (`engine`).** The setup asks for it on the models that have
+  it. The gate's quiet becomes a context note ("The wearer asked for quiet. Say nothing until they
+  speak to you."), and resume another.
+- **Gemini Live without it (`asked`).** A `clientContent` turn with the mode's question. Whether
+  `NOTHING` can be kept from being spoken here is the open question of P2: with proactive audio the
+  model may stay silent, and without it the reply is held back by the same latch the reply check
+  uses to mute a turn. If neither holds, Observation and Audio Description are not offered on that
+  model.
+- **GPT-Live (`engine`, Plan OQ).** The model decides. The gate supplies quiet and resume as
+  instruction appends, and the nudge OQ names if the model stays silent through a change.
+- **Qwen Omni.** Silent only. **Qwen Audio, Doubao.** None.
+
+### 7. Starting and stopping
+
+- **The Live Mode picker.** The four modes join `LiveAIMode.builtIn` and the picker in P1, listed
+  only when `WatchDrive.offered` says so for the chosen live model with the camera on. A stored
+  mode that is no longer offered falls back to Standard, and the wearer is told why.
+- **By voice, from the glasses and from Siri.** The triggers are Plan OU's, for these modes as for
+  every live mode. This plan gives OU one thing to call: start a mode by id, which restarts the
+  session in it as the picker does and says its name, or refuses with a spoken reason when
+  `WatchDrive.offered` says no. "Back to normal" is the same call with Standard.
+- **What stays here** is what only means something inside a watch mode: naming a thing to find
+  (section 4), and "stop", "quiet", "carry on" and "stop looking" (section 3). Naming a thing while
+  a watch mode is already running starts the search without a restart, since only the target
+  changes.
+- **What is heard.** Start: the mode's name. Quiet: one short sound. Find: "Looking for your keys."
+  End of the conversation: as today. VoiceOver hears the same lines through the status line.
+
+### 8. Battery, heat and cost
+
+- **Frames are already bounded**: one a second at most, fewer when the view is still, a half or a
+  quarter of that under battery or heat. A watch mode adds no frames.
+- **Asks are what a watch mode adds.** Each is a short text question, bounded by the minimum gap
+  and the hourly limit above.
+- **The camera is the glasses' biggest drain.** A watch mode will not start with the glasses nearly
+  flat or too warm (the checks Scene Narration already makes), says so, and stops with a spoken
+  reason if they get there.
+- **A quiet session must not be ended for being quiet.** The idle clock (Plan HY) counts the wearer's
+  activity. In a watch mode a session may run 60 minutes or to the daily allowance (Plan NH), with
+  the existing spoken warning a minute before. Same answer as OQ's decision 10.
+- **Taken off.** Glasses taken off pause the asks (`isWorn`), and the existing stand-down applies.
+
+### 9. Privacy
+
+- A watch mode sends nothing that a live session does not already send: the same frames through
+  the same filter (`privacyFilter.filtered(_:for: .liveSession)`), blurred when Blur Bystander Faces
+  is on, and never while frames are withheld. The gate reads a hash of the filtered frame and keeps
+  no image. `OutboundFrameConsumerTests` keeps its roster.
+- The capture LED is lit for as long as the camera streams. Nothing here touches it.
+- People are described, never identified, and never searched for (sections 4 and 5).
+- Find Something's target and what was said stay in the conversation like any other turn. Nothing
+  new is stored.
+- The public privacy notice needs no new line: no new party, no new data. The in-app text for the
+  modes says the camera is on throughout.
+
+### 10. "Watch the scene"
+
+Two separate repairs, neither needed for the modes:
+
+- Give `groundingFragment()` its reader in Direct mode, where Plan CV meant it to go, or change the
+  footer so it stops promising it. Recommended: wire it (P4).
+- In a live session it stays unused. The live model sees the frames itself.
+
+## Phases
+
+- **P0, headless (this build).** `WatchMode` and the four `LiveAIMode` entries with their prefixes,
+  kept out of `builtIn` so no list shows them yet. `UnaskedSpeechGate` and its rules.
+  `WatchQuietCommand`. `ObjectSearch` and the target check. The asking protocol, the questions and
+  the `NOTHING` reader. `WatchDrive`. Unit tests for every decision. No engine, no screen.
+- **P1, headless wiring.** The modes join `builtIn`, the picker's list and `ShippedNames` behind
+  `WatchDrive.offered` (after the picker work in review has merged). The one call that starts a mode,
+  for Plan OU's triggers. The session tools for quiet and for naming a thing. The gate fed from
+  `FrameThrottler` and the session's speaking flags. The idle rule. The reply check's scope.
+  Fake-engine tests.
+- **P2, needs keys.** OpenAI Realtime's silent check and spoken line. Gemini's proactive video
+  setup, and whether `NOTHING` stays unspoken without it.
+- **P3, needs glasses and a blind participant.** The numbers, on a walked route. Each mode used
+  without sighted help.
+- **P4.** `groundingFragment()` read in Direct mode, or the footer corrected. Phrase lists in the
+  app's other languages.
+
+## Tests (P0)
+
+Every `hold` reason and their order. The change threshold, stillness, the ceiling and the glance
+away. The minimum gap and the hourly limit, and both under a power posture. Quiet and resume.
+Every transition of `ObjectSearch`, its reminders and its time limit. The person check. The strict
+command reader with sentences that only contain a command. The `NOTHING` reader. `WatchDrive` for
+every protocol profile. The prefixes: the people paragraph is in all four, none says "glasses", none
+ends on an offer, and none claims to speak unasked.
+
+## Owed checks
+
+With keys (P2):
+
+1. OpenAI Realtime: a text-only response outside the conversation returns `NOTHING` or a line, and
+   costs what is expected.
+2. Gemini Live: the setup with proactive video is accepted, and on which model ids.
+3. Gemini Live without it: whether `NOTHING` can be kept from the ear.
+
+On glasses, with a blind participant (P3):
+
+4. Observation on a walked route: what it says, what it misses, how often it is wrong, and whether
+   the gaps are bearable.
+5. Audio Description of people doing things: nobody named, nothing inferred.
+6. Find Something: a named thing found and placed correctly. A person refused, by word and by name.
+7. "Stop" and "quiet" cut the line off, on each engine, through the glasses' microphone.
+8. Glasses battery, heat and capture time over a 30-minute watch session.
+9. The cost of an hour in each mode on each engine.
+10. Choosing each mode in the picker with VoiceOver, and naming a thing and asking for quiet by
+    voice, without sighted help. Starting a mode by voice or from the glasses is checked in Plan OU.
+
+## Decisions for the owner
+
+Each is built on the recommended answer unless changed.
+
+1. **One set of modes for both plans.** This plan owns the four `LiveAIMode` entries, and OQ's P3
+   adds only GPT-Live's own block (recommended). Otherwise they are defined twice.
+2. **Where a mode is offered.** Only where the engine can keep its promise (recommended), so Qwen
+   Omni lists Silent alone and Doubao lists none. The other choice is to list all four everywhere
+   and say why one will not start.
+3. **Quiet lasts until resumed** (recommended), or for a fixed time such as five minutes.
+4. **"Still looking" every 45 seconds, and a 5-minute limit** (recommended). A sound could replace
+   the words.
+5. **A watch session may run 60 minutes** or to the daily allowance (recommended, as OQ).
+6. **Observation carries the blind-assistance rules** for any wearer (recommended), since it talks
+   about steps and traffic.
+7. **Scene Narration's promise.** Wire `groundingFragment()` into Direct mode in P4 (recommended),
+   or change the footer now.
+
+## Not in this plan
+
+- GPT-Live's connection, video track and watch block (Plan OQ).
+- Reading. Reading Assistant and the reading tools stand.
+- Identifying anyone, or finding a particular person. See `.claude/rules/dat-conventions.md`.
+- Describing on the phone's own model during a live session. Scene Narration stays as it is.
+- Navigation. Observation reports what is in view and never says where it is safe to walk.

@@ -1,0 +1,681 @@
+{
+ "language": "nl",
+ "serves": [
+  "nl-NL",
+  "nl-BE"
+ ],
+ "isUnspaced": false,
+ "questionLeadIns": [
+  "hoe",
+  "waarom",
+  "wat gebeurt er als",
+  "wat gebeurt er wanneer",
+  "wat doet",
+  "wat betekent",
+  "is het mogelijk om",
+  "weet je hoe",
+  "weet jij hoe",
+  "weet u hoe",
+  "wat is de beste manier om"
+ ],
+ "groups": {
+  "stop": {
+   "phrases": [
+    "stop",
+    "stop maar",
+    "stop ermee",
+    "hou op",
+    "houd op",
+    "hou maar op",
+    "wees stil",
+    "hou je mond",
+    "houd je mond",
+    "hou uw mond",
+    "zwijg",
+    "nee laat maar",
+    "laat maar zitten",
+    "vergeet het maar",
+    "annuleer dat"
+   ],
+   "joinedEndings": [
+    "nu",
+    "maar"
+   ]
+  },
+  "interrupt": {
+   "phrases": [
+    "stop",
+    "stop stop"
+   ]
+  },
+  "goodbye": {
+   "phrases": [
+    "tot ziens",
+    "doei",
+    "doeg",
+    "daag",
+    "dag dag",
+    "ciao",
+    "salut",
+    "tot straks",
+    "tot later",
+    "tot de volgende keer",
+    "dat was het",
+    "dat was alles",
+    "dat is alles",
+    "ik ben klaar",
+    "beëindig het gesprek",
+    "ik moet gaan",
+    "ik moet weg",
+    "ik moet ervandoor",
+    "ik ga ervandoor"
+   ],
+   "around": [
+    "nu",
+    "dan",
+    "oké",
+    "ok",
+    "oke",
+    "goed",
+    "bedankt",
+    "dank",
+    "dankjewel",
+    "dankuwel",
+    "merci",
+    "je",
+    "jou",
+    "u",
+    "jullie",
+    "wel",
+    "voor",
+    "de",
+    "het",
+    "hulp",
+    "alles",
+    "heel",
+    "erg",
+    "hartelijk",
+    "veel",
+    "dat",
+    "hoor",
+    "hé",
+    "zo",
+    "en",
+    "nog",
+    "een",
+    "fijne",
+    "goede",
+    "prettige",
+    "leuke",
+    "dag",
+    "avond",
+    "nacht",
+    "weekend",
+    "slaap",
+    "slaapwel",
+    "welterusten",
+    "tot",
+    "straks",
+    "later",
+    "ziens",
+    "volgende",
+    "keer",
+    "doei",
+    "daag",
+    "salut",
+    "alsjeblieft",
+    "alstublieft",
+    "was",
+    "top",
+    "super",
+    "verder",
+    "vandaag",
+    "allez"
+   ],
+   "thanks": [
+    "bedankt",
+    "dank je",
+    "dank je wel",
+    "dankjewel",
+    "dank u",
+    "dank u wel",
+    "dankuwel",
+    "merci"
+   ],
+   "ambiguous": [
+    "ik moet gaan",
+    "ik moet weg",
+    "ik ben klaar"
+   ],
+   "questionWords": [
+    "hoe",
+    "hoeveel",
+    "hoelang",
+    "waar",
+    "waarheen",
+    "waarom",
+    "wanneer",
+    "wat",
+    "wie",
+    "welke",
+    "welk",
+    "of"
+   ]
+  },
+  "photo": {
+   "phrases": [
+    "maak een foto",
+    "maak eens een foto",
+    "maak even een foto",
+    "maak nog een foto",
+    "maak foto",
+    "neem een foto",
+    "neem eens een foto",
+    "neem foto",
+    "trek een foto",
+    "trek eens een foto",
+    "kun je een foto maken",
+    "kan je een foto maken",
+    "kunt u een foto maken",
+    "wil je een foto maken",
+    "kan je een foto nemen",
+    "kan je een foto trekken"
+   ]
+  },
+  "newTopic": {
+   "phrases": [
+    "nieuw onderwerp",
+    "ander onderwerp",
+    "nieuw gesprek",
+    "begin opnieuw",
+    "opnieuw beginnen",
+    "laten we opnieuw beginnen",
+    "we beginnen opnieuw",
+    "begin een nieuw gesprek",
+    "start een nieuw gesprek",
+    "wis het gesprek",
+    "wis dit gesprek",
+    "gesprek wissen",
+    "vergeet dit gesprek",
+    "vergeet dat",
+    "reset het gesprek"
+   ]
+  },
+  "narrationStopNarrating": {
+   "phrases": [
+    "stop met beschrijven",
+    "stop met vertellen",
+    "hou op met beschrijven",
+    "houd op met beschrijven",
+    "hou op met vertellen",
+    "houd op met vertellen",
+    "stop de beschrijving",
+    "niet meer beschrijven"
+   ]
+  },
+  "narrationStop": {
+   "phrases": [
+    "stop met kijken",
+    "stop met meekijken",
+    "hou op met kijken",
+    "houd op met kijken",
+    "hou op met meekijken",
+    "houd op met meekijken",
+    "kijk niet meer mee",
+    "niet meer meekijken",
+    "zet de beschrijving uit",
+    "schakel de beschrijving uit",
+    "zet het meekijken uit"
+   ]
+  },
+  "narrationStartNarrating": {
+   "phrases": [
+    "begin met beschrijven",
+    "begin te beschrijven",
+    "start met beschrijven",
+    "beschrijf wat je ziet",
+    "beschrijf wat u ziet",
+    "beschrijf wat ge ziet",
+    "blijf beschrijven",
+    "vertel me steeds wat je ziet",
+    "vertel onderweg wat je ziet",
+    "beschrijf onderweg wat je ziet",
+    "zet de beschrijving aan",
+    "start de beschrijving"
+   ]
+  },
+  "narrationStart": {
+   "phrases": [
+    "begin met kijken",
+    "begin met meekijken",
+    "begin mee te kijken",
+    "start met meekijken",
+    "kijk met me mee",
+    "kijk met mij mee",
+    "kijk mee",
+    "blijf kijken",
+    "blijf meekijken",
+    "hou de omgeving in de gaten",
+    "houd de omgeving in de gaten",
+    "hou een oogje in het zeil"
+   ]
+  },
+  "cameraQuestion": {
+   "phrases": [
+    "kijk naar",
+    "kijk eens",
+    "kijk hier",
+    "waar kijk ik naar",
+    "wat zie je",
+    "wat zie jij",
+    "wat ziet u",
+    "wat ziet ge",
+    "wat zie ik",
+    "wat kun je zien",
+    "wat kan je zien",
+    "vertel me wat je ziet",
+    "wat is dit",
+    "wat is dat",
+    "wat zijn dit",
+    "wat zijn dat",
+    "wat zijn deze",
+    "wat zijn die",
+    "beschrijf dit",
+    "beschrijf dat",
+    "beschrijf wat er",
+    "beschrijf mijn omgeving",
+    "wat is er voor me",
+    "wat staat er voor me",
+    "wat ligt er voor me",
+    "recht voor me",
+    "vlak voor me",
+    "voor mijn neus",
+    "om me heen",
+    "rondom mij",
+    "rond mij",
+    "lees dit",
+    "lees dat eens",
+    "lees dat even",
+    "lees dat voor",
+    "lees eens voor",
+    "lees het bord",
+    "lees het menu",
+    "lees de menukaart",
+    "lees de kaart",
+    "lees het etiket",
+    "lees het label",
+    "lees de tekst",
+    "lees wat er staat",
+    "lees eens wat er staat",
+    "wat staat hier",
+    "wat staat daar",
+    "wat staat erop",
+    "wat staat er op dit",
+    "wat staat er op dat",
+    "wat staat er op deze",
+    "wat staat er op die",
+    "wat staat er op het bord",
+    "wat staat er geschreven",
+    "wat zegt dit",
+    "wat zegt dat",
+    "identificeer dit",
+    "identificeer dat",
+    "herken je dit",
+    "herken je dat",
+    "welk soort",
+    "welke soort",
+    "wat voor soort",
+    "welk merk",
+    "welk model",
+    "welke plant",
+    "welke bloem",
+    "welke boom",
+    "welke vogel",
+    "welk dier",
+    "welk insect",
+    "welk beestje",
+    "welk schilderij",
+    "welk kunstwerk",
+    "wie heeft dit geschilderd",
+    "wie heeft dat geschilderd",
+    "wie heeft dit gemaakt",
+    "waar ben ik",
+    "welk gebouw",
+    "welke straat",
+    "welke winkel",
+    "welke kant",
+    "welke richting",
+    "hoe ver is",
+    "hoe kom ik",
+    "hoe geraak ik",
+    "welk eten",
+    "welk gerecht",
+    "hoeveel calorieën",
+    "welke ingrediënten",
+    "hoeveel kost",
+    "wat kost",
+    "hoe duur is",
+    "wat is de prijs",
+    "scan dit",
+    "scan dat",
+    "scan de code",
+    "scan de barcode",
+    "scan de streepjescode",
+    "scan de qr",
+    "vertaal dit",
+    "vertaal dat",
+    "vertaal het bord",
+    "vertaal het menu",
+    "vertaal de menukaart",
+    "welke taal is",
+    "in welke taal",
+    "welke kleur",
+    "wat voor kleur",
+    "neem een kijkje",
+    "zie je dit",
+    "zie je dat",
+    "kun je zien",
+    "kan je zien",
+    "kunt u zien"
+   ]
+  },
+  "cameraPointing": {
+   "phrases": [
+    "is dit",
+    "dit is",
+    "zijn dit",
+    "dit zijn",
+    "dit hier",
+    "dat daar",
+    "deze hier",
+    "die daar",
+    "dit ding",
+    "dat ding",
+    "hier voor me",
+    "daar voor me"
+   ]
+  },
+  "cameraShort": {
+   "phrases": [
+    "dit",
+    "scan",
+    "lees voor",
+    "lees eens",
+    "lees even",
+    "kijk even",
+    "wat staat er",
+    "beschrijf het",
+    "beschrijf eens"
+   ]
+  }
+ },
+ "notes": [
+  {
+   "group": "stop",
+   "phrase": "hou uw mond",
+   "note": "Flanders (uw where the Netherlands says je)."
+  },
+  {
+   "group": "stop",
+   "phrase": "zwijg",
+   "note": "mostly Flanders; blunt in the Netherlands."
+  },
+  {
+   "group": "stop",
+   "phrase": "laat maar",
+   "note": "LEFT OUT alone, though it is the ordinary \"never mind\": it opens \"laat maar horen\" and \"laat maar zien\", the natural yes to an offer to read something. \"nee laat maar\" and \"laat maar zitten\" are in instead."
+  },
+  {
+   "group": "stop",
+   "phrase": "stil",
+   "note": "LEFT OUT alone: it closes ordinary sentences (\"waarom is het zo stil\"). \"wees stil\" is in."
+  },
+  {
+   "group": "stop",
+   "phrase": "annuleer",
+   "note": "LEFT OUT alone: it opens \"annuleer mijn afspraak\". \"annuleer dat\" is in."
+  },
+  {
+   "group": "stop",
+   "phrase": "genoeg",
+   "note": "LEFT OUT: it closes \"is dat genoeg\"."
+  },
+  {
+   "group": "interrupt",
+   "phrase": "hou op",
+   "note": "LEFT OUT: anywhere in a sentence it can be ordinary (\"ik hou op vrijdag een feestje\")."
+  },
+  {
+   "group": "goodbye",
+   "phrase": "dag",
+   "note": "LEFT OUT alone, though it is the commonest Flemish goodbye: it closes \"hoeveel stappen per dag\" and \"wat een mooie dag\". \"dag dag\" and \"daag\" are in. \"dag\" followed by the assistant's name would be safe, if the app allowed it."
+  },
+  {
+   "group": "goodbye",
+   "phrase": "tot morgen",
+   "note": "LEFT OUT: it closes \"stel het uit tot morgen\"."
+  },
+  {
+   "group": "goodbye",
+   "phrase": "salut",
+   "note": "Flanders. So are \"merci\" as thanks and \"allez\" in around."
+  },
+  {
+   "group": "goodbye",
+   "phrase": "ciao",
+   "note": "both countries; the recogniser may write \"ciao\" or \"tsjauw\"."
+  },
+  {
+   "group": "photo",
+   "phrase": "neem een foto",
+   "note": "used in both countries, commoner in Flanders; \"maak een foto\" is the usual form in the Netherlands."
+  },
+  {
+   "group": "photo",
+   "phrase": "trek een foto",
+   "note": "Flanders, colloquial and very common; the same for \"trek eens een foto\" and \"kan je een foto trekken\"."
+  },
+  {
+   "group": "photo",
+   "phrase": "kan je een foto maken",
+   "note": "\"kan je\" is the usual Flemish form, \"kun je\" the usual Dutch one. Both appear wherever this file has a \"can you\"."
+  },
+  {
+   "group": "photo",
+   "phrase": "foto maken",
+   "note": "LEFT OUT alone: it would fire the shutter on \"mag ik hier een foto maken\"."
+  },
+  {
+   "group": "questionLeadIns",
+   "phrase": "hoe",
+   "note": "One bare word on purpose. With \"hoe kan je\" as the lead-in, \"hoe kan je een foto maken\" would still take a photo, because the photo phrase \"kan je een foto maken\" begins inside the lead-in."
+  },
+  {
+   "group": "newTopic",
+   "phrase": "iets anders",
+   "note": "LEFT OUT: it is an ordinary answer to a question from the assistant."
+  },
+  {
+   "group": "narrationStopNarrating",
+   "phrase": "stop met beschrijven",
+   "note": "opens with the stop phrase \"stop\", as \"stop narrating\" does in English; \"hou op met\" likewise. It works because narration commands are read before stop."
+  },
+  {
+   "group": "narrationStopNarrating",
+   "phrase": "beschrijf niet meer",
+   "note": "LEFT OUT: it sits inside \"beschrijf niet meer dan drie dingen\"."
+  },
+  {
+   "group": "narrationStartNarrating",
+   "phrase": "begin te beschrijven",
+   "note": "Flanders and formal; \"begin met beschrijven\" is used everywhere."
+  },
+  {
+   "group": "narrationStartNarrating",
+   "phrase": "beschrijf wat ge ziet",
+   "note": "Flanders, spoken ge-form; the nl-BE recogniser may write \"je\" instead."
+  },
+  {
+   "group": "cameraQuestion",
+   "phrase": "wat ziet ge",
+   "note": "Flanders, spoken ge-form."
+  },
+  {
+   "group": "cameraQuestion",
+   "phrase": "hoe geraak ik",
+   "note": "Flanders for \"hoe kom ik\"."
+  },
+  {
+   "group": "cameraQuestion",
+   "phrase": "wat is dat",
+   "note": "Flemish speakers say \"wa is da\"; the recogniser normally writes the standard spelling."
+  },
+  {
+   "group": "cameraQuestion",
+   "phrase": "laat zien",
+   "note": "LEFT OUT (\"show me\"): \"laat me zien\" is said for anything on the phone."
+  },
+  {
+   "group": "cameraQuestion",
+   "phrase": "voor me",
+   "note": "LEFT OUT alone (\"in front of me\"): it also means \"for me\" (\"zoek dat voor me op\"). Longer forms are in."
+  },
+  {
+   "group": "cameraQuestion",
+   "phrase": "lees de",
+   "note": "LEFT OUT (\"read the\"): it sits inside \"vlees de\" and matches \"lees de mail\". The things one reads in view are listed instead."
+  },
+  {
+   "group": "cameraQuestion",
+   "phrase": "lees dat",
+   "note": "LEFT OUT alone: it sits inside \"het vlees dat ik gekocht heb\"."
+  },
+  {
+   "group": "cameraQuestion",
+   "phrase": "wat staat er",
+   "note": "LEFT OUT here because of \"wat staat er op mijn agenda\"; it is in cameraShort, where it counts only when little else is said."
+  },
+  {
+   "group": "cameraQuestion",
+   "phrase": "wat voor",
+   "note": "LEFT OUT alone because of \"wat voor weer is het\"."
+  },
+  {
+   "group": "cameraPointing",
+   "phrase": "dat is",
+   "note": "LEFT OUT: \"dat\" is also the conjunction and \"dat is waar\", \"dat is goed\" are everyday replies. \"is dat\" and \"over dat\" are out for the same reason."
+  },
+  {
+   "group": "cameraShort",
+   "phrase": "dat",
+   "note": "LEFT OUT: short triggers are looked for inside words, and \"dat\" sits in \"datum\" and \"update\"."
+  },
+  {
+   "group": "cameraShort",
+   "phrase": "zie",
+   "note": "LEFT OUT: it sits in \"muziek\"."
+  },
+  {
+   "group": "cameraShort",
+   "phrase": "lees",
+   "note": "LEFT OUT alone: it sits in \"vlees\". If short triggers were compared as whole words, \"lees\", \"zie\" and \"dat\" could all come in."
+  },
+  {
+   "group": "cameraShort",
+   "phrase": "kijk",
+   "note": "LEFT OUT alone: it is the opening of the narration phrase \"kijk met me mee\", and one command's phrase may not open another's. \"beschrijf\" is out for the same reason."
+  }
+ ],
+ "uncertain": [
+  {
+   "group": "stop",
+   "phrase": "zwijg",
+   "why": "some speakers find it rude; a blind reader in Flanders should say whether they would use it to a device."
+  },
+  {
+   "group": "stop",
+   "phrase": "vergeet het maar",
+   "why": "also means \"no way\", as a reply."
+  },
+  {
+   "group": "stop",
+   "phrase": "nu / maar",
+   "why": "joinedEndings: guesses at \"stopnu\" and \"stopmaar\"; not seen from a Dutch recogniser."
+  },
+  {
+   "group": "goodbye",
+   "phrase": "tot later",
+   "why": "also closes \"wacht daarmee tot later\"; \"tot straks\" has the same problem."
+  },
+  {
+   "group": "goodbye",
+   "phrase": "ik ben klaar",
+   "why": "may be said about a task rather than the conversation."
+  },
+  {
+   "group": "goodbye",
+   "phrase": "dat is alles",
+   "why": "said with a rising tone it can be a question."
+  },
+  {
+   "group": "goodbye",
+   "phrase": "beëindig het gesprek",
+   "why": "correct but formal; few would say it unprompted."
+  },
+  {
+   "group": "photo",
+   "phrase": "maak foto",
+   "why": "clipped; said by people used to giving commands."
+  },
+  {
+   "group": "narrationStopNarrating",
+   "phrase": "stop met vertellen",
+   "why": "could mean only \"stop talking\"."
+  },
+  {
+   "group": "narrationStop",
+   "phrase": "zet het meekijken uit",
+   "why": "invented by analogy with a setting's name; \"stop met meekijken\" is the safer form."
+  },
+  {
+   "group": "narrationStart",
+   "phrase": "blijf kijken",
+   "why": "sits inside \"ik blijf kijken\", said about television."
+  },
+  {
+   "group": "narrationStart",
+   "phrase": "hou een oogje in het zeil",
+   "why": "a real idiom for keeping an eye out, but perhaps not said to a device."
+  },
+  {
+   "group": "narrationStart",
+   "phrase": "kijk mee",
+   "why": "short; it could sit inside \"ik kijk mee\"."
+  },
+  {
+   "group": "cameraQuestion",
+   "phrase": "hoe kom ik",
+   "why": "also opens \"hoe kom ik aan ...\", how do I get hold of something."
+  },
+  {
+   "group": "cameraQuestion",
+   "phrase": "wat kost",
+   "why": "also asked about things not in view, as in English."
+  },
+  {
+   "group": "cameraQuestion",
+   "phrase": "kijk naar",
+   "why": "sits inside \"ik kijk naar het nieuws\", as \"look at\" does in English."
+  },
+  {
+   "group": "cameraPointing",
+   "phrase": "dit is",
+   "why": "also opens ordinary sentences (\"dit is belangrijk\"), as \"this is\" does in English."
+  },
+  {
+   "group": "cameraShort",
+   "phrase": "dit",
+   "why": "sits inside \"editie\" and \"conditie\"."
+  }
+ ]
+}

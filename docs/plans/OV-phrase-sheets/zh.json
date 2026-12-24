@@ -1,0 +1,148 @@
+{
+ "language": "zh",
+ "serves": ["zh-Hans", "zh-Hant", "zh-CN", "zh-TW", "zh-HK"],
+ "isUnspaced": true,
+ "questionLeadIns": [
+  "怎么", "怎麼", "怎样", "怎樣", "如何", "为什么", "為什麼", "为啥", "為啥", "我怎么", "我怎麼", "我要怎么", "我要怎麼", "我该怎么", "我該怎麼",
+  "要怎么", "要怎麼", "该怎么", "該怎麼", "请问怎么", "請問怎麼", "请问如何", "請問如何", "你知道怎么", "你知道怎麼"
+ ],
+ "groups": {
+  "stop": {
+   "phrases": [
+    "停止", "停下", "停下来", "停下來", "停一下", "停停停", "别说了", "別說了", "不要说了", "不要說了", "别讲了", "別講了", "不要講了",
+    "算了", "不用了", "没事了", "沒事了", "闭嘴", "閉嘴", "安静点", "安靜點", "安静一点", "安靜一點"
+   ],
+   "joinedEndings": []
+  },
+  "interrupt": {
+   "phrases": ["停下", "停一下", "停停停", "别说了", "別說了"]
+  },
+  "goodbye": {
+   "phrases": [
+    "再见", "再見", "拜拜", "掰掰", "回头见", "回頭見", "下次见", "下次見", "回头聊", "回頭聊", "下次聊", "下次再聊", "改天聊", "改天再聊", "晚点聊", "晚點聊",
+    "就这样吧", "就這樣吧", "先这样", "先這樣", "没别的了", "沒別的了", "我说完了", "我說完了",
+    "结束对话", "結束對話", "结束聊天", "結束聊天", "我先走了", "我要走了", "我得走了", "我该走了", "我該走了"
+   ],
+   "around": [
+    "吧", "了", "啦", "啊", "哦", "喔", "呀", "那", "就", "先", "好", "好的", "ok", "谢谢", "謝謝", "谢", "謝", "多谢", "多謝", "感谢", "感謝", "你", "您", "的", "帮忙", "幫忙",
+    "非常", "真的", "今天", "辛苦", "晚安", "再见", "再見", "拜拜", "掰掰", "拜", "回头见", "回頭見", "下次见", "下次見", "明天见", "明天見"
+   ],
+   "thanks": ["谢谢", "謝謝", "谢谢你", "謝謝你", "多谢", "多謝", "感谢", "感謝"],
+   "ambiguous": ["我先走了", "我要走了", "我得走了", "我该走了", "我該走了", "拜拜"],
+   "questionWords": ["怎么", "怎麼", "什么", "什麼", "哪", "多久", "多远", "多遠", "几", "幾", "谁", "誰", "是不是", "要不要", "如何"]
+  },
+  "photo": {
+   "phrases": [
+    "拍张照", "拍張照", "拍一张照", "拍一張照", "拍个照", "拍個照", "拍一张", "拍一張", "照张相", "照張相", "照个相", "照個相",
+    "帮我拍照", "幫我拍照", "请拍照", "請拍照", "现在拍照", "現在拍照", "把这个拍下来", "把這個拍下來"
+   ]
+  },
+  "newTopic": {
+   "phrases": [
+    "新话题", "新話題", "换个话题", "換個話題", "聊点别的", "聊點別的", "新对话", "新對話", "新的对话", "新的對話", "开始新对话", "開始新對話", "开始新的对话", "開始新的對話",
+    "重新开始", "重新開始", "从头开始", "從頭開始", "从头来", "從頭來", "重来", "重來", "重新来", "重新來",
+    "清空对话", "清空對話", "清除对话", "清除對話", "重置对话", "重置對話", "忘掉刚才的对话", "忘掉剛才的對話", "忘掉刚才说的", "忘掉剛才說的"
+   ]
+  },
+  "narrationStopNarrating": {
+   "phrases": [
+    "停止解说", "停止解說", "停止描述", "停止讲解", "停止講解", "别解说了", "別解說了", "别描述了", "別描述了", "不要解说", "不要解說", "不要描述",
+    "不要再解说", "不要再解說", "不要再描述", "不用解说了", "不用解說了", "不用描述了"
+   ]
+  },
+  "narrationStop": {
+   "phrases": [
+    "停止观察", "停止觀察", "停止观看", "停止觀看", "别看了", "別看了", "不要看了", "不用看了", "别盯着了", "別盯著了",
+    "关闭解说", "關閉解說", "关掉解说", "關掉解說", "停止场景解说", "停止場景解說", "关闭场景描述", "關閉場景描述"
+   ]
+  },
+  "narrationStartNarrating": {
+   "phrases": [
+    "开始解说", "開始解說", "开始描述", "開始描述", "开始讲解", "開始講解", "描述你看到的", "把你看到的说出来", "把你看到的說出來",
+    "边走边描述", "邊走邊描述", "边走边讲", "邊走邊講", "一直描述", "持续描述", "持續描述", "实时解说", "即時解說", "解说场景", "解說場景"
+   ]
+  },
+  "narrationStart": {
+   "phrases": [
+    "开始观察", "開始觀察", "继续观察", "繼續觀察", "观察周围", "觀察周圍", "留意周围", "留意周圍", "注意周围", "注意周圍", "帮我盯着", "幫我盯著", "帮我看着", "幫我看著",
+    "继续看着", "繼續看著", "一直看着", "一直看著"
+   ]
+  },
+  "cameraQuestion": {
+   "phrases": [
+    "这是什么", "這是什麼", "那是什么", "那是什麼", "这个是什么", "這個是什麼", "那个是什么", "那個是什麼", "这些是什么", "這些是什麼", "那些是什么", "那些是什麼", "这是啥", "這是啥", "那是啥",
+    "看看这个", "看看這個", "看看那个", "看看那個", "看一下这个", "看一下這個", "看下这个", "看下這個", "看这个", "看這個", "看那个", "看那個", "瞧瞧这", "看看这里", "看看這裡",
+    "看到什么", "看到什麼", "看到了什么", "看到了什麼", "看见什么", "看見什麼", "看见了什么", "看見了什麼", "我在看什么", "我在看什麼", "你看得到", "你看得见", "你看得見", "你能看到", "你能看见", "你能看見",
+    "我面前", "我前面", "我眼前", "我周围", "我周圍", "我旁边", "我旁邊",
+    "读一下", "讀一下", "念一下", "唸一下", "读这个", "讀這個", "读给我听", "讀給我聽", "念给我听", "唸給我聽", "读菜单", "讀菜單", "读标签", "讀標籤", "读牌子", "讀招牌",
+    "上面写", "上面寫", "写了什么", "寫了什麼", "写着什么", "寫著什麼", "写的什么", "寫的什麼", "写的是什么", "寫的是什麼", "写的啥",
+    "识别这个", "識別這個", "识别一下", "識別一下", "辨識這個", "辨識一下", "认识这个", "認識這個", "这是哪种", "這是哪種", "这是哪一种", "這是哪一種",
+    "什么牌子", "什麼牌子", "什么型号", "什麼型號", "是什么花", "是什麼花", "是什么植物", "是什麼植物", "是什么鸟", "是什麼鳥", "是什么动物", "是什麼動物", "是什么虫", "是什麼蟲",
+    "这朵花", "這朵花", "这棵", "這棵", "这只鸟", "這隻鳥", "这幅画", "這幅畫", "谁画的", "誰畫的", "这是谁做的", "這是誰做的",
+    "我在哪", "这是哪里", "這是哪裡", "这里是哪", "這裡是哪", "这栋楼", "這棟樓", "这条街", "這條街", "这家店", "這家店", "往哪走", "往哪边", "往哪邊", "离这里多远", "離這裡多遠", "从这里怎么走", "從這裡怎麼走",
+    "是什么菜", "是什麼菜", "这道菜", "這道菜", "多少卡路里", "多少热量", "多少熱量", "幾大卡", "什么成分", "什麼成分",
+    "这个多少钱", "這個多少錢", "这多少钱", "這多少錢", "那个多少钱", "那個多少錢",
+    "扫描这", "掃描這", "扫描那", "掃描那", "扫一扫", "掃一掃", "扫码", "掃碼", "二维码", "二維碼", "qr code", "qrcode", "条形码", "条码", "條碼",
+    "翻译这", "翻譯這", "翻译那", "翻譯那", "翻译菜单", "翻譯菜單", "翻译牌子", "翻譯招牌", "哪国语言", "哪國語言", "什么颜色", "什麼顏色"
+   ]
+  },
+  "cameraPointing": {
+   "phrases": [
+    "这是不是", "這是不是", "那是不是", "这个是不是", "這個是不是", "那个是不是", "那個是不是", "这个东西", "這個東西", "那个东西", "那個東西", "这玩意", "這玩意",
+    "这边这个", "這邊這個", "那边那个", "那邊那個", "这里有个", "這裡有個", "那边有个", "那邊有個", "就在那边", "就在那邊", "我手上的", "我手里的", "我手裡的"
+   ]
+  },
+  "cameraShort": {
+   "phrases": [
+    "这个", "這個", "那个", "那個", "这是啥", "這是啥", "看看", "看一下", "看这里", "看這裡", "读一下", "讀一下", "识别", "識別", "辨識", "扫描", "掃描", "描述一下"
+   ]
+  }
+ },
+ "notes": [
+  {"group": "all", "phrase": "simplified / traditional", "note": "Both scripts are listed wherever they differ. A phrase written the same in both appears once."},
+  {"group": "all", "phrase": "zh-HK", "note": "The phrases are Mandarin. A Hong Kong recogniser normally hears Cantonese and writes it (影張相, 呢個係咩, 唔好講嘢), and almost nothing here matches that. Cantonese needs its own read, and probably its own row."},
+  {"group": "all", "phrase": "Taiwan forms", "note": "掰掰, 不要講了, 唸一下, 唸給我聽, 辨識, 招牌, 幾大卡, 條碼, 即時解說 are the usual Taiwan words. The mainland ones beside them are 拜拜, 别说了, 念一下, 识别, 牌子, 多少热量, 条形码, 实时解说."},
+  {"group": "stop", "phrase": "joinedEndings", "note": "Empty: the language is matched by character, so a glued ending already matches at the start of what was said."},
+  {"group": "stop", "phrase": "停", "note": "Left out alone, although it is the barest spoken stop. It opens 停车场在哪 (where is the car park) and 停电了 (the power is out), and in interrupt it would match 不停 and 停车 anywhere. It would be safe only as the whole utterance."},
+  {"group": "stop", "phrase": "取消", "note": "English 'cancel', left out: it opens ordinary requests such as 取消明天的闹钟 (cancel tomorrow's alarm). It would be safe only as the whole utterance."},
+  {"group": "stop", "phrase": "安静, 够了", "note": "Left out bare: 安静的餐厅 (a quiet restaurant) opens with the first, and 足够了 (it's enough) ends with the second."},
+  {"group": "goodbye", "phrase": "就这样", "note": "Left out without 吧: it ends ordinary statements such as 他就这样 (that's how he is)."},
+  {"group": "goodbye", "phrase": "拜拜", "note": "In Taiwan also 'to worship at a temple' (什麼時候去拜拜), so it is in ambiguous as well."},
+  {"group": "photo", "phrase": "拍照", "note": "Left out bare, although it is the shortest way people say it. It would take a picture on 这里可以拍照吗 (are photos allowed here) and 不要拍照 (don't take photos). It would be safe only as the whole utterance."},
+  {"group": "narrationStopNarrating", "phrase": "停止解说", "note": "The stop phrase 停止 opens this and the other 停止 forms, as English 'stop' opens 'stop narrating'. They are the most natural wording, so they are kept. Narration has to be checked before the general stop."},
+  {"group": "narrationStopNarrating", "phrase": "旁白", "note": "Left out of every narration group: 旁白 is the Chinese name of iOS VoiceOver, so 关闭旁白 means turning off the screen reader."},
+  {"group": "narrationStart", "phrase": "帮我留意", "note": "Left out bare: 帮我留意机票价格 (watch ticket prices for me)."},
+  {"group": "cameraQuestion", "phrase": "看看, 识别, 扫描", "note": "Three of the app's existing Chinese entries, placed in cameraShort. Inside a sentence they match 看看天气 (check the weather), 语音识别 (speech recognition) and 扫描件 (a scanned copy); the longer forms are here. The other three (这是什么, 读一下, 二维码) are in this group as they are."},
+  {"group": "cameraQuestion", "phrase": "什么花, 什么鸟, 什么虫", "note": "Left out without 是: they sit inside 为什么花这么多钱 (why spend so much) and 为什么鸟会飞 (why do birds fly)."},
+  {"group": "cameraQuestion", "phrase": "扫一下", "note": "Left out: it sits inside 打扫一下 (tidy up)."},
+  {"group": "cameraQuestion", "phrase": "帮我看看, 翻译一下, 给我看", "note": "Left out: more often about the weather, a sentence to translate or something on the screen than a thing in view."},
+  {"group": "cameraQuestion", "phrase": "qr code / qrcode", "note": "Taiwan speakers say it in English; recognisers write it with or without the space."},
+  {"group": "cameraPointing", "phrase": "这, 那, 这是, 那是, 这里, 那里", "note": "Left out: too common in ordinary sentences, and 那 is also 'then'."},
+  {"group": "cameraPointing", "phrase": "关于这个", "note": "Left out: usually 'on this subject', about the conversation."},
+  {"group": "cameraShort", "phrase": "all", "note": "The three-word limit has no meaning without spaces. A count of spaces makes any sentence one word, and 这个 would then match a great many. It needs a limit in characters (about four) or the whole utterance."},
+  {"group": "cameraShort", "phrase": "描述", "note": "Listed as 描述一下, because 描述 would open 描述你看到的, which starts narration."}
+ ],
+ "uncertain": [
+  {"group": "stop", "phrase": "算了", "why": "Opens 算了一下 (I worked it out) and ends 计算了."},
+  {"group": "stop", "phrase": "不用了", "why": "Can end a statement: 这个不用了 (this one isn't needed)."},
+  {"group": "stop", "phrase": "别说了", "why": "By character it sits inside 特别说了 (said specially). Rare."},
+  {"group": "stop", "phrase": "安静点, 安静一点", "why": "Open 安静一点的咖啡馆 (a quieter café)."},
+  {"group": "stop", "phrase": "停一下", "why": "Ends 在这里停一下 (stop here a moment), said to a driver."},
+  {"group": "interrupt", "phrase": "停下", "why": "Chosen as the first, bare word because 停 is unsafe. People say 停 more often, and 停下 also occurs in walking directions, which matters if the assistant hears itself."},
+  {"group": "goodbye", "phrase": "先这样", "why": "A natural sign-off, but it can also end 我们先这样 about a plan."},
+  {"group": "goodbye", "phrase": "我说完了", "why": "May mean 'I've finished my question', not the conversation."},
+  {"group": "photo", "phrase": "拍一张", "why": "Can sit in talk about photos: 每天拍一张 (take one every day)."},
+  {"group": "photo", "phrase": "帮我拍照", "why": "Also in 谁能帮我拍照 (who can take my photo)."},
+  {"group": "newTopic", "phrase": "重来, 重新来", "why": "May mean 'do that last thing again'."},
+  {"group": "narrationStop", "phrase": "别看了, 不要看了, 不用看了", "why": "Also said to a person; the first sits inside 特别看了."},
+  {"group": "narrationStartNarrating", "phrase": "解说场景", "why": "Close to the English 'narrate the scene'; may sound translated."},
+  {"group": "narrationStartNarrating", "phrase": "解说", "why": "The usual word for running commentary, though it suggests sport or a museum guide. Blind wearers may prefer 描述 or 播报."},
+  {"group": "narrationStart", "phrase": "帮我看着, 一直看着", "why": "Also ordinary: 帮我看着行李 (mind my bags)."},
+  {"group": "cameraQuestion", "phrase": "看看这个, 看这个", "why": "Also in 看看这个月的日程 (look at this month's schedule)."},
+  {"group": "cameraQuestion", "phrase": "读一下, 念一下", "why": "Also in 读一下我的短信 (read my messages). 读一下 is one of the app's existing entries."},
+  {"group": "cameraQuestion", "phrase": "什么颜色", "why": "Also in 你喜欢什么颜色 (what colour do you like), as in English."},
+  {"group": "cameraQuestion", "phrase": "这家店, 这道菜", "why": "May refer to one the assistant just named."},
+  {"group": "cameraPointing", "phrase": "这个东西, 这玩意", "why": "Sometimes about an idea and not an object."},
+  {"group": "cameraShort", "phrase": "那个", "why": "Also the commonest filler ('um')."}
+ ]
+}
