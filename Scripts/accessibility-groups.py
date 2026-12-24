@@ -28,13 +28,19 @@ GROUPS = {
                          "ProcedureStepScreenTests"],
     "day-debrief": ["GoalsActivityAccessibilityTests", "JobDebriefScreenshotTests",
                     "AdaptiveWorkspaceUITests", "PreparedCardUITests"],
-    # 21 minutes for the whole job on 17 December 2026, the shortest then. The tour file suite is
-    # estimated at 4 (4 launches, 2 audits), and its two trip tests take 12 on a Mac (22 December
-    # 2026), which puts the group near the limit: move the suite if the next complete run says so.
+    # 21 minutes for the whole job on 17 December 2026, the shortest then.
     "conversation-setup": ["OnboardingAccessibilityTests", "ManagedOnboardingUITests",
                            "SessionSurfaceAccessibilityTests", "ConversationPageTests",
                            "PrivateConversationUITests", "LiveHintsAccessibilityTests",
-                           "RealtimeModelSetupUITests", "TourFileUITests"],
+                           "RealtimeModelSetupUITests"],
+    # The tour file suites, each alone. They were one suite in "conversation-setup" until 25
+    # December 2026 and never finished there: on 22, 23 and 24 December 2026 the rest of the group
+    # took 18 to 19 minutes, the suite's first four tests 16 more (the booking test 587 seconds of
+    # its 600 on the 22nd), and the job hit its limit in the fifth. On a Mac on the 25th the five
+    # tests at the default size took 6 to 7 minutes and the four at the largest 12 to 13, and CI
+    # has taken about twice a Mac's time.
+    "tours": ["TourFileUITests"],
+    "tours-large-text": ["TourFileLargeTextUITests"],
     # 18-19 minutes for the whole job on 2 and 13 December 2026. The glasses family suite is
     # estimated at 5 (3 launches, 8 audits).
     "vaults": ["VaultSetupUITests", "VaultLinkScreenshotTests", "VaultAuthoringUITests",
