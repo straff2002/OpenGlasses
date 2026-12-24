@@ -1,6 +1,6 @@
 # Plan OV — Spoken Commands in Your Language (Dutch first, then each language as it is read)
 
-**Status:** 📝 Drafted 2026-12-24. Nothing built. Four decisions owed.
+**Status:** 📝 Drafted 2026-12-24. Nothing built. Decisions taken 2026-12-24, all as recommended.
 **Track:** Voice, every build.
 **Comes from:** a Dutch-speaking blind tester's report, 2026-12-24, and a check of what a Dutch wearer
 can actually say. The screens are in Dutch. Most of what the app listens for is English.
@@ -141,17 +141,17 @@ Phone and recogniser in Dutch. Say the Dutch for stop while it is speaking, take
 stop narration, say goodbye in a live conversation. Then the same in English. Read the Dutch help for
 one feature and say the phrase it quotes.
 
-## Decisions owed
+## Decisions taken (owner, 2026-12-24, as recommended)
 
-1. **Tier 1 ships before its native read, with English beside it.** Recommended, as Plan ON did, for
-   Dutch and then each complete language. Tier 3 waits for the read, as Plan LU decided. This settles
-   the two earlier decisions by what a wrong match costs.
-2. **Who reads Dutch.** The testers who reported this are Dutch speakers and VoiceOver users, which is
-   the reader this needs. Recommended: ask them, with the review sheet.
-3. **The lens commands (about 360 phrases).** Recommended: last in tier 2, and only for languages with
-   wearers on display glasses. They are half of all the phrases and serve the fewest people.
-4. **Field Assist phrases.** Recommended: out of this plan until a partner works in another language.
-   Procedure answers are tier 3 by nature.
+1. **Tier 1 ships in a language before its native read, with English accepted beside it**, as Plan ON
+   did. Tier 3 waits for the read, as Plan LU decided. What a wrong match costs settles which rule
+   applies.
+2. **Dutch is read by the testers who reported this**, who are Dutch speakers and VoiceOver users. The
+   owner asks them, with the review sheet.
+3. **The lens commands come last in tier 2**, and only for languages with wearers on display glasses.
+   They are half of all the phrases and serve the fewest people.
+4. **Field Assist phrases stay out of this plan** until a partner works in another language. Procedure
+   answers are tier 3 by nature.
 
 ## Not in this plan
 

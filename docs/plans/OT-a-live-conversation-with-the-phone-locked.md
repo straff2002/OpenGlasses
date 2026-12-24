@@ -1,6 +1,6 @@
 # Plan OT — A Live Conversation with the Phone Locked (and saying so when the pictures stop)
 
-**Status:** 📝 Drafted 2026-12-24. Nothing built. The device pass in P1 decides P2. Three decisions owed.
+**Status:** 📝 Drafted 2026-12-24. Nothing built. The device pass in P1 decides P2. Decisions taken 2026-12-24, all as recommended.
 **Track:** Glasses, live conversations (Gemini Live, OpenAI Realtime and the other realtime engines).
 **Comes from:** a blind tester's question, 2026-12-24: does the camera keep working with the phone
 locked? The honest answer today is "it is built to, and nobody has measured it".
@@ -125,14 +125,15 @@ Start a live conversation with the camera, lock the phone, ask what it sees afte
 minutes. Then switch Blur Bystander Faces on and repeat: the app says the pictures are paused, and the
 assistant says it cannot see instead of describing a blank image.
 
-## Decisions owed
+## Decisions taken (owner, 2026-12-24, as recommended)
 
-1. **Blur on, phone locked: pause the pictures and say so.** Recommended. The alternative is to keep
-   today's opaque frames, which costs a frame a second and has the assistant describing nothing.
-2. **A spoken line for every wearer, not only with Blind Assistant selected.** Recommended. A locked
-   phone has no screen to show the notice on, whoever is wearing the glasses.
-3. **"Keep the screen on" as a fallback.** Only if P1 shows frames stopping. It costs battery and
-   leaves an unlocked phone in a pocket, so it stays a choice, off by default.
+1. **Blur on, phone locked: the pictures pause and the app says so.** A live model is never sent an
+   opaque frame in place of a picture. Nothing unfiltered is sent either.
+2. **The spoken line is for every wearer**, not only with Blind Assistant selected. A locked phone has
+   no screen to show the notice on.
+3. **"Keep the screen on during a live conversation with the camera" is built only if P1 shows frames
+   stopping.** It costs battery and leaves an unlocked phone in a pocket, so it is the wearer's choice
+   and off by default.
 
 ## Not in this plan
 

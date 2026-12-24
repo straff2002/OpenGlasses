@@ -1,6 +1,6 @@
 # Plan OS — Setting Up by Ear (first-time setup a VoiceOver user finishes unaided)
 
-**Status:** 📝 Drafted 2026-12-24. Nothing built. Four decisions owed (see *Decisions owed*).
+**Status:** 📝 Drafted 2026-12-24. Nothing built. Decisions taken 2026-12-24, all as recommended.
 **Track:** Accessibility. Every build; the glasses steps are absent from the phone-only build as today.
 **Comes from:** a blind tester's report, 2026-12-24. They completed setup with VoiceOver, but only with
 outside help to understand what each screen wanted, and afterwards could not tell what was active or
@@ -129,16 +129,16 @@ With VoiceOver on, from a fresh install: a wrong key is refused aloud; a slow Lo
 reported correctly; Meta AI not installed is named; coming back from Settings shows the new status;
 the Blind Assistant row is first on the Ready page; the landing line is heard after the sheet closes.
 
-## Decisions owed
+## Decisions taken (owner, 2026-12-24, as recommended)
 
-1. **Blind Assistant row for everyone, or only with VoiceOver running.** Recommended: everyone, first
-   when VoiceOver is running. A low-vision wearer without VoiceOver should find it too.
-2. **A key that could not be checked.** Recommended: save it and say it was not checked. Refusing it
-   would block setup on a bad connection.
-3. **"Skip setup" wording.** Recommended: keep the label, add the hint. Renaming it changes a screen
-   every sighted tester already knows.
-4. **Who runs the participant session, and when.** The tester who reported this has offered feedback
-   before; a second participant who has never seen the app would say more about first contact.
+1. **The Blind Assistant row is shown to everyone**, and comes first when VoiceOver is running. A
+   low-vision wearer without VoiceOver should find it too.
+2. **A key that could not be checked is saved**, and setup says it was not checked. Refusing it would
+   block setup on a bad connection. A key the provider refuses is never saved as accepted.
+3. **"Skip setup" keeps its label and gets a hint** saying what it skips. Renaming it would change a
+   screen every sighted tester already knows.
+4. **The participant run has two people**: the tester who reported this, and a second participant who
+   has never used the app, for first contact. The owner arranges both; no date is set.
 
 ## Not in this plan
 

@@ -1,6 +1,6 @@
 # Plan OU — Hands Off the Phone (start, stop, the camera and the live mode, by voice or from the glasses)
 
-**Status:** 📝 Drafted 2026-12-24. Nothing built. Five decisions owed.
+**Status:** 📝 Drafted 2026-12-24. Nothing built. Decisions taken 2026-12-24, all as recommended.
 **Track:** Live conversations, every build. The glasses inputs follow the builds that already have them.
 **Comes from:** a blind tester's report, 2026-12-24: can a live conversation and its camera be started
 and stopped by voice or from the glasses?
@@ -141,18 +141,17 @@ Phone locked in a pocket, glasses on. Start by the wake phrase, ask it to turn t
 light goes out), ask whether the camera is on, turn it on, change to Reading Assistant, say goodbye,
 start again by the wake phrase, go back to ordinary voice. Each step is heard.
 
-## Decisions owed
+## Decisions taken (owner, 2026-12-24, as recommended)
 
-1. **The wake listener runs in a live mode when no conversation is running.** Recommended. It costs
-   what it costs in ordinary mode, and without it a wearer who says goodbye is stranded.
-2. **Camera off keeps the conversation going.** Recommended. The alternative, ending the conversation,
-   is what exists and is what the tester asked to get away from.
-3. **Sounds for every wearer on a start or end that did not come from the screen.** Recommended. Today
-   they need Blind Assistant or VoiceOver.
-4. **"Camera off" also matched from the transcript.** Recommended, as the one command besides goodbye
-   that should not depend on the model.
-5. **A tool in ordinary mode as well as fixed phrases.** Recommended: phrases for speed and for when
-   the network is poor, the tool for natural wording.
+1. **The wake listener runs in a live mode when no conversation is running.** It costs what it costs in
+   ordinary mode, and without it a wearer who says goodbye is stranded.
+2. **Camera off keeps the conversation going.** Ending the conversation is what exists today.
+3. **Every wearer hears a sound for a start or an end that did not come from the screen**, whatever
+   live mode is selected.
+4. **"Camera off" is also matched from the transcript**, as the one command besides goodbye that does
+   not depend on the model choosing a tool.
+5. **Ordinary mode gets both fixed phrases and a tool**: phrases for speed and a poor network, the
+   tool for natural wording.
 
 ## Not in this plan
 
