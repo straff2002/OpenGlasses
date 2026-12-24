@@ -657,7 +657,7 @@ final class AgentRelayCoordinator: ObservableObject {
                 times.append(item.message.createdAt.addingTimeInterval(AgentRelayLimits.messageLifetime))
             case .waitingForPause:
                 times.append(item.receivedAt.addingTimeInterval(AgentRelayLimits.requestLifetime))
-                if let voiceRetryAt { times.append(voiceRetryAt) }
+                if let voiceRetryAt, voiceRetryAt > now { times.append(voiceRetryAt) }
             case .waitingForQuietHoursToEnd:
                 times.append(item.receivedAt.addingTimeInterval(AgentRelayLimits.requestLifetime))
                 times.append(now.addingTimeInterval(Self.quietHoursRecheck))
@@ -776,9 +776,10 @@ final class AgentRelayCoordinator: ObservableObject {
     }
 
     private func publish() {
-        availability = AgentRelayAvailability.decide(
+        let decided = AgentRelayAvailability.decide(
             agentModeOn: environment.agentModeOn, medicalMode: environment.medicalMode,
             host: environment.relayHost, testRelayOn: environment.testRelayOn)
+        if availability != decided { availability = decided }
         store.load()
         let block = block(countsTowardsCap: true)
         if makeBlock != block { makeBlock = block }
