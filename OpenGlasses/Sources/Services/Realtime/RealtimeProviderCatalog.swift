@@ -6,6 +6,9 @@ enum RealtimeProtocolProfile: String, Codable, CaseIterable, Identifiable {
     /// compatible servers that still speak it.
     case openAIRealtimeV1 = "openai.realtime.v1"
     case openAIBetaV1 = "openai.beta.v1"
+    /// GPT-Live: created over HTTPS, then WebRTC (Plan OQ). `RealtimeAdapterRegistry` has no
+    /// adapter for it, because it is not a JSON socket.
+    case openAILiveV1 = "openai.live.v1"
     case geminiLiveV1 = "gemini.live.v1"
     case qwenOmniV1 = "qwen.omni.v1"
     case qwenAudioV1 = "qwen.audio.v1"
@@ -15,6 +18,7 @@ enum RealtimeProtocolProfile: String, Codable, CaseIterable, Identifiable {
         switch self {
         case .openAIRealtimeV1: return String(localized: "OpenAI Realtime")
         case .openAIBetaV1: return String(localized: "OpenAI Realtime beta (older compatible servers)")
+        case .openAILiveV1: return String(localized: "OpenAI GPT-Live")
         case .geminiLiveV1: return String(localized: "Gemini Live")
         case .qwenOmniV1: return String(localized: "Qwen Omni")
         case .qwenAudioV1: return String(localized: "Qwen Audio")
@@ -24,6 +28,8 @@ enum RealtimeProtocolProfile: String, Codable, CaseIterable, Identifiable {
     var capabilities: RealtimeCapabilities {
         switch self {
         case .openAIRealtimeV1, .openAIBetaV1: return .init(vision: true, contextUpdate: true, textTurn: true, suppliedSpeech: false, truncation: true, resumption: false)
+        // Vision is the newest model's; `RealtimeModelConfig.capabilities` reads the model id.
+        case .openAILiveV1: return .init(vision: true, contextUpdate: true, textTurn: true, suppliedSpeech: false, truncation: false, resumption: false)
         case .geminiLiveV1: return .init(vision: true, contextUpdate: true, textTurn: true, suppliedSpeech: false, truncation: false, resumption: true)
         case .qwenOmniV1: return .init(vision: true, contextUpdate: true, textTurn: false, suppliedSpeech: false, truncation: false, resumption: false)
         case .qwenAudioV1: return .init(vision: false, contextUpdate: true, textTurn: true, suppliedSpeech: false, truncation: false, resumption: false)
@@ -39,13 +45,13 @@ enum RealtimeProtocolProfile: String, Codable, CaseIterable, Identifiable {
         case .doubaoDuplexV3:
             return .init(audioPacketBytes: 640, audioPacketInterval: 0.02,
                          closeGracePeriod: 0.5, usesVoiceSetting: true)
-        case .qwenAudioV1: return .init(usesVoiceSetting: true)
+        case .qwenAudioV1, .openAILiveV1: return .init(usesVoiceSetting: true)
         case .openAIRealtimeV1, .openAIBetaV1, .geminiLiveV1: return .init()
         }
     }
     var inputSampleRate: Double {
         switch self {
-        case .openAIRealtimeV1, .openAIBetaV1: return 24000
+        case .openAIRealtimeV1, .openAIBetaV1, .openAILiveV1: return 24000
         case .geminiLiveV1, .qwenOmniV1, .qwenAudioV1, .doubaoDuplexV3: return 16000
         }
     }
@@ -173,9 +179,10 @@ enum RealtimeProviderCatalog {
     ]
     static func template(_ id: String) -> RealtimeProviderTemplate? { templates.first { $0.id == id } }
     static func profiles(for providerID: String) -> [RealtimeProtocolProfile] {
-        if providerID == "compatible" { return RealtimeProtocolProfile.allCases }
+        // GPT-Live is OpenAI's own service, never a compatible server's.
+        if providerID == "compatible" { return RealtimeProtocolProfile.allCases.filter { $0 != .openAILiveV1 } }
         // OpenAI itself no longer serves the beta.
-        if providerID == "openai" { return [.openAIRealtimeV1] }
+        if providerID == "openai" { return GPTLiveConnection.isOffered ? [.openAIRealtimeV1, .openAILiveV1] : [.openAIRealtimeV1] }
         if providerID == "qwen-audio" { return [.qwenAudioV1] }
         if providerID == "qwen" { return [.qwenOmniV1] }
         return RealtimeProtocolProfile.allCases.filter { $0.rawValue.hasPrefix(providerID + ".") }
@@ -212,7 +219,14 @@ struct RealtimeModelConfig: Codable, Equatable, Identifiable {
     var model: String
     var voice: String
     var profile: RealtimeProtocolProfile? { .init(rawValue: profileID) }
-    var capabilities: RealtimeCapabilities? { profile?.capabilities }
+    var capabilities: RealtimeCapabilities? {
+        guard let profile else { return nil }
+        let shared = profile.capabilities
+        guard profile == .openAILiveV1 else { return shared }
+        return .init(vision: GPTLiveModel.takesVideo(model), contextUpdate: shared.contextUpdate,
+                     textTurn: shared.textTurn, suppliedSpeech: shared.suppliedSpeech,
+                     truncation: shared.truncation, resumption: shared.resumption)
+    }
     enum ConfigurationError: LocalizedError {
         case unknownProtocol, workspaceRequired, voiceRequired, unsupportedModel
         var errorDescription: String? {
@@ -225,11 +239,16 @@ struct RealtimeModelConfig: Codable, Equatable, Identifiable {
         }
     }
     var route: NetworkRoute {
-        profile == .geminiLiveV1 && providerID == "gemini" ? .geminiLiveSession
+        if profile == .openAILiveV1 { return .openAILiveSession }
+        return profile == .geminiLiveV1 && providerID == "gemini" ? .geminiLiveSession
             : (providerID == "openai" ? .openAIRealtimeSession : .openAICompatibleRealtimeSession)
     }
     func request(build: EndpointPolicy.BuildFlavor = .current) throws -> URLRequest {
         guard let profile else { throw ConfigurationError.unknownProtocol }
+        // Created with an HTTPS POST, so none of the socket's address rules apply.
+        if profile == .openAILiveV1 {
+            return try GPTLiveSessionRequest.validatedRequest(endpoint: endpoint, apiKey: apiKey, model: model, build: build)
+        }
         guard !endpoint.contains("{workspace}") else { throw ConfigurationError.workspaceRequired }
         if profile == .doubaoDuplexV3 {
             guard model == "1.2.6.1" else { throw ConfigurationError.unsupportedModel }
