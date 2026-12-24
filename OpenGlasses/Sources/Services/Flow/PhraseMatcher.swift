@@ -26,13 +26,22 @@ enum PhraseMatcher {
             .map(String.init)
     }
 
+    /// What phrases are compared by: words, or characters in a script written without spaces, where
+    /// a recogniser's words are not the speaker's. A phrase there can also match inside a longer
+    /// word, so such a language's phrases have to be ones that don't.
+    static func units(_ text: String, unspaced: Bool) -> [String] {
+        let tokens = tokenize(text)
+        return unspaced ? tokens.joined().map(String.init) : tokens
+    }
+
     /// Where `phrase` occurs in `tokens` as a whole-token subsequence — every occurrence, in order.
+    /// With `unspaced`, `tokens` are the characters `units(_:unspaced:)` gives.
     ///
     /// Returns token index ranges so callers can reason about *position*, which is what the
     /// demotion rules in `VoiceCommandParser` need (is the match inside a question frame? does it
     /// end the utterance?).
-    static func ranges(of phrase: String, in tokens: [String]) -> [Range<Int>] {
-        let needle = tokenize(phrase)
+    static func ranges(of phrase: String, in tokens: [String], unspaced: Bool = false) -> [Range<Int>] {
+        let needle = units(phrase, unspaced: unspaced)
         guard !needle.isEmpty, tokens.count >= needle.count else { return [] }
         var found: [Range<Int>] = []
         for start in 0...(tokens.count - needle.count) {
@@ -46,6 +55,19 @@ enum PhraseMatcher {
     /// Whether `phrase` occurs as a whole-token subsequence.
     static func contains(_ phrase: String, in tokens: [String]) -> Bool {
         !ranges(of: phrase, in: tokens).isEmpty
+    }
+
+    /// Whether `tokens` are `words` and nothing else, in any order and number. Nothing at all counts.
+    static func consists(_ tokens: [String], of words: [String], unspaced: Bool = false) -> Bool {
+        let needles = words.map { units($0, unspaced: unspaced) }.filter { !$0.isEmpty }
+        // Every length that can be taken off the front, so a word that starts another loses nothing.
+        var reached: Set<Int> = [0]
+        for index in tokens.indices where reached.contains(index) {
+            for needle in needles where tokens[index...].starts(with: needle) {
+                reached.insert(index + needle.count)
+            }
+        }
+        return reached.contains(tokens.count)
     }
 
     // MARK: - Stop-phrase recall
@@ -83,16 +105,19 @@ enum PhraseMatcher {
 
     /// Whether any of `phrases` is present as a stop command.
     ///
-    /// Whole-token matching, plus the join allowance above for single-word phrases.
+    /// Whole-token matching, plus the join allowance for single-word phrases: `joinSuffixes` are the
+    /// words the phrases' own language runs onto them. With `unspaced` everything is joined already.
     static func containsStopPhrase(
         _ text: String,
         phrases: [String],
-        position: StopPosition = .anywhere
+        position: StopPosition = .anywhere,
+        joinSuffixes: Set<String> = PhraseMatcher.stopJoinSuffixes,
+        unspaced: Bool = false
     ) -> Bool {
-        let tokens = tokenize(text)
+        let tokens = units(text, unspaced: unspaced)
         guard !tokens.isEmpty else { return false }
         for phrase in phrases {
-            for range in ranges(of: phrase, in: tokens) {
+            for range in ranges(of: phrase, in: tokens, unspaced: unspaced) {
                 switch position {
                 case .anywhere:
                     return true
@@ -104,10 +129,10 @@ enum PhraseMatcher {
             // edge by construction for a one-word utterance, and the recall this protects ("stopit")
             // matters in both modes.
             let needle = tokenize(phrase)
-            guard needle.count == 1, let word = needle.first else { continue }
+            guard !unspaced, needle.count == 1, let word = needle.first else { continue }
             for (index, token) in tokens.enumerated() where token.hasPrefix(word) && token != word {
                 let suffix = String(token.dropFirst(word.count))
-                guard stopJoinSuffixes.contains(suffix) else { continue }
+                guard joinSuffixes.contains(suffix) else { continue }
                 switch position {
                 case .anywhere: return true
                 case .utteranceEdge:
