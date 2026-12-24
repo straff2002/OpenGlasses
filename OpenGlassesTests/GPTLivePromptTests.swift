@@ -36,11 +36,54 @@ final class LiveWatchPolicyTests: XCTestCase {
         }
     }
 
-    /// The policy's ids are the presets' own, and the four new ones are not presets yet.
     func testTheIDsMatchTheBuiltInPresets() {
         let builtIn = Set(LiveAIMode.builtIn.map(\.id))
         XCTAssertTrue(Set(existing).isSubset(of: builtIn))
-        XCTAssertTrue(LiveWatchPolicy.watchPresets.isDisjoint(with: builtIn))
+        XCTAssertTrue(LiveWatchPolicy.watchPresets.isSubset(of: builtIn))
+        for preset in LiveAIMode.builtIn {
+            XCTAssertEqual(ShippedNames.livePresets[preset.id]?.key, preset.name, preset.id)
+        }
+    }
+
+    private func model(_ id: String, profile: RealtimeProtocolProfile = .openAILiveV1) -> RealtimeModelConfig {
+        RealtimeModelConfig(id: "m", name: "OpenAI", providerID: "openai", profileID: profile.rawValue,
+                            endpoint: "", apiKey: "k", model: id, voice: "")
+    }
+
+    func testTheWatchPresetsAreListedOnlyForALiveModelThatTakesVideo() {
+        XCTAssertTrue(LiveWatchPolicy.takesVideo(model("gpt-live-1.2"), isOffered: true))
+        XCTAssertFalse(LiveWatchPolicy.takesVideo(model("gpt-live-1.2"), isOffered: false))
+        XCTAssertFalse(LiveWatchPolicy.takesVideo(model("gpt-live-1.1"), isOffered: true))
+        XCTAssertFalse(LiveWatchPolicy.takesVideo(model("gpt-realtime-2.1", profile: .openAIRealtimeV1), isOffered: true))
+        XCTAssertFalse(LiveWatchPolicy.takesVideo(nil, isOffered: true))
+        XCTAssertEqual(LiveWatchPolicy.offered(modelTakesVideo: true).count, LiveAIMode.builtIn.count)
+        let without = Set(LiveWatchPolicy.offered(modelTakesVideo: false).map(\.id))
+        XCTAssertTrue(without.isDisjoint(with: LiveWatchPolicy.watchPresets))
+        XCTAssertEqual(without.count, LiveAIMode.builtIn.count - 4)
+    }
+
+    func testAPresetTheModelCannotRunFallsBackToStandard() {
+        XCTAssertEqual(LiveWatchPolicy.preset(id: "silent", modelTakesVideo: true).id, "silent")
+        XCTAssertEqual(LiveWatchPolicy.preset(id: "silent", modelTakesVideo: false).id, "standard")
+        XCTAssertEqual(LiveWatchPolicy.preset(id: "reading", modelTakesVideo: false).id, "reading")
+        XCTAssertEqual(LiveWatchPolicy.preset(id: "gone", modelTakesVideo: true).id, "standard")
+    }
+
+    func testAQuietWatchSessionGetsAnHour() {
+        let ten = LiveIdlePolicy(idleLimit: 600)
+        func policy(_ id: String, live: Bool = true, _ configured: LiveIdlePolicy?) -> LiveIdlePolicy? {
+            LiveWatchPolicy.idlePolicy(presetID: id, onLiveEngine: live, configured: configured)
+        }
+        for id in LiveWatchPolicy.watchPresets {
+            XCTAssertEqual(policy(id, ten)?.idleLimit, 3600, id)
+            XCTAssertEqual(policy(id, ten)?.warningLead, 60, id)
+            XCTAssertEqual(policy(id, live: false, ten)?.idleLimit, 600, id)
+            XCTAssertNil(policy(id, nil), "the wearer's Off stays off")
+        }
+        XCTAssertEqual(policy("accessibility", ten)?.idleLimit, 600)
+        XCTAssertEqual(policy("silent", ten)?.spokenWarning,
+                       "I'll end this session in one minute unless you say something.")
+        XCTAssertEqual(ten.spokenWarning, LiveIdlePolicy.warningLine)
     }
 }
 
@@ -109,6 +152,53 @@ final class GPTLivePromptComposerTests: XCTestCase {
         XCTAssertTrue(result.isOverBudget)
         XCTAssertEqual(result.droppedCapabilities, 1)
         XCTAssertFalse(result.text.contains("Delegation policy:"))
+    }
+
+    // MARK: - From the manager's own instruction
+
+    private let policy = "\n\nPOLICY one.\n\nPOLICY two."
+
+    private func start(_ instruction: String, capabilities: [Composer.Capability] = [],
+                       camera: Composer.Camera = .on, maxTokens: Int = Composer.maxInstructionTokens) -> Composer.Start {
+        Composer.start(instruction: instruction, modeID: "silent", capabilities: capabilities, camera: camera,
+                       closingPolicy: policy, maxTokens: maxTokens)
+    }
+
+    func testAnInstructionThatFitsIsKeptWithItsPolicyLast() {
+        let result = start("BASE.\n\nMORE." + policy)
+        XCTAssertTrue(result.text.hasPrefix("BASE.\n\nMORE.\n\n" + Composer.backchannelPolicy))
+        XCTAssertTrue(result.text.contains(LiveWatchPolicy.watchBlock("silent")))
+        XCTAssertTrue(result.text.hasSuffix(Composer.liveVideoLine + policy))
+        XCTAssertEqual(result.overflow, [])
+    }
+
+    func testTheCameraLineFollowsTheView() {
+        XCTAssertTrue(start("B", camera: .off).text.contains(Composer.cameraOffNowLine))
+        XCTAssertTrue(start("B", camera: .none).text.contains(Composer.cameraOffLine))
+        XCTAssertFalse(start("B", camera: .none).text.contains(Composer.liveVideoLine))
+    }
+
+    func testALongVaultOverflowsInOrderAndNeverPushesThePolicyOut() {
+        let vault = (0..<60).map { "Section \($0). " + String(repeating: "word ", count: 60) }
+        let result = start((["BASE."] + vault).joined(separator: "\n\n") + policy, maxTokens: 3000)
+        XCTAssertLessThanOrEqual(GPTLiveTokens.estimate(result.text), 3000)
+        XCTAssertTrue(result.text.hasPrefix("BASE."))
+        XCTAssertTrue(result.text.hasSuffix(policy))
+        XCTAssertFalse(result.overflow.isEmpty)
+        let kept = GPTLiveInstructionBudget.paragraphs(result.text).filter { $0.hasPrefix("Section") }
+        XCTAssertEqual(kept + result.overflow, vault.map { $0.trimmingCharacters(in: .whitespaces) })
+    }
+
+    func testOnlyNewParagraphsAreAdded() {
+        XCTAssertEqual(GPTLiveInstructionBudget.added(in: "A\n\nC\n\nB", since: "A\n\nB"), ["C"])
+        XCTAssertEqual(GPTLiveInstructionBudget.added(in: "A", since: "A\n\nB"), [])
+    }
+
+    func testACapabilityIsTheToolsFirstSentence() {
+        let tools: [[String: Any]] = [["name": "weather", "description": "Tells the weather. Needs a place."],
+                                      ["name": "timer"], ["description": "nameless"]]
+        XCTAssertEqual(Composer.capabilities(from: tools), [Composer.Capability(name: "weather", detail: "Tells the weather."),
+                                                            Composer.Capability(name: "timer", detail: "")])
     }
 
     func testTheBackendIsToldItWorksForAVoice() {

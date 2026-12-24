@@ -5,7 +5,7 @@ import Foundation
 /// The blocks are instructions to the model, so they are not localized. None of them identifies a
 /// person: Meta's Acceptable Use Policy forbids it, and two of them say so to the model.
 enum LiveWatchPolicy {
-    // The new presets exist only as ids here until Plan OQ P3 adds them to `LiveAIMode`.
+    // The first four are offered only on GPT-Live, by `offered(modelTakesVideo:)`.
     static let observation = "observation"
     static let audioDescription = "audioDescription"
     static let findSomething = "findSomething"
@@ -26,6 +26,29 @@ enum LiveWatchPolicy {
     /// The watch presets are offered only with a model that takes video.
     static func offered(presetID: String, modelTakesVideo: Bool) -> Bool {
         modelTakesVideo || !watchPresets.contains(presetID)
+    }
+
+    /// The presets to list for the chosen live model. Every list of live presets asks this.
+    static func offered(modelTakesVideo: Bool, from presets: [LiveAIMode] = LiveAIMode.builtIn) -> [LiveAIMode] {
+        presets.filter { offered(presetID: $0.id, modelTakesVideo: modelTakesVideo) }
+    }
+
+    /// Whether the presets that watch can run: a GPT-Live model that takes video, switched on.
+    static func takesVideo(_ model: RealtimeModelConfig?, isOffered: Bool = GPTLiveConnection.isOffered) -> Bool {
+        guard isOffered, let model, model.profile == .openAILiveV1 else { return false }
+        return GPTLiveModel.takesVideo(model.model)
+    }
+
+    /// The chosen preset, or Standard when the chosen live model can't run it.
+    static func preset(id: String, modelTakesVideo: Bool) -> LiveAIMode {
+        offered(modelTakesVideo: modelTakesVideo).first { $0.id == id } ?? LiveAIMode.builtIn[0]
+    }
+
+    /// Quiet is what the watch presets are for, so on GPT-Live they get an hour, with the warning a
+    /// minute before. A wearer who turned the limit off, or set a longer one, keeps that.
+    static func idlePolicy(presetID: String, onLiveEngine: Bool, configured: LiveIdlePolicy?) -> LiveIdlePolicy? {
+        guard onLiveEngine, watchPresets.contains(presetID), let configured else { return configured }
+        return LiveIdlePolicy(idleLimit: max(3600, configured.idleLimit), warningLead: 60)
     }
 
     static func watchBlock(_ presetID: String) -> String {
