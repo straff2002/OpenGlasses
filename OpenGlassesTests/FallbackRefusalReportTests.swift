@@ -113,15 +113,16 @@ final class FallbackRefusalReportTests: XCTestCase {
     }
 
     func testUnusableFallbacksAreDroppedButTheLeadStays() {
-        let chain = ["gemini", "apple", "ollama", "claude"].map(candidate)
+        let chain = ["gemini", "apple", "ollama", "local", "claude"].map(candidate)
         let reasons: [String: ModelFallbackChain.Unusable] = [
             "gemini": .sharingNotAllowed, "apple": .unavailableOnDevice, "ollama": .sharingNotAllowed,
+            "local": .notDownloaded,
         ]
         let result = ModelFallbackChain.droppingUnusableFallbacks(chain, lead: "gemini") { reasons[$0.id] }
         XCTAssertEqual(result.kept.map(\.id), ["gemini", "claude"],
                        "the lead says its own reason; the rest are not announced and then refused")
-        XCTAssertEqual(result.skipped.map(\.0.id), ["apple", "ollama"])
-        XCTAssertEqual(result.skipped.map(\.1), [.unavailableOnDevice, .sharingNotAllowed])
+        XCTAssertEqual(result.skipped.map(\.0.id), ["apple", "ollama", "local"])
+        XCTAssertEqual(result.skipped.map(\.1), [.unavailableOnDevice, .sharingNotAllowed, .notDownloaded])
     }
 
     func testAChainWithNothingUnusableIsUnchanged() {

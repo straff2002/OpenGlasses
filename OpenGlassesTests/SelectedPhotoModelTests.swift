@@ -180,6 +180,29 @@ final class SelectedPhotoModelTests: XCTestCase {
         XCTAssertEqual(Config.activeModelId, "selected")
     }
 
+    /// A saved local model that was never downloaded cannot answer. It was hopped to, announced, and
+    /// its own failure was said in place of the refusal that ended the turn (support report,
+    /// build 858).
+    func testALocalModelThatIsNotOnThePhoneIsNotHoppedTo() async {
+        select()
+        Config.setSavedModels(Config.savedModels.filter { $0.id != "claude" }.map { model in
+            var model = model
+            if model.id == "local" { model.model = "test/never-downloaded" }
+            return model
+        })
+        RecordingQueueProtocol.queue = [(403, #"{"error":{"message":"Forbidden"}}"#)]
+        var switches = 0
+        do {
+            _ = try await service().sendMessageCascading("What's the weather?",
+                onModelSwitch: { _, _, _, _ in switches += 1 })
+            XCTFail("the only model that could answer refused")
+        } catch let LLMError.apiError(_, status, _, _) {
+            XCTAssertEqual(status, 403, "the refusal itself is what is reported")
+        } catch { XCTFail("Unexpected error: \(error)") }
+        XCTAssertEqual(switches, 0, "a model that cannot answer is not announced")
+        XCTAssertEqual(RecordingQueueProtocol.requests.count, 1)
+    }
+
     /// Plan KL P0: a photo turn that runs out of models on a missing key names the service whose
     /// key it was, not "working credentials for them".
     func testAPhotoTurnThatRunsOutOnAMissingKeyNamesTheService() async {
