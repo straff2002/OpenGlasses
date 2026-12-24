@@ -101,13 +101,15 @@ struct VoiceCommandParser {
 
         // `.stop` is matched by the shared stop predicate and never demoted. Tightening it trades a
         // false positive for a false negative, and there the false negative means the user cannot
-        // interrupt the assistant mid-sentence — the more dangerous direction.
+        // interrupt the assistant mid-sentence — the more dangerous direction. The exception is an
+        // opening a language lists for `stop` itself, and English lists none.
         if command == .stop {
-            let isStop = table.heard(.stop, language: language).contains {
-                PhraseMatcher.containsStopPhrase(text, phrases: $0.set.phrases, position: .utteranceEdge,
-                                                 joinSuffixes: $0.set.joinedEndings, unspaced: $0.isUnspaced)
+            let heard = table.heard(.stop, language: language)
+            if heard.contains(where: { isStop(text, heard: $0, asking: $0.set.questionOpenings) }) {
+                return CommandMatch(command: .stop, demotedBy: nil)
             }
-            return isStop ? CommandMatch(command: .stop, demotedBy: nil) : nil
+            return heard.contains { isStop(text, heard: $0, asking: []) }
+                ? CommandMatch(command: .stop, demotedBy: .interrogativeFrame) : nil
         }
 
         // `.sleep` is the whole utterance or nothing: "my son won't go to sleep" is a question
@@ -123,6 +125,10 @@ struct VoiceCommandParser {
 
         for heard in table.heard(command.group, language: language) {
             let tokens = PhraseMatcher.units(text, unspaced: heard.isUnspaced)
+            if PhraseMatcher.isWhole(tokens, of: heard.set.whole, names: thankedNames,
+                                     unspaced: heard.isUnspaced) {
+                return CommandMatch(command: command, demotedBy: nil)
+            }
             let leadInEnd = Self.leadInEnd(in: tokens, heard: heard)
 
             for phrase in phrases(in: heard) {
@@ -164,6 +170,16 @@ struct VoiceCommandParser {
         return CommandMatch(command: command, demotedBy: demotion)
     }
 
+    /// Whether one language's stop phrases stop here, with `asking` the openings that would make the
+    /// turn a question.
+    private func isStop(_ text: String, heard: CommandPhrases.Heard, asking: [String]) -> Bool {
+        PhraseMatcher.isWhole(PhraseMatcher.units(text, unspaced: heard.isUnspaced), of: heard.set.whole,
+                              names: thankedNames, unspaced: heard.isUnspaced)
+            || PhraseMatcher.containsStopPhrase(text, phrases: heard.set.phrases, position: .utteranceEdge,
+                                                joinSuffixes: heard.set.joinedEndings,
+                                                questionOpenings: asking, unspaced: heard.isUnspaced)
+    }
+
     /// Token index just past a question lead-in at the start of the utterance, or `nil`.
     private static func leadInEnd(in tokens: [String], heard: CommandPhrases.Heard) -> Int? {
         for leadIn in heard.questionLeadIns {
@@ -178,6 +194,7 @@ struct VoiceCommandParser {
         var phrases = heard.set.phrases
         for name in thankedNames {
             phrases += heard.set.thanks.map { "\($0) \(name)" }
+            if heard.set.thanksMayFollowName { phrases += heard.set.thanks.map { "\(name) \($0)" } }
         }
         return phrases
     }
@@ -195,16 +212,13 @@ struct VoiceCommandParser {
     /// forms, and a missed stop means the wearer cannot interrupt.
     static func interrupts(_ transcript: String, language: String, wakePhrases: [String],
                            table: CommandPhrases = .shipped) -> Bool {
-        table.heard(.interrupt, language: language).contains { heard in
+        let names = wakePhrases + wakePhrases.map { $0.replacingOccurrences(of: "hey ", with: "") }
+        return table.heard(.interrupt, language: language).contains { heard in
             var phrases = heard.set.phrases
-            if let stop = phrases.first {
-                for wakePhrase in wakePhrases {
-                    let name = wakePhrase.replacingOccurrences(of: "hey ", with: "")
-                    phrases.append("\(wakePhrase) \(stop)")
-                    phrases.append("\(name) \(stop)")
-                }
-            }
-            return PhraseMatcher.containsStopPhrase(transcript, phrases: phrases, position: .anywhere,
+            if let stop = phrases.first { phrases += names.map { "\($0) \(stop)" } }
+            return PhraseMatcher.isWhole(PhraseMatcher.units(transcript, unspaced: heard.isUnspaced),
+                                         of: heard.set.whole, names: names, unspaced: heard.isUnspaced)
+                || PhraseMatcher.containsStopPhrase(transcript, phrases: phrases, position: .anywhere,
                                                     joinSuffixes: heard.set.joinedEndings,
                                                     unspaced: heard.isUnspaced)
         }

@@ -19,11 +19,40 @@ enum PhraseMatcher {
     /// Split into lowercase alphanumeric tokens, discarding punctuation.
     ///
     /// Apostrophes are kept inside words so `"that's"` stays one token and matches the phrase
-    /// `"that's all"` as written.
+    /// `"that's all"` as written. At the edge of a word they are quotation marks and come off.
+    ///
+    /// Letters a recogniser writes two ways come out one way (`folded(_:)`), so phrases and speech
+    /// are always compared in the same spelling.
     static func tokenize(_ text: String) -> [String] {
-        text.lowercased()
+        folded(text.lowercased())
             .split { !($0.isLetter || $0.isNumber || $0 == "'") }
-            .map(String.init)
+            .map { $0.trimmingCharacters(in: apostrophe) }
+            .filter { !$0.isEmpty }
+    }
+
+    private static let apostrophe = CharacterSet(charactersIn: "'")
+
+    /// One spelling for what recognisers write in several: the typographic apostrophes, the Arabic
+    /// alef, ta marbuta and final ya forms, Arabic vowel marks, and Russian ё. Only letters whose
+    /// two spellings are the same word to a reader; other accents tell words apart ("para" and
+    /// "pará") and stay.
+    private static func folded(_ text: String) -> String {
+        // Nothing to fold in plain ASCII, which is most of what is heard.
+        guard !text.utf8.allSatisfy({ $0 < 0x80 }) else { return text }
+        var scalars = String.UnicodeScalarView()
+        // Composed first, so a letter written with a separate mark is the one letter below.
+        for scalar in text.precomposedStringWithCanonicalMapping.unicodeScalars {
+            switch scalar.value {
+            case 0x2018, 0x2019, 0x02BC: scalars.append("'")
+            case 0x0622, 0x0623, 0x0625, 0x0671: scalars.append("\u{0627}")  // آ أ إ ٱ → ا
+            case 0x0629: scalars.append("\u{0647}")                          // ة → ه
+            case 0x0649: scalars.append("\u{064A}")                          // ى → ي
+            case 0x0640, 0x064B...0x0652, 0x0670: continue                   // tatweel, vowel marks
+            case 0x0451: scalars.append("\u{0435}")                          // ё → е
+            default: scalars.append(scalar)
+            }
+        }
+        return String(scalars)
     }
 
     /// What phrases are compared by: words, or characters in a script written without spaces, where
@@ -70,6 +99,14 @@ enum PhraseMatcher {
         return reached.contains(tokens.count)
     }
 
+    /// Whether `tokens` are one or more of `phrases` and nothing else but `names`: "para", "para
+    /// para" and "Juno, para", for a word that is a command only when it is all that was said.
+    static func isWhole(_ tokens: [String], of phrases: [String], names: [String] = [],
+                        unspaced: Bool = false) -> Bool {
+        phrases.contains { !ranges(of: $0, in: tokens, unspaced: unspaced).isEmpty }
+            && consists(tokens, of: phrases + names, unspaced: unspaced)
+    }
+
     // MARK: - Stop-phrase recall
 
     /// Words ASR has been seen to run onto the end of "stop" with no space.
@@ -107,17 +144,27 @@ enum PhraseMatcher {
     ///
     /// Whole-token matching, plus the join allowance for single-word phrases: `joinSuffixes` are the
     /// words the phrases' own language runs onto them. With `unspaced` everything is joined already.
+    ///
+    /// `questionOpenings` are openings that make a phrase inside or after them part of a question.
+    /// A phrase that begins in the opening and runs past it is more than the opening says, and
+    /// still counts. English has none: see `CommandPhrases.PhraseSet.questionOpenings`.
     static func containsStopPhrase(
         _ text: String,
         phrases: [String],
         position: StopPosition = .anywhere,
         joinSuffixes: Set<String> = PhraseMatcher.stopJoinSuffixes,
+        questionOpenings: [String] = [],
         unspaced: Bool = false
     ) -> Bool {
         let tokens = units(text, unspaced: unspaced)
         guard !tokens.isEmpty else { return false }
+        let opening = questionOpenings.map { units($0, unspaced: unspaced) }
+            .filter { tokens.starts(with: $0) }.map(\.count).max() ?? 0
+        func isAsked(_ range: Range<Int>) -> Bool {
+            opening > 0 && (range.lowerBound >= opening || range.upperBound <= opening)
+        }
         for phrase in phrases {
-            for range in ranges(of: phrase, in: tokens, unspaced: unspaced) {
+            for range in ranges(of: phrase, in: tokens, unspaced: unspaced) where !isAsked(range) {
                 switch position {
                 case .anywhere:
                     return true
@@ -130,7 +177,8 @@ enum PhraseMatcher {
             // matters in both modes.
             let needle = tokenize(phrase)
             guard !unspaced, needle.count == 1, let word = needle.first else { continue }
-            for (index, token) in tokens.enumerated() where token.hasPrefix(word) && token != word {
+            for (index, token) in tokens.enumerated()
+            where token.hasPrefix(word) && token != word && !isAsked(index..<(index + 1)) {
                 let suffix = String(token.dropFirst(word.count))
                 guard joinSuffixes.contains(suffix) else { continue }
                 switch position {

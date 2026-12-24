@@ -31,6 +31,27 @@ struct CommandPhrases: Equatable, Sendable {
         static let interrupt = Group(name: "interrupt", tier: .everyday)
         static let goodbye = Group(name: "goodbye", tier: .everyday)
         static let photo = Group(name: "photo", tier: .everyday)
+        /// Start the conversation afresh. The whole command, once the words around it are taken off:
+        /// inside a longer sentence "new topic" is content, and the reset cannot be undone.
+        static let newTopic = Group(name: "new-topic", tier: .everyday)
+
+        /// Scene narration, and the silent watching under it. The stop forms are looked for before
+        /// the start forms, and all four before `stop`: "stop narrating" holds both.
+        static let narrationStopNarrating = Group(name: "narration-stop-narrating", tier: .everyday)
+        static let narrationStop = Group(name: "narration-stop", tier: .everyday)
+        static let narrationStartNarrating = Group(name: "narration-start-narrating", tier: .everyday)
+        static let narrationStart = Group(name: "narration-start", tier: .everyday)
+
+        /// A question about something in view, which sends a picture with it. Looked for anywhere
+        /// in what was said, and never a command: nothing is consumed, the turn is still answered.
+        static let cameraQuestion = Group(name: "camera-question", tier: .everyday)
+        /// Pointing at something: "is that", "over here".
+        static let cameraPointing = Group(name: "camera-pointing", tier: .everyday)
+        /// Words that ask for a look only when little else is said (`PhraseSet.longestUtterance`).
+        static let cameraShort = Group(name: "camera-short", tier: .everyday)
+        /// Words that keep the camera instructions in the model's prompt. Wider than the questions
+        /// ("identify", "scan"), because a match costs a longer prompt and takes no picture.
+        static let cameraPrompt = Group(name: "camera-prompt", tier: .everyday)
         /// The whole command, once the words around it and the assistant's name are taken off.
         static let sleep = Group(name: "sleep", tier: .everyday)
         /// What must follow the wake phrase while asleep. The first is the one shown and spoken to
@@ -42,17 +63,33 @@ struct CommandPhrases: Equatable, Sendable {
     /// One language's phrases for one group, and the rules that tell the command from a sentence.
     struct PhraseSet: Equatable, Sendable {
         let phrases: [String]
-        /// Words allowed around the command: on either side of `sleep`, after a `goodbye`, where
-        /// "that's all, thanks for the help" is still a farewell. The other groups allow any.
+        /// Phrases that are the command only as everything that was said, bar the assistant's name.
+        /// For a natural word that also opens or closes ordinary sentences: "para" is stop in
+        /// Spanish, and "for". `sleep` and `newTopic` have no need of it, being whole already.
+        var whole: [String] = []
+        /// Words allowed around the command: on either side of `sleep` and `newTopic`, after a
+        /// `goodbye`, where "that's all, thanks for the help" is still a farewell. The other groups
+        /// allow any.
         var around: [String] = []
         /// Words a recogniser runs onto the end of a one-word stop phrase.
         var joinedEndings: Set<String> = []
         /// Thanks that count as the command when the assistant's name follows.
         var thanks: [String] = []
+        /// Whether thanks also count with the name before them, as Japanese and Korean say it.
+        var thanksMayFollowName = false
         /// Phrases here that are also ordinary words, and so are no command once one of
         /// `questionWords` comes before them: "how far do I have to go".
         var ambiguous: Set<String> = []
         var questionWords: [String] = []
+        /// For `stop` alone: openings that make a finished turn a question about stopping something,
+        /// not a stop ("kun je stoppen met"). `Row.questionLeadIns` never demotes a stop, because a
+        /// missed one costs more, so a language lists the few it needs here. Not read while the
+        /// assistant is speaking.
+        var questionOpenings: [String] = []
+        /// The longest thing said that `phrases` are looked for in, or nil for any length: in words,
+        /// or in characters where words are not spaced. Three English words are about five
+        /// characters of Japanese and four of Chinese.
+        var longestUtterance: Int?
     }
 
     /// One language.
@@ -77,6 +114,38 @@ struct CommandPhrases: Equatable, Sendable {
         let set: PhraseSet
         let questionLeadIns: [String]
         let isUnspaced: Bool
+
+        /// Whether one of the phrases is somewhere in `text`, as whole words. For the groups that
+        /// any words may surround.
+        func isSaid(in text: String, except ignored: Set<String> = []) -> Bool {
+            let said = PhraseMatcher.units(text, unspaced: isUnspaced)
+            guard !said.isEmpty else { return false }
+            if PhraseMatcher.isWhole(said, of: set.whole, unspaced: isUnspaced) { return true }
+            if let longest = set.longestUtterance {
+                // Words as the recogniser spaced them, so "T-shirt" is one.
+                let length = isUnspaced ? said.count : text.split(whereSeparator: \.isWhitespace).count
+                if length > longest { return false }
+            }
+            return set.phrases.contains {
+                !ignored.contains($0) && !PhraseMatcher.ranges(of: $0, in: said, unspaced: isUnspaced).isEmpty
+            }
+        }
+
+        /// Whether `text` is one of the phrases, any number of times, and nothing else but the words
+        /// allowed around it.
+        func isAll(of text: String) -> Bool {
+            let said = PhraseMatcher.units(text, unspaced: isUnspaced)
+            // The words around are compared in the parts an apostrophe joins: "let's start a new topic"
+            // is a new topic with "let", "s" and "start" about it.
+            let around = set.around.map { $0.replacingOccurrences(of: "'", with: " ") }
+            return set.phrases.contains { phrase in
+                let found = PhraseMatcher.ranges(of: phrase, in: said, unspaced: isUnspaced)
+                guard !found.isEmpty else { return false }
+                let rest = said.indices.filter { index in !found.contains { $0.contains(index) } }.map { said[$0] }
+                return PhraseMatcher.consists(rest.flatMap { $0.split(separator: "'").map(String.init) },
+                                              of: around, unspaced: isUnspaced)
+            }
+        }
     }
 
     let rows: [String: Row]
@@ -89,22 +158,34 @@ struct CommandPhrases: Equatable, Sendable {
         return ["yue", "cmn", "wuu"].contains(code) ? "zh" : code
     }
 
+    /// Whether a recogniser for this language writes Cantonese, which the Chinese row's Mandarin
+    /// phrases rarely match: "yue-HK", "zh-HK", "zh-Hant-MO".
+    static func writesCantonese(_ identifier: String) -> Bool {
+        let parts = identifier.lowercased().split { $0 == "-" || $0 == "_" }
+        return parts.first == "yue" || parts.first == "zh" && (parts.contains("hk") || parts.contains("mo"))
+    }
+
     /// The group in this language alone, or nil when there is no row for it or it is waiting for a
     /// native read.
     func own(_ group: Group, language identifier: String) -> Heard? {
         let code = Self.languageCode(identifier)
+        // A Cantonese recogniser hears the English phrases alone, until there is a Cantonese row.
+        // Sleep and wake-up have always been served by the Chinese row there, and stay.
+        if Self.writesCantonese(identifier), group != .sleep, group != .wakeUp { return nil }
         guard let row = rows[code], let set = row.groups[group] else { return nil }
         if group.tier == .consent, code != "en", row.nativeReadOn == nil { return nil }
-        return Heard(language: code, set: set, questionLeadIns: row.questionLeadIns,
+        // "How do I say tot ziens" asks about the goodbye as much as "hoe zeg ik tot ziens" does.
+        // Never the other way round: another language's lead-ins leave the English phrases alone.
+        let english = code == "en" ? [] : rows["en"]?.questionLeadIns ?? []
+        return Heard(language: code, set: set, questionLeadIns: row.questionLeadIns + english,
                      isUnspaced: row.isUnspaced)
     }
 
     /// Everything that counts as the command for a recogniser of this language: its own phrases,
     /// then the English ones.
     func heard(_ group: Group, language identifier: String) -> [Heard] {
-        let code = Self.languageCode(identifier)
-        let codes = code == "en" ? ["en"] : [code, "en"]
-        return codes.compactMap { own(group, language: $0) }
+        let languages = Self.languageCode(identifier) == "en" ? ["en"] : [identifier, "en"]
+        return languages.compactMap { own(group, language: $0) }
     }
 
     // MARK: - The table
@@ -161,6 +242,43 @@ struct CommandPhrases: Equatable, Sendable {
             .photo: PhraseSet(
                 phrases: ["take a picture", "take a photo", "take photo", "take picture",
                           "capture photo", "snap a photo", "snap a picture", "take a snap"]),
+            .newTopic: PhraseSet(
+                phrases: ["new topic", "new conversation", "start over", "start fresh",
+                          "start again", "clear the conversation", "clear conversation",
+                          "clear our conversation", "forget this conversation", "forget that",
+                          "reset the conversation", "fresh start"],
+                around: ConversationClassifier.fillerWords.sorted()),
+            .narrationStopNarrating: PhraseSet(
+                phrases: ["stop narrating", "stop describing", "stop talking about what you see",
+                          "quiet narration", "stop the narration", "stop narration"]),
+            .narrationStop: PhraseSet(
+                phrases: ["stop watching", "stop looking", "stop scene narration",
+                          "turn off narration", "turn off watching", "stop watching the scene"]),
+            .narrationStartNarrating: PhraseSet(
+                phrases: ["start narrating", "start describing", "narrate what you see",
+                          "describe as i go", "describe what you see",
+                          "tell me what you see as i go", "start narration", "narrate the scene",
+                          "restart narrating", "restart describing", "restart narration"]),
+            .narrationStart: PhraseSet(
+                phrases: ["start watching", "watch the scene", "keep an eye out",
+                          "start scene narration", "watch what i see", "keep watching",
+                          "restart watching", "restart scene narration"]),
+            .cameraQuestion: PhraseSet(phrases: englishCameraQuestions),
+            .cameraPointing: PhraseSet(
+                phrases: ["this is", "that is", "these are", "those are",
+                          "this isn't", "that isn't", "these aren't", "those aren't",
+                          "is this", "is that", "are these", "are those",
+                          "about this", "about that",
+                          "here is", "over here", "over there", "right here", "right there"]),
+            .cameraShort: PhraseSet(
+                phrases: ["this", "that", "that's", "what's this", "what's that",
+                          "read", "scan", "look", "see", "describe"],
+                longestUtterance: 3),
+            .cameraPrompt: PhraseSet(
+                phrases: ["look at", "what is this", "what's this", "whats this",
+                          "read this", "identify", "what do you see", "describe what",
+                          "scan", "qr code", "barcode", "what does this say",
+                          "translate this", "read the sign", "what brand"]),
             .sleep: PhraseSet(
                 phrases: ["go to sleep", "go back to sleep"],
                 around: ["okay", "ok", "now", "please", "hey", "hi", "then", "alright", "all right",
@@ -168,6 +286,52 @@ struct CommandPhrases: Equatable, Sendable {
                          "that's all"]),
             .wakeUp: PhraseSet(phrases: ["wake up", "wakeup"]),
         ])
+
+    /// Phrases are matched as whole words, so the plurals are listed. So is "where is", which first
+    /// counted because "here is" sits inside it, and is asked about what is in view.
+    private static let englishCameraQuestions = [
+        // Direct camera/vision requests
+        "look at", "looking at", "what do you see", "what can you see",
+        "what am i looking at", "what is this", "what's this", "what is that", "what's that",
+        "what are these", "what are those",
+        "show me", "describe what", "describe what's", "tell me what you see",
+        "in front of me", "ahead of me", "around me",
+
+        // Reading/text recognition
+        "read this", "read that", "read these", "read them", "read the", "what does it say",
+        "what does this say", "what does that say", "read the sign", "read the menu",
+        "read the label", "what's written", "what is written",
+
+        // Object/scene identification
+        "identify this", "identify that", "recognize this", "recognize that",
+        "what kind of", "what type of", "what brand", "what brands", "what model", "what models",
+        "what plant", "what plants", "what flower", "what flowers", "what bird", "what birds",
+        "what animal", "what animals", "what bug", "what bugs", "what insect", "what insects",
+        "what painting", "what paintings", "what artwork", "what artworks",
+        "who painted", "who made",
+
+        // Spatial/navigation
+        "where am i", "where is", "what building", "what buildings", "what street", "what streets",
+        "what store", "what stores", "which way", "how far", "how do i get",
+
+        // Food/product
+        "what food", "what foods", "what dish", "what dishes", "how many calories",
+        "what ingredients", "how much does", "what's the price", "what's it cost",
+
+        // QR/barcode
+        "scan this", "scan that", "scan the code", "scan the barcode", "scan the qr",
+
+        // Translation of visible text
+        "translate this", "translate that", "translate the sign", "translate the menu",
+        "what language is",
+
+        // Color/appearance
+        "what color", "what colors", "what colour", "what colours",
+
+        // Explicit camera
+        "take a look", "check this out", "see this", "see that",
+        "can you see", "do you see",
+    ]
 
     private static let spanish = Row(groups: [
         .sleep: PhraseSet(
@@ -281,6 +445,7 @@ struct CommandPhrases: Equatable, Sendable {
             phrases: ["去睡觉", "去睡覺", "睡觉", "睡覺", "去睡", "睡吧", "休眠", "进入休眠", "進入休眠"],
             around: ["好的", "好了", "好", "现在", "現在", "请", "請", "你", "可以", "快", "嗯", "吧", "了", "啦",
                      "谢谢", "謝謝", "晚安"]),
+        .cameraPrompt: PhraseSet(phrases: ["看看", "这是什么", "扫描", "识别", "读一下", "二维码"]),
         .wakeUp: PhraseSet(phrases: ["醒醒", "醒一醒", "醒来", "醒來", "醒过来", "醒過來", "快醒醒"]),
     ])
 }

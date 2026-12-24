@@ -98,7 +98,7 @@ enum AssistantSleepPhrases {
     }
 
     static func foldedTokens(_ text: String) -> [String] {
-        PhraseMatcher.tokenize(text.replacingOccurrences(of: "’", with: "'")).map(folded)
+        PhraseMatcher.tokenize(text).map(folded)
     }
 
     static func folded(_ token: String) -> String {

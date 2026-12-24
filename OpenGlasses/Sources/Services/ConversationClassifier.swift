@@ -80,13 +80,19 @@ struct ConversationClassifier {
 
     /// Classify a user request. This is the main entry point.
     /// Designed to be called synchronously — all logic is pattern-based, no async work.
-    func classify(_ text: String, hasImage: Bool = false, conversationTurnCount: Int = 0) -> Classification {
+    ///
+    /// `language` is the recogniser's, whose phrases for a new topic and for a look are read beside
+    /// the English ones (`CommandPhrases`). The other patterns here are English and Chinese.
+    func classify(_ text: String, hasImage: Bool = false, conversationTurnCount: Int = 0,
+                  language: String = SpeechLocaleResolver.current.identifier,
+                  table: CommandPhrases = .shipped) -> Classification {
         let lower = text.lowercased().trimmingCharacters(in: .whitespacesAndNewlines)
         let words = lower.split(separator: " ")
 
         // Tier 0: Check for direct tool calls first. "Note this for the team" is matched on the
         // original text, because what follows it is filed in the technician's own words.
-        if let directCall = Self.matchTeamLearningNote(text) ?? matchDirectToolCall(lower, words: words) {
+        if let directCall = Self.matchTeamLearningNote(text)
+            ?? matchDirectToolCall(lower, words: words, language: language, table: table) {
             return Classification(
                 directToolCall: directCall,
                 relevantSections: .minimal,
@@ -96,7 +102,8 @@ struct ConversationClassifier {
         }
 
         // Tier 1: Determine relevant prompt sections
-        let sections = detectRelevantSections(lower, words: words, hasImage: hasImage)
+        let sections = detectRelevantSections(lower, words: words, hasImage: hasImage,
+                                              language: language, table: table)
 
         // Tier 2: Estimate complexity and pick model tier
         let complexity = estimateComplexity(lower, words: words, hasImage: hasImage, conversationTurnCount: conversationTurnCount)
@@ -116,7 +123,8 @@ struct ConversationClassifier {
     /// The time/steps/battery groups are gated by `isBareQuery`: "what time is it" is answerable
     /// by reading the clock, but "what time does the game start" merely *contains* the pattern and
     /// must reach the LLM — a substring match here would speak the current time as the answer.
-    private func matchDirectToolCall(_ text: String, words: [String.SubSequence]) -> DirectToolCall? {
+    private func matchDirectToolCall(_ text: String, words: [String.SubSequence],
+                                     language: String, table: CommandPhrases) -> DirectToolCall? {
         // Time/date queries
         if let matched = matchedPattern(text, patterns: timePatterns), isBareQuery(text, matched: matched) {
             return DirectToolCall(toolName: "get_datetime", arguments: [:])
@@ -174,7 +182,7 @@ struct ConversationClassifier {
         // "New topic" — a bare conversation-reset command clears context without an LLM turn.
         // Bare-query gated: "new topic" inside a longer sentence ("write about a new topic for
         // my essay") must reach the LLM as content, not wipe the conversation.
-        if isTier0NewTopic(text) {
+        if Self.isBareNewTopicCommand(text, language: language, table: table) {
             return DirectToolCall(toolName: "new_topic", arguments: [:])
         }
 
@@ -241,30 +249,19 @@ struct ConversationClassifier {
         "is this running on the device", "what leaves my phone"
     ]
 
-    private let newTopicPatterns = [
-        "new topic", "new conversation", "start over", "start fresh", "start again",
-        "clear the conversation", "clear conversation", "clear our conversation",
-        "forget this conversation", "forget that", "reset the conversation", "fresh start"
-    ]
-
-    /// Tier 0's own reset test, on text already lowercased and trimmed the way `classify` does it.
-    private func isTier0NewTopic(_ lower: String) -> Bool {
-        guard let matched = matchedPattern(lower, patterns: newTopicPatterns) else { return false }
-        return isBareQuery(lower, matched: matched)
-    }
-
-    private static let shared = ConversationClassifier()
-
     /// Whether `text` is a bare "new topic" command, by exactly the test Tier 0 routes on: the
-    /// same phrases, the same bare-query filler, the same normalisation. For the live-mode backstop
+    /// phrases of `CommandPhrases` in the recogniser's language and in English, with nothing but
+    /// each language's own filler around them. For the live-mode backstop too
     /// (`LiveNewTopicBackstop`), which has to agree with Direct about what a reset command is and
     /// must not keep a phrase list of its own.
     ///
     /// Narrower than `isBareResetRequest(_:)`, which also accepts the tool-only phrasings: those
     /// are fragments a model has to have read the whole sentence to choose, and a backstop that
     /// resets without a model's choice gets no more licence than Tier 0 has.
-    static func isBareNewTopicCommand(_ text: String) -> Bool {
-        shared.isTier0NewTopic(text.lowercased().trimmingCharacters(in: .whitespacesAndNewlines))
+    static func isBareNewTopicCommand(_ text: String,
+                                      language: String = SpeechLocaleResolver.current.identifier,
+                                      table: CommandPhrases = .shipped) -> Bool {
+        table.heard(.newTopic, language: language).contains { $0.isAll(of: text) }
     }
 
     /// Reset phrasings that exist for the **tool** path only.
@@ -293,12 +290,10 @@ struct ConversationClassifier {
     /// 1005" and the model called `new_topic`: the words *start a new* are there, the intent is
     /// not, and the reset cut the reply off mid-sentence and filed the job under a fresh thread.
     /// "Start a new X" is a request to start an X.
-    func isBareResetRequest(_ text: String) -> Bool {
+    func isBareResetRequest(_ text: String, language: String = SpeechLocaleResolver.current.identifier,
+                            table: CommandPhrases = .shipped) -> Bool {
+        if Self.isBareNewTopicCommand(text, language: language, table: table) { return true }
         let lower = text.lowercased()
-        if let matched = matchedPattern(lower, patterns: newTopicPatterns),
-           isBareQuery(lower, matched: matched) {
-            return true
-        }
         if let matched = matchedPattern(lower, patterns: toolOnlyResetPatterns),
            isBareQuery(lower, matched: matched, extraFiller: resetTailFiller) {
             return true
@@ -355,10 +350,11 @@ struct ConversationClassifier {
     private func isBareQuery(_ text: String, matched: String, extraFiller: Set<String> = []) -> Bool {
         let remainder = text.replacingOccurrences(of: matched, with: " ")
         let leftover = remainder.split(whereSeparator: { !$0.isLetter && !$0.isNumber })
-        return leftover.allSatisfy { fillerWords.contains(String($0)) || extraFiller.contains(String($0)) }
+        return leftover.allSatisfy { Self.fillerWords.contains(String($0)) || extraFiller.contains(String($0)) }
     }
 
-    private let fillerWords: Set<String> = [
+    /// The words around an English "new topic" too (`CommandPhrases`).
+    static let fillerWords: Set<String> = [
         "is", "it", "the", "right", "now", "today", "currently", "please",
         "hey", "tell", "me", "do", "i", "have", "left", "my", "on", "at",
         "moment", "how", "s", "phone",
@@ -374,11 +370,12 @@ struct ConversationClassifier {
 
     /// Determine which system prompt sections are relevant based on request content.
     /// Note: Memory and conversation history are always included regardless of this result.
-    private func detectRelevantSections(_ text: String, words: [String.SubSequence], hasImage: Bool) -> PromptSections {
+    private func detectRelevantSections(_ text: String, words: [String.SubSequence], hasImage: Bool,
+                                        language: String, table: CommandPhrases) -> PromptSections {
         var sections: PromptSections = [] // Start empty — memory is always injected separately
 
         // Vision
-        if hasImage || matchesAny(text, patterns: visionPatterns) {
+        if hasImage || mentionsLooking(text, language: language, table: table) {
             sections.insert(.vision)
         }
 
@@ -483,14 +480,14 @@ struct ConversationClassifier {
         "battery percentage", "phone battery", "device info"
     ]
 
-    private let visionPatterns = [
-        "look at", "what is this", "what's this", "whats this",
-        "read this", "identify", "what do you see", "describe what",
-        "scan", "qr code", "barcode", "what does this say",
-        "translate this", "read the sign", "what brand",
-        // zh
-        "看看", "这是什么", "扫描", "识别", "读一下", "二维码"
-    ]
+    /// Whether the turn may be about the camera, so its instructions stay in the prompt. The
+    /// `cameraPrompt` words of every row count whatever the recogniser's language, as this file's
+    /// other lists do: a typed turn need not be in it. So does a question that would take a picture
+    /// in the recogniser's own language.
+    private func mentionsLooking(_ text: String, language: String, table: CommandPhrases) -> Bool {
+        matchesAny(text, patterns: table.rows.values.flatMap { $0.groups[.cameraPrompt]?.phrases ?? [] })
+            || VisionIntentDetector.asksInOwnWords(text, language: language, table: table)
+    }
 
     private let locationPatterns = [
         "nearby", "near me", "closest", "around here",

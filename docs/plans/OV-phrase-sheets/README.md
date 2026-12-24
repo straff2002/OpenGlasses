@@ -2,7 +2,9 @@
 
 One file per row of the phrase table: what a speaker of that language says for each everyday
 command, written before any of it reaches the app. `en.json` is the English the app listens for
-today, copied from the code; the other thirteen were written from it on 2026-12-24.
+today, copied from the code; the other thirteen were written from it on 2026-12-24. The plurals,
+contractions, "restart…" and "where is" in it were added on 2026-12-25, when phrases began to be
+matched as whole words, so that English still hears them.
 
 **No native speaker has read any of them.** Each file says so itself: `uncertain` lists the phrases
 its writer doubted, with the reason, and `notes` records regional forms, English entries left out
@@ -54,7 +56,8 @@ warnings (short phrases matched inside a sentence) are for the reader and fail n
 ## What the sheets ask of the matching code
 
 Writing thirteen languages against rules made for English showed where the rules, not the phrases,
-are the limit. Each is for the step that moves these groups into the table.
+are the limit. Each is for the step that moves these groups into the table (P1, built 2026-12-25; what
+it leaves for the rows is under *Phases* in the plan).
 
 1. **Camera questions are matched inside words, on unprepared text.** `VisionIntentDetector` lowercases
    and looks for the phrase anywhere, so it keeps punctuation and matches inside longer words. A comma

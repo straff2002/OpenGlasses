@@ -103,46 +103,36 @@ extension AssistiveRouter {
         case stop
     }
 
-    /// Phrases per command, checked in `NarrationCommand.allCases` order.
+    /// The phrases of each command (`CommandPhrases`), in the order they are looked for.
     ///
-    /// The order is the substance, not an implementation detail: *"stop narrating"* contains
-    /// *"narrating"*, so every stop form has to be matched before every start form or the wearer
-    /// asking for quiet gets more speech. `allCases` puts the two start forms first, so the table
-    /// is walked in a deliberately different order below — spelled out rather than relying on the
-    /// enum's declaration order, which exists to read well in the state machine.
-    private static let narrationPhrases: [(NarrationCommand, [String])] = [
-        (.stopNarrating, ["stop narrating", "stop describing", "stop talking about what you see",
-                          "quiet narration", "stop the narration", "stop narration"]),
-        (.stop, ["stop watching", "stop looking", "stop scene narration", "turn off narration",
-                 "turn off watching", "stop watching the scene"]),
-        (.startNarrating, ["start narrating", "start describing", "narrate what you see",
-                           "describe as i go", "describe what you see", "tell me what you see as i go",
-                           "start narration", "narrate the scene"]),
-        (.start, ["start watching", "watch the scene", "keep an eye out", "start scene narration",
-                  "watch what i see", "keep watching"]),
+    /// The order is the substance, not an implementation detail: *"stop narrating"*
+    /// contains *"narrating"*, so every stop form, in every language heard, has to be matched before
+    /// every start form or the wearer asking for quiet gets more speech.
+    /// `allCases` puts the two start forms first, so the table is walked in a deliberately
+    /// different order here — spelled out rather than relying on the enum's declaration order,
+    /// which exists to read well in the state machine.
+    private static let narrationGroups: [(NarrationCommand, CommandPhrases.Group)] = [
+        (.stopNarrating, .narrationStopNarrating),
+        (.stop, .narrationStop),
+        (.startNarrating, .narrationStartNarrating),
+        (.start, .narrationStart),
     ]
 
     /// Parse a narration command out of a transcription, or nil if it isn't one.
     ///
-    /// Substring matching on a normalised string rather than exact equality, because this arrives
-    /// from ASR inside a longer utterance ("hey, start narrating please"). Nil is the common and
-    /// correct answer — almost nothing the wearer says is one of these.
-    static func narrationCommand(in transcription: String?) -> NarrationCommand? {
+    /// Looked for anywhere in what was said rather than as all of it, because this arrives from ASR
+    /// inside a longer utterance ("hey, start narrating please"), in `language`, the recogniser's,
+    /// or in English. Nil is the common and correct answer — almost nothing the wearer says is one
+    /// of these.
+    ///
+    /// Ask this before `VoiceCommandParser`: "stop narrating" opens with its stop word.
+    static func narrationCommand(in transcription: String?,
+                                 language: String = SpeechLocaleResolver.current.identifier,
+                                 table: CommandPhrases = .shipped) -> NarrationCommand? {
         guard let transcription else { return nil }
-        let text = normalisedForCommands(transcription)
-        guard !text.isEmpty else { return nil }
-
-        for (command, phrases) in narrationPhrases {
-            if phrases.contains(where: { text.contains($0) }) { return command }
-        }
-        return nil
-    }
-
-    /// Lowercased, punctuation-stripped, single-spaced — so "Stop narrating!" and "stop  narrating"
-    /// both match the one table entry.
-    private static func normalisedForCommands(_ text: String) -> String {
-        let stripped = text.lowercased().map { $0.isLetter || $0.isNumber ? $0 : " " }
-        return String(stripped).split(separator: " ").joined(separator: " ")
+        return narrationGroups.first { _, group in
+            table.heard(group, language: language).contains { $0.isSaid(in: transcription) }
+        }?.0
     }
 }
 
