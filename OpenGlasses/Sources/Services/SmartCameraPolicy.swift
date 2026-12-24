@@ -60,9 +60,12 @@ enum SmartCameraPolicy {
         var hasManualPages: Bool { citedManualPagesOpen || manualPageOnScreen }
     }
 
-    /// Whether the turn needs the camera.
-    static func intent(for query: String, context: Context) -> VisionIntentDetector.CameraIntent {
-        isManualTurn(query, context: context) ? .textOnly : VisionIntentDetector.classify(query)
+    /// Whether the turn needs the camera, asked in `language`, the recogniser's, or in English.
+    static func intent(for query: String, context: Context,
+                       language: String = SpeechLocaleResolver.current.identifier,
+                       table: CommandPhrases = .shipped) -> VisionIntentDetector.CameraIntent {
+        isManualTurn(query, context: context)
+            ? .textOnly : VisionIntentDetector.classify(query, language: language, table: table)
     }
 
     /// Whether the turn belongs to the manuals and takes no frame of any kind: it asks to see or

@@ -12,8 +12,8 @@ import Foundation
 /// Pure and conservative. A wrong override is worse than none, so anything short of a certain
 /// reading returns nil and the tool keeps today's behaviour:
 ///
-/// - **English only.** The app's other utterance parsers (`ParkingUtteranceParser`,
-///   `ConversationClassifier`) are English-only with no locale table, and this follows them. A
+/// - **English only.** The app's other parsers of what an utterance is about
+///   (`ParkingUtteranceParser`) are English-only with no locale table, and this follows them. A
 ///   sentence in another language matches none of the vocabulary and comes back nil.
 /// - **Vague amounts are nil**: "in a bit", "in a few minutes", "in a couple of minutes", "in a
 ///   minute or two", "in a second". "In a minute" reads as sixty seconds; "in a second" does not
