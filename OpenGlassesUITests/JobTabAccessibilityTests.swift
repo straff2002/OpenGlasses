@@ -425,7 +425,9 @@ final class JobTabAccessibilityTests: AccessibilityAuditCase {
         awaitScreen(app.staticTexts["Job 1005"], named: "The open job at AX5")
 
         let close = app.buttons["Close job"]
-        scrollUntilVisible(close, in: app, named: "Close job at AX5")
+        // At AX5 this job sits at about eight swipes, so a swipe that travels a little short on a
+        // slow simulator left the button out of reach. The loop stops as soon as it is hittable.
+        scrollUntilVisible(close, in: app, named: "Close job at AX5", swipes: 30)
         close.tap()
         confirmClose(app)
 
