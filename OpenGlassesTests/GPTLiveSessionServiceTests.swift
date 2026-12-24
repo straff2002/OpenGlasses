@@ -34,10 +34,32 @@ final class FakeGPTLiveTransport: GPTLiveMediaTransport {
             receive(#"{"type":"session.closed","reason":"close_requested","usage":{"seconds":3}}"#)
         }
     }
-    func setMicrophoneEnabled(_ enabled: Bool) { microphoneWasTouched = true }
-    func attachCamera() { cameraWasTouched = true }
-    func detachCamera() { cameraWasTouched = true }
-    func pushVideoFrame(_ image: UIImage) { cameraWasTouched = true }
+    private(set) var isAudioRunning = false
+    private(set) var isMicrophoneEnabled = true
+    private(set) var isCameraAttached = false
+    private(set) var frames: [UIImage] = []
+
+    func startAudio() {
+        microphoneWasTouched = true
+        isAudioRunning = true
+    }
+    func stopAudio() { isAudioRunning = false }
+    func setMicrophoneEnabled(_ enabled: Bool) {
+        microphoneWasTouched = true
+        isMicrophoneEnabled = enabled
+    }
+    func attachCamera() {
+        cameraWasTouched = true
+        isCameraAttached = true
+    }
+    func detachCamera() {
+        cameraWasTouched = true
+        isCameraAttached = false
+    }
+    func pushVideoFrame(_ image: UIImage) {
+        cameraWasTouched = true
+        frames.append(image)
+    }
     func close() { closeCount += 1 }
 
     func receive(_ text: String) {

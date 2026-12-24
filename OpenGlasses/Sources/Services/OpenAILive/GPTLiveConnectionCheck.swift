@@ -57,8 +57,7 @@ struct GPTLiveCheckResult: Equatable {
 }
 
 /// Opens a GPT-Live session with no microphone and no camera, waits for it to start, closes it and
-/// says what came back (Plan OQ). The one caller of the connection; run by hand in the Developer
-/// panel.
+/// says what came back (Plan OQ). Run by hand in the Developer panel.
 @MainActor
 final class GPTLiveConnectionCheck: ObservableObject {
     @Published private(set) var isRunning = false
@@ -76,7 +75,7 @@ final class GPTLiveConnectionCheck: ObservableObject {
          clock: @escaping () -> TimeInterval = { ProcessInfo.processInfo.systemUptime }) {
         self.isBusy = isBusy
         self.apiKey = apiKey
-        self.makeService = makeService ?? { GPTLiveSessionService(transport: GPTLiveWebRTCTransport()) }
+        self.makeService = makeService ?? { GPTLiveSessionService(transport: GPTLiveWebRTCTransport(capturesMicrophone: false)) }
         self.clock = clock
     }
 
@@ -120,7 +119,7 @@ final class GPTLiveConnectionCheck: ObservableObject {
         return await run.finished()
     }
 
-    private static func message(for error: Error) -> String {
+    static func message(for error: Error) -> String {
         if error is MedicalEgressRefusal { return MedicalEgressRefusal.userMessage }
         // The gates' errors are sentences for the wearer; anything else is not shown raw.
         if error is CloudProcessingRefusal || error is GPTLiveGateRefusal

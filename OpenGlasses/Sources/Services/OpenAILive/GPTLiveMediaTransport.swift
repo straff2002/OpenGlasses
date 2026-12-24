@@ -16,6 +16,11 @@ protocol GPTLiveMediaTransport: AnyObject {
     func makeOffer(includeVideo: Bool) async throws -> String
     func applyAnswer(_ sdp: String) async throws
     func send(_ json: [String: Any])
+    /// Starts the microphone and the model's voice, on the audio session the app has already set up.
+    /// Safe to repeat: a second call follows a change to that session.
+    func startAudio()
+    func stopAudio()
+    /// The wearer's mute.
     func setMicrophoneEnabled(_ enabled: Bool)
     /// Puts the camera track on the video sender, with no new offer.
     func attachCamera()

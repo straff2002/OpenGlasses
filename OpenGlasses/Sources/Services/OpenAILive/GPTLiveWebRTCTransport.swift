@@ -5,9 +5,8 @@ import WebRTC
 /// GPT-Live over WebRTC (Plan OQ): an audio section, an optional send-only video section with
 /// H.264 first, and the `oai-events` data channel.
 ///
-/// It never opens the microphone. WebRTC's audio is put in manual mode and left off while a
-/// transport is open, so WebRTC doesn't configure or start the app's `AVAudioSession`; Plan OQ P1
-/// starts it under `AudioSessionCoordinator`. Nothing here logs SDP or a message's content.
+/// WebRTC's audio stays off until `startAudio()`, which a connection check never calls: see
+/// `GPTLiveWebRTCAudio`. Nothing here logs SDP or a message's content.
 @MainActor
 final class GPTLiveWebRTCTransport: GPTLiveMediaTransport {
     var onChannelOpen: (() -> Void)?
@@ -23,11 +22,26 @@ final class GPTLiveWebRTCTransport: GPTLiveMediaTransport {
     private var capturer: GlassesVideoCapturer?
     private var gathering: CheckedContinuation<Void, Error>?
     private var isClosed = false
-    private var audioBefore: (useManualAudio: Bool, isAudioEnabled: Bool)?
+    private let capturesMicrophone: Bool
+    private var microphoneTrack: RTCAudioTrack?
+    private var isMicrophoneEnabled = true
+    private var isAudioRunning = false
+    private let audio = GPTLiveWebRTCAudio()
+
+    /// Without the microphone the audio section is offered both ways with nothing captured to send.
+    init(capturesMicrophone: Bool) {
+        self.capturesMicrophone = capturesMicrophone
+        audio.onEvicted = { [weak self] in
+            // Reported as a lost connection, or a session still running would go deaf in silence.
+            let report = self?.onDisconnected
+            self?.close()
+            report?()
+        }
+    }
 
     func makeOffer(includeVideo: Bool) async throws -> String {
         guard !isClosed, peerConnection == nil else { throw GPTLiveTransportError.closed }
-        holdAudioOff()
+        audio.hold()
 
         let encoders = RTCDefaultVideoEncoderFactory()
         // This WebRTC build has no codec preference on a transceiver; the encoder factory's
@@ -51,12 +65,7 @@ final class GPTLiveWebRTCTransport: GPTLiveMediaTransport {
         }
         peerConnection = connection
 
-        // No audio track: the section is offered both ways with nothing captured to send.
-        let audio = RTCRtpTransceiverInit()
-        audio.direction = .sendRecv
-        guard connection.addTransceiver(of: .audio, init: audio) != nil else {
-            throw GPTLiveTransportError.cannotCreateConnection
-        }
+        guard addAudio(to: connection, factory: factory) else { throw GPTLiveTransportError.cannotCreateConnection }
         if includeVideo {
             let video = RTCRtpTransceiverInit()
             video.direction = .sendOnly
@@ -94,10 +103,22 @@ final class GPTLiveWebRTCTransport: GPTLiveMediaTransport {
         }
     }
 
-    /// Does nothing yet: the microphone arrives with the audio wiring in Plan OQ P1.
+    func startAudio() {
+        guard !isClosed else { return }
+        isAudioRunning = true
+        audio.start()
+        microphoneTrack?.isEnabled = isMicrophoneEnabled
+    }
+
+    func stopAudio() {
+        isAudioRunning = false
+        microphoneTrack?.isEnabled = false
+        audio.stop()
+    }
+
     func setMicrophoneEnabled(_ enabled: Bool) {
-        PrivacyLog.realtimeSession(.openai, .unhandledEvent, detail: PrivacyToken("gptLiveMicrophone"),
-                                   success: false)
+        isMicrophoneEnabled = enabled
+        microphoneTrack?.isEnabled = enabled && isAudioRunning
     }
 
     func attachCamera() {
@@ -123,6 +144,7 @@ final class GPTLiveWebRTCTransport: GPTLiveMediaTransport {
         guard !isClosed else { return }
         isClosed = true
         finishGathering(.failure(GPTLiveTransportError.closed))
+        stopAudio()
         observer?.stop()
         channel?.delegate = nil
         channel?.close()
@@ -131,10 +153,11 @@ final class GPTLiveWebRTCTransport: GPTLiveMediaTransport {
         capturer = nil
         videoTrack = nil
         videoTransceiver = nil
+        microphoneTrack = nil
         peerConnection = nil
         observer = nil
         factory = nil
-        restoreAudio()
+        audio.release()
     }
 
     // MARK: - ICE gathering
@@ -165,21 +188,18 @@ final class GPTLiveWebRTCTransport: GPTLiveMediaTransport {
         }
     }
 
-    // MARK: - WebRTC's audio
+    // MARK: - Microphone
 
-    private func holdAudioOff() {
-        let audio = RTCAudioSession.sharedInstance()
-        audioBefore = (audio.useManualAudio, audio.isAudioEnabled)
-        audio.useManualAudio = true
-        audio.isAudioEnabled = false
-    }
-
-    private func restoreAudio() {
-        guard let audioBefore else { return }
-        let audio = RTCAudioSession.sharedInstance()
-        audio.isAudioEnabled = audioBefore.isAudioEnabled
-        audio.useManualAudio = audioBefore.useManualAudio
-        self.audioBefore = nil
+    private func addAudio(to connection: RTCPeerConnection, factory: RTCPeerConnectionFactory) -> Bool {
+        let settings = RTCRtpTransceiverInit()
+        settings.direction = .sendRecv
+        guard capturesMicrophone else { return connection.addTransceiver(of: .audio, init: settings) != nil }
+        let constraints = RTCMediaConstraints(mandatoryConstraints: nil, optionalConstraints: nil)
+        let source = factory.audioSource(with: constraints)
+        let track = factory.audioTrack(with: source, trackId: "gpt_live_audio")
+        track.isEnabled = false
+        microphoneTrack = track
+        return connection.addTransceiver(with: track, init: settings) != nil
     }
 }
 

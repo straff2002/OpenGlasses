@@ -25,6 +25,8 @@ final class GPTLiveVideoFeed {
         subscription = framePublisher.sink { [weak self] image in self?.receive(image) }
     }
 
+    func start(from source: GPTLiveCameraSource) { start(framePublisher: source.frames) }
+
     func stop() { subscription = nil }
 
     func setPowerMultiplier(_ multiplier: Double) { pacer.powerMultiplier = multiplier }

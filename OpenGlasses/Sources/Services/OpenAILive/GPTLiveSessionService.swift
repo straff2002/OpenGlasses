@@ -7,8 +7,7 @@ struct GPTLiveGateRefusal: Error, Equatable, LocalizedError {
 }
 
 /// Runs one GPT-Live session: `GPTLiveSessionMachine` over a transport and an HTTP call (Plan OQ).
-/// One instance is one session; a replacement is a new instance. Nothing in the live engine uses it
-/// yet.
+/// One instance is one session; `GPTLiveBackend` makes a new one for each connection.
 ///
 /// No log here carries the key, SDP, transcript text or the session id.
 @MainActor
@@ -25,6 +24,8 @@ final class GPTLiveSessionService {
     /// Called once. `lost` comes here as well as every other end.
     var onEnd: ((GPTLiveSessionMachine.EndReason) -> Void)?
     var onTurn: ((GPTLiveTurn) -> Void)?
+    /// One piece of transcript, after any turn it ended has gone to `onTurn`.
+    var onFragment: ((GPTLiveTurnGrouper.Speaker, String) -> Void)?
     var onToolCall: ((GPTLiveFunctionCall) -> Void)?
     var onUsage: ((GPTLiveUsage) -> Void)?
     /// Every decoded event, before the session acts on it.
@@ -225,6 +226,7 @@ final class GPTLiveSessionService {
         var ended = turns.add(speaker, text: text, startMs: startMs, endMs: endMs)
         ended += turns.flush(nowMs: startMs)
         ended.sorted { $0.startMs < $1.startMs }.forEach { onTurn?($0) }
+        if !text.isEmpty { onFragment?(speaker, text) }
         // Nothing arrives to say a speaker has finished, so quiet has to.
         cancelTurnTimer?()
         cancelTurnTimer = schedule(Double(turns.gapMs) / 1000) { [weak self] in
@@ -265,7 +267,7 @@ final class GPTLiveSessionService {
         onPhase?(state.phase)
     }
 
-    private static func logName(_ reason: GPTLiveSessionMachine.EndReason) -> String {
+    static func logName(_ reason: GPTLiveSessionMachine.EndReason) -> String {
         switch reason {
         case .ended: return "ended"
         case .lost: return "lost"
@@ -298,7 +300,7 @@ final class GPTLiveSessionService {
         return (data, http)
     }
 
-    private static func runLater(_ seconds: TimeInterval,
+    static func runLater(_ seconds: TimeInterval,
                                  _ work: @escaping @MainActor () -> Void) -> () -> Void {
         let task = Task { @MainActor in
             try? await Task.sleep(nanoseconds: UInt64(seconds * 1_000_000_000))

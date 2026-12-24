@@ -32,9 +32,36 @@ enum GPTLivePromptComposer {
         + "careful reasoning. Do not delegate what you can answer from the conversation or from what you see. "
         + "Delegate before giving an answer that depends on backend work, and do not guess the result while waiting."
     static let cameraOffLine = "The camera is off for this conversation. You cannot see."
+    static let cameraOffNowLine = "The camera is off right now. You cannot see until you are told it is on."
+    static let liveVideoLine = "You receive the glasses camera as live video, not one picture a second. What is on "
+        + "screen now is the current view."
     static let voiceContext = "Voice context: The request comes from a live conversation, and its transcript can "
         + "contain mistakes. If a name or a number looks wrong, check it before acting on it. Your result will be "
         + "spoken: return short facts, with no markdown, lists or links."
+
+    /// What the session's first instructions say about the view.
+    enum Camera: Equatable, Sendable {
+        case on
+        /// Off, and may be turned on later in the conversation.
+        case off
+        /// A model that takes no video.
+        case none
+
+        var line: String {
+            switch self {
+            case .on: return liveVideoLine
+            case .off: return cameraOffNowLine
+            case .none: return cameraOffLine
+            }
+        }
+    }
+
+    struct Start: Equatable, Sendable {
+        let text: String
+        /// What didn't fit, to be sent once the session has started.
+        let overflow: [String]
+        let droppedCapabilities: Int
+    }
 
     /// The Live model's instructions. Over the budget, capability lines are dropped from the end.
     static func conversation(basePrompt: String, modePrefix: String, modeID: String,
@@ -44,11 +71,8 @@ enum GPTLivePromptComposer {
                                                                   modeID: modeID)
         var kept = capabilities
         while true {
-            var sections = [base, backchannelPolicy, interruptionPolicy]
-            if !kept.isEmpty { sections.append(delegationPolicy(kept)) }
-            sections.append(LiveWatchPolicy.watchBlock(modeID))
-            if !hasVideo { sections.append(cameraOffLine) }
-            let text = sections.filter { !$0.isEmpty }.joined(separator: "\n\n")
+            let policies = policySections(modeID: modeID, capabilities: kept, cameraLine: hasVideo ? "" : cameraOffLine)
+            let text = base.isEmpty ? policies : base + "\n\n" + policies
             let isOver = GPTLiveTokens.estimate(text) > maxTokens
             guard isOver, !kept.isEmpty else {
                 return Result(text: text, isOverBudget: isOver,
@@ -56,6 +80,50 @@ enum GPTLivePromptComposer {
             }
             kept.removeLast()
         }
+    }
+
+    /// The instructions a session starts with, from the instruction the live session manager has
+    /// already composed. The policies here and the injection policy that closes the instruction are
+    /// always in; the instruction gives way to them, and what it loses is sent afterwards.
+    static func start(instruction: String, modeID: String, capabilities: [Capability], camera: Camera,
+                      closingPolicy: String = PromptInjectionPolicy.systemPromptPolicy,
+                      maxTokens: Int = maxInstructionTokens) -> Start {
+        var kept = capabilities
+        var policies = policySections(modeID: modeID, capabilities: kept, cameraLine: camera.line)
+        while !kept.isEmpty, GPTLiveTokens.estimate(policies) > maxTokens / 2 {
+            kept.removeLast()
+            policies = policySections(modeID: modeID, capabilities: kept, cameraLine: camera.line)
+        }
+        let (body, hadPolicy) = GPTLiveInstructionBudget.removing(suffix: closingPolicy, from: instruction)
+        let closing = hadPolicy ? closingPolicy.trimmingCharacters(in: .whitespacesAndNewlines) : ""
+        let tail = [policies, closing].filter { !$0.isEmpty }.joined(separator: "\n\n")
+        let room = maxTokens - GPTLiveTokens.estimate("\n\n" + tail)
+        let fit = GPTLiveInstructionBudget.fit(body, maxTokens: room)
+        return Start(text: [fit.kept, tail].filter { !$0.isEmpty }.joined(separator: "\n\n"),
+                     overflow: fit.overflow, droppedCapabilities: capabilities.count - kept.count)
+    }
+
+    /// The name and first sentence of each declared tool.
+    static func capabilities(from declarations: [[String: Any]]) -> [Capability] {
+        declarations.compactMap { declaration in
+            guard let name = declaration["name"] as? String, !name.isEmpty else { return nil }
+            let detail = declaration["description"] as? String ?? ""
+            return Capability(name: name, detail: firstSentence(detail))
+        }
+    }
+
+    private static func firstSentence(_ text: String) -> String {
+        let flat = BlindAssistanceContract.flatten(text)
+        guard let end = flat.range(of: ". ") else { return flat }
+        return String(flat[..<end.lowerBound]) + "."
+    }
+
+    private static func policySections(modeID: String, capabilities: [Capability], cameraLine: String) -> String {
+        var sections = [backchannelPolicy, interruptionPolicy]
+        if !capabilities.isEmpty { sections.append(delegationPolicy(capabilities)) }
+        sections.append(LiveWatchPolicy.watchBlock(modeID))
+        sections.append(cameraLine)
+        return sections.filter { !$0.isEmpty }.joined(separator: "\n\n")
     }
 
     static func backend(toolRules: String) -> String {
