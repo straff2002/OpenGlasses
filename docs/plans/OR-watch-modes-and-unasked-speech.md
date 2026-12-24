@@ -2,10 +2,12 @@
 
 **Status:** 🚧 P0 and the first part of P1 built 2026-12-24, each in a draft PR, on the recommended
 answer to each decision below. P1 so far is the session wiring: a watch mode's driver, its session
-tools, the call that starts a mode, the idle rule and the reply check. Their 151 tests pass in a
-scratch package on the Mac. CI's unit tests and a Release build are owed. No list in the app shows
-the modes yet and no engine can be asked a question silently, so no session runs one. Nothing has
-been run against a live model or tried on glasses.
+tools, the call that starts a mode and the idle rule. Their 150 tests pass in a scratch package on
+the Mac, and CI's unit tests passed on both before Plan OQ's code reached `main`. A Release build
+is owed. On GPT-Live the app now lists the four modes through Plan OQ's code, and the model speaks
+under OQ's own prompt. This plan's driver does not steer that engine yet, and no engine can be
+asked a question silently, so nothing here changes what a session does. Nothing has been run
+against a live model or tried on glasses.
 **Origin:** a blind TestFlight tester who uses VoiceOver asked for five ways of using a live
 conversation with the glasses camera: observation, audio description, reading, object search and a
 silent mode. Passed on by the owner 2026-12-24.
@@ -325,9 +327,17 @@ answers with what the session should do. `WatchSessionTool` holds the session's 
 `LiveModeStart` is the call that starts a mode by id. `RealtimeSessionManager` feeds the driver and
 acts on what it decides, from one extension at the foot of the file and eight one-line hooks.
 
-- **Still not reachable.** The modes are not in `builtIn`, the picker or `ShippedNames`, and
-  `Config.activeLiveAIMode` does not resolve them. The picker work and Plan OQ's code change those
-  same lines and are still in review, so that step waits for them (the second part of P1).
+- **Still not reachable on the shared engine.** The modes are not in `builtIn` or `ShippedNames`,
+  and `Config.activeLiveAIMode` resolves them only for GPT-Live. The picker work changes those
+  same lines and is still in review, so that step waits for it (the second part of P1).
+- **Beside Plan OQ's code, which merged first.** `LiveWatchPolicy` lists the four modes for a
+  GPT-Live model that takes video, and the model speaks by itself under OQ's watch block. A
+  GPT-Live session is not given the `engine` drive yet, so in Observation, Audio Description and
+  Find Something no driver starts there. In Silent one starts and does nothing: Silent has no
+  tools, reads no commands and is never asked. Giving GPT-Live the `engine` drive is what brings
+  it quiet, carry on and the search notes, and it needs a run against the model first. Two lists
+  now hold the same four modes (`LiveWatchPolicy.presets` and `LiveAIMode.watchModes`). They
+  become one in the second part of P1, with decision 1.
 - **No engine is asked yet.** A session's drive is `asked` only once it can put a question without
   the wearer hearing `NOTHING` (`WatchDrive.session`). No engine has that until P2, so today a
   session can run Silent and nothing else, and the driver's `ask` and `speakLine` are acted on by
@@ -351,9 +361,11 @@ acts on what it decides, from one extension at the foot of the file and eight on
   says the mode's name, or says why not: the model can't see, there is no camera, or the model
   can't be asked. Plan OU's triggers supply the restart and the voice. Nothing calls it yet.
 - **Idle.** A watch session runs 60 minutes without the wearer doing anything, longer when their
-  own limit is longer, and not at all when they turned the limit off. The warning is the existing
-  one, 30 seconds before. Section 8 said a minute: that line arrives with Plan OQ's code.
-- **The reply check** reads a watch mode's answers as it reads Blind Assistant's.
+  own limit is longer, and not at all when they turned the limit off. The rule only lengthens the
+  limit the session's clock was started with, so the warning keeps its time: a minute before on
+  GPT-Live, which Plan OQ's code sets, and 30 seconds before elsewhere.
+- **The reply check** already reads a watch mode's answers as it reads Blind Assistant's. Plan
+  OQ's code does that in `BlindReplyScreen.Scope.forTurn`, so this plan adds nothing there.
 - **Frames.** `FrameThrottler.onFrameHash` reports the hash of every frame that passes the time
   gate. The image stays in the throttler, and no hash is computed for it while nobody listens.
 - **The confirming sound** is a hook (`onWatchConfirm`) with nothing behind it yet. It belongs with
@@ -380,7 +392,7 @@ tool, a search from naming to sighting, "that's not it", the reminders and the f
 person refused, the camera lost, and the gaps under power pressure. `WatchSessionToolTests` covers
 the tools each mode has, what both wire shapes need of a declaration, and what the prompt says
 about them. `LiveModeStartTests` covers every refusal, a stored choice that can no longer start,
-the order of the start call, the drive a session really has, the idle rule and the reply check.
+the order of the start call, the drive a session really has and the idle rule.
 
 ## Owed checks
 

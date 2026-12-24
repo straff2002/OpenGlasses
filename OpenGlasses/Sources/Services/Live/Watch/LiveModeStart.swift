@@ -104,18 +104,12 @@ enum LiveModeStart {
 enum WatchIdleRule {
     static let limit: TimeInterval = 60 * 60
 
-    static func policy(configured: LiveIdlePolicy?) -> LiveIdlePolicy? {
-        guard var policy = configured else { return nil }
+    /// - Parameter running: the policy the session's clock was started with. Only its limit
+    ///   changes, so a warning time an engine chose for itself is kept.
+    static func policy(running: LiveIdlePolicy?) -> LiveIdlePolicy? {
+        guard var policy = running else { return nil }
         policy.idleLimit = max(policy.idleLimit, limit)
         return policy
-    }
-}
-
-extension WatchMode {
-    /// The mode id the reply check should read a live turn under. The watch modes carry the
-    /// blind-assistance rules, so their answers get the same check as Blind Assistant's.
-    static func replyCheckModeID(for liveModeID: String) -> String {
-        WatchMode(liveModeID: liveModeID) == nil ? liveModeID : BlindAssistanceContract.presetID
     }
 }
 

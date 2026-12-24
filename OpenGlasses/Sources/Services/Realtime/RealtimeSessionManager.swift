@@ -1704,9 +1704,7 @@ extension RealtimeSessionManager: LiveSessionInjecting {
 
     private func makeReplyWatch(interpreting: Bool, model: RealtimeModelConfig) -> LiveReplyWatch? {
         guard !interpreting else { return nil }
-        // Plan OR: a watch mode carries the blind-assistance rules, so its answers are checked alike.
-        var scope = BlindReplyScreen.Scope.forTurn(
-            activeModeId: WatchMode.replyCheckModeID(for: Config.activeLiveAIMode.id),
+        var scope = BlindReplyScreen.Scope.forTurn(activeModeId: Config.activeLiveAIModeId,
                                                    enabled: Config.blindReplyCheckEnabled)
         // Plan NN §5. A job can start mid-session, so whether one needs it is asked as it goes.
         scope.noManual = Config.fieldAssistActive
@@ -1792,8 +1790,9 @@ extension RealtimeSessionManager {
             guard let self else { return }
             self.watch?.frame(hash: hash, at: self.watchNow)
         }
-        // A watch session is quiet by design, so it is not ended for being quiet.
-        idleClock.start(policy: WatchIdleRule.policy(configured: LiveIdlePolicy.configured()))
+        // A watch session is quiet by design, so it is not ended for being quiet. The clock already
+        // runs: this only lengthens its limit, and keeps the warning time it was started with.
+        idleClock.start(policy: WatchIdleRule.policy(running: idleClock.policy))
     }
 
     private var watchToolDeclarations: [[String: Any]] {

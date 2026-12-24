@@ -153,28 +153,20 @@ final class LiveModeStartTests: XCTestCase {
     // MARK: - How long a quiet watch session may run
 
     func testAWatchSessionRunsAnHourWithoutTheWearerDoingAnything() {
-        XCTAssertEqual(WatchIdleRule.policy(configured: LiveIdlePolicy(idleLimit: 600))?.idleLimit, 3600)
+        XCTAssertEqual(WatchIdleRule.policy(running: LiveIdlePolicy(idleLimit: 600))?.idleLimit, 3600)
     }
 
     func testALongerLimitOfTheWearersIsKept() {
-        XCTAssertEqual(WatchIdleRule.policy(configured: LiveIdlePolicy(idleLimit: 7200))?.idleLimit, 7200)
+        XCTAssertEqual(WatchIdleRule.policy(running: LiveIdlePolicy(idleLimit: 7200))?.idleLimit, 7200)
     }
 
     func testALimitTurnedOffStaysOff() {
-        XCTAssertNil(WatchIdleRule.policy(configured: nil))
+        XCTAssertNil(WatchIdleRule.policy(running: nil))
     }
 
-    // MARK: - The reply check
-
-    func testAWatchModesAnswersAreCheckedAsBlindAssistantsAre() {
-        for watch in WatchMode.allCases {
-            XCTAssertEqual(WatchMode.replyCheckModeID(for: watch.id), BlindAssistanceContract.presetID)
-        }
-    }
-
-    func testEveryOtherModeIsCheckedUnderItsOwnId() {
-        for mode in LiveAIMode.builtIn {
-            XCTAssertEqual(WatchMode.replyCheckModeID(for: mode.id), mode.id)
-        }
+    func testTheWarningTimeTheClockWasStartedWithIsKept() {
+        let running = LiveIdlePolicy(idleLimit: 3600, warningLead: 60)
+        XCTAssertEqual(WatchIdleRule.policy(running: running), running)
+        XCTAssertEqual(WatchIdleRule.policy(running: LiveIdlePolicy(idleLimit: 600))?.warningLead, 30)
     }
 }
