@@ -1,9 +1,14 @@
-# Plan OV — Spoken Commands in Your Language (Dutch first, then each language as it is read)
+# Plan OV — Spoken Commands in Your Language (every catalog language at once, each read as a reader comes)
 
-**Status:** 📝 Drafted 2026-12-24. Nothing built. Decisions taken 2026-12-24, all as recommended.
+**Status:** 🚧 P0 built 2026-12-24 and in review as PR 1552, not merged: the table and the parsers
+reading it, with no change to what any language matches. P1 onward not started. Revised 2026-12-24 (owner): questions that need the camera join the
+first phase, and every catalog language is written at once instead of Dutch first. Two questions
+P0 leaves for P1 are under *Phases*. Decisions taken 2026-12-24, all as recommended.
 **Track:** Voice, every build.
 **Comes from:** a Dutch-speaking blind tester's report, 2026-12-24, and a check of what a Dutch wearer
-can actually say. The screens are in Dutch. Most of what the app listens for is English.
+can actually say. The screens are in Dutch. Most of what the app listens for is English. A Brazilian
+Portuguese speaker reported the same day that a question such as "what is this" brings the camera in
+only when it is asked in English, and offered to test Portuguese phrases.
 **Related:** [Plan ON](ON-go-to-sleep-and-wake-up.md) (sleep and wake phrases in every language, the
 table this plan generalises), [Plan LU](LU-private-conversation.md) (decision 5: phrases for a privacy
 command ship only once a translation is reviewed), [Plan NP](NP-what-avenkin-calls-you.md) ("call me"
@@ -14,9 +19,10 @@ phrases start life in this plan's table).
 ## Outcome
 
 A wearer whose phone listens in Dutch says "stop", "tot ziens" or "maak een foto" and the app does what
-the English phrase does. English keeps working beside it. Help quotes the phrase in the wearer's
-language, and every line the app speaks for itself is in that language too. Dutch is first and is read
-by a native speaker before it is called done; the other complete languages follow the same route.
+the English phrase does, and "wat is dit" brings the camera in the way "what is this" does. The same
+holds in every language the screens are translated into. English keeps working beside it. Help quotes
+the phrase in the wearer's language, and every line the app speaks for itself is in that language too.
+A language is called done only once a native speaker has read it.
 
 ## What exists (checked 2026-12-24, `main` @ `fa5790dd8`)
 
@@ -35,6 +41,7 @@ languages, then English).
 | Stop, and stop while the assistant is speaking | `VoiceCommandParser`, `WakeWordService` | 7, plus "stop" forms |
 | Goodbye | `VoiceCommandParser` | 13 |
 | Take a picture | `VoiceCommandParser` | 8 |
+| Questions that need the camera ("what is this", "read this", "is that…") | `VisionIntentDetector`, through `SmartCameraPolicy`; a second, shorter list in `ConversationClassifier` | about 100 in three lists |
 | New topic | `ConversationClassifier` | 12 |
 | Scene narration start and stop | `AssistiveRouter` | 26 |
 | Captions | `CaptionsControl` | 18 |
@@ -44,6 +51,13 @@ languages, then English).
 | Approve or deny an action, spend-cap "continue", private conversation | `RemoteActionConsent`, `SpendCapPolicy`, `PrivateStartPhrase` | about 45 |
 | Field Assist (procedure answers, evidence review, debrief, send report) | under `FieldAssist/` | about 150 |
 
+- **The camera follows English.** In ordinary voice mode a question brings a picture with it only when
+  it contains one of the detector's English phrases; "o que é isto" or "wat is dit" sends none. The
+  system prompt tells the model a photo "will be captured and sent to you automatically" and never to
+  say it lacks camera access, which in another language is not so. The model can still call a camera
+  tool itself; how often it does in another language is not measured. The classifier's shorter list
+  has six Chinese entries and no other language. (The first inventory missed this group; added
+  2026-12-24.)
 - The matching rules are English too: the question lead-ins and sign-off trailers that decide whether
   "stop" was a command or part of a sentence.
 - In a live conversation the model ends the session through a tool in any language, but the
@@ -82,27 +96,51 @@ read their group from the same table instead of holding a list.
 
 | Tier | Groups | Rule |
 |---|---|---|
-| 1. Everyday control | stop, goodbye, photo, new topic, narration start and stop, and Plan OU's live conversation phrases | Ship for a language when its phrases are written; English beside. A wrong match interrupts or ends something the wearer can start again. |
+| 1. Everyday control | stop, goodbye, photo, questions that need the camera, new topic, narration start and stop, and Plan OU's live conversation phrases | Ship for a language when its phrases are written; English beside. A wrong match interrupts or ends something the wearer can start again. |
 | 2. Features | captions, live hints, talk-through, "call me", the lens commands | Same rule, after tier 1, a feature at a time. |
 | 3. Consent, money, privacy | approve or deny an action, spend-cap "continue", private conversation, send report, procedure answers | Only after a native speaker has read that language's phrases, as Plan LU decided. Until then English only, and the screen says which words to say. |
 
-### 3. Dutch first
+### 3. Every catalog language at once
 
-- Tier 1 in Dutch, with the Flemish forms where they differ, since the same table serves `nl-NL` and
-  `nl-BE`.
+Revised 2026-12-24 (owner): the phrases are written for every language at once, the way a catalog sync
+is, instead of Dutch first.
+
+- **Which languages.** The fifteen the catalog holds in full: Spanish (Spain and Mexico), Canadian
+  French, Italian, Brazilian Portuguese, Dutch, Hungarian, Russian, Ukrainian, Arabic, Urdu, Korean,
+  Japanese and Chinese in both scripts. The table is keyed by language, so that is thirteen rows:
+  one Spanish row and one Chinese row each serve two catalog entries, the Dutch row serves `nl-NL` and
+  `nl-BE` with the Flemish forms where they differ, and the French and Portuguese rows hold the
+  European forms beside the Canadian and Brazilian ones.
+- **What is written.** Tier 1 and its matching rules: the question lead-ins, the words allowed after a
+  goodbye, thanks to the assistant by name, and the sign-offs that are also ordinary words. Not a
+  word-for-word translation: what a speaker of the language says to do the thing, and what a
+  recogniser in that language writes down.
+- **Who writes it.** Translation agents, several languages in parallel, each producing one sheet per
+  language. A script checks every sheet against the table's rules before any of it reaches the app: no
+  phrase shared between two commands, none that opens another command's phrase, none that collides
+  with the English beside it.
+- **Questions that need the camera** are written with the same care as commands, in the other
+  direction. The detector matches inside a sentence and leans towards taking a picture, so a phrase
+  that is also an everyday word in the language turns the camera on for ordinary talk. Where the
+  English list has one ("that is"), the sheet says so and keeps the nearest form that points at a
+  thing.
+- **Unread, with English beside it** (decision 1). A row ships once it is written and checked. Tier 3
+  still waits for its read.
 - The English-only spoken lines move into the catalog, and their files join the spoken-line guard.
 - Help and settings copy stop quoting a phrase inside a translated sentence. The sentence takes the
   phrase as a value from the table, so Dutch help quotes the Dutch phrase.
-- Shipped modes get Dutch wake phrases the way they have Chinese ones.
-- **The native read.** A Dutch speaker reads three things: the tier 1 phrases (is this what you would
-  say, and what else), the lines the app speaks, and the screens a blind wearer meets first (setup,
-  the status card, Accessibility settings). The review is recorded in the repository with its date and
-  what changed. Dutch is not called done before it.
+- Shipped modes get wake phrases in each language the way they have Chinese ones.
 
-### 4. Then every complete language
+### 4. The native read, a language at a time
 
-The same three steps per language: phrases written, lines localised (already done by step 3 for all),
-native read recorded. A language's row in the plan says which tier it has reached.
+A native speaker reads three things: the tier 1 phrases (is this what you would say, and what else),
+the lines the app speaks, and the screens a blind wearer meets first (setup, the status card,
+Accessibility settings). The review is recorded in the repository with its date and what changed, and
+sets the row's read date. A language is not called done before it, and the plan keeps a line per
+language saying which tier it has reached and whether it is read.
+
+Two readers have offered: the Dutch-speaking testers who reported this, and a Brazilian Portuguese
+speaker. Those two languages are read first.
 
 ### 5. What the recogniser hears
 
@@ -116,11 +154,17 @@ native read recorded. A language's row in the plan says which tier it has reache
 | Phase | What | PR |
 |---|---|---|
 | P0 | `CommandPhrases`, the sleep table folded in, the three parser call sites, per-language matching rules; English behaviour unchanged | one |
-| P1 | Dutch tier 1, Dutch mode wake phrases, the English-only spoken lines into the catalog and the guard, help copy taking phrases as values | one, plus its catalog sync |
-| P2 | The Dutch native read, recorded; corrections | docs and a small fix |
-| P3 | Tier 2 in Dutch, a feature at a time | one each |
-| P4 | Tier 1 for each other complete language, each with its read | one per batch |
-| P5 | Tier 3, language by language, only after its read | one each |
+| P1 | The remaining tier 1 groups into the table as English rows (questions that need the camera, new topic, narration start and stop), each reader taking the recogniser's language; English behaviour unchanged | one |
+| P2 | Tier 1 written for all thirteen rows by translation agents, checked by script, then added as rows; mode wake phrases per language | one, plus its catalog sync |
+| P3 | The English-only spoken lines into the catalog and the guard; help copy taking phrases as values | one, plus its catalog sync |
+| P4 | Native reads, recorded as each reader finishes: Dutch and Brazilian Portuguese first; corrections | docs and a small fix each |
+| P5 | Tier 2, a feature at a time, all rows | one each |
+| P6 | Tier 3, language by language, only after its read | one each |
+
+Two questions P0 leaves for the phrases. A stop is never demoted by a question lead-in today, and a test pins
+that, so "kun je stoppen met…" needs a rule of its own. And each phrase is judged by its own
+language's rules, so an English lead-in does not demote a Dutch phrase: "how do I say tot ziens" would
+count as a goodbye.
 
 ## Tests
 
@@ -134,11 +178,14 @@ native read recorded. A language's row in the plan says which tier it has reache
 - No catalog string holds a command phrase inside a sentence: phrases reach copy as values.
 - Dutch cases for stop inside a question ("kun je stoppen met…") and a sign-off at the end of a
   sentence.
+- A question that needs the camera brings it in each language, and a sample of ordinary sentences
+  in that language does not.
 
 ## Check on a phone
 
-Phone and recogniser in Dutch. Say the Dutch for stop while it is speaking, take a picture, start and
-stop narration, say goodbye in a live conversation. Then the same in English. Read the Dutch help for
+Phone and recogniser in Dutch. Say the Dutch for stop while it is speaking, take a picture, ask what
+something in front of you is and hear an answer about it, start and stop narration, say goodbye in a
+live conversation. Then the same in English. Read the Dutch help for
 one feature and say the phrase it quotes.
 
 ## Decisions taken (owner, 2026-12-24, as recommended)
@@ -147,11 +194,18 @@ one feature and say the phrase it quotes.
    did. Tier 3 waits for the read, as Plan LU decided. What a wrong match costs settles which rule
    applies.
 2. **Dutch is read by the testers who reported this**, who are Dutch speakers and VoiceOver users. The
-   owner asks them, with the review sheet.
+   owner asks them, with the review sheet. Brazilian Portuguese is read by the speaker who offered
+   (added 2026-12-24).
 3. **The lens commands come last in tier 2**, and only for languages with wearers on display glasses.
    They are half of all the phrases and serve the fewest people.
 4. **Field Assist phrases stay out of this plan** until a partner works in another language. Procedure
    answers are tier 3 by nature.
+
+5. **Every catalog language is written at once, by translation agents, not Dutch first** (owner,
+   2026-12-24). It follows from decision 1: tier 1 ships unread with English beside it, so nothing is
+   gained by holding fourteen languages back for the first one's read.
+6. **Questions that need the camera are tier 1 and in the first written phase** (owner, 2026-12-24).
+   Without them the glasses' main use works in English only.
 
 ## Not in this plan
 
