@@ -7,6 +7,18 @@ import XCTest
 /// `LocalPreviewDelivery.Serial` in front of every local backend.
 final class LocalPreviewDeliveryTests: XCTestCase {
 
+    /// Returns once everything that was on the main queue when it was called has run.
+    ///
+    /// Awaiting a background sender is not enough. If the sender has already finished when the
+    /// test reaches the `await`, the test carries on without a pause and its queued chunks have
+    /// not run. A real generation takes long enough that its caller always waits.
+    @MainActor
+    private func mainQueueDrained() async {
+        await withCheckedContinuation { (done: CheckedContinuation<Void, Never>) in
+            DispatchQueue.main.async { done.resume() }
+        }
+    }
+
     @MainActor
     func testChunksSentOffMainArriveOnMainInOrder() async {
         var received: [String] = []
@@ -23,7 +35,10 @@ final class LocalPreviewDeliveryTests: XCTestCase {
             for chunk in chunks { sink(chunk) }
         }.value
 
-        // The main-actor code that awaited the sender resumes only after every chunk it sent.
+        // Every chunk is on the main queue by now, but may not have run. A sender that finishes
+        // before this test reaches its `await` never makes it wait, so the main queue has had no
+        // turn (seen on CI, with nothing received). Give it one, then look.
+        await mainQueueDrained()
         XCTAssertEqual(received, chunks)
         XCTAssertTrue(allOnMain)
     }
@@ -69,10 +84,13 @@ final class LocalPreviewDeliveryTests: XCTestCase {
             for chunk in chunks { backendPreview(chunk) }
         }.value
 
+        // As `sendLocal` flushes when the generation ends: straight after the await. If the chunks
+        // have not run yet (see `mainQueueDrained`), the tail queues behind them.
         delivery.run {
             let tail = filter.flush()
             if !tail.isEmpty { sink(tail) }
         }
+        await mainQueueDrained()
 
         XCTAssertTrue(allOnMain)
         XCTAssertEqual(received.joined(), chunks.joined())
