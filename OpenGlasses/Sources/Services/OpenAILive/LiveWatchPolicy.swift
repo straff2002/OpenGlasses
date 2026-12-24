@@ -14,6 +14,10 @@ enum LiveWatchPolicy {
     /// Presets that are nothing without a live view.
     static let watchPresets: Set<String> = [observation, audioDescription, findSomething, silent]
 
+    /// The presets besides Blind Assistant that are written for a wearer who cannot see, and so carry
+    /// `BlindAssistanceContract` and the reply check's phrase tables as it does.
+    static func carriesBlindAssistance(_ presetID: String) -> Bool { watchPresets.contains(presetID) }
+
     static func wantsCamera(_ presetID: String) -> Bool {
         watchPresets.contains(presetID) || ["accessibility", "reading", "museum"].contains(presetID)
     }

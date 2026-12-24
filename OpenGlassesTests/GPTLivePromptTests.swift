@@ -165,18 +165,53 @@ final class GPTLivePromptComposerTests: XCTestCase {
 
     private let policy = "\n\nPOLICY one.\n\nPOLICY two."
 
-    private func start(_ instruction: String, capabilities: [Composer.Capability] = [],
+    private func start(_ instruction: String, mode: String = "standard", capabilities: [Composer.Capability] = [],
                        camera: Composer.Camera = .on, maxTokens: Int = Composer.maxInstructionTokens) -> Composer.Start {
-        Composer.start(instruction: instruction, modeID: "silent", capabilities: capabilities, camera: camera,
+        Composer.start(instruction: instruction, modeID: mode, capabilities: capabilities, camera: camera,
                        closingPolicy: policy, maxTokens: maxTokens)
     }
 
     func testAnInstructionThatFitsIsKeptWithItsPolicyLast() {
         let result = start("BASE.\n\nMORE." + policy)
         XCTAssertTrue(result.text.hasPrefix("BASE.\n\nMORE.\n\n" + Composer.backchannelPolicy))
-        XCTAssertTrue(result.text.contains(LiveWatchPolicy.watchBlock("silent")))
+        XCTAssertTrue(result.text.contains(LiveWatchPolicy.watchBlock("standard")))
         XCTAssertTrue(result.text.hasSuffix(Composer.liveVideoLine + policy))
         XCTAssertEqual(result.overflow, [])
+    }
+
+    private func count(_ needle: String, in text: String) -> Int { text.components(separatedBy: needle).count - 1 }
+
+    func testAWatchPresetCarriesTheBlindAssistanceContractOnce() throws {
+        for id in LiveWatchPolicy.watchPresets {
+            let prompts = [start("BASE." + policy, mode: id).text, compose(mode: id, prefix: "PREFIX ").text]
+            for text in prompts {
+                XCTAssertEqual(count(BlindAssistanceContract.heading, in: text), 1, id)
+                XCTAssertTrue(text.hasPrefix(BlindAssistanceContract.presetPrefix), id)
+                let note = try XCTUnwrap(text.range(of: BlindAssistanceContract.precedenceNote), id)
+                let block = try XCTUnwrap(text.range(of: LiveWatchPolicy.watchBlock(id)), id)
+                XCTAssertLessThan(note.upperBound, block.lowerBound, id)
+            }
+        }
+    }
+
+    /// Blind Assistant's instruction arrives with the contract already in it.
+    func testTheContractIsNotAddedToAPresetThatHasItOrDoesNotNeedIt() {
+        let id = BlindAssistanceContract.presetID
+        let blind = BlindAssistanceContract.composeLiveInstruction(
+            modePrefix: BlindAssistanceContract.presetPrefix, basePrompt: "BASE.", modeID: id)
+        XCTAssertEqual(count(BlindAssistanceContract.heading, in: start(blind + policy, mode: id).text), 1)
+        XCTAssertEqual(count(BlindAssistanceContract.heading, in: start(blind + policy, mode: "observation").text), 1)
+        XCTAssertEqual(count(BlindAssistanceContract.heading, in: start("BASE." + policy).text), 0)
+    }
+
+    func testALongVaultNeverPushesTheContractOut() {
+        let vault = (0..<60).map { "Section \($0). " + String(repeating: "word ", count: 60) }
+        let result = start(vault.joined(separator: "\n\n") + policy, mode: "observation", maxTokens: 3000)
+        XCTAssertLessThanOrEqual(GPTLiveTokens.estimate(result.text), 3000)
+        XCTAssertTrue(result.text.hasPrefix(BlindAssistanceContract.presetPrefix))
+        XCTAssertTrue(result.text.contains(BlindAssistanceContract.precedenceNote))
+        XCTAssertFalse(result.overflow.isEmpty)
+        XCTAssertFalse(result.overflow.contains { $0.contains(BlindAssistanceContract.heading) })
     }
 
     func testTheCameraLineFollowsTheView() {

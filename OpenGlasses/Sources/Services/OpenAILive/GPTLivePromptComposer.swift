@@ -67,8 +67,9 @@ enum GPTLivePromptComposer {
     static func conversation(basePrompt: String, modePrefix: String, modeID: String,
                              capabilities: [Capability], hasVideo: Bool,
                              maxTokens: Int = maxInstructionTokens) -> Result {
-        let base = BlindAssistanceContract.composeLiveInstruction(modePrefix: modePrefix, basePrompt: basePrompt,
-                                                                  modeID: modeID)
+        let composed = BlindAssistanceContract.composeLiveInstruction(modePrefix: modePrefix, basePrompt: basePrompt,
+                                                                      modeID: modeID)
+        let base = needsContract(modeID: modeID, instruction: composed) ? underContract(composed) : composed
         var kept = capabilities
         while true {
             let policies = policySections(modeID: modeID, capabilities: kept, cameraLine: hasVideo ? "" : cameraOffLine)
@@ -82,9 +83,21 @@ enum GPTLivePromptComposer {
         }
     }
 
+    /// The live session manager adds the contract for Blind Assistant only.
+    private static func needsContract(modeID: String, instruction: String) -> Bool {
+        LiveWatchPolicy.carriesBlindAssistance(modeID) && !instruction.contains(BlindAssistanceContract.heading)
+    }
+
+    /// `instruction` laid out as Blind Assistant's is: the contract first, the precedence note last.
+    private static func underContract(_ instruction: String) -> String {
+        BlindAssistanceContract.composeLiveInstruction(modePrefix: BlindAssistanceContract.presetPrefix,
+                                                       basePrompt: instruction,
+                                                       modeID: BlindAssistanceContract.presetID)
+    }
+
     /// The instructions a session starts with, from the instruction the live session manager has
-    /// already composed. The policies here and the injection policy that closes the instruction are
-    /// always in; the instruction gives way to them, and what it loses is sent afterwards.
+    /// already composed. The policies here, a watch preset's blind-assistance contract and the
+    /// injection policy that closes the instruction are always in; the instruction gives way to them, and what it loses is sent afterwards.
     static func start(instruction: String, modeID: String, capabilities: [Capability], camera: Camera,
                       closingPolicy: String = PromptInjectionPolicy.systemPromptPolicy,
                       maxTokens: Int = maxInstructionTokens) -> Start {
@@ -97,9 +110,12 @@ enum GPTLivePromptComposer {
         let (body, hadPolicy) = GPTLiveInstructionBudget.removing(suffix: closingPolicy, from: instruction)
         let closing = hadPolicy ? closingPolicy.trimmingCharacters(in: .whitespacesAndNewlines) : ""
         let tail = [policies, closing].filter { !$0.isEmpty }.joined(separator: "\n\n")
-        let room = maxTokens - GPTLiveTokens.estimate("\n\n" + tail)
+        let addsContract = needsContract(modeID: modeID, instruction: body)
+        let contractTokens = addsContract ? GPTLiveTokens.estimate(underContract("")) : 0
+        let room = maxTokens - GPTLiveTokens.estimate("\n\n" + tail) - contractTokens
         let fit = GPTLiveInstructionBudget.fit(body, maxTokens: room)
-        return Start(text: [fit.kept, tail].filter { !$0.isEmpty }.joined(separator: "\n\n"),
+        let keptBody = addsContract ? underContract(fit.kept) : fit.kept
+        return Start(text: [keptBody, tail].filter { !$0.isEmpty }.joined(separator: "\n\n"),
                      overflow: fit.overflow, droppedCapabilities: capabilities.count - kept.count)
     }
 

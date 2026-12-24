@@ -8479,6 +8479,7 @@ class AppState: ObservableObject, AppStateProtocol {
     /// since switched away — or stay silent for one who has just switched in.
     static var blindAssistantCuesActive: Bool {
         Config.activeLiveAIModeId == BlindAssistanceContract.presetID
+            || LiveWatchPolicy.carriesBlindAssistance(Config.activeLiveAIModeId)
     }
 
     // MARK: - Audible Lifecycle (Plan FF P0/PR2)

@@ -117,7 +117,7 @@ final class GPTLiveBackendTests: XCTestCase {
         XCTAssertEqual(session["model"] as? String, "gpt-live-1.2")
         XCTAssertEqual(session["speech_eagerness"] as? String, "low")
         let instructions = try XCTUnwrap(session["instructions"] as? String)
-        XCTAssertTrue(instructions.hasPrefix("BASE."))
+        XCTAssertTrue(instructions.hasPrefix(BlindAssistanceContract.presetPrefix + "BASE."))
         XCTAssertTrue(instructions.contains("- weather: Tells the weather."))
         XCTAssertTrue(instructions.contains(GPTLivePromptComposer.liveVideoLine))
         XCTAssertFalse(instructions.contains("TOOL RULES"))

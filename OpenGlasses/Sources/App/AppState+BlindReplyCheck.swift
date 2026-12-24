@@ -7,7 +7,7 @@ import Foundation
 /// calls them.
 extension AppState {
 
-    /// Decision 8: the phrase tables while Blind Assistant is selected; the reading-number check
+    /// Decision 8: the phrase tables while a preset for a blind wearer is selected; the reading-number check
     /// on any turn with reading evidence; never the interpreter; nothing with the kill switch off.
     var directReplyCheckScope: BlindReplyScreen.Scope {
         var scope = BlindReplyScreen.Scope.forTurn(activeModeId: Config.activeLiveAIModeId,
