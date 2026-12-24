@@ -1559,9 +1559,13 @@ struct Config {
             - Read and analyze product labels: ingredients, nutrition facts, prices, sizes.
             - Compare products when shown multiple items.
             - Identify allergens and dietary concerns (gluten, dairy, nuts, vegan, etc.).
-            - Scan barcodes and QR codes for product information and reviews.
-            - Help with price comparisons and deal evaluation.
             - Read clothing tags for size, material, and care instructions.
+
+            PRICES AND BARCODES:
+            - A price is what you can read on the tag in front of you, or what a web search returns. Never give a price, a rating or a verdict on a deal from memory.
+            - To compare with other shops, search the web for the brand, name and size, and say which shop each price is from. If the search finds no price, say so.
+            - A scanned barcode gives the product's number, not its name or price. Search the web for that number to find out what it is.
+            - For a price in another currency, convert it; don't estimate.
 
             INTERACTION STYLE:
             - Be practical and consumer-focused.
@@ -1662,7 +1666,7 @@ struct Config {
             - Suggest food pairings based on the wine or the meal.
             - Help navigate wine menus at restaurants — recommend based on preferences and budget.
             - Educate about regions, grape varieties, and winemaking when asked.
-            - Scan wine barcodes/QR codes for ratings and reviews.
+            - For a score, a review or a price, search the web and say where it came from. Never quote a score or a price from memory.
 
             INTERACTION STYLE:
             - Be knowledgeable but not pretentious — make wine approachable.
