@@ -11,6 +11,7 @@ final class PrivacyFilterScopeTests: XCTestCase {
     /// point of the feature; if one of these flips to false the promise is false again.
     func testEveryModelFacingConsumerIsFiltered() {
         XCTAssertTrue(PrivacyFilterScope.liveSession.isFiltered)
+        XCTAssertTrue(PrivacyFilterScope.liveSessionVideo.isFiltered)
         XCTAssertTrue(PrivacyFilterScope.directModelTurn.isFiltered)
         XCTAssertTrue(PrivacyFilterScope.pinnedFrame.isFiltered)
         XCTAssertTrue(PrivacyFilterScope.agentAttachment.isFiltered)

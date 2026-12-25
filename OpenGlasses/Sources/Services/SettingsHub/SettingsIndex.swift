@@ -39,6 +39,10 @@ enum SettingsIndexGate: Hashable, Sendable {
     case metaExperimental
     /// Agentic Features is on.
     case agentMode
+    /// This copy has a relay for the wearer's own agents (`AgentRelayAvailability.relay`).
+    case agentRelayPresent
+    /// Connect your own agents is on.
+    case ownAgentsOn
     /// The Field Assist entitlement is in force.
     case fieldAssistUnlocked
     /// Field Assist is switched on: its screen draws the job settings only then.
@@ -59,10 +63,11 @@ enum SettingsIndexGate: Hashable, Sendable {
 enum SettingsScreenID: String, CaseIterable, Sendable {
     // AI & Personality
     case realtimeModels, personas, systemPrompt, smartRouting, visionImages, agenticFeatures
+    case yourAgents, agentActivity
     // Voice & Triggers
     case buttonsAndGestures, sounds
     // Everyday
-    case memory, goals, activity, myDayContents, preparedCards, myDayDelivery, scheduledTasks
+    case memory, goals, activity, myDayContents, preparedCards, myDayDelivery, scheduledTasks, priceWatches
     case navigation, parking, music, homeAssistant, translation, health
     // Devices & Privacy
     case glasses, displayBackend, templeTaps, appleWatch, smartRing, hardwarePrivacy, insights, teleprompterOnPhone
@@ -92,6 +97,7 @@ enum SettingsScreenID: String, CaseIterable, Sendable {
         case .weatherData: return .appleIntegrations
         case .insights, .teleprompterOnPhone: return .hardwarePrivacy
         case .displayBackend, .templeTaps: return .glasses
+        case .yourAgents, .agentActivity: return .agenticFeatures
         default: return nil
         }
     }
@@ -138,12 +144,16 @@ struct SettingsSearchConditions: Equatable, Sendable {
     /// The build has our unfinished features, and Meta's.
     var experimental: Bool
     var metaExperimental: Bool
+    /// This copy has a relay for the wearer's own agents, and they are switched on.
+    var agentRelayPresent: Bool
+    var ownAgentsOn: Bool
 
     init(simpleMode: Bool = false, context: ManagedSettingsContext = .unmanaged,
          phone: SettingsHubPhone = SettingsHubPhone(glassesSupported: true), phoneOnlyBuild: Bool = false,
          assistingPresent: Bool = false, agentMode: Bool = false, fieldAssistUnlocked: Bool = false,
          fieldAssistOn: Bool = false, watchInstalled: Bool = false, myDayOn: Bool = false,
-         experimental: Bool = false, metaExperimental: Bool = false) {
+         experimental: Bool = false, metaExperimental: Bool = false,
+         agentRelayPresent: Bool = false, ownAgentsOn: Bool = false) {
         self.simpleMode = simpleMode
         self.context = context
         self.phone = phone
@@ -156,6 +166,8 @@ struct SettingsSearchConditions: Equatable, Sendable {
         self.myDayOn = myDayOn
         self.experimental = experimental
         self.metaExperimental = metaExperimental
+        self.agentRelayPresent = agentRelayPresent
+        self.ownAgentsOn = ownAgentsOn
     }
 }
 
@@ -216,6 +228,8 @@ enum SettingsIndex {
         case .experimental: return conditions.experimental && categories.contains(.advanced)
         case .metaExperimental: return conditions.metaExperimental && categories.contains(.advanced)
         case .agentMode: return conditions.agentMode
+        case .agentRelayPresent: return conditions.agentRelayPresent
+        case .ownAgentsOn: return conditions.ownAgentsOn
         case .fieldAssistUnlocked: return conditions.fieldAssistUnlocked
         case .fieldAssistOn: return conditions.fieldAssistOn
         case .watchInstalled: return conditions.watchInstalled
@@ -379,7 +393,18 @@ enum SettingsIndex {
                     String(localized: "tool definitions, context", comment: "Settings search keywords, comma-separated"),
                     in: .intelligence, gate: [.managed(.key(.organizationToolDefinitionsMode))]),
         ]
+        let ownAgents = agentic + [.agentMode, .agentRelayPresent]
+        let ownAgentScreens = [
+            screen("your-agents", String(localized: "Your agents"),
+                   String(localized: "connect an agent, connector, private address, Claude, ChatGPT", comment: "Settings search keywords, comma-separated"),
+                   in: .intelligence, opens: .screen(.yourAgents), gate: ownAgents + [.experimental, .ownAgentsOn]),
+            screen("agent-activity", String(localized: "Agent activity"),
+                   String(localized: "what agents asked, agent history, agent log", comment: "Settings search keywords, comma-separated"),
+                   in: .intelligence, opens: .screen(.agentActivity), gate: ownAgents + [.experimental, .ownAgentsOn]),
+        ]
         return entries + experimental(.models, in: .intelligence)
+            + experimental(.agentMode, in: .intelligence, on: .screen(.agenticFeatures), gate: ownAgents)
+            + ownAgentScreens
     }
 
     // MARK: Voice & Triggers
@@ -494,6 +519,9 @@ enum SettingsIndex {
             screen("scheduled-tasks", String(localized: "Scheduled Tasks"),
                    String(localized: "recurring, automation", comment: "Settings search keywords, comma-separated"),
                    in: .everyday, opens: .screen(.scheduledTasks), gate: member(.scheduledTasks) + [.agentMode]),
+            screen("price-watches", String(localized: "Price Watches"),
+                   String(localized: "shopping, price drop, deals, product", comment: "Settings search keywords, comma-separated"),
+                   in: .everyday, opens: .screen(.priceWatches), gate: member(.priceWatches)),
             // Getting Around
             screen("walking-navigation", String(localized: "Walking Navigation"),
                    String(localized: "directions, maps, walking, route, turn by turn", comment: "Settings search keywords, comma-separated"),

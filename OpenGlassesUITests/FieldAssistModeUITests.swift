@@ -81,7 +81,10 @@ final class FieldAssistModeUITests: AccessibilityAuditCase {
         XCTAssertEqual(other.value as? String, "Expanded")
         // Expansion can leave a section heading above the viewport. Exercise a visible mode
         // control rather than continually scrolling away from a noninteractive heading.
-        let modes = app.buttons.matching(NSPredicate(format: "label CONTAINS %@", ". Say "))
+        // By identifier: a row's words are the mode's name and what it does, and they change.
+        // Until 21 December 2026 this looked for ". Say " in the label, which the rows stopped
+        // saying that day, and it found none.
+        let modes = app.buttons.matching(identifier: "modes.available")
         var visibleMode: XCUIElement?
         for swipe in 0...8 {
             visibleMode = modes.allElementsBoundByIndex.first { $0.isHittable }
@@ -90,10 +93,12 @@ final class FieldAssistModeUITests: AccessibilityAuditCase {
         }
         let mode = try XCTUnwrap(visibleMode, "No mode control is reachable under Other modes")
         save(app, named: "hb-field-assist-other-modes-expanded")
-        let modeName = String(mode.label.components(separatedBy: ". Say ")[0])
+        let row = mode.label
         mode.tap()
         awaitScreen(app.navigationBars["Mode Preview"], named: "The mode selected under Other modes")
-        XCTAssertTrue(app.staticTexts[modeName].exists, "The preview must show the selected mode")
+        // The row reads the mode's name and then what it does; the preview is headed by the name.
+        let name = app.staticTexts.matching(NSPredicate(format: "label != '' AND %@ BEGINSWITH label", row)).firstMatch
+        XCTAssertTrue(name.exists, "The preview must show the selected mode: \(row)")
         XCTAssertTrue(app.tabBars.buttons["Field Assist"].isSelected)
         save(app, named: "hb-field-assist-mode-preview")
     }

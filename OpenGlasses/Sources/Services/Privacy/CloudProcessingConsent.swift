@@ -33,7 +33,9 @@ enum CloudProcessingScope: String, CaseIterable, Identifiable, Hashable, Sendabl
         case .speechRecognition:
             return String(localized: "Microphone audio will be sent to this service for transcription. Audio may include nearby voices as well as your own.")
         case .liveSession:
-            return String(localized: "Microphone audio, conversation context and tool results will be sent during a live session. Camera frames will also be sent if you enable the camera. These can contain personal information and nearby people.")
+            let sent = String(localized: "Microphone audio, conversation context and tool results will be sent during a live session. Camera frames will also be sent if you enable the camera. These can contain personal information and nearby people.")
+            guard GPTLiveConnection.isOffered else { return sent }
+            return sent + " " + String(localized: "With a GPT-Live model, the glasses camera is sent to OpenAI as continuous video while the camera is on.")
         case .webSearch:
             return String(localized: "Search terms will be sent to this service to find information or generate a search answer. Terms can include names, locations and other details from your request.")
         }

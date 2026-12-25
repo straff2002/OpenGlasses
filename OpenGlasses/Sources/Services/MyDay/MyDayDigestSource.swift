@@ -48,6 +48,10 @@ enum MyDayDigestPolicy {
             // My Day gets its own goals source (Plan IW P2); mirroring a goal's check-in through
             // the digest as well would show the same step twice.
             false
+        case .shopping:
+            // A price that dropped under what the wearer asked for (Plan IZ P2). A possible drop
+            // and an ended watch stay in the digest.
+            item.priority == .high
         }
     }
 

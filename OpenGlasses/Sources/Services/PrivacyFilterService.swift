@@ -32,6 +32,10 @@ import Combine
 enum PrivacyFilterScope: String, CaseIterable {
     /// Frames pushed or polled into a live realtime session (Gemini Live, OpenAI Realtime).
     case liveSession
+    /// The camera sent to a live session as a video track (GPT-Live, Plan OQ). The same egress as
+    /// `liveSession`, at a rate that has to share the relay's one blur pass, where the stills are
+    /// each filtered at their own chokepoint.
+    case liveSessionVideo
     /// Stills attached to a Direct-mode LLM turn.
     case directModelTurn
     /// The frozen frame taken by Plan CE — filtered once at pin time, not per resend.
@@ -125,7 +129,7 @@ enum PrivacyFilterScope: String, CaseIterable {
     /// Whether the bystander blur is applied to this consumer when the setting is on.
     var isFiltered: Bool {
         switch self {
-        case .liveSession, .directModelTurn, .pinnedFrame, .agentAttachment,
+        case .liveSession, .liveSessionVideo, .directModelTurn, .pinnedFrame, .agentAttachment,
              .recording, .broadcast, .expertStream, .visionAssessment, .assistiveGuidance,
              .toolPhotoCapture, .photoLibrary, .remoteFrameRequest, .officeRecordingBlur, .expertHandover:
             return true
@@ -149,8 +153,8 @@ enum PrivacyFilterScope: String, CaseIterable {
         switch self {
         case .sceneNarration, .onDevicePreview, .onDeviceVision:
             return false
-        case .liveSession, .directModelTurn, .pinnedFrame, .agentAttachment, .recording, .broadcast,
-             .expertStream, .visionAssessment, .assistiveGuidance, .toolPhotoCapture, .photoLibrary,
+        case .liveSession, .liveSessionVideo, .directModelTurn, .pinnedFrame, .agentAttachment, .recording,
+             .broadcast, .expertStream, .visionAssessment, .assistiveGuidance, .toolPhotoCapture, .photoLibrary,
              .remoteFrameRequest, .officeRecording, .officeRecordingBlur, .expertHandover:
             return true
         }
@@ -161,7 +165,7 @@ enum PrivacyFilterScope: String, CaseIterable {
     /// their own — which also means adding a consumer here is a wiring change, not a new call site.
     var usesOutboundRelay: Bool {
         switch self {
-        case .recording, .broadcast, .expertStream: return true
+        case .recording, .broadcast, .expertStream, .liveSessionVideo: return true
         case .liveSession, .directModelTurn, .pinnedFrame, .agentAttachment,
              .sceneNarration, .onDevicePreview, .onDeviceVision, .visionAssessment,
              .assistiveGuidance, .toolPhotoCapture, .photoLibrary, .remoteFrameRequest,

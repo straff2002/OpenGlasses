@@ -329,13 +329,14 @@ struct BlindReplyScreen: Sendable {
 
 extension BlindReplyScreen.Scope {
 
-    /// A Direct turn's or a live session's scope. The phrase tables run while the Blind Assistant
-    /// preset is selected, the app's only signal that the wearer cannot see; the reading-number
-    /// check whenever the turn has reading evidence. Never the spoken interpreter, whose words are
+    /// A Direct turn's or a live session's scope. The phrase tables run while Blind Assistant or
+    /// one of the presets that watch is selected, the app's only signals that the wearer cannot
+    /// see; the reading-number check whenever the turn has reading evidence. Never the spoken interpreter, whose words are
     /// the other person's as often as the wearer's. Nothing with the kill switch off.
     static func forTurn(activeModeId: String, enabled: Bool) -> Self {
         guard enabled, activeModeId != LiveAIMode.interpreterID else { return .off }
-        return Self(phrases: activeModeId == BlindAssistanceContract.presetID, numbers: true)
+        return Self(phrases: activeModeId == BlindAssistanceContract.presetID
+                        || LiveWatchPolicy.carriesBlindAssistance(activeModeId), numbers: true)
     }
 
     /// Navigation, assistive scene/social and narration always carry the contract, whatever is

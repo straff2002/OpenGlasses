@@ -47,6 +47,7 @@ enum SettingsGroupMemberID: String, CaseIterable, Sendable {
     case myDayContents
     case myDayDelivery
     case scheduledTasks
+    case priceWatches
     case navigation
     case parking
     case music
@@ -135,6 +136,8 @@ enum SettingsGroupCatalog {
                 .init(id: .myDayDelivery, title: String(localized: "Scheduled Delivery"), kind: .link),
                 .init(id: .scheduledTasks, title: String(localized: "Scheduled Tasks"), kind: .link,
                       settingKey: .agentModeEnabled, reachesInto: .intelligence),
+                // Plan IZ P2: checked twice a day, and a drop is a My Day row.
+                .init(id: .priceWatches, title: String(localized: "Price Watches"), kind: .link),
             ])
         case .gettingAround:
             return SettingsGroup(id: id, title: String(localized: "Getting Around"), members: [

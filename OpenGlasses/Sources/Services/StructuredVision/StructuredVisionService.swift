@@ -93,6 +93,37 @@ final class StructuredVisionService: ObservableObject {
     /// Assess a specific JPEG against `kind`. Decodes, backstops, publishes, and mirrors to the HUD.
     func assess(kind: String, imageData: Data, note: String?) async throws -> AssessmentCard {
         guard let schema = registry.schema(for: kind) else { throw StructuredVisionError.unknownKind(kind) }
+        let (json, systemPrompt, jsonSchema) = try await payload(for: schema, imageData: imageData, note: note)
+        var card = try schema.makeCard(from: json, context: note)
+        card = schema.backstop(card)
+        if Config.visionPrivacyCategoriesEnabled {
+            card = card.addingFindings(AssessmentPrivacy.findings(for: AssessmentPrivacy.reportedCategories(in: json)))
+        }
+        card = AssessmentQualifier.qualify(
+            card,
+            quality: InputQualityPolicy.evaluate(
+                ImageQualityProbe.indicators(for: imageData)
+                    .merging(InputQualityIndicators.fromModelPayload(json))),
+            provenance: AIProvenance.forActiveModel(
+                promptSources: [systemPrompt, AIProvenance.canonicalJSON(jsonSchema)]))
+        latest = card
+        publish(card)
+        return card
+    }
+
+    /// Read a JPEG against a schema and hand back the model's own fields. Nothing is presented: no
+    /// card, no lens line, no disclosure. For a caller whose answer is not the assessment itself
+    /// (Plan IZ: `product_lookup` reads a pack and then searches for it), where a card ending
+    /// "have a qualified person verify this" would be the wrong thing to show. The schema is
+    /// handed in, so it need not be a kind `vision_assess` offers.
+    func read(_ schema: any AssessmentSchema, imageData: Data, note: String?) async throws -> [String: Any] {
+        try await payload(for: schema, imageData: imageData, note: note).json
+    }
+
+    /// The model call both paths share: the schema's prompt with the two capabilities every
+    /// vertical inherits, and the reply as the model gave it.
+    private func payload(for schema: any AssessmentSchema, imageData: Data, note: String?) async throws
+        -> (json: [String: Any], systemPrompt: String, jsonSchema: [String: Any]) {
         guard let analyze else { throw StructuredVisionError.analysisFailed }
         isAnalyzing = true
         defer { isAnalyzing = false }
@@ -114,21 +145,7 @@ final class StructuredVisionService: ObservableObject {
         guard let json = await analyze(systemPrompt, userText, imageData, jsonSchema, "assessment") else {
             throw StructuredVisionError.analysisFailed
         }
-        var card = try schema.makeCard(from: json, context: note)
-        card = schema.backstop(card)
-        if Config.visionPrivacyCategoriesEnabled {
-            card = card.addingFindings(AssessmentPrivacy.findings(for: AssessmentPrivacy.reportedCategories(in: json)))
-        }
-        card = AssessmentQualifier.qualify(
-            card,
-            quality: InputQualityPolicy.evaluate(
-                ImageQualityProbe.indicators(for: imageData)
-                    .merging(InputQualityIndicators.fromModelPayload(json))),
-            provenance: AIProvenance.forActiveModel(
-                promptSources: [systemPrompt, AIProvenance.canonicalJSON(jsonSchema)]))
-        latest = card
-        publish(card)
-        return card
+        return (json, systemPrompt, jsonSchema)
     }
 
     // MARK: - Convenience (uses the live camera)

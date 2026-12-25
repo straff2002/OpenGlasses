@@ -99,7 +99,8 @@ enum DATExperimentalFeatures {
             otherAppPlaying: {
                 guard AVAudioSession.sharedInstance().isOtherAudioPlaying else { return false }
                 let music = MediaPlayerLibrary()
-                return !(music.isAnswering && music.isPlaying)
+                guard music.isAnswering else { return true }
+                return await music.nowPlaying().summary?.state != .playing
             },
             tapAction: { [weak appState] in
                 SessionTapPolicy.action(templeTapsHeld: appState?.mediaTrigger.isClaimed ?? false,

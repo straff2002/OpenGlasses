@@ -1,0 +1,194 @@
+#!/usr/bin/env python3
+"""Check the spoken-command phrase sheets against the rules the app's phrase table holds.
+
+A sheet is one language's phrases for every command, written before any of it reaches the app.
+This reads the *.json beside it and fails on anything the table's own tests would
+fail on, plus what only matters while the phrases are still a sheet (shape, case, empty lists).
+
+    python3 -I docs/plans/OV-phrase-sheets/check-sheets.py [folder]
+
+Exit 0 when every sheet passes. Warnings never fail the run; they are for the reader of a sheet.
+"""
+import json
+import pathlib
+import sys
+import unicodedata
+
+FOLDER = pathlib.Path(sys.argv[1]) if len(sys.argv) > 1 else pathlib.Path(__file__).resolve().parent
+
+# Groups that are one command to the wearer: a phrase may sit in more than one of them.
+COMMANDS = {
+    "stop": "stop", "interrupt": "stop",
+    "goodbye": "goodbye", "photo": "photo", "newTopic": "newTopic",
+    "narrationStopNarrating": "narrationStopNarrating", "narrationStop": "narrationStop",
+    "narrationStartNarrating": "narrationStartNarrating", "narrationStart": "narrationStart",
+    "cameraQuestion": "camera", "cameraPointing": "camera", "cameraShort": "camera",
+}
+# Matched as whole words, so "opens another command's phrase" is a real collision between them.
+WORD_MATCHED = ["stop", "interrupt", "goodbye", "photo", "newTopic"]
+NARRATION_STOPS = ["narrationStopNarrating", "narrationStop"]
+NARRATION_STARTS = ["narrationStartNarrating", "narrationStart"]
+CAMERA_INSIDE = ["cameraQuestion", "cameraPointing"]
+MAY_BE_EMPTY = {"joinedEndings", "ambiguous", "questionWords", "thanks", "around"}
+
+
+def tokens(text):
+    """The app's tokenizer: lowercase runs of letters, digits and the straight apostrophe."""
+    out, word = [], []
+    for ch in text.lower():
+        if ch.isalpha() or ch.isdigit() or ch == "'" or unicodedata.category(ch).startswith("M"):
+            word.append(ch)
+        elif word:
+            out.append("".join(word))
+            word = []
+    if word:
+        out.append("".join(word))
+    return out
+
+
+def units(text, unspaced):
+    words = tokens(text)
+    return list("".join(words)) if unspaced else words
+
+
+def check(sheet, english, name):
+    errors, warnings = [], []
+    unspaced = bool(sheet.get("isUnspaced"))
+    groups = sheet.get("groups", {})
+
+    for key in ("language", "serves", "questionLeadIns", "groups", "notes", "uncertain"):
+        if key not in sheet:
+            errors.append(f"missing top-level key {key!r}")
+    for group in english["groups"]:
+        if group not in groups:
+            errors.append(f"missing group {group!r}")
+    for group in groups:
+        if group not in english["groups"]:
+            errors.append(f"unknown group {group!r}")
+
+    for group, body in groups.items():
+        phrases = body.get("phrases", [])
+        if not phrases:
+            errors.append(f"{group}: no phrases")
+        for field, values in body.items():
+            if not isinstance(values, list):
+                errors.append(f"{group}.{field}: not a list")
+                continue
+            if not values and field not in MAY_BE_EMPTY and field != "phrases":
+                warnings.append(f"{group}.{field}: empty")
+            seen = set()
+            for value in values:
+                if not isinstance(value, str) or not value.strip():
+                    errors.append(f"{group}.{field}: empty or non-text entry")
+                    continue
+                if value != value.strip() or "  " in value:
+                    errors.append(f"{group}.{field}: stray spaces in {value!r}")
+                if value != value.lower():
+                    errors.append(f"{group}.{field}: not lowercase: {value!r}")
+                if "\u2019" in value or "\u2018" in value:
+                    errors.append(f"{group}.{field}: typographic apostrophe in {value!r}")
+                if not units(value, unspaced):
+                    errors.append(f"{group}.{field}: nothing left of {value!r} once tokenized")
+                if value in seen:
+                    errors.append(f"{group}.{field}: listed twice: {value!r}")
+                seen.add(value)
+                if unspaced and " " in value:
+                    warnings.append(f"{group}.{field}: space in {value!r} for a script without spaces")
+
+    if groups.get("interrupt", {}).get("phrases"):
+        first = groups["interrupt"]["phrases"][0]
+        if len(units(first, unspaced)) != 1 and not unspaced:
+            errors.append(f"interrupt: the first phrase must be the bare stop word, not {first!r}")
+
+    # No phrase in two commands, in this language or against the English beside it.
+    def said(source, source_unspaced):
+        return [(COMMANDS[g], g, p, tuple(units(p, source_unspaced)))
+                for g, body in source["groups"].items() if g in COMMANDS
+                for p in body.get("phrases", [])]
+
+    own = said(sheet, unspaced)
+    beside = said(english, False) if sheet.get("language") != "en" else []
+    for index, (command, group, phrase, parts) in enumerate(own):
+        for other_command, other_group, other_phrase, other_parts in own[index + 1:] + beside:
+            if command == other_command:
+                continue
+            if parts == other_parts:
+                errors.append(f"{group} and {other_group}: the same phrase {phrase!r}")
+
+    # Among the commands matched as whole words, none opens another's phrase.
+    worded = [entry for entry in own + beside if entry[1] in WORD_MATCHED]
+    for command, group, phrase, parts in worded:
+        for other_command, other_group, other_phrase, other_parts in worded:
+            if command == other_command or len(parts) >= len(other_parts):
+                continue
+            if other_parts[:len(parts)] == parts:
+                errors.append(f"{group} {phrase!r} opens {other_group} {other_phrase!r}")
+
+    # Narration is matched inside the sentence, stops before starts.
+    def joined(group):
+        return [(p, "".join(units(p, True)) if unspaced else " ".join(units(p, False)))
+                for p in groups.get(group, {}).get("phrases", [])]
+
+    for stop_group in NARRATION_STOPS:
+        for stop, stop_text in joined(stop_group):
+            for start_group in NARRATION_STARTS:
+                for start, start_text in joined(start_group):
+                    if stop_text and stop_text in start_text:
+                        errors.append(f"{stop_group} {stop!r} is inside {start_group} {start!r}")
+
+    # The camera lists are matched inside the sentence too: a very short one fires on ordinary talk.
+    floor = 2 if unspaced else 5
+    for group in CAMERA_INSIDE:
+        for phrase, text in joined(group):
+            if len(text) < floor:
+                warnings.append(f"{group}: {phrase!r} is short for text matched inside a sentence")
+    for group in CAMERA_INSIDE:
+        for phrase, text in joined(group):
+            for stop, stop_text in joined("stop") + joined("interrupt"):
+                if text and text == stop_text:
+                    errors.append(f"{group} {phrase!r} is also a stop phrase")
+
+    # A lead-in that opens one of the language's own commands would demote the command itself.
+    for lead_in in sheet.get("questionLeadIns", []):
+        lead = tuple(units(lead_in, unspaced))
+        for command, group, phrase, parts in own:
+            if group in ("goodbye", "photo") and parts[:len(lead)] == lead:
+                errors.append(f"lead-in {lead_in!r} opens {group} {phrase!r}")
+
+    for entry in sheet.get("notes", []) + sheet.get("uncertain", []):
+        if not isinstance(entry, dict) or "group" not in entry:
+            errors.append("notes and uncertain entries are objects with a group")
+            break
+
+    return errors, warnings
+
+
+def main():
+    english_path = FOLDER / "en.json"
+    if not english_path.exists():
+        print(f"no English sheet at {english_path}")
+        return 2
+    english = json.loads(english_path.read_text(encoding="utf-8"))
+    failed = False
+    for path in sorted(FOLDER.glob("*.json")):
+        try:
+            sheet = json.loads(path.read_text(encoding="utf-8"))
+        except json.JSONDecodeError as error:
+            print(f"{path.name}: not JSON: {error}")
+            failed = True
+            continue
+        errors, warnings = check(sheet, english, path.stem)
+        count = sum(len(body.get("phrases", [])) for body in sheet.get("groups", {}).values())
+        state = "FAIL" if errors else "ok"
+        print(f"{path.name}: {state}, {count} phrases, {len(errors)} errors, {len(warnings)} warnings, "
+              f"{len(sheet.get('uncertain', []))} flagged uncertain")
+        for line in errors:
+            print(f"  error: {line}")
+        for line in warnings:
+            print(f"  warning: {line}")
+        failed = failed or bool(errors)
+    return 1 if failed else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

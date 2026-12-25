@@ -1783,6 +1783,8 @@ class AppState: ObservableObject, AppStateProtocol {
     let notificationDigest = NotificationDigestService()
     /// My Day owns its own opt-in schedule; it does not depend on Agent Mode or an LLM.
     lazy var myDayDelivery = MyDayScheduledDeliveryService(myDayService: myDayService)
+    /// Checks the price watches twice a day while the app runs (Plan IZ P2).
+    lazy var priceChecks: PriceCheckService = makePriceCheckService()
     /// My Day's Waiting on you section (Plan LE P1), over the Evening Check-in.
     lazy var waitingOnYou: WaitingOnYouScreenModel = makeWaitingOnYouModel()
     /// Turn-by-turn walking navigation (Plan CA).
@@ -1827,6 +1829,8 @@ class AppState: ObservableObject, AppStateProtocol {
     let agentDocs = AgentDocumentStore()
     let agentScheduler = AgentScheduler()
     let agentNotificationQueue = AgentNotificationQueue()
+    /// The wearer's agent addresses (Plan OB P2). See `AppState+AgentRelay.swift`.
+    lazy var agentRelayWiring = AgentRelayWiring(appState: self)
     let playbookStore = PlaybookStore()
     /// Interactive HUD (Display Phase 3 / Plan X): drives a Now/Next task card on the
     /// glasses from the active Playbook, navigable with the Neural Band.
@@ -2648,6 +2652,7 @@ class AppState: ObservableObject, AppStateProtocol {
         NotificationActionCatalog.register()
         // Plan LM P4: the Developer panel's test notification records its presses here.
         NotificationButtonTest.registerHandler()
+        registerAgentApprovalHandler()
     }
 
     private func configureGuidedJobFlow() {
@@ -3266,6 +3271,7 @@ class AppState: ObservableObject, AppStateProtocol {
         // Plan IW P1: goals and the activity trail can name a person; forgetting them reaches both.
         erasure.goals = GoalStore.shared
         erasure.activity = ActivityStore.shared
+        erasure.agentActivity = agentRelay.activity
         // Plan KT P1: a card's kept draft can name the person it is to.
         erasure.preparedCards = PreparedCardStore.shared
         erasure.writingStyle = WritingStyleStore.shared
@@ -3319,6 +3325,8 @@ class AppState: ObservableObject, AppStateProtocol {
     /// Narrates session transitions to VoiceOver (Plan DF P2). Held so it outlives
     /// `configureAccessibilityAnnouncements`, since the repeat guard is its state.
     private var sessionAnnouncer: SessionAnnouncer?
+    /// The "no pictures" line waiting for the assistant to stop speaking.
+    private var noPicturesTask: Task<Void, Never>?
     /// Plan FF P0/PR2 — the audible session lifecycle for the Blind Assistant preset. Held for the
     /// life of the app: its queue, its generation counter and its bounded waits are the state that
     /// stops a stale "disconnected" playing after a recovery.
@@ -3910,6 +3918,7 @@ class AppState: ObservableObject, AppStateProtocol {
             erasureStores.companyExperience = CompanyExperienceStore.shared
             erasureStores.goals = GoalStore.shared
             erasureStores.activity = ActivityStore.shared
+            erasureStores.agentActivity = agentRelay.activity
             erasureStores.preparedCards = PreparedCardStore.shared
             erasureStores.writingStyle = WritingStyleStore.shared
             erasureStores.tableChecks = TableCheckStore()
@@ -4249,10 +4258,15 @@ class AppState: ObservableObject, AppStateProtocol {
         }
         geminiLiveSession.onRequestStopCamera = cameraStopHandler
         openAIRealtimeSession.onRequestStopCamera = cameraStopHandler
+        connectGPTLive()
         // Plan FF P1/PR5 over FD P1: the reconnect path reads the camera's own snapshot before it
         // decides whether a start is even permissible. A paused stream is waited out, never started
         // into — `LiveRecoveryCameraPolicy` is where that is expressed.
+        // It is also how a session notices mid-conversation that the pictures stopped.
         geminiLiveSession.cameraReadiness = { [weak self] in
+            self?.cameraService.readinessNow ?? .cleared(session: 0)
+        }
+        openAIRealtimeSession.cameraReadiness = { [weak self] in
             self?.cameraService.readinessNow ?? .cleared(session: 0)
         }
 
@@ -4276,6 +4290,7 @@ class AppState: ObservableObject, AppStateProtocol {
         // Plan LM P3: prompt tasks on a cloud model are the second, after the check-ins (which make
         // no model call and so go first in a short wake).
         BackgroundRefreshCoordinator.shared.add(agentScheduler.promptTaskBackgroundParticipant())
+        BackgroundRefreshCoordinator.shared.add(agentRelayBackgroundParticipant())
 
         setupServiceCallbacks()
 
@@ -4329,6 +4344,7 @@ class AppState: ObservableObject, AppStateProtocol {
         // Wire the battery/thermal power posture (Plan BV) to the device signals.
         configurePower()
         myDayDelivery.start()
+        priceChecks.start()
 
         // Tell VoiceOver what the session is doing (Plan DF P2).
         configureAccessibilityAnnouncements()
@@ -5632,7 +5648,9 @@ class AppState: ObservableObject, AppStateProtocol {
         agentNotificationQueue.onQueued = { [weak self] notification in
             self?.notificationDigest.ingest(
                 source: .agent, title: notification.message, priority: notification.priority,
-                threadKey: notification.id, awaitingReply: notification.priority == .high)
+                threadKey: notification.id,
+                awaitingReply: notification.priority == .high && notification.listOnly != true,
+                isOutsideText: notification.listOnly == true)
         }
 
         myDayDelivery.presence = { [weak self] in self?.presenceMonitor.mode ?? .away }
@@ -5776,7 +5794,16 @@ class AppState: ObservableObject, AppStateProtocol {
             guard let player = self?.lensMediaPlayer, player.isAnswering else { return }
             switch action {
             case .previous: player.skipToPrevious()
-            case .toggle: player.isPlaying ? player.pause() : player.play()
+            case .toggle:
+                // From the bounded reader, never `playbackState` on the main thread (it waits on the
+                // music service with no limit). A player that does not answer is left alone.
+                Task { @MainActor in
+                    switch await player.nowPlaying() {
+                    case .notAnswering: break
+                    case .track(let summary) where summary.state == .playing: player.pause()
+                    case .track, .nothing: player.play()
+                    }
+                }
             case .next: player.skipToNext()
             case .close: break
             }
@@ -5917,6 +5944,7 @@ class AppState: ObservableObject, AppStateProtocol {
         #endif
         // Plan OF: and so does a controller's button, in every build.
         setUpControllerInput()
+        startAgentRelay()
         mediaTrigger.realtimeSessionActive = { [weak self] in
             (self?.geminiLiveSession.isActive ?? false) || (self?.openAIRealtimeSession.isActive ?? false)
         }
@@ -8478,6 +8506,7 @@ class AppState: ObservableObject, AppStateProtocol {
     /// since switched away — or stay silent for one who has just switched in.
     static var blindAssistantCuesActive: Bool {
         Config.activeLiveAIModeId == BlindAssistanceContract.presetID
+            || LiveWatchPolicy.carriesBlindAssistance(Config.activeLiveAIModeId)
     }
 
     // MARK: - Audible Lifecycle (Plan FF P0/PR2)
@@ -8494,6 +8523,9 @@ class AppState: ObservableObject, AppStateProtocol {
             route: { [weak self] in self?.speechRoute ?? .init() },
             visualEvidence: { [weak self] in
                 self?.cameraService.readinessNow.hasFreshVisualEvidence ?? false
+            },
+            sessionRunning: { [weak self] in
+                self?.geminiLiveSession.isActive == true || self?.openAIRealtimeSession.isActive == true
             },
             playEarcon: { [weak self] earcon in
                 self?.speechService.playLifecycleEarcon(earcon)
@@ -8514,12 +8546,16 @@ class AppState: ObservableObject, AppStateProtocol {
         // reconnect" line from being said over the handoff's.
         geminiLiveSession.onLifecycle = { [weak self] signal in
             if case .reconnectExhausted = signal, self?.handOffLostLiveSession(.geminiLive) == true { return true }
-            return lifecycle.handle(signal)
+            let claimed = lifecycle.handle(signal)
+            if !claimed, let self { self.announceMissingPictures(signal, in: self.geminiLiveSession) }
+            return claimed
         }
         openAIRealtimeSession.onLifecycle = { [weak self] signal in
             if case .reconnectExhausted = signal, let self,
                self.handOffLostLiveSession(self.openAIRealtimeSession.sessionMode) { return true }
-            return lifecycle.handle(signal)
+            let claimed = lifecycle.handle(signal)
+            if !claimed, let self { self.announceMissingPictures(signal, in: self.openAIRealtimeSession) }
+            return claimed
         }
         // Plan NA §5: the reply check's correction, in the app's own voice — never the provider's
         // supplied speech and never a model turn asked to say it (decision 6).
@@ -8564,6 +8600,22 @@ class AppState: ObservableObject, AppStateProtocol {
         speechService.routeHeld = { [weak self] in self?.geminiLiveSession.interpreterIsOpen == true }
     }
 
+    /// Tell a VoiceOver user why a live session cannot see, when the lifecycle cues are not the ones
+    /// telling them. Waits for the assistant to finish, and is dropped if the camera starts or the
+    /// session ends first.
+    private func announceMissingPictures(_ signal: AudibleLifecycleCoordinator.Signal,
+                                         in session: RealtimeSessionManager) {
+        guard case .startedWithoutPictures(let absence) = signal, let sessionAnnouncer else { return }
+        let identity = session.liveSessionIdentity
+        noPicturesTask?.cancel()
+        noPicturesTask = Task { @MainActor [weak session] in
+            await sessionAnnouncer.announceWhenQuiet(.noPictures(absence)) {
+                guard let session, session.isActive, session.liveSessionIdentity == identity else { return false }
+                return !(absence.endsWhenPicturesArrive && session.isCameraStreaming)
+            }
+        }
+    }
+
     /// A capture the wearer asked for produced an image. Called from `look_closely` and from the
     /// voice/photo capture path — never from the live session's periodic frame sampling.
     func noteRequestedCaptureSucceeded() {
@@ -8571,6 +8623,48 @@ class AppState: ObservableObject, AppStateProtocol {
     }
 
     // MARK: - Power Policy (Plan BV P2)
+
+    // MARK: - Price watches (Plan IZ P2)
+
+    /// The price watches' twice-daily check over the live stores and signals. Its search is the
+    /// registry's unattended one, which never puts a permission question on the screen. Held while
+    /// the tool is switched off or in HIPAA mode (where the tool to stop a watch is off too),
+    /// offline, or saving power.
+    private func makePriceCheckService() -> PriceCheckService {
+        PriceCheckService(seams: .init(
+            watches: { PriceWatchStore.shared.watches },
+            saveWatches: { _ = PriceWatchStore.shared.replace(with: $0) },
+            ledger: { Config.priceCheckLedger },
+            saveLedger: { Config.priceCheckLedger = $0 },
+            conditions: { [weak self] in
+                PriceCheckPlanner.Conditions(
+                    enabled: Config.priceChecksEnabled && Config.isToolEnabled("price_watch"),
+                    localOnly: Config.hipaaMode,
+                    online: (self?.reachability.isOnline ?? false) && !Config.offlineModeEnabled,
+                    reservePower: PowerPolicyService.shared.posture == .reserve)
+            },
+            search: nativeToolRegistry.unattendedSearch,
+            deliver: { [weak self] notice, watch in self?.deliverPriceNotice(notice, for: watch) }))
+    }
+
+    /// What a check found, filed in the digest: one item per watch, so a later notice replaces the
+    /// earlier one. A firm drop is also shown on the lens and said aloud, but only to someone who
+    /// is there, outside quiet hours and not mid-turn; otherwise the digest and My Day carry it.
+    private func deliverPriceNotice(_ notice: PriceWatchPhraser.Notice, for watch: PriceWatch) {
+        let id = "price-watch-\(watch.id.uuidString)"
+        // The shop's name was read off a web page, so the line is shown as it is and no model
+        // rewrites a digest that holds it.
+        notificationDigest.ingest(id: id, source: .shopping, title: notice.text,
+                                  priority: notice.isDrop ? .high : .medium, threadKey: id,
+                                  isOutsideText: true)
+        guard notice.isDrop else { return }
+        glassesDisplay.showNotification(title: nil, body: notice.text, icon: .info, duration: 8)
+        let quiet = MyDayDeliveryPolicy.isQuiet(at: Date(), calendar: .current, settings: .current)
+        let busy = isProcessing || isListening || speechService.isSpeaking
+        guard presenceMonitor.mode != .away, !quiet, !busy, !assistantAsleep else { return }
+        let line = notice.text
+        Task { [speechService] in await speechService.speak(line, source: .alert, mirrorToHUD: false) }
+    }
 
     /// Wire `PowerPolicyService.shared`'s signal sources to the live device signals and drive its
     /// re-evaluation. Phone signals are real (battery / thermals / Low Power Mode); glasses battery

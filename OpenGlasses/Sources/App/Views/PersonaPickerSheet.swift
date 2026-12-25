@@ -85,6 +85,7 @@ struct PersonaPickerSheet: View {
                                     }
                                 }
                             }
+                            .accessibilityIdentifier("modes.available")
                         }
                     } header: {
                         Text("Available Modes")
@@ -313,6 +314,7 @@ struct PersonaModeSections: View {
                             }
                         }
                     }
+                    .accessibilityIdentifier("modes.available")
                 }
             } header: {
                 Text("Available Modes")

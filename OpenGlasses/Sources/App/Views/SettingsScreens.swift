@@ -526,6 +526,7 @@ struct AIPersonalitySettingsScreen: View {
                     }
                 }
                 .accessibilityValue(LiveIdlePolicy.spokenSettingValue(minutes: liveIdleMinutes))
+                LivePresetPicker()
             } header: {
                 Text("Live conversation")
             } footer: {
@@ -620,6 +621,7 @@ struct AIPersonalitySettingsScreen: View {
             // hidden from the technician and read-only for the administrator.
             ToolDefinitionsSettingsSection(presentation: adminGate.presentation(.key(.organizationToolDefinitionsMode)))
 
+            ExperimentalSection(appState: appState, area: .models)
         }
         .navigationTitle(showsVoiceLink ? String(localized: "Assistant") : String(localized: "AI & Personality"))
         .ogFormStyle()

@@ -30,6 +30,12 @@ enum AppMode: String, CaseIterable {
         self == .geminiLive || usesOpenAIRealtimeTransport
     }
 
+    /// The live engine a request that names none starts while this mode is selected: this one when it
+    /// is live, and Gemini Live from Direct mode, which has no session of its own to start.
+    var liveTarget: AppMode {
+        isRealtime ? self : .geminiLive
+    }
+
     var usesOpenAIRealtimeTransport: Bool {
         self == .openaiRealtime || self == .openaiCompatibleRealtime
     }

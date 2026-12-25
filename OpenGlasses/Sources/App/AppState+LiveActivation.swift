@@ -69,12 +69,12 @@ extension AppState: LiveSessionActivationOwner {
         }
     }
 
-    /// Which realtime backend a Blind Assistant start would use: the selected one when a realtime
-    /// mode is already selected, and Gemini Live otherwise — it is the backend the preset's live
-    /// session was built around, and Direct mode has no session to start.
-    var blindAssistantTargetMode: AppMode {
-        currentMode.isRealtime ? currentMode : .geminiLive
-    }
+    /// Which realtime backend a live start that names none uses: a Siri action for a live preset, or
+    /// a toggle. The selected one when a realtime mode is selected (`AppMode.liveTarget`).
+    var liveTargetMode: AppMode { currentMode.liveTarget }
+
+    /// Which realtime backend a Blind Assistant start would use: the same one as any other preset.
+    var blindAssistantTargetMode: AppMode { liveTargetMode }
 
     // MARK: - The launch decision
 

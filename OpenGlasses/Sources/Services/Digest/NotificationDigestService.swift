@@ -40,14 +40,14 @@ final class NotificationDigestService: ObservableObject {
 
     func ingest(id: String? = nil, source: DigestSource, title: String, body: String = "",
                 priority: NotificationPriority, threadKey: String? = nil,
-                eventDate: Date? = nil, awaitingReply: Bool = false) {
+                eventDate: Date? = nil, awaitingReply: Bool = false, isOutsideText: Bool = false) {
         guard Config.digestEnabled else { return }
         let stableID = id ?? UUID().uuidString
         let existingSeenCount = items.first(where: { $0.id == stableID })?.seenCount ?? 0
         let item = DigestItem(id: stableID, source: source, title: title, rawBody: body,
                               createdAt: Date(), priority: priority, threadKey: threadKey,
                               eventDate: eventDate, awaitingReply: awaitingReply,
-                              seenCount: existingSeenCount)
+                              seenCount: existingSeenCount, isOutsideText: isOutsideText ? true : nil)
         if let index = items.firstIndex(where: { $0.id == stableID }) {
             items[index] = item
         } else {
@@ -160,8 +160,14 @@ final class NotificationDigestService: ObservableObject {
         !offline && posture != .reserve
     }
 
+    /// A digest holding an outside agent's words is shown as it is: they never go to a model as
+    /// part of an instruction.
+    nonisolated static func mayReachModel(_ digest: Digest) -> Bool {
+        !digest.items.contains { $0.isOutsideText == true }
+    }
+
     private func composedLines(for digest: Digest, now: Date) async -> [String] {
-        guard Self.shouldRewrite(posture: powerPosture(), offline: isOffline()),
+        guard Self.shouldRewrite(posture: powerPosture(), offline: isOffline()), Self.mayReachModel(digest),
               let rewrite else {
             return DigestLineBuilder.lines(for: digest, rewritten: nil, now: now)
         }

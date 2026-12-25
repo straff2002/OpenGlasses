@@ -219,6 +219,7 @@ final class OutboundFramePrivacyTests: XCTestCase {
         XCTAssertTrue(PrivacyFilterScope.recording.usesOutboundRelay)
         XCTAssertTrue(PrivacyFilterScope.broadcast.usesOutboundRelay)
         XCTAssertTrue(PrivacyFilterScope.expertStream.usesOutboundRelay)
+        XCTAssertTrue(PrivacyFilterScope.liveSessionVideo.usesOutboundRelay)
         XCTAssertFalse(PrivacyFilterScope.liveSession.usesOutboundRelay)
         XCTAssertFalse(PrivacyFilterScope.pinnedFrame.usesOutboundRelay)
         XCTAssertFalse(PrivacyFilterScope.sceneNarration.usesOutboundRelay)

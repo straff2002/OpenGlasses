@@ -784,6 +784,26 @@ of independent blind-user readiness until the corresponding gate passes. Gate A 
 readiness/processing summary and participant evidence above; Gates B/C retain their offline gates.
 
 
+## Live sessions that cannot see (2026-12-24)
+
+A blind wearer's OpenAI Realtime session said the camera was not active, and the app never said why.
+Three fixes, built and covered by headless tests:
+
+- **Tools.** An OpenAI Realtime session that takes the camera declares `look_closely`,
+  `reading_assist` and `identify_color` beside the job tools, and its prompt names only what is
+  declared (`LiveSightTools`, `OpenAIShapeLiveTools`). Gemini Live declares what it did.
+- **The reason.** `LiveCameraAbsence` names why there are no pictures: Audio-Only Mode, a model that
+  takes none, a camera that did not start, or one that stopped. The model is told it, and the wearer
+  hears it once when the session starts: from the lifecycle cues with Blind Assistant, otherwise
+  from VoiceOver once the assistant has finished speaking. If the camera stops or comes back
+  mid-session the model's instructions are refreshed once. Gemini Live takes new instructions only
+  when it next connects.
+- **Siri actions.** The live preset actions start the selected live engine rather than always
+  Gemini Live. From Direct mode they still start Gemini Live.
+
+Needs a device: a real OpenAI Realtime session calling `look_closely` on glasses, the spoken camera
+reason heard with VoiceOver, and a preset's Siri action on a phone with OpenAI Realtime selected.
+
 ## Delivery gates and order
 
 | Gate | Exit evidence | Current status |

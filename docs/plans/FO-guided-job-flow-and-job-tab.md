@@ -1081,6 +1081,9 @@ calls rather than by a reading of the code.
   `LiveJobContract.jobToolNames`, which is empty whenever Field Assist is off — and an empty list
   means `session.update` carries no `tools` key at all. A golden fixture pins that payload.
   `ToolDeclarations.openAIRealtimeTools` is the seam for widening it.
+  **Widened 2026-12-24:** a session that takes the camera also declares the live sight set
+  (`LiveSightTools`), and the prompt on this backend now lists only the tools it declares
+  (`OpenAIShapeLiveTools`). With Field Assist off and no camera there is still no `tools` key.
 - **A separate router for the Realtime transport.** `ToolCallRouter`'s two-phase
   `willContinue`/`scheduling` ack is Gemini's wire contract and has no Realtime equivalent, where a
   result is one `conversation.item.create` followed by a `response.create`. Folding both into one
