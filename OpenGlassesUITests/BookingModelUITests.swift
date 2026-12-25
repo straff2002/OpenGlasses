@@ -49,6 +49,17 @@ final class BookingModelUITests: AccessibilityAuditCase {
         return target
     }
 
+    /// Short held drags until `row` is in the tree: down, and then back up past where it started.
+    private func bring(_ row: XCUIElement, in app: XCUIApplication) {
+        for (from, to, drags) in [(0.75, 0.4, 6), (0.4, 0.75, 12)] {
+            for _ in 0..<drags where !row.exists {
+                app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: from)).press(
+                    forDuration: 0.05, thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: to)),
+                    withVelocity: .default, thenHoldForDuration: 0.2)
+            }
+        }
+    }
+
     func testAnUnreadEmailIsReadByTheModelAfterSayingWhatIsSentAtTheLargestTextSize() {
         executionTimeAllowance = 600
         continueAfterFailure = true
@@ -72,8 +83,16 @@ final class BookingModelUITests: AccessibilityAuditCase {
 
         let found = app.descendants(matching: .any).matching(identifier: "bookingReview.booking")
         tap(reach("bookingModel.ask", in: app), until: found.firstMatch, named: "Work it out", timeout: 30)
-        XCTAssertTrue(app.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS 'Casa da Gaivota' AND identifier == 'bookingReview.booking'"))
-            .firstMatch.waitForExistence(timeout: 10))
+        // The stay is the second of two rows, the first fills most of the screen at this size, and
+        // the list builds only the rows on the screen. Where the list rests once the answer is in
+        // varies: by 150 points between two runs on one Mac (25 December 2026), the stay's row
+        // starting at the screen's bottom edge in one of them. On CI that day the row wasn't found,
+        // and the audit below deferred 1 finding where two runs that passed deferred 2 and 3; what
+        // was on the screen isn't known. So the test scrolls to the row, and says which rows it
+        // found if the stay isn't one.
+        let stay = found.matching(NSPredicate(format: "label CONTAINS 'Casa da Gaivota'")).firstMatch
+        if !stay.waitForExistence(timeout: 10) { bring(stay, in: app) }
+        XCTAssertTrue(stay.exists, "the stay isn't in the review: \(found.allElementsBoundByIndex.map(\.label))")
         XCTAssertFalse(app.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS 'that isn'")).firstMatch.exists,
                        "a hotel whose name isn't in the email")
         attach(app, "found-ax5")
