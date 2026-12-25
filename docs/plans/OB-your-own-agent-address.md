@@ -84,8 +84,8 @@ restricted-scope verification from Google.
   or at once when the wearer is chatting with the agent. It is not a live channel.
 - Claude Code and Codex both take remote MCP servers over HTTP, and both reach ours with no sign-in
   and the secret in the path (confirmed in P0, 2026-12-19). *Since 2026-12-25 the plan is a sign-in
-  and no secret in the path. Claude Code and Codex both complete that sign-in against a throwaway
-  relay (2026-12-25); Claude and a Dot are still to try.*
+  and no secret in the path. Claude Code, Codex and Claude all complete that sign-in against a
+  throwaway relay (2026-12-25); a Dot is still to try.*
 - **Running a Shortcut without Avenkin in front: not available to us today.** iOS opens Shortcuts
   only for an app in the foreground, so `ShortcutRunner` refuses and says so when Avenkin is in the
   background. Other iOS 27 apps say they run some Shortcuts while the phone is locked, and mark the
@@ -202,8 +202,9 @@ written.
 **To check before P2b is built** (P0, with a throwaway relay): that Claude, Claude Code and Codex
 each complete this sign-in and then call unprompted as they did with the bare address, and what
 a Dot does with it. An agent that cannot sign in is a reason to look again, not to keep a secret
-address beside this one. *2026-12-25: Claude Code and Codex both do (see "P0 results, the
-sign-in"). Claude and a Dot are still to try.*
+address beside this one. *2026-12-25: Claude Code and Codex both do, and Claude signs in
+and takes a call (see "P0 results, the sign-in"). Claude calling unprompted and a Dot are still to
+try.*
 
 ### Who gets an address
 
@@ -555,6 +556,22 @@ used code, a wrong PKCE answer, a used refresh token, five wrong codes ending th
 Sign in again stopping the old tokens. The same script passed against the relay deployed in the
 cloud.
 
+**Claude, the same day, against the copy deployed in the cloud** (access tokens of 10 minutes).
+Added as a custom connector in Claude's desktop app by the owner, who typed the code at the
+sign-in page himself: 13 seconds from the page opening to the code being taken. Claude connected
+and listed the tool. A call made through that connector from a Claude Code session on the same
+account, asked for, reached the relay under the same mailbox. Not yet seen: a call Claude makes
+unprompted in a chat, a refresh after the 10 minutes, Duet.
+
+- **Claude registers with a secret**, where the desk agents take none, and comes back to an
+  address on its own site, not on the wearer's computer. The relay has to serve both kinds of
+  client.
+- **Its requests come from Anthropic's cloud**, the sign-in's too, except the page itself, which
+  opens in the wearer's browser.
+- **One sign-in in Claude serves every Claude on that account.** The connector appeared in Claude
+  Code on the same account with no second sign-in, and both call as the one mailbox. So "Claude"
+  in Your agents can be several apps, and the activity list cannot tell them apart.
+
 What the agents did, which the relay and the guides have to match:
 
 - **Both register themselves and take no secret** (public clients). Claude Code names itself
@@ -577,12 +594,12 @@ What the agents did, which the relay and the guides have to match:
   to Codex will have both in Codex; they are two agents with two names in Your agents, and the
   guide should say so.
 
-What this does not show: Claude itself and a Dot (not tried yet), a person typing the code on a
-phone or at a desk, an hour-long token in real use over days, many connectors loaded, or the
+What this does not show: a Dot (not tried yet), Claude calling unprompted, a person typing the
+code on a phone, an hour-long token in real use over days, many connectors loaded, or the
 relay as it will really be built. Each case ran three times at most.
 
-**Still owed in P0:** Duet and a Dot (neither has called the test endpoint yet), Claude and a Dot
-against the sign-in, HPKE with X25519 in Workers, and the price.
+**Still owed in P0:** Duet and a Dot (neither has called the test endpoint yet), a Dot against the
+sign-in, Claude calling unprompted through it, HPKE with X25519 in Workers, and the price.
 
 **P0b: spike, Shortcuts without Avenkin in front.** On iOS 27, find out whether any public path runs one
 of the wearer's Shortcuts while the phone is locked or Avenkin is in the background: App Intents, a
