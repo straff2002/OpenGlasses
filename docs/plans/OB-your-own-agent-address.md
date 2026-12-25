@@ -367,9 +367,8 @@ part of this plan.
 
 ## The phone's side of the relay (P2)
 
-*As built in P2. P2b changes it (decided 2026-12-25): the paths lose the secret, Make carries the
-one-time code and the secret, and a check-in's answer reports the agent's sign-in. See "What changes
-in the code already built".*
+*As built in P2. P2b changes it (decided 2026-12-25): see "The contract from P2b" at the end of
+this section, which is what the relay Worker and the phone are both built to from then on.*
 
 The contract the phone is built to, as coded in `AgentRelayWire`, `AgentRelayCredentials` and
 `HTTPAgentRelayClient`. The relay is built to this. `InMemoryAgentRelay` answers the same calls inside
@@ -426,6 +425,53 @@ the status (401; 402 or 403; 404 or 410; 409; 429; other 4xx). Those mean nothin
 timeout or an unreadable answer may have made a mailbox, so the phone keeps its secrets until it has
 been deleted.
 
+### The contract from P2b (written 2026-12-25, before either side is built)
+
+The agent's side is the public address `https://<relay host>/mcp` and the relay's own sign-in.
+The phone's side is four calls. Everything above about HTTPS, JSON, `v`, the 15 seconds, the 2 MB,
+cookies, redirects, the owner token, `proof`, `tools`, `reasons`, `reachability`, `finished`,
+`standing`, `waiting`, `dropped` and the errors stands unless changed here.
+
+| Call | Request | Answer |
+|---|---|---|
+| Make a mailbox | `PUT /phone/<mailbox id>/mailbox` | `{v, standing}` |
+| Check in | `POST /phone/<mailbox id>/check-in` | `{v, standing, waiting, dropped, agent}` |
+| New sign-in | `POST /phone/<mailbox id>/sign-in` | `{v, standing}` |
+| Delete the mailbox | `DELETE /phone/<mailbox id>/mailbox` | any 2xx; the body is not read |
+
+- The path holds the mailbox id and nothing secret. Every call still carries
+  `Authorization: Bearer <owner token>`, and the relay still keeps only a hash of it.
+- **Make:** `{v, phone_key, proof, tools, reasons, pairing}`. `replaces` is gone, because nothing
+  rotates. The same mailbox id and owner token again is the same mailbox, and the `pairing` it
+  carries takes the place of the one held.
+- **`pairing`** is `{code, secret}`.
+  - `code`: 8 characters from `ABCDEFGHJKMNPQRSTVWXYZ23456789` (no I, L, O, U, 0 or 1), with no
+    separator. The relay takes it at the sign-in page once, for 10 minutes from when it received
+    it. Before comparing, the relay upper-cases what was typed and drops anything that is not a
+    letter or a digit, so "abcd efgh" and "ABCD-EFGH" are the same code. Five wrong codes end that
+    sign-in.
+  - `secret`: 32 random bytes, base64url without padding: the root of the read key. The relay
+    holds it only until the sign-in finishes or the code runs out, puts it inside the tokens it
+    issues, and then forgets it. It never writes the code or the secret to a log.
+- **New sign-in:** `{v, pairing}`. Every token of the mailbox stops at once, anything held from an
+  earlier `pairing` is dropped, and the new one is held. It serves both a new code after the last
+  ran out and Sign in again. The mailbox, its tools and its waiting messages stay.
+- **Check in** is as before, and its answer gains `agent`: `{signed_in, name?}`. `signed_in` is
+  true once an agent has finished the sign-in and its tokens have not been stopped. `name` is what
+  that agent registered as, at most 80 characters, and is its own claim: the phone cleans it,
+  shows it as the agent's words, and never uses it in place of the wearer's name for the agent.
+  A relay that leaves `agent` out is read as not signed in.
+- The phone keeps the code in memory only, never on disk, and tracks the 10 minutes by its own
+  clock. If the app is closed while a code is out, the wearer asks for a new one.
+- Until an agent has signed in, no message can arrive: there is no token to call with.
+- Errors are the same set. A `pairing` the relay cannot read is `bad_request`.
+
+For the relay only: an access token lasts an hour and a refresh token replaces itself at each
+use; a token names its mailbox, so a call reaches its mailbox's own store without a shared table;
+the code is looked up in the one small shared index the relay needs, kept for the 10 minutes and
+no longer; clients with and without a secret both register (Claude takes one, the desk agents do
+not); a redirect to the computer itself is taken on any port.
+
 ### Where things are kept
 
 - `Application Support/AgentRelay/addresses.json`: names, grants, ids and times. No secret and no
@@ -480,7 +526,8 @@ been deleted.
 
 ### Still open
 
-- The relay's host name. `Config.agentRelayDefaultHost` is empty until there is one.
+- The relay's host name is decided (`connector.avenkin.com`, 2026-12-25). `Config.agentRelayDefaultHost`
+  is empty until the Worker is live there.
 - **Before a build has a host:** the privacy manifest must declare purchase history (the proof), the
   route's `subscriptionProof` must map to it, and the in-app privacy text must say what goes to the
   relay. `AgentRelayWiringTests` fails until the manifest side is done.
@@ -858,7 +905,12 @@ Decided 2026-12-25 (owner):
 7. **A Shortcut that changed since the wearer last answered for it is asked again** (P5), as a
    first run is. See "Grants" and "The relay Shortcut".
 
+9. **The relay's host name is `connector.avenkin.com`**, so the address an agent is given is
+   `https://connector.avenkin.com/mcp`. It runs wholly on Cloudflare, as a Worker on that name,
+   and does not go through the tunnel or the machine that hosts the licence server. To confirm
+   when the Worker is set up: that the domain takes a Worker on that name. `Config.agentRelayDefaultHost`
+   stays empty until the Worker is live.
+
 Still owed:
 
-1. **The relay's host name.**
-2. **Whether P3 read tools are wanted at all**, or the relay stays write-only.
+1. **Whether P3 read tools are wanted at all**, or the relay stays write-only.
