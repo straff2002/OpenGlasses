@@ -203,7 +203,7 @@ written.
 each complete this sign-in and then call unprompted as they did with the bare address, and what
 a Dot does with it. An agent that cannot sign in is a reason to look again, not to keep a secret
 address beside this one. *2026-12-25: Claude Code and Codex both do, and Claude signs in
-and takes a call (see "P0 results, the sign-in"). Claude calling unprompted and a Dot are still to
+and calls unprompted in a chat, once in one run (see "P0 results, the sign-in"). A Dot is still to
 try.*
 
 ### Who gets an address
@@ -560,8 +560,10 @@ cloud.
 Added as a custom connector in Claude's desktop app by the owner, who typed the code at the
 sign-in page himself: 13 seconds from the page opening to the code being taken. Claude connected
 and listed the tool. A call made through that connector from a Claude Code session on the same
-account, asked for, reached the relay under the same mailbox. Not yet seen: a call Claude makes
-unprompted in a chat, a refresh after the 10 minutes, Duet.
+account, asked for, reached the relay under the same mailbox. Then the owner pasted the made-up inbox with the urgent
+message into a new chat, with nothing said about Avenkin or the glasses: Claude called, marked
+`now`, 1 of 1. Not yet seen: more than that one run, the case with nothing urgent, a refresh
+after the 10 minutes, Duet.
 
 - **Claude registers with a secret**, where the desk agents take none, and comes back to an
   address on its own site, not on the wearer's computer. The relay has to serve both kinds of
@@ -594,12 +596,12 @@ What the agents did, which the relay and the guides have to match:
   to Codex will have both in Codex; they are two agents with two names in Your agents, and the
   guide should say so.
 
-What this does not show: a Dot (not tried yet), Claude calling unprompted, a person typing the
-code on a phone, an hour-long token in real use over days, many connectors loaded, or the
+What this does not show: a Dot (not tried yet), Claude beyond one unprompted run, a person typing
+the code on a phone, an hour-long token in real use over days, many connectors loaded, or the
 relay as it will really be built. Each case ran three times at most.
 
 **Still owed in P0:** Duet and a Dot (neither has called the test endpoint yet), a Dot against the
-sign-in, Claude calling unprompted through it, HPKE with X25519 in Workers, and the price.
+sign-in, HPKE with X25519 in Workers, and the price.
 
 **P0b: spike, Shortcuts without Avenkin in front.** On iOS 27, find out whether any public path runs one
 of the wearer's Shortcuts while the phone is locked or Avenkin is in the background: App Intents, a
