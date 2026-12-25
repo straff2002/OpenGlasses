@@ -70,7 +70,7 @@ final class PrivateConversationSinkGuardTests: XCTestCase {
         // The store itself: its continue-or-start helper starting a thread.
         "ConversationStore.swift": (1, "the store's own internals"),
         // UI-test seeding, run only under the UI-test launch arguments.
-        "UITestSupport.swift": (6, "UI-test fixtures, never a wearer's session"),
+        "UITestSupport.swift": (9, "UI-test fixtures, never a wearer's session"),
         // A manual selection made on the conversation page with no thread open: the wearer's act
         // on the page, not a turn. The private conversation's page (P1b) does not offer it.
         "ManualPickerView.swift": (1, "a page action, not a turn"),
