@@ -146,7 +146,12 @@ for everyone.
    shows the public address and the steps for the agent they chose.
 2. The wearer adds the address in the agent. The agent's connector flow opens the relay's sign-in
    page.
-3. The page asks for the code. The wearer types it. Five wrong tries end that sign-in.
+3. The page asks for the code. The wearer types it. Five wrong tries end that sign-in. Above the
+   field the page says, in the relay's own words, where the sign-in came from (the host of the
+   address it will send the agent back to, or "this computer" for a redirect to the computer
+   itself) and what a signed-in agent can do: tell the wearer things and leave notes, each within
+   what the wearer allows in Avenkin. The name the agent gave itself is shown as its own claim,
+   under those lines and never in place of them (added 2026-12-25).
 4. The relay ties the agent to the mailbox and hands it its tokens. At the next check-in the phone
    learns the sign-in is done and what the agent called itself, and the row changes from "Waiting
    for the agent to sign in" to "Connected".
@@ -470,6 +475,19 @@ cookies, redirects, the owner token, `proof`, `tools`, `reasons`, `reachability`
 - Until an agent has signed in, no message can arrive: there is no token to call with.
 - Errors are the same set. A `pairing` the relay cannot read is `bad_request`.
 
+Readings settled while the phone's side was built (2026-12-25), so both sides agree:
+
+- **"Five wrong codes end that sign-in"** means that visit to the page. The code still works on
+  a new visit until it runs out. The relay also limits wrong codes from one network address
+  across visits, since a visit costs a stranger nothing.
+- **A code already held for another mailbox** is refused as `bad_request`, at Make and at New
+  sign-in. The phone shows the error and the wearer asks for a new code.
+- **New sign-in for a mailbox that does not exist** is `gone`.
+- **New sign-in while paused** is taken, and the answer's `standing` is `paused`. It carries no
+  proof.
+- **Make repeated for the same mailbox** replaces the phone's key, the tools, the reasons and the
+  `pairing`. Tokens already issued and messages already waiting stay.
+
 For the relay only: an access token lasts an hour and a refresh token replaces itself at each
 use; a token names its mailbox, so a call reaches its mailbox's own store without a shared table;
 the code is looked up in the one small shared index the relay needs, kept for the 10 minutes and
@@ -567,6 +585,10 @@ not); a redirect to the computer itself is taken on any port.
   route's `subscriptionProof` must map to it, and the in-app privacy text must say what goes to the
   relay. `AgentRelayWiringTests` fails until the manifest side is done.
 - **A wearer at their desk is told twice** (the P0 lesson). No rule has been chosen.
+- **Being listed where an agent keeps its connectors** (added 2026-12-25), so a wearer picks
+  Avenkin from a list and pastes no address. One public address makes it possible; a secret
+  address per person never could be. What each agent asks of a listed connector has not been
+  read. The guides assume the address is pasted until then.
 - Whether the relay counts tool calls or HTTP requests against the 60 an hour. The in-app relay counts
   tool calls; the phone's check-ins must not count.
 - Not yet run on a phone: the spoken question and its microphone, the notification buttons from a
@@ -644,8 +666,9 @@ sign-in page himself: 13 seconds from the page opening to the code being taken. 
 and listed the tool. A call made through that connector from a Claude Code session on the same
 account, asked for, reached the relay under the same mailbox. Then the owner pasted the made-up inbox with the urgent
 message into a new chat, with nothing said about Avenkin or the glasses: Claude called, marked
-`now`, 1 of 1. Not yet seen: more than that one run, the case with nothing urgent, a refresh
-after the 10 minutes, Duet.
+`now`, 1 of 1. Half a minute before its 10-minute token ran out, Claude refreshed it unasked, and
+a call made just then went through. Not yet seen: more than that one unprompted run, the case
+with nothing urgent, Duet.
 
 - **Claude registers with a secret**, where the desk agents take none, and comes back to an
   address on its own site, not on the wearer's computer. The relay has to serve both kinds of
