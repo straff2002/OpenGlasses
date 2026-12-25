@@ -1,6 +1,7 @@
 # Plan OY — The MCP Client, Up to Date (the current protocol, sign-in with one tap, and a catalogue that says what it does)
 
-**Status:** 📝 Drafted 2026-12-26. Nothing built, and nothing here has been run against a server.
+**Status:** 📝 Drafted 2026-12-26. All nine decisions taken by the owner the same day, as
+recommended (see "Decisions"). Nothing built, and nothing here has been run against a server.
 The code was read on `main` @ `041bb6d3e`. The specification was read on the web the same day;
 what could not be confirmed is listed under "Could not confirm".
 **Track:** Every build that has outside tool servers (Settings › MCP Servers). Not the
@@ -417,19 +418,19 @@ server needs the wearer to sign in again, in Settings › MCP Servers.
 10. **Exchange the code** at the token address from step 5, with the verifier and `resource`.
 11. **Store the tokens**, then run discovery.
 
-**The redirect** is an `https` address on a host the app is associated with (recommended:
-`https://avenkin.com/mcp/signed-in`), given to the sheet as its `https` callback. Only Avenkin can
+**The redirect** is an `https` address on a host the app is associated with (decided 2026-12-26; the
+address proposed is `https://avenkin.com/mcp/signed-in`), given to the sheet as its `https` callback. Only Avenkin can
 receive it, because iOS ties that address to the app. A redirect to the phone itself with
 `LoopbackCallbackServer` is allowed by the specification and is the fallback if a real server
 will not take the `https` one; it is not built unless the device pass shows it is needed. A
 private scheme is not used: the specification's one rule leaves it out, and the app's own relay
 refuses to register one.
 
-**The Client ID Metadata Document** is a small JSON file on the public site (recommended:
+**The Client ID Metadata Document** is a small JSON file on the public site (decided 2026-12-26:
 `https://avenkin.com/oauth/mcp-client.json`): the address itself as `client_id`, `client_name`
 "Avenkin", the redirect, `authorization_code` and `refresh_token`, no secret. **Its address is
 the app's identity at every server that takes it. Changing it later signs every wearer out**, so
-it is decided once (decision 3).
+it was decided once (decision 3) and does not move.
 
 **Tokens in the Keychain.**
 
@@ -746,36 +747,35 @@ lines. Then the strings go to the catalogue of translations in their own pull re
 - **Signing in with a code typed on another device, sign-in managed by an organisation, and
   machine-to-machine credentials.**
 - **A catalogue fetched from the network,** and new catalogue entries.
-- **The old HTTP+SSE connection,** unless decision 5 goes the other way.
+- **The old HTTP+SSE connection** (decision 5).
 
-## Decisions owed
+## Decisions (all nine taken by the owner, 2026-12-26, as recommended)
 
 1. **Speak 2026-07-28 first and fall back, or stay on 2025-11-25 until servers move?**
-   *Recommended: build both in P1 and try the modern form first.* It is the order the
-   specification gives, a server that speaks only the new revision refuses the old handshake, and
-   the cost is one refused request the first time an older server is met. No server was seen
-   speaking 2026-07-28, so P1's check comes back to this decision with numbers.
-2. **Where the sign-in comes back to.** *Recommended: an `https` address on a host the app is
+   *Decided: build both in P1 and try the modern form first.* It is the order the specification
+   gives, a server that speaks only the new revision refuses the old handshake, and the cost is
+   one refused request the first time an older server is met. No server was seen speaking
+   2026-07-28, so P1's check reports back with numbers; a result that argues against this order
+   is brought to the owner.
+2. **Where the sign-in comes back to.** *Decided: an `https` address on a host the app is
    associated with.* Only Avenkin can receive it, and the sign-in page shows a host the wearer
-   knows. It needs the associated domain added to the app and a file on that host. The
-   alternative is a redirect to the phone itself, which needs neither, is allowed, and can be
-   imitated by another app on the phone.
-3. **The app's identity as a client:** host the Client ID Metadata Document, and at which
-   address. *Recommended: yes, at `https://avenkin.com/oauth/mcp-client.json`, with registration
-   by request as the fallback while servers still offer it.* The address cannot change later
-   without signing every wearer out.
-4. **GitHub.** *Recommended: keep the pasted personal access token, said plainly.* The
-   alternative is to register Avenkin with GitHub as an app and add sign-in with a code typed at
-   GitHub, which is a second sign-in flow for one entry.
-5. **The old HTTP+SSE connection.** *Recommended: do not build it, and take `sse` out of the
-   picker.* Both servers that needed it have moved.
-6. **Coming back to a stream the server closed early (2025-11-25).** *Recommended: not built
-   unless the live check finds a server that needs it.*
-7. **A stream that stays open.** *Recommended: none.* The list is read again at launch, on a tap,
-   on a failed call, and on return to the front when it is stale.
-8. **May a hand-added server sign the wearer in, or only catalogue entries?** *Recommended: yes,
+   knows. It needs the associated domain added to the app and a file on that host. A redirect to
+   the phone itself is not built unless the device pass shows a server needs it.
+3. **The app's identity as a client.** *Decided: host the Client ID Metadata Document at
+   `https://avenkin.com/oauth/mcp-client.json`, with registration by request as the fallback
+   while servers still offer it.* The address does not change later: changing it signs every
+   wearer out.
+4. **GitHub.** *Decided: keep the pasted personal access token, said plainly.* Avenkin is not
+   registered with GitHub as an app, and no second sign-in flow is built for one entry.
+5. **The old HTTP+SSE connection.** *Decided: not built, and `sse` leaves the picker.* Both
+   servers that needed it have moved.
+6. **Coming back to a stream the server closed early (2025-11-25).** *Decided: not built unless
+   the live check finds a server that needs it.*
+7. **A stream that stays open.** *Decided: none.* The list is read again at launch, on a tap, on
+   a failed call, and on return to the front when it is stale.
+8. **May a hand-added server sign the wearer in, or only catalogue entries?** *Decided: yes,
    behind the confirmation screen.* A wearer's own server is the commonest case, and refusing it
    would push them back to pasting long-lived tokens.
-9. **The sign-in sheet: share the browser's session, or start clean each time?** *Recommended:
-   share it.* The wearer is usually signed in to the service in Safari already, and iOS names the
-   site before the sheet opens.
+9. **The sign-in sheet: share the browser's session, or start clean each time?** *Decided: share
+   it.* The wearer is usually signed in to the service in Safari already, and iOS names the site
+   before the sheet opens.
