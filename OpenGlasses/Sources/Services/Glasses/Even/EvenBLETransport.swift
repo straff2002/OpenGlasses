@@ -6,8 +6,8 @@ import UIKit
 /// The CoreBluetooth edge for Even G2 glasses (Plan OP). It scans, opens a link to each temple, and
 /// moves bytes; what they mean, and what to do when something fails, is `EvenSessionMachine`'s.
 ///
-/// Foreground only: no `bluetooth-central` background mode, no state restoration, no automatic
-/// reconnect, and a scan stops when the app leaves the foreground. The central, and with it iOS's
+/// Foreground only: no `bluetooth-central` background mode, no state restoration, and a scan stops when
+/// the app leaves the foreground. Trying again after a loss is `EvenReconnect`'s decision. The central, and with it iOS's
 /// Bluetooth question, is made by the first scan or connect and never before.
 ///
 /// The service is recognised by holding both the write and the notify characteristic, so a pair that
@@ -22,6 +22,7 @@ final class EvenBLETransport: NSObject, EvenTransport {
     nonisolated(unsafe) static let notifyUUID = CBUUID(string: "00002760-08C2-11E1-9073-0E8AC72E5402")
     /// How the consumer service's identifier ends. A preference, not a requirement.
     nonisolated static let serviceTail = "5450"
+    nonisolated(unsafe) static let serviceUUID = CBUUID(string: "00002760-08C2-11E1-9073-0E8AC72E" + serviceTail)
 
     var onEvent: ((EvenTransportEvent) -> Void)?
 
@@ -55,21 +56,39 @@ final class EvenBLETransport: NSObject, EvenTransport {
     /// link's goodbye can't be taken for the new one's.
     private var closing: [UUID: CBPeripheral] = [:]
     private var isScanning = false
-    private var backgroundObserver: NSObjectProtocol?
+    private var foregroundObservers: [NSObjectProtocol] = []
+    private var isAway = false
 
     override init() {
         super.init()
-        backgroundObserver = NotificationCenter.default.addObserver(
-            forName: UIApplication.didEnterBackgroundNotification, object: nil, queue: .main
-        ) { [weak self] _ in
-            Task { @MainActor in self?.leftTheForeground() }
-        }
+        foregroundObservers = [
+            NotificationCenter.default.addObserver(
+                forName: UIApplication.didEnterBackgroundNotification, object: nil, queue: .main
+            ) { [weak self] _ in
+                Task { @MainActor in self?.leftTheForeground() }
+            },
+            NotificationCenter.default.addObserver(
+                forName: UIApplication.didBecomeActiveNotification, object: nil, queue: .main
+            ) { [weak self] _ in
+                Task { @MainActor in self?.becameActive() }
+            },
+        ]
     }
 
     private func leftTheForeground() {
-        guard isScanning else { return }
-        stopScan()
-        onEvent?(.scanStopped)
+        isAway = true
+        if isScanning {
+            stopScan()
+            onEvent?(.scanStopped)
+        }
+        onEvent?(.leftForeground)
+    }
+
+    /// Becoming active after a banner or a phone call is not coming back.
+    private func becameActive() {
+        guard isAway else { return }
+        isAway = false
+        onEvent?(.returnedToForeground)
     }
 
     private func ensureCentral() {
@@ -94,6 +113,10 @@ final class EvenBLETransport: NSObject, EvenTransport {
 
     private func scanIfPossible() {
         guard isScanning, let central, central.state == .poweredOn else { return }
+        // A pair another app holds doesn't advertise. Only counted, for the support report.
+        let own = Set(links.values.map(\.id)).union(closing.keys)
+        let held = central.retrieveConnectedPeripherals(withServices: [Self.serviceUUID])
+        onEvent?(.heldByOthers(held.filter { !own.contains($0.identifier) }.count))
         // Unfiltered: the glasses are known by name and manufacturer data, not by an advertised service.
         central.scanForPeripherals(withServices: nil)
     }

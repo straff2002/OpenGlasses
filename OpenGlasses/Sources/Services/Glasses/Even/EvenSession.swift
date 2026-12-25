@@ -92,15 +92,29 @@ final class EvenSession: ObservableObject {
     private var isWorking = false
     private var waiter: (text: String, continuation: CheckedContinuation<Void, Error>)?
     private var readyWaiters: [CheckedContinuation<Void, Error>] = []
+    private let isDisplayInUse: @MainActor () -> Bool
+    private let isInForeground: @MainActor () -> Bool
+    private var reconnect = EvenReconnect()
+    private var reconnectTimer: (() -> Void)?
+    /// Attempts the app made by itself, for the report.
+    private var ownAttempts = 0
+    private var heldByOthers: Int?
     /// The pair was picked on this phone and has not connected since, so iOS may ask about each temple.
     private var isNewPair = false
 
+    /// - Parameters:
+    ///   - isDisplayInUse: these glasses are where the app draws. Only then is a lost link tried again.
+    ///   - isInForeground: the app is on screen, which its Bluetooth needs.
     init(transport: EvenTransport, store: EvenPairStore,
+         isDisplayInUse: @escaping @MainActor () -> Bool = { false },
+         isInForeground: @escaping @MainActor () -> Bool = { true },
          schedule: @escaping EvenScheduler = EvenSession.wallClock,
          now: @escaping () -> TimeInterval = { ProcessInfo.processInfo.systemUptime },
          machine: EvenSessionMachine = EvenSessionMachine()) {
         self.transport = transport
         self.store = store
+        self.isDisplayInUse = isDisplayInUse
+        self.isInForeground = isInForeground
         self.schedule = schedule
         self.now = now
         self.machine = machine
@@ -160,10 +174,19 @@ final class EvenSession: ObservableObject {
 
     // MARK: - The link
 
-    /// Connect the remembered pair, once. With one temple already connected, only the other is tried.
+    /// Connect the remembered pair. With one temple already connected, only the other is tried. If the
+    /// pair is lost after that, or a pair that has connected before can't be reached, `EvenReconnect`
+    /// says whether it is tried again.
     /// - Returns: false when no pair is remembered.
     @discardableResult
     func connectRemembered() -> Bool {
+        follow(.connectAsked)
+        return connect()
+    }
+
+    /// One attempt.
+    @discardableResult
+    private func connect() -> Bool {
         let stored = store.load()
         if stored != remembered { remembered = stored }
         guard stored != nil else {
@@ -174,7 +197,10 @@ final class EvenSession: ObservableObject {
         return true
     }
 
-    func disconnect() { feed(.disconnectRequested) }
+    func disconnect() {
+        follow(.ended)
+        feed(.disconnectRequested)
+    }
 
     func forget() {
         disconnect()
@@ -196,16 +222,15 @@ final class EvenSession: ObservableObject {
 
     // MARK: - The lens
 
-    /// Put text on the lens, and return once the glasses say it is there. Nil or empty takes the page
-    /// down, which nothing waits for. While connecting, it waits for the link.
+    /// Put text on the lens, and return once the glasses say it is there. Nil or empty blanks the lens,
+    /// which nothing waits for. While connecting, it waits for the link.
     ///
     /// The latest text wins: a call whose text was replaced before it was sent returns without error.
     func show(_ text: String?) async throws {
-        let wanted = EvenHubText.fitted(text ?? "", maximumBytes: EvenHubCommands.maximumUpdateTextBytes)
-        let replaced = waiter
-        waiter = nil
-        replaced?.continuation.resume()
-        guard !wanted.isEmpty else {
+        // As the machine will hold it, so that `settle` can compare the two.
+        let wanted = EvenHubText.forLens(text)
+        endWait()
+        guard let wanted else {
             feed(.show(nil))
             return
         }
@@ -213,6 +238,69 @@ final class EvenSession: ObservableObject {
         try await withCheckedThrowingContinuation { continuation in
             waiter = (wanted, continuation)
             feed(.show(wanted))
+        }
+    }
+
+    /// Take the page down now: this app is done with the lens, for as long as it knows.
+    func takePageDown() {
+        endWait()
+        feed(.takePageDown)
+    }
+
+    /// A text that is replaced before it was sent is not a failure.
+    private func endWait() {
+        let replaced = waiter
+        waiter = nil
+        replaced?.continuation.resume()
+    }
+
+    // MARK: - Trying again
+
+    private var reconnectConditions: EvenReconnect.Conditions {
+        // A pair this phone has yet to connect to for the first time is the pairing screen's business.
+        EvenReconnect.Conditions(isInUse: remembered != nil && !isNewPair && isDisplayInUse(),
+                                 isInForeground: isInForeground(), bluetooth: bluetooth)
+    }
+
+    private func follow(_ event: EvenReconnect.Event) {
+        switch reconnect.handle(event, in: reconnectConditions) {
+        case .nothing:
+            break
+        case .cancelTimer:
+            stopReconnectTimer()
+        case .wait(let seconds, let token):
+            stopReconnectTimer()
+            log.note("trying again in \(Int(seconds)) s", at: now())
+            reconnectTimer = schedule(seconds) { [weak self] in
+                self?.reconnectTimer = nil
+                self?.follow(.timerFired(token: token))
+            }
+        case .connect:
+            stopReconnectTimer()
+            ownAttempts += 1
+            log.note("trying again", at: now())
+            connect()
+        }
+    }
+
+    private func stopReconnectTimer() {
+        reconnectTimer?()
+        reconnectTimer = nil
+    }
+
+    /// What the link's new phase means for trying again.
+    private func followLink(_ phase: EvenLinkPhase) {
+        switch phase {
+        case .idle, .connecting, .preparing:
+            break
+        case .ready:
+            follow(.ready)
+        case .oneSideConnected, .disconnected:
+            // No failure: it was disconnected on purpose, and `disconnect` has said so.
+            guard let failure = machine.failure else { return }
+            // Read off the temples too: the failure names only the last thing that went wrong.
+            let refused = EvenSide.allCases.contains { machine.temple($0).signIn == .refused }
+            follow(.lost(mayRetry: failure.reason.mayPass && !refused))
         }
     }
 
@@ -226,6 +314,8 @@ final class EvenSession: ObservableObject {
         record.left.writeType = writeTypes[.left]
         record.right.writeType = writeTypes[.right]
         record.bluetooth = bluetooth
+        record.ownAttempts = ownAttempts
+        record.heldByOthers = heldByOthers
         return record
     }
 
@@ -237,6 +327,7 @@ final class EvenSession: ObservableObject {
             guard state != bluetooth else { return }
             bluetooth = state
             log.note("Bluetooth \(state.rawValue)", at: now())
+            follow(.bluetoothChanged)
         case .sighted(let peripheral, let name, let manufacturerData):
             guard isScanning,
                   let identity = EvenDiscovery.identify(name: name, manufacturerData: manufacturerData),
@@ -244,6 +335,12 @@ final class EvenSession: ObservableObject {
             pairs = found.pairs
         case .scanStopped:
             isScanning = false
+        case .heldByOthers(let count):
+            heldByOthers = count
+        case .leftForeground:
+            follow(.leftForeground)
+        case .returnedToForeground:
+            follow(.returnedToForeground)
         case .writeType(let side, let type):
             writeTypes[side] = type
             log.note("\(side.rawValue) writes \(type.rawValue)", at: now())
@@ -316,6 +413,7 @@ final class EvenSession: ObservableObject {
         } else if couldDraw {
             lost.send()
         }
+        followLink(phase)
         if phase == .connecting || phase == .preparing { return }
         let waiting = readyWaiters
         readyWaiters = []

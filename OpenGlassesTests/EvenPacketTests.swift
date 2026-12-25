@@ -129,6 +129,16 @@ final class EvenPacketTests: XCTestCase {
         }
     }
 
+    /// Published by the vendor: a packet carries up to `min(255, write length - 8)` bytes after its header.
+    func testAPacketIsAsLongAsTheWriteAllowsAndNeverPastItsLengthByte() throws {
+        let payload = [UInt8](repeating: 7, count: 1_000)
+        for (limit, expected) in [(182, 182), (244, 244), (263, 263), (512, 263)] {
+            let packets = try split(payload, limit: limit)
+            XCTAssertGreaterThan(packets.count, 1)
+            XCTAssertEqual(packets.first?.encoded().count, expected, "at \(limit)")
+        }
+    }
+
     func testWhatCannotBeSentIsRefused() {
         func fragments(_ payload: [UInt8], _ limit: Int) -> [EvenPacket]? {
             EvenPacket.fragments(service: 0xE0, flags: 0x20, sequence: 1, payload: payload, maximumWriteLength: limit)

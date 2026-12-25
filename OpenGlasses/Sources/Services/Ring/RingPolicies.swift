@@ -8,7 +8,7 @@ import Foundation
 /// retries after a refused or failed connect; it never gives up while the app runs.
 enum RingReconnectPolicy {
 
-    static let delays: [TimeInterval] = [2, 5, 15, 30, 60]
+    static let delays = LinkReconnectDelays.seconds
 
     /// The wait before attempt `failures + 1`, where `failures` counts drops since the link was
     /// last ready.

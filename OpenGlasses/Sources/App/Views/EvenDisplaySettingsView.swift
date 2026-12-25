@@ -25,7 +25,7 @@ struct EvenDisplaySettingsView: View {
                         else { RokidSession.shared.disconnect() }
                     }
                     if oldValue == .evenG2 {
-                        if GlassesFamily.chosen == .even { Task { try? await EvenSession.shared.show(nil) } }
+                        if GlassesFamily.chosen == .even { EvenSession.shared.takePageDown() }
                         else { EvenSession.shared.disconnect() }
                     }
                     Config.chooseGlassesDisplay(newValue)

@@ -58,7 +58,7 @@ final class EvenDisplayBackend: GlassesDisplayBackend {
         currentItemIds = screen.items.map(\.id)
     }
 
-    /// Takes the page down. With no link there is nothing on the lens, and none is made for this.
+    /// Blanks the lens. With no link there is nothing on it, and none is made for this.
     func clear() async throws {
         resetAfterError()
         try await session.show(nil)
@@ -66,7 +66,8 @@ final class EvenDisplayBackend: GlassesDisplayBackend {
 
     func shutdown() async {
         // The glasses may still be the chosen ones, so the link stays up.
-        try? await clear()
+        resetAfterError()
+        session.takePageDown()
     }
 
     /// A failed send leaves the link alone: the session has already ended it if it is broken.
@@ -85,7 +86,7 @@ final class EvenDisplayBackend: GlassesDisplayBackend {
 
     /// Connects the remembered pair if nothing has tried to since the app started, and returns once
     /// pages can be drawn. After a disconnect, a failure or a drop it throws at once: connecting again
-    /// is the wearer's press, or every frame would be another attempt.
+    /// is the wearer's press or the session's own few tries, or every frame would be another attempt.
     func start() async throws {
         guard isAvailable else { throw GlassesDisplayError.noDisplay }
         if session.phase == .idle {
@@ -124,7 +125,10 @@ final class EvenDisplayBackend: GlassesDisplayBackend {
 
 extension EvenSession {
     /// The one session: a second would open a second link to the same glasses.
-    static let shared = EvenSession(transport: EvenBLETransport(), store: .app)
+    static let shared = EvenSession(
+        transport: EvenBLETransport(), store: .app,
+        isDisplayInUse: { Config.glassesDisplayChoice == .evenG2 },
+        isInForeground: { UIApplication.shared.applicationState != .background })
 }
 
 extension EvenPairStore {

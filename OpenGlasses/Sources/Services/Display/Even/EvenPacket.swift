@@ -130,6 +130,7 @@ struct EvenPacket: Equatable, Sendable {
                           maximumWriteLength: Int) -> [EvenPacket]? {
         guard !payload.isEmpty, payload.count <= maximumPayloadLength,
               maximumWriteLength >= minimumWriteLength else { return nil }
+        // Published by the vendor (`G2BusinessWire.swift`, line 47): `min(255, maximumWriteLength - 8)`.
         // The length byte tops out at 255, whatever the link would take.
         let capacity = min(255, maximumWriteLength - headerLength)
         let lastCapacity = capacity - crcLength

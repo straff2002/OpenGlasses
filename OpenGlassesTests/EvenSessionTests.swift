@@ -127,6 +127,9 @@ final class EvenSessionTests: XCTestCase {
         let clear = Show(bench.session, nil)
         await bench.settle()
         XCTAssertTrue(clear.succeeded)
+        XCTAssertEqual(bench.glasses.writes.last, "right updateText")
+        XCTAssertEqual(bench.glasses.texts, ["Hello", " "], "blanked, and the page is kept")
+        bench.session.takePageDown()
         XCTAssertEqual(bench.glasses.writes.last, "right shutDownPage")
     }
 
@@ -141,8 +144,28 @@ final class EvenSessionTests: XCTestCase {
         XCTAssertNil(show.outcome, "the page holds only its first part")
         bench.timers.fire(EvenSessionMachine.stepTimeout)
         await bench.settle()
-        XCTAssertEqual(show.failure, .notConnected)
+        XCTAssertNil(show.outcome, "sent once more")
+        bench.glasses.answerLast()
+        await bench.settle()
+        XCTAssertTrue(show.succeeded)
+    }
+
+    /// Glasses that take every page and never its update: the text is given up, not the link.
+    func testATextThatIsNeverAnsweredIsGivenUpAndTheLinkStays() async {
+        let bench = EvenSessionBench(remembered: true)
+        bench.session.connectRemembered()
+        bench.glasses.silentKinds = ["updateText"]
+        let show = Show(bench.session, String(repeating: "0123456789", count: 150))
+        await bench.settle()
+        for _ in 0..<6 {
+            bench.timers.fire(EvenSessionMachine.stepTimeout)
+            bench.timers.fire(EvenSessionMachine.pageGoneWindow)
+        }
+        await bench.settle()
+        XCTAssertEqual(show.failure, .notShown)
+        XCTAssertEqual(bench.session.phase, .ready)
         XCTAssertEqual(bench.session.failure, EvenFailure(reason: .displayTimedOut, side: .right))
+        XCTAssertEqual(bench.glasses.writes.filter { $0 == "right createPage" }.count, 3)
     }
 
     func testAShowDuringTheConnectWaitsForIt() async {
@@ -277,6 +300,8 @@ final class EvenSessionTests: XCTestCase {
         await bench.settle()
         bench.glasses.tap(.left)
         bench.glasses.tap(.right)
+        XCTAssertEqual(heard, [.click], "both temples told of the one tap")
+        bench.glasses.tap(.left)
         XCTAssertEqual(heard, [.click, .click])
         XCTAssertEqual(bench.session.lastInput, .click)
     }
@@ -288,7 +313,7 @@ final class EvenSessionTests: XCTestCase {
         bench.session.connectRemembered()
         bench.glasses.drop(.left)
         XCTAssertEqual(bench.session.phase, .oneSideConnected(missing: .left))
-        XCTAssertEqual(bench.glasses.connects.count, 2, "nothing reconnects by itself")
+        XCTAssertEqual(bench.glasses.connects.count, 2, "not the display in use, so nothing tries again")
         bench.session.connectRemembered()
         XCTAssertEqual(bench.glasses.connects, ["connect left", "connect right", "connect left"])
         XCTAssertEqual(bench.session.phase, .ready)

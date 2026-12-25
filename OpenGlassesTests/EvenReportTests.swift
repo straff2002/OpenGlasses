@@ -27,10 +27,28 @@ final class EvenReportTests: XCTestCase {
         let lines = EvenReport.lines(for: record())
         XCTAssertEqual(lines.first, "Even G2 glasses")
         XCTAssertTrue(lines.contains("Link: ready; connects pressed: 2; last connect: signInTimedOut, right temple"))
+        XCTAssertTrue(lines.contains("Reconnects tried by the app: 0"))
+        XCTAssertFalse(lines.contains { $0.contains("outside this app") }, "no scan, nothing to say")
         XCTAssertTrue(lines.contains("Left temple: signedIn; sign-in: signedIn; write length: 244 bytes"))
         XCTAssertTrue(lines.contains("Right temple: disconnected; sign-in: acknowledgedOnly; write length: not known"))
         XCTAssertTrue(lines.contains("- createPage: refused 3, 0.25 s"))
         XCTAssertEqual(EvenReport.lines(for: nil), [])
+    }
+
+    func testTheAppsOwnAttemptsAreNotCountedAsPresses() {
+        var record = record()
+        record.attempts = 5
+        record.ownAttempts = 3
+        let lines = EvenReport.lines(for: record)
+        XCTAssertTrue(lines.contains { $0.contains("connects pressed: 2;") })
+        XCTAssertTrue(lines.contains("Reconnects tried by the app: 3"))
+    }
+
+    func testTemplesTheScanCannotSeeAreCounted() {
+        var record = record()
+        record.heldByOthers = 2
+        let line = "Temples already connected to this iPhone outside this app when the last scan started: 2"
+        XCTAssertTrue(EvenReport.lines(for: record).contains(line))
     }
 
     func testTheRecordIsReadOffTheMachine() {

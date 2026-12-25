@@ -8,7 +8,7 @@ import Foundation
 /// identifier, a serial number or a Bluetooth address, and `EvenReport.lines(for:)` withholds anything
 /// shaped like one anyway. Kept in memory only.
 
-/// How the last connect the wearer pressed ended.
+/// How the last connect ended.
 enum EvenConnectOutcome: Equatable, Sendable {
     case none
     case inProgress
@@ -41,13 +41,18 @@ struct EvenReportRecord: Equatable, Sendable {
     var phase: EvenLinkPhase
     var left: Temple
     var right: Temple
+    /// Every attempt, the app's own included.
     var attempts: Int
+    /// Those the app made by itself after a loss.
+    var ownAttempts = 0
     var lastConnect: EvenConnectOutcome
     var isPageUp: Bool
     /// The latest commands after sign-in, oldest first.
     var commands: [EvenCommandRecord]
     var frameLog: [EvenFrameLog.Entry]
     var bluetooth: EvenBluetoothState? = nil
+    /// Temples iOS already held when the last scan started. Nil before a scan.
+    var heldByOthers: Int? = nil
 }
 
 extension EvenReportRecord {
@@ -78,8 +83,12 @@ enum EvenReport {
     static func lines(for record: EvenReportRecord?) -> [String] {
         guard let record else { return [] }
         var lines = ["Even G2 glasses"]
-        lines.append("Link: \(record.phase.name); connects pressed: \(record.attempts); last connect: \(record.lastConnect.name)")
+        lines.append("Link: \(record.phase.name); connects pressed: \(record.attempts - record.ownAttempts); last connect: \(record.lastConnect.name)")
+        lines.append("Reconnects tried by the app: \(record.ownAttempts)")
         if let bluetooth = record.bluetooth { lines.append("Bluetooth: \(bluetooth.rawValue)") }
+        if let held = record.heldByOthers {
+            lines.append("Temples already connected to this iPhone outside this app when the last scan started: \(held)")
+        }
         lines.append(line("Left", record.left))
         lines.append(line("Right", record.right))
         lines.append("Page up: " + (record.isPageUp ? "yes" : "no"))

@@ -9,7 +9,7 @@ final class EvenSessionMachineTests: XCTestCase {
 
     /// Drives the machine and answers as the glasses would. It reads the magic and the kind of command
     /// out of the packets themselves, so the tests see what would go over the air.
-    private struct Bench {
+    struct Bench {
         var machine = EvenSessionMachine(pageSession: 500)
         var now: TimeInterval = 100
         /// Everything written, in order.
@@ -394,7 +394,8 @@ final class EvenSessionMachineTests: XCTestCase {
         XCTAssertEqual(bench.machine.attempt, 2)
     }
 
-    func testNothingReconnectsByItself() {
+    /// Trying again is `EvenReconnect`'s decision, not the machine's.
+    func testTheMachineNeverReconnectsByItself() {
         var bench = Bench()
         bench.putUpPage()
         for side in EvenSide.allCases {
@@ -407,22 +408,30 @@ final class EvenSessionMachineTests: XCTestCase {
 
     // MARK: - The role and the clock
 
-    func testARoleOrClockWithNoAnswerEndsTheAttempt() {
+    func testARoleWithNoAnswerTwiceEndsTheAttempt() {
         var role = Bench()
         role.connectBoth()
         XCTAssertEqual(timers(role.last)[.command], 3)
+        role.timer(.command)
+        XCTAssertEqual(role.commands, [.role, .role])
         let effects = role.timer(.command)
         XCTAssertTrue(effects.contains(.disconnect(.left)))
         XCTAssertTrue(effects.contains(.disconnect(.right)))
         XCTAssertEqual(role.machine.failure, EvenFailure(reason: .roleTimedOut, side: .right))
         XCTAssertEqual(role.machine.phase, .disconnected)
+        XCTAssertEqual(role.machine.records.map(\.outcome), [.timedOut, .timedOut])
+    }
 
-        var clock = Bench()
-        clock.connectBoth()
-        clock.answer()
-        clock.timer(.command)
-        XCTAssertEqual(clock.machine.failure?.reason, .timeSyncTimedOut)
-        XCTAssertEqual(clock.machine.records.last?.outcome, .timedOut)
+    func testAClockWithNoAnswerStillLeavesAWorkingLens() {
+        var bench = Bench()
+        bench.connectBoth()
+        bench.answer()
+        XCTAssertEqual(bench.timer(.command).last, .phaseChanged(.ready))
+        XCTAssertNil(bench.machine.failure)
+        XCTAssertEqual(bench.machine.records.last, EvenCommandRecord(kind: .timeSync, seconds: 0, outcome: .timedOut))
+        XCTAssertEqual(bench.commands, [.role, .timeSync], "it is not sent again")
+        bench.handle(.show("Hello"))
+        XCTAssertTrue(bench.answer().contains(.shown("Hello")))
     }
 
     func testAClockThatIsRefusedStillLeavesAWorkingLens() {
@@ -466,9 +475,15 @@ final class EvenSessionMachineTests: XCTestCase {
         XCTAssertEqual(bench.machine.shownText, "Three")
     }
 
-    func testAPageThatStopsAnsweringEndsTheLink() {
+    func testTheThirdHeartbeatInARowWithNoAnswerEndsTheLink() {
         var bench = Bench()
         bench.putUpPage()
+        for _ in 0..<2 {
+            bench.timer(.heartbeat)
+            bench.now += 3
+            XCTAssertEqual(timers(bench.timer(.command))[.heartbeat], 5, "the next one keeps the schedule")
+            XCTAssertEqual(bench.machine.phase, .ready)
+        }
         bench.timer(.heartbeat)
         bench.now += 3
         bench.timer(.command)
@@ -509,15 +524,17 @@ final class EvenSessionMachineTests: XCTestCase {
         XCTAssertTrue(bench.writes.allSatisfy { $0.packets.allSatisfy { $0.count <= 244 } })
     }
 
-    func testNothingToShowTakesThePageDownAndANewTextMakesAnother() {
+    func testBeingDoneWithTheLensTakesThePageDownAndANewTextMakesAnother() {
         var bench = Bench()
         bench.putUpPage()
-        bench.handle(.show(nil))
+        bench.handle(.takePageDown)
         XCTAssertEqual(bench.lastCommand, .hub(.shutDownPage))
         XCTAssertTrue(bench.answer().contains(.cancelTimer(.heartbeat)))
         XCTAssertFalse(bench.machine.isPageUp)
         XCTAssertTrue(bench.handle(.show("")).isEmpty)
+        XCTAssertTrue(bench.handle(.takePageDown).isEmpty)
         XCTAssertTrue(bench.timer(.heartbeat).isEmpty, "a late tick")
+        bench.now += 1
         bench.handle(.show("Next"))
         XCTAssertEqual(bench.lastCommand, .hub(.createPage))
         let sessions = bench.writes.filter { Bench.kind(of: $0) == .hub(.createPage) }
@@ -539,16 +556,18 @@ final class EvenSessionMachineTests: XCTestCase {
         XCTAssertEqual(bench.commands.count, 4)
     }
 
-    func testARefusedUpdateLeavesThePageAsItWas() {
+    func testARefusedUpdateMakesThePageAgainWithTheNewText() {
         var bench = Bench()
         bench.putUpPage("One")
         bench.handle(.show("Two"))
-        XCTAssertTrue(bench.answer(result: 9).contains(.notShown))
-        XCTAssertTrue(bench.machine.isPageUp)
-        XCTAssertEqual(bench.machine.shownText, "One")
-        XCTAssertEqual(bench.commands.filter { $0 == .hub(.updateText) }.count, 1)
-        bench.timer(.heartbeat)
-        XCTAssertEqual(bench.lastCommand, .hub(.heartbeat), "and it is still kept alive")
+        let effects = bench.answer(result: 9)
+        XCTAssertFalse(effects.contains(.notShown), "it is still coming")
+        XCTAssertTrue(effects.contains(.cancelTimer(.heartbeat)))
+        XCTAssertEqual(bench.lastCommand, .hub(.createPage))
+        XCTAssertFalse(bench.machine.isPageUp)
+        XCTAssertTrue(bench.answer().contains(.shown("Two")))
+        XCTAssertEqual(timers(bench.last)[.heartbeat], 5, "and it is kept alive")
+        XCTAssertNil(bench.machine.failure)
     }
 
     func testLosingOneTempleTakesThePageOffTheOther() {

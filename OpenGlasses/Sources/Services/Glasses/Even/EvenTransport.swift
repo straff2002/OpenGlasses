@@ -36,6 +36,11 @@ enum EvenTransportEvent: Equatable, Sendable {
     case sighted(peripheral: UUID, name: String?, manufacturerData: [UInt8]?)
     /// The scan ended without being asked to: the app left the foreground.
     case scanStopped
+    /// How many temples iOS already held a link to when the scan started, this app's own not counted.
+    /// They don't advertise, so the scan can't find them.
+    case heldByOthers(Int)
+    case leftForeground
+    case returnedToForeground
     /// What a temple's writes will use. Comes before its `serviceFound`.
     case writeType(EvenSide, EvenWriteType)
     case temple(EvenSide, EvenSessionMachine.TempleEvent, generation: Int)

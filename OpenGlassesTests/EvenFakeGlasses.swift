@@ -31,6 +31,8 @@ final class EvenFakeGlasses: EvenTransport {
     /// Results to give instead of success, by command.
     var refusals: [EvenHubCommands.Kind: UInt64] = [:]
     var bluetooth = EvenBluetoothState.ready
+    /// Temples another app holds when a scan starts.
+    var heldByOthers = 0
 
     /// The latest display command, for an answer given later than at once.
     private var lastHub: (kind: EvenHubCommands.Kind, magic: UInt8)?
@@ -47,6 +49,7 @@ final class EvenFakeGlasses: EvenTransport {
     func startScan() {
         calls.append("scan")
         onEvent?(.bluetooth(bluetooth))
+        onEvent?(.heldByOthers(heldByOthers))
     }
 
     func stopScan() { calls.append("stop scan") }
@@ -167,6 +170,11 @@ final class EvenFakeGlasses: EvenTransport {
         reply(side, EvenService.evenHub, flags: 1, EvenFixture.textEventPayload(type: 0))
     }
 
+    func turnBluetooth(_ state: EvenBluetoothState) {
+        bluetooth = state
+        onEvent?(.bluetooth(state))
+    }
+
     func closePage(session: UInt64) {
         reply(.right, EvenService.evenHub, flags: 1, EvenFixture.systemEventPayload(type: 7, widget: EvenHubPage.widgetID,
                                                                                 session: session))
@@ -217,6 +225,8 @@ final class EvenSessionBench {
     /// Everything saved, in order.
     private(set) var saved: [EvenRememberedPair?] = []
     private var stored: EvenRememberedPair?
+    var isDisplayInUse = false
+    var isInForeground = true
     private(set) lazy var session: EvenSession = {
         var machine = EvenSessionMachine(pageSession: 500)
         machine.clock = { EvenFixture.contractClock }
@@ -224,7 +234,8 @@ final class EvenSessionBench {
             stored = pair
             saved.append(pair)
         })
-        return EvenSession(transport: glasses, store: store, schedule: timers.scheduler, now: { 100 },
+        return EvenSession(transport: glasses, store: store, isDisplayInUse: { [self] in isDisplayInUse },
+                           isInForeground: { [self] in isInForeground }, schedule: timers.scheduler, now: { 100 },
                            machine: machine)
     }()
 
@@ -233,6 +244,16 @@ final class EvenSessionBench {
         if remembered {
             stored = EvenRememberedPair(left: glasses.left, right: glasses.right, serialTail: serialTail)
         }
+    }
+
+    func leaveForeground() {
+        isInForeground = false
+        glasses.onEvent?(.leftForeground)
+    }
+
+    func returnToForeground() {
+        isInForeground = true
+        glasses.onEvent?(.returnedToForeground)
     }
 
     /// Let work that was started or resumed on the main actor run.

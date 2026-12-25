@@ -12,8 +12,9 @@ enum EvenHubEvents {
 
     enum Event: Equatable, Sendable {
         case input(EvenInput)
-        /// The glasses closed the page (the wearer left it, or it ended abnormally).
-        case pageClosed(abnormally: Bool)
+        /// The glasses closed the page (the wearer left it, or it ended abnormally). It may not say
+        /// which page; one that names another is nothing to us.
+        case pageClosed(abnormally: Bool, namesPage: Bool = true)
     }
 
     private static let command: UInt64 = 2
@@ -49,11 +50,11 @@ enum EvenHubEvents {
               let source = event.numberOrZero(2), source <= 3 else { return nil }
         let widget = event.number(5), session = event.number(6)
         let isThisPage = widget == .value(EvenHubPage.widgetID) && session == .value(UInt64(page.session))
-        // Where the page is named, it must be ours; an exit must name it.
+        // Where the page is named, it must be ours.
         guard widget == .absent || widget == .value(EvenHubPage.widgetID),
               session == .absent || session == .value(UInt64(page.session)) else { return nil }
         if type == abnormalExit || type == exit {
-            return isThisPage ? .pageClosed(abnormally: type == abnormalExit) : nil
+            return .pageClosed(abnormally: type == abnormalExit, namesPage: isThisPage)
         }
         return input(type).map(Event.input)
     }
