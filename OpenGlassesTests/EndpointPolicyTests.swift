@@ -118,25 +118,112 @@ final class EndpointPolicyTests: XCTestCase {
     }
 
     /// Choosing a scheme for a typed host never widens the rule: a cleartext address to a host
-    /// the policy cannot prove private is refused in release exactly as if it had been typed in
-    /// full (Plan ID item 4).
+    /// the policy does not accept is refused in release exactly as if it had been typed in full
+    /// (Plan ID item 4).
     func testANormalisedCleartextPublicHostIsStillRefusedInRelease() {
-        let typed = ["http://example.com:8123", "box.tailnet.ts.net:8443", "nuc"]
+        let typed = ["http://example.com:8123", "nuc"]
+        let routes: [NetworkRoute] = [.homeAssistantCommand, .openClawBridgeRequest, .gatewayConnectionTest]
         for raw in typed {
             guard let normalised = GatewayAddress.normalise(raw, defaultPort: 8123) else {
                 return XCTFail("\(raw) did not normalise")
             }
             XCTAssertTrue(normalised.hasPrefix("http://"), normalised)
-            for route: NetworkRoute in [.homeAssistantCommand, .openClawBridgeRequest, .gatewayConnectionTest] {
+            for route in routes {
                 guard case .cleartextHTTPNotPermitted? =
                         EndpointPolicy.validate(normalised, for: route, build: .release).rejection else {
                     return XCTFail("\(normalised) reached \(route.rawValue) in cleartext")
                 }
             }
         }
+        // A tailnet name with a port also normalises to http. It is accepted because the rule itself
+        // accepts that name in cleartext on these routes, not because normalising chose the scheme.
+        let tailnet = GatewayAddress.normalise("box.tailnet.ts.net:8443", defaultPort: 8123) ?? ""
+        XCTAssertEqual(tailnet, "http://box.tailnet.ts.net:8443")
+        for route in routes {
+            XCTAssertNil(EndpointPolicy.validate(tailnet, for: route, build: .release).rejection, route.rawValue)
+        }
         // …while a normalised private address is accepted on a local route, which is the point.
         let lan = GatewayAddress.normalise("192.168.1.20", defaultPort: 8123) ?? ""
         XCTAssertNil(EndpointPolicy.validate(lan, for: .homeAssistantCommand, build: .release).rejection)
+    }
+
+    // MARK: - Cleartext to a tailnet name
+
+    func testCleartextToATailnetNameIsAcceptedOnTheWearersOwnServerRoutes() {
+        let accepted: [(url: String, route: NetworkRoute)] = [
+            ("http://foo.ts.net:8123/api/mcp", .mcpHTTPTransport),
+            ("http://ts.net/", .mcpHTTPTransport),
+            ("http://FOO.TS.NET:8123/api/mcp", .mcpHTTPTransport),
+            ("http://Box.Tailnet.Ts.Net/", .mcpHTTPTransport),
+            ("ws://box.tailnet.ts.net:8765/", .hermesBridgeSession),
+            ("ws://box.tailnet.ts.net:8765/", .openClawGatewaySocket),
+        ]
+        for (url, route) in accepted {
+            XCTAssertNil(EndpointPolicy.validate(url, for: route, build: .release).rejection,
+                         "\(url) on \(route.rawValue)")
+        }
+    }
+
+    /// Pins every route the exception reaches: the wearer's own servers and gateways, and nothing
+    /// else. A loopback route is refused too.
+    func testCleartextToATailnetNameIsRefusedOnEveryOtherRoute() {
+        var allowed: Set<NetworkRoute> = []
+        for route in NetworkRoute.allCases {
+            let rejection = EndpointPolicy.validate("http://foo.ts.net:8123/x", for: route, build: .release).rejection
+            if route.endpointClass == .localNetwork || route.endpointClass == .gateway {
+                XCTAssertNil(rejection, route.rawValue)
+            } else {
+                XCTAssertEqual(rejection, .cleartextHTTPNotPermitted(host: "foo.ts.net", route: route), route.rawValue)
+            }
+            if rejection == nil { allowed.insert(route) }
+        }
+        XCTAssertEqual(allowed, [
+            .homeAssistantCommand, .homeAssistantEntityCache, .hermesBridgeSession, .hermesAgentAPI,
+            .mcpHTTPTransport, .mcpGlassesListener, .jobRecordingOfficeSync, .openAICompatibleRealtimeSession,
+            .openClawGatewaySocket, .openClawBridgeRequest, .openClawEventStream, .gatewayConnectionTest,
+            .openClawSkillCatalog,
+        ])
+        XCTAssertFalse(NetworkEndpointClass.loopback.permitsCleartextToTailnetName)
+    }
+
+    func testANameThatOnlyLooksLikeATailnetNameIsStillRefused() {
+        for host in ["ts.net.example.com", "evilts.net", "foo.ts.net.", "foo.ts.net.evil.example", "xts.net"] {
+            XCTAssertEqual(EndpointPolicy.validate("http://\(host)/", for: .mcpHTTPTransport, build: .release).rejection,
+                           .cleartextHTTPNotPermitted(host: host, route: .mcpHTTPTransport), host)
+        }
+    }
+
+    /// The name is accepted in cleartext, not treated as a private host: a cloud route may still
+    /// call it over https.
+    func testATailnetNameIsNotAPrivateHost() {
+        for route in NetworkRoute.allCases {
+            XCTAssertNil(EndpointPolicy.validate("https://foo.ts.net/v1", for: route, build: .release).rejection,
+                         route.rawValue)
+        }
+        XCTAssertNil(EndpointPolicy.validate("https://foo.ts.net/v1", for: .llmCompletion, build: .release).rejection)
+        XCTAssertFalse(URLFetchGuard.isBlockedHost("foo.ts.net"))
+    }
+
+    func testACredentialIsRefusedBeforeATailnetNameIsAccepted() {
+        XCTAssertEqual(EndpointPolicy.validate("http://user:pw@foo.ts.net:8123/", for: .mcpHTTPTransport,
+                                               build: .release).rejection, .credentialInURL)
+    }
+
+    func testDebugBuildsAcceptATailnetNameAsBefore() {
+        for route: NetworkRoute in [.mcpHTTPTransport, .llmCompletion, .webSearch] {
+            XCTAssertNil(EndpointPolicy.validate("http://foo.ts.net:8123/x", for: route, build: .debug).rejection,
+                         route.rawValue)
+        }
+    }
+
+    func testIsTailnetName() {
+        for host in ["ts.net", "TS.NET", "foo.ts.net", "box.tailnet.ts.net", "Foo.Ts.Net"] {
+            XCTAssertTrue(EndpointPolicy.isTailnetName(host), host)
+        }
+        for host in ["", "net", "ts.net.", "foo.ts.net.", "evilts.net", "xts.net", "ts.net.example.com",
+                     "foo.ts.net.evil.example", "foots.net", "example.com", "100.64.0.1", "nuc"] {
+            XCTAssertFalse(EndpointPolicy.isTailnetName(host), host)
+        }
     }
 
     func testDebugBuildsKeepTheExistingDevelopmentLoop() {

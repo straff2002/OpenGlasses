@@ -99,9 +99,22 @@ enum NetworkEndpointClass: String, CaseIterable, Sendable {
         }
     }
 
-    /// Cleartext `http` is tolerated only where the destination is provably on the wearer's own
-    /// network; everywhere else it is a Release-build rejection.
+    /// Cleartext `http` is tolerated where the destination is provably on the wearer's own
+    /// network. The one other case is `permitsCleartextToTailnetName`; everywhere else it is a
+    /// Release-build rejection.
     var permitsCleartextHTTP: Bool { permitsPrivateNetwork }
+
+    /// Which classes may use cleartext to a Tailscale name (`EndpointPolicy.isTailnetName`).
+    ///
+    /// The name cannot be proved private, so this is narrower than `permitsCleartextHTTP`: only
+    /// the classes that call the wearer's own servers. `loopback` is left out because such a route
+    /// talks to this phone and has no business with a name on another machine.
+    var permitsCleartextToTailnetName: Bool {
+        switch self {
+        case .localNetwork, .gateway: return true
+        case .loopback, .userConfiguredCloud, .firstPartyCloud, .publicWeb: return false
+        }
+    }
 }
 
 /// What Medical Compliance's "local only" promise means for a given route.

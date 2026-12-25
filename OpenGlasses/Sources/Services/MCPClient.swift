@@ -28,6 +28,11 @@ final class MCPClient: ObservableObject {
     /// server's row.
     @Published private(set) var serversWithUnreadTools: Set<String> = []
 
+    /// Why the last discovery could not reach a server, by server id, in words for the wearer
+    /// (`MCPConnectionProblem`). Only failures the app can explain are here, and a line never
+    /// holds the server's address.
+    @Published private(set) var connectionProblems: [String: String] = [:]
+
     /// The most pages, and the most tools, read from one server's list.
     nonisolated static let toolListPageCap = 20
     nonisolated static let toolListToolCap = 500
@@ -96,8 +101,16 @@ final class MCPClient: ObservableObject {
                 "method": "tools/list",
                 "params": params,
             ]
-            guard let data = try? await mcpRequest(server: server, payload: payload),
-                  let page = MCPAnswerReader.readToolsPage(data) else {
+            var problem: String?
+            var answer: Data?
+            do {
+                answer = try await mcpRequest(server: server, payload: payload)
+            } catch {
+                problem = MCPConnectionProblem.line(for: error, host: URL(string: server.url)?.host)
+            }
+            // The first page settles whether the server can be reached; a later one changes nothing.
+            if pagesRead == 0 { connectionProblems[server.id] = problem }
+            guard let answer, let page = MCPAnswerReader.readToolsPage(answer) else {
                 PrivacyLog.mcpFailed(.discovery, server: PrivateIdentifier(server.id))
                 if pagesRead == 0 {
                     serversWithUnreadTools.remove(server.id)
@@ -295,6 +308,7 @@ final class MCPClient: ObservableObject {
         servers.removeAll { $0.id == id }
         discoveredTools.removeAll { $0.serverId == id }
         serversWithUnreadTools.remove(id)
+        connectionProblems[id] = nil
         Config.setMCPServers(servers)
         HTTPTransport.resetSessions()
     }
@@ -313,6 +327,7 @@ final class MCPClient: ObservableObject {
             || old.transport != server.transport || old.enabled != server.enabled
         guard materialChange else { return }
         discoveredTools.removeAll { $0.serverId == server.id }
+        connectionProblems[server.id] = nil
         // The MCP session was minted under the old config — a rotated token or new URL must
         // re-handshake, not reuse the stale mcp-session-id.
         HTTPTransport.resetSessions()

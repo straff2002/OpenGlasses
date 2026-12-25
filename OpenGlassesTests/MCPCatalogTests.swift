@@ -255,7 +255,7 @@ final class MCPCatalogTests: XCTestCase {
     func testTransportErrorsSayWhatTheAppDoes() throws {
         let errors: [MCPTransportError] = [
             .badURL, .notYetSupported(.sse), .notYetSupported(.http), .http(status: 500, body: ""),
-        ]
+        ] + MCPAddressRefusal.allCases.map { .refused($0) }
         for error in errors {
             let text = try XCTUnwrap(error.errorDescription, "\(error)")
             XCTAssertEqual(MCPWordingGuard.findings(in: text), [], text)

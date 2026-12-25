@@ -132,6 +132,51 @@ final class MCPTransportTests: XCTestCase {
         }
     }
 
+    // MARK: - The address rule of a release build
+
+    /// What asking for tools at `url` ends in under the release rule; nil when it was answered.
+    private func releaseOutcome(_ url: String, origin: String = "http://foo.ts.net:8123") async -> Error? {
+        MockURLProtocol.reset()
+        let transport = HTTPTransport(session: MockURLProtocol.session(),
+                                      processingConsent: CloudConsentFixture.conversation(origins: [origin]),
+                                      build: .release)
+        let server = MCPServerConfig(id: "rel", label: "Home", url: url, headers: [:], enabled: true)
+        do {
+            _ = try await transport.request(["jsonrpc": "2.0", "id": 1, "method": "tools/list"], server: server)
+            return nil
+        } catch {
+            return error
+        }
+    }
+
+    func testARefusedAddressSaysWhichKindAndSendsNothing() async {
+        let cases: [(url: String, expected: MCPTransportError)] = [
+            ("http://example.com/mcp", .refused(.unencryptedToUnknownHost)),
+            ("http://user:pw@192.168.1.20/mcp", .refused(.signInInAddress)),
+            ("ftp://example.com/x", .refused(.notAWebAddress)),
+            ("box.local:8123/api/mcp", .refused(.notAWebAddress)),
+            ("example.com/mcp", .refused(.notAWebAddress)),
+            ("192.168.1.20:8123/mcp", .refused(.notAWebAddress)),
+            ("100.64.0.1:8123", .refused(.notAWebAddress)),
+            ("nuc:8123", .refused(.notAWebAddress)),
+            ("foo.ts.net:8123/api/mcp", .refused(.notAWebAddress)),
+            ("", .badURL),
+            ("http://", .badURL),
+            ("http://exa mple.com/", .badURL),
+        ]
+        for (url, expected) in cases {
+            let outcome = await releaseOutcome(url)
+            XCTAssertEqual(outcome as? MCPTransportError, expected, url)
+            XCTAssertEqual(MockURLProtocol.requestCount, 0, url)
+        }
+    }
+
+    func testATailnetNameIsSentInCleartextInARelease() async {
+        let outcome = await releaseOutcome("http://foo.ts.net:8123/api/mcp")
+        XCTAssertNil(outcome)
+        XCTAssertEqual(MockURLProtocol.lastRequest?.url?.absoluteString, "http://foo.ts.net:8123/api/mcp")
+    }
+
     // MARK: - MCP session handshake + SSE framing (Streamable HTTP)
 
     func testFirstRequestPerformsInitializeHandshake() async throws {

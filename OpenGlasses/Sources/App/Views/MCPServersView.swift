@@ -66,6 +66,12 @@ private struct MCPServersList: View {
                                         .font(.caption)
                                         .foregroundStyle(.secondary)
                                         .lineLimit(1)
+                                    if let problem = mcpClient.connectionProblems[server.id] {
+                                        Text(problem)
+                                            .font(.caption)
+                                            .foregroundStyle(OGTheme.warnLabel)
+                                            .fixedSize(horizontal: false, vertical: true)
+                                    }
                                 }
                                 .contentShape(Rectangle())
                             }
@@ -82,7 +88,7 @@ private struct MCPServersList: View {
                             .labelsHidden()
                         }
                         .accessibilityElement(children: .combine)
-                        .accessibilityLabel("\(server.label), \(server.enabled ? String(localized: "enabled") : String(localized: "disabled")). \(server.url)")
+                        .accessibilityLabel(accessibilityLabel(for: server))
                         .accessibilityHint("Double-tap to edit")
                         .swipeActions(edge: .trailing, allowsFullSwipe: true) {
                             Button(role: .destructive) {
@@ -189,6 +195,12 @@ private struct MCPServersList: View {
                 mcpClient.updateServer(updated)
             }
         }
+    }
+
+    private func accessibilityLabel(for server: MCPServerConfig) -> String {
+        let row = String(localized: "\(server.label), \(server.enabled ? String(localized: "enabled") : String(localized: "disabled")). \(server.url)")
+        guard let problem = mcpClient.connectionProblems[server.id] else { return row }
+        return "\(row). \(problem)"
     }
 
     private func discover() {

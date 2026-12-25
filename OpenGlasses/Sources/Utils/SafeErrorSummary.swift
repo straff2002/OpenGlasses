@@ -144,6 +144,11 @@ struct SafeErrorSummary: Equatable, CustomStringConvertible {
                       detail: PrivacyToken(ended.underlying.category.rawValue), code: ended.underlying.code)
             return
         }
+        // An MCP server's address the app would not use: the kind is a fixed word, never the address.
+        if case .refused(let why)? = error as? MCPTransportError {
+            self.init(category: .refused, detail: PrivacyToken(why.rawValue))
+            return
+        }
         // A closed vocabulary, never the SDK's free-form unexpectedError description.
         if let reason = DeviceSessionFailureReason(error) {
             self.init(category: .cannotConnect, detail: PrivacyToken(reason.rawValue))

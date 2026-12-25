@@ -56,10 +56,51 @@ protocol MCPTransport {
     func request(_ payload: [String: Any], server: MCPServerConfig) async throws -> Data
 }
 
-/// Errors surfaced by a transport. Callers in `MCPClient` use `try?` and treat any throw as a
-/// failed round-trip (the existing behaviour), so the specific case only matters for logging/UI.
+/// Why the app would not use a server's address, before anything was sent. The raw values are
+/// fixed words that may be logged; neither they nor `line` ever hold the address.
+enum MCPAddressRefusal: String, Equatable, Sendable, CaseIterable {
+    case notAWebAddress
+    case signInInAddress
+    case unencryptedToUnknownHost
+    case privateAddress
+
+    /// Nil when there was no usable address to refuse: that is `MCPTransportError.badURL`.
+    init?(_ rejection: EndpointPolicy.Rejection) {
+        switch rejection {
+        case .disallowedScheme: self = .notAWebAddress
+        case .credentialInURL: self = .signInInAddress
+        case .cleartextHTTPNotPermitted: self = .unencryptedToUnknownHost
+        case .privateHostNotPermitted: self = .privateAddress
+        case .invalidURL, .missingHost: return nil
+        }
+    }
+
+    /// What the wearer is told.
+    var line: String {
+        switch self {
+        case .notAWebAddress:
+            return String(localized: "The address must start with http:// or https://.",
+                          comment: "Shown under an MCP tool server whose address has no scheme, or one that is not a web address.")
+        case .signInInAddress:
+            return String(localized: "The address has a user name or password in it. Take it out of the address. A token goes in the Header value field.",
+                          comment: "Shown under an MCP tool server whose address is written like http://name:password@host. 'Header value' is the name of a field on the screen where the server is edited.")
+        case .unencryptedToUnknownHost:
+            return String(localized: "Avenkin makes an unencrypted connection only to an address on your own network or to a Tailscale name ending in .ts.net. Use one of those, or an address that starts with https://.",
+                          comment: "Shown under an MCP tool server whose address starts with http:// and is on the public internet. Tailscale is a product name; keep .ts.net and https:// as they are.")
+        case .privateAddress:
+            return String(localized: "Avenkin does not connect to an address on a private network here.",
+                          comment: "Shown when a server's address is on a private network and this connection may only use public addresses.")
+        }
+    }
+}
+
+/// Errors surfaced by a transport. `MCPClient` treats any throw as a failed round-trip, so the
+/// specific case only matters for logging and for what the wearer is told (`MCPConnectionProblem`).
 enum MCPTransportError: LocalizedError, Equatable {
+    /// No address, one that cannot be read, or one with no host.
     case badURL
+    /// An address the endpoint rule refused.
+    case refused(MCPAddressRefusal)
     case notYetSupported(MCPTransportKind)
     case http(status: Int, body: String)
 
@@ -67,6 +108,8 @@ enum MCPTransportError: LocalizedError, Equatable {
         switch self {
         case .badURL:
             return String(localized: "The server URL is not valid.")
+        case .refused(let refusal):
+            return refusal.line
         case .notYetSupported(let kind):
             return String(localized: "Avenkin does not connect over \(kind.label).")
         case .http(let status, let body):
@@ -93,6 +136,8 @@ enum MCPTransportError: LocalizedError, Equatable {
 struct HTTPTransport: MCPTransport {
     var session: URLSession = .shared
     var processingConsent: CloudProcessingConsent? = nil
+    /// Which build's address rule applies; only a test passes another one.
+    var build: EndpointPolicy.BuildFlavor = .current
 
     /// What first contact with a server left behind.
     private struct ServerSession {
@@ -225,9 +270,17 @@ struct HTTPTransport: MCPTransport {
         // MCP servers commonly live on the wearer's own machine, which is why the route declares
         // itself local-network; the policy still refuses a credential-bearing or non-web URL.
         try MedicalEgressGuard.check(.mcpHTTPTransport)
-        guard let url = try? EndpointPolicy.require(url: URL(string: server.url) ?? URL(fileURLWithPath: "/"),
-                                                    for: .mcpHTTPTransport) else {
-            throw MCPTransportError.badURL
+        // Checked before parsing: `URL` reads `box.local:8123` as an address with an odd scheme and
+        // `192.168.1.20:8123` as none at all, and the wearer left out the same thing in both.
+        guard server.url.trimmingCharacters(in: .whitespacesAndNewlines).contains("://") else {
+            throw MCPTransportError.refused(.notAWebAddress)
+        }
+        guard let address = URL(string: server.url) else { throw MCPTransportError.badURL }
+        let url: URL
+        do {
+            url = try EndpointPolicy.require(url: address, for: .mcpHTTPTransport, build: build)
+        } catch let rejection as EndpointPolicy.Rejection {
+            throw MCPAddressRefusal(rejection).map(MCPTransportError.refused) ?? .badURL
         }
         var request = URLRequest(url: url)
         request.httpMethod = "POST"

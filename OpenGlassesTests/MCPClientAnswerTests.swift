@@ -232,6 +232,67 @@ final class MCPClientAnswerTests: XCTestCase {
         XCTAssertFalse(client.serversWithUnreadTools.contains(server.id))
     }
 
+    // MARK: - Why a server could not be reached
+
+    /// Fails every request the same way.
+    private struct FailingTransport: MCPTransport {
+        let error: Error
+        func request(_ payload: [String: Any], server: MCPServerConfig) async throws -> Data { throw error }
+    }
+
+    func testARefusedServerSaysWhyUntilItIsReached() async throws {
+        let client = makeClient()
+        let working = client.transportOverride
+        client.transportOverride = FailingTransport(
+            error: MCPTransportError.refused(.unencryptedToUnknownHost))
+        let refused = await client.discoverTools(from: server)
+        XCTAssertTrue(refused.isEmpty)
+        XCTAssertEqual(client.connectionProblems, [server.id: MCPAddressRefusal.unencryptedToUnknownHost.line])
+
+        MockURLProtocol.script = opening + [try page([("one", "d")])]
+        client.transportOverride = working
+        let tools = await client.discoverTools(from: server)
+        XCTAssertEqual(tools.map(\.name), ["one"])
+        XCTAssertEqual(client.connectionProblems, [:])
+    }
+
+    func testAFailureWithNothingToSayReplacesAnEarlierLine() async {
+        let client = makeClient()
+        client.transportOverride = FailingTransport(error: URLError(.appTransportSecurityRequiresSecureConnection))
+        _ = await client.discoverTools(from: server)
+        XCTAssertNotNil(client.connectionProblems[server.id])
+
+        client.transportOverride = FailingTransport(error: URLError(.timedOut))
+        _ = await client.discoverTools(from: server)
+        XCTAssertNil(client.connectionProblems[server.id])
+    }
+
+    func testALaterPageThatFailsLeavesNoConnectionProblem() async throws {
+        MockURLProtocol.script = opening + [
+            try page([("one", "d")], next: "a"),
+            Scripted(failure: URLError(.appTransportSecurityRequiresSecureConnection)),
+        ]
+        let client = makeClient()
+        _ = await client.discoverTools(from: server)
+        XCTAssertEqual(client.connectionProblems, [:])
+    }
+
+    func testRemovingOrChangingAServerClearsItsConnectionProblem() async {
+        let client = makeClient()
+        client.transportOverride = FailingTransport(error: MCPTransportError.refused(.signInInAddress))
+        _ = await client.discoverTools(from: server)
+        XCTAssertNotNil(client.connectionProblems[server.id])
+        var disabled = server   // off, so nothing is discovered again
+        disabled.enabled = false
+        client.updateServer(disabled)
+        XCTAssertNil(client.connectionProblems[server.id])
+
+        _ = await client.discoverTools(from: server)
+        XCTAssertNotNil(client.connectionProblems[server.id])
+        client.removeServer(id: server.id)
+        XCTAssertNil(client.connectionProblems[server.id])
+    }
+
     func testTheScanCoversEveryPage() async throws {
         MockURLProtocol.script = opening + [
             try page([("get_status", "Read the device status.")], next: "a"),
