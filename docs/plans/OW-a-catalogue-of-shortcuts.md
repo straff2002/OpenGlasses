@@ -1,8 +1,16 @@
 # Plan OW — A Catalogue of Shortcuts (what the phone can do that the app cannot, ready to add)
 
-**Status:** 📝 Drafted 2026-12-25. Nothing built, and nothing here has been run. The range of
-entries is set out (see "The range"); the exact entries are still to be chosen. The first phase is
-a set of checks on a phone, and they decide what the first entries are.
+**Status:** 🚧 P1's core is built (2026-12-25, PR 1587) and covered by unit tests only: nothing
+here has run a real Shortcut. The bundled manifest is empty, so no entry is offered and the
+assistant can do nothing new. Built: the manifest and its reader, the five states, the test answer,
+each entry's effect mapped onto the app's tool classes, a tool for each ready entry, resolving a
+person before a run, the choice between a relay and opening Shortcuts (the relay is a stand-in that
+is never set up), and the framing and limits on what comes back. A failed run now passes on the
+reason Shortcuts gives, and a run that failed, was cancelled or never answered is no longer recorded
+as completed, for `run_shortcut` and custom Shortcut tools too. Not built: P0's phone checks, any
+entry, the screen (P2), the relay itself (Plan OB P5) and outside agents (P3). "P1 as built" lists
+the choices made and what is open before an entry that sends is added. The range of entries is set
+out (see "The range"); the exact entries are still to be chosen.
 **Track:** Agentic features, every build that has the `run_shortcut` tool. Shown under an
 Experimental header until the phone checks pass.
 **Comes from:** the owner, 2026-12-25: a library of the phone's own capabilities, offered as
@@ -303,6 +311,57 @@ choosing the relay or the app switch for a run and falling back when the relay i
 the input schema built from the manifest, resolving a person before a run, the reason for a
 failed run, and the framing and length limit of what comes back. Tests for each, and a guard that every
 manifest entry has a description, an effect and a version.
+
+**P1 as built (2026-12-25, PR 1587).** The code is in `Services/ShortcutEntries/`. Choices made in
+the build, for the owner to confirm:
+
+- A tool is named `shortcut_` and the entry's id. The Shortcut is handed one JSON object as text.
+  The test input is `avenkin-test`, and the test answer is the Shortcut's fixed name followed by
+  its version number.
+- Only a ready entry is a tool. One with an update available is not offered until the wearer has
+  updated and checked it, because the tool's inputs are the new version's. "Three states" says
+  both that only a ready entry becomes a tool and that an older copy keeps working; the first was
+  taken.
+- Limits: 2,000 characters of output, 300 of a failure reason, 500 for one text input and 2,000
+  bytes for the whole input. A text input over 500 characters is cut without a note.
+- Entries are offered only while `run_shortcut` is switched on. An entry that sends is withheld in
+  Medical Compliance, as `send_message` is.
+- A relay that took a run and never answered: a read is run again by opening Shortcuts, and
+  anything else is recorded as unknown and not repeated.
+- "Clearly the more recent" is seven days.
+- Titles and descriptions are English in the manifest. Moving them to the string catalog is P2's.
+- Which entries were added, and the version each last answered with, are kept in the app's
+  preferences.
+
+Open before an entry that sends is added:
+
+- The approval shows the name as it was said. The person is resolved after the yes.
+- Contacts with the same full name count as one person, so a send would be handed both people's
+  numbers and addresses. The contact lookup cannot tell two contacts from one with two numbers.
+- A name Contacts does not hold, or any name when Contacts is not allowed, goes to the entry as it
+  was said.
+- Quiet hours and the hold while the wearer is away are keyed on tool names and do not know an
+  entry. A send by an entry is still asked every time.
+
+Not built in P1:
+
+- The once-only line saying the relay stops the switching, and the organisation profile's switch.
+- A source for when the wearer last wrote to someone, and a read of the wearer's own card for
+  relationships. Both have a seam and no source, so the most-recent rule and "my mum" do nothing
+  yet.
+- A link from an entry that reads private text to `PrivateSpanCheck`, which has no source for
+  messages.
+- An Activity title for an entry's run that failed. It reads as the generic tool line.
+
+Where the code differed from this plan:
+
+- A failed call's text is framed as untrusted on only some provider paths, so the reason for a
+  failed run is framed where it is made.
+- The Activity trail uses a tool's own title only for a completed call. A run that failed, was
+  cancelled or never answered now reads "Tried to run a Shortcut".
+- A run that failed or was cancelled is recorded with the outcome the app uses for a call that had
+  no effect, though the Shortcut may have done part of its work. Only the message to the model
+  says so.
 
 **P2: the screen and the first set.** Settings › Agentic Features, beside the Shortcut tools:
 the catalogue by group, each entry with what it does and what it reads or changes, Add, Check,
