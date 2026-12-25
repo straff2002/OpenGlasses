@@ -143,7 +143,12 @@ for everyone.
    shows the public address and the steps for the agent they chose.
 2. The wearer adds the address in the agent. The agent's connector flow opens the relay's sign-in
    page.
-3. The page asks for the code. The wearer types it. Five wrong tries end that sign-in.
+3. The page asks for the code. The wearer types it. Five wrong tries end that sign-in. Above the
+   field the page says, in the relay's own words, where the sign-in came from (the host of the
+   address it will send the agent back to, or "this computer" for a redirect to the computer
+   itself) and what a signed-in agent can do: tell the wearer things and leave notes, each within
+   what the wearer allows in Avenkin. The name the agent gave itself is shown as its own claim,
+   under those lines and never in place of them (added 2026-12-25).
 4. The relay ties the agent to the mailbox and hands it its tokens. At the next check-in the phone
    learns the sign-in is done and what the agent called itself, and the row changes from "Waiting
    for the agent to sign in" to "Connected".
@@ -532,6 +537,10 @@ not); a redirect to the computer itself is taken on any port.
   route's `subscriptionProof` must map to it, and the in-app privacy text must say what goes to the
   relay. `AgentRelayWiringTests` fails until the manifest side is done.
 - **A wearer at their desk is told twice** (the P0 lesson). No rule has been chosen.
+- **Being listed where an agent keeps its connectors** (added 2026-12-25), so a wearer picks
+  Avenkin from a list and pastes no address. One public address makes it possible; a secret
+  address per person never could be. What each agent asks of a listed connector has not been
+  read. The guides assume the address is pasted until then.
 - Whether the relay counts tool calls or HTTP requests against the 60 an hour. The in-app relay counts
   tool calls; the phone's check-ins must not count.
 - Not yet run on a phone: the spoken question and its microphone, the notification buttons from a
