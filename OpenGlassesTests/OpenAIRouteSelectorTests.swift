@@ -147,6 +147,30 @@ final class OpenAIRouteSelectorTests: XCTestCase {
         XCTAssertEqual(learned.reasoning.wire, .responsesEffort(.low))
     }
 
+    /// Why a refusal of `none` on Chat Completions is not asked again everywhere: with no
+    /// Responses route to move to (another host, or a model Responses refused earlier), the
+    /// selection for a model known to refuse `none` is the request that was just refused.
+    func testAModelThatRefusedNoneHasNothingElseToSendWithoutAResponsesRoute() {
+        let azure = OpenAIRouteSelector.select(
+            provider: .openai, model: "gpt-6.7-nova", baseURL: "https://r.openai.azure.com/openai/v1",
+            toolsAttached: true, requested: nil, learnedNoneRefusal: true)
+        XCTAssertEqual(azure.endpoint, .chatCompletions)
+        XCTAssertEqual(azure.reasoning.sentEffort, ReasoningEffort.none)
+
+        let refusedOnResponses = OpenAIRouteSelector.select(
+            provider: .openai, model: "gpt-6.7-nova", baseURL: api, toolsAttached: true, requested: nil,
+            learnedToolRejection: true, learnedResponsesRejection: true, learnedNoneRefusal: true)
+        XCTAssertEqual(refusedOnResponses.endpoint, .chatCompletions)
+        XCTAssertEqual(refusedOnResponses.reasoning.sentEffort, ReasoningEffort.none)
+
+        // Without tools there is: the lowest level the model takes, still on Chat Completions.
+        let noTools = OpenAIRouteSelector.select(
+            provider: .openai, model: "gpt-6.7-nova", baseURL: api, toolsAttached: false,
+            requested: ReasoningEffort.none.rawValue, learnedNoneRefusal: true)
+        XCTAssertEqual(noTools.endpoint, .chatCompletions)
+        XCTAssertEqual(noTools.reasoning.sentEffort, .low)
+    }
+
     func testGPT6AstraAutomaticWithToolsGoesToResponsesAtLow() {
         let s = select("gpt-6-astra", nil)
         XCTAssertEqual(s.endpoint, .responses)

@@ -4032,7 +4032,7 @@ class LLMService: ObservableObject {
     /// `customEndpointRejectsTools`.
     nonisolated(unsafe) private static var responsesRouteRejections = Set<String>()
 
-    /// Models that refused the reasoning level `none` this run
+    /// Models that refused the reasoning level `none` this run, on either OpenAI endpoint
     /// (`ReasoningRejectionClassifier.isNoneRefusal`): later turns on them never resolve `none`.
     /// Same isolation rationale as `customEndpointRejectsTools`.
     nonisolated(unsafe) private static var noneEffortRefusals = Set<String>()
@@ -4665,11 +4665,57 @@ class LLMService: ObservableObject {
             }
         )
 
-        return try await retryingWithoutProviderSearch(config: config, turn: searchTurn,
-                                                        onStreamReset: onStreamReset) {
-            try await runToolLoop(maxIterations: self.toolLoopIterations,
-                                  adapter: self.notingStalls(adapter, turn: text, asksAgainWhenSilent: true).withholdingTools(withholding),
-                                  setStatus: { [weak self] in self?.toolCallStatus = $0 })
+        // As for the Responses fallback above: asking again reruns the whole turn, so it is only
+        // for a turn in which no tool has run yet.
+        let dispatchedBeforeChat = toolCallsDispatched
+        do {
+            return try await retryingWithoutProviderSearch(config: config, turn: searchTurn,
+                                                            onStreamReset: onStreamReset) {
+                try await runToolLoop(maxIterations: self.toolLoopIterations,
+                                      adapter: self.notingStalls(adapter, turn: text, asksAgainWhenSilent: true).withholdingTools(withholding),
+                                      setStatus: { [weak self] in self?.toolCallStatus = $0 })
+            }
+        } catch let error as LLMError {
+            // Chat Completions refused `none`, the level a model the table has not met is sent on
+            // an Automatic tool turn. The retry inside the round only steps down to `none`, so
+            // without this the turn ended here and so did every later one (the Responses half of
+            // the same refusal: support report, build 858). Remember the model for the run and
+            // ask once more on the route the selector gives a model that does not take `none`:
+            // Responses for a tool turn on OpenAI's own host, a level it accepts otherwise.
+            // Learning it first is what keeps this to one retry: the rerun finds the model
+            // already in the set and lets its own refusal end the turn.
+            guard case .apiError(_, let status, let refusal, _) = error,
+                  toolCallsDispatched == dispatchedBeforeChat,
+                  !Self.noneEffortRefusals.contains(config.model) else { throw error }
+            // The level the refused round sent, resolved as the round resolves it.
+            let sent = Self.reasoningToolRejections.contains(config.model)
+                ? config.routeSelection(
+                    toolsAttached: routeToolsAttached, learnedToolRejection: true,
+                    learnedResponsesRejection: Self.responsesRouteRejections.contains(config.model)).reasoning
+                : chatSelection.reasoning
+            guard ReasoningRejectionClassifier.isNoneRefusal(
+                status: status, message: refusal, sentEffort: sent.sentEffort) else { throw error }
+            let retry = config.routeSelection(
+                toolsAttached: routeToolsAttached,
+                learnedToolRejection: Self.reasoningToolRejections.contains(config.model),
+                learnedResponsesRejection: Self.responsesRouteRejections.contains(config.model),
+                learnedNoneRefusal: true,
+                providerSearch: routeForSearch)
+            // Nothing else to send: a host with no Responses route, or a model Responses refused
+            // earlier, still gets Chat Completions at `none` with tools. The 400 stays terminal.
+            guard retry.endpoint != .chatCompletions
+                    || retry.reasoning.sentEffort != ReasoningEffort.none else { throw error }
+            Self.noneEffortRefusals.insert(config.model)
+            let rewindTo = min(max(0, turnHistoryStart), conversationHistory.count)
+            conversationHistory.removeSubrange(rewindTo...)
+            onStreamReset?()
+            PrivacyLog.model(.reasoningRetried, provider: PrivacyToken(provider.rawValue),
+                             model: PrivacyToken(modelName: config.model), attempt: 1,
+                             detail: PrivacyToken(retry.reasoning.token))
+            return try await sendOpenAICompatible(
+                text, systemPrompt: systemPrompt, volatileTail: volatileTail, config: config,
+                includeTools: includeTools, imageData: imageData, smallContext: smallContext,
+                onToken: onToken, onStreamReset: onStreamReset)
         }
     }
 
