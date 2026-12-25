@@ -10,7 +10,9 @@ forms) is written in a second pull request on top of it**; owed for it: the chec
 against real servers, the row text for tools left out, and the catalogue sync for two new strings
 (see P1). The rest of P4, and P2, P3 and P5, are not built. **P2a, the core of the sign-in, was then
 written on top of that (2026-12-26)**, with no screen and nothing in the app that starts a sign-in;
-P2b is not built (see "As built" under P2). All nine decisions were taken by the owner on 2026-12-26, as recommended (see
+P2b is not built (see "As built" under P2). **P4 was then written on top of that (2026-12-26)**:
+answers read as they arrive, an older server's own requests answered, and the old event stream type
+out of the editor; the run against real servers is owed (see "As built" under P4). All nine decisions were taken by the owner on 2026-12-26, as recommended (see
 "Decisions"). "What exists" below describes the code as it was read on `main` @ `041bb6d3e`,
 before that pull request. The specification was read on the web the same day;
 what could not be confirmed is listed under "Could not confirm".
@@ -762,8 +764,8 @@ and reach no prompt.
 - The row text on the servers screen for how many tools were left out. The numbers are published;
   no screen reads them. "No version in common" and "a version Avenkin does not know" do show under
   the server, through the line P0's pull request added for a server that could not be reached.
-- Answering a server's `ping`, and "method not found" to its other requests. Both need the stream
-  read as it arrives, so they move to P4.
+- **✅ Written in P4 (2026-12-26).** Answering a server's `ping`, and "method not found" to its
+  other requests. Both need the stream read as it arrives, so they moved to P4.
 - The catalogue sync for the two new strings.
 
 A server that never answers the probe, rather than refusing it, costs its 10 seconds and is then
@@ -965,6 +967,41 @@ unchanged. (P0's pull request changed one of them: the fixture of
 not a response.)
 **Needs a server:** one that answers every POST as a stream and one that sends progress first.
 Notion is tried (and Linear, if the entry comes back); what each does is recorded here.
+
+#### As built (2026-12-26)
+
+Written. The reader and its tests were run by themselves on a Mac, also against a scripted
+connection that never ends. The transport, the client, the screen and their tests had not been
+compiled when this note was written, and nothing has been tried against a server or on a phone.
+
+- `MCPEventStreamReader` turns bytes into events within the limits, and finds one request's answer.
+  Plan BL can use either half.
+- `HTTPTransport` reads an event stream with it and closes the stream at the answer. Any other answer
+  is read whole, with no size limit, as before. All requests go out through one `send`.
+- An error that names no request is taken as the answer. A response that names another request is
+  used only if the stream ends with nothing better, as before: some servers number by themselves.
+- On first contact, a stream with no answer leads to the older handshake, like any other server that
+  does not know the question.
+- A call whose stream gave no answer is told to the model as uncertain ("may or may not have taken
+  effect"), for every tool: a server's word that a tool only reads is not relied on.
+- A `ping` gets an empty result and any other request gets `-32601`, each as its own POST with the
+  session, version header and token of the call. They go out beside the call, which neither waits for
+  them nor fails with them. A server in the 2026-07-28 form is not answered: it may not ask.
+- `sse` cannot be picked, so the picker is gone: there was one type left. A server saved with it loads,
+  is sent nothing, and its row says so. Changing its address in the editor changes its type.
+
+**The numbers.** From the design: 4 MB, 2,000 events, 30 s without a byte, 120 s in all for a tool
+call. Chosen here: one event may be as large as the whole answer (4 MB), because the answer is one
+event; other requests have their own time limit in all (15 s, and 10 s for the first question); 16
+replies per call, 15 s for each; an id longer than 256 characters is not answered. The total is
+counted from when the request left, not from when the wearer was asked about sending it.
+
+**To watch:** 30 s without a byte is shorter than the 120 s a silent tool call used to get. A server
+that opens its stream at once, works for longer than 30 s and sends nothing meanwhile now fails.
+
+**Owed:** the "Needs a server" run above; the catalogue sync for two strings; Home Assistant's
+catalogue entry, which still installs with the old type, so its new row shows the line until the entry
+is repaired or the address is changed.
 
 ### P5 — The pass on a phone
 
