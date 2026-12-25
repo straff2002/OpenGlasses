@@ -139,8 +139,9 @@ All published, as are these limits:
 - After a refused update the page is created again with the wanted text, at most once in 1.5 s and twice
   for one text. A page whose creation is refused waits for something new to show.
 - No answer in 3 s: a text, a creation and a take-down are each sent once more. A second silence means
-  the page is gone for a text, and ends the connection for the others. The third heartbeat in a row
-  with no answer ends the connection; any answer starts that count again.
+  the page is gone for a text, ends the connection for a creation, and for a take-down means only that
+  the page counts as down: the connection stays. The third heartbeat in a row with no answer ends the
+  connection; any answer starts that count again.
 
 ## 8. Temple input (service `E0`, flags bit 0 set, either temple)
 

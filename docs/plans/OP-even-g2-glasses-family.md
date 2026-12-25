@@ -95,6 +95,9 @@ in another app cannot be built on that, so it is not this plan.
 4. **Two facts come from permissively licensed projects, as facts and in our own code** (decision 2):
    that the older service accepts these commands, and the one "role" command sent to the right temple
    before a page is created. Neither is in the vendor's material.
+   **Owner, 2026-12-25:** how pairs in use are reported to behave may also shape rules of tolerance
+   (what a refusal or a silence is taken to mean, how often a page is taken down), as long as no
+   command, field or identifier is taken with it. The protocol document labels each such rule.
 5. **The enterprise side is never touched.** No licence file, no signing key, no enterprise service.
    A guard test fails on the enterprise service's identifiers anywhere in the app.
 6. **No developer account is opened with the vendor for this work** (decision 1).
@@ -236,7 +239,8 @@ These are rules over the commands and events the code already had. No command, f
 added, and none of it has run on glasses. The numbers are our choice.
 
 - **One command with no answer no longer ends the link.** The clock: recorded, and set-up carries on.
-  The role, creating and taking down a page: sent once more, and a second silence ends the link. A text:
+  The role and creating a page: sent once more, and a second silence ends the link. Taking a page down:
+  sent once more, and after a second silence the page counts as down and the link stays. A text:
   sent once more with the latest text, then the page is taken to be gone. The heartbeat: the third
   silence in a row ends the link, and any answer starts the count again. Every silence is in the report's
   command list.
