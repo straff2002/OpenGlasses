@@ -228,10 +228,16 @@ final class MockURLProtocol: URLProtocol {
         var statusCode = 200
         var body = Data("{}".utf8)
         var failure: Error?
+        /// This answer's own headers, over the defaults and `responseHeaders`.
+        var headers: [String: String] = [:]
 
         static func json(_ text: String) -> Scripted { Scripted(body: Data(text.utf8)) }
         static func http(_ code: Int, _ body: String = "") -> Scripted {
             Scripted(statusCode: code, body: Data(body.utf8))
+        }
+        /// An answer framed as a server-sent event stream.
+        static func stream(_ text: String) -> Scripted {
+            Scripted(body: Data(text.utf8), headers: ["Content-Type": "text/event-stream"])
         }
         static var networkFailure: Scripted {
             Scripted(failure: URLError(.notConnectedToInternet))
@@ -284,6 +290,7 @@ final class MockURLProtocol: URLProtocol {
 
         var headers = ["Content-Type": "application/json"]
         headers.merge(MockURLProtocol.responseHeaders) { _, new in new }
+        headers.merge(scripted?.headers ?? [:]) { _, new in new }
         let response = HTTPURLResponse(
             url: request.url!, statusCode: scripted?.statusCode ?? MockURLProtocol.statusCode,
             httpVersion: "HTTP/1.1", headerFields: headers)!

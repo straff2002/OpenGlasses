@@ -85,14 +85,25 @@ enum MCPTransportError: LocalizedError, Equatable {
 /// e.g. Home Assistant's) still work: a failed handshake marks the server "no session" and the
 /// request proceeds exactly as before.
 ///
+/// What the server answers to `initialize` is read and kept per server (`initializeAnswer(for:)`,
+/// Plan OY). Nothing acts on it: the version is recorded, and the server's instructions never reach
+/// a prompt.
+///
 /// The `session` is injectable purely so tests can stub `URLProtocol`; production uses `.shared`.
 struct HTTPTransport: MCPTransport {
     var session: URLSession = .shared
     var processingConsent: CloudProcessingConsent? = nil
 
-    /// Per-server MCP session IDs, `static` so they survive across the per-request instances that
-    /// `MCPTransportFactory` creates. Empty string means "initialized, server doesn't use
-    /// sessions"; absent key means "not yet initialized".
+    /// What first contact with a server left behind.
+    private struct ServerSession {
+        /// Empty string means "initialized, server doesn't use sessions".
+        var id: String
+        /// What the server said to `initialize`; nil when it failed or could not be read.
+        var answer: MCPInitializeAnswer?
+    }
+
+    /// Per-server MCP sessions, `static` so they survive across the per-request instances that
+    /// `MCPTransportFactory` creates. Absent key means "not yet initialized".
     ///
     /// Lock-guarded, **not** actor-isolated: `MCPTransport.request` is a `nonisolated async`
     /// requirement on a non-isolated struct, so it runs on the cooperative pool even though every
@@ -100,7 +111,7 @@ struct HTTPTransport: MCPTransport {
     /// caller's actor. Two turns with requests in flight (a voice tool call and a Settings-driven
     /// `discoverAllTools`), or `MCPClient.updateServer` calling `resetSessions()` from the main
     /// actor mid-request, would otherwise mutate the dictionary concurrently.
-    private static let sessionStore = OSAllocatedUnfairLock<[String: String]>(initialState: [:])
+    private static let sessionStore = OSAllocatedUnfairLock<[String: ServerSession]>(initialState: [:])
 
     /// Clear cached sessions (test support, and `MCPClient` calls it when a server's config
     /// changes so a rotated token re-handshakes).
@@ -109,11 +120,23 @@ struct HTTPTransport: MCPTransport {
     /// The cached session ID for a server: `nil` = never initialized, `""` = initialized and the
     /// server doesn't use sessions.
     private static func session(for serverID: String) -> String? {
-        sessionStore.withLock { $0[serverID] }
+        sessionStore.withLock { $0[serverID]?.id }
     }
 
+    /// What the server said to `initialize`, while its session is cached. Its `instructions` are
+    /// the server's own words: untrusted, and not for a prompt.
+    static func initializeAnswer(for serverID: String) -> MCPInitializeAnswer? {
+        sessionStore.withLock { $0[serverID]?.answer }
+    }
+
+    /// First contact is over: remember the session and what the server said.
+    private static func startSession(_ sessionID: String, answer: MCPInitializeAnswer?, for serverID: String) {
+        sessionStore.withLock { $0[serverID] = ServerSession(id: sessionID, answer: answer) }
+    }
+
+    /// A later response named a session: only the id changes, and the answer stays.
     private static func setSession(_ sessionID: String, for serverID: String) {
-        sessionStore.withLock { $0[serverID] = sessionID }
+        sessionStore.withLock { $0[serverID, default: ServerSession(id: sessionID)].id = sessionID }
     }
 
     private static func clearSession(for serverID: String) {
@@ -173,16 +196,22 @@ struct HTTPTransport: MCPTransport {
             ] as [String: Any],
         ]
         do {
-            let (_, response) = try await sendHTTP(initPayload, server: server, sessionID: nil)
-            let sessionID = (response as? HTTPURLResponse)?.value(forHTTPHeaderField: "mcp-session-id") ?? ""
-            Self.setSession(sessionID, for: server.id)   // "" = server doesn't use sessions
+            let (data, response) = try await sendHTTP(initPayload, server: server, sessionID: nil)
+            let http = response as? HTTPURLResponse
+            let sessionID = http?.value(forHTTPHeaderField: "mcp-session-id") ?? ""
+            var answer: MCPInitializeAnswer?
+            if let http, http.statusCode < 400 {
+                answer = MCPAnswerReader.readInitialize(
+                    extractJSON(from: data, response: response, payload: initPayload))
+            }
+            Self.startSession(sessionID, answer: answer, for: server.id)   // "" = server doesn't use sessions
 
             // Fire-and-forget; a server that returned a session expects this before real calls.
             let notifPayload: [String: Any] = ["jsonrpc": "2.0", "method": "notifications/initialized"]
             _ = try? await sendHTTP(notifPayload, server: server,
                                     sessionID: sessionID.isEmpty ? nil : sessionID)
         } catch {
-            Self.setSession("", for: server.id)
+            Self.startSession("", answer: nil, for: server.id)
             PrivacyLog.mcpFailed(.sessionInit, server: PrivateIdentifier(server.id),
                                  SafeErrorSummary(error))
         }
@@ -236,7 +265,8 @@ struct HTTPTransport: MCPTransport {
 
     /// If the server answered in `text/event-stream` framing, pull the JSON-RPC response out of
     /// the SSE events — matched to the request's `id` where possible (a stream can interleave
-    /// notifications before the response), else the first event. Plain JSON passes through.
+    /// notifications, or requests of the server's own, before the response), else the first
+    /// response of any id. Plain JSON passes through.
     private func extractJSON(from data: Data, response: URLResponse, payload: [String: Any]) -> Data {
         let contentType = (response as? HTTPURLResponse)?.value(forHTTPHeaderField: "Content-Type") ?? ""
         guard contentType.contains("text/event-stream"),
@@ -246,10 +276,7 @@ struct HTTPTransport: MCPTransport {
            let matched = SSEEventParser.jsonRPCResponse(in: events, id: rpcID) {
             return matched
         }
-        if let first = events.first, let jsonData = first.data.data(using: .utf8) {
-            return jsonData
-        }
-        return data
+        return SSEEventParser.firstJSONRPCResponse(in: events) ?? data
     }
 }
 

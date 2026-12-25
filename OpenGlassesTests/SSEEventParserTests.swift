@@ -87,7 +87,8 @@ final class SSEEventParserTests: XCTestCase {
     }
 
     func testJSONRPCResponseSkipsNonJSONData() {
-        let events = SSEEventParser.parse("data: not json at all\n\n" + #"data: {"id":1}"# + "\n\n")
+        // A JSON-RPC response carries a `result` or an `error`.
+        let events = SSEEventParser.parse("data: not json at all\n\n" + #"data: {"id":1,"result":{}}"# + "\n\n")
         XCTAssertNotNil(SSEEventParser.jsonRPCResponse(in: events, id: 1))
     }
 }

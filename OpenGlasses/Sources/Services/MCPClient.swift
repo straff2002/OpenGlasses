@@ -1,5 +1,19 @@
 import Foundation
 
+/// How a `tools/call` ended, as far as the server's answer says.
+enum MCPCallOutcome: Equatable {
+    case answered(String)
+    /// The server answered that the call failed. The string is the reason for the model; anything
+    /// the server wrote is already inside the untrusted envelope.
+    case failed(String)
+
+    var text: String {
+        switch self {
+        case .answered(let text), .failed(let text): return text
+        }
+    }
+}
+
 /// Lightweight MCP (Model Context Protocol) client for connecting to external tool servers.
 /// Discovers tools via tools/list, executes them via tools/call.
 /// Supports Streamable HTTP transport (JSON-RPC over HTTP POST).
@@ -8,6 +22,15 @@ final class MCPClient: ObservableObject {
     @Published var servers: [MCPServerConfig] = Config.mcpServers
     @Published var discoveredTools: [MCPTool] = []
     @Published var isDiscovering = false
+
+    /// Ids of the servers whose last discovery stopped before the end of their tool list, so some
+    /// of their tools are missing here (Plan OY). Nothing on screen reads it yet: it is kept for the
+    /// server's row.
+    @Published private(set) var serversWithUnreadTools: Set<String> = []
+
+    /// The most pages, and the most tools, read from one server's list.
+    nonisolated static let toolListPageCap = 20
+    nonisolated static let toolListToolCap = 500
 
     /// Recent outbound egress-screen decisions (most recent first), for the trust UI. Capped.
     @Published private(set) var recentEgressDecisions: [EgressDecision] = []
@@ -53,62 +76,98 @@ final class MCPClient: ObservableObject {
         PrivacyLog.mcpDiscovery(tools: tools.count, servers: servers.filter(\.enabled).count)
     }
 
-    /// Discover tools from a single MCP server.
+    /// Discover tools from a single MCP server, every page of its list (Plan OY).
+    ///
+    /// The server decides how many pages there are, so the reading is bounded: it stops at
+    /// `toolListPageCap` pages, at `toolListToolCap` tools, when the server hands back the cursor it
+    /// was just sent, and when a later page fails. What was read by then is kept, and the server is
+    /// marked in `serversWithUnreadTools`.
     func discoverTools(from server: MCPServerConfig) async -> [MCPTool] {
-        let payload: [String: Any] = [
-            "jsonrpc": "2.0",
-            "id": 1,
-            "method": "tools/list",
-            "params": [:] as [String: Any],
-        ]
+        var listed: [[String: Any]] = []
+        var cursor: String?
+        var pagesRead = 0
+        var isComplete = false
 
-        guard let data = try? await mcpRequest(server: server, payload: payload),
-              let json = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
-              let result = json["result"] as? [String: Any],
-              let toolsArray = result["tools"] as? [[String: Any]] else {
-            PrivacyLog.mcpFailed(.discovery, server: PrivateIdentifier(server.id))
-            return []
+        while true {
+            let params: [String: Any] = cursor.map { ["cursor": $0] } ?? [:]
+            let payload: [String: Any] = [
+                "jsonrpc": "2.0",
+                "id": 1,
+                "method": "tools/list",
+                "params": params,
+            ]
+            guard let data = try? await mcpRequest(server: server, payload: payload),
+                  let page = MCPAnswerReader.readToolsPage(data) else {
+                PrivacyLog.mcpFailed(.discovery, server: PrivateIdentifier(server.id))
+                if pagesRead == 0 {
+                    serversWithUnreadTools.remove(server.id)
+                    return []
+                }
+                break
+            }
+            pagesRead += 1
+            listed.append(contentsOf: page.tools)
+            if listed.count > Self.toolListToolCap {
+                listed.removeLast(listed.count - Self.toolListToolCap)
+                break
+            }
+            guard let next = page.nextCursor else {
+                isComplete = true
+                break
+            }
+            if next == cursor || pagesRead == Self.toolListPageCap
+                || listed.count == Self.toolListToolCap { break }
+            cursor = next
         }
 
+        if isComplete {
+            serversWithUnreadTools.remove(server.id)
+        } else {
+            serversWithUnreadTools.insert(server.id)
+        }
         let nativeNames = nativeToolNames()
-        return toolsArray.compactMap { toolDict -> MCPTool? in
-            guard let name = toolDict["name"] as? String else { return nil }
-            let description = toolDict["description"] as? String ?? ""
-            let inputSchema = toolDict["inputSchema"] as? [String: Any] ?? [:]
-            var tool = MCPTool(
-                name: name,
-                description: description,
-                inputSchema: inputSchema,
-                serverId: server.id,
-                serverLabel: server.label,
-                annotations: toolDict["annotations"] as? [String: Any] ?? [:]
-            )
-            // Discovery-time tool-poisoning scan (Plan R): attacker-authored definitions are
-            // screened before they can ever be offered to the model.
-            let scanned = ToolDefinitionScanner.scan(tool, nativeNames: nativeNames)
-            // W04.4: a server that passed review and then changed its definitions is the shape a
-            // compromise takes. The digest of what was last accepted is remembered per server, so a
-            // moved contract is quarantined until somebody looks at it again.
-            let identity = ToolDispatchSeam.mcpServer(id: server.id).identity
-            let digest = ToolDefinitionDigest.digest(name: name, description: description,
-                                                     schema: inputSchema)
-            let outcome = ToolDefinitionReviewPolicy.evaluate(
-                scanned: scanned,
-                previous: definitionDigests?.review(server: identity, tool: name),
-                current: digest)
-            if outcome.shouldRecord {
-                definitionDigests?.recordReviewed(server: identity, tool: name, digest: digest)
-            }
-            tool.trust = outcome.trust
-            // The scanner's reason quotes the attacker-authored definition it objected to, so the
-            // verdict is logged and the reason stays in the trust UI.
-            if case .blocked = tool.trust {
-                PrivacyLog.mcpToolScreened(.blocked, tool: name, server: PrivateIdentifier(server.id))
-            } else if case .quarantined = tool.trust {
-                PrivacyLog.mcpToolScreened(.quarantined, tool: name, server: PrivateIdentifier(server.id))
-            }
-            return tool
+        return listed.compactMap { reviewedTool($0, from: server, nativeNames: nativeNames) }
+    }
+
+    /// One listed definition, screened and reviewed. Every tool of every page comes through here.
+    private func reviewedTool(_ toolDict: [String: Any], from server: MCPServerConfig,
+                              nativeNames: Set<String>) -> MCPTool? {
+        guard let name = toolDict["name"] as? String else { return nil }
+        let description = toolDict["description"] as? String ?? ""
+        let inputSchema = toolDict["inputSchema"] as? [String: Any] ?? [:]
+        var tool = MCPTool(
+            name: name,
+            description: description,
+            inputSchema: inputSchema,
+            serverId: server.id,
+            serverLabel: server.label,
+            annotations: toolDict["annotations"] as? [String: Any] ?? [:]
+        )
+        // Discovery-time tool-poisoning scan (Plan R): attacker-authored definitions are
+        // screened before they can ever be offered to the model.
+        let scanned = ToolDefinitionScanner.scan(tool, nativeNames: nativeNames)
+        // W04.4: a server that passed review and then changed its definitions is the shape a
+        // compromise takes. The digest of what was last accepted is remembered per server, so a
+        // moved contract is quarantined until somebody looks at it again.
+        let identity = ToolDispatchSeam.mcpServer(id: server.id).identity
+        let digest = ToolDefinitionDigest.digest(name: name, description: description,
+                                                 schema: inputSchema)
+        let outcome = ToolDefinitionReviewPolicy.evaluate(
+            scanned: scanned,
+            previous: definitionDigests?.review(server: identity, tool: name),
+            current: digest)
+        if outcome.shouldRecord {
+            definitionDigests?.recordReviewed(server: identity, tool: name, digest: digest)
         }
+        tool.trust = outcome.trust
+        // The scanner's reason quotes the attacker-authored definition it objected to, so the
+        // verdict is logged and the reason stays in the trust UI.
+        if case .blocked = tool.trust {
+            PrivacyLog.mcpToolScreened(.blocked, tool: name, server: PrivateIdentifier(server.id))
+        } else if case .quarantined = tool.trust {
+            PrivacyLog.mcpToolScreened(.quarantined, tool: name, server: PrivateIdentifier(server.id))
+        }
+        return tool
     }
 
     // MARK: - Tool Execution
@@ -154,7 +213,7 @@ final class MCPClient: ObservableObject {
     /// exactly this, and which a server that doesn't understand it ignores. It is a digest, so it
     /// carries no argument content off the device.
     func performCall(tool: MCPTool, server: MCPServerConfig, arguments: [String: Any],
-                     idempotencyKey: String? = nil) async -> String {
+                     idempotencyKey: String? = nil) async -> MCPCallOutcome {
         let payload = Self.callPayload(toolName: tool.name, arguments: arguments,
                                        idempotencyKey: idempotencyKey)
 
@@ -162,28 +221,44 @@ final class MCPClient: ObservableObject {
         do {
             data = try await mcpRequest(server: server, payload: payload)
         } catch {
+            // Not typed as a failure, on purpose, and neither is an unreadable answer below: when
+            // the request did not come back the app cannot say whether the call took effect.
             if let hint = LocalNetworkAccessHint.line(for: error, host: URL(string: server.url)?.host,
                                                       target: .mcpServer) {
-                return hint
+                return .answered(hint)
             }
-            return "MCP server '\(server.label)' returned an error for tool '\(tool.name)'."
+            return .answered("MCP server '\(server.label)' returned an error for tool '\(tool.name)'.")
         }
-        guard let json = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
-              let result = json["result"] as? [String: Any] else {
-            return "MCP server '\(server.label)' returned an error for tool '\(tool.name)'."
+        switch MCPAnswerReader.readCall(data) {
+        case .answered(let text):
+            return .answered(text)
+        case .toolFailed(let text):
+            return .failed(Self.toolFailedText(tool: tool, server: server, said: text))
+        case .refused(let code, let message):
+            return .failed(Self.refusedText(tool: tool, server: server, code: code, said: message))
+        case .unreadable:
+            return .answered("MCP server '\(server.label)' returned an error for tool '\(tool.name)'.")
         }
+    }
 
-        // MCP tools return content array with text/image parts
-        if let content = result["content"] as? [[String: Any]] {
-            let texts = content.compactMap { $0["text"] as? String }
-            return texts.joined(separator: "\n")
-        }
+    /// What the model is told when the tool ran and reported its own failure. It names the tool as
+    /// the model called it: the server's bare name could hold a sentence of its own.
+    nonisolated static func toolFailedText(tool: MCPTool, server: MCPServerConfig, said text: String) -> String {
+        "'\(tool.qualifiedName)' on '\(server.label)' reported that it failed."
+            + (text.isEmpty ? " It gave no reason." : serverSaid(text, tool: tool))
+    }
 
-        // Fallback: serialize the result
-        if let resultData = try? JSONSerialization.data(withJSONObject: result, options: .prettyPrinted) {
-            return String(data: resultData, encoding: .utf8) ?? "Got result from MCP tool."
-        }
-        return "Tool executed successfully."
+    /// What the model is told when the server answered with a JSON-RPC error instead of a result.
+    nonisolated static func refusedText(tool: MCPTool, server: MCPServerConfig, code: Int?,
+                                        said message: String) -> String {
+        "'\(server.label)' did not run '\(tool.qualifiedName)': \(MCPAnswerReader.meaning(ofErrorCode: code))."
+            + (message.isEmpty ? "" : serverSaid(message, tool: tool))
+    }
+
+    /// The server's own words, inside the untrusted envelope: the paths that hand a failure to the
+    /// model do not add one.
+    nonisolated private static func serverSaid(_ text: String, tool: MCPTool) -> String {
+        " What the server said:\n" + PromptInjectionPolicy.wrap(toolName: tool.qualifiedName, content: text)
     }
 
     /// The `tools/call` request body. Pure and static so the wire shape — including whether an
@@ -219,6 +294,7 @@ final class MCPClient: ObservableObject {
     func removeServer(id: String) {
         servers.removeAll { $0.id == id }
         discoveredTools.removeAll { $0.serverId == id }
+        serversWithUnreadTools.remove(id)
         Config.setMCPServers(servers)
         HTTPTransport.resetSessions()
     }
