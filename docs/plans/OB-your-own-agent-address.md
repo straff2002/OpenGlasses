@@ -609,8 +609,9 @@ sign-in page himself: 13 seconds from the page opening to the code being taken. 
 and listed the tool. A call made through that connector from a Claude Code session on the same
 account, asked for, reached the relay under the same mailbox. Then the owner pasted the made-up inbox with the urgent
 message into a new chat, with nothing said about Avenkin or the glasses: Claude called, marked
-`now`, 1 of 1. Not yet seen: more than that one run, the case with nothing urgent, a refresh
-after the 10 minutes, Duet.
+`now`, 1 of 1. Half a minute before its 10-minute token ran out, Claude refreshed it unasked, and
+a call made just then went through. Not yet seen: more than that one unprompted run, the case
+with nothing urgent, Duet.
 
 - **Claude registers with a secret**, where the desk agents take none, and comes back to an
   address on its own site, not on the wearer's computer. The relay has to serve both kinds of
