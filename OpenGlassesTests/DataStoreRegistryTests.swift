@@ -109,6 +109,9 @@ final class DataStoreRegistryTests: XCTestCase {
             "the weekly count reminder's setting (Plan MY §6): on or off, a weekday and a minute",
         "OpenGlasses/Sources/Services/ShortcutsCatalog.swift":
             "the app's own shortcut definitions, not the wearer's data",
+        "OpenGlasses/Sources/Services/ShortcutEntries/ShortcutEntryRecordStore.swift":
+            "which of the app's own Shortcut entries the wearer added, and the version each last "
+                + "answered its check with: our own ids, a flag, a number and a date",
         "OpenGlasses/Sources/Services/Display/BandPractice.swift":
             "the last band check only: lessons passed, press counts, the milliseconds between "
                 + "presses, the display backend and when it ended. One value, replaced by every run, "

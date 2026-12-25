@@ -43,13 +43,19 @@ extension PromptInjectionPolicy {
         "list_notes",
     ]
 
+    /// How the name of every ready-made Shortcut's tool begins. Written here because this file is
+    /// also compiled without the rest of the app.
+    static let shortcutEntryToolPrefix = "shortcut_"
+
     /// Whether a tool's output must be treated as untrusted data. The named tools above, the
-    /// OpenClaw `execute` gateway tool, and any tool that is not one the app ships (an external
-    /// MCP server's, or one the wearer defined) are all untrusted.
+    /// ready-made Shortcuts, the OpenClaw `execute` gateway tool, and any tool that is not one the
+    /// app ships (an external MCP server's, or one the wearer defined) are all untrusted.
     /// - Parameter isKnownNativeTool: `NativeToolRegistry.isKnownNativeTool(named:)` — the registry
     ///   owns this tool and the app ships it. A custom tool is registered but not known.
     static func isUntrustedOutput(toolName: String, isKnownNativeTool: Bool) -> Bool {
         if untrustedOutputTools.contains(toolName) { return true }
+        // Messages, mail and notes, written by other people, though the app ships the tool.
+        if toolName.hasPrefix(shortcutEntryToolPrefix) { return true }
         if toolName == "execute" { return true }      // OpenClaw gateway — external world
         if !isKnownNativeTool { return true }          // MCP / gateway-routed tool
         return false
