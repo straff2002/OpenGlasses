@@ -73,9 +73,11 @@ enum ChatGPTModelAvailability {
     /// Said once per saved model per process, ahead of the first reply that used another one.
     /// It names no model: an id read aloud is noise, and the setting is where the names are. It
     /// allows for a used-up allowance as well as a plan without the model, since the backend's
-    /// refusal does not say which.
-    static let substitutionNotice =
-        "The model you picked isn't available on your ChatGPT account right now — it may have reached its usage limit — so I used your account's default model. You can change it in Settings."
+    /// refusal does not say which. In the app's language: it is written into the reply and spoken,
+    /// so in English it broke into a Russian answer (support report, build 858).
+    static var substitutionNotice: String {
+        String(localized: "The model you picked isn't available on your ChatGPT account right now — it may have reached its usage limit — so I used your account's default model. You can change it in Settings.")
+    }
 
     /// What the backend's usage headers said on a refusal. Only the verdict is kept, never a value.
     enum LimitReading: String, Equatable {

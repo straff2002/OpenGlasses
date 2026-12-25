@@ -87,6 +87,9 @@ struct ProviderRejection: Equatable, Sendable {
     /// when the sentence does not carry them.
     let limit: Int?
     let requested: Int?
+    /// How long Google says to wait before asking again, in seconds: the `RetryInfo` detail of a
+    /// Gemini refusal. A number, so it may be written down. Nil when the service named none.
+    let retryAfter: TimeInterval?
 
     // MARK: - Classification
 
@@ -125,6 +128,16 @@ struct ProviderRejection: Equatable, Sendable {
             ? Self.perMinuteFigures(in: message) : (limit: nil, requested: nil)
         self.limit = figures.limit
         self.requested = figures.requested
+        self.retryAfter = Self.family(of: provider) == .gemini ? Self.retryDelay(in: details) : nil
+    }
+
+    /// The wait in a Google error's `details`: `{"@type": "…google.rpc.RetryInfo", "retryDelay": "34s"}`.
+    private static func retryDelay(in details: [String: Any]?) -> TimeInterval? {
+        let rows = details?["details"] as? [[String: Any]] ?? []
+        guard let info = rows.first(where: { ($0["@type"] as? String)?.hasSuffix("google.rpc.RetryInfo") == true }),
+              let text = info["retryDelay"] as? String, text.hasSuffix("s"),
+              let seconds = TimeInterval(text.dropLast()), seconds.isFinite, seconds >= 0 else { return nil }
+        return seconds
     }
 
     /// Classify from the response the transport handed back. A response that is not HTTP has no
