@@ -64,6 +64,8 @@ enum SensitiveStore: String, CaseIterable {
     case agentNotificationQueue
     case notificationDigest
     case goals
+    /// The products whose price the wearer asked to be told about (Plan IZ P2).
+    case priceWatches
     /// The My Day cards' state and the wearer's edits of their drafts (Plan KT P1).
     case preparedCards
     /// The wearer's style note for drafts and the edit learner's counts (Plan KT P2).
@@ -563,6 +565,21 @@ enum SensitiveStore: String, CaseIterable {
                           owner: "NotificationDigestService",
                           ownerPaths: ["OpenGlasses/Sources/Services/Digest/NotificationDigestService.swift"],
                           location: "Documents/notification_digest.json")
+
+        case .priceWatches:
+            // Price watches (Plan IZ P2): a product's name, the price asked for, and the best price
+            // and shop each check saw. The wearer's own list of what they may buy; nothing in it
+            // is about another person. First-unlock because a watch is set by voice with the phone
+            // locked.
+            return Record(store: self, dataClass: .personalMemory, subjectLinkage: .wearer,
+                          protection: .completeUntilFirstUserAuthentication, backupExcluded: true,
+                          retention: .policy("at most \(PriceWatch.limit) running, each for 30 days; "
+                                             + "the newest \(PriceWatchBook.finishedLimit) finished ones are kept"),
+                          deleteAll: .api("PriceWatchStore.deleteAll()"),
+                          deleteSubject: .notSubjectLinked,
+                          owner: "PriceWatchStore",
+                          ownerPaths: ["OpenGlasses/Sources/Services/Shopping/PriceWatchStore.swift"],
+                          location: "Application Support/Shopping/price-watches.json")
 
         case .goals:
             // The wearer's goals (Plan IW P1): what they want done, its steps, and what the

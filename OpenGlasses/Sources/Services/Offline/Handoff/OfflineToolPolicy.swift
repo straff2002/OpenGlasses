@@ -168,6 +168,8 @@ enum OfflineToolPolicy {
         "vehicle_status": .needsNetwork,
         "vision_assess": .needsNetwork,
         "web_search": .needsNetwork,
+        "product_lookup": .needsNetwork,   // the search is the answer; scan_code reads a barcode offline
+        "price_watch": .degraded,          // listing and stopping are local; a new watch can't see today's price
     ]
 
     /// The classification for a tool, or nil when it is not in the table.

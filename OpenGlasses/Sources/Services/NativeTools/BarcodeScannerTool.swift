@@ -69,7 +69,12 @@ struct BarcodeScannerTool: NativeTool {
         for observation in results {
             let typeStr = symbologyName(observation.symbology)
             if let payload = observation.payloadStringValue {
-                decoded.append("\(typeStr): \(payload)" + Self.gs1Fields(payload))
+                let gs1 = Self.gs1Fields(payload)
+                // A GS1 code with a lot or an expiry has said what it is. A plain retail barcode
+                // is told apart from every other number the camera can read.
+                let note = gs1.isEmpty
+                    ? Self.productNote(symbology: BarcodeSymbology(observation.symbology), payload: payload) : gs1
+                decoded.append("\(typeStr): \(payload)" + note)
             }
         }
 
@@ -103,6 +108,21 @@ struct BarcodeScannerTool: NativeTool {
             return described.isEmpty ? "" : " (GS1: \(described); for van_stock pass 'code' \(fields.bracketed))"
         case .failure(let failure):
             return " (a GS1 code that could not be read safely: \(failure.sentence); scan it again)"
+        }
+    }
+
+    /// What a retail barcode is, for the model (Plan IZ P1): " (a retail product number:
+    /// 9419000030107)", in the form printed under the bars, which is what `product_lookup` takes
+    /// as 'barcode'. A code shaped like one whose check digit is wrong is a misread and says so.
+    /// Empty for a link, a serial or any other code.
+    nonisolated static func productNote(symbology: BarcodeSymbology, payload: String) -> String {
+        switch BarcodeDecoder.productCode(symbology: symbology, payload: payload) {
+        case .success(let code):
+            return " (a retail product number: \(code.retailForm))"
+        case .failure(.badCheckDigit):
+            return " (misread: the check digit is wrong, so this is not the number on the pack; scan it again)"
+        case .failure(.notAProductCode):
+            return ""
         }
     }
 

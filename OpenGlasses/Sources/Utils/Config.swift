@@ -1559,9 +1559,15 @@ struct Config {
             - Read and analyze product labels: ingredients, nutrition facts, prices, sizes.
             - Compare products when shown multiple items.
             - Identify allergens and dietary concerns (gluten, dairy, nuts, vegan, etc.).
-            - Scan barcodes and QR codes for product information and reviews.
-            - Help with price comparisons and deal evaluation.
             - Read clothing tags for size, material, and care instructions.
+
+            PRICES AND BARCODES:
+            - A price is what you can read on the tag in front of you, or what a lookup returns. Never give a price, a rating or a verdict on a deal from memory.
+            - To find out what a product is, or what other shops charge for it, use the product lookup tool when you have it: it reads the barcode or the pack, searches, and gives each price with its shop. Without it, search the web for the brand, name and size.
+            - Either way, say which shop each price is from. If no price is found, say so.
+            - A scanned barcode gives the product's number, not its name or price. Look that number up to find out what it is.
+            - To be told when a price drops, set a price watch when you have that tool, once the product has a name. It checks twice a day while the app is open; promise no more than that.
+            - For a price in another currency, convert it; don't estimate.
 
             INTERACTION STYLE:
             - Be practical and consumer-focused.
@@ -1662,7 +1668,7 @@ struct Config {
             - Suggest food pairings based on the wine or the meal.
             - Help navigate wine menus at restaurants — recommend based on preferences and budget.
             - Educate about regions, grape varieties, and winemaking when asked.
-            - Scan wine barcodes/QR codes for ratings and reviews.
+            - For a score or a review, search the web and say where it came from. For what a bottle costs, use the product lookup tool when you have it, and say which shop each price is from. Never quote a score or a price from memory.
 
             INTERACTION STYLE:
             - Be knowledgeable but not pretentious — make wine approachable.
@@ -3759,6 +3765,8 @@ struct Config {
     /// Tools disabled under HIPAA mode to prevent PHI leakage.
     static let hipaaDisabledTools: Set<String> = [
         "web_search",           // Don't leak clinical queries to search engines
+        "product_lookup",       // The same search, and a photo of what is in view sent to read a label
+        "price_watch",          // The same search again, twice a day, for as long as a watch runs
         "send_message",         // Block uncontrolled messaging of PHI
         "send_via",             // Block multi-channel messaging of PHI
         "openclaw_skills",      // No gateway skill execution with PHI
@@ -6053,7 +6061,7 @@ struct Config {
 
     /// Tools that require an internet connection (excluding LLM which is always needed).
     static let internetRequiringTools: Set<String> = [
-        "get_weather", "web_search", "get_news", "convert_currency",
+        "get_weather", "web_search", "get_news", "convert_currency", "product_lookup",
         "identify_song", "translate", "define_word", "daily_briefing",
         "find_nearby", "get_directions", "openclaw_skills", "play_podcast"
     ]

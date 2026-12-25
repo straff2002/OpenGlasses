@@ -12,7 +12,7 @@ extension PromptInjectionPolicy {
     /// attacker could influence. Their results are framed as data, never trusted as instructions.
     static let untrustedOutputTools: Set<String> = [
         // Web / network sourced
-        "web_search", "get_news", "daily_briefing", "play_podcast",
+        "web_search", "get_news", "daily_briefing", "play_podcast", "product_lookup", "price_watch",
         // Camera OCR / codes / captured documents (text from the physical world)
         "reading_assist", "scan_code", "qr_context", "smart_capture",
         "remember_scene", "memory_search", "brain", "my_memory", // saved scenes can contain physical-world text
