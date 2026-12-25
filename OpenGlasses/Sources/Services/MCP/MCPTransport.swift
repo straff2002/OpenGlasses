@@ -85,8 +85,8 @@ enum MCPAddressRefusal: String, Equatable, Sendable, CaseIterable {
             return String(localized: "The address has a user name or password in it. Take it out of the address. A token goes in the Header value field.",
                           comment: "Shown under an MCP tool server whose address is written like http://name:password@host. 'Header value' is the name of a field on the screen where the server is edited.")
         case .unencryptedToUnknownHost:
-            return String(localized: "Avenkin makes an unencrypted connection only to an address on your own network or to a Tailscale name ending in .ts.net. Use one of those, or an address that starts with https://.",
-                          comment: "Shown under an MCP tool server whose address starts with http:// and is on the public internet. Tailscale is a product name; keep .ts.net and https:// as they are.")
+            return String(localized: "Avenkin does not make an unencrypted connection to this address. Use your server's address on your home network, or an address that starts with https://.",
+                          comment: "Shown under an MCP tool server whose address starts with http:// and is not on the wearer's own network. Keep https:// as it is.")
         case .privateAddress:
             return String(localized: "Avenkin does not connect to an address on a private network here.",
                           comment: "Shown when a server's address is on a private network and this connection may only use public addresses.")

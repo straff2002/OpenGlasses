@@ -171,7 +171,9 @@ final class MCPTransportTests: XCTestCase {
         }
     }
 
-    func testATailnetNameIsSentInCleartextInARelease() async {
+    /// The app hands the request on. The network is a stand-in, so this says nothing about whether
+    /// iOS would allow it.
+    func testTheReleaseRuleDoesNotRefuseATailnetName() async {
         let outcome = await releaseOutcome("http://foo.ts.net:8123/api/mcp")
         XCTAssertNil(outcome)
         XCTAssertEqual(MockURLProtocol.lastRequest?.url?.absoluteString, "http://foo.ts.net:8123/api/mcp")

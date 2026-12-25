@@ -10,10 +10,12 @@ import Foundation
 /// cannot borrow another route's exception.
 ///
 /// In a release build, cleartext goes only to a host whose spelling proves it private, with one
-/// exception: a Tailscale name (`*.ts.net`) on a `localNetwork` or `gateway` route. Such a name is
-/// reached through the wearer's own encrypted tunnel, but the app cannot prove where a name
-/// resolves, so its spelling is taken as the wearer's word for it. That is why the exception stops
-/// at the routes that call the wearer's own servers, at addresses the wearer supplied.
+/// exception: a Tailscale name (`*.ts.net`) on a `localNetwork` or `gateway` route. Such a name
+/// is meant for a machine on the wearer's own encrypted tunnel, but the app cannot prove where a
+/// name resolves, so its spelling is taken as the wearer's word for it. That is why the exception
+/// stops at the routes that call the wearer's own servers, at addresses the wearer supplied. It
+/// means only that this rule does not refuse the address: whether iOS allows the request is a
+/// separate question, which the rule does not answer.
 enum EndpointPolicy {
 
     enum Rejection: Error, Equatable, CustomStringConvertible {
@@ -108,7 +110,7 @@ enum EndpointPolicy {
     ///
     /// A spelling check only; nothing is resolved. A trailing dot (`box.ts.net.`) is not
     /// recognised: `URLFetchGuard` recognises no host spelt that way, and the app's transport
-    /// security exception is only known to cover the plain spelling.
+    /// security exception is written for the plain spelling only.
     nonisolated static func isTailnetName(_ host: String) -> Bool {
         let name = host.lowercased()
         return name == "ts.net" || name.hasSuffix(".ts.net")

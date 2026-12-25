@@ -148,6 +148,8 @@ final class EndpointPolicyTests: XCTestCase {
     }
 
     // MARK: - Cleartext to a tailnet name
+    //
+    // These cover the app's own rule. Whether iOS allows the request is not tested here.
 
     func testCleartextToATailnetNameIsAcceptedOnTheWearersOwnServerRoutes() {
         let accepted: [(url: String, route: NetworkRoute)] = [
@@ -193,8 +195,8 @@ final class EndpointPolicyTests: XCTestCase {
         }
     }
 
-    /// The name is accepted in cleartext, not treated as a private host: a cloud route may still
-    /// call it over https.
+    /// The rule does not refuse the name in cleartext, but does not treat it as a private host
+    /// either: over https it is accepted on a cloud route too.
     func testATailnetNameIsNotAPrivateHost() {
         for route in NetworkRoute.allCases {
             XCTAssertNil(EndpointPolicy.validate("https://foo.ts.net/v1", for: route, build: .release).rejection,

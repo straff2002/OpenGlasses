@@ -41,6 +41,19 @@ final class MCPConnectionProblemTests: XCTestCase {
         XCTAssertNil(MCPConnectionProblem.line(for: NSError(domain: "other", code: -1022), host: "100.64.0.1"))
     }
 
+    /// Whether iOS allows plain http to a Tailscale name is not established, so no line may point
+    /// the wearer at one.
+    func testNoLineSuggestsATailscaleName() throws {
+        let numeric = try XCTUnwrap(MCPConnectionProblem.line(for: blockedByIOS, host: "100.64.0.1"))
+        let other = try XCTUnwrap(MCPConnectionProblem.line(for: blockedByIOS, host: "example.com"))
+        for line in MCPAddressRefusal.allCases.map(\.line) + [other] {
+            XCTAssertFalse(line.contains(".ts.net"), line)
+            XCTAssertFalse(line.contains("Tailscale"), line)
+        }
+        XCTAssertFalse(numeric.contains(".ts.net"), numeric)
+        XCTAssertFalse(numeric.contains("Tailscale name"), numeric)
+    }
+
     func testTheLocalNetworkLineStillApplies() {
         XCTAssertEqual(MCPConnectionProblem.line(for: URLError(.notConnectedToInternet), host: "192.168.1.20"),
                        LocalNetworkAccessHint.message(for: .mcpServer))

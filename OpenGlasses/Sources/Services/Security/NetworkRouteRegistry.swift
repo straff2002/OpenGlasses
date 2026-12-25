@@ -104,7 +104,8 @@ enum NetworkEndpointClass: String, CaseIterable, Sendable {
     /// Release-build rejection.
     var permitsCleartextHTTP: Bool { permitsPrivateNetwork }
 
-    /// Which classes may use cleartext to a Tailscale name (`EndpointPolicy.isTailnetName`).
+    /// On which classes the app's own rule does not refuse cleartext to a Tailscale name
+    /// (`EndpointPolicy.isTailnetName`). Whether iOS allows the request is a separate question.
     ///
     /// The name cannot be proved private, so this is narrower than `permitsCleartextHTTP`: only
     /// the classes that call the wearer's own servers. `loopback` is left out because such a route

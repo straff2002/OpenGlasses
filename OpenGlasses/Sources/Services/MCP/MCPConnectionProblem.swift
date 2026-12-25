@@ -20,12 +20,12 @@ enum MCPConnectionProblem {
         return LocalNetworkAccessHint.line(for: error, host: host, target: .mcpServer)
     }
 
-    /// iOS refused the unencrypted connection itself. It has no exception for the numeric addresses
-    /// Tailscale hands out, only for its names.
+    /// iOS refused the unencrypted connection itself. The numeric addresses Tailscale hands out are
+    /// among those it refuses.
     private static func refusedByIOS(host: String?) -> String {
         if let host, URLFetchGuard.hostClass(host) == .sharedAddressSpace {
-            return String(localized: "iOS does not allow an unencrypted connection to a Tailscale address written as numbers. Use the machine's Tailscale name, the one ending in .ts.net, or an address that starts with https://.",
-                          comment: "Shown under an MCP tool server whose address is a Tailscale number such as http://100.64.0.1. Tailscale is a product name; keep .ts.net and https:// as they are.")
+            return String(localized: "iOS does not allow an unencrypted connection to a Tailscale address written as numbers. Use an address that starts with https://, or your server's address on your home network.",
+                          comment: "Shown under an MCP tool server whose address is a Tailscale number such as http://100.64.0.1. Tailscale is a product name; keep https:// as it is.")
         }
         return String(localized: "iOS did not allow an unencrypted connection to this address. Use an address that starts with https://.",
                       comment: "Shown under an MCP tool server whose address starts with http:// when iOS itself refused the connection.")
