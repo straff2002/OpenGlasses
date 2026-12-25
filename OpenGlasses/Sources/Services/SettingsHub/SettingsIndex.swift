@@ -67,7 +67,7 @@ enum SettingsScreenID: String, CaseIterable, Sendable {
     // Voice & Triggers
     case buttonsAndGestures, sounds
     // Everyday
-    case memory, goals, activity, myDayContents, preparedCards, myDayDelivery, scheduledTasks
+    case memory, goals, activity, myDayContents, preparedCards, myDayDelivery, scheduledTasks, priceWatches
     case navigation, parking, music, homeAssistant, translation, health
     // Devices & Privacy
     case glasses, displayBackend, templeTaps, appleWatch, smartRing, hardwarePrivacy, insights, teleprompterOnPhone
@@ -396,7 +396,7 @@ enum SettingsIndex {
         let ownAgents = agentic + [.agentMode, .agentRelayPresent]
         let ownAgentScreens = [
             screen("your-agents", String(localized: "Your agents"),
-                   String(localized: "connect an agent, connector, private address, Claude, ChatGPT", comment: "Settings search keywords, comma-separated"),
+                   String(localized: "connect an agent, connector, sign-in code, one-time code, Claude, ChatGPT, Codex", comment: "Settings search keywords, comma-separated"),
                    in: .intelligence, opens: .screen(.yourAgents), gate: ownAgents + [.experimental, .ownAgentsOn]),
             screen("agent-activity", String(localized: "Agent activity"),
                    String(localized: "what agents asked, agent history, agent log", comment: "Settings search keywords, comma-separated"),
@@ -519,6 +519,9 @@ enum SettingsIndex {
             screen("scheduled-tasks", String(localized: "Scheduled Tasks"),
                    String(localized: "recurring, automation", comment: "Settings search keywords, comma-separated"),
                    in: .everyday, opens: .screen(.scheduledTasks), gate: member(.scheduledTasks) + [.agentMode]),
+            screen("price-watches", String(localized: "Price Watches"),
+                   String(localized: "shopping, price drop, deals, product", comment: "Settings search keywords, comma-separated"),
+                   in: .everyday, opens: .screen(.priceWatches), gate: member(.priceWatches)),
             // Getting Around
             screen("walking-navigation", String(localized: "Walking Navigation"),
                    String(localized: "directions, maps, walking, route, turn by turn", comment: "Settings search keywords, comma-separated"),

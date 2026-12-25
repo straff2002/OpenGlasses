@@ -39,6 +39,8 @@ struct ToolsSettingsView: View {
             "save_note": String(localized: "Save Note"),
             "list_notes": String(localized: "Notes"),
             "web_search": String(localized: "Web Search"),
+        "product_lookup": String(localized: "Product Lookup"),
+            "price_watch": String(localized: "Price Watches"),
             "get_news": String(localized: "News"),
             "translate": String(localized: "Translation"),
             "define_word": String(localized: "Dictionary"),

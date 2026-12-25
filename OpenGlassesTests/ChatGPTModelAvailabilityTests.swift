@@ -178,6 +178,44 @@ final class ChatGPTModelAvailabilityTests: XCTestCase {
         XCTAssertNil(ChatGPTModelAvailability.modelForTurn("gpt-5.6-sol", accountID: "account-a", now: fetched))
     }
 
+    // MARK: - A call outside the conversation
+
+    /// Conversation notes on a saved model the account does not list were refused every time (400),
+    /// while the turns beside them went out on the account's default (support report, build 858).
+    func testACallOutsideTheConversationAlsoSendsAModelTheAccountOffers() async throws {
+        let savedModels = Config.savedModels
+        let activeID = Config.activeModelId
+        let hipaa = Config.hipaaMode
+        defer {
+            Config.setSavedModels(savedModels)
+            Config.setActiveModelId(activeID)
+            Config.hipaaMode = hipaa
+            RecordingQueueProtocol.reset()
+        }
+        Config.hipaaMode = false
+        Config.setSavedModels([ModelConfig(id: "sub", name: "ChatGPT", provider: LLMProvider.chatgpt.rawValue,
+                                           apiKey: "", model: "gpt-5.6-sol", baseURL: "")])
+        Config.setActiveModelId("sub")
+        ChatGPTContextCatalog.update(data: payload, accountID: "account-a")
+
+        RecordingQueueProtocol.reset()
+        RecordingQueueProtocol.queue = [(200, OAuthRefreshFixture.responsesReply)]
+        let response = try OAuthRefreshFixture.decode(ChatGPTOAuth.TokenResponse.self,
+                                                      OAuthRefreshFixture.tokenBody(access: "access-fixture"))
+        let holder = InMemoryCredentialStore(
+            holding: ChatGPTOAuth.Credentials(response: response, previousAccountID: "account-a"))
+        let llm = LLMService()
+        llm.chatGPTAccountOverride = ChatGPTOAuthService(store: holder.store, session: RecordingQueueProtocol.session(),
+                                                         refresher: SingleFlightRefresher())
+        llm.streamingSession = RecordingQueueProtocol.session()
+        llm.processingConsent = CloudConsentFixture.conversation(origins: ["https://chatgpt.com"])
+
+        let note = try await llm.completeStateless("Write a note.", system: "Be brief.")
+
+        XCTAssertEqual(note, "It is sunny.", "and nothing is said about the model: nobody asked a question")
+        XCTAssertEqual(RecordingQueueProtocol.requests.first?.json?["model"] as? String, "gpt-6-astra")
+    }
+
     // MARK: - The stored catalog
 
     private let payload = Data(#"""

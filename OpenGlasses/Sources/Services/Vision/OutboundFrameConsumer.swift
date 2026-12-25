@@ -113,6 +113,11 @@ enum OutboundFrameConsumer: String, CaseIterable {
     /// its photo. Requested under `.visionAssessment` because the schema assessment is the egress
     /// it exists for; the job copy is the identical, already-filtered still, never a second read.
     case refrigerantGaugeReading
+    /// `product_lookup` (Plan IZ P1): one still of a product. A barcode in it is read on the
+    /// device; with none, the still goes to a cloud model with the product-read schema. Requested
+    /// under `.visionAssessment` because that second step is the egress, and the first must not be
+    /// able to see more than the second may send.
+    case productLookupRead
     /// Assistive mode's continuous guidance loop.
     case assistiveGuidanceLoop
     /// Navigation assist's hazard/landmark loop.
@@ -350,6 +355,7 @@ enum OutboundFrameConsumer: String, CaseIterable {
         case .expertHandoverPhotos: return "ExpertHandoverPhotos"
         case .structuredVisionAssessment: return "StructuredVisionService"
         case .refrigerantGaugeReading: return "RefrigerantGaugeTool"
+        case .productLookupRead: return "ProductLookupTool"
         case .safetyAssessment: return "SafetyAssessmentService"
         case .assistiveGuidanceLoop: return "AssistiveModeService"
         case .navigationAssist: return "NavigationAssistService"
@@ -397,7 +403,7 @@ enum OutboundFrameConsumer: String, CaseIterable {
         case .sceneNarration: return .sceneNarration
         case .livePreview, .phoneViewfinder: return .onDevicePreview
         case .readingCompanion, .fingerspelling, .dwellCapture: return .onDeviceVision
-        case .structuredVisionAssessment, .safetyAssessment, .refrigerantGaugeReading: return .visionAssessment
+        case .structuredVisionAssessment, .safetyAssessment, .refrigerantGaugeReading, .productLookupRead: return .visionAssessment
         case .assistiveGuidanceLoop, .navigationAssist, .liveCoach: return .assistiveGuidance
         case .capturePhotoTool, .rememberSceneTool, .photoLogTool, .moneyIdentifierTool,
              .jobPhoneEvidence, .parkingSignCapture, .parkingPhonePhoto: return .toolPhotoCapture
@@ -430,7 +436,7 @@ enum OutboundFrameConsumer: String, CaseIterable {
         case .hermesBridgePhotoRequest: return .filteredStill
         case .dwellCaptureSave: return .rawCameraPublisher
         case .jobPhoneEvidence, .parkingPhonePhoto, .expertHandoverPhotos: return .heldImage
-        case .structuredVisionAssessment, .safetyAssessment, .refrigerantGaugeReading,
+        case .structuredVisionAssessment, .safetyAssessment, .refrigerantGaugeReading, .productLookupRead,
              .assistiveGuidanceLoop,
              .navigationAssist, .liveCoach, .capturePhotoTool, .rememberSceneTool, .photoLogTool, .moneyIdentifierTool,
              .mcpFrameRequest, .studyScan, .teleprompterScan, .readingAccessibilityTool,
@@ -453,7 +459,7 @@ enum OutboundFrameConsumer: String, CaseIterable {
         case .sceneNarration, .livePreview, .phoneViewfinder, .readingCompanion,
              .fingerspelling, .dwellCapture, .jobRecordingCapture: return .exemptByScope
         case .jobRecordingOfficeSync: return .organisationExit
-        case .structuredVisionAssessment, .safetyAssessment, .refrigerantGaugeReading,
+        case .structuredVisionAssessment, .safetyAssessment, .refrigerantGaugeReading, .productLookupRead,
              .assistiveGuidanceLoop,
              .navigationAssist, .liveCoach, .capturePhotoTool, .rememberSceneTool, .photoLogTool, .moneyIdentifierTool,
              .mcpFrameRequest, .dwellCaptureSave, .lookCloselyCapture,

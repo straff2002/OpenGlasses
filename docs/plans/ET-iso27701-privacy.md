@@ -65,7 +65,7 @@ subject column distinguishes the wearer from a third party who never installed t
 | addOns | `AddOnStore` | skillDefinition | wearer | platformDefault | no | none | `AddOnStore.removeAll()` | none — add-ons are removed one by one; a self-built add-on's goal is the wearer's own request, not about another person |
 | agentActivityLog | `AgentActivityLog` | operationalAudit | wearer | completeUntilFirstUserAuthentication | yes | 14 days, at most 100 entries for each address | `AgentActivityLog.deleteAll()` | `AgentActivityLog.forget(matching:)` |
 | agentAddressSecrets | `AgentRelayStore` | credential | wearer | keychainAfterFirstUnlockThisDeviceOnly | yes | none | `AgentRelayStore.deleteAll()` | n/a — no subject linkage |
-| agentAddresses | `AgentRelayStore` | operationalAudit | wearer | completeUntilFirstUserAuthentication | yes | kept until the wearer deletes the address | `AgentRelayStore.deleteAll()` | n/a — no subject linkage |
+| agentAddresses | `AgentRelayStore` | operationalAudit | wearer | completeUntilFirstUserAuthentication | yes | kept until the wearer deletes the agent | `AgentRelayStore.deleteAll()` | n/a — no subject linkage |
 | agentDocuments | `AgentDocumentStore` | personalMemory | wearer | platformDefault | no | none | `AgentDocumentStore.save(_:content:) to default content` | `AgentDocumentStore.removeLines(containing:)` |
 | agentNotificationQueue | `AgentNotificationQueue` | personalMemory | wearer | platformDefault | no | none | none — entries are consumed as the agent triages them | n/a — no subject linkage |
 | agentSchedule | `AgentScheduler` | personalMemory | wearer | platformDefault | no | none | none — tasks are cancelled individually | n/a — no subject linkage |
@@ -144,6 +144,7 @@ subject column distinguishes the wearer from a third party who never installed t
 | playbooks | `PlaybookStore` | skillDefinition | wearer | platformDefault | no | none | none — playbooks are the wearer's authored content, removed individually | n/a — no subject linkage |
 | preferences | `Config` | preference | wearer | platformDefault | no | none | none — settings are the wearer's configuration, changed not erased | n/a — no subject linkage |
 | preparedCards | `PreparedCardStore` | personalMemory | wearer | completeUntilFirstUserAuthentication | yes | each card's entry until a day after the card ends; "not useful" times for 14 days | `PreparedCardStore.deleteAll()` | `PreparedCardStore.forget(matching:)` |
+| priceWatches | `PriceWatchStore` | personalMemory | wearer | completeUntilFirstUserAuthentication | yes | at most 20 running, each for 30 days; the newest 20 finished ones are kept | `PriceWatchStore.deleteAll()` | n/a — no subject linkage |
 | ragDocuments | `DocumentStore` | documentCorpus | wearer | completeUntilFirstUserAuthentication | yes | none | `DocumentStore.clearAll()` | `DocumentStore.forget(documentId:)` |
 | readingSessions | `ReadingSessionStore` | personalMemory | wearer | complete | yes | none | none — sessions are removed individually | n/a — no subject linkage |
 | recordedSessions | `RecordedSessionStore` | media | thirdPartySubject | completeUnlessOpenInComplianceMode | no | none | `RecordedSessionStore.deleteAll()` | `RecordedSessionStore.delete(_:)` |

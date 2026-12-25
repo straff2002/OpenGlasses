@@ -836219,6 +836219,194 @@
         }
       }
     },
+    "Still working — almost there." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "لا أزال أعمل — أوشكت على الانتهاء."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sigo trabajando: ya casi está."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sigo trabajando: ya casi está."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "J’y travaille encore — j’ai presque terminé."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Még dolgozom rajta — mindjárt kész."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ci sto ancora lavorando: ho quasi finito."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "まだ処理中です。もうすぐ終わります。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "아직 처리하는 중입니다. 거의 다 됐습니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ik ben er nog mee bezig — bijna klaar."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ainda estou trabalhando nisso — quase pronto."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ещё работаю — почти готово."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ще працюю — майже готово."
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ابھی کام جاری ہے — بس تھوڑی دیر اور۔"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "还在处理，马上就好。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "還在處理，馬上就好。"
+          }
+        }
+      }
+    },
+    "Still working on that." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "لا أزال أعمل على ذلك."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sigo trabajando en eso."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sigo trabajando en eso."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "J’y travaille encore."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Még dolgozom rajta."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ci sto ancora lavorando."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "まだ処理中です。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "아직 처리하는 중입니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ik ben er nog mee bezig."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ainda estou trabalhando nisso."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ещё работаю над этим."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ще працюю над цим."
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ابھی اس پر کام جاری ہے۔"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "还在处理。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "還在處理。"
+          }
+        }
+      }
+    },
     "Still working on the last one." : {
       "localizations" : {
         "ar" : {
@@ -921995,6 +922183,100 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "負責查看你所詢問照片的模型。它會親自回答該問題；對話的其餘部分仍由助理負責。選擇自動時，助理能看就由助理查看，否則由備援順序中第一個能查看照片的模型查看。"
+          }
+        }
+      }
+    },
+    "The model you picked isn't available on your ChatGPT account right now — it may have reached its usage limit — so I used your account's default model. You can change it in Settings." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "النموذج الذي اخترته غير متاح على حساب ChatGPT الخاص بك الآن — ربما بلغ حد الاستخدام — لذا استخدمتُ النموذج الافتراضي لحسابك. يمكنك تغييره في الإعدادات."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El modelo que elegiste no está disponible en tu cuenta de ChatGPT en este momento — puede que haya alcanzado su límite de uso —, así que usé el modelo predeterminado de tu cuenta. Puedes cambiarlo en Ajustes."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El modelo que elegiste no está disponible en tu cuenta de ChatGPT en este momento — puede que haya alcanzado su límite de uso —, así que usé el modelo predeterminado de tu cuenta. Puedes cambiarlo en Configuración."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le modèle que vous avez choisi n’est pas disponible sur votre compte ChatGPT pour le moment — il a peut-être atteint sa limite d’utilisation —, alors j’ai utilisé le modèle par défaut de votre compte. Vous pouvez le changer dans Réglages."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A választott modell most nem érhető el az Ön ChatGPT-fiókjában — lehet, hogy elérte a használati korlátját —, ezért a fiókja alapértelmezett modelljét használtam. A Beállításokban módosíthatja."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il modello che hai scelto non è disponibile sul tuo account ChatGPT al momento — potrebbe aver raggiunto il limite di utilizzo — quindi ho usato il modello predefinito del tuo account. Puoi cambiarlo in Impostazioni."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "選んだモデルは現在お使いのChatGPTアカウントで利用できないため（利用上限に達した可能性があります）、アカウントのデフォルトモデルを使用しました。設定で変更できます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "선택한 모델을 지금 ChatGPT 계정에서 사용할 수 없어(사용 한도에 도달했을 수 있습니다) 계정의 기본 모델을 사용했습니다. 설정에서 변경할 수 있습니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Het model dat u hebt gekozen is nu niet beschikbaar op uw ChatGPT-account — misschien is de gebruikslimiet bereikt — dus heb ik het standaardmodel van uw account gebruikt. U kunt dit wijzigen in Instellingen."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O modelo que você escolheu não está disponível na sua conta do ChatGPT agora — ele pode ter atingido o limite de uso —, então usei o modelo padrão da sua conta. Você pode alterá-lo em Configurações."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Выбранная вами модель сейчас недоступна в вашем аккаунте ChatGPT — возможно, исчерпан её лимит использования, — поэтому использована модель вашего аккаунта по умолчанию. Изменить её можно в Настройках."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Вибрана вами модель зараз недоступна у вашому обліковому записі ChatGPT — можливо, вичерпано її ліміт використання, — тому використано стандартну модель вашого облікового запису. Змінити її можна в Налаштуваннях."
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "آپ کا منتخب کردہ ماڈل اس وقت آپ کے ChatGPT اکاؤنٹ پر دستیاب نہیں ہے — ہو سکتا ہے اس کی استعمال کی حد پوری ہو گئی ہو — اس لیے آپ کے اکاؤنٹ کا ڈیفالٹ ماڈل استعمال کیا گیا۔ آپ اسے ترتیبات میں تبدیل کر سکتے ہیں۔"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你选择的模型目前在你的 ChatGPT 账户上不可用（可能已达到使用上限），因此我使用了你账户的默认模型。你可以在设置中更改。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你選擇的模型目前在你的 ChatGPT 帳號上無法使用（可能已達到使用上限），因此我使用了你帳號的預設模型。你可以在設定中更改。"
           }
         }
       }

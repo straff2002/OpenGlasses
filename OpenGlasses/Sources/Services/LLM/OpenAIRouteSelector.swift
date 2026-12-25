@@ -144,11 +144,13 @@ enum OpenAIRouteSelector {
                        toolsAttached: Bool, requested: String?,
                        learnedToolRejection: Bool = false,
                        learnedResponsesRejection: Bool = false,
+                       learnedNoneRefusal: Bool = false,
                        providerSearch: Bool = false) -> Selection {
         func resolve(_ route: ReasoningRoute, learned: Bool? = nil) -> ReasoningPolicy.Resolution {
             ReasoningPolicy.resolve(provider: provider, model: model, route: route,
                                     toolsAttached: toolsAttached, requested: requested,
-                                    learnedToolRejection: learned ?? learnedToolRejection)
+                                    learnedToolRejection: learned ?? learnedToolRejection,
+                                    learnedNoneRefusal: learnedNoneRefusal)
         }
         func chat(_ reason: Reason, learned: Bool? = nil) -> Selection {
             Selection(endpoint: .chatCompletions, reasoning: resolve(.chatCompletions, learned: learned), reason: reason)
@@ -197,7 +199,9 @@ enum OpenAIRouteSelector {
             return responses(.providerSearch)
         }
         // 3. Non-reasoning models (gpt-4o, gpt-4.1, gpt-5-chat-latest) never move.
-        guard let family = ReasoningPolicy.openAIFamily(model: model) else {
+        // A model that refused `none` earlier in the run is read as one that takes no tools on
+        // Chat Completions (6), so its tool turns stay on Responses at a level it accepts.
+        guard let family = ReasoningPolicy.openAIFamily(model: model, refusesNone: learnedNoneRefusal) else {
             return chat(.notReasoningModel)
         }
         // 4. Refused on Responses earlier this run: Chat Completions, `none` with tools.

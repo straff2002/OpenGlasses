@@ -11,6 +11,7 @@ enum LaunchState: String {
     case configured = "-OGUITestConfigured"
     case seedCaptions = "-OGUITestSeedCaptions"
     case seedConversations = "-OGUITestSeedConversations"
+    case seedConversationList = "-OGUITestSeedConversationList"
     case reinstall = "-OGUITestReinstall"
     /// Field Assist entitled and switched on, with no job open.
     case fieldAssist = "-OGUITestFieldAssist"

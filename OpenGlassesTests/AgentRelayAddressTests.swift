@@ -2,8 +2,9 @@ import CryptoKit
 import XCTest
 @testable import OpenGlasses
 
-/// Plan OB P1 — the agent's address: made from injected randomness, read back strictly, rotated
-/// under the same name, never printed with its secret, and the read key derived from it.
+/// Plan OB — one agent's mailbox: made from injected randomness, restored strictly, given a new secret
+/// for a new sign-in, never printed with its secret, and the read key derived from it. The public
+/// address holds none of it.
 final class AgentRelayAddressTests: XCTestCase {
 
     private let host = "relay.example.test"
@@ -33,7 +34,7 @@ final class AgentRelayAddressTests: XCTestCase {
         XCTAssertEqual(address.name, "Claude")
         XCTAssertEqual(address.mailboxID, idOneToSixteen)
         XCTAssertEqual(address.mailboxID.count, 22)
-        XCTAssertEqual(address.secretURLString, "https://\(host)/a/\(idOneToSixteen).\(secretSeventeenOn)/mcp")
+        XCTAssertEqual(address.secretText, secretSeventeenOn)
         XCTAssertEqual(secretSeventeenOn.count, 43)
     }
 
@@ -41,13 +42,13 @@ final class AgentRelayAddressTests: XCTestCase {
         let one = try AgentRelayAddress.make(host: host, name: "Claude")
         let two = try AgentRelayAddress.make(host: host, name: "Claude")
         XCTAssertNotEqual(one.mailboxID, two.mailboxID)
-        XCTAssertNotEqual(one.secretURLString, two.secretURLString)
+        XCTAssertNotEqual(one.secretText, two.secretText)
     }
 
     func testAShortRandomSourceIsTopped() throws {
         let address = try AgentRelayAddress.make(host: host, name: "desk", random: { _ in Data([7]) })
-        let parsed = try AgentRelayAddress.parse(address.secretURLString, name: "desk")
-        XCTAssertEqual(parsed, address)
+        XCTAssertEqual(AgentRelayBase64URL.decode(address.mailboxID)?.count, 16)
+        XCTAssertEqual(AgentRelayBase64URL.decode(address.secretText)?.count, 32)
     }
 
     func testTheHostIsAParameterAndIsChecked() throws {
@@ -81,57 +82,47 @@ final class AgentRelayAddressTests: XCTestCase {
         let address = try AgentRelayAddress.make(host: host, name: "Claude", random: counting())
         let renamed = try address.renamed(" Claude at work ")
         XCTAssertEqual(renamed.name, "Claude at work")
-        XCTAssertEqual(renamed.secretURLString, address.secretURLString)
+        XCTAssertEqual(renamed.secretText, address.secretText)
         XCTAssertThrowsError(try address.renamed(""))
     }
 
-    // MARK: - Parse
+    // MARK: - The public address
 
-    func testParseRoundTrips() throws {
-        let address = try AgentRelayAddress.make(host: host, name: "Claude", random: counting())
-        let parsed = try AgentRelayAddress.parse(address.secretURLString, name: "Claude", expectedHost: host)
-        XCTAssertEqual(parsed, address)
-        XCTAssertEqual(AgentRelayTestVectors.bytes(of: parsed.readKey()), AgentRelayTestVectors.bytes(of: address.readKey()))
+    /// The same for every agent, and nothing in it to steal.
+    func testThePublicAddressHoldsNoSecretAndNoMailbox() throws {
+        let one = try AgentRelayAddress.make(host: host, name: "Claude")
+        let two = try AgentRelayAddress.make(host: host, name: "desk")
+        XCTAssertEqual(one.publicURLString, "https://\(host)/mcp")
+        XCTAssertEqual(one.publicURLString, two.publicURLString)
+        XCTAssertEqual(AgentRelayAddress.publicURLString(host: host), one.publicURLString)
     }
 
-    func testParseRefusesEverythingElse() throws {
-        let id = idOneToSixteen
-        let secret = secretSeventeenOn
-        let good = "https://\(host)/a/\(id).\(secret)/mcp"
-        XCTAssertNoThrow(try AgentRelayAddress.parse(good, name: "x"))
+    // MARK: - Restore
 
-        let bad: [String] = [
-            "http://\(host)/a/\(id).\(secret)/mcp",
-            "HTTPS://\(host)/a/\(id).\(secret)/mcp",
-            "https://RELAY.example.test/a/\(id).\(secret)/mcp",
-            "https://\(host):443/a/\(id).\(secret)/mcp",
-            "https://user@\(host)/a/\(id).\(secret)/mcp",
-            "https://\(host)/a/\(id).\(secret)/mcp/",
-            "https://\(host)/a/\(id).\(secret)/mcp?x=1",
-            "https://\(host)/a/\(id).\(secret)/mcp#f",
-            "https://\(host)/b/\(id).\(secret)/mcp",
-            "https://\(host)/a/\(id).\(secret)/sse",
-            "https://\(host)//a/\(id).\(secret)/mcp",
-            "https://\(host)/a/\(id)/mcp",
-            "https://\(host)/a/\(id).\(secret).x/mcp",
-            "https://\(host)/a/\(id)\(secret)/mcp",
-            "https://\(host)/a/\(id.dropLast()).\(secret)/mcp",
-            "https://\(host)/a/\(id)A.\(secret)/mcp",
-            "https://\(host)/a/\(id).\(secret.dropLast())/mcp",
-            "https://\(host)/a/\(id).\(secret)AA/mcp",
-            "https://\(host)/a/\(id)==.\(secret)/mcp",
-            "https://\(host)/a/\(id.replacingOccurrences(of: "A", with: "+")).\(secret)/mcp",
-            "https://\(host)/a/\(id).\(secret.prefix(42))/mcp",
-            "https://\(host)/a/\(id).\(secret.prefix(42))=/mcp",
-            " \(good)",
-            "\(good) ",
-            "https:///a/\(id).\(secret)/mcp",
-            "",
+    func testRestoreRoundTrips() throws {
+        let address = try AgentRelayAddress.make(host: host, name: "Claude", random: counting())
+        let back = try AgentRelayAddress.restore(host: address.host, mailboxID: address.mailboxID,
+                                                 secret: address.secretText, name: address.name)
+        XCTAssertEqual(back, address)
+        XCTAssertEqual(AgentRelayTestVectors.bytes(of: back.readKey()), AgentRelayTestVectors.bytes(of: address.readKey()))
+    }
+
+    func testRestoreRefusesEverythingElse() {
+        let id = idOneToSixteen, secret = secretSeventeenOn
+        XCTAssertNoThrow(try AgentRelayAddress.restore(host: host, mailboxID: id, secret: secret, name: "x"))
+        let bad: [(String, String, String)] = [
+            ("RELAY.example.test", id, secret), ("\(host):443", id, secret), ("\(host)/a", id, secret), ("", id, secret),
+            (host, String(id.dropLast()), secret), (host, id + "A", secret), (host, id + "==", secret), (host, "", secret),
+            (host, id + "/x", secret), (host, secret, id),
+            (host, id, String(secret.dropLast())), (host, id, secret + "AA"), (host, id, secret + "="), (host, id, ""),
         ]
-        for text in bad {
-            XCTAssertThrowsError(try AgentRelayAddress.parse(text, name: "x"), text) { error in
-                XCTAssertEqual(error as? AgentRelayAddress.AddressError, .malformed, text)
+        for (host, id, secret) in bad {
+            XCTAssertThrowsError(try AgentRelayAddress.restore(host: host, mailboxID: id, secret: secret, name: "x"), "\(host) \(id)") {
+                XCTAssertEqual($0 as? AgentRelayAddress.AddressError, .malformed)
             }
+        }
+        XCTAssertThrowsError(try AgentRelayAddress.restore(host: host, mailboxID: id, secret: secret, name: "")) {
+            XCTAssertEqual($0 as? AgentRelayAddress.AddressError, .invalidName)
         }
     }
 
@@ -140,44 +131,40 @@ final class AgentRelayAddressTests: XCTestCase {
     func testANonCanonicalSpellingIsRefused() {
         let id = idOneToSixteen   // ends in "EA": 0x10 → "EA" with the spare bits clear
         XCTAssertEqual(id.suffix(2), "EA")
-        let sloppy = id.dropLast() + "B"
-        XCTAssertNil(AgentRelayBase64URL.decode(String(sloppy)))
-        XCTAssertThrowsError(try AgentRelayAddress.parse("https://\(host)/a/\(sloppy).\(secretSeventeenOn)/mcp",
-                                                         name: "x"))
+        let sloppy = String(id.dropLast() + "B")
+        XCTAssertNil(AgentRelayBase64URL.decode(sloppy))
+        XCTAssertThrowsError(try AgentRelayAddress.restore(host: host, mailboxID: sloppy, secret: secretSeventeenOn, name: "x"))
     }
 
-    func testParseOnTheWrongHostIsRefused() {
-        let good = "https://\(host)/a/\(idOneToSixteen).\(secretSeventeenOn)/mcp"
-        XCTAssertThrowsError(try AgentRelayAddress.parse(good, name: "x", expectedHost: "other.example.test"))
-        XCTAssertNoThrow(try AgentRelayAddress.parse(good, name: "x", expectedHost: "RELAY.example.test"))
-    }
+    // MARK: - A new secret
 
-    func testParseChecksTheName() {
-        let good = "https://\(host)/a/\(idOneToSixteen).\(secretSeventeenOn)/mcp"
-        XCTAssertThrowsError(try AgentRelayAddress.parse(good, name: "")) { error in
-            XCTAssertEqual(error as? AgentRelayAddress.AddressError, .invalidName)
-        }
-    }
-
-    // MARK: - Rotate
-
-    func testRotateReplacesIdAndSecretAndKeepsNameAndHost() throws {
+    func testAFreshSecretKeepsTheMailbox() throws {
         let address = try AgentRelayAddress.make(host: host, name: "Claude", random: counting())
-        let rotated = address.rotated(random: counting(from: 100))
-        XCTAssertEqual(rotated.name, "Claude")
-        XCTAssertEqual(rotated.host, host)
-        XCTAssertNotEqual(rotated.mailboxID, address.mailboxID)
-        XCTAssertEqual(rotated.mailboxID, AgentRelayBase64URL.encode(Data(100...115)))
-        XCTAssertNotEqual(rotated.secretURLString, address.secretURLString)
-        XCTAssertNotEqual(AgentRelayTestVectors.bytes(of: rotated.readKey()),
-                          AgentRelayTestVectors.bytes(of: address.readKey()))
+        let fresh = address.withFreshSecret(random: counting(from: 100))
+        XCTAssertEqual(fresh.name, "Claude")
+        XCTAssertEqual(fresh.host, host)
+        XCTAssertEqual(fresh.mailboxID, address.mailboxID)
+        XCTAssertEqual(fresh.secretText, AgentRelayBase64URL.encode(Data(100...131)))
+        XCTAssertNotEqual(AgentRelayTestVectors.bytes(of: fresh.readKey()), AgentRelayTestVectors.bytes(of: address.readKey()))
     }
 
-    func testRotateNeverHandsBackTheSameKey() throws {
-        let address = try AgentRelayAddress.make(host: host, name: "Claude", random: counting())
-        let rotated = address.rotated(random: counting())   // the same bytes again
-        XCTAssertNotEqual(rotated.mailboxID, address.mailboxID)
-        XCTAssertNotEqual(rotated.secretURLString, address.secretURLString)
+    func testAFreshSecretIsNeverTheSameOne() throws {
+        let same = Data(repeating: 9, count: 32)
+        let address = try AgentRelayAddress.make(host: host, name: "Claude", random: { same.prefix($0) })
+        XCTAssertNotEqual(address.withFreshSecret(random: { same.prefix($0) }).secretText, address.secretText)
+    }
+
+    // MARK: - The agent's own name
+
+    func testAClaimedNameIsCleanedAndClamped() {
+        XCTAssertEqual(AgentRelayAddress.claimedName("Claude Code (avenkin)"), "Claude Code (avenkin)")
+        XCTAssertEqual(AgentRelayAddress.claimedName("  Claude\r\n\tCode \u{2028} 2 "), "Claude Code 2")
+        XCTAssertEqual(AgentRelayAddress.claimedName("Cla\u{202E}ude\u{0}\u{200B}\u{7}"), "Claude")
+        XCTAssertEqual(AgentRelayAddress.claimedName(String(repeating: "n", count: 500)), String(repeating: "n", count: 80))
+        for nothing in [nil, "", " \n ", "\u{202E}\u{200B}", "\u{200E}"] { XCTAssertNil(AgentRelayAddress.claimedName(nothing)) }
+        // Marks piled on one character don't get past the clamp.
+        let piled = "a" + String(repeating: "\u{301}", count: 5_000)
+        XCTAssertLessThanOrEqual(AgentRelayAddress.claimedName(piled)?.unicodeScalars.count ?? 0, 320)
     }
 
     // MARK: - Redaction
@@ -185,7 +172,7 @@ final class AgentRelayAddressTests: XCTestCase {
     func testTheSecretIsNeverPrinted() throws {
         let address = try AgentRelayAddress.make(host: host, name: "Claude", random: counting())
         let secret = secretSeventeenOn
-        XCTAssertTrue(address.secretURLString.contains(secret))
+        XCTAssertEqual(address.secretText, secret)
 
         var dumped = ""
         dump(address, to: &dumped)
@@ -196,7 +183,8 @@ final class AgentRelayAddressTests: XCTestCase {
             XCTAssertFalse(text.contains(secret), text)
             XCTAssertFalse(text.contains(secret.prefix(12)), text)
         }
-        XCTAssertEqual(address.description, "https://\(host)/a/\(idOneToSixteen).<redacted>/mcp (Claude)")
+        XCTAssertEqual(address.description, "\(host) mailbox \(idOneToSixteen) (Claude)")
+        XCTAssertFalse(address.description.contains("/"))
     }
 
     // MARK: - Read key
@@ -206,7 +194,7 @@ final class AgentRelayAddressTests: XCTestCase {
     func testTheReadKeyIsPinned() throws {
         let id = AgentRelayBase64URL.encode(Data(1...16))
         let secret = AgentRelayBase64URL.encode(Data(0x20...0x3f))
-        let address = try AgentRelayAddress.parse("https://\(host)/a/\(id).\(secret)/mcp", name: "Claude")
+        let address = try AgentRelayAddress.restore(host: host, mailboxID: id, secret: secret, name: "Claude")
         let derived = AgentRelayTestVectors.bytes(of: address.readKey())
         XCTAssertEqual(AgentRelayTestVectors.hex(derived), AgentRelayTestVectors.readDerivationHex)
         XCTAssertEqual(AgentRelayAddress.readKeyInfo, Data("avenkin agent relay read key v1".utf8))
@@ -214,10 +202,8 @@ final class AgentRelayAddressTests: XCTestCase {
 
     func testTheReadKeyDependsOnTheMailboxToo() throws {
         let secret = AgentRelayBase64URL.encode(Data(0x20...0x3f))
-        let one = try AgentRelayAddress.parse("https://\(host)/a/\(AgentRelayBase64URL.encode(Data(1...16))).\(secret)/mcp",
-                                              name: "x")
-        let two = try AgentRelayAddress.parse("https://\(host)/a/\(AgentRelayBase64URL.encode(Data(2...17))).\(secret)/mcp",
-                                              name: "x")
+        let one = try AgentRelayAddress.restore(host: host, mailboxID: AgentRelayBase64URL.encode(Data(1...16)), secret: secret, name: "x")
+        let two = try AgentRelayAddress.restore(host: host, mailboxID: AgentRelayBase64URL.encode(Data(2...17)), secret: secret, name: "x")
         XCTAssertNotEqual(AgentRelayTestVectors.bytes(of: one.readKey()), AgentRelayTestVectors.bytes(of: two.readKey()))
     }
 

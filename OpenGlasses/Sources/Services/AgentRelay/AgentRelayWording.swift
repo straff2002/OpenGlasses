@@ -4,7 +4,7 @@ import Foundation
 ///
 /// It asks whether there is a relay rather than reading `AgentRelayAvailability`'s reason, because a
 /// mode that comes first in that order would hide that there is none. In Medical Compliance the rows
-/// stay, as the gateways' do: the screen says agents can't be connected, and an address can still be
+/// stay, as the gateways' do: the screen says agents can't be connected, and an agent can still be
 /// deleted.
 struct AgentRelayPlacement: Equatable, Sendable {
     /// Connect your own agents, and with it the Experimental section it is in.
@@ -66,25 +66,56 @@ enum AgentRelayWording {
         return String(localized: "You'll be asked the first time.", comment: "Under a tool an agent may always use, until it has been used once.")
     }
 
-    // MARK: - An address
+    // MARK: - Signing in
+
+    static func signIn(_ state: AgentRelayRecord.SignInState) -> String {
+        switch state {
+        case .waiting: return String(localized: "Waiting for the agent to sign in")
+        case .codeRanOut: return String(localized: "The code ran out before the agent signed in")
+        case .connected: return String(localized: "Connected", comment: "An agent has signed in and can reach the wearer.")
+        case .signedOut: return String(localized: "The agent has to sign in again")
+        }
+    }
+
+    /// The agent's own name for itself, said as that. nil when it gave none.
+    static func claim(_ name: String?) -> String? {
+        name.map { String(localized: "Calls itself “\($0)”", comment: "The name an agent registered under. It is the agent's own claim.") }
+    }
+
+    /// "Runs out in 9:41"
+    static func timeLeft(_ seconds: TimeInterval) -> String {
+        let clock = whole(seconds).formatted(.time(pattern: .minuteSecond))
+        return String(localized: "Runs out in \(clock)", comment: "A one-time code. The value is minutes and seconds, such as 9:41.")
+    }
+
+    /// The same, for VoiceOver: "Runs out in 9 minutes, 41 seconds".
+    static func spokenTimeLeft(_ seconds: TimeInterval) -> String {
+        let words = whole(seconds).formatted(.units(allowed: [.minutes, .seconds], width: .wide))
+        return String(localized: "Runs out in \(words)", comment: "A one-time code. The value is a length of time in words.")
+    }
+
+    /// Rounded up, so a code that can still be used never says 0:00.
+    private static func whole(_ seconds: TimeInterval) -> Duration { .seconds(Int(seconds.rounded(.up))) }
+
+    // MARK: - A mailbox
 
     /// In a list row. nil while it works.
     static func standing(_ standing: AgentRelayWire.Standing) -> String? {
         switch standing {
         case .active: return nil
         case .paused: return String(localized: "Paused: your subscription has ended")
-        case .gone: return String(localized: "This address no longer works")
+        case .gone: return String(localized: "This agent can no longer reach you")
         }
     }
 
-    /// On the address's own screen. nil while it works.
+    /// On the agent's own screen. nil while it works.
     static func standingDetail(_ standing: AgentRelayWire.Standing) -> String? {
         switch standing {
         case .active: return nil
         case .paused:
-            return String(localized: "Paused because your subscription has ended. Messages already waiting can still be read. The address is deleted 30 days after the subscription ended.")
+            return String(localized: "Paused because your subscription has ended. Messages already waiting can still be read. The agent's mailbox is deleted 30 days after the subscription ended.")
         case .gone:
-            return String(localized: "The relay no longer has this address, so the agent can't reach you with it. Replace it and give the agent the new one, or delete the agent.")
+            return String(localized: "The relay no longer has this agent's mailbox, so the agent can't reach you. Delete the agent and add it again.")
         }
     }
 

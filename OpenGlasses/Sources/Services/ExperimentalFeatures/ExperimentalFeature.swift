@@ -158,7 +158,7 @@ enum ExperimentalFeature: String, CaseIterable, Identifiable, Sendable {
             let what = String(localized: "Lets you choose OpenAI's GPT-Live models for live conversations. The glasses camera is sent as video while the camera is on.")
             return [what, GPTLiveCost.priceLine, GPTLiveCost.extrasLine].joined(separator: " ")
         case .ownAgents:
-            return String(localized: "Gives each of your AI agents a private address. With it an agent can say something through your glasses, add a note or set a reminder, and you choose what each one may do. Off, nothing from them is fetched or said, and the addresses you made are kept.")
+            return String(localized: "Lets your own AI agents reach you. You sign each one in with a one-time code from this phone. An agent can then say something through your glasses, add a note or set a reminder, and you choose what each one may do. Off, nothing from them is fetched or said, and the agents you added are kept.")
         case .templeTaps, .heyMeta, .lensPageSwipes, .lensTwistZoom, .lensArmPan, .captureButtonTalk,
              .fullSizePhotos, .localNetworkScan:
             return ""

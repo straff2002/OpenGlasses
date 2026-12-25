@@ -122,6 +122,7 @@ final class SettingsHubTests: XCTestCase {
         ("MyDayDeliverySettingsView", .everyday, ["EverydaySettingsScreen"]),
         ("ScheduledTasksView", .everyday, ["EverydaySettingsScreen"]),
         ("ScheduledTasksView", .intelligence, ["AIPersonalitySettingsScreen", "AgenticFeaturesView"]),
+        ("PriceWatchesSettingsView", .everyday, ["EverydaySettingsScreen"]),
         ("YourAgentsView", .intelligence,
          ["AIPersonalitySettingsScreen", "AgenticFeaturesView", "ExperimentalSection", "ExperimentalRows", "OwnAgentsRows"]),
         ("AgentActivityView", .intelligence,

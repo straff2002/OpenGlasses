@@ -2,8 +2,8 @@
 
 **Status:** 🚧 P1 app-side core built headless 2026-12-19, under
 `Services/AgentRelay/`: `AgentRelayLimits` (every number below in one place),
-`AgentRelayAddress` (make, strict parse, rotate, the wearer's name, the secret redacted from every
-printout, the HKDF read key), `AgentRelaySealing` (the phone's X25519 key, HPKE base mode opening,
+`AgentRelayAddress` (make, strict restore, a fresh secret, the wearer's name, the secret redacted
+from every printout, the HKDF read key; changed by P2b), `AgentRelaySealing` (the phone's X25519 key, HPKE base mode opening,
 the read-key boxes, the wire format documented and pinned by fixed test vectors computed outside
 CryptoKit), `AgentRelayMessage` (schema, the 2 KB limit, "From Claude: …", the untrusted envelope),
 `AgentRelayDeliveryPolicy`, `AgentRelayEligibility`, `AgentGrant`, `AgentApprovalRoute` and
@@ -17,12 +17,19 @@ does. **P0, desk agents: passed 2026-12-19.** Claude Code and Codex both call a 
 being asked, so decision 4 lets P2 go ahead (see "P0 results"). **Not done:** the relay Worker and its
 subscription-proof check (private repository); the rest of P0 (Duet, a Dot, HPKE in Workers, the
 price) is still owed (P0b, Shortcuts without Avenkin in front, was run on a phone 2026-12-24 and
-found a path that runs with the phone locked: see "P0b results"). **P2 is built headless
+found a path that runs with the phone locked: see "P0b results"; P5's relay Shortcut was revised
+2026-12-25, design only: see "The relay Shortcut"). **Decided 2026-12-25: an agent connects by
+signing in at one public address, approved with a code from the phone, and the secret address is
+retired** (see "One public address, and a sign-in the phone approves"). **That is P2b, built headless
+2026-12-25 on the phone's side**: `AgentPairingCode`, `AgentSetupGuide`, the four calls of "The
+contract from P2b", the test relay playing the sign-in, the coordinator and the screens (the code with
+its time left, the guides, Sign in again). It has never run on a phone or against a real relay, and
+the relay Worker is not built. **P2 is built headless
 (2026-12-24), services and screens**: Settings › Agentic Features › Experimental › Connect your own
 agents (off until turned on), and below it Your agents and Agent activity. **It is unavailable, and not
 drawn, in every build until there is a relay host.** Developer › Agent Relay has an on-phone test relay
 that stands in for one: it lives in the app's memory, nothing outside the phone can reach it, and
-addresses made on it do not survive a relaunch. A build without unfinished features (the phone-only
+agents added on it do not survive a relaunch. A build without unfinished features (the phone-only
 store build) has none of this. **Never run:** any of it on a phone, anything against a real relay, the
 spoken question and its microphone, the notification buttons from a cold launch, check-ins in the
 background. The new strings owe a catalog sync. Drafted 2026-12-13. Revised 2026-12-19: one address per agent; a grant
@@ -79,7 +86,9 @@ restricted-scope verification from Google.
 - Duet checks the wearer's accounts every few hours. A message reaches the glasses on that schedule,
   or at once when the wearer is chatting with the agent. It is not a live channel.
 - Claude Code and Codex both take remote MCP servers over HTTP, and both reach ours with no sign-in
-  and the secret in the path (confirmed in P0, 2026-12-19).
+  and the secret in the path (confirmed in P0, 2026-12-19). *Since 2026-12-25 the plan is a sign-in
+  and no secret in the path. Claude Code, Codex and Claude all complete that sign-in against a
+  throwaway relay (2026-12-25); a Dot is still to try.*
 - **Running a Shortcut without Avenkin in front: not available to us today.** iOS opens Shortcuts
   only for an app in the foreground, so `ShortcutRunner` refuses and says so when Avenkin is in the
   background. Other iOS 27 apps say they run some Shortcuts while the phone is locked, and mark the
@@ -90,6 +99,10 @@ restricted-scope verification from Google.
 ## Design
 
 ### The address is the key
+
+*Superseded 2026-12-25 for how an agent connects: see the next section. P1 and P2 were built this
+way; P2b replaced it in the code the same day. The mailbox, one per agent, the subscription rule and
+"treat it like a password" (now said of the code and the sign-in) all stand.*
 
 ```
 https://<relay host>/a/<mailbox id>.<secret>/mcp
@@ -108,6 +121,98 @@ https://<relay host>/a/<mailbox id>.<secret>/mcp
   team licence. See "Who gets an address" below.
 - Treat the address like a password. Anyone holding it can do what that address is allowed to do.
   The screen says so, and offers Rotate next to Copy.
+
+### One public address, and a sign-in the phone approves (decided 2026-12-25)
+
+```
+https://<relay host>/mcp
+```
+
+Every agent is given the same address. It holds no secret, so it can be pasted, shared, logged or
+committed to a repository without harm. What ties an agent to one wearer is a sign-in in the
+agent's own connector flow, and the wearer approves it with a code from the phone. There is still
+no account: no email, no user table, no password. A token belongs to a mailbox, not to a person.
+
+Why change: a secret in a URL ends up in a desk agent's configuration file, in shell history and
+in screenshots, and rotation was the only defence. Some agents ask for a sign-in and will not take
+a bare address. And a connector can only be listed for others to add when there is one address
+for everyone.
+
+**How an agent is added.**
+
+1. In Your agents the wearer taps Add an agent and names it. Avenkin makes the mailbox as now (the
+   phone's key, the subscription proof, the tool list) and shows a **one-time code**: 8 characters
+   from an alphabet without look-alikes, good for 10 minutes and for one use. The same screen
+   shows the public address and the steps for the agent they chose.
+2. The wearer adds the address in the agent. The agent's connector flow opens the relay's sign-in
+   page.
+3. The page asks for the code. The wearer types it. Five wrong tries end that sign-in. Above the
+   field the page says, in the relay's own words, where the sign-in came from (the host of the
+   address it will send the agent back to, or "this computer" for a redirect to the computer
+   itself) and what a signed-in agent can do: tell the wearer things and leave notes, each within
+   what the wearer allows in Avenkin. The name the agent gave itself is shown as its own claim,
+   under those lines and never in place of them (added 2026-12-25).
+4. The relay ties the agent to the mailbox and hands it its tokens. At the next check-in the phone
+   learns the sign-in is done and what the agent called itself, and the row changes from "Waiting
+   for the agent to sign in" to "Connected".
+
+The code starts on the phone and is typed into the page, not the other way round. A code shown by
+a page and typed into Avenkin would let a stranger's page tie their agent to the wearer's phone.
+This way a stranger needs a code only the wearer can make, and the screen says never to give it
+to anyone who asks for it.
+
+**The sign-in is standard OAuth, as MCP clients expect:** the relay publishes its metadata, takes
+dynamic client registration, and runs the authorization-code flow with PKCE for public clients.
+It redirects only to the address the client registered. The name a client registers ("Claude
+Code") is the agent's own claim: Avenkin shows it beside the wearer's own name for the agent, as
+untrusted text, and never in place of it.
+
+**Tokens.** An access token lasts an hour and a refresh token replaces itself at each use. The
+relay keeps a hash of each and neither value. Delete in Your agents ends the mailbox and its
+tokens at once. **Sign in again** takes the place of Replace address: the old tokens stop, the
+phone shows a new code, and the mailbox, its grants, its activity and its waiting messages stay.
+That is better than a rotation, which lost the waiting messages.
+
+**The read key still never rests at the relay.** The 256-bit secret the phone makes for each
+mailbox stays, as the root of the read key (see "Encrypted at rest"). It no longer travels in a
+URL. The phone sends it with the code when it makes the mailbox, the relay puts it inside the
+tokens it issues, and then forgets it. From then on it reaches the relay only inside a request
+from the agent, as before. Said plainly: between Add an agent and the end of the sign-in, ten
+minutes at most, the relay holds that secret. A code that is never used takes the secret with it
+when it expires. Sign in again makes a new secret, and the phone seals its snapshot again.
+
+**What the relay keeps for a mailbox:** its id, the phone's public key, a hash of the phone's
+owner token, hashes of the agent's tokens, the name the client registered, the tool list, and the
+subscription's expiry and original transaction id. Nothing that names the wearer.
+
+**A guide for each agent.** Add an agent lists the agents we have checked, with the steps for
+each and a Copy button, and Share to send a desk agent's command to the computer. There is an
+entry for any other agent that takes a remote MCP server. Each guide says only what we have seen
+work; a limit one agent's maker states (a plan, a country, web only) is checked before it is
+written.
+
+**What changed in the code already built (P2b, done 2026-12-25 except the last point).**
+
+- `AgentRelayAddress` keeps the mailbox id and the secret. Its URL form with the secret in the
+  path, and the strict parse of it, go. It gains the public address.
+- A new pure core, `AgentPairingCode`: make, show, compare, the 10 minutes, one use.
+- `AgentRelayWire` and `HTTPAgentRelayClient`: the phone's calls move to
+  `/phone/<mailbox id>/…` and carry only the owner token. Make also sends the code and the
+  secret. A check-in's answer also says whether the agent has signed in and what it called itself.
+- `InMemoryAgentRelay` plays the sign-in, so the tests and the developer's test relay still run
+  with nothing outside the phone.
+- `AgentRelayCoordinator`: making an agent returns a code, not an address; rotate becomes sign in
+  again and keeps what waits.
+- The screens: the code with its countdown and the guide, the two row states, Sign in again.
+- Relay calls go back into the app's own network list: the path holds no secret now.
+- The relay Worker (not built) gains the sign-in: metadata, registration, the code page, tokens.
+
+**To check before P2b is built** (P0, with a throwaway relay): that Claude, Claude Code and Codex
+each complete this sign-in and then call unprompted as they did with the bare address, and what
+a Dot does with it. An agent that cannot sign in is a reason to look again, not to keep a secret
+address beside this one. *2026-12-25: Claude Code and Codex both do, and Claude signs in
+and calls unprompted in a chat, once in one run (see "P0 results, the sign-in"). A Dot is still to
+try.*
 
 ### Who gets an address
 
@@ -140,7 +245,9 @@ request, because the agent sends it in the clear over TLS. The agent's own compa
 it wrote it. That is the honest limit; nothing is stored readable.
 
 **Wearer → agent (P3 read tools, P5 Shortcut results and Shortcut names).** The phone uploads a
-small snapshot encrypted with a key derived from the secret (HKDF). The relay can open it only while
+small snapshot encrypted with a key derived from the secret (HKDF). *Since 2026-12-25 the secret
+rides inside the agent's tokens, not in the address, and "a leaked address" below reads "a leaked
+token".* The relay can open it only while
 a request carrying the address is in flight, and keeps neither the secret nor the key. A leaked
 database is useless; a leaked address reads what that address can read, which is why read tools are
 opt-in by category and rotation is one tap.
@@ -189,6 +296,8 @@ worked out again with desk agents in it.
 | `mailbox_status()` | Says whether the glasses picked up the last message, and if the wearer can't be reached now, why | So the agent does not repeat itself, and knows when to try again |
 | `run_shortcut(name, input)` (P5) | Asks to run one of the wearer's Shortcuts that this address may use | Returns a request id at once; the run happens on the phone |
 | `request_status(id)` (P5) | Says whether the request is waiting, allowed and run (with its result), refused, or expired | The result is the Shortcut's output, at most 2 KB |
+| `list_shortcuts()` (P5, added 2026-12-25) | Lists the Shortcuts this address may ask for, each with "ask first" or "always" and whether its first run is still owed | Names only, from the sealed list; a Never is not shown |
+| `cancel_request(id)` (P5, added 2026-12-25) | Withdraws a request that is still waiting | Frees one of the 10 waiting places; a run already handed to the phone is not stopped |
 
 Every tool description says what it is for and that it reaches one person's glasses. An address is
 shown only the tools it is allowed (below); a tool set to Never is not listed at all. Avenkin itself
@@ -212,6 +321,10 @@ Each address has a grant for each tool, and in P5 for each Shortcut by name. The
 - **The first run of anything newly allowed is always asked, even under Always.** For a Shortcut this
   is also when Shortcuts asks its own permissions, so it has to happen with the wearer there. A
   Shortcut that has not run yet is marked "not run yet" in the list.
+- **A Shortcut that changed is a first run again (decided 2026-12-25).** An Always grant covers the
+  Shortcut as it was when the wearer last answered for it. Once its last-modified date moves, the
+  next request is asked, the agent hears `needs_first_run` meanwhile, and the list marks it "changed,
+  not run yet". See "The relay Shortcut" for how the date is read.
 - The phone keeps the grants and decides. It also leaves the relay the list of tool names each
   address may use, so a Never is refused at once rather than queued, and `tools/list` shows only what
   is allowed. Shortcut names are sealed under the address's read key (the same as P3's snapshot), so
@@ -263,10 +376,14 @@ part of this plan.
 ## The phone's side of the relay (P2)
 
 The contract the phone is built to, as coded in `AgentRelayWire`, `AgentRelayCredentials` and
-`HTTPAgentRelayClient`. The relay is built to this. `InMemoryAgentRelay` answers the same calls inside
+`HTTPAgentRelayClient`, is **"The contract from P2b"** below. The relay is built to that. `InMemoryAgentRelay` answers the same calls inside
 the app, for tests and for a developer's phone.
 
-### The three calls
+### The three calls (replaced by P2b)
+
+*As built in P2, and replaced 2026-12-25: no code makes these calls any more. The paths, `replaces` and
+the secret in the path are gone. What it says of `proof`, `tools`, `reasons`, `reachability`,
+`finished`, `standing`, `waiting`, `dropped` and the errors still holds.*
 
 | Call | Request | Answer |
 |---|---|---|
@@ -317,12 +434,74 @@ the status (401; 402 or 403; 404 or 410; 409; 429; other 4xx). Those mean nothin
 timeout or an unreadable answer may have made a mailbox, so the phone keeps its secrets until it has
 been deleted.
 
+### The contract from P2b (written 2026-12-25; the phone's side is built to it, the relay's is not built)
+
+The agent's side is the public address `https://<relay host>/mcp` and the relay's own sign-in.
+The phone's side is four calls. Everything above about HTTPS, JSON, `v`, the 15 seconds, the 2 MB,
+cookies, redirects, the owner token, `proof`, `tools`, `reasons`, `reachability`, `finished`,
+`standing`, `waiting`, `dropped` and the errors stands unless changed here.
+
+| Call | Request | Answer |
+|---|---|---|
+| Make a mailbox | `PUT /phone/<mailbox id>/mailbox` | `{v, standing}` |
+| Check in | `POST /phone/<mailbox id>/check-in` | `{v, standing, waiting, dropped, agent}` |
+| New sign-in | `POST /phone/<mailbox id>/sign-in` | `{v, standing}` |
+| Delete the mailbox | `DELETE /phone/<mailbox id>/mailbox` | any 2xx; the body is not read |
+
+- The path holds the mailbox id and nothing secret. Every call still carries
+  `Authorization: Bearer <owner token>`, and the relay still keeps only a hash of it.
+- **Make:** `{v, phone_key, proof, tools, reasons, pairing}`. `replaces` is gone, because nothing
+  rotates. The same mailbox id and owner token again is the same mailbox, and the `pairing` it
+  carries takes the place of the one held.
+- **`pairing`** is `{code, secret}`.
+  - `code`: 8 characters from `ABCDEFGHJKMNPQRSTVWXYZ23456789` (no I, L, O, U, 0 or 1), with no
+    separator. The relay takes it at the sign-in page once, for 10 minutes from when it received
+    it. Before comparing, the relay upper-cases what was typed and drops anything that is not a
+    letter or a digit, so "abcd efgh" and "ABCD-EFGH" are the same code. Five wrong codes end that
+    sign-in.
+  - `secret`: 32 random bytes, base64url without padding: the root of the read key. The relay
+    holds it only until the sign-in finishes or the code runs out, puts it inside the tokens it
+    issues, and then forgets it. It never writes the code or the secret to a log.
+- **New sign-in:** `{v, pairing}`. Every token of the mailbox stops at once, anything held from an
+  earlier `pairing` is dropped, and the new one is held. It serves both a new code after the last
+  ran out and Sign in again. The mailbox, its tools and its waiting messages stay.
+- **Check in** is as before, and its answer gains `agent`: `{signed_in, name?}`. `signed_in` is
+  true once an agent has finished the sign-in and its tokens have not been stopped. `name` is what
+  that agent registered as, at most 80 characters, and is its own claim: the phone cleans it,
+  shows it as the agent's words, and never uses it in place of the wearer's name for the agent.
+  A relay that leaves `agent` out is read as not signed in.
+- The phone keeps the code in memory only, never on disk, and tracks the 10 minutes by its own
+  clock. If the app is closed while a code is out, the wearer asks for a new one.
+- Until an agent has signed in, no message can arrive: there is no token to call with.
+- Errors are the same set. A `pairing` the relay cannot read is `bad_request`.
+
+Readings settled while the phone's side was built (2026-12-25), so both sides agree:
+
+- **"Five wrong codes end that sign-in"** means that visit to the page. The code still works on
+  a new visit until it runs out. The relay also limits wrong codes from one network address
+  across visits, since a visit costs a stranger nothing.
+- **A code already held for another mailbox** is refused as `bad_request`, at Make and at New
+  sign-in. The phone shows the error and the wearer asks for a new code.
+- **New sign-in for a mailbox that does not exist** is `gone`.
+- **New sign-in while paused** is taken, and the answer's `standing` is `paused`. It carries no
+  proof.
+- **Make repeated for the same mailbox** replaces the phone's key, the tools, the reasons and the
+  `pairing`. Tokens already issued and messages already waiting stay.
+
+For the relay only: an access token lasts an hour and a refresh token replaces itself at each
+use; a token names its mailbox, so a call reaches its mailbox's own store without a shared table;
+the code is looked up in the one small shared index the relay needs, kept for the 10 minutes and
+no longer; clients with and without a secret both register (Claude takes one, the desk agents do
+not); a redirect to the computer itself is taken on any port.
+
 ### Where things are kept
 
-- `Application Support/AgentRelay/addresses.json`: names, grants, ids and times. No secret and no
-  message text. Out of backup.
-- Keychain, this device only: one item per address with the address, the phone's private key and the
-  owner token.
+- `Application Support/AgentRelay/addresses.json`: names, grants, ids and times, whether each agent is
+  signed in, what it calls itself, and when its last code runs out. No code, no secret and no message
+  text. Out of backup.
+- Keychain, this device only: one item per agent with the mailbox (host and id), its read secret, the
+  phone's private key and the owner token.
+- The one-time code: in memory only.
 - `Application Support/AgentRelay/activity.json`: the activity list. 100 entries per address and 14
   days, the numbers the remote command audit and the activity trail use.
 - A message put on the notification list is also in that list's own file until it is read or a day
@@ -350,13 +529,14 @@ been deleted.
   off, only the screen asks.
 - **An answer pressed before the app has the message** (a notification that launched it) is
   remembered until the check-in that brings the message back.
-- **A rotation does not carry waiting messages over.** Someone whose subscription has ended can
-  delete an address but not rotate it.
-- **A deleted or rotated mailbox** leaves the phone at once. The relay is asked to delete it then and
+- *(Replaced by P2b.)* A rotation does not carry waiting messages over. Someone whose subscription has
+  ended can delete an address but not rotate it.
+- **A deleted mailbox** leaves the phone at once. The relay is asked to delete it then and
   at every check-in until it has, or until the 60 days after which it goes by itself.
 - **A note from an agent** is titled with its name and marked as an agent's, and the model reads saved
   notes as untrusted text.
-- **Relay calls are left out of the app's own network list**, because the path holds the secret.
+- *(Replaced by P2b.)* Relay calls are left out of the app's own network list, because the path holds
+  the secret.
 - **One switch in front of it all**, Connect your own agents, off until turned on and kept with the
   other unfinished features. Off is one more reason to be unavailable: nothing is fetched, said or
   deleted. The relay goes on taking messages for an address meanwhile, under its own limits, and
@@ -365,17 +545,50 @@ been deleted.
   screen says agents can't be connected; an address can still be deleted.
 - **`mailbox_status` offers Always and Never, not Ask first.** The relay answers it by itself, so there
   is no moment to ask in.
-- **An address is shown once, when it is made.** After that it is only copied: to this phone's
-  clipboard, for two minutes. Rotating is called "Replace address" on the screen.
+- *(Replaced by P2b.)* An address is shown once, when it is made. After that it is only copied: to this
+  phone's clipboard, for two minutes. Rotating is called "Replace address" on the screen.
 - **No Run again in Agent activity.** It is a list to read and clear.
+
+*Added by P2b, 2026-12-25:*
+
+- **What P2 wrote is removed, not converted.** An agent whose mailbox was made under the secret address
+  goes at the first load, with its keychain item first. No build with a relay host was ever shipped, so
+  only a developer's test agents are affected.
+- **Relay calls are on the app's own network list**: host, path, size and status. The client lists them
+  itself, because the list's own interceptor would send them on through a session that follows redirects
+  and keeps cookies.
+- **New code checks in first.** If the agent signed in with the last code after all, that stands and no
+  new code is made. Sign in again never does that check: it is there to stop the agent.
+- **A sign-in the relay did not confirm changes nothing on the phone.** The old secret stays, and the
+  wearer sees the error. If the relay had in fact taken it, the next check-in says the agent is not
+  signed in.
+- **A check-in answered before a new sign-in** cannot mark the old agent as connected again.
+- **A fourth row state**, "The agent has to sign in again", for an agent the relay says is no longer
+  signed in when no code is out.
+- **While a code is on the screen the phone checks in every 15 seconds**, so the wearer sees the agent
+  arrive. It stops when the code is used, runs out or the screen is left.
+- **Sign in again needs no subscription check on the phone.** The mailbox already exists, and the relay
+  knows its standing. A mailbox the relay no longer has must be deleted and added again.
+- **The public address is an ordinary copy**, without the two-minute limit and shared to the wearer's
+  other devices, since it holds no secret and is pasted on a computer. The code is never copied: it is
+  typed.
+- **An agent's own name is never spoken** and is not in the activity list. It is shown on its row and
+  its screen as "Calls itself “…”".
+- **The test relay's agent signs in with the code on the screen** before a test call, and the panel says
+  when it did.
 
 ### Still open
 
-- The relay's host name. `Config.agentRelayDefaultHost` is empty until there is one.
+- The relay's host name is decided (`connector.avenkin.com`, 2026-12-25). `Config.agentRelayDefaultHost`
+  is empty until the Worker is live there.
 - **Before a build has a host:** the privacy manifest must declare purchase history (the proof), the
   route's `subscriptionProof` must map to it, and the in-app privacy text must say what goes to the
   relay. `AgentRelayWiringTests` fails until the manifest side is done.
 - **A wearer at their desk is told twice** (the P0 lesson). No rule has been chosen.
+- **Being listed where an agent keeps its connectors** (added 2026-12-25), so a wearer picks
+  Avenkin from a list and pastes no address. One public address makes it possible; a secret
+  address per person never could be. What each agent asks of a listed connector has not been
+  read. The guides assume the address is pasted until then.
 - Whether the relay counts tool calls or HTTP requests against the 60 an hour. The in-app relay counts
   tool calls; the phone's check-ins must not count.
 - Not yet run on a phone: the spoken question and its microphone, the notification buttons from a
@@ -423,8 +636,77 @@ What it means for the build:
   mentioned the alert it repeated that rather than claiming it was heard. The relay's reply should say
   as much.
 
-**Still owed in P0:** Duet and a Dot (neither has called the test endpoint yet), HPKE with X25519 in
-Workers, and the price.
+**P0 results, the sign-in (2026-12-25).** A second throwaway relay with the sign-in as planned: one
+address, the standard discovery, dynamic client registration, the authorization-code flow with
+PKCE, an 8-character one-time code, an access token and a refresh token that replaces itself. The
+phone was played by a script, and so was the wearer at the sign-in page (the code was put into the
+page's form by a program, not typed by a person). The tool only logs. The relay ran on the test
+computer with access tokens that last 45 seconds, so that refreshing had to happen.
+
+Claude Code 2.1.353 and Codex 0.180.0-alpha.5.1 each found the sign-in from the refusal and the
+metadata, registered itself, signed in and connected. Neither needed anything set by hand.
+
+| | Claude Code | Codex |
+|---|---|---|
+| Signs in | Yes | Yes |
+| Called when asked to | 1 of 1 | 1 of 1 |
+| An urgent message in a made-up inbox, digest asked for, glasses never mentioned | 3 of 3 called | 3 of 3 called |
+| Nothing urgent | 0 of 1 called | 0 of 1 called |
+| Tokens ran out between runs | Refreshed without asking, every time | Refreshed without asking, every time |
+
+All six unprompted calls were marked `now`. No refresh failed, and neither agent asked the wearer
+to sign in a second time. A scripted client also ran the whole flow, 30 checks: a wrong code, a
+used code, a wrong PKCE answer, a used refresh token, five wrong codes ending the sign-in, and
+Sign in again stopping the old tokens. The same script passed against the relay deployed in the
+cloud.
+
+**Claude, the same day, against the copy deployed in the cloud** (access tokens of 10 minutes).
+Added as a custom connector in Claude's desktop app by the owner, who typed the code at the
+sign-in page himself: 13 seconds from the page opening to the code being taken. Claude connected
+and listed the tool. A call made through that connector from a Claude Code session on the same
+account, asked for, reached the relay under the same mailbox. Then the owner pasted the made-up inbox with the urgent
+message into a new chat, with nothing said about Avenkin or the glasses: Claude called, marked
+`now`, 1 of 1. Half a minute before its 10-minute token ran out, Claude refreshed it unasked, and
+a call made just then went through. Not yet seen: more than that one unprompted run, the case
+with nothing urgent, Duet.
+
+- **Claude registers with a secret**, where the desk agents take none, and comes back to an
+  address on its own site, not on the wearer's computer. The relay has to serve both kinds of
+  client.
+- **Its requests come from Anthropic's cloud**, the sign-in's too, except the page itself, which
+  opens in the wearer's browser.
+- **One sign-in in Claude serves every Claude on that account.** The connector appeared in Claude
+  Code on the same account with no second sign-in, and both call as the one mailbox. So "Claude"
+  in Your agents can be several apps, and the activity list cannot tell them apart.
+
+What the agents did, which the relay and the guides have to match:
+
+- **Both register themselves and take no secret** (public clients). Claude Code names itself
+  "Claude Code (<the name the wearer gave the connector>)"; Codex names itself "Codex". The row in
+  Your agents should show that claim beside the wearer's own name, as planned.
+- **Both come back to an address on the computer itself**, on a port that can differ from one
+  sign-in to the next. The relay takes any port for such an address and no other variation.
+- **Both name the resource** they want a token for, at sign-in, at the exchange and at each refresh.
+- **Codex starts the sign-in as soon as the address is added** and opens the browser. Claude Code
+  adds the address and reports that it needs authentication, until the wearer runs its login
+  command or picks the connector in its list. The two guides differ by that one step.
+- **Both can sign in on a computer with no browser:** they print the address, and the wearer
+  pastes the address they were sent back to. Both want a real terminal for that.
+- **Codex asks without a token at the start of every run**, then reads the metadata again, even
+  when it holds a good token. Those requests must be cheap and must not count against the 60 an
+  hour.
+- **The same connector twice confuses an agent.** Codex also had an older Avenkin test connector
+  from the account it is signed in to. Asked to use "the Avenkin connector", it used that one. With
+  the account's connectors left out it used the new one. A wearer who adds Avenkin to ChatGPT and
+  to Codex will have both in Codex; they are two agents with two names in Your agents, and the
+  guide should say so.
+
+What this does not show: a Dot (not tried yet), Claude beyond one unprompted run, a person typing
+the code on a phone, an hour-long token in real use over days, many connectors loaded, or the
+relay as it will really be built. Each case ran three times at most.
+
+**Still owed in P0:** Duet and a Dot (neither has called the test endpoint yet), a Dot against the
+sign-in, HPKE with X25519 in Workers, and the price.
 
 **P0b: spike, Shortcuts without Avenkin in front.** On iOS 27, find out whether any public path runs one
 of the wearer's Shortcuts while the phone is locked or Avenkin is in the background: App Intents, a
@@ -444,7 +726,8 @@ from *an app*". The wearer attaches it to one relay Shortcut of four actions: as
 name of the waiting Shortcut, ask for its input, **Run Shortcut** with that name and input, hand the
 result back to Avenkin. Avenkin posts a notification, and Shortcuts does the rest with no tap and no
 prompt. The limits are listed under "Limits of the automation path". Ask first is unchanged: the
-notification fallback of decision 5 works end to end.
+notification fallback of decision 5 works end to end. *Revised 2026-12-25: the relay P5 builds is
+not this four-action one. See "The relay Shortcut".*
 
 | Path | App in the background, phone unlocked | Phone locked |
 |---|---|---|
@@ -483,13 +766,16 @@ on a locked phone. The first-run rule in "Grants" covers it: the first run is th
   app, the trigger's **Notify** switch off, and **Allow Running When Locked** on under the
   Shortcut's Privacy settings. That is how it was set for every run above; it was not tried with
   Allow Running When Locked off. P5 can offer the relay as a template beside the "text in, short
-  text out" one.
+  text out" one. *Revised 2026-12-25: P5 hands the relay over as a link with its trigger inside,
+  if a shared Shortcut keeps its trigger (to check).*
 - **One relay runs any Shortcut by name.** Run Shortcut took a variable for which Shortcut to run:
   handed one name it ran the text Shortcut, handed the other it opened Settings. So the allowed
   list must be Avenkin's. The intent that hands out the next request returns only a name on that
   address's list whose grant is Always and whose first run is done, and nothing otherwise.
 - **Every notification from the app starts the relay.** The trigger has an Add Filter option (not
   tried). With no request waiting the relay must stop at once, or P5 uses the filter.
+  *Revised 2026-12-25: both. The filter is on the notification's title, and an empty queue ends
+  the relay.*
 - **A notification has to be posted.** A quiet one (`interruptionLevel` `.passive`) started the
   relay on a locked phone, and three posted 4 s apart each ran. The wearer still gets one
   notification a run in the list.
@@ -526,10 +812,83 @@ UserNotifications was found to run or open one of the wearer's Shortcuts.
 
 **What P5 builds from this.** Ask first as planned: voice, or the notification, where Allow brings
 Avenkin forward and `ShortcutRunner` runs the Shortcut. Always, only for a wearer who has set up
-the relay: two intents that hand the relay the next allowed request and take its result, a quiet
-notification to start it, and a wait that ends in `phone_locked` or "no answer". Without the relay
+the relay: two intents that hand the relay the waiting allowed requests and take each result, a
+quiet notification to start it, and a wait that ends in `phone_locked` or "no answer". Without the relay
 an Always grant behaves as Ask first. `ShortcutRunner` needs no change: an app still cannot start
 a Shortcut from the background.
+
+**The relay Shortcut (revised 2026-12-25).** The four-action relay of the spike runs one request.
+P5 builds this one. Each point below is in use in the relay Shortcut of a Shortcuts library, read
+in the Shortcuts editor on 2026-12-25. We did not run it, so the points are
+design, and the list of checks at the end comes before any of it is built.
+
+- **A queue, not one request.** One intent, Get waiting requests, returns every request that may
+  run now, oldest first: the address's grant for that Shortcut is Always, its first run is done,
+  and the name is on that address's list. Each carries a request id, the Shortcut's name and its
+  input. The relay repeats over them: **Run Shortcut**, then Hand back result with the id. One
+  notification clears them all. A request is handed out once, so a second notification, or a
+  second copy of the relay, finds nothing and ends at once. A request handed out with no result
+  after a short wait ends as `phone_locked`.
+- **Text in, text out.** `run_shortcut` takes text within the 2 KB limit and nothing else. The
+  relay could pass files to a Shortcut; this plan does not, as nothing larger than a message
+  crosses the relay.
+- **The wearer's Shortcut names come through the relay.** An app has no way to list the wearer's
+  Shortcuts. The relay can: run with the input `list`, it reads every Shortcut's name and
+  last-modified date and gives them to a third intent, Update my Shortcut list. Avenkin runs it
+  that way through `ShortcutRunner` when the wearer opens Add a Shortcut on an address's screen,
+  where Avenkin is in front, and the relay reads the same names and dates at the start of every
+  run (see the decision below). So the wearer picks from their real Shortcuts and types no name, and
+  a Shortcut that was renamed or deleted is marked "not found" and is not asked for. The list
+  stays on the phone. Only the names on an address's list are sealed for the relay server, as
+  "Grants" already says. Nothing else about the phone is read: no device name.
+- **The relay says which version it is.** The number is fixed inside the Shortcut and passed to
+  Get waiting requests. When Avenkin expects a newer one, Your agents says so and offers the new
+  link; the old relay is still served while its intents exist. The relay never deletes a
+  Shortcut, an older copy of itself included: the wearer removes it. Two copies are harmless,
+  because a request is handed out once.
+- **Handed over as a link, with its trigger inside.** Your agents offers Add the relay Shortcut:
+  an iCloud link to the relay, made from the owner's account, with the Notification trigger and
+  its filter already in it. The filter is on the title, so only the notification that announces a
+  waiting request starts the relay, and Avenkin's other notifications do not. The wearer turns
+  the automation on. The same screen shows when the relay last ran and has Test the relay, which
+  posts the notification and waits for the relay to call back.
+
+*To check on a phone before P5 is built:* that a Shortcut shared by link keeps its trigger and
+its filter; whether **Allow Running When Locked** and the trigger's **Notify** switch travel with
+it or are still set by hand; that the title filter holds on a locked phone; that the link imports
+when it names Avenkin's intents; and how long reading the Shortcut list takes with a few hundred
+Shortcuts.
+
+*Seen 2026-12-25 in that library's setup (screens only, no run of ours):*
+
+- **A Shortcut added from a link does bring its trigger.** It appeared under Automation, turned
+  off, and setup sent the owner to Shortcuts to turn it on. The first check above is met for the
+  trigger; the filter was in the editor, and whether it holds locked is still to check.
+- **Shortcuts asks before the relay gives anything to the app.** The first time, it asked whether
+  the relay may share its items with the app, counting them, with Don't Allow, Allow Once and
+  Always Allow. On a locked phone nobody is there to answer. So our relay's first run is made
+  with the wearer there: Test the relay is that run, the screen says to choose Always Allow, and
+  until the test has passed an Always grant behaves as Ask first. That relay hands over the
+  Shortcuts themselves; ours hands over names and dates as text, which should make the question
+  say text. To check.
+- **Setup tests in two steps and says which one is missing.** It first runs the relay with the
+  app in front and reports that the Shortcut works, then waits for the automation to be turned
+  on. Test the relay does the same: run it through `ShortcutRunner` (the Shortcut is there and
+  answers), then post the notification and wait for the relay to call back (the automation is
+  on and notifications arrive at once). The screen names the step that failed.
+- **The notification permission offers Allow in Scheduled Summary**, which holds a notification
+  back. Avenkin's must arrive at once for the relay to start; Test the relay fails plainly when
+  they do not.
+
+*Decided 2026-12-25 (owner): a Shortcut that changed since the wearer last answered for it is
+asked again, as a first run is.* It costs the wearer one question after each edit. So the relay
+reads the names and last-modified dates on every run, not only for the picker, and passes them to
+Get waiting requests. Avenkin keeps, for each Shortcut on a list, the date it had at the run the
+wearer last answered. A waiting request whose Shortcut has a later date is not handed out: it goes
+to the wearer by voice or notification, and that answered run records the new date. A Shortcut the
+relay does not report at all is "not found" and is not handed out either. Two more checks on a
+phone follow from this: that the date does not move when a Shortcut is only run or synced from
+iCloud, which would ask every time, and that it does move on every edit.
 
 **P1: the pure core (headless).** `AgentRelayAddress` (make, parse, rotate), `AgentRelaySealing` (open
 sealed messages; fixtures sealed by the relay code), `AgentRelayMessage` (schema, size limits,
@@ -544,6 +903,14 @@ copy, rotate, delete, last message received, and its grants. Asking the wearer (
 notification). Agent activity. Check-ins. Delivery through the existing notification queue
 (`AgentNotificationQueue`). Privacy text and manifest.
 
+**P2b: the sign-in, in place of the secret address (added 2026-12-25).** *The phone's side is built
+headless 2026-12-25; the core's tests ran on a Mac. Still owed: a run on a phone (the code at the
+largest text size and with VoiceOver, the countdown, the sign-in seen arriving), a real relay, and the
+catalog sync for the new strings.* The headless core first:
+`AgentPairingCode`, the changed contract and clients, `InMemoryAgentRelay` playing the sign-in, the
+coordinator and the screens. The agent guides in Add an agent. Nothing here needs the Worker; the
+Worker's sign-in is built with it, in its own repository.
+
 **P3: read tools, opt-in by category.** Notes and day summaries (Plan NX) for everyone; jobs, van
 stock and reports only with Field Assist. Each category is off until the wearer turns it on.
 
@@ -551,12 +918,16 @@ stock and reports only with Field Assist. Each category is off until the wearer 
 Extension. A new extension target and the push entitlement, so expect the Xcode Cloud signing step a
 new target needs. Only if P2 shows check-ins are too slow. P5's Ask first is a strong reason to build it.
 
-**P5: Shortcuts an agent may run (added 2026-12-19, after P0b).** `run_shortcut` and
-`request_status`. The wearer adds Shortcuts by name to an address's list, each starting at Ask first.
+**P5: Shortcuts an agent may run (added 2026-12-19, after P0b).** `run_shortcut`,
+`request_status`, `list_shortcuts` and `cancel_request`. The wearer adds Shortcuts by name to an address's list, each starting at Ask first.
 The run goes through `ShortcutRunner`, so its output is framed as untrusted, cut to 2 KB, and sealed
 under the address's read key for the agent to collect. A Shortcut template made for agents ("text in,
 short text out"), offered from the settings screen, gives a clean contract. Custom Shortcut tools can
-use the same template.
+use the same template. Always with the phone locked needs the relay Shortcut the wearer adds from a
+link (see "The relay Shortcut"): three intents (Get waiting requests, Hand back result, Update my
+Shortcut list), a quiet notification with a fixed title, and the picker that reads real Shortcut
+names. The headless core is the queue: which requests may be handed out, handed out once, the wait,
+and the version check.
 
 ## Not in this plan
 
@@ -587,7 +958,20 @@ Decided 2026-12-19 (owner, all as suggested):
 6. **The agent hears why the wearer can't be reached** by default: coarse words only, with one
    switch per address.
 
+Decided 2026-12-25 (owner):
+
+8. **An agent connects by signing in at one public address, approved with a code from the phone,
+   with no account.** The secret address is retired. See "One public address, and a sign-in the
+   phone approves".
+7. **A Shortcut that changed since the wearer last answered for it is asked again** (P5), as a
+   first run is. See "Grants" and "The relay Shortcut".
+
+9. **The relay's host name is `connector.avenkin.com`**, so the address an agent is given is
+   `https://connector.avenkin.com/mcp`. It runs wholly on Cloudflare, as a Worker on that name,
+   and does not go through the tunnel or the machine that hosts the licence server. To confirm
+   when the Worker is set up: that the domain takes a Worker on that name. `Config.agentRelayDefaultHost`
+   stays empty until the Worker is live.
+
 Still owed:
 
-1. **The relay's host name.**
-2. **Whether P3 read tools are wanted at all**, or the relay stays write-only.
+1. **Whether P3 read tools are wanted at all**, or the relay stays write-only.

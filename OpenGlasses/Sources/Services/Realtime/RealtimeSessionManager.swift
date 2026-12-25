@@ -138,6 +138,12 @@ class RealtimeSessionManager: ObservableObject {
     /// Plan NA: says the check's correction in the app's own voice (AppState: the speech service,
     /// `SpeechSource.replyCheck`). Nil falls back to the local cue voice.
     var onReplyCheckLine: ((String) -> Void)?
+
+    /// The watch mode this session runs, when its live mode is one (Plan OR). It decides; the
+    /// extension at the foot of this file acts.
+    private var watch: WatchSessionDriver?
+    /// The short sound that says a watch command was heard. Unset, a command makes no sound.
+    var onWatchConfirm: (() -> Void)?
     /// A streaming provider (Gemini Live) can send the last of the wearer's words after it has
     /// said the turn is complete. The finished turn is held for a short grace so those words are
     /// filed with it, then finalised (``LateInputAttribution``). Never for the interpreter.
@@ -361,6 +367,7 @@ class RealtimeSessionManager: ObservableObject {
         // hangs (a cue that never finishes, a connect that never answers) is still bounded.
         endReason = nil
         startIdleClock(identity: identity)
+        startWatch(model: model)
 
         await onWillConnect?()
         // Stopped while the cue played.
@@ -455,6 +462,7 @@ class RealtimeSessionManager: ObservableObject {
         providerSession.onUserSpeechStarted = { [weak self] in
             guard let self, self.isActive, self.sessionIdentity == identity else { return }
             self.idleClock.noteSpeechHeard()
+            self.applyWatch(self.watch?.wearerBeganSpeaking(at: self.watchNow))
             // Plan LC §5: through the main actor's queue, behind the transcript already on it.
             if self.interpreterRouter == nil { self.sendAnswerEvent(.wearerSpeechStarted, identity: identity) }
             // Plan NA: a new request; the last one's reading evidence is not its.
@@ -481,6 +489,7 @@ class RealtimeSessionManager: ObservableObject {
         providerSession.onAudioReceived = { [weak self] data in
             guard let self, self.isActive, self.sessionIdentity == identity else { return }
             self.noteModelReply()
+            self.watch?.assistantSpoke(at: self.watchNow)
             // Model audio after a turn boundary is a new response, so a held turn is final.
             if self.lateInput.isHolding { self.queueNewTurnBegan(identity: identity) }
             if self.interpreterRouter != nil {
@@ -516,6 +525,7 @@ class RealtimeSessionManager: ObservableObject {
                 // before this one touches the record or the goodbye check.
                 self.noteNewTurnBegan(identity: identity)
                 self.audioManager.resetPlaybackProgress()
+                self.watch?.assistantFinished()
                 let interpreting = self.interpreterRouter != nil
                 // Plan NA: the answer's last sentence is checked, then the turn's owed line and note.
                 self.applyReplyWatch(self.replyWatch?.turnComplete(
@@ -590,6 +600,7 @@ class RealtimeSessionManager: ObservableObject {
                 ReadingEvidenceBoard.shared.clear()
                 self.userTranscript = isDelta ? ScriptAwareJoiner.join(self.userTranscript, text) : text
                 if !interpreting, !isDelta {
+                    self.watchHeard(text)
                     let generation = self.turnResetGeneration ?? self.resetGeneration?()
                     self.turnResetGeneration = nil
                     let consumed = await self.jobBridge.handleTranscript(text, sourceID: "realtime-\(identity)-\(UUID().uuidString)")
@@ -710,6 +721,10 @@ class RealtimeSessionManager: ObservableObject {
                 guard let self, self.isActive, self.sessionIdentity == identity else { return }
                 self.voiceEnd.request(now: Date())
             }
+            toolCallRouter?.onSessionTool = { [weak self] name, args in
+                guard let self, self.isActive, self.sessionIdentity == identity else { return nil }
+                return self.runWatchTool(name: name, args: args)
+            }
 
             // Pause/resume camera streaming during tool execution to prevent instability
             // (VisionClaw issue #11: tool-call stability during Gemini Live)
@@ -769,6 +784,7 @@ class RealtimeSessionManager: ObservableObject {
                 try? await Task.sleep(nanoseconds: 100_000_000)
                 guard !Task.isCancelled, self.isActive, self.sessionIdentity == identity else { break }
                 self.advanceInterpreter()
+                self.tickWatch()
                 if self.voiceEnd.isPending,
                    self.voiceEnd.shouldStop(
                     now: Date(), toolRunning: self.toolCallRouter?.hasInFlightCalls ?? false,
@@ -1248,6 +1264,7 @@ class RealtimeSessionManager: ObservableObject {
             conversationRecorder.reviseCompletedWearerTurn(turn.wearer)
         }
         applyVoiceEndBackstop(wearer: turn.wearer, modelReplied: turn.modelReplied)
+        if !sessionEnding { watchHeard(turn.wearer) }
         let bridge = jobBridge
         let sourceID = "realtime-\(identity)-\(UUID().uuidString)"
         Task { @MainActor [weak self] in
@@ -1369,6 +1386,7 @@ class RealtimeSessionManager: ObservableObject {
             declarations = ToolDeclarations.allDeclarations(registry: nativeToolRouter?.registry, includeOpenClaw: includeOpenClaw)
         }
         if canHandleToolCalls { declarations.append(LiveVoiceEndPolicy.declaration) }
+        declarations += watchToolDeclarations
         return declarations
     }
 
@@ -1579,6 +1597,12 @@ class RealtimeSessionManager: ObservableObject {
             prompt += "\n\n\(readingContext)"
         }
 
+        // Plan OR: what a watch mode adds where the phone asks its questions or takes its tools.
+        if let watch, let watchBlock = WatchModeInstructions.sessionBlock(
+            for: watch.mode, drive: watch.drive, takesTools: canHandleToolCalls) {
+            prompt += "\n\n\(watchBlock)"
+        }
+
         // Plan FF P1/PR5: the bounded handover that stands in for a conversation the server would
         // not resume. Last of the contexts, nearest the turn it is about.
         if let recoveredContext, !recoveredContext.isEmpty {
@@ -1739,4 +1763,93 @@ extension RealtimeSessionManager: RealtimeSessionResetting {
     var holdsResumableContext: Bool { providerSession?.hasResumptionHandle ?? false }
     func stopLiveSession() { stopSession() }
     func startLiveSession() async { await startSession() }
+}
+
+// MARK: - Watch modes (Plan OR P1)
+
+extension RealtimeSessionManager {
+    /// Whether this session can put a question to the model without the wearer hearing the answer
+    /// `NOTHING`. No engine can yet: each gains it with its own check against the live service.
+    private var canAskSilently: Bool { false }
+
+    private var watchNow: TimeInterval { Date().timeIntervalSinceReferenceDate }
+
+    /// A watch mode's driver for this session, when the live mode is one and the session can keep
+    /// its promise. Otherwise the mode's prefix stands by itself, which promises nothing unasked.
+    private func startWatch(model: RealtimeModelConfig) {
+        watch = nil
+        frameThrottler.onFrameHash = nil
+        guard interpreterPair == nil, let capabilities = model.capabilities,
+              let mode = WatchMode(liveModeID: Config.activeLiveAIMode.id) else { return }
+        let drive = WatchDrive.session(capabilities: capabilities, canAskSilently: canAskSilently)
+        guard WatchDrive.offered(mode, drive: drive, seesFrames: startsCamera) else { return }
+        watch = WatchSessionDriver(mode: mode, drive: drive,
+                                   powerMultiplier: PowerPolicyService.shared.posture.frameIntervalMultiplier)
+        // A hash of the frame the filter already passed. No image leaves the throttler for this.
+        frameThrottler.onFrameHash = { [weak self] hash in
+            guard let self else { return }
+            self.watch?.frame(hash: hash, at: self.watchNow)
+        }
+        // A watch session is quiet by design, so it is not ended for being quiet. The clock already
+        // runs: this only lengthens its limit, and keeps the warning time it was started with.
+        idleClock.start(policy: WatchIdleRule.policy(running: idleClock.policy))
+    }
+
+    private var watchToolDeclarations: [[String: Any]] {
+        guard canHandleToolCalls, let watch else { return [] }
+        return WatchSessionTool.declarations(for: watch.mode)
+    }
+
+    /// The result of one of the watch mode's own tools, or nil when the name is not one of them.
+    private func runWatchTool(name: String, args: [String: Any]) -> String? {
+        guard let mode = watch?.mode,
+              let call = WatchSessionTool.call(name: name, args: args, mode: mode),
+              let outcome = watch?.tool(call, at: watchNow) else { return nil }
+        applyWatch(outcome.effects)
+        return outcome.result
+    }
+
+    /// A finished line of the wearer's.
+    private func watchHeard(_ text: String) {
+        guard watch != nil, !text.isEmpty else { return }
+        applyWatch(watch?.wearerSaid(text, names: [Config.assistantName],
+                                     assistantSpeaking: providerSession?.isModelSpeaking ?? false,
+                                     at: watchNow))
+    }
+
+    private func tickWatch() {
+        guard watch != nil else { return }
+        watch?.setPowerMultiplier(PowerPolicyService.shared.posture.frameIntervalMultiplier)
+        let session = UnaskedSpeechGate.Session(
+            cameraOn: isCameraStreaming,
+            wearerSpeaking: providerSession?.isUserSpeaking ?? false,
+            assistantSpeaking: providerSession?.isModelSpeaking ?? false,
+            toolRunning: toolCallRouter?.hasInFlightCalls ?? false)
+        applyWatch(watch?.tick(at: watchNow, session: session))
+    }
+
+    /// Carry out what the driver decided. Every decision is the driver's; this only acts on them.
+    private func applyWatch(_ effects: [WatchSessionDriver.Effect]?) {
+        guard let effects, !effects.isEmpty else { return }
+        for effect in effects {
+            switch effect {
+            case .ask, .speakLine:
+                // Reached only on a drive that asks, and no session has one yet (`canAskSilently`).
+                break
+            case .say(let line):
+                if canInject, supportsSuppliedSpeech {
+                    providerSession.speakText(line)
+                } else {
+                    speakLocalCue(line)
+                }
+            case .cutSpeech:
+                audioManager.stopPlayback()
+                providerSession.cancelResponse()
+            case .confirmSound:
+                onWatchConfirm?()
+            case .noteForModel(let note):
+                updateAppContext(note, key: "watch")
+            }
+        }
+    }
 }

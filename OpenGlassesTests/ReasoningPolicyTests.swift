@@ -640,6 +640,73 @@ final class ReasoningPolicyTests: XCTestCase {
         }
     }
 
+    /// Support report, build 858: `gpt-6.3-astra` was read as an unknown 6.x, sent `none` on
+    /// Responses and again on Chat Completions, and refused both times.
+    func testALaterAstraIsReadAsAstra() throws {
+        let astra = try XCTUnwrap(ReasoningPolicy.openAIFamily(model: "gpt-6-astra"))
+        for model in ["gpt-6.3-astra", "gpt-6.3-astra-2026-12-01", " GPT-6.3-Astra "] {
+            XCTAssertEqual(ReasoningPolicy.openAIFamily(model: model), astra, model)
+        }
+        let turn = ReasoningPolicy.resolve(provider: .openai, model: "gpt-6.3-astra", route: .responses,
+                                           toolsAttached: true, requested: nil)
+        XCTAssertEqual(turn.wire, .responsesEffort(.low))
+        XCTAssertEqual(turn.sentEffort, .low)
+        // The other 6.x models keep what they had.
+        XCTAssertEqual(ReasoningPolicy.openAIFamily(model: "gpt-6.3-sol"),
+                       ReasoningPolicy.openAIFamily(model: "gpt-6-sol"))
+    }
+
+    func testAModelThatRefusedNoneIsNeverSentItAgain() throws {
+        // An unknown 6.x is read as sol: `none` with tools.
+        let before = ReasoningPolicy.resolve(provider: .openai, model: "gpt-6.7-nova", route: .responses,
+                                             toolsAttached: true, requested: nil)
+        XCTAssertEqual(before.sentEffort, ReasoningEffort.none)
+
+        let family = try XCTUnwrap(ReasoningPolicy.openAIFamily(model: "gpt-6.7-nova", refusesNone: true))
+        XCTAssertEqual(family.accepted, [.low, .medium, .high, .xhigh])
+        XCTAssertTrue(family.chatToolsUnavailable, "tools on Chat Completions needed `none`")
+        XCTAssertEqual(family.providerDefault, .medium)
+
+        for requested: String? in [nil, "none"] {
+            let after = ReasoningPolicy.resolve(provider: .openai, model: "gpt-6.7-nova", route: .responses,
+                                                toolsAttached: true, requested: requested,
+                                                learnedNoneRefusal: true)
+            XCTAssertEqual(after.wire, .responsesEffort(.low), String(describing: requested))
+        }
+        // A default of `none` cannot stand: the lowest level is named, not left to the provider.
+        let five4 = ReasoningPolicy.resolve(provider: .openai, model: "gpt-5.4", route: .responses,
+                                            toolsAttached: true, requested: nil, learnedNoneRefusal: true)
+        XCTAssertEqual(five4.wire, .responsesEffort(.low))
+        // A family that never took `none` is unchanged, and so is a model that was not refused.
+        XCTAssertEqual(ReasoningPolicy.openAIFamily(model: "gpt-6-astra", refusesNone: true),
+                       ReasoningPolicy.openAIFamily(model: "gpt-6-astra"))
+        XCTAssertEqual(ReasoningPolicy.openAIFamily(model: "o3", refusesNone: true),
+                       ReasoningPolicy.openAIFamily(model: "o3"))
+    }
+
+    func testARefusalOfNoneIsRecognisedOnlyWhenNoneWasSent() {
+        let responses = #"{"error":{"message":"Unsupported value: 'reasoning.effort' does not support 'none' with this model. Supported values are: 'low', 'medium', 'high', and 'xhigh'.","type":"invalid_request_error","param":"reasoning.effort","code":"unsupported_value"}}"#
+        let chat = "Unsupported value: 'reasoning_effort' does not support 'none' with this model."
+        let namedInParam = #"{"error":{"message":"Unsupported value: 'none' is not supported with the 'gpt-6.3-astra' model.","param":"reasoning.effort","code":"unsupported_value"}}"#
+        for message in [responses, chat, namedInParam] {
+            XCTAssertTrue(ReasoningRejectionClassifier.isNoneRefusal(
+                status: 400, message: message, sentEffort: ReasoningEffort.none), message)
+            XCTAssertFalse(ReasoningRejectionClassifier.isNoneRefusal(
+                status: 400, message: message, sentEffort: .low), message)
+            XCTAssertFalse(ReasoningRejectionClassifier.isNoneRefusal(
+                status: 400, message: message, sentEffort: nil), message)
+            XCTAssertFalse(ReasoningRejectionClassifier.isNoneRefusal(
+                status: 500, message: message, sentEffort: ReasoningEffort.none), message)
+        }
+        // Another parameter's refusal, and a 400 that says nothing, are not this.
+        XCTAssertFalse(ReasoningRejectionClassifier.isNoneRefusal(
+            status: 400, message: "Unsupported value: 'temperature' does not support 0.2 with this model.",
+            sentEffort: ReasoningEffort.none))
+        XCTAssertFalse(ReasoningRejectionClassifier.isNoneRefusal(
+            status: 400, message: "This model is not supported on this endpoint.", sentEffort: ReasoningEffort.none))
+        XCTAssertFalse(ReasoningRejectionClassifier.isNoneRefusal(status: 400, message: nil, sentEffort: ReasoningEffort.none))
+    }
+
     func testGPT6AstraNearestAcceptedNoneIsLow() throws {
         let family = try XCTUnwrap(ReasoningPolicy.openAIFamily(model: "gpt-6-astra"))
         XCTAssertEqual(family.nearestAccepted(.none), .low)

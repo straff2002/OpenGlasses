@@ -281,6 +281,24 @@ final class ProviderRejectionTests: XCTestCase {
         XCTAssertEqual(limited.summary.description, "rateLimited(RESOURCE_EXHAUSTED)#429")
     }
 
+    func testGeminisOwnWaitIsReadAsANumber() {
+        func body(_ details: String) -> Data {
+            Data(#"{"error":{"code":429,"status":"RESOURCE_EXHAUSTED","message":"Quota exceeded.","details":[\#(details)]}}"#.utf8)
+        }
+        let quota = #"{"@type":"type.googleapis.com/google.rpc.QuotaFailure","violations":[]}"#
+        func wait(_ value: String) -> String {
+            #"{"@type":"type.googleapis.com/google.rpc.RetryInfo","retryDelay":"\#(value)"}"#
+        }
+        func read(_ details: String, provider: LLMProvider = .gemini) -> TimeInterval? {
+            ProviderRejection(status: 429, body: body(details), provider: provider).retryAfter
+        }
+        XCTAssertEqual(read(quota + "," + wait("34s")), 34)
+        XCTAssertEqual(read(wait("0.5s"), provider: .geminiVertex), 0.5)
+        XCTAssertNil(read(quota), "none named")
+        for odd in ["soon", "-3s", "34", "nans", "infs", ""] { XCTAssertNil(read(wait(odd)), odd) }
+        XCTAssertNil(read(wait("34s"), provider: .openai), "Google's shape only")
+    }
+
     // MARK: - Gemini refusing a thinking control
 
     /// Gemini refuses a thinking control in words, not a field path. Read as `other`, the 400

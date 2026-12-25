@@ -56,6 +56,7 @@ enum PhoneCapturePolicy {
         "identify_color": .askOnPhone,
         "scan_code": .askOnPhone,
         "qr_context": .askOnPhone,
+        "product_lookup": .askOnPhone,
         "scan_badge": .askOnPhone,
         "study": .askOnPhone,
         "teleprompter": .askOnPhone,
@@ -94,6 +95,8 @@ enum PhoneCapturePolicy {
             return String(localized: "Frame the text, then take the photo.")
         case "scan_code", "qr_context":
             return String(localized: "Frame the code, then take the photo.")
+        case "product_lookup":
+            return String(localized: "Frame the product or its barcode, then take the photo.")
         case "identify_medication":
             return String(localized: "Frame the medication label, then take the photo.")
         case "scan_badge":

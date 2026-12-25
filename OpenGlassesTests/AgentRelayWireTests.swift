@@ -9,17 +9,52 @@ final class AgentRelayWireTests: XCTestCase {
         String(decoding: try AgentRelayWire.encode(value), as: UTF8.self)
     }
 
+    private let pairing = AgentRelayWire.Pairing(code: "ABCD2345", secret: "c2VjcmV0")
+
     func testMakeRequest() throws {
         let request = AgentRelayWire.MakeRequest(
             phoneKey: "cGhvbmU", proof: .init(kind: .appStore, token: "signed.by.store"),
-            tools: ["tell_wearer", "add_note"], reasons: true, replaces: nil)
+            tools: ["tell_wearer", "add_note"], reasons: true, pairing: pairing)
         XCTAssertEqual(try json(request),
-            #"{"phone_key":"cGhvbmU","proof":{"kind":"app_store","token":"signed.by.store"},"reasons":true,"tools":["tell_wearer","add_note"],"v":1}"#)
-        let rotating = AgentRelayWire.MakeRequest(
-            phoneKey: "cGhvbmU", proof: .init(kind: .teamLicence, token: "code"),
-            tools: [], reasons: false, replaces: "AQIDBAUGBwgJCgsMDQ4PEA")
-        XCTAssertEqual(try json(rotating),
-            #"{"phone_key":"cGhvbmU","proof":{"kind":"team_licence","token":"code"},"reasons":false,"replaces":"AQIDBAUGBwgJCgsMDQ4PEA","tools":[],"v":1}"#)
+            #"{"pairing":{"code":"ABCD2345","secret":"c2VjcmV0"},"phone_key":"cGhvbmU","proof":{"kind":"app_store","token":"signed.by.store"},"reasons":true,"tools":["tell_wearer","add_note"],"v":1}"#)
+        let licence = AgentRelayWire.MakeRequest(
+            phoneKey: "cGhvbmU", proof: .init(kind: .teamLicence, token: "code"), tools: [], reasons: false, pairing: pairing)
+        XCTAssertEqual(try json(licence),
+            #"{"pairing":{"code":"ABCD2345","secret":"c2VjcmV0"},"phone_key":"cGhvbmU","proof":{"kind":"team_licence","token":"code"},"reasons":false,"tools":[],"v":1}"#)
+    }
+
+    func testSignInRequestAndAnswer() throws {
+        XCTAssertEqual(try json(AgentRelayWire.SignInRequest(pairing: pairing)),
+                       #"{"pairing":{"code":"ABCD2345","secret":"c2VjcmV0"},"v":1}"#)
+        let answer = try AgentRelayWire.decode(AgentRelayWire.SignInResponse.self,
+                                               from: Data(#"{"v":1,"standing":"paused","later":true}"#.utf8))
+        XCTAssertEqual(answer, .init(standing: .paused))
+    }
+
+    /// The code and the secret are sent, and never printed by anything that holds them.
+    func testAPairingIsNeverPrinted() {
+        let request = AgentRelayWire.MakeRequest(phoneKey: "cGhvbmU", proof: .init(kind: .appStore, token: "t"),
+                                                 tools: [], reasons: true, pairing: pairing)
+        let again = AgentRelayWire.SignInRequest(pairing: pairing)
+        var dumped = ""
+        dump(request, to: &dumped)
+        dump(again, to: &dumped)
+        for text in ["\(pairing)", String(reflecting: pairing), "\(request)", String(reflecting: request), "\(again)", dumped] {
+            XCTAssertFalse(text.contains("ABCD2345") || text.contains("c2VjcmV0"), text)
+        }
+    }
+
+    func testTheAgentInACheckInAnswer() throws {
+        func answer(_ agent: String) throws -> AgentRelayWire.CheckInResponse {
+            try AgentRelayWire.decode(AgentRelayWire.CheckInResponse.self, from: Data(
+                #"{"v":1,"standing":"active","waiting":[],"dropped":0\#(agent)}"#.utf8))
+        }
+        XCTAssertNil(try answer("").agent, "left out reads as not signed in")
+        XCTAssertNil(try answer(#","agent":null"#).agent)
+        XCTAssertEqual(try answer(#","agent":{"signed_in":false}"#).agent, .init(signedIn: false))
+        XCTAssertEqual(try answer(#","agent":{"signed_in":true}"#).agent, .init(signedIn: true))
+        XCTAssertEqual(try answer(#","agent":{"signed_in":true,"name":"Claude Code (avenkin)","later":1}"#).agent,
+                       .init(signedIn: true, name: "Claude Code (avenkin)"))
     }
 
     func testCheckInRequest() throws {
@@ -49,15 +84,19 @@ final class AgentRelayWireTests: XCTestCase {
         XCTAssertEqual(AgentRelayWire.Standing.allCases.map(\.rawValue), ["active", "paused", "gone"])
     }
 
-    func testURLsKeepTheSecretInThePath() throws {
+    func testTheFourCallsAndNothingSecretInTheirURLs() throws {
         let secret = AgentRelayBase64URL.encode(Data(0x20...0x3f))
-        let address = try AgentRelayAddress.parse("https://relay.example.test/a/AQIDBAUGBwgJCgsMDQ4PEA.\(secret)/mcp", name: "Claude")
+        let address = try AgentRelayAddress.restore(host: "relay.example.test", mailboxID: "AQIDBAUGBwgJCgsMDQ4PEA",
+                                                    secret: secret, name: "Claude")
         let credentials = AgentRelayCredentials(address: address, ownerToken: .make())
-        let base = "https://relay.example.test/a/AQIDBAUGBwgJCgsMDQ4PEA.\(secret)/phone/"
-        XCTAssertEqual(credentials.url(for: .make)?.absoluteString, base + "mailbox")
-        XCTAssertEqual(credentials.url(for: .checkIn)?.absoluteString, base + "check-in")
-        XCTAssertEqual(credentials.url(for: .delete)?.absoluteString, base + "mailbox")
-        XCTAssertEqual(AgentRelayCredentials.Call.allCases.map(\.method), ["PUT", "POST", "DELETE"])
+        let base = "https://relay.example.test/phone/AQIDBAUGBwgJCgsMDQ4PEA/"
+        XCTAssertEqual(AgentRelayCredentials.Call.allCases, [.make, .checkIn, .signIn, .delete])
+        XCTAssertEqual(AgentRelayCredentials.Call.allCases.map(\.method), ["PUT", "POST", "POST", "DELETE"])
+        XCTAssertEqual(AgentRelayCredentials.Call.allCases.map { credentials.url(for: $0)?.absoluteString },
+                       ["mailbox", "check-in", "sign-in", "mailbox"].map { base + $0 })
+        var dumped = ""
+        dump(credentials, to: &dumped)
+        XCTAssertFalse(dumped.contains(secret) || dumped.contains(credentials.ownerToken.secretText))
     }
 
     func testOwnerTokenIsRandomStrictAndRedacted() {

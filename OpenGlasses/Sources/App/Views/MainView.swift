@@ -128,7 +128,7 @@ struct MainView: View {
 
                 if !restricted {
                     Tab(MainTab.chat.title, systemImage: MainTab.chat.systemImage, value: MainTab.chat) {
-                        ChatListView()
+                        ChatListView(store: appState.conversationStore)
                     }
                 }
 

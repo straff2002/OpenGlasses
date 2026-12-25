@@ -148,7 +148,11 @@ final class WatchModeTests: XCTestCase {
         let expected: [RealtimeProtocolProfile: WatchDrive] = [
             .openAIRealtimeV1: .asked, .openAIBetaV1: .asked, .geminiLiveV1: .asked,
             .qwenOmniV1: .none, .qwenAudioV1: .none, .doubaoDuplexV3: .none,
+            // GPT-Live's protocol sees and takes a text turn. It also speaks by itself, which is
+            // the `engine` drive once a session says so.
+            .openAILiveV1: .asked,
         ]
+        XCTAssertEqual(Set(expected.keys), Set(RealtimeProtocolProfile.allCases))
         for (profile, drive) in expected {
             XCTAssertEqual(WatchDrive.drive(for: profile.capabilities), drive, profile.rawValue)
         }

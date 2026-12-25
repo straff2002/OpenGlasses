@@ -200,6 +200,10 @@ enum ModelFallbackChain {
         /// An on-device model this phone cannot run now (Apple Intelligence not supported, off,
         /// or still downloading).
         case unavailableOnDevice
+        /// A saved local model with no downloaded model to answer for it
+        /// (`LocalModelSelection.modelForTurn`). Hopped to, it was announced, failed at once, and
+        /// its failure was said in place of the lead's own (support report, build 858).
+        case notDownloaded
     }
 
     /// The chain without the fallbacks that cannot take this turn. The lead stays whatever is

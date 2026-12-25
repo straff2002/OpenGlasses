@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// Settings › Agentic Features › Your agents › one agent (Plan OB P2).
+/// Settings › Agentic Features › Your agents › one agent (Plan OB P2, P2b).
 struct AgentAddressView: View {
     @ObservedObject var relay: AgentRelayCoordinator
     let id: UUID
@@ -8,9 +8,9 @@ struct AgentAddressView: View {
     @State private var problem: String?
     @State private var isRenaming = false
     @State private var newName = ""
-    @State private var confirmsReplacing = false
+    @State private var confirmsNewSignIn = false
     @State private var confirmsDeleting = false
-    @State private var isReplacing = false
+    @State private var isSigningInAgain = false
     /// The name of the agent being deleted, to say it once it is gone.
     @State private var deletedName: String?
 
@@ -23,7 +23,8 @@ struct AgentAddressView: View {
                     Section { OGStatusLabel(problem, kind: .error) }
                 }
                 state(record)
-                address(record)
+                if !record.signedIn, record.standing != .gone { AgentSignInSections(relay: relay, record: record) }
+                manage(record)
                 tools(record)
                 reasons(record)
                 remove
@@ -34,20 +35,21 @@ struct AgentAddressView: View {
         }
         .navigationTitle(Text(verbatim: record?.name ?? ""))
         .ogFormStyle()
+        .watchesSignIn(of: id, on: relay)
         .alert("Rename agent", isPresented: $isRenaming) {
             TextField("Agent's name", text: $newName)
             Button("Save", action: rename)
             Button("Cancel", role: .cancel) {}
         }
-        .confirmationDialog("Replace this address?", isPresented: $confirmsReplacing, titleVisibility: .visible) {
-            Button("Replace address", role: .destructive, action: replace)
+        .confirmationDialog("Sign this agent in again?", isPresented: $confirmsNewSignIn, titleVisibility: .visible) {
+            Button("Sign in again", role: .destructive, action: signInAgain)
         } message: {
-            Text("The old address stops working, and the agent needs the new one. Messages still waiting at the old address are lost. What the agent may do stays the same.")
+            Text("The agent stops until it signs in again with a new code. What it may do, its activity and messages waiting for you stay.")
         }
         .confirmationDialog("Delete this agent?", isPresented: $confirmsDeleting, titleVisibility: .visible) {
             Button("Delete agent", role: .destructive, action: delete)
         } message: {
-            Text("Its address stops working, and messages still waiting there are lost. Agent activity keeps what it already sent.")
+            Text("It can't reach you any more, and messages still waiting for you are lost. Agent activity keeps what it already sent.")
         }
         .onChange(of: record == nil) { _, isGone in
             guard isGone, let deletedName else { return }
@@ -63,6 +65,7 @@ struct AgentAddressView: View {
             if let detail = AgentRelayWording.standingDetail(record.standing) {
                 OGStatusLabel(detail, kind: .warn)
             }
+            if record.standing != .gone { AgentSignInStatus(record: record) }
             LabeledContent("Last message", value: AgentRelayWording.lastMessage(record.lastMessageAt))
             LabeledContent("Last check-in", value: AgentRelayWording.lastCheckIn(record.lastCheckIn))
             if record.droppedCount > 0 {
@@ -75,21 +78,24 @@ struct AgentAddressView: View {
         }
     }
 
-    private func address(_ record: AgentRelayRecord) -> some View {
+    private func manage(_ record: AgentRelayRecord) -> some View {
         Section {
             Button("Rename agent") {
                 newName = record.name
                 isRenaming = true
             }
-            CopyAgentAddressButton(relay: relay, id: id)
-            Button {
-                confirmsReplacing = true
-            } label: {
-                if isReplacing { Text("Replacing the address…") } else { Text("Replace address") }
+            if record.signedIn, record.standing != .gone {
+                Button {
+                    confirmsNewSignIn = true
+                } label: {
+                    if isSigningInAgain { Text("Making a new code…") } else { Text("Sign in again") }
+                }
+                .disabled(isSigningInAgain)
             }
-            .disabled(isReplacing)
         } footer: {
-            Text("Treat the address like a password: anyone who has it can do what you let this agent do. Replace it if someone else may have seen it.")
+            if record.signedIn, record.standing != .gone {
+                Text("Sign in again if the agent lost its connection, or if you didn't sign it in yourself.")
+            }
         }
     }
 
@@ -141,14 +147,14 @@ struct AgentAddressView: View {
         attempt { try relay.rename(id, to: newName) }
     }
 
-    private func replace() {
-        isReplacing = true
+    private func signInAgain() {
+        isSigningInAgain = true
         problem = nil
         Task {
-            defer { isReplacing = false }
+            defer { isSigningInAgain = false }
             do {
-                try await relay.rotate(id)
-                AccessibilityNotification.Announcement(String(localized: "Address replaced. Copy the new one and paste it into the agent.")).post()
+                try await relay.signInAgain(id)
+                AccessibilityNotification.Announcement(String(localized: "New code ready. The agent has to sign in again.")).post()
             } catch { show(error) }
         }
     }
