@@ -362,6 +362,7 @@ class CameraService: ObservableObject, FilteredStillProviding {
             waitReason = reason
             refreshReadiness()
         case .streamingChanged(let streaming):
+            if isStreaming, !streaming { LockedSessionLedger.shared.noteStreamEnded(presence) }
             isStreaming = streaming
             if streaming {
                 streamingNotice = nil

@@ -1,6 +1,11 @@
 # Plan OT — A Live Conversation with the Phone Locked (and saying so when the pictures stop)
 
-**Status:** 📝 Drafted 2026-12-24. Nothing built. The device pass in P1 decides P2. Decisions taken 2026-12-24, all as recommended.
+**Status:** 🚧 P0 written 2026-12-24 (`LockedSessionPolicy`, the parked, blur and return lines, the model's
+instructions, no opaque frame or pin to a live model, one support report line). CI owed, the new lines are
+not translated yet, and nothing has been run on a phone or glasses. Gemini Live takes no new instructions
+mid-conversation, so there the model learns the reason at its next connection; the wearer is told either
+way. The lines are spoken without a cue tone, because none of the existing tones means this. P1 (the lock
+matrix) and P2 not started; P1 decides P2. Decisions taken 2026-12-24, all as recommended.
 **Track:** Glasses, live conversations (Gemini Live, OpenAI Realtime and the other realtime engines).
 **Comes from:** a blind tester's question, 2026-12-24: does the camera keep working with the phone
 locked? The honest answer today is "it is built to, and nobody has measured it".
