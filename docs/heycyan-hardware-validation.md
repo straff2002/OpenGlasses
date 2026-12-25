@@ -34,6 +34,14 @@ Open the check screen and tap **Scan for glasses**.
 **Send back:** the advertised name pattern (for example `M02_` followed by four characters; leave the
 four characters out), and whether it appeared only with **Show every named device** on.
 
+Then open the vendor's app until it shows the glasses connected, leave it running, come back and scan again.
+
+**Expected:** we don't know whether the glasses still advertise. If iOS says another app holds them, they
+are in the list all the same, without a signal reading.
+
+**Send back:** whether they were listed, whether tapping them connected, and a report: it counts the
+glasses another app held when the scan started.
+
 ## 2. Connect and identify
 
 Tap the glasses' row. Watch **Link**.
@@ -44,6 +52,11 @@ If **Link** shows `notThisFamily`, the glasses lack the expected service: stop h
 
 **Send back:** the final link phase; the four firmware/hardware strings; the battery reading; the model
 byte; the write size and type; and the first 20 lines of the frame log (copy them by selecting the text).
+
+Also send a report made at this point. Its **Opening requests answered** line says how many of the five
+first requests got any reply. `ready` alone only means they were sent: `0 of 5` is a link that connected and
+never talked, and that is worth a report by itself. **Failed writes** should read 0. If the write type is
+`withoutResponse`, iOS doesn't say when a write fails, so 0 there proves nothing.
 
 ## 3. Lock state
 
@@ -120,12 +133,27 @@ works, or is delayed about a second while the app releases the voice mode.
 
 ## 10. Losing the link
 
-Start a test photo and, while it transfers, walk out of range or switch the glasses off.
+Keep the app open and the phone awake for all of these, with HeyCyan chosen as your glasses.
 
-**Expected:** the photo fails "not connected" within a few seconds, **Link** shows `disconnected`, and
-the app does not reconnect by itself. **Connect** brings it back.
+**Out of range and back.** Start a test photo and, while it transfers, walk out of range or switch the
+glasses off.
 
-**Send back:** the error text and how long it took.
+**Expected:** the photo fails "not connected" within a few seconds and **Link** shows `disconnected`. The
+app then tries again by itself, 2, 5, 15, 30 and 60 s after each failure. Come back within a minute: the
+link returns without a press, and a new test photo works.
+
+Do it once more and stay away for five minutes. The app has stopped trying, and **Connect** brings the link
+back. Then tap **Disconnect** and wait a minute: the link must not come back by itself.
+
+**Bluetooth off and on.** With the glasses connected, turn Bluetooth off in the iPhone's Settings (Control
+Center only disconnects some accessories), look at the glasses screen, then turn it on again.
+
+**Expected:** the link goes at once and the screen says Bluetooth is off. With it on again the app tries once
+straight away.
+
+**Send back:** the photo's error text and how long it took; for each return, whether it came by itself and
+after how long; what the screen said while Bluetooth was off; and a report, which counts the app's own tries
+apart from your presses.
 
 ## 11. The app's camera
 

@@ -56,8 +56,10 @@ HeyCyan chosen, nothing of Meta's starts by itself. Nothing changes for anyone w
    registration read, the registration listener, the wake word's wait for registration and the glasses
    screen's permission read. The connect row's Connect means "connect HeyCyan" with HeyCyan chosen. A
    Meta AI callback the wearer brings back, and Meta's own update screens opened by a button, are left.
-6. **The glasses pill connects HeyCyan glasses on a tap while they are away**, once. They never reconnect
-   by themselves (Plan IG decision 6), so without this a tester would open Settings after every launch.
+6. **The glasses pill connects HeyCyan glasses on a tap while they are away**, once. They don't connect by
+   themselves at launch, and come back by themselves only within a few tries of a drop (Plan IG decision 6),
+   so without this a tester would open Settings after every launch. With Bluetooth off or not allowed the
+   tap says so instead.
    Meta's pill keeps its hint: its connect is a fifteen-second registration wait.
 7. **The lock is the vendor's.** "Check again" asks the glasses once per press whether they are still
    locked. Nothing loops, retries or touches the authorisation.
@@ -153,7 +155,7 @@ Meta's link at once; the registration listener follows at the next launch. Weare
 ## Open decisions
 
 1. Should the HeyCyan pill tap connect (built) or only hint, as Meta's does? Built as connect because
-   these glasses never reconnect by themselves.
+   these glasses don't connect by themselves at launch, and after a drop only for a few tries.
 2. Should choosing Meta's glasses in settings start Meta's registration listener in the same run, so
    that direction needs no relaunch either? Not built: the listener's setup is not written to run twice.
 3. Is ten photo attempts and 80 log lines the right size for a report? Measured on nothing yet.

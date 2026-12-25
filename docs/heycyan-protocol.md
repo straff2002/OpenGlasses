@@ -129,6 +129,19 @@ Write type: `.withoutResponse` when the characteristic offers it (it does on `DE
 23-byte ATT MTU (20-byte writes). Replies longer than the notify size arrive split (§3.3), and the firmware
 splits the `0x43` reply into 20-byte notifies.
 
+**What this app does with the link (our choices, not wire facts; unit tests only, not run on glasses):**
+
+- A connect is given up 15 s after it was asked for, whatever holds it up: Bluetooth itself, the connect,
+  discovery or the subscription. A device without the serial service is let go at once.
+- A lost link is tried again after 2, 5, 15, 30 and 60 s, then waits for a press. Only while these are the
+  chosen glasses, the app is open and Bluetooth is on, and only for glasses that have connected before.
+  Never after Disconnect or Forget. Coming back to the app, or Bluetooth coming back, makes one try at once.
+- A new link to the same glasses waits for the old one to finish closing, so a late goodbye can't end it.
+- "Ready" means the opening requests were sent, not that they were answered. The support report says how many
+  were.
+- A scan also asks iOS for glasses it already holds a link to, by the serial service, since a pair held by
+  another app may not advertise.
+
 ### 2.2 What the vendor SDK may do on attach that the open code does not show
 
 This is the biggest risk for an implementation that does not link the SDK.
