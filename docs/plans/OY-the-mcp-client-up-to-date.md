@@ -1,7 +1,8 @@
 # Plan OY — The MCP Client, Up to Date (the current protocol, sign-in with one tap, and a catalogue that says what it does)
 
 **Status:** 🚧 The first pull request ([#1592](https://github.com/straff2002/OpenGlasses/pull/1592), 2026-12-26, a draft) is **P0 plus four client fixes
-brought forward from P1 and P4**, and plain `http` to a Tailscale name. Its unit tests run in CI;
+brought forward from P1 and P4**, and it stops the app refusing plain `http` to a Tailscale name
+(whether iOS then allows that request is unverified). Its unit tests run in CI;
 nothing in it has been run on a phone or against a server, and the check of a real Home Assistant
 with a token is still owed (see "As built" under P0). Linear was taken out of the catalogue the
 same day at the owner's request. The rest of P1 and P4, and P2, P3 and P5, are not in that pull
@@ -649,7 +650,8 @@ this plan. (The same check against Linear was dropped with the entry.)
 #### As built (2026-12-26, [#1592](https://github.com/straff2002/OpenGlasses/pull/1592))
 
 One pull request, three code commits kept apart so any one can be lifted out: the wording and
-the catalogue; four client fixes brought forward; a Tailscale name over plain `http`.
+the catalogue; four client fixes brought forward; the app's own refusal of a Tailscale name over
+plain `http`, removed.
 
 **The wording and the catalogue.**
 
@@ -694,8 +696,8 @@ the catalogue; four client fixes brought forward; a Tailscale name over plain `h
 4. An answer that arrives as a stream is matched as a response, so a server's own request with
    the same id is not taken for it.
 
-**A Tailscale name over plain `http`** (owner, 2026-12-26, after trying a real Home Assistant
-from a phone on build 858). A release build refused `http://<name>.ts.net:8123/…` before
+**The app no longer refuses a Tailscale name over plain `http`** (owner, 2026-12-26, after
+trying a real Home Assistant from a phone on build 858). A release build refused `http://<name>.ts.net:8123/…` before
 anything was sent, and the only trace was a log line reading `badURL`.
 
 - `EndpointPolicy` now accepts a host that is `ts.net` or ends in `.ts.net` over `http` and `ws`
@@ -703,15 +705,22 @@ anything was sent, and the only trace was a log line reading `badURL`.
   routes still refuse it, and so does a host that only looks like such a name (a trailing dot
   included). The app cannot prove where the name resolves: its spelling is taken as the wearer's
   word that it goes through their own tunnel. `URLFetchGuard` is unchanged, so a tailnet name is
-  still not a private host anywhere else.
-- **A Tailscale name is the supported way to reach a server over a tailnet. A Tailscale number
-  (`100.x.y.z`) over `http` passes the app's rule and is refused by iOS itself (error -1022);
-  this plan does not change that.**
+  still not a private host anywhere else. **This removes the app's own refusal and nothing more.**
+- **Whether iOS then lets the request through is not verified, and needs a phone.** The app's
+  `Info.plist` carries a transport security exception for `ts.net`, but public reports from
+  other iOS apps with the same exception go both ways: some connect to a `ts.net` name over plain
+  `http` or `ws`, and one found that iOS still moved the request to TLS, where it failed.
+- **The way known to work is `https` on the Tailscale name** (Tailscale's own serving, with a
+  real certificate). The app's rule and iOS both accept that with no change.
+- A Tailscale number (`100.x.y.z`) over `http` passes the app's rule and is refused by iOS as not
+  local (error -1022, seen on the phone, and every report agrees). This plan does not change
+  that.
 - An MCP server whose address was refused now says why on its row in Settings › MCP Servers: no
   web scheme, a sign-in inside the address, an unencrypted connection to a host the app cannot
   tell is the wearer's, or iOS refusing the connection (with its own sentence for a Tailscale
-  number). Before, discovery failed with nothing on screen. The log names the kind of refusal
-  and never holds the address.
+  number). Before, discovery failed with nothing on screen. No line tells the wearer to use a
+  Tailscale name over `http`: they suggest `https` or the server's address on the home network.
+  The log names the kind of refusal and never holds the address.
 - The same exception reaches a pasted or scanned gateway setup code, which is checked on a
   `gateway` route. It still only fills a gateway that has no address.
 
@@ -723,7 +732,8 @@ tests that need the bundled file). **Not checked:** anything on a phone or again
 the new row line has never been seen on a screen. The app's own test target first compiles and
 runs these in CI on the pull request.
 
-**Owed:** the Home Assistant check with a token; the sync of the changed and new strings to the
+**Owed:** the Home Assistant check with a token; a check on a phone that a `ts.net` name over
+plain `http` gets past iOS; the sync of the changed and new strings to the
 catalogue of translations, in its own pull request; a look at the new row line on a phone.
 
 ### P1 — The protocol
