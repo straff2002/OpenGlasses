@@ -730,6 +730,10 @@ class RealtimeSessionManager: ObservableObject {
                 guard let self, self.isActive, self.sessionIdentity == identity else { return }
                 self.voiceEnd.request(now: Date())
             }
+            toolCallRouter?.showResultPhoto = { [weak self] jpeg in
+                guard let self, self.isActive, self.sessionIdentity == identity else { return false }
+                return self.showToolPhoto(jpeg)
+            }
             toolCallRouter?.onSessionTool = { [weak self] name, args in
                 guard let self, self.isActive, self.sessionIdentity == identity else { return nil }
                 return self.runWatchTool(name: name, args: args)
@@ -1716,6 +1720,23 @@ extension RealtimeSessionManager: LiveSessionInjecting {
         guard supportsVision else { errorMessage = String(localized: "This realtime model does not support images."); return }
         providerSession?.sendHighResImage(jpegData: jpegData)
         LockedSessionLedger.shared.notePictureSent(lockedSession?().presence)
+    }
+    /// A photo a tool handed back (`capture_photo`, `photo_log`, `identify_money`), put in the
+    /// model's view like `look_closely`'s still. The tool took it through the privacy chokepoint.
+    /// A model with a small image limit gets it shrunk to fit. False when this session cannot take
+    /// it, so the tool's result says a picture was left out instead of carrying it as text.
+    func showToolPhoto(_ jpegData: Data) -> Bool {
+        guard supportsVision else { return false }
+        var jpeg = jpegData
+        if let maximum = sessionModel?.profile?.mediaPolicy.imageMaxBase64Bytes,
+           (jpeg.count + 2) / 3 * 4 > maximum {
+            jpeg = LLMImagePreparer.prepared(jpeg, limits: .init(
+                maxLongEdge: 1024, maxBytes: maximum / 4 * 3,
+                qualitySteps: LLMImagePreparer.Limits.apiCeiling.qualitySteps))
+        }
+        guard (try? validateSharpImage(jpeg)) != nil else { return false }
+        injectSharpImage(jpegData: jpeg)
+        return true
     }
     func validateSharpImage(_ jpegData: Data) throws {
         guard supportsVision, sessionModel?.profile != .openAILiveV1 else { throw RealtimeAdapterError.unsupportedOperation(String(localized: "images")) }
