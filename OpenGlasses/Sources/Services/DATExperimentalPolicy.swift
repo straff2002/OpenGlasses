@@ -30,6 +30,8 @@ enum DATExperimentalPolicy {
         case lensArmPan
         /// Plan OD: the glasses' capture button to talk (Inputs, the capture button alone).
         case captureButtonTalk
+        /// Plan OW: the wearer's own photos at the camera's full size (the standalone still capture).
+        case fullSizePhotos
 
         /// Where the wearer's switch is kept.
         var defaultsKey: String { "datExperimental.\(rawValue)" }
@@ -40,10 +42,12 @@ enum DATExperimentalPolicy {
         /// and 7): which way is clockwise, and whether a held pinch lasts, wait for the device pass.
         /// The capture button does not (Plan OD decision 2): whether Meta still takes its own photo
         /// on a press while the app listens waits for the device pass, so the wearer opts in.
+        /// Full-size photos do not: how long one takes, and whether live video always comes back
+        /// after it, wait for the device pass.
         var defaultOn: Bool {
             switch self {
             case .voiceInvocation, .lensPageSwipes: return true
-            case .lensTwistZoom, .lensArmPan, .captureButtonTalk: return false
+            case .lensTwistZoom, .lensArmPan, .captureButtonTalk, .fullSizePhotos: return false
             }
         }
     }

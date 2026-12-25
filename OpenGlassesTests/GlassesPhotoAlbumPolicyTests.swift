@@ -111,4 +111,17 @@ final class GlassesPhotoAlbumPolicyTests: XCTestCase {
         XCTAssertFalse(PhotoLibrarySaveResult.notPermitted(.notDetermined).didSave)
         XCTAssertNotEqual(PhotoLibrarySaveResult.notPermitted(.denied), .failed)
     }
+
+    // MARK: - The original file (Plan OW)
+
+    /// A capture reaches the library as the bytes its camera made. PhotoKit cannot run here, so this
+    /// holds the two calls in place: the camera hands its data over, and the album adds that data as
+    /// the photo rather than a picture decoded from it.
+    func testACaptureIsSavedAsItsOwnFile() throws {
+        let camera = try XCTUnwrap(SourceTree.appSource("Services/CameraService.swift")).text
+        XCTAssertTrue(camera.contains("GlassesPhotoAlbum.savePhoto(data: data, decoded: image)"))
+        XCTAssertFalse(camera.contains("GlassesPhotoAlbum.saveImage("), "a decoded picture is encoded again")
+        let album = try XCTUnwrap(SourceTree.appSource("Services/GlassesPhotoAlbum.swift")).text
+        XCTAssertTrue(album.contains("request.addResource(with: .photo, data: data, options: nil)"))
+    }
 }

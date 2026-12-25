@@ -116,6 +116,20 @@ final class MetaCameraBackend: GlassesCameraBackend {
     /// the camera capability and report a failure warmup is about to report itself.
     private var isWarmingUp = false
 
+    /// Plan OW: a full-size photo has the camera. True from before the video is stopped for it until
+    /// the video is back, or known not to be coming back, so the stops and starts in between are
+    /// ours and nothing else starts the video under the shot. Never true in a build without the
+    /// experimental lane.
+    private var isTakingFullSizePhoto = false
+    /// Ordinary captures under way. Each one needs the video running, so a full-size photo does not
+    /// stop it under them.
+    private var ordinaryCaptures = 0
+
+    /// Whether a stream state arriving now is one step of something this backend is doing.
+    private var ownsStreamTransition: Bool {
+        isWarmingUp || isRecoveringFromStall || isTakingFullSizePhoto
+    }
+
     /// Plan EW — which start the stream is currently obeying. A stop landing inside the cold
     /// start used to be lost to `stopStreaming()`'s `isStreaming` guard, and the start still
     /// climbing then claimed the stream anyway. See `StreamStartGeneration`.
@@ -218,6 +232,7 @@ final class MetaCameraBackend: GlassesCameraBackend {
         if idleTeardownTask != nil { count += 1 }
         if startGeneration.isStartPending { count += 1 }
         if transitionLock.isBusy { count += 1 }
+        if isTakingFullSizePhoto { count += 1 }
         return count
     }
 
@@ -744,7 +759,7 @@ final class MetaCameraBackend: GlassesCameraBackend {
                 switch CameraStreamStatePolicy.decide(
                     state: mapped,
                     streamingIntended: self.continuousStreamingIntent,
-                    transitionIsOurs: self.isWarmingUp || self.isRecoveringFromStall) {
+                    transitionIsOurs: self.ownsStreamTransition) {
                 case .streaming:
                     self.events.send(.status(.streaming))
                     // A healthy stream clears the verdict the retry gate reads. Without this the
@@ -763,7 +778,7 @@ final class MetaCameraBackend: GlassesCameraBackend {
                     } else if StreamPausePolicy.restoresStreamingClaim(
                         streamingIntended: self.continuousStreamingIntent,
                         alreadyStreaming: self.isStreaming,
-                        transitionIsOurs: self.isWarmingUp || self.isRecoveringFromStall) {
+                        transitionIsOurs: self.ownsStreamTransition) {
                         // Plan FD P1. The SDK resumed the stream itself — a temple tap, the
                         // glasses going back on. With the old `start()` nudge gone this is the
                         // only way back, and nothing used to act on it: `isStreaming` stayed
@@ -1088,39 +1103,14 @@ final class MetaCameraBackend: GlassesCameraBackend {
     /// stays; if captures ever start stalling the stream, try the no-start discrete path
     /// before reaching for bigger hammers.
     func capturePhoto() async throws -> Data {
+        try await waitForFullSizePhoto()
         isCaptureInProgress = true
-        defer { isCaptureInProgress = false }
-        // Cleared as well as cancelled: a cancelled task that is still referenced would keep
-        // counting towards `scheduledWorkCount`, which is meant to be the truth about what is armed.
-        idleTeardownTask?.cancel()   // a capture during the idle grace keeps the session
-        idleTeardownTask = nil
-
-        try await ensurePermission()
-
-        try await ensureSessionWithRetry()
-
-        // Wait for stream to be ready (start if needed). Both attempts get the full warmup window
-        // — see `StreamRecoveryPolicy.warmupTimeout` for why a shortened first attempt punished
-        // healthy cold starts instead of broken ones.
-        var lastError: Error?
-        for attempt in 1...2 {
-            do {
-                try await waitForStreaming()
-                lastError = nil
-                break
-            } catch {
-                PrivacyLog.camera(.glasses, .waitAttemptFailed, attempt: attempt,
-                                  ofAttempts: 2, error: SafeErrorSummary(error))
-                lastError = error
-                if attempt < 2 {
-                    // Reset session and retry
-                    await resetSession()
-                    try await ensureSessionWithRetry()
-                    try await Task.sleep(nanoseconds: 1_000_000_000)
-                }
-            }
+        ordinaryCaptures += 1
+        defer {
+            isCaptureInProgress = false
+            ordinaryCaptures -= 1
         }
-        if let error = lastError { throw error }
+        try await bringStreamUpForCapture()
 
         // Hold the slot: an earlier capture's photo still owed would answer this one (see
         // `PhotoCaptureLedger`). Wait a bounded time for it; if it is still owed, ask for nothing
@@ -1154,6 +1144,41 @@ final class MetaCameraBackend: GlassesCameraBackend {
 
         PrivacyLog.camera(.glasses, .photoCaptured, bytes: photoData.count)
         return photoData
+    }
+
+    /// Permission, session and a running stream: what every capture needs first.
+    private func bringStreamUpForCapture() async throws {
+        // Cleared as well as cancelled: a cancelled task that is still referenced would keep
+        // counting towards `scheduledWorkCount`, which is meant to be the truth about what is armed.
+        idleTeardownTask?.cancel()   // a capture during the idle grace keeps the session
+        idleTeardownTask = nil
+
+        try await ensurePermission()
+
+        try await ensureSessionWithRetry()
+
+        // Wait for stream to be ready (start if needed). Both attempts get the full warmup window
+        // — see `StreamRecoveryPolicy.warmupTimeout` for why a shortened first attempt punished
+        // healthy cold starts instead of broken ones.
+        var lastError: Error?
+        for attempt in 1...2 {
+            do {
+                try await waitForStreaming()
+                lastError = nil
+                break
+            } catch {
+                PrivacyLog.camera(.glasses, .waitAttemptFailed, attempt: attempt,
+                                  ofAttempts: 2, error: SafeErrorSummary(error))
+                lastError = error
+                if attempt < 2 {
+                    // Reset session and retry
+                    await resetSession()
+                    try await ensureSessionWithRetry()
+                    try await Task.sleep(nanoseconds: 1_000_000_000)
+                }
+            }
+        }
+        if let error = lastError { throw error }
     }
 
     private enum OwedPhotoWait {
@@ -1302,6 +1327,142 @@ final class MetaCameraBackend: GlassesCameraBackend {
         }
     }
 
+    // MARK: - Full-size photo (Plan OW)
+
+    /// Meta's separate still capture, which takes a larger photo than the running video can give.
+    ///
+    /// Experimental, so nothing here names it: a flagged TestFlight build puts this in place when it
+    /// starts (`DATExperimentalFeatures`), and in every other build it is nil and every photo is the
+    /// ordinary one.
+    struct FullSizeShutter {
+        /// The build, the channel and the wearer's switch, read at each photo.
+        let isOn: @MainActor () -> Bool
+        /// Opens the capture on the camera this backend holds. Its events are heard from then on.
+        let open: @MainActor (MWDATCamera.Camera,
+                              @escaping @MainActor @Sendable (FullSizePhotoEvent) -> Void) -> any FullSizePhotoChannel
+    }
+
+    static var fullSizeShutter: FullSizeShutter?
+
+    var takesFullSizePhotos: Bool { Self.fullSizeShutter?.isOn() == true }
+
+    /// Take one photo at the camera's full size, or the best stand-in for it.
+    ///
+    /// The video runs first, whether or not anyone wants it: it is what wakes the camera. It is then
+    /// stopped for the shot and, if it was wanted, started again once the photo has landed. The
+    /// photo is returned without waiting for that.
+    func captureFullSizePhoto() async throws -> Data {
+        guard let shutter = Self.fullSizeShutter, shutter.isOn() else { return try await capturePhoto() }
+        try await waitForFullSizePhoto()
+        isCaptureInProgress = true
+        defer { isCaptureInProgress = false }
+        try await bringStreamUpForCapture()
+        // The ordinary photo, whenever somebody else needs the video this is about to stop: another
+        // capture, or a start or a recovery that is still bringing it up.
+        guard ordinaryCaptures == 0, !isWarmingUp, !isRecoveringFromStall, reconnectTask == nil,
+              !isTakingFullSizePhoto, !photoLedger.mustHold(at: Date()),
+              let camera = cameraCapability, let stream = streamSession else {
+            return try await capturePhoto()
+        }
+
+        isTakingFullSizePhoto = true
+        let askedAt = ContinuousClock.now
+        let momentFrame = latestFrameAsJPEG()
+        let exchange = FullSizePhotoExchange()
+        PrivacyLog.camera(.glasses, .fullSizeRequested)
+        let channel = shutter.open(camera) { [weak exchange] event in exchange?.receive(event) }
+        let outcome: Result<Data, Error>
+        do {
+            outcome = .success(try await exchange.run(on: channel) { await self.setStreamAside(stream) })
+        } catch {
+            outcome = .failure(error)
+        }
+        let elapsed = ContinuousClock.now - askedAt
+        Task { await self.finishFullSizePhoto(channel, stream: stream) }
+
+        switch outcome {
+        case .success(let data):
+            let facts = PhotoFileFacts(data)
+            PrivacyLog.camera(.glasses, .fullSizeReceived, width: facts?.width, height: facts?.height,
+                              bytes: data.count, seconds: elapsed / .seconds(1))
+            return data
+        case .failure(let error):
+            let reason = (error as? FullSizePhotoFailure)?.rawValue ?? "cancelled"
+            PrivacyLog.camera(.glasses, .fullSizeFailed, detail: PrivacyToken(reason),
+                              seconds: elapsed / .seconds(1))
+            guard error is FullSizePhotoFailure else { throw error }
+            // The camera was torn down under the shot. Whoever did that does not want it back.
+            guard cameraCapability === camera else { throw CameraError.captureFailed }
+            switch FullSizePhotoPolicy.fallback(after: elapsed, hasMomentFrame: momentFrame != nil) {
+            case .quickPhoto:
+                return try await capturePhoto()
+            case .momentFrame:
+                guard let momentFrame else { throw CameraError.timeout }
+                PrivacyLog.camera(.glasses, .captureFallbackUsed, bytes: momentFrame.count)
+                return momentFrame
+            case .fail:
+                throw CameraError.timeout
+            }
+        }
+    }
+
+    /// Wait until a full-size photo has given the camera back. Returns at once when none is being
+    /// taken, which is always so in a build without the experimental lane.
+    private func waitForFullSizePhoto() async throws {
+        while isTakingFullSizePhoto { try await Task.sleep(for: .milliseconds(100)) }
+    }
+
+    /// Stop the video and wait for it to let go of the camera: `stop()` returns before it has, and a
+    /// shot asked for in between is refused.
+    private func setStreamAside(_ stream: MWDATCamera.Stream) async {
+        guard stream.state != .stopped else { return }
+        stream.stop()
+        let deadline = ContinuousClock.now + FullSizePhotoPolicy.setAsideLimit
+        while stream.state != .stopped, ContinuousClock.now < deadline {
+            guard (try? await Task.sleep(for: .milliseconds(50))) != nil else { return }
+        }
+    }
+
+    /// Close the still capture, then give the video back to whoever still wants it.
+    private func finishFullSizePhoto(_ channel: any FullSizePhotoChannel, stream: MWDATCamera.Stream) async {
+        await channel.close()
+        let isBack = await restartStreamAfterPhoto(stream)
+        isTakingFullSizePhoto = false
+        if isBack {
+            // The silence was ours, so the stall clocks start again from here.
+            lastFrameTime = Date()
+            framePipeline.restartClocks()
+            restoreStreamingClaim()
+        } else if continuousStreamingIntent, streamSession === stream, stream.state != .paused {
+            // The video would not come back by itself. From here it is a dropped stream like any
+            // other, and the reconnect ladder owns it.
+            PrivacyLog.camera(.glasses, .fullSizeVideoLost)
+            isStreaming = false
+            events.send(.streamingChanged(false))
+            streamEndedWhileWanted(trigger: .streamStopped)
+        } else if !continuousStreamingIntent, !isCaptureInProgress, streamSession != nil {
+            lastFrameTime = .distantPast
+            scheduleIdleTeardown()
+        }
+    }
+
+    /// Ask the video back, while it is still wanted. A pause is the wearer's and is left alone
+    /// (`StreamPausePolicy`). Returns whether it is running.
+    private func restartStreamAfterPhoto(_ stream: MWDATCamera.Stream) async -> Bool {
+        for _ in 1...FullSizePhotoPolicy.videoRestartAttempts {
+            // Read each time: a Stop, or a new camera, may land in any of these waits.
+            guard continuousStreamingIntent, streamSession === stream else { return false }
+            if stream.state == .stopped { stream.start() }
+            let deadline = ContinuousClock.now + FullSizePhotoPolicy.videoRestartLimit
+            while ContinuousClock.now < deadline, continuousStreamingIntent, streamSession === stream {
+                if stream.state == .streaming { return true }
+                if stream.state == .paused { return false }
+                try? await Task.sleep(for: .milliseconds(100))
+            }
+        }
+        return false
+    }
+
     /// How old a video frame may be and still stand in for a failed photo capture. Beyond
     /// this, the frame shows where the camera pointed SECONDS AGO — live-traced: repeated
     /// capture failures kept donating one stale frame, and the assistant confidently
@@ -1328,6 +1489,11 @@ final class MetaCameraBackend: GlassesCameraBackend {
     func startStreaming() async throws {
         guard WearablesBootstrap.ensureConfigured() else { throw CameraError.sdkNotRegistered }
         guard !isStreaming else { return }
+        if isTakingFullSizePhoto {
+            // Plan OW: the photo has the camera for a few seconds. Video started now would end it.
+            try await waitForFullSizePhoto()
+            guard !isStreaming else { return }
+        }
         idleTeardownTask?.cancel()   // explicit streaming owns the session now
         idleTeardownTask = nil
         continuousStreamingIntent = true
@@ -1530,7 +1696,7 @@ final class MetaCameraBackend: GlassesCameraBackend {
             cause: cause,
             presence: presence,
             streamingIntended: continuousStreamingIntent,
-            transitionIsOurs: isWarmingUp || isRecoveringFromStall || isCaptureInProgress,
+            transitionIsOurs: ownsStreamTransition || isCaptureInProgress,
             attempt: reconnectAttempt,
             recentEnds: recentEnds)
         PrivacyLog.camera(.glasses, .streamEndDecision,
@@ -1750,7 +1916,9 @@ final class MetaCameraBackend: GlassesCameraBackend {
             while !Task.isCancelled {
                 try? await Task.sleep(nanoseconds: 500_000_000) // Check every 0.5s
                 guard !Task.isCancelled, let self else { break }
-                guard self.isStreaming, !self.isRecoveringFromStall else { continue }
+                // Plan OW: no video is expected while a full-size photo has the camera.
+                guard self.isStreaming, !self.isRecoveringFromStall,
+                      !self.isTakingFullSizePhoto else { continue }
 
                 // Temple-tap pause is a system hold: no frames is expected, there is no
                 // app-callable resume, and tearing down collapses the channel the next

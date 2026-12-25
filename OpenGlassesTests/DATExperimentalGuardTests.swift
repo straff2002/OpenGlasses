@@ -30,8 +30,8 @@ final class DATExperimentalGuardTests: XCTestCase {
     /// The compilation condition, as a whole word (not the stamp's `AVENKIN_DAT_EXPERIMENTAL`).
     private static let condition = #"\bDAT_EXPERIMENTAL\b"#
 
-    /// What only the lane may say: the experimental APIs, as whole-word patterns. `Camera.photo`,
-    /// `audioCodec` and `audioFramePublisher` are experimental too, though the plan uses none.
+    /// What only the lane may say: the experimental APIs, as whole-word patterns. `audioCodec` and
+    /// `audioFramePublisher` are experimental too, though no plan uses them.
     private static let experimentalAPIs: [String] = [
         #"\bVoiceInvocationsStream\b"#, #"\bLaunchApp\b"#, #"\bResponseHandle\b"#,
         #"\bimport\s+MWDATInputs\b"#, #"\bimport\s+MWDATMotion\b"#, #"\bimport\s+MWDATSpeech\b"#,
@@ -41,6 +41,10 @@ final class DATExperimentalGuardTests: XCTestCase {
         #"\bremoveInputs\b"#, #"\bInputsConfiguration\b"#, #"\bInputsState\b"#, #"\bInputsError\b"#,
         #"\bInputSource\b"#, #"\bNavDirection\b"#, #"\bCapturePressType\b"#, #"\bDragAction\b"#,
         #"\bconsumeBack\b"#,
+        // The standalone still capture (Plan OW), as code spells it, and its types. It ships inside
+        // `MWDATCamera`, which every glasses build links.
+        #"\bcamera\.photo\b"#, #"\bMWDATCamera\.Photo\b"#, #"\bPhotoCaptureData\b"#,
+        #"\bPhotoTransferProgress\b"#, #"\bPhotoResolution\b"#, #"\bPhotoQuality\b"#,
         // Wi-Fi Aware pairing (DAT 1.2.0), in `MWDATCore`, which every glasses build links.
         #"\bwiFiAwarePairingUpdates\b"#, #"\bWiFiAwarePairingHandle\b"#,
         #"\bWiFiAwarePairingState\b"#, #"\bWiFiAwarePairingResult\b"#,
@@ -333,6 +337,27 @@ final class DATExperimentalGuardTests: XCTestCase {
             "\(Self.folder)MetaMotionSource.swift: added = try session.addMotion(configuration: WristMotionConfiguration.sdk)",
         ])
         XCTAssertEqual(removes, ["\(Self.folder)MetaMotionSource.swift: try? session.removeMotion()"])
+    }
+
+    // MARK: - 3d. The still capture (Plan OW)
+
+    /// One file asks for a full-size photo, once, at one size, and the camera reaches it only through
+    /// the shutter the lane puts in place at start-up.
+    func testTheStillCaptureIsAskedForInOnePlace() throws {
+        var asks: [String] = []
+        var installs: [String] = []
+        for (path, text) in try swiftSources() where path.hasPrefix(Self.folder) || text.contains("fullSizeShutter") {
+            for raw in text.components(separatedBy: .newlines) {
+                let line = raw.trimmingCharacters(in: .whitespaces)
+                guard !Self.isComment(line) else { continue }
+                if line.contains("capturePhoto(resolution:") { asks.append("\(path): \(line)") }
+                if line.contains("fullSizeShutter = ") { installs.append(path) }
+            }
+        }
+        XCTAssertEqual(asks, [
+            "\(Self.folder)MetaFullSizePhotoChannel.swift: photo.capturePhoto(resolution: FullSizePhotoConfiguration.resolution,",
+        ])
+        XCTAssertEqual(installs, ["\(Self.folder)DATExperimentalFeatures.swift"])
     }
 
     // MARK: - 4. The stamp

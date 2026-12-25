@@ -88,6 +88,15 @@ final class DATExperimentalPolicyTests: XCTestCase {
         XCTAssertFalse(Policy.isSwitchOn(.lensArmPan, defaults: defaults))
     }
 
+    /// Plan OW: full-size photos start off until they have been taken on real glasses.
+    func testTheFullSizePhotosSwitchStartsOffAndRemembersTheWearersChoice() {
+        let defaults = defaults()
+        XCTAssertFalse(Policy.isSwitchOn(.fullSizePhotos, defaults: defaults))
+        Policy.setSwitch(.fullSizePhotos, on: true, defaults: defaults)
+        XCTAssertTrue(Policy.isSwitchOn(.fullSizePhotos, defaults: defaults))
+        XCTAssertFalse(Policy.isSwitchOn(.captureButtonTalk, defaults: defaults), "each feature has its own switch")
+    }
+
     func testTheReportLineForAnUnflaggedBuild() {
         XCTAssertEqual(Policy.reportLine(flagged: false, stamped: false, channel: .appStore, glassesSupported: true,
                                          switches: [:]),
@@ -97,14 +106,15 @@ final class DATExperimentalPolicyTests: XCTestCase {
     func testTheReportLineForAFlaggedBuildNamesEachFeaturesVerdict() {
         XCTAssertEqual(Policy.reportLine(flagged: true, stamped: true, channel: .testFlight, glassesSupported: true,
                                          switches: [.voiceInvocation: true]),
-                       "Experimental glasses features: in this build (TestFlight only) · voiceInvocation runs, lensPageSwipes runs, lensTwistZoom switchedOff, lensArmPan switchedOff, captureButtonTalk switchedOff")
+                       "Experimental glasses features: in this build (TestFlight only) · voiceInvocation runs, lensPageSwipes runs, lensTwistZoom switchedOff, lensArmPan switchedOff, captureButtonTalk switchedOff, fullSizePhotos switchedOff")
         XCTAssertEqual(Policy.reportLine(flagged: true, stamped: true, channel: .testFlight, glassesSupported: true,
                                          switches: [.voiceInvocation: false, .lensPageSwipes: false,
-                                                    .lensTwistZoom: true, .lensArmPan: true, .captureButtonTalk: true]),
-                       "Experimental glasses features: in this build (TestFlight only) · voiceInvocation switchedOff, lensPageSwipes switchedOff, lensTwistZoom runs, lensArmPan runs, captureButtonTalk runs")
+                                                    .lensTwistZoom: true, .lensArmPan: true, .captureButtonTalk: true,
+                                                    .fullSizePhotos: true]),
+                       "Experimental glasses features: in this build (TestFlight only) · voiceInvocation switchedOff, lensPageSwipes switchedOff, lensTwistZoom runs, lensArmPan runs, captureButtonTalk runs, fullSizePhotos runs")
         XCTAssertEqual(Policy.reportLine(flagged: true, stamped: true, channel: .appStore, glassesSupported: true,
                                          switches: [:]),
-                       "Experimental glasses features: in this build (TestFlight only) · voiceInvocation heldOnThisChannel, lensPageSwipes heldOnThisChannel, lensTwistZoom heldOnThisChannel, lensArmPan heldOnThisChannel, captureButtonTalk heldOnThisChannel")
+                       "Experimental glasses features: in this build (TestFlight only) · voiceInvocation heldOnThisChannel, lensPageSwipes heldOnThisChannel, lensTwistZoom heldOnThisChannel, lensArmPan heldOnThisChannel, captureButtonTalk heldOnThisChannel, fullSizePhotos heldOnThisChannel")
     }
 
     func testTheReportLineSaysWhenTheStampDisagrees() {

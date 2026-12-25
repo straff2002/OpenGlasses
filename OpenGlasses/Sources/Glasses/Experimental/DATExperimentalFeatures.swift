@@ -28,6 +28,10 @@ enum DATExperimentalFeatures {
     /// link is connected and `DATExperimentalPolicy` lets the feature run.
     static func start(appState: AppState) {
         guard voiceInvocations == nil else { return }
+        // Plan OW: the camera asks for a full-size photo through this, and only while it is on.
+        MetaCameraBackend.fullSizeShutter = MetaCameraBackend.FullSizeShutter(
+            isOn: { DATExperimentalPolicy.current(.fullSizePhotos) == .runs },
+            open: { camera, sink in MetaFullSizePhotoChannel(camera: camera, sink: sink) })
         let service = GlassesVoiceInvocationService(
             source: MetaVoiceInvocationSource(),
             ledger: .shared,

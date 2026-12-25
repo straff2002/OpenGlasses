@@ -283,7 +283,7 @@ final class SettingsIndexTests: XCTestCase {
         "category-devices", "glasses", "wake-listen-mic", "reply-audio", "sleep-when-quiet",
         "update-glasses-app", "update-glasses-firmware", "instant-replay", "display-backend",
         "temple-taps", "pause-after-a-tap", "hey-meta-open-avenkin", "swipe-manual-pages", "twist-to-zoom",
-        "move-arm-to-pan", "capture-button-to-talk",
+        "move-arm-to-pan", "capture-button-to-talk", "full-size-photos",
         "apple-watch", "smart-ring", "hardware-privacy", "microphone", "audio-only-mode", "dwell-capture",
         "phone-mic-translation", "glasses-only-audio", "voice-isolation", "blur-bystander-faces",
         "encrypt-conversations", "keep-history-for", "insights", "teleprompter-phone",
