@@ -90,11 +90,19 @@ final class MCPSignedInTransportTests: XCTestCase {
 
     func testARequestWithATokenIsNotRedirected() async throws {
         try store.save(try F.record())
-        var moved = Scripted.http(307)
-        moved.headers = ["Location": "https://mcp.example.test/elsewhere"]
-        MockURLProtocol.script = [moved]
+        let elsewhere = try XCTUnwrap(URL(string: "https://mcp.example.test/elsewhere"))
+        MockURLProtocol.script = [.redirect(to: elsewhere), modern, ok]
         await assertStops(.redirected) { try await self.ask() }
         XCTAssertEqual(MockURLProtocol.requestCount, 1)
+    }
+
+    /// The mock does offer a redirect, and one with no token is followed on the same host. Without
+    /// this the test above could pass because nothing was ever offered.
+    func testARequestWithNoTokenIsRedirectedOnTheSameHost() async throws {
+        let elsewhere = try XCTUnwrap(URL(string: "https://mcp.example.test/elsewhere"))
+        MockURLProtocol.script = [.redirect(to: elsewhere), modern, ok]
+        try await ask()
+        XCTAssertEqual(MockURLProtocol.requests.map { $0.request.url?.path }, ["/mcp", "/elsewhere", "/mcp"])
     }
 
     /// The piece that refuses the redirect when the system offers one.
@@ -210,6 +218,13 @@ final class MCPSignedInTransportTests: XCTestCase {
         XCTAssertEqual(HTTPTransport.signInReading(for: F.server()), .moreAccess(["read", "write"]), "still wanted")
     }
 
+    func testATokenEchoedAsAScopeIsNotInTheReading() async throws {
+        try store.save(try F.record())
+        MockURLProtocol.script = [modern, refusal(403, "Bearer error=\"insufficient_scope\", scope=\"read \(F.access)\"")]
+        await assertStops(.moreAccessNeeded) { try await self.ask() }
+        XCTAssertEqual(HTTPTransport.signInReading(for: F.server()), .moreAccess(["read"]))
+    }
+
     func testAnyOtherRefusalKeepsItsStatusAndLosesItsBody() async throws {
         try store.save(try F.record())
         MockURLProtocol.script = [modern, .http(403, "you sent Bearer " + F.access)]
@@ -234,6 +249,16 @@ final class MCPSignedInTransportTests: XCTestCase {
                        .needed(MCPAuthChallenge(resourceMetadata: "https://mcp.example.test/about", scope: "read")))
         XCTAssertNil(HTTPTransport.signInReading(for: F.server(url: "https://other.example.test/mcp")))
         XCTAssertTrue(party.calls.isEmpty)
+    }
+
+    func testASavedTokenEchoedInARefusalIsNotInTheReading() async throws {
+        let server = F.server(headers: ["Authorization": "Bearer pasted-1"])
+        MockURLProtocol.script = [refusal(401, "Bearer resource_metadata=\"https://mcp.example.test/pasted-1\", scope=\"read pasted-1\", error=\"pasted-1\"")]
+        do {
+            try await ask(server)
+            XCTFail("expected a refusal")
+        } catch { XCTAssertEqual(error as? MCPTransportError, .http(status: 401, body: "")) }
+        XCTAssertEqual(HTTPTransport.signInReading(for: server), .needed(MCPAuthChallenge(scope: "read")))
     }
 
     func testAskingWhereToSignInCarriesNoCredential() async throws {
@@ -285,6 +310,28 @@ final class MCPSignedInTransportTests: XCTestCase {
         XCTAssertNil(request.value(forHTTPHeaderField: "Authorization"))
         XCTAssertNil(request.value(forHTTPHeaderField: "Cookie"))
         XCTAssertEqual(request.timeoutInterval, MCPAuthLimits.timeout)
+    }
+
+    func testAMetadataFetchIsNotRedirected() async throws {
+        let elsewhere = try XCTUnwrap(URL(string: F.issuer + "/elsewhere"))
+        MockURLProtocol.script = [.redirect(to: elsewhere, status: 302), .json("{}")]
+        let answer = try await makeNetwork().send(.metadata(try XCTUnwrap(URL(string: F.metadataAddress))))
+        XCTAssertEqual(answer.status, 302)
+        XCTAssertTrue(answer.isRedirect)
+        XCTAssertEqual(MockURLProtocol.requestCount, 1)
+    }
+
+    /// The session the app uses, not the one the tests put in its place.
+    func testTheAppsOwnSessionKeepsNothingAndHasATotalLimit() {
+        let session = URLSessionMCPAuthNetwork.isolated
+        XCTAssertTrue(URLSessionMCPAuthNetwork().session === session)
+        let configuration = session.configuration
+        XCTAssertNil(configuration.httpCookieStorage)
+        XCTAssertFalse(configuration.httpShouldSetCookies)
+        XCTAssertNil(configuration.urlCredentialStorage)
+        XCTAssertNil(configuration.urlCache)
+        XCTAssertEqual(configuration.timeoutIntervalForRequest, 15)
+        XCTAssertEqual(configuration.timeoutIntervalForResource, 30)
     }
 
     func testAFormIsPosted() async throws {

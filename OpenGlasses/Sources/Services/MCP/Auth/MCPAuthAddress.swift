@@ -38,12 +38,17 @@ enum MCPAuthAddress {
         sameHost(a, b) && a.scheme?.lowercased() == b.scheme?.lowercased() && port(of: a) == port(of: b)
     }
 
+    /// Whether a host, as written, is anything but a public one.
+    static func isPrivate(_ host: String) -> Bool {
+        URLFetchGuard.isBlockedHost(host) || URLFetchGuard.isNAT64Literal(host)
+    }
+
     /// Whether the two hosts are plainly one site: the same, or one inside the other. Two names
     /// under a parent they share are called different, since the app has no list of which parents
     /// are open to anyone.
     static func sameSite(_ a: String, _ b: String) -> Bool {
         if a == b { return true }
-        guard !URLFetchGuard.isBlockedHost(a), !URLFetchGuard.isBlockedHost(b) else { return false }
+        guard !isPrivate(a), !isPrivate(b) else { return false }
         return a.hasSuffix("." + b) || b.hasSuffix("." + a)
     }
 
@@ -76,12 +81,12 @@ struct MCPSignInHostRules: Sendable {
     var pinnedHosts: Set<String>?
 
     /// `raw` as an address this sign-in may use. A private address is taken only on the server's
-    /// own host: another server must not point the phone at things on the wearer's network. The
-    /// check reads the address as written; it does not look a name up.
+    /// own host and port: another server must not point the phone at things on the wearer's network.
+    /// The check reads the address as written; it does not look a name up.
     func check(_ raw: String) throws -> URL {
         let url = try MCPAuthAddress.secure(raw)
         guard let host = MCPAuthAddress.asciiHost(of: url) else { throw MCPAuthError.addressNotSecure }
-        if URLFetchGuard.isBlockedHost(host), !MCPAuthAddress.sameHost(url, server) {
+        if MCPAuthAddress.isPrivate(host), !MCPAuthAddress.sameOrigin(url, server) {
             throw MCPAuthError.privateSignInAddress
         }
         if let pinnedHosts, !pinnedHosts.contains(host) { throw MCPAuthError.unexpectedSignInHost }

@@ -97,6 +97,30 @@ final class MCPAuthRequestTests: XCTestCase {
         XCTAssertFalse(try F.request().address.absoluteString.contains("scope="))
     }
 
+    private func assertReserved(_ query: String, line: UInt = #line) {
+        XCTAssertThrowsError(try F.request(["authorization_endpoint": F.authorize + "?" + query]), query, line: line) {
+            XCTAssertEqual($0 as? MCPAuthError, .reservedQueryItem, query, line: line)
+        }
+    }
+
+    func testThePagesAddressMayNotSetANameOfOurs() {
+        for name in ["response_type", "client_id", "redirect_uri", "code_challenge", "code_challenge_method", "state",
+                     "resource", "scope"] {
+            assertReserved(name + "=x")
+            assertReserved("tenant=a&" + name + "=x")
+        }
+    }
+
+    func testAnotherCaseOrEncodingOfANameIsTheSameName() {
+        for query in ["Client_ID=x", "STATE=x", "redirect%5Furi=x", "%73tate=x", "state", "a=1;state=x"] { assertReserved(query) }
+    }
+
+    func testAHarmlessItemStaysAndOursGoInOnce() throws {
+        let address = try F.request(["authorization_endpoint": F.authorize + "?tenant=a&statement=b"], scope: "read").address
+        let names = try XCTUnwrap(URLComponents(url: address, resolvingAgainstBaseURL: false)?.queryItems).map(\.name)
+        XCTAssertEqual(names.sorted(), (["tenant", "statement"] + MCPAuthRequest.reservedNames).sorted())
+    }
+
     func testEachSignInHasItsOwnSecrets() {
         let one = MCPAuthSecrets.fresh(), two = MCPAuthSecrets.fresh()
         XCTAssertNotEqual(one.state, two.state)

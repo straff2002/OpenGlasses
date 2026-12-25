@@ -16,6 +16,7 @@ final class MCPSignInCoordinatorTests: XCTestCase {
     private var isUnchanged = true
     private var query = ""
     private var pageError: Error?
+    private var whileAsked: (@MainActor () async -> Void)?
 
     override func setUp() {
         super.setUp()
@@ -23,6 +24,7 @@ final class MCPSignInCoordinatorTests: XCTestCase {
         items = MCPAuthMemoryItems()
         store = MCPTokenStore(storage: items.storage)
         (asked, opened, mayContinue, isUnchanged, pageError) = ([], [], true, true, nil)
+        whileAsked = nil
         query = "code=\(F.code)&state=\(F.secrets.state)"
         party.answer(F.resourceAtPath, .json(F.resource(["scopes_supported": ["read", "write"], "resource_name": "Big\nBank"])))
         party.answer(F.metadataAddress, .json(F.metadata(["registration_endpoint": F.register, "revocation_endpoint": F.revoke])))
@@ -30,11 +32,16 @@ final class MCPSignInCoordinatorTests: XCTestCase {
         party.answer(F.tokenAddress, .json(F.tokens()))
     }
 
-    private func makeCoordinator(challenge: MCPAuthChallenge = MCPAuthChallenge()) -> MCPSignInCoordinator {
+    private func makeCoordinator(challenge: MCPAuthChallenge = MCPAuthChallenge(),
+                                 flights: SingleFlightRefresher = SingleFlightRefresher()) -> MCPSignInCoordinator {
         MCPSignInCoordinator(
             seams: MCPSignInCoordinator.Seams(
                 ask: { _ in challenge },
-                confirm: { self.asked.append($0); return self.mayContinue },
+                confirm: { question in
+                    self.asked.append(question)
+                    await self.whileAsked?()
+                    return self.mayContinue
+                },
                 openSignInPage: { address, redirect in
                     self.opened.append(address)
                     if let error = self.pageError { throw error }
@@ -43,7 +50,7 @@ final class MCPSignInCoordinatorTests: XCTestCase {
                 isUnchanged: { _ in self.isUnchanged },
                 makeSecrets: { F.secrets },
                 now: { F.start }),
-            store: store, network: party, flights: SingleFlightRefresher())
+            store: store, network: party, flights: flights)
     }
 
     private func signIn(_ origin: MCPSignInOrigin = .addedByWearer) async throws {
@@ -73,6 +80,33 @@ final class MCPSignInCoordinatorTests: XCTestCase {
         XCTAssertEqual(asked, [MCPSignInConfirmation(serverLabel: "Notes", serverHost: "mcp.example.test",
                                                      signInHost: "login.example.test", isDifferentSite: true,
                                                      serverCallsItself: "Big Bank")])
+    }
+
+    func testASecondTapWhileSigningInIsRefused() async throws {
+        let coordinator = makeCoordinator()
+        whileAsked = {
+            await assertStops(.alreadySigningIn) { try await coordinator.signIn(to: F.server(), origin: .addedByWearer) }
+        }
+        try await coordinator.signIn(to: F.server(), origin: .addedByWearer)
+        XCTAssertEqual(asked.count, 1)
+        XCTAssertEqual(opened.count, 1)
+
+        whileAsked = nil
+        try await coordinator.signIn(to: F.server(), origin: .addedByWearer)
+        XCTAssertEqual(opened.count, 2, "and it is free again afterwards")
+    }
+
+    /// A renewal of the sign-in before this one is running when the new tokens are kept.
+    func testANewSignInEndsTheRenewalOfTheOneBefore() async throws {
+        let earlier = try F.record()
+        try store.save(earlier)
+        let flights = SingleFlightRefresher()
+        let coordinator = makeCoordinator(flights: flights)
+        let isCommitted = await flights.refresh(earlier.refreshKey, fetch: {
+            try await coordinator.signIn(to: F.server(), origin: .addedByWearer)
+        }, commit: { _ in })
+        XCTAssertFalse(isCommitted)
+        XCTAssertEqual(store.record(for: F.server())?.clientID, "given")
     }
 
     func testDecliningOpensNothingAndSendsNothing() async {
@@ -202,11 +236,22 @@ final class MCPSignInCoordinatorTests: XCTestCase {
         }
     }
 
+    /// `MCPAuthError` itself is not looped over: its cases carry nothing, so there is nothing in them
+    /// to find. What can carry something is an error made from an answer, or one from the system.
     func testNothingSecretIsInAnError() async throws {
-        for error in MCPAuthError.allCases {
-            XCTAssertEqual(MCPAuthError.summary(of: error).detail?.description, error.rawValue)
-            assertClean("\(error) \(error.localizedDescription)", error.rawValue)
-        }
+        let body = try JSONSerialization.data(withJSONObject: ["error": F.refresh, "error_description": F.access])
+        let refusal = OAuthTokenEndpointError(status: 400, body: body)
+        assertClean("\(refusal) \(refusal.localizedDescription) \(MCPAuthError.summary(of: refusal))", "a refusal's body")
+        let failing = URLError(.timedOut, userInfo: [NSURLErrorFailingURLStringErrorKey: "https://x.test/?code=" + F.code,
+                                                     NSLocalizedDescriptionKey: F.secrets.state])
+        assertClean("\(MCPAuthError.summary(of: failing))", "the summary of a system error")
+        pageError = failing
+        do {
+            try await signIn()
+            XCTFail("expected a failure")
+        } catch { assertClean("\(error) \(String(reflecting: error)) \(error.localizedDescription)", "an error from the page") }
+        pageError = nil
+
         party.answer(F.tokenAddress, .json(["error": F.code, "error_description": F.secrets.verifier], status: 400))
         do {
             try await signIn()

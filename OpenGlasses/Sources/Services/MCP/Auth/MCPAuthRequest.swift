@@ -34,6 +34,7 @@ final class MCPAuthRequest: Sendable, MCPAuthRedacted {
               var parts = URLComponents(url: metadata.authorizationEndpoint, resolvingAgainstBaseURL: false) else {
             throw MCPAuthError.addressNotSecure
         }
+        try Self.refuseReservedItems(in: parts.percentEncodedQuery)
         var fields = [
             ("response_type", "code"),
             ("client_id", identity.clientID),
@@ -55,6 +56,21 @@ final class MCPAuthRequest: Sendable, MCPAuthRedacted {
         self.address = address
         self.redirect = redirect
         self.secrets = secrets
+    }
+
+    /// The names the app sets in the address of the page.
+    static let reservedNames: Set<String> = ["response_type", "client_id", "redirect_uri", "code_challenge",
+                                             "code_challenge_method", "state", "resource", "scope"]
+
+    /// A query the server put in the address of its page may not set a name of ours, in any case or
+    /// encoding. `;` separates items as well, since some servers read it so.
+    private static func refuseReservedItems(in query: String?) throws {
+        for item in (query ?? "").split(whereSeparator: { $0 == "&" || $0 == ";" }) {
+            let name = String(item.prefix(while: { $0 != "=" }))
+            guard let plain = name.removingPercentEncoding, !reservedNames.contains(plain.lowercased()) else {
+                throw MCPAuthError.reservedQueryItem
+            }
+        }
     }
 
     /// The code in the address the page came back to, once everything about it is right. Nothing

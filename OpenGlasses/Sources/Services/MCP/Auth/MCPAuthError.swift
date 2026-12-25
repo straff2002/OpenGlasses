@@ -29,6 +29,11 @@ enum MCPAuthError: String, Error, Equatable, Sendable, CaseIterable {
     case issuerMismatch
     case noS256
     case endpointMissing
+    /// An address in the metadata is not on the issuer's own host. A real sign-in page beside a
+    /// hostile token address would hand the wearer's code to the hostile one.
+    case endpointOnAnotherHost
+    /// The page's address already sets something the app sets, so its request could be read two ways.
+    case reservedQueryItem
 
     // Who the client is.
     /// The server takes no app it does not know: the wearer has to supply a client id.

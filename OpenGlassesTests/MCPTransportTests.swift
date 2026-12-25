@@ -282,7 +282,14 @@ final class MockURLProtocol: URLProtocol {
         var failure: Error?
         /// This answer's own headers, over the defaults and `responseHeaders`.
         var headers: [String: String] = [:]
+        /// Where this answer sends the caller. The session is offered the redirect, as it is by a
+        /// real server, and its delegate decides. Refused, the answer itself is the result;
+        /// followed, the new request takes the next answer.
+        var redirect: URL?
 
+        static func redirect(to url: URL, status: Int = 307) -> Scripted {
+            Scripted(statusCode: status, body: Data(), headers: ["Location": url.absoluteString], redirect: url)
+        }
         static func json(_ text: String) -> Scripted { Scripted(body: Data(text.utf8)) }
         static func http(_ code: Int, _ body: String = "") -> Scripted {
             Scripted(statusCode: code, body: Data(body.utf8))
@@ -346,12 +353,31 @@ final class MockURLProtocol: URLProtocol {
         let response = HTTPURLResponse(
             url: request.url!, statusCode: scripted?.statusCode ?? MockURLProtocol.statusCode,
             httpVersion: "HTTP/1.1", headerFields: headers)!
+        if let target = scripted?.redirect {
+            var next = URLRequest(url: target)
+            next.allHTTPHeaderFields = request.allHTTPHeaderFields
+            client?.urlProtocol(self, wasRedirectedTo: next, redirectResponse: response)
+            // A followed redirect stops this load; a refused one waits for the answer itself. The
+            // decision comes back on another queue, so the answer goes out a moment later.
+            let timer = Timer(timeInterval: 0.05, repeats: false) { [weak self] _ in
+                guard let self, !self.isStopped else { return }
+                self.finish(with: response, body: scripted?.body ?? Data())
+            }
+            RunLoop.current.add(timer, forMode: RunLoop.current.currentMode ?? .default)
+            return
+        }
+        finish(with: response, body: scripted?.body ?? MockURLProtocol.responseBody)
+    }
+
+    private var isStopped = false
+
+    private func finish(with response: HTTPURLResponse, body: Data) {
         client?.urlProtocol(self, didReceive: response, cacheStoragePolicy: .notAllowed)
-        client?.urlProtocol(self, didLoad: scripted?.body ?? MockURLProtocol.responseBody)
+        client?.urlProtocol(self, didLoad: body)
         client?.urlProtocolDidFinishLoading(self)
     }
 
-    override func stopLoading() {}
+    override func stopLoading() { isStopped = true }
 
     private static func readBody(from request: URLRequest) -> Data? {
         if let body = request.httpBody { return body }

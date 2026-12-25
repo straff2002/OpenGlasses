@@ -169,6 +169,27 @@ final class MCPAuthDiscoveryTests: XCTestCase {
         party.answer("https://192.168.1.20:8123/.well-known/oauth-protected-resource/mcp",
                      .json(["resource": server, "authorization_servers": ["https://192.168.1.21"]]))
         await assertStops(.privateSignInAddress) { _ = try await self.find(server) }
+        party.answer("https://192.168.1.20:8123/.well-known/oauth-protected-resource/mcp",
+                     .json(["resource": server, "authorization_servers": ["https://192.168.1.20:9000"]]))
+        await assertStops(.privateSignInAddress, "another port is another thing on the network") { _ = try await self.find(server) }
+    }
+
+    func testAPrivateAddressWrittenInsideANAT64OneIsPrivate() throws {
+        for host in ["[64:ff9b::192.168.1.1]", "[64:ff9b::c0a8:101]", "[64:ff9b::808:808]", "[64:ff9b:1::a00:1]"] {
+            XCTAssertThrowsError(try F.rules().check("https://" + host + "/"), host) {
+                XCTAssertEqual($0 as? MCPAuthError, .privateSignInAddress, host)
+            }
+        }
+        XCTAssertNoThrow(try F.rules().check("https://[2606:4700::1111]/"))
+    }
+
+    /// A public host resolves to such an address on an IPv6-only network, so the class that judges
+    /// resolved addresses must go on calling it public.
+    func testAResolvedNAT64AddressIsStillPublic() {
+        XCTAssertFalse(URLFetchGuard.isBlockedHost("64:ff9b::808:808"))
+        XCTAssertTrue(URLFetchGuard.isNAT64Literal("64:ff9b::808:808"))
+        XCTAssertFalse(URLFetchGuard.isNAT64Literal("64:ff9c::1"))
+        XCTAssertFalse(URLFetchGuard.isNAT64Literal("example.com"))
     }
 
     func testTheMetadataAddressesAreInOrder() throws {
@@ -224,6 +245,56 @@ final class MCPAuthDiscoveryTests: XCTestCase {
         await assertStops(.unexpectedSignInHost, "page") { _ = try await self.fetch(pinned: ["login.example.test"]) }
     }
 
+    // MARK: - Every address on the issuer's host
+
+    private static let endpointKeys = ["authorization_endpoint", "token_endpoint", "registration_endpoint", "revocation_endpoint"]
+
+    private func assertRefused(_ key: String, at address: String, line: UInt = #line) async {
+        party.answer(F.metadataAddress, .json(F.metadata([key: address])))
+        await assertStops(.endpointOnAnotherHost, address, line: line) { _ = try await self.fetch() }
+    }
+
+    /// The genuine page of a real provider, beside a token address that belongs to someone else.
+    func testAnAuthorizationPageOnAnotherHostIsRefused() async {
+        await assertRefused("authorization_endpoint", at: "https://provider.example.test/authorize")
+    }
+
+    func testATokenAddressOnAnotherHostIsRefused() async {
+        await assertRefused("token_endpoint", at: "https://evil.example.test/token")
+    }
+
+    func testARegistrationAddressOnAnotherHostIsRefused() async {
+        await assertRefused("registration_endpoint", at: "https://evil.example.test/register")
+    }
+
+    func testARevocationAddressOnAnotherHostIsRefused() async {
+        await assertRefused("revocation_endpoint", at: "https://evil.example.test/revoke")
+    }
+
+    func testAnAddressOnAnotherPortOfTheIssuerIsRefused() async {
+        for key in Self.endpointKeys { await assertRefused(key, at: "https://login.example.test:8443/x") }
+    }
+
+    func testAddressesOnTheIssuersHostAreTaken() async throws {
+        party.answer(F.metadataAddress, .json(F.metadata([
+            "authorization_endpoint": "https://LOGIN.example.test/a", "token_endpoint": "https://login.example.test:443/t",
+            "registration_endpoint": F.register, "revocation_endpoint": F.revoke,
+        ])))
+        let found = try await fetch()
+        XCTAssertEqual(found.revocationEndpoint?.absoluteString, F.revoke)
+        XCTAssertEqual(found.registrationEndpoint?.absoluteString, F.register)
+    }
+
+    func testAPinnedEntryMaySplitItsAddressesOverItsHostsOnly() async throws {
+        let hosts: Set<String> = ["login.example.test", "api.example.test"]
+        for key in Self.endpointKeys {
+            party.answer(F.metadataAddress, .json(F.metadata([key: "https://api.example.test/x"])))
+            _ = try await fetch(pinned: hosts)
+            party.answer(F.metadataAddress, .json(F.metadata([key: "https://evil.example.test/x"])))
+            await assertStops(.unexpectedSignInHost, key) { _ = try await self.fetch(pinned: hosts) }
+        }
+    }
+
     // MARK: - Addresses and names
 
     func testAddressesThatHideSomethingAreRefused() {
@@ -234,7 +305,8 @@ final class MCPAuthDiscoveryTests: XCTestCase {
 
     /// A Cyrillic letter in place of a Latin one must never read as the Latin name.
     func testALookAlikeHostIsShownAsWhatItIs() throws {
-        guard let url = URL(string: "https://\u{0430}pple.example"), let host = MCPAuthAddress.asciiHost(of: url) else { return }
+        let url = try XCTUnwrap(URL(string: "https://\u{0430}pple.example"))
+        let host = try XCTUnwrap(MCPAuthAddress.asciiHost(of: url))
         XCTAssertNotEqual(host, "apple.example")
         XCTAssertTrue(host.hasPrefix("xn--"), host)
     }
@@ -257,5 +329,27 @@ final class MCPAuthDiscoveryTests: XCTestCase {
         XCTAssertEqual(MCPAuthScope.choose(challenge: "read write", supported: ["all"]), "read write")
         XCTAssertEqual(MCPAuthScope.choose(challenge: nil, supported: ["a", "b", "a", "c d", "e\""]), "a b")
         XCTAssertNil(MCPAuthScope.choose(challenge: nil, supported: []))
+    }
+
+    // MARK: - What a screen may be given
+
+    func testARefusalIsCutToWhatMayBeShown() throws {
+        let server = try XCTUnwrap(URL(string: F.serverURL))
+        let good = MCPAuthChallenge(resourceMetadata: "https://mcp.example.test/about", scope: "read write", error: "invalid_token")
+        XCTAssertEqual(good.fitToShow(from: server, without: []), good)
+        for address in ["http://mcp.example.test/about", "https://evil.example.test/about", "words", "https://mcp.example.test/" + String(repeating: "a", count: 2000)] {
+            XCTAssertNil(MCPAuthChallenge(resourceMetadata: address).fitToShow(from: server, without: []).resourceMetadata, address)
+        }
+        XCTAssertNil(MCPAuthChallenge(error: "your token is x").fitToShow(from: server, without: []).error)
+        let many = (0..<100).map { "scope\($0)" }.joined(separator: " ")
+        XCTAssertEqual(MCPAuthScope.fitToShow(many, without: []).count, 32)
+        XCTAssertEqual(MCPAuthScope.fitToShow("read \"x\" " + String(repeating: "a", count: 129), without: []), ["read"])
+    }
+
+    func testATokenEchoedInARefusalNeverComesOut() throws {
+        let server = try XCTUnwrap(URL(string: F.serverURL))
+        let echo = MCPAuthChallenge(resourceMetadata: "https://mcp.example.test/about?t=" + F.access,
+                                    scope: "read x." + F.access + " fake%2Daccess%2D1", error: F.access)
+        XCTAssertEqual(echo.fitToShow(from: server, without: [F.access]), MCPAuthChallenge(scope: "read"))
     }
 }

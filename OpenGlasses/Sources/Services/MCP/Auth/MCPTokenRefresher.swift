@@ -13,9 +13,9 @@ struct MCPTokenRefresher: Sendable {
 
     enum Outcome: Sendable, Equatable {
         case current(MCPTokenRecord)
-        /// The sign-in is over: the server said so, or there is no way to renew it.
+        /// The sign-in is over: the server said so, there is no way to renew it, or it is gone.
         case ended
-        /// Not renewed this time, and kept.
+        /// Not renewed this time, and kept. Also when the Keychain could not be read.
         case kept
     }
 
@@ -25,7 +25,13 @@ struct MCPTokenRefresher: Sendable {
     }
 
     func renew(_ held: MCPTokenRecord) async -> Outcome {
-        guard let stored = storedNow(held) else { return .ended }
+        let stored: MCPTokenRecord
+        do {
+            guard let found = try storedNow(held) else { return .ended }
+            stored = found
+        } catch {
+            return .kept
+        }
         if stored.accessToken != held.accessToken { return .current(stored) }
         guard stored.refreshToken != nil else { return .ended }
 
@@ -33,7 +39,7 @@ struct MCPTokenRefresher: Sendable {
         let server = PrivateIdentifier(held.serverID)
         await flights.refresh(held.refreshKey, fetch: { () async throws -> Fetched in
             // Read again: another renewal may have finished since this one was asked for.
-            guard let latest = store.record(serverID: held.serverID), latest.serverURL == held.serverURL,
+            guard let latest = try store.readRecord(serverID: held.serverID), latest.serverURL == held.serverURL,
                   latest.accessToken == held.accessToken, let refreshToken = latest.refreshToken else { return .alreadyRenewed }
             return .answer(try MCPTokenAnswer.read(try await network.send(latest.renewal(with: refreshToken))), for: latest)
         }, commit: { outcome in
@@ -43,25 +49,33 @@ struct MCPTokenRefresher: Sendable {
             case .success(.answer(let answer, let latest)):
                 do {
                     // Written before anything uses the new access token.
-                    try store.save(latest.renewed(with: answer, now: clock()))
-                    PrivacyLog.mcpSignIn(.refresh, .succeeded, server: server)
+                    // Not written over a sign-out, an erasure or a newer sign-in.
+                    let isWritten = try store.replace(latest, with: latest.renewed(with: answer, now: clock()))
+                    PrivacyLog.mcpSignIn(.refresh, isWritten ? .succeeded : .ended, server: server)
                 } catch {
                     PrivacyLog.mcpSignIn(.refresh, .failed, server: server, error: MCPAuthError.summary(of: error))
                 }
             case .failure(let error):
                 let isDead = OAuthRefreshFailure.classify(error) == .credentialDead
-                if isDead { store.remove(serverID: held.serverID) }
+                if isDead { store.remove(held) }
+                if (error as? OAuthTokenEndpointError)?.code == .invalidClient {
+                    store.forgetRegistration(issuer: held.issuer, clientID: held.clientID)
+                }
                 PrivacyLog.mcpSignIn(.refresh, isDead ? .ended : .kept, server: server,
                                      error: MCPAuthError.summary(of: error))
             }
         })
 
         // The store is the answer, for the caller that asked and for every one that waited.
-        guard let after = storedNow(held) else { return .ended }
-        return after.accessToken == held.accessToken ? .kept : .current(after)
+        do {
+            guard let after = try storedNow(held) else { return .ended }
+            return after.accessToken == held.accessToken ? .kept : .current(after)
+        } catch {
+            return .kept
+        }
     }
 
-    private func storedNow(_ held: MCPTokenRecord) -> MCPTokenRecord? {
-        store.record(serverID: held.serverID).flatMap { $0.serverURL == held.serverURL ? $0 : nil }
+    private func storedNow(_ held: MCPTokenRecord) throws -> MCPTokenRecord? {
+        try store.readRecord(serverID: held.serverID).flatMap { $0.serverURL == held.serverURL ? $0 : nil }
     }
 }

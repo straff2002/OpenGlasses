@@ -15,6 +15,25 @@ struct MCPAuthChallenge: Equatable, Sendable {
         self.error = error
     }
 
+    /// The words the standard gives a refusal of a token.
+    private static let knownErrors: Set<String> = ["invalid_request", "invalid_token", "insufficient_scope"]
+    private static let longestAddress = 1024
+
+    /// What of this may be kept for a screen: an address on the server's own origin, scope names,
+    /// and a listed error word. Anything else, and anything that repeats one of `secrets`, is
+    /// dropped.
+    func fitToShow(from server: URL?, without secrets: [String]) -> MCPAuthChallenge {
+        var kept = MCPAuthChallenge()
+        if let resourceMetadata, let server, resourceMetadata.count <= Self.longestAddress,
+           !MCPAuthScope.repeats(resourceMetadata, anyOf: secrets),
+           let address = try? MCPAuthAddress.secure(resourceMetadata), MCPAuthAddress.sameOrigin(address, server) {
+            kept.resourceMetadata = resourceMetadata
+        }
+        kept.scope = MCPAuthScope.joined(MCPAuthScope.fitToShow(scope, without: secrets))
+        if let error, Self.knownErrors.contains(error) { kept.error = error }
+        return kept
+    }
+
     /// Nil when the header holds no `Bearer` challenge.
     init?(header: String?) {
         guard let header, header.count <= Self.maxLength else { return nil }
@@ -81,14 +100,30 @@ struct MCPAuthChallenge: Equatable, Sendable {
 
 enum MCPAuthScope {
     private static let maxLength = 4096
+    private static let mostShown = 32
+    private static let longestShown = 128
+
+    private static func isPlain(_ scope: String) -> Bool {
+        !scope.isEmpty && scope.utf8.allSatisfy { $0 > 0x20 && $0 < 0x7F && $0 != 0x22 && $0 != 0x5C }
+    }
+
+    /// The scope names in a server's refusal that may be kept for a screen: few, short, spelt as
+    /// the standard allows, and none that repeats a secret the request carried.
+    static func fitToShow(_ text: String?, without secrets: [String]) -> [String] {
+        Array(names(in: text).filter { name in
+            isPlain(name) && name.count <= longestShown && !repeats(name, anyOf: secrets)
+        }.prefix(mostShown))
+    }
+
+    static func repeats(_ text: String, anyOf secrets: [String]) -> Bool {
+        let plain = text.removingPercentEncoding ?? text
+        return secrets.contains { text.contains($0) || plain.contains($0) }
+    }
 
     /// The scopes that are spelt as the standard allows, once each, in order; nil when there are none.
     static func joined(_ scopes: [String]) -> String? {
         var seen: Set<String> = []
-        let kept = scopes.filter { scope in
-            !scope.isEmpty && scope.utf8.allSatisfy { $0 > 0x20 && $0 < 0x7F && $0 != 0x22 && $0 != 0x5C }
-                && seen.insert(scope).inserted
-        }
+        let kept = scopes.filter { isPlain($0) && seen.insert($0).inserted }
         let text = kept.joined(separator: " ")
         return text.isEmpty || text.count > maxLength ? nil : text
     }

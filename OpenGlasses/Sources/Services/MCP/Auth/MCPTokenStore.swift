@@ -25,10 +25,15 @@ final class MCPTokenStore: Sendable {
     }
 
     private let storage: Storage
+    /// Where renewals of what is kept here run, so erasing everything ends them.
+    private let flights: SingleFlightRefresher
     /// Held over each read and the write that follows from it.
     private let lock = NSLock()
 
-    init(storage: Storage = Storage()) { self.storage = storage }
+    init(storage: Storage = Storage(), flights: SingleFlightRefresher = .shared) {
+        self.storage = storage
+        self.flights = flights
+    }
 
     // MARK: - Tokens
 
@@ -39,7 +44,14 @@ final class MCPTokenStore: Sendable {
 
     /// The sign-in kept under a server's id, whatever address it was for.
     func record(serverID: String) -> MCPTokenRecord? {
-        guard let record: MCPTokenRecord = decoded(Self.tokensAccount(serverID)), record.serverID == serverID else { return nil }
+        try? readRecord(serverID: serverID)
+    }
+
+    /// The same, for a caller that must tell "nothing kept" (nil) from "cannot be read" (throws).
+    func readRecord(serverID: String) throws -> MCPTokenRecord? {
+        guard let data = try storage.read(Self.tokensAccount(serverID)),
+              let record = try? Self.decoder.decode(MCPTokenRecord.self, from: data),
+              record.serverID == serverID else { return nil }
         return record
     }
 
@@ -59,11 +71,43 @@ final class MCPTokenStore: Sendable {
         }
     }
 
+    /// Writes what a renewal of `held` gave, only while `held` is still what is kept. False, with
+    /// nothing written, when it was signed out, erased or replaced meanwhile.
+    func replace(_ held: MCPTokenRecord, with renewed: MCPTokenRecord) throws -> Bool {
+        lock.lock()
+        defer { lock.unlock() }
+        do {
+            guard try isKept(held) else { return false }
+            try write(renewed, Self.tokensAccount(held.serverID))
+            return true
+        } catch {
+            throw MCPAuthError.couldNotStore
+        }
+    }
+
+    /// Deletes a sign-in its server has ended, only while it is still what is kept.
+    func remove(_ held: MCPTokenRecord) {
+        lock.lock()
+        defer { lock.unlock() }
+        if (try? isKept(held)) == true { erase(serverID: held.serverID) }
+    }
+
+    private func isKept(_ held: MCPTokenRecord) throws -> Bool {
+        guard let kept = try readRecord(serverID: held.serverID) else { return false }
+        return kept.serverURL == held.serverURL && kept.issuer == held.issuer && kept.accessToken == held.accessToken
+    }
+
     /// Whether nothing is left under this id.
     @discardableResult
     func remove(serverID: String) -> Bool {
         lock.lock()
         defer { lock.unlock() }
+        return erase(serverID: serverID)
+    }
+
+    /// The caller holds the lock.
+    @discardableResult
+    private func erase(serverID: String) -> Bool {
         guard (try? storage.erase(Self.tokensAccount(serverID))) != nil else { return false }
         if var ids = try? index(), ids.contains(serverID) {
             ids.removeAll { $0 == serverID }
@@ -84,9 +128,13 @@ final class MCPTokenStore: Sendable {
         try changeRegistrations { $0[identity.issuer] = identity }
     }
 
-    /// The sign-in server no longer knows this id.
-    func removeRegistration(for issuer: String) {
-        try? changeRegistrations { $0[issuer] = nil }
+    /// The sign-in server no longer knows the id it gave, so the next sign-in registers again. For
+    /// a screen to call when the server's page fails, and for a refusal that says so itself. With
+    /// `clientID`, only that id is forgotten.
+    func forgetRegistration(issuer: String, clientID: String? = nil) {
+        try? changeRegistrations { all in
+            if clientID == nil || all[issuer]?.clientID == clientID { all[issuer] = nil }
+        }
     }
 
     private func changeRegistrations(_ change: (inout [String: MCPClientIdentity]) -> Void) throws {
@@ -105,7 +153,10 @@ final class MCPTokenStore: Sendable {
     func removeAll() {
         lock.lock()
         defer { lock.unlock() }
-        for id in (try? index()) ?? [] { try? storage.erase(Self.tokensAccount(id)) }
+        for id in (try? index()) ?? [] {
+            if let record = record(serverID: id) { flights.invalidate(record.refreshKey) }
+            try? storage.erase(Self.tokensAccount(id))
+        }
         try? storage.erase(Self.registrationsAccount)
         try? storage.erase(Self.indexAccount)
     }

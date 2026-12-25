@@ -66,13 +66,20 @@ final class MCPAuthMemoryItems: @unchecked Sendable {
     private let lock = NSLock()
     private var items: [String: Data] = [:]
     private var refusesWrites = false
+    private var refusesReads = false
 
     var accounts: [String] { lock.withLock { items.keys.sorted() } }
     func refuseWrites() { lock.withLock { refusesWrites = true } }
+    func refuseReads(_ refuses: Bool = true) { lock.withLock { refusesReads = refuses } }
 
     var storage: MCPTokenStore.Storage {
         MCPTokenStore.Storage(
-            read: { account in self.lock.withLock { self.items[account] } },
+            read: { account in
+                try self.lock.withLock {
+                    if self.refusesReads { throw CocoaError(.fileReadUnknown) }
+                    return self.items[account]
+                }
+            },
             write: { data, account in
                 try self.lock.withLock {
                     if self.refusesWrites { throw CocoaError(.fileWriteUnknown) }

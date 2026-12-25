@@ -142,7 +142,7 @@ final class MCPSignInCoordinator {
             // The sign-in server has forgotten the app it registered: the next try registers again.
             if request.identity.source == .registered,
                refusal.code == .invalidClient || refusal.code == .unauthorizedClient {
-                store.removeRegistration(for: request.identity.issuer)
+                store.forgetRegistration(issuer: request.identity.issuer)
             }
             throw refusal
         }

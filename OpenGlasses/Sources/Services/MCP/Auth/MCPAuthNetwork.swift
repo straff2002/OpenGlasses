@@ -45,22 +45,28 @@ protocol MCPAuthNetwork: Sendable {
 
 enum MCPAuthLimits {
     static let maxBytes = 256 * 1024
+    /// The longest wait for the next bytes.
     static let timeout: TimeInterval = 15
+    /// The longest a whole request may take, however steadily its bytes arrive: every call to the
+    /// server waits on a renewal.
+    static let totalTimeout: TimeInterval = 30
 }
 
 /// The real network: `https` only, no redirect, no cookie, no saved credential, no cache, and an
 /// answer read no further than the size limit.
 struct URLSessionMCPAuthNetwork: MCPAuthNetwork {
-    private static let isolated: URLSession = {
+    static let isolated: URLSession = {
         let configuration = URLSessionConfiguration.ephemeral
         configuration.httpCookieStorage = nil
         configuration.httpShouldSetCookies = false
         configuration.urlCredentialStorage = nil
         configuration.urlCache = nil
+        configuration.timeoutIntervalForRequest = MCPAuthLimits.timeout
+        configuration.timeoutIntervalForResource = MCPAuthLimits.totalTimeout
         return URLSession(configuration: configuration)
     }()
 
-    private let session: URLSession
+    let session: URLSession
     private let processingConsent: CloudProcessingConsent?
 
     /// Both parameters are for tests.

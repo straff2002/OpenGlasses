@@ -15,8 +15,8 @@ final class MCPTokenStoreTests: XCTestCase {
         super.setUp()
         party = MCPAuthParty()
         items = MCPAuthMemoryItems()
-        store = MCPTokenStore(storage: items.storage)
         flights = SingleFlightRefresher()
+        store = MCPTokenStore(storage: items.storage, flights: flights)
         clock = MCPAuthTestClock()
     }
 
@@ -202,6 +202,146 @@ final class MCPTokenStoreTests: XCTestCase {
         let outcome = await makeRefresher().renew(record)
         XCTAssertEqual(outcome, .ended)
         XCTAssertNil(store.record(serverID: record.serverID))
+    }
+
+    // MARK: - A renewal that finishes too late
+
+    /// Renews while `change` happens before the answer. The renewal runs where nothing ends it, so
+    /// what is asserted is the check at the moment of writing.
+    private func renew(_ record: MCPTokenRecord, while change: @escaping @MainActor @Sendable () -> Void) async -> MCPTokenRefresher.Outcome {
+        party.answer(F.tokenAddress, .json(F.tokens(F.accessTwo, refresh: F.refreshTwo)))
+        party.hold { await change() }
+        return await MCPTokenRefresher(store: store, network: party, flights: SingleFlightRefresher(), clock: { F.start }).renew(record)
+    }
+
+    func testALateRenewalDoesNotUndoASignOut() async throws {
+        let record = try F.record()
+        try store.save(record)
+        let signOut = makeSignOut()
+        let outcome = await renew(record) { signOut.deleteTokens(serverID: record.serverID) }
+        XCTAssertEqual(outcome, .ended)
+        XCTAssertEqual(store.knownTokens(), [])
+        XCTAssertFalse(items.accounts.contains(MCPTokenStore.tokensAccount(record.serverID)))
+    }
+
+    func testALateRenewalDoesNotUndoAnErasure() async throws {
+        let record = try F.record(), store = self.store!
+        try store.save(record)
+        let outcome = await renew(record) { store.removeAll() }
+        XCTAssertEqual(outcome, .ended)
+        XCTAssertEqual(items.accounts, [])
+    }
+
+    func testALateRenewalDoesNotUndoAChangeOfAddress() async throws {
+        let record = try F.record(revocable: false)
+        try store.save(record)
+        let client = makeClient(F.server())
+        let outcome = await renew(record) { client.updateServer(F.server(url: "https://mcp.example.test/other")) }
+        XCTAssertEqual(outcome, .ended)
+        XCTAssertFalse(items.accounts.contains(MCPTokenStore.tokensAccount(record.serverID)))
+    }
+
+    func testALateRenewalIsNotWrittenOverANewerSignIn() async throws {
+        let record = try F.record(), store = self.store!
+        let newer = try F.record(access: "fake-access-3", refresh: "fake-refresh-3")
+        try store.save(record)
+        let outcome = await renew(record) { try? store.save(newer) }
+        XCTAssertEqual(outcome, .current(newer))
+        XCTAssertEqual(store.record(serverID: record.serverID), newer)
+    }
+
+    /// The refusal is about the old sign-in, so the new one stays.
+    func testALateRefusalDoesNotDeleteANewerSignIn() async throws {
+        let record = try F.record(), store = self.store!
+        let newer = try F.record(access: "fake-access-3", refresh: "fake-refresh-3")
+        try store.save(record)
+        party.answer(F.tokenAddress, .refusal("invalid_grant"))
+        party.hold { try? store.save(newer) }
+        let outcome = await MCPTokenRefresher(store: store, network: party, flights: SingleFlightRefresher(), clock: { F.start }).renew(record)
+        XCTAssertEqual(outcome, .current(newer))
+    }
+
+    func testErasingEverythingEndsTheRenewalsRunning() async throws {
+        let record = try F.record(), store = self.store!
+        try store.save(record)
+        let isCommitted = await flights.refresh(record.refreshKey, fetch: { store.removeAll() }, commit: { _ in })
+        XCTAssertFalse(isCommitted)
+    }
+
+    // MARK: - A Keychain that cannot be read
+
+    func testAKeychainThatCannotBeReadDoesNotEndASignIn() async throws {
+        let record = try F.record()
+        try store.save(record)
+        items.refuseReads()
+        let before = await makeRefresher().renew(record)
+        XCTAssertEqual(before, .kept)
+        XCTAssertTrue(party.calls.isEmpty, "nothing was spent")
+
+        items.refuseReads(false)
+        let keychain = self.items!
+        party.answer(F.tokenAddress, .offline)
+        party.hold { keychain.refuseReads() }
+        let during = await makeRefresher().renew(record)
+        XCTAssertEqual(during, .kept)
+        items.refuseReads(false)
+        XCTAssertEqual(store.record(serverID: record.serverID), record)
+    }
+
+    // MARK: - A registration the sign-in server forgot
+
+    private func register(_ clientID: String) throws {
+        try store.saveRegistration(MCPClientIdentity(clientID: clientID, source: .registered, issuer: F.issuer))
+    }
+
+    func testARenewalRefusedForItsClientForgetsTheRegistration() async throws {
+        let record = try F.record()
+        try store.save(record)
+        party.answer(F.tokenAddress, .refusal("invalid_client", status: 401))
+        try register("client-1")
+        let outcome = await makeRefresher().renew(record)
+        XCTAssertEqual(outcome, .kept)
+        XCTAssertNil(store.registration(for: F.issuer))
+
+        try register("newer")
+        _ = await makeRefresher().renew(record)
+        XCTAssertEqual(store.registration(for: F.issuer)?.clientID, "newer", "another id was refused")
+    }
+
+    func testAScreenCanForgetARegistration() throws {
+        let other = MCPClientIdentity(clientID: "other", source: .registered, issuer: "https://b.example.test")
+        try register("given")
+        try store.saveRegistration(other)
+        store.forgetRegistration(issuer: F.issuer)
+        XCTAssertNil(store.registration(for: F.issuer))
+        XCTAssertEqual(store.registration(for: other.issuer), other)
+    }
+
+    // MARK: - What the Keychain is asked for
+
+    func testTheKeychainIsAskedToKeepItOnThisDeviceAfterTheFirstUnlock() throws {
+        final class Added: @unchecked Sendable { var items: [[String: Any]] = [] }
+        let added = Added()
+        KeychainService.replaceItemCalls(with: KeychainService.ItemCalls(
+            copyMatching: { _, _ in errSecItemNotFound },
+            add: { query, _ in
+                added.items.append((query as NSDictionary) as? [String: Any] ?? [:])
+                return errSecSuccess
+            },
+            update: { _, _ in errSecItemNotFound },
+            delete: { _ in errSecSuccess }))
+        defer { KeychainService.replaceItemCalls(with: .system) }
+
+        let store = MCPTokenStore(flights: flights)
+        try store.save(try F.record())
+        try store.saveRegistration(MCPClientIdentity(clientID: "given", source: .registered, issuer: F.issuer))
+        let ours = added.items.filter { ($0[kSecAttrAccount as String] as? String)?.hasPrefix("mcpSignIn.") == true }
+        XCTAssertEqual(ours.count, 3, "the index, the tokens and the registrations")
+        for item in ours {
+            XCTAssertEqual(item[kSecAttrAccessible as String] as? String,
+                           kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly as String)
+            XCTAssertNil(item[kSecAttrSynchronizable as String])
+        }
     }
 
     // MARK: - Signing out

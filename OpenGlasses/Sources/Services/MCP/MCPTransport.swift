@@ -143,7 +143,7 @@ enum MCPTransportError: LocalizedError, Equatable {
 }
 
 /// What a server last said about signing in (Plan OY P2), for its row on a screen. Any names in it
-/// are the server's own words.
+/// are the server's own words, already cut to what may be shown (`MCPAuthChallenge.fitToShow`).
 enum MCPSignInReading: Equatable, Sendable {
     /// It asks for a sign-in, and there is none on this phone.
     case needed(MCPAuthChallenge?)
@@ -472,7 +472,8 @@ struct HTTPTransport: MCPTransport {
         if (300...399).contains(answer.status) { throw MCPAuthError.redirected }
         if answer.status == 403, answer.challenge?.error == "insufficient_scope" {
             // Only the wearer can answer this, so nothing is tried again.
-            throw Self.stop(.moreAccessNeeded, .moreAccess(MCPAuthScope.names(in: answer.challenge?.scope)), server: server)
+            let names = MCPAuthScope.fitToShow(answer.challenge?.scope, without: Self.secrets(of: server, record))
+            throw Self.stop(.moreAccessNeeded, .moreAccess(names), server: server)
         }
         guard answer.status == 401 else { return false }
         if signIn.isRenewed { throw Self.stop(.tokenRefused, .refused, server: server) }
@@ -485,6 +486,14 @@ struct HTTPTransport: MCPTransport {
         case .ended: throw Self.stop(.signInEnded, .ended, server: server)
         case .kept: throw Self.stop(.renewalFailed, .notRenewed, server: server)
         }
+    }
+
+    /// What a request to this server carries that must not come back out of its answer: the tokens,
+    /// and each saved header value, whole and by its words.
+    private static func secrets(of server: MCPServerConfig, _ record: MCPTokenRecord?) -> [String] {
+        let saved = server.headers.values.flatMap { [$0] + $0.split(separator: " ").map(String.init) }
+        let tokens = [record?.accessToken, record?.refreshToken].compactMap { $0 }
+        return tokens.filter { !$0.isEmpty } + saved.filter { $0.count >= 6 }
     }
 
     /// Asks the server the question that has no side effects, with no credential of any kind, and
@@ -580,7 +589,9 @@ struct HTTPTransport: MCPTransport {
             _ = try await shouldAskAgain(after: answer, server: server, signIn: signIn)
         }
         if answer.status == 401 {
-            Self.note(.needed(answer.challenge), for: server)
+            let challenge = answer.challenge?.fitToShow(from: URL(string: server.url),
+                                                        without: Self.secrets(of: server, signIn.record))
+            Self.note(.needed(challenge), for: server)
         } else if answer.status < 300 {
             Self.noteAnswered(server)
         }

@@ -48,14 +48,21 @@ struct MCPAuthServerMetadata: Equatable, Sendable {
     static func read(_ document: Data, issuers: [String], rules: MCPSignInHostRules) throws -> MCPAuthServerMetadata {
         guard let json = MCPMetadataFetcher.object(document) else { throw MCPAuthError.metadataNotJSON }
         guard let issuer = json["issuer"] as? String, issuers.contains(issuer) else { throw MCPAuthError.issuerMismatch }
-        _ = try rules.check(issuer)
+        let issuerAddress = try rules.check(issuer)
         guard let methods = json["code_challenge_methods_supported"] as? [String], methods.contains("S256") else {
             throw MCPAuthError.noS256
         }
         func address(_ key: String) throws -> URL? {
             guard let value = json[key], !(value is NSNull) else { return nil }
             guard let raw = value as? String else { throw MCPAuthError.addressNotSecure }
-            return try rules.check(raw)
+            // Pinned: `check` holds every address here to the listed hosts. Otherwise all of them
+            // are on the issuer's own origin, so the host the wearer confirms is the only one that
+            // sees a code, a verifier or a token.
+            let url = try rules.check(raw)
+            guard rules.pinnedHosts != nil || MCPAuthAddress.sameOrigin(url, issuerAddress) else {
+                throw MCPAuthError.endpointOnAnotherHost
+            }
+            return url
         }
         guard let authorization = try address("authorization_endpoint"), let token = try address("token_endpoint") else {
             throw MCPAuthError.endpointMissing
