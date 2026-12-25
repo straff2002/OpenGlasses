@@ -88,7 +88,7 @@ final class DATExperimentalPolicyTests: XCTestCase {
         XCTAssertFalse(Policy.isSwitchOn(.lensArmPan, defaults: defaults))
     }
 
-    /// Plan OW: full-size photos start off until they have been taken on real glasses.
+    /// Plan OX: full-size photos start off until they have been taken on real glasses.
     func testTheFullSizePhotosSwitchStartsOffAndRemembersTheWearersChoice() {
         let defaults = defaults()
         XCTAssertFalse(Policy.isSwitchOn(.fullSizePhotos, defaults: defaults))

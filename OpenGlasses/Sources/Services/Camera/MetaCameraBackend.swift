@@ -116,7 +116,7 @@ final class MetaCameraBackend: GlassesCameraBackend {
     /// the camera capability and report a failure warmup is about to report itself.
     private var isWarmingUp = false
 
-    /// Plan OW: a full-size photo has the camera. True from before the video is stopped for it until
+    /// Plan OX: a full-size photo has the camera. True from before the video is stopped for it until
     /// the video is back, or known not to be coming back, so the stops and starts in between are
     /// ours and nothing else starts the video under the shot. Never true in a build without the
     /// experimental lane.
@@ -1327,7 +1327,7 @@ final class MetaCameraBackend: GlassesCameraBackend {
         }
     }
 
-    // MARK: - Full-size photo (Plan OW)
+    // MARK: - Full-size photo (Plan OX)
 
     /// Meta's separate still capture, which takes a larger photo than the running video can give.
     ///
@@ -1490,7 +1490,7 @@ final class MetaCameraBackend: GlassesCameraBackend {
         guard WearablesBootstrap.ensureConfigured() else { throw CameraError.sdkNotRegistered }
         guard !isStreaming else { return }
         if isTakingFullSizePhoto {
-            // Plan OW: the photo has the camera for a few seconds. Video started now would end it.
+            // Plan OX: the photo has the camera for a few seconds. Video started now would end it.
             try await waitForFullSizePhoto()
             guard !isStreaming else { return }
         }
@@ -1916,7 +1916,7 @@ final class MetaCameraBackend: GlassesCameraBackend {
             while !Task.isCancelled {
                 try? await Task.sleep(nanoseconds: 500_000_000) // Check every 0.5s
                 guard !Task.isCancelled, let self else { break }
-                // Plan OW: no video is expected while a full-size photo has the camera.
+                // Plan OX: no video is expected while a full-size photo has the camera.
                 guard self.isStreaming, !self.isRecoveringFromStall,
                       !self.isTakingFullSizePhoto else { continue }
 

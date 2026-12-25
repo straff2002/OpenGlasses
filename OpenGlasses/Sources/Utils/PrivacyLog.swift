@@ -601,7 +601,7 @@ enum PrivacyLog {
         /// own (`count` the late photos owed); `captureHoldFallback` is that wait running out, so
         /// no photo was requested and a fresh video frame stood in.
         case photoDrainedLate, captureHeld, captureHoldFallback
-        /// Plan OW: a full-size photo, in a flagged TestFlight build only. `fullSizeReceived` carries
+        /// Plan OX: a full-size photo, in a flagged TestFlight build only. `fullSizeReceived` carries
         /// the photo's own size and `bytes`, with `elapsed` from the moment the video was asked to
         /// step aside. `fullSizeFailed` is the same for one that did not arrive, `detail` the reason
         /// (`FullSizePhotoFailure`). `fullSizeVideoLost` is wanted video that did not come back after

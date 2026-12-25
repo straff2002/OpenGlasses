@@ -3,7 +3,7 @@ import Foundation
 import MWDATCamera
 import MWDATCore
 
-// Plan OW: the only code that touches the SDK's [Experimental] standalone photo capture. Compiled
+// Plan OX: the only code that touches the SDK's [Experimental] standalone photo capture. Compiled
 // only in a project generated with AVENKIN_DAT_EXPERIMENTAL=1 (TestFlight only, never submitted for
 // review); `DATExperimentalGuardTests` keeps it that way.
 

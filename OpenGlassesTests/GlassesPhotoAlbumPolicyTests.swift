@@ -112,7 +112,7 @@ final class GlassesPhotoAlbumPolicyTests: XCTestCase {
         XCTAssertNotEqual(PhotoLibrarySaveResult.notPermitted(.denied), .failed)
     }
 
-    // MARK: - The original file (Plan OW)
+    // MARK: - The original file (Plan OX)
 
     /// A capture reaches the library as the bytes its camera made. PhotoKit cannot run here, so this
     /// holds the two calls in place: the camera hands its data over, and the album adds that data as

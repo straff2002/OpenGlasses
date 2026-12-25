@@ -130,7 +130,7 @@ enum LLMImagePreparer {
         let pxLongEdge = CGFloat(max(cg.width, cg.height))
 
         // Fast path: small enough in both dimensions and bytes — leave it exactly as-is.
-        // Not a HEIC, which every request would label as a JPEG (Plan OW: the glasses may send one).
+        // Not a HEIC, which every request would label as a JPEG (Plan OX: the glasses may send one).
         if data.count <= limits.maxBytes && pxLongEdge <= limits.maxLongEdge
             && PhotoFileFacts(data)?.fileExtension != "heic" { return data }
 

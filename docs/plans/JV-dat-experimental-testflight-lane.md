@@ -297,7 +297,7 @@ in all, read from the report's probe section and its app events.
 ## Not in this plan
 
 - `MWDATMotion`, `MWDATSpeech`, standalone `Camera.photo`, and camera audio. (**2026-12-25:** Plan
-  [OW](OW-full-size-photos.md) uses `Camera.photo` in this lane, off by default.)
+  [OX](OX-full-size-photos.md) uses `Camera.photo` in this lane, off by default.)
 - Any experimental API in an unflagged build, or any runtime switch that turns one on in the App
   Store copy.
 - Promoting either feature to the store. When Meta marks one stable, a follow-up moves it out of

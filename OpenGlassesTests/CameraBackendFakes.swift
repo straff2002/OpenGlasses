@@ -56,7 +56,7 @@ final class MockCameraBackend: GlassesCameraBackend {
         return try captureResult.get()
     }
 
-    /// Plan OW: whether this camera has the larger still, and what it answers with.
+    /// Plan OX: whether this camera has the larger still, and what it answers with.
     var takesFullSizePhotos = false
     var fullSizeResult: Result<Data, Error> = .success(Data([0x04, 0x05, 0x06]))
     private(set) var fullSizeCount = 0

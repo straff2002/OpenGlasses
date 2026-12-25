@@ -55,7 +55,7 @@ protocol GlassesCameraBackend: AnyObject {
     /// Capture a single still. Implementations return encoded image data (JPEG).
     func capturePhoto() async throws -> Data
 
-    /// Plan OW: whether a photo larger than `capturePhoto()`'s can be asked for right now. Read at
+    /// Plan OX: whether a photo larger than `capturePhoto()`'s can be asked for right now. Read at
     /// each photo, because the wearer's switch is part of the answer.
     ///
     /// Defaulted to false, because most cameras have one kind of still.

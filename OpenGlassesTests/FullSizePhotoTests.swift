@@ -3,7 +3,7 @@ import UIKit
 import XCTest
 @testable import OpenGlasses
 
-/// Plan OW: which photos are taken at full size, how one is taken, and what stands in when it is not.
+/// Plan OX: which photos are taken at full size, how one is taken, and what stands in when it is not.
 /// The channel to Meta's experimental capture is a fake here; the real one is compiled only in a
 /// flagged project (`MetaFullSizePhotoChannelTests`).
 final class FullSizePhotoPolicyTests: XCTestCase {

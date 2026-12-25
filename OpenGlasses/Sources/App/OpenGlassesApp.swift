@@ -7812,7 +7812,7 @@ class AppState: ObservableObject, AppStateProtocol {
         var result: PhotoTurnResult
         do {
             let grabStartedAt = Date()
-            // Plan OW: a photo was asked for, and no question, so it may be full size.
+            // Plan OX: a photo was asked for, and no question, so it may be full size.
             let photoData = try await WearersPhotoScope.$isActive.withValue(true) {
                 try await cameraService.capturePhoto(allowPhoneFallback: !glassesOnly && phoneCameraFallback)
             }
@@ -9324,7 +9324,7 @@ class AppState: ObservableObject, AppStateProtocol {
                                 // The glasses camera or nothing, as for every tap photo.
                                 photoData = try await self.talkAboutViewStill()
                             } else if self.cameraService.hasPhotoLink {
-                                // Plan OW: "take a picture" is the wearer's own photo, so it may be full size.
+                                // Plan OX: "take a picture" is the wearer's own photo, so it may be full size.
                                 photoData = try await WearersPhotoScope.$isActive.withValue(true) {
                                     try await self.cameraService.capturePhoto()
                                 }

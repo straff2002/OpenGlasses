@@ -2,7 +2,7 @@ import Foundation
 import ImageIO
 import UniformTypeIdentifiers
 
-// Plan OW: full-size photos from the glasses. Everything here is ours and compiled in every build.
+// Plan OX: full-size photos from the glasses. Everything here is ours and compiled in every build.
 // Only the channel that reaches Meta's experimental still capture is not: it lives in
 // `Glasses/Experimental/`, in a flagged TestFlight build alone (Plan JV).
 

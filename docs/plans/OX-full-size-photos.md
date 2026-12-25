@@ -1,4 +1,4 @@
-# Plan OW — Full-Size Photos (the original file kept, and the glasses' whole camera in a flagged build)
+# Plan OX — Full-Size Photos (the original file kept, and the glasses' whole camera in a flagged build)
 
 **Status:** 🚧 P0–P1 built 2026-12-25 (one branch, one PR). P0 is in every build. P1 is in flagged
 TestFlight builds only, and no CI build compiles its channel; P2, the device pass, is owed before

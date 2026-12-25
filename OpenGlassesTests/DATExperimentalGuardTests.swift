@@ -41,7 +41,7 @@ final class DATExperimentalGuardTests: XCTestCase {
         #"\bremoveInputs\b"#, #"\bInputsConfiguration\b"#, #"\bInputsState\b"#, #"\bInputsError\b"#,
         #"\bInputSource\b"#, #"\bNavDirection\b"#, #"\bCapturePressType\b"#, #"\bDragAction\b"#,
         #"\bconsumeBack\b"#,
-        // The standalone still capture (Plan OW), as code spells it, and its types. It ships inside
+        // The standalone still capture (Plan OX), as code spells it, and its types. It ships inside
         // `MWDATCamera`, which every glasses build links.
         #"\bcamera\.photo\b"#, #"\bMWDATCamera\.Photo\b"#, #"\bPhotoCaptureData\b"#,
         #"\bPhotoTransferProgress\b"#, #"\bPhotoResolution\b"#, #"\bPhotoQuality\b"#,
@@ -339,7 +339,7 @@ final class DATExperimentalGuardTests: XCTestCase {
         XCTAssertEqual(removes, ["\(Self.folder)MetaMotionSource.swift: try? session.removeMotion()"])
     }
 
-    // MARK: - 3d. The still capture (Plan OW)
+    // MARK: - 3d. The still capture (Plan OX)
 
     /// One file asks for a full-size photo, once, at one size, and the camera reaches it only through
     /// the shutter the lane puts in place at start-up.

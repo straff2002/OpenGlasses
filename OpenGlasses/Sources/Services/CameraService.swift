@@ -472,7 +472,7 @@ class CameraService: ObservableObject, FilteredStillProviding {
     }
 
     /// The glasses' still, at full size where that is offered and the photo is the wearer's own
-    /// (Plan OW); the ordinary one, which leaves the video running, for everything else.
+    /// (Plan OX); the ordinary one, which leaves the video running, for everything else.
     ///
     /// The size is worth waiting for only in a photo that is kept, so one a private conversation
     /// keeps out of Photos is the ordinary one.
@@ -882,7 +882,7 @@ enum CaptureLibraryScope {
     @TaskLocal static var explicitPhoto = false
 }
 
-/// Plan OW: the wearer asked for a photo ("take a picture", the Photo button), and Avenkin also
+/// Plan OX: the wearer asked for a photo ("take a picture", the Photo button), and Avenkin also
 /// describes it. Only the photo's size reads this. Whether it goes to Photos is still the photo
 /// turn's rule, not `CaptureLibraryScope`'s.
 enum WearersPhotoScope {

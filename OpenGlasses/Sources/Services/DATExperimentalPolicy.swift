@@ -30,7 +30,7 @@ enum DATExperimentalPolicy {
         case lensArmPan
         /// Plan OD: the glasses' capture button to talk (Inputs, the capture button alone).
         case captureButtonTalk
-        /// Plan OW: the wearer's own photos at the camera's full size (the standalone still capture).
+        /// Plan OX: the wearer's own photos at the camera's full size (the standalone still capture).
         case fullSizePhotos
 
         /// Where the wearer's switch is kept.

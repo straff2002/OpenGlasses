@@ -3,7 +3,7 @@ import MWDATCamera
 import XCTest
 @testable import OpenGlasses
 
-/// The SDK's still capture in the app's words (Plan OW). Compiled only in a flagged project; nothing
+/// The SDK's still capture in the app's words (Plan OX). Compiled only in a flagged project; nothing
 /// here opens a session.
 final class MetaFullSizePhotoChannelTests: XCTestCase {
 

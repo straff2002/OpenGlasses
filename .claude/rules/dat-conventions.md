@@ -36,7 +36,7 @@ Inputs never asks for the capture button (Meta's camera), with one exception (Pl
 the capture button alone with `consumeBack: false`, for "Capture button to talk", off by default
 and last in line for the session's one Inputs capability; the action button and `consumeBack: true`
 stay never. `Camera.photo` is used for one thing (Plan
-[OW](../../docs/plans/OW-full-size-photos.md)): the wearer's own photos at full size, off by default,
+[OX](../../docs/plans/OX-full-size-photos.md)): the wearer's own photos at full size, off by default,
 in `MetaFullSizePhotoChannel` alone. It cannot wake a camera that is off and is refused while video
 runs, so the stream wakes the camera, the still capture starts beside it, and the stream stops and
 reaches `stopped` before the shot. It has no state to read and its publishers replay nothing: listen
