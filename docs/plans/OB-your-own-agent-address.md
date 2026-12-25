@@ -84,8 +84,8 @@ restricted-scope verification from Google.
   or at once when the wearer is chatting with the agent. It is not a live channel.
 - Claude Code and Codex both take remote MCP servers over HTTP, and both reach ours with no sign-in
   and the secret in the path (confirmed in P0, 2026-12-19). *Since 2026-12-25 the plan is a sign-in
-  and no secret in the path; whether each agent completes that sign-in against our relay is a P0
-  check still to run.*
+  and no secret in the path. Claude Code and Codex both complete that sign-in against a throwaway
+  relay (2026-12-25); Claude and a Dot are still to try.*
 - **Running a Shortcut without Avenkin in front: not available to us today.** iOS opens Shortcuts
   only for an app in the foreground, so `ShortcutRunner` refuses and says so when Avenkin is in the
   background. Other iOS 27 apps say they run some Shortcuts while the phone is locked, and mark the
@@ -202,7 +202,8 @@ written.
 **To check before P2b is built** (P0, with a throwaway relay): that Claude, Claude Code and Codex
 each complete this sign-in and then call unprompted as they did with the bare address, and what
 a Dot does with it. An agent that cannot sign in is a reason to look again, not to keep a secret
-address beside this one.
+address beside this one. *2026-12-25: Claude Code and Codex both do (see "P0 results, the
+sign-in"). Claude and a Dot are still to try.*
 
 ### Who gets an address
 
@@ -530,8 +531,58 @@ What it means for the build:
   mentioned the alert it repeated that rather than claiming it was heard. The relay's reply should say
   as much.
 
-**Still owed in P0:** Duet and a Dot (neither has called the test endpoint yet), HPKE with X25519 in
-Workers, and the price.
+**P0 results, the sign-in (2026-12-25).** A second throwaway relay with the sign-in as planned: one
+address, the standard discovery, dynamic client registration, the authorization-code flow with
+PKCE, an 8-character one-time code, an access token and a refresh token that replaces itself. The
+phone was played by a script, and so was the wearer at the sign-in page (the code was put into the
+page's form by a program, not typed by a person). The tool only logs. The relay ran on the test
+computer with access tokens that last 45 seconds, so that refreshing had to happen.
+
+Claude Code 2.1.353 and Codex 0.180.0-alpha.5.1 each found the sign-in from the refusal and the
+metadata, registered itself, signed in and connected. Neither needed anything set by hand.
+
+| | Claude Code | Codex |
+|---|---|---|
+| Signs in | Yes | Yes |
+| Called when asked to | 1 of 1 | 1 of 1 |
+| An urgent message in a made-up inbox, digest asked for, glasses never mentioned | 3 of 3 called | 3 of 3 called |
+| Nothing urgent | 0 of 1 called | 0 of 1 called |
+| Tokens ran out between runs | Refreshed without asking, every time | Refreshed without asking, every time |
+
+All six unprompted calls were marked `now`. No refresh failed, and neither agent asked the wearer
+to sign in a second time. A scripted client also ran the whole flow, 30 checks: a wrong code, a
+used code, a wrong PKCE answer, a used refresh token, five wrong codes ending the sign-in, and
+Sign in again stopping the old tokens. The same script passed against the relay deployed in the
+cloud.
+
+What the agents did, which the relay and the guides have to match:
+
+- **Both register themselves and take no secret** (public clients). Claude Code names itself
+  "Claude Code (<the name the wearer gave the connector>)"; Codex names itself "Codex". The row in
+  Your agents should show that claim beside the wearer's own name, as planned.
+- **Both come back to an address on the computer itself**, on a port that can differ from one
+  sign-in to the next. The relay takes any port for such an address and no other variation.
+- **Both name the resource** they want a token for, at sign-in, at the exchange and at each refresh.
+- **Codex starts the sign-in as soon as the address is added** and opens the browser. Claude Code
+  adds the address and reports that it needs authentication, until the wearer runs its login
+  command or picks the connector in its list. The two guides differ by that one step.
+- **Both can sign in on a computer with no browser:** they print the address, and the wearer
+  pastes the address they were sent back to. Both want a real terminal for that.
+- **Codex asks without a token at the start of every run**, then reads the metadata again, even
+  when it holds a good token. Those requests must be cheap and must not count against the 60 an
+  hour.
+- **The same connector twice confuses an agent.** Codex also had an older Avenkin test connector
+  from the account it is signed in to. Asked to use "the Avenkin connector", it used that one. With
+  the account's connectors left out it used the new one. A wearer who adds Avenkin to ChatGPT and
+  to Codex will have both in Codex; they are two agents with two names in Your agents, and the
+  guide should say so.
+
+What this does not show: Claude itself and a Dot (not tried yet), a person typing the code on a
+phone or at a desk, an hour-long token in real use over days, many connectors loaded, or the
+relay as it will really be built. Each case ran three times at most.
+
+**Still owed in P0:** Duet and a Dot (neither has called the test endpoint yet), Claude and a Dot
+against the sign-in, HPKE with X25519 in Workers, and the price.
 
 **P0b: spike, Shortcuts without Avenkin in front.** On iOS 27, find out whether any public path runs one
 of the wearer's Shortcuts while the phone is locked or Avenkin is in the background: App Intents, a
