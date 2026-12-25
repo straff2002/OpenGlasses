@@ -37,6 +37,9 @@ enum UITestSupport {
         /// Stored conversations, one of them long — the state the dock's conversation page needs
         /// to be looked at at all, and which otherwise takes a real session per thread to reach.
         case seedConversations = "-OGUITestSeedConversations"
+        /// Five short conversations from today, so the Chat list has one section with enough rows to
+        /// delete one and then another below it.
+        case seedConversationList = "-OGUITestSeedConversationList"
         /// A delete-and-reinstall: the Keychain kept a provider key, `UserDefaults` kept nothing.
         case reinstall = "-OGUITestReinstall"
         /// Field Assist entitled and switched on, with no job open — the Job tab present, showing
@@ -402,6 +405,9 @@ enum UITestSupport {
         if isSet(.seedConversations) {
             seedConversations(appState)
         }
+        if isSet(.seedConversationList) {
+            seedConversationList(appState)
+        }
 
         if isSet(.seedFieldHistory) || isSet(.seedFieldJob) || isSet(.seedFieldPhotos)
             || isSet(.seedFieldClips) || isSet(.seedFieldSignOff) || isSet(.seedFieldSends) {
@@ -543,6 +549,20 @@ enum UITestSupport {
         store.appendMessage(role: "assistant",
                             content: "It closes at 5:30 today, and it's about eleven minutes away.")
         store.endThread()
+    }
+
+    /// Five one-question conversations, all from now. Oldest first, so the last is the top row.
+    @MainActor
+    private static func seedConversationList(_ appState: AppState) {
+        let store = appState.conversationStore
+        guard !store.isLocked else { return }
+        store.deleteAllThreads()
+        for question in ["Passport renewal", "Piano tuning", "Garden hose", "Bicycle tyres", "Kettle descaling"] {
+            store.startThread(mode: AppMode.direct.rawValue)
+            store.appendMessage(role: "user", content: question)
+            store.appendMessage(role: "assistant", content: "Noted.")
+            store.endThread()
+        }
     }
 
     /// Long enough that the panel's page has to scroll, with one reply that wraps to several

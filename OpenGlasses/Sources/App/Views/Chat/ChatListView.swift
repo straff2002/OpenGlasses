@@ -14,7 +14,10 @@ struct ChatListView: View {
     /// The last finished search, or nil when nothing is being searched for.
     @State private var hits: [ConversationSearch.Hit]?
 
-    private var store: ConversationStore { appState.conversationStore }
+    /// Observed, not read through `appState`, which does not announce the store's changes. Without
+    /// this a swipe left the list drawn from the rows before it, and the next swipe's offset, looked
+    /// up in those, deleted a different conversation.
+    @ObservedObject var store: ConversationStore
     private var activeProjectId: String? { appState.activePersona?.id }
     private var activeProjectName: String? { appState.activePersona?.displayName }
 
