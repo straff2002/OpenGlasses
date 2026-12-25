@@ -26,6 +26,10 @@ class ToolCallRouter {
 
     /// `LiveVoiceEndPolicy.toolName` was called. Not a tool the registry knows: the session owns it.
     var onEndLiveSession: (() -> Void)?
+    /// Puts a photo a tool handed back into the live model's view, the way `look_closely` puts its
+    /// still there. False when this session cannot take a picture. The session sets it; without it
+    /// no photo is shown, and none is sent as text either (see `liveResult`).
+    var showResultPhoto: ((Data) -> Bool)?
     /// A tool the session itself declared and answers, such as a watch mode's (Plan OR). Returns
     /// the result for the model, or nil when the name is not one of the session's.
     var onSessionTool: ((_ name: String, _ args: [String: Any]) -> String?)?
@@ -208,8 +212,14 @@ class ToolCallRouter {
         // injected instructions inside it are visibly bounded, not treated as commands.
         let responseValue: [String: Any]
         switch result {
-        case .success(let text):
+        case .success(let result):
             let isKnownNative = nativeToolRouter?.registry.isKnownNativeTool(named: name) == true
+            // Only this app's own tools take a picture through the privacy chokepoint. A photo
+            // marker in anything else's result stays text, framed as untrusted below: it is never
+            // put in front of the model as the wearer's camera.
+            let text = isKnownNative
+                ? Self.liveResult(result, toolName: name, show: showResultPhoto)
+                : result
             let framed = PromptInjectionPolicy.isUntrustedOutput(toolName: name, isKnownNativeTool: isKnownNative)
                 ? PromptInjectionPolicy.wrap(toolName: name, content: text)
                 : text
@@ -219,6 +229,24 @@ class ToolCallRouter {
         }
         let phase: ResponsePhase = ackedCallIds.remove(callId) != nil ? .finalAfterAck : .direct
         return Self.toolResponse(callId: callId, name: name, payload: responseValue, phase: phase)
+    }
+
+    // MARK: - A tool's photo (pure, testable)
+
+    /// A tool's result as a live model should get it.
+    ///
+    /// `capture_photo`, `photo_log` and `identify_money` hand their photo back inside the result
+    /// text, as a marker holding its base64. The Direct-mode clients take the marker out and attach
+    /// the picture (`ToolResultImage`); a live session sent the result as it came, so the model got
+    /// some 130,000 characters of base64 to read and no picture to look at. Here the picture goes
+    /// into the model's view first and the result that follows carries only the tool's words, which
+    /// is the order `look_closely` keeps. When the session cannot take a picture the result says
+    /// one was left out. The base64 is never sent as text.
+    static func liveResult(_ text: String, toolName: String, show: ((Data) -> Bool)?) -> String {
+        let split = ToolResultImage.extract(from: text)
+        guard let photo = split.image else { return text }
+        guard let show, show(photo) else { return ToolResultImage.textWithImageOmitted(split.text) }
+        return split.text.isEmpty ? ToolResultImage.attachmentCaption(toolName: toolName) : split.text
     }
 
     // MARK: - Response shape (pure, testable)

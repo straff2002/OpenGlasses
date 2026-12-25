@@ -50,7 +50,7 @@ shows).
 | Feature | Today | Goes to | In the Meta review build |
 |---|---|---|---|
 | Temple Taps, with Pause after a tap | Hardware & Privacy, a link in Voice & Triggers, and Developer | Glasses › Experimental | Yes, switched off |
-| Capture button to talk, Hey Meta, page swipes, twist to zoom, arm pan | Glasses, no header | Glasses › Experimental | No (Meta's rule) |
+| Capture button to talk, Hey Meta, page swipes, twist to zoom, arm pan, full-size photos (Plan [OX](OX-full-size-photos.md), 2026-12-25) | Glasses, no header | Glasses › Experimental | No (Meta's rule) |
 | Speech gate | Developer | Voice & Triggers › Experimental | Yes, switched off |
 | Hear when I stop | Developer | Voice & Triggers › Experimental | Yes, switched off |
 | Voice processing on the phone mic | Developer | Voice & Triggers › Experimental | Yes, switched off |

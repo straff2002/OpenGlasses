@@ -129,6 +129,30 @@ class LocationService: NSObject, ObservableObject {
         }
     }
 
+    /// Setup's Location row, waiting for the wearer to answer iOS's question.
+    private var authorizationWaiters: [UUID: CheckedContinuation<CLAuthorizationStatus, Never>] = [:]
+
+    /// Ask for location and return the answer when iOS reports it, however long the wearer takes to
+    /// read the question. It gives up after `limit` so nothing waits for ever; the status is
+    /// `.notDetermined` then.
+    func requestAuthorization(givingUpAfter limit: TimeInterval = 60) async -> CLAuthorizationStatus {
+        startTracking()
+        guard authorizationStatus == .notDetermined else { return authorizationStatus }
+        let waiter = UUID()
+        return await withCheckedContinuation { (continuation: CheckedContinuation<CLAuthorizationStatus, Never>) in
+            authorizationWaiters[waiter] = continuation
+            Task { @MainActor in
+                try? await Task.sleep(for: .seconds(limit))
+                self.answerAuthorizationWaiter(waiter)
+            }
+        }
+    }
+
+    /// Removed before it is resumed, so the callback and the limit can't both answer one waiter.
+    private func answerAuthorizationWaiter(_ waiter: UUID) {
+        authorizationWaiters.removeValue(forKey: waiter)?.resume(returning: authorizationStatus)
+    }
+
     /// Step-level guidance needs Best accuracy and a tight filter (Plan CA); all-day context
     /// does not. Guiding only — `endPrecisionGuidance` restores the coarse defaults so
     /// navigation doesn't turn the app into a battery drain.
@@ -243,6 +267,9 @@ extension LocationService: CLLocationManagerDelegate {
                 PrivacyLog.location(.denied)
             default:
                 break
+            }
+            if status != .notDetermined {
+                for waiter in Array(self.authorizationWaiters.keys) { self.answerAuthorizationWaiter(waiter) }
             }
         }
     }

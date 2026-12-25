@@ -19,6 +19,8 @@ struct AccessibilitySettingsView: View {
     @AppStorage("blindAssistantSpokenCues") private var spokenCues: Bool = true
     /// Plan FF P1/PR3 — start the assistant on opening the app.
     @AppStorage("startBlindAssistantOnLaunch") private var startOnLaunch: Bool = false
+    /// The selected live mode, watched so the launch line below follows a change of it.
+    @AppStorage("activeLiveAIModeId") private var liveModeID: String = "standard"
     /// The same launch decision the app makes, shown as a sentence, so the wearer can find out
     /// what will happen *before* the launch that does or does not happen.
     /// Never empty: an empty `Text` is an accessibility element with nothing to say, on the one
@@ -163,6 +165,11 @@ struct AccessibilitySettingsView: View {
                 Text("Starts a Blind Assistant session as soon as you open Avenkin, so the first thing you hear is the assistant becoming ready rather than a screen you have to find. It only starts when Blind Assistant is the selected live mode — turning this on never changes that choice for you.\n\nIf something is missing, it says so out loud instead of starting quietly: which permission is off, or that there is no API key yet. Without the camera it still starts, and says it can hear but not see. Stopping a session stops it for good until you ask again — coming back to the app won't restart it.")
             }
             .onAppear { refreshLaunchStatus() }
+
+            // Below the launch switch, not above it: the list is lazy, and a section above pushed
+            // the switch off the first screen, where it had been since it was added.
+            LiveModeSection()
+                .onChange(of: liveModeID) { _, _ in refreshLaunchStatus() }
 
             Section {
                 NavigationLink {

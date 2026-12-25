@@ -362,6 +362,7 @@ class CameraService: ObservableObject, FilteredStillProviding {
             waitReason = reason
             refreshReadiness()
         case .streamingChanged(let streaming):
+            if isStreaming, !streaming { LockedSessionLedger.shared.noteStreamEnded(presence) }
             isStreaming = streaming
             if streaming {
                 streamingNotice = nil
@@ -412,7 +413,8 @@ class CameraService: ObservableObject, FilteredStillProviding {
 
     // MARK: - Photo Capture
 
-    /// Capture a photo. Returns JPEG data.
+    /// Capture a photo. Returns the photo as its camera encoded it: JPEG, or possibly HEIC for a
+    /// full-size one.
     /// EVERY captured image is saved to the photo library ("Glasses" album) for later review —
     /// centralized here so no capture path can forget it.
     ///
@@ -449,7 +451,7 @@ class CameraService: ObservableObject, FilteredStillProviding {
             try refuseIfSDKRefused()
             isCaptureInProgress = true
             defer { isCaptureInProgress = false }
-            data = try await backend.capturePhoto()
+            data = try await glassesStill()
             lastCaptureSource = .glasses
             if let image = UIImage(data: data) {
                 lastPhoto = image
@@ -468,6 +470,26 @@ class CameraService: ObservableObject, FilteredStillProviding {
         }
         fileCaptureToLibrary(data)
         return data
+    }
+
+    /// The glasses' still, at full size where that is offered and the photo is the wearer's own
+    /// (Plan OX); the ordinary one, which leaves the video running, for everything else.
+    ///
+    /// The size is worth waiting for only in a photo that is kept, so one a private conversation
+    /// keeps out of Photos is the ordinary one.
+    private func glassesStill() async throws -> Data {
+        let isKept = Self.filesCaptureToLibrary(
+            explicitPhoto: CaptureLibraryScope.explicitPhoto,
+            skipsPhotoTurn: PrivateConversationGate.skips(.photoTurnToLibrary))
+        let choice = FullSizePhotoPolicy.choice(
+            wearersPhoto: isKept && (CaptureLibraryScope.explicitPhoto || WearersPhotoScope.isActive),
+            offered: backend.takesFullSizePhotos,
+            videoInUse: FullSizePhotoPolicy.videoInUse(unclaimedConsumers: otherStreamConsumersActive(),
+                                                       holders: streamClaims.owners))
+        switch choice {
+        case .fullSize: return try await backend.captureFullSizePhoto()
+        case .quick: return try await backend.capturePhoto()
+        }
     }
 
     /// Apply the Photos policy to an immediate or deferred capture. A deferred save carries
@@ -712,14 +734,15 @@ class CameraService: ObservableObject, FilteredStillProviding {
 
     // MARK: - Photo Library
 
-    /// Save photo data to the "Glasses" album in the photo library.
+    /// Save a photo to the "Glasses" album in the photo library, as the file the camera made: not
+    /// decoded and encoded again, which cost quality and dropped what the file says about itself.
     ///
     /// The album work, and the one authorization prompt behind it, live in `GlassesPhotoAlbum` —
     /// this used to be one of two private copies.
     func saveToPhotoLibrary(_ data: Data) {
         guard let image = UIImage(data: data) else { return }
         Task {
-            let result = await GlassesPhotoAlbum.saveImage(image)
+            let result = await GlassesPhotoAlbum.savePhoto(data: data, decoded: image)
             if case .notPermitted(let status) = result {
                 // Not an error to swallow: on a fresh install this is the whole reason a capture
                 // is nowhere to be found afterwards.
@@ -858,4 +881,11 @@ enum CameraError: LocalizedError {
 /// a tool's still — is a photo turn's, and a private conversation keeps it out of Photos.
 enum CaptureLibraryScope {
     @TaskLocal static var explicitPhoto = false
+}
+
+/// Plan OX: the wearer asked for a photo ("take a picture", the Photo button), and Avenkin also
+/// describes it. Only the photo's size reads this. Whether it goes to Photos is still the photo
+/// turn's rule, not `CaptureLibraryScope`'s.
+enum WearersPhotoScope {
+    @TaskLocal static var isActive = false
 }

@@ -13,6 +13,7 @@ struct DATExperimentalSettingsRows: View {
     @State private var twistReversed = DATExperimentalPolicy.isTwistReversed()
     @State private var armPanOn = DATExperimentalPolicy.isSwitchOn(.lensArmPan)
     @State private var captureButtonOn = DATExperimentalPolicy.isSwitchOn(.captureButtonTalk)
+    @State private var fullSizePhotosOn = DATExperimentalPolicy.isSwitchOn(.fullSizePhotos)
     @State private var captureMap = CaptureButtonMapStore().load()
     @State private var quickActions = Config.quickActions
     @State private var agentModeEnabled = Config.agentModeEnabled
@@ -89,6 +90,14 @@ struct DATExperimentalSettingsRows: View {
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }
+            Toggle("Full-size photos", isOn: $fullSizePhotosOn)
+                .onChange(of: fullSizePhotosOn) { _, on in
+                    // Read at each photo, so nothing needs telling.
+                    DATExperimentalPolicy.setSwitch(.fullSizePhotos, on: on)
+                }
+            Text("Photos you take yourself are saved at the full size the glasses' camera can take. Each one takes longer, and the live view pauses for it. While you're recording, live or in a call, and when Avenkin takes a photo to answer you, photos stay the usual size.")
+                .font(.caption)
+                .foregroundStyle(.secondary)
             if let heldReason {
                 Text(heldReason)
                     .font(.caption)

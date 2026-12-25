@@ -3329,6 +3329,8 @@ class AppState: ObservableObject, AppStateProtocol {
     private var sessionAnnouncer: SessionAnnouncer?
     /// The "no pictures" line waiting for the assistant to stop speaking.
     private var noPicturesTask: Task<Void, Never>?
+    /// The line about pictures that stopped with the app away, waiting for a quiet moment (Plan OT).
+    private var lockedLineTask: Task<Void, Never>?
     /// Plan FF P0/PR2 — the audible session lifecycle for the Blind Assistant preset. Held for the
     /// life of the app: its queue, its generation counter and its bounded waits are the state that
     /// stops a stale "disconnected" playing after a recovery.
@@ -4180,7 +4182,7 @@ class AppState: ObservableObject, AppStateProtocol {
                 // CO Item 0: bystander blur, applied where the frame leaves for a third-party
                 // model. Throttled to ~1 fps by this point, so the Vision pass is affordable here
                 // in a way it would not be on the recording path.
-                let outbound = self.privacyFilter.filtered(image, for: .liveSession)
+                guard let outbound = self.liveSessionFrame(image) else { return }
                 if self.currentMode == .geminiLive {
                     self.geminiLiveSession.submitVideoFrame(outbound)
                 } else if self.currentMode.usesOpenAIRealtimeTransport {
@@ -4203,14 +4205,14 @@ class AppState: ObservableObject, AppStateProtocol {
             if Config.framePinEnabled, let pinned = self.framePin.pinnedFrame { return pinned }
             guard self.cameraService.readinessNow.hasFreshVisualEvidence,
                   let live = self.cameraService.latestFrame else { return nil }
-            return self.privacyFilter.filtered(live, for: .liveSession)
+            return self.liveSessionFrame(live)
         }
         openAIRealtimeSession.onRequestVideoFrame = { [weak self] in
             guard let self else { return nil }
             if Config.framePinEnabled, let pinned = self.framePin.pinnedFrame { return pinned }
             guard self.cameraService.readinessNow.hasFreshVisualEvidence,
                   let live = self.cameraService.latestFrame else { return nil }
-            return self.privacyFilter.filtered(live, for: .liveSession)
+            return self.liveSessionFrame(live)
         }
 
         // Location context for both
@@ -4271,6 +4273,8 @@ class AppState: ObservableObject, AppStateProtocol {
         openAIRealtimeSession.cameraReadiness = { [weak self] in
             self?.cameraService.readinessNow ?? .cleared(session: 0)
         }
+
+        configureLockedSessions()
 
         // Wire Watch app connectivity
         WatchConnectivityManager.shared.appState = self
@@ -7814,7 +7818,10 @@ class AppState: ObservableObject, AppStateProtocol {
         var result: PhotoTurnResult
         do {
             let grabStartedAt = Date()
-            let photoData = try await cameraService.capturePhoto(allowPhoneFallback: !glassesOnly && phoneCameraFallback)
+            // Plan OX: a photo was asked for, and no question, so it may be full size.
+            let photoData = try await WearersPhotoScope.$isActive.withValue(true) {
+                try await cameraService.capturePhoto(allowPhoneFallback: !glassesOnly && phoneCameraFallback)
+            }
             TurnRecorder.addFrameGrabTime(since: grabStartedAt)
             if currentMode == .direct {
                 cameraService.restoreAudioForWakeWord()
@@ -7959,7 +7966,8 @@ class AppState: ObservableObject, AppStateProtocol {
             try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
             let formatter = DateFormatter()
             formatter.dateFormat = "yyyy-MM-dd_HH-mm-ss"
-            let filename = "OG_\(formatter.string(from: Date())).jpg"
+            let type = PhotoFileFacts(photoData)?.fileExtension ?? "jpg"   // full-size ones may be HEIC
+            let filename = "OG_\(formatter.string(from: Date())).\(type)"
             let fileURL = dir.appendingPathComponent(filename)
             try? photoData.write(to: fileURL)
 
@@ -8616,6 +8624,61 @@ class AppState: ObservableObject, AppStateProtocol {
                 return !(absence.endsWhenPicturesArrive && session.isCameraStreaming)
             }
         }
+    }
+
+    // MARK: - Pictures while the app is away (Plan OT)
+
+    private func configureLockedSessions() {
+        for session in [geminiLiveSession as RealtimeSessionManager, openAIRealtimeSession] {
+            session.lockedSession = { [weak self] in
+                guard let self else {
+                    return .init(presence: .foreground, phase: nil, cameraWanted: false, blurOn: false, blurCanRun: true)
+                }
+                let readiness = self.cameraService.readinessNow
+                return .init(presence: self.cameraService.presence, phase: readiness.phase,
+                             cameraWanted: readiness.userWantsStream && self.cameraService.compatibilityNotice == nil,
+                             blurOn: self.privacyFilter.isEnabled,
+                             blurCanRun: !self.privacyFilter.isSuspendedForBackground)
+            }
+            session.onLockedLine = { [weak self, weak session] line in
+                guard let self, let session else { return }
+                self.sayLockedLine(line, in: session)
+            }
+        }
+    }
+
+    /// Say it in the app's own voice, for every wearer: a locked phone has no screen to show it on.
+    /// Waits for a quiet moment, is dropped if it stops being true first, and leaves the audio
+    /// session as the conversation set it up, which iOS would not let the app change from here.
+    private func sayLockedLine(_ line: LockedSessionWatch.Line, in session: RealtimeSessionManager) {
+        let identity = session.liveSessionIdentity
+        lockedLineTask?.cancel()
+        lockedLineTask = Task { @MainActor [weak self, weak session] in
+            while !Task.isCancelled {
+                guard let self, let session, session.liveSessionIdentity == identity else { return }
+                switch LockedSessionPolicy.delivery(stillOwed: session.owesLockedLine(line), route: self.speechRoute,
+                                                    sessionQuiet: session.isQuietForLockedLine) {
+                case .drop:
+                    return
+                case .wait:
+                    try? await Task.sleep(nanoseconds: UInt64(GlassesLinkCuePolicy.pollSeconds * 1_000_000_000))
+                case .play:
+                    let outcome = await self.speechService.speakReporting(line.wearerLine, source: .statusNotice,
+                                                                          takesConversationRoute: false)
+                    guard session.liveSessionIdentity == identity else { return }
+                    session.noteLockedLine(line, heard: CompatibilityNoticePolicy.wasHeard(outcome))
+                    return
+                }
+            }
+        }
+    }
+
+    /// The picture a live model may be sent, or `nil` for none. Never an opaque one in its place:
+    /// the model would be asked about a blank image and answer as though it could see.
+    private func liveSessionFrame(_ image: UIImage) -> UIImage? {
+        guard LockedSessionPolicy.sendsFrames(blurOn: privacyFilter.isEnabled,
+                                              blurCanRun: !privacyFilter.isSuspendedForBackground) else { return nil }
+        return privacyFilter.filteredOrUnavailable(image, for: .liveSession)
     }
 
     /// A capture the wearer asked for produced an image. Called from `look_closely` and from the
@@ -9322,7 +9385,10 @@ class AppState: ObservableObject, AppStateProtocol {
                                 // The glasses camera or nothing, as for every tap photo.
                                 photoData = try await self.talkAboutViewStill()
                             } else if self.cameraService.hasPhotoLink {
-                                photoData = try await self.cameraService.capturePhoto()
+                                // Plan OX: "take a picture" is the wearer's own photo, so it may be full size.
+                                photoData = try await WearersPhotoScope.$isActive.withValue(true) {
+                                    try await self.cameraService.capturePhoto()
+                                }
                             } else {
                                 let sessions = FieldSessionService.shared
                                 let jobID = sessions.activeSession?.id
@@ -9509,11 +9575,12 @@ class AppState: ObservableObject, AppStateProtocol {
         // A pin freezes what the model may see for the rest of the conversation, so pinning a
         // picture that is already stale would make one moment's staleness permanent.
         guard Config.framePinEnabled, cameraService.readinessNow.hasFreshVisualEvidence,
-              let frame = cameraService.latestFrame else { return false }
+              let frame = cameraService.latestFrame,
+              let pinned = privacyFilter.filteredOrUnavailable(frame, for: .pinnedFrame) else { return false }
         // CO Item 0: filter once, here. Every downstream use of a pin — the immediate sharp-inject,
         // the heartbeat resends, the Direct-mode reuse, the pinned card on screen, a CN agent
         // attachment — then carries the same blurred pixels without repeating the Vision pass.
-        framePin.pin(frame: privacyFilter.filtered(frame, for: .pinnedFrame))
+        framePin.pin(frame: pinned)
         framePinGate.reset()
         injectPinnedFrame()
         framePinGate.notePinnedPushed(now: Date().timeIntervalSinceReferenceDate)

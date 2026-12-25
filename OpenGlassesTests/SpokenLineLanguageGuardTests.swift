@@ -57,6 +57,7 @@ final class SpokenLineLanguageGuardTests: XCTestCase {
         "Services/Accessibility/SessionAnnouncementPolicy.swift",
         "Services/Flow/BlindAssistantLaunchPolicy.swift",
         "Services/Live/LiveCameraAbsence.swift",
+        "Services/Live/LockedSessionPolicy.swift",
         "Services/Offline/Handoff/HandoffAnnouncer.swift",
     ]
 
@@ -82,6 +83,8 @@ final class SpokenLineLanguageGuardTests: XCTestCase {
             "Camera startup failed",
             "The camera did not start",
             "Camera images have stopped arriving",
+            "Camera images are paused",
+            "The camera stopped while the phone was locked",
         ],
     ]
 

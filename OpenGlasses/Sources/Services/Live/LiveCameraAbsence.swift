@@ -17,13 +17,19 @@ enum LiveCameraAbsence: Equatable, Sendable {
     case paused
     /// The camera was sending pictures and they have stopped.
     case stopped
+    /// The app is not in front, so faces cannot be blurred and no picture is sent (Plan OT).
+    case pausedForFaceBlur
+    /// The camera stopped while the app was not in front, and starts again when it is opened.
+    case stoppedWhileAway
 
     /// The reason that holds now. A setting or a model that rules the camera out is said before
     /// anything the camera itself reports, because no camera start would change it.
     static func current(modelTakesPictures: Bool, audioOnly: Bool, hadPictures: Bool,
-                        phase: CameraReadiness.Phase?, notice: String?) -> LiveCameraAbsence {
+                        phase: CameraReadiness.Phase?, notice: String?,
+                        locked: LockedSessionPolicy.Cause? = nil) -> LiveCameraAbsence {
         if !modelTakesPictures { return .modelTakesNoPictures }
         if audioOnly { return .audioOnlyMode }
+        if hadPictures, let locked { return locked.absence }
         if hadPictures { return phase == .paused ? .paused : .stopped }
         if let notice, !notice.isEmpty { return .startFailed(notice: notice) }
         return .startFailedWithoutNotice
@@ -32,7 +38,7 @@ enum LiveCameraAbsence: Equatable, Sendable {
     /// Whether the session had pictures before this.
     var isMidSession: Bool {
         switch self {
-        case .paused, .stopped: return true
+        case .paused, .stopped, .pausedForFaceBlur, .stoppedWhileAway: return true
         case .audioOnlyMode, .modelTakesNoPictures, .startFailed, .startFailedWithoutNotice: return false
         }
     }
@@ -41,7 +47,8 @@ enum LiveCameraAbsence: Equatable, Sendable {
     var isFailure: Bool {
         switch self {
         case .audioOnlyMode, .modelTakesNoPictures: return false
-        case .startFailed, .startFailedWithoutNotice, .paused, .stopped: return true
+        case .startFailed, .startFailedWithoutNotice, .paused, .stopped, .pausedForFaceBlur,
+             .stoppedWhileAway: return true
         }
     }
 
@@ -71,6 +78,10 @@ enum LiveCameraAbsence: Equatable, Sendable {
             #endif
         case .stopped:
             return String(localized: "The camera stopped, so I can't see. Start the camera again in the app.")
+        case .pausedForFaceBlur:
+            return String(localized: "The pictures are paused, because faces can't be blurred while the app isn't open on screen. We can keep talking. Open the app to start them again.")
+        case .stoppedWhileAway:
+            return String(localized: "The camera stopped, so I can't see. We can keep talking. Open the app to start it again.")
         }
     }
 
@@ -86,6 +97,10 @@ enum LiveCameraAbsence: Equatable, Sendable {
             return "The camera did not start. No camera images are available. Tell the user to check the camera status in the app."
         case .paused, .stopped:
             return "Camera images have stopped arriving. If the user asks you to look at something, tell them: \(wearerLine)"
+        case .pausedForFaceBlur:
+            return "Camera images are paused: the phone is locked or the app is not in front, and faces cannot be blurred then. If the user asks you to look at something, tell them: \(wearerLine)"
+        case .stoppedWhileAway:
+            return "The camera stopped while the phone was locked or the app was not in front. If the user asks you to look at something, tell them: \(wearerLine)"
         }
     }
 }
@@ -126,12 +141,12 @@ struct LiveCameraWatch: Equatable {
 
 /// Whether the model's instructions are due a refresh because the camera changed.
 ///
-/// They are, once, when what the model was last told about pictures is no longer so. It waits for a
-/// connected session with nobody speaking and no tool running: a refresh is never worth cutting
-/// into a turn for.
+/// They are, once, when what the model was last told about pictures, or about why there are none, is
+/// no longer so. It waits for a connected session with nobody speaking and no tool running: a
+/// refresh is never worth cutting into a turn for.
 enum LiveInstructionRefreshPolicy {
     static func isDue(toldItHasPictures: Bool, hasPictures: Bool, sessionActive: Bool,
-                      connectionReady: Bool, busy: Bool) -> Bool {
-        toldItHasPictures != hasPictures && sessionActive && connectionReady && !busy
+                      connectionReady: Bool, busy: Bool, reasonChanged: Bool = false) -> Bool {
+        (toldItHasPictures != hasPictures || (!hasPictures && reasonChanged)) && sessionActive && connectionReady && !busy
     }
 }

@@ -50,6 +50,7 @@ final class TechnicalReportGuardTests: XCTestCase {
         "var fitReading: LensPictureScale.Reading?",
         "var answers = Answers()",
         "var videoLink = GlassesVideoLinkSnapshot.noVideo",
+        "var lockedCamera = LockedSessionLedger.Record()",
         "var voiceInvocations: [[VoiceInvocationLedger.Entry]] = []",
         "var inputsProbe = InputsProbeLedger.Record()",
         "var motionProbe = MotionProbeLedger.Record()",

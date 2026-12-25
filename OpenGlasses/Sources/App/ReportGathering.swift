@@ -80,6 +80,7 @@ extension AppState {
                                                   held: hudAnswerCard.log.count,
                                                   style: hudAnswerCard.usesReadingView() ? .scroll : .pages)
         glasses.videoLink = GlassesTransportProbe.shared.snapshot
+        glasses.lockedCamera = LockedSessionLedger.shared.record
         glasses.voiceInvocations = VoiceInvocationLedger.shared.entriesByDevice
         glasses.inputsProbe = InputsProbeLedger.shared.record
         glasses.motionProbe = MotionProbeLedger.shared.record
