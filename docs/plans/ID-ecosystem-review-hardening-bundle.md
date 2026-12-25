@@ -150,7 +150,12 @@ socket on `/`. Known limit: in a release build `EndpointPolicy` still refuses cl
 cannot prove private, so a dot-less name (`nuc`) or a `*.ts.net` name with a port normalises to
 `http` and is then refused as cleartext (the error now names cleartext rather than a scheme the
 wearer did not type); an IP address, a `.local` name or an explicit `https://` works. Widening the
-policy to trust those names is a separate decision. Tests: `GatewayAddressTests` (the table, the
+policy to trust those names is a separate decision. **That decision was taken for `*.ts.net` on
+2026-12-26 (owner, [#1592](https://github.com/straff2002/OpenGlasses/pull/1592), with Plan [OY](OY-the-mcp-client-up-to-date.md)):** the policy itself
+now accepts a `ts.net` name over cleartext on `localNetwork` and `gateway` routes in a release
+build, so a `*.ts.net` name with a port works. A dot-less name (`nuc`) is still refused. The test
+below keeps its point (choosing a scheme never widens the rule) with the tailnet row moved to
+"accepted, because the rule accepts it". Tests: `GatewayAddressTests` (the table, the
 Hermes split, the field values, the gateway and Home Assistant call sites, and the classifier),
 `EndpointPolicyTests.testANormalisedCleartextPublicHostIsStillRefusedInRelease` and
 `HermesBridgeProtocolTests.testEndpointURLAcceptsAPastedAddressAndChoosesWSS`.
