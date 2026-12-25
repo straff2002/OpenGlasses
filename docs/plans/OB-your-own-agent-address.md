@@ -2,8 +2,8 @@
 
 **Status:** 🚧 P1 app-side core built headless 2026-12-19, under
 `Services/AgentRelay/`: `AgentRelayLimits` (every number below in one place),
-`AgentRelayAddress` (make, strict parse, rotate, the wearer's name, the secret redacted from every
-printout, the HKDF read key), `AgentRelaySealing` (the phone's X25519 key, HPKE base mode opening,
+`AgentRelayAddress` (make, strict restore, a fresh secret, the wearer's name, the secret redacted
+from every printout, the HKDF read key; changed by P2b), `AgentRelaySealing` (the phone's X25519 key, HPKE base mode opening,
 the read-key boxes, the wire format documented and pinned by fixed test vectors computed outside
 CryptoKit), `AgentRelayMessage` (schema, the 2 KB limit, "From Claude: …", the untrusted envelope),
 `AgentRelayDeliveryPolicy`, `AgentRelayEligibility`, `AgentGrant`, `AgentApprovalRoute` and
@@ -20,13 +20,16 @@ price) is still owed (P0b, Shortcuts without Avenkin in front, was run on a phon
 found a path that runs with the phone locked: see "P0b results"; P5's relay Shortcut was revised
 2026-12-25, design only: see "The relay Shortcut"). **Decided 2026-12-25: an agent connects by
 signing in at one public address, approved with a code from the phone, and the secret address is
-retired** (see "One public address, and a sign-in the phone approves"). That is P2b, design only: the
-code below still works the old way. **P2 is built headless
+retired** (see "One public address, and a sign-in the phone approves"). **That is P2b, built headless
+2026-12-25 on the phone's side**: `AgentPairingCode`, `AgentSetupGuide`, the four calls of "The
+contract from P2b", the test relay playing the sign-in, the coordinator and the screens (the code with
+its time left, the guides, Sign in again). It has never run on a phone or against a real relay, and
+the relay Worker is not built. **P2 is built headless
 (2026-12-24), services and screens**: Settings › Agentic Features › Experimental › Connect your own
 agents (off until turned on), and below it Your agents and Agent activity. **It is unavailable, and not
 drawn, in every build until there is a relay host.** Developer › Agent Relay has an on-phone test relay
 that stands in for one: it lives in the app's memory, nothing outside the phone can reach it, and
-addresses made on it do not survive a relaunch. A build without unfinished features (the phone-only
+agents added on it do not survive a relaunch. A build without unfinished features (the phone-only
 store build) has none of this. **Never run:** any of it on a phone, anything against a real relay, the
 spoken question and its microphone, the notification buttons from a cold launch, check-ins in the
 background. The new strings owe a catalog sync. Drafted 2026-12-13. Revised 2026-12-19: one address per agent; a grant
@@ -97,8 +100,8 @@ restricted-scope verification from Google.
 
 ### The address is the key
 
-*Superseded 2026-12-25 for how an agent connects: see the next section. P1 and P2 are built this
-way, and the code works this way until P2b. The mailbox, one per agent, the subscription rule and
+*Superseded 2026-12-25 for how an agent connects: see the next section. P1 and P2 were built this
+way; P2b replaced it in the code the same day. The mailbox, one per agent, the subscription rule and
 "treat it like a password" (now said of the code and the sign-in) all stand.*
 
 ```
@@ -183,7 +186,7 @@ entry for any other agent that takes a remote MCP server. Each guide says only w
 work; a limit one agent's maker states (a plan, a country, web only) is checked before it is
 written.
 
-**What changes in the code already built (P2b).**
+**What changed in the code already built (P2b, done 2026-12-25 except the last point).**
 
 - `AgentRelayAddress` keeps the mailbox id and the secret. Its URL form with the secret in the
   path, and the strict parse of it, go. It gains the public address.
@@ -367,14 +370,15 @@ part of this plan.
 
 ## The phone's side of the relay (P2)
 
-*As built in P2. P2b changes it (decided 2026-12-25): see "The contract from P2b" at the end of
-this section, which is what the relay Worker and the phone are both built to from then on.*
-
 The contract the phone is built to, as coded in `AgentRelayWire`, `AgentRelayCredentials` and
-`HTTPAgentRelayClient`. The relay is built to this. `InMemoryAgentRelay` answers the same calls inside
+`HTTPAgentRelayClient`, is **"The contract from P2b"** below. The relay is built to that. `InMemoryAgentRelay` answers the same calls inside
 the app, for tests and for a developer's phone.
 
-### The three calls
+### The three calls (replaced by P2b)
+
+*As built in P2, and replaced 2026-12-25: no code makes these calls any more. The paths, `replaces` and
+the secret in the path are gone. What it says of `proof`, `tools`, `reasons`, `reachability`,
+`finished`, `standing`, `waiting`, `dropped` and the errors still holds.*
 
 | Call | Request | Answer |
 |---|---|---|
@@ -425,7 +429,7 @@ the status (401; 402 or 403; 404 or 410; 409; 429; other 4xx). Those mean nothin
 timeout or an unreadable answer may have made a mailbox, so the phone keeps its secrets until it has
 been deleted.
 
-### The contract from P2b (written 2026-12-25, before either side is built)
+### The contract from P2b (written 2026-12-25; the phone's side is built to it, the relay's is not built)
 
 The agent's side is the public address `https://<relay host>/mcp` and the relay's own sign-in.
 The phone's side is four calls. Everything above about HTTPS, JSON, `v`, the 15 seconds, the 2 MB,
@@ -474,10 +478,12 @@ not); a redirect to the computer itself is taken on any port.
 
 ### Where things are kept
 
-- `Application Support/AgentRelay/addresses.json`: names, grants, ids and times. No secret and no
-  message text. Out of backup.
-- Keychain, this device only: one item per address with the address, the phone's private key and the
-  owner token.
+- `Application Support/AgentRelay/addresses.json`: names, grants, ids and times, whether each agent is
+  signed in, what it calls itself, and when its last code runs out. No code, no secret and no message
+  text. Out of backup.
+- Keychain, this device only: one item per agent with the mailbox (host and id), its read secret, the
+  phone's private key and the owner token.
+- The one-time code: in memory only.
 - `Application Support/AgentRelay/activity.json`: the activity list. 100 entries per address and 14
   days, the numbers the remote command audit and the activity trail use.
 - A message put on the notification list is also in that list's own file until it is read or a day
@@ -505,13 +511,14 @@ not); a redirect to the computer itself is taken on any port.
   off, only the screen asks.
 - **An answer pressed before the app has the message** (a notification that launched it) is
   remembered until the check-in that brings the message back.
-- **A rotation does not carry waiting messages over.** Someone whose subscription has ended can
-  delete an address but not rotate it.
-- **A deleted or rotated mailbox** leaves the phone at once. The relay is asked to delete it then and
+- *(Replaced by P2b.)* A rotation does not carry waiting messages over. Someone whose subscription has
+  ended can delete an address but not rotate it.
+- **A deleted mailbox** leaves the phone at once. The relay is asked to delete it then and
   at every check-in until it has, or until the 60 days after which it goes by itself.
 - **A note from an agent** is titled with its name and marked as an agent's, and the model reads saved
   notes as untrusted text.
-- **Relay calls are left out of the app's own network list**, because the path holds the secret.
+- *(Replaced by P2b.)* Relay calls are left out of the app's own network list, because the path holds
+  the secret.
 - **One switch in front of it all**, Connect your own agents, off until turned on and kept with the
   other unfinished features. Off is one more reason to be unavailable: nothing is fetched, said or
   deleted. The relay goes on taking messages for an address meanwhile, under its own limits, and
@@ -520,9 +527,37 @@ not); a redirect to the computer itself is taken on any port.
   screen says agents can't be connected; an address can still be deleted.
 - **`mailbox_status` offers Always and Never, not Ask first.** The relay answers it by itself, so there
   is no moment to ask in.
-- **An address is shown once, when it is made.** After that it is only copied: to this phone's
-  clipboard, for two minutes. Rotating is called "Replace address" on the screen.
+- *(Replaced by P2b.)* An address is shown once, when it is made. After that it is only copied: to this
+  phone's clipboard, for two minutes. Rotating is called "Replace address" on the screen.
 - **No Run again in Agent activity.** It is a list to read and clear.
+
+*Added by P2b, 2026-12-25:*
+
+- **What P2 wrote is removed, not converted.** An agent whose mailbox was made under the secret address
+  goes at the first load, with its keychain item first. No build with a relay host was ever shipped, so
+  only a developer's test agents are affected.
+- **Relay calls are on the app's own network list**: host, path, size and status. The client lists them
+  itself, because the list's own interceptor would send them on through a session that follows redirects
+  and keeps cookies.
+- **New code checks in first.** If the agent signed in with the last code after all, that stands and no
+  new code is made. Sign in again never does that check: it is there to stop the agent.
+- **A sign-in the relay did not confirm changes nothing on the phone.** The old secret stays, and the
+  wearer sees the error. If the relay had in fact taken it, the next check-in says the agent is not
+  signed in.
+- **A check-in answered before a new sign-in** cannot mark the old agent as connected again.
+- **A fourth row state**, "The agent has to sign in again", for an agent the relay says is no longer
+  signed in when no code is out.
+- **While a code is on the screen the phone checks in every 15 seconds**, so the wearer sees the agent
+  arrive. It stops when the code is used, runs out or the screen is left.
+- **Sign in again needs no subscription check on the phone.** The mailbox already exists, and the relay
+  knows its standing. A mailbox the relay no longer has must be deleted and added again.
+- **The public address is an ordinary copy**, without the two-minute limit and shared to the wearer's
+  other devices, since it holds no secret and is pasted on a computer. The code is never copied: it is
+  typed.
+- **An agent's own name is never spoken** and is not in the activity list. It is shown on its row and
+  its screen as "Calls itself “…”".
+- **The test relay's agent signs in with the code on the screen** before a test call, and the panel says
+  when it did.
 
 ### Still open
 
@@ -845,7 +880,10 @@ copy, rotate, delete, last message received, and its grants. Asking the wearer (
 notification). Agent activity. Check-ins. Delivery through the existing notification queue
 (`AgentNotificationQueue`). Privacy text and manifest.
 
-**P2b: the sign-in, in place of the secret address (added 2026-12-25).** The headless core first:
+**P2b: the sign-in, in place of the secret address (added 2026-12-25).** *The phone's side is built
+headless 2026-12-25; the core's tests ran on a Mac. Still owed: a run on a phone (the code at the
+largest text size and with VoiceOver, the countdown, the sign-in seen arriving), a real relay, and the
+catalog sync for the new strings.* The headless core first:
 `AgentPairingCode`, the changed contract and clients, `InMemoryAgentRelay` playing the sign-in, the
 coordinator and the screens. The agent guides in Add an agent. Nothing here needs the Worker; the
 Worker's sign-in is built with it, in its own repository.
