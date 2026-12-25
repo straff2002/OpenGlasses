@@ -783,8 +783,8 @@ an Always grant behaves as Ask first. `ShortcutRunner` needs no change: an app s
 a Shortcut from the background.
 
 **The relay Shortcut (revised 2026-12-25).** The four-action relay of the spike runs one request.
-P5 builds this one. Each point below is in use in a shipping app's own relay Shortcut, read in the
-Shortcuts editor on the owner's phone on 2026-12-25. We did not run that app, so the points are
+P5 builds this one. Each point below is in use in the relay Shortcut of a Shortcuts library, read
+in the Shortcuts editor on 2026-12-25. We did not run it, so the points are
 design, and the list of checks at the end comes before any of it is built.
 
 - **A queue, not one request.** One intent, Get waiting requests, returns every request that may
@@ -824,7 +824,7 @@ it or are still set by hand; that the title filter holds on a locked phone; that
 when it names Avenkin's intents; and how long reading the Shortcut list takes with a few hundred
 Shortcuts.
 
-*Seen 2026-12-25 on the owner's phone, in that app's setup (screens only, no run of ours):*
+*Seen 2026-12-25 in that library's setup (screens only, no run of ours):*
 
 - **A Shortcut added from a link does bring its trigger.** It appeared under Automation, turned
   off, and setup sent the owner to Shortcuts to turn it on. The first check above is met for the
@@ -833,7 +833,7 @@ Shortcuts.
   the relay may share its items with the app, counting them, with Don't Allow, Allow Once and
   Always Allow. On a locked phone nobody is there to answer. So our relay's first run is made
   with the wearer there: Test the relay is that run, the screen says to choose Always Allow, and
-  until the test has passed an Always grant behaves as Ask first. That app hands over the
+  until the test has passed an Always grant behaves as Ask first. That relay hands over the
   Shortcuts themselves; ours hands over names and dates as text, which should make the question
   say text. To check.
 - **Setup tests in two steps and says which one is missing.** It first runs the relay with the

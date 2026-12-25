@@ -1,11 +1,12 @@
 # Plan OW — A Catalogue of Shortcuts (what the phone can do that the app cannot, ready to add)
 
-**Status:** 📝 Drafted 2026-12-25. Nothing built, and nothing here has been run. The first phase is
+**Status:** 📝 Drafted 2026-12-25. Nothing built, and nothing here has been run. The range of
+entries is set out (see "The range"); the exact entries are still to be chosen. The first phase is
 a set of checks on a phone, and they decide what the first entries are.
 **Track:** Agentic features, every build that has the `run_shortcut` tool. Shown under an
 Experimental header until the phone checks pass.
-**Comes from:** the owner, 2026-12-25, after reading a shipping app's catalogue of ready-made
-Shortcuts on his own phone: "we should plan how we have our own useful catalogue".
+**Comes from:** the owner, 2026-12-25: a library of the phone's own capabilities, offered as
+Shortcuts. "We should plan how we have our own useful catalogue".
 **Related:** [Plan OB](OB-your-own-agent-address.md) (P5: Shortcuts an outside agent may run, the
 relay Shortcut, grants and the first-run rule), [Plan BG](BG-spine-refactor.md) (tool
 descriptions feed the prompt), [Plan OI](OI-experimental-sections-and-the-meta-review-build.md)
@@ -47,21 +48,21 @@ already built, and the app knows what it does and what to pass it.
 
 ## What is known and what is not (2026-12-25)
 
-**Seen on the owner's phone, in a shipping app's catalogue. Screens only; we ran none of it.**
+**What Shortcuts offers, in general. Read, not run.**
 
-- It groups ready-made Shortcuts by app and counts them: Messages 7, Mail 3, Calendar 6,
-  Reminders 7, Notes 15, Contacts 3, Clock 11, Photos 11, Music 10, Maps 9, Weather 3, Health 297,
-  and two groups of its own, device readings (26) and switches (29). Mail is small. Health is one
-  entry per kind of reading, so a catalogue that size is generated, not built by hand.
-- One entry, read in the Shortcuts editor, is built like this: it answers a fixed test input with
-  a fixed reply before doing any work; a comment at the top says what it does, what to pass it and
-  which version it is; it checks what kind of input it was given; it ends by handing back one
-  short line of text, and a different line when it was given nothing. The sheet that adds it says
-  it can run when the phone is locked.
-- Its first use raised four questions from Shortcuts, each needing a tap: may the relay run
-  actions from the app, may the relay run this other Shortcut, may the entry share its output
-  with the app, and the entry's own question about the data it touches. Whether the second is
-  asked once or once per entry is not known.
+- Shortcuts has actions for most of what the phone can do, grouped by the app or the part of the
+  phone they reach, and some groups hold one action for each kind of thing they cover. A library
+  that wraps each action as its own Shortcut runs to hundreds of entries, so one of that size is
+  generated, not built by hand.
+- Reading through the actions that exist on current iOS shows that finding messages,
+  conversations and mail are among them. None was run to confirm what it returns.
+- A Shortcut made for this use can answer a test input before doing any work, say in a comment
+  what it does and which version it is, and hand back one short line of text. The sheet that
+  adds a Shortcut says whether it can run when the phone is locked.
+- The first use of such a Shortcut raises several questions from Shortcuts, each needing a tap:
+  whether a Shortcut may run actions from the app, whether it may run another Shortcut, whether
+  an entry may share its output with the app, and the entry's own question about the data it
+  touches. Whether the second is asked once or once per entry is not known.
 
 **Read, not checked on a phone.** Apple's release notes for iOS 26 list a Find Message action for
 Mail and Find Message and Find Conversation for Messages. A press report of iOS 27 lists Search
@@ -104,6 +105,47 @@ The app carries a manifest beside them, one record per entry: the id, the fixed 
 and description in the app's string catalog, what the input is, what it reads or changes, the
 version, the lowest iOS it needs, where to get it, and whether a locked run is expected.
 
+### The entry does the exact part, not the wearer (added 2026-12-25)
+
+The wearer says an ordinary sentence. The assistant turns it into the entry's input, and the
+entry and the app between them cope with what is loose in it. An entry that works only when
+the wearer gives an exact name or a formatted input is not finished.
+
+- **Named inputs the assistant fills in.** The manifest gives each input a name, a kind and a
+  one-line meaning, and that becomes the tool's schema. "Anything unread from Sam this week"
+  becomes a person, a time span and unread only, with nothing typed by the wearer.
+- **Loose matching on people and names.** A first name finds the conversation, the note or the
+  mailbox it most plainly means. The app resolves a person from Contacts before the run, and
+  the entry accepts part of a name.
+- **When a name fits several people, the one the wearer talks to wins.** The entry reads recent
+  items first and keeps those whose conversation or sender fits the name, so a person written
+  to every day is found ahead of three others with the same first name who are not. Mail is
+  matched on the sender's name and on the addresses Contacts holds for that person, so mail
+  from an address with no name on it is still found. A relationship
+  ("my mum", "my partner") is resolved from the wearer's own contact card before the run and
+  beats a name. The answer says who it took the name to mean, in full, so a wrong guess is
+  heard at once. The assistant asks which only when two fit and neither is clearly the more
+  recent, and it never picks between them when the entry changes or sends something.
+- **Filter where the search happens.** If the Shortcuts action can filter on sender,
+  conversation, unread or folder, the entry filters there. Fetching the newest few hundred and
+  checking each afterwards misses older matches, and is used only where the action offers no
+  such filter, and then the answer says how far back it looked.
+- **One entry, several ways to ask.** The latest one from a person, anything unread, anything
+  that mentions a word, within a time span, and combinations of those, through the same entry.
+  A new way of asking is a new input, not a new entry.
+- **Forgiving input.** A bare word where a structure was expected is read as the most likely
+  input (a person, for reading messages), not refused.
+- **Capped.** Each entry has a ceiling on how far back and how many it returns, set in the
+  entry and not by the caller, so one request cannot carry a month of messages off the phone.
+- **Answers shaped for speaking.** Who, when and the words, newest first, short enough to say
+  aloud, with a plain sentence when nothing matches. Where an item can be acted on later
+  (answered, marked, added to), it carries an identifier that is the item's own, not one made
+  from its date.
+- **A failure says why.** When a run fails, the reason Shortcuts gives is passed to the
+  assistant as untrusted text, so it can correct a wrong name or input and try again without
+  asking the wearer. The wearer's own Shortcuts, run by name through `run_shortcut`, get the
+  same.
+
 ### An entry has to earn its place
 
 | What the wearer wants | The app's own tool today | A catalogue entry |
@@ -117,10 +159,55 @@ version, the lowest iOS it needs, where to get it, and whether a locked run is e
 | Wi-Fi, Bluetooth, mobile data, Low Power, aeroplane mode, orientation lock | None | Yes |
 | Alarms and timers in the Clock app | Its own only | Yes |
 | Put text on the clipboard with the app closed | In front only | Yes |
+| Personal Hotspot, silent mode, the phone's volume | None | Yes |
+| The system's accessibility settings (Live Captions, Background Sounds, contrast, invert) | None | Yes, in the second set |
+| Files and Safari (find a file, add to a text file, the reading list) | None | Later, if asked for |
 | Another app's actions (a robot vacuum, a VPN) | None | No: that is the wearer's own Shortcut, run by name as today |
 
 Where the app has its own tool, that tool is used and no Shortcut ships. Outside agents reaching
 the app's own data is Plan OB P3, not this plan.
+
+### The range (2026-12-25)
+
+This plan does not name the entries. Choosing them, from the actions that exist and from
+whatever else is worth having, is its own piece of work (see "Decisions owed"). What is fixed
+here is the range: the kinds of entry the catalogue carries, the order they are tried in, and
+what it never carries. The order is by what a wearer gains with their hands full, and by what
+the first run of one entry tells us about every entry of its kind.
+
+| | Kind of entry | What the wearer gains | What the first run of one proves |
+|---|---|---|---|
+| 1 | Reading messages | "Did anyone message me?", read out | Whether the words, the sender and the time come back; whether it runs locked. The largest unknown in the plan |
+| 2 | Finding mail | "Any mail from the office?" with no mailbox password anywhere | The mail research's question: does the body arrive, and locked? |
+| 3 | Reading the phone's own state, such as which Focus is on | The assistant can hold what is not urgent | The plainest read. The baseline for a locked run and its time |
+| 4 | A plain switch, such as saving power | One spoken sentence where there were four taps | The plainest change: does a switch run locked, with no question? |
+| 5 | Reading Apple Notes | A note the wearer keeps there, read out | Whether a note's text comes back, and what a locked note does |
+| 6 | Adding to Apple Notes | "Add milk to my shopping note" | A change that takes text: how the note and the text are both passed in one input |
+| 7 | A switch with a choice, such as a Focus for an hour | "Do not disturb until three" | How a choice and an end time are passed |
+| 8 | The Clock's alarms and timers | An alarm that sounds whatever Avenkin is doing | Whether a Clock action opens the Clock, and so waits when locked |
+| 9 | Sending a message | Sent with no compose sheet to tap | Whether Shortcuts itself asks before each send, and what it does locked |
+| 10 | Leaving a mail draft | A reply written, for the wearer to send | Whether it opens Mail. The safe form of sending mail |
+| 11 | A switch that changes the network, such as the hotspot | "Turn on my hotspot" for a laptop in the van | What happens to a run when the network changes under the app |
+| 12 | The system's accessibility settings | Captions, background sounds or contrast, asked for aloud | Whether these settings behave like the other switches |
+
+**Wider, once those work:** sound and silence, the clipboard, the journal, where the car was
+parked, files the wearer keeps, the browser's reading list, time spent in apps.
+
+**Never carried, and why:**
+
+- **Anything that deletes.** The plan's rule.
+- **Anything that runs commands on another computer.**
+- **Capture the wearer did not start and cannot see:** a photo, a video, a screenshot, a sound
+  recording. The app has its own capture, with its own rules.
+- **Switches that can cut the glasses or the assistant off** in the middle of the sentence that
+  asked for it: aeroplane mode, Bluetooth, mobile data, Wi-Fi. An outside agent could not even
+  be told it had happened.
+- **Entries that only open something:** an app, a call, the control centre. They wait behind a
+  tap when the phone is locked, and the app already opens apps and places calls.
+- **Sending mail.** A draft is the entry; the wearer sends.
+- **Anything the app's own tools already do:** calendar, reminders, contacts, weather, music,
+  podcasts, health, directions, the torch, brightness, speaking and notifications.
+- **Settings nobody asks for aloud:** mobile plans, roaming, charge limits, wallpapers.
 
 ### Three states, and no guessing
 
@@ -135,9 +222,19 @@ wearer's to remove, and the screen says so.
 ### Who can use an entry
 
 - **The assistant.** Each ready entry is registered as its own tool, with the manifest's
-  description, so it reaches the prompt and the tool schemas the way every tool does. It runs
-  through `ShortcutRunner`, so it works while Avenkin is in front. With Plan OB P5's relay
-  Shortcut added, the same entries run with the app closed or the phone locked.
+  description, so it reaches the prompt and the tool schemas the way every tool does.
+  - **By the relay, whenever the wearer has set it up** (added 2026-12-25). An app may start a
+    Shortcut only by opening the Shortcuts app, so a run through `ShortcutRunner` puts
+    Shortcuts in front and comes back, in the middle of a conversation. Plan OB P5's relay
+    Shortcut is started by the wearer's own automation, so nothing comes to the front, and it
+    runs with the app closed or the phone locked. Once the relay is set up and has answered
+    its test, every run the assistant makes goes through it, Avenkin in front or not, and so
+    do the wearer's own Shortcuts run by name through `run_shortcut`.
+  - **By `ShortcutRunner` otherwise.** With no relay, or when the relay gives no answer in
+    time, the run falls back to opening Shortcuts, which works only while Avenkin is in
+    front. The app says once that setting up the relay stops the switching, and where.
+  - The relay needs Avenkin's notifications allowed and adds about a second. A run that goes
+    through it is asked, framed and limited exactly as one that does not.
 - **The wearer's outside agents (Plan OB P5).** An entry can be put on an address's list like
   any Shortcut. Unlike the wearer's own, it comes with a description and an input the agent can
   read from `list_shortcuts`. Grants, the first-run rule and the 2 KB limit are Plan OB's.
@@ -166,7 +263,7 @@ wearer's to remove, and the screen says so.
 Two ways, and P0 picks.
 
 - **By hand, as iCloud links.** Built in Shortcuts on the owner's Mac, shared from his account,
-  the link kept in the manifest. Seen working for another app. The Shortcut itself is not in the
+  the link kept in the manifest. This is how Shortcuts are ordinarily shared. The Shortcut itself is not in the
   repository, and every change is a new link made by hand.
 - **From the manifest, as signed files.** A script writes each Shortcut, a Mac signs it for
   anyone to import, and the file ships in the app or on the site. Entries are then reviewed as
@@ -180,17 +277,21 @@ version, the screen offers the new one, and the old one keeps working until the 
 
 **P0: phone checks (no app code).** On the owner's phone, current iOS.
 
-1. For Messages, Mail, Notes, Focus, the switches and the Clock: build the smallest Shortcut
-   around each action and record what it hands back, whether it opens its app, what it asks the
-   first time, and whether it runs from the existing `run_shortcut` tool. Reading a few of the
-   shipping catalogue's entries in the editor first is the quick way to see which actions are
-   worth trying.
+1. For one entry of each kind in "The range", in that order: build the smallest Shortcut around
+   the action and record what it hands back, whether it opens its app, what it asks the first
+   time, and whether it runs from the existing `run_shortcut` tool. Read the
+   action's own options in the Shortcuts editor first: they show the input it expects and cost
+   nothing. Run each twice, unlocked and then locked, and stop at the first answer that changes
+   the order.
 2. Run the ones that open nothing with the phone locked, by Plan OB P0b's automation path.
 3. Mail: does Find Message return the body, and does it while locked?
 4. Sign one hand-built Shortcut file and one script-built file on the Mac; import each on the
    phone from a file and from a link.
 5. Whether "may this run another Shortcut" is asked once or once per entry, and whether a shared
    Shortcut keeps Allow Running When Locked.
+6. For each find action (messages, mail, notes): which fields it can filter on, sender,
+   conversation, unread and folder above all, and whether an item has an identifier of its own.
+   Read in the editor; no run needed.
 
 Done when each row of "An entry has to earn its place" is marked works, works unlocked only, or
 does not work, and the way of making entries is chosen.
@@ -198,7 +299,9 @@ does not work, and the way of making entries is chosen.
 **P1: the core (headless).** The manifest and its reader, the entry states and what moves an
 entry between them, the test answer and version comparison, the effect class of each entry and
 its mapping onto the existing authorisation policy, tool registration from ready entries only,
-and the framing and length limit of what comes back. Tests for each, and a guard that every
+choosing the relay or the app switch for a run and falling back when the relay is silent,
+the input schema built from the manifest, resolving a person before a run, the reason for a
+failed run, and the framing and length limit of what comes back. Tests for each, and a guard that every
 manifest entry has a description, an effect and a version.
 
 **P2: the screen and the first set.** Settings › Agentic Features, beside the Shortcut tools:
@@ -222,9 +325,9 @@ descriptions in `list_shortcuts`, and the defaults in "What it may do".
 
 ## Decisions owed
 
-1. **The first set**, after P0. Proposed, in order: recent messages, search messages, find mail,
-   find a note, add to a note, which Focus is on, turn a Focus on or off, Low Power Mode, Wi-Fi,
-   set an alarm, copy to the clipboard, send a message.
+1. **The entries themselves.** The range and what is never carried are in "The range". Which
+   exact entries fill it, and which further ones are wanted, is to be worked out separately, and
+   P0 then says which of them work.
 2. **Names.** Recommended: fixed English names that begin "Avenkin", with the title and
    description translated in the app.
 3. **Sending.** Recommended: an entry that sends is asked every time for an outside agent, and no
