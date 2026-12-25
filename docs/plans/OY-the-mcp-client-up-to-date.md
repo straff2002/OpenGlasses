@@ -5,8 +5,10 @@ brought forward from P1 and P4**, and it stops the app refusing plain `http` to 
 (whether iOS then allows that request is unverified). Its unit tests run in CI;
 nothing in it has been run on a phone or against a server, and the check of a real Home Assistant
 with a token is still owed (see "As built" under P0). Linear was taken out of the catalogue the
-same day at the owner's request. The rest of P1 and P4, and P2, P3 and P5, are not in that pull
-request. All nine decisions were taken by the owner on 2026-12-26, as recommended (see
+same day at the owner's request. **The rest of P1 (the protocol in both
+forms) is written in a second pull request on top of it**; owed for it: the check inside the app
+against real servers, the row text for tools left out, and the catalogue sync for two new strings
+(see P1). The rest of P4, and P2, P3 and P5, are not built. All nine decisions were taken by the owner on 2026-12-26, as recommended (see
 "Decisions"). "What exists" below describes the code as it was read on `main` @ `041bb6d3e`,
 before that pull request. The specification was read on the web the same day;
 what could not be confirmed is listed under "Could not confirm".
@@ -341,8 +343,10 @@ In the older handshake the client accepts any of `2025-11-25`, `2025-06-18`, `20
 sensible to `initialize` but does answer requests keeps working as today (the bare
 single-request server): it is remembered as "older, no handshake".
 
-The era and the version are kept per server beside its configuration, and are dropped when its
-address changes. `updateServer` already drops what was discovered under the old address.
+The era and the version are kept in memory, per server and address, for the life of the process: a
+launch asks again. Nothing is stored. They are dropped when the server's configuration changes, and
+when they stop working: a modern server that answers `-32022` or with a refusal that is not the
+modern protocol's own, and an older one that still answers 400, 404 or 405 after its one retry.
 
 **A pure core decides all of it.** `MCPProtocolProbe` takes the status, the content type and the
 body of an answer and returns one of the rows above. `MCPRequestBuilder` takes an era, a version,
@@ -364,8 +368,8 @@ a method and its parameters and returns the body and the headers. Neither touche
 for a server, no sampling and no roots. So an older server has no business sending requests, and
 a modern one must not answer `input_required` with questions. If either happens:
 
-- A `ping` from an older server is answered.
-- Any other request from a server is answered "method not found".
+- A `ping` from an older server is answered (P4: it needs the stream read as it arrives).
+- Any other request from a server is answered "method not found" (P4, for the same reason).
 - `input_required` ends the call with a plain line for the model: the server asked for something
   Avenkin does not provide.
 
@@ -386,7 +390,9 @@ a modern one must not answer `input_required` with questions. If either happens:
 **When the tool list is read again.** At launch, when the wearer taps Discover Tools, after a
 server's configuration changes (all as today), and new: when a call is answered "unknown tool" or
 with a header mismatch, and when the app returns to the front with a list older than the server's
-`ttlMs`. Never on a timer. Every list read passes the definition scan and the digest review, so a
+`ttlMs` and older than 15 minutes, whichever is longer. A refused call reads the list again at most
+once a minute per server. A server that gave no `ttlMs` is not read again on return to the front.
+Never on a timer. Every list read passes the definition scan and the digest review, so a
 definition that changed is quarantined exactly as now.
 
 ### Sign-in
@@ -738,6 +744,28 @@ catalogue of translations, in its own pull request; a look at the new row line o
 
 ### P1 — The protocol
 
+**Written 2026-12-26.** The probe, the older handshake asking for 2025-11-25, and the era kept per
+server (`MCPProtocolProbe`, `MCPRequestBuilder`, `HTTPTransport`); ids from a counter; the
+protocol's headers, which a header saved with the server cannot set; arguments as headers, from the
+screened arguments, with a tool that asks for them wrongly left out (`MCPToolHeaderAnnotations`);
+one new session after a 404, and the DELETE that ends one when a server is removed or changed;
+results read as designed (`MCPAnswerReader`); the list read again after a refusal and on return to
+the front. `MCPClient.protocolStatus` holds the era, the version, what was left out and when the
+list was read, for the servers screen. The server's instructions are kept, cut to 4,000 characters,
+and reach no prompt.
+
+**Owed:**
+
+- The "Needs a server" check below, inside the app.
+- The row text on the servers screen: how many tools were left out, and "no version in common".
+  The numbers are published; no screen reads them.
+- Answering a server's `ping`, and "method not found" to its other requests. Both need the stream
+  read as it arrives, so they move to P4.
+- The catalogue sync for the two new strings.
+
+A server that never answers the probe, rather than refusing it, costs its 10 seconds and then fails
+as unreachable: a fault on the network says nothing about the era.
+
 - `MCPProtocolProbe` and `MCPRequestBuilder`, pure. The era and version remembered per server.
 - `initialize`'s answer is read: version, capabilities, instructions. The instructions are kept
   as untrusted text and are not put in front of the model by this plan. **✅ Done in P0's pull
@@ -766,6 +794,8 @@ P0's pull request (`MCPClientAnswerTests`, `MCPAnswerReaderTests`); P1 adds to t
 **Needs a server:** which era and version each reachable server answers (the Plan OB test relay,
 GitHub with a token, a Home Assistant; Linear only if the entry comes back). Recorded in this plan. This is the
 first real evidence of how common 2026-07-28 is.
+
+<!-- P1 server evidence goes here -->
 
 ### P2 — Sign-in
 
@@ -825,6 +855,8 @@ test from P0 still passes; `makeServerConfig` puts no token in `headers` for a s
 
 - `MCPEventStreamReader` on `consentedBytes` and `SSEEventParser.consume`, with the six points
   under "Streams". `HTTPTransport` uses it whenever the answer is a stream.
+- A `ping` from an older server is answered, and any other request of its own is answered "method
+  not found" (moved here from P1).
 - `sse` leaves the picker; the saved-server line; `SSEUnavailableTransport` goes.
 - **✅ Done in P0's pull request**, for an answer read in one piece: the answer in a stream is
   matched as a response (it has `result` or `error` and no `method`), so a server's own request
