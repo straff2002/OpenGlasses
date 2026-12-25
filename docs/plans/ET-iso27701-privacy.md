@@ -122,6 +122,7 @@ subject column distinguishes the wearer from a third party who never installed t
 | licence | `LicenseService` | credential | wearer | platformDefault | no | none | none — the licence is the wearer's entitlement, cleared by unlicensing | n/a — no subject linkage |
 | licenceSeat | `DeviceSeatService` | credential | wearer | keychainAfterFirstUnlockThisDeviceOnly | yes | none | `DeviceSeatService.release()` | n/a — no subject linkage |
 | manualAdditionHistory | `ManualAdditionHistoryStore` | operationalAudit | wearer | operatingSystemManaged | no | none | `ManualAdditionHistoryStore.eraseAll()` | none — the wearer's own additions; it holds no other person |
+| mcpSignIn | `MCPTokenStore` | credential | wearer | keychainAfterFirstUnlockThisDeviceOnly | yes | none | `MCPTokenStore.removeAll()` | n/a — no subject linkage |
 | medicalExports | `MedicalExportFileStore` | exportArtifact | thirdPartySubject | complete | yes | TTL sweep | `MedicalExportFileStore.revokeAll()` | none — an export is a lease, released rather than searched |
 | notificationDigest | `NotificationDigestService` | personalMemory | wearer | platformDefault | no | none | none — the digest is rebuilt from the current window | n/a — no subject linkage |
 | objectMemory | `ObjectMemoryStore` | personalMemory | wearer | platformDefault | no | none | none — entries are removed one object at a time | `ObjectMemoryStore.delete(_:)` |

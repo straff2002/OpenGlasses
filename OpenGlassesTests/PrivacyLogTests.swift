@@ -108,6 +108,8 @@ final class PrivacyLogTests: XCTestCase {
             PrivacyLog.mcpEgress(.redacted, tool: text, server: PrivateIdentifier(text), hits: 3),
             PrivacyLog.mcpFailed(.transport, server: PrivateIdentifier(text),
                                  SafeErrorSummary(MaliciousError())),
+            PrivacyLog.mcpSignIn(.exchange, .failed, server: PrivateIdentifier(text),
+                                 error: SafeErrorSummary(MaliciousError())),
             PrivacyLog.mcpServer(.requestRejected, port: 8765, route: .unknown,
                                  error: .http(status: 401)),
             PrivacyLog.stream(.viewerBroadcast, .started, detail: PrivacyToken(text), count: 2,

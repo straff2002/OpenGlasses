@@ -1275,6 +1275,32 @@ enum PrivacyLog {
         return emit(.init(.mcp, .mcpFailed, fields))
     }
 
+    /// A step of signing in to a server, renewing a sign-in or ending one (Plan OY P2). Every word is
+    /// fixed. There is no parameter an address, a code, a `state` or a token could be passed in.
+    enum MCPSignInStep: String, CaseIterable {
+        case discovery, metadata, registration, authorize, exchange, refresh, signOut
+    }
+
+    enum MCPSignInOutcome: String {
+        case succeeded, failed
+        /// A renewal that failed: the sign-in is over, or is kept for another try.
+        case ended, kept
+        /// A sign-out: whether the sign-in server confirmed it.
+        case revoked, notRevoked
+    }
+
+    @discardableResult
+    static func mcpSignIn(_ step: MCPSignInStep, _ outcome: MCPSignInOutcome, server: PrivateIdentifier,
+                          error: SafeErrorSummary? = nil) -> PrivacyEvent {
+        var fields: [PrivacyEvent.Field] = [
+            .init(.phase, .token(PrivacyToken(step.rawValue))),
+            .init(.outcome, .token(PrivacyToken(outcome.rawValue))),
+            .init(.server, .identifier(server)),
+        ]
+        if let error { fields.append(.init(.error, .summary(error))) }
+        return emit(.init(.mcp, .mcpSignIn, fields))
+    }
+
     /// The local server we expose on the LAN.
     enum MCPServerEvent: String {
         case listening, stopped, startFailed, requestRejected, forwardedToDisplay, forwardedToPhone
@@ -2897,7 +2923,7 @@ struct PrivacyEvent: Equatable {
         case authFailed, keychainFailed, configMigration
         case requestFailed
         case gatewayConnection, gatewayHealth, gatewayOperation, gatewayNotification, gatewayFailed
-        case mcpDiscovery, mcpToolScreened, mcpToolsLeftOut, mcpEgress, mcpFailed, mcpServer
+        case mcpDiscovery, mcpToolScreened, mcpToolsLeftOut, mcpEgress, mcpFailed, mcpSignIn, mcpServer
         case stream
         case toolGate, toolDispatch, toolRun, toolAuthorizationRefused, webSearch
         case wakeWord, speech, tts, replyCheck

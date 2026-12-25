@@ -504,6 +504,7 @@ extension URLSession {
     @MainActor
     func consentedBytes(for request: URLRequest, scope: CloudProcessingScope,
                         consent: CloudProcessingConsent? = nil,
+                        allowSameOriginRedirects: Bool = true,
                         onAuthorized: () -> Void = {}) async throws -> (URLSession.AsyncBytes, URLResponse) {
         guard let url = request.url else { throw CloudProcessingRefusal.invalidDestination }
         let lease = try await Self.authorizeRecording(url: url, scope: scope, consent: consent)
@@ -512,7 +513,8 @@ extension URLSession {
         onAuthorized()
         let transfer = Task {
             try Task.checkCancellation()
-            return try await bytes(for: request, delegate: CloudProcessingTransferDelegate(lease: lease, session: self, url: url))
+            return try await bytes(for: request, delegate: CloudProcessingTransferDelegate(lease: lease, session: self, url: url,
+                                                                                         allowSameOriginRedirects: allowSameOriginRedirects))
         }
         let cancellation = lease.onWithdrawal { transfer.cancel() }
         defer { lease.removeWithdrawalHandler(cancellation) }

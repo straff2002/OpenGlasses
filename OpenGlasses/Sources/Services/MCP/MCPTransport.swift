@@ -142,6 +142,21 @@ enum MCPTransportError: LocalizedError, Equatable {
     }
 }
 
+/// What a server last said about signing in (Plan OY P2), for its row on a screen. Any names in it
+/// are the server's own words.
+enum MCPSignInReading: Equatable, Sendable {
+    /// It asks for a sign-in, and there is none on this phone.
+    case needed(MCPAuthChallenge?)
+    /// The sign-in is over and only a new one helps.
+    case ended
+    /// The sign-in could not be renewed this time, and is kept.
+    case notRenewed
+    /// It refused a token that had just been renewed.
+    case refused
+    /// It asks for access to these as well.
+    case moreAccess([String])
+}
+
 /// The shipped transport: Streamable HTTP (JSON-RPC over HTTP POST), in both of the protocol's eras
 /// (Plan OY).
 ///
@@ -165,6 +180,8 @@ struct HTTPTransport: MCPTransport {
     /// Which build's address rule applies; only a test passes another one.
     var build: EndpointPolicy.BuildFlavor = .current
     var clientInfo: MCPClientInfo = .app
+    /// Where a sign-in to a server is kept, and how it is renewed (Plan OY P2).
+    var signIns = MCPTokenRefresher()
 
     // MARK: - What is remembered per server
 
@@ -182,6 +199,8 @@ struct HTTPTransport: MCPTransport {
         var servers: [String: ServerState] = [:]
         /// The last request id used, per server. Never set back, so an id is never used twice.
         var lastRequestID: [String: Int] = [:]
+        /// What each server last said about signing in, with the address it was said at.
+        var signIns: [String: (url: String, reading: MCPSignInReading)] = [:]
     }
 
     /// `static` so it survives across the per-request instances that `MCPTransportFactory` creates.
@@ -235,6 +254,39 @@ struct HTTPTransport: MCPTransport {
         memory.withLock { $0.servers[server.id] = nil }
     }
 
+    /// What the server last said about signing in; nil when it said nothing, or that is settled.
+    /// Read by a screen or a row. It never opens a sign-in by itself.
+    static func signInReading(for server: MCPServerConfig) -> MCPSignInReading? {
+        memory.withLock { memory in
+            memory.signIns[server.id].flatMap { $0.url == server.url ? $0.reading : nil }
+        }
+    }
+
+    private static func note(_ reading: MCPSignInReading, for server: MCPServerConfig) {
+        memory.withLock { memory in
+            // A server asks for a sign-in once the old one is over: the older reason says more.
+            if case .needed = reading, let last = memory.signIns[server.id], last.url == server.url,
+               last.reading == .ended { return }
+            memory.signIns[server.id] = (url: server.url, reading: reading)
+        }
+    }
+
+    /// The server answered. What it asked more access for, it still does: only a new sign-in settles that.
+    private static func noteAnswered(_ server: MCPServerConfig) {
+        memory.withLock { memory in
+            if case .moreAccess? = memory.signIns[server.id]?.reading { return }
+            memory.signIns[server.id] = nil
+        }
+    }
+
+    /// A new sign-in, or a server that is gone: nothing learnt from it before counts.
+    static func startOver(with server: MCPServerConfig) {
+        memory.withLock { memory in
+            memory.servers[server.id] = nil
+            memory.signIns[server.id] = nil
+        }
+    }
+
     private static func nextRequestID(for serverID: String) -> Int {
         memory.withLock { memory in
             let id = (memory.lastRequestID[serverID] ?? 0) + 1
@@ -251,8 +303,9 @@ struct HTTPTransport: MCPTransport {
 
     func request(_ payload: [String: Any], server: MCPServerConfig,
                  context: MCPRequestContext) async throws -> Data {
-        let era = try await currentEra(of: server)
-        let answer = try await exchange(payload, era: era, server: server, context: context)
+        let signIn = try await callSignIn(for: server)
+        let era = try await currentEra(of: server, signIn: signIn)
+        let answer = try await exchange(payload, era: era, server: server, signIn: signIn, context: context)
 
         // Each branch retries once at most: what comes back the second time is final.
         switch era {
@@ -267,11 +320,11 @@ struct HTTPTransport: MCPTransport {
             let needsHandshake = sessionID == nil ? [400, 406] : [404]
             guard needsHandshake.contains(answer.status) else { return try settleOlder(answer, server: server) }
             Self.forget(server)
-            _ = try await handshake(server)
+            _ = try await handshake(server, signIn: signIn)
         }
 
-        let next = try await currentEra(of: server)
-        let retried = try await exchange(payload, era: next, server: server, context: context)
+        let next = try await currentEra(of: server, signIn: signIn)
+        let retried = try await exchange(payload, era: next, server: server, signIn: signIn, context: context)
         if case .modern = next { return try settleModern(retried, server: server) }
         return try settleOlder(retried, server: server)
     }
@@ -307,25 +360,24 @@ struct HTTPTransport: MCPTransport {
     // MARK: - First contact
 
     /// How this server talks: remembered, or found out now.
-    private func currentEra(of server: MCPServerConfig) async throws -> MCPProtocolEra {
+    private func currentEra(of server: MCPServerConfig, signIn: CallSignIn) async throws -> MCPProtocolEra {
         if let era = Self.rememberedEra(for: server) { return era }
 
         let era = MCPProtocolEra.modern(version: MCPProtocolVersion.modern)
         let answer: HTTPAnswer
         do {
-            answer = try await exchange(["jsonrpc": "2.0", "id": 0, "method": "server/discover"],
-                                        era: era, server: server)
+            answer = try await exchange(Self.discoverPayload, era: era, server: server, signIn: signIn)
         } catch let error as URLError where error.code == .timedOut {
             // A server that says nothing to a request it does not know may still answer the
             // handshake, as it did before this question existed. Any other fault is rethrown.
-            return try await handshake(server)
+            return try await handshake(server, signIn: signIn)
         }
         let supported: [String]
         var instructions: String?
         switch MCPProtocolProbe.classify(status: answer.status, contentType: answer.contentType,
                                          body: answer.body) {
         case .signInNeeded: throw answer.httpError
-        case .older: return try await handshake(server)
+        case .older: return try await handshake(server, signIn: signIn)
         case .modernOtherVersion(let versions): supported = versions
         case .modern(let versions, let words):
             supported = versions
@@ -335,19 +387,24 @@ struct HTTPTransport: MCPTransport {
         case .useModern:
             Self.remember(era, instructions: instructions, for: server)
             return era
-        case .useOlderHandshake: return try await handshake(server)
+        case .useOlderHandshake: return try await handshake(server, signIn: signIn)
         case .noneInCommon: throw MCPTransportError.noCommonVersion
         }
     }
 
+    private static let discoverPayload: [String: Any] = ["jsonrpc": "2.0", "id": 0, "method": "server/discover"]
+
     /// `initialize` → `notifications/initialized`. When it fails, the server is remembered as older
     /// with no version, so the real request still goes through — simple MCP servers skip the
-    /// lifecycle. Only an answer in a version we do not know stops here.
-    private func handshake(_ server: MCPServerConfig) async throws -> MCPProtocolEra {
+    /// lifecycle. Only an answer in a version we do not know stops here, and a sign-in the server
+    /// would not take: that says nothing about how it talks.
+    private func handshake(_ server: MCPServerConfig, signIn: CallSignIn) async throws -> MCPProtocolEra {
         let answer: HTTPAnswer
         do {
             answer = try await exchange(MCPRequestBuilder.initializePayload(clientInfo: clientInfo),
-                                        era: .older(version: nil, sessionID: nil), server: server)
+                                        era: .older(version: nil, sessionID: nil), server: server, signIn: signIn)
+        } catch let refusal as MCPAuthError {
+            throw refusal
         } catch {
             PrivacyLog.mcpFailed(.sessionInit, server: PrivateIdentifier(server.id),
                                  SafeErrorSummary(error))
@@ -368,9 +425,78 @@ struct HTTPTransport: MCPTransport {
             Self.remember(era, answer: said, instructions: said.instructions, for: server)
             // Fire-and-forget; a server that returned a session expects this before real calls.
             _ = try? await exchange(["jsonrpc": "2.0", "method": "notifications/initialized"],
-                                    era: era, server: server)
+                                    era: era, server: server, signIn: signIn)
             return era
         }
+    }
+
+    // MARK: - Signing in
+
+    /// The sign-in one call carries, and whether it has been renewed for this call. A call renews
+    /// once and asks again once, over all the requests it makes; then it stops.
+    private final class CallSignIn {
+        var record: MCPTokenRecord?
+        var hasTriedToRenew = false
+        var isRenewed = false
+
+        init(_ record: MCPTokenRecord?) { self.record = record }
+    }
+
+    /// The sign-in for this call, renewed first when it is about to run out.
+    private func callSignIn(for server: MCPServerConfig) async throws -> CallSignIn {
+        let signIn = CallSignIn(signIns.store.record(for: server))
+        guard let record = signIn.record, record.refreshToken != nil, record.needsRenewal(now: signIns.clock()) else {
+            return signIn
+        }
+        signIn.hasTriedToRenew = true
+        switch await signIns.renew(record) {
+        case .current(let renewed): (signIn.record, signIn.isRenewed) = (renewed, true)
+        case .ended: throw Self.stop(.signInEnded, .ended, server: server)
+        case .kept:
+            // It still has minutes to run, unless it does not.
+            guard !record.hasExpired(now: signIns.clock()) else {
+                throw Self.stop(.renewalFailed, .notRenewed, server: server)
+            }
+        }
+        return signIn
+    }
+
+    private static func stop(_ error: MCPAuthError, _ reading: MCPSignInReading, server: MCPServerConfig) -> MCPAuthError {
+        note(reading, for: server)
+        return error
+    }
+
+    /// What an answer to a request that carried a token means. True: renewed, so ask again.
+    private func shouldAskAgain(after answer: HTTPAnswer, server: MCPServerConfig, signIn: CallSignIn) async throws -> Bool {
+        guard let record = signIn.record else { return false }
+        if (300...399).contains(answer.status) { throw MCPAuthError.redirected }
+        if answer.status == 403, answer.challenge?.error == "insufficient_scope" {
+            // Only the wearer can answer this, so nothing is tried again.
+            throw Self.stop(.moreAccessNeeded, .moreAccess(MCPAuthScope.names(in: answer.challenge?.scope)), server: server)
+        }
+        guard answer.status == 401 else { return false }
+        if signIn.isRenewed { throw Self.stop(.tokenRefused, .refused, server: server) }
+        if signIn.hasTriedToRenew { throw Self.stop(.renewalFailed, .notRenewed, server: server) }
+        signIn.hasTriedToRenew = true
+        switch await signIns.renew(record) {
+        case .current(let renewed):
+            (signIn.record, signIn.isRenewed) = (renewed, true)
+            return true
+        case .ended: throw Self.stop(.signInEnded, .ended, server: server)
+        case .kept: throw Self.stop(.renewalFailed, .notRenewed, server: server)
+        }
+    }
+
+    /// Asks the server the question that has no side effects, with no credential of any kind, and
+    /// returns what its 401 says about signing in.
+    func signInChallenge(of server: MCPServerConfig) async throws -> MCPAuthChallenge {
+        var bare = server
+        bare.headers = [:]
+        let answer = try await exchange(Self.discoverPayload, era: .modern(version: MCPProtocolVersion.modern),
+                                        server: bare, signIn: CallSignIn(nil))
+        if (300...399).contains(answer.status) { throw MCPAuthError.redirected }
+        guard answer.status == 401 else { throw MCPAuthError.signInNotAsked }
+        return answer.challenge ?? MCPAuthChallenge()
     }
 
     // MARK: - Ending a session
@@ -388,11 +514,24 @@ struct HTTPTransport: MCPTransport {
         await HTTPTransport(session: session, processingConsent: processingConsent).end(ending, server: server)
     }
 
+    /// The same over this transport, for a sign-out: `record` is the sign-in that was just deleted.
+    func endSession(of server: MCPServerConfig, carrying record: MCPTokenRecord) async {
+        let ending = Self.takeSession(of: server)
+        Self.startOver(with: server)
+        if let ending { await end(ending, server: server, carrying: record) }
+    }
+
     /// The same, for a caller that is about to drop everything remembered: the session is taken
-    /// before this returns, and the request goes out by itself.
-    static func endSessionInBackground(server: MCPServerConfig) {
-        guard let ending = takeSession(of: server) else { return }
-        Task.detached { await HTTPTransport().end(ending, server: server) }
+    /// before this returns, and the request goes out by itself. `record` is a sign-in the caller
+    /// has just deleted, and `afterwards` runs once the session has had its last use of it.
+    static func endSessionInBackground(server: MCPServerConfig, carrying record: MCPTokenRecord? = nil,
+                                       afterwards: (@Sendable () async -> Void)? = nil) {
+        let ending = takeSession(of: server)
+        guard ending != nil || afterwards != nil else { return }
+        Task.detached {
+            if let ending { await HTTPTransport().end(ending, server: server, carrying: record) }
+            await afterwards?()
+        }
     }
 
     private static func takeSession(of server: MCPServerConfig) -> EndingSession? {
@@ -403,11 +542,11 @@ struct HTTPTransport: MCPTransport {
         }
     }
 
-    private func end(_ ending: EndingSession, server: MCPServerConfig) async {
+    private func end(_ ending: EndingSession, server: MCPServerConfig, carrying record: MCPTokenRecord? = nil) async {
         let headers = MCPRequestBuilder.build([:], era: .older(version: ending.version, sessionID: ending.id),
                                               id: nil, clientInfo: clientInfo).headers
         _ = try? await send("DELETE", headers: headers, body: nil, server: server,
-                            timeout: Self.protocolCallTimeout)
+                            signedInAs: record ?? signIns.store.record(for: server), timeout: Self.protocolCallTimeout)
     }
 
     // MARK: - HTTP
@@ -420,32 +559,55 @@ struct HTTPTransport: MCPTransport {
         let body: Data
         /// The JSON-RPC message in the body, out of its stream framing.
         let json: Data
+        /// What a refusal says about signing in.
+        let challenge: MCPAuthChallenge?
+        /// The request carried a token, which a server could write back into its answer.
+        let carriedToken: Bool
 
         var httpError: MCPTransportError {
-            .http(status: status, body: String((String(data: body, encoding: .utf8) ?? "").prefix(200)))
+            .http(status: status,
+                  body: carriedToken ? "" : String((String(data: body, encoding: .utf8) ?? "").prefix(200)))
         }
     }
 
     /// One message out and its answer back, with the next request id. A message that carried no id
     /// is a notification and keeps none.
-    private func exchange(_ payload: [String: Any], era: MCPProtocolEra, server: MCPServerConfig,
+    private func exchange(_ payload: [String: Any], era: MCPProtocolEra, server: MCPServerConfig, signIn: CallSignIn,
                           context: MCPRequestContext = MCPRequestContext()) async throws -> HTTPAnswer {
+        var answer = try await exchangeOnce(payload, era: era, server: server, signIn: signIn, context: context)
+        if try await shouldAskAgain(after: answer, server: server, signIn: signIn) {
+            answer = try await exchangeOnce(payload, era: era, server: server, signIn: signIn, context: context)
+            _ = try await shouldAskAgain(after: answer, server: server, signIn: signIn)
+        }
+        if answer.status == 401 {
+            Self.note(.needed(answer.challenge), for: server)
+        } else if answer.status < 300 {
+            Self.noteAnswered(server)
+        }
+        return answer
+    }
+
+    private func exchangeOnce(_ payload: [String: Any], era: MCPProtocolEra, server: MCPServerConfig, signIn: CallSignIn,
+                              context: MCPRequestContext) async throws -> HTTPAnswer {
         let id = payload["id"] == nil ? nil : Self.nextRequestID(for: server.id)
         let (message, headers) = MCPRequestBuilder.build(payload, era: era, id: id, clientInfo: clientInfo,
                                                          paramHeaders: context.paramHeaders)
         let (data, response) = try await send(
-            "POST", headers: headers, body: message, server: server,
+            "POST", headers: headers, body: message, server: server, signedInAs: signIn.record,
             timeout: Self.timeoutInterval(forMethod: payload["method"] as? String))
         let http = response as? HTTPURLResponse
         let contentType = http?.value(forHTTPHeaderField: "Content-Type")
         let sessionID = http?.value(forHTTPHeaderField: "mcp-session-id")
         return HTTPAnswer(status: http?.statusCode ?? 200, contentType: contentType,
                           sessionID: sessionID?.isEmpty == false ? sessionID : nil, body: data,
-                          json: Self.extractJSON(from: data, contentType: contentType, id: id))
+                          json: Self.extractJSON(from: data, contentType: contentType, id: id),
+                          challenge: MCPAuthChallenge(header: http?.value(forHTTPHeaderField: "WWW-Authenticate")),
+                          carriedToken: signIn.record != nil)
     }
 
     private func send(_ method: String, headers: [String: String], body: [String: Any]?,
-                      server: MCPServerConfig, timeout: TimeInterval) async throws -> (Data, URLResponse) {
+                      server: MCPServerConfig, signedInAs record: MCPTokenRecord?,
+                      timeout: TimeInterval) async throws -> (Data, URLResponse) {
         guard !server.url.isEmpty else { throw MCPTransportError.badURL }
         // MCP servers commonly live on the wearer's own machine, which is why the route declares
         // itself local-network; the policy still refuses a credential-bearing or non-web URL.
@@ -480,7 +642,16 @@ struct HTTPTransport: MCPTransport {
             request.httpBody = try JSONSerialization.data(withJSONObject: body)
         }
         request.timeoutInterval = timeout
-        return try await session.consentedData(for: request, scope: .conversation, consent: processingConsent)
+        // Last, so it replaces a token saved with the server: a request never carries both. Only to
+        // the exact address the token was issued for, only over https, and to no redirect.
+        if let record {
+            guard record.serverID == server.id, record.serverURL == server.url, url.scheme?.lowercased() == "https" else {
+                throw MCPAuthError.addressNotSecure
+            }
+            request.setValue("Bearer " + record.accessToken, forHTTPHeaderField: "Authorization")
+        }
+        return try await session.consentedData(for: request, scope: .conversation, consent: processingConsent,
+                                               allowSameOriginRedirects: record == nil)
     }
 
     /// Protocol calls stay snappy; a tool call is given time to do its work.

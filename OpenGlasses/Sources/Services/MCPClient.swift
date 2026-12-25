@@ -91,6 +91,9 @@ final class MCPClient: ObservableObject {
     /// factory-selected one, so discovery is testable without the network.
     var transportOverride: MCPTransport?
 
+    /// How a sign-in to a removed or changed server is ended; tests pass their own.
+    var signOut = MCPSignOut()
+
     /// Digests of the tool definitions last accepted, per server (W04.4). Injected so a test writes
     /// to its own directory; nil disables re-review entirely, which is the pre-W04.4 behaviour and
     /// only ever wanted in a fixture.
@@ -521,7 +524,7 @@ final class MCPClient: ObservableObject {
 
     func removeServer(id: String) {
         // Before what is remembered is dropped: the session id is part of it.
-        if let removed = server(id: id) { HTTPTransport.endSessionInBackground(server: removed) }
+        if let removed = server(id: id) { signOutAndEndSession(of: removed) }
         servers.removeAll { $0.id == id }
         discoveredTools.removeAll { $0.serverId == id }
         serversWithUnreadTools.remove(id)
@@ -530,6 +533,17 @@ final class MCPClient: ObservableObject {
         lastRelist[id] = nil
         Config.setMCPServers(servers)
         HTTPTransport.resetSessions()
+    }
+
+    /// A server that is removed, or whose address changed, is signed out: the tokens are gone from
+    /// the phone when this returns, and the server is told in the background.
+    private func signOutAndEndSession(of server: MCPServerConfig) {
+        let signOut = self.signOut
+        let record = signOut.deleteTokens(serverID: server.id).record
+        var afterwards: (@Sendable () async -> Void)?
+        if let record { afterwards = { _ = await signOut.revoke(record) } }
+        HTTPTransport.endSessionInBackground(server: server, carrying: record, afterwards: afterwards)
+        HTTPTransport.startOver(with: server)
     }
 
     func updateServer(_ server: MCPServerConfig) {
@@ -548,7 +562,11 @@ final class MCPClient: ObservableObject {
         connectionProblems[server.id] = nil
         protocolStatus[server.id] = nil
         lastRelist[server.id] = nil
-        HTTPTransport.endSessionInBackground(server: old)
+        if old.url == server.url {
+            HTTPTransport.endSessionInBackground(server: old)
+        } else {
+            signOutAndEndSession(of: old)
+        }
         // The MCP session was minted under the old config — a rotated token or new URL must
         // re-handshake, not reuse the stale mcp-session-id.
         HTTPTransport.resetSessions()

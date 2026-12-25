@@ -181,7 +181,7 @@ final class EndpointPolicyTests: XCTestCase {
         }
         XCTAssertEqual(allowed, [
             .homeAssistantCommand, .homeAssistantEntityCache, .hermesBridgeSession, .hermesAgentAPI,
-            .mcpHTTPTransport, .mcpGlassesListener, .jobRecordingOfficeSync, .openAICompatibleRealtimeSession,
+            .mcpHTTPTransport, .mcpSignIn, .mcpGlassesListener, .jobRecordingOfficeSync, .openAICompatibleRealtimeSession,
             .openClawGatewaySocket, .openClawBridgeRequest, .openClawEventStream, .gatewayConnectionTest,
             .openClawSkillCatalog,
         ])
