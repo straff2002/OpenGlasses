@@ -5341,10 +5341,11 @@ struct Config {
         UserDefaults.standard.set(enabled, forKey: "agentModeEnabled")
     }
 
-    /// Plan OB P2: the host the wearer's agents reach this phone through. Empty until a build has one, and
-    /// then "Your agents" is unavailable. Before it is given a value, the privacy manifest and the
-    /// in-app privacy text say what goes there (`AgentRelayWiringTests`).
-    static let agentRelayDefaultHost = ""
+    /// Plan OB P2: the host the wearer's agents reach this phone through: our own relay. Nothing goes there
+    /// until the wearer turns on "Connect your own agents" and adds an agent. The privacy manifest and
+    /// the in-app privacy text say what does, and must keep saying it for as long as this has a value
+    /// (`AgentRelayWiringTests`). With no host, "Your agents" is unavailable.
+    static let agentRelayDefaultHost = "connector.avenkin.com"
     @UserDefaultsBacked("agentRelayHost", default: agentRelayDefaultHost) static var agentRelayHost: String
 
     /// Developer: agents are added on a relay inside this app (`InMemoryAgentRelay`), which

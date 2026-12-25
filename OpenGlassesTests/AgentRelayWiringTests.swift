@@ -5,14 +5,51 @@ import XCTest
 @MainActor
 final class AgentRelayWiringTests: XCTestCase {
 
-    /// No build has a relay yet. The change that gives one a host says so in the privacy manifest, and
-    /// in the registry, in the same commit.
-    func testABuildWithARelayHostDeclaresWhatItSends() throws {
-        guard !Config.agentRelayDefaultHost.isEmpty else {
-            XCTAssertNil(NetworkDataClass.subscriptionProof.privacyManifestType)
-            return
+    func testTheBuildPointsAtOurRelay() {
+        XCTAssertEqual(Config.agentRelayDefaultHost, "connector.avenkin.com")
+        XCTAssertEqual(AgentRelayAvailability.relay(host: Config.agentRelayDefaultHost, testRelayOn: false),
+                       .hosted(host: "connector.avenkin.com"))
+    }
+
+    /// Having a host turns nothing on: the wearer's switch still decides.
+    func testTheHostAloneOpensNothing() {
+        func decide(switchedOn: Bool) -> AgentRelayAvailability {
+            .decide(agentModeOn: true, medicalMode: false, host: Config.agentRelayDefaultHost, testRelayOn: false,
+                    switchedOn: switchedOn)
         }
+        XCTAssertEqual(decide(switchedOn: false), .unavailable(.switchedOff))
+        XCTAssertTrue(decide(switchedOn: true).isAvailable)
+    }
+
+    /// The registry, the privacy manifest and the in-app privacy text say what goes to the relay for
+    /// as long as a build has a host.
+    func testABuildWithARelayHostDeclaresWhatItSends() throws {
+        XCTAssertEqual(NetworkRoute.agentRelay.dataClasses, [.credential, .deviceIdentifier, .subscriptionProof])
         XCTAssertEqual(NetworkDataClass.subscriptionProof.privacyManifestType, "NSPrivacyCollectedDataTypePurchaseHistory")
+
+        let url = SourceTree.repoRoot.appendingPathComponent("OpenGlasses/Sources/Resources/PrivacyInfo.xcprivacy")
+        let data = try Data(contentsOf: url)
+        let plist = try XCTUnwrap(PropertyListSerialization.propertyList(from: data, format: nil) as? [String: Any])
+        let entries = try XCTUnwrap(plist["NSPrivacyCollectedDataTypes"] as? [[String: Any]])
+        let types = entries.compactMap { $0["NSPrivacyCollectedDataType"] as? String }
+        XCTAssertEqual(types.filter { $0 == "NSPrivacyCollectedDataTypePurchaseHistory" }.count, 1)
+        XCTAssertTrue(types.contains("NSPrivacyCollectedDataTypeDeviceID"))
+        let manifest = String(decoding: data, as: UTF8.self)
+        XCTAssertTrue(manifest.contains(Config.agentRelayDefaultHost), "the manifest's header names the relay")
+        XCTAssertFalse(manifest.contains("one developer-operated service"), "the relay is a second one")
+
+        let settings = try XCTUnwrap(SourceTree.appSource("App/Views/SettingsView.swift")).text
+        for sentence in [
+            "nothing goes to Avenkin's relay at \(Config.agentRelayDefaultHost) until you turn it on and add an agent.",
+            "proof of your subscription (the App Store's signed record of it, or your team's licence code, which names your organisation)",
+            "It never sends your conversations, recordings, photos, location or your name for the agent.",
+            "The relay sees an agent's message for the length of one request, then stores it sealed so that only this phone can open it.",
+        ] {
+            XCTAssertTrue(settings.contains(sentence), "Settings, Privacy no longer says: \(sentence)")
+        }
+        let agents = try XCTUnwrap(SourceTree.appSource("App/Views/Agents/YourAgentsView.swift")).text
+        XCTAssertTrue(agents.contains("What goes to the relay"))
+        XCTAssertTrue(agents.contains("proof of your subscription or team licence"))
     }
 
     func testTheRouteIsBlockedInLocalOnlyAndOwnedByTheClient() {
