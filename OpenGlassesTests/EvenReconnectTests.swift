@@ -262,7 +262,7 @@ final class EvenSessionReconnectTests: XCTestCase {
         bench.glasses.heldByOthers = 2
         bench.session.startScan()
         let lines = EvenReport.lines(for: bench.session.reportRecord)
-        XCTAssertTrue(lines.contains { $0.contains("outside this app") && $0.hasSuffix(": 2") })
+        XCTAssertTrue(lines.contains { $0.contains("outside this app") && $0.contains("started: 2,") })
         XCTAssertTrue(bench.session.pairs.isEmpty, "counted, never offered")
     }
 }
