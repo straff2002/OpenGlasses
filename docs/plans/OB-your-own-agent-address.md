@@ -17,7 +17,8 @@ does. **P0, desk agents: passed 2026-12-19.** Claude Code and Codex both call a 
 being asked, so decision 4 lets P2 go ahead (see "P0 results"). **Not done:** the relay Worker and its
 subscription-proof check (private repository); the rest of P0 (Duet, a Dot, HPKE in Workers, the
 price) is still owed (P0b, Shortcuts without Avenkin in front, was run on a phone 2026-12-24 and
-found a path that runs with the phone locked: see "P0b results"). **P2 is built headless
+found a path that runs with the phone locked: see "P0b results"; P5's relay Shortcut was revised
+2026-12-25, design only: see "The relay Shortcut"). **P2 is built headless
 (2026-12-24), services and screens**: Settings › Agentic Features › Experimental › Connect your own
 agents (off until turned on), and below it Your agents and Agent activity. **It is unavailable, and not
 drawn, in every build until there is a relay host.** Developer › Agent Relay has an on-phone test relay
@@ -444,7 +445,8 @@ from *an app*". The wearer attaches it to one relay Shortcut of four actions: as
 name of the waiting Shortcut, ask for its input, **Run Shortcut** with that name and input, hand the
 result back to Avenkin. Avenkin posts a notification, and Shortcuts does the rest with no tap and no
 prompt. The limits are listed under "Limits of the automation path". Ask first is unchanged: the
-notification fallback of decision 5 works end to end.
+notification fallback of decision 5 works end to end. *Revised 2026-12-25: the relay P5 builds is
+not this four-action one. See "The relay Shortcut".*
 
 | Path | App in the background, phone unlocked | Phone locked |
 |---|---|---|
@@ -483,13 +485,16 @@ on a locked phone. The first-run rule in "Grants" covers it: the first run is th
   app, the trigger's **Notify** switch off, and **Allow Running When Locked** on under the
   Shortcut's Privacy settings. That is how it was set for every run above; it was not tried with
   Allow Running When Locked off. P5 can offer the relay as a template beside the "text in, short
-  text out" one.
+  text out" one. *Revised 2026-12-25: P5 hands the relay over as a link with its trigger inside,
+  if a shared Shortcut keeps its trigger (to check).*
 - **One relay runs any Shortcut by name.** Run Shortcut took a variable for which Shortcut to run:
   handed one name it ran the text Shortcut, handed the other it opened Settings. So the allowed
   list must be Avenkin's. The intent that hands out the next request returns only a name on that
   address's list whose grant is Always and whose first run is done, and nothing otherwise.
 - **Every notification from the app starts the relay.** The trigger has an Add Filter option (not
   tried). With no request waiting the relay must stop at once, or P5 uses the filter.
+  *Revised 2026-12-25: both. The filter is on the notification's title, and an empty queue ends
+  the relay.*
 - **A notification has to be posted.** A quiet one (`interruptionLevel` `.passive`) started the
   relay on a locked phone, and three posted 4 s apart each ran. The wearer still gets one
   notification a run in the list.
@@ -526,10 +531,55 @@ UserNotifications was found to run or open one of the wearer's Shortcuts.
 
 **What P5 builds from this.** Ask first as planned: voice, or the notification, where Allow brings
 Avenkin forward and `ShortcutRunner` runs the Shortcut. Always, only for a wearer who has set up
-the relay: two intents that hand the relay the next allowed request and take its result, a quiet
-notification to start it, and a wait that ends in `phone_locked` or "no answer". Without the relay
+the relay: two intents that hand the relay the waiting allowed requests and take each result, a
+quiet notification to start it, and a wait that ends in `phone_locked` or "no answer". Without the relay
 an Always grant behaves as Ask first. `ShortcutRunner` needs no change: an app still cannot start
 a Shortcut from the background.
+
+**The relay Shortcut (revised 2026-12-25).** The four-action relay of the spike runs one request.
+P5 builds this one. Each point below is in use in a shipping app's own relay Shortcut, read in the
+Shortcuts editor on the owner's phone on 2026-12-25. We did not run that app, so the points are
+design, and the list of checks at the end comes before any of it is built.
+
+- **A queue, not one request.** One intent, Get waiting requests, returns every request that may
+  run now, oldest first: the address's grant for that Shortcut is Always, its first run is done,
+  and the name is on that address's list. Each carries a request id, the Shortcut's name and its
+  input. The relay repeats over them: **Run Shortcut**, then Hand back result with the id. One
+  notification clears them all. A request is handed out once, so a second notification, or a
+  second copy of the relay, finds nothing and ends at once. A request handed out with no result
+  after a short wait ends as `phone_locked`.
+- **Text in, text out.** `run_shortcut` takes text within the 2 KB limit and nothing else. The
+  relay could pass files to a Shortcut; this plan does not, as nothing larger than a message
+  crosses the relay.
+- **The wearer's Shortcut names come through the relay.** An app has no way to list the wearer's
+  Shortcuts. The relay can: run with the input `list`, it reads every Shortcut's name and
+  last-modified date and gives them to a third intent, Update my Shortcut list. Avenkin runs it
+  that way through `ShortcutRunner` when the wearer opens Add a Shortcut on an address's screen,
+  where Avenkin is in front. So the wearer picks from their real Shortcuts and types no name, and
+  a Shortcut that was renamed or deleted is marked "not found" and is not asked for. The list
+  stays on the phone. Only the names on an address's list are sealed for the relay server, as
+  "Grants" already says. Nothing else about the phone is read: no device name.
+- **The relay says which version it is.** The number is fixed inside the Shortcut and passed to
+  Get waiting requests. When Avenkin expects a newer one, Your agents says so and offers the new
+  link; the old relay is still served while its intents exist. The relay never deletes a
+  Shortcut, an older copy of itself included: the wearer removes it. Two copies are harmless,
+  because a request is handed out once.
+- **Handed over as a link, with its trigger inside.** Your agents offers Add the relay Shortcut:
+  an iCloud link to the relay, made from the owner's account, with the Notification trigger and
+  its filter already in it. The filter is on the title, so only the notification that announces a
+  waiting request starts the relay, and Avenkin's other notifications do not. The wearer turns
+  the automation on. The same screen shows when the relay last ran and has Test the relay, which
+  posts the notification and waits for the relay to call back.
+
+*To check on a phone before P5 is built:* that a Shortcut shared by link keeps its trigger and
+its filter; whether **Allow Running When Locked** and the trigger's **Notify** switch travel with
+it or are still set by hand; that the title filter holds on a locked phone; that the link imports
+when it names Avenkin's intents; and how long reading the Shortcut list takes with a few hundred
+Shortcuts.
+
+*To decide:* whether a Shortcut that changed since its last allowed run is asked again, as a
+first run is. The last-modified date makes that possible. It is the safer rule, and it costs the
+wearer one question after each edit.
 
 **P1: the pure core (headless).** `AgentRelayAddress` (make, parse, rotate), `AgentRelaySealing` (open
 sealed messages; fixtures sealed by the relay code), `AgentRelayMessage` (schema, size limits,
@@ -556,7 +606,11 @@ new target needs. Only if P2 shows check-ins are too slow. P5's Ask first is a s
 The run goes through `ShortcutRunner`, so its output is framed as untrusted, cut to 2 KB, and sealed
 under the address's read key for the agent to collect. A Shortcut template made for agents ("text in,
 short text out"), offered from the settings screen, gives a clean contract. Custom Shortcut tools can
-use the same template.
+use the same template. Always with the phone locked needs the relay Shortcut the wearer adds from a
+link (see "The relay Shortcut"): three intents (Get waiting requests, Hand back result, Update my
+Shortcut list), a quiet notification with a fixed title, and the picker that reads real Shortcut
+names. The headless core is the queue: which requests may be handed out, handed out once, the wait,
+and the version check.
 
 ## Not in this plan
 
@@ -591,3 +645,5 @@ Still owed:
 
 1. **The relay's host name.**
 2. **Whether P3 read tools are wanted at all**, or the relay stays write-only.
+3. **Whether a Shortcut that changed since its last allowed run is asked again** (P5, added
+   2026-12-25; see "The relay Shortcut").
