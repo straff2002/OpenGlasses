@@ -70,7 +70,28 @@ final class AgentRelayWordingTests: XCTestCase {
         XCTAssertNil(Wording.firstRunNote(grant, for: .mailboxStatus), "the relay answers it, nobody is asked")
     }
 
-    // MARK: - An address
+    // MARK: - Signing in
+
+    func testEverySignInStateHasItsOwnWords() {
+        let now = Date(timeIntervalSince1970: 1_800_000_000)
+        XCTAssertEqual(Wording.signIn(.waiting(until: now)), "Waiting for the agent to sign in")
+        XCTAssertEqual(Wording.signIn(.connected), "Connected")
+        XCTAssertEqual(Set([.waiting(until: now), .codeRanOut, .connected, .signedOut].map(Wording.signIn)).count, 4)
+    }
+
+    /// The agent's own name is always said as its claim.
+    func testAnAgentsNameForItselfIsAClaim() {
+        XCTAssertEqual(Wording.claim("Claude Code (avenkin)"), "Calls itself “Claude Code (avenkin)”")
+        XCTAssertNil(Wording.claim(nil))
+    }
+
+    func testTheTimeLeft() {
+        XCTAssertEqual(Wording.timeLeft(581), "Runs out in 9:41")
+        XCTAssertEqual(Wording.timeLeft(0.2), "Runs out in 0:01", "never 0:00 while it can still be used")
+        XCTAssertEqual(Wording.spokenTimeLeft(581), "Runs out in 9 minutes, 41 seconds")
+    }
+
+    // MARK: - A mailbox
 
     func testStandingIsSaidOnlyWhenItIsNotWorking() {
         XCTAssertNil(Wording.standing(.active))

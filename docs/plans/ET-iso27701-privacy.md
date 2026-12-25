@@ -65,7 +65,7 @@ subject column distinguishes the wearer from a third party who never installed t
 | addOns | `AddOnStore` | skillDefinition | wearer | platformDefault | no | none | `AddOnStore.removeAll()` | none — add-ons are removed one by one; a self-built add-on's goal is the wearer's own request, not about another person |
 | agentActivityLog | `AgentActivityLog` | operationalAudit | wearer | completeUntilFirstUserAuthentication | yes | 14 days, at most 100 entries for each address | `AgentActivityLog.deleteAll()` | `AgentActivityLog.forget(matching:)` |
 | agentAddressSecrets | `AgentRelayStore` | credential | wearer | keychainAfterFirstUnlockThisDeviceOnly | yes | none | `AgentRelayStore.deleteAll()` | n/a — no subject linkage |
-| agentAddresses | `AgentRelayStore` | operationalAudit | wearer | completeUntilFirstUserAuthentication | yes | kept until the wearer deletes the address | `AgentRelayStore.deleteAll()` | n/a — no subject linkage |
+| agentAddresses | `AgentRelayStore` | operationalAudit | wearer | completeUntilFirstUserAuthentication | yes | kept until the wearer deletes the agent | `AgentRelayStore.deleteAll()` | n/a — no subject linkage |
 | agentDocuments | `AgentDocumentStore` | personalMemory | wearer | platformDefault | no | none | `AgentDocumentStore.save(_:content:) to default content` | `AgentDocumentStore.removeLines(containing:)` |
 | agentNotificationQueue | `AgentNotificationQueue` | personalMemory | wearer | platformDefault | no | none | none — entries are consumed as the agent triages them | n/a — no subject linkage |
 | agentSchedule | `AgentScheduler` | personalMemory | wearer | platformDefault | no | none | none — tasks are cancelled individually | n/a — no subject linkage |

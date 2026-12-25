@@ -54,8 +54,8 @@ enum AgentRelayTestVectors {
 
     static func readKey() throws -> SymmetricKey {
         let secret = AgentRelayBase64URL.encode(Data(0x20...0x3f))
-        return try AgentRelayAddress.parse("https://relay.example.test/a/\(mailboxID).\(secret)/mcp",
-                                           name: "Claude").readKey()
+        return try AgentRelayAddress.restore(host: "relay.example.test", mailboxID: mailboxID, secret: secret,
+                                             name: "Claude").readKey()
     }
 }
 

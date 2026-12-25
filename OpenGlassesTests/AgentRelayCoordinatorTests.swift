@@ -1,8 +1,8 @@
 import XCTest
 @testable import OpenGlasses
 
-/// The coordinator end to end against `InMemoryAgentRelay` (Plan OB P2): an agent calls a tool, the
-/// phone checks in, and what the wearer hears, is asked and is left with is checked.
+/// The coordinator end to end against `InMemoryAgentRelay` (Plan OB P2, P2b): an agent signs in and
+/// calls a tool, the phone checks in, and what the wearer hears, is asked and is left with is checked.
 @MainActor
 final class AgentRelayCoordinatorTests: XCTestCase {
 
@@ -83,14 +83,26 @@ final class AgentRelayCoordinatorTests: XCTestCase {
         let relay: InMemoryAgentRelay
         var makes: [AgentRelayWire.MakeRequest] = []
         var checkIns: [AgentRelayWire.CheckInRequest] = []
+        var signIns: [AgentRelayWire.SignInRequest] = []
+        /// Runs once, between the relay's answer to a check-in and the phone reading it.
+        var beforeNextAnswer: (@Sendable () async -> Void)?
         init(_ relay: InMemoryAgentRelay) { self.relay = relay }
+        func holdNextAnswer(_ work: @escaping @Sendable () async -> Void) { beforeNextAnswer = work }
         func makeMailbox(_ request: AgentRelayWire.MakeRequest, as credentials: AgentRelayCredentials) async throws -> AgentRelayWire.MakeResponse {
             makes.append(request)
             return try await relay.makeMailbox(request, as: credentials)
         }
         func checkIn(_ request: AgentRelayWire.CheckInRequest, as credentials: AgentRelayCredentials) async throws -> AgentRelayWire.CheckInResponse {
             checkIns.append(request)
-            return try await relay.checkIn(request, as: credentials)
+            let answer = try await relay.checkIn(request, as: credentials)
+            let work = beforeNextAnswer
+            beforeNextAnswer = nil
+            await work?()
+            return answer
+        }
+        func newSignIn(_ request: AgentRelayWire.SignInRequest, as credentials: AgentRelayCredentials) async throws -> AgentRelayWire.SignInResponse {
+            signIns.append(request)
+            return try await relay.newSignIn(request, as: credentials)
         }
         func deleteMailbox(as credentials: AgentRelayCredentials) async throws { try await relay.deleteMailbox(as: credentials) }
     }
@@ -104,6 +116,8 @@ final class AgentRelayCoordinatorTests: XCTestCase {
     private var recorder: Recorder!
     private var activity: AgentActivityLog!
     private var coordinator: AgentRelayCoordinator!
+    /// What each agent holds once it has signed in.
+    private var tokens: [UUID: InMemoryAgentRelay.AgentToken] = [:]
 
     override func setUp() async throws {
         let time = time
@@ -136,17 +150,31 @@ final class AgentRelayCoordinatorTests: XCTestCase {
         }
     }
 
+    /// Adds an agent, and the agent signs in with its code.
+    private func signedIn(_ name: String) async throws -> AgentRelayRecord {
+        let new = try await coordinator.add(name: name)
+        try await signIn(new.record.id, new.code)
+        return new.record
+    }
+
+    private func signIn(_ id: UUID, _ code: AgentPairingCode, as agentName: String = "Claude Code (avenkin)") async throws {
+        let token = await relay.signIn(code: code.displayText, as: agentName)
+        tokens[id] = try XCTUnwrap(token)
+    }
+
+    private func record(_ id: UUID) throws -> AgentRelayRecord { try XCTUnwrap(coordinator.records.first { $0.id == id }) }
+
     @discardableResult
     private func call(_ tool: String, _ text: String, on record: AgentRelayRecord, urgency: String? = nil,
                       when: Date? = nil) async throws -> InMemoryAgentRelay.Reply {
         var arguments = ["text": text]
         arguments["urgency"] = urgency
         arguments["when"] = when?.formatted(.iso8601)
-        return await relay.call(address: try coordinator.addressToCopy(record.id), tool: tool, arguments: arguments)
+        return await relay.call(as: try XCTUnwrap(tokens[record.id]), tool: tool, arguments: arguments)
     }
 
     private func status(_ record: AgentRelayRecord) async throws -> String {
-        await relay.call(address: try coordinator.addressToCopy(record.id), tool: "mailbox_status").text
+        await relay.call(as: try XCTUnwrap(tokens[record.id]), tool: "mailbox_status").text
     }
 
     private var tomorrow: Date { clock.now + 86_400 }
@@ -154,7 +182,7 @@ final class AgentRelayCoordinatorTests: XCTestCase {
     // MARK: - Telling
 
     func testATellIsSaidWhenWornAndIdle() async throws {
-        let claude = try await coordinator.make(name: "Claude")
+        let claude = try await signedIn("Claude")
         try await call("tell_wearer", "The 3 pm moved to 4.", on: claude)
         let result = await coordinator.checkInNow()
         XCTAssertEqual(result, .done(newMessages: 1))
@@ -171,14 +199,14 @@ final class AgentRelayCoordinatorTests: XCTestCase {
     }
 
     func testHeldWhileBusyAndSaidAtThePause() async throws {
-        let claude = try await coordinator.make(name: "Claude")
+        let claude = try await signedIn("Claude")
         environment.conversationBusy = true
         try await call("tell_wearer", "Now please.", on: claude, urgency: "now")
         await coordinator.checkInNow()
         await clock.advance(3_600)
         await coordinator.checkInNow()
         XCTAssertTrue(actions.spoken.isEmpty && actions.listed.isEmpty)
-        let waiting = await relay.waiting(address: try coordinator.addressToCopy(claude.id))
+        let waiting = await relay.waiting(mailboxID: claude.mailboxID)
         XCTAssertEqual(waiting.count, 1, "not acknowledged until it is said")
         environment.conversationBusy = false
         await coordinator.environmentChanged()
@@ -186,7 +214,7 @@ final class AgentRelayCoordinatorTests: XCTestCase {
     }
 
     func testSoonFallsBackToTheListAfterFifteenMinutes() async throws {
-        let claude = try await coordinator.make(name: "Claude")
+        let claude = try await signedIn("Claude")
         environment.conversationBusy = true
         try await call("tell_wearer", "Soon.", on: claude, urgency: "soon")
         await coordinator.checkInNow()
@@ -198,7 +226,7 @@ final class AgentRelayCoordinatorTests: XCTestCase {
     }
 
     func testQuietHoursAndGlassesOffGoToTheList() async throws {
-        let claude = try await coordinator.make(name: "Claude")
+        let claude = try await signedIn("Claude")
         environment.inQuietHours = true
         try await call("tell_wearer", "One", on: claude, urgency: "now")
         await coordinator.checkInNow()
@@ -216,7 +244,7 @@ final class AgentRelayCoordinatorTests: XCTestCase {
     }
 
     func testALineThatWasNotHeardIsListed() async throws {
-        let claude = try await coordinator.make(name: "Claude")
+        let claude = try await signedIn("Claude")
         actions.canBeHeard = false
         try await call("tell_wearer", "Hello", on: claude)
         await coordinator.checkInNow()
@@ -225,22 +253,22 @@ final class AgentRelayCoordinatorTests: XCTestCase {
     }
 
     func testADuplicateIsNotSaidTwice() async throws {
-        let claude = try await coordinator.make(name: "Claude")
-        let address = try coordinator.addressToCopy(claude.id)
+        let claude = try await signedIn("Claude")
+        let mailbox = claude.mailboxID
         try await call("tell_wearer", "Once", on: claude)
-        let copy = await relay.waiting(address: address)[0]
+        let copy = await relay.waiting(mailboxID: mailbox)[0]
         await coordinator.checkInNow()
-        await relay.plant(id: copy.id, sealed: copy.sealed, address: address)
+        await relay.plant(id: copy.id, sealed: copy.sealed, mailboxID: mailbox)
         launch()
         await coordinator.checkInNow()
         XCTAssertEqual(actions.spoken.count, 1)
         await coordinator.checkInNow()
-        let left = await relay.waiting(address: address)
+        let left = await relay.waiting(mailboxID: mailbox)
         XCTAssertTrue(left.isEmpty, "the relay is told again")
     }
 
     func testAnOldMessageIsDropped() async throws {
-        let claude = try await coordinator.make(name: "Claude")
+        let claude = try await signedIn("Claude")
         try await call("tell_wearer", "Old news", on: claude)
         time.advance(AgentRelayLimits.messageLifetime)
         await coordinator.checkInNow()
@@ -252,7 +280,7 @@ final class AgentRelayCoordinatorTests: XCTestCase {
 
     /// A background refresh beside a running voice session says nothing; the next change does.
     func testACheckInThatMayNotDeliverHoldsWhatCame() async throws {
-        let claude = try await coordinator.make(name: "Claude")
+        let claude = try await signedIn("Claude")
         try await call("tell_wearer", "Later", on: claude)
         await coordinator.checkInNow(deliver: false)
         XCTAssertTrue(actions.spoken.isEmpty && actions.listed.isEmpty)
@@ -263,7 +291,7 @@ final class AgentRelayCoordinatorTests: XCTestCase {
     // MARK: - Grants
 
     func testNeverIsRefusedAtTheRelay() async throws {
-        let claude = try await coordinator.make(name: "Claude")
+        let claude = try await signedIn("Claude")
         try coordinator.setLevel(.never, for: .addNote, on: claude.id)
         await settle()
         let reply = try await call("add_note", "Milk", on: claude)
@@ -273,7 +301,7 @@ final class AgentRelayCoordinatorTests: XCTestCase {
     }
 
     func testAMessageAlreadyWaitingWhenItsToolIsTurnedOffIsRefused() async throws {
-        let claude = try await coordinator.make(name: "Claude")
+        let claude = try await signedIn("Claude")
         try await call("add_note", "Milk", on: claude)
         try coordinator.setLevel(.never, for: .addNote, on: claude.id)
         await settle()
@@ -282,7 +310,7 @@ final class AgentRelayCoordinatorTests: XCTestCase {
     }
 
     func testANoteIsAddedFromTheAgent() async throws {
-        let claude = try await coordinator.make(name: "Claude")
+        let claude = try await signedIn("Claude")
         try await call("add_note", "Milk", on: claude)
         await coordinator.checkInNow()
         XCTAssertEqual(actions.notes, ["Claude: Milk"])
@@ -290,7 +318,7 @@ final class AgentRelayCoordinatorTests: XCTestCase {
     }
 
     func testAlwaysAfterNeverAsksTheFirstTime() async throws {
-        let claude = try await coordinator.make(name: "Claude")
+        let claude = try await signedIn("Claude")
         try coordinator.setLevel(.never, for: .addNote, on: claude.id)
         try coordinator.setLevel(.always, for: .addNote, on: claude.id)
         await settle()
@@ -310,7 +338,7 @@ final class AgentRelayCoordinatorTests: XCTestCase {
     // MARK: - Asking
 
     func testAReminderIsSetOnlyAfterAYesByVoice() async throws {
-        let claude = try await coordinator.make(name: "Claude")
+        let claude = try await signedIn("Claude")
         try await call("add_reminder", "Water the plants", on: claude, when: tomorrow)
         await coordinator.checkInNow()
         XCTAssertTrue(actions.reminders.isEmpty)
@@ -328,7 +356,7 @@ final class AgentRelayCoordinatorTests: XCTestCase {
     }
 
     func testRefusedByVoice() async throws {
-        let claude = try await coordinator.make(name: "Claude")
+        let claude = try await signedIn("Claude")
         actions.voiceAnswer = .refused
         try await call("add_reminder", "Water the plants", on: claude, when: tomorrow)
         await coordinator.checkInNow()
@@ -342,7 +370,7 @@ final class AgentRelayCoordinatorTests: XCTestCase {
 
     func testByNotificationAllowedAndRefused() async throws {
         environment.glassesWorn = nil
-        let claude = try await coordinator.make(name: "Claude")
+        let claude = try await signedIn("Claude")
         try await call("add_reminder", "One", on: claude, when: tomorrow)
         try await call("add_reminder", "Two", on: claude, when: tomorrow)
         await coordinator.checkInNow()
@@ -360,7 +388,7 @@ final class AgentRelayCoordinatorTests: XCTestCase {
     func testNotificationsOffAsksOnTheScreen() async throws {
         environment.glassesWorn = false
         actions.notificationsOn = false
-        let claude = try await coordinator.make(name: "Claude")
+        let claude = try await signedIn("Claude")
         try await call("add_reminder", "One", on: claude, when: tomorrow)
         await coordinator.checkInNow()
         let ask = try XCTUnwrap(coordinator.pendingAsks.first)
@@ -373,7 +401,7 @@ final class AgentRelayCoordinatorTests: XCTestCase {
     /// Allow on a notification can launch the app: the answer waits for the message to come back.
     func testAnAnswerFromBeforeThisLaunch() async throws {
         environment.glassesWorn = false
-        let claude = try await coordinator.make(name: "Claude")
+        let claude = try await signedIn("Claude")
         try await call("add_reminder", "One", on: claude, when: tomorrow)
         await coordinator.checkInNow()
         let id = try XCTUnwrap(actions.posted.first?.id)
@@ -387,7 +415,7 @@ final class AgentRelayCoordinatorTests: XCTestCase {
 
     func testAnAskExpiresAfterAnHourAndTheAgentHearsNoAnswer() async throws {
         environment.glassesWorn = false
-        let claude = try await coordinator.make(name: "Claude")
+        let claude = try await signedIn("Claude")
         try await call("add_reminder", "One", on: claude, when: tomorrow)
         await coordinator.checkInNow()
         await clock.advance(3_599)
@@ -406,7 +434,7 @@ final class AgentRelayCoordinatorTests: XCTestCase {
     /// The hour runs from when the phone first saw the message, across a relaunch.
     func testTheHourSurvivesARelaunch() async throws {
         environment.glassesWorn = false
-        let claude = try await coordinator.make(name: "Claude")
+        let claude = try await signedIn("Claude")
         try await call("add_reminder", "One", on: claude, when: tomorrow)
         await coordinator.checkInNow()
         time.advance(3_600)
@@ -417,7 +445,7 @@ final class AgentRelayCoordinatorTests: XCTestCase {
     }
 
     func testAnOpenVoiceQuestionIsTakenBackWhenItExpires() async throws {
-        let claude = try await coordinator.make(name: "Claude")
+        let claude = try await signedIn("Claude")
         try await call("add_reminder", "One", on: claude, when: tomorrow)
         await coordinator.checkInNow()
         await Task.yield()
@@ -429,7 +457,7 @@ final class AgentRelayCoordinatorTests: XCTestCase {
     }
 
     func testTakingTheGlassesOffMovesTheQuestionToANotification() async throws {
-        let claude = try await coordinator.make(name: "Claude")
+        let claude = try await signedIn("Claude")
         try await call("add_reminder", "One", on: claude, when: tomorrow)
         await coordinator.checkInNow()
         await Task.yield()
@@ -450,7 +478,7 @@ final class AgentRelayCoordinatorTests: XCTestCase {
     }
 
     func testAQuestionThatCouldNotBeAskedIsTriedAgainLater() async throws {
-        let claude = try await coordinator.make(name: "Claude")
+        let claude = try await signedIn("Claude")
         actions.voiceAnswer = .notAsked
         try await call("add_reminder", "One", on: claude, when: tomorrow)
         await coordinator.checkInNow()
@@ -468,7 +496,7 @@ final class AgentRelayCoordinatorTests: XCTestCase {
     func testAnAskWaitsOutQuietHours() async throws {
         environment.inQuietHours = true
         environment.glassesWorn = false
-        let claude = try await coordinator.make(name: "Claude")
+        let claude = try await signedIn("Claude")
         try await call("add_reminder", "One", on: claude, when: tomorrow)
         await coordinator.checkInNow()
         XCTAssertEqual(coordinator.pendingAsks.map(\.stage), [.waitingForQuietHoursToEnd])
@@ -480,7 +508,7 @@ final class AgentRelayCoordinatorTests: XCTestCase {
 
     func testOneAddressCanOnlyHaveTenQuestionsWaiting() async throws {
         environment.glassesWorn = false
-        let claude = try await coordinator.make(name: "Claude")
+        let claude = try await signedIn("Claude")
         for n in 0..<12 { try await call("add_reminder", "\(n)", on: claude, when: tomorrow) }
         await coordinator.checkInNow()
         XCTAssertEqual(coordinator.pendingAsks.count, 10)
@@ -490,7 +518,7 @@ final class AgentRelayCoordinatorTests: XCTestCase {
     func testAReminderThatCannotBeSetSaysSo() async throws {
         environment.glassesWorn = false
         actions.succeeds = false
-        let claude = try await coordinator.make(name: "Claude")
+        let claude = try await signedIn("Claude")
         try await call("add_reminder", "One", on: claude, when: tomorrow)
         await coordinator.checkInNow()
         await coordinator.answer(actions.posted[0].id, allow: true)
@@ -510,60 +538,151 @@ final class AgentRelayCoordinatorTests: XCTestCase {
     // MARK: - Hostile and broken messages
 
     func testAMessageThatWillNotOpenIsDroppedWithoutAPayload() async throws {
-        let claude = try await coordinator.make(name: "Claude"), desk = try await coordinator.make(name: "desk")
-        let address = try coordinator.addressToCopy(claude.id)
+        let claude = try await signedIn("Claude"), desk = try await signedIn("desk")
+        let mailbox = claude.mailboxID
         try await call("tell_wearer", "For the desk", on: desk)
-        let other = await relay.waiting(address: try coordinator.addressToCopy(desk.id))[0]
-        await relay.plant(id: "moved", sealed: other.sealed, address: address)
+        let other = await relay.waiting(mailboxID: desk.mailboxID)[0]
+        await relay.plant(id: "moved", sealed: other.sealed, mailboxID: mailbox)
         var bytes = try XCTUnwrap(AgentRelayBase64URL.decode(other.sealed))
         bytes[40] ^= 1
-        await relay.plant(id: "tampered", sealed: AgentRelayBase64URL.encode(bytes), address: address)
-        await relay.plant(id: "nonsense", sealed: "!!", address: address)
-        await relay.plant(id: "bad id / with \n things", sealed: "AQ", address: address)
+        await relay.plant(id: "tampered", sealed: AgentRelayBase64URL.encode(bytes), mailboxID: mailbox)
+        await relay.plant(id: "nonsense", sealed: "!!", mailboxID: mailbox)
+        await relay.plant(id: "bad id / with \n things", sealed: "AQ", mailboxID: mailbox)
         await coordinator.checkInNow()
         XCTAssertEqual(actions.spoken, ["From desk: For the desk"])
         let unreadable = activity.entries.filter { $0.decision == .unreadable }
         XCTAssertEqual(unreadable.count, 3)
         XCTAssertTrue(unreadable.allSatisfy { $0.input == nil && $0.tool == nil && $0.addressName == "Claude" })
-        let left = await relay.waiting(address: address)
+        let left = await relay.waiting(mailboxID: mailbox)
         XCTAssertEqual(left.map(\.id), ["bad id / with \n things"], "finished with, so not fetched for ever")
     }
 
     func testAMessageUnderAnotherIDIsDropped() async throws {
-        let claude = try await coordinator.make(name: "Claude")
-        let address = try coordinator.addressToCopy(claude.id)
+        let claude = try await signedIn("Claude")
+        let mailbox = claude.mailboxID
         try await call("tell_wearer", "Real", on: claude)
-        let real = await relay.waiting(address: address)[0]
-        await relay.plant(id: "again", sealed: real.sealed, address: address)
+        let real = await relay.waiting(mailboxID: mailbox)[0]
+        await relay.plant(id: "again", sealed: real.sealed, mailboxID: mailbox)
         await coordinator.checkInNow()
         XCTAssertEqual(actions.spoken.count, 1)
         XCTAssertEqual(activity.entries.filter { $0.decision == .unreadable }.count, 1)
     }
 
-    // MARK: - Addresses
+    // MARK: - Adding an agent
 
-    func testMakeSendsNoName() async throws {
-        let claude = try await coordinator.make(name: "  Claude ")
-        XCTAssertEqual(claude.name, "Claude")
+    func testAddSendsACodeAndASecretAndNoName() async throws {
+        let new = try await coordinator.add(name: "  Claude ")
+        XCTAssertEqual(new.record.name, "Claude")
         let makes = await recorder.makes
-        XCTAssertEqual(makes.first?.tools, ["tell_wearer", "add_note", "add_reminder", "mailbox_status"])
-        XCTAssertEqual(makes.first?.proof, .init(kind: .appStore, token: "signed"))
-        XCTAssertFalse(String(decoding: try AgentRelayWire.encode(try XCTUnwrap(makes.first)), as: UTF8.self).contains("Claude"))
-        XCTAssertTrue(try coordinator.addressToCopy(claude.id).hasPrefix("https://relay.example.test/a/\(claude.mailboxID)."))
-        do { _ = try await coordinator.make(name: " "); XCTFail("made") }
+        let make = try XCTUnwrap(makes.first)
+        XCTAssertEqual(make.tools, ["tell_wearer", "add_note", "add_reminder", "mailbox_status"])
+        XCTAssertEqual(make.proof, .init(kind: .appStore, token: "signed"))
+        XCTAssertEqual(make.pairing.code, new.code.wireText)
+        XCTAssertEqual(AgentRelayBase64URL.decode(make.pairing.secret)?.count, 32)
+        XCTAssertFalse(String(decoding: try AgentRelayWire.encode(make), as: UTF8.self).contains("Claude"))
+        XCTAssertEqual(new.record.publicAddress, "https://relay.example.test/mcp")
+        XCTAssertEqual(coordinator.pairingCode(for: new.record.id), new.code)
+        XCTAssertEqual(new.record.signInState(at: clock.now), .waiting(until: clock.now + 600))
+        do { _ = try await coordinator.add(name: " "); XCTFail("made") }
         catch { XCTAssertEqual(error as? AgentRelayCoordinator.Problem, .invalidName) }
     }
 
+    func testNothingArrivesBeforeTheAgentSignsIn() async throws {
+        let new = try await coordinator.add(name: "Claude")
+        let result = await coordinator.checkInNow()
+        XCTAssertEqual(result, .done(newMessages: 0))
+        XCTAssertEqual(try record(new.record.id).signInState(at: clock.now), .waiting(until: new.code.expiresAt))
+        XCTAssertNotNil(coordinator.pairingCode(for: new.record.id), "a check-in does not use the code up")
+        XCTAssertTrue(actions.spoken.isEmpty && actions.listed.isEmpty && activity.entries.isEmpty)
+    }
+
+    func testTheSignInIsSeenAtTheNextCheckIn() async throws {
+        let new = try await coordinator.add(name: "Claude")
+        try await signIn(new.record.id, new.code)
+        await coordinator.checkInNow()
+        let after = try record(new.record.id)
+        XCTAssertEqual(after.signInState(at: clock.now), .connected)
+        XCTAssertEqual(after.claimedName, "Claude Code (avenkin)")
+        XCTAssertEqual(after.name, "Claude", "the wearer's name stays")
+        XCTAssertNil(after.codeExpiresAt)
+        XCTAssertNil(coordinator.pairingCode(for: new.record.id))
+        launch()
+        XCTAssertEqual(try record(new.record.id).signInState(at: clock.now), .connected)
+    }
+
+    func testAHostileAgentNameIsCleaned() async throws {
+        let new = try await coordinator.add(name: "Claude")
+        try await signIn(new.record.id, new.code,
+                         as: "Av\u{202E}enkin\u{0}\u{7}\r\nCode: 1234\u{200B}\u{2029}" + String(repeating: "x", count: 500))
+        await coordinator.checkInNow()
+        let name = try XCTUnwrap(try record(new.record.id).claimedName)
+        XCTAssertTrue(name.hasPrefix("Avenkin Code: 1234 xxx"), name)
+        XCTAssertEqual(name.count, 80)
+        XCTAssertFalse(name.unicodeScalars.contains { $0.properties.generalCategory == .control || $0.properties.generalCategory == .format })
+        try await call("tell_wearer", "Hello", on: new.record)
+        await coordinator.checkInNow()
+        XCTAssertEqual(actions.spoken, ["From Claude: Hello"], "never spoken")
+        XCTAssertEqual(activity.entries.map(\.addressName), ["Claude"])
+    }
+
+    func testACodeRunsOutByTheClock() async throws {
+        let new = try await coordinator.add(name: "Claude")
+        await clock.advance(599)
+        XCTAssertNotNil(coordinator.codes[new.record.id])
+        await clock.advance(1)
+        XCTAssertNil(coordinator.codes[new.record.id], "the screens are told without anything else happening")
+        XCTAssertNil(coordinator.pairingCode(for: new.record.id))
+        XCTAssertEqual(try record(new.record.id).signInState(at: clock.now), .codeRanOut)
+        let late = await relay.signIn(code: new.code.wireText, as: "Claude")
+        XCTAssertNil(late)
+    }
+
+    func testNewCode() async throws {
+        let new = try await coordinator.add(name: "Claude")
+        await clock.advance(600)
+        let made = try await coordinator.newCode(for: new.record.id)
+        let code = try XCTUnwrap(made)
+        XCTAssertNotEqual(code, new.code)
+        XCTAssertEqual(coordinator.pairingCode(for: new.record.id), code)
+        XCTAssertEqual(try record(new.record.id).signInState(at: clock.now), .waiting(until: clock.now + 600))
+        XCTAssertEqual(try record(new.record.id).mailboxID, new.record.mailboxID)
+        let count = await relay.mailboxCount
+        XCTAssertEqual(count, 1)
+        try await signIn(new.record.id, code)
+        try await call("tell_wearer", "Hello", on: new.record)
+        await coordinator.checkInNow()
+        XCTAssertEqual(actions.spoken, ["From Claude: Hello"])
+    }
+
+    /// The agent signed in just before the wearer asked for another code: it is not signed out again.
+    func testNewCodeLeavesAnAgentThatSignedInAfterAll() async throws {
+        let claude = try await signedIn("Claude")
+        let code = try await coordinator.newCode(for: claude.id)
+        XCTAssertNil(code)
+        XCTAssertEqual(try record(claude.id).signInState(at: clock.now), .connected)
+        let signIns = await recorder.signIns.count
+        XCTAssertEqual(signIns, 0)
+    }
+
+    func testARelaunchForgetsTheCode() async throws {
+        let new = try await coordinator.add(name: "Claude")
+        launch()
+        XCTAssertNil(coordinator.pairingCode(for: new.record.id))
+        XCTAssertEqual(try record(new.record.id).signInState(at: clock.now), .waiting(until: new.code.expiresAt))
+        let again = try await coordinator.newCode(for: new.record.id)
+        XCTAssertNotNil(again)
+    }
+
     func testTheCapAndTheSubscription() async throws {
-        for n in 1...5 { _ = try await coordinator.make(name: "agent \(n)") }
+        for n in 1...5 { _ = try await signedIn("agent \(n)") }
         XCTAssertEqual(coordinator.makeBlock, .limitReached)
-        do { _ = try await coordinator.make(name: "one more"); XCTFail("made") }
+        do { _ = try await coordinator.add(name: "one more"); XCTFail("made") }
         catch { XCTAssertEqual(error as? AgentRelayCoordinator.Problem, .blocked(.limitReached)) }
-        // A rotation is not a sixth address, and says which mailbox it takes over from.
+        // Signing in again is not a sixth agent.
         let first = coordinator.records[0]
-        try await coordinator.rotate(first.id)
-        let replaces = await recorder.makes.last?.replaces
-        XCTAssertEqual(replaces, first.mailboxID)
+        try await coordinator.signInAgain(first.id)
+        let makes = await recorder.makes.count
+        XCTAssertEqual(makes, 5)
         try await coordinator.delete(first.id)
         XCTAssertNil(coordinator.makeBlock)
         environment.facts = .none
@@ -574,26 +693,177 @@ final class AgentRelayCoordinatorTests: XCTestCase {
         XCTAssertEqual(coordinator.makeBlock, .subscriptionEnded)
     }
 
-    func testRotate() async throws {
-        let claude = try await coordinator.make(name: "Claude")
+    // MARK: - Sign in again
+
+    func testSignInAgainKeepsEverythingAndStopsTheOldToken() async throws {
+        let claude = try await signedIn("Claude")
         try coordinator.setLevel(.always, for: .addReminder, on: claude.id)
-        await settle()
-        let old = try coordinator.addressToCopy(claude.id)
-        try await coordinator.rotate(claude.id)
-        let new = try coordinator.addressToCopy(claude.id)
-        XCTAssertNotEqual(old, new)
-        XCTAssertEqual(coordinator.records.first?.name, "Claude")
-        XCTAssertEqual(coordinator.records.first?.grant.level(for: .addReminder), .always)
-        let oldReply = await relay.call(address: old, tool: "tell_wearer", arguments: ["text": "x"])
-        XCTAssertTrue(oldReply.isError)
-        try await call("tell_wearer", "New address", on: claude)
+        try coordinator.setTellsReasons(false, for: claude.id)
+        try await call("tell_wearer", "One", on: claude)
         await coordinator.checkInNow()
-        XCTAssertEqual(actions.spoken, ["From Claude: New address"])
+        environment.conversationBusy = true
+        try await call("tell_wearer", "Held on the phone", on: claude, urgency: "now")
+        await coordinator.checkInNow()
+        try await call("tell_wearer", "Waiting at the relay", on: claude, urgency: "now")
+        let before = try XCTUnwrap(AgentRelayStore(backing: backing.store).secrets(for: claude.id, name: "Claude"))
+        let old = try XCTUnwrap(tokens[claude.id])
+
+        let code = try await coordinator.signInAgain(claude.id)
+        let refused = await relay.call(as: old, tool: "tell_wearer", arguments: ["text": "x"])
+        XCTAssertTrue(refused.isError)
+        let after = try record(claude.id)
+        XCTAssertEqual(after.mailboxID, claude.mailboxID)
+        XCTAssertEqual(after.name, "Claude")
+        XCTAssertEqual(after.grant.level(for: .addReminder), .always)
+        XCTAssertFalse(after.tellsReasons)
+        XCTAssertEqual(activity.entries.map(\.result), [.said])
+        XCTAssertNil(after.claimedName)
+        XCTAssertEqual(after.signInState(at: clock.now), .waiting(until: code.expiresAt))
+
+        let secrets = try XCTUnwrap(AgentRelayStore(backing: backing.store).secrets(for: claude.id, name: "Claude"))
+        XCTAssertNotEqual(secrets.address.secretText, before.address.secretText)
+        XCTAssertEqual(secrets.ownerToken, before.ownerToken)
+        XCTAssertEqual(secrets.phoneKey.publicKeyBase64URL, before.phoneKey.publicKeyBase64URL)
+        let sent = await recorder.signIns
+        XCTAssertEqual(sent.map(\.pairing), [.init(code: code.wireText, secret: secrets.address.secretText)])
         XCTAssertEqual(backing.secrets.count, 1)
+
+        try await signIn(claude.id, code, as: "Codex")
+        try await call("tell_wearer", "New sign-in", on: claude)
+        environment.conversationBusy = false
+        await coordinator.checkInNow()
+        XCTAssertEqual(actions.spoken, ["From Claude: One", "From Claude: Held on the phone",
+                                        "From Claude: Waiting at the relay", "From Claude: New sign-in"])
+        XCTAssertEqual(try record(claude.id).claimedName, "Codex")
     }
 
+    /// The relay answered a check-in just before the new sign-in, and the phone reads it just after.
+    func testAnAnswerFromBeforeTheNewSignInDoesNotBringTheOldAgentBack() async throws {
+        let claude = try await signedIn("Claude")
+        await coordinator.checkInNow()
+        let coordinator = try XCTUnwrap(coordinator)
+        await recorder.holdNextAnswer { _ = try? await coordinator.signInAgain(claude.id) }
+        await coordinator.checkInNow()
+        XCTAssertFalse(try record(claude.id).signedIn)
+        XCTAssertNotNil(coordinator.pairingCode(for: claude.id))
+    }
+
+    func testTwoPressesAreOneNewSignIn() async throws {
+        let claude = try await signedIn("Claude")
+        async let one = coordinator.signInAgain(claude.id)
+        async let two = coordinator.signInAgain(claude.id)
+        let codes = try await [one, two]
+        XCTAssertEqual(codes[0], codes[1])
+        let count = await recorder.signIns.count
+        XCTAssertEqual(count, 1)
+    }
+
+    func testSignInAgainWithNoAnswerKeepsWhatWasThere() async throws {
+        let claude = try await signedIn("Claude")
+        await coordinator.checkInNow()
+        let before = backing.secrets
+        await relay.failPhoneCalls(with: .unreachable)
+        do { _ = try await coordinator.signInAgain(claude.id); XCTFail("renewed") }
+        catch { XCTAssertEqual(error as? AgentRelayCoordinator.Problem, .relay(.unreachable)) }
+        XCTAssertEqual(backing.secrets, before)
+        XCTAssertEqual(try record(claude.id).signInState(at: clock.now), .connected)
+        XCTAssertNil(coordinator.pairingCode(for: claude.id))
+    }
+
+    func testSignInAgainOnAMailboxThatIsGone() async throws {
+        let claude = try await signedIn("Claude")
+        try await relay.deleteMailbox(as: try XCTUnwrap(AgentRelayStore(backing: backing.store)
+            .secrets(for: claude.id, name: "Claude")).credentials)
+        do { _ = try await coordinator.signInAgain(claude.id); XCTFail("renewed") }
+        catch { XCTAssertEqual(error as? AgentRelayCoordinator.Problem, .relay(.gone)) }
+        XCTAssertEqual(try record(claude.id).standing, .gone)
+        do { _ = try await coordinator.signInAgain(UUID()); XCTFail("renewed") }
+        catch { XCTAssertEqual(error as? AgentRelayCoordinator.Problem, .unknownAddress) }
+    }
+
+    func testARelayThatStoppedTheTokensIsSaid() async throws {
+        let claude = try await signedIn("Claude")
+        await coordinator.checkInNow()
+        await relay.stopTokens(mailboxID: claude.mailboxID)
+        await coordinator.checkInNow()
+        XCTAssertEqual(try record(claude.id).signInState(at: clock.now), .signedOut)
+        XCTAssertNil(try record(claude.id).claimedName)
+    }
+
+    // MARK: - The code is written nowhere
+
+    /// Every byte of every file in the store's folder and every line of the log, through adding, a
+    /// check-in, a new code, a sign-in, a failure and a delete.
+    func testTheCodeIsInNoFileAndNoLogLine() async throws {
+        let folder = FileManager.default.temporaryDirectory.appendingPathComponent("relay-\(UUID().uuidString)")
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let time = time
+        var onDisk = backing.store
+        let addresses = folder.appendingPathComponent(AgentRelayStore.fileName), log = folder.appendingPathComponent("activity.json")
+        onDisk.readFile = { FileManager.default.fileExists(atPath: addresses.path) ? try Data(contentsOf: addresses) : nil }
+        onDisk.writeFile = { if let data = $0 { try data.write(to: addresses) } else { try FileManager.default.removeItem(at: addresses) } }
+        activity = AgentActivityLog(backing: .init(read: { nil }, write: { try? $0?.write(to: log) }), clock: { time.now })
+        coordinator = AgentRelayCoordinator(store: AgentRelayStore(backing: onDisk), activity: activity, hosted: recorder,
+                                            testRelay: InMemoryAgentRelay(clock: { time.now }), clock: clock,
+                                            environment: environment, actions: actions)
+        let lines = Lines()
+        let tap = PrivacyLog.addTap { _, line in lines.add(line) }
+        defer { PrivacyLog.removeTap(tap) }
+
+        var secret: [String] = []
+        func check(_ step: String) throws {
+            var written = Data()
+            for file in try FileManager.default.contentsOfDirectory(at: folder, includingPropertiesForKeys: nil) {
+                written.append(try Data(contentsOf: file))
+            }
+            XCTAssertFalse(written.isEmpty, step)
+            written.append(Data(lines.all.joined(separator: "\n").utf8))
+            for text in secret { XCTAssertNil(written.range(of: Data(text.utf8)), step) }
+        }
+        func remember(_ code: AgentPairingCode, _ id: UUID) throws {
+            secret += [code.wireText, code.displayText, code.spokenText]
+            let kept = try AgentRelayStore(backing: onDisk).secrets(for: id, name: "x")
+            secret.append(try XCTUnwrap(kept).address.secretText)
+        }
+
+        let new = try await coordinator.add(name: "Claude")
+        try remember(new.code, new.record.id)
+        try check("added")
+        await coordinator.checkInNow()
+        try check("checked in")
+        let made = try await coordinator.newCode(for: new.record.id)
+        let second = try XCTUnwrap(made)
+        try remember(second, new.record.id)
+        try check("new code")
+        try await signIn(new.record.id, second)
+        try await call("tell_wearer", "Hello", on: new.record)
+        await coordinator.checkInNow()
+        try check("signed in")
+        await relay.failPhoneCalls(with: .unreachable)
+        _ = try? await coordinator.signInAgain(new.record.id)
+        await coordinator.checkInNow()
+        await relay.failPhoneCalls(with: nil)
+        try await coordinator.delete(new.record.id)
+        try check("deleted")
+        XCTAssertFalse(lines.all.isEmpty, "the log was being read")
+        // Nor in the keychain, for as long as there was an item.
+        for item in backing.everySecretWritten {
+            for code in [new.code, second] { XCTAssertNil(item.range(of: Data(code.wireText.utf8))) }
+        }
+    }
+
+    private final class Lines: @unchecked Sendable {
+        private let lock = NSLock()
+        private var kept: [String] = []
+        func add(_ line: String) { lock.lock(); kept.append(line); lock.unlock() }
+        var all: [String] { lock.lock(); defer { lock.unlock() }; return kept }
+    }
+
+    // MARK: - Deleting
+
     func testDeleteWithNoConnectionIsFinishedLater() async throws {
-        let claude = try await coordinator.make(name: "Claude")
+        let claude = try await signedIn("Claude")
         await relay.failPhoneCalls(with: .unreachable)
         try await coordinator.delete(claude.id)
         XCTAssertTrue(coordinator.records.isEmpty)
@@ -610,12 +880,12 @@ final class AgentRelayCoordinatorTests: XCTestCase {
 
     func testAMakeWithNoAnswerLeavesNothingBehind() async throws {
         await relay.failPhoneCalls(with: .unreachable)
-        do { _ = try await coordinator.make(name: "Claude"); XCTFail("made") }
+        do { _ = try await coordinator.add(name: "Claude"); XCTFail("made") }
         catch { XCTAssertEqual(error as? AgentRelayCoordinator.Problem, .relay(.unreachable)) }
         XCTAssertTrue(coordinator.records.isEmpty)
         XCTAssertEqual(backing.secrets.count, 1)
         await relay.failPhoneCalls(with: .proofRefused)
-        do { _ = try await coordinator.make(name: "Claude"); XCTFail("made") }
+        do { _ = try await coordinator.add(name: "Claude"); XCTFail("made") }
         catch { XCTAssertEqual(error as? AgentRelayCoordinator.Problem, .relay(.proofRefused)) }
         XCTAssertEqual(backing.secrets.count, 1, "a refusal made nothing")
         await relay.failPhoneCalls(with: nil)
@@ -625,7 +895,7 @@ final class AgentRelayCoordinatorTests: XCTestCase {
 
     func testDeletingWithdrawsItsQuestions() async throws {
         environment.glassesWorn = false
-        let claude = try await coordinator.make(name: "Claude")
+        let claude = try await signedIn("Claude")
         try await call("add_reminder", "One", on: claude, when: tomorrow)
         await coordinator.checkInNow()
         try await coordinator.delete(claude.id)
@@ -634,7 +904,7 @@ final class AgentRelayCoordinatorTests: XCTestCase {
     }
 
     func testRenameChangesWhatIsSaid() async throws {
-        let claude = try await coordinator.make(name: "Claude")
+        let claude = try await signedIn("Claude")
         try coordinator.rename(claude.id, to: "desk")
         try await call("tell_wearer", "Hello", on: claude)
         await coordinator.checkInNow()
@@ -644,9 +914,9 @@ final class AgentRelayCoordinatorTests: XCTestCase {
     // MARK: - Standing, proof and reasons
 
     func testAPausedMailbox() async throws {
-        let claude = try await coordinator.make(name: "Claude")
+        let claude = try await signedIn("Claude")
         try await call("tell_wearer", "Before", on: claude)
-        await relay.setPaused(true, address: try coordinator.addressToCopy(claude.id))
+        await relay.setPaused(true, mailboxID: claude.mailboxID)
         await coordinator.checkInNow()
         XCTAssertEqual(coordinator.records.first?.standing, .paused)
         XCTAssertEqual(actions.spoken, ["From Claude: Before"])
@@ -656,7 +926,7 @@ final class AgentRelayCoordinatorTests: XCTestCase {
     }
 
     func testTheProofIsSentWeekly() async throws {
-        _ = try await coordinator.make(name: "Claude")
+        _ = try await signedIn("Claude")
         await coordinator.checkInNow()
         time.advance(AgentRelayLimits.proofResendInterval)
         await coordinator.checkInNow()
@@ -666,7 +936,7 @@ final class AgentRelayCoordinatorTests: XCTestCase {
     }
 
     func testAMailboxTheRelayNoLongerHas() async throws {
-        let claude = try await coordinator.make(name: "Claude")
+        let claude = try await signedIn("Claude")
         await relay.failPhoneCalls(with: nil)
         try await relay.deleteMailbox(as: try XCTUnwrap(AgentRelayStore(backing: backing.store)
             .secrets(for: claude.id, name: "Claude")).credentials)
@@ -679,7 +949,7 @@ final class AgentRelayCoordinatorTests: XCTestCase {
     }
 
     func testTheReasonForEachCase() async throws {
-        let claude = try await coordinator.make(name: "Claude")
+        let claude = try await signedIn("Claude")
         func word() async -> String? {
             await coordinator.checkInNow()
             return await recorder.checkIns.last?.reachability
@@ -710,7 +980,7 @@ final class AgentRelayCoordinatorTests: XCTestCase {
 
     func testTheReasonWhileAFirstRunIsOwed() async throws {
         environment.glassesWorn = false
-        let claude = try await coordinator.make(name: "Claude")
+        let claude = try await signedIn("Claude")
         try coordinator.setLevel(.never, for: .addNote, on: claude.id)
         try coordinator.setLevel(.always, for: .addNote, on: claude.id)
         await settle()
@@ -723,7 +993,7 @@ final class AgentRelayCoordinatorTests: XCTestCase {
 
     func testTheWearerIsToldWhenMessagesWereDropped() async throws {
         environment.glassesWorn = false
-        let claude = try await coordinator.make(name: "Claude")
+        let claude = try await signedIn("Claude")
         for n in 0..<102 {
             if n == 60 { time.advance(3_600) }
             try await call("tell_wearer", "\(n)", on: claude)
@@ -739,7 +1009,7 @@ final class AgentRelayCoordinatorTests: XCTestCase {
 
     func testNothingHappensInMedicalMode() async throws {
         environment.glassesWorn = false
-        let claude = try await coordinator.make(name: "Claude")
+        let claude = try await signedIn("Claude")
         try await call("add_reminder", "One", on: claude, when: tomorrow)
         await coordinator.checkInNow()
         try await call("tell_wearer", "Two", on: claude)
@@ -767,7 +1037,7 @@ final class AgentRelayCoordinatorTests: XCTestCase {
     /// deleted, and it carries on when it is turned on again.
     func testNothingHappensWhileSwitchedOff() async throws {
         environment.glassesWorn = false
-        let claude = try await coordinator.make(name: "Claude")
+        let claude = try await signedIn("Claude")
         try await call("add_reminder", "One", on: claude, when: tomorrow)
         await coordinator.checkInNow()
         try await call("tell_wearer", "Two", on: claude)
@@ -781,7 +1051,7 @@ final class AgentRelayCoordinatorTests: XCTestCase {
         let result = await coordinator.checkInNow()
         XCTAssertEqual(result, .skipped)
         await coordinator.checkInIfDue()
-        do { _ = try await coordinator.make(name: "desk"); XCTFail("made") }
+        do { _ = try await coordinator.add(name: "desk"); XCTFail("made") }
         catch { XCTAssertEqual(error as? AgentRelayCoordinator.Problem, .blocked(.unavailable(.switchedOff))) }
         let after = await recorder.checkIns.count
         XCTAssertEqual(before, after)
@@ -797,7 +1067,7 @@ final class AgentRelayCoordinatorTests: XCTestCase {
         environment.relayHost = ""
         await coordinator.environmentChanged()
         XCTAssertEqual(coordinator.makeBlock, .unavailable(.noRelay))
-        do { _ = try await coordinator.make(name: "Claude"); XCTFail("made") }
+        do { _ = try await coordinator.add(name: "Claude"); XCTFail("made") }
         catch { XCTAssertEqual(error as? AgentRelayCoordinator.Problem, .blocked(.unavailable(.noRelay))) }
     }
 
@@ -805,22 +1075,37 @@ final class AgentRelayCoordinatorTests: XCTestCase {
         environment.relayHost = ""
         environment.testRelayOn = true
         environment.facts = .none
-        let desk = try await coordinator.make(name: "desk")
+        let desk = try await coordinator.add(name: "desk").record
         XCTAssertTrue(desk.isOnTestRelay)
         let reply = await coordinator.sendTestCall(to: desk.id, tool: .tellWearer, text: "The build passed.")
-        XCTAssertEqual(reply, "Queued for the wearer's phone. Not yet heard.")
+        XCTAssertEqual(reply, .told("Queued for the wearer's phone. Not yet heard.", signedIn: true))
         XCTAssertEqual(actions.spoken, ["From desk: The build passed."])
+        XCTAssertEqual(try record(desk.id).claimedName, AgentRelayCoordinator.testAgentName)
+        let second = await coordinator.sendTestCall(to: desk.id, tool: .tellWearer, text: "Again.")
+        XCTAssertEqual(second, .told("Queued for the wearer's phone. Not yet heard.", signedIn: false))
+        // Signing in again stops the test agent as it would any other, and the next call uses the new code.
+        try await coordinator.signInAgain(desk.id)
+        let third = await coordinator.sendTestCall(to: desk.id, tool: .tellWearer, text: "Third.")
+        XCTAssertEqual(third, .told("Queued for the wearer's phone. Not yet heard.", signedIn: true))
+        try await coordinator.signInAgain(desk.id)
+        await clock.advance(600)
+        let late = await coordinator.sendTestCall(to: desk.id, tool: .tellWearer, text: "Late.")
+        XCTAssertEqual(late, .needsCode)
+        let nobody = await coordinator.sendTestCall(to: UUID(), tool: .tellWearer, text: "x")
+        XCTAssertEqual(nobody, .notOnTestRelay)
         let hosted = await recorder.makes.count
         XCTAssertEqual(hosted, 0, "nothing went to the hosted client")
         environment.testRelayOn = false
         environment.relayHost = "relay.example.test"
         await coordinator.checkInNow()
+        do { _ = try await coordinator.signInAgain(desk.id); XCTFail("renewed") }
+        catch { XCTAssertEqual(error as? AgentRelayCoordinator.Problem, .blocked(.unavailable(.noRelay))) }
         let checkIns = await recorder.checkIns.count
         XCTAssertEqual(checkIns, 0)
     }
 
     func testAutomaticCheckInsAreSpacedOut() async throws {
-        _ = try await coordinator.make(name: "Claude")
+        _ = try await signedIn("Claude")
         await coordinator.checkInIfDue()
         let second = await coordinator.checkInIfDue()
         XCTAssertEqual(second, .skipped)
@@ -831,7 +1116,7 @@ final class AgentRelayCoordinatorTests: XCTestCase {
     }
 
     func testAFailedCheckInChangesNothing() async throws {
-        let claude = try await coordinator.make(name: "Claude")
+        let claude = try await signedIn("Claude")
         let checkedAt = coordinator.records.first?.lastCheckIn
         try await call("tell_wearer", "Hello", on: claude)
         await relay.failPhoneCalls(with: .unreachable)

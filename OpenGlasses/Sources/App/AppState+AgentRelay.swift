@@ -4,7 +4,7 @@ import Foundation
 import UIKit
 import UserNotifications
 
-/// The app side of the wearer's agent addresses (Plan OB P2). Every decision is in
+/// The app side of the wearer's own agents (Plan OB P2, P2b). Every decision is in
 /// `AgentRelayCoordinator`; this gives it the glasses, the voice, the lists and the clock, and tells
 /// it when something changed.
 extension AppState {
@@ -126,7 +126,7 @@ final class AgentRelayWiring {
 
     // MARK: - Background
 
-    /// nil with no address or the feature unavailable, so nothing is asked of iOS.
+    /// nil with no agent or the feature unavailable, so nothing is asked of iOS.
     func nextBackgroundCheckIn(now: Date) -> Date? {
         guard environment.availability.isAvailable, !coordinator.records.isEmpty else { return nil }
         guard let last = coordinator.records.compactMap(\.lastCheckIn).max() else { return now }
