@@ -1,6 +1,9 @@
 # Plan OB: Your Own Agent Address (a small encrypted relay so a personal AI agent can reach the glasses)
 
-**Status:** 🚧 P1 app-side core built headless 2026-12-19, under
+**Status:** 🚧 **2026-12-26: the relay is live at `connector.avenkin.com` and the app points at it by
+default.** The privacy manifest and the in-app privacy text say what goes there. Connect your own
+agents is still off until the wearer turns it on. **No phone has made a mailbox on it and no real agent
+has signed in to it yet.** Before that: P1 app-side core built headless 2026-12-19, under
 `Services/AgentRelay/`: `AgentRelayLimits` (every number below in one place),
 `AgentRelayAddress` (make, strict restore, a fresh secret, the wearer's name, the secret redacted
 from every printout, the HKDF read key; changed by P2b), `AgentRelaySealing` (the phone's X25519 key, HPKE base mode opening,
@@ -14,8 +17,8 @@ before it is spoken, shown or framed, which P2 needed first. One P1 choice the p
 (`whenever` does not wait; `now` waits however long). The tools a default grant allows from the
 start (`tell_wearer`, `add_note`, `mailbox_status`) owe no first-run ask; anything moved from Never
 does. **P0, desk agents: passed 2026-12-19.** Claude Code and Codex both call a test address without
-being asked, so decision 4 lets P2 go ahead (see "P0 results"). **Not done:** the relay Worker and its
-subscription-proof check (private repository); the rest of P0 (Duet, a Dot, HPKE in Workers, the
+being asked, so decision 4 lets P2 go ahead (see "P0 results"). **Not done:** the relay's
+subscription-proof check has not been tried from a phone; the rest of P0 (Duet, a Dot, HPKE in Workers, the
 price) is still owed (P0b, Shortcuts without Avenkin in front, was run on a phone 2026-12-24 and
 found a path that runs with the phone locked: see "P0b results"; P5's relay Shortcut was revised
 2026-12-25, design only: see "The relay Shortcut"). **Decided 2026-12-25: an agent connects by
@@ -23,11 +26,11 @@ signing in at one public address, approved with a code from the phone, and the s
 retired** (see "One public address, and a sign-in the phone approves"). **That is P2b, built headless
 2026-12-25 on the phone's side**: `AgentPairingCode`, `AgentSetupGuide`, the four calls of "The
 contract from P2b", the test relay playing the sign-in, the coordinator and the screens (the code with
-its time left, the guides, Sign in again). It has never run on a phone or against a real relay, and
-the relay Worker is not built. **P2 is built headless
+its time left, the guides, Sign in again). It has never run on a phone or against the live relay.
+**P2 is built headless
 (2026-12-24), services and screens**: Settings › Agentic Features › Experimental › Connect your own
-agents (off until turned on), and below it Your agents and Agent activity. **It is unavailable, and not
-drawn, in every build until there is a relay host.** Developer › Agent Relay has an on-phone test relay
+agents (off until turned on), and below it Your agents and Agent activity. **It is
+drawn only in Agent Mode and with a relay host, which every build has had since 2026-12-26.** Developer › Agent Relay has an on-phone test relay
 that stands in for one: it lives in the app's memory, nothing outside the phone can reach it, and
 agents added on it do not survive a relaunch. A build without unfinished features (the phone-only
 store build) has none of this. **Never run:** any of it on a phone, anything against a real relay, the
@@ -205,7 +208,7 @@ written.
   again and keeps what waits.
 - The screens: the code with its countdown and the guide, the two row states, Sign in again.
 - Relay calls go back into the app's own network list: the path holds no secret now.
-- The relay Worker (not built) gains the sign-in: metadata, registration, the code page, tokens.
+- The relay Worker gains the sign-in: metadata, registration, the code page, tokens.
 
 **To check before P2b is built** (P0, with a throwaway relay): that Claude, Claude Code and Codex
 each complete this sign-in and then call unprompted as they did with the bare address, and what
@@ -434,7 +437,7 @@ the status (401; 402 or 403; 404 or 410; 409; 429; other 4xx). Those mean nothin
 timeout or an unreadable answer may have made a mailbox, so the phone keeps its secrets until it has
 been deleted.
 
-### The contract from P2b (written 2026-12-25; the phone's side is built to it, the relay's is not built)
+### The contract from P2b (written 2026-12-25; the phone's side is built to it; the relay is live since 2026-12-26)
 
 The agent's side is the public address `https://<relay host>/mcp` and the relay's own sign-in.
 The phone's side is four calls. Everything above about HTTPS, JSON, `v`, the 15 seconds, the 2 MB,
@@ -579,11 +582,12 @@ not); a redirect to the computer itself is taken on any port.
 
 ### Still open
 
-- The relay's host name is decided (`connector.avenkin.com`, 2026-12-25). `Config.agentRelayDefaultHost`
-  is empty until the Worker is live there.
-- **Before a build has a host:** the privacy manifest must declare purchase history (the proof), the
-  route's `subscriptionProof` must map to it, and the in-app privacy text must say what goes to the
-  relay. `AgentRelayWiringTests` fails until the manifest side is done.
+- *(Done 2026-12-26.)* The relay is live at `connector.avenkin.com` and `Config.agentRelayDefaultHost`
+  is that host. The manifest declares purchase history (the proof), the route's `subscriptionProof`
+  maps to it, and the in-app privacy text says what goes to the relay. `AgentRelayWiringTests` holds
+  all three.
+- **Never run against the live relay:** no phone has made a mailbox on it and no real agent has signed
+  in to it.
 - **A wearer at their desk is told twice** (the P0 lesson). No rule has been chosen.
 - **Being listed where an agent keeps its connectors** (added 2026-12-25), so a wearer picks
   Avenkin from a list and pastes no address. One public address makes it possible; a secret
@@ -970,7 +974,7 @@ Decided 2026-12-25 (owner):
    `https://connector.avenkin.com/mcp`. It runs wholly on Cloudflare, as a Worker on that name,
    and does not go through the tunnel or the machine that hosts the licence server. To confirm
    when the Worker is set up: that the domain takes a Worker on that name. `Config.agentRelayDefaultHost`
-   stays empty until the Worker is live.
+   stays empty until the Worker is live. *Live 2026-12-26, and the default since.*
 
 Still owed:
 

@@ -26,7 +26,7 @@ enum AgentRelayAvailability: Equatable, Sendable {
         case agentModeOff
         /// Medical Compliance (HIPAA mode).
         case medicalMode
-        /// No relay host in this build, and the test relay is off.
+        /// No relay host (a developer cleared it), and the test relay is off.
         case noRelay
         /// "Connect your own agents" is off (`ExperimentalFeature.ownAgents`), as it is until the wearer
         /// turns it on.

@@ -23,7 +23,7 @@
     - Disk space (DeviceInfoTool, .systemFreeSize) -> E174.1
 
   NSPrivacyCollectedDataTypes reflect a source audit of what actually leaves the
-  device. Avenkin has no user account, and one developer-operated service: a
+  device. Avenkin has no user account, and two developer-operated services. The first: a
   seat-checked organisation licence checks this phone's seat with the vendor's
   licence service about once a day (claim, renew, release), sending the enrolment
   id, a public key made for this phone, the app build and the profile id, and,
@@ -45,7 +45,17 @@
   card's id alone, when it is added and about once a day after (Plan NS P5): no
   cookie, account, seat or identifier of the phone, and nothing about the person,
   so nothing is collected; the service keeps only an anonymous count of fetches
-  per card per day. Every other transmission is user-directed app functionality sent under
+  per card per day. The second is the relay the wearer's own AI agents reach this
+  phone through (Plan OB, connector.avenkin.com): off by default, in Agent Mode only,
+  never under HIPAA mode, absent from the phone-only build, and nothing is sent until
+  the wearer turns it on and adds an agent. The phone then sends a random mailbox id,
+  a public key and an owner token made for that agent, proof of the subscription (the
+  App Store's signed transaction, or a team's licence code, which names the
+  organisation), the tools the agent may use, whether it may hear why the wearer
+  can't be reached, a one-time code and a secret that sign the agent in, one fixed
+  word when the wearer can't be reached, and which messages were finished with and
+  how each went; never a conversation, recording, photo, location or the wearer's
+  name for the agent. Declared below as PurchaseHistory and DeviceID. Every other transmission is user-directed app functionality sent under
   the user's own API keys to third-party providers (Anthropic / OpenAI / Gemini / Groq / OpenRouter
   / etc. for LLM + vision, ElevenLabs / OpenAI / xAI / Gemini for TTS, Deepgram for diarized
   captions, Deepgram or OpenAI for dictation when the wearer chooses a cloud
@@ -222,7 +232,9 @@
 		     (the organisation's content, not the wearer's: no manual name, nothing they added), and
 		     the version (an integer) of the organisation's settings profile it has applied. No name,
 		     device model, vendor identifier or location; the service keeps no IP addresses.
-		     Only a phone holding a licence signed with seatCheck makes the call. -->
+		     Only a phone holding a licence signed with seatCheck makes the call.
+		     Also the random mailbox id and public key made for each agent the wearer connects,
+		     sent to the agent relay only while that feature is on. -->
 		<dict>
 			<key>NSPrivacyCollectedDataType</key>
 			<string>NSPrivacyCollectedDataTypeDeviceID</string>
@@ -241,6 +253,21 @@
 		<dict>
 			<key>NSPrivacyCollectedDataType</key>
 			<string>NSPrivacyCollectedDataTypeSearchHistory</string>
+			<key>NSPrivacyCollectedDataTypeLinked</key>
+			<true/>
+			<key>NSPrivacyCollectedDataTypeTracking</key>
+			<false/>
+			<key>NSPrivacyCollectedDataTypePurposes</key>
+			<array>
+				<string>NSPrivacyCollectedDataTypePurposeAppFunctionality</string>
+			</array>
+		</dict>
+		<!-- Proof of the subscription, sent to the agent relay when the wearer adds an agent of their own
+		     and about once a week after: the App Store's signed transaction, or a team's licence code.
+		     Only while "Connect your own agents" is on (off by default). -->
+		<dict>
+			<key>NSPrivacyCollectedDataType</key>
+			<string>NSPrivacyCollectedDataTypePurchaseHistory</string>
 			<key>NSPrivacyCollectedDataTypeLinked</key>
 			<true/>
 			<key>NSPrivacyCollectedDataTypeTracking</key>

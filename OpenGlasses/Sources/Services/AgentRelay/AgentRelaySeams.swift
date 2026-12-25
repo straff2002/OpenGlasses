@@ -26,7 +26,7 @@ struct AgentRelaySubscription: Equatable, Sendable {
 protocol AgentRelayEnvironment: AnyObject {
     var agentModeOn: Bool { get }
     var medicalMode: Bool { get }
-    /// `Config.agentRelayHost`: empty until a relay exists.
+    /// `Config.agentRelayHost`: the build's relay, unless a developer changed or cleared it.
     var relayHost: String { get }
     var testRelayOn: Bool { get }
     /// `Config.agentAddressesEnabled`: off until the wearer turns it on.
