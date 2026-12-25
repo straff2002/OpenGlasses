@@ -1,11 +1,15 @@
 import Foundation
 
-/// The phone's three calls to the relay (Plan OB P2).
+/// The phone's four calls to the relay (Plan OB P2b).
 protocol AgentRelayClient: Sendable {
     func makeMailbox(_ request: AgentRelayWire.MakeRequest,
                      as credentials: AgentRelayCredentials) async throws -> AgentRelayWire.MakeResponse
     func checkIn(_ request: AgentRelayWire.CheckInRequest,
                  as credentials: AgentRelayCredentials) async throws -> AgentRelayWire.CheckInResponse
+    /// Stops the agent's tokens and holds a new code for the same mailbox. A mailbox that is not there
+    /// throws `.gone`: there is nothing to sign in to.
+    func newSignIn(_ request: AgentRelayWire.SignInRequest,
+                   as credentials: AgentRelayCredentials) async throws -> AgentRelayWire.SignInResponse
     /// Deleting a mailbox that is already gone succeeds.
     func deleteMailbox(as credentials: AgentRelayCredentials) async throws
 }
@@ -70,8 +74,9 @@ enum AgentRelayClientError: String, Error, CaseIterable, Sendable {
 }
 
 /// The real client: HTTPS only, an ephemeral session with no cookies, cache or stored credentials,
-/// no redirects (the owner token must not follow one), a timeout and a cap on the reply. It logs
-/// nothing: the caller logs a fixed word, never the address or a body.
+/// no redirects (the owner token and the pairing must not follow one), a timeout and a cap on the
+/// reply. It logs nothing: the caller logs a fixed word, never a body. Each call is put on the app's
+/// own network list, by host, path, size and status.
 struct HTTPAgentRelayClient: AgentRelayClient {
 
     /// 100 waiting messages at their largest, sealed and encoded, with room to spare.
@@ -122,6 +127,12 @@ struct HTTPAgentRelayClient: AgentRelayClient {
         }
     }
 
+    func newSignIn(_ request: AgentRelayWire.SignInRequest,
+                   as credentials: AgentRelayCredentials) async throws -> AgentRelayWire.SignInResponse {
+        try Self.read(AgentRelayWire.SignInResponse.self,
+                      from: await send(.signIn, body: try AgentRelayWire.encode(request), as: credentials))
+    }
+
     func deleteMailbox(as credentials: AgentRelayCredentials) async throws {
         do { _ = try await send(.delete, body: nil, as: credentials) }
         catch AgentRelayClientError.gone { return }
@@ -144,8 +155,9 @@ struct HTTPAgentRelayClient: AgentRelayClient {
             request.httpBody = body
             request.setValue("application/json", forHTTPHeaderField: "Content-Type")
         }
-        // The in-app network list shows each request's path, and this path holds the secret: tell
-        // the interceptor to leave it alone.
+        // The interceptor behind the network list sends a request on through a session of its own,
+        // which follows redirects and keeps cookies. This one stays with its session, and `send`
+        // puts it on the list.
         guard let marked = (request as NSURLRequest).mutableCopy() as? NSMutableURLRequest else {
             throw AgentRelayClientError.badRequest
         }
@@ -157,8 +169,19 @@ struct HTTPAgentRelayClient: AgentRelayClient {
                       as credentials: AgentRelayCredentials) async throws -> Data {
         try MedicalEgressGuard.check(.agentRelay)
         let request = try Self.urlRequest(call, body: body, as: credentials)
-        let data: Data
-        let status: Int
+        let started = Date()
+        let listed = await Self.list(request, at: started)
+        let answer: (data: Data, status: Int)
+        do { answer = try await exchange(request) }
+        catch {
+            await Self.finish(listed, since: started, bytes: nil, status: nil)
+            throw error
+        }
+        await Self.finish(listed, since: started, bytes: answer.data.count, status: answer.status)
+        return try Self.checked(answer.data, status: answer.status)
+    }
+
+    private func exchange(_ request: URLRequest) async throws -> (data: Data, status: Int) {
         do {
             let (bytes, response) = try await session.bytes(for: request, delegate: RefuseRedirects())
             guard let http = response as? HTTPURLResponse,
@@ -166,7 +189,6 @@ struct HTTPAgentRelayClient: AgentRelayClient {
                 bytes.task.cancel()
                 throw AgentRelayClientError.badResponse
             }
-            status = http.statusCode
             var collected = Data()
             for try await byte in bytes {
                 collected.append(byte)
@@ -175,13 +197,16 @@ struct HTTPAgentRelayClient: AgentRelayClient {
                     throw AgentRelayClientError.badResponse
                 }
             }
-            data = collected
+            return (collected, http.statusCode)
         } catch let error as AgentRelayClientError {
             throw error
         } catch {
-            // The system's error text can carry the URL, and the URL carries the secret.
+            // The system's error text is not ours to pass on.
             throw AgentRelayClientError.unreachable
         }
+    }
+
+    private static func checked(_ data: Data, status: Int) throws -> Data {
         guard (200...299).contains(status) else {
             // A redirect that was not followed is not an answer from this relay.
             guard status >= 400 else { throw AgentRelayClientError.badResponse }
@@ -190,6 +215,26 @@ struct HTTPAgentRelayClient: AgentRelayClient {
             throw AgentRelayClientError.from(status: status)
         }
         return data
+    }
+
+    // MARK: - The app's own network list
+
+    /// Host, path, method and size: the body and the headers are never handed over.
+    @MainActor
+    private static func list(_ request: URLRequest, at date: Date) -> UUID {
+        let host = request.url?.host ?? ""
+        let entry = NetworkEntry(timestamp: date, method: request.httpMethod ?? "", host: host,
+                                 path: request.url?.path ?? "", requestSize: request.httpBody?.count ?? 0,
+                                 category: NetworkCategory.categorize(host: host))
+        NetworkMonitorService.shared.addEntry(entry)
+        return entry.id
+    }
+
+    /// `status` nil: no answer came.
+    @MainActor
+    private static func finish(_ id: UUID, since started: Date, bytes: Int?, status: Int?) {
+        NetworkMonitorService.shared.updateEntry(id: id, responseSize: bytes ?? 0, statusCode: status ?? 0,
+                                                 duration: Date().timeIntervalSince(started))
     }
 
     private static func read<T: Decodable>(_ type: T.Type, from data: Data) throws -> T {

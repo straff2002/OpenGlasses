@@ -1,21 +1,21 @@
 import Foundation
 
-/// The phone's side of the relay contract (Plan OB P2, "The phone's side of the relay").
+/// The phone's side of the relay contract (Plan OB, "The contract from P2b").
 ///
-/// Three calls, all under the address's own path, all JSON, all with
-/// `Authorization: Bearer <owner token>`:
+/// Four calls, all JSON, all with `Authorization: Bearer <owner token>`:
 ///
 /// ```
-/// PUT    https://<host>/a/<mailbox id>.<secret>/phone/mailbox     make a mailbox
-/// POST   https://<host>/a/<mailbox id>.<secret>/phone/check-in    check in
-/// DELETE https://<host>/a/<mailbox id>.<secret>/phone/mailbox     delete the mailbox
+/// PUT    https://<host>/phone/<mailbox id>/mailbox     make a mailbox
+/// POST   https://<host>/phone/<mailbox id>/check-in    check in
+/// POST   https://<host>/phone/<mailbox id>/sign-in     a new sign-in
+/// DELETE https://<host>/phone/<mailbox id>/mailbox     delete the mailbox
 /// ```
 ///
-/// - The address's secret travels only in the path. The relay stores a hash of it.
-/// - The agent holds the address too, so the address alone proves nothing about the phone. The
-///   owner token (`AgentRelayOwnerToken`) does: the relay stores a hash of the one it was given when
-///   the mailbox was made, and refuses every later call without it.
-/// - The wearer's name for the address is never sent.
+/// - The path holds the mailbox id and nothing secret.
+/// - The owner token (`AgentRelayOwnerToken`) proves the caller is the phone: the relay stores a hash
+///   of the one it was given when the mailbox was made, and refuses every later call without it.
+/// - The one-time code and the read secret travel only in the body of a make or a new sign-in.
+/// - The wearer's name for the agent is never sent.
 /// - Every body carries `v`, the contract version. Unknown keys are ignored on both sides.
 enum AgentRelayWire {
 
@@ -36,6 +36,47 @@ enum AgentRelayWire {
         let token: String
     }
 
+    // MARK: - Signing an agent in
+
+    /// What the relay needs to sign one agent in. It holds both only until the sign-in finishes or the
+    /// code runs out. Redacted in print, and so in every request that holds one.
+    struct Pairing: Codable, Equatable, Sendable, CustomStringConvertible, CustomDebugStringConvertible, CustomReflectable {
+        /// `AgentPairingCode.wireText`.
+        let code: String
+        /// `AgentRelayAddress.secretText`: the root of the read key.
+        let secret: String
+
+        var description: String { "Pairing(<redacted>)" }
+        var debugDescription: String { description }
+        var customMirror: Mirror { Mirror(self, children: [], displayStyle: .struct) }
+    }
+
+    /// A new code after the last ran out, or Sign in again. Every token of the mailbox stops at once;
+    /// its tools and its waiting messages stay.
+    struct SignInRequest: Codable, Equatable, Sendable {
+        var v = AgentRelayWire.version
+        let pairing: Pairing
+    }
+
+    struct SignInResponse: Codable, Equatable, Sendable {
+        var v = AgentRelayWire.version
+        let standing: Standing
+    }
+
+    /// The agent's side of the sign-in, as the relay last saw it.
+    struct Agent: Codable, Equatable, Sendable {
+        /// An agent has finished the sign-in and its tokens have not been stopped.
+        let signedIn: Bool
+        /// What it registered as. Its own claim: cleaned (`AgentRelayAddress.claimedName`) before it is
+        /// kept or shown, and never used in place of the wearer's name for it.
+        var name: String?
+
+        enum CodingKeys: String, CodingKey {
+            case name
+            case signedIn = "signed_in"
+        }
+    }
+
     // MARK: - Make a mailbox
 
     struct MakeRequest: Codable, Equatable, Sendable {
@@ -43,17 +84,16 @@ enum AgentRelayWire {
         /// The 32-byte X25519 public key messages are sealed to, base64url without padding.
         let phoneKey: String
         let proof: Proof
-        /// The tools this address may use (`AgentGrant.listedTools`); anything else is refused at once.
+        /// The tools this agent may use (`AgentGrant.listedTools`); anything else is refused at once.
         let tools: [String]
-        /// The address's "tell the agent why" switch: false makes the relay say `not_now` for every
+        /// The "tell the agent why" switch: false makes the relay say `not_now` for every
         /// reason, its own `not_checked_in_since` included.
         let reasons: Bool
-        /// The mailbox this one takes over from, when the address is rotated. The relay lets a
-        /// rotation go one over the cap, because the old mailbox is deleted next.
-        let replaces: String?
+        /// The same mailbox made again (a lost answer, tried again) takes this one in place of the last.
+        let pairing: Pairing
 
         enum CodingKeys: String, CodingKey {
-            case v, proof, tools, reasons, replaces
+            case v, proof, tools, reasons, pairing
             case phoneKey = "phone_key"
         }
     }
@@ -113,6 +153,8 @@ enum AgentRelayWire {
         /// Messages dropped for being over `AgentRelayLimits.maxWaitingMessages`, counted since the
         /// mailbox was made. A running total, so a reply that never arrives loses no count.
         let dropped: Int
+        /// Absent reads as not signed in.
+        var agent: Agent?
     }
 
     /// How the mailbox stands at the relay.
@@ -182,35 +224,38 @@ struct AgentRelayOwnerToken: Equatable, Sendable, CustomStringConvertible, Custo
     var customMirror: Mirror { Mirror(self, children: ["secretText": "<redacted>"], displayStyle: .struct) }
 }
 
-/// Where a call goes and what proves it is the phone. Both parts redact themselves when printed.
+/// Where a call goes and what proves it is the phone. Holds neither the read secret nor a code.
 struct AgentRelayCredentials: Equatable, Sendable {
-    let address: AgentRelayAddress
+    let host: String
+    let mailboxID: String
     let ownerToken: AgentRelayOwnerToken
 
+    init(address: AgentRelayAddress, ownerToken: AgentRelayOwnerToken) {
+        host = address.host
+        mailboxID = address.mailboxID
+        self.ownerToken = ownerToken
+    }
+
     enum Call: String, CaseIterable, Sendable {
-        case make, checkIn, delete
+        case make, checkIn, signIn, delete
 
         var method: String {
             switch self {
             case .make: return "PUT"
-            case .checkIn: return "POST"
+            case .checkIn, .signIn: return "POST"
             case .delete: return "DELETE"
             }
         }
 
         fileprivate var path: String {
             switch self {
-            case .make, .delete: return "phone/mailbox"
-            case .checkIn: return "phone/check-in"
+            case .make, .delete: return "mailbox"
+            case .checkIn: return "check-in"
+            case .signIn: return "sign-in"
             }
         }
     }
 
-    /// The call's URL: the address with `mcp` replaced by the phone's own path. Holds the secret.
-    func url(for call: Call) -> URL? {
-        let agentPath = "mcp"
-        let whole = address.secretURLString
-        guard whole.hasSuffix("/" + agentPath) else { return nil }
-        return URL(string: whole.dropLast(agentPath.count) + call.path)
-    }
+    /// The call's URL. Nothing in it is secret.
+    func url(for call: Call) -> URL? { URL(string: "https://\(host)/phone/\(mailboxID)/\(call.path)") }
 }

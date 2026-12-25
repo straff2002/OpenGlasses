@@ -1,14 +1,14 @@
 import CryptoKit
 import Foundation
 
-/// A relay in this process's memory: the phone's three calls and the agent's side of the same
-/// mailbox (Plan OB P2).
+/// A relay in this process's memory: the phone's four calls, the sign-in, and the agent's side of the
+/// same mailbox (Plan OB P2b).
 ///
 /// It is not a server. Nothing listens, nothing leaves the phone, and everything in it is gone when
 /// the app quits. Two uses: the tests run the coordinator against it, and the developer switch puts
 /// it behind "Your agents" on a phone so the whole path can be tried before a relay exists. It keeps
-/// the relay's rules (the text limit, the waiting limit, the calls an hour, the tool list) so the
-/// phone is tried against the behaviour the contract asks for. It takes any subscription proof.
+/// the relay's rules (the one-time code, the text limit, the waiting limit, the calls an hour, the tool
+/// list) so the phone is tried against the behaviour the contract asks for. It takes any subscription proof.
 actor InMemoryAgentRelay: AgentRelayClient {
 
     /// What an agent gets back from a tool call.
@@ -20,10 +20,33 @@ actor InMemoryAgentRelay: AgentRelayClient {
         fileprivate static func refused(_ text: String) -> Reply { Reply(text: text, isError: true) }
     }
 
+    /// Stands in for the tokens an agent holds once it has signed in.
+    struct AgentToken: Hashable, Sendable, CustomStringConvertible, CustomReflectable {
+        fileprivate let text: String
+        var description: String { "AgentToken(<redacted>)" }
+        var customMirror: Mirror { Mirror(self, children: [], displayStyle: .struct) }
+    }
+
+    /// One visit to the sign-in page.
+    struct SignInPage: Hashable, Sendable { fileprivate let id: Int }
+
+    enum SignInAnswer: Equatable, Sendable {
+        case signedIn(AgentToken)
+        /// Wrong, used or run out: the page does not say which.
+        case refused(triesLeft: Int)
+        /// Five wrong codes, or already signed in: the agent has to start again.
+        case ended
+    }
+
     private struct Mailbox {
-        let addressHash: Data
         let ownerHash: Data
-        let phoneKey: Data
+        var phoneKey: Data
+        /// Held until the sign-in finishes or the code runs out. Its secret goes no further here: no
+        /// agent on this relay reads anything back.
+        var pairing: AgentPairingCode?
+        var tokenHash: Data?
+        /// What the agent registered as, uncleaned: the phone must not count on the relay for that.
+        var agentName: String?
         var tools: [String]
         var reasons: Bool
         var reachability: String?
@@ -34,9 +57,13 @@ actor InMemoryAgentRelay: AgentRelayClient {
         var calls: [Date] = []
         var lastMessageID: String?
         var outcomes: [String: AgentRelayWire.Outcome] = [:]
+
+        var standing: AgentRelayWire.Standing { paused ? .paused : .active }
     }
 
     private var mailboxes: [String: Mailbox] = [:]
+    private var pages: [Int: (name: String, wrong: Int)] = [:]
+    private var pageCount = 0
     private var messageCount = 0
     private var failure: AgentRelayClientError?
     private let clock: @Sendable () -> Date
@@ -51,20 +78,51 @@ actor InMemoryAgentRelay: AgentRelayClient {
         guard let key = AgentRelayBase64URL.decode(request.phoneKey), key.count == 32 else {
             throw AgentRelayClientError.badRequest
         }
+        let code = try pairingCode(from: request.pairing)
         let owner = Self.hash(credentials.ownerToken.secretText)
-        if let existing = mailboxes[credentials.address.mailboxID], existing.ownerHash != owner {
-            throw AgentRelayClientError.mailboxExists
+        if var existing = mailboxes[credentials.mailboxID] {
+            guard existing.ownerHash == owner else { throw AgentRelayClientError.mailboxExists }
+            existing.phoneKey = key
+            existing.tools = request.tools
+            existing.reasons = request.reasons
+            existing.lastCheckIn = clock()
+            existing.pairing = code
+            mailboxes[credentials.mailboxID] = existing
+            return AgentRelayWire.MakeResponse(standing: existing.standing)
         }
-        mailboxes[credentials.address.mailboxID] = Mailbox(
-            addressHash: Self.hash(credentials.address.secretURLString), ownerHash: owner, phoneKey: key,
+        mailboxes[credentials.mailboxID] = Mailbox(
+            ownerHash: owner, phoneKey: key, pairing: code,
             tools: request.tools, reasons: request.reasons, lastCheckIn: clock())
         return AgentRelayWire.MakeResponse(standing: .active)
+    }
+
+    func newSignIn(_ request: AgentRelayWire.SignInRequest,
+                   as credentials: AgentRelayCredentials) async throws -> AgentRelayWire.SignInResponse {
+        if let failure { throw failure }
+        guard var box = mailboxes[credentials.mailboxID] else { throw AgentRelayClientError.gone }
+        guard box.ownerHash == Self.hash(credentials.ownerToken.secretText) else {
+            throw AgentRelayClientError.unauthorised
+        }
+        box.pairing = try pairingCode(from: request.pairing)
+        box.tokenHash = nil
+        box.agentName = nil
+        mailboxes[credentials.mailboxID] = box
+        return AgentRelayWire.SignInResponse(standing: box.standing)
+    }
+
+    /// The ten minutes run from when the code arrived.
+    private func pairingCode(from pairing: AgentRelayWire.Pairing) throws -> AgentPairingCode {
+        guard let code = AgentPairingCode(wireText: pairing.code, validFrom: clock()),
+              AgentRelayBase64URL.decode(pairing.secret)?.count == AgentRelayAddress.secretByteCount else {
+            throw AgentRelayClientError.badRequest
+        }
+        return code
     }
 
     func checkIn(_ request: AgentRelayWire.CheckInRequest,
                  as credentials: AgentRelayCredentials) async throws -> AgentRelayWire.CheckInResponse {
         if let failure { throw failure }
-        let id = credentials.address.mailboxID
+        let id = credentials.mailboxID
         guard var box = mailboxes[id] else {
             return AgentRelayWire.CheckInResponse(standing: .gone, waiting: [], dropped: 0)
         }
@@ -81,46 +139,84 @@ actor InMemoryAgentRelay: AgentRelayClient {
         }
         mailboxes[id] = box
         return AgentRelayWire.CheckInResponse(
-            standing: box.paused ? .paused : .active,
+            standing: box.standing,
             waiting: box.waiting.map { AgentRelayWire.Waiting(id: $0.id, sealed: $0.sealed) },
-            dropped: box.dropped)
+            dropped: box.dropped,
+            agent: .init(signedIn: box.tokenHash != nil, name: box.agentName))
     }
 
     func deleteMailbox(as credentials: AgentRelayCredentials) async throws {
         if let failure { throw failure }
-        guard let box = mailboxes[credentials.address.mailboxID] else { return }
+        guard let box = mailboxes[credentials.mailboxID] else { return }
         guard box.ownerHash == Self.hash(credentials.ownerToken.secretText) else {
             throw AgentRelayClientError.unauthorised
         }
-        mailboxes[credentials.address.mailboxID] = nil
+        mailboxes[credentials.mailboxID] = nil
+    }
+
+    // MARK: - The sign-in page
+
+    /// An agent registers and its sign-in page opens.
+    func openSignIn(as name: String) -> SignInPage {
+        pageCount += 1
+        pages[pageCount] = (name, 0)
+        return SignInPage(id: pageCount)
+    }
+
+    /// Someone types a code into the page.
+    func enter(_ typed: String, on page: SignInPage) -> SignInAnswer {
+        guard var visit = pages[page.id] else { return .ended }
+        let now = clock()
+        for id in mailboxes.keys where mailboxes[id]?.pairing?.use(typed: typed, at: now) == true {
+            let token = AgentToken(text: AgentRelayBase64URL.encode(AgentRelayAddress.systemRandom(32)))
+            mailboxes[id]?.pairing = nil
+            mailboxes[id]?.tokenHash = Self.hash(token.text)
+            mailboxes[id]?.agentName = visit.name
+            pages[page.id] = nil
+            return .signedIn(token)
+        }
+        visit.wrong += 1
+        let left = AgentRelayLimits.wrongCodesPerSignIn - visit.wrong
+        pages[page.id] = left > 0 ? visit : nil
+        return left > 0 ? .refused(triesLeft: left) : .ended
+    }
+
+    /// The whole sign-in with one code. nil when the code was refused.
+    func signIn(code: String, as name: String) -> AgentToken? {
+        let page = openSignIn(as: name)
+        guard case .signedIn(let token) = enter(code, on: page) else {
+            pages[page.id] = nil
+            return nil
+        }
+        return token
     }
 
     // MARK: - The agent's side
 
-    /// The tool names this address is shown.
-    func listedTools(address: String) -> [String] { mailbox(at: address)?.box.tools ?? [] }
+    /// The tool names this agent is shown.
+    func listedTools(as token: AgentToken) -> [String] { mailbox(of: token)?.box.tools ?? [] }
 
-    /// One tool call, as an agent holding the address makes it.
-    func call(address: String, tool: String, arguments: [String: String] = [:]) -> Reply {
-        guard let (id, found) = mailbox(at: address) else { return .refused("No such address.") }
+    /// One tool call, as a signed-in agent makes it.
+    func call(as token: AgentToken, tool: String, arguments: [String: String] = [:]) -> Reply {
+        guard let (id, found) = mailbox(of: token) else { return .refused("Not signed in.") }
         var box = found
         let now = clock()
         box.calls.removeAll { now.timeIntervalSince($0) >= AgentRelayLimits.hour }
         guard box.calls.count < AgentRelayLimits.callsPerHour else {
-            return .refused("Too many calls. This address takes \(AgentRelayLimits.callsPerHour) an hour.")
+            return .refused("Too many calls. This agent may make \(AgentRelayLimits.callsPerHour) an hour.")
         }
         box.calls.append(now)
         defer { mailboxes[id] = box }
 
-        guard box.tools.contains(tool) else { return .refused("This address may not use \(tool).") }
+        guard box.tools.contains(tool) else { return .refused("This agent may not use \(tool).") }
         if tool == AgentTool.mailboxStatus.wireName { return .said(Self.status(of: box)) }
-        guard !box.paused else { return .refused("This address is paused.") }
+        guard !box.paused else { return .refused("This connection is paused.") }
         let kind: AgentRelayMessage.Kind
         switch tool {
         case AgentTool.tellWearer.wireName: kind = .tell
         case AgentTool.addNote.wireName: kind = .note
         case AgentTool.addReminder.wireName: kind = .reminder
-        default: return .refused("This address may not use \(tool).")
+        default: return .refused("This agent may not use \(tool).")
         }
 
         messageCount += 1
@@ -147,32 +243,34 @@ actor InMemoryAgentRelay: AgentRelayClient {
     // MARK: - Handles for tests
 
     /// The subscription lapsed, or came back.
-    func setPaused(_ paused: Bool, address: String) {
-        guard let (id, _) = mailbox(at: address) else { return }
-        mailboxes[id]?.paused = paused
+    func setPaused(_ paused: Bool, mailboxID: String) { mailboxes[mailboxID]?.paused = paused }
+
+    /// The relay stopped the agent's tokens by itself.
+    func stopTokens(mailboxID: String) {
+        mailboxes[mailboxID]?.tokenHash = nil
+        mailboxes[mailboxID]?.agentName = nil
     }
 
     /// Every phone call fails with this until it is cleared.
     func failPhoneCalls(with error: AgentRelayClientError?) { failure = error }
 
     /// Puts raw sealed text in a mailbox, as a faulty or hostile relay could.
-    func plant(id: String, sealed: String, address: String) {
-        guard let (mailboxID, _) = mailbox(at: address) else { return }
+    func plant(id: String, sealed: String, mailboxID: String) {
         mailboxes[mailboxID]?.waiting.append((id, sealed, clock()))
     }
 
     /// What is waiting, still sealed.
-    func waiting(address: String) -> [AgentRelayWire.Waiting] {
-        mailbox(at: address)?.box.waiting.map { AgentRelayWire.Waiting(id: $0.id, sealed: $0.sealed) } ?? []
+    func waiting(mailboxID: String) -> [AgentRelayWire.Waiting] {
+        mailboxes[mailboxID]?.waiting.map { AgentRelayWire.Waiting(id: $0.id, sealed: $0.sealed) } ?? []
     }
 
     var mailboxCount: Int { mailboxes.count }
 
     // MARK: - Helpers
 
-    private func mailbox(at address: String) -> (id: String, box: Mailbox)? {
-        let hash = Self.hash(address)
-        guard let found = mailboxes.first(where: { $0.value.addressHash == hash }) else { return nil }
+    private func mailbox(of token: AgentToken) -> (id: String, box: Mailbox)? {
+        let hash = Self.hash(token.text)
+        guard let found = mailboxes.first(where: { $0.value.tokenHash == hash }) else { return nil }
         return (found.key, found.value)
     }
 
