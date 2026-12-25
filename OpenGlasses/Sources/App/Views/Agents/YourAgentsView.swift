@@ -1,10 +1,9 @@
 import SwiftUI
 import UIKit
-import UniformTypeIdentifiers
 import UserNotifications
 
-// Plan OB P2 — the agents the wearer connected with a private address each: the rows in Agentic
-// Features, the list, and one agent's own screen. The decisions are in `AgentRelayCoordinator` and
+// Plan OB P2, P2b — the agents the wearer connected: the rows in Agentic Features, the list, and
+// adding one. The decisions are in `AgentRelayCoordinator` and
 // the words that depend on something in `AgentRelayWording`.
 
 extension AgentRelayPlacement {
@@ -65,8 +64,8 @@ struct YourAgentsView: View {
     @State private var name = ""
     @State private var isMaking = false
     @State private var problem: String?
-    /// The address made just now, by its record. Never the address itself.
-    @State private var madeID: UUID?
+    /// The agent being signed in here: just added, or given a new code. Never the code itself.
+    @State private var signingInID: UUID?
     @State private var checkInOutcome: String?
     @State private var notifications: UNAuthorizationStatus?
 
@@ -74,9 +73,7 @@ struct YourAgentsView: View {
         List {
             requests
             agents
-            if let madeID, let made = relay.records.first(where: { $0.id == madeID }) {
-                NewAgentAddressSection(relay: relay, record: made) { self.madeID = nil }
-            }
+            if let signingIn { signIn(signingIn) }
             add
             if relay.availability.isAvailable {
                 if !relay.records.isEmpty { notificationsSection }
@@ -85,6 +82,7 @@ struct YourAgentsView: View {
         }
         .navigationTitle("Your agents")
         .ogFormStyle()
+        .watchesSignIn(of: signingInID, on: relay)
         .refreshable { await checkIn() }
         .task {
             await readNotificationSetting()
@@ -129,7 +127,10 @@ struct YourAgentsView: View {
                     NavigationLink {
                         AgentAddressView(relay: relay, id: record.id)
                     } label: {
-                        AgentAddressRow(record: record)
+                        AgentRow(record: record)
+                    }
+                    if record.standing != .gone, record.signInState(at: Date()) == .codeRanOut, record.id != signingInID {
+                        NewAgentCodeButton(relay: relay, id: record.id, agentName: record.name) { signingInID = record.id }
                     }
                 }
                 if relay.availability.isAvailable {
@@ -154,7 +155,7 @@ struct YourAgentsView: View {
                     }
                 }
             } header: {
-                Text("Connected agents")
+                Text("Agents")
             }
         }
     }
@@ -164,6 +165,23 @@ struct YourAgentsView: View {
         let outcome = AgentRelayWording.outcome(of: await relay.checkInNow())
         checkInOutcome = outcome
         if let outcome { AccessibilityNotification.Announcement(outcome).post() }
+    }
+
+    // MARK: - Signing one in
+
+    private var signingIn: AgentRelayRecord? {
+        signingInID.flatMap { id in relay.records.first { $0.id == id } }
+    }
+
+    @ViewBuilder
+    private func signIn(_ record: AgentRelayRecord) -> some View {
+        Section {
+            AgentSignInStatus(record: record)
+            Button("Done") { signingInID = nil }
+        } header: {
+            Text(verbatim: record.name)
+        }
+        if !record.signedIn, record.standing != .gone { AgentSignInSections(relay: relay, record: record) }
     }
 
     // MARK: - Adding one
@@ -180,7 +198,7 @@ struct YourAgentsView: View {
                 Button {
                     make()
                 } label: {
-                    if isMaking { Text("Making an address…") } else { Text("Make an address") }
+                    if isMaking { Text("Adding the agent…") } else { Text("Add agent") }
                 }
                 .disabled(isMaking || name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
             }
@@ -198,10 +216,10 @@ struct YourAgentsView: View {
         Task {
             defer { isMaking = false }
             do {
-                let record = try await relay.make(name: name)
+                let added = try await relay.add(name: name).record
                 name = ""
-                madeID = record.id
-                AccessibilityNotification.Announcement(String(localized: "Address made for \(record.name). Copy it and paste it into the agent.")).post()
+                signingInID = added.id
+                AccessibilityNotification.Announcement(String(localized: "\(added.name) added. Sign it in with the one-time code.")).post()
             } catch {
                 problem = error.localizedDescription
                 AccessibilityNotification.Announcement(error.localizedDescription).post()
@@ -247,8 +265,9 @@ struct YourAgentsView: View {
     private var whatTheRelayGets: some View {
         Section {
             Text("An agent leaves its message at a relay on the internet, and this phone collects it from there.")
-            Text("This phone sends the relay a key made for the address, proof of your subscription, the names of the tools the agent may use, one fixed word for why you can't be reached, and which messages were finished with and how each went.")
+            Text("This phone sends the relay a key made for each agent, proof of your subscription, the names of the tools the agent may use, one fixed word for why you can't be reached, and which messages were finished with and how each went.")
             Text("The relay sees an agent's message for the length of one request, then stores it sealed so that only this phone can open it. Your name for an agent is never sent.")
+            Text("When you add an agent or sign one in again, this phone also sends the one-time code and a secret made for that agent. The relay sends back whether the agent has signed in and the name it calls itself.")
         } header: {
             Text("What goes to the relay")
         }
@@ -281,7 +300,7 @@ private struct AgentRequestRow: View {
     }
 }
 
-private struct AgentAddressRow: View {
+private struct AgentRow: View {
     let record: AgentRelayRecord
 
     var body: some View {
@@ -290,6 +309,7 @@ private struct AgentAddressRow: View {
             if let standing = AgentRelayWording.standing(record.standing) {
                 OGStatusLabel(standing, kind: .warn)
             }
+            if record.standing != .gone { AgentSignInStatus(record: record) }
             Text(verbatim: AgentRelayWording.lastMessageLine(record.lastMessageAt))
                 .font(.footnote)
                 .foregroundStyle(.secondary)
@@ -298,63 +318,24 @@ private struct AgentAddressRow: View {
     }
 }
 
-/// The address just made, shown until Done or until the screen is left.
-private struct NewAgentAddressSection: View {
-    let relay: AgentRelayCoordinator
+/// Where an agent's sign-in stands, and what a signed-in agent calls itself.
+struct AgentSignInStatus: View {
     let record: AgentRelayRecord
-    let done: () -> Void
 
     var body: some View {
-        Section {
-            // Read for this draw and kept nowhere.
-            if let address = try? relay.addressToCopy(record.id) {
-                Text(verbatim: address)
-                    .font(.footnote.monospaced())
-                    .privacySensitive()
-                    .accessibilityLabel(Text("The address, ready to copy"))
+        let state = record.signInState(at: Date())
+        VStack(alignment: .leading, spacing: 2) {
+            switch state {
+            case .connected: OGStatusLabel(AgentRelayWording.signIn(state), kind: .ok)
+            case .waiting: OGStatusLabel(AgentRelayWording.signIn(state), kind: .warn, systemImage: "clock")
+            case .codeRanOut, .signedOut: OGStatusLabel(AgentRelayWording.signIn(state), kind: .warn)
             }
-            CopyAgentAddressButton(relay: relay, id: record.id)
-            Button("Done", action: done)
-        } header: {
-            Text("New address for \(record.name)")
-        } footer: {
-            Text("Paste it into the agent as a connector. Treat it like a password: anyone who has it can do what you let this agent do.")
+            if let claim = AgentRelayWording.claim(record.claimedName) {
+                Text(verbatim: claim)
+                    .font(.footnote)
+                    .foregroundStyle(.secondary)
+            }
         }
-    }
-}
-
-/// Puts an address on the clipboard of this phone only, for two minutes.
-struct CopyAgentAddressButton: View {
-    let relay: AgentRelayCoordinator
-    let id: UUID
-    @State private var outcome: String?
-    @State private var failed = false
-
-    var body: some View {
-        Button("Copy address", action: copy)
-        if let outcome { OGStatusLabel(outcome, kind: failed ? .error : .ok) }
-    }
-
-    private func copy() {
-        do {
-            AgentAddressClipboard.put(try relay.addressToCopy(id))
-            failed = false
-            outcome = String(localized: "Copied. It stays on this phone's clipboard for two minutes.")
-        } catch {
-            failed = true
-            outcome = error.localizedDescription
-        }
-        if let outcome { AccessibilityNotification.Announcement(outcome).post() }
-    }
-}
-
-enum AgentAddressClipboard {
-    static let lifetime: TimeInterval = 2 * AgentRelayLimits.minute
-
-    /// Not shared to the wearer's other devices, and gone after `lifetime`.
-    @MainActor
-    static func put(_ address: String, on pasteboard: UIPasteboard = .general, now: Date = Date()) {
-        pasteboard.setItems([[UTType.utf8PlainText.identifier: address]],
-                            options: [.localOnly: true, .expirationDate: now.addingTimeInterval(lifetime)])
+        .accessibilityElement(children: .combine)
     }
 }

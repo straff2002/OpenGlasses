@@ -396,7 +396,7 @@ enum SettingsIndex {
         let ownAgents = agentic + [.agentMode, .agentRelayPresent]
         let ownAgentScreens = [
             screen("your-agents", String(localized: "Your agents"),
-                   String(localized: "connect an agent, connector, private address, Claude, ChatGPT", comment: "Settings search keywords, comma-separated"),
+                   String(localized: "connect an agent, connector, sign-in code, one-time code, Claude, ChatGPT, Codex", comment: "Settings search keywords, comma-separated"),
                    in: .intelligence, opens: .screen(.yourAgents), gate: ownAgents + [.experimental, .ownAgentsOn]),
             screen("agent-activity", String(localized: "Agent activity"),
                    String(localized: "what agents asked, agent history, agent log", comment: "Settings search keywords, comma-separated"),

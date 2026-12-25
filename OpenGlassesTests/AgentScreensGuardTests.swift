@@ -1,31 +1,56 @@
 import XCTest
 @testable import OpenGlasses
 
-/// Plan OB P2: what the source of the screens may not do.
+/// Plan OB P2, P2b: what the source of the screens may not do.
 final class AgentScreensGuardTests: XCTestCase {
 
     private func views() throws -> [(name: String, text: String)] {
         let found = SourceTree.appSources(under: "App/Views/Agents").map { (name: $0.path, text: $0.text) }
-        XCTAssertEqual(found.count, 4)
+        XCTAssertEqual(found.count, 5)
         return found
     }
 
-    /// An address is a password: it is read where it is used and never held by a screen.
-    func testNoScreenKeepsAnAddress() throws {
+    /// A one-time code works like a password: it is read where it is drawn and never kept by a screen.
+    func testNoScreenKeepsACodeOrASecret() throws {
         for view in try views() {
-            for line in view.text.split(separator: "\n") where line.contains("@State") {
-                XCTAssertFalse(line.contains("addressToCopy") || line.contains("secret"), "\(view.name): \(line)")
+            for line in view.text.split(separator: "\n") where ["@State", "@AppStorage", "@SceneStorage"].contains(where: line.contains) {
+                for banned in ["AgentPairingCode", "pairingCode", "secret", "wireText", "displayText"] {
+                    XCTAssertFalse(line.contains(banned), "\(view.name): \(line)")
+                }
             }
+            XCTAssertFalse(view.text.contains("secretText"), "\(view.name): the read secret is never drawn")
             XCTAssertFalse(view.text.contains("PrivacyLog"), "\(view.name): nothing here is logged")
         }
     }
 
-    func testTheClipboardCopyIsLocalAndExpires() throws {
-        let text = try XCTUnwrap(try views().first { $0.name.hasSuffix("YourAgentsView.swift") }).text
-        XCTAssertTrue(text.contains(".localOnly: true"))
-        XCTAssertTrue(text.contains(".expirationDate:"))
-        for view in try views() { XCTAssertFalse(view.text.contains("UIPasteboard.general.string"), view.name) }
-        XCTAssertEqual(AgentAddressClipboard.lifetime, 120)
+    /// Only the public address is ever copied or shared. The code is typed.
+    func testTheCodeIsNeverCopiedOrShared() throws {
+        var writes: [String] = [], puts: [String] = [], shares: [String] = []
+        for view in try views() {
+            for line in view.text.split(separator: "\n").map({ $0.trimmingCharacters(in: .whitespaces) }) {
+                if line.contains("asteboard.") && !line.hasPrefix("static func put") { writes.append(line) }
+                if line.contains("AgentAddressClipboard.put(") { puts.append(line) }
+                if line.contains("ShareLink(") { shares.append(line) }
+            }
+        }
+        XCTAssertEqual(writes, ["pasteboard.string = publicAddress"])
+        XCTAssertEqual(puts, ["AgentAddressClipboard.put(address)"])
+        XCTAssertEqual(shares, ["ShareLink(item: commands) { Text(\"Send to your computer\") }"])
+        let text = try XCTUnwrap(try views().first { $0.name.hasSuffix("AgentSignInView.swift") }).text
+        XCTAssertEqual(text.components(separatedBy: "CopyAgentAddressButton(address: record.publicAddress)").count, 2)
+        XCTAssertTrue(text.contains("let commands = guide.commands(address: record.publicAddress)"))
+        // The code itself is drawn in one place, without text selection, and read out letter by letter.
+        XCTAssertEqual(text.components(separatedBy: "code.displayText").count, 2)
+        XCTAssertTrue(text.contains(".privacySensitive()"))
+        XCTAssertTrue(text.contains("code.spokenText"))
+        let codeView = try XCTUnwrap(text.components(separatedBy: "struct AgentCodeView").last?.components(separatedBy: "\n}").first)
+        XCTAssertFalse(codeView.contains("textSelection"))
+    }
+
+    /// The wearer is told not to hand the code over, beside the code.
+    func testTheWarningIsBesideTheCode() throws {
+        let text = try XCTUnwrap(try views().first { $0.name.hasSuffix("AgentSignInView.swift") }).text
+        XCTAssertTrue(text.contains("Never give this code to anyone who asks for it"))
     }
 
     /// What an agent sent is text to read: no link, no markdown, no way to run it again.
