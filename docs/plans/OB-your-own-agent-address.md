@@ -213,6 +213,10 @@ Each address has a grant for each tool, and in P5 for each Shortcut by name. The
 - **The first run of anything newly allowed is always asked, even under Always.** For a Shortcut this
   is also when Shortcuts asks its own permissions, so it has to happen with the wearer there. A
   Shortcut that has not run yet is marked "not run yet" in the list.
+- **A Shortcut that changed is a first run again (decided 2026-12-25).** An Always grant covers the
+  Shortcut as it was when the wearer last answered for it. Once its last-modified date moves, the
+  next request is asked, the agent hears `needs_first_run` meanwhile, and the list marks it "changed,
+  not run yet". See "The relay Shortcut" for how the date is read.
 - The phone keeps the grants and decides. It also leaves the relay the list of tool names each
   address may use, so a Never is refused at once rather than queued, and `tools/list` shows only what
   is allowed. Shortcut names are sealed under the address's read key (the same as P3's snapshot), so
@@ -555,7 +559,8 @@ design, and the list of checks at the end comes before any of it is built.
   Shortcuts. The relay can: run with the input `list`, it reads every Shortcut's name and
   last-modified date and gives them to a third intent, Update my Shortcut list. Avenkin runs it
   that way through `ShortcutRunner` when the wearer opens Add a Shortcut on an address's screen,
-  where Avenkin is in front. So the wearer picks from their real Shortcuts and types no name, and
+  where Avenkin is in front, and the relay reads the same names and dates at the start of every
+  run (see the decision below). So the wearer picks from their real Shortcuts and types no name, and
   a Shortcut that was renamed or deleted is marked "not found" and is not asked for. The list
   stays on the phone. Only the names on an address's list are sealed for the relay server, as
   "Grants" already says. Nothing else about the phone is read: no device name.
@@ -577,9 +582,15 @@ it or are still set by hand; that the title filter holds on a locked phone; that
 when it names Avenkin's intents; and how long reading the Shortcut list takes with a few hundred
 Shortcuts.
 
-*To decide:* whether a Shortcut that changed since its last allowed run is asked again, as a
-first run is. The last-modified date makes that possible. It is the safer rule, and it costs the
-wearer one question after each edit.
+*Decided 2026-12-25 (owner): a Shortcut that changed since the wearer last answered for it is
+asked again, as a first run is.* It costs the wearer one question after each edit. So the relay
+reads the names and last-modified dates on every run, not only for the picker, and passes them to
+Get waiting requests. Avenkin keeps, for each Shortcut on a list, the date it had at the run the
+wearer last answered. A waiting request whose Shortcut has a later date is not handed out: it goes
+to the wearer by voice or notification, and that answered run records the new date. A Shortcut the
+relay does not report at all is "not found" and is not handed out either. Two more checks on a
+phone follow from this: that the date does not move when a Shortcut is only run or synced from
+iCloud, which would ask every time, and that it does move on every edit.
 
 **P1: the pure core (headless).** `AgentRelayAddress` (make, parse, rotate), `AgentRelaySealing` (open
 sealed messages; fixtures sealed by the relay code), `AgentRelayMessage` (schema, size limits,
@@ -641,9 +652,12 @@ Decided 2026-12-19 (owner, all as suggested):
 6. **The agent hears why the wearer can't be reached** by default: coarse words only, with one
    switch per address.
 
+Decided 2026-12-25 (owner):
+
+7. **A Shortcut that changed since the wearer last answered for it is asked again** (P5), as a
+   first run is. See "Grants" and "The relay Shortcut".
+
 Still owed:
 
 1. **The relay's host name.**
 2. **Whether P3 read tools are wanted at all**, or the relay stays write-only.
-3. **Whether a Shortcut that changed since its last allowed run is asked again** (P5, added
-   2026-12-25; see "The relay Shortcut").
