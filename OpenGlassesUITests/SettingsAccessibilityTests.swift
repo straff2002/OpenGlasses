@@ -131,6 +131,11 @@ final class SettingsAccessibilityTests: AccessibilityAuditCase {
 
         // Leave the setting as it was found: it decides what the next launch does, and a UI test
         // must not hand the next case a session it did not ask for.
+        //
+        // The audit draws the page at every text size, and with the live mode section below the
+        // switch the page is long enough to be left scrolled past it. A `Form` keeps only the rows
+        // on screen, so the switch is brought back before it is tapped.
+        for _ in 0..<8 where !(toggle.exists && toggle.isHittable) { app.swipeDown() }
         toggle.switches.firstMatch.tap()
     }
 

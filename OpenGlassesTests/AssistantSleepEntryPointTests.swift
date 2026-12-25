@@ -97,6 +97,7 @@ final class AssistantSleepEntryPointTests: XCTestCase {
     private static let liveStarts: [String: Int] = [
         "App/AppState+Interpreter.swift": 1,
         "App/AppState+LiveActivation.swift": 1,
+        "App/AppState+LiveModeChoice.swift": 1,   // the Live Mode picker, over a running session only
         "App/AppState+OfflineHandoff.swift": 1,
         "App/AppState+TempleTaps.swift": 2,
         "App/Intents/LiveAIModeIntents.swift": 4,

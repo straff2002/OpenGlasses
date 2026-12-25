@@ -81,11 +81,13 @@ struct ModelPickerSheet: View {
                             // the reason is shown in the footer, so the refusal is explained.
                             modeSelectionError = option.unavailableReason
                             selectedMode = previous
+                            SessionAnnouncer.say(option.unavailableReason ?? "", interrupts: true)
                             return
                         }
                         guard mode != appState.currentMode else { return }
                         modeSelectionError = nil
                         appState.switchMode(to: mode)
+                        SessionAnnouncer.say(SelectionAnnouncement.conversationMode(mode))
                     }
                     NavigationLink("Manage Realtime Models") {
                         RealtimeModelsView()
@@ -96,6 +98,8 @@ struct ModelPickerSheet: View {
                     } else if let blocked = modeOptions.first(where: { $0.mode == selectedMode && !$0.isAvailable }),
                        let reason = blocked.unavailableReason {
                         Text(reason)
+                    } else {
+                        modeExplanation
                     }
                 }
 
@@ -109,6 +113,8 @@ struct ModelPickerSheet: View {
                             realtimeModelRow(model)
                         }
                     } header: { Text("Realtime Model") }
+
+                    LiveModeSection()
                 } else {
                     Section {
                         Picker("Speed", selection: $selectedTier) {
@@ -161,12 +167,30 @@ struct ModelPickerSheet: View {
         }
     }
 
+    /// The two modes in the Mode picker, in plain words.
+    private var modeExplanation: Text {
+        #if AVENKIN_PHONE_ONLY
+        return Text("Direct listens for the wake phrase and takes one question at a time. Realtime is one open conversation that can watch through the camera.")
+        #else
+        return Text("Direct listens for the wake phrase and takes one question at a time. Realtime is one open conversation that can watch through the glasses camera.")
+        #endif
+    }
+
+    /// Says a picked model is in use, or nothing when it already was. It interrupts because the
+    /// sheet closes on the pick, and VoiceOver reading the screen underneath would talk over it.
+    private func announceModel<ID: Equatable>(_ name: String, id: ID, previously previous: ID?) {
+        guard let line = SelectionAnnouncement.model(named: name, id: id, previously: previous) else { return }
+        SessionAnnouncer.say(line, interrupts: true)
+    }
+
     private func realtimeModelRow(_ model: RealtimeModelConfig) -> some View {
         let protocolTitle = model.profile?.title ?? String(localized: "Unsupported protocol version")
         return OGSelectionRow(title: model.name, subtitle: protocolTitle,
                               isSelected: selectedRealtimeID == model.id,
                               accessibilityText: model.name + ", " + protocolTitle) {
+            let previous = selectedRealtimeID
             appState.selectRealtimeModel(model.id)
+            announceModel(model.name, id: model.id, previously: previous)
             dismiss()
         }
     }
@@ -217,18 +241,21 @@ struct ModelPickerSheet: View {
                 localModelNotice = LocalModelPresentation.chosenOnly(organization: organization)
                 refreshLocalModels()
             } else {
+                announceModel(name, id: id, previously: localModelInUse)
                 dismiss()
             }
         }
     }
 
     private func selectModel(_ model: ModelConfig) {
+        let previous = Config.chosenModelId
         Config.chooseAssistantModel(model.id)
         CloudSharingReview.shared.run(pickedModelId: model.id)
         appState.llmService.clearHistory()
         appState.llmService.refreshActiveModel()
 
         appState.moveToMode(for: model)
+        announceModel(model.name, id: model.id, previously: previous)
         dismiss()
     }
 }

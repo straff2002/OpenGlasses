@@ -18,6 +18,9 @@ struct StatusIndicator: View {
     /// Push-to-talk — the same key `Config.silentMode` writes. When it is on, the wake phrase being
     /// off is the wearer's choice and the card does not mention it.
     @AppStorage("silentMode") private var pushToTalk = false
+    /// The selected live mode and live model, watched so the spoken status follows a change of either.
+    @AppStorage("activeLiveAIModeId") private var storedLiveModeID = "standard"
+    @AppStorage("activeRealtimeModelID") private var storedRealtimeModelID = ""
     @State private var showDisconnectConfirm = false
     @State private var showDetails = false
     /// The open Field Assist job, for the job pill. Observed so pausing, resuming or ending the
@@ -864,27 +867,36 @@ struct StatusIndicator: View {
         }
     }
 
-    /// The mode as a sentence rather than as displayed: the middot is a visual separator and
-    /// VoiceOver reads it aloud as "middle dot", so it becomes the pause it was drawn to be.
-    private var spokenModeLabel: String {
-        modeLabel.replacingOccurrences(of: " \u{00B7} ", with: ", ")
+    /// The status row as one spoken line (`SessionCardSpokenStatus`). It says more than the row
+    /// draws: which model is behind a live entry's name, the live mode, and that the camera is off.
+    private var spokenStatus: String {
+        let state = showsAsleep ? AppState.asleepSpokenStatus : statusLabel
+        guard isRealtime else {
+            return SessionCardSpokenStatus.line(state: state, modeLabel: modeLabel, live: nil)
+        }
+        let entry = spokenLiveModel
+        let interpreting = session.interpreterPair != nil || openAISession.interpreterPair != nil
+        let live = SessionCardSpokenStatus.Live(
+            // Gemini settles its model when it connects, so the saved id may not be the one answering.
+            modelID: entry?.profile == .geminiLiveV1 ? nil : entry?.model,
+            liveModeName: LiveModeChoice.statusName(
+                storedID: interpreting ? LiveAIMode.interpreterID : storedLiveModeID),
+            // The phase itself: "camera streaming" over a paused camera would mislead the wearer
+            // least able to check it against the preview.
+            camera: appState.cameraService.readiness.statusPhrase)
+        return SessionCardSpokenStatus.line(state: state, modeLabel: entry?.name ?? modeLabel, live: live)
     }
 
-    /// Status, mode, and — only when it is actually on — the camera, as one spoken line. The
-    /// trailing ellipses of "Listening…" are dropped: they mean "ongoing" to the eye and are
-    /// read as a stumble.
-    private var spokenStatus: String {
-        let state = (showsAsleep ? AppState.asleepSpokenStatus : statusLabel)
-            .replacingOccurrences(of: "...", with: "")
-            .replacingOccurrences(of: "\u{2026}", with: "")
-        var parts = [state, spokenModeLabel]
-        // The spoken line carries the same phase the chip shows. "camera streaming" over a paused
-        // camera is the untruth the chip was fixed for, delivered to the user least able to check
-        // it against the preview.
-        if isRealtime, let chip = appState.cameraService.readiness.statusChip {
-            parts.append(chip.spoken)
+    /// The live entry to name with its model: the running session's, else the selected one, as a
+    /// session that ended keeps the model it ran on. Nil in Gemini Live mode, which has one name.
+    private var spokenLiveModel: RealtimeModelConfig? {
+        guard isOpenAI else { return nil }
+        if openAISession.isActive, let running = openAISession.sessionModel { return running }
+        if appState.currentMode == .openaiCompatibleRealtime,
+           let chosen = Config.savedRealtimeModels.first(where: { $0.id == storedRealtimeModelID }) {
+            return chosen
         }
-        return parts.joined(separator: ", ")
+        return Config.realtimeModel(for: appState.currentMode)
     }
 
     // MARK: - Helpers

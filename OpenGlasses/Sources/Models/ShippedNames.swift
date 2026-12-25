@@ -71,6 +71,18 @@ enum ShippedNames {
         "preset-golf-caddy": "Golf Caddy",
     ]
 
+    /// The live modes (`LiveAIMode.builtIn`), by id.
+    static let liveModes: [String: LocalizedStringResource] = [
+        "standard": "Standard",
+        "museum": "Museum Guide",
+        "accessibility": "Blind Assistant",
+        "reading": "Reading Assistant",
+        "translator": "Live Translator",
+        "interpreter": "Interpreter",
+        "tutor": "Language Tutor",
+        "golf": "Golf Caddy",
+    ]
+
     /// What a Chinese speaker can say to start a shipped mode: a short "… 模式" and the mode's
     /// Chinese name, in Traditional then Simplified.
     ///
@@ -117,6 +129,12 @@ enum ShippedNames {
         return bundle.localizedString(forKey: shipped.key, value: shipped.key, table: nil)
     }
 
+    /// A live mode's name to show, in the app's language.
+    static func liveMode(_ mode: LiveAIMode, bundle: Bundle = .main) -> String {
+        guard let shipped = liveModes[mode.id] else { return mode.name }
+        return bundle.localizedString(forKey: shipped.key, value: shipped.key, table: nil)
+    }
+
     /// What a shipped mode is for, in the app's language; nil for any other persona.
     static func modeSummary(id: String, bundle: Bundle = .main) -> String? {
         modeSummaries[id].map { bundle.localizedString(forKey: $0.key, value: $0.key, table: nil) }
@@ -143,6 +161,11 @@ extension Persona {
         guard trimmed != displayName else { return }
         name = trimmed
     }
+}
+
+extension LiveAIMode {
+    /// The name to show or speak, in the app's language.
+    var displayName: String { ShippedNames.liveMode(self) }
 }
 
 extension PromptPreset {
