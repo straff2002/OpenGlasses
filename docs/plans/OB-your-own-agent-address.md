@@ -471,6 +471,19 @@ cookies, redirects, the owner token, `proof`, `tools`, `reasons`, `reachability`
 - Until an agent has signed in, no message can arrive: there is no token to call with.
 - Errors are the same set. A `pairing` the relay cannot read is `bad_request`.
 
+Readings settled while the phone's side was built (2026-12-25), so both sides agree:
+
+- **"Five wrong codes end that sign-in"** means that visit to the page. The code still works on
+  a new visit until it runs out. The relay also limits wrong codes from one network address
+  across visits, since a visit costs a stranger nothing.
+- **A code already held for another mailbox** is refused as `bad_request`, at Make and at New
+  sign-in. The phone shows the error and the wearer asks for a new code.
+- **New sign-in for a mailbox that does not exist** is `gone`.
+- **New sign-in while paused** is taken, and the answer's `standing` is `paused`. It carries no
+  proof.
+- **Make repeated for the same mailbox** replaces the phone's key, the tools, the reasons and the
+  `pairing`. Tokens already issued and messages already waiting stay.
+
 For the relay only: an access token lasts an hour and a refresh token replaces itself at each
 use; a token names its mailbox, so a call reaches its mailbox's own store without a shared table;
 the code is looked up in the one small shared index the relay needs, kept for the 10 minutes and
