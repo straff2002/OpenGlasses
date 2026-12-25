@@ -172,15 +172,23 @@ final class GlassesFamilyAccessibilityTests: AccessibilityAuditCase {
             NSPredicate(format: "label BEGINSWITH 'Add smart glasses'")).firstMatch
         if !meta.exists { tap(addGlasses, until: meta, named: "The which-glasses answers") }
         let other = app.buttons["Other Bluetooth glasses"]
+        // The page's buttons ride over its foot, and the list builds only the rows near the
+        // screen. With six answers (the sixth came on 24 December 2026) the last is under the
+        // button on a small phone and not built, so each answer is brought up before it is looked
+        // for, and the page is put back for the audit.
+        let next = app.buttons["Continue"]
         for answer in [meta, heyCyan, other, notSure] {
-            XCTAssertTrue(answer.exists, "An answer to the which-glasses question is missing")
+            bringUp(answer, above: next, in: app)
+            XCTAssertTrue(answer.exists, "An answer to the which-glasses question is missing: \(answer)")
         }
+        bringBack(app.staticTexts["Add a device"], in: app)
+        bringBack(meta, in: app)
         XCTAssertTrue(meta.isSelected, "Meta's glasses are the stored answer on a new phone")
         audit(app, screen: "Onboarding — which glasses, Meta chosen", deferring: onboardingDeferrals)
 
-        // Each answer's own rows are below the question, and the page's buttons ride over its
-        // foot, so they are brought up into reach before they are looked at.
-        let next = app.buttons["Continue"]
+        // Each answer's own rows are below the question, so they are brought up into reach
+        // before they are looked at.
+        bringBack(heyCyan, in: app)
         heyCyan.tap()
         XCTAssertTrue(heyCyan.isSelected, "The chosen answer is not said to be selected")
         let pairing = app.buttons["Pair your glasses"]

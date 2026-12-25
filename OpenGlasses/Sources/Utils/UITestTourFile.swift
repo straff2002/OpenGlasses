@@ -15,6 +15,26 @@ struct UITestTourFile: View {
     private static let name = "Lisbon in spring"
 
     var body: some View {
+        // It scrolls: at the largest text size seven buttons are taller than a phone, and a stack
+        // that can't scroll is centred, which put the first button above the top of the screen
+        // (an iPhone 16e, 25 December 2026) where no tap reaches it.
+        ScrollView {
+            buttons
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .background(OGTheme.canvas.ignoresSafeArea())
+        // An earlier run's tour would take the wake phrase.
+        .onAppear {
+            for persona in Config.savedPersonas where persona.name == Self.name {
+                appState.documentStore.clear(namespace: persona.id)
+                appState.userMemory.forgetAll(namespace: persona.id)
+                TripMemoryAnswers.save(nil, for: persona.id)
+                Config.setSavedPersonas(Config.savedPersonas.filter { $0.id != persona.id })
+            }
+        }
+    }
+
+    private var buttons: some View {
         VStack(spacing: 16) {
             Button("Open the tour file") { open(named: Self.name, secondStop: "Belém", id: tourId) }
                 .accessibilityIdentifier("tourFixture.open")
@@ -35,17 +55,7 @@ struct UITestTourFile: View {
         }
         .buttonStyle(.ogProminent)
         .padding()
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .background(OGTheme.canvas.ignoresSafeArea())
-        // An earlier run's tour would take the wake phrase.
-        .onAppear {
-            for persona in Config.savedPersonas where persona.name == Self.name {
-                appState.documentStore.clear(namespace: persona.id)
-                appState.userMemory.forgetAll(namespace: persona.id)
-                TripMemoryAnswers.save(nil, for: persona.id)
-                Config.setSavedPersonas(Config.savedPersonas.filter { $0.id != persona.id })
-            }
-        }
+        .frame(maxWidth: .infinity)
     }
 
     private static let endedTourId = "ui-test-ended-tour"

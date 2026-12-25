@@ -21,20 +21,33 @@ GROUPS = {
     "jobs": ["JobTabAccessibilityTests"],
     "workiz-dark": ["WorkizDarkAccessibilityTests", "WorkizLargestDarkAccessibilityTests"],
     # About 21 minutes of tests on 19 December 2026. The report screen's 5 were here too until then.
-    # The booking model suite is estimated at 3 (one launch, 3 audits).
+    # The booking model suite is estimated at 3 (one launch, 3 audits). With it the tests took 25
+    # minutes on one run on 25 December 2026 and went past the job's 40 on another, on a slow
+    # runner (one test 542 s where it had taken 216). It can't go to a tour group as it is: its
+    # fixture keeps a booking and a document on a tour with the id of the one the trip facts test
+    # ends, and on a simulator where it had run first that test failed five runs of six, and
+    # passed the three where it hadn't (a Mac, 25 December 2026).
     "workiz-light": ["WorkizLightAccessibilityTests", "WorkizLargestLightAccessibilityTests",
                      "BookingModelUITests"],
     "signoff-settings": ["JobSignOffScreenshotTests", "SettingsAccessibilityTests",
                          "ProcedureStepScreenTests"],
     "day-debrief": ["GoalsActivityAccessibilityTests", "JobDebriefScreenshotTests",
                     "AdaptiveWorkspaceUITests", "PreparedCardUITests"],
-    # 21 minutes for the whole job on 17 December 2026, the shortest then. The tour file suite is
-    # estimated at 4 (4 launches, 2 audits), and its two trip tests take 12 on a Mac (22 December
-    # 2026), which puts the group near the limit: move the suite if the next complete run says so.
+    # 21 minutes for the whole job on 17 December 2026, the shortest then.
     "conversation-setup": ["OnboardingAccessibilityTests", "ManagedOnboardingUITests",
                            "SessionSurfaceAccessibilityTests", "ConversationPageTests",
                            "PrivateConversationUITests", "LiveHintsAccessibilityTests",
-                           "RealtimeModelSetupUITests", "TourFileUITests"],
+                           "RealtimeModelSetupUITests"],
+    # The tour file suites, each alone. They were one suite in "conversation-setup" until 25
+    # December 2026 and never finished there: on 22, 23 and 24 December 2026 the rest of the group
+    # took 18 to 19 minutes, the suite's first four tests 16 more (the booking test 587 seconds of
+    # its 600 on the 22nd), and the job hit its limit in the fifth. On a Mac on the 25th the five
+    # tests at the default size took 6 to 7 minutes and the four at the largest 12 to 13. CI took
+    # twice that on its first run of the two groups, 13 and 27 minutes, and the booking test's 619
+    # seconds were over the 600 a test may have (635 on the second run). So that test's second half
+    # is a suite of its own, in the group with the time for it.
+    "tours": ["TourFileUITests", "TourBookingRemindersUITests"],
+    "tours-large-text": ["TourFileLargeTextUITests"],
     # 18-19 minutes for the whole job on 2 and 13 December 2026. The glasses family suite is
     # estimated at 5 (3 launches, 8 audits).
     "vaults": ["VaultSetupUITests", "VaultLinkScreenshotTests", "VaultAuthoringUITests",
