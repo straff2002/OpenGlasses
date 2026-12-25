@@ -190,6 +190,8 @@ worked out again with desk agents in it.
 | `mailbox_status()` | Says whether the glasses picked up the last message, and if the wearer can't be reached now, why | So the agent does not repeat itself, and knows when to try again |
 | `run_shortcut(name, input)` (P5) | Asks to run one of the wearer's Shortcuts that this address may use | Returns a request id at once; the run happens on the phone |
 | `request_status(id)` (P5) | Says whether the request is waiting, allowed and run (with its result), refused, or expired | The result is the Shortcut's output, at most 2 KB |
+| `list_shortcuts()` (P5, added 2026-12-25) | Lists the Shortcuts this address may ask for, each with "ask first" or "always" and whether its first run is still owed | Names only, from the sealed list; a Never is not shown |
+| `cancel_request(id)` (P5, added 2026-12-25) | Withdraws a request that is still waiting | Frees one of the 10 waiting places; a run already handed to the phone is not stopped |
 
 Every tool description says what it is for and that it reaches one person's glasses. An address is
 shown only the tools it is allowed (below); a tool set to Never is not listed at all. Avenkin itself
@@ -633,8 +635,8 @@ stock and reports only with Field Assist. Each category is off until the wearer 
 Extension. A new extension target and the push entitlement, so expect the Xcode Cloud signing step a
 new target needs. Only if P2 shows check-ins are too slow. P5's Ask first is a strong reason to build it.
 
-**P5: Shortcuts an agent may run (added 2026-12-19, after P0b).** `run_shortcut` and
-`request_status`. The wearer adds Shortcuts by name to an address's list, each starting at Ask first.
+**P5: Shortcuts an agent may run (added 2026-12-19, after P0b).** `run_shortcut`,
+`request_status`, `list_shortcuts` and `cancel_request`. The wearer adds Shortcuts by name to an address's list, each starting at Ask first.
 The run goes through `ShortcutRunner`, so its output is framed as untrusted, cut to 2 KB, and sealed
 under the address's read key for the agent to collect. A Shortcut template made for agents ("text in,
 short text out"), offered from the settings screen, gives a clean contract. Custom Shortcut tools can
