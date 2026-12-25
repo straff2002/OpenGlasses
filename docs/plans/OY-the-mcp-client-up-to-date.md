@@ -8,7 +8,9 @@ with a token is still owed (see "As built" under P0). Linear was taken out of th
 same day at the owner's request. **The rest of P1 (the protocol in both
 forms) is written in a second pull request on top of it**; owed for it: the check inside the app
 against real servers, the row text for tools left out, and the catalogue sync for two new strings
-(see P1). The rest of P4, and P2, P3 and P5, are not built. All nine decisions were taken by the owner on 2026-12-26, as recommended (see
+(see P1). The rest of P4, and P2, P3 and P5, are not built. **P2a, the core of the sign-in, was then
+written on top of that (2026-12-26)**, with no screen and nothing in the app that starts a sign-in;
+P2b is not built (see "As built" under P2). All nine decisions were taken by the owner on 2026-12-26, as recommended (see
 "Decisions"). "What exists" below describes the code as it was read on `main` @ `041bb6d3e`,
 before that pull request. The specification was read on the web the same day;
 what could not be confirmed is listed under "Could not confirm".
@@ -854,6 +856,43 @@ hand). Asked of Plan OB's owner first; the test copy, not the live host.
 real page; the confirmation screen and the rows at the largest text size and with VoiceOver;
 Notion end to end (and Linear, if the entry comes back); a call made with the phone locked an
 hour later, after a refresh.
+
+#### As built: P2a (2026-12-26)
+
+Written, and not compiled, run or tried against a server when this note was written: CI is its
+first build. Nothing in the app starts a sign-in, so no wearer sees a change.
+
+What exists, under `Services/MCP/Auth/`:
+
+- finding where a server wants its callers to sign in, the sign-in server's metadata, the four
+  identities in order, the authorization address with PKCE, `state` and `iss`, the exchange;
+- `MCPTokenStore` (Keychain, one item per server), a renewal that runs once at a time, and
+  sign-out; removing a server or changing its address deletes its tokens at once;
+- the transport carries the token to the exact `https` address it was issued for, in place of a
+  saved `Authorization` value, and follows no redirect with it. On a 401 it renews once and asks
+  once more. `HTTPTransport.signInReading(for:)` says what a server last said about signing in;
+- `MCPSignInCoordinator` plays the whole flow behind seams for the page and the confirmation;
+- the `mcpSignIn` network route, data store entry and log event. The support report's redactor
+  knows the tokens.
+
+Choices to know about:
+
+- Sign-out deletes the tokens on the phone first, then tells the sign-in server.
+- The confirmation comes before the app registers itself, so declining sends nothing in its name.
+- A client id the app registered earlier is used before the metadata document.
+- "A different site" is said unless one host is the other or sits inside it, so
+  `login.example.com` and `mcp.example.com` count as different. The app has no list of public
+  suffixes to judge by.
+- A private address is recognised by how it is written. A public name that points at a private
+  address is not caught.
+- A token that lives ten minutes or less is renewed halfway through, not five minutes before.
+- A server's error text is dropped from a refusal when the request carried a token.
+- The first request to each sign-in host asks the app's usual question about sending data to a
+  service, and that question speaks of conversation content. P2b should look at the wording.
+
+**Owed:** all of P2b; the "Needs a server" run; the support report's line saying whether a server
+is signed in (only its redaction is done); passing in the hosts and client id of a catalogue entry
+(P3).
 
 ### P3 — The catalogue, one tap
 
