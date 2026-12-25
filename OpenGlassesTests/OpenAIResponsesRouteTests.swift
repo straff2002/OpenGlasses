@@ -234,6 +234,81 @@ final class OpenAIResponsesRouteTests: XCTestCase {
         XCTAssertTrue(later.contains { $0.contains("routeSelected") && $0.contains("responsesRefusedEarlier") })
     }
 
+    // MARK: - 3b. Responses refuses `none` → one more Responses request at a level it takes
+
+    private let noneRefused = #"{"error":{"message":"Unsupported value: 'reasoning.effort' does not support 'none' with this model. Supported values are: 'low', 'medium', 'high', and 'xhigh'.","type":"invalid_request_error","param":"reasoning.effort","code":"unsupported_value"}}"#
+
+    private func effort(_ request: RecordingQueueProtocol.Recorded) -> String? {
+        (request.json?["reasoning"] as? [String: Any])?["effort"] as? String
+    }
+
+    /// Support report, build 858. `gpt-6-luna` at Automatic is a model the table sends to
+    /// Responses at `none`; here the provider refuses that value, as it did for `gpt-6.3-astra`.
+    func testResponsesRefusingNoneIsAskedAgainOnResponsesAtLow() async throws {
+        RecordingQueueProtocol.queue = [(400, noneRefused), (200, answerTurn())]
+        let (svc, _) = service()
+        var resets = 0
+
+        let lines = try await capturingLog {
+            let reply = try await svc.sendOpenAICompatibleForTesting(
+                "what time is it", config: config("gpt-6-luna", effort: nil), onStreamReset: { resets += 1 })
+            XCTAssertEqual(reply, "It is noon.")
+        }
+
+        let requests = RecordingQueueProtocol.requests
+        XCTAssertEqual(requests.map(\.url), Array(repeating: "https://api.openai.com/v1/responses", count: 2),
+                       "the retry stays on Responses: Chat Completions at none would be refused too")
+        XCTAssertEqual(effort(requests[0]), "none")
+        XCTAssertEqual(effort(requests[1]), "low")
+        XCTAssertGreaterThanOrEqual(resets, 1)
+        XCTAssertTrue(lines.contains { $0.contains("reasoningRetried") && $0.contains("low") })
+        XCTAssertFalse(lines.contains { $0.contains("routeFallback") })
+
+        let userTurns = svc.conversationHistorySnapshotForTesting()
+            .filter { $0.role == "user" && $0.content == "what time is it" }
+        XCTAssertEqual(userTurns.count, 1, "the rewound turn does not append the user message twice")
+
+        // The next turn asks at `low` straight away.
+        RecordingQueueProtocol.queue = [(200, answerTurn("Still noon."))]
+        _ = try await svc.sendOpenAICompatibleForTesting("and now", config: config("gpt-6-luna", effort: nil))
+        XCTAssertEqual(RecordingQueueProtocol.requests.count, 3)
+        XCTAssertEqual(RecordingQueueProtocol.requests[2].url, "https://api.openai.com/v1/responses")
+        XCTAssertEqual(effort(RecordingQueueProtocol.requests[2]), "low")
+    }
+
+    /// The level is tried once. A second refusal takes the ordinary fallback, whose own 400 ends
+    /// the turn as before.
+    func testASecondRefusalAfterTheLevelRetryFallsBackAsBefore() async {
+        RecordingQueueProtocol.queue = [(400, noneRefused), (400, noneRefused), (400, noneRefused)]
+        let (svc, _) = service()
+
+        do {
+            _ = try await svc.sendOpenAICompatibleForTesting("what time is it", config: config("gpt-6-luna", effort: nil))
+            XCTFail("expected the last 400 to propagate")
+        } catch LLMError.apiError(_, let status, _, _) {
+            XCTAssertEqual(status, 400)
+        } catch {
+            XCTFail("unexpected error: \(error)")
+        }
+        XCTAssertEqual(Array(RecordingQueueProtocol.requests.map(\.url).prefix(3)), [
+            "https://api.openai.com/v1/responses", "https://api.openai.com/v1/responses",
+            "https://api.openai.com/v1/chat/completions",
+        ], "one retry at another level, then the fallback: never a third Responses request")
+    }
+
+    func testALaterAstraAsksResponsesAtLowFirstTime() async throws {
+        RecordingQueueProtocol.queue = [(200, answerTurn())]
+        let (svc, _) = service()
+
+        let reply = try await svc.sendOpenAICompatibleForTesting(
+            "what time is it", config: config("gpt-6.3-astra", effort: nil))
+
+        XCTAssertEqual(reply, "It is noon.")
+        XCTAssertEqual(RecordingQueueProtocol.requests.count, 1)
+        XCTAssertEqual(RecordingQueueProtocol.requests[0].url, "https://api.openai.com/v1/responses")
+        XCTAssertEqual(effort(RecordingQueueProtocol.requests[0]), "low")
+    }
+
     // MARK: - 4. Responses 401 → propagates, not retried
 
     func testResponses401IsNotRetriedOnChat() async {

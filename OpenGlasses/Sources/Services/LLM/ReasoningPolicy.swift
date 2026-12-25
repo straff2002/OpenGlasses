@@ -155,6 +155,10 @@ enum ReasoningPolicy {
     /// - `gpt-6.1*`, `gpt-6-astra*`: `low`…`xhigh` only (`none` is a 400); no tools on Chat
     ///   Completions at all. `gpt-6.1-sol` defaults to `medium`; `gpt-6-astra`'s default is not
     ///   stated by the docs — `medium` is assumed, matching its siblings.
+    /// - A later Astra (`gpt-6.3-astra`) is the same model line and keeps both rules. It was read
+    ///   as an unknown 6.x and sent `none`, which it refused on Responses and again on the Chat
+    ///   Completions retry, so it could not answer a tool turn at all (support report, build 858).
+    ///   Astra is therefore matched by its name at any 6.x point release.
     /// - `gpt-6-sol`, `gpt-6-luna`, `gpt-5.6*`, `gpt-5.5*`: `none`…`xhigh`, default `medium`;
     ///   tools on Chat Completions only at `none`.
     /// - `gpt-5.4*`: the same, but defaults to `none`.
@@ -165,11 +169,34 @@ enum ReasoningPolicy {
     /// The docs also list `max` on several models; it is deliberately not offered (see
     /// `ReasoningEffort`). Matching is by prefix, most specific first, so a dated snapshot
     /// (`gpt-5.5-2026-06-01`) resolves to its family.
-    static func openAIFamily(model: String) -> Family? {
+    ///
+    /// `refusesNone`: the provider refused `none` for this model earlier in the run
+    /// (`ReasoningRejectionClassifier.isNoneRefusal`), whatever the table says. The model is then
+    /// read as the table's two such families are: `none` is not offered, and Chat Completions,
+    /// which takes tools only at `none`, takes no tools. This is what lets a model the table has
+    /// not met yet answer on its second request instead of failing every tool turn.
+    static func openAIFamily(model: String, refusesNone: Bool = false) -> Family? {
+        let family = tabledOpenAIFamily(model: model)
+        guard refusesNone else { return family }
+        guard let family else {
+            return Family(accepted: [.low, .medium, .high, .xhigh], providerDefault: .medium,
+                          chatToolsUnavailable: true)
+        }
+        guard family.accepted.contains(ReasoningEffort.none) else { return family }
+        return Family(accepted: family.accepted.filter { $0 != ReasoningEffort.none },
+                      // A default of `none` cannot be this model's; send its lowest by name.
+                      providerDefault: family.providerDefault == ReasoningEffort.none ? .medium : family.providerDefault,
+                      chatToolsUnavailable: family.chatToolsUnavailable || family.chatToolsRequireNone,
+                      chatDoublesReplies: family.chatDoublesReplies)
+    }
+
+    private static func tabledOpenAIFamily(model: String) -> Family? {
         let id = model.lowercased().trimmingCharacters(in: .whitespaces)
         let fullRange: [ReasoningEffort] = [.none, .low, .medium, .high, .xhigh]
         let noNone: [ReasoningEffort] = [.low, .medium, .high, .xhigh]
-        if id.hasPrefix("gpt-6.1") || id.hasPrefix("gpt-6-astra") {
+        // `gpt-6-astra`, `gpt-6.3-astra`, and a dated snapshot of either.
+        let isAstra = id.hasPrefix("gpt-6") && id.contains("-astra")
+        if id.hasPrefix("gpt-6.1") || isAstra {
             return Family(accepted: noNone, providerDefault: .medium, chatToolsUnavailable: true)
         }
         if id.hasPrefix("gpt-6") {
@@ -273,6 +300,15 @@ enum ReasoningPolicy {
             self.effective = effective
             self.reason = reason
             self.outputFloor = outputFloor
+        }
+
+        /// The level an OpenAI-shaped request names (`reasoning_effort`, `reasoning.effort`), or
+        /// nil when it names none.
+        var sentEffort: ReasoningEffort? {
+            switch wire {
+            case .reasoningEffort(let level), .responsesEffort(let level): return level
+            case .omit, .geminiThinkingBudget, .geminiThinkingLevel, .anthropicEffort: return nil
+            }
         }
 
         /// Content-free token for the trace and the privacy log: `none`, `medium`, `default`,
@@ -433,9 +469,12 @@ enum ReasoningPolicy {
     ///     Automatic.
     ///   - learnedToolRejection: the provider already refused reasoning with tools for this model in
     ///     this app run (`ReasoningRejectionClassifier`), so it is treated as a rejecting family.
+    ///   - learnedNoneRefusal: the provider already refused `none` for this model in this app
+    ///     run, so `none` is never resolved for it (`openAIFamily(model:refusesNone:)`).
     static func resolve(provider: LLMProvider, model: String, route: ReasoningRoute,
                         toolsAttached: Bool, requested: String?,
-                        learnedToolRejection: Bool = false) -> Resolution {
+                        learnedToolRejection: Bool = false,
+                        learnedNoneRefusal: Bool = false) -> Resolution {
         let explicit = requested.flatMap(ReasoningEffort.init(rawValue:))
         switch route {
         case .onDevice:
@@ -447,7 +486,7 @@ enum ReasoningPolicy {
         case .geminiREST:
             return resolveGemini(model: model, toolsAttached: toolsAttached, explicit: explicit)
         case .responses:
-            let family = openAIFamily(model: model)
+            let family = openAIFamily(model: model, refusesNone: learnedNoneRefusal)
             guard let explicit else {
                 // Plan GC: on the API route a tool turn at Automatic reasons as little as the
                 // model allows. Two kinds of model reach here at Automatic (`OpenAIRouteSelector`):
@@ -468,7 +507,8 @@ enum ReasoningPolicy {
                               reason: level == explicit ? .asSet : .adjustedToAccepted)
         case .chatCompletions:
             return resolveChat(provider: provider, model: model, toolsAttached: toolsAttached,
-                               explicit: explicit, learnedToolRejection: learnedToolRejection)
+                               explicit: explicit, learnedToolRejection: learnedToolRejection,
+                               learnedNoneRefusal: learnedNoneRefusal)
         }
     }
 
@@ -551,7 +591,8 @@ enum ReasoningPolicy {
     }
 
     private static func resolveChat(provider: LLMProvider, model: String, toolsAttached: Bool,
-                                    explicit: ReasoningEffort?, learnedToolRejection: Bool) -> Resolution {
+                                    explicit: ReasoningEffort?, learnedToolRejection: Bool,
+                                    learnedNoneRefusal: Bool = false) -> Resolution {
         if provider == .groq, let family = groqFamily(model: model) {
             // Reasoning counts toward `max_tokens` on these models and cannot be switched off, so
             // a turn that sends nothing reasons at the provider's default inside the tool turn's
@@ -573,7 +614,7 @@ enum ReasoningPolicy {
             }
             return Resolution(wire: .reasoningEffort(explicit), effective: .level(explicit), reason: .asSet)
         }
-        guard let family = openAIFamily(model: model) else {
+        guard let family = openAIFamily(model: model, refusesNone: learnedNoneRefusal) else {
             // Sending `reasoning_effort` to a non-reasoning model is itself a 400.
             return Resolution(wire: .omit, effective: .notApplicable, reason: .notReasoningModel)
         }
@@ -611,6 +652,18 @@ enum ReasoningRejectionClassifier {
         guard status == 400, let text = message?.lowercased() else { return false }
         guard text.contains("reasoning_effort") || text.contains("reasoning effort") else { return false }
         return text.contains("tool") || text.contains("not supported")
+    }
+
+    /// The provider refused the value `none` itself: "Unsupported value: 'reasoning.effort' does
+    /// not support 'none' with this model. Supported values are: 'low', …". The opposite of the
+    /// refusal above, which asks for `none`, so it counts only when `none` is what was sent.
+    /// Retrying it at `none`, on either endpoint, repeats the refusal; the model wants a level.
+    /// `message` may be the whole error body, where the parameter's name is in `param`.
+    static func isNoneRefusal(status: Int, message: String?, sentEffort: ReasoningEffort?) -> Bool {
+        guard status == 400, sentEffort == ReasoningEffort.none, let text = message?.lowercased() else { return false }
+        guard text.contains("reasoning.effort") || text.contains("reasoning_effort")
+                || text.contains("reasoning effort") else { return false }
+        return text.contains("none") && (text.contains("unsupported") || text.contains("not support"))
     }
 
     /// Whether a retry at `none` could change anything: it would not if `none` was already sent,

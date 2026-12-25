@@ -122,6 +122,31 @@ final class OpenAIRouteSelectorTests: XCTestCase {
         XCTAssertEqual(s.reasoning.effective, .level(.none))
     }
 
+    /// Support report, build 858: with the provider's own search the turn went to Responses at
+    /// `none`, and its retry to Chat Completions at `none`. Both were refused.
+    func testALaterAstraGoesToResponsesAtLowWithAndWithoutSearch() {
+        let plain = select("gpt-6.3-astra", nil)
+        XCTAssertEqual(plain.endpoint, .responses)
+        XCTAssertEqual(plain.reason, .chatToolsUnavailable)
+        XCTAssertEqual(plain.reasoning.wire, .responsesEffort(.low))
+
+        let searching = OpenAIRouteSelector.select(provider: .openai, model: "gpt-6.3-astra", baseURL: api,
+                                                   toolsAttached: true, requested: nil, providerSearch: true)
+        XCTAssertEqual(searching.endpoint, .responses)
+        XCTAssertEqual(searching.reason, .providerSearch)
+        XCTAssertEqual(searching.reasoning.wire, .responsesEffort(.low))
+    }
+
+    func testAModelThatRefusedNoneKeepsItsToolTurnsOnResponses() {
+        // Unknown 6.x at Automatic: Chat Completions at `none`, until the provider refuses `none`.
+        XCTAssertEqual(select("gpt-6.7-nova", nil).endpoint, .chatCompletions)
+        let learned = OpenAIRouteSelector.select(provider: .openai, model: "gpt-6.7-nova", baseURL: api,
+                                                 toolsAttached: true, requested: nil, learnedNoneRefusal: true)
+        XCTAssertEqual(learned.endpoint, .responses)
+        XCTAssertEqual(learned.reason, .chatToolsUnavailable)
+        XCTAssertEqual(learned.reasoning.wire, .responsesEffort(.low))
+    }
+
     func testGPT6AstraAutomaticWithToolsGoesToResponsesAtLow() {
         let s = select("gpt-6-astra", nil)
         XCTAssertEqual(s.endpoint, .responses)
