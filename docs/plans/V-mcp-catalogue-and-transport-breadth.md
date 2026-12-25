@@ -6,13 +6,26 @@
 
 **Effort:** ~3–4 days.
 
-**Status:** 🚧 Core shipped (`feat/mcp-catalogue-transport`). Deterministic core complete and headless-tested:
+**Status:** 🚧 Core shipped (`feat/mcp-catalogue-transport`); the two deferred items moved to [Plan OY](OY-the-mcp-client-up-to-date.md) on 2026-12-26. Deterministic core complete and headless-tested:
 - **Catalogue** — `MCPCatalog` (versioned model + lossy per-entry decode so one bad row can't sink the list + semantic validation) and a bundled `Resources/mcp-catalog.json` (Home Assistant, Slack, Notion, GitHub, Linear — exercising both transports × both auth kinds). `url_template` field substitution with missing-value guards.
 - **One-tap install** — `MCPCatalogEntry.makeServerConfig` produces an ordinary `MCPServerConfig` that defaults to the **safe `.redact` egress policy** (never `.allow`) and flows through the *exact* discovery → Plan R `ToolDefinitionScanner` → router path a manual add uses. `MCPCatalogView` + install screen + prefilled `MCPServerEditorView` + a "Browse catalogue" entry in `MCPServersView`.
 - **Transport parsing/selection** — `MCPTransportKind`/`MCPAuthKind` added to `MCPServerConfig` (backward-compatible decode — old saved servers keep loading). `MCPTransport` protocol with `HTTPTransport` extracted byte-identical from `mcpRequest` and a factory; `MCPClient.mcpRequest` now selects per server. Pure `SSEEventParser` (wire framing + chunk reassembly + JSON-RPC `id` correlation) shipped as the foundation for the deferred live stream.
 - **Tests:** 37 headless (`MCPCatalogTests` 17, `MCPTransportTests` 9 incl. a `URLProtocol` request-shape stub, `SSEEventParserTests` 11). Full suite 631 green, Debug + Release.
 
-**Deferred — re-scoped 2026-07-10:**
+**Moved to [Plan OY](OY-the-mcp-client-up-to-date.md), 2026-12-26.** Both items below are no longer
+deferred here; Plan OY owns them, with the catalogue's wording and its two entries that cannot connect.
+- *The `SSETransport` streaming handshake* → Plan OY, "Streams" and P4. The protocol has since dropped
+  that connection type (deprecated from revision 2025-03-26), so OY recommends not building it, and
+  instead reads an answer that arrives as a stream as it arrives. Plan BL's own stream stays BL's; the
+  reader OY builds is written for BL to use.
+- *The `MCPOAuth` flow + Keychain token refresh* → Plan OY, "Sign-in" and P2. The device-code flow named
+  here is not what servers ask for now: OY plans the authorization code with PKCE in the system sign-in
+  sheet, found from the server's refusal.
+- The open question below, "OAuth redirect on iOS", is answered in Plan OY (decision 2).
+
+The two items as they stood, kept for the record:
+
+**Deferred — re-scoped 2026-07-10 (moved to Plan OY 2026-12-26):**
 - The `SSETransport` streaming **initialize handshake** — **no longer blocked on "a real server."**
   Plan BL makes this load-bearing (its P2 alert channel is an outbound SSE subscription reusing
   `SSEEventParser`, with `Last-Event-ID` replay pinned in the peer contract) and supplies
