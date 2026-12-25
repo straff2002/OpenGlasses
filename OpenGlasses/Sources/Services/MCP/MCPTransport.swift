@@ -1,14 +1,12 @@
 import Foundation
 import os.lock
 
-/// The wire transport a server speaks. The catalogue and editor pick one; `MCPClient` selects the
-/// matching `MCPTransport` conformer at request time (`MCPTransportFactory`). Today only `.http`
-/// has a live network path — `.sse` framing is shipped and unit-tested (`SSEEventParser`) but its
-/// streaming initialize-handshake is deferred (Plan V). Keeping the kind on the config now means a
-/// catalogue entry's transport is captured at install time and ready when the SSE path lands.
+/// The wire transport a server speaks. Only `.http` is used (`MCPTransportFactory`). `.sse` is the
+/// connection of the 2024-11-05 revision, deprecated since 2025-03-26, which the app does not make
+/// (Plan OY, decision 5). It cannot be picked; it stays here because servers are saved with it.
 enum MCPTransportKind: String, Codable, CaseIterable, Identifiable {
-    case http   // JSON-RPC over a single HTTP POST (Streamable HTTP) — the shipped path
-    case sse    // Server-Sent Events stream with a session handshake — framing shipped, streaming deferred
+    case http   // JSON-RPC over a single HTTP POST (Streamable HTTP)
+    case sse    // A long-lived event stream and a second address to post to: never connected
 
     var id: String { rawValue }
 
@@ -19,9 +17,21 @@ enum MCPTransportKind: String, Codable, CaseIterable, Identifiable {
         }
     }
 
-    /// Whether a live network round-trip is wired today. `.sse` is `false` until the streaming
-    /// handshake lands; the UI uses this to warn before installing an SSE-only server.
+    /// Whether the app connects this way. The screens use it to say that a server is only saved.
     var isLive: Bool { self == .http }
+
+    /// What a saved server's row says about its connection type; nil when there is nothing to say.
+    var savedServerLine: String? {
+        guard !isLive else { return nil }
+        return String(localized: "This address uses a connection type Avenkin does not use, so change it to the server's current address.",
+                      comment: "Shown under an MCP tool server that was saved with a retired connection type. No request is made to it.")
+    }
+
+    /// The type to save when the address `old` of a server of this type becomes `new`. The retired
+    /// type belongs to the address it was saved with.
+    func afterAddressChange(from old: String?, to new: String) -> MCPTransportKind {
+        isLive || new.trimmingCharacters(in: .whitespaces) == old ? self : .http
+    }
 }
 
 /// How a server authenticates. `bearer` reuses the static-header path that ships today; `header`
@@ -169,9 +179,10 @@ enum MCPSignInReading: Equatable, Sendable {
 /// as it is. What was learnt is kept in memory, per server and address, until it stops working, the
 /// server's configuration changes, or the app is restarted.
 ///
-/// Responses may arrive as plain JSON (`application/json`) or SSE-framed (`text/event-stream`), so
-/// the JSON-RPC payload is unwrapped via `SSEEventParser` before it's returned; callers always
-/// receive raw JSON `Data`.
+/// Responses may arrive as plain JSON (`application/json`), read whole, or as an event stream
+/// (`text/event-stream`), read as it arrives and closed at the answer (`MCPEventStreamReader`);
+/// callers always receive raw JSON `Data`. What an older server asks on that stream is answered
+/// beside the call: a `ping` with an empty result, anything else with "method not found".
 ///
 /// The `session` is injectable purely so tests can stub `URLProtocol`; production uses `.shared`.
 struct HTTPTransport: MCPTransport {
@@ -182,6 +193,9 @@ struct HTTPTransport: MCPTransport {
     var clientInfo: MCPClientInfo = .app
     /// Where a sign-in to a server is kept, and how it is renewed (Plan OY P2).
     var signIns = MCPTokenRefresher()
+    /// The limits on a stream. Its limit on the whole request is `timeoutInterval(forMethod:)`
+    /// where that is shorter.
+    var streamLimits = MCPEventStreamReader.Limits()
 
     // MARK: - What is remembered per server
 
@@ -334,7 +348,7 @@ struct HTTPTransport: MCPTransport {
                                                      MCPProtocolProbe.unsupportedVersionCode]
 
     private func settleModern(_ answer: HTTPAnswer, server: MCPServerConfig) throws -> Data {
-        guard answer.status >= 400 else { return answer.json }
+        guard answer.status >= 400 else { return try answer.settled() }
         guard answer.status < 500, answer.status != 401, answer.status != 403 else { throw answer.httpError }
         // A refusal in the protocol's own words is an answer: the caller reads the `error`.
         if MCPAnswerReader.object(answer.json)?["error"] is [String: Any] {
@@ -354,7 +368,7 @@ struct HTTPTransport: MCPTransport {
         }
         // A server may mint a session late.
         if let sessionID = answer.sessionID { Self.keepSession(sessionID, for: server) }
-        return answer.json
+        return try answer.settled()
     }
 
     // MARK: - First contact
@@ -375,7 +389,7 @@ struct HTTPTransport: MCPTransport {
         let supported: [String]
         var instructions: String?
         switch MCPProtocolProbe.classify(status: answer.status, contentType: answer.contentType,
-                                         body: answer.body) {
+                                         body: answer.json) {
         case .signInNeeded: throw answer.httpError
         case .older: return try await handshake(server, signIn: signIn)
         case .modernOtherVersion(let versions): supported = versions
@@ -413,7 +427,7 @@ struct HTTPTransport: MCPTransport {
             return era
         }
         switch MCPProtocolProbe.readHandshake(status: answer.status, contentType: answer.contentType,
-                                              body: answer.body) {
+                                              body: answer.json) {
         case .unsupportedVersion:
             throw MCPTransportError.unsupportedProtocolVersion
         case .noHandshake:
@@ -438,6 +452,8 @@ struct HTTPTransport: MCPTransport {
         var record: MCPTokenRecord?
         var hasTriedToRenew = false
         var isRenewed = false
+        /// How many requests of the server's own this call may still answer.
+        let repliesLeft = OSAllocatedUnfairLock(initialState: HTTPTransport.replyCap)
 
         init(_ record: MCPTokenRecord?) { self.record = record }
     }
@@ -554,8 +570,9 @@ struct HTTPTransport: MCPTransport {
     private func end(_ ending: EndingSession, server: MCPServerConfig, carrying record: MCPTokenRecord? = nil) async {
         let headers = MCPRequestBuilder.build([:], era: .older(version: ending.version, sessionID: ending.id),
                                               id: nil, clientInfo: clientInfo).headers
-        _ = try? await send("DELETE", headers: headers, body: nil, server: server,
-                            signedInAs: record ?? signIns.store.record(for: server), timeout: Self.protocolCallTimeout)
+        let sent = try? await send("DELETE", headers: headers, body: nil, server: server,
+                                   signedInAs: record ?? signIns.store.record(for: server), timeout: Self.protocolCallTimeout)
+        sent?.bytes.task.cancel()
     }
 
     // MARK: - HTTP
@@ -565,17 +582,24 @@ struct HTTPTransport: MCPTransport {
         let contentType: String?
         /// Nil when the response named none.
         let sessionID: String?
-        let body: Data
-        /// The JSON-RPC message in the body, out of its stream framing.
+        /// The JSON-RPC message: the whole body, or the answer out of a stream.
         let json: Data
+        /// Why a stream gave no answer; `json` is empty then.
+        let streamFailure: MCPStreamFailure?
         /// What a refusal says about signing in.
         let challenge: MCPAuthChallenge?
         /// The request carried a token, which a server could write back into its answer.
         let carriedToken: Bool
 
+        /// The message, for a request the server did not refuse.
+        func settled() throws -> Data {
+            if let streamFailure { throw streamFailure }
+            return json
+        }
+
         var httpError: MCPTransportError {
             .http(status: status,
-                  body: carriedToken ? "" : String((String(data: body, encoding: .utf8) ?? "").prefix(200)))
+                  body: carriedToken ? "" : String((String(data: json, encoding: .utf8) ?? "").prefix(200)))
         }
     }
 
@@ -603,22 +627,115 @@ struct HTTPTransport: MCPTransport {
         let id = payload["id"] == nil ? nil : Self.nextRequestID(for: server.id)
         let (message, headers) = MCPRequestBuilder.build(payload, era: era, id: id, clientInfo: clientInfo,
                                                          paramHeaders: context.paramHeaders)
-        let (data, response) = try await send(
-            "POST", headers: headers, body: message, server: server, signedInAs: signIn.record,
-            timeout: Self.timeoutInterval(forMethod: payload["method"] as? String))
-        let http = response as? HTTPURLResponse
-        let contentType = http?.value(forHTTPHeaderField: "Content-Type")
-        let sessionID = http?.value(forHTTPHeaderField: "mcp-session-id")
-        return HTTPAnswer(status: http?.statusCode ?? 200, contentType: contentType,
-                          sessionID: sessionID?.isEmpty == false ? sessionID : nil, body: data,
-                          json: Self.extractJSON(from: data, contentType: contentType, id: id),
+        let timeout = Self.timeoutInterval(forMethod: payload["method"] as? String)
+        let sent = try await send("POST", headers: headers, body: message, server: server,
+                                  signedInAs: signIn.record, timeout: timeout)
+        let http = sent.response as? HTTPURLResponse
+        let status = http?.statusCode ?? 200
+        var contentType = http?.value(forHTTPHeaderField: "Content-Type")
+        let sessionID = http?.value(forHTTPHeaderField: "mcp-session-id").flatMap { $0.isEmpty ? nil : $0 }
+
+        var json = Data()
+        var streamFailure: MCPStreamFailure?
+        do {
+            if contentType?.lowercased().contains("text/event-stream") != true {
+                json = try await Self.readWhole(sent.bytes)
+            } else {
+                // What is kept is the message out of the stream, no longer framed.
+                contentType = "application/json"
+                if let id {
+                    let ask = status < 300 ? replier(era: era, sessionID: sessionID, server: server, signIn: signIn) : nil
+                    json = try await readStream(sent, answering: id, timeout: timeout, onRequest: ask ?? { _ in })
+                } else {
+                    // A notification has no answer to wait for.
+                    sent.bytes.task.cancel()
+                }
+            }
+        } catch let failure as MCPStreamFailure {
+            streamFailure = failure
+        } catch {
+            throw await reasonForStopping(error, server: server)
+        }
+        return HTTPAnswer(status: status, contentType: contentType, sessionID: sessionID,
+                          json: json, streamFailure: streamFailure,
                           challenge: MCPAuthChallenge(header: http?.value(forHTTPHeaderField: "WWW-Authenticate")),
                           carriedToken: signIn.record != nil)
     }
 
+    // MARK: - Reading an answer
+
+    /// A response whose body is still to be read.
+    private struct Sent {
+        let bytes: URLSession.AsyncBytes
+        let response: URLResponse
+        /// When the request left, once any question to the wearer about sending it was answered.
+        let sentAt: ContinuousClock.Instant
+    }
+
+    private static func readWhole(_ bytes: URLSession.AsyncBytes) async throws -> Data {
+        let task = bytes.task
+        return try await withTaskCancellationHandler {
+            var body = Data()
+            for try await byte in bytes { body.append(byte) }
+            return body
+        } onCancel: { task.cancel() }
+    }
+
+    private func readStream(_ sent: Sent, answering id: Int, timeout: TimeInterval,
+                            onRequest: @escaping @Sendable (MCPServerRequest) -> Void) async throws -> Data {
+        var limits = streamLimits
+        limits.total = min(limits.total, .seconds(timeout))
+        let task = sent.bytes.task
+        return try await MCPEventStreamReader.answer(to: id, in: sent.bytes, limits: limits, since: sent.sentAt,
+                                                     close: { task.cancel() }, onRequest: onRequest)
+    }
+
+    /// Withdrawing permission cancels a request from outside, and that is what its failure says.
+    @MainActor
+    private func reasonForStopping(_ error: Error, server: MCPServerConfig) -> Error {
+        guard (error as? URLError)?.code == .cancelled || error is CancellationError, !Task.isCancelled,
+              let url = URL(string: server.url),
+              !(processingConsent ?? .shared).hasApproval(url: url, scope: .conversation) else { return error }
+        return CloudProcessingRefusal.withdrawn
+    }
+
+    // MARK: - Answering the server
+
+    /// The most requests of a server's own that are answered during one call.
+    static let replyCap = 16
+
+    /// Answers what an older server asks on a stream, or nil in the modern era, where a server asks
+    /// nothing. Each reply is a request by itself under the same rules as any other. It goes out
+    /// beside the call, which neither waits for it nor hears how it went.
+    private func replier(era: MCPProtocolEra, sessionID: String?, server: MCPServerConfig,
+                         signIn: CallSignIn) -> (@Sendable (MCPServerRequest) -> Void)? {
+        guard case .older(let version, let earlier) = era else { return nil }
+        // The answer to `initialize` names the session that its own stream already belongs to.
+        let onSession = MCPProtocolEra.older(version: version, sessionID: sessionID ?? earlier)
+        let headers = MCPRequestBuilder.build([:], era: onSession, id: nil, clientInfo: clientInfo).headers
+        let record = signIn.record
+        let repliesLeft = signIn.repliesLeft
+        return { request in
+            let mayReply = repliesLeft.withLock { left in
+                guard left > 0 else { return false }
+                left -= 1
+                return true
+            }
+            guard mayReply else { return }
+            Task.detached {
+                let sent = try? await send("POST", headers: headers, body: request.reply, server: server,
+                                           signedInAs: record, timeout: Self.protocolCallTimeout)
+                sent?.bytes.task.cancel()
+            }
+        }
+    }
+
+    // MARK: - Sending
+
+    /// Every request goes out here. The caller reads the body, or cancels the task when it wants none.
     private func send(_ method: String, headers: [String: String], body: [String: Any]?,
                       server: MCPServerConfig, signedInAs record: MCPTokenRecord?,
-                      timeout: TimeInterval) async throws -> (Data, URLResponse) {
+                      timeout: TimeInterval) async throws -> Sent {
         guard !server.url.isEmpty else { throw MCPTransportError.badURL }
         // MCP servers commonly live on the wearer's own machine, which is why the route declares
         // itself local-network; the policy still refuses a credential-bearing or non-web URL.
@@ -661,8 +778,16 @@ struct HTTPTransport: MCPTransport {
             }
             request.setValue("Bearer " + record.accessToken, forHTTPHeaderField: "Authorization")
         }
-        return try await session.consentedData(for: request, scope: .conversation, consent: processingConsent,
-                                               allowSameOriginRedirects: record == nil)
+        let sentAt = OSAllocatedUnfairLock(initialState: ContinuousClock.now)
+        do {
+            let (bytes, response) = try await session.consentedBytes(
+                for: request, scope: .conversation, consent: processingConsent,
+                allowSameOriginRedirects: record == nil,
+                onAuthorized: { sentAt.withLock { $0 = .now } })
+            return Sent(bytes: bytes, response: response, sentAt: sentAt.withLock { $0 })
+        } catch {
+            throw await reasonForStopping(error, server: server)
+        }
     }
 
     /// Protocol calls stay snappy; a tool call is given time to do its work.
@@ -683,40 +808,15 @@ struct HTTPTransport: MCPTransport {
         default: return protocolCallTimeout
         }
     }
-
-    // MARK: - SSE response unwrapping
-
-    /// If the server answered in `text/event-stream` framing, pull the JSON-RPC response out of
-    /// the SSE events — matched to the request's `id` where possible (a stream can interleave
-    /// notifications, or requests of the server's own, before the response), else the first
-    /// response of any id. Plain JSON passes through.
-    private static func extractJSON(from data: Data, contentType: String?, id: Int?) -> Data {
-        guard contentType?.lowercased().contains("text/event-stream") == true,
-              let body = String(data: data, encoding: .utf8) else { return data }
-        let events = SSEEventParser.parse(body)
-        if let id, let matched = SSEEventParser.jsonRPCResponse(in: events, id: id) { return matched }
-        return SSEEventParser.firstJSONRPCResponse(in: events) ?? data
-    }
 }
 
-/// Placeholder for the SSE transport while its live streaming handshake is deferred (Plan V). It
-/// throws `notYetSupported`, so selecting an SSE server fails cleanly (the model is told the call
-/// didn't go through) rather than silently doing nothing. The deterministic `SSEEventParser` that
-/// the real transport will build on ships and is unit-tested in this PR.
-struct SSEUnavailableTransport: MCPTransport {
-    func request(_ payload: [String: Any], server: MCPServerConfig) async throws -> Data {
-        throw MCPTransportError.notYetSupported(.sse)
-    }
-}
-
-/// Maps a `MCPTransportKind` to its conformer. The single place that knows which transports are
-/// live; `MCPClient.mcpRequest` calls through here so HTTP stays unchanged and SSE slots in later
-/// by replacing `SSEUnavailableTransport` with the real streaming conformer.
+/// Maps a `MCPTransportKind` to its conformer: the single place that knows which kinds the app
+/// connects with. Nil means that no request is ever made to such a server.
 enum MCPTransportFactory {
-    static func transport(for kind: MCPTransportKind) -> MCPTransport {
+    static func transport(for kind: MCPTransportKind) -> MCPTransport? {
         switch kind {
         case .http: return HTTPTransport()
-        case .sse:  return SSEUnavailableTransport()
+        case .sse: return nil
         }
     }
 }

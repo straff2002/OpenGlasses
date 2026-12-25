@@ -3,7 +3,7 @@ import XCTest
 
 /// Tests for the Plan V transport layer: the `MCPTransportKind`/`MCPAuthKind` config fields with
 /// backward-compatible decoding, `HTTPTransport` request building (via a stubbed `URLProtocol`), and
-/// the transport factory's selection (including the deferred-SSE clean failure).
+/// the transport factory's selection (nothing for the retired connection type).
 @MainActor
 final class MCPTransportTests: XCTestCase {
 
@@ -49,19 +49,8 @@ final class MCPTransportTests: XCTestCase {
         XCTAssertTrue(MCPTransportFactory.transport(for: .http) is HTTPTransport)
     }
 
-    func testFactorySSEIsDeferredAndFailsCleanly() async {
-        let transport = MCPTransportFactory.transport(for: .sse)
-        XCTAssertTrue(transport is SSEUnavailableTransport)
-        let server = MCPServerConfig(id: "s", label: "Events", url: "https://example.com/sse",
-                                     headers: [:], enabled: true, transport: .sse)
-        do {
-            _ = try await transport.request(["jsonrpc": "2.0"], server: server)
-            XCTFail("expected SSE transport to throw notYetSupported")
-        } catch let error as MCPTransportError {
-            XCTAssertEqual(error, .notYetSupported(.sse))
-        } catch {
-            XCTFail("unexpected error type: \(error)")
-        }
+    func testFactoryHasNothingForTheRetiredKind() {
+        XCTAssertNil(MCPTransportFactory.transport(for: .sse))
     }
 
     // MARK: - HTTPTransport request building (URLProtocol stub)
@@ -286,6 +275,11 @@ final class MockURLProtocol: URLProtocol {
         /// real server, and its delegate decides. Refused, the answer itself is the result;
         /// followed, the new request takes the next answer.
         var redirect: URL?
+        /// The body one piece at a time, in place of `body`. `{{id}}` in a piece becomes the id of
+        /// the request it answers.
+        var pieces: [String]?
+        /// The connection is not ended after the body, however long the caller waits.
+        var staysOpen = false
 
         static func redirect(to url: URL, status: Int = 307) -> Scripted {
             Scripted(statusCode: status, body: Data(), headers: ["Location": url.absoluteString], redirect: url)
@@ -297,6 +291,13 @@ final class MockURLProtocol: URLProtocol {
         /// An answer framed as a server-sent event stream.
         static func stream(_ text: String) -> Scripted {
             Scripted(body: Data(text.utf8), headers: ["Content-Type": "text/event-stream"])
+        }
+        /// An event stream the server never ends.
+        static func openStream(_ pieces: [String]) -> Scripted {
+            var answer = stream("")
+            answer.pieces = pieces
+            answer.staysOpen = true
+            return answer
         }
         static var networkFailure: Scripted {
             Scripted(failure: URLError(.notConnectedToInternet))
@@ -311,6 +312,8 @@ final class MockURLProtocol: URLProtocol {
     /// Answers consumed in request order; the last entry repeats for every further request. Empty
     /// falls back to the single `statusCode`/`responseBody` pair.
     nonisolated(unsafe) static var script: [Scripted] = []
+    /// How many answers that stay open the caller has ended.
+    nonisolated(unsafe) static var closedByCaller = 0
 
     static func reset() {
         lastRequest = nil
@@ -321,6 +324,7 @@ final class MockURLProtocol: URLProtocol {
         requestCount = 0
         requests = []
         script = []
+        closedByCaller = 0
         HTTPTransport.resetSessions()   // the session cache is static — isolate tests
     }
 
@@ -366,10 +370,22 @@ final class MockURLProtocol: URLProtocol {
             RunLoop.current.add(timer, forMode: RunLoop.current.currentMode ?? .default)
             return
         }
+        if let pieces = scripted?.pieces {
+            let id = MockURLProtocol.lastBody.flatMap { try? JSONSerialization.jsonObject(with: $0) as? [String: Any] }?["id"]
+            client?.urlProtocol(self, didReceive: response, cacheStoragePolicy: .notAllowed)
+            for piece in pieces {
+                let text = piece.replacingOccurrences(of: "{{id}}", with: id.map { "\($0)" } ?? "null")
+                client?.urlProtocol(self, didLoad: Data(text.utf8))
+            }
+            staysOpen = scripted?.staysOpen == true
+            if !staysOpen { client?.urlProtocolDidFinishLoading(self) }
+            return
+        }
         finish(with: response, body: scripted?.body ?? MockURLProtocol.responseBody)
     }
 
     private var isStopped = false
+    private var staysOpen = false
 
     private func finish(with response: HTTPURLResponse, body: Data) {
         client?.urlProtocol(self, didReceive: response, cacheStoragePolicy: .notAllowed)
@@ -377,7 +393,10 @@ final class MockURLProtocol: URLProtocol {
         client?.urlProtocolDidFinishLoading(self)
     }
 
-    override func stopLoading() { isStopped = true }
+    override func stopLoading() {
+        if staysOpen, !isStopped { MockURLProtocol.closedByCaller += 1 }
+        isStopped = true
+    }
 
     private static func readBody(from request: URLRequest) -> Data? {
         if let body = request.httpBody { return body }

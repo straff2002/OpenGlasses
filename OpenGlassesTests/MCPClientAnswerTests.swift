@@ -409,9 +409,19 @@ final class MCPClientAnswerTests: XCTestCase {
     func testAServersOwnRequestInTheStreamIsNotTheAnswer() async {
         let outcome = await call(answering: .stream(serverRequest + progress + realAnswer))
         XCTAssertEqual(outcome, .answered("real"))
+        await waitForTheReply()
 
         let requestOnly = await call(answering: .stream(serverRequest))
-        XCTAssertEqual(requestOnly, .answered("MCP server 'Notion' returned an error for tool 'create_page'."))
+        XCTAssertEqual(requestOnly, .answered("'Notion' closed the connection before answering 'notion__create_page'. "
+                                              + "The call may or may not have taken effect."))
+        await waitForTheReply()
+    }
+
+    /// The server's request is answered beside the call. The reply is waited for so that it does not
+    /// take an answer meant for the next call.
+    private func waitForTheReply() async {
+        for _ in 0..<200 where MockURLProtocol.requestCount < 4 { try? await Task.sleep(for: .milliseconds(10)) }
+        XCTAssertEqual(MockURLProtocol.requestCount, 4)
     }
 
     func testAStreamThatOpensWithAnEmptyEventIsRead() async {
