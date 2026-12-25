@@ -87,7 +87,7 @@ enum EvenReport {
         lines.append("Reconnects tried by the app: \(record.ownAttempts)")
         if let bluetooth = record.bluetooth { lines.append("Bluetooth: \(bluetooth.rawValue)") }
         if let held = record.heldByOthers {
-            lines.append("Temples already connected to this iPhone outside this app when the last scan started: \(held)")
+            lines.append("Temples already connected to this iPhone outside this app when the last scan started: \(held), counted by the service ending 5450")
         }
         lines.append(line("Left", record.left))
         lines.append(line("Right", record.right))

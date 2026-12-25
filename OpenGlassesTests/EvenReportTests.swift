@@ -47,7 +47,7 @@ final class EvenReportTests: XCTestCase {
     func testTemplesTheScanCannotSeeAreCounted() {
         var record = record()
         record.heldByOthers = 2
-        let line = "Temples already connected to this iPhone outside this app when the last scan started: 2"
+        let line = "Temples already connected to this iPhone outside this app when the last scan started: 2, counted by the service ending 5450"
         XCTAssertTrue(EvenReport.lines(for: record).contains(line))
     }
 

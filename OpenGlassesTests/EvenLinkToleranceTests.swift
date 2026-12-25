@@ -128,7 +128,7 @@ final class EvenLinkToleranceTests: XCTestCase {
         XCTAssertEqual(bench.machine.failure, EvenFailure(reason: .displayTimedOut, side: .right))
     }
 
-    func testCreatingAndShuttingDownAreEachTriedTwice() {
+    func testCreatingAndShuttingDownAreEachTriedTwiceAndOnlyCreatingEndsTheLink() {
         var create = Bench()
         create.becomeReady()
         create.handle(.show("Hello"))
@@ -146,8 +146,10 @@ final class EvenLinkToleranceTests: XCTestCase {
         shut.timer(.command)
         XCTAssertEqual(count(.shutDownPage, in: shut), 2)
         shut.timer(.command)
-        XCTAssertEqual(shut.machine.phase, .disconnected)
-        XCTAssertEqual(shut.machine.failure?.reason, .displayTimedOut)
+        XCTAssertEqual(count(.shutDownPage, in: shut), 2, "it is not asked a third time")
+        XCTAssertEqual(shut.machine.phase, .ready, "a take-down nobody answered leaves the link up")
+        XCTAssertNil(shut.machine.failure)
+        XCTAssertFalse(shut.machine.isPageUp, "and the page counts as down")
     }
 
     func testACreationAnsweredTheSecondTimeShowsTheLatestText() {

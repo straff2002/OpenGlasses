@@ -166,7 +166,7 @@ enum EvenTimer: Hashable, Sendable {
 /// # What it puts up with
 ///
 /// - A command with no answer. Each kind has its own allowance (``unansweredLimit(_:)``), and only the
-///   ones nothing can be drawn without end the link.
+///   ones nothing can be drawn without end the link. A take-down with no answer never does.
 /// - A page the glasses have closed. A refused or twice unanswered update means it is gone, and the
 ///   page is created again with what the lens should show (``pageGone(_:at:into:)``).
 /// - The same gesture told by both temples.
@@ -843,6 +843,14 @@ struct EvenSessionMachine: Sendable {
             if isLast {
                 pageGone(at: now, into: &effects)
                 giveUpIfRecreatedEnough(.displayTimedOut, into: &effects)
+            }
+        case .hub(.shutDownPage):
+            // Nothing is on show, so a take-down nobody answered costs nothing: the page counts as down
+            // and the link stays. If the link is dead, the next page finds out.
+            if isLast {
+                unanswered[command.kind] = nil
+                shutDownAt = now
+                dropPage(into: &effects)
             }
         case .hub(let kind):
             if isLast {
