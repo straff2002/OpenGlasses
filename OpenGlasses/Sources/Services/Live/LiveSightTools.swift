@@ -10,8 +10,9 @@ import Foundation
 /// - Gemini Live already declares it.
 /// - It works from the camera and its arguments alone, with nothing of Direct mode's behind it.
 /// - It answers with text, or puts a picture into the live model's own view. A tool that hands back
-///   a photo marker does not: only the Direct-mode clients unpack it, so a live
-///   model would be sent the picture's base64 as text (`identify_money`).
+///   a photo marker (`identify_money`, `capture_photo`) is shown to a live model as a picture too
+///   (`ToolCallRouter.liveResult`), but none is declared here: `look_closely` already answers what
+///   they answer, and each declaration is paid for out of the budget above.
 /// - It speaks nothing itself and leaves nothing running (`navigation_assist`, narration).
 /// - Taking the picture is all it does (`scan_document` takes and keeps a new photo on every call,
 ///   and answers the same "read this" these already answer).

@@ -130,10 +130,12 @@ enum LLMImagePreparer {
         let pxLongEdge = CGFloat(max(cg.width, cg.height))
 
         // Fast path: small enough in both dimensions and bytes — leave it exactly as-is.
-        if data.count <= limits.maxBytes && pxLongEdge <= limits.maxLongEdge { return data }
+        // Not a HEIC, which every request would label as a JPEG (Plan OX: the glasses may send one).
+        if data.count <= limits.maxBytes && pxLongEdge <= limits.maxLongEdge
+            && PhotoFileFacts(data)?.fileExtension != "heic" { return data }
 
         let resized = pxLongEdge > limits.maxLongEdge
-            ? downscale(cg, toLongEdge: limits.maxLongEdge)
+            ? downscale(image, by: limits.maxLongEdge / pxLongEdge)
             : image
 
         // Step the JPEG quality down until the payload fits under the byte cap.
@@ -159,15 +161,15 @@ enum LLMImagePreparer {
         return steps
     }
 
-    private static func downscale(_ cg: CGImage, toLongEdge longEdge: CGFloat) -> UIImage {
-        let pxLongEdge = CGFloat(max(cg.width, cg.height))
-        let scale = longEdge / pxLongEdge
-        let target = CGSize(width: CGFloat(cg.width) * scale, height: CGFloat(cg.height) * scale)
+    /// Drawn as the photo is meant to be seen: the smaller copy carries no orientation of its own, so
+    /// a photo stored on its side has to be turned here or the model sees it on its side.
+    private static func downscale(_ image: UIImage, by scale: CGFloat) -> UIImage {
+        let pixels = CGSize(width: image.size.width * image.scale, height: image.size.height * image.scale)
+        let target = CGSize(width: pixels.width * scale, height: pixels.height * scale)
         let format = UIGraphicsImageRendererFormat.default()
         format.scale = 1   // `target` is already in pixels; don't let Retina multiply it back up
         format.opaque = true
         let renderer = UIGraphicsImageRenderer(size: target, format: format)
-        let source = UIImage(cgImage: cg)
-        return renderer.image { _ in source.draw(in: CGRect(origin: .zero, size: target)) }
+        return renderer.image { _ in image.draw(in: CGRect(origin: .zero, size: target)) }
     }
 }

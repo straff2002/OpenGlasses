@@ -56,6 +56,16 @@ final class MockCameraBackend: GlassesCameraBackend {
         return try captureResult.get()
     }
 
+    /// Plan OX: whether this camera has the larger still, and what it answers with.
+    var takesFullSizePhotos = false
+    var fullSizeResult: Result<Data, Error> = .success(Data([0x04, 0x05, 0x06]))
+    private(set) var fullSizeCount = 0
+
+    func captureFullSizePhoto() async throws -> Data {
+        fullSizeCount += 1
+        return try fullSizeResult.get()
+    }
+
     /// Opt-in so the tests written before claims existed keep seeing exactly what they saw.
     var emitsStreamingEvents = false
 

@@ -31,6 +31,14 @@ final class ShippedNamesTests: XCTestCase {
         XCTAssertEqual(ShippedNames.modes.count, Config.builtInPersonaTemplates().count)
     }
 
+    func testEveryLiveModeHasItsNameInTheTable() {
+        for mode in LiveAIMode.builtIn {
+            XCTAssertEqual(ShippedNames.liveModes[mode.id]?.key, mode.name,
+                           "\(mode.name) is missing from ShippedNames.liveModes, or was renamed in one place only")
+        }
+        XCTAssertEqual(ShippedNames.liveModes.count, LiveAIMode.builtIn.count)
+    }
+
     func testEveryShippedPromptHasItsNameInTheTable() {
         for preset in Config.builtInPresets() + Config.chineseBuiltInPresets() {
             XCTAssertNotNil(ShippedNames.presets[preset.id], "\(preset.name) is missing from ShippedNames.presets")

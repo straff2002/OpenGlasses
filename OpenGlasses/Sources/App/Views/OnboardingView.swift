@@ -1,7 +1,7 @@
 import SwiftUI
 import AVFoundation
-import CoreLocation
 #if !AVENKIN_PHONE_ONLY
+import CoreBluetooth
 import MWDATCore
 #endif
 import Speech
@@ -27,13 +27,19 @@ import Speech
 /// communicates that responses may contain errors.
 struct OnboardingView: View {
     @Binding var isVisible: Bool
+    /// The launch screen is still over setup, which hides it from VoiceOver too.
+    var coveredByLaunchScreen = false
     @EnvironmentObject var appState: AppState
     @Environment(\.appAccent) private var accent
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.accessibilityVoiceOverEnabled) private var voiceOverOn
+    @Environment(\.scenePhase) private var scenePhase
 
     /// Moves VoiceOver to the new page's title on every page change, so the flow
     /// reads from the top instead of leaving focus wherever the last button was.
     @AccessibilityFocusState private var focusedPage: Int?
+    /// Puts VoiceOver back on the key field: after a refused key, and on return from the browser.
+    @AccessibilityFocusState private var keyFieldFocused: Bool
 
     @State private var page: OnboardingFlow.Page = .welcome
     @State private var selectedProvider: LLMProvider?
@@ -43,6 +49,12 @@ struct OnboardingView: View {
     @State private var isValidating = false
     @State private var validationError: String?
     @State private var keyValid = false
+    /// What the provider said about the key in the field. Nil until it has been asked.
+    @State private var keyCheck: KeyCheckOutcome?
+    /// The key page was opened in the browser, and the wearer hasn't come back from it yet.
+    @State private var isAtKeyPage = false
+    /// What a ChatGPT sign-in couldn't load. The sign-in itself stands.
+    @State private var signInNote: String?
     @State private var availableModels: [ModelFetcher.RemoteModel] = []
     @State private var selectedModelId: String?
     /// A chat template picked instead of a built-in provider; `selectedProvider` is `.custom` then.
@@ -64,13 +76,10 @@ struct OnboardingView: View {
     @State private var searxngBaseURL = Config.searxngBaseURL
 
     // Permissions state
-    /// Row titles whose permission iOS has already refused. See `permissionRow`.
-    @State private var deniedPermissions: Set<String> = []
-    @State private var micGranted = false
-    @State private var locationGranted = false
-    @State private var bluetoothConfigured = false
-    @State private var speechGranted = false
-    @State private var homeKitGranted = false
+    /// How each permission stood when it was last read. See `readPermission`.
+    @State private var permissions: [SetupPermission: SetupPermission.Status] = [:]
+    /// Asked for and not answered yet: the request says how it ended, so a re-read stays quiet.
+    @State private var permissionsBeingAsked: Set<SetupPermission> = []
 
     // Reinstall welcome-back (page 1 variant). Captured at view init, so the page does not change
     // shape underneath a user who is reading it.
@@ -96,7 +105,6 @@ struct OnboardingView: View {
     // answer (Meta's glasses for a new phone), so the Meta rows show as they always did.
     @State private var glassesFamilyAnswer: OnboardingGlassesFamilyRows.Answer? = .family(GlassesFamily.chosen)
     #endif
-    @State private var cameraGranted = false
     @State private var metaRegistered = false
     @State private var registrationStatus = ""
 
@@ -199,7 +207,61 @@ struct OnboardingView: View {
             tookCompanyRoute = false
             advance(from: .welcome)
         }
-        .onAppear { refreshOfflineOffer() }
+        .onChange(of: coveredByLaunchScreen) { _, covered in
+            if !covered { focusFirstTitle() }
+        }
+        .onChange(of: selectedProvider) { before, now in
+            if before == nil, now != nil { SessionAnnouncer.say(SetupSpeech.continueAppeared) }
+            forgetKeyCheck()
+        }
+        .onChange(of: selectedTemplateID) { _, _ in forgetKeyCheck() }
+        .onChange(of: scenePhase) { _, phase in
+            if phase == .active { returnedToApp() }
+        }
+        .onAppear {
+            refreshOfflineOffer()
+            if !coveredByLaunchScreen { focusFirstTitle() }
+        }
+    }
+
+    /// Nothing changes page when setup first appears, so the title is given focus here, once the
+    /// launch screen has faded out.
+    private func focusFirstTitle() {
+        Task { @MainActor in
+            try? await Task.sleep(for: .milliseconds(700))
+            if focusedPage == nil { focusedPage = page.rawValue }
+        }
+    }
+
+    /// A check is one provider's answer. Picking another provider leaves the key in the field, and
+    /// nothing the first one said about it holds any more.
+    private func forgetKeyCheck() {
+        guard keyCheck != nil || validationError != nil else { return }
+        keyCheck = nil
+        validationError = nil
+        keyValid = false
+        availableModels = []
+        selectedModelId = nil
+    }
+
+    /// Back from iOS Settings, Meta AI, the browser or a permission question: what the page shows
+    /// may no longer be so.
+    private func returnedToApp() {
+        refreshPermissions(announcing: true)
+        #if !AVENKIN_PHONE_ONLY
+        if page == .addDevice, !isRegistering, !metaRegistered, metaIsRegistered {
+            Task { await reportMetaRegistered() }
+        }
+        #endif
+        if isAtKeyPage {
+            isAtKeyPage = false
+            guard page == .accessKey else { return }
+            Task { @MainActor in
+                // iOS places VoiceOver itself as the app comes forward; this comes after it.
+                try? await Task.sleep(for: .milliseconds(500))
+                keyFieldFocused = true
+            }
+        }
     }
 
     /// One animation for every page transition — nil under Reduce Motion, which
@@ -737,6 +799,14 @@ struct OnboardingView: View {
                     // ChatGPT — account sign-in is the credential; model picker fills from the catalog.
                     chatgptSignInSection
 
+                    if let signInNote {
+                        Section {
+                            Label(signInNote, systemImage: "exclamationmark.circle.fill")
+                                .font(.footnote)
+                                .foregroundStyle(OGTheme.warnLabel)
+                        }
+                    }
+
                     if chatgptOAuth.isConnected && !availableModels.isEmpty {
                         modelSection
                     }
@@ -792,7 +862,8 @@ struct OnboardingView: View {
                     }
 
                     Button(keyValid ? "Skip model selection" : "I'll add it later") {
-                        if !apiKey.trimmingCharacters(in: .whitespaces).isEmpty {
+                        // A key the provider refused is not kept: adding it later means a new one.
+                        if !apiKey.trimmingCharacters(in: .whitespaces).isEmpty, keyCheck?.keepsKey ?? true {
                             saveModel()
                         }
                         advance(from: .accessKey)
@@ -825,8 +896,13 @@ struct OnboardingView: View {
             return "There's nothing to paste — this one runs on your iPhone."
         }
         guard provider.requiresAPIKey else { return nil }
-        let name = templateName.map { String(localized: String.LocalizationValue($0)) } ?? provider.displayName
+        let name = providerName(provider, template: templateName)
         return "Paste your \(name) access key below"
+    }
+
+    /// The provider as this page names it: the picked template's name, or the provider's own.
+    private func providerName(_ provider: LLMProvider, template: String?) -> String {
+        template.map { String(localized: String.LocalizationValue($0)) } ?? provider.displayName
     }
 
     /// The key field, its "get a key" link, and the validation state — a stock
@@ -858,16 +934,25 @@ struct OnboardingView: View {
             .onChange(of: workspaceID) { _, _ in
                 validationError = nil
                 keyValid = false
+                keyCheck = nil
                 availableModels = []
                 selectedModelId = nil
             }
         }
         Section {
+            // Where to get a key is read before the field that wants one. List rows are read in the
+            // order they are laid out, so with VoiceOver on the button is laid out first.
+            if voiceOverOn { keyPageButton(provider) }
+
             HStack(spacing: 8) {
-                SecretInputField(placeholder: "sk-...", text: $apiKey)
+                SecretInputField(placeholder: "sk-...", text: $apiKey,
+                                 accessibilityName: SetupSpeech.keyFieldName(
+                                    provider: providerName(provider, template: selectedTemplate?.name)),
+                                 accessibilityFocus: $keyFieldFocused)
                     .onChange(of: apiKey) { _, _ in
                         validationError = nil
                         keyValid = false
+                        keyCheck = nil
                         availableModels = []
                         selectedModelId = nil
                     }
@@ -885,26 +970,36 @@ struct OnboardingView: View {
             }
             .frame(minHeight: rowMinHeight)
 
-            Button {
-                openAPIKeyURL(for: provider)
-            } label: {
-                Label(apiKeyURLLabel(for: provider), systemImage: "arrow.up.forward.square")
-                    .font(.subheadline)
-                    .foregroundStyle(OGTheme.tintedAccentLabel(accent))
-                    .frame(minHeight: rowMinHeight)
-            }
+            if !voiceOverOn { keyPageButton(provider) }
         } header: {
             Text("Access Key")
         } footer: {
-            keyValidationFooter
+            keyValidationFooter(provider)
         }
     }
 
+    private func keyPageButton(_ provider: LLMProvider) -> some View {
+        Button {
+            openAPIKeyURL(for: provider)
+        } label: {
+            Label(apiKeyURLLabel(for: provider), systemImage: "arrow.up.forward.square")
+                .font(.subheadline)
+                .foregroundStyle(OGTheme.tintedAccentLabel(accent))
+                .frame(minHeight: rowMinHeight)
+        }
+        .accessibilityHint(SetupSpeech.leavingForKeyPage)
+    }
+
     @ViewBuilder
-    private var keyValidationFooter: some View {
+    private func keyValidationFooter(_ provider: LLMProvider) -> some View {
         if let error = validationError {
             Label(error, systemImage: "exclamationmark.circle.fill")
                 .foregroundStyle(OGTheme.errorLabel)
+        } else if keyCheck == .notChecked {
+            Label(KeyCheckOutcome.notChecked.spokenLine(
+                    provider: providerName(provider, template: selectedTemplate?.name)),
+                  systemImage: "exclamationmark.triangle.fill")
+                .foregroundStyle(OGTheme.warnLabel)
         } else if keyValid {
             Label(
                 availableModels.isEmpty
@@ -976,6 +1071,7 @@ struct OnboardingView: View {
             onConnected: { markChatGPTConnected() },
             onSignedOut: {
                 keyValid = false
+                signInNote = nil
                 availableModels = []
                 selectedModelId = nil
             }
@@ -1330,7 +1426,7 @@ struct OnboardingView: View {
                         icon: "mic.fill",
                         title: "Microphone",
                         detail: String(localized: "For wake word detection and voice commands"),
-                        granted: micGranted
+                        status: status(of: .microphone)
                     ) {
                         await requestMicPermission()
                     }
@@ -1339,7 +1435,7 @@ struct OnboardingView: View {
                         icon: "waveform",
                         title: "Speech Recognition",
                         detail: String(localized: "To understand what you say"),
-                        granted: speechGranted
+                        status: status(of: .speechRecognition)
                     ) {
                         await requestSpeechPermission()
                     }
@@ -1348,9 +1444,9 @@ struct OnboardingView: View {
                         icon: "location.fill",
                         title: "Location",
                         detail: String(localized: "For weather, nearby places, and context"),
-                        granted: locationGranted
+                        status: status(of: .location)
                     ) {
-                        requestLocationPermission()
+                        await requestLocationPermission()
                     }
 
                     // Plan JE: the Bluetooth prompt is the Meta SDK's; a copy without glasses has
@@ -1360,7 +1456,7 @@ struct OnboardingView: View {
                             icon: "antenna.radiowaves.left.and.right",
                             title: "Bluetooth",
                             detail: String(localized: "To connect smart glasses, if you use them"),
-                            granted: bluetoothConfigured
+                            status: status(of: .bluetooth)
                         ) {
                             configureWearablesSDK()
                         }
@@ -1370,9 +1466,14 @@ struct OnboardingView: View {
                         icon: "house.fill",
                         title: "Home Data",
                         detail: String(localized: "To control lights, locks, and smart home devices"),
-                        granted: homeKitGranted
+                        status: status(of: .homeData)
                     ) {
                         await requestHomeKitPermission()
+                    }
+                } footer: {
+                    if status(of: .bluetooth) == .unavailable {
+                        Text(SetupPermission.bluetooth.line(for: .unavailable))
+                            .foregroundStyle(OGTheme.warnLabel)
                     }
                 }
             }
@@ -1389,22 +1490,22 @@ struct OnboardingView: View {
                 skipButton()
             }
         }
-        .onAppear { checkExistingPermissions() }
+        .onAppear { refreshPermissions(announcing: false) }
     }
 
     private func permissionRow(
         icon: String,
         title: String,
         detail: String,
-        granted: Bool,
+        status: SetupPermission.Status,
+        hint: String = "",
         action: @escaping () async -> Void
     ) -> some View {
         // Plan FF P1/PR3: iOS asks for a permission exactly once. After a refusal the Grant button
         // is a control that does nothing — indistinguishable, without sight, from a tap that did
         // not register — and the only way back is the iOS Settings page. So after a refusal the
         // row offers that instead of a button that has stopped working.
-        let denied = deniedPermissions.contains(title)
-        return HStack(spacing: OGMetrics.rowSpacing) {
+        HStack(spacing: OGMetrics.rowSpacing) {
             permissionIcon(icon)
 
             VStack(alignment: .leading, spacing: 2) {
@@ -1421,13 +1522,13 @@ struct OnboardingView: View {
 
             Spacer(minLength: 8)
 
-            if granted {
+            if status.isAllowed {
                 // Said in words, not just carried by the green — the state has
                 // to survive a screen reader and a colour-blind reader alike.
                 Label("Granted", systemImage: "checkmark.circle.fill")
                     .font(.subheadline.weight(.medium))
                     .foregroundStyle(OGTheme.okLabel)
-            } else if denied {
+            } else if status.isChangedInSettings {
                 Button("Open Settings") {
                     if let url = URL(string: UIApplication.openSettingsURLString) {
                         UIApplication.shared.open(url)
@@ -1441,7 +1542,8 @@ struct OnboardingView: View {
                     Task { await action() }
                 }
                 .buttonStyle(.ogProminentCompact)
-                .accessibilityLabel("Grant \(title) access")
+                .accessibilityLabel(SetupPermission.grantLabel(for: title))
+                .accessibilityHint(hint)
             }
         }
         .frame(minHeight: rowMinHeight)
@@ -1463,19 +1565,48 @@ struct OnboardingView: View {
         }
     }
 
-    private func checkExistingPermissions() {
-        micGranted = AVCaptureDevice.authorizationStatus(for: .audio) == .authorized
-        speechGranted = SFSpeechRecognizer.authorizationStatus() == .authorized
-        // A refusal from a previous run is still a refusal: iOS will not ask again, so the rows
-        // have to come up already offering the route that works.
-        noteOutcome("Microphone", granted: AVCaptureDevice.authorizationStatus(for: .audio) != .denied)
-        noteOutcome("Speech Recognition", granted: SFSpeechRecognizer.authorizationStatus() != .denied)
-        noteOutcome("Camera", granted: AVCaptureDevice.authorizationStatus(for: .video) != .denied)
-        let locStatus = CLLocationManager().authorizationStatus
-        locationGranted = locStatus == .authorizedWhenInUse || locStatus == .authorizedAlways
-        bluetoothConfigured = Config.hasCompletedOnboarding
-        homeKitGranted = false
-        cameraGranted = AVCaptureDevice.authorizationStatus(for: .video) == .authorized
+    private func status(of permission: SetupPermission) -> SetupPermission.Status {
+        permissions[permission] ?? .notAnswered
+    }
+
+    /// Reads how a permission stands now. It never asks.
+    private func readPermission(_ permission: SetupPermission) -> SetupPermission.Status {
+        switch permission {
+        case .microphone: return .init(AVCaptureDevice.authorizationStatus(for: .audio))
+        case .speechRecognition: return .init(SFSpeechRecognizer.authorizationStatus())
+        case .location: return .init(appState.locationService.authorizationStatus)
+        case .homeData: return .init(home: HomeKitTool.knownAuthorization)
+        case .camera: return .init(AVCaptureDevice.authorizationStatus(for: .video))
+        case .bluetooth:
+            #if AVENKIN_PHONE_ONLY
+            return .notAnswered
+            #else
+            guard GlassesSupportPolicy.isSupported else { return .notAnswered }
+            return .init(bluetooth: CBManager.authorization,
+                         configured: WearablesBootstrap.isConfigured,
+                         setupFailed: WearablesBootstrap.failureReason != nil)
+            #endif
+        }
+    }
+
+    /// Reads every permission again: when a page with permission rows opens, and whenever the app
+    /// comes back to the front, because iOS Settings may have changed one. `announcing` says what
+    /// changed on the page being shown, since the row it happened to may be nowhere near.
+    private func refreshPermissions(announcing: Bool) {
+        let shown: [SetupPermission]
+        switch page {
+        case .permissions: shown = [.microphone, .speechRecognition, .location, .bluetooth, .homeData]
+        case .addDevice: shown = [.camera]
+        default: shown = []
+        }
+        var changes: [String] = []
+        for permission in SetupPermission.allCases where !permissionsBeingAsked.contains(permission) {
+            let now = readPermission(permission)
+            guard now != status(of: permission) else { continue }
+            permissions[permission] = now
+            if shown.contains(permission) { changes.append(permission.line(for: now)) }
+        }
+        if announcing, !changes.isEmpty { SessionAnnouncer.say(changes.joined(separator: ". ")) }
     }
 
     /// Say how a permission request came out.
@@ -1485,68 +1616,56 @@ struct OnboardingView: View {
     /// changes nothing at all — so from behind VoiceOver, "no" and "the tap didn't register"
     /// are the same experience. Refusal is stated, because it is the answer that stalls the
     /// flow, and a stalled flow the user cannot see is where onboarding is abandoned.
-    private func announcePermission(_ name: String, granted: Bool) {
-        SessionAnnouncer.say(granted
-            ? String(localized: "\(name) access granted")
-            : String(localized: "\(name) access not granted. iOS only asks once, so the row now offers an Open Settings button instead."))
-    }
-
-    /// Remember a refusal, so the row can offer the only route that still works.
-    private func noteOutcome(_ rowTitle: String, granted: Bool) {
-        if granted { deniedPermissions.remove(rowTitle) } else { deniedPermissions.insert(rowTitle) }
+    ///
+    /// What is said is the status read back from iOS, never what the request was expected to do.
+    private func finishAsking(_ permission: SetupPermission) {
+        permissionsBeingAsked.remove(permission)
+        let now = readPermission(permission)
+        permissions[permission] = now
+        SessionAnnouncer.say(permission.line(for: now))
     }
 
     private func requestMicPermission() async {
-        let granted = await AVCaptureDevice.requestAccess(for: .audio)
-        micGranted = granted
-        noteOutcome("Microphone", granted: granted)
-        announcePermission(String(localized: "Microphone"), granted: granted)
+        permissionsBeingAsked.insert(.microphone)
+        _ = await AVCaptureDevice.requestAccess(for: .audio)
+        finishAsking(.microphone)
     }
 
     private func requestSpeechPermission() async {
-        let status = await withCheckedContinuation { cont in
+        permissionsBeingAsked.insert(.speechRecognition)
+        _ = await withCheckedContinuation { cont in
             SFSpeechRecognizer.requestAuthorization { status in
                 cont.resume(returning: status)
             }
         }
-        speechGranted = status == .authorized
-        noteOutcome("Speech Recognition", granted: speechGranted)
-        announcePermission(String(localized: "Speech recognition"), granted: speechGranted)
+        finishAsking(.speechRecognition)
     }
 
-    private func requestLocationPermission() {
-        appState.locationService.startTracking()
-        // Give time for the dialog to show and user to respond
-        Task {
-            try? await Task.sleep(nanoseconds: 2_000_000_000)
-            let status = CLLocationManager().authorizationStatus
-            locationGranted = status == .authorizedWhenInUse || status == .authorizedAlways
-            noteOutcome("Location", granted: locationGranted)
-            announcePermission(String(localized: "Location"), granted: locationGranted)
+    private func requestLocationPermission() async {
+        permissionsBeingAsked.insert(.location)
+        _ = await appState.locationService.requestAuthorization()
+        finishAsking(.location)
+    }
+
+    private func configureWearablesSDK(announcing: Bool = true) {
+        guard !WearablesBootstrap.isConfigured else {
+            if announcing { finishAsking(.bluetooth) }
+            return
         }
-    }
-
-    private func configureWearablesSDK() {
-        guard !bluetoothConfigured else { return }
         // Funnels through the single owner of configure() so this and the launch path cannot
-        // configure twice. Marked done either way: a failure here must not become a retry loop,
-        // and the user can still reconnect from Settings.
+        // configure twice. A failure here must not become a retry loop: the bootstrap tries once
+        // per launch, and the user can still reconnect from Settings.
         _ = WearablesBootstrap.ensureConfigured()
-        bluetoothConfigured = true
         // `statusDescription` embeds the SDK's own failure text, which names the bundle and the
         // credential it rejected — it belongs to the diagnostics panel, not the device log.
         PrivacyLog.device(.sdk, WearablesBootstrap.isConfigured ? .configured : .unavailable)
-        announcePermission(String(localized: "Bluetooth"), granted: true)
+        if announcing { finishAsking(.bluetooth) }
     }
 
     private func requestHomeKitPermission() async {
-        // HMHomeManager triggers the permission dialog on init.
-        // HomeKitTool.prepareShared() creates the singleton manager.
-        HomeKitTool.prepareShared()
-        // Give time for the permission dialog
-        try? await Task.sleep(nanoseconds: 2_000_000_000)
-        homeKitGranted = true
-        announcePermission(String(localized: "Home data"), granted: true)
+        permissionsBeingAsked.insert(.homeData)
+        _ = await HomeKitTool.requestAuthorization()
+        finishAsking(.homeData)
     }
 
     // MARK: - Page 7: Add a Device (Plan FY P2)
@@ -1577,7 +1696,7 @@ struct OnboardingView: View {
                                 icon: "camera.fill",
                                 title: "Camera",
                                 detail: String(localized: "Required to stream video from your Meta glasses"),
-                                granted: cameraGranted
+                                status: status(of: .camera)
                             ) {
                                 await requestCameraPermission()
                             }
@@ -1585,9 +1704,10 @@ struct OnboardingView: View {
                             // Meta AI integration
                             permissionRow(
                                 icon: "AvenkinMark",
-                                title: "Meta AI Integration",
+                                title: SetupMetaAI.rowTitle,
                                 detail: String(localized: "Links Avenkin to your glasses via the Meta AI app"),
-                                granted: metaRegistered
+                                status: metaRegistered ? .allowed : .notAnswered,
+                                hint: SetupMetaAI.cameraQuestionLine
                             ) {
                                 await connectToMetaAI()
                             }
@@ -1627,12 +1747,15 @@ struct OnboardingView: View {
             }
         }
         .onAppear {
-            cameraGranted = AVCaptureDevice.authorizationStatus(for: .video) == .authorized
-            // `isConfigured`, not the page's own flag: that flag is set after a configure() that may
-            // have failed (or, on a copy without glasses, never ran), and an unconfigured
-            // `Wearables.shared` is a fatalError, not a throw.
-            metaRegistered = WearablesBootstrap.isConfigured && WearablesBootstrap.registrationSnapshot.rawValue >= 3
+            refreshPermissions(announcing: false)
+            metaRegistered = metaIsRegistered
         }
+    }
+
+    /// Behind `isConfigured`: configure() may have failed (or, on a copy without glasses, never
+    /// ran), and an unconfigured `Wearables.shared` is a fatalError, not a throw.
+    private var metaIsRegistered: Bool {
+        WearablesBootstrap.isConfigured && WearablesBootstrap.registrationSnapshot.rawValue >= 3
     }
 
     /// This iPhone, already in use — stated as ready in words, not only by the check mark.
@@ -1664,6 +1787,7 @@ struct OnboardingView: View {
     private var addGlassesRow: some View {
         Button {
             withAnimation(pageChange) { showingGlassesSetup = true }
+            SessionAnnouncer.say(SetupSpeech.glassesRowsAppeared)
         } label: {
             HStack(spacing: OGMetrics.rowSpacing) {
                 OGIconTile(systemName: "eyeglasses")
@@ -1718,25 +1842,31 @@ struct OnboardingView: View {
                 ProgressView().controlSize(.small)
                 Text(registrationStatus.isEmpty ? String(localized: "Connecting…") : registrationStatus)
             }
-        } else if !registrationStatus.isEmpty && !metaRegistered {
+        } else if !registrationStatus.isEmpty {
+            // Set once Meta AI has approved the app too, when the camera is still not allowed.
             Text(registrationStatus)
                 .foregroundStyle(OGTheme.warnLabel)
         } else if !metaRegistered {
             // Said before the hand-off, not after: Meta AI's own refusal is a bare "Internal
             // error" that names nothing (see `RegistrationFlow.beforeHandoffMessage`).
-            Text(RegistrationFlow.beforeHandoffMessage())
+            VStack(alignment: .leading, spacing: 6) {
+                Text(RegistrationFlow.beforeHandoffMessage())
+                Text(SetupMetaAI.cameraQuestionLine)
+            }
         }
     }
 
     private func requestCameraPermission() async {
-        cameraGranted = await AVCaptureDevice.requestAccess(for: .video)
-        noteOutcome("Camera", granted: cameraGranted)
-        announcePermission(String(localized: "Camera"), granted: cameraGranted)
+        permissionsBeingAsked.insert(.camera)
+        _ = await AVCaptureDevice.requestAccess(for: .video)
+        finishAsking(.camera)
     }
 
     private func connectToMetaAI() async {
-        guard bluetoothConfigured else {
-            registrationStatus = String(localized: "Grant Bluetooth permission first, on the Permissions page")
+        guard status(of: .bluetooth).isAllowed else {
+            registrationStatus = status(of: .bluetooth) == .unavailable
+                ? SetupPermission.bluetooth.line(for: .unavailable)
+                : String(localized: "Grant Bluetooth permission first, on the Permissions page")
             SessionAnnouncer.say(registrationStatus, interrupts: true)
             return
         }
@@ -1745,21 +1875,33 @@ struct OnboardingView: View {
         // This step leaves the app entirely — the user approves in another app and comes back —
         // so the one thing that must not happen is returning to a screen that says nothing about
         // whether it worked. Both ends of the wait are spoken: it started, and how it finished.
-        SessionAnnouncer.say(String(localized: "Registering with Meta AI"))
+        SessionAnnouncer.say(String(localized: "Registering with Meta AI") + ". " + SetupMetaAI.cameraQuestionLine)
         await appState.connectGlasses(awaitLink: false)
         // Behind the bootstrap's truth: `connectGlasses` degrades to "SDK unavailable" without
         // configuring, and an unconfigured `Wearables.shared` is a fatalError.
         let stateRaw = WearablesBootstrap.isConfigured ? WearablesBootstrap.registrationSnapshot.rawValue : 0
-        metaRegistered = stateRaw >= 3
-        registrationStatus = metaRegistered
-            ? ""
-            : String(localized: "Open the Meta AI app to approve, then tap Connect again")
+        let service = appState.glassesService
+        if SetupMetaAI.isRegistered(stateRaw: stateRaw, reachability: service.reachability) {
+            await reportMetaRegistered()
+        } else {
+            registrationStatus = SetupMetaAI.failureLine(reachability: service.reachability,
+                                                         status: service.connectionStatus)
+            SessionAnnouncer.say(registrationStatus, interrupts: true)
+        }
         isRegistering = false
-        SessionAnnouncer.say(metaRegistered ? String(localized: "Meta AI connected") : registrationStatus,
-                             interrupts: !metaRegistered)
 
         // Start observing devices now that registration is in progress
         appState.glassesService.startObserving()
+    }
+
+    /// Meta AI has approved the app: say so, and how its camera question ended. The answer is read,
+    /// never asked for again here — the question belongs to the button the wearer pressed.
+    private func reportMetaRegistered() async {
+        metaRegistered = true
+        let service = appState.glassesService
+        if service.cameraPermission == .notChecked { await service.checkCameraPermission() }
+        registrationStatus = SetupMetaAI.cameraProblem(service.reachability) ?? ""
+        SessionAnnouncer.say(SetupMetaAI.connectedLine(service.reachability))
     }
     #endif
 
@@ -1778,7 +1920,12 @@ struct OnboardingView: View {
                         .submitLabel(.done)
                         .accessibilityLabel("Assistant name")
                         .onChange(of: assistantName) { _, newValue in
+                            let wasRefused = assistantNameRefused
                             assistantNameRefused = !Config.setAssistantDisplayName(newValue)
+                            // Once per refusal, not once per letter typed after it.
+                            if assistantNameRefused, !wasRefused {
+                                SessionAnnouncer.say(SetupSpeech.nameRefused, interrupts: true)
+                            }
                         }
 
                     if assistantNameRefused {
@@ -1986,6 +2133,7 @@ struct OnboardingView: View {
             completeOnboarding()
         }
         .buttonStyle(.ogQuiet)
+        .accessibilityHint(SetupSpeech.skipHint)
     }
 
     private func providerRow(
@@ -2119,9 +2267,12 @@ struct OnboardingView: View {
 
         isValidating = true
         validationError = nil
+        keyCheck = nil
+        let name = providerName(provider, template: selectedTemplate?.name)
+        let templateID = selectedTemplateID
 
         Task {
-            let models = await ModelFetcher.fetchModels(
+            let listing = await ModelFetcher.fetchModelsResult(
                 provider: provider,
                 apiKey: trimmed,
                 baseURL: baseURL
@@ -2129,24 +2280,36 @@ struct OnboardingView: View {
 
             await MainActor.run {
                 isValidating = false
-                if models.isEmpty {
-                    // Key may still be valid even if model listing fails — accept it
-                    keyValid = true
-                    availableModels = []
-                    selectedModelId = defaultModel
-                } else {
-                    keyValid = true
-                    availableModels = models
-                    // Pre-select the provider's default model if it's in the list, else its first
-                    // chat model: a list can lead with a speech or embedding model.
-                    selectedModelId = ModelFetcher.initialChoice(in: models, preferring: [defaultModel])
-                }
+                // The answer is about the key that was sent. One changed since is still unchecked.
+                guard apiKey.trimmingCharacters(in: .whitespaces) == trimmed,
+                      selectedProvider == provider, selectedTemplateID == templateID else { return }
+
+                let outcome = KeyCheckOutcome(listing)
+                keyCheck = outcome
                 // The button goes back from "Validating…" to "Continue" and a model list appears
                 // further down the page — neither of which reaches a user whose focus is still on
                 // the key field, which is exactly where it is after typing one.
-                SessionAnnouncer.say(availableModels.isEmpty
-                                     ? String(localized: "Key accepted")
-                                     : String(localized: "Key accepted. \(availableModels.count) models available."))
+                let line = outcome.spokenLine(provider: name)
+                switch outcome {
+                case .refused:
+                    validationError = line
+                    keyFieldFocused = true
+                case .notChecked:
+                    keyValid = true
+                    availableModels = []
+                    selectedModelId = defaultModel
+                    // Saved now, so that saying so is true from here on.
+                    saveModel(leavingPage: false)
+                case .accepted:
+                    keyValid = true
+                    availableModels = listing.models
+                    // Pre-select the provider's default model if it's in the list, else its first
+                    // chat model: a list can lead with a speech or embedding model.
+                    selectedModelId = listing.models.isEmpty
+                        ? defaultModel
+                        : ModelFetcher.initialChoice(in: listing.models, preferring: [defaultModel])
+                }
+                SessionAnnouncer.say(line, interrupts: !outcome.keepsKey)
             }
         }
     }
@@ -2157,8 +2320,9 @@ struct OnboardingView: View {
     private func markChatGPTConnected() {
         isValidating = true
         validationError = nil
+        signInNote = nil
         Task {
-            let models = await ModelFetcher.fetchModels(
+            let listing = await ModelFetcher.fetchModelsResult(
                 provider: .chatgpt,
                 apiKey: "",
                 baseURL: LLMProvider.chatgpt.defaultBaseURL
@@ -2166,17 +2330,19 @@ struct OnboardingView: View {
             await MainActor.run {
                 isValidating = false
                 keyValid = true
-                availableModels = models
-                selectedModelId = ModelFetcher.initialChoice(in: models, preferring: [ChatGPTOAuth.defaultModel])
+                availableModels = listing.models
+                selectedModelId = ModelFetcher.initialChoice(in: listing.models, preferring: [ChatGPTOAuth.defaultModel])
                     ?? ChatGPTOAuth.defaultModel
-                if models.isEmpty {
-                    validationError = String(localized: "ChatGPT is connected, but its model list couldn't be loaded. You can continue with the current default and refresh models later in Settings.")
-                }
+                signInNote = KeyCheckOutcome(listing).signInNote
+                SessionAnnouncer.say(signInNote ?? "")
             }
         }
     }
 
-    private func saveModel() {
+    /// - Parameter leavingPage: false for a key saved while its page is still open. What follows
+    ///   from adding a key, the review and the "also use it for" card, waits for Continue, which
+    ///   saves again with whatever was changed since.
+    private func saveModel(leavingPage: Bool = true) {
         guard let provider = selectedProvider else { return }
         let trimmedKey = apiKey.trimmingCharacters(in: .whitespaces)
         // For the local provider the default is whatever this device was actually offered — on a
@@ -2216,6 +2382,7 @@ struct OnboardingView: View {
 
         // Update the LLM service so the UI reflects the chosen model immediately
         appState.llmService.refreshActiveModel()
+        guard leavingPage else { return }
         CloudSharingReview.shared.run(duringSetup: true)
 
         // What else the key can do, offered once, after the key step (Plan KA P1). Nothing is
@@ -2232,8 +2399,8 @@ struct OnboardingView: View {
 
         // Ensure Wearables SDK is configured (may already be done from permissions page).
         // Plan OC: only for Meta's glasses; HeyCyan glasses never touch Meta's SDK.
-        if !bluetoothConfigured, GlassesSupportPolicy.metaLinkRuns {
-            configureWearablesSDK()
+        if !WearablesBootstrap.isConfigured, GlassesSupportPolicy.metaLinkRuns {
+            configureWearablesSDK(announcing: false)
         }
 
         // Start all services that depend on Wearables.shared + permissions
@@ -2252,7 +2419,7 @@ struct OnboardingView: View {
         if let template = selectedTemplate,
            let page = OnboardingProviderPolicy.keyPage(for: template, region: modelStudioRegion),
            let url = URL(string: page.url) {
-            UIApplication.shared.open(url)
+            leaveForKeyPage(url)
             return
         }
         let urlString: String
@@ -2270,8 +2437,14 @@ struct OnboardingView: View {
         default: urlString = ""
         }
         if let url = URL(string: urlString) {
-            UIApplication.shared.open(url)
+            leaveForKeyPage(url)
         }
+    }
+
+    private func leaveForKeyPage(_ url: URL) {
+        isAtKeyPage = true
+        SessionAnnouncer.say(SetupSpeech.leavingForKeyPage, interrupts: true)
+        UIApplication.shared.open(url)
     }
 
     private func apiKeyURLLabel(for provider: LLMProvider) -> String {

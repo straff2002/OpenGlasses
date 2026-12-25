@@ -28,7 +28,7 @@ enum ExperimentalArea: String, CaseIterable, Identifiable, Sendable {
 enum ExperimentalFeature: String, CaseIterable, Identifiable, Sendable {
     // Glasses
     case templeTaps, templePauseAfterTap
-    case heyMeta, lensPageSwipes, lensTwistZoom, lensArmPan, captureButtonTalk
+    case heyMeta, lensPageSwipes, lensTwistZoom, lensArmPan, captureButtonTalk, fullSizePhotos
     // Voice & Triggers
     case wakeSpeechGate, acousticEndOfTurn, dictationVoiceProcessing, geminiLessSensitiveStart
     // My Manuals
@@ -45,7 +45,7 @@ enum ExperimentalFeature: String, CaseIterable, Identifiable, Sendable {
     var area: ExperimentalArea {
         switch self {
         case .templeTaps, .templePauseAfterTap, .heyMeta, .lensPageSwipes, .lensTwistZoom, .lensArmPan,
-             .captureButtonTalk:
+             .captureButtonTalk, .fullSizePhotos:
             return .glasses
         case .wakeSpeechGate, .acousticEndOfTurn, .dictationVoiceProcessing, .geminiLessSensitiveStart:
             return .voice
@@ -68,6 +68,7 @@ enum ExperimentalFeature: String, CaseIterable, Identifiable, Sendable {
         case .lensTwistZoom: return .lensTwistZoom
         case .lensArmPan: return .lensArmPan
         case .captureButtonTalk: return .captureButtonTalk
+        case .fullSizePhotos: return .fullSizePhotos
         default: return nil
         }
     }
@@ -101,7 +102,8 @@ enum ExperimentalFeature: String, CaseIterable, Identifiable, Sendable {
         case .ownCharacter: return .flag(key: "ownCharacterEnabled")
         case .openAIGPTLive: return .flag(key: "openAIGPTLiveEnabled")
         case .ownAgents: return .flag(key: "agentAddressesEnabled")
-        case .heyMeta, .lensPageSwipes, .lensTwistZoom, .lensArmPan, .captureButtonTalk, .localNetworkScan:
+        case .heyMeta, .lensPageSwipes, .lensTwistZoom, .lensArmPan, .captureButtonTalk, .fullSizePhotos,
+             .localNetworkScan:
             return nil
         }
     }
@@ -116,6 +118,7 @@ enum ExperimentalFeature: String, CaseIterable, Identifiable, Sendable {
         case .lensTwistZoom: return String(localized: "Twist to zoom manual pages")
         case .lensArmPan: return String(localized: "Pinch and move your arm to pan")
         case .captureButtonTalk: return String(localized: "Capture button to talk")
+        case .fullSizePhotos: return String(localized: "Full-size photos")
         case .wakeSpeechGate: return String(localized: "Speech gate")
         case .acousticEndOfTurn: return String(localized: "Hear when I stop")
         case .dictationVoiceProcessing: return String(localized: "Voice processing on the phone mic (dictation)")
@@ -157,7 +160,7 @@ enum ExperimentalFeature: String, CaseIterable, Identifiable, Sendable {
         case .ownAgents:
             return String(localized: "Lets your own AI agents reach you. You sign each one in with a one-time code from this phone. An agent can then say something through your glasses, add a note or set a reminder, and you choose what each one may do. Off, nothing from them is fetched or said, and the agents you added are kept.")
         case .templeTaps, .heyMeta, .lensPageSwipes, .lensTwistZoom, .lensArmPan, .captureButtonTalk,
-             .localNetworkScan:
+             .fullSizePhotos, .localNetworkScan:
             return ""
         }
     }
@@ -172,6 +175,7 @@ enum ExperimentalFeature: String, CaseIterable, Identifiable, Sendable {
         case .lensTwistZoom: return "twist-to-zoom"
         case .lensArmPan: return "move-arm-to-pan"
         case .captureButtonTalk: return "capture-button-to-talk"
+        case .fullSizePhotos: return "full-size-photos"
         case .wakeSpeechGate: return "speech-gate"
         case .acousticEndOfTurn: return "hear-when-i-stop"
         case .dictationVoiceProcessing: return "dictation-voice-processing"

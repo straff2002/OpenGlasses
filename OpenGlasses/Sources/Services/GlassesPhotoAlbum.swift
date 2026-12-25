@@ -142,6 +142,35 @@ enum GlassesPhotoAlbum {
     /// allowed and still failed.
     @discardableResult
     static func saveImage(_ image: UIImage) async -> PhotoLibrarySaveResult {
+        await saveStill { await saveDecoded(image) }
+    }
+
+    /// Save a photo as the file its camera made, so the library holds exactly those bytes: the full
+    /// quality, the size, and the time and camera written in the file.
+    ///
+    /// `decoded` is the same photo as a picture. It is saved instead if the library refuses the file,
+    /// because a re-encoded photo is better than none.
+    @discardableResult
+    static func savePhoto(data: Data, decoded image: UIImage) async -> PhotoLibrarySaveResult {
+        await saveStill {
+            let kept = await saveTargetingAlbum {
+                let request = PHAssetCreationRequest.forAsset()
+                request.addResource(with: .photo, data: data, options: nil)
+                return request
+            }
+            if kept { return true }
+            PrivacyLog.photoLibrary(.originalRefused, asset: .image)
+            return await saveDecoded(image)
+        }
+    }
+
+    private static func saveDecoded(_ image: UIImage) async -> Bool {
+        await saveTargetingAlbum {
+            PHAssetChangeRequest.creationRequestForAsset(from: image)
+        }
+    }
+
+    private static func saveStill(_ save: () async -> Bool) async -> PhotoLibrarySaveResult {
         let status = await ensureCanSave()
         guard GlassesPhotoAlbumPolicy.canSave(status) else {
             PrivacyLog.photoLibrary(.saveNotPermitted, asset: .image,
@@ -149,9 +178,7 @@ enum GlassesPhotoAlbum {
             report("Photo library \(GlassesPhotoAlbumPolicy.describe(status)) — image not saved")
             return .notPermitted(status)
         }
-        let saved = await saveTargetingAlbum {
-            PHAssetChangeRequest.creationRequestForAsset(from: image)
-        }
+        let saved = await save()
         PrivacyLog.photoLibrary(saved ? .saved : .saveFailed, asset: .image)
         report(saved ? "Photo saved to the \(albumName) album" : "Photo library save failed")
         return saved ? .saved : .failed

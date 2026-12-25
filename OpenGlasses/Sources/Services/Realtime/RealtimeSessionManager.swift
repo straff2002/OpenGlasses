@@ -240,13 +240,21 @@ class RealtimeSessionManager: ObservableObject {
     /// The handover block the instructions carry, kept so a refresh does not drop it.
     private var instructionHandover: String?
 
+    /// Plan OT: whether the app is in front and whether faces can be blurred, supplied by AppState.
+    var lockedSession: (() -> LockedSessionPolicy.Reading)?
+    /// A line about the pictures is owed to the wearer. The app says it when the session is quiet.
+    var onLockedLine: ((LockedSessionWatch.Line) -> Void)?
+    private var lockedWatch = LockedSessionWatch()
+    /// The cause the model's instructions last gave for having no pictures.
+    private var toldLockedCause: LockedSessionPolicy.Cause?
+
     /// Why this session has no pictures, or `nil` while it has them. Never for the interpreter,
     /// which takes none.
     var cameraAbsence: LiveCameraAbsence? {
         guard interpreterPair == nil, !isCameraStreaming else { return nil }
         return .current(modelTakesPictures: supportsVision, audioOnly: Config.audioOnlyMode,
                         hadPictures: cameraClaimed, phase: cameraReadiness?().phase,
-                        notice: cameraFailureNotice?())
+                        notice: cameraFailureNotice?(), locked: lockedWatch.cause)
     }
 
     /// The camera's own readiness snapshot (Plan FD P0), supplied by AppState. Read on reconnect to
@@ -277,6 +285,7 @@ class RealtimeSessionManager: ObservableObject {
             return
         }
         cameraWatch.notePicture()
+        lockedWatch.notePicture()
         if !isCameraStreaming {
             isCameraStreaming = true
             PrivacyLog.realtimeSession(logProvider, .firstCameraFrame)
@@ -721,6 +730,10 @@ class RealtimeSessionManager: ObservableObject {
                 guard let self, self.isActive, self.sessionIdentity == identity else { return }
                 self.voiceEnd.request(now: Date())
             }
+            toolCallRouter?.showResultPhoto = { [weak self] jpeg in
+                guard let self, self.isActive, self.sessionIdentity == identity else { return false }
+                return self.showToolPhoto(jpeg)
+            }
             toolCallRouter?.onSessionTool = { [weak self] name, args in
                 guard let self, self.isActive, self.sessionIdentity == identity else { return nil }
                 return self.runWatchTool(name: name, args: args)
@@ -830,6 +843,7 @@ class RealtimeSessionManager: ObservableObject {
         frameThrottler.onThrottledFrame = { [weak self] image in
             guard let self, self.isActive, self.sessionIdentity == identity else { return }
             self.providerSession.sendVideoFrame(image: image)
+            LockedSessionLedger.shared.notePictureSent(self.lockedSession?().presence)
         }
         // Feed genuine scene-change keyframes to Visual State Memory (Plan AV).
         // No-op unless visualStateMemoryEnabled; fires only when the content gate is active.
@@ -961,6 +975,7 @@ class RealtimeSessionManager: ObservableObject {
     /// when they come back. Read from the 100 ms observation loop, so nothing here is per frame.
     private func followCamera(now: Date) {
         guard followsCamera else { return }
+        followLockedSession(now: now)
         if isCameraStreaming, cameraWatch.hasLostPictures(phase: cameraReadiness?().phase, now: now) {
             isCameraStreaming = false
         }
@@ -968,8 +983,30 @@ class RealtimeSessionManager: ObservableObject {
             || recoveryDriver?.isRecovering == true
         guard LiveInstructionRefreshPolicy.isDue(
             toldItHasPictures: toldItHasPictures, hasPictures: isCameraStreaming, sessionActive: isActive,
-            connectionReady: providerSession.connectionState == .ready, busy: busy) else { return }
+            connectionReady: providerSession.connectionState == .ready, busy: busy,
+            reasonChanged: toldLockedCause != lockedWatch.cause) else { return }
         refreshInstructionForCamera(includeOpenClaw: Config.isOpenClawAgentActive && openClawBridge != nil)
+    }
+
+    /// The pictures while the app is not in front (`LockedSessionPolicy`). Not private so a test can
+    /// drive it without a connection.
+    func followLockedSession(now: Date) {
+        guard cameraClaimed, let reading = lockedSession?() else { return }
+        lockedWatch.follow(reading, now: now)
+        if isCameraStreaming, lockedWatch.cause != nil { isCameraStreaming = false }
+        if let line = lockedWatch.takeNewlyOwed() { onLockedLine?(line) }
+    }
+
+    func owesLockedLine(_ line: LockedSessionWatch.Line) -> Bool { isActive && lockedWatch.owed == line }
+
+    func noteLockedLine(_ line: LockedSessionWatch.Line, heard: Bool) {
+        lockedWatch.noteSpoken(line, heard: heard)
+    }
+
+    /// Connected, with nobody speaking and none of the reply left to play. Gemini reports no speech
+    /// of the wearer's, so there only the assistant's side is known.
+    var isQuietForLockedLine: Bool {
+        connectionState == .ready && !isBusyForInjection && !audioManager.hasPendingPlayback
     }
 
     /// Rebuild the instructions for the camera as it is now and hand them to the provider. The JSON
@@ -980,6 +1017,7 @@ class RealtimeSessionManager: ObservableObject {
             systemInstruction: buildSystemInstruction(recoveredContext: instructionHandover),
             toolDeclarations: withoutSuspendedTools(sessionToolDeclarations(includeOpenClaw: includeOpenClaw)))
         toldItHasPictures = isCameraStreaming
+        toldLockedCause = lockedWatch.cause
         PrivacyLog.realtimeSession(logProvider, .visionReconfigured, success: isCameraStreaming)
     }
 
@@ -1083,6 +1121,8 @@ class RealtimeSessionManager: ObservableObject {
         cameraClaimed = false
         followsCamera = false
         cameraWatch = LiveCameraWatch()
+        lockedWatch = LockedSessionWatch()
+        toldLockedCause = nil
         toldItHasPictures = false
         instructionHandover = nil
         connectionState = .disconnected
@@ -1357,6 +1397,7 @@ class RealtimeSessionManager: ObservableObject {
                     systemInstruction: self.buildSystemInstruction(recoveredContext: handover),
                     toolDeclarations: toolDefs, recoveredContext: handover)
                 self.toldItHasPictures = self.isCameraStreaming
+                self.toldLockedCause = self.lockedWatch.cause
             },
             restartMicrophone: { [weak self] in
                 guard let self else { return }
@@ -1678,6 +1719,24 @@ extension RealtimeSessionManager: LiveSessionInjecting {
     func injectSharpImage(jpegData: Data) {
         guard supportsVision else { errorMessage = String(localized: "This realtime model does not support images."); return }
         providerSession?.sendHighResImage(jpegData: jpegData)
+        LockedSessionLedger.shared.notePictureSent(lockedSession?().presence)
+    }
+    /// A photo a tool handed back (`capture_photo`, `photo_log`, `identify_money`), put in the
+    /// model's view like `look_closely`'s still. The tool took it through the privacy chokepoint.
+    /// A model with a small image limit gets it shrunk to fit. False when this session cannot take
+    /// it, so the tool's result says a picture was left out instead of carrying it as text.
+    func showToolPhoto(_ jpegData: Data) -> Bool {
+        guard supportsVision else { return false }
+        var jpeg = jpegData
+        if let maximum = sessionModel?.profile?.mediaPolicy.imageMaxBase64Bytes,
+           (jpeg.count + 2) / 3 * 4 > maximum {
+            jpeg = LLMImagePreparer.prepared(jpeg, limits: .init(
+                maxLongEdge: 1024, maxBytes: maximum / 4 * 3,
+                qualitySteps: LLMImagePreparer.Limits.apiCeiling.qualitySteps))
+        }
+        guard (try? validateSharpImage(jpeg)) != nil else { return false }
+        injectSharpImage(jpegData: jpeg)
+        return true
     }
     func validateSharpImage(_ jpegData: Data) throws {
         guard supportsVision, sessionModel?.profile != .openAILiveV1 else { throw RealtimeAdapterError.unsupportedOperation(String(localized: "images")) }

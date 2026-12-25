@@ -9,7 +9,7 @@ final class LiveCameraAbsenceTests: XCTestCase {
     private let notice = "Open the glasses and try again."
     private var every: [LiveCameraAbsence] {
         [.audioOnlyMode, .modelTakesNoPictures, .startFailed(notice: notice), .startFailedWithoutNotice,
-         .paused, .stopped]
+         .paused, .stopped, .pausedForFaceBlur, .stoppedWhileAway]
     }
     private var savedAudioOnly = false
 
