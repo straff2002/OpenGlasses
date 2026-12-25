@@ -116,8 +116,14 @@ the wearer gives an exact name or a formatted input is not finished.
   becomes a person, a time span and unread only, with nothing typed by the wearer.
 - **Loose matching on people and names.** A first name finds the conversation, the note or the
   mailbox it most plainly means. The app resolves a person from Contacts before the run, and
-  the entry accepts part of a name. When two things match equally, the answer names both and
-  the assistant asks which.
+  the entry accepts part of a name.
+- **When a name fits several people, the one the wearer talks to wins.** The entry reads recent
+  items first and keeps those whose conversation fits the name, so a person written to every
+  day is found ahead of three others with the same first name who are not. A relationship
+  ("my mum", "my partner") is resolved from the wearer's own contact card before the run and
+  beats a name. The answer says who it took the name to mean, in full, so a wrong guess is
+  heard at once. The assistant asks which only when two fit and neither is clearly the more
+  recent, and it never picks between them when the entry changes or sends something.
 - **Filter where the search happens.** If the Shortcuts action can filter on sender,
   conversation, unread or folder, the entry filters there. Fetching the newest few hundred and
   checking each afterwards misses older matches, and is used only where the action offers no
