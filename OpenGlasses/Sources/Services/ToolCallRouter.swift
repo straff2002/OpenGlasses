@@ -30,6 +30,9 @@ class ToolCallRouter {
     /// still there. False when this session cannot take a picture. The session sets it; without it
     /// no photo is shown, and none is sent as text either (see `liveResult`).
     var showResultPhoto: ((Data) -> Bool)?
+    /// A tool the session itself declared and answers, such as a watch mode's (Plan OR). Returns
+    /// the result for the model, or nil when the name is not one of the session's.
+    var onSessionTool: ((_ name: String, _ args: [String: Any]) -> String?)?
     /// The only tools this session may run, when it is restricted. The declarations alone don't
     /// hold that: the model is listening to someone who isn't the wearer, and a name it invents
     /// still arrives here.
@@ -72,6 +75,12 @@ class ToolCallRouter {
             onEndLiveSession()
             sendResponse(Self.toolResponse(callId: callId, name: callName,
                                            payload: ["result": LiveVoiceEndPolicy.toolResult],
+                                           phase: .direct))
+            return
+        }
+
+        if let result = onSessionTool?(callName, call.args) {
+            sendResponse(Self.toolResponse(callId: callId, name: callName, payload: ["result": result],
                                            phase: .direct))
             return
         }
