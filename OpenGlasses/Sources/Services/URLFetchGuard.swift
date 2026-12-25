@@ -99,6 +99,19 @@ enum URLFetchGuard {
         return .publicHost
     }
 
+    /// An IPv4 address written inside a NAT64 one: `64:ff9b::/96`, or `64:ff9b:1::/48` for local use.
+    /// Not part of `hostClass`, which also judges addresses a name resolved to: on an IPv6-only
+    /// network every public IPv4 host resolves to one of these. A caller asks this about an address
+    /// somebody wrote.
+    nonisolated static func isNAT64Literal(_ rawHost: String) -> Bool {
+        var host = rawHost.lowercased()
+        if host.hasPrefix("["), host.hasSuffix("]") { host = String(host.dropFirst().dropLast()) }
+        guard let bytes = IPv6(host)?.bytes, bytes.count == 16 else { return false }
+        let wellKnown: [UInt8] = [0x00, 0x64, 0xFF, 0x9B, 0, 0, 0, 0, 0, 0, 0, 0]
+        let localUse: [UInt8] = [0x00, 0x64, 0xFF, 0x9B, 0x00, 0x01]
+        return bytes.starts(with: wellKnown) || bytes.starts(with: localUse)
+    }
+
     // MARK: - IPv4
 
     private struct IPv4 {

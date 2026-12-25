@@ -867,6 +867,8 @@ struct OpenGlassesApp: App {
             if newPhase == .active { Task { await appState.stockSystem.appBecameActive() } }
             // Plan NS: a supplier's copy over an hour old is read once on foreground, never in the background.
             if newPhase == .active { Task { await SupplierStockService.shared.appBecameActive() } }
+            // Plan OY: an MCP server's tool list that outlived its stated freshness is read again here, never on a timer.
+            if newPhase == .active { Task { await appState.mcpClient.refreshStaleToolLists() } }
             // Plan W: feed foreground state into the presence throttle (background ⇒ away ⇒ paused).
             appState.notePresenceForeground(newPhase == .active)
             // W04.1: the blur pass is unavailable while backgrounded and through the lock-screen

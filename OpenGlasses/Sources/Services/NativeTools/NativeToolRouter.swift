@@ -598,8 +598,16 @@ final class NativeToolRouter: ToolExecutionAuthority {
             // and we don't know what a timeout left behind.
             return await dispatch(call, semantics: .conservativeDefault,
                                   reportProgress: reportProgress) { key in
-                await mcp.performCall(tool: tool, server: server, arguments: outboundArgs,
-                                      idempotencyKey: key)
+                switch await mcp.performCall(tool: tool, server: server, arguments: outboundArgs,
+                                             idempotencyKey: key) {
+                case .answered(let text):
+                    return text
+                case .failed(let reason):
+                    // The server answered that the call failed, so it is recorded as a failure the
+                    // model may correct and try again. The reason carries the server's words inside
+                    // the untrusted envelope, because the failure paths do not wrap.
+                    throw RelayedToolOutcome(outcome: .failedBeforeExecution(reason: reason))
+                }
             }
         }
 

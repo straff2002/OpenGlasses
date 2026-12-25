@@ -111,19 +111,35 @@ struct SSEEventParser {
 
     // MARK: - JSON-RPC correlation
 
-    /// Pull the raw bytes of the JSON-RPC message whose `id` matches `rpcID` out of a list of events.
+    /// Whether a JSON-RPC message is a response: it carries a `result` or an `error`, and no
+    /// `method`. A request or a notification always carries `method`; a response never does.
+    static func isJSONRPCResponse(_ object: [String: Any]) -> Bool {
+        (object["result"] != nil || object["error"] != nil) && object["method"] == nil
+    }
+
+    /// Pull the raw bytes of the JSON-RPC response whose `id` matches `rpcID` out of a list of events.
     /// MCP-over-SSE delivers each JSON-RPC response as the `data` of an event; returning the raw
     /// `data` bytes means the existing `MCPClient` JSON handling is reused verbatim. Events whose
-    /// data isn't a JSON object, or whose id doesn't match, are skipped.
+    /// data isn't a JSON object, or whose id doesn't match, are skipped. So is a request of the
+    /// server's own that happens to carry the same id: each side numbers its requests by itself.
     static func jsonRPCResponse(in events: [SSEEvent], id rpcID: Int) -> Data? {
+        firstResponse(in: events) { $0["id"] as? Int == rpcID }
+    }
+
+    /// The first event that is a JSON-RPC response, whatever its id. An error can be answered with
+    /// a null id, when the server could not read which request it was answering.
+    static func firstJSONRPCResponse(in events: [SSEEvent]) -> Data? {
+        firstResponse(in: events) { _ in true }
+    }
+
+    private static func firstResponse(in events: [SSEEvent],
+                                      where matches: ([String: Any]) -> Bool) -> Data? {
         for event in events {
             guard let data = event.data.data(using: .utf8),
-                  let object = try? JSONSerialization.jsonObject(with: data) as? [String: Any]
+                  let object = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
+                  isJSONRPCResponse(object), matches(object)
             else { continue }
-
-            if let responseID = object["id"] as? Int, responseID == rpcID {
-                return data
-            }
+            return data
         }
         return nil
     }

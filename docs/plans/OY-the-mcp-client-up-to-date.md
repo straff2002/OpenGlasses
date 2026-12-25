@@ -1,8 +1,18 @@
 # Plan OY — The MCP Client, Up to Date (the current protocol, sign-in with one tap, and a catalogue that says what it does)
 
-**Status:** 📝 Drafted 2026-12-26. All nine decisions taken by the owner the same day, as
-recommended (see "Decisions"). Nothing built, and nothing here has been run against a server.
-The code was read on `main` @ `041bb6d3e`. The specification was read on the web the same day;
+**Status:** 🚧 The first pull request ([#1592](https://github.com/straff2002/OpenGlasses/pull/1592), 2026-12-26, a draft) is **P0 plus four client fixes
+brought forward from P1 and P4**, and it stops the app refusing plain `http` to a Tailscale name
+(whether iOS then allows that request is unverified). Its unit tests run in CI;
+nothing in it has been run on a phone or against a server, and the check of a real Home Assistant
+with a token is still owed (see "As built" under P0). Linear was taken out of the catalogue the
+same day at the owner's request. **The rest of P1 (the protocol in both
+forms) is written in a second pull request on top of it**; owed for it: the check inside the app
+against real servers, the row text for tools left out, and the catalogue sync for two new strings
+(see P1). The rest of P4, and P2, P3 and P5, are not built. **P2a, the core of the sign-in, was then
+written on top of that (2026-12-26)**, with no screen and nothing in the app that starts a sign-in;
+P2b is not built (see "As built" under P2). All nine decisions were taken by the owner on 2026-12-26, as recommended (see
+"Decisions"). "What exists" below describes the code as it was read on `main` @ `041bb6d3e`,
+before that pull request. The specification was read on the web the same day;
 what could not be confirmed is listed under "Could not confirm".
 **Track:** Every build that has outside tool servers (Settings › MCP Servers). Not the
 developer-only local server, and not the relay for outside agents.
@@ -335,8 +345,10 @@ In the older handshake the client accepts any of `2025-11-25`, `2025-06-18`, `20
 sensible to `initialize` but does answer requests keeps working as today (the bare
 single-request server): it is remembered as "older, no handshake".
 
-The era and the version are kept per server beside its configuration, and are dropped when its
-address changes. `updateServer` already drops what was discovered under the old address.
+The era and the version are kept in memory, per server and address, for the life of the process: a
+launch asks again. Nothing is stored. They are dropped when the server's configuration changes, and
+when they stop working: a modern server that answers `-32022` or with a refusal that is not the
+modern protocol's own, and an older one that still answers 400, 404 or 405 after its one retry.
 
 **A pure core decides all of it.** `MCPProtocolProbe` takes the status, the content type and the
 body of an answer and returns one of the rows above. `MCPRequestBuilder` takes an era, a version,
@@ -358,8 +370,8 @@ a method and its parameters and returns the body and the headers. Neither touche
 for a server, no sampling and no roots. So an older server has no business sending requests, and
 a modern one must not answer `input_required` with questions. If either happens:
 
-- A `ping` from an older server is answered.
-- Any other request from a server is answered "method not found".
+- A `ping` from an older server is answered (P4: it needs the stream read as it arrives).
+- Any other request from a server is answered "method not found" (P4, for the same reason).
 - `input_required` ends the call with a plain line for the model: the server asked for something
   Avenkin does not provide.
 
@@ -380,7 +392,9 @@ a modern one must not answer `input_required` with questions. If either happens:
 **When the tool list is read again.** At launch, when the wearer taps Discover Tools, after a
 server's configuration changes (all as today), and new: when a call is answered "unknown tool" or
 with a header mismatch, and when the app returns to the front with a list older than the server's
-`ttlMs`. Never on a timer. Every list read passes the definition scan and the digest review, so a
+`ttlMs` and older than 15 minutes, whichever is longer. A refused call reads the list again at most
+once a minute per server. A server that gave no `ttlMs` is not read again on return to the front.
+Never on a timer. Every list read passes the definition scan and the digest review, so a
 definition that changed is quarantined exactly as now.
 
 ### Sign-in
@@ -553,7 +567,7 @@ a `client_id` for a server that has no other way. A version 1 reader ignores bot
 | Entry | Address | Way in | Note |
 |---|---|---|---|
 | Notion | `https://mcp.notion.com/mcp` | Install and sign in | Pinned to `mcp.notion.com`. |
-| Linear | `https://mcp.linear.app/mcp` | Install and sign in | Pinned to `mcp.linear.app`. An API key in the editor stays possible. |
+| Linear | `https://mcp.linear.app/mcp` | Install and sign in | **Not in the catalogue since 2026-12-26 (owner).** This row is what the entry would be if it comes back. Pinned to `mcp.linear.app`. An API key in the editor stays possible. |
 | GitHub | `https://api.githubcopilot.com/mcp/` | A personal access token, pasted | Its sign-in takes no app that has not registered with GitHub by hand (decision 4). The hint says how to make the token and nothing else. |
 | Home Assistant | `http://{host}:8123/api/mcp` | A long-lived access token, pasted | Only after P0's check on a real Home Assistant. One on a public `https` address can be added by hand and signs in like any server. |
 | Slack (own server) | as now | A pasted token | No change. |
@@ -624,7 +638,9 @@ Text and data only. No sign-in, no protocol change.
 - Replace the nine strings listed under "What exists" (six in the catalogue, two on screens, one
   error) with what the app does today.
 - Linear: the address becomes `https://mcp.linear.app/mcp`, one request per call, with an API key
-  pasted as a Bearer header. This entry cannot work as listed, so this is a repair.
+  pasted as a Bearer header. This entry cannot work as listed, so this is a repair. **Not done:
+  the entry was taken out instead (owner, 2026-12-26). The repair stays written here for when it
+  comes back.**
 - Home Assistant: the address becomes `/api/mcp`, one request per call, **after** the check
   below. If the check fails, the entry says exactly what works and what does not.
 - GitHub and Notion: the hint says to paste a token and how to make one, and that Avenkin sends
@@ -636,18 +652,137 @@ Text and data only. No sign-in, no protocol change.
 **Headless:** the guard test; `MCPCatalogTests` still pass with the changed rows; the bundled
 file loads with nothing rejected.
 **Needs a server:** one `initialize` and `tools/list` against a real Home Assistant at
-`/api/mcp` with a long-lived token, and one against Linear with an API key. Both from the
-simulator. The result is written into this plan.
+`/api/mcp` with a long-lived token, from the simulator or a phone. The result is written into
+this plan. (The same check against Linear was dropped with the entry.)
+
+#### As built (2026-12-26, [#1592](https://github.com/straff2002/OpenGlasses/pull/1592))
+
+One pull request, three code commits kept apart so any one can be lifted out: the wording and
+the catalogue; four client fixes brought forward; the app's own refusal of a Tailscale name over
+plain `http`, removed.
+
+**The wording and the catalogue.**
+
+- The nine strings are replaced, and a tenth of the same kind was found and left: the
+  developer-only local server screen says its secure pairing "is not implemented yet". That
+  screen is outside this plan. The guard names it as its one exception, and a test fails once
+  the exception is no longer needed.
+- The guard (`MCPWordingGuardTests`) holds the six phrases and three more (`not wired`,
+  `not … yet`, `ships`), because the six alone do not catch three of the nine old strings. It
+  also fails on a plan letter in the catalogue file or on the four screens.
+- Notion and GitHub change `kind` from `oauth` to `bearer` in the file. The install screen puts a
+  typed token in the `Authorization` header only for `bearer` and dropped it silently for
+  `oauth`, so the new hints would have been false. A test pins that a typed token is sent.
+- **Linear is out of the catalogue** (owner, 2026-12-26: not for the moment), and no screen, test
+  or string names it. Its repair, for when it comes back: the address
+  `https://mcp.linear.app/mcp`, one request per call, an API key pasted as a Bearer header (a key
+  is made in Linear under Settings › Account › Security & Access, and a workspace's admins can
+  stop members making one). The live check against Linear is dropped with the entry.
+- **Home Assistant is not repaired yet.** The entry keeps the event stream address and its notes
+  now say that Avenkin does not make that kind of connection. What is known, read with no token
+  on a Home Assistant 2026.12.3 with the MCP Server integration loaded (2026-12-26): a POST to
+  `/api/mcp` answers 401 and a GET answers 405, so that address exists; `/mcp_server/sse` also
+  still answers 401; an unknown path answers 404. Not shown: that a long-lived token is accepted
+  at `/api/mcp`, or that this client completes `initialize` and `tools/list` there. **That check
+  is still owed**, and the entry's address changes only after it.
+- Read on each service's public pages, 2026-12-26. Confirmed: Notion's "MCP token" (New MCP
+  token in its Developer portal, workspace owners on Business and Enterprise plans, sent as a
+  Bearer header); GitHub's personal access token as a Bearer header and the path to make one.
+  Not stated on the pages: the menu path to Notion's Developer portal; whether GitHub needs a
+  fine-grained or a classic token; whether Home Assistant takes a long-lived token at `/api/mcp`
+  (every example there signs in).
+
+**Four client fixes, brought forward from P1 and P4** (marked ✅ in those phases):
+
+1. A tool that reports its own failure (`isError`), or a server that refuses the call with an
+   `error` object, reaches the model as a failure. The server's words go inside the untrusted
+   envelope, and the sentence around them names the tool as the model called it.
+2. Every page of `tools/list` is read, up to 20 pages and 500 tools, and every tool on every
+   page goes through the same scan and review. A server whose list was cut short is marked.
+3. The answer to `initialize` is read and kept per server: version, capabilities, instructions.
+   Nothing acts on it, the instructions reach no prompt, and the version sent is unchanged.
+4. An answer that arrives as a stream is matched as a response, so a server's own request with
+   the same id is not taken for it.
+
+**The app no longer refuses a Tailscale name over plain `http`** (owner, 2026-12-26, after
+trying a real Home Assistant from a phone on build 858). A release build refused `http://<name>.ts.net:8123/…` before
+anything was sent, and the only trace was a log line reading `badURL`.
+
+- `EndpointPolicy` now accepts a host that is `ts.net` or ends in `.ts.net` over `http` and `ws`
+  in a release build, on `localNetwork` and `gateway` routes only. Loopback, cloud and public
+  routes still refuse it, and so does a host that only looks like such a name (a trailing dot
+  included). The app cannot prove where the name resolves: its spelling is taken as the wearer's
+  word that it goes through their own tunnel. `URLFetchGuard` is unchanged, so a tailnet name is
+  still not a private host anywhere else. **This removes the app's own refusal and nothing more.**
+- **Whether iOS then lets the request through is not verified, and needs a phone.** The app's
+  `Info.plist` carries a transport security exception for `ts.net`, but public reports from
+  other iOS apps with the same exception go both ways: some connect to a `ts.net` name over plain
+  `http` or `ws`, and one found that iOS still moved the request to TLS, where it failed.
+- **The way known to work is `https` on the Tailscale name** (Tailscale's own serving, with a
+  real certificate). The app's rule and iOS both accept that with no change.
+- A Tailscale number (`100.x.y.z`) over `http` passes the app's rule and is refused by iOS as not
+  local (error -1022, seen on the phone, and every report agrees). This plan does not change
+  that.
+- An MCP server whose address was refused now says why on its row in Settings › MCP Servers: no
+  web scheme, a sign-in inside the address, an unencrypted connection to a host the app cannot
+  tell is the wearer's, or iOS refusing the connection (with its own sentence for a Tailscale
+  number). Before, discovery failed with nothing on screen. No line tells the wearer to use a
+  Tailscale name over `http`: they suggest `https` or the server's address on the home network.
+  The log names the kind of refusal and never holds the address.
+- The same exception reaches a pasted or scanned gateway setup code, which is checked on a
+  `gateway` route. It still only fills a gateway that has no address.
+
+**Checked:** on macOS, in scratch packages outside the app: the wording guard, the answer reader
+and the stream parser against the real files (34 tests); the guard run against the old files,
+where it failed as it should; and the endpoint rule, the transport and the client tests against
+the real sources with stand-ins for the rest of the app (146 of 154, the other 8 being catalogue
+tests that need the bundled file). **Not checked:** anything on a phone or against a server, and
+the new row line has never been seen on a screen. The app's own test target first compiles and
+runs these in CI on the pull request.
+
+**Owed:** the Home Assistant check with a token; a check on a phone that a `ts.net` name over
+plain `http` gets past iOS; the sync of the changed and new strings to the
+catalogue of translations, in its own pull request; a look at the new row line on a phone.
 
 ### P1 — The protocol
 
+**Written 2026-12-26.** The probe, the older handshake asking for 2025-11-25, and the era kept per
+server (`MCPProtocolProbe`, `MCPRequestBuilder`, `HTTPTransport`); ids from a counter; the
+protocol's headers, which a header saved with the server cannot set; arguments as headers, from the
+screened arguments, with a tool that asks for them wrongly left out (`MCPToolHeaderAnnotations`);
+one new session after a 404, and the DELETE that ends one when a server is removed or changed;
+results read as designed (`MCPAnswerReader`); the list read again after a refusal and on return to
+the front. `MCPClient.protocolStatus` holds the era, the version, what was left out and when the
+list was read, for the servers screen. The server's instructions are kept, cut to 4,000 characters,
+and reach no prompt.
+
+**Owed:**
+
+- The "Needs a server" check below, inside the app.
+- The row text on the servers screen for how many tools were left out. The numbers are published;
+  no screen reads them. "No version in common" and "a version Avenkin does not know" do show under
+  the server, through the line P0's pull request added for a server that could not be reached.
+- Answering a server's `ping`, and "method not found" to its other requests. Both need the stream
+  read as it arrives, so they move to P4.
+- The catalogue sync for the two new strings.
+
+A server that never answers the probe, rather than refusing it, costs its 10 seconds and is then
+sent the older handshake, as it was before the probe existed. Any other fault on the network is
+passed on and nothing is remembered: it says nothing about the era.
+
 - `MCPProtocolProbe` and `MCPRequestBuilder`, pure. The era and version remembered per server.
 - `initialize`'s answer is read: version, capabilities, instructions. The instructions are kept
-  as untrusted text and are not put in front of the model by this plan.
+  as untrusted text and are not put in front of the model by this plan. **✅ Done in P0's pull
+  request**: the answer is kept per server and nothing acts on it. Acting on the version (the
+  era, the header) is still P1.
 - The version header, the two method headers, the `Mcp-Param-…` headers after the outbound
   screen, ids from a counter, the 404 that starts a new session, the DELETE that ends one.
 - Results read as under "Reading results". Pages followed. The list read again at the named
-  moments.
+  moments. **✅ Done in P0's pull request**: `isError`, the `error` object and text content, and
+  every page of `tools/list` with the cap. **Still P1**: `structuredContent`, counting the parts
+  that are not text, `resultType`, reading the list again at the named moments, and the line on
+  a server's row when its list was cut short (the client marks such a server; no screen reads
+  the mark).
 - `clientInfo` carries the real version.
 
 **Headless:** a table test for the probe (every row above, both pages' reading of the fallback
@@ -658,9 +793,28 @@ address changes, a 404 with a session, `isError`, an `error` object, `structured
 mixed content, an unknown `resultType`, three pages of tools, the page cap, a tool with a bad
 `x-mcp-header`, a name that needs encoding in `Mcp-Name`, and that `Mcp-Param-…` values are the
 screened ones. The existing transport tests must pass unchanged where behaviour is unchanged.
+The scripts for `isError`, an `error` object, three pages of tools and the page cap exist since
+P0's pull request (`MCPClientAnswerTests`, `MCPAnswerReaderTests`); P1 adds to them.
 **Needs a server:** which era and version each reachable server answers (the Plan OB test relay,
-Linear with a key, GitHub with a token, a Home Assistant). Recorded in this plan. This is the
+GitHub with a token, a Home Assistant; Linear only if the entry comes back). Recorded in this plan. This is the
 first real evidence of how common 2026-07-28 is.
+
+**Read on 2026-12-26 with a command-line request from a Mac, not from the app** (so it says how
+servers answer, and nothing yet about the app's own code):
+
+- Four public servers that need no sign-in answered `server/discover` with
+  `supportedVersions: ["2026-07-28"]`. One of the four sent that answer framed as an event stream.
+  All four also still answered the old `initialize` (with `2024-11-05`), two of them minting a
+  session id. One of them, sent a modern `tools/list`, answered `resultType: complete`, `ttlMs: 0`
+  and three tools.
+- A fifth public server answered the probe with 400 and error `-32000` ("session id header is
+  required"), then answered `initialize` and minted a session. That is the "older" row.
+- Notion, Linear and GitHub answered 401 before anything else, with an empty or plain-text body.
+  That is the "sign-in needed" row, and their era stays unknown until P2.
+
+So the modern form is already common, a server can speak both, and the probe's answer can arrive
+framed. **Still owed:** the same check made by the app itself, in the simulator, against a modern
+server, an older one, the Plan OB test relay and a Home Assistant.
 
 ### P2 — Sign-in
 
@@ -700,12 +854,88 @@ discovery, registration, PKCE and tokens that replace themselves; the one-time c
 hand). Asked of Plan OB's owner first; the test copy, not the live host.
 **Needs a phone:** the sheet returning to the app; a saved password or passkey offered on the
 real page; the confirmation screen and the rows at the largest text size and with VoiceOver;
-Notion and Linear end to end; a call made with the phone locked an hour later, after a refresh.
+Notion end to end (and Linear, if the entry comes back); a call made with the phone locked an
+hour later, after a refresh.
+
+#### As built: P2a (2026-12-26)
+
+Written, then changed after an independent security review the same day. A Release build of the app
+passed before those changes; the changes and all of the tests had not been compiled or run when
+this note was written, and nothing has been tried against a server. Nothing in the app starts a
+sign-in, so no wearer sees a change.
+
+What exists, under `Services/MCP/Auth/`:
+
+- finding where a server wants its callers to sign in, the sign-in server's metadata, the four
+  identities in order, the authorization address with PKCE, `state` and `iss`, the exchange;
+- `MCPTokenStore` (Keychain, one item per server), a renewal that runs once at a time, and
+  sign-out; removing a server or changing its address deletes its tokens at once;
+- the transport carries the token to the exact `https` address it was issued for, in place of a
+  saved `Authorization` value, and follows no redirect with it. On a 401 it renews once and asks
+  once more. `HTTPTransport.signInReading(for:)` says what a server last said about signing in;
+- `MCPSignInCoordinator` plays the whole flow behind seams for the page and the confirmation;
+- the `mcpSignIn` network route, data store entry and log event. The support report's redactor
+  knows the tokens.
+
+Choices to know about:
+
+- Sign-out deletes the tokens on the phone first, then tells the sign-in server.
+- The confirmation comes before the app registers itself, so declining sends nothing in its name.
+- A client id the app registered earlier is used before the metadata document.
+- "A different site" is said unless one host is the other or sits inside it, so
+  `login.example.com` and `mcp.example.com` count as different. The app has no list of public
+  suffixes to judge by.
+- **For a server the wearer added, every sign-in address must be on the issuer's own host and
+  port**: the page, the token address, registration and revocation. Otherwise a hostile server
+  could show a real provider's page and take the code at its own token address. A provider that
+  splits them over several hosts is refused until a catalogue entry lists those hosts.
+- The page's address may not already set a name the app sets (`state`, `redirect_uri` and so on).
+- A renewal that finishes after a sign-out, an erasure, a change of address or a new sign-in
+  writes nothing. A Keychain that cannot be read does not end a sign-in.
+- A whole sign-in request may take 30 s, besides the 15 s limit on waiting for the next bytes.
+- What a refusal says is cut down before it is kept for a screen: an address on the server's own
+  host, short scope names, a listed error word, and nothing that repeats a token or a saved header.
+- A private sign-in address must match the server's port as well as its host, so a home server
+  whose sign-in runs on another port is refused.
+- A private address is recognised by how it is written, including an IPv4 address inside a NAT64
+  one. A public name that points at a private
+  address is not caught.
+- A token that lives ten minutes or less is renewed halfway through, not five minutes before.
+- A server's error text is dropped from a refusal when the request carried a token.
+- The first request to each sign-in host asks the app's usual question about sending data to a
+  service, and that question speaks of conversation content. P2b should look at the wording.
+
+**What P2b must do because of this:**
+
+- **Say who gets access.** A server can name a real provider as its own sign-in server. If that
+  provider ignores `resource`, the token it issues is good for the wearer's account there, and the
+  app sends it to the server that asked. Nothing in P2a can see this. The confirmation is the only
+  guard for a hand-added server, so it must say that this server gets access to the account at the
+  sign-in host, not only where the page is.
+- **Compare the address.** `MCPServerConfig ==` compares `id` only. The check that the server is
+  still the same one (`isUnchanged`) must compare the address too.
+- Offer to try again after the provider's page fails, and call `forgetRegistration(issuer:)`
+  first: a provider that has forgotten the app says so on its page, not to the app.
+
+**Untested, and why:**
+
+- Any real server or provider, and the system sheet: they need a server and a phone.
+- The real Keychain: the tests check what the app asks it for, because an unsigned test build has
+  no Keychain.
+- The 30 s limit cutting off a slow answer: the tests check the setting, not a 30 s wait.
+- A look-up of a public name that leads to a private address: the app does not do one.
+- The whole support report: the tests check its redactor and that it is given the tokens.
+
+**Owed:** all of P2b; the "Needs a server" run; a call made while the Keychain cannot be read (it
+goes out with no token, and the server's refusal then reads as "sign-in needed"); the support report's line saying whether a server
+is signed in (only its redaction is done); passing in the hosts and client id of a catalogue entry
+(P3).
 
 ### P3 — The catalogue, one tap
 
 - `mcp-catalog.json` version 2: `sign_in_hosts`, optional `client_id`.
-- Notion and Linear become Install and sign in, each only after P2b saw it work.
+- Notion becomes Install and sign in, only after P2b saw it work. Linear the same way if the
+  entry comes back.
 - The install screen drops the token field for those entries. `isAutomated` becomes true.
 - Hints and notes rewritten once more for what is now true.
 
@@ -718,15 +948,23 @@ test from P0 still passes; `makeServerConfig` puts no token in `headers` for a s
 
 - `MCPEventStreamReader` on `consentedBytes` and `SSEEventParser.consume`, with the six points
   under "Streams". `HTTPTransport` uses it whenever the answer is a stream.
+- A `ping` from an older server is answered, and any other request of its own is answered "method
+  not found" (moved here from P1).
 - `sse` leaves the picker; the saved-server line; `SSEUnavailableTransport` goes.
+- **✅ Done in P0's pull request**, for an answer read in one piece: the answer in a stream is
+  matched as a response (it has `result` or `error` and no `method`), so a server's own request
+  with the same id is not taken for it (`SSEEventParser.isJSONRPCResponse`,
+  `firstJSONRPCResponse`). Reading the stream as it arrives, and the limits, are still P4.
 
 **Headless:** the reader fed byte by byte and in one piece gives the same events; the answer
 found among notifications, after an empty opening event, and after a server request with the same
 id; the stream closed by the client at the answer; a server that never hangs up; each limit; a
 stream that ends with no answer; the idle limit. The existing `SSEEventParserTests` pass
-unchanged.
+unchanged. (P0's pull request changed one of them: the fixture of
+`testJSONRPCResponseSkipsNonJSONData` gained a `result`, because a message with only an id is
+not a response.)
 **Needs a server:** one that answers every POST as a stream and one that sends progress first.
-Notion and Linear are tried; what each does is recorded here.
+Notion is tried (and Linear, if the entry comes back); what each does is recorded here.
 
 ### P5 — The pass on a phone
 

@@ -135,6 +135,7 @@ enum SensitiveStore: String, CaseIterable {
     case capturedManuals
     /// The My Manuals new-manual allowance (Plan JK §8): the iCloud copy of the history.
     case manualAdditionHistory
+    case mcpSignIn
     case learningEntries
     /// Each company vault's crew experience set (Plan NF P1).
     case companyExperience
@@ -1115,6 +1116,20 @@ enum SensitiveStore: String, CaseIterable {
                           ownerPaths: ["OpenGlasses/Sources/Services/FieldAssist/CapturedManual/CapturedManualStore.swift",
                                        "OpenGlasses/Sources/Services/Vault/PersonalManualLibrary.swift"],
                           location: "Documents/CapturedManuals (sealed revisions, staging, checkpoints, selection and tombstones)")
+
+        case .mcpSignIn:
+            // Sign-ins to MCP servers (Plan OY P2): the tokens, the scope and the sign-in server for
+            // each one, and the client ids sign-in servers gave this app. Device-only Keychain items,
+            // so nothing reaches a backup, a profile or an export. Removing a server, changing its
+            // address or signing out deletes that server's item.
+            return Record(store: self, dataClass: .credential, subjectLinkage: .wearer,
+                          protection: .keychainAfterFirstUnlockThisDeviceOnly, backupExcluded: true,
+                          retention: .none,
+                          deleteAll: .api("MCPTokenStore.removeAll()"),
+                          deleteSubject: .notSubjectLinked, owner: "MCPTokenStore",
+                          ownerPaths: ["OpenGlasses/Sources/Services/MCP/Auth/MCPTokenStore.swift"],
+                          location: "Keychain mcpSignIn.tokens.<server id> (one per server), "
+                              + "mcpSignIn.registrations (client ids by sign-in server) and mcpSignIn.servers")
 
         case .manualAdditionHistory:
             // Fingerprints (HMACs under a per-subscription secret), dates and flags; never a title,

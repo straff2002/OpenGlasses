@@ -56,7 +56,7 @@ struct MCPCatalogEntry: Decodable, Identifiable, Equatable {
     var icon: String = "puzzlepiece.extension"
     var notes: String = ""
     /// Whether this server may only be installed with Agent Mode on. The catalogue had no agent
-    /// gate at all before, and the five entries that shipped without one keep the default — a row
+    /// gate at all before, and the entries that shipped without one keep the default — a row
     /// opts *in* to the gate, so nothing changes for a server that never asked for it.
     var requiresAgentMode: Bool = false
 

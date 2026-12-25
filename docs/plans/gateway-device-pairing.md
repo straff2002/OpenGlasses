@@ -17,7 +17,7 @@ token), and pairing-response capture are in. **Client half, 2026-10-16:**
   for approval → paired, or a clear error, a timeout or a cancel), with a Cancel Pairing button.
   It sits behind Agent Mode like the rest of the gateway's socket.
 - **`payload.url` is used, by rule.** `SetupCodeAddress` checks it with the event stream's own
-  `EndpointPolicy` rule (no credential, no query, cleartext only to a private host in Release)
+  `EndpointPolicy` rule (no credential, no query, cleartext only to a private host, or since 2026-12-26 a `ts.net` name, in Release)
   and fills a gateway that has no address yet; it never replaces a saved address without the
   wearer confirming, and pairing against the saved address instead is not offered (it would hand
   the bootstrap token to a server the code was not issued for).

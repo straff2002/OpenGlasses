@@ -6,7 +6,7 @@ import Foundation
 /// A setup code is pasted or scanned, so its address is untrusted input. It passes the same
 /// endpoint rule as the event-stream socket it will configure (`EndpointPolicy` for
 /// `.openClawEventStream`: no credential in the URL, and in a release build cleartext only to a
-/// private-network host), and it may not carry a query or fragment.
+/// private-network host or a `*.ts.net` name), and it may not carry a query or fragment.
 ///
 /// **The rule for using it:** a setup code fills in a gateway that has no address yet (one-scan
 /// gateway creation). It never replaces an address the wearer already saved without asking —

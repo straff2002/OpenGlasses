@@ -61,6 +61,8 @@ struct Config {
         values.append(contentsOf: StockSystemConnectionStore.knownKeys())
         // The clinic workbook's sign-in (Plan NK P1).
         values.append(contentsOf: ClinicWorkbookConnectionStore.knownTokens())
+        // Sign-ins to MCP servers (Plan OY P2), one Keychain item per server.
+        values.append(contentsOf: MCPTokenStore.shared.knownTokens())
         // A licence is a bearer credential too; support files carry only its fingerprint.
         if let code = UserDefaults.standard.string(forKey: LicenseService.storageKey) { values.append(code) }
         // FHIR credentials live in their own protected store rather than the migration list, but a

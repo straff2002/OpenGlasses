@@ -99,9 +99,23 @@ enum NetworkEndpointClass: String, CaseIterable, Sendable {
         }
     }
 
-    /// Cleartext `http` is tolerated only where the destination is provably on the wearer's own
-    /// network; everywhere else it is a Release-build rejection.
+    /// Cleartext `http` is tolerated where the destination is provably on the wearer's own
+    /// network. The one other case is `permitsCleartextToTailnetName`; everywhere else it is a
+    /// Release-build rejection.
     var permitsCleartextHTTP: Bool { permitsPrivateNetwork }
+
+    /// On which classes the app's own rule does not refuse cleartext to a Tailscale name
+    /// (`EndpointPolicy.isTailnetName`). Whether iOS allows the request is a separate question.
+    ///
+    /// The name cannot be proved private, so this is narrower than `permitsCleartextHTTP`: only
+    /// the classes that call the wearer's own servers. `loopback` is left out because such a route
+    /// talks to this phone and has no business with a name on another machine.
+    var permitsCleartextToTailnetName: Bool {
+        switch self {
+        case .localNetwork, .gateway: return true
+        case .loopback, .userConfiguredCloud, .firstPartyCloud, .publicWeb: return false
+        }
+    }
 }
 
 /// What Medical Compliance's "local only" promise means for a given route.
@@ -194,6 +208,9 @@ enum NetworkRoute: String, CaseIterable, Sendable {
     /// beside the bridge script's socket above.
     case hermesAgentAPI
     case mcpHTTPTransport
+    /// Plan OY P2: the documents that say where an MCP server wants its callers to sign in, and the
+    /// token requests that follow.
+    case mcpSignIn
     case customAgentHarness
     case expertBridgeWebhook
     case expertSignaling
@@ -318,6 +335,7 @@ extension NetworkRoute {
         case .hermesBridgeSession: return "Exchange session data with a Hermes bridge host on the wearer's network."
         case .hermesAgentAPI: return "Send a conversation turn — and, for a visual question, one privacy-filtered glasses still — to the Hermes Agent API server on the wearer's network, and check that it answers."
         case .mcpHTTPTransport: return "Call a configured MCP server's HTTP transport with a tool request."
+        case .mcpSignIn: return "Sign in to an MCP server the wearer set up: read where it says to sign in, register the app there, exchange the code from the sign-in page for tokens, renew them and end them."
         case .customAgentHarness: return "Drive a user-supplied agent endpoint with the conversation so far."
         case .expertBridgeWebhook: return "Notify a Field Assist expert endpoint that help was requested."
         case .expertSignaling: return "Exchange WebRTC signaling so an expert can see the wearer's camera."
@@ -443,7 +461,7 @@ extension NetworkRoute {
             return [.healthFact, .credential]
         case .clinicStockRecord:
             return [.inventoryRows, .credential]
-        case .chatGPTOAuthToken, .googleOAuthToken, .xaiOAuthToken:
+        case .chatGPTOAuthToken, .googleOAuthToken, .xaiOAuthToken, .mcpSignIn:
             return [.credential]
         case .mcpGlassesListener:
             return [.promptText, .frame]
@@ -480,7 +498,7 @@ extension NetworkRoute {
              .addOnAuthoringDocs:
             return .publicWeb
         case .homeAssistantCommand, .homeAssistantEntityCache, .hermesBridgeSession, .hermesAgentAPI,
-             .mcpHTTPTransport, .mcpGlassesListener, .jobRecordingOfficeSync,
+             .mcpHTTPTransport, .mcpSignIn, .mcpGlassesListener, .jobRecordingOfficeSync,
              .openAICompatibleRealtimeSession:
             // The explicit compatible-server setting supports both LAN servers and TLS gateways.
             return .localNetwork
@@ -600,6 +618,7 @@ extension NetworkRoute {
         case .hermesBridgeSession: return ["URLSessionHermesSocket"]
         case .hermesAgentAPI: return ["URLSessionHermesHTTPTransport"]
         case .mcpHTTPTransport: return ["HTTPTransport"]
+        case .mcpSignIn: return ["URLSessionMCPAuthNetwork"]
         case .customAgentHarness: return ["CustomAgentHarness"]
         case .expertBridgeWebhook: return ["WebhookExpertNotifier"]
         case .expertSignaling: return ["ExpertSignalingClient"]

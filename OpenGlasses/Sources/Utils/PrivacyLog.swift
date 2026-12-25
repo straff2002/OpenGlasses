@@ -1245,6 +1245,16 @@ enum PrivacyLog {
         ]))
     }
 
+    /// Tools left out of a server's list because they ask for headers the protocol does not allow.
+    /// How many, and nothing the server wrote.
+    @discardableResult
+    static func mcpToolsLeftOut(_ count: Int, server: PrivateIdentifier) -> PrivacyEvent {
+        return emit(.init(.mcp, .mcpToolsLeftOut, [
+            .init(.count, .count(count)),
+            .init(.server, .identifier(server)),
+        ]))
+    }
+
     /// An outbound egress-screen decision. The pattern names that fired describe the *content*
     /// that was about to leave, so the count goes to the log and the names stay in the trust UI.
     enum MCPEgressAction: String { case allowed, redacted, blocked }
@@ -1271,6 +1281,32 @@ enum PrivacyLog {
         ]
         if let summary { fields.append(.init(.error, .summary(summary))) }
         return emit(.init(.mcp, .mcpFailed, fields))
+    }
+
+    /// A step of signing in to a server, renewing a sign-in or ending one (Plan OY P2). Every word is
+    /// fixed. There is no parameter an address, a code, a `state` or a token could be passed in.
+    enum MCPSignInStep: String, CaseIterable {
+        case discovery, metadata, registration, authorize, exchange, refresh, signOut
+    }
+
+    enum MCPSignInOutcome: String {
+        case succeeded, failed
+        /// A renewal that failed: the sign-in is over, or is kept for another try.
+        case ended, kept
+        /// A sign-out: whether the sign-in server confirmed it.
+        case revoked, notRevoked
+    }
+
+    @discardableResult
+    static func mcpSignIn(_ step: MCPSignInStep, _ outcome: MCPSignInOutcome, server: PrivateIdentifier,
+                          error: SafeErrorSummary? = nil) -> PrivacyEvent {
+        var fields: [PrivacyEvent.Field] = [
+            .init(.phase, .token(PrivacyToken(step.rawValue))),
+            .init(.outcome, .token(PrivacyToken(outcome.rawValue))),
+            .init(.server, .identifier(server)),
+        ]
+        if let error { fields.append(.init(.error, .summary(error))) }
+        return emit(.init(.mcp, .mcpSignIn, fields))
     }
 
     /// The local server we expose on the LAN.
@@ -2895,7 +2931,7 @@ struct PrivacyEvent: Equatable {
         case authFailed, keychainFailed, configMigration
         case requestFailed
         case gatewayConnection, gatewayHealth, gatewayOperation, gatewayNotification, gatewayFailed
-        case mcpDiscovery, mcpToolScreened, mcpEgress, mcpFailed, mcpServer
+        case mcpDiscovery, mcpToolScreened, mcpToolsLeftOut, mcpEgress, mcpFailed, mcpSignIn, mcpServer
         case stream
         case toolGate, toolDispatch, toolRun, toolAuthorizationRefused, webSearch
         case wakeWord, speech, tts, replyCheck

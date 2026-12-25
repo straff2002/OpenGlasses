@@ -8,6 +8,14 @@ import Foundation
 /// live on the wearer's own LAN by design. So the rules are keyed on the route: private space is
 /// reachable only by routes whose registry entry says `localNetwork` or `loopback`, and a route
 /// cannot borrow another route's exception.
+///
+/// In a release build, cleartext goes only to a host whose spelling proves it private, with one
+/// exception: a Tailscale name (`*.ts.net`) on a `localNetwork` or `gateway` route. Such a name
+/// is meant for a machine on the wearer's own encrypted tunnel, but the app cannot prove where a
+/// name resolves, so its spelling is taken as the wearer's word for it. That is why the exception
+/// stops at the routes that call the wearer's own servers, at addresses the wearer supplied. It
+/// means only that this rule does not refuse the address: whether iOS allows the request is a
+/// separate question, which the rule does not answer.
 enum EndpointPolicy {
 
     enum Rejection: Error, Equatable, CustomStringConvertible {
@@ -85,13 +93,27 @@ enum EndpointPolicy {
             return .failure(.privateHostNotPermitted(host: host, route: route))
         }
         if isCleartext, build == .release {
-            // Cleartext is tolerated only where the destination is provably the wearer's own
-            // network. A `localNetwork` route pointed at a public host gets no exception.
-            guard route.endpointClass.permitsCleartextHTTP, isPrivate else {
+            // Cleartext is tolerated where the destination is provably the wearer's own network,
+            // or is a tailnet name on a route to the wearer's own server. The name proves nothing
+            // about where it resolves: it is the wearer's word that it goes through their tunnel.
+            // A `localNetwork` route pointed at any other public host gets no exception.
+            let endpointClass = route.endpointClass
+            guard (endpointClass.permitsCleartextHTTP && isPrivate)
+                    || (endpointClass.permitsCleartextToTailnetName && isTailnetName(host)) else {
                 return .failure(.cleartextHTTPNotPermitted(host: host, route: route))
             }
         }
         return .success(url)
+    }
+
+    /// Whether `host` is spelt as a Tailscale name: `ts.net` or anything under it, in any case.
+    ///
+    /// A spelling check only; nothing is resolved. A trailing dot (`box.ts.net.`) is not
+    /// recognised: `URLFetchGuard` recognises no host spelt that way, and the app's transport
+    /// security exception is written for the plain spelling only.
+    nonisolated static func isTailnetName(_ host: String) -> Bool {
+        let name = host.lowercased()
+        return name == "ts.net" || name.hasSuffix(".ts.net")
     }
 
     /// Throwing form for call sites that already propagate errors.

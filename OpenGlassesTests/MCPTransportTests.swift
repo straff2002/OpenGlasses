@@ -26,7 +26,7 @@ final class MCPTransportTests: XCTestCase {
     }
 
     func testConfigRoundTripPreservesTransportAndAuth() throws {
-        let original = MCPServerConfig(id: "s", label: "Linear", url: "https://mcp.linear.app/sse",
+        let original = MCPServerConfig(id: "s", label: "Events", url: "https://example.com/sse",
                                        headers: ["Authorization": "Bearer t"], enabled: true,
                                        policy: .block, transport: .sse, authKind: .oauth)
         let data = try JSONEncoder().encode(original)
@@ -52,7 +52,7 @@ final class MCPTransportTests: XCTestCase {
     func testFactorySSEIsDeferredAndFailsCleanly() async {
         let transport = MCPTransportFactory.transport(for: .sse)
         XCTAssertTrue(transport is SSEUnavailableTransport)
-        let server = MCPServerConfig(id: "s", label: "Linear", url: "https://mcp.linear.app/sse",
+        let server = MCPServerConfig(id: "s", label: "Events", url: "https://example.com/sse",
                                      headers: [:], enabled: true, transport: .sse)
         do {
             _ = try await transport.request(["jsonrpc": "2.0"], server: server)
@@ -132,6 +132,53 @@ final class MCPTransportTests: XCTestCase {
         }
     }
 
+    // MARK: - The address rule of a release build
+
+    /// What asking for tools at `url` ends in under the release rule; nil when it was answered.
+    private func releaseOutcome(_ url: String, origin: String = "http://foo.ts.net:8123") async -> Error? {
+        MockURLProtocol.reset()
+        let transport = HTTPTransport(session: MockURLProtocol.session(),
+                                      processingConsent: CloudConsentFixture.conversation(origins: [origin]),
+                                      build: .release)
+        let server = MCPServerConfig(id: "rel", label: "Home", url: url, headers: [:], enabled: true)
+        do {
+            _ = try await transport.request(["jsonrpc": "2.0", "id": 1, "method": "tools/list"], server: server)
+            return nil
+        } catch {
+            return error
+        }
+    }
+
+    func testARefusedAddressSaysWhichKindAndSendsNothing() async {
+        let cases: [(url: String, expected: MCPTransportError)] = [
+            ("http://example.com/mcp", .refused(.unencryptedToUnknownHost)),
+            ("http://user:pw@192.168.1.20/mcp", .refused(.signInInAddress)),
+            ("ftp://example.com/x", .refused(.notAWebAddress)),
+            ("box.local:8123/api/mcp", .refused(.notAWebAddress)),
+            ("example.com/mcp", .refused(.notAWebAddress)),
+            ("192.168.1.20:8123/mcp", .refused(.notAWebAddress)),
+            ("100.64.0.1:8123", .refused(.notAWebAddress)),
+            ("nuc:8123", .refused(.notAWebAddress)),
+            ("foo.ts.net:8123/api/mcp", .refused(.notAWebAddress)),
+            ("", .badURL),
+            ("http://", .badURL),
+            ("http://exa mple.com/", .badURL),
+        ]
+        for (url, expected) in cases {
+            let outcome = await releaseOutcome(url)
+            XCTAssertEqual(outcome as? MCPTransportError, expected, url)
+            XCTAssertEqual(MockURLProtocol.requestCount, 0, url)
+        }
+    }
+
+    /// The app hands the request on. The network is a stand-in, so this says nothing about whether
+    /// iOS would allow it.
+    func testTheReleaseRuleDoesNotRefuseATailnetName() async {
+        let outcome = await releaseOutcome("http://foo.ts.net:8123/api/mcp")
+        XCTAssertNil(outcome)
+        XCTAssertEqual(MockURLProtocol.lastRequest?.url?.absoluteString, "http://foo.ts.net:8123/api/mcp")
+    }
+
     // MARK: - MCP session handshake + SSE framing (Streamable HTTP)
 
     func testFirstRequestPerformsInitializeHandshake() async throws {
@@ -143,8 +190,13 @@ final class MCPTransportTests: XCTestCase {
         let transport = HTTPTransport(session: MockURLProtocol.session(), processingConsent: CloudConsentFixture.conversation(origins: ["https://example.test"]))
         _ = try await transport.request(["jsonrpc": "2.0", "id": 1, "method": "tools/list"], server: server)
 
-        // initialize + notifications/initialized + the real payload.
+        // server/discover, initialize (whose answer is no handshake, so nothing follows it), then
+        // the real payload.
         XCTAssertEqual(MockURLProtocol.requestCount, 3)
+        let methods = MockURLProtocol.requests.compactMap { $0.body }
+            .compactMap { (try? JSONSerialization.jsonObject(with: $0)) as? [String: Any] }
+            .compactMap { $0["method"] as? String }
+        XCTAssertEqual(methods, ["server/discover", "initialize", "tools/list"])
         // Streamable HTTP requires accepting both response framings on every request.
         let captured = try XCTUnwrap(MockURLProtocol.lastRequest)
         XCTAssertEqual(captured.value(forHTTPHeaderField: "Accept"), "application/json, text/event-stream")
@@ -228,10 +280,23 @@ final class MockURLProtocol: URLProtocol {
         var statusCode = 200
         var body = Data("{}".utf8)
         var failure: Error?
+        /// This answer's own headers, over the defaults and `responseHeaders`.
+        var headers: [String: String] = [:]
+        /// Where this answer sends the caller. The session is offered the redirect, as it is by a
+        /// real server, and its delegate decides. Refused, the answer itself is the result;
+        /// followed, the new request takes the next answer.
+        var redirect: URL?
 
+        static func redirect(to url: URL, status: Int = 307) -> Scripted {
+            Scripted(statusCode: status, body: Data(), headers: ["Location": url.absoluteString], redirect: url)
+        }
         static func json(_ text: String) -> Scripted { Scripted(body: Data(text.utf8)) }
         static func http(_ code: Int, _ body: String = "") -> Scripted {
             Scripted(statusCode: code, body: Data(body.utf8))
+        }
+        /// An answer framed as a server-sent event stream.
+        static func stream(_ text: String) -> Scripted {
+            Scripted(body: Data(text.utf8), headers: ["Content-Type": "text/event-stream"])
         }
         static var networkFailure: Scripted {
             Scripted(failure: URLError(.notConnectedToInternet))
@@ -284,15 +349,35 @@ final class MockURLProtocol: URLProtocol {
 
         var headers = ["Content-Type": "application/json"]
         headers.merge(MockURLProtocol.responseHeaders) { _, new in new }
+        headers.merge(scripted?.headers ?? [:]) { _, new in new }
         let response = HTTPURLResponse(
             url: request.url!, statusCode: scripted?.statusCode ?? MockURLProtocol.statusCode,
             httpVersion: "HTTP/1.1", headerFields: headers)!
+        if let target = scripted?.redirect {
+            var next = URLRequest(url: target)
+            next.allHTTPHeaderFields = request.allHTTPHeaderFields
+            client?.urlProtocol(self, wasRedirectedTo: next, redirectResponse: response)
+            // A followed redirect stops this load; a refused one waits for the answer itself. The
+            // decision comes back on another queue, so the answer goes out a moment later.
+            let timer = Timer(timeInterval: 0.05, repeats: false) { [weak self] _ in
+                guard let self, !self.isStopped else { return }
+                self.finish(with: response, body: scripted?.body ?? Data())
+            }
+            RunLoop.current.add(timer, forMode: RunLoop.current.currentMode ?? .default)
+            return
+        }
+        finish(with: response, body: scripted?.body ?? MockURLProtocol.responseBody)
+    }
+
+    private var isStopped = false
+
+    private func finish(with response: HTTPURLResponse, body: Data) {
         client?.urlProtocol(self, didReceive: response, cacheStoragePolicy: .notAllowed)
-        client?.urlProtocol(self, didLoad: scripted?.body ?? MockURLProtocol.responseBody)
+        client?.urlProtocol(self, didLoad: body)
         client?.urlProtocolDidFinishLoading(self)
     }
 
-    override func stopLoading() {}
+    override func stopLoading() { isStopped = true }
 
     private static func readBody(from request: URLRequest) -> Data? {
         if let body = request.httpBody { return body }
