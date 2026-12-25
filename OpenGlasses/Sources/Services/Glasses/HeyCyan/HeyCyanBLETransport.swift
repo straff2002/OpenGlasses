@@ -5,9 +5,10 @@ import UIKit
 
 /// The CoreBluetooth edge for HeyCyan-family glasses (Plan IG P2). Our own code; no vendor binary.
 ///
-/// Decisions, all foreground-only like the EVEN transport: no `bluetooth-central` background mode,
-/// no state restoration, no automatic reconnect, no background scanning (a scan stops when the app
-/// leaves the foreground). Connect and disconnect happen only when the wearer presses them.
+/// Decisions, all foreground-only like the Even transport: no `bluetooth-central` background mode,
+/// no state restoration, no background scanning (a scan stops when the app leaves the foreground).
+/// It is passive: it connects and disconnects when the session tells it to. Trying again after a loss is
+/// `HeyCyanReconnect`'s decision, and giving up on a connect is `HeyCyanSessionMachine`'s.
 ///
 /// Sequence on connect (`docs/heycyan-protocol.md` §2, field reports):
 /// 1. connect with no special options (whether the glasses need any is unknown);
@@ -19,7 +20,8 @@ import UIKit
 /// 5. report ``HeyCyanTransportEvent/serialChannelReady(writeType:maximumWriteLength:)`` with the
 ///    negotiated write size, which the session logs.
 ///
-/// No serial service after discovery means "not this family", whatever the name said.
+/// No serial service after discovery means "not this family", whatever the name said, and the device is
+/// let go.
 @MainActor
 final class HeyCyanBLETransport: NSObject, ObservableObject, HeyCyanTransport {
 
@@ -32,7 +34,6 @@ final class HeyCyanBLETransport: NSObject, ObservableObject, HeyCyanTransport {
     nonisolated(unsafe) static let softwareUUID = CBUUID(string: HeyCyanDiscovery.softwareRevision)
 
     static let discoverySettle: TimeInterval = 4
-    static let connectTimeout: TimeInterval = 15
 
     var onEvent: ((HeyCyanTransportEvent) -> Void)?
     var onNotify: (([UInt8]) -> Void)?
@@ -41,32 +42,57 @@ final class HeyCyanBLETransport: NSObject, ObservableObject, HeyCyanTransport {
     struct Discovered: Identifiable, Equatable {
         let id: UUID
         let name: String
-        let rssi: Int
+        /// Nil for glasses iOS already holds: they were not heard, they were asked for.
+        let rssi: Int?
         let suggestsFamily: Bool
+
+        /// Nearest first. Glasses iOS already holds come before anything heard.
+        static func nearestFirst(_ a: Discovered, _ b: Discovered) -> Bool { (a.rssi ?? .max) > (b.rssi ?? .max) }
     }
 
     @Published private(set) var discovered: [Discovered] = []
     @Published private(set) var isScanning = false
-    @Published private(set) var bluetoothState: String = "unknown"
 
     private var central: CBCentralManager?
+    /// Which glasses the link is for, and whose goodbye is still to come.
+    private var slot = HeyCyanLinkSlot()
+    /// The peripheral `slot` holds.
     private var peripheral: CBPeripheral?
     private var writeCharacteristic: CBCharacteristic?
     private var notifyReady = false
     private var queue = HeyCyanWriteQueue()
     private var settleTask: Task<Void, Never>?
-    private var connectTimeoutTask: Task<Void, Never>?
     private var deviceInfo: [CBUUID: String] = [:]
-    private var pendingConnectID: UUID?
-    private var backgroundObserver: NSObjectProtocol?
+    private var foregroundObservers: [NSObjectProtocol] = []
+    private var isAway = false
 
     override init() {
         super.init()
-        backgroundObserver = NotificationCenter.default.addObserver(
-            forName: UIApplication.didEnterBackgroundNotification, object: nil, queue: .main
-        ) { [weak self] _ in
-            Task { @MainActor in self?.stopScan() }
-        }
+        foregroundObservers = [
+            NotificationCenter.default.addObserver(
+                forName: UIApplication.didEnterBackgroundNotification, object: nil, queue: .main
+            ) { [weak self] _ in
+                Task { @MainActor in self?.leftTheForeground() }
+            },
+            NotificationCenter.default.addObserver(
+                forName: UIApplication.didBecomeActiveNotification, object: nil, queue: .main
+            ) { [weak self] _ in
+                Task { @MainActor in self?.becameActive() }
+            },
+        ]
+    }
+
+    private func leftTheForeground() {
+        isAway = true
+        stopScan()
+        onEvent?(.leftForeground)
+    }
+
+    /// Becoming active after a banner or a phone call is not coming back.
+    private func becameActive() {
+        guard isAway else { return }
+        isAway = false
+        onEvent?(.returnedToForeground)
     }
 
     // MARK: - Scanning (diagnostics only)
@@ -75,40 +101,60 @@ final class HeyCyanBLETransport: NSObject, ObservableObject, HeyCyanTransport {
         ensureCentral()
         discovered = []
         isScanning = true
-        if central?.state == .poweredOn {
-            // Unfiltered on purpose: the family's advertised service UUIDs are not established.
-            central?.scanForPeripherals(withServices: nil)
-        }
+        scanIfPossible()
     }
 
     func stopScan() {
         isScanning = false
-        central?.stopScan()
+        // Told to a central that isn't on, CoreBluetooth only complains.
+        if central?.state == .poweredOn { central?.stopScan() }
+    }
+
+    private func scanIfPossible() {
+        guard isScanning, let central, central.state == .poweredOn else { return }
+        // Glasses another app holds may not advertise, but iOS can be asked for them by their service.
+        let held = central.retrieveConnectedPeripherals(withServices: [Self.serialServiceUUID])
+            .filter { !slot.isFor($0.identifier) }
+        onEvent?(.heldByOthers(held.count))
+        for peripheral in held {
+            guard let name = peripheral.name, !name.isEmpty else { continue }
+            // They have the serial service, which says more than any name.
+            list(Discovered(id: peripheral.identifier, name: name, rssi: nil, suggestsFamily: true))
+        }
+        // Unfiltered on purpose: the family's advertised service UUIDs are not established.
+        central.scanForPeripherals(withServices: nil)
+    }
+
+    private func list(_ entry: Discovered) {
+        if let index = discovered.firstIndex(where: { $0.id == entry.id }) {
+            let suggests = entry.suggestsFamily || discovered[index].suggestsFamily
+            discovered[index] = Discovered(id: entry.id, name: entry.name, rssi: entry.rssi, suggestsFamily: suggests)
+        } else {
+            discovered.append(entry)
+        }
     }
 
     // MARK: - HeyCyanTransport
 
     func connect(peripheralID: UUID) {
         // A second connect while one is under way would open a second GATT session.
-        if pendingConnectID == peripheralID || peripheral?.identifier == peripheralID { return }
+        if slot.isFor(peripheralID) { return }
+        letGo()
         ensureCentral()
         stopScan()
-        pendingConnectID = peripheralID
+        slot.ask(for: peripheralID)
         onEvent?(.connecting)
-        guard let central, central.state == .poweredOn else {
-            // Connect once Bluetooth reports powered on (centralManagerDidUpdateState).
+        let bluetooth = Self.reading(of: central?.state)
+        if bluetooth.isBlocked {
+            letGo()
+            onEvent?(.disconnected(reason: bluetooth.linkDownReason))
             return
         }
-        beginConnect(central: central, id: peripheralID)
+        // Otherwise it opens when Bluetooth says it is on (`bluetoothChanged`).
+        openIfPossible()
     }
 
-    func disconnect() {
-        settleTask?.cancel()
-        connectTimeoutTask?.cancel()
-        pendingConnectID = nil
-        if let peripheral { central?.cancelPeripheralConnection(peripheral) }
-        clearLink()
-    }
+    func disconnect() { letGo() }
 
     func write(frame: [UInt8]) {
         guard notifyReady else { return }
@@ -124,25 +170,58 @@ final class HeyCyanBLETransport: NSObject, ObservableObject, HeyCyanTransport {
         central = CBCentralManager(delegate: self, queue: .main)
     }
 
-    private func beginConnect(central: CBCentralManager, id: UUID) {
+    private func openIfPossible() {
+        guard let central, central.state == .poweredOn, let id = slot.open() else { return }
         guard let target = central.retrievePeripherals(withIdentifiers: [id]).first else {
-            pendingConnectID = nil
+            letGo()
             onEvent?(.disconnected(reason: "the chosen glasses are not known to this iPhone; scan again"))
             return
         }
         peripheral = target
         target.delegate = self
         central.connect(target)
-        connectTimeoutTask?.cancel()
-        connectTimeoutTask = Task { @MainActor [weak self] in
-            try? await Task.sleep(nanoseconds: UInt64(Self.connectTimeout * 1_000_000_000))
-            guard let self, !Task.isCancelled, !self.notifyReady, self.peripheral != nil else { return }
-            self.disconnect()
-            self.onEvent?(.disconnected(reason: "connect timed out"))
+    }
+
+    /// Drop the link, or the wish for one, and say nothing more about it.
+    private func letGo() {
+        slot.letGo(wasConnected: peripheral?.state == .connected)
+        if let peripheral { central?.cancelPeripheralConnection(peripheral) }
+        clearLink()
+    }
+
+    private func bluetoothChanged(to state: CBManagerState) {
+        let reading = Self.reading(of: state)
+        onEvent?(.bluetooth(reading))
+        if reading == .on {
+            scanIfPossible()
+            openIfPossible()
+            return
+        }
+        // Not known yet: a connect that was asked for goes on waiting for the answer.
+        if state == .unknown, peripheral == nil { return }
+        // Every link and peripheral is gone with the radio, and CoreBluetooth doesn't always say so.
+        let wasInUse = slot.isInUse
+        slot.radioLost()
+        clearLink()
+        if wasInUse { onEvent?(.disconnected(reason: reading.linkDownReason)) }
+    }
+
+    private static func reading(of state: CBManagerState?) -> HeyCyanBluetoothState {
+        switch state {
+        case .poweredOn?: return .on
+        case .poweredOff?: return .off
+        case .unauthorized?: return .notAllowed
+        case .unsupported?: return .unsupported
+        // Resetting comes back as one of the others.
+        case .unknown?, .resetting?, nil: return .unknown
+        @unknown default: return .unknown
         }
     }
 
     private func clearLink() {
+        settleTask?.cancel()
+        settleTask = nil
+        peripheral?.delegate = nil
         peripheral = nil
         writeCharacteristic = nil
         notifyReady = false
@@ -172,11 +251,11 @@ final class HeyCyanBLETransport: NSObject, ObservableObject, HeyCyanTransport {
         guard let peripheral else { return }
         let hasSerial = peripheral.services?.contains { $0.uuid == Self.serialServiceUUID } ?? false
         guard hasSerial else {
+            letGo()
             onEvent?(.serialServiceMissing)
             return
         }
         guard notifyReady, let writeCharacteristic else { return }
-        connectTimeoutTask?.cancel()
         let withoutResponse = writeCharacteristic.properties.contains(.writeWithoutResponse)
         queue.writeType = withoutResponse ? .withoutResponse : .withResponse
         let length = peripheral.maximumWriteValueLength(for: withoutResponse ? .withoutResponse : .withResponse)
@@ -187,83 +266,80 @@ final class HeyCyanBLETransport: NSObject, ObservableObject, HeyCyanTransport {
     }
 }
 
+// CoreBluetooth calls these on the main queue (the central was made with `queue: .main`), so each
+// one runs on the main actor in arrival order: a photo's blocks and the audio must stay in sequence.
+// Only the current link's peripheral is listened to; an old link's late callbacks change nothing.
 extension HeyCyanBLETransport: CBCentralManagerDelegate, CBPeripheralDelegate {
 
     nonisolated func centralManagerDidUpdateState(_ central: CBCentralManager) {
-        let state = central.state
-        Task { @MainActor in
-            self.bluetoothState = String(describing: state.rawValue)
-            guard state == .poweredOn else { return }
-            if self.isScanning { central.scanForPeripherals(withServices: nil) }
-            if let id = self.pendingConnectID, self.peripheral == nil { self.beginConnect(central: central, id: id) }
-        }
+        MainActor.assumeIsolated { bluetoothChanged(to: central.state) }
     }
 
     nonisolated func centralManager(_ central: CBCentralManager, didDiscover peripheral: CBPeripheral,
                                     advertisementData: [String: Any], rssi RSSI: NSNumber) {
-        let name = (advertisementData[CBAdvertisementDataLocalNameKey] as? String) ?? peripheral.name
-        guard let name, !name.isEmpty else { return }
-        let entry = Discovered(id: peripheral.identifier, name: name, rssi: RSSI.intValue,
-                               suggestsFamily: HeyCyanDiscovery.nameSuggestsFamily(name))
-        Task { @MainActor in
-            if let index = self.discovered.firstIndex(where: { $0.id == entry.id }) {
-                self.discovered[index] = entry
-            } else {
-                self.discovered.append(entry)
-            }
+        MainActor.assumeIsolated {
+            guard isScanning else { return }
+            let name = (advertisementData[CBAdvertisementDataLocalNameKey] as? String) ?? peripheral.name
+            guard let name, !name.isEmpty else { return }
+            list(Discovered(id: peripheral.identifier, name: name, rssi: RSSI.intValue,
+                            suggestsFamily: HeyCyanDiscovery.nameSuggestsFamily(name)))
         }
     }
 
     nonisolated func centralManager(_ central: CBCentralManager, didConnect peripheral: CBPeripheral) {
-        Task { @MainActor in
-            guard peripheral.identifier == self.peripheral?.identifier else { return }
-            self.pendingConnectID = nil
-            self.onEvent?(.connected)
+        MainActor.assumeIsolated {
+            guard peripheral === self.peripheral else { return }
+            onEvent?(.connected)
             peripheral.discoverServices(nil)
-            self.scheduleSettle()
+            scheduleSettle()
         }
     }
 
     nonisolated func centralManager(_ central: CBCentralManager, didFailToConnect peripheral: CBPeripheral, error: Error?) {
-        let reason = error.map { "connect failed: \(($0 as NSError).code)" } ?? "connect failed"
-        Task { @MainActor in
-            guard peripheral.identifier == self.peripheral?.identifier else { return }
-            self.pendingConnectID = nil
-            self.clearLink()
-            self.onEvent?(.disconnected(reason: reason))
+        MainActor.assumeIsolated {
+            guard peripheral === self.peripheral else { return }
+            slot.letGo(wasConnected: false)
+            clearLink()
+            onEvent?(.disconnected(reason: error.map { "connect failed: \(($0 as NSError).code)" } ?? "connect failed"))
         }
     }
 
     nonisolated func centralManager(_ central: CBCentralManager, didDisconnectPeripheral peripheral: CBPeripheral,
                                     error: Error?) {
-        let reason = error.map { "link lost: \(($0 as NSError).code)" }
-        Task { @MainActor in
-            guard peripheral.identifier == self.peripheral?.identifier || self.peripheral == nil else { return }
-            self.settleTask?.cancel()
-            self.clearLink()
-            // No automatic reconnect: the wearer connects again from the diagnostics screen.
-            self.onEvent?(.disconnected(reason: reason))
+        MainActor.assumeIsolated {
+            switch slot.goodbye(from: peripheral.identifier) {
+            case .current:
+                clearLink()
+                onEvent?(.disconnected(reason: error.map { "link lost: \(($0 as NSError).code)" }))
+            case .previous:
+                // A new link to the same glasses may have been waiting for this.
+                openIfPossible()
+            case .stranger:
+                break
+            }
         }
     }
 
     nonisolated func peripheral(_ peripheral: CBPeripheral, didDiscoverServices error: Error?) {
-        Task { @MainActor in
+        MainActor.assumeIsolated {
+            guard peripheral === self.peripheral else { return }
             let services = peripheral.services ?? []
-            self.onEvent?(.services(services.map(\.uuid.uuidString)))
+            onEvent?(.services(services.map(\.uuid.uuidString)))
             for service in services where service.uuid == Self.serialServiceUUID || service.uuid == Self.deviceInformationUUID {
                 peripheral.discoverCharacteristics(nil, for: service)
             }
-            self.scheduleSettle()
+            scheduleSettle()
         }
     }
 
     nonisolated func peripheral(_ peripheral: CBPeripheral,
                                 didDiscoverCharacteristicsFor service: CBService, error: Error?) {
-        Task { @MainActor in
+        MainActor.assumeIsolated {
+            guard peripheral === self.peripheral else { return }
             for characteristic in service.characteristics ?? [] {
                 switch characteristic.uuid {
                 case Self.writeUUID:
-                    self.writeCharacteristic = characteristic
+                    writeCharacteristic = characteristic
                 case Self.notifyUUID:
                     peripheral.setNotifyValue(true, for: characteristic)
                 case Self.firmwareUUID, Self.hardwareUUID, Self.softwareUUID:
@@ -272,35 +348,34 @@ extension HeyCyanBLETransport: CBCentralManagerDelegate, CBPeripheralDelegate {
                     break
                 }
             }
-            self.scheduleSettle()
+            scheduleSettle()
         }
     }
 
     nonisolated func peripheral(_ peripheral: CBPeripheral,
                                 didUpdateNotificationStateFor characteristic: CBCharacteristic, error: Error?) {
-        let enabled = characteristic.isNotifying && error == nil
-        Task { @MainActor in
-            guard characteristic.uuid == Self.notifyUUID else { return }
-            self.notifyReady = enabled
-            self.scheduleSettle()
+        MainActor.assumeIsolated {
+            guard peripheral === self.peripheral, characteristic.uuid == Self.notifyUUID else { return }
+            notifyReady = characteristic.isNotifying && error == nil
+            scheduleSettle()
         }
     }
 
     nonisolated func peripheral(_ peripheral: CBPeripheral,
                                 didUpdateValueFor characteristic: CBCharacteristic, error: Error?) {
-        guard let data = characteristic.value else { return }
-        let bytes = [UInt8](data)
-        let uuid = characteristic.uuid
-        Task { @MainActor in
+        MainActor.assumeIsolated {
+            guard peripheral === self.peripheral, let data = characteristic.value else { return }
+            let bytes = [UInt8](data)
+            let uuid = characteristic.uuid
             switch uuid {
             case Self.notifyUUID:
-                self.onNotify?(bytes)
+                onNotify?(bytes)
             case Self.firmwareUUID, Self.hardwareUUID, Self.softwareUUID:
-                self.deviceInfo[uuid] = String(decoding: bytes, as: UTF8.self)
+                deviceInfo[uuid] = String(decoding: bytes, as: UTF8.self)
                     .trimmingCharacters(in: CharacterSet(charactersIn: "\u{0} "))
-                self.onEvent?(.deviceInformation(firmware: self.deviceInfo[Self.firmwareUUID],
-                                                 hardware: self.deviceInfo[Self.hardwareUUID],
-                                                 software: self.deviceInfo[Self.softwareUUID]))
+                onEvent?(.deviceInformation(firmware: deviceInfo[Self.firmwareUUID],
+                                            hardware: deviceInfo[Self.hardwareUUID],
+                                            software: deviceInfo[Self.softwareUUID]))
             default:
                 break
             }
@@ -308,13 +383,19 @@ extension HeyCyanBLETransport: CBCentralManagerDelegate, CBPeripheralDelegate {
     }
 
     nonisolated func peripheralIsReady(toSendWriteWithoutResponse peripheral: CBPeripheral) {
-        Task { @MainActor in self.pump() }
+        MainActor.assumeIsolated {
+            guard peripheral === self.peripheral else { return }
+            pump()
+        }
     }
 
     nonisolated func peripheral(_ peripheral: CBPeripheral, didWriteValueFor characteristic: CBCharacteristic, error: Error?) {
-        Task { @MainActor in
-            self.queue.acknowledged()
-            self.pump()
+        MainActor.assumeIsolated {
+            guard peripheral === self.peripheral, characteristic.uuid == Self.writeUUID else { return }
+            // Counted, and the queue goes on: a reply that never comes is the machines' business.
+            if let error { onEvent?(.writeFailed(code: (error as NSError).code)) }
+            queue.acknowledged()
+            pump()
         }
     }
 }

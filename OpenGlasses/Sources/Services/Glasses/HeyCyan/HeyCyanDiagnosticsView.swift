@@ -56,12 +56,13 @@ struct HeyCyanDiagnosticsView: View {
     private var visibleDevices: [HeyCyanBLETransport.Discovered] {
         transport.discovered
             .filter { showAllDevices || $0.suggestsFamily }
-            .sorted { $0.rssi > $1.rssi }
+            .sorted(by: HeyCyanBLETransport.Discovered.nearestFirst)
     }
 
     private var linkSection: some View {
         Section {
             LabeledContent("Link") { Text(HeyCyanPhaseWords.phase(session.phase)) }
+            if let problem = GlassesFamilyStatus.bluetoothProblem(session.bluetooth) { Text(problem) }
             if let chosenID {
                 if session.phase == .idle || session.phase == .disconnected || session.phase == .notThisFamily {
                     Button("Connect") {
@@ -71,8 +72,7 @@ struct HeyCyanDiagnosticsView: View {
                     Button("Disconnect", role: .destructive) { session.disconnect() }
                 }
                 Button("Forget these glasses") {
-                    session.disconnect()
-                    Config.heyCyanPeripheralID = nil
+                    session.forget()
                     self.chosenID = nil
                 }
             }
@@ -84,7 +84,7 @@ struct HeyCyanDiagnosticsView: View {
             Toggle("Show every named device", isOn: $showAllDevices)
             ForEach(visibleDevices) { device in
                 Button {
-                    Config.heyCyanPeripheralID = device.id.uuidString
+                    session.remember(device.id)
                     chosenID = device.id.uuidString
                     transport.stopScan()
                     session.connect(to: device.id)
@@ -92,7 +92,9 @@ struct HeyCyanDiagnosticsView: View {
                     HStack {
                         Text(verbatim: device.name)
                         Spacer()
-                        Text(verbatim: "\(device.rssi) dBm").foregroundStyle(.secondary)
+                        if let rssi = device.rssi {
+                            Text(verbatim: "\(rssi) dBm").foregroundStyle(.secondary)
+                        }
                     }
                 }
             }

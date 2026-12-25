@@ -32,10 +32,12 @@ final class HeyCyanGlassesSession: ObservableObject {
     @Published private(set) var microphoneOpen = false
     @Published private(set) var microphonePackets = 0
     @Published private(set) var captureInProgress = false
+    /// This iPhone's Bluetooth, as far as anything has asked.
+    @Published private(set) var bluetooth = HeyCyanBluetoothState.unknown
 
     // MARK: What a tester's report says (Plan OC P2)
 
-    /// How the last connect the wearer pressed ended.
+    /// How the last connect ended, pressed or the app's own.
     @Published private(set) var lastConnect: HeyCyanConnectOutcome?
     /// How the lock state was learnt.
     @Published private(set) var lockSource: HeyCyanLockSource = .notYet
@@ -87,15 +89,52 @@ final class HeyCyanGlassesSession: ObservableObject {
     private var nextRequestID = 1
     private var ticker: Task<Void, Never>?
     private let autoTick: Bool
+    private let isInUse: @MainActor (UUID) -> Bool
+    private let isInForeground: @MainActor () -> Bool
+    private let schedule: Scheduler
+    private var reconnect = HeyCyanReconnect()
+    private var reconnectTimer: (() -> Void)?
+    /// Glasses picked in this run that have not connected since. A lost link to them is the pairing
+    /// screen's business.
+    private var newlyPicked: UUID?
+
+    // For the report.
+    private var connectsPressed = 0
+    private var ownAttempts = 0
+    private var failedWrites = 0
+    private var lastWriteError: Int?
+    private var heldByOthers: Int?
+
+    /// Runs an action once after a delay, unless the closure it returns is called first.
+    typealias Scheduler = @MainActor (_ seconds: TimeInterval, _ action: @escaping @MainActor () -> Void) -> () -> Void
+
+    /// The app's own timers.
+    nonisolated static let wallClock: Scheduler = { seconds, action in
+        let task = Task { @MainActor in
+            try? await Task.sleep(nanoseconds: UInt64(max(0, seconds) * 1_000_000_000))
+            guard !Task.isCancelled else { return }
+            action()
+        }
+        return { task.cancel() }
+    }
 
     /// - Parameters:
     ///   - autoTick: run a 100 ms timer while connected. Tests pass false and call ``tick()``.
+    ///   - isInUse: these are the chosen glasses, of the chosen family. Only then is a lost link tried
+    ///     again.
+    ///   - isInForeground: the app is on screen, which its Bluetooth needs.
     init(transport: HeyCyanTransport,
          clock: @escaping () -> TimeInterval = { ProcessInfo.processInfo.systemUptime },
-         autoTick: Bool = true) {
+         autoTick: Bool = true,
+         isInUse: @escaping @MainActor (UUID) -> Bool = { _ in false },
+         isInForeground: @escaping @MainActor () -> Bool = { true },
+         schedule: @escaping Scheduler = HeyCyanGlassesSession.wallClock) {
         self.transport = transport
         self.clock = clock
         self.autoTick = autoTick
+        self.isInUse = isInUse
+        self.isInForeground = isInForeground
+        self.schedule = schedule
         transport.onEvent = { [weak self] event in self?.handle(event) }
         transport.onNotify = { [weak self] bytes in self?.receive(bytes) }
     }
@@ -105,15 +144,50 @@ final class HeyCyanGlassesSession: ObservableObject {
     /// The transport, for the diagnostics screen's scan list.
     var transportForDiagnostics: HeyCyanTransport { transport }
 
-    // MARK: - Connection (explicit, wearer-chosen)
+    // MARK: - Connection (the wearer's press, then `HeyCyanReconnect`'s few tries)
 
     /// The pair the last connect was for.
     private var connectTarget: UUID?
 
+    /// Whether the transport has a link, or is making one. A device that turned out not to be this
+    /// family has been let go.
+    private var holdsLink: Bool {
+        switch session.phase {
+        case .idle, .disconnected, .notThisFamily: return false
+        case .connecting, .discovering, .opening, .ready: return true
+        }
+    }
+
+    /// The wearer picked these glasses from the scan: the one thing stored about them.
+    func remember(_ peripheralID: UUID) {
+        Config.heyCyanPeripheralID = peripheralID.uuidString
+        // Picked again while they are connected: nothing about them is new.
+        if !(session.isReady && connectTarget == peripheralID) { newlyPicked = peripheralID }
+    }
+
+    /// Disconnect, and forget which glasses were picked.
+    func forget() {
+        disconnect()
+        Config.heyCyanPeripheralID = nil
+        connectTarget = nil
+        newlyPicked = nil
+    }
+
+    /// Connect, at the wearer's request. If the link is lost after that, `HeyCyanReconnect` says whether
+    /// it is tried again.
     func connect(to peripheralID: UUID) {
+        follow(.connectAsked)
         // Already connecting or connected to this pair: the transport would ignore the request,
         // so resetting here would leave the link reading "connecting" with nothing coming.
-        if connectTarget == peripheralID, session.phase != .idle, session.phase != .disconnected { return }
+        if connectTarget == peripheralID, holdsLink { return }
+        // One link at a time. Ending the other pair's here also fails its photo in flight.
+        if holdsLink { disconnect() }
+        connectsPressed += 1
+        attempt(peripheralID)
+    }
+
+    /// One attempt.
+    private func attempt(_ peripheralID: UUID) {
         connectTarget = peripheralID
         lastConnect = .inProgress
         lockSource = .notYet
@@ -122,15 +196,52 @@ final class HeyCyanGlassesSession: ObservableObject {
         apply(session.handle(.connectRequested, at: clock()))
         assembler.reset()
         note("connecting to the chosen glasses")
-        transport.connect(peripheralID: peripheralID)
+        // First: with Bluetooth off the transport says so before it returns, and that stops the ticker.
         startTicker()
+        transport.connect(peripheralID: peripheralID)
     }
 
     func disconnect() {
+        follow(.ended)
         let wasLinked = session.phase != .idle && session.phase != .disconnected
         transport.disconnect()
-        linkDown(reason: "disconnected by the wearer")
+        linkDown(reason: "disconnected by the wearer", endedByWearer: true)
         if wasLinked { lastConnect = .disconnectedByWearer }
+    }
+
+    // MARK: - Trying again
+
+    private var reconnectConditions: HeyCyanReconnect.Conditions {
+        HeyCyanReconnect.Conditions(
+            isInUse: connectTarget.map { $0 != newlyPicked && isInUse($0) } ?? false,
+            isInForeground: isInForeground(), bluetooth: bluetooth)
+    }
+
+    private func follow(_ event: HeyCyanReconnect.Event) {
+        switch reconnect.handle(event, in: reconnectConditions) {
+        case .nothing:
+            break
+        case .cancelTimer:
+            stopReconnectTimer()
+        case .wait(let seconds, let token):
+            stopReconnectTimer()
+            note("trying again in \(Int(seconds)) s")
+            reconnectTimer = schedule(seconds) { [weak self] in
+                self?.reconnectTimer = nil
+                self?.follow(.timerFired(token: token))
+            }
+        case .connect:
+            stopReconnectTimer()
+            guard let connectTarget, !holdsLink else { return }
+            ownAttempts += 1
+            note("trying again")
+            attempt(connectTarget)
+        }
+    }
+
+    private func stopReconnectTimer() {
+        reconnectTimer?()
+        reconnectTimer = nil
     }
 
     /// Ask the glasses once more whether they are still locked (after the wearer returns).
@@ -219,6 +330,21 @@ final class HeyCyanGlassesSession: ObservableObject {
     private func handle(_ event: HeyCyanTransportEvent) {
         let now = clock()
         switch event {
+        case .bluetooth(let state):
+            guard state != bluetooth else { return }
+            bluetooth = state
+            note("Bluetooth: \(state.rawValue)")
+            follow(.bluetoothChanged)
+        case .heldByOthers(let count):
+            heldByOthers = count
+        case .leftForeground:
+            follow(.leftForeground)
+        case .returnedToForeground:
+            follow(.returnedToForeground)
+        case .writeFailed(let code):
+            failedWrites += 1
+            lastWriteError = code
+            note("write failed: \(code)")
         case .connecting:
             note("link: connecting")
         case .connected:
@@ -229,6 +355,8 @@ final class HeyCyanGlassesSession: ObservableObject {
         case .serialServiceMissing:
             note("no serial service: not this protocol family")
             apply(session.handle(.serialServiceMissing, at: now))
+            stopTicker()
+            follow(.lost(mayRetry: false))
         case .serialChannelReady(let type, let length):
             writeType = type
             maximumWriteLength = length
@@ -244,10 +372,12 @@ final class HeyCyanGlassesSession: ObservableObject {
         }
     }
 
-    private func linkDown(reason: String?) {
+    private func linkDown(reason: String?, endedByWearer: Bool = false) {
         // The wearer's disconnect and the transport's own report of it arrive one after the other.
         guard session.phase != .disconnected, session.phase != .idle else { return }
-        lastConnect = session.phase == .ready ? .droppedAfterReady : .droppedBeforeReady
+        let mayRetry = session.phase != .notThisFamily
+        // "Not this family" stays the answer.
+        if mayRetry { lastConnect = session.phase == .ready ? .droppedAfterReady : .droppedBeforeReady }
         lockCheckPending = false
         let now = clock()
         assembler.reset()
@@ -255,10 +385,12 @@ final class HeyCyanGlassesSession: ObservableObject {
         apply(session.handle(.disconnected, at: now))
         runCapture(.disconnected)
         syncMicrophone()
-        ticker?.cancel()
-        ticker = nil
+        stopTicker()
         note("link down" + (reason.map { ": \($0)" } ?? ""))
         onDisconnect?(reason)
+        // Last, when everything that was in flight has failed. The wearer's own disconnect has already
+        // said that nothing is owed.
+        if !endedByWearer { follow(.lost(mayRetry: mayRetry)) }
     }
 
     // MARK: - Inbound
@@ -308,8 +440,15 @@ final class HeyCyanGlassesSession: ObservableObject {
                 lockCheckPending = false
             case .phaseChanged(let next):
                 phase = next
-                if next == .ready { lastConnect = .ready }
+                if next == .ready {
+                    lastConnect = .ready
+                    newlyPicked = nil
+                    follow(.ready)
+                }
                 if next == .notThisFamily { lastConnect = .notThisFamily }
+            case .connectTimedOut:
+                transport.disconnect()
+                linkDown(reason: "connect timed out")
             }
         }
         battery = session.battery
@@ -399,6 +538,11 @@ final class HeyCyanGlassesSession: ObservableObject {
         }
     }
 
+    private func stopTicker() {
+        ticker?.cancel()
+        ticker = nil
+    }
+
     func clearLog() { log.clear() }
 }
 
@@ -409,7 +553,8 @@ extension HeyCyanGlassesSession {
     /// The link as the family-aware status reads it.
     var linkReading: HeyCyanLinkReading {
         HeyCyanLinkReading(hasChosenGlasses: Config.heyCyanPeripheralID != nil, phase: phase, lock: lock,
-                           microphoneOpen: microphoneOpen, batteryLevel: battery.map { Int($0.level) })
+                           microphoneOpen: microphoneOpen, batteryLevel: battery.map { Int($0.level) },
+                           bluetooth: bluetooth)
     }
 
     /// Connect the remembered pair, once. Nothing when no pair has been chosen.
@@ -426,7 +571,10 @@ extension HeyCyanGlassesSession {
             cameraIsTheseGlasses: cameraIsTheseGlasses, phase: phase, lock: lock, lockSource: lockSource,
             lockChecks: lockChecks, version: version, deviceInformation: deviceInformation, battery: battery,
             modelByte: capability?.model, maximumWriteLength: maximumWriteLength, writeType: writeType?.rawValue,
-            lastConnect: lastConnect, captures: captureAttempts.attempts, frameLog: log.entries)
+            lastConnect: lastConnect, captures: captureAttempts.attempts, frameLog: log.entries,
+            bluetooth: bluetooth, connectsPressed: connectsPressed, ownAttempts: ownAttempts,
+            openingSent: session.openingSent.count, openingAnswered: session.openingAnswered.count,
+            failedWrites: failedWrites, lastWriteError: lastWriteError, heldByOthers: heldByOthers)
     }
 }
 #endif

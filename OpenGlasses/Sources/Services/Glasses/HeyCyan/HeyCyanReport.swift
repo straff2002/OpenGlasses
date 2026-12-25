@@ -10,7 +10,7 @@ import Foundation
 /// Bluetooth address, and `HeyCyanReport.lines(for:)` withholds anything shaped like one anyway.
 /// Kept in memory only.
 
-/// How a connect the wearer pressed ended.
+/// How the last connect ended, the wearer's or the app's own.
 enum HeyCyanConnectOutcome: String, Equatable, Sendable {
     case inProgress
     case ready
@@ -78,6 +78,18 @@ struct HeyCyanReportRecord: Equatable, Sendable {
     var lastConnect: HeyCyanConnectOutcome?
     var captures: [HeyCyanCaptureAttempt]
     var frameLog: [HeyCyanFrameLog.Entry]
+    var bluetooth = HeyCyanBluetoothState.unknown
+    /// Attempts the wearer pressed, and those the app made by itself after a loss.
+    var connectsPressed = 0
+    var ownAttempts = 0
+    /// Of the opening requests sent on the last link that opened, how many got any reply.
+    var openingSent = 0
+    var openingAnswered = 0
+    /// Writes the glasses refused since the app started, and the last one's error code.
+    var failedWrites = 0
+    var lastWriteError: Int? = nil
+    /// These glasses held by iOS outside this app when the last scan started. Nil before a scan.
+    var heldByOthers: Int? = nil
 }
 
 enum HeyCyanReport {
@@ -90,6 +102,13 @@ enum HeyCyanReport {
         var lines = ["HeyCyan glasses"]
         lines.append("Camera in this run: " + (record.cameraIsTheseGlasses ? "these glasses" : "not these glasses until the next launch"))
         lines.append("Link: \(record.phase.rawValue); last connect: \(record.lastConnect?.rawValue ?? "none")")
+        lines.append("Connects pressed: \(record.connectsPressed); reconnects tried by the app: \(record.ownAttempts)")
+        lines.append("Bluetooth: \(record.bluetooth.rawValue)")
+        if let held = record.heldByOthers {
+            lines.append("Glasses already connected to this iPhone outside this app when the last scan started: \(held)")
+        }
+        lines.append("Opening requests answered: "
+                     + (record.openingSent == 0 ? "none sent" : "\(record.openingAnswered) of \(record.openingSent)"))
         lines.append("Lock: \(record.lock.rawValue), learnt from: \(record.lockSource.rawValue); checks pressed: \(record.lockChecks)")
         if let version = record.version {
             lines.append("Bluetooth firmware: \(version.bluetoothFirmware); hardware: \(version.bluetoothHardware)")
@@ -111,6 +130,7 @@ enum HeyCyanReport {
         } else {
             lines.append("Write length: not negotiated")
         }
+        lines.append("Failed writes: \(record.failedWrites)" + (record.lastWriteError.map { ", last error \($0)" } ?? ""))
         lines.append("Photo attempts (\(record.captures.count)):")
         for attempt in record.captures {
             let seconds = String(format: "%.1f s", attempt.seconds)

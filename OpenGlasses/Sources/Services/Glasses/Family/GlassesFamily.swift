@@ -64,8 +64,8 @@ struct GlassesFamilyDescriptor: Equatable, Sendable {
     enum Connection: Equatable, Sendable {
         /// Registered with the app in Meta AI; the link is Meta's SDK's, and comes up by itself.
         case throughMetaAI
-        /// Chosen and connected over Bluetooth by this app, only when the wearer presses Connect,
-        /// and only while the app is open.
+        /// Chosen and connected over Bluetooth by this app when the wearer presses Connect, and only
+        /// while the app is open.
         case bluetoothFromThisApp
         /// None: the app cannot connect these glasses at all, and the screens say so. Choosing
         /// them stores the answer and stops Meta's side, and nothing else.
@@ -109,7 +109,9 @@ struct GlassesFamilyDescriptor: Equatable, Sendable {
     /// Whether Meta's SDK has any part in this family: configuring it, registration, the camera
     /// permission, Meta's link. False means none of those may run on this family's behalf.
     let usesMetaSDK: Bool
-    /// Whether the link comes back by itself (Meta's) or only when the wearer connects (ours).
+    /// Whether a link that drops comes back without a press. Meta's SDK and iOS keep at it for good. The
+    /// links this app makes itself (HeyCyan, Even G2) are tried five times while the app is open
+    /// (`LinkReconnectDelays`), and then wait for Connect.
     let reconnectsByItself: Bool
     /// Whether we have run this family on glasses ourselves. A record for us: the screens offer
     /// every family plainly (owner, 2026-12-20).
@@ -131,7 +133,7 @@ struct GlassesFamilyDescriptor: Equatable, Sendable {
                                                  concurrentWithMic: false, hardwareEvents: true),
                 connection: .bluetoothFromThisApp, lens: .none,
                 setupSteps: [.closeTheirOwnApp, .pairAudioInBluetoothSettings, .scanAndConnect, .testPhoto],
-                usesMetaSDK: false, reconnectsByItself: false, testedByUs: false)
+                usesMetaSDK: false, reconnectsByItself: true, testedByUs: false)
         case .rokid:
             return GlassesFamilyDescriptor(
                 family: .rokid,
@@ -143,7 +145,7 @@ struct GlassesFamilyDescriptor: Equatable, Sendable {
             return GlassesFamilyDescriptor(
                 family: .even, capabilities: .unavailable, connection: .bluetoothFromThisApp, lens: .allModels,
                 setupSteps: [.closeTheirOwnApp, .scanAndConnect, .testLensCard],
-                usesMetaSDK: false, reconnectsByItself: false, testedByUs: false)
+                usesMetaSDK: false, reconnectsByItself: true, testedByUs: false)
         case .voiceOnly:
             return GlassesFamilyDescriptor(
                 family: .voiceOnly, capabilities: .unavailable, connection: .iPhoneBluetooth, lens: .none,
