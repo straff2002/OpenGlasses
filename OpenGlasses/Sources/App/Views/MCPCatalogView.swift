@@ -148,7 +148,7 @@ struct MCPCatalogInstallView: View {
             if !entry.notes.isEmpty || !entry.transport.isLive {
                 Section {
                     if !entry.transport.isLive {
-                        Label("\(entry.transport.label) connections aren't wired for live calls yet — this server saves but won't connect until SSE support ships.",
+                        Label("Avenkin does not connect over \(entry.transport.label). This server is saved, but the assistant cannot use its tools.",
                               systemImage: "exclamationmark.triangle")
                             .font(.caption)
                             .foregroundStyle(.secondary)

@@ -254,7 +254,7 @@ struct MCPServerEditorView: View {
                     Text("Server")
                 } footer: {
                     if !transport.isLive {
-                        Text("The MCP endpoint URL. \(transport.label) connections aren't wired for live calls yet — the server will be saved but won't connect until SSE support ships.")
+                        Text("The MCP endpoint URL. Avenkin does not connect over \(transport.label): the server is saved, but the assistant cannot use its tools.")
                     } else {
                         Text("The MCP endpoint URL, e.g. http://192.168.1.100:8000/mcp")
                     }

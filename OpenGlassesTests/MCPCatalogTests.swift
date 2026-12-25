@@ -214,6 +214,67 @@ final class MCPCatalogTests: XCTestCase {
 
     // MARK: - Bundled catalogue
 
+    // MARK: - What the bundled entries do today (Plan OY P0)
+
+    private func bundledCatalogue() throws -> MCPCatalog {
+        try XCTUnwrap(MCPCatalog.bundled(Bundle(for: MCPClient.self)),
+                      "mcp-catalog.json should be bundled with the app target")
+    }
+
+    func testATokenTypedOnTheInstallScreenIsAlwaysSent() throws {
+        for entry in try bundledCatalogue().entries where entry.auth.kind != .none {
+            // For `.oauth`, `makeServerConfig` drops the token, while the install screen still
+            // shows a token field.
+            XCTAssertNotEqual(entry.auth.kind, .oauth, "\(entry.id) would drop the token typed for it")
+
+            let values = Dictionary(uniqueKeysWithValues: entry.fields.map { ($0.key, "x") })
+            let config = try XCTUnwrap(entry.makeServerConfig(values: values, token: "t"), entry.id)
+            let expected = entry.auth.kind == .header
+                ? [entry.auth.header: "t"]
+                : ["Authorization": "Bearer t"]
+            XCTAssertEqual(config.headers, expected, entry.id)
+        }
+    }
+
+    /// Home Assistant's address is repaired only after it has been checked against a real Home
+    /// Assistant. Until then the entry's notes say it does not connect, and this test is the reminder.
+    func testHomeAssistantIsTheOnlyEntryAvenkinCannotConnect() throws {
+        let unreachable = try bundledCatalogue().entries.filter { !$0.transport.isLive }
+        XCTAssertEqual(unreachable.map(\.id), ["home_assistant"])
+    }
+
+    func testBundledCatalogueFileRejectsNothing() throws {
+        let url = SourceTree.appSourcesRoot.appendingPathComponent("Resources/mcp-catalog.json")
+        let (catalog, rejected) = try MCPCatalog.loadStrict(from: Data(contentsOf: url))
+        XCTAssertEqual(rejected, [])
+        XCTAssertEqual(catalog.version, 1)
+        XCTAssertEqual(catalog.entries.map(\.id),
+                       ["home_assistant", "slack", "notion", "github", "graph_memory"])
+    }
+
+    func testTransportErrorsSayWhatTheAppDoes() throws {
+        let errors: [MCPTransportError] = [
+            .badURL, .notYetSupported(.sse), .notYetSupported(.http), .http(status: 500, body: ""),
+        ]
+        for error in errors {
+            let text = try XCTUnwrap(error.errorDescription, "\(error)")
+            XCTAssertEqual(MCPWordingGuard.findings(in: text), [], text)
+        }
+        XCTAssertEqual(MCPTransportError.notYetSupported(.sse).errorDescription,
+                       "Avenkin does not connect over SSE (Server-Sent Events).")
+    }
+
+    func testEveryBundledHintAndNoteSaysWhatTheAppDoes() throws {
+        for entry in try bundledCatalogue().entries {
+            let texts = [entry.auth.hint, entry.notes, entry.label]
+                + entry.scopes
+                + entry.fields.flatMap { [$0.label, $0.placeholder] }
+            for text in texts {
+                XCTAssertEqual(MCPWordingGuard.findings(in: text), [], "\(entry.id): \(text)")
+                XCTAssertFalse(MCPWordingGuard.namesAPlan(text), "\(entry.id): \(text)")
+            }
+        }
+    }
 
     // MARK: - The self-hosted graph-memory entry
 
@@ -258,7 +319,7 @@ final class MCPCatalogTests: XCTestCase {
     }
 
     /// The catalogue had no agent gate before this entry, so the field opts in rather than out:
-    /// this row wants Agent Mode, and the five that shipped without one are untouched.
+    /// this row wants Agent Mode, and the entries that shipped without one are untouched.
     func testRequiresAgentModeIsSetHereAndNowhereElse() throws {
         let catalog = try XCTUnwrap(MCPCatalog.bundled(Bundle(for: MCPClient.self)))
         for entry in catalog.entries {

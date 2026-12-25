@@ -26,7 +26,7 @@ final class MCPTransportTests: XCTestCase {
     }
 
     func testConfigRoundTripPreservesTransportAndAuth() throws {
-        let original = MCPServerConfig(id: "s", label: "Linear", url: "https://mcp.linear.app/sse",
+        let original = MCPServerConfig(id: "s", label: "Events", url: "https://example.com/sse",
                                        headers: ["Authorization": "Bearer t"], enabled: true,
                                        policy: .block, transport: .sse, authKind: .oauth)
         let data = try JSONEncoder().encode(original)
@@ -52,7 +52,7 @@ final class MCPTransportTests: XCTestCase {
     func testFactorySSEIsDeferredAndFailsCleanly() async {
         let transport = MCPTransportFactory.transport(for: .sse)
         XCTAssertTrue(transport is SSEUnavailableTransport)
-        let server = MCPServerConfig(id: "s", label: "Linear", url: "https://mcp.linear.app/sse",
+        let server = MCPServerConfig(id: "s", label: "Events", url: "https://example.com/sse",
                                      headers: [:], enabled: true, transport: .sse)
         do {
             _ = try await transport.request(["jsonrpc": "2.0"], server: server)

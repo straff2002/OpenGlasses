@@ -68,7 +68,7 @@ enum MCPTransportError: LocalizedError, Equatable {
         case .badURL:
             return String(localized: "The server URL is not valid.")
         case .notYetSupported(let kind):
-            return String(localized: "\(kind.label) transport is not wired for live calls yet.")
+            return String(localized: "Avenkin does not connect over \(kind.label).")
         case .http(let status, let body):
             return String(localized: "Server returned HTTP \(status): \(body)")
         }

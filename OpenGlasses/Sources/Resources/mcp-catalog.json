@@ -15,7 +15,7 @@
       ],
       "scopes": ["Control devices", "Read sensors", "Run scripts & scenes"],
       "icon": "house.fill",
-      "notes": "Your local Home Assistant instance. Discovered tools are screened by the egress + tool-poisoning screen before the AI can use them."
+      "notes": "Your own Home Assistant, on your network. This entry uses an event stream address (/mcp_server/sse), a kind of connection Avenkin does not make, so the assistant gets no Home Assistant tools from it."
     },
     {
       "id": "slack",
@@ -39,13 +39,13 @@
       "transport": "http",
       "url_template": "https://mcp.notion.com/mcp",
       "auth": {
-        "kind": "oauth",
-        "hint": "Notion uses OAuth. Sign-in automation is coming; for now paste an access token in the editor."
+        "kind": "bearer",
+        "hint": "Paste a Notion MCP token. A workspace owner on a Business or Enterprise plan makes one with New MCP token in Notion's Developer portal. Avenkin sends it as a Bearer header."
       },
       "fields": [],
       "scopes": ["Read pages", "Create pages", "Search workspace"],
       "icon": "doc.text.fill",
-      "notes": "Notion's hosted MCP endpoint. OAuth device-code sign-in is deferred (Plan V follow-up)."
+      "notes": "Notion's hosted MCP server. Avenkin connects to it with an MCP token and in no other way. Notion issues those tokens to workspace owners on Business and Enterprise plans."
     },
     {
       "id": "github",
@@ -53,27 +53,13 @@
       "transport": "http",
       "url_template": "https://api.githubcopilot.com/mcp/",
       "auth": {
-        "kind": "oauth",
-        "hint": "GitHub uses OAuth. Sign-in automation is coming; for now paste a personal access token in the editor."
+        "kind": "bearer",
+        "hint": "Paste a GitHub personal access token. Make one on GitHub under Settings \u203a Developer settings \u203a Personal access tokens. Avenkin sends it as a Bearer header."
       },
       "fields": [],
       "scopes": ["Read repos", "Issues & PRs", "Search code"],
       "icon": "chevron.left.forwardslash.chevron.right",
-      "notes": "GitHub's hosted MCP endpoint. OAuth device-code sign-in is deferred (Plan V follow-up)."
-    },
-    {
-      "id": "linear",
-      "label": "Linear",
-      "transport": "sse",
-      "url_template": "https://mcp.linear.app/sse",
-      "auth": {
-        "kind": "oauth",
-        "hint": "Linear uses OAuth over SSE. Both the OAuth flow and the live SSE stream are deferred (Plan V follow-up)."
-      },
-      "fields": [],
-      "scopes": ["Read issues", "Create issues", "Search projects"],
-      "icon": "list.bullet.rectangle.fill",
-      "notes": "Linear's hosted MCP endpoint. Listed for completeness; live connection lands when SSE + OAuth ship."
+      "notes": "GitHub's hosted MCP server. The assistant acts on GitHub with your token and can do no more than the token allows."
     },
     {
       "id": "graph_memory",
