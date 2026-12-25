@@ -139,7 +139,7 @@ final class MCPEventStreamReaderTests: XCTestCase {
 
     func testTheLimits() {
         XCTAssertEqual(Reader.Limits(), Reader.Limits(bytes: 4_194_304, events: 2_000, eventBytes: 4_194_304,
-                                                      idle: .seconds(30), total: .seconds(120)))
+                                                      idle: .seconds(120), total: .seconds(120)))
     }
 
     func testTooManyBytes() async throws {

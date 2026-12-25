@@ -596,6 +596,7 @@ today. No "coming", "soon", "deferred", "not yet", "for now". A guard test holds
    with empty data (the 2025-11-25 opening event) is skipped; today the "first event" fallback
    would return it as the answer. The "first event" fallback goes.
 5. **Limits.** 4 MB per answer, 2,000 events, 120 s overall for a tool call, 30 s without a byte.
+   (As built, the wait without a byte is 120 s: see P4.)
 6. **A stream that ends with no answer** is a failed call, and the model is told the server
    closed the connection before answering. For a call that changes something, the model is told
    it may or may not have happened. Nothing is sent again by the transport. The existing
@@ -990,14 +991,17 @@ compiled when this note was written, and nothing has been tried against a server
 - `sse` cannot be picked, so the picker is gone: there was one type left. A server saved with it loads,
   is sent nothing, and its row says so. Changing its address in the editor changes its type.
 
-**The numbers.** From the design: 4 MB, 2,000 events, 30 s without a byte, 120 s in all for a tool
-call. Chosen here: one event may be as large as the whole answer (4 MB), because the answer is one
+**The numbers.** From the design: 4 MB, 2,000 events, 120 s in all for a tool call. Chosen here: 120 s
+without a byte, where the design said 30 s (below); one event may be as large as the whole answer (4 MB), because the answer is one
 event; other requests have their own time limit in all (15 s, and 10 s for the first question); 16
 replies per call, 15 s for each; an id longer than 256 characters is not answered. The total is
 counted from when the request left, not from when the wearer was asked about sending it.
 
-**To watch:** 30 s without a byte is shorter than the 120 s a silent tool call used to get. A server
-that opens its stream at once, works for longer than 30 s and sends nothing meanwhile now fails.
+**The wait without a byte is 120 s, not the design's 30 s.** Before this phase a tool call that sent
+nothing was given 120 s. A server may open its stream at once, work for a minute and only then answer,
+and at 30 s that call would fail where it used to succeed, with the model told it may or may not have
+happened. So the wait stays what it was, and for a tool call the 120 s in all is reached at the same
+moment. Whether a shorter wait is safe is for the run against real servers to show.
 
 **Owed:** the "Needs a server" run above; the catalogue sync for two strings; Home Assistant's
 catalogue entry, which still installs with the old type, so its new row shows the line until the entry

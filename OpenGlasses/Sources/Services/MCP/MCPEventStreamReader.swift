@@ -71,8 +71,10 @@ struct MCPEventStreamReader {
         var events = 2_000
         /// The answer is one event, so one event may be as large as the whole answer.
         var eventBytes = 4 * 1024 * 1024
-        /// The longest wait for the next byte.
-        var idle: Duration = .seconds(30)
+        /// The longest wait for the next byte. As long as a silent tool call was given before
+        /// streams were read as they arrive: a server may open its stream at once and say nothing
+        /// until its tool has finished.
+        var idle: Duration = .seconds(120)
         /// The longest the whole request may take, however steadily bytes arrive.
         var total: Duration = .seconds(120)
     }
