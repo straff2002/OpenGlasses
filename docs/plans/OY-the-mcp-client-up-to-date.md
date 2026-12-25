@@ -859,8 +859,10 @@ hour later, after a refresh.
 
 #### As built: P2a (2026-12-26)
 
-Written, and not compiled, run or tried against a server when this note was written: CI is its
-first build. Nothing in the app starts a sign-in, so no wearer sees a change.
+Written, then changed after an independent security review the same day. A Release build of the app
+passed before those changes; the changes and all of the tests had not been compiled or run when
+this note was written, and nothing has been tried against a server. Nothing in the app starts a
+sign-in, so no wearer sees a change.
 
 What exists, under `Services/MCP/Auth/`:
 
@@ -883,14 +885,49 @@ Choices to know about:
 - "A different site" is said unless one host is the other or sits inside it, so
   `login.example.com` and `mcp.example.com` count as different. The app has no list of public
   suffixes to judge by.
-- A private address is recognised by how it is written. A public name that points at a private
+- **For a server the wearer added, every sign-in address must be on the issuer's own host and
+  port**: the page, the token address, registration and revocation. Otherwise a hostile server
+  could show a real provider's page and take the code at its own token address. A provider that
+  splits them over several hosts is refused until a catalogue entry lists those hosts.
+- The page's address may not already set a name the app sets (`state`, `redirect_uri` and so on).
+- A renewal that finishes after a sign-out, an erasure, a change of address or a new sign-in
+  writes nothing. A Keychain that cannot be read does not end a sign-in.
+- A whole sign-in request may take 30 s, besides the 15 s limit on waiting for the next bytes.
+- What a refusal says is cut down before it is kept for a screen: an address on the server's own
+  host, short scope names, a listed error word, and nothing that repeats a token or a saved header.
+- A private sign-in address must match the server's port as well as its host, so a home server
+  whose sign-in runs on another port is refused.
+- A private address is recognised by how it is written, including an IPv4 address inside a NAT64
+  one. A public name that points at a private
   address is not caught.
 - A token that lives ten minutes or less is renewed halfway through, not five minutes before.
 - A server's error text is dropped from a refusal when the request carried a token.
 - The first request to each sign-in host asks the app's usual question about sending data to a
   service, and that question speaks of conversation content. P2b should look at the wording.
 
-**Owed:** all of P2b; the "Needs a server" run; the support report's line saying whether a server
+**What P2b must do because of this:**
+
+- **Say who gets access.** A server can name a real provider as its own sign-in server. If that
+  provider ignores `resource`, the token it issues is good for the wearer's account there, and the
+  app sends it to the server that asked. Nothing in P2a can see this. The confirmation is the only
+  guard for a hand-added server, so it must say that this server gets access to the account at the
+  sign-in host, not only where the page is.
+- **Compare the address.** `MCPServerConfig ==` compares `id` only. The check that the server is
+  still the same one (`isUnchanged`) must compare the address too.
+- Offer to try again after the provider's page fails, and call `forgetRegistration(issuer:)`
+  first: a provider that has forgotten the app says so on its page, not to the app.
+
+**Untested, and why:**
+
+- Any real server or provider, and the system sheet: they need a server and a phone.
+- The real Keychain: the tests check what the app asks it for, because an unsigned test build has
+  no Keychain.
+- The 30 s limit cutting off a slow answer: the tests check the setting, not a 30 s wait.
+- A look-up of a public name that leads to a private address: the app does not do one.
+- The whole support report: the tests check its redactor and that it is given the tokens.
+
+**Owed:** all of P2b; the "Needs a server" run; a call made while the Keychain cannot be read (it
+goes out with no token, and the server's refusal then reads as "sign-in needed"); the support report's line saying whether a server
 is signed in (only its redaction is done); passing in the hosts and client id of a catalogue entry
 (P3).
 
