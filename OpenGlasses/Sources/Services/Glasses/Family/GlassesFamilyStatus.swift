@@ -11,6 +11,7 @@ struct HeyCyanLinkReading: Equatable, Sendable {
     /// The glasses' own microphone stream is open; their camera waits until it is closed.
     var microphoneOpen: Bool
     var batteryLevel: Int?
+    var bluetooth = HeyCyanBluetoothState.unknown
 
     static let nothingChosen = HeyCyanLinkReading(hasChosenGlasses: false, phase: .idle, lock: .unknown,
                                                   microphoneOpen: false, batteryLevel: nil)
@@ -110,9 +111,30 @@ enum GlassesFamilyStatus {
                         accessibilityHint: String(localized: "Double-tap for what to do."),
                         hint: notThisFamilyDetail)
         case .idle, .disconnected:
+            // A connect can't work, so a press says why instead.
+            if let problem = bluetoothProblem(reading.bluetooth) {
+                return Pill(word: String(localized: "Glasses away"), tone: .quiet, showsLiveDot: false,
+                            action: .hint, accessibilityHint: String(localized: "Double-tap for what to do."),
+                            hint: problem)
+            }
             return Pill(word: String(localized: "Glasses away"), tone: .quiet, showsLiveDot: false,
                         action: .connect,
                         accessibilityHint: String(localized: "Double-tap to connect the glasses."), hint: nil)
+        }
+    }
+
+    /// What stops Bluetooth from working, or nil while nothing does. The same words as the Even G2
+    /// screens (`EvenWords`), which the phone-only build leaves out.
+    static func bluetoothProblem(_ state: HeyCyanBluetoothState) -> String? {
+        switch state {
+        case .on, .unknown:
+            return nil
+        case .off:
+            return String(localized: "Bluetooth is off. Turn it on in the iPhone's Settings, then try again.")
+        case .notAllowed:
+            return String(localized: "This app isn't allowed to use Bluetooth. Allow it in the iPhone's Settings › Privacy & Security › Bluetooth, then try again.")
+        case .unsupported:
+            return String(localized: "This device can't connect to glasses over Bluetooth.")
         }
     }
 
@@ -149,7 +171,8 @@ enum GlassesFamilyStatus {
             return Row(status: String(localized: "Not recognised"), detail: notThisFamilyDetail,
                        action: .pair, tone: .quiet)
         case .idle, .disconnected:
-            return Row(status: String(localized: "Not connected"), detail: notConnectedDetail,
+            return Row(status: String(localized: "Not connected"),
+                       detail: bluetoothProblem(reading.bluetooth) ?? notConnectedDetail,
                        action: .connect, tone: .quiet)
         }
     }
@@ -266,8 +289,8 @@ enum GlassesFamilyStatus {
         return String(localized: "Microphone is set to \(route.label), so the app doesn't hear you through the glasses. To change that, choose Glasses Mic in Devices & Privacy › Hardware & Privacy.")
     }
 
-    /// Why HeyCyan glasses are not connected. They never reconnect by themselves, so the first
-    /// thing to say is that a press is needed.
+    /// Why HeyCyan glasses are not connected. They come back by themselves only within a few
+    /// tries of a drop, so the first thing to say is that a press is needed.
     static let notConnectedDetail = String(localized: "These glasses connect only when you press Connect, while the app is open. If they don't, close the HeyCyan app fully: the glasses talk to one app at a time.")
 
 

@@ -80,7 +80,6 @@ struct EvenFailure: Equatable, Sendable {
         case signInRefused
         case linkDropped
         case roleTimedOut
-        case timeSyncTimedOut
         case displayTimedOut
         case commandRefused
     }
@@ -146,6 +145,10 @@ enum EvenTimer: Hashable, Sendable {
     case command
     /// The next sign of life a page needs.
     case heartbeat
+    /// The lens has been blank for as long as a blank page is kept.
+    case blankPage
+    /// A page may be created again.
+    case createPage
 }
 
 /// The session state machine for one pair of Even G2 glasses. Pure: the session feeds it Bluetooth
@@ -157,11 +160,22 @@ enum EvenTimer: Hashable, Sendable {
 /// both the acknowledgement and the push, in either order. When **both** have, the right temple gets
 /// the role command, then the clock, and only then can a page be drawn. All later commands go to the
 /// right temple, one at a time. A page is created by the first text, updated by the next, and kept
-/// alive by a heartbeat 5 s after the last heartbeat's answer.
+/// alive by a heartbeat 5 s after the last heartbeat's answer. Clearing the lens blanks the page and
+/// keeps it for a minute.
+///
+/// # What it puts up with
+///
+/// - A command with no answer. Each kind has its own allowance (``unansweredLimit(_:)``), and only the
+///   ones nothing can be drawn without end the link. A take-down with no answer never does.
+/// - A page the glasses have closed. A refused or twice unanswered update means it is gone, and the
+///   page is created again with what the lens should show (``pageGone(_:at:into:)``).
+/// - The same gesture told by both temples.
 ///
 /// # What it never does
 ///
-/// - Retry. A press is one attempt; a failure waits for the next press.
+/// - Reconnect by itself. One `connectRequested` is one attempt, and a lost temple stays lost here.
+///   Whether and when to try again is `EvenReconnect`'s decision, which the session carries out by
+///   asking for another attempt.
 /// - Listen to an old attempt. Every event and timer carries the generation it was started under.
 /// - Draw on one temple. If one goes, the page goes with it.
 struct EvenSessionMachine: Sendable {
@@ -174,6 +188,28 @@ struct EvenSessionMachine: Sendable {
     static let firstPairingTimeout: TimeInterval = 30
     /// How many commands the report can look back on.
     static let recordCapacity = 20
+    /// Our choice: a page is created again at most once in this time, and an exit that names no page
+    /// is taken for the last one's this long after it went.
+    static let pageGoneWindow: TimeInterval = 1.5
+    /// Our choice: how many times a page is created again for one text before it is given up.
+    static let maximumRecreations = 2
+    /// Our choice: how long a blank page is kept, so that the next text is an update. Taking a page
+    /// down and creating another, several times in a row, is reported to make the glasses drop the link.
+    static let blankPageLifetime: TimeInterval = 60
+    /// Our choice: the least time between taking a page down and creating the next.
+    static let createAfterShutDown: TimeInterval = 0.3
+    /// Our choice: the same gesture from the other temple within this time is the same gesture.
+    static let sameGestureWindow: TimeInterval = 0.1
+
+    /// How many of one kind in a row may go unanswered before it matters (our choice). What happens
+    /// then is `timedOut`'s.
+    static func unansweredLimit(_ kind: EvenCommandKind) -> Int {
+        switch kind {
+        case .timeSync: return 1
+        case .hub(.heartbeat): return 3
+        case .role, .hub: return 2
+        }
+    }
 
     enum TempleEvent: Equatable, Sendable {
         case connected
@@ -192,13 +228,15 @@ struct EvenSessionMachine: Sendable {
     }
 
     enum Input: Equatable, Sendable {
-        /// The wearer pressed Connect. With one temple already signed in, only the other is tried.
+        /// Make one attempt. With one temple already signed in, only the other is tried.
         /// - Parameter firstPairing: the pair is new to this phone: left first, then right, so that
         ///   iOS never has two pairing questions up at once.
         case connectRequested(firstPairing: Bool)
         case disconnectRequested
-        /// The text the lens should show. Nil or empty takes the page down. The latest wins.
+        /// The text the lens should show. Nil or empty blanks the lens. The latest wins.
         case show(String?)
+        /// This app is done with the lens: take the page down now.
+        case takePageDown
         case temple(EvenSide, TempleEvent, generation: Int)
         /// A timer ran out. The heartbeat's is the heartbeat tick.
         case timerFired(EvenTimer, generation: Int)
@@ -252,6 +290,7 @@ struct EvenSessionMachine: Sendable {
         let page: EvenHubPage
         /// The glasses have accepted its creation.
         var isUp = false
+        /// Nil when it isn't known: nothing yet, or an update went unanswered.
         var text: String?
     }
 
@@ -259,9 +298,9 @@ struct EvenSessionMachine: Sendable {
     var clock: @Sendable () -> EvenClock = { .now() }
 
     private(set) var phase: EvenLinkPhase = .idle
-    /// Counts presses of Connect.
+    /// Counts attempts, the wearer's and the app's own.
     private(set) var attempt = 0
-    /// Why the last attempt, or the link it made, ended. Cleared by the next press.
+    /// Why the last attempt, or the link it made, ended. Cleared by the next one.
     private(set) var failure: EvenFailure?
     private(set) var left = Temple()
     private(set) var right = Temple()
@@ -276,6 +315,23 @@ struct EvenSessionMachine: Sendable {
     /// owed; once this lets go of a text, that text is not coming.
     private(set) var wanted: String?
     private var heartbeatDue = false
+    /// The page is to come down, not be blanked.
+    private var takingDown = false
+    private var blankTimerRuns = false
+    private var waitsToCreate = false
+    /// How many of each kind have gone unanswered in a row.
+    private var unanswered: [EvenCommandKind: Int] = [:]
+    /// When a page was last taken down.
+    private var shutDownAt: TimeInterval?
+    /// When a page was last found gone, and when one was last created in its place.
+    private var goneAt: TimeInterval?
+    private var recreatedAt: TimeInterval?
+    /// The next page replaces one that went.
+    private var replacesLostPage = false
+    /// Pages created again for the text that is wanted now.
+    private var recreations = 0
+    /// The last gesture of each kind that was passed on.
+    private var gestures: [EvenInput: (side: EvenSide, at: TimeInterval)] = [:]
     private var reassembler = EvenReassembler()
     private var lastMagic: UInt8 = 0
     private var lastSequence: UInt8 = 0
@@ -306,8 +362,18 @@ struct EvenSessionMachine: Sendable {
         case .show(let text):
             // Nothing is kept for a link the wearer has yet to ask for: it would be stale by then.
             guard phase == .connecting || phase.isConnected else { break }
-            let fitted = EvenHubText.fitted(text ?? "", maximumBytes: EvenHubCommands.maximumUpdateTextBytes)
-            wanted = fitted.isEmpty ? nil : fitted
+            let next = EvenHubText.forLens(text)
+            if next != wanted { recreations = 0 }
+            wanted = next
+            if next != nil {
+                stopBlankTimer(into: &effects)
+                // A page on its way down stays on its way; the text gets the next one.
+                if command?.kind != .hub(.shutDownPage) { takingDown = false }
+            }
+            advance(at: now, into: &effects)
+        case .takePageDown:
+            wanted = nil
+            takingDown = page != nil
             advance(at: now, into: &effects)
         case .temple(let side, let event, let generation):
             guard generation == temple(side).generation, temple(side).phase != .disconnected else { break }
@@ -360,7 +426,7 @@ struct EvenSessionMachine: Sendable {
             startTimer(.temple(side), Self.stepTimeout, into: &effects)
         case .couldNotConnect:
             guard current.phase == .connecting else { return }
-            lose(side, .couldNotConnect, into: &effects)
+            lose(side, .couldNotConnect, at: now, into: &effects)
         case .serviceFound(let length):
             guard current.phase == .discovering else { return }
             update(side) {
@@ -371,15 +437,15 @@ struct EvenSessionMachine: Sendable {
             startTimer(.temple(side), firstPairing ? Self.firstPairingTimeout : Self.stepTimeout, into: &effects)
         case .serviceMissing:
             guard current.phase == .discovering else { return }
-            lose(side, .serviceMissing, into: &effects)
+            lose(side, .serviceMissing, at: now, into: &effects)
         case .subscribed:
             guard current.phase == .subscribing else { return }
-            signIn(side, into: &effects)
+            signIn(side, at: now, into: &effects)
             // The first temple's pairing question is behind it.
             open(side.other, into: &effects)
         case .subscribeFailed:
             guard current.phase == .subscribing else { return }
-            lose(side, .subscribeFailed, into: &effects)
+            lose(side, .subscribeFailed, at: now, into: &effects)
         case .received(let bytes):
             guard let message = reassembler.append(bytes, from: side, at: now) else { return }
             receive(message, from: side, at: now, into: &effects)
@@ -387,12 +453,13 @@ struct EvenSessionMachine: Sendable {
             // Only the role is done once written; everything else has an answer to wait for.
             guard let command, command.writeID == id, side == EvenRole.side, command.kind == .role else { return }
             finish(.written, at: now, into: &effects)
+            unanswered[.role] = nil
             setup = .timeSync
             advance(at: now, into: &effects)
         case .writeFailed(let id):
             if current.phase == .signingIn, current.writeID == id {
                 update(side) { $0.signIn = .writeFailed }
-                lose(side, .writeFailed, into: &effects)
+                lose(side, .writeFailed, at: now, into: &effects)
             } else if let command, command.writeID == id {
                 finish(.writeFailed, at: now, into: &effects)
                 end(failure: EvenFailure(reason: .writeFailed, side: side), into: &effects)
@@ -400,11 +467,11 @@ struct EvenSessionMachine: Sendable {
         case .disconnected:
             guard current.phase != .idle, current.phase != .waiting else { return }
             if current.phase == .signingIn { update(side) { $0.signIn = .dropped } }
-            lose(side, .linkDropped, into: &effects)
+            lose(side, .linkDropped, at: now, into: &effects)
         }
     }
 
-    private mutating func signIn(_ side: EvenSide, into effects: inout [Effect]) {
+    private mutating func signIn(_ side: EvenSide, at now: TimeInterval, into effects: inout [Effect]) {
         let magic = takeMagic(), sequence = takeSequence()
         update(side) {
             $0.phase = .signingIn
@@ -415,7 +482,7 @@ struct EvenSessionMachine: Sendable {
         guard let write = makeWrite(EvenSignIn.payload(magic: magic), service: EvenService.deviceSettings,
                                     flags: EvenSignIn.flags, sequence: sequence, to: side) else {
             update(side) { $0.signIn = .writeFailed }
-            lose(side, .writeFailed, into: &effects)
+            lose(side, .writeFailed, at: now, into: &effects)
             return
         }
         update(side) { $0.writeID = write.id }
@@ -440,12 +507,26 @@ struct EvenSessionMachine: Sendable {
         guard let page, page.isUp, let event = EvenHubEvents.decode(message, page: page.page) else { return }
         switch event {
         case .input(let input):
-            effects.append(.input(input))
-        case .pageClosed:
+            if !isEcho(input, from: side, at: now) { effects.append(.input(input)) }
+        case .pageClosed(_, let namesPage):
+            // One that names no page, right after a page went, is the news of that one again.
+            if !namesPage, let goneAt, now - goneAt < Self.pageGoneWindow { return }
+            // The wearer may have closed it, so it is not put back until there is something new.
             wanted = nil
-            dropPage(into: &effects)
+            pageGone(at: now, into: &effects)
             effects.append(.pageClosedByGlasses)
         }
+    }
+
+    /// The other temple's word for a gesture already passed on. It is used up by the first match, so a
+    /// second gesture that follows at once still counts.
+    private mutating func isEcho(_ input: EvenInput, from side: EvenSide, at now: TimeInterval) -> Bool {
+        if let last = gestures[input], last.side != side, now - last.at <= Self.sameGestureWindow {
+            gestures[input] = nil
+            return true
+        }
+        gestures[input] = (side, now)
+        return false
     }
 
     private mutating func receiveSignIn(_ message: EvenMessage, from side: EvenSide, at now: TimeInterval,
@@ -454,7 +535,7 @@ struct EvenSessionMachine: Sendable {
         if message.resultCode != 0, message.service == EvenService.deviceSettings,
            message.sequence == current.sequence {
             update(side) { $0.signIn = .refused }
-            lose(side, .signInRefused, into: &effects)
+            lose(side, .signInRefused, at: now, into: &effects)
             return
         }
         switch EvenSignIn.classify(message, magic: current.magic) {
@@ -504,6 +585,9 @@ struct EvenSessionMachine: Sendable {
     private mutating func settle(_ command: Command, _ outcome: EvenCommandRecord.Outcome, at now: TimeInterval,
                                  into effects: inout [Effect]) {
         finish(outcome, at: now, into: &effects)
+        // An answer of any kind shows the link is alive.
+        unanswered[.hub(.heartbeat)] = nil
+        unanswered[command.kind] = nil
         let accepted = outcome == .accepted
         switch command.kind {
         case .role:
@@ -514,17 +598,17 @@ struct EvenSessionMachine: Sendable {
             setup = .done
         case .hub(let kind):
             guard accepted else {
-                // The link still answers, so it stays up. What was refused is not sent again until there
-                // is something new to show.
-                failure = EvenFailure(reason: .commandRefused, side: EvenHubCommands.side)
+                // The link still answers, so it stays up.
                 if kind == .updateText || kind == .rebuildPage {
-                    // The page itself still stands, showing what it did.
-                    wanted = page?.text
+                    pageGone(at: now, into: &effects)
+                    giveUpIfRecreatedEnough(.commandRefused, into: &effects)
                 } else {
-                    if kind != .shutDownPage { wanted = nil }
+                    // Not sent again until there is something new to show.
+                    failure = EvenFailure(reason: .commandRefused, side: EvenHubCommands.side)
+                    if kind == .shutDownPage { shutDownAt = now } else { wanted = nil }
                     dropPage(into: &effects)
+                    if command.text != nil { effects.append(.notShown) }
                 }
-                if command.text != nil { effects.append(.notShown) }
                 advance(at: now, into: &effects)
                 return
             }
@@ -538,10 +622,36 @@ struct EvenSessionMachine: Sendable {
             case .heartbeat:
                 scheduleHeartbeat(into: &effects)
             case .shutDownPage:
+                shutDownAt = now
                 dropPage(into: &effects)
             }
         }
         advance(at: now, into: &effects)
+    }
+
+    // MARK: - A page that went
+
+    /// The glasses have closed the page. What is still wanted gets another, by way of `advance`.
+    private mutating func pageGone(at now: TimeInterval, into effects: inout [Effect]) {
+        dropPage(into: &effects)
+        goneAt = now
+        replacesLostPage = true
+    }
+
+    /// Glasses that take every new page and refuse its text would otherwise be asked for ever.
+    private mutating func giveUpIfRecreatedEnough(_ reason: EvenFailure.Reason, into effects: inout [Effect]) {
+        guard wanted != nil, recreations >= Self.maximumRecreations else { return }
+        wanted = nil
+        failure = EvenFailure(reason: reason, side: EvenHubCommands.side)
+        effects.append(.notShown)
+    }
+
+    /// How long to hold the next page back.
+    private func createDelay(at now: TimeInterval) -> TimeInterval {
+        var earliest = now
+        if let shutDownAt { earliest = max(earliest, shutDownAt + Self.createAfterShutDown) }
+        if replacesLostPage, let recreatedAt { earliest = max(earliest, recreatedAt + Self.pageGoneWindow) }
+        return earliest - now
     }
 
     // MARK: - Sending
@@ -559,27 +669,73 @@ struct EvenSessionMachine: Sendable {
             send(.timeSync, EvenTimeSync.payload(clock: clock(), magic: magic), at: now, into: &effects)
         case .done:
             guard let page else {
-                guard let wanted else { return }
-                let next = EvenHubPage(session: nextPageSession)
-                nextPageSession = nextPageSession == .max ? 1 : nextPageSession + 1
-                self.page = Page(page: next)
-                // A page holds less at first than an update can: the rest follows as an update.
-                let first = EvenHubText.fitted(wanted, maximumBytes: EvenHubCommands.maximumPageTextBytes)
-                send(.hub(.createPage), EvenHubCommands.createPage(next, text: first, magic: magic), text: first,
-                     at: now, into: &effects)
+                if wanted != nil { createPage(at: now, into: &effects) }
                 return
             }
+            let text = wanted ?? EvenHubText.blank
             // The page's life comes before what it says.
-            if wanted == nil {
+            if takingDown {
                 send(.hub(.shutDownPage), EvenHubCommands.shutDownPage(magic: magic), at: now, into: &effects)
+            } else if !page.isUp {
+                // Its creation went unanswered.
+                createPage(at: now, into: &effects)
             } else if heartbeatDue {
                 heartbeatDue = false
                 send(.hub(.heartbeat), EvenHubCommands.heartbeat(magic: magic), at: now, into: &effects)
-            } else if let wanted, wanted != page.text {
-                send(.hub(.updateText), EvenHubCommands.updateText(page.page, text: wanted, magic: magic),
-                     text: wanted, at: now, into: &effects)
+            } else if text != page.text {
+                send(.hub(.updateText), EvenHubCommands.updateText(page.page, text: text, magic: magic),
+                     text: text, at: now, into: &effects)
+            } else if wanted == nil {
+                startBlankTimer(into: &effects)
+            } else {
+                // Shown in full: whatever trouble it took is over.
+                recreations = 0
             }
         }
+    }
+
+    /// Creates a page with what is wanted, or sets a timer for when one may be created. Each has its
+    /// own name, one sent again included, so that what the glasses say of the last is not taken for
+    /// this one's.
+    private mutating func createPage(at now: TimeInterval, into effects: inout [Effect]) {
+        let delay = createDelay(at: now)
+        if delay > 0 {
+            guard !waitsToCreate else { return }
+            waitsToCreate = true
+            effects.append(.startTimer(.createPage, seconds: delay, generation: attempt))
+            return
+        }
+        stopWaitingToCreate(into: &effects)
+        if replacesLostPage {
+            replacesLostPage = false
+            recreatedAt = now
+            recreations += 1
+        }
+        let next = EvenHubPage(session: nextPageSession)
+        nextPageSession = nextPageSession == .max ? 1 : nextPageSession + 1
+        page = Page(page: next)
+        // A page holds less at first than an update can: the rest follows as an update.
+        let first = EvenHubText.orBlank(EvenHubText.fitted(wanted ?? "", maximumBytes: EvenHubCommands.maximumPageTextBytes))
+        send(.hub(.createPage), EvenHubCommands.createPage(next, text: first, magic: nextMagic), text: first,
+             at: now, into: &effects)
+    }
+
+    private mutating func stopWaitingToCreate(into effects: inout [Effect]) {
+        guard waitsToCreate else { return }
+        waitsToCreate = false
+        effects.append(.cancelTimer(.createPage))
+    }
+
+    private mutating func startBlankTimer(into effects: inout [Effect]) {
+        guard !blankTimerRuns else { return }
+        blankTimerRuns = true
+        effects.append(.startTimer(.blankPage, seconds: Self.blankPageLifetime, generation: attempt))
+    }
+
+    private mutating func stopBlankTimer(into effects: inout [Effect]) {
+        guard blankTimerRuns else { return }
+        blankTimerRuns = false
+        effects.append(.cancelTimer(.blankPage))
     }
 
     private mutating func send(_ kind: EvenCommandKind, _ payload: [UInt8], text: String? = nil,
@@ -629,9 +785,9 @@ struct EvenSessionMachine: Sendable {
             let current = temple(side)
             guard generation == current.generation else { return }
             switch current.phase {
-            case .connecting: lose(side, .connectTimedOut, into: &effects)
-            case .discovering: lose(side, .discoveryTimedOut, into: &effects)
-            case .subscribing: lose(side, .subscribeFailed, into: &effects)
+            case .connecting: lose(side, .connectTimedOut, at: now, into: &effects)
+            case .discovering: lose(side, .discoveryTimedOut, at: now, into: &effects)
+            case .subscribing: lose(side, .subscribeFailed, at: now, into: &effects)
             case .signingIn:
                 let outcome: EvenSignInOutcome
                 if current.acknowledged {
@@ -640,30 +796,77 @@ struct EvenSessionMachine: Sendable {
                     outcome = current.pushed ? .pushedOnly : .noAnswer
                 }
                 update(side) { $0.signIn = outcome }
-                lose(side, .signInTimedOut, into: &effects)
+                lose(side, .signInTimedOut, at: now, into: &effects)
             case .idle, .waiting, .signedIn, .disconnected: return
             }
         case .command:
             guard generation == attempt, let command else { return }
-            finish(.timedOut, at: now, into: &effects)
-            let reason: EvenFailure.Reason
-            switch command.kind {
-            case .role: reason = .roleTimedOut
-            case .timeSync: reason = .timeSyncTimedOut
-            case .hub: reason = .displayTimedOut
-            }
-            end(failure: EvenFailure(reason: reason, side: .right), into: &effects)
+            timedOut(command, at: now, into: &effects)
         case .heartbeat:
             guard generation == attempt, isPageUp else { return }
             heartbeatDue = true
             advance(at: now, into: &effects)
+        case .blankPage:
+            guard generation == attempt, blankTimerRuns else { return }
+            blankTimerRuns = false
+            takingDown = page != nil
+            advance(at: now, into: &effects)
+        case .createPage:
+            guard generation == attempt, waitsToCreate else { return }
+            // The wait is over, whatever rounding makes of the time.
+            waitsToCreate = false
+            shutDownAt = nil
+            recreatedAt = nil
+            advance(at: now, into: &effects)
         }
+    }
+
+    /// No answer in time. It is always recorded; what else it means depends on the command and on how
+    /// many of its kind went unanswered in a row. What is still owed is sent again by `advance`.
+    private mutating func timedOut(_ command: Command, at now: TimeInterval, into effects: inout [Effect]) {
+        finish(.timedOut, at: now, into: &effects)
+        let count = (unanswered[command.kind] ?? 0) + 1
+        unanswered[command.kind] = count
+        let isLast = count >= Self.unansweredLimit(command.kind)
+        switch command.kind {
+        case .timeSync:
+            // A page needs no clock.
+            setup = .done
+        case .role:
+            if isLast {
+                end(failure: EvenFailure(reason: .roleTimedOut, side: EvenRole.side), into: &effects)
+                return
+            }
+        case .hub(.updateText):
+            // It may have been drawn or not, so whatever is wanted now has to be sent.
+            page?.text = nil
+            if isLast {
+                pageGone(at: now, into: &effects)
+                giveUpIfRecreatedEnough(.displayTimedOut, into: &effects)
+            }
+        case .hub(.shutDownPage):
+            // Nothing is on show, so a take-down nobody answered costs nothing: the page counts as down
+            // and the link stays. If the link is dead, the next page finds out.
+            if isLast {
+                unanswered[command.kind] = nil
+                shutDownAt = now
+                dropPage(into: &effects)
+            }
+        case .hub(let kind):
+            if isLast {
+                end(failure: EvenFailure(reason: .displayTimedOut, side: EvenHubCommands.side), into: &effects)
+                return
+            }
+            if kind == .heartbeat { scheduleHeartbeat(into: &effects) }
+        }
+        advance(at: now, into: &effects)
     }
 
     // MARK: - Ending
 
     /// One temple is gone. The other keeps its link, with nothing on the lens.
-    private mutating func lose(_ side: EvenSide, _ reason: EvenFailure.Reason, into effects: inout [Effect]) {
+    private mutating func lose(_ side: EvenSide, _ reason: EvenFailure.Reason, at now: TimeInterval,
+                               into effects: inout [Effect]) {
         failure = EvenFailure(reason: reason, side: side)
         close(side, into: &effects)
         // Take the page off the lens that is left. Its answer is not waited for: the page is
@@ -672,6 +875,7 @@ struct EvenSessionMachine: Sendable {
            let write = makeWrite(EvenHubCommands.shutDownPage(magic: takeMagic()), service: EvenService.evenHub,
                                  flags: EvenHubCommands.flags, sequence: takeSequence(), to: EvenHubCommands.side) {
             effects.append(.write(write, generation: temple(EvenHubCommands.side).generation))
+            shutDownAt = now
         }
         stopPair(into: &effects)
         // On a first pairing the other temple was waiting for this one. It still gets its turn.
@@ -708,7 +912,11 @@ struct EvenSessionMachine: Sendable {
             effects.append(.cancelTimer(.command))
         }
         dropPage(into: &effects)
-        // What was on the lens is stale by the time the wearer connects again.
+        stopWaitingToCreate(into: &effects)
+        unanswered = [:]
+        replacesLostPage = false
+        recreations = 0
+        // What was on the lens is stale by the time the glasses are connected again.
         wanted = nil
     }
 
@@ -720,6 +928,9 @@ struct EvenSessionMachine: Sendable {
         }
         page = nil
         heartbeatDue = false
+        takingDown = false
+        unanswered[.hub(.updateText)] = nil
+        stopBlankTimer(into: &effects)
         effects.append(.cancelTimer(.heartbeat))
     }
 
@@ -754,7 +965,7 @@ struct EvenSessionMachine: Sendable {
         }
         guard next != phase else { return }
         phase = next
-        // A text given while connecting is stale by the time the wearer connects again.
+        // A text given while connecting is stale by the time the glasses are connected again.
         if next != .connecting, !next.isConnected { wanted = nil }
         effects.append(.phaseChanged(next))
     }

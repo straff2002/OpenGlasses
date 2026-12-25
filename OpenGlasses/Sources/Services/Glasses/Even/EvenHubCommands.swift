@@ -85,9 +85,9 @@ enum EvenHubCommands {
         payload(.rebuildPage, container(page, text: text), magic: magic)
     }
 
-    /// Replaces the text. Text past ``maximumUpdateTextBytes`` is left off.
+    /// Replaces the text. Text past ``maximumUpdateTextBytes`` is left off, and no text is sent as blank.
     static func updateText(_ page: EvenHubPage, text: String, magic: UInt8) -> [UInt8] {
-        let fitted = EvenHubText.fitted(text, maximumBytes: maximumUpdateTextBytes)
+        let fitted = EvenHubText.orBlank(EvenHubText.fitted(text, maximumBytes: maximumUpdateTextBytes))
         var body = EvenWire.number(1, EvenHubPage.containerID)
         body += EvenWire.text(2, page.containerName)
         body += EvenWire.number(4, UInt64(fitted.utf8.count))
@@ -144,6 +144,25 @@ enum EvenHubCommands {
 
 /// Text cut to the glasses' limits, which count UTF-8 bytes. A character is never split.
 enum EvenHubText {
+
+    /// What a lens with nothing on it shows. Empty text is never sent.
+    static let blank = " "
+
+    static func orBlank(_ text: String) -> String { text.isEmpty ? blank : text }
+
+    /// The text as a page takes it: within the most one update may hold, with a space on every empty
+    /// row that has another after it. Nil when there is nothing to show. Doing it twice changes nothing.
+    static func forLens(_ text: String?) -> String? {
+        var padded = ""
+        var rowIsEmpty = true
+        for character in (text ?? "").replacingOccurrences(of: "\0", with: "") {
+            if character.isNewline, rowIsEmpty { padded += blank }
+            padded.append(character)
+            rowIsEmpty = character.isNewline
+        }
+        let fitted = Self.fitted(padded, maximumBytes: EvenHubCommands.maximumUpdateTextBytes)
+        return fitted.isEmpty ? nil : fitted
+    }
 
     /// The whole text in pieces of at most `maximumBytes`, broken after a line where one ends in the
     /// piece, else after a space, else between characters. Joined, the pieces are the text again,

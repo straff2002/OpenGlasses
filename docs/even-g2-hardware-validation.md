@@ -39,7 +39,8 @@ the iPhone asks.
 the end of the serial number. One row, not two.
 
 **Send back:** how long it took, how many rows appeared, and whether the four characters matched (yes or
-no, not the characters). If nothing appeared, the message shown.
+no, not the characters). If nothing appeared, the message shown, and a report: it says whether another app
+still holds the glasses.
 
 ## 2. Each temple signs in
 
@@ -66,9 +67,10 @@ With the card up, tap one temple once. Then open **Glasses check**, show the car
 temple, a double tap, and a swipe each way.
 
 **Expected:** the pairing screen says the tap arrived. **Last temple input** names each one after that.
+One tap shows in the frame log from one temple or from both; the app counts it once.
 
-**Send back:** for each temple, which of the four arrived and under what name, and whether a double tap
-closed the page.
+**Send back:** for each temple, which of the four arrived and under what name, whether a double tap closed
+the page, and a report made right after a single tap.
 
 ## 5. An answer pages
 
@@ -79,6 +81,24 @@ takes a few paragraphs, and move through its pages with the app's own controls.
 
 **Send back:** how long after the reply the first page appeared, how many lines fit, whether any line was
 cut at the right-hand edge, and a report if a page never came.
+
+Then show one long text, a full screen of long lines (more than about 250 characters). It goes to the
+glasses in several packets.
+
+**Expected:** all of it draws, to the last line.
+
+**Send back:** whether it did, and a report either way.
+
+### The blank lens between answers
+
+Clear the lens (**Glasses check** › **Clear the lens**) and wait two minutes. The app keeps an empty page up
+for the first minute, then takes it down.
+
+**Expected:** the lens looks blank throughout. We don't know whether the glasses' own screens can be
+reached in the first minute.
+
+**Send back:** whether anything showed (a frame, a cursor), whether the glasses' own screens could be opened
+in the first minute and in the second, and whether the next text appeared after each.
 
 ## 6. Five minutes in the foreground
 
@@ -116,10 +136,18 @@ With both temples connected and the test card up, put one temple out of range or
 can do it safely.
 
 **Expected:** the lens goes blank on the other side, and the status says **One side connected** and names
-the missing temple. Nothing reconnects by itself. With both close again, **Connect** brings the missing one
-back.
+the missing temple. The app tries again by itself, 2, 5, 15, 30 and 60 s after each failure, then stops.
+With both close again within that time, the missing one comes back without a press; after it, **Connect**
+brings it back.
 
-**Send back:** what the status said, how long it took, and whether **Connect** worked.
+Then walk away from the phone with the app open until the status changes, and come back within a minute.
+Do it once more and stay away for five minutes.
+
+**Expected:** the first time the link returns by itself. The second time it waits for **Connect**. After
+**Disconnect** it never returns by itself.
+
+**Send back:** what the status said each time, how long each return took, whether what was on the lens came
+back, whether **Connect** worked, and a report.
 
 ## 10. As a display beside other glasses
 
@@ -129,3 +157,13 @@ in the display settings.
 **Expected:** photos come from the camera glasses and text appears on the Even G2 lens.
 
 **Send back:** whether both worked at once, and a report.
+
+## 11. The glasses' clock
+
+While connected here, look at the time on the glasses' own screen, if it can be reached. Compare it with the
+phone's.
+
+**Expected:** we don't know. The app sends the time and the time zone when it connects.
+
+**Send back:** whether the glasses showed the right local time, and if not, by how much it was off and your
+time zone's offset from UTC. Only note it: nothing needs changing on the glasses.

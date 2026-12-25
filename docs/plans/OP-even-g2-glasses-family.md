@@ -6,7 +6,9 @@ vendor's example frames in unit tests only. **Not run on glasses by us**, and no
 before the PR. Decision 1 is answered (no account); decisions 2–7 were built as recommended and can
 still be reversed. P2–P4 not started. The 89 new strings are in the catalog in all 15 languages
 (2026-12-24), not yet read by native speakers. Owed: a first pass on a real pair
-([checklist](../even-g2-hardware-validation.md)).
+([checklist](../even-g2-hardware-validation.md)). **Link made more tolerant 2026-12-25** (unanswered
+commands, a page the glasses closed, clearing the lens, a bounded reconnect; see "The link, made more
+tolerant" below): unit tests only, still not run on glasses.
 **Owner decision, 2026-12-24:** consumer pairs only. The vendor's enterprise programme (a signed
 licence for each serial number) is not pursued.
 **Track:** Glasses. TestFlight builds only; the phone-only store build has none of it.
@@ -93,6 +95,9 @@ in another app cannot be built on that, so it is not this plan.
 4. **Two facts come from permissively licensed projects, as facts and in our own code** (decision 2):
    that the older service accepts these commands, and the one "role" command sent to the right temple
    before a page is created. Neither is in the vendor's material.
+   **Owner, 2026-12-25:** how pairs in use are reported to behave may also shape rules of tolerance
+   (what a refusal or a silence is taken to mean, how often a page is taken down), as long as no
+   command, field or identifier is taken with it. The protocol document labels each such rule.
 5. **The enterprise side is never touched.** No licence file, no signing key, no enterprise service.
    A guard test fails on the enterprise service's identifiers anywhere in the app.
 6. **No developer account is opened with the vendor for this work** (decision 1).
@@ -214,10 +219,9 @@ What differs from the design above, and what the code assumes without a source:
 - **The role command has no published example frame.** It is built from rule 4's fact alone and no
   test can check it against the vendor's material.
 - **The display connects the remembered pair by itself once per app run**, with the app open, when
-  Even is the display in use. After a disconnect, a failure or a drop, only a press connects. Nothing
-  retries.
-- **A timed-out clock command ends the attempt**; a refused one carries on. If consumer pairs never
-  answer it, nothing will draw, and the report will say `timeSyncTimedOut`.
+  Even is the display in use. After a loss the app tries again a few times (below); after a disconnect,
+  only a press connects.
+- **A clock command that is refused or never answered carries on.** The report's command list says which.
 - **Subscribing for the first time waits 30 s** (our number, for iOS's pairing question); connecting
   waits 15 s and every command 3 s (the vendor's).
 - **A pair tagged by hand in the old display screen** still counts as remembered, but its left and
@@ -227,6 +231,41 @@ What differs from the design above, and what the code assumes without a source:
   changes them for a Rokid wearer who never chose a display by hand.
 - The protocol document labels each fact *published by the vendor*, *taken from elsewhere*, *our
   choice* or *assumed*.
+
+### The link, made more tolerant (2026-12-25)
+
+Field reports from pairs in use describe behaviour the first version would have dropped or stalled on.
+These are rules over the commands and events the code already had. No command, field or identifier was
+added, and none of it has run on glasses. The numbers are our choice.
+
+- **One command with no answer no longer ends the link.** The clock: recorded, and set-up carries on.
+  The role and creating a page: sent once more, and a second silence ends the link. Taking a page down:
+  sent once more, and after a second silence the page counts as down and the link stays. A text:
+  sent once more with the latest text, then the page is taken to be gone. The heartbeat: the third
+  silence in a row ends the link, and any answer starts the count again. Every silence is in the report's
+  command list.
+- **A page can be gone while the link is fine.** A refused text, or one unanswered twice, now means the
+  glasses closed the page, and it is created again with the wanted text: at most once in 1.5 s, and
+  twice for one text before it is given up. An exit that names no page counts as ours, unless a page went less than
+  1.5 s before. After an exit the page stays closed until there is something new, since the wearer may
+  have closed it.
+- **Clearing the lens sends a space and keeps the page** and its heartbeat. The page comes down after a
+  minute blank, or when the display is shut down. The next page waits at least 0.3 s after that. No
+  empty text or empty row between two others is sent; each is a space.
+- **A lost link is tried again** after 2, 5, 15, 30 and 60 s, then waits for a press (`EvenReconnect`).
+  Only while Even is the display in use, the app is open and Bluetooth is on. Never after Disconnect or
+  Forget, after a refused sign-in, after an answer that trying again won't change (no such service,
+  subscribing refused, the role refused), or for a pair that has never connected, which the pairing
+  screen handles. Coming back to the app, or Bluetooth coming back, makes one try at once.
+- **The same gesture from both temples within 0.1 s is one gesture.**
+- **The report counts temples another app holds**, which the scan can't see, and the app's own
+  reconnects apart from presses.
+- **Packet size is unchanged:** it already followed the vendor's published rule.
+
+Still assumed: that the glasses draw in both lenses from the right temple's commands, that they close a
+page whose heartbeat stops, and that a refused text means the page is gone. Not known: whether the
+glasses' own screens can be reached while our blank page is up. Acknowledgements are still handled on
+the main queue.
 
 ## What a tester's first pass must show
 

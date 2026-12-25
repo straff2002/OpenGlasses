@@ -44,6 +44,9 @@ enum HeyCyanLinkPhase: String, Equatable, Sendable {
 struct HeyCyanSessionMachine {
 
     static let openingPace: TimeInterval = 0.15
+    /// From the request to the serial channel being ready, whatever held it up: Bluetooth itself, the
+    /// connect, discovery or the subscription. CoreBluetooth would wait for ever.
+    static let connectTimeout: TimeInterval = 15
 
     enum Input: Equatable {
         case connectRequested
@@ -69,6 +72,8 @@ struct HeyCyanSessionMachine {
         case voiceWindowEnded
         case lockChanged(HeyCyanLockState)
         case phaseChanged(HeyCyanLinkPhase)
+        /// The connect took too long. Drop the link and say `disconnected`.
+        case connectTimedOut
     }
 
     enum OpeningStep: String, CaseIterable, Equatable {
@@ -84,6 +89,11 @@ struct HeyCyanSessionMachine {
     private(set) var reprobeOutstanding = false
     private(set) var pendingOpening: [OpeningStep] = []
     private(set) var nextOpeningAt: TimeInterval = 0
+    private var connectDeadline: TimeInterval?
+    /// The opening requests sent, and those that got any reply, the last time a link opened. Kept after
+    /// the link goes, because that is when a report is made.
+    private(set) var openingSent: Set<OpeningStep> = []
+    private(set) var openingAnswered: Set<OpeningStep> = []
 
     private(set) var version: HeyCyanVersion?
     private(set) var deviceInformation: (firmware: String?, hardware: String?, software: String?)?
@@ -108,13 +118,18 @@ struct HeyCyanSessionMachine {
         switch input {
         case .connectRequested:
             reset()
+            connectDeadline = now + Self.connectTimeout
             move(to: .connecting, into: &effects)
         case .linkConnected:
             move(to: .discovering, into: &effects)
         case .serialServiceMissing:
+            connectDeadline = nil
             move(to: .notThisFamily, into: &effects)
         case .serialChannelReady:
             guard phase == .discovering || phase == .connecting else { break }
+            connectDeadline = nil
+            openingSent = []
+            openingAnswered = []
             pendingOpening = OpeningStep.allCases
             nextOpeningAt = now
             move(to: .opening, into: &effects)
@@ -129,6 +144,10 @@ struct HeyCyanSessionMachine {
             reset()
             move(to: .disconnected, into: &effects)
         case .tick:
+            if let deadline = connectDeadline, now >= deadline {
+                connectDeadline = nil
+                effects.append(.connectTimedOut)
+            }
             sendOpeningIfDue(at: now, into: &effects)
         case .reprobeLock:
             guard lock == .locked, !reprobeOutstanding, phase == .ready || phase == .opening else { break }
@@ -144,6 +163,7 @@ struct HeyCyanSessionMachine {
     // MARK: - Internals
 
     private mutating func reset() {
+        connectDeadline = nil
         lock = .unknown
         lockReported = false
         reprobeOutstanding = false
@@ -171,6 +191,7 @@ struct HeyCyanSessionMachine {
         guard !pendingOpening.isEmpty else { return }
         let step = pendingOpening.removeFirst()
         effects.append(.send(command(for: step)))
+        openingSent.insert(step)
         nextOpeningAt = now + Self.openingPace
         if pendingOpening.isEmpty { move(to: .ready, into: &effects) }
     }
@@ -185,7 +206,23 @@ struct HeyCyanSessionMachine {
         }
     }
 
+    /// The opening request a frame answers. A refusal and a reply too short to read are answers too:
+    /// the question is whether the glasses talk at all.
+    private static func openingStep(answeredBy notification: CaptureNotification) -> OpeningStep? {
+        switch notification {
+        case .version, .malformed(opcode: CaptureCommand.versionOpcode, payload: _): return .version
+        case .timeSyncAcknowledged: return .timeSync
+        case .capability, .malformed(opcode: CaptureCommand.capabilityOpcode, payload: _): return .capability
+        case .control(.mediaCounts), .control(.locked), .control(.unreadable): return .mediaCounts
+        case .battery, .malformed(opcode: CaptureCommand.batteryOpcode, payload: _): return .battery
+        default: return nil
+        }
+    }
+
     private mutating func receive(_ notification: CaptureNotification, into effects: inout [Effect]) {
+        if let step = Self.openingStep(answeredBy: notification), openingSent.contains(step) {
+            openingAnswered.insert(step)
+        }
         switch notification {
         case .control(let reply):
             observeLock(from: reply, into: &effects)

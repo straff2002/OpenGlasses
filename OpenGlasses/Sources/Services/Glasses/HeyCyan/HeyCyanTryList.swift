@@ -36,7 +36,7 @@ enum HeyCyanTryList {
              detail: String(localized: "Open live preview or recording. It should say these glasses have no live video, not fail silently.")),
         Item(id: "outOfRange",
              title: String(localized: "Walk out of range"),
-             detail: String(localized: "During a photo, switch the glasses off or walk away. It should fail within a few seconds and not reconnect by itself.")),
+             detail: String(localized: "During a photo, switch the glasses off or walk away. The photo should fail within a few seconds. Come back within a minute, and the glasses should reconnect by themselves.")),
         Item(id: "restart",
              title: String(localized: "Restart the glasses"),
              detail: String(localized: "Switch the glasses off and on, connect again, and note whether they show as locked.")),

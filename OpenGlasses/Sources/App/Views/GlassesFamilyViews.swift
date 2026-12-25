@@ -253,7 +253,7 @@ struct HeyCyanPairingView: View {
     private var visibleDevices: [HeyCyanBLETransport.Discovered] {
         transport.discovered
             .filter { showAllDevices || $0.suggestsFamily }
-            .sorted { $0.rssi > $1.rssi }
+            .sorted(by: HeyCyanBLETransport.Discovered.nearestFirst)
     }
 
     var body: some View {
@@ -313,6 +313,7 @@ struct HeyCyanPairingView: View {
                 }
             }
             .accessibilityElement(children: .combine)
+            if let problem = GlassesFamilyStatus.bluetoothProblem(session.bluetooth) { Text(problem) }
             ForEach(visibleDevices) { device in
                 Button {
                     run(.pick(device.id))
@@ -335,6 +336,7 @@ struct HeyCyanPairingView: View {
     private var linked: some View {
         Section {
             LabeledContent("Link") { Text(HeyCyanPhaseWords.phase(session.phase)) }
+            if let problem = GlassesFamilyStatus.bluetoothProblem(session.bluetooth) { Text(problem) }
             if let version = session.version {
                 LabeledContent("Firmware") { Text(verbatim: version.bluetoothFirmware) }
                 LabeledContent("Hardware") { Text(verbatim: version.bluetoothHardware) }
@@ -434,7 +436,7 @@ struct HeyCyanPairingView: View {
         case .stopScan:
             transport.stopScan()
         case .remember(let id):
-            Config.heyCyanPeripheralID = id.uuidString
+            session.remember(id)
         case .connect(let id):
             session.connect(to: id)
             // A pair that is already connected changes no phase, so the flow is told where the
@@ -443,7 +445,7 @@ struct HeyCyanPairingView: View {
         case .disconnect:
             session.disconnect()
         case .forget:
-            Config.heyCyanPeripheralID = nil
+            session.forget()
             photo = nil
         case .reprobeLock:
             showsStillLocked = false

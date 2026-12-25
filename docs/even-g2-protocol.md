@@ -8,7 +8,9 @@ Every fact below carries one of two labels:
 
 - **Published**: published by the vendor, in its Apache-2.0 protocol contract and source.
 - **Taken from elsewhere**: taken from public permissively licensed work, not in the vendor's material.
-  Two facts only: that the consumer service accepts these commands, and the role command.
+  Two facts about what is sent: that the consumer service accepts these commands, and the role command.
+  Three about how the glasses behave (sections 7 and 8), which are reports from pairs in use and not
+  confirmed by us.
 
 Beside the facts, *our choice* marks what this app does where nothing obliges it, and *assumed* marks what
 it relies on without a source, for the first hardware run to settle. No packet capture and
@@ -44,7 +46,10 @@ the one ending `5450`. No other characteristic is subscribed to or written.
 **Writing.** With a response where the write characteristic offers it, one packet at a time, each after
 the last one's acknowledgement (published). Where it offers only writes without a response, those are
 used, paced by the phone (*our choice*). Commands are split to the smaller of the two lengths iOS
-reports (published).
+reports, and a packet carries that less the 8-byte header, up to 255 bytes (published).
+
+A pair that another app holds doesn't advertise, so a scan can't find it. *Our choice:* when a scan
+starts, iOS is asked how many such temples it holds, and the number goes in the support report.
 
 ## 3. The frame
 
@@ -84,14 +89,15 @@ has been subscribed to, so that iOS never asks two pairing questions at once.
 
 ## 5. The role (service `80`, flags `00`, right temple)
 
-Command 5 with field 4 = `{1: 1}`, once, after both temples have signed in and before anything is drawn.
-**Taken from elsewhere.** No answer is waited for: the write's own acknowledgement ends it.
+Command 5 with field 4 = `{1: 1}`, after both temples have signed in and before anything is drawn.
+**Taken from elsewhere.** No answer is waited for: the write's own acknowledgement ends it. *Our choice:* without one in 3 s it is
+sent once more, and a second time without one ends the connection.
 
 ## 6. The clock (service `80`, flags `20`, right temple)
 
 Command 128 with field 128 = `{1: seconds since 1970, 2: time zone in quarter hours}`. The answer's field
-3 is 0 for success. Published. *Our choice:* a refusal is recorded and the connection carries on, since a
-page needs no clock.
+3 is 0 for success. Published. *Our choice:* a refusal, or no answer, is recorded and the connection
+carries on, since a page needs no clock.
 
 ## 7. The page (service `E0`, flags `20`, right temple)
 
@@ -117,8 +123,25 @@ All published, as are these limits:
 
 *Assumed:* the glasses take a page down by themselves once the heartbeats stop, after a time we don't know.
 
-*Our choice:* one command at a time, only the latest text is sent, and a text that was refused is not sent
-again. A command with no answer ends the connection.
+*Taken from elsewhere*, reported and not confirmed by us:
+
+- A refused text update means the glasses have closed the page.
+- Several rounds in a row of taking the page down and creating another can make the glasses drop the
+  connection.
+
+*Our choice*, all of it:
+
+- One command at a time, and only the latest text is sent.
+- Empty text is never sent. A cleared lens is an update with one space, and so is an empty row with
+  another after it.
+- A cleared page is kept, heartbeats and all, for 60 s, then taken down. After taking one down, the next
+  is created no sooner than 300 ms later.
+- After a refused update the page is created again with the wanted text, at most once in 1.5 s and twice
+  for one text. A page whose creation is refused waits for something new to show.
+- No answer in 3 s: a text, a creation and a take-down are each sent once more. A second silence means
+  the page is gone for a text, ends the connection for a creation, and for a take-down means only that
+  the page counts as down: the connection stays. The third heartbeat in a row with no answer ends the
+  connection; any answer starts that count again.
 
 ## 8. Temple input (service `E0`, flags bit 0 set, either temple)
 
@@ -126,7 +149,14 @@ Command 2, field 13. Inside it, field 2 is input on the text container and field
 page. The type is 0 for a tap, 1 swipe up, 2 swipe down, 3 double tap; for the page, 6 is an abnormal
 exit and 7 an exit. Published. An event that names another container or page is ignored.
 
-*Our choice:* a page the glasses closed is not put back until there is something new to show.
+*Taken from elsewhere*, reported and not confirmed by us: an exit may carry no page identifiers.
+
+*Our choice:*
+
+- An exit that names no page is taken for ours when a page is up, unless a page went less than 1.5 s
+  before: then it is the same news again.
+- A page the glasses closed is not put back until there is something new to show.
+- The same input from the other temple within 100 ms is the same gesture, and is dropped.
 
 ## 9. Connecting and stopping
 
@@ -139,9 +169,13 @@ exit and 7 an exit. Published. An event that names another container or page is 
 | Sign in | 3 s | Published |
 
 *Our choice:* connected means both temples. If one goes, the page is taken off the
-other. Each press is one attempt, and nothing reconnects by itself; the first thing to show after the app
-starts may connect the remembered pair once. The app connects only while it is open: there is no
-Bluetooth background mode.
+other. The first thing to show after the app starts may connect the remembered pair once. The app connects
+only while it is open: there is no Bluetooth background mode.
+
+*Our choice:* a pair that has connected before, and is the display in use, is tried again after an
+unexpected loss: 2, 5, 15, 30 and 60 s after each failure, then only on a press. Both temples ready starts
+the count again. Coming back to the app, or Bluetooth coming back, makes one try at once. Nothing is tried
+after the wearer disconnected or forgot the pair, after a refused sign-in, or with Bluetooth off.
 
 ## 10. Not used
 

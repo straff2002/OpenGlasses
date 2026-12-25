@@ -264,7 +264,7 @@ extension EvenPairingFlow {
             return String(localized: "The glasses connected but wouldn't talk to this app. If the iPhone asks to pair, accept it, then try again.")
         case .signInTimedOut, .signInRefused:
             return String(localized: "The glasses didn't finish signing in. Close the Even app fully, then try again.")
-        case .roleTimedOut, .timeSyncTimedOut, .displayTimedOut, .writeFailed, .commandRefused:
+        case .roleTimedOut, .displayTimedOut, .writeFailed, .commandRefused:
             return String(localized: "The glasses stopped answering. Try again, and send a report if it keeps happening.")
         case .linkDropped:
             return String(localized: "The glasses disconnected. Bring both temples close to the phone, then try again.")

@@ -83,6 +83,27 @@ final class EvenHubCommandTests: XCTestCase {
         XCTAssertEqual(EvenHubText.split("abc", maximumBytes: 0), [])
     }
 
+    func testEmptyTextIsNeverSent() throws {
+        for text in ["", "\0"] {
+            let body = try XCTUnwrap(EvenWire.Message(EvenHubCommands.updateText(page, text: text, magic: 1))?.message(9))
+            XCTAssertEqual(body.bytes(5), .value([0x20]))
+            XCTAssertEqual(body.number(4), .value(1))
+            XCTAssertNil(EvenHubText.forLens(text), "and it is known as nothing to show")
+        }
+        XCTAssertNil(EvenHubText.forLens(nil))
+    }
+
+    func testAnEmptyRowBetweenTwoIsASpace() {
+        XCTAssertEqual(EvenHubText.forLens("One\n\nTwo\n\n\nThree"), "One\n \nTwo\n \n \nThree")
+        XCTAssertEqual(EvenHubText.forLens("\nOne"), " \nOne")
+        XCTAssertEqual(EvenHubText.forLens("One\nTwo"), "One\nTwo")
+        for text in ["One\n\nTwo", "\n\n", String(repeating: "row\n\n", count: 900)] {
+            let once = EvenHubText.forLens(text)
+            XCTAssertEqual(EvenHubText.forLens(once), once, "doing it twice changes nothing")
+            XCTAssertLessThanOrEqual(once?.utf8.count ?? 0, EvenHubCommands.maximumUpdateTextBytes)
+        }
+    }
+
     // MARK: - Answers
 
     func testThePublishedAnswersAreAccepted() throws {
@@ -150,13 +171,15 @@ final class EvenHubCommandTests: XCTestCase {
         XCTAssertNil(event(EvenFixture.systemEventPayload(type: 0, source: 9)))
     }
 
-    func testThePageClosesOnlyWhenItIsNamed() {
+    func testAPageClosesWhenItIsNamedOrNoPageIs() {
         let widget = EvenHubPage.widgetID
         XCTAssertEqual(event(EvenFixture.systemEventPayload(type: 7, widget: widget, session: 77)),
                        .pageClosed(abnormally: false))
         XCTAssertEqual(event(EvenFixture.systemEventPayload(type: 6, widget: widget, session: 77)),
                        .pageClosed(abnormally: true))
         XCTAssertNil(event(EvenFixture.systemEventPayload(type: 7, widget: widget, session: 78)))
-        XCTAssertNil(event(EvenFixture.systemEventPayload(type: 7)))
+        XCTAssertNil(event(EvenFixture.systemEventPayload(type: 6, session: 78)))
+        XCTAssertEqual(event(EvenFixture.systemEventPayload(type: 7)), .pageClosed(abnormally: false, namesPage: false))
+        XCTAssertEqual(event(EvenFixture.systemEventPayload(type: 6)), .pageClosed(abnormally: true, namesPage: false))
     }
 }

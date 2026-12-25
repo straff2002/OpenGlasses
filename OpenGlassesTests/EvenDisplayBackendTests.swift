@@ -60,6 +60,14 @@ final class EvenDisplayBackendTests: XCTestCase {
         XCTAssertNil(EvenScreenRenderer.iconGlyph(.none))
     }
 
+    /// A line with no words is an empty row in the frame, and a space by the time it is sent.
+    func testAnEmptyLineInAScreenIsSentAsASpace() async throws {
+        let screen = HUDScreen(title: "Pump check", lines: [HUDLine("Close the valve"), HUDLine(""), HUDLine("Wait")])
+        let bench = EvenSessionBench(remembered: true)
+        try await backend(bench).send(screen: screen)
+        XCTAssertEqual(bench.glasses.texts, ["Pump check\nClose the valve\n \nWait"])
+    }
+
     func testClearFrameIsEmpty() {
         XCTAssertEqual(EvenScreenRenderer.clearFrame(), .lines([]))
         XCTAssertEqual(EvenScreenRenderer.clearFrame().payloadBytes, [])
@@ -190,14 +198,15 @@ final class EvenDisplayBackendTests: XCTestCase {
         XCTAssertEqual(selected, ["ok"])
     }
 
-    func testClearAndShutdownTakeThePageDownAndKeepTheLink() async throws {
+    func testClearBlanksTheLensAndShutdownTakesThePageDownAndBothKeepTheLink() async throws {
         let bench = EvenSessionBench(remembered: true)
         let backend = backend(bench)
         try await backend.clear()
         XCTAssertTrue(bench.glasses.calls.isEmpty, "nothing is connected to clear a lens with nothing on it")
         try await backend.send(screen: menu)
         try await backend.clear()
-        XCTAssertEqual(bench.glasses.writes.last, "right shutDownPage")
+        XCTAssertEqual(bench.glasses.writes.last, "right updateText")
+        XCTAssertEqual(bench.glasses.texts.last, " ")
         try await backend.send(screen: menu)
         await backend.shutdown()
         XCTAssertEqual(bench.glasses.writes.last, "right shutDownPage")

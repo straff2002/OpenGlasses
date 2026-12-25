@@ -28,7 +28,7 @@ final class GlassesFamilyTests: XCTestCase {
         XCTAssertEqual(heyCyan.lens, .none)
         XCTAssertEqual(heyCyan.connection, .bluetoothFromThisApp)
         XCTAssertFalse(heyCyan.usesMetaSDK)
-        XCTAssertFalse(heyCyan.reconnectsByItself)
+        XCTAssertTrue(heyCyan.reconnectsByItself, "five tries after a drop, then a press")
         XCTAssertFalse(heyCyan.testedByUs)
         XCTAssertEqual(heyCyan.setupSteps, [.closeTheirOwnApp, .pairAudioInBluetoothSettings, .scanAndConnect, .testPhoto])
         // Nothing that needs live frames can run on it; a photo runs, announced as slow.
@@ -76,7 +76,7 @@ final class GlassesFamilyTests: XCTestCase {
         XCTAssertEqual(even.connection, .bluetoothFromThisApp)
         XCTAssertEqual(even.setupSteps, [.closeTheirOwnApp, .scanAndConnect, .testLensCard])
         XCTAssertFalse(even.usesMetaSDK)
-        XCTAssertFalse(even.reconnectsByItself)
+        XCTAssertTrue(even.reconnectsByItself, "five tries after a drop, then a press")
         XCTAssertFalse(even.testedByUs)
         XCTAssertEqual(GlassesFamily.even.cameraBackend, .evenG2)
     }
@@ -352,6 +352,23 @@ final class GlassesFamilyStatusTests: XCTestCase {
                         XCTAssertFalse(text.contains("Meta"), label)
                     }
                 }
+            }
+        }
+    }
+
+    /// With Bluetooth unusable a press can't connect, so the row and the card say why.
+    func testHeyCyanSaysWhyBluetoothStopsIt() {
+        for state in HeyCyanBluetoothState.allCases {
+            for phase in [HeyCyanLinkPhase.idle, .disconnected] {
+                var away = reading(phase)
+                away.bluetooth = state
+                let problem = GlassesFamilyStatus.bluetoothProblem(state)
+                XCTAssertEqual(problem != nil, state.isBlocked, state.rawValue)
+                XCTAssertEqual(GlassesFamilyStatus.heyCyanRow(away).detail,
+                               problem ?? GlassesFamilyStatus.notConnectedDetail, state.rawValue)
+                let pill = GlassesFamilyStatus.heyCyanPill(away, glassesSupported: true)
+                XCTAssertEqual(pill?.action, state.isBlocked ? .hint : .connect, state.rawValue)
+                XCTAssertEqual(pill?.hint, problem, state.rawValue)
             }
         }
     }
