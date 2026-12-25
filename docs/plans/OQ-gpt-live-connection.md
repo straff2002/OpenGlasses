@@ -1,8 +1,15 @@
 # Plan OQ — GPT-Live Connection (OpenAI's live conversations, with the glasses camera as video)
 
-**Status:** 📝 Drafted 2026-12-24. P0 (the headless core, the compiled WebRTC edge and a connection
-check) is being built in its own draft PR on the recommended answer to each decision below. Nothing
-has been run against OpenAI or on glasses.
+**Status:** 🚧 P0 to P3 built and merged 2026-12-24 (PR 1554), on the recommended answer to each of
+the ten decisions below; the owner asked for every piece to be in the build a tester gets. All of it
+sits behind "OpenAI GPT-Live models" under Experimental, off by default and absent from the store
+build. CI compiled it and passed the unit tests. Nothing has been run: not against OpenAI with a
+real key, not on glasses, not as a local build. The tester's steps are in
+[gpt-live-validation.md](../gpt-live-validation.md). The four watch presets are kept in this
+connection's own code for now and are treated as Blind Assistant (its prompt contract, its reply
+check and its spoken cues); they fold into Plan [OR](OR-watch-modes-and-unasked-speech.md)'s watch
+modes once that lands. Its 56 strings are in the catalog in 15 languages (2026-12-25). Owed: every
+check under "Owed checks" and a Release build.
 **Origin:** a blind TestFlight tester on Ray-Ban Meta asked whether `gpt-live-1.2` is supported; the
 owner asked for the plan and the build, 2026-12-24.
 **Related:** Plan [FF](FF-blind-assistant-readiness.md) (blind wearers; the covering plan), Plan

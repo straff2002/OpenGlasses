@@ -48,6 +48,8 @@ final class ExpertCallAudioCoordinator {
         guard !isCallActive else { return .alreadyActive }
         if isRealtimeSessionActive?() == true { return .blockedByRealtime }
         isCallActive = true
+        // An ended GPT-Live session holds WebRTC's audio until its goodbye; the call needs it now.
+        GPTLiveWebRTCAudio.evictHolder()
         control?.pauseVoicePipeline()
         return .started
     }

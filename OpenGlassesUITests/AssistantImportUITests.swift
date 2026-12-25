@@ -105,11 +105,18 @@ final class AssistantImportUITests: AccessibilityAuditCase {
         reveal(row, in: app)
         awaitScreen(row, named: "The Memory screen's import row", timeout: 5)
         audit(app, screen: "Memory, nothing saved", deferring: formDeferrals + [memoryScreenPredictions])
-        row.tap()
+        // On main's nightly of 23 December 2026 the paste box "never appeared" here, once, after
+        // two nights that passed, with no change to either screen in between. The console doesn't
+        // say whether the import screen opened. So both ways it can go wrong are closed: the row is
+        // found again after the audit and tapped until the import screen is up, and the paste box
+        // is looked for above as well as below, in case a swipe carried the form past it.
+        refind(row, in: app)
+        tap(row, until: app.navigationBars["Bring memory"], named: "The import screen", timeout: 20)
 
         // The import screen: the request with its Copy button, and the invented answer pasted.
         let paste = element("assistantImport.paste", in: app)
         reveal(paste, in: app)
+        for _ in 0..<8 where !(paste.exists && paste.isHittable) { app.swipeDown() }
         awaitScreen(paste, named: "The paste box", timeout: 30)
         XCTAssertTrue(element("assistantImport.copy", in: app).exists, "No Copy button for the request")
         XCTAssertTrue((paste.value as? String)?.contains("Spoke & Pedal") == true,

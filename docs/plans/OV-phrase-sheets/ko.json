@@ -1,0 +1,149 @@
+{
+ "language": "ko",
+ "serves": ["ko-KR"],
+ "isUnspaced": false,
+ "questionLeadIns": [
+  "어떻게", "어떡하면", "내가 어떻게", "제가 어떻게", "이거 어떻게", "이걸로 어떻게", "혹시 어떻게",
+  "왜", "어째서", "어떤 방법으로"
+ ],
+ "groups": {
+  "stop": {
+   "phrases": [
+    "그만", "그만해", "그만해요", "그만하세요", "멈춰", "멈춰 줘", "멈춰 주세요", "정지", "스톱", "스탑",
+    "취소", "아니야 됐어", "조용히 해", "조용히 해 줘", "조용히 해줘", "조용히 하세요", "입 다물어", "닥쳐"
+   ],
+   "joinedEndings": ["줘", "주세요", "라", "좀"]
+  },
+  "interrupt": {
+   "phrases": ["그만", "그만해", "멈춰", "그만 그만"]
+  },
+  "goodbye": {
+   "phrases": [
+    "잘 가", "잘 있어", "안녕히 계세요", "안녕히 가세요", "바이바이", "바이",
+    "또 봐", "다음에 봐", "나중에 봐", "이따 봐", "나중에 얘기하자", "나중에 얘기해", "다음에 얘기하자",
+    "그게 다야", "그게 다예요", "대화 종료", "대화 종료해 줘", "대화 종료해줘", "대화 끝내 줘", "대화 끝내줘",
+    "이만 갈게", "이만 끊을게", "이제 가야 돼", "이제 가야 해", "이제 가 봐야 돼", "이제 가봐야 돼"
+   ],
+   "around": [
+    "안녕", "고마워", "고마워요", "고맙습니다", "감사합니다", "감사해요", "땡큐", "정말", "진짜", "너무",
+    "그럼", "이만", "이제", "오늘", "오늘은", "도와줘서", "도와주셔서", "덕분에", "다", "잘", "자", "잘자",
+    "가", "있어", "수고해", "수고했어", "수고하세요", "수고하셨습니다", "또", "다음에", "나중에", "이따", "봐", "봐요",
+    "네", "응", "그래", "오케이", "좋은", "하루", "보내", "보내세요", "바이", "바이바이"
+   ],
+   "thanks": ["고마워", "고마워요", "고맙습니다", "감사합니다", "감사해요", "땡큐"],
+   "ambiguous": ["이제 가야 돼", "이제 가야 해", "이제 가 봐야 돼", "이제 가봐야 돼"],
+   "questionWords": [
+    "어디", "어디로", "어디에", "어디까지", "언제", "몇", "왜", "어떻게", "누가", "누구", "누구랑", "뭐", "얼마나", "어느", "무슨"
+   ]
+  },
+  "photo": {
+   "phrases": [
+    "사진 찍어", "사진 찍어 줘", "사진 찍어줘", "사진 찍어 주세요", "사진 찍어주세요", "사진 찍어줄래",
+    "사진을 찍어", "사진을 찍어줘", "사진을 찍어주세요",
+    "사진 좀 찍어", "사진 좀 찍어 줘", "사진 좀 찍어줘", "사진 좀 찍어 주세요", "사진 좀 찍어주세요",
+    "사진 한 장 찍어", "사진 한 장 찍어 줘", "사진 한 장 찍어줘", "사진 한 장 찍어주세요", "사진 한장 찍어줘",
+    "사진 촬영해", "사진 촬영해 줘", "사진 촬영해줘"
+   ]
+  },
+  "newTopic": {
+   "phrases": [
+    "새 주제", "새로운 주제", "주제 바꾸자", "주제 바꿔 줘", "주제 바꿔줘", "다른 얘기 하자", "다른 얘기하자",
+    "새 대화", "새로운 대화", "새 대화 시작", "새 대화 시작해 줘", "새 대화 시작해줘",
+    "처음부터 다시", "다시 시작", "다시 시작해", "다시 시작하자",
+    "대화 지워 줘", "대화 지워줘", "대화 내용 지워 줘", "대화 내용 지워줘", "대화 초기화", "대화 초기화해 줘", "대화 초기화해줘",
+    "이 대화 잊어 줘", "이 대화 잊어줘", "방금 한 말 잊어 줘", "방금 한 말 잊어줘"
+   ]
+  },
+  "narrationStopNarrating": {
+   "phrases": [
+    "설명 그만", "설명 멈춰", "설명 중지", "설명하지 마", "설명하지마", "설명 안 해도 돼",
+    "해설 그만", "해설 멈춰", "해설 중지", "해설하지 마", "해설하지마",
+    "중계 그만", "내레이션 그만", "내레이션 중지", "나레이션 그만", "나레이션 중지"
+   ]
+  },
+  "narrationStop": {
+   "phrases": [
+    "보는 거 그만", "지켜보지 마", "지켜보지마", "지켜보는 거 그만", "안 지켜봐도 돼", "이제 안 봐도 돼", "이제 보지 마", "이제 보지마",
+    "관찰 그만", "관찰 중지", "해설 꺼", "내레이션 꺼", "나레이션 꺼"
+   ]
+  },
+  "narrationStartNarrating": {
+   "phrases": [
+    "해설 시작", "설명 시작", "내레이션 시작", "나레이션 시작", "보이는 대로 설명해", "보이는 대로 말해", "보이는 대로 계속 말해",
+    "보이는 거 계속 설명해", "보이는 거 계속 말해", "가면서 설명해", "주변 상황 계속 설명해", "주변 상황 계속 알려", "주변 상황 중계해", "장면 해설해"
+   ]
+  },
+  "narrationStart": {
+   "phrases": [
+    "지켜봐 줘", "지켜봐줘", "지켜봐 주세요", "지켜봐주세요", "계속 지켜봐", "계속 보고 있어", "계속 봐 줘", "계속 봐줘",
+    "주변 살펴봐", "주변을 살펴봐", "주변 잘 봐", "관찰 시작"
+   ]
+  },
+  "cameraQuestion": {
+   "phrases": [
+    "이게 뭐", "이거 뭐", "이건 뭐", "이게 뭔", "이거 뭔", "이건 뭔", "이것은 무엇", "저게 뭐", "저거 뭐", "저건 뭐", "그게 뭐", "그거 뭐",
+    "이거 봐", "이것 봐", "이거 좀 봐", "이것 좀 봐", "저거 봐", "저거 좀 봐", "이거 보여", "저거 보여", "이거 보이",
+    "뭐가 보여", "뭐 보여", "뭐가 보이", "내 앞에", "제 앞에", "앞에 뭐가", "앞에 뭐 있", "내 주변에", "주변에 뭐가", "주변에 뭐 있",
+    "이거 읽어", "이거 좀 읽어", "이것 좀 읽어", "저거 읽어", "저거 좀 읽어", "뭐라고 써", "뭐라고 쓰여", "뭐라고 적혀", "뭐라고 되어 있", "뭐라고 돼 있",
+    "간판 읽어", "표지판 읽어", "메뉴 읽어", "메뉴판 읽어", "라벨 읽어",
+    "이게 무슨", "이거 무슨", "이건 무슨", "무슨 종류", "어떤 종류", "어디 브랜드", "무슨 브랜드", "무슨 모델",
+    "무슨 식물", "무슨 꽃", "무슨 새야", "무슨 새예요", "무슨 새지", "무슨 동물", "무슨 벌레", "무슨 그림", "누가 그린", "누가 그렸", "누가 만들었",
+    "여기 어디", "여기가 어디", "내가 어디", "무슨 건물", "무슨 가게", "어느 쪽으로", "여기서 얼마나", "얼마나 멀", "어떻게 가야",
+    "무슨 음식", "무슨 요리", "몇 칼로리", "칼로리가 얼마", "뭐가 들어 있", "뭐가 들어있", "성분이 뭐",
+    "이거 얼마", "이건 얼마", "저거 얼마", "가격이 얼마",
+    "이거 스캔", "바코드", "큐알 코드", "큐알코드", "qr 코드", "qr코드",
+    "이거 번역", "이것 좀 번역", "저거 번역", "간판 번역", "메뉴 번역", "메뉴판 번역", "어느 나라 말", "무슨 언어", "무슨 색"
+   ]
+  },
+  "cameraPointing": {
+   "phrases": [
+    "여기 이거", "여기 이게", "저기 저거", "저기 저게", "여기 있는", "저기 있는", "저쪽에 있는", "바로 여기", "바로 저기",
+    "이거 맞", "이게 맞", "이거 혹시", "이게 혹시", "이거에 대해", "이것에 대해"
+   ]
+  },
+  "cameraShort": {
+   "phrases": [
+    "이거", "저거", "이게 뭐야", "저게 뭐야", "읽어", "읽어 줘", "읽어줘", "스캔", "스캔해", "봐봐", "봐 봐", "설명해 줘", "설명해줘"
+   ]
+  }
+ },
+ "notes": [
+  {"group": "all", "phrase": "찍어 줘 / 찍어줘", "note": "Standard spelling puts a space before the helper verb 줘/주세요, but joining it is allowed and recognisers write both. Whole-word groups need both forms, so both are listed; a spaced form is often already covered by its shorter plain form (사진 찍어), and is kept so a reader sees the pair."},
+  {"group": "stop", "phrase": "됐어", "note": "Left out alone although it is the usual 'never mind'. It ends ordinary sentences: 준비 됐어 (it's ready), 잘 됐어 (it went well). 아니야 됐어 stands in for it."},
+  {"group": "stop", "phrase": "조용히, 조용", "note": "Left out alone: 조용히 opens ordinary sentences, and 조용 plus an ending is 'it is quiet here'."},
+  {"group": "stop", "phrase": "취소해 줘", "note": "Left out: Korean puts the verb last, so 알람 취소해 줘 (cancel the alarm) would end on it and be swallowed. For the same reason 해 and 해줘 are not in joinedEndings."},
+  {"group": "stop", "phrase": "말하지 마", "note": "Left out: also ends 'don't tell anyone'."},
+  {"group": "stop", "phrase": "스톱 / 스탑", "note": "스톱 is the standard spelling, 스탑 the common one."},
+  {"group": "goodbye", "phrase": "안녕", "note": "Left out as a goodbye because it is also hello; it is allowed after one."},
+  {"group": "goodbye", "phrase": "가야 돼", "note": "Left out without 이제: 병원에 가야 돼 (I have to go to the hospital) ends on it, since the destination comes first in Korean."},
+  {"group": "goodbye", "phrase": "thanks", "note": "Speakers put the name on either side: 고마워 클로드 and 클로드 고마워. Only the first is matched by 'thanks <name>'."},
+  {"group": "narrationStop", "phrase": "그만 봐", "note": "Natural, but left out because the stop phrase 그만 would open it."},
+  {"group": "narrationStopNarrating", "phrase": "설명 그만", "note": "Every form with 그만 or 멈춰 at the end also matches the general stop at the end of what was said, as English 'stop narrating' does at the start. Narration has to be checked first."},
+  {"group": "narrationStopNarrating", "phrase": "내레이션 / 나레이션", "note": "내레이션 is the standard spelling, 나레이션 the common one."},
+  {"group": "narrationStartNarrating", "phrase": "계속 설명해, 중계 시작", "note": "Left out: the first is also 'go on explaining', the second is about a sports broadcast."},
+  {"group": "cameraQuestion", "phrase": "무슨 새", "note": "Left out bare: it sits inside 무슨 새로운 (what new). 무슨 새야/예요/지 are listed instead."},
+  {"group": "cameraQuestion", "phrase": "어떻게 가", "note": "Left out bare: it sits inside 어떻게 가능해 (how is it possible)."},
+  {"group": "cameraQuestion", "phrase": "show me, check this out", "note": "보여 줘 is left out: it is how people ask the app for a list, a map or a photo, not about a thing in view."},
+  {"group": "cameraPointing", "phrase": "이게, 이거, 이건, 그거", "note": "Left out bare: everyday words, and 이거 sits inside the ending -이거든."},
+  {"group": "cameraPointing", "phrase": "여기 이, 저기 저", "note": "Left out: they sit inside 여기 이상해 (it's strange here) and 저기 저는 (um, I)."}
+ ],
+ "uncertain": [
+  {"group": "stop", "phrase": "취소", "why": "People also say 알람 취소 or 예약 취소 as the whole request, which ends on it. English 'cancel' has the same problem at the start."},
+  {"group": "stop", "phrase": "멈춰", "why": "Also the plain statement 'it stops': 시계가 자꾸 멈춰 (my watch keeps stopping)."},
+  {"group": "stop", "phrase": "닥쳐", "why": "Very rude. People do say it to a machine."},
+  {"group": "interrupt", "phrase": "멈춰", "why": "More likely than 그만 to turn up in ordinary talk about something stopping."},
+  {"group": "goodbye", "phrase": "그게 다야", "why": "With rising intonation it is the question 'is that all?', written the same way."},
+  {"group": "goodbye", "phrase": "대화 종료", "why": "Sounds like a menu label; people may say 이제 끝내자."},
+  {"group": "photo", "phrase": "사진 찍어", "why": "The plain ending is both an order and a statement, and it opens 사진 찍어 봤어 (I tried taking one) and 사진 찍어 놨어 (I've taken one). It would take a picture there."},
+  {"group": "narrationStop", "phrase": "해설 꺼", "why": "해설 is the word used for audio description, but wearers may know the feature by another name."},
+  {"group": "narrationStop", "phrase": "이제 보지 마", "why": "Could be said about a film or a phone."},
+  {"group": "narrationStartNarrating", "phrase": "장면 해설해", "why": "Close to the English 'narrate the scene'; may sound translated."},
+  {"group": "narrationStartNarrating", "phrase": "설명 시작", "why": "Terse, as a command to a device."},
+  {"group": "narrationStart", "phrase": "계속 지켜봐", "why": "It sits inside 계속 지켜봐야 해 (we must keep watching how it goes)."},
+  {"group": "cameraQuestion", "phrase": "그게 뭐, 그거 뭐", "why": "그 also points at something just said, so 그게 뭐야 may ask about the assistant's last answer."},
+  {"group": "cameraQuestion", "phrase": "무슨 색", "why": "Also in 무슨 색 좋아해 (what colour do you like), as in English."},
+  {"group": "cameraQuestion", "phrase": "누가 만들었", "why": "Also asked about things not in view, as English 'who made' is."},
+  {"group": "cameraPointing", "phrase": "바로 여기, 바로 저기", "why": "Less common as an opening than the English 'right here'."},
+  {"group": "cameraShort", "phrase": "설명해 줘", "why": "Also 'explain' about the last answer."}
+ ]
+}

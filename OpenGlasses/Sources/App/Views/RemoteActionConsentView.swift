@@ -145,6 +145,7 @@ struct RemoteActionConsentView: View {
         case .codingAgent: return "hammer"
         case .gateway:     return "network"
         case .opsPeer:     return "building.2"
+        case .agentAddress: return "person.wave.2"
         }
     }
 }

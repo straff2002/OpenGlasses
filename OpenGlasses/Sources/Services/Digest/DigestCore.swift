@@ -15,6 +15,8 @@ enum DigestSource: String, Codable, CaseIterable {
     /// A goal's check-in (Plan IW). The case and its tag land with the goal stores; the check-in
     /// that produces it is scheduled in a later phase.
     case goal
+    /// A price watch that has something to tell (Plan IZ P2): a drop, a possible drop, or its end.
+    case shopping
 
     /// The deterministic fallback line's tag: `[Calendar] Standup in 8 min`.
     var displayTag: String {
@@ -26,6 +28,7 @@ enum DigestSource: String, Codable, CaseIterable {
         case .reminder: return "Reminder"
         case .sync: return "Sync"
         case .goal: return "Goal"
+        case .shopping: return "Price"
         }
     }
 }
@@ -46,11 +49,14 @@ struct DigestItem: Codable, Identifiable, Equatable {
     var awaitingReply: Bool
     /// Times this item has appeared in a presented digest; retires at the seen cap.
     var seenCount: Int
+    /// Text from outside the app (Plan OB P2): shown as it is, and no model rewrites a digest that
+    /// has it. nil, in digests saved before it, is false.
+    var isOutsideText: Bool?
 
     init(id: String = UUID().uuidString, source: DigestSource, title: String,
          rawBody: String = "", createdAt: Date, priority: NotificationPriority,
          threadKey: String? = nil, eventDate: Date? = nil, awaitingReply: Bool = false,
-         seenCount: Int = 0) {
+         seenCount: Int = 0, isOutsideText: Bool? = nil) {
         self.id = id
         self.source = source
         self.title = title
@@ -61,6 +67,7 @@ struct DigestItem: Codable, Identifiable, Equatable {
         self.eventDate = eventDate
         self.awaitingReply = awaitingReply
         self.seenCount = seenCount
+        self.isOutsideText = isOutsideText
     }
 }
 

@@ -519,8 +519,19 @@ struct LocalGenerationRequest: @unchecked Sendable {
 /// answers.
 enum LocalPreviewDelivery {
     /// The sink, called asynchronously on the main queue. Always asynchronous, so chunks keep their
-    /// order whichever thread sends them, and all of them run before the main-actor code that
-    /// awaits the end of the same generation resumes (the main actor runs on the main queue).
+    /// order whichever thread sends them.
+    ///
+    /// Each chunk is a block on the main queue, so it has run before anything put on the main
+    /// queue after it. Main-actor code that waits for the generation to end comes back that way
+    /// (the main actor runs on the main queue) when its `await` leaves the main actor and returns:
+    /// reading a backend's `AsyncThrowingStream` to its end does, and so does a call into another
+    /// actor. That is how `LLMService.sendLocal` waits, so every chunk has run when it flushes the
+    /// tail and returns.
+    ///
+    /// It is not true of every `await`. One that finds the work already finished can carry on
+    /// without leaving the main actor (`Task.value` on a task that is done), and the main queue
+    /// gets no turn: every chunk can still be queued on the next line. Code that waits that way
+    /// has to let the main queue run once before it reads what the sink wrote.
     static func onMain(_ sink: @escaping (String) -> Void) -> (String) -> Void {
         { chunk in DispatchQueue.main.async { sink(chunk) } }
     }
@@ -533,6 +544,11 @@ enum LocalPreviewDelivery {
     /// own thread is queued in order. Queuing on-main work as well would put it behind the
     /// main-actor code waiting on the same generation, and that code flushes the preview's tail.
     /// Always queuing would deliver the tail before the chunks that precede it.
+    ///
+    /// It counts only work handed to it. A chunk that `onMain` queued in front of it (the llama.cpp
+    /// backend wraps the sink it is given) is not counted until its block runs, so `run` on the
+    /// main thread does not wait behind one. The tail still follows those chunks because
+    /// `sendLocal` reaches its flush through the stream's `await` (see `onMain`).
     final class Serial: @unchecked Sendable {
         private let lock = NSLock()
         /// Work queued on the main queue and not yet started.

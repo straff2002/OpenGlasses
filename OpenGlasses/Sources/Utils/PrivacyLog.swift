@@ -1639,6 +1639,11 @@ enum PrivacyLog {
         case idlePlanSelected, turnMicLive, turnMicFellBack, handedBack, handBackDeferred
         case gateOpened, gateClosed, gateAbandoned, highQualityRecordingSupport
         case engineConfigurationChanged, ownRouteChangeIgnored, replyRouteSelected
+        // A consumer change asked to move the idle session, but once it settled the plan matched
+        // what was applied, so nothing was re-tuned (`IdlePlanReapplyGate`).
+        case idlePlanReapplySettled
+        // Too many idle re-tunes lately: the next check waits; its delay in milliseconds.
+        case idlePlanReapplyDeferred
         // A turn whose conversation mic is Bluetooth put on the phone, with the reason token
         // (`stoodDown`, `notWorn`, `portUnavailable`).
         case turnMicOnPhone
@@ -2603,7 +2608,7 @@ enum PrivacyLog {
     // Persona identity is omitted rather than fingerprinted, on the batch-2 precedent: the set is
     // small and wearer-visible, so a stable hash of "the persona used most" anonymises nothing.
 
-    enum AgentChannel: String { case scheduler, notifications, session, playbook, background }
+    enum AgentChannel: String { case scheduler, notifications, session, playbook, background, relay }
 
     enum AgentEvent: String {
         case started, stopped, checkScheduled, onboardingRun
@@ -2639,6 +2644,9 @@ enum PrivacyLog {
         // running job stopped to start the new one, or left running at the wearer's word; and a
         // job's blocker coming round again (`count` how many times). Never the words.
         case followUpSteered, runReplaced, replaceDeclined, blockerRecurred
+        // Plan OB P2: the wearer's agent addresses. `count` is how many new messages came. Never an
+        // address, its name, a secret or a message.
+        case relayCheckedIn, relayCheckInFailed, relayMessageUnreadable
     }
 
     /// `priority` and `reason` are fixed app enums (`AgentNotification.Priority`, the dispatcher's

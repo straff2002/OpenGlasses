@@ -14,7 +14,12 @@ class RealtimeSessionManager: ObservableObject {
     @Published var micMuted: Bool = false {
         // Plan HY P1: muting or unmuting is the wearer touching the session — a temple tap or the
         // control — and so is activity, whichever way it went.
-        didSet { if micMuted != oldValue { idleClock.noteActivity() } }
+        didSet {
+            guard micMuted != oldValue else { return }
+            idleClock.noteActivity()
+            // WebRTC captures for GPT-Live, so no capture callback carries the mute to it.
+            providerSession?.live?.setMuted(micMuted)
+        }
     }
     /// Plan FF P1/PR4 — which session this is. Bumped on every start, so work begun for one
     /// session (a sharp capture in flight) can tell that it came back to a different one.
@@ -116,6 +121,8 @@ class RealtimeSessionManager: ObservableObject {
     /// The goodbye has been said and heard. AppState stops the session the way the wearer's other
     /// controls do; with nobody listening, the session stops itself.
     var onSaidGoodbye: (() -> Void)?
+    /// A GPT-Live session is being built: AppState gives it the camera (`AppState+GPTLive`).
+    var onGPTLiveBackend: ((GPTLiveBackend) -> Void)?
     private var voiceEnd = LiveVoiceEndTracker()
     /// The wearer told this session to go to sleep (Plan ON). Called once it has stopped.
     var onAskedToSleep: (() -> Void)?
@@ -307,7 +314,7 @@ class RealtimeSessionManager: ObservableObject {
             errorMessage = String(localized: "Add a realtime model in Settings first.")
             return
         }
-        do { _ = try model.request(); try MedicalEgressGuard.check(model.route) }
+        do { try GPTLiveConnection.check(model); _ = try model.request(); try MedicalEgressGuard.check(model.route) }
         catch { errorMessage = error.localizedDescription; return }
         // Plan NH: with today's allowance used, the session does not open; the line is said.
         if let line = allowance?.liveConnectRefusal() {
@@ -327,6 +334,10 @@ class RealtimeSessionManager: ObservableObject {
         sessionMode = mode
         sessionModel = model
         providerSession = RealtimeProviderSession(model: model)
+        if let live = providerSession.live {
+            live.onSpokenNotice = { [weak self] in self?.speakLocalCue($0) }
+            onGPTLiveBackend?(live)
+        }
         audioManager = RealtimeAudioEngine(config: model.profile!.audioConfiguration)
         // Settled at audio setup below (Plan LC §5: `LensMicPolicy.liveAudio`); set here too so
         // nothing reads a stale route before then.
@@ -710,11 +721,13 @@ class RealtimeSessionManager: ObservableObject {
                 guard let self, self.isActive, self.sessionIdentity == identity else { return }
                 PrivacyLog.realtimeSession(self.logProvider, .toolExecutionPaused)
                 self.frameThrottler.pause()
+                self.providerSession?.live?.setCameraHeld(true)
             }
             toolCallRouter?.onToolExecutionFinished = { [weak self] in
                 guard let self, self.isActive, self.sessionIdentity == identity else { return }
                 PrivacyLog.realtimeSession(self.logProvider, .toolExecutionResumed)
                 self.frameThrottler.resume()
+                self.providerSession?.live?.setCameraHeld(false)
             }
 
             providerSession.onToolCall = { [weak self] toolCall in
@@ -865,7 +878,7 @@ class RealtimeSessionManager: ObservableObject {
 
         // Start mic capture
         do {
-            try audioManager.startCapture()
+            if let live = providerSession.live { live.startAudio() } else { try audioManager.startCapture() }
         } catch {
             let message = String(localized: "Mic capture failed: \(error.localizedDescription)")
             stopSession()   // Plan EW — the same teardown a finished session gets
@@ -903,6 +916,7 @@ class RealtimeSessionManager: ObservableObject {
                                                detail: PrivacyToken("glasses"))
                     do {
                         try await audioManager.setupAudioSession(useIPhoneMode: false)
+                        providerSession?.live?.startAudio()
                     } catch {
                         PrivacyLog.realtimeSession(self.logProvider, .audioModeSwitchFailed,
                                                    error: SafeErrorSummary(error))
@@ -1046,6 +1060,7 @@ class RealtimeSessionManager: ObservableObject {
         sessionStartedAt = nil
         frameTimer?.cancel()
         frameTimer = nil
+        providerSession?.live?.stopAudio()
         audioManager.stopCapture()
         providerSession?.disconnect()
         stateObservation?.cancel()
@@ -1110,14 +1125,16 @@ class RealtimeSessionManager: ObservableObject {
         idleClock.onWarn = { [weak self] in
             guard let self, self.isActive, self.sessionIdentity == identity else { return }
             PrivacyLog.realtimeSession(self.logProvider, .idleWarned)
-            self.speakIdleWarning(LiveIdlePolicy.warningLine)
+            self.speakIdleWarning(self.idleClock.policy?.spokenWarning ?? LiveIdlePolicy.warningLine)
         }
         idleClock.onEnd = { [weak self] in
             guard let self, self.isActive, self.sessionIdentity == identity else { return }
             let minutes = self.idleClock.policy?.idleMinutes ?? Config.liveIdleMinutes
             self.endForIdle(minutes: minutes)
         }
-        idleClock.start(policy: LiveIdlePolicy.configured())
+        idleClock.start(policy: LiveWatchPolicy.idlePolicy(presetID: Config.activeLiveAIMode.id,
+                                                           onLiveEngine: sessionModel?.profile == .openAILiveV1,
+                                                           configured: LiveIdlePolicy.configured()))
     }
 
     private func endForIdle(minutes: Int) {
@@ -1139,7 +1156,7 @@ class RealtimeSessionManager: ObservableObject {
         } else if canInject, supportsTextInjection {
             idleWarningInTurn = true
             // Plan HY P3: an announcement — the warning must not start a tool call.
-            providerSession.sendText(LiveIdlePolicy.warningInstruction, completeTurn: true,
+            providerSession.sendText(LiveIdlePolicy.warningInstruction(saying: line), completeTurn: true,
                                      toolsAllowed: false)
         } else {
             speakLocalCue(line)
@@ -1330,6 +1347,7 @@ class RealtimeSessionManager: ObservableObject {
             },
             restartMicrophone: { [weak self] in
                 guard let self else { return }
+                if let live = self.providerSession.live { live.startAudio(); return }
                 try self.audioManager.startCapture()
             },
             restartFrameCapture: { [weak self] in self?.startFrameCapture() },
@@ -1516,7 +1534,8 @@ class RealtimeSessionManager: ObservableObject {
             4. If a tool takes a long time, you may hear "still working" updates — do not repeat them, just wait for the result.
             """
 
-            prompt += toolSection
+            // On GPT-Live another model runs the tools, so their rules go to that one.
+            if let live = providerSession?.live { live.toolRules = toolSection } else { prompt += toolSection }
         }
 
         // Add location context if available
@@ -1658,7 +1677,7 @@ extension RealtimeSessionManager: LiveSessionInjecting {
         return true
     }
     func validateSharpImage(_ jpegData: Data) throws {
-        guard supportsVision else { throw RealtimeAdapterError.unsupportedOperation(String(localized: "images")) }
+        guard supportsVision, sessionModel?.profile != .openAILiveV1 else { throw RealtimeAdapterError.unsupportedOperation(String(localized: "images")) }
         let media = sessionModel?.profile?.mediaPolicy ?? .init()
         if media.imageRequiresAudio, providerSession?.hasSentAudio != true {
             throw RealtimeAdapterError.imageBeforeAudio
