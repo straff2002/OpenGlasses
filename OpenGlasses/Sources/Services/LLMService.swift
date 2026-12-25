@@ -287,6 +287,11 @@ class LLMService: ObservableObject {
     }
     var localTurnOverridesForTesting: LocalTurnOverrides?
 
+    /// Whether Apple's on-device model can be hopped to, in place of asking the system. Tests set
+    /// it: the model is always on the saved list, and a CI simulator reports it available, then
+    /// fails the request.
+    var appleModelAvailableForTesting: Bool?
+
     private func coordinator(for service: LocalLLMService) -> LocalInferenceCoordinator {
         if let injected = localTurnOverridesForTesting?.coordinator { return injected }
         if let localCoordinator { return localCoordinator }
@@ -2205,6 +2210,7 @@ class LLMService: ObservableObject {
     private func unusableFallbackReason(_ model: ModelConfig) -> ModelFallbackChain.Unusable? {
         switch model.llmProvider {
         case .appleOnDevice:
+            if let overridden = appleModelAvailableForTesting { return overridden ? nil : .unavailableOnDevice }
             if #available(iOS 26.0, *) {
                 guard case .available = SystemLanguageModel.default.availability else { return .unavailableOnDevice }
                 return nil

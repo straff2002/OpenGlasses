@@ -191,9 +191,12 @@ final class SelectedPhotoModelTests: XCTestCase {
             return model
         })
         RecordingQueueProtocol.queue = [(403, #"{"error":{"message":"Forbidden"}}"#)]
+        let llm = service()
+        // Apple's model is always on the saved list; here it is one more that cannot answer.
+        llm.appleModelAvailableForTesting = false
         var switches = 0
         do {
-            _ = try await service().sendMessageCascading("What's the weather?",
+            _ = try await llm.sendMessageCascading("What's the weather?",
                 onModelSwitch: { _, _, _, _ in switches += 1 })
             XCTFail("the only model that could answer refused")
         } catch let LLMError.apiError(_, status, _, _) {
