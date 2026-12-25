@@ -95,8 +95,10 @@ final class MCPStreamTransportTests: XCTestCase {
     /// The server never ends any of its streams, the first question included.
     func testAServerThatNeverHangsUpDoesNotHoldTheCall() async throws {
         let supported = #"data: {"jsonrpc":"2.0","id":{{id}},"result":{"supportedVersions":["2026-07-28"]}}"# + "\n\n"
-        MockURLProtocol.script = [.openStream([supported]), .openStream([progress, String(answer.prefix(30)),
-                                                                         String(answer.dropFirst(30))])]
+        // The answer arrives in two pieces. The cut is near its end, clear of the `{{id}}` the mock
+        // fills in one piece at a time.
+        MockURLProtocol.script = [.openStream([supported]), .openStream([progress, String(answer.dropLast(20)),
+                                                                         String(answer.suffix(20))])]
         let outcome = await call(makeClient())
         XCTAssertEqual(outcome, .answered("real"))
         XCTAssertEqual(HTTPTransport.rememberedEra(for: server), .modern(version: "2026-07-28"))
