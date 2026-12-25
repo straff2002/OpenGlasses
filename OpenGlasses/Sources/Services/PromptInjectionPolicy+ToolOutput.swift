@@ -12,7 +12,7 @@ extension PromptInjectionPolicy {
     /// attacker could influence. Their results are framed as data, never trusted as instructions.
     static let untrustedOutputTools: Set<String> = [
         // Web / network sourced
-        "web_search", "get_news", "daily_briefing", "play_podcast",
+        "web_search", "get_news", "daily_briefing", "play_podcast", "product_lookup", "price_watch",
         // Camera OCR / codes / captured documents (text from the physical world)
         "reading_assist", "scan_code", "qr_context", "smart_capture",
         "remember_scene", "memory_search", "brain", "my_memory", // saved scenes can contain physical-world text
@@ -39,6 +39,8 @@ extension PromptInjectionPolicy {
         "openclaw_skills",
         // A tour's name and its stops' titles may have come in somebody else's file (Plan OG).
         "tour",
+        // A saved note may be one that an agent sent to the wearer's address (Plan OB P2).
+        "list_notes",
     ]
 
     /// Whether a tool's output must be treated as untrusted data. The named tools above, the

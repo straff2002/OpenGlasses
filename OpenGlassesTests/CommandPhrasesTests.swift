@@ -158,13 +158,28 @@ final class CommandPhrasesTests: XCTestCase {
 
     // MARK: - Every row
 
-    /// `stop` and `interrupt` are the same command at two moments, so they may share phrases.
+    /// `stop` and `interrupt` are the same command at two moments, so they may share phrases. So are
+    /// the camera groups, one question read four ways.
     private func commandName(_ group: Group) -> String {
-        group == .interrupt ? Group.stop.name : group.name
+        if group == .interrupt { return Group.stop.name }
+        return cameraGroups.contains(group) ? Group.cameraQuestion.name : group.name
     }
 
-    /// Nothing in the table needs an exception. A pair that did would have to be one the app
-    /// already tells apart, listed here with how.
+    private let cameraGroups: [Group] = [.cameraQuestion, .cameraPointing, .cameraShort, .cameraPrompt]
+    private let narrationStops: [Group] = [.narrationStopNarrating, .narrationStop]
+    private let narrationStarts: [Group] = [.narrationStartNarrating, .narrationStart]
+
+    /// The pairs the app already tells apart, and how.
+    private func mayOpen(_ command: String, _ other: String) -> Bool {
+        // "Stop" opens "stop narrating", and narration is read before stop
+        // (`CommandPhraseGroupsTests.testNarrationIsReadBeforeStop`).
+        if command == Group.stop.name { return narrationStops.contains { $0.name == other } }
+        // "Look" opens nothing the app acts on: a camera question is no command and takes no turn, so
+        // whatever command the words also are is still read.
+        return command == Group.cameraQuestion.name
+    }
+
+    /// Nothing else in the table needs an exception.
     func testNoPhraseIsOrOpensAnotherCommandsPhrase() {
         let table = CommandPhrases.shipped
         XCTAssertEqual(table.rows.count, 16)
@@ -182,9 +197,23 @@ final class CommandPhrasesTests: XCTestCase {
             }
             for one in said {
                 XCTAssertFalse(one.units.isEmpty, "\(language): \(one.phrase)")
-                for other in said where other.command != one.command {
+                for other in said where other.command != one.command && !mayOpen(one.command, other.command) {
                     XCTAssertFalse(other.units.starts(with: one.units),
                                    "\(language): \(one.phrase) (\(one.command)) opens \(other.phrase) (\(other.command))")
+                }
+            }
+        }
+    }
+
+    /// Narration is looked for anywhere in what was said, stop forms first, so no stop form may sit
+    /// inside a start form.
+    func testNoNarrationStopIsInsideANarrationStart() {
+        for (language, row) in CommandPhrases.shipped.rows {
+            for start in narrationStarts.flatMap({ row.groups[$0]?.phrases ?? [] }) {
+                let units = PhraseMatcher.units(start, unspaced: row.isUnspaced)
+                for stop in narrationStops.flatMap({ row.groups[$0]?.phrases ?? [] }) {
+                    XCTAssertTrue(PhraseMatcher.ranges(of: stop, in: units, unspaced: row.isUnspaced).isEmpty,
+                                  "\(language): \(stop) is inside \(start)")
                 }
             }
         }

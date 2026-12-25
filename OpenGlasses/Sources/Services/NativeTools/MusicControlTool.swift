@@ -255,7 +255,10 @@ struct MusicControlEnvironment {
     var defaultSpeakerEntityId: String?
     var hiddenSpeakers: Set<String>
     var askWhenUnsure: Bool
-    var appleMusicPlaying: () -> Bool
+    /// Whether the Music app is playing, for routing. Async because it is read through the bounded
+    /// now-playing reader: `MPMusicPlayerController.playbackState` would wait on the music service
+    /// on the main thread with no limit, before any other check of the call.
+    var appleMusicPlaying: @MainActor () async -> Bool
     /// Tells the temple-tap trigger to drop its Now Playing claim before the wearer's player acts.
     var postUserPlaybackRequested: () -> Void
     /// Hands Spotify's search page to the system as a universal link only; false when the Spotify
@@ -294,7 +297,7 @@ struct MusicControlEnvironment {
             defaultSpeakerEntityId: speakerDefault.isEmpty ? nil : speakerDefault,
             hiddenSpeakers: Set(Config.musicHiddenSpeakers),
             askWhenUnsure: Config.musicAskWhichSpeaker,
-            appleMusicPlaying: { library.isPlaying },
+            appleMusicPlaying: { await library.nowPlaying().summary?.state == .playing },
             postUserPlaybackRequested: {
                 NotificationCenter.default.post(name: MediaTriggerService.userPlaybackRequested, object: nil)
             },
@@ -341,7 +344,7 @@ struct MusicControlEnvironment {
             speakers: [],
             defaultSpeakerEntityId: defaultSpeakerEntityId,
             askWhenUnsure: askWhenUnsure,
-            appleMusicPlaying: appleMusicPlaying(),
+            appleMusicPlaying: await appleMusicPlaying(),
             playingSpeakerEntityIds: [])
 
         if let client = homeAssistantClient, Self.needsSpeakers(command, target: request.target, context: context) {

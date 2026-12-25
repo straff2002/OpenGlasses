@@ -101,6 +101,8 @@ class WakeWordService: NSObject, ObservableObject {
     private(set) var appliedIdlePlan: IdleAudioPlan?
     /// Our own route switches, so their route-change notifications are not taken for disruptions.
     private var routeSwitch = RouteSwitchGeneration()
+    /// One idle re-apply at a time, settled and capped (`IdlePlanReapplyGate`).
+    private var idlePlanReapplyGate = IdlePlanReapplyGate()
     /// Whether the engine running now was started for the turn in progress.
     private var turnEngine = TurnEngineOwnership()
     /// The mic the current conversation records on, once its hand-off is done.
@@ -1597,15 +1599,36 @@ class WakeWordService: NSObject, ObservableObject {
     /// session to the plan's new mic. The engine reconfigures under the switch and the
     /// configuration-change observer rebuilds it, consumers and recognizer included. Never under a
     /// turn — a conversation owns the route until its hand-back.
+    ///
+    /// Through `IdlePlanReapplyGate`: one re-apply waits at a time, the plan is compared again once
+    /// the change has settled, and re-tunes are capped. Build 858's 20 Dec log, with captions on,
+    /// shows the idle session re-tuned about once a second, two at a time, for over a minute.
     private func reapplyIdlePlanIfChanged() {
-        guard audioSessionConfigured, pauseHoldCount == 0, turnMicRoute == nil, !carPlayMode,
-              let applied = appliedIdlePlan else { return }
-        let plan = currentIdlePlan()
-        guard plan.holdsSession, plan.listen != applied.listen || plan.hintsShape != applied.hintsShape else { return }
+        guard idlePlanDiffersFromApplied() else { return }
+        guard idlePlanReapplyGate.request() == .schedule else { return }
         Task { @MainActor [weak self] in
-            guard let self, self.pauseHoldCount == 0, self.turnMicRoute == nil else { return }
-            await self.reconfigureAudioSession()
+            try? await Task.sleep(for: .seconds(IdlePlanReapplyGate.settle))
+            guard let self else { return }
+            switch self.idlePlanReapplyGate.due(stillChanged: self.idlePlanDiffersFromApplied(), at: Date()) {
+            case .unchanged:
+                PrivacyLog.audio(.wakeWord, .idlePlanReapplySettled)
+            case .deferred(let retryAfter):
+                PrivacyLog.audio(.wakeWord, .idlePlanReapplyDeferred, milliseconds: Int(retryAfter * 1000))
+                try? await Task.sleep(for: .seconds(retryAfter))
+                self.reapplyIdlePlanIfChanged()
+            case .reapply:
+                await self.reconfigureAudioSession()
+            }
         }
+    }
+
+    /// The idle session holds a plan that no longer matches what the app wants now. Never under a
+    /// turn, a pause hold or CarPlay.
+    private func idlePlanDiffersFromApplied() -> Bool {
+        guard audioSessionConfigured, pauseHoldCount == 0, turnMicRoute == nil, !carPlayMode,
+              let applied = appliedIdlePlan else { return false }
+        let plan = currentIdlePlan()
+        return plan.holdsSession && (plan.listen != applied.listen || plan.hintsShape != applied.hintsShape)
     }
 
     private func cleanupAudioEngine() {

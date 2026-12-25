@@ -21,7 +21,7 @@ enum SettingsGroupStore {
         case .firstAid: return Config.firstAidAssistEnabled
         case .shareHealth: return Config.shareHealthDataWithAI
         case .whatAvenkinRemembers, .goals, .activity, .myDayContents, .myDayDelivery, .scheduledTasks,
-             .navigation, .parking, .music, .homeAssistant, .translation, .health:
+             .priceWatches, .navigation, .parking, .music, .homeAssistant, .translation, .health:
             return false
         }
     }
@@ -41,7 +41,7 @@ enum SettingsGroupStore {
         case .firstAid: Config.firstAidAssistEnabled = value
         case .shareHealth: Config.setShareHealthDataWithAI(value)
         case .whatAvenkinRemembers, .goals, .activity, .myDayContents, .myDayDelivery, .scheduledTasks,
-             .navigation, .parking, .music, .homeAssistant, .translation, .health:
+             .priceWatches, .navigation, .parking, .music, .homeAssistant, .translation, .health:
             break
         }
     }

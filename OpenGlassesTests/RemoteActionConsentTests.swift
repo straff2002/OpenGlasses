@@ -37,6 +37,9 @@ final class RemoteActionConsentTests: XCTestCase {
             RemoteActionConsentRequest(source: .opsPeer(label: "Ops platform"), summary: "take a photo").attributedSummary,
             "Ops platform wants: take a photo")
         XCTAssertEqual(
+            RemoteActionConsentRequest(source: .agentAddress(id: UUID(), name: "Claude"), summary: "add a note: x").attributedSummary,
+            "Claude wants: add a note: x")
+        XCTAssertEqual(
             RemoteActionConsentRequest(source: .opsPeer(label: ""), summary: "x").attributedSummary,
             "An ops platform wants: x")
         XCTAssertEqual(

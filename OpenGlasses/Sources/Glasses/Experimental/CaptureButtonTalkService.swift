@@ -30,7 +30,9 @@ final class CaptureButtonTalkService {
     /// What `SessionTapPolicy` reads beside the session's own state.
     private let sessionShared: () -> Bool
     private let worn: () -> Bool?
-    private let otherAppPlaying: () -> Bool
+    /// Async: whether the Music app is the one playing is read through the bounded now-playing
+    /// reader, never `playbackState` on the main thread.
+    private let otherAppPlaying: @MainActor () async -> Bool
     private let tapAction: () -> TempleAction
     private let sleep: (Duration) async -> Void
     /// Who resolves and carries out a press: `AppState` in the app.
@@ -60,7 +62,7 @@ final class CaptureButtonTalkService {
          ledger: CaptureButtonLedger,
          sessionShared: @escaping () -> Bool,
          worn: @escaping () -> Bool?,
-         otherAppPlaying: @escaping () -> Bool,
+         otherAppPlaying: @escaping @MainActor () async -> Bool,
          tapAction: @escaping () -> TempleAction,
          sleep: @escaping (Duration) async -> Void = { try? await Task.sleep(for: $0) }) {
         self.source = source
@@ -163,7 +165,7 @@ final class CaptureButtonTalkService {
     private func answerSessionPause() async {
         let decision = SessionTapPolicy.decide(.init(
             sessionShared: sessionShared(), stillPaused: sessionPaused, worn: worn(),
-            otherAppPlaying: otherAppPlaying()))
+            otherAppPlaying: await otherAppPlaying()))
         if decision.resumesSession { channel?.resumeSession() }
         guard let performer else { return }
         let tap: CaptureButtonLedger.Tap

@@ -26,6 +26,11 @@ struct WebSearchTool: NativeTool {
         "required": ["query"]
     ]
 
+    /// False for a search nobody is waiting on (a price watch's twice-daily check, Plan IZ P2). A
+    /// service the wearer has not allowed yet is then refused without a question being put on the
+    /// screen: the question belongs to a search somebody asked for.
+    var asksForPermission = true
+
     /// The refusal a wearer sees rather than a silently empty search.
     static let localOnlyMessage =
         "Cloud search is unavailable in medical local-only mode. "
@@ -85,10 +90,104 @@ struct WebSearchTool: NativeTool {
         return await searchDuckDuckGo(query: query)
     }
 
+    // MARK: - Structured results (Plan IZ P1)
+
+    /// What a search came back with when its results are wanted one at a time.
+    enum StructuredOutcome: Equatable {
+        case results(SearchResultSet)
+        /// Why no search was made, in words for the wearer: local-only mode, or cloud processing
+        /// not allowed.
+        case refused(String)
+        /// Every service failed or found nothing.
+        case nothing
+    }
+
+    /// The same services, in the same order and over the same route as `execute`, with the reply
+    /// read into a `SearchResultSet` instead of a paragraph. The first service that answers with
+    /// anything wins; nothing is merged across services.
+    func structured(query: String) async -> StructuredOutcome {
+        guard !query.isEmpty else { return .nothing }
+        guard MedicalEgressGuard.allows(.webSearch) else { return .refused(Self.localOnlyMessage) }
+
+        func read(_ reply: Reply, as parse: ([String: Any]) -> SearchResultSet) -> StructuredOutcome? {
+            switch reply {
+            case .refused(let message): return .refused(message)
+            case .body(let json?):
+                let set = parse(json)
+                return set.isEmpty ? nil : .results(set)
+            case .body(nil), .badStatus, .failed: return nil
+            }
+        }
+
+        if Config.isPerplexityConfigured,
+           let outcome = read(await perplexityReply(query: query, recency: nil), as: SearchResultSet.perplexity) {
+            return outcome
+        }
+        if Config.isTavilyConfigured,
+           let outcome = read(await tavilyReply(query: query, keyless: false, recency: nil), as: SearchResultSet.tavily) {
+            return outcome
+        }
+        if Config.isBraveConfigured,
+           let outcome = read(await braveReply(query: query, recency: nil), as: SearchResultSet.brave) {
+            return outcome
+        }
+        if Config.isSearXNGConfigured,
+           let outcome = read(await searxngReply(query: query, recency: nil), as: SearchResultSet.searxng) {
+            return outcome
+        }
+        if !Config.isTavilyConfigured,
+           let outcome = read(await tavilyReply(query: query, keyless: true, recency: nil), as: SearchResultSet.tavily) {
+            return outcome
+        }
+        return read(await duckDuckGoReply(query: query), as: SearchResultSet.duckDuckGo) ?? .nothing
+    }
+
+    // MARK: - Transport
+
+    /// One service's reply to one request.
+    private enum Reply {
+        /// It answered 200. Nil when the body was not a JSON object.
+        case body([String: Any]?)
+        /// Cloud processing was refused; the words are for the wearer.
+        case refused(String)
+        case badStatus
+        case failed(Error)
+    }
+
+    /// Send one request over the web-search route. A failure is logged under `provider` when
+    /// one is given (DuckDuckGo's never were).
+    private func reply(to request: URLRequest, timeout: TimeInterval, provider: PrivacyLog.SearchProvider?) async -> Reply {
+        let config = URLSessionConfiguration.default
+        config.timeoutIntervalForRequest = timeout
+        let session = URLSession(configuration: config)
+
+        if !asksForPermission, let url = request.url {
+            let allowed = await MainActor.run { CloudProcessingConsent.shared.hasApproval(url: url, scope: .webSearch) }
+            guard allowed else { return .refused(CloudProcessingRefusal.permissionRequired.localizedDescription) }
+        }
+
+        do {
+            let (data, response) = try await session.consentedData(for: request, scope: .webSearch)
+            guard let http = response as? HTTPURLResponse, http.statusCode == 200 else {
+                if let provider {
+                    PrivacyLog.webSearch(provider, succeeded: false,
+                                         status: (response as? HTTPURLResponse)?.statusCode ?? 0)
+                }
+                return .badStatus
+            }
+            return .body(try? JSONSerialization.jsonObject(with: data) as? [String: Any])
+        } catch let refusal as CloudProcessingRefusal {
+            return .refused(refusal.localizedDescription)
+        } catch {
+            if let provider { PrivacyLog.webSearch(provider, succeeded: false, error: SafeErrorSummary(error)) }
+            return .failed(error)
+        }
+    }
+
     // MARK: - Perplexity Search
 
-    private func searchPerplexity(query: String, recency: WebSearchRecency?) async -> String? {
-        guard let url = URL(string: "https://api.perplexity.ai/chat/completions") else { return nil }
+    private func perplexityReply(query: String, recency: WebSearchRecency?) async -> Reply {
+        guard let url = URL(string: "https://api.perplexity.ai/chat/completions") else { return .badStatus }
 
         var request = URLRequest(url: url)
         request.httpMethod = "POST"
@@ -107,43 +206,29 @@ struct WebSearchTool: NativeTool {
         if let filter = recency?.filter(for: .perplexity) { body[filter.name] = filter.value }
 
         request.httpBody = try? JSONSerialization.data(withJSONObject: body)
+        return await reply(to: request, timeout: 15, provider: .perplexity)
+    }
 
-        let config = URLSessionConfiguration.default
-        config.timeoutIntervalForRequest = 15
-        let session = URLSession(configuration: config)
-
-        do {
-            let (data, response) = try await session.consentedData(for: request, scope: .webSearch)
-
-            guard let http = response as? HTTPURLResponse, http.statusCode == 200 else {
-                PrivacyLog.webSearch(.perplexity, succeeded: false,
-                                     status: (response as? HTTPURLResponse)?.statusCode ?? 0)
-                return nil // Fall back to DuckDuckGo
-            }
-
-            guard let json = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
-                  let choices = json["choices"] as? [[String: Any]],
+    private func searchPerplexity(query: String, recency: WebSearchRecency?) async -> String? {
+        switch await perplexityReply(query: query, recency: recency) {
+        case .refused(let message): return message
+        case .badStatus, .failed, .body(nil): return nil // Fall back to the next service
+        case .body(let json?):
+            guard let choices = json["choices"] as? [[String: Any]],
                   let firstChoice = choices.first,
                   let message = firstChoice["message"] as? [String: Any],
                   let content = message["content"] as? String else {
                 return nil
             }
-
             return WebSearchResultFormat.compose(header: "Search result for \"\(query)\" (via Perplexity)",
                                                  summary: content, links: Self.perplexityLinks(json))
-
-        } catch let refusal as CloudProcessingRefusal {
-            return refusal.localizedDescription
-        } catch {
-            PrivacyLog.webSearch(.perplexity, succeeded: false, error: SafeErrorSummary(error))
-            return nil
         }
     }
 
     // MARK: - Tavily Search
 
-    private func searchTavily(query: String, keyless: Bool = false, recency: WebSearchRecency?) async -> String? {
-        guard let url = URL(string: "https://api.tavily.com/search") else { return nil }
+    private func tavilyReply(query: String, keyless: Bool, recency: WebSearchRecency?) async -> Reply {
+        guard let url = URL(string: "https://api.tavily.com/search") else { return .badStatus }
 
         var request = URLRequest(url: url)
         request.httpMethod = "POST"
@@ -164,24 +249,14 @@ struct WebSearchTool: NativeTool {
         if let filter = recency?.filter(for: .tavily) { body[filter.name] = filter.value }
 
         request.httpBody = try? JSONSerialization.data(withJSONObject: body)
+        return await reply(to: request, timeout: 15, provider: .tavily)
+    }
 
-        let config = URLSessionConfiguration.default
-        config.timeoutIntervalForRequest = 15
-        let session = URLSession(configuration: config)
-
-        do {
-            let (data, response) = try await session.consentedData(for: request, scope: .webSearch)
-
-            guard let http = response as? HTTPURLResponse, http.statusCode == 200 else {
-                PrivacyLog.webSearch(.tavily, succeeded: false,
-                                     status: (response as? HTTPURLResponse)?.statusCode ?? 0)
-                return nil // Fall back to DuckDuckGo
-            }
-
-            guard let json = try? JSONSerialization.jsonObject(with: data) as? [String: Any] else {
-                return nil
-            }
-
+    private func searchTavily(query: String, keyless: Bool = false, recency: WebSearchRecency?) async -> String? {
+        switch await tavilyReply(query: query, keyless: keyless, recency: recency) {
+        case .refused(let message): return message
+        case .badStatus, .failed, .body(nil): return nil // Fall back to the next service
+        case .body(let json?):
             let results = json["results"] as? [[String: Any]] ?? []
 
             // Prefer Tavily's synthesized answer; otherwise stitch the top result snippets.
@@ -195,42 +270,29 @@ struct WebSearchTool: NativeTool {
             let label = keyless ? "Tavily free" : "Tavily"
             return WebSearchResultFormat.compose(header: "Search result for \"\(query)\" (via \(label))",
                                                  summary: summary, links: Self.titledLinks(results))
-
-        } catch let refusal as CloudProcessingRefusal {
-            return refusal.localizedDescription
-        } catch {
-            PrivacyLog.webSearch(.tavily, succeeded: false, error: SafeErrorSummary(error))
-            return nil
         }
     }
 
     // MARK: - Brave Search
 
-    /// Brave Search web API: an independent index with plain result snippets —
-    /// no LLM synthesis, so the summary is stitched from the top descriptions.
-    private func searchBrave(query: String, recency: WebSearchRecency?) async -> String? {
-        guard let url = Self.braveSearchURL(query: query, recency: recency) else { return nil }
+    private func braveReply(query: String, recency: WebSearchRecency?) async -> Reply {
+        guard let url = Self.braveSearchURL(query: query, recency: recency) else { return .badStatus }
 
         var request = URLRequest(url: url)
         request.setValue(Config.braveAPIKey, forHTTPHeaderField: "X-Subscription-Token")
         request.setValue("application/json", forHTTPHeaderField: "Accept")
         request.timeoutInterval = 15
+        return await reply(to: request, timeout: 15, provider: .brave)
+    }
 
-        let config = URLSessionConfiguration.default
-        config.timeoutIntervalForRequest = 15
-        let session = URLSession(configuration: config)
-
-        do {
-            let (data, response) = try await session.consentedData(for: request, scope: .webSearch)
-
-            guard let http = response as? HTTPURLResponse, http.statusCode == 200 else {
-                PrivacyLog.webSearch(.brave, succeeded: false,
-                                     status: (response as? HTTPURLResponse)?.statusCode ?? 0)
-                return nil
-            }
-
-            guard let json = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
-                  let web = json["web"] as? [String: Any],
+    /// Brave Search web API: an independent index with plain result snippets —
+    /// no LLM synthesis, so the summary is stitched from the top descriptions.
+    private func searchBrave(query: String, recency: WebSearchRecency?) async -> String? {
+        switch await braveReply(query: query, recency: recency) {
+        case .refused(let message): return message
+        case .badStatus, .failed, .body(nil): return nil
+        case .body(let json?):
+            guard let web = json["web"] as? [String: Any],
                   let results = web["results"] as? [[String: Any]], !results.isEmpty else {
                 return nil
             }
@@ -250,76 +312,59 @@ struct WebSearchTool: NativeTool {
             return WebSearchResultFormat.compose(header: "Search result for \"\(query)\" (via Brave)",
                                                  summary: snippets.joined(separator: " · "),
                                                  links: Self.braveLinks(results))
-
-        } catch let refusal as CloudProcessingRefusal {
-            return refusal.localizedDescription
-        } catch {
-            PrivacyLog.webSearch(.brave, succeeded: false, error: SafeErrorSummary(error))
-            return nil
         }
     }
 
     // MARK: - SearXNG Search
 
-    /// SearXNG JSON API: open-source meta-search aggregating multiple engines.
-    /// The wearer points at their own instance or a trusted public one — no API key.
-    private func searchSearXNG(query: String, recency: WebSearchRecency?) async -> String? {
+    private func searxngReply(query: String, recency: WebSearchRecency?) async -> Reply {
         guard let url = Self.searxngSearchURL(baseURL: Config.searxngBaseURL, query: query,
                                               timeRange: recency?.filter(for: .searxng)?.value) else {
-            return nil
+            return .badStatus
         }
 
         var request = URLRequest(url: url)
         request.setValue("application/json", forHTTPHeaderField: "Accept")
         request.timeoutInterval = 15
+        return await reply(to: request, timeout: 15, provider: .searxng)
+    }
 
-        let config = URLSessionConfiguration.default
-        config.timeoutIntervalForRequest = 15
-        let session = URLSession(configuration: config)
+    /// SearXNG JSON API: open-source meta-search aggregating multiple engines.
+    /// The wearer points at their own instance or a trusted public one — no API key.
+    private func searchSearXNG(query: String, recency: WebSearchRecency?) async -> String? {
+        let json: [String: Any]?
+        switch await searxngReply(query: query, recency: recency) {
+        case .refused(let message): return message
+        case .badStatus, .failed: return nil
+        case .body(let body): json = body
+        }
 
-        do {
-            let (data, response) = try await session.consentedData(for: request, scope: .webSearch)
-
-            guard let http = response as? HTTPURLResponse, http.statusCode == 200 else {
-                PrivacyLog.webSearch(.searxng, succeeded: false,
-                                     status: (response as? HTTPURLResponse)?.statusCode ?? 0)
-                return nil
-            }
-
-            guard let json = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
-                  let results = json["results"] as? [[String: Any]], !results.isEmpty else {
-                PrivacyLog.webSearch(.searxng, succeeded: false, results: 0)
-                return nil
-            }
-
-            func clean(_ text: String) -> String {
-                text.replacingOccurrences(of: "<[^>]+>", with: "", options: .regularExpression)
-            }
-
-            let snippets = results.prefix(5).compactMap { item -> String? in
-                let content = (item["content"] as? String).map(clean) ?? ""
-                let title = (item["title"] as? String).map(clean) ?? ""
-                if !content.isEmpty {
-                    return title.isEmpty ? content : "\(title): \(content)"
-                }
-                return title.isEmpty ? nil : title
-            }
-            guard !snippets.isEmpty else {
-                PrivacyLog.webSearch(.searxng, succeeded: false, results: results.count)
-                return nil
-            }
-
-            PrivacyLog.webSearch(.searxng, succeeded: true, results: results.count)
-            return WebSearchResultFormat.compose(header: "Search result for \"\(query)\" (via SearXNG)",
-                                                 summary: snippets.joined(separator: " · "),
-                                                 links: Self.titledLinks(results))
-
-        } catch let refusal as CloudProcessingRefusal {
-            return refusal.localizedDescription
-        } catch {
-            PrivacyLog.webSearch(.searxng, succeeded: false, error: SafeErrorSummary(error))
+        guard let results = json?["results"] as? [[String: Any]], !results.isEmpty else {
+            PrivacyLog.webSearch(.searxng, succeeded: false, results: 0)
             return nil
         }
+
+        func clean(_ text: String) -> String {
+            text.replacingOccurrences(of: "<[^>]+>", with: "", options: .regularExpression)
+        }
+
+        let snippets = results.prefix(5).compactMap { item -> String? in
+            let content = (item["content"] as? String).map(clean) ?? ""
+            let title = (item["title"] as? String).map(clean) ?? ""
+            if !content.isEmpty {
+                return title.isEmpty ? content : "\(title): \(content)"
+            }
+            return title.isEmpty ? nil : title
+        }
+        guard !snippets.isEmpty else {
+            PrivacyLog.webSearch(.searxng, succeeded: false, results: results.count)
+            return nil
+        }
+
+        PrivacyLog.webSearch(.searxng, succeeded: true, results: results.count)
+        return WebSearchResultFormat.compose(header: "Search result for \"\(query)\" (via SearXNG)",
+                                             summary: snippets.joined(separator: " · "),
+                                             links: Self.titledLinks(results))
     }
 
     /// Build `{base}/search?q=…&format=json`, keeping any path on the instance URL
@@ -346,27 +391,29 @@ struct WebSearchTool: NativeTool {
 
     // MARK: - DuckDuckGo Fallback
 
-    private func searchDuckDuckGo(query: String) async -> String {
+    /// Nil when the query cannot be put in an address.
+    private func duckDuckGoRequest(query: String) -> URLRequest? {
         guard let encoded = query.addingPercentEncoding(withAllowedCharacters: .urlQueryAllowed),
               let url = URL(string: "https://api.duckduckgo.com/?q=\(encoded)&format=json&no_html=1&skip_disambig=1") else {
-            return "Couldn't build search URL."
+            return nil
         }
+        return URLRequest(url: url)
+    }
 
-        let config = URLSessionConfiguration.default
-        config.timeoutIntervalForRequest = 10
-        let session = URLSession(configuration: config)
+    private func duckDuckGoReply(query: String) async -> Reply {
+        guard let request = duckDuckGoRequest(query: query) else { return .badStatus }
+        return await reply(to: request, timeout: 10, provider: nil)
+    }
 
-        do {
-            let (data, response) = try await session.consentedData(for: URLRequest(url: url), scope: .webSearch)
+    private func searchDuckDuckGo(query: String) async -> String {
+        guard let request = duckDuckGoRequest(query: query) else { return "Couldn't build search URL." }
 
-            guard let http = response as? HTTPURLResponse, http.statusCode == 200 else {
-                return "Search service is temporarily unavailable."
-            }
-
-            guard let json = try? JSONSerialization.jsonObject(with: data) as? [String: Any] else {
-                return "Couldn't parse search results."
-            }
-
+        switch await reply(to: request, timeout: 10, provider: nil) {
+        case .refused(let message): return message
+        case .badStatus: return "Search service is temporarily unavailable."
+        case .failed(let error): return "Search failed: \(error.localizedDescription)"
+        case .body(nil): return "Couldn't parse search results."
+        case .body(let json?):
             // Try direct answer first
             if let answer = json["Answer"] as? String, !answer.isEmpty {
                 return "Search result for \"\(query)\": \(answer)"
@@ -388,11 +435,6 @@ struct WebSearchTool: NativeTool {
             }
 
             return Self.noClearAnswer(query: query)
-
-        } catch let refusal as CloudProcessingRefusal {
-            return refusal.localizedDescription
-        } catch {
-            return "Search failed: \(error.localizedDescription)"
         }
     }
 

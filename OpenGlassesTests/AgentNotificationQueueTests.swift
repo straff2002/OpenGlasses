@@ -122,4 +122,43 @@ final class AgentNotificationQueueTests: XCTestCase {
         )
         XCTAssertFalse(notification.isStale)
     }
+
+    // MARK: - List only (Plan OB P2)
+
+    func testAListedMessageIsFiledAndNeverSaidOnReconnect() {
+        let queue = AgentNotificationQueue()
+        queue.clearAll()
+        defer { queue.clearAll() }
+        var filed: [AgentNotificationQueue.QueuedNotification] = []
+        queue.onQueued = { filed.append($0) }
+
+        queue.list(message: "From desk: the build is done", source: "agent-address")
+        XCTAssertEqual(filed.map(\.message), ["From desk: the build is done"])
+        XCTAssertEqual(filed.first?.listOnly, true)
+        XCTAssertFalse(filed.first?.isStale ?? true)
+
+        queue.onGlassesReconnected()
+        XCTAssertEqual(queue.pendingNotifications.count, 1, "it stays on the list, not said and not cleared")
+        XCTAssertEqual(queue.pendingCount, 1)
+
+        queue.markDelivered(ids: Set(filed.map(\.id)))
+        XCTAssertTrue(queue.pendingNotifications.isEmpty, "read in the digest, it goes")
+    }
+
+    func testTheListIsBounded() {
+        let queue = AgentNotificationQueue()
+        queue.clearAll()
+        defer { queue.clearAll() }
+        for number in 0..<(AgentNotificationQueue.listOnlyLimit + 5) {
+            queue.list(message: "message \(number)", source: "agent-address")
+        }
+        XCTAssertEqual(queue.pendingNotifications.count, AgentNotificationQueue.listOnlyLimit)
+        XCTAssertEqual(queue.pendingNotifications.first?.message, "message 5")
+    }
+
+    func testAQueueSavedBeforeListOnlyStillReads() throws {
+        let saved = #"{"id":"1","message":"m","source":"s","createdAt":0,"priority":"high","delivered":false}"#
+        let decoded = try JSONDecoder().decode(AgentNotificationQueue.QueuedNotification.self, from: Data(saved.utf8))
+        XCTAssertNil(decoded.listOnly)
+    }
 }
