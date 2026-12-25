@@ -582,6 +582,22 @@ it or are still set by hand; that the title filter holds on a locked phone; that
 when it names Avenkin's intents; and how long reading the Shortcut list takes with a few hundred
 Shortcuts.
 
+*Seen 2026-12-25 on the owner's phone, in that app's setup (screens only, no run of ours):*
+
+- **A Shortcut added from a link does bring its trigger.** It appeared under Automation, turned
+  off, and setup sent the owner to Shortcuts to turn it on. The first check above is met for the
+  trigger; the filter was in the editor, and whether it holds locked is still to check.
+- **Shortcuts asks before the relay gives anything to the app.** The first time, it asked whether
+  the relay may share its items with the app, counting them, with Don't Allow, Allow Once and
+  Always Allow. On a locked phone nobody is there to answer. So our relay's first run is made
+  with the wearer there: Test the relay is that run, the screen says to choose Always Allow, and
+  until the test has passed an Always grant behaves as Ask first. That app hands over the
+  Shortcuts themselves; ours hands over names and dates as text, which should make the question
+  say text. To check.
+- **The notification permission offers Allow in Scheduled Summary**, which holds a notification
+  back. Avenkin's must arrive at once for the relay to start; Test the relay fails plainly when
+  they do not.
+
 *Decided 2026-12-25 (owner): a Shortcut that changed since the wearer last answered for it is
 asked again, as a first run is.* It costs the wearer one question after each edit. So the relay
 reads the names and last-modified dates on every run, not only for the picker, and passes them to
