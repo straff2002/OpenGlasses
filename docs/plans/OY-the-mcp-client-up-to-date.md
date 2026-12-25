@@ -757,8 +757,9 @@ and reach no prompt.
 **Owed:**
 
 - The "Needs a server" check below, inside the app.
-- The row text on the servers screen: how many tools were left out, and "no version in common".
-  The numbers are published; no screen reads them.
+- The row text on the servers screen for how many tools were left out. The numbers are published;
+  no screen reads them. "No version in common" and "a version Avenkin does not know" do show under
+  the server, through the line P0's pull request added for a server that could not be reached.
 - Answering a server's `ping`, and "method not found" to its other requests. Both need the stream
   read as it arrives, so they move to P4.
 - The catalogue sync for the two new strings.
