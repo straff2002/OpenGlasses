@@ -594,6 +594,11 @@ Shortcuts.
   until the test has passed an Always grant behaves as Ask first. That app hands over the
   Shortcuts themselves; ours hands over names and dates as text, which should make the question
   say text. To check.
+- **Setup tests in two steps and says which one is missing.** It first runs the relay with the
+  app in front and reports that the Shortcut works, then waits for the automation to be turned
+  on. Test the relay does the same: run it through `ShortcutRunner` (the Shortcut is there and
+  answers), then post the notification and wait for the relay to call back (the automation is
+  on and notifications arrive at once). The screen names the step that failed.
 - **The notification permission offers Allow in Scheduled Summary**, which holds a notification
   back. Avenkin's must arrive at once for the relay to start; Test the relay fails plainly when
   they do not.
