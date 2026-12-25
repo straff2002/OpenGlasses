@@ -28,6 +28,17 @@ enum AgentRelayLimits {
     /// The phone re-sends its subscription proof at check-in at least this often.
     static let proofResendInterval: TimeInterval = 7 * day
 
+    // MARK: Signing in (P2b)
+
+    /// The one-time code's characters.
+    static let pairingCodeLength = 8
+    /// How long a code can be used: from when it was made on the phone, from when it arrived at the relay.
+    static let pairingCodeLifetime: TimeInterval = 10 * minute
+    /// Wrong codes that end one sign-in.
+    static let wrongCodesPerSignIn = 5
+    /// The name an agent registered under, in characters. It is the agent's own claim.
+    static let maxClaimedNameLength = 80
+
     // MARK: Requests (P5 Shortcut runs)
 
     /// Requests waiting for the wearer's answer, per address; a new one beyond this is refused.
