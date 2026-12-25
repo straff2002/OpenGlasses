@@ -3,9 +3,9 @@ import XCTest
 /// Plan OG P1: opening a tour somebody sent, adding it and looking at what sending it on would
 /// send. The file is handed to the app as a messenger would; only the trip is made up.
 ///
-/// What the two suites below share. They are two so that each is its own audit group: together
-/// they took 18 to 20 minutes on a Mac (25 December 2026), and CI has taken about twice a Mac's
-/// time, which is the whole of a group's 35.
+/// What the three suites below share. They are three so that they fill two audit groups: together
+/// they took 18 to 20 minutes on a Mac (25 December 2026), and CI takes about twice a Mac's time,
+/// which is the whole of a group's 35.
 class TourFileCase: AccessibilityAuditCase {
 
     fileprivate static let largestText = "UICTContentSizeCategoryAccessibilityXXXL"
@@ -195,12 +195,42 @@ class TourFileCase: AccessibilityAuditCase {
         shot.lifetime = .keepAlways
         add(shot)
     }
+
+    /// Adds the tour, opens the booking email, puts its one booking on the tour and opens the tour.
+    /// `audited` also checks what was read and audits the two screens on the way.
+    fileprivate func keepTheBookingInTheEmail(in app: XCUIApplication, audited: Bool) {
+        tap(reach("tourFile.add", in: app), until: element("tourFile.added", in: app), named: "Add this tour", timeout: 60)
+        closeTheReview(in: app)
+
+        let summary = element("bookingFile.summary", in: app)
+        tap(reach("tourFixture.bookingEmail", in: app), until: summary, named: "Open the booking email", timeout: 30)
+        if audited {
+            XCTAssertTrue(summary.label.contains("1 booking"), summary.label)
+            attach(app, "booking-which-tour-ax5")
+            audit(app, screen: "Booking: which tour, AX5", deferring: [Self.bookingBarButtons, .secondaryCopyContrast])
+        }
+
+        let found = element("bookingReview.booking", in: app)
+        tap(reach("bookingFile.tour", in: app), until: found, named: "Choose the tour", timeout: 30)
+        if audited {
+            XCTAssertTrue(found.label.contains("ZQ 481"), found.label)
+            XCTAssertTrue(found.label.contains("Alfama"), "the flight lands on the first stop's day: \(found.label)")
+            XCTAssertFalse(found.label.contains("Invented Traveller"), "a passenger's name is not kept")
+            attach(app, "booking-review-ax5")
+            audit(app, screen: "Bookings found, AX5", deferring: [Self.bookingBarButtons, .secondaryCopyContrast])
+        }
+
+        tap(element("bookingReview.keep", in: app), until: element("bookingFile.kept", in: app), named: "Keep", timeout: 60)
+        tap(element("bookingFile.open", in: app), until: app.buttons["Send this tour"].firstMatch, named: "Open the tour", timeout: 30)
+    }
 }
 
 /// The tour file at the default text size.
 final class TourFileUITests: TourFileCase {
 
     func testReadingAddingAndSendingATour() {
+        // 154 and 210 s on CI's first two runs, of the 300 a test has unless it asks (25 December 2026).
+        executionTimeAllowance = 600
         let app = openFile()
         let summary = element("tourFile.summary", in: app)
         XCTAssertTrue(summary.label.contains("Lisbon in spring"), summary.label)
@@ -229,6 +259,8 @@ final class TourFileUITests: TourFileCase {
 
     /// A document added to a tour somebody sent, from the tour's own screen, then given a stop.
     func testAddingADocumentAndChoosingItsStop() {
+        // 195 and 233 s on CI's first two runs, of the 300 a test has unless it asks (25 December 2026).
+        executionTimeAllowance = 600
         let app = openFile()
         tap(reach("tourFile.add", in: app), until: element("tourFile.added", in: app), named: "Add this tour", timeout: 60)
         tap(element("tourFile.open", in: app), until: app.buttons["Send this tour"].firstMatch, named: "Open the tour", timeout: 30)
@@ -247,9 +279,25 @@ final class TourFileUITests: TourFileCase {
         XCTAssertTrue(second.isSelected)
         XCTAssertFalse(whole.isSelected)
         attach(app, "where-it-belongs")
-        element("tourPlacement.done", in: app).tap()
-        let row = app.buttons.matching(NSPredicate(format: "label CONTAINS 'Dinner booking' AND label CONTAINS 'In: Belém'")).firstMatch
-        XCTAssertTrue(row.waitForExistence(timeout: 15), "the document's row doesn't name its stop")
+        let done = element("tourPlacement.done", in: app)
+        done.tap()
+        XCTAssertTrue(done.waitForNonExistence(timeout: 15), "the sheet is still up")
+        // The list builds only the rows on the screen. On a Mac the document's row comes up at the
+        // screen's bottom edge, with the button that was scrolled to before it now below the
+        // screen; on CI on 25 December 2026 the row wasn't found, and what was on the screen then
+        // isn't known. So the test scrolls to it, down and then back up, and says which rows carry
+        // the document's name if none of them names the stop.
+        let named = app.buttons.matching(NSPredicate(format: "label CONTAINS 'Dinner booking'"))
+        let row = named.matching(NSPredicate(format: "label CONTAINS 'In: Belém'")).firstMatch
+        if !row.waitForExistence(timeout: 5) {
+            for (from, to, drags) in [(0.7, 0.45, 8), (0.45, 0.7, 16)] {
+                for _ in 0..<drags where !row.exists {
+                    app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: from)).press(
+                        forDuration: 0.05, thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: to)))
+                }
+            }
+        }
+        XCTAssertTrue(row.exists, "the document's row doesn't name its stop: \(named.allElementsBoundByIndex.map(\.label))")
         attach(app, "document-added")
     }
 
@@ -263,6 +311,10 @@ final class TourFileUITests: TourFileCase {
 
     /// The same tour sent again with changes: they are listed first, then the one tour has them.
     func testATourSentAgainUpdatesTheOneThatIsHere() {
+        // CI takes about twice a Mac's time on this suite. On its first run there this test took
+        // 316 s and was counted as failing, over the default 300, though the console said passed;
+        // on the second it was ended before it finished (25 December 2026).
+        executionTimeAllowance = 600
         let app = openFile()
         tap(reach("tourFile.add", in: app), until: element("tourFile.added", in: app), named: "Add this tour", timeout: 60)
         element("tourFile.close", in: app).tap()
@@ -308,45 +360,11 @@ final class TourFileLargeTextUITests: TourFileCase {
         executionTimeAllowance = 600
         continueAfterFailure = true
         let app = openFile(size: Self.largestText)
-        tap(reach("tourFile.add", in: app), until: element("tourFile.added", in: app), named: "Add this tour", timeout: 60)
-        closeTheReview(in: app)
-
-        let summary = element("bookingFile.summary", in: app)
-        tap(reach("tourFixture.bookingEmail", in: app), until: summary, named: "Open the booking email", timeout: 30)
-        XCTAssertTrue(summary.label.contains("1 booking"), summary.label)
-        attach(app, "booking-which-tour-ax5")
-        audit(app, screen: "Booking: which tour, AX5", deferring: [Self.bookingBarButtons, .secondaryCopyContrast])
-
-        let found = element("bookingReview.booking", in: app)
-        tap(reach("bookingFile.tour", in: app), until: found, named: "Choose the tour", timeout: 30)
-        XCTAssertTrue(found.label.contains("ZQ 481"), found.label)
-        XCTAssertTrue(found.label.contains("Alfama"), "the flight lands on the first stop's day: \(found.label)")
-        XCTAssertFalse(found.label.contains("Invented Traveller"), "a passenger's name is not kept")
-        attach(app, "booking-review-ax5")
-        audit(app, screen: "Bookings found, AX5", deferring: [Self.bookingBarButtons, .secondaryCopyContrast])
-
-        tap(element("bookingReview.keep", in: app), until: element("bookingFile.kept", in: app), named: "Keep", timeout: 60)
-        tap(element("bookingFile.open", in: app), until: app.buttons["Send this tour"].firstMatch, named: "Open the tour", timeout: 30)
+        keepTheBookingInTheEmail(in: app, audited: true)
         let row = reach("tourBookings.booking", in: app)
         XCTAssertTrue(row.label.contains("ZQ 481") && row.label.contains("Alfama"), row.label)
         attach(app, "tour-bookings-ax5")
         audit(app, screen: "Tour bookings, AX5", deferring: [Self.bookingBarButtons, .secondaryCopyContrast])
-
-        // Plan OK P2: a kept booking offers the calendar and the reminders.
-        XCTAssertTrue(reach("tourBookings.calendar", up: true, in: app).isEnabled)
-        tap(reach("tourBookings.reminders", up: true, in: app), until: element("tripReminders.enabled", in: app), named: "Trip reminders", timeout: 30)
-        attach(app, "trip-reminders-ax5")
-        audit(app, screen: "Trip reminders, AX5", deferring: [Self.bookingBarButtons, .secondaryCopyContrast])
-        // The rest of the sheet, each picker wholly on the screen. A value cut short is a finding.
-        for (identifier, name) in [("tripReminders.checkIn", "check-in"), ("tripReminders.stays", "stays"), ("tripReminders.domestic", "airport")] {
-            _ = reach(identifier, up: name != "stays", in: app)
-            let goesUp = name == "airport"
-            app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: goesUp ? 0.45 : 0.7)).press(
-                forDuration: 0.05, thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: goesUp ? 0.7 : 0.45)))
-            attach(app, "trip-reminders-\(name)-ax5")
-        }
-        audit(app, screen: "Trip reminders, the times, AX5",
-              deferring: [Self.bookingBarButtons, .secondaryCopyContrast, .systemFormChrome, Self.pickerValue])
     }
 
     /// What the default-size audits of a changed tour's review and of its send sheet predict about
@@ -446,5 +464,37 @@ final class TourFileLargeTextUITests: TourFileCase {
         XCTAssertGreaterThanOrEqual(add.frame.height, 44)
         attach(app, "review-ax5")
         audit(app, screen: "Tour review, the buttons, AX5", deferring: [Self.barButton, .secondaryCopyContrast])
+    }
+}
+
+/// Plan OK P2: a kept booking offers the calendar and the reminders, at the largest text size. Until
+/// 25 December 2026 this was the end of the booking email's test in the suite above, which then took
+/// 619 s on CI against the 600 a test may have, and the job ran out of time trying it again. It is a
+/// suite so that it can run in the default-size suite's group, which has the time for it
+/// (Scripts/accessibility-groups.py).
+final class TourBookingRemindersUITests: TourFileCase {
+
+    /// The booking is kept here a second time, without the audits on the way.
+    func testAKeptBookingOffersTheCalendarAndTheRemindersAtTheLargestTextSize() {
+        executionTimeAllowance = 600
+        continueAfterFailure = true
+        let app = openFile(size: Self.largestText)
+        keepTheBookingInTheEmail(in: app, audited: false)
+        // Both come after the bookings and the three ways to add one, and nothing has moved the
+        // list yet, so down is the only way to them.
+        XCTAssertTrue(reach("tourBookings.calendar", in: app).isEnabled)
+        tap(reach("tourBookings.reminders", in: app), until: element("tripReminders.enabled", in: app), named: "Trip reminders", timeout: 30)
+        attach(app, "trip-reminders-ax5")
+        audit(app, screen: "Trip reminders, AX5", deferring: [Self.bookingBarButtons, .secondaryCopyContrast])
+        // The rest of the sheet, each picker wholly on the screen. A value cut short is a finding.
+        for (identifier, name) in [("tripReminders.checkIn", "check-in"), ("tripReminders.stays", "stays"), ("tripReminders.domestic", "airport")] {
+            _ = reach(identifier, up: name != "stays", in: app)
+            let goesUp = name == "airport"
+            app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: goesUp ? 0.45 : 0.7)).press(
+                forDuration: 0.05, thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: goesUp ? 0.7 : 0.45)))
+            attach(app, "trip-reminders-\(name)-ax5")
+        }
+        audit(app, screen: "Trip reminders, the times, AX5",
+              deferring: [Self.bookingBarButtons, .secondaryCopyContrast, .systemFormChrome, Self.pickerValue])
     }
 }
