@@ -54,6 +54,22 @@ enum MCPAuthKind: String, Codable, CaseIterable, Identifiable {
 /// regardless of how the bytes reach the server. See [[EgressScreen]] / [[ToolDefinitionScanner]].
 protocol MCPTransport {
     func request(_ payload: [String: Any], server: MCPServerConfig) async throws -> Data
+    func request(_ payload: [String: Any], server: MCPServerConfig,
+                 context: MCPRequestContext) async throws -> Data
+}
+
+/// What a request carries beside its JSON-RPC message.
+struct MCPRequestContext: Sendable {
+    /// `Mcp-Param-…` headers, already encoded, made from arguments that passed the outbound
+    /// screen. Sent only to a server in the modern era.
+    var paramHeaders: [String: String] = [:]
+}
+
+extension MCPTransport {
+    func request(_ payload: [String: Any], server: MCPServerConfig,
+                 context: MCPRequestContext) async throws -> Data {
+        try await request(payload, server: server)
+    }
 }
 
 /// Why the app would not use a server's address, before anything was sent. The raw values are
@@ -103,6 +119,10 @@ enum MCPTransportError: LocalizedError, Equatable {
     case refused(MCPAddressRefusal)
     case notYetSupported(MCPTransportKind)
     case http(status: Int, body: String)
+    /// The server named the versions it speaks, and none is one of ours.
+    case noCommonVersion
+    /// The server answered the handshake with a version this client does not know.
+    case unsupportedProtocolVersion
 
     var errorDescription: String? {
         switch self {
@@ -114,23 +134,29 @@ enum MCPTransportError: LocalizedError, Equatable {
             return String(localized: "Avenkin does not connect over \(kind.label).")
         case .http(let status, let body):
             return String(localized: "Server returned HTTP \(status): \(body)")
+        case .noCommonVersion:
+            return String(localized: "This server and Avenkin have no protocol version in common.")
+        case .unsupportedProtocolVersion:
+            return String(localized: "This server answered with a protocol version Avenkin does not know.")
         }
     }
 }
 
-/// The shipped transport: Streamable HTTP (JSON-RPC over HTTP POST) with the MCP session
-/// lifecycle. On first contact with a server it performs the MCP handshake (`initialize` →
-/// `notifications/initialized`) and captures the `mcp-session-id` header; subsequent requests
-/// carry that header. Responses may arrive as plain JSON (`application/json`) or SSE-framed
-/// (`text/event-stream` — FastMCP and the official TS server always frame POST responses this
-/// way), so the JSON-RPC payload is unwrapped via `SSEEventParser` before it's returned; callers
-/// always receive raw JSON `Data`. Servers that implement neither (bare single-POST endpoints,
-/// e.g. Home Assistant's) still work: a failed handshake marks the server "no session" and the
-/// request proceeds exactly as before.
+/// The shipped transport: Streamable HTTP (JSON-RPC over HTTP POST), in both of the protocol's eras
+/// (Plan OY).
 ///
-/// What the server answers to `initialize` is read and kept per server (`initializeAnswer(for:)`,
-/// Plan OY). Nothing acts on it: the version is recorded, and the server's instructions never reach
-/// a prompt.
+/// On first contact with a server it sends `server/discover` in the modern form, which has no side
+/// effects, and reads from the answer how that server talks (`MCPProtocolProbe`). A modern server is
+/// then sent each request on its own. An older one gets the `initialize` →
+/// `notifications/initialized` handshake, and its version and `mcp-session-id` ride every later
+/// request. A server that implements neither (bare single-POST endpoints, e.g. Home Assistant's)
+/// still works: a failed handshake is remembered as "older, no version", and the request goes out
+/// as it is. What was learnt is kept in memory, per server and address, until it stops working, the
+/// server's configuration changes, or the app is restarted.
+///
+/// Responses may arrive as plain JSON (`application/json`) or SSE-framed (`text/event-stream`), so
+/// the JSON-RPC payload is unwrapped via `SSEEventParser` before it's returned; callers always
+/// receive raw JSON `Data`.
 ///
 /// The `session` is injectable purely so tests can stub `URLProtocol`; production uses `.shared`.
 struct HTTPTransport: MCPTransport {
@@ -138,17 +164,27 @@ struct HTTPTransport: MCPTransport {
     var processingConsent: CloudProcessingConsent? = nil
     /// Which build's address rule applies; only a test passes another one.
     var build: EndpointPolicy.BuildFlavor = .current
+    var clientInfo: MCPClientInfo = .app
 
-    /// What first contact with a server left behind.
-    private struct ServerSession {
-        /// Empty string means "initialized, server doesn't use sessions".
-        var id: String
-        /// What the server said to `initialize`; nil when it failed or could not be read.
+    // MARK: - What is remembered per server
+
+    private struct ServerState: Sendable {
+        /// The address this was learnt from: another address is another server.
+        let url: String
+        var era: MCPProtocolEra
+        /// What the server said to `initialize`; nil when there was no handshake.
         var answer: MCPInitializeAnswer?
+        /// The server's own words, from either way of introducing itself. Untrusted.
+        var instructions: String?
     }
 
-    /// Per-server MCP sessions, `static` so they survive across the per-request instances that
-    /// `MCPTransportFactory` creates. Absent key means "not yet initialized".
+    private struct Memory: Sendable {
+        var servers: [String: ServerState] = [:]
+        /// The last request id used, per server. Never set back, so an id is never used twice.
+        var lastRequestID: [String: Int] = [:]
+    }
+
+    /// `static` so it survives across the per-request instances that `MCPTransportFactory` creates.
     ///
     /// Lock-guarded, **not** actor-isolated: `MCPTransport.request` is a `nonisolated async`
     /// requirement on a non-isolated struct, so it runs on the cooperative pool even though every
@@ -156,116 +192,253 @@ struct HTTPTransport: MCPTransport {
     /// caller's actor. Two turns with requests in flight (a voice tool call and a Settings-driven
     /// `discoverAllTools`), or `MCPClient.updateServer` calling `resetSessions()` from the main
     /// actor mid-request, would otherwise mutate the dictionary concurrently.
-    private static let sessionStore = OSAllocatedUnfairLock<[String: ServerSession]>(initialState: [:])
+    private static let memory = OSAllocatedUnfairLock<Memory>(initialState: Memory())
 
-    /// Clear cached sessions (test support, and `MCPClient` calls it when a server's config
-    /// changes so a rotated token re-handshakes).
-    static func resetSessions() { sessionStore.withLock { $0.removeAll() } }
+    /// Forget how every server talks, sessions included (test support, and `MCPClient` calls it
+    /// when a server's config changes so a rotated token starts over). Request ids carry on.
+    static func resetSessions() { memory.withLock { $0.servers.removeAll() } }
 
-    /// The cached session ID for a server: `nil` = never initialized, `""` = initialized and the
-    /// server doesn't use sessions.
-    private static func session(for serverID: String) -> String? {
-        sessionStore.withLock { $0[serverID]?.id }
+    /// How a server talks, as remembered; nil before first contact.
+    static func rememberedEra(for server: MCPServerConfig) -> MCPProtocolEra? {
+        memory.withLock { memory in
+            memory.servers[server.id].flatMap { $0.url == server.url ? $0.era : nil }
+        }
     }
 
-    /// What the server said to `initialize`, while its session is cached. Its `instructions` are
-    /// the server's own words: untrusted, and not for a prompt.
+    /// What the server said to `initialize`, while it is remembered. Its `instructions` are the
+    /// server's own words: untrusted, and not for a prompt.
     static func initializeAnswer(for serverID: String) -> MCPInitializeAnswer? {
-        sessionStore.withLock { $0[serverID]?.answer }
+        memory.withLock { $0.servers[serverID]?.answer }
     }
 
-    /// First contact is over: remember the session and what the server said.
-    private static func startSession(_ sessionID: String, answer: MCPInitializeAnswer?, for serverID: String) {
-        sessionStore.withLock { $0[serverID] = ServerSession(id: sessionID, answer: answer) }
+    /// The server's instructions, from either era: untrusted, and not for a prompt.
+    static func instructions(for serverID: String) -> String? {
+        memory.withLock { $0.servers[serverID]?.instructions }
     }
 
-    /// A later response named a session: only the id changes, and the answer stays.
-    private static func setSession(_ sessionID: String, for serverID: String) {
-        sessionStore.withLock { $0[serverID, default: ServerSession(id: sessionID)].id = sessionID }
+    private static func remember(_ era: MCPProtocolEra, answer: MCPInitializeAnswer? = nil,
+                                 instructions: String? = nil, for server: MCPServerConfig) {
+        let state = ServerState(url: server.url, era: era, answer: answer, instructions: instructions)
+        memory.withLock { $0.servers[server.id] = state }
     }
 
-    private static func clearSession(for serverID: String) {
-        sessionStore.withLock { $0[serverID] = nil }
+    /// A later response named a session: only the id changes.
+    private static func keepSession(_ sessionID: String, for server: MCPServerConfig) {
+        memory.withLock { memory in
+            guard let state = memory.servers[server.id], state.url == server.url,
+                  case .older(let version, _) = state.era else { return }
+            memory.servers[server.id]?.era = .older(version: version, sessionID: sessionID)
+        }
     }
+
+    private static func forget(_ server: MCPServerConfig) {
+        memory.withLock { $0.servers[server.id] = nil }
+    }
+
+    private static func nextRequestID(for serverID: String) -> Int {
+        memory.withLock { memory in
+            let id = (memory.lastRequestID[serverID] ?? 0) + 1
+            memory.lastRequestID[serverID] = id
+            return id
+        }
+    }
+
+    // MARK: - Requests
 
     func request(_ payload: [String: Any], server: MCPServerConfig) async throws -> Data {
-        // First contact with this server: run the MCP initialize handshake.
-        if Self.session(for: server.id) == nil {
-            await initializeSession(server: server)
-        }
-
-        let sessionID = Self.session(for: server.id)
-        let (data, response) = try await sendHTTP(payload, server: server, sessionID: sessionID)
-        guard let httpResponse = response as? HTTPURLResponse else { return data }
-
-        // 400/406 while we hold no real session → the server requires the MCP session
-        // lifecycle (a previous handshake failed or expired). Re-initialize and retry once.
-        if (httpResponse.statusCode == 400 || httpResponse.statusCode == 406), (sessionID ?? "").isEmpty {
-            Self.clearSession(for: server.id)
-            await initializeSession(server: server)
-            let (retryData, retryResponse) = try await sendHTTP(payload, server: server,
-                                                                sessionID: Self.session(for: server.id))
-            if let retryHTTP = retryResponse as? HTTPURLResponse, retryHTTP.statusCode >= 400 {
-                let body = String(data: retryData, encoding: .utf8) ?? ""
-                throw MCPTransportError.http(status: retryHTTP.statusCode, body: String(body.prefix(200)))
-            }
-            return extractJSON(from: retryData, response: retryResponse, payload: payload)
-        }
-
-        if httpResponse.statusCode >= 400 {
-            let body = String(data: data, encoding: .utf8) ?? ""
-            throw MCPTransportError.http(status: httpResponse.statusCode, body: String(body.prefix(200)))
-        }
-
-        // Capture a session ID from any successful response (a server may mint one late).
-        if let newSessionID = httpResponse.value(forHTTPHeaderField: "mcp-session-id") {
-            Self.setSession(newSessionID, for: server.id)
-        }
-
-        return extractJSON(from: data, response: response, payload: payload)
+        try await request(payload, server: server, context: MCPRequestContext())
     }
 
-    // MARK: - MCP session handshake
+    func request(_ payload: [String: Any], server: MCPServerConfig,
+                 context: MCPRequestContext) async throws -> Data {
+        let era = try await currentEra(of: server)
+        let answer = try await exchange(payload, era: era, server: server, context: context)
 
-    /// `initialize` → `notifications/initialized`. On failure the server is marked "no session
-    /// needed" so the real request still goes through — simple MCP servers skip the lifecycle.
-    private func initializeSession(server: MCPServerConfig) async {
-        let initPayload: [String: Any] = [
-            "jsonrpc": "2.0",
-            "id": 0,
-            "method": "initialize",
-            "params": [
-                "protocolVersion": "2024-11-05",
-                "capabilities": [:] as [String: Any],
-                "clientInfo": ["name": "Avenkin", "version": "1.0"] as [String: Any],
-            ] as [String: Any],
-        ]
+        // Each branch retries once at most: what comes back the second time is final.
+        switch era {
+        case .modern where MCPAnswerReader.errorCode(answer.json) == MCPProtocolProbe.unsupportedVersionCode:
+            // The server changed the versions it speaks: ask again.
+            Self.forget(server)
+        case .modern:
+            return try settleModern(answer, server: server)
+        case .older(_, let sessionID):
+            // With a session, a 404 says it is over. Without one, a 400 or 406 says the server
+            // wants the lifecycle that an earlier handshake failed to start.
+            let needsHandshake = sessionID == nil ? [400, 406] : [404]
+            guard needsHandshake.contains(answer.status) else { return try settleOlder(answer, server: server) }
+            Self.forget(server)
+            _ = try await handshake(server)
+        }
+
+        let next = try await currentEra(of: server)
+        let retried = try await exchange(payload, era: next, server: server, context: context)
+        if case .modern = next { return try settleModern(retried, server: server) }
+        return try settleOlder(retried, server: server)
+    }
+
+    /// Codes a modern server uses. Any other code on a refusal may be an older server's.
+    private static let modernErrorCodes: Set<Int> = [-32700, -32600, -32601, -32602, -32603, -32020,
+                                                     MCPProtocolProbe.unsupportedVersionCode]
+
+    private func settleModern(_ answer: HTTPAnswer, server: MCPServerConfig) throws -> Data {
+        guard answer.status >= 400 else { return answer.json }
+        guard answer.status < 500, answer.status != 401, answer.status != 403 else { throw answer.httpError }
+        // A refusal in the protocol's own words is an answer: the caller reads the `error`.
+        if MCPAnswerReader.object(answer.json)?["error"] is [String: Any] {
+            let code = MCPAnswerReader.errorCode(answer.json)
+            if code.map(Self.modernErrorCodes.contains) != true { Self.forget(server) }
+            return answer.json
+        }
+        if [400, 404, 405, 406].contains(answer.status) { Self.forget(server) }
+        throw answer.httpError
+    }
+
+    private func settleOlder(_ answer: HTTPAnswer, server: MCPServerConfig) throws -> Data {
+        guard answer.status < 400 else {
+            // A server that moved to the modern revision refuses like this: ask again next time.
+            if [400, 404, 405].contains(answer.status) { Self.forget(server) }
+            throw answer.httpError
+        }
+        // A server may mint a session late.
+        if let sessionID = answer.sessionID { Self.keepSession(sessionID, for: server) }
+        return answer.json
+    }
+
+    // MARK: - First contact
+
+    /// How this server talks: remembered, or found out now.
+    private func currentEra(of server: MCPServerConfig) async throws -> MCPProtocolEra {
+        if let era = Self.rememberedEra(for: server) { return era }
+
+        let era = MCPProtocolEra.modern(version: MCPProtocolVersion.modern)
+        let answer = try await exchange(["jsonrpc": "2.0", "id": 0, "method": "server/discover"],
+                                        era: era, server: server)
+        let supported: [String]
+        var instructions: String?
+        switch MCPProtocolProbe.classify(status: answer.status, contentType: answer.contentType,
+                                         body: answer.body) {
+        case .signInNeeded: throw answer.httpError
+        case .older: return try await handshake(server)
+        case .modernOtherVersion(let versions): supported = versions
+        case .modern(let versions, let words):
+            supported = versions
+            instructions = words
+        }
+        switch MCPProtocolProbe.chooseVersion(serverSupported: supported) {
+        case .useModern:
+            Self.remember(era, instructions: instructions, for: server)
+            return era
+        case .useOlderHandshake: return try await handshake(server)
+        case .noneInCommon: throw MCPTransportError.noCommonVersion
+        }
+    }
+
+    /// `initialize` → `notifications/initialized`. When it fails, the server is remembered as older
+    /// with no version, so the real request still goes through — simple MCP servers skip the
+    /// lifecycle. Only an answer in a version we do not know stops here.
+    private func handshake(_ server: MCPServerConfig) async throws -> MCPProtocolEra {
+        let answer: HTTPAnswer
         do {
-            let (data, response) = try await sendHTTP(initPayload, server: server, sessionID: nil)
-            let http = response as? HTTPURLResponse
-            let sessionID = http?.value(forHTTPHeaderField: "mcp-session-id") ?? ""
-            var answer: MCPInitializeAnswer?
-            if let http, http.statusCode < 400 {
-                answer = MCPAnswerReader.readInitialize(
-                    extractJSON(from: data, response: response, payload: initPayload))
-            }
-            Self.startSession(sessionID, answer: answer, for: server.id)   // "" = server doesn't use sessions
-
-            // Fire-and-forget; a server that returned a session expects this before real calls.
-            let notifPayload: [String: Any] = ["jsonrpc": "2.0", "method": "notifications/initialized"]
-            _ = try? await sendHTTP(notifPayload, server: server,
-                                    sessionID: sessionID.isEmpty ? nil : sessionID)
+            answer = try await exchange(MCPRequestBuilder.initializePayload(clientInfo: clientInfo),
+                                        era: .older(version: nil, sessionID: nil), server: server)
         } catch {
-            Self.startSession("", answer: nil, for: server.id)
             PrivacyLog.mcpFailed(.sessionInit, server: PrivateIdentifier(server.id),
                                  SafeErrorSummary(error))
+            let era = MCPProtocolEra.older(version: nil, sessionID: nil)
+            Self.remember(era, for: server)
+            return era
         }
+        switch MCPProtocolProbe.readHandshake(status: answer.status, contentType: answer.contentType,
+                                              body: answer.body) {
+        case .unsupportedVersion:
+            throw MCPTransportError.unsupportedProtocolVersion
+        case .noHandshake:
+            let era = MCPProtocolEra.older(version: nil, sessionID: answer.sessionID)
+            Self.remember(era, for: server)
+            return era
+        case .accepted(let version, let said):
+            let era = MCPProtocolEra.older(version: version, sessionID: answer.sessionID)
+            Self.remember(era, answer: said, instructions: said.instructions, for: server)
+            // Fire-and-forget; a server that returned a session expects this before real calls.
+            _ = try? await exchange(["jsonrpc": "2.0", "method": "notifications/initialized"],
+                                    era: era, server: server)
+            return era
+        }
+    }
+
+    // MARK: - Ending a session
+
+    private struct EndingSession: Sendable {
+        let id: String
+        let version: String?
+    }
+
+    /// Forget a server, and tell it that its session is over if it gave us one. Best effort: the
+    /// server may refuse, and nothing waits on it.
+    static func endSession(server: MCPServerConfig, session: URLSession = .shared,
+                           processingConsent: CloudProcessingConsent? = nil) async {
+        guard let ending = takeSession(of: server) else { return }
+        await HTTPTransport(session: session, processingConsent: processingConsent).end(ending, server: server)
+    }
+
+    /// The same, for a caller that is about to drop everything remembered: the session is taken
+    /// before this returns, and the request goes out by itself.
+    static func endSessionInBackground(server: MCPServerConfig) {
+        guard let ending = takeSession(of: server) else { return }
+        Task.detached { await HTTPTransport().end(ending, server: server) }
+    }
+
+    private static func takeSession(of server: MCPServerConfig) -> EndingSession? {
+        memory.withLock { memory in
+            guard let state = memory.servers.removeValue(forKey: server.id), state.url == server.url,
+                  case .older(let version, let sessionID?) = state.era else { return nil }
+            return EndingSession(id: sessionID, version: version)
+        }
+    }
+
+    private func end(_ ending: EndingSession, server: MCPServerConfig) async {
+        let headers = MCPRequestBuilder.build([:], era: .older(version: ending.version, sessionID: ending.id),
+                                              id: nil, clientInfo: clientInfo).headers
+        _ = try? await send("DELETE", headers: headers, body: nil, server: server,
+                            timeout: Self.protocolCallTimeout)
     }
 
     // MARK: - HTTP
 
-    private func sendHTTP(_ payload: [String: Any], server: MCPServerConfig,
-                          sessionID: String?) async throws -> (Data, URLResponse) {
+    private struct HTTPAnswer {
+        let status: Int
+        let contentType: String?
+        /// Nil when the response named none.
+        let sessionID: String?
+        let body: Data
+        /// The JSON-RPC message in the body, out of its stream framing.
+        let json: Data
+
+        var httpError: MCPTransportError {
+            .http(status: status, body: String((String(data: body, encoding: .utf8) ?? "").prefix(200)))
+        }
+    }
+
+    /// One message out and its answer back, with the next request id. A message that carried no id
+    /// is a notification and keeps none.
+    private func exchange(_ payload: [String: Any], era: MCPProtocolEra, server: MCPServerConfig,
+                          context: MCPRequestContext = MCPRequestContext()) async throws -> HTTPAnswer {
+        let id = payload["id"] == nil ? nil : Self.nextRequestID(for: server.id)
+        let (message, headers) = MCPRequestBuilder.build(payload, era: era, id: id, clientInfo: clientInfo,
+                                                         paramHeaders: context.paramHeaders)
+        let (data, response) = try await send(
+            "POST", headers: headers, body: message, server: server,
+            timeout: Self.timeoutInterval(forMethod: payload["method"] as? String))
+        let http = response as? HTTPURLResponse
+        let contentType = http?.value(forHTTPHeaderField: "Content-Type")
+        let sessionID = http?.value(forHTTPHeaderField: "mcp-session-id")
+        return HTTPAnswer(status: http?.statusCode ?? 200, contentType: contentType,
+                          sessionID: sessionID?.isEmpty == false ? sessionID : nil, body: data,
+                          json: Self.extractJSON(from: data, contentType: contentType, id: id))
+    }
+
+    private func send(_ method: String, headers: [String: String], body: [String: Any]?,
+                      server: MCPServerConfig, timeout: TimeInterval) async throws -> (Data, URLResponse) {
         guard !server.url.isEmpty else { throw MCPTransportError.badURL }
         // MCP servers commonly live on the wearer's own machine, which is why the route declares
         // itself local-network; the policy still refuses a credential-bearing or non-web URL.
@@ -283,27 +456,31 @@ struct HTTPTransport: MCPTransport {
             throw MCPAddressRefusal(rejection).map(MCPTransportError.refused) ?? .badURL
         }
         var request = URLRequest(url: url)
-        request.httpMethod = "POST"
-        request.setValue("application/json", forHTTPHeaderField: "Content-Type")
-        // MCP Streamable HTTP requires the client to accept both response framings.
-        request.setValue("application/json, text/event-stream", forHTTPHeaderField: "Accept")
-        if let sessionID, !sessionID.isEmpty {
-            request.setValue(sessionID, forHTTPHeaderField: "mcp-session-id")
-        }
+        request.httpMethod = method
 
         // Auth headers (e.g. Authorization: Bearer …) are applied identically for every transport.
-        for (key, value) in server.headers {
+        // The protocol's own headers are never taken from the server's saved ones.
+        for (key, value) in server.headers where !MCPRequestBuilder.isReserved(header: key) {
             request.setValue(value, forHTTPHeaderField: key)
         }
-
-        request.httpBody = try JSONSerialization.data(withJSONObject: payload)
-        request.timeoutInterval = Self.timeoutInterval(forMethod: payload["method"] as? String)
+        // MCP Streamable HTTP requires the client to accept both response framings.
+        request.setValue("application/json, text/event-stream", forHTTPHeaderField: "Accept")
+        for (key, value) in headers {
+            request.setValue(value, forHTTPHeaderField: key)
+        }
+        if let body {
+            request.setValue("application/json", forHTTPHeaderField: "Content-Type")
+            request.httpBody = try JSONSerialization.data(withJSONObject: body)
+        }
+        request.timeoutInterval = timeout
         return try await session.consentedData(for: request, scope: .conversation, consent: processingConsent)
     }
 
     /// Protocol calls stay snappy; a tool call is given time to do its work.
     static let protocolCallTimeout: TimeInterval = 15
     static let toolCallTimeout: TimeInterval = 120
+    /// First contact asks one question more than it used to, so that one gets less time.
+    static let probeTimeout: TimeInterval = 10
 
     /// How long a request may take. One flat 15 s used to cover everything, and a tool that
     /// delegates to an agent or queries something slow simply never answered: the request was
@@ -311,7 +488,11 @@ struct HTTPTransport: MCPTransport {
     /// that would have finished. `tools/call` gets two minutes; `initialize`, `tools/list` and
     /// the rest keep the short deadline, since a server that is slow to say hello is down.
     static func timeoutInterval(forMethod method: String?) -> TimeInterval {
-        method == "tools/call" ? toolCallTimeout : protocolCallTimeout
+        switch method {
+        case "tools/call": return toolCallTimeout
+        case "server/discover": return probeTimeout
+        default: return protocolCallTimeout
+        }
     }
 
     // MARK: - SSE response unwrapping
@@ -320,15 +501,11 @@ struct HTTPTransport: MCPTransport {
     /// the SSE events — matched to the request's `id` where possible (a stream can interleave
     /// notifications, or requests of the server's own, before the response), else the first
     /// response of any id. Plain JSON passes through.
-    private func extractJSON(from data: Data, response: URLResponse, payload: [String: Any]) -> Data {
-        let contentType = (response as? HTTPURLResponse)?.value(forHTTPHeaderField: "Content-Type") ?? ""
-        guard contentType.contains("text/event-stream"),
+    private static func extractJSON(from data: Data, contentType: String?, id: Int?) -> Data {
+        guard contentType?.lowercased().contains("text/event-stream") == true,
               let body = String(data: data, encoding: .utf8) else { return data }
         let events = SSEEventParser.parse(body)
-        if let rpcID = payload["id"] as? Int,
-           let matched = SSEEventParser.jsonRPCResponse(in: events, id: rpcID) {
-            return matched
-        }
+        if let id, let matched = SSEEventParser.jsonRPCResponse(in: events, id: id) { return matched }
         return SSEEventParser.firstJSONRPCResponse(in: events) ?? data
     }
 }

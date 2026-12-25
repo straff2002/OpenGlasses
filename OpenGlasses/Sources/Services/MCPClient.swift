@@ -14,6 +14,33 @@ enum MCPCallOutcome: Equatable {
     }
 }
 
+/// What is known about one server's way of talking and its tool list (Plan OY), for the servers
+/// screen. Kept in memory only.
+struct MCPServerProtocolStatus: Equatable, Sendable {
+    enum Era: String, Sendable {
+        case modern, older
+        /// Answers requests, but has no handshake.
+        case olderWithoutHandshake
+    }
+    enum Problem: String, Sendable { case noCommonVersion, unknownVersion }
+
+    /// Nil until the server has answered.
+    var era: Era?
+    var version: String?
+    /// Why the server cannot be talked to; nil when it can.
+    var problem: Problem?
+    /// Tools the server listed past the most that are kept.
+    var toolsLeftUnread = 0
+    /// Whether the list goes on past what was read, by an unknown amount.
+    var hasUnreadPages = false
+    /// Tools left out because they ask for headers the protocol does not allow.
+    var toolsWithInvalidHeaders = 0
+    /// When the tool list was last read to a usable end.
+    var listReadAt: Date?
+    /// How long the server said that list stays fresh. Only a modern server says so.
+    var listTTLMs: Int?
+}
+
 /// Lightweight MCP (Model Context Protocol) client for connecting to external tool servers.
 /// Discovers tools via tools/list, executes them via tools/call.
 /// Supports Streamable HTTP transport (JSON-RPC over HTTP POST).
@@ -32,6 +59,20 @@ final class MCPClient: ObservableObject {
     /// (`MCPConnectionProblem`). Only failures the app can explain are here, and a line never
     /// holds the server's address.
     @Published private(set) var connectionProblems: [String: String] = [:]
+
+    /// How each server talks and what was left out of its list, by server id.
+    @Published private(set) var protocolStatus: [String: MCPServerProtocolStatus] = [:]
+
+    /// A server's list is not read again on return to the front sooner than this, whatever
+    /// freshness it claims.
+    nonisolated static let listRefreshFloor: TimeInterval = 15 * 60
+    /// A refused call reads the server's list again at most this often.
+    nonisolated static let relistInterval: TimeInterval = 60
+
+    /// The time, injectable for tests.
+    var clock: () -> Date = { Date() }
+    private var lastRelist: [String: Date] = [:]
+    private var isRefreshingLists = false
 
     /// The most pages, and the most tools, read from one server's list.
     nonisolated static let toolListPageCap = 20
@@ -81,17 +122,65 @@ final class MCPClient: ObservableObject {
         PrivacyLog.mcpDiscovery(tools: tools.count, servers: servers.filter(\.enabled).count)
     }
 
+    /// Read again the lists that have outlived the freshness their server gave them. Called when
+    /// the app comes to the front, never on a timer. A server that gave no freshness is left alone.
+    func refreshStaleToolLists(now: Date = Date()) async {
+        guard !isDiscovering, !isRefreshingLists else { return }
+        isRefreshingLists = true
+        defer { isRefreshingLists = false }
+
+        for server in servers where server.enabled {
+            guard let status = protocolStatus[server.id], let readAt = status.listReadAt,
+                  let ttl = status.listTTLMs,
+                  now.timeIntervalSince(readAt) > max(Double(ttl) / 1000, Self.listRefreshFloor)
+            else { continue }
+            await rereadToolList(of: server)
+        }
+    }
+
+    /// Read one server's list and put it in place of what was offered from it. Nil, and nothing
+    /// changed, when the list could not be read or the server's configuration moved meanwhile.
+    @discardableResult
+    private func rereadToolList(of server: MCPServerConfig) async -> ToolList? {
+        guard let list = await readToolList(from: server),
+              let current = self.server(id: server.id), current.enabled,
+              Self.sameConnection(current, server) else { return nil }
+        // In the same place as before, so the order the model sees does not change.
+        let index = discoveredTools.firstIndex { $0.serverId == server.id } ?? discoveredTools.count
+        var tools = discoveredTools
+        tools.removeAll { $0.serverId == server.id }
+        tools.insert(contentsOf: list.tools, at: index)
+        discoveredTools = tools
+        return list
+    }
+
     /// Discover tools from a single MCP server, every page of its list (Plan OY).
+    func discoverTools(from server: MCPServerConfig) async -> [MCPTool] {
+        await readToolList(from: server)?.tools ?? []
+    }
+
+    private struct ToolList {
+        var tools: [MCPTool]
+        /// Names left out because their header annotations are not valid.
+        var leftOut: Set<String>
+        /// Whether every tool the server has was read.
+        var isComplete: Bool
+    }
+
+    /// Nil when not even the first page could be read.
     ///
     /// The server decides how many pages there are, so the reading is bounded: it stops at
     /// `toolListPageCap` pages, at `toolListToolCap` tools, when the server hands back the cursor it
     /// was just sent, and when a later page fails. What was read by then is kept, and the server is
     /// marked in `serversWithUnreadTools`.
-    func discoverTools(from server: MCPServerConfig) async -> [MCPTool] {
+    private func readToolList(from server: MCPServerConfig) async -> ToolList? {
         var listed: [[String: Any]] = []
         var cursor: String?
         var pagesRead = 0
         var isComplete = false
+        var overCap = 0
+        var hasMorePages = true
+        var ttlMs: Int?
 
         while true {
             let params: [String: Any] = cursor.map { ["cursor": $0] } ?? [:]
@@ -101,31 +190,41 @@ final class MCPClient: ObservableObject {
                 "method": "tools/list",
                 "params": params,
             ]
-            var problem: String?
-            var answer: Data?
+            var answer: MCPToolsPage?
+            var failure: Error?
             do {
-                answer = try await mcpRequest(server: server, payload: payload)
+                answer = MCPAnswerReader.readToolsPage(try await mcpRequest(server: server, payload: payload))
             } catch {
-                problem = MCPConnectionProblem.line(for: error, host: URL(string: server.url)?.host)
+                failure = error
             }
             // The first page settles whether the server can be reached; a later one changes nothing.
-            if pagesRead == 0 { connectionProblems[server.id] = problem }
-            guard let answer, let page = MCPAnswerReader.readToolsPage(answer) else {
+            if pagesRead == 0 {
+                connectionProblems[server.id] = failure.flatMap {
+                    MCPConnectionProblem.line(for: $0, host: URL(string: server.url)?.host)
+                }
+            }
+            guard let page = answer else {
                 PrivacyLog.mcpFailed(.discovery, server: PrivateIdentifier(server.id))
                 if pagesRead == 0 {
                     serversWithUnreadTools.remove(server.id)
-                    return []
+                    noteContact(with: server, failure: failure)
+                    return nil
                 }
                 break
             }
             pagesRead += 1
+            // The list is as fresh as its shortest-lived page.
+            if let pageTTL = page.ttlMs { ttlMs = min(ttlMs ?? pageTTL, pageTTL) }
             listed.append(contentsOf: page.tools)
             if listed.count > Self.toolListToolCap {
-                listed.removeLast(listed.count - Self.toolListToolCap)
+                overCap = listed.count - Self.toolListToolCap
+                listed.removeLast(overCap)
+                hasMorePages = page.nextCursor != nil
                 break
             }
             guard let next = page.nextCursor else {
                 isComplete = true
+                hasMorePages = false
                 break
             }
             if next == cursor || pagesRead == Self.toolListPageCap
@@ -138,8 +237,55 @@ final class MCPClient: ObservableObject {
         } else {
             serversWithUnreadTools.insert(server.id)
         }
+
+        // The protocol requires a tool whose header annotations are not valid to be left out.
+        var leftOut: Set<String> = []
+        var invalid = 0
+        listed.removeAll { definition in
+            let schema = definition["inputSchema"] as? [String: Any] ?? [:]
+            guard case .failure = MCPToolHeaderAnnotations.plan(inputSchema: schema) else { return false }
+            invalid += 1
+            if let name = definition["name"] as? String { leftOut.insert(name) }
+            return true
+        }
+        if invalid > 0 { PrivacyLog.mcpToolsLeftOut(invalid, server: PrivateIdentifier(server.id)) }
+
+        noteContact(with: server) { status in
+            status.toolsLeftUnread = overCap
+            status.hasUnreadPages = hasMorePages
+            status.toolsWithInvalidHeaders = invalid
+            status.listReadAt = self.clock()
+            status.listTTLMs = status.era == .modern || status.era == nil ? ttlMs : nil
+        }
         let nativeNames = nativeToolNames()
-        return listed.compactMap { reviewedTool($0, from: server, nativeNames: nativeNames) }
+        return ToolList(tools: listed.compactMap { reviewedTool($0, from: server, nativeNames: nativeNames) },
+                        leftOut: leftOut, isComplete: isComplete)
+    }
+
+    /// Record how a server talks now, and what else `update` has to say about it. A server removed
+    /// or changed while it was answering is not recorded.
+    private func noteContact(with server: MCPServerConfig, failure: Error? = nil,
+                             update: (inout MCPServerProtocolStatus) -> Void = { _ in }) {
+        guard let current = self.server(id: server.id), Self.sameConnection(current, server) else { return }
+        var status = protocolStatus[server.id] ?? MCPServerProtocolStatus()
+        switch HTTPTransport.rememberedEra(for: server) {
+        case .modern(let version)?: (status.era, status.version) = (.modern, version)
+        case .older(let version?, _)?: (status.era, status.version) = (.older, version)
+        case .older(.none, _)?: (status.era, status.version) = (.olderWithoutHandshake, nil)
+        case nil: (status.era, status.version) = (nil, nil)
+        }
+        switch failure as? MCPTransportError {
+        case .noCommonVersion?: status.problem = .noCommonVersion
+        case .unsupportedProtocolVersion?: status.problem = .unknownVersion
+        default: status.problem = nil
+        }
+        update(&status)
+        if protocolStatus[server.id] != status { protocolStatus[server.id] = status }
+    }
+
+    /// Whether two configurations reach the same server the same way.
+    private static func sameConnection(_ a: MCPServerConfig, _ b: MCPServerConfig) -> Bool {
+        a.url == b.url && a.headers == b.headers && a.transport == b.transport
     }
 
     /// One listed definition, screened and reviewed. Every tool of every page comes through here.
@@ -227,30 +373,97 @@ final class MCPClient: ObservableObject {
     /// carries no argument content off the device.
     func performCall(tool: MCPTool, server: MCPServerConfig, arguments: [String: Any],
                      idempotencyKey: String? = nil) async -> MCPCallOutcome {
+        let first = await callOnce(tool: tool, server: server, arguments: arguments,
+                                   idempotencyKey: idempotencyKey)
+        // Both codes can mean that the definition this call was built from is out of date.
+        guard let code = first.refusal, [Self.headerMismatchCode, Self.invalidParamsCode].contains(code),
+              let list = await relistAfterRefusal(of: server) else { return first.outcome }
+
+        if let fresh = list.tools.first(where: { $0.name == tool.name }), fresh.trust.isOffered {
+            guard code == Self.headerMismatchCode else { return first.outcome }
+            // The server refused before running anything. The same arguments go again, once, with
+            // the headers the definition asks for now.
+            return await callOnce(tool: fresh, server: server, arguments: arguments,
+                                  idempotencyKey: idempotencyKey).outcome
+        }
+        if list.leftOut.contains(tool.name) || list.tools.contains(where: { $0.name == tool.name }) {
+            return .failed("'\(server.label)' changed the definition of '\(tool.qualifiedName)', and the new one cannot be used.")
+        }
+        guard list.isComplete else { return first.outcome }
+        return .failed("'\(server.label)' no longer offers '\(tool.qualifiedName)'.")
+    }
+
+    private nonisolated static let headerMismatchCode = -32020
+    private nonisolated static let invalidParamsCode = -32602
+
+    /// The server's list, read again because it refused a call. Nil when it could not be read, or
+    /// was read for the same reason less than a minute ago.
+    private func relistAfterRefusal(of server: MCPServerConfig) async -> ToolList? {
+        let now = clock()
+        if let last = lastRelist[server.id], now.timeIntervalSince(last) < Self.relistInterval { return nil }
+        lastRelist[server.id] = now
+        return await rereadToolList(of: server)
+    }
+
+    /// One `tools/call` and what came back. `refusal` is the code when the server answered with a
+    /// JSON-RPC error.
+    private func callOnce(tool: MCPTool, server: MCPServerConfig, arguments: [String: Any],
+                          idempotencyKey: String?) async -> (outcome: MCPCallOutcome, refusal: Int?) {
+        var context = MCPRequestContext()
+        if case .success(let entries) = MCPToolHeaderAnnotations.plan(inputSchema: tool.inputSchema) {
+            switch MCPToolHeaderAnnotations.headers(for: entries, arguments: arguments) {
+            case .success(let headers):
+                context.paramHeaders = headers
+            case .failure(.numberOutOfRange):
+                return (.failed("'\(tool.qualifiedName)' was not called: one of its numbers is too large to send. "
+                                + "Whole numbers up to 9007199254740991 can be sent."), nil)
+            case .failure(.notASingleValue):
+                return (.failed("'\(tool.qualifiedName)' was not called: an argument that must be a single text, "
+                                + "whole number or true/false value is something else."), nil)
+            }
+        }
         let payload = Self.callPayload(toolName: tool.name, arguments: arguments,
                                        idempotencyKey: idempotencyKey)
 
         let data: Data
         do {
-            data = try await mcpRequest(server: server, payload: payload)
+            data = try await mcpRequest(server: server, payload: payload, context: context)
         } catch {
+            // Neither side can talk to the other, so nothing was run.
+            switch error as? MCPTransportError {
+            case .noCommonVersion?:
+                noteContact(with: server, failure: error)
+                return (.failed("'\(tool.qualifiedName)' was not called: '\(server.label)' and this app have no "
+                                + "protocol version in common."), nil)
+            case .unsupportedProtocolVersion?:
+                noteContact(with: server, failure: error)
+                return (.failed("'\(tool.qualifiedName)' was not called: '\(server.label)' answered with a protocol "
+                                + "version this app does not know."), nil)
+            default: break
+            }
             // Not typed as a failure, on purpose, and neither is an unreadable answer below: when
             // the request did not come back the app cannot say whether the call took effect.
             if let hint = LocalNetworkAccessHint.line(for: error, host: URL(string: server.url)?.host,
                                                       target: .mcpServer) {
-                return .answered(hint)
+                return (.answered(hint), nil)
             }
-            return .answered("MCP server '\(server.label)' returned an error for tool '\(tool.name)'.")
+            return (.answered("MCP server '\(server.label)' returned an error for tool '\(tool.name)'."), nil)
         }
         switch MCPAnswerReader.readCall(data) {
         case .answered(let text):
-            return .answered(text)
+            return (.answered(text), nil)
         case .toolFailed(let text):
-            return .failed(Self.toolFailedText(tool: tool, server: server, said: text))
+            return (.failed(Self.toolFailedText(tool: tool, server: server, said: text)), nil)
         case .refused(let code, let message):
-            return .failed(Self.refusedText(tool: tool, server: server, code: code, said: message))
+            return (.failed(Self.refusedText(tool: tool, server: server, code: code, said: message)), code)
+        case .inputRequired:
+            return (.failed("'\(server.label)' asked for more input before finishing '\(tool.qualifiedName)', which "
+                            + "Avenkin does not provide."), nil)
+        case .invalid:
+            return (.answered("The answer from '\(server.label)' for '\(tool.qualifiedName)' was not valid, so whether "
+                              + "it took effect is unknown."), nil)
         case .unreadable:
-            return .answered("MCP server '\(server.label)' returned an error for tool '\(tool.name)'.")
+            return (.answered("MCP server '\(server.label)' returned an error for tool '\(tool.name)'."), nil)
         }
     }
 
@@ -265,8 +478,10 @@ final class MCPClient: ObservableObject {
     nonisolated static func refusedText(tool: MCPTool, server: MCPServerConfig, code: Int?,
                                         said message: String) -> String {
         "'\(server.label)' did not run '\(tool.qualifiedName)': \(MCPAnswerReader.meaning(ofErrorCode: code))."
-            + (message.isEmpty ? "" : serverSaid(message, tool: tool))
+            + (message.isEmpty ? "" : serverSaid(String(message.prefix(refusalMessageLimit)), tool: tool))
     }
+
+    nonisolated static let refusalMessageLimit = 500
 
     /// The server's own words, inside the untrusted envelope: the paths that hand a failure to the
     /// model do not add one.
@@ -305,10 +520,14 @@ final class MCPClient: ObservableObject {
     }
 
     func removeServer(id: String) {
+        // Before what is remembered is dropped: the session id is part of it.
+        if let removed = server(id: id) { HTTPTransport.endSessionInBackground(server: removed) }
         servers.removeAll { $0.id == id }
         discoveredTools.removeAll { $0.serverId == id }
         serversWithUnreadTools.remove(id)
         connectionProblems[id] = nil
+        protocolStatus[id] = nil
+        lastRelist[id] = nil
         Config.setMCPServers(servers)
         HTTPTransport.resetSessions()
     }
@@ -323,19 +542,19 @@ final class MCPClient: ObservableObject {
         // a rotated token or changed URL otherwise keeps serving stale tool definitions (and a
         // disabled server's tools stayed callable). Re-discover live when the server remains
         // enabled and something material changed, so the catalogue heals without a manual tap.
-        let materialChange = old.url != server.url || old.headers != server.headers
-            || old.transport != server.transport || old.enabled != server.enabled
+        let materialChange = !Self.sameConnection(old, server) || old.enabled != server.enabled
         guard materialChange else { return }
         discoveredTools.removeAll { $0.serverId == server.id }
         connectionProblems[server.id] = nil
+        protocolStatus[server.id] = nil
+        lastRelist[server.id] = nil
+        HTTPTransport.endSessionInBackground(server: old)
         // The MCP session was minted under the old config — a rotated token or new URL must
         // re-handshake, not reuse the stale mcp-session-id.
         HTTPTransport.resetSessions()
         if server.enabled {
             Task { [weak self] in
-                guard let self else { return }
-                let tools = await self.discoverTools(from: server)
-                self.discoveredTools.append(contentsOf: tools)
+                _ = await self?.rereadToolList(of: server)
             }
         }
     }
@@ -344,12 +563,12 @@ final class MCPClient: ObservableObject {
 
     /// Single JSON-RPC round-trip seam. Selects the transport for `server.transport` and delegates;
     /// `discoverTools`/`performCall` are transport-agnostic, so the Plan R egress screen and inbound
-    /// framing stay in exactly one place. HTTP behaviour is unchanged from before the extraction;
-    /// SSE selection is wired but its live streaming is deferred (Plan V) — it throws cleanly.
-    private func mcpRequest(server: MCPServerConfig, payload: [String: Any]) async throws -> Data {
+    /// framing stay in exactly one place. A server saved with the SSE kind throws cleanly.
+    private func mcpRequest(server: MCPServerConfig, payload: [String: Any],
+                            context: MCPRequestContext = MCPRequestContext()) async throws -> Data {
         let transport = transportOverride ?? MCPTransportFactory.transport(for: server.transport)
         do {
-            return try await transport.request(payload, server: server)
+            return try await transport.request(payload, server: server, context: context)
         } catch {
             PrivacyLog.mcpFailed(.transport, server: PrivateIdentifier(server.id),
                                  SafeErrorSummary(error))

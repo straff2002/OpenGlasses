@@ -17,7 +17,23 @@ final class MCPAnswerReaderTests: XCTestCase {
         let cases: [(name: String, body: String, expected: MCPCallReading)] = [
             ("text", #"{"result":{"content":[{"type":"text","text":"hi"}]}}"#, .answered(text: "hi")),
             ("several parts", #"{"result":{"content":[{"text":"a"},{"type":"image"},{"text":"b"}]}}"#,
-             .answered(text: "a\nb")),
+             .answered(text: "a\nb\nThe server also sent 1 image, which was left out.")),
+            ("structured only", #"{"result":{"structuredContent":{"b":1,"a":"x"}}}"#,
+             .answered(text: #"{"a":"x","b":1}"#)),
+            ("structured beside empty content", #"{"result":{"content":[],"structuredContent":{"a":1}}}"#,
+             .answered(text: #"{"a":1}"#)),
+            ("text wins over structured", #"{"result":{"content":[{"type":"text","text":"t"}],"structuredContent":{"a":1}}}"#,
+             .answered(text: "t")),
+            ("structured failure", #"{"result":{"isError":true,"structuredContent":{"a":1}}}"#,
+             .toolFailed(text: #"{"a":1}"#)),
+            ("mixed parts", #"{"result":{"content":[{"type":"text","text":"t"},{"type":"image","data":"x"},{"type":"resource_link","uri":"https://a.test"},{"type":"resource_link","uri":"https://b.test"}]}}"#,
+             .answered(text: "t\nThe server also sent 1 image and 2 links, which were left out.")),
+            ("every kind", #"{"result":{"content":[{"type":"audio"},{"type":"resource","resource":{"text":"no"}},{"type":"hologram"},{"type":"image"}]}}"#,
+             .answered(text: "The server also sent 1 image, 1 audio clip, 1 attached resource and 1 other part, which were left out.")),
+            ("complete", #"{"result":{"resultType":"complete","content":[{"text":"ok"}]}}"#, .answered(text: "ok")),
+            ("input required", #"{"result":{"resultType":"input_required","inputRequests":{}}}"#, .inputRequired),
+            ("unknown kind", #"{"result":{"resultType":"task","content":[{"text":"ok"}]}}"#, .invalid),
+            ("kind not text", #"{"result":{"resultType":7,"content":[]}}"#, .invalid),
             ("empty content", #"{"result":{"content":[]}}"#, .answered(text: "")),
             ("failed with text", #"{"result":{"isError":true,"content":[{"text":"no such page"}]}}"#,
              .toolFailed(text: "no such page")),
@@ -63,6 +79,18 @@ final class MCPAnswerReaderTests: XCTestCase {
             XCTAssertEqual(page?.tools.compactMap { $0["name"] as? String }, item.tools, item.name)
             XCTAssertEqual(page?.nextCursor, item.cursor, item.name)
         }
+    }
+
+    func testReadToolsPageFreshness() {
+        func ttl(_ field: String) -> Int? {
+            MCPAnswerReader.readToolsPage(data(#"{"result":{"tools":[]"# + field + "}}"))?.ttlMs
+        }
+        XCTAssertEqual(ttl(#","ttlMs":60000"#), 60_000)
+        XCTAssertEqual(ttl(#","ttlMs":0"#), 0)
+        XCTAssertNil(ttl(""))
+        XCTAssertNil(ttl(#","ttlMs":-1"#))
+        XCTAssertNil(ttl(#","ttlMs":"60000""#))
+        XCTAssertNil(MCPAnswerReader.readToolsPage(data(#"{"result":{"resultType":"input_required","tools":[]}}"#)))
     }
 
     // MARK: - initialize
@@ -114,6 +142,8 @@ final class MCPAnswerReaderTests: XCTestCase {
             (-32601, "it has no tool or method by that name"),
             (-32602, "it did not accept the arguments"),
             (-32603, "it had an internal error"),
+            (-32020, "the request's headers did not match its body"),
+            (-32022, "it has no protocol version in common with this app"),
             (-32099, "it answered with error code -32099"),
             (nil, "it answered with an error"),
         ]

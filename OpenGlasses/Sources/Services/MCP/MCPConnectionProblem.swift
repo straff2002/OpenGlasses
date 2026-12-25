@@ -9,6 +9,8 @@ enum MCPConnectionProblem {
         switch error as? MCPTransportError {
         case .refused(let refusal)?: return refusal.line
         case .badURL?: return MCPTransportError.badURL.errorDescription
+        case .noCommonVersion?: return MCPTransportError.noCommonVersion.errorDescription
+        case .unsupportedProtocolVersion?: return MCPTransportError.unsupportedProtocolVersion.errorDescription
         case .notYetSupported?, .http?: return nil
         case nil: break
         }

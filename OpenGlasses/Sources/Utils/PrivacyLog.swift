@@ -1237,6 +1237,16 @@ enum PrivacyLog {
         ]))
     }
 
+    /// Tools left out of a server's list because they ask for headers the protocol does not allow.
+    /// How many, and nothing the server wrote.
+    @discardableResult
+    static func mcpToolsLeftOut(_ count: Int, server: PrivateIdentifier) -> PrivacyEvent {
+        return emit(.init(.mcp, .mcpToolsLeftOut, [
+            .init(.count, .count(count)),
+            .init(.server, .identifier(server)),
+        ]))
+    }
+
     /// An outbound egress-screen decision. The pattern names that fired describe the *content*
     /// that was about to leave, so the count goes to the log and the names stay in the trust UI.
     enum MCPEgressAction: String { case allowed, redacted, blocked }
@@ -2887,7 +2897,7 @@ struct PrivacyEvent: Equatable {
         case authFailed, keychainFailed, configMigration
         case requestFailed
         case gatewayConnection, gatewayHealth, gatewayOperation, gatewayNotification, gatewayFailed
-        case mcpDiscovery, mcpToolScreened, mcpEgress, mcpFailed, mcpServer
+        case mcpDiscovery, mcpToolScreened, mcpToolsLeftOut, mcpEgress, mcpFailed, mcpServer
         case stream
         case toolGate, toolDispatch, toolRun, toolAuthorizationRefused, webSearch
         case wakeWord, speech, tts, replyCheck

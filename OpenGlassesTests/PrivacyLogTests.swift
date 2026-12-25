@@ -104,6 +104,7 @@ final class PrivacyLogTests: XCTestCase {
             PrivacyLog.gatewayFailed(.handshake, SafeErrorSummary(MaliciousError())),
             PrivacyLog.mcpDiscovery(tools: 4, servers: 2),
             PrivacyLog.mcpToolScreened(.blocked, tool: text, server: PrivateIdentifier(text)),
+            PrivacyLog.mcpToolsLeftOut(2, server: PrivateIdentifier(text)),
             PrivacyLog.mcpEgress(.redacted, tool: text, server: PrivateIdentifier(text), hits: 3),
             PrivacyLog.mcpFailed(.transport, server: PrivateIdentifier(text),
                                  SafeErrorSummary(MaliciousError())),

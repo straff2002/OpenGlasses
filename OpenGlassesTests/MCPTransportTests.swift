@@ -190,8 +190,13 @@ final class MCPTransportTests: XCTestCase {
         let transport = HTTPTransport(session: MockURLProtocol.session(), processingConsent: CloudConsentFixture.conversation(origins: ["https://example.test"]))
         _ = try await transport.request(["jsonrpc": "2.0", "id": 1, "method": "tools/list"], server: server)
 
-        // initialize + notifications/initialized + the real payload.
+        // server/discover, initialize (whose answer is no handshake, so nothing follows it), then
+        // the real payload.
         XCTAssertEqual(MockURLProtocol.requestCount, 3)
+        let methods = MockURLProtocol.requests.compactMap { $0.body }
+            .compactMap { (try? JSONSerialization.jsonObject(with: $0)) as? [String: Any] }
+            .compactMap { $0["method"] as? String }
+        XCTAssertEqual(methods, ["server/discover", "initialize", "tools/list"])
         // Streamable HTTP requires accepting both response framings on every request.
         let captured = try XCTUnwrap(MockURLProtocol.lastRequest)
         XCTAssertEqual(captured.value(forHTTPHeaderField: "Accept"), "application/json, text/event-stream")
