@@ -1,9 +1,14 @@
 # Plan OV — Spoken Commands in Your Language (every catalog language at once, each read as a reader comes)
 
-**Status:** 🚧 P0 built 2026-12-24 and in review as PR 1552, not merged: the table and the parsers
-reading it, with no change to what any language matches. P1 onward not started. Revised 2026-12-24 (owner): questions that need the camera join the
-first phase, and every catalog language is written at once instead of Dutch first. Two questions
-P0 leaves for P1 are under *Phases*. Decisions taken 2026-12-24, all as recommended.
+**Status:** 🚧 P0 merged 2026-12-25 (PR 1552): the table and the parsers reading it. P1 merged
+2026-12-25 (PR 1571): questions that need the camera, new topic and scene narration
+read the table in the recogniser's language, as English rows, with the eight changes to the matching
+code (section 3) and the two questions P0 left settled (under *Phases*). The writing half of P2 is
+done: tier 1 is written for all thirteen rows and passes the checker
+([the sheets](OV-phrase-sheets/README.md), 3,699 phrases, 293 flagged doubtful by their writers), read
+by no native speaker and by nothing in the app; the sheets become rows after P1. Revised 2026-12-24
+(owner): questions that need the camera join the first phase, and every catalog language is written at
+once instead of Dutch first. Decisions taken 2026-12-24, all as recommended.
 **Track:** Voice, every build.
 **Comes from:** a Dutch-speaking blind tester's report, 2026-12-24, and a check of what a Dutch wearer
 can actually say. The screens are in Dutch. Most of what the app listens for is English. A Brazilian
@@ -131,6 +136,23 @@ is, instead of Dutch first.
   phrase as a value from the table, so Dutch help quotes the Dutch phrase.
 - Shipped modes get wake phrases in each language the way they have Chinese ones.
 
+**Written 2026-12-24.** The thirteen sheets, the English they were written from and the checker are in
+[`OV-phrase-sheets/`](OV-phrase-sheets/README.md). Writing them showed where the rules, made for
+English, are the limit, and P1 changes them before the rows go in (built 2026-12-25):
+
+- Questions that need the camera are matched inside words, on text that still has its punctuation. A
+  comma, a typographic apostrophe or a hyphen stops a match, and short natural words were left out
+  because they sit inside others. Match whole words on text normalised as the word groups are, and
+  use one normaliser for narration too (it strips the apostrophe the word groups keep).
+- Some commands are only safe as the whole of what was said: "para" in Spanish and Portuguese,
+  "хватит" and "досить", "basta", "停". Each was left out, so a wearer who says only that word is
+  not heard. A list that counts when it is the entire utterance lets them in.
+- "Three words or fewer" means nothing in a script without spaces: Japanese and Chinese need a
+  character limit.
+- Narration stays read before stop, letters a recogniser writes two ways are folded (Arabic alef and
+  ta marbuta forms, Russian ё), "thanks" may follow the assistant's name as well as precede it, and
+  Hong Kong Chinese, which a recogniser writes as Cantonese, is not served by the Mandarin row.
+
 ### 4. The native read, a language at a time
 
 A native speaker reads three things: the tier 1 phrases (is this what you would say, and what else),
@@ -154,17 +176,32 @@ speaker. Those two languages are read first.
 | Phase | What | PR |
 |---|---|---|
 | P0 | `CommandPhrases`, the sleep table folded in, the three parser call sites, per-language matching rules; English behaviour unchanged | one |
-| P1 | The remaining tier 1 groups into the table as English rows (questions that need the camera, new topic, narration start and stop), each reader taking the recogniser's language; English behaviour unchanged | one |
-| P2 | Tier 1 written for all thirteen rows by translation agents, checked by script, then added as rows; mode wake phrases per language | one, plus its catalog sync |
+| P1 | The remaining tier 1 groups into the table as English rows (questions that need the camera, new topic, narration start and stop), each reader taking the recogniser's language, with the matching changes section 3 lists; what English matches is unchanged except where a test says so | one |
+| P2 | Tier 1 written for all thirteen rows by translation agents and checked by script (done 2026-12-24, [the sheets](OV-phrase-sheets/README.md)), then added as rows; mode wake phrases per language | one, plus its catalog sync |
 | P3 | The English-only spoken lines into the catalog and the guard; help copy taking phrases as values | one, plus its catalog sync |
 | P4 | Native reads, recorded as each reader finishes: Dutch and Brazilian Portuguese first; corrections | docs and a small fix each |
 | P5 | Tier 2, a feature at a time, all rows | one each |
 | P6 | Tier 3, language by language, only after its read | one each |
 
-Two questions P0 leaves for the phrases. A stop is never demoted by a question lead-in today, and a test pins
-that, so "kun je stoppen met…" needs a rule of its own. And each phrase is judged by its own
-language's rules, so an English lead-in does not demote a Dutch phrase: "how do I say tot ziens" would
-count as a goodbye.
+Two questions P0 left, settled in P1:
+
+- **A stop inside a question.** A question lead-in still never demotes a stop, in any language. A
+  language lists the few openings that make one a question beside its stop phrases
+  (`questionOpenings`, "kun je stoppen met"); a longer stop phrase that runs past the opening still
+  stops, and while the assistant is speaking the openings are not read at all. English lists none.
+- **An English lead-in before another language's phrase.** It demotes the phrase, so "how do I say
+  tot ziens" is a question. Another language's lead-ins never touch the English phrases.
+
+What P1 leaves for the rows (P2):
+
+- The sheets have no list of commands that count only as everything said ("para", "хватит", "停"), and
+  the ones left out are named in each sheet's notes. They go in a set's `whole`.
+- A new topic has to be the whole command, as in English, and the sheets list no words allowed around
+  it. Without them "nieuw onderwerp graag" is not one.
+- The short camera forms need their limit (`longestUtterance`): three words, five characters for
+  Japanese, four for Chinese. One Japanese short form, "スキャンして", is six characters, so it needs a
+  limit of six or a place among the questions. Japanese and Korean set `thanksMayFollowName`.
+- `zh-HK` hears English alone, bar sleep and wake-up, which the Chinese row already served there.
 
 ## Tests
 

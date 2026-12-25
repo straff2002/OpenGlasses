@@ -1,0 +1,316 @@
+import XCTest
+@testable import OpenGlasses
+
+/// The table of what a wearer can say to the app, and the parser reading it: English is the same
+/// whatever the recogniser's language, and a row added for a language follows the table's rules.
+final class CommandPhrasesTests: XCTestCase {
+
+    private typealias Group = CommandPhrases.Group
+    private typealias PhraseSet = CommandPhrases.PhraseSet
+    private typealias Row = CommandPhrases.Row
+
+    private let commands: [VoiceCommandParser.Command] = [.stop, .goodbye, .photo, .sleep]
+
+    /// English, a language with only sleep phrases, one written without spaces, and two with no row.
+    private let recognisers = ["en-US", "nl-NL", "zh-Hans-CN", "sv-SE", ""]
+
+    // MARK: - English
+
+    /// What the parser listened for before the table held it.
+    private let english: [(command: VoiceCommandParser.Command, phrases: [String])] = [
+        (.stop, ["stop", "nevermind", "never mind", "cancel", "shut up", "be quiet", "quiet"]),
+        (.goodbye, ["goodbye", "good bye", "bye", "that's all", "thats all", "i'm done", "im done",
+                    "end conversation", "got to go", "gotta go", "i have to go", "talk to you later",
+                    "talk later"]),
+        (.photo, ["take a picture", "take a photo", "take photo", "take picture", "capture photo",
+                  "snap a photo", "snap a picture", "take a snap"]),
+        (.sleep, ["go to sleep", "go back to sleep"]),
+    ]
+
+    /// Commands and near misses, each with what English alone makes of it.
+    private let sentences: [String] = [
+        "stop the timer", "please stop", "stopit", "nonstop music", "it stopped working yesterday",
+        "I need peace and quiet to concentrate on this", "cancel my alarm",
+        "okay, thanks Claude, bye", "that's all, thanks for the help", "that's all for now",
+        "that's all i wanted to ask about the weather",
+        "that's all i wanted to ask about the weather, goodbye",
+        "how do i end conversation on these glasses", "bye is such a strange word to end on",
+        "how far do i have to go", "I have to go to the store", "OK, I've got to go now, thanks",
+        "thanks juno", "thanks claude", "can you take a photo", "take a photo of the sunset",
+        "how do i take a photo with these glasses", "what happens if i take a photo while streaming",
+        "Okay, go to sleep now.", "my son won't go to sleep", "what's the weather", "",
+    ]
+
+    func testTheEnglishPhrasesAreTheOnesThereWere() {
+        let parser = VoiceCommandParser(language: "en-NZ")
+        XCTAssertEqual(parser.stopPhrases, english[0].phrases)
+        XCTAssertEqual(parser.goodbyePhrases, english[1].phrases)
+        XCTAssertEqual(parser.photoPhrases, english[2].phrases)
+        XCTAssertEqual(parser.named("Juno").goodbyePhrases,
+                       english[1].phrases + ["thanks juno", "thank you juno"])
+    }
+
+    func testEnglishIsHeardWhateverTheRecognisersLanguage() {
+        for language in recognisers {
+            let parser = VoiceCommandParser(language: language)
+                .hearingSleep(language: language, names: [])
+            for (command, phrases) in english {
+                for phrase in phrases {
+                    XCTAssertEqual(parser.match(command, in: phrase)?.authorises, true,
+                                   "\(language): \(phrase)")
+                }
+            }
+        }
+    }
+
+    func testALanguageWithNoRowForAGroupMatchesWhatEnglishAloneDoes() {
+        assertSentencesMatchAsEnglish(table: .shipped, languages: recognisers)
+    }
+
+    /// Each row keeps its own rules, so even a careless one leaves the English phrases alone.
+    func testARowBesideEnglishChangesNothingInEnglish() {
+        let table = CommandPhrases(rows: [
+            "en": CommandPhrases.shipped.rows["en"] ?? Row(groups: [:]),
+            "xx": Row(questionLeadIns: ["can you", "please"], groups: [
+                .goodbye: PhraseSet(phrases: ["dag"], around: ["i", "wanted", "to", "ask", "about",
+                                                               "the", "weather", "store"],
+                                    questionWords: ["now", "ok"]),
+            ]),
+        ])
+        assertSentencesMatchAsEnglish(table: table, languages: ["xx"])
+        XCTAssertTrue(VoiceCommandParser(language: "xx", table: table).isGoodbye("dag"))
+        XCTAssertFalse(VoiceCommandParser(language: "en", table: table).isGoodbye("dag"))
+    }
+
+    private func assertSentencesMatchAsEnglish(table: CommandPhrases, languages: [String],
+                                               line: UInt = #line) {
+        let reference = VoiceCommandParser(language: "en").named("Juno")
+        for language in languages {
+            let parser = VoiceCommandParser(language: language, table: table).named("Juno")
+            for command in commands {
+                for sentence in sentences {
+                    XCTAssertEqual(parser.match(command, in: sentence), reference.match(command, in: sentence),
+                                   "\(language), \(command.rawValue): \(sentence)", line: line)
+                }
+            }
+        }
+    }
+
+    func testTheDefaultParserFollowsTheRecogniser() {
+        XCTAssertEqual(VoiceCommandParser.default.language, SpeechLocaleResolver.current.identifier)
+        XCTAssertEqual(VoiceCommandParser.wearers.language, SpeechLocaleResolver.current.identifier)
+    }
+
+    // MARK: - Stop, while the assistant is speaking
+
+    func testStopWhileSpeakingIsTheSameInEveryLanguage() {
+        for language in recognisers {
+            func interrupts(_ text: String) -> Bool {
+                VoiceCommandParser.interrupts(text, language: language, wakePhrases: ["hey claude"])
+            }
+            for text in ["stop", "stopit", "stop stop", "hey claude stop", "claude stop",
+                         "wait, stop, that's wrong"] {
+                XCTAssertTrue(interrupts(text), "\(language): \(text)")
+            }
+            for text in ["nonstop music", "the bus stops here", "quiet", "cancel", "hey claude"] {
+                XCTAssertFalse(interrupts(text), "\(language): \(text)")
+            }
+        }
+    }
+
+    // MARK: - Sleep and wake
+
+    func testTheSleepPhrasesAreTheOnesThereWere() {
+        XCTAssertEqual(AssistantSleepPhrases.set(forLanguage: "nl-BE"), AssistantSleepPhrases.PhraseSet(
+            sleep: ["ga slapen", "ga maar slapen", "ga nu slapen", "ga weer slapen"],
+            wake: ["word wakker", "wakker worden"],
+            polite: ["alsjeblieft", "alstublieft", "nu", "oké", "hé", "hoi", "dank je", "bedankt",
+                     "welterusten"]))
+        XCTAssertEqual(AssistantSleepPhrases.set(forLanguage: "en-US"), AssistantSleepPhrases.PhraseSet(
+            sleep: ["go to sleep", "go back to sleep"],
+            wake: ["wake up", "wakeup"],
+            polite: ["okay", "ok", "now", "please", "hey", "hi", "then", "alright", "all right",
+                     "thanks", "thank you", "good night", "goodnight", "goodbye", "bye",
+                     "that's all"]))
+        XCTAssertEqual(AssistantSleepPhrases.set(forLanguage: "yue-HK"), AssistantSleepPhrases.PhraseSet(
+            sleep: ["去睡觉", "去睡覺", "睡觉", "睡覺", "去睡", "睡吧", "休眠", "进入休眠", "進入休眠"],
+            wake: ["醒醒", "醒一醒", "醒来", "醒來", "醒过来", "醒過來", "快醒醒"],
+            polite: ["好的", "好了", "好", "现在", "現在", "请", "請", "你", "可以", "快", "嗯",
+                     "吧", "了", "啦", "谢谢", "謝謝", "晚安"],
+            unspaced: true))
+        XCTAssertEqual(AssistantSleepPhrases.wakePhrases(forLanguage: "nl-NL"),
+                       ["word wakker", "wakker worden", "wake up", "wakeup"])
+        XCTAssertEqual(AssistantSleepPhrases.spokenWakePhrase(forLanguage: "nl-NL"), "word wakker")
+    }
+
+    /// Phrases to sleep, to wake, and words allowed around them, per language.
+    func testNoLanguageLostASleepPhrase() {
+        let counts: [String: [Int]] = [
+            "en": [2, 2, 16], "es": [5, 3, 8], "fr": [5, 2, 8], "it": [4, 1, 8], "pt": [4, 2, 9],
+            "nl": [4, 2, 9], "de": [4, 2, 7], "pl": [2, 2, 7], "hu": [4, 3, 7], "ru": [4, 2, 10],
+            "uk": [5, 2, 10], "ar": [5, 4, 8], "ur": [3, 4, 8], "ko": [6, 3, 7], "ja": [6, 3, 12],
+            "zh": [9, 7, 17],
+        ]
+        XCTAssertEqual(AssistantSleepPhrases.sets.mapValues { [$0.sleep.count, $0.wake.count, $0.polite.count] },
+                       counts)
+        XCTAssertEqual(Set(AssistantSleepPhrases.sets.filter { $0.value.unspaced }.keys), ["ja", "zh"])
+    }
+
+    // MARK: - Every row
+
+    /// `stop` and `interrupt` are the same command at two moments, so they may share phrases. So are
+    /// the camera groups, one question read four ways.
+    private func commandName(_ group: Group) -> String {
+        if group == .interrupt { return Group.stop.name }
+        return cameraGroups.contains(group) ? Group.cameraQuestion.name : group.name
+    }
+
+    private let cameraGroups: [Group] = [.cameraQuestion, .cameraPointing, .cameraShort, .cameraPrompt]
+    private let narrationStops: [Group] = [.narrationStopNarrating, .narrationStop]
+    private let narrationStarts: [Group] = [.narrationStartNarrating, .narrationStart]
+
+    /// The pairs the app already tells apart, and how.
+    private func mayOpen(_ command: String, _ other: String) -> Bool {
+        // "Stop" opens "stop narrating", and narration is read before stop
+        // (`CommandPhraseGroupsTests.testNarrationIsReadBeforeStop`).
+        if command == Group.stop.name { return narrationStops.contains { $0.name == other } }
+        // "Look" opens nothing the app acts on: a camera question is no command and takes no turn, so
+        // whatever command the words also are is still read.
+        return command == Group.cameraQuestion.name
+    }
+
+    /// Nothing else in the table needs an exception.
+    func testNoPhraseIsOrOpensAnotherCommandsPhrase() {
+        let table = CommandPhrases.shipped
+        XCTAssertEqual(table.rows.count, 16)
+        let englishGroups = table.rows["en"]?.groups ?? [:]
+        for (language, row) in table.rows {
+            var said: [(command: String, phrase: String, units: [String])] = []
+            let heard: [[Group: PhraseSet]] = language == "en" ? [row.groups] : [row.groups, englishGroups]
+            for groups in heard {
+                for (group, set) in groups {
+                    for phrase in set.phrases {
+                        said.append((commandName(group), phrase,
+                                     PhraseMatcher.units(phrase, unspaced: row.isUnspaced)))
+                    }
+                }
+            }
+            for one in said {
+                XCTAssertFalse(one.units.isEmpty, "\(language): \(one.phrase)")
+                for other in said where other.command != one.command && !mayOpen(one.command, other.command) {
+                    XCTAssertFalse(other.units.starts(with: one.units),
+                                   "\(language): \(one.phrase) (\(one.command)) opens \(other.phrase) (\(other.command))")
+                }
+            }
+        }
+    }
+
+    /// Narration is looked for anywhere in what was said, stop forms first, so no stop form may sit
+    /// inside a start form.
+    func testNoNarrationStopIsInsideANarrationStart() {
+        for (language, row) in CommandPhrases.shipped.rows {
+            for start in narrationStarts.flatMap({ row.groups[$0]?.phrases ?? [] }) {
+                let units = PhraseMatcher.units(start, unspaced: row.isUnspaced)
+                for stop in narrationStops.flatMap({ row.groups[$0]?.phrases ?? [] }) {
+                    XCTAssertTrue(PhraseMatcher.ranges(of: stop, in: units, unspaced: row.isUnspaced).isEmpty,
+                                  "\(language): \(stop) is inside \(start)")
+                }
+            }
+        }
+    }
+
+    /// The app asks about stop first, so a sentence with a stop phrase at its edge stops whatever
+    /// else it holds, and nothing else the table lists reads as a stop.
+    func testStopBeatsEverythingElse() {
+        for language in CommandPhrases.shipped.rows.keys {
+            let parser = VoiceCommandParser(language: language).hearingSleep(language: language, names: [])
+            let others = parser.photoPhrases + parser.goodbyePhrases
+                + (AssistantSleepPhrases.set(forLanguage: language)?.sleep ?? [])
+            for stop in parser.stopPhrases {
+                for command in [VoiceCommandParser.Command.goodbye, .photo, .sleep] {
+                    XCTAssertNil(parser.match(command, in: stop), "\(language): \(stop)")
+                }
+                for other in others {
+                    XCTAssertTrue(parser.isStop("\(stop) \(other)"), "\(language): \(stop) \(other)")
+                }
+            }
+            for other in others { XCTAssertFalse(parser.isStop(other), "\(language): \(other)") }
+        }
+    }
+
+    func testTheRowsAreKeyedByLanguageCode() {
+        for language in CommandPhrases.shipped.rows.keys {
+            XCTAssertEqual(CommandPhrases.languageCode(language), language)
+        }
+        XCTAssertEqual(CommandPhrases.languageCode("zh_CN"), "zh")
+        XCTAssertEqual(CommandPhrases.languageCode("yue-HK"), "zh")
+        XCTAssertEqual(CommandPhrases.languageCode("nl-BE"), "nl")
+    }
+
+    // MARK: - Consent
+
+    func testAConsentGroupWaitsForTheNativeRead() {
+        let approve = Group(name: "approve", tier: .consent)
+        let groups: [Group: PhraseSet] = [approve: PhraseSet(phrases: ["ja"]),
+                                          .stop: PhraseSet(phrases: ["halt"])]
+        let table = CommandPhrases(rows: [
+            "en": Row(groups: [approve: PhraseSet(phrases: ["yes"])]),
+            "xx": Row(groups: groups),
+            "yy": Row(nativeReadOn: "2027-01-31", groups: groups),
+        ])
+        XCTAssertNil(table.own(approve, language: "xx-XX"))
+        XCTAssertEqual(table.heard(approve, language: "xx-XX").map(\.language), ["en"])
+        XCTAssertEqual(table.heard(approve, language: "yy").map(\.language), ["yy", "en"])
+        XCTAssertEqual(table.heard(approve, language: "en-GB").map(\.language), ["en"],
+                       "English needs no read")
+        XCTAssertNotNil(table.own(.stop, language: "xx"), "an everyday command does not wait")
+    }
+
+    func testNoNativeReadIsRecordedYet() {
+        XCTAssertEqual(CommandPhrases.shipped.rows.filter { $0.value.nativeReadOn != nil }.map(\.key), [])
+    }
+
+    // MARK: - A script without spaces
+
+    /// Made-up words, in a language that is no one's.
+    private func madeUp(unspaced: Bool) -> VoiceCommandParser {
+        VoiceCommandParser(language: "xx", table: madeUpTable(unspaced: unspaced)).named("Juno")
+    }
+
+    private func madeUpTable(unspaced: Bool) -> CommandPhrases {
+        CommandPhrases(rows: ["xx": Row(isUnspaced: unspaced, questionLeadIns: ["hoq"], groups: [
+            .stop: PhraseSet(phrases: ["zop"]),
+            .interrupt: PhraseSet(phrases: ["zop"]),
+            .goodbye: PhraseSet(phrases: ["vla", "gat"], around: ["mi", "mimo"], thanks: ["dan"],
+                                ambiguous: ["gat"], questionWords: ["wer"]),
+            .photo: PhraseSet(phrases: ["fot"]),
+        ])])
+    }
+
+    func testWithoutSpacesPhrasesAreFoundByCharacter() {
+        let parser = madeUp(unspaced: true)
+        for text in ["zop", "zopnuri", "nurizop", "z op nuri"] { XCTAssertTrue(parser.isStop(text), text) }
+        XCTAssertFalse(parser.isStop("nurizopnuri"), "not at an edge")
+        for text in ["vla", "nurivla", "vlamimo", "vlamimomi", "gat", "danjuno"] {
+            XCTAssertTrue(parser.isGoodbye(text), text)
+        }
+        XCTAssertTrue(parser.isPhoto("nurifotnuri"))
+        XCTAssertEqual(parser.match(.goodbye, in: "vlanuri")?.demotedBy, .nonFinalClose)
+        XCTAssertEqual(parser.match(.goodbye, in: "hoqvla")?.demotedBy, .interrogativeFrame)
+        XCTAssertEqual(parser.match(.goodbye, in: "werigat")?.demotedBy, .questionAboutGoing)
+        XCTAssertEqual(parser.match(.photo, in: "hoqnurifot")?.demotedBy, .interrogativeFrame)
+        XCTAssertTrue(VoiceCommandParser.interrupts("nurizopnuri", language: "xx", wakePhrases: [],
+                                                    table: madeUpTable(unspaced: true)))
+    }
+
+    func testWithSpacesTheSameWordsMustStandAlone() {
+        let parser = madeUp(unspaced: false)
+        for text in ["zop", "zop nuri"] { XCTAssertTrue(parser.isStop(text), text) }
+        XCTAssertFalse(parser.isStop("zopnuri"))
+        XCTAssertTrue(parser.isGoodbye("vla mimo mi"))
+        XCTAssertNil(parser.match(.goodbye, in: "nurivla"))
+        XCTAssertNil(parser.match(.photo, in: "nurifotnuri"))
+        XCTAssertFalse(VoiceCommandParser.interrupts("nurizopnuri", language: "xx", wakePhrases: [],
+                                                     table: madeUpTable(unspaced: false)))
+    }
+}

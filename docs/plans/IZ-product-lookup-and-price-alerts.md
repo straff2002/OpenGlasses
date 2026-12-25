@@ -1,6 +1,10 @@
 # Plan IZ — Product Lookup and Price Alerts ("what is this, what does it cost, tell me if it drops")
 
-**Status:** 📝 Drafted (not scheduled), 2026-10-18 — nothing built.
+**Status:** 🚧 P0, P1 and P2 built 2026-12-25 (see "P0 as built", "P1 as built" and "P2 as
+built"). `product_lookup` names the product in front of the camera from its barcode or its pack and
+gives what shops charge with each shop named. `price_watch` keeps a watch on a named product, and
+the app checks each watch twice a day while it runs. Not yet run on a phone or glasses: the device
+pass at the end of P2 is owed.
 **Extends:** `BarcodeScannerTool` (`scan_code`), `WebSearchTool` (`web_search`), the structured-vision
 pattern (`StructuredVisionService` / `AssessmentSchema`), `AgentScheduler` (background checks).
 **Related:** Plan [GF](GF-recipe-add-ons.md) (`http`/`extract` steps — not the route, see Decisions),
@@ -170,12 +174,104 @@ decimals, "from", "save", percentages, review-count false positives, two stores 
 `PriceWatchCheckerTests` (met rules, single-store "possibly", expiry, history cap),
 `ProductReadSchemaTests` (card from fixtures; floor).
 
+**P0 as built (2026-12-25).** In `Services/Shopping/`: `ProductCode` + `BarcodeDecoder`,
+`ProductQuery`, `SearchResultSet`, `PriceObservation` + `PriceExtractor` + `PriceSummary`,
+`ReviewSummary`, `ProductPhraser`, `PriceWatch` + `PriceWatchCodec` + `PriceWatchChecker`,
+`ProductRead`; and `StructuredVision/Schemas/ProductReadSchema`. The decisions were taken at their
+recommended defaults: native code (1), a camera-only read (3), prompts rewritten (4), every
+service through one parser (5). Decision 2, the cadence, belongs to P2.
+
+Where it differs from the design above:
+
+- **Prompts first.** The shopping and wine prompts could not wait for the tool they are to name:
+  they told the model it could look products up, and it answered from memory. They now say a
+  price is what is on the tag or what a web search returns, with its shop, and that a barcode
+  gives a number. P1 rewrites them again to name `product_lookup`. The "Price Check" quick action
+  only reads the tag in view and is unchanged.
+- **No `price` field on a result.** None of the five services sends a structured price, so the
+  field would always be empty. Prices come from `PriceExtractor` alone.
+- **2D codes.** `BarcodeDecoder` also reads a GS1 Digital Link (`…/01/<gtin>`) and a GS1 element
+  string in a QR, Data Matrix or Code 128, because retail packs now carry them. A plain Code 128
+  is still not a product.
+- **More is dropped than the list above.** Unit prices ("$2.40 per 100g", and "$4.80/kg" even when
+  it is the only amount), delivery charges, spending thresholds, instalments, subscriptions,
+  prizes, and any amount on a page that discusses prices without selling (Reddit, Wikipedia,
+  YouTube and the like). So loose produce priced by weight gets "I couldn't find a price".
+- **A bare "$".** A shop whose address ends in a dollar country (`.nz`, `.au`, `.ca`, `.sg`,
+  `.hk`, `.us`) settles it. Otherwise it is read as the wearer's currency when that is a dollar,
+  else US dollars, and marked assumed, which the spoken line says ("if that's in New Zealand
+  dollars"). `kr`, `zł` and `Kč` are not read.
+- **Three shapes, not two.** `PriceSummary` says "around" only when more than half the shops are
+  within 15 % of each other, so one bulk pack does not move it. Shops that disagree are a spread:
+  "prices vary, from $9.99 at … to $14.50 at …".
+- **A lower bound never meets a watch.** "From $9" beating the condition is "possibly", like a
+  single new shop. A shop becomes known once a check has recorded it, so the same price at the
+  next check meets the watch.
+- **Shop names** fall back to the address's own word ("paknsave.co.nz" → "Paknsave") when neither
+  the service nor the page title names the site. The device pass should judge how that sounds.
+
+Tests: `BarcodeDecoderTests`, `ProductQueryTests`, `SearchResultSetTests`, `PriceExtractorTests`
+(a table of 43 snippets), `PriceSummaryTests`, `ReviewSummaryTests`, `ProductPhraserTests`,
+`PriceWatchCheckerTests`, `ProductReadTests`, `ProductReadSchemaTests`, `ShoppingPresetTests`.
+The first ten were run with Swift 6.2 on Linux against the real sources (95 tests pass), with
+stand-ins for five app types the schema file touches. `ShoppingPresetTests` needs the app and has
+not been run; nor has the suite on a simulator.
+
 **P1 — Tool and surfaces.** `product_lookup` registered with every roster/table entry,
 `WebSearchTool.structured`, `scan_code` structured field, `StructuredVisionService` schema
 registration, prompt rewrites, product card and HUD line, egress screen on the native seam for
 this tool. Tests: `ProductLookupToolTests` (fake search + fake assess: barcode path, camera path,
 uncertain read, no price, Local Only), `OutboundFrameConsumerTests` / `OfflineToolPolicyTests` /
 `ToolEffectClassificationTests` green, `PromptInjectionPolicyTests` includes the tool.
+
+**P1 as built (2026-12-25).** `product_lookup` (`NativeTools/ProductLookupTool`) with actions
+`identify` and `price`, and arguments `product` (a name) and `barcode` (digits). With neither it
+takes one still. `WebSearchTool.structured(query:)` runs the same services in the same order over
+the same route, and each service's fetch is now shared between it and `web_search`.
+`ProductLookupReply` composes what the model is given.
+
+Where it differs from the design above:
+
+- **One still, one scope.** The tool takes its own still under `.visionAssessment` and reads the
+  barcode from it on the device (`ProductBarcodeReader`). Only with no barcode does the same
+  picture go to the model. So "what is this" is one call, not `scan_code` then `product_lookup`,
+  and there is no 60-second memory of the last scan. With the privacy filter unavailable nothing is
+  read; `scan_code` still reads a barcode then. A fresh photo is taken (`.photoOnly`), because the
+  stream's frame is too soft for bars.
+- **`product_read` is not a `vision_assess` kind.** A published assessment card ends "Have a
+  qualified person verify this before you act on it", which is wrong on a chocolate bar. The tool
+  calls `StructuredVisionService.read(_:imageData:note:)`, new here, which makes the same model
+  call and presents nothing. The schema stays unregistered.
+- **No product card.** The answer is in the conversation with its shop links, the way a web
+  search's is. The lens gets one line for eight seconds ("Whittaker's Dark Ghana, 250 g · ~$6.40").
+- **`identify` searches only for a barcode.** A pack the camera read has said what it is, so
+  nothing is searched until `price` is asked. A product the model names has nothing left to
+  identify, so it is priced whichever action was sent.
+- **An unnamed barcode is named by the model, from page titles.** The reply lists up to four
+  titles and says to name the product only if they agree. The tool's output is framed as outside
+  text (`untrustedOutputTools`).
+- **`scan_code` gains a note, not a field.** A tool returns text, so a retail barcode now reads
+  "EAN barcode: 9419000030107 (a retail product number: 9419000030107)", and a misread says so.
+- **Off in Local Only.** `product_lookup` is in `hipaaDisabledTools` with `web_search`, rather than
+  left on to name a code type: `scan_code` already does that. `OfflineToolPolicy` is `.needsNetwork`.
+- **The egress profile covers `product` and `barcode`.** A search phrase the tool builds from what
+  the camera read is not model-written and is not screened.
+- **No `PrivacyLog.shopping` event.** The search logs as a web search does (provider, status, error
+  class). A new event kind is left to P2, which has checks worth counting.
+- **Prompts name the tool by what it does** ("use the product lookup tool when you have it"),
+  because a prompt cannot know the tool is on offer: it is sealed on a vault-only job and off in
+  Local Only. `VisionIntentDetector` is unchanged: it decides whether a turn carries a picture and
+  never picks a tool.
+- **Not in the everyday tool set.** Like `scan_code`, it is declared in full where the model's
+  window allows and found through `lookup_tools` otherwise. Whether shopping asks reach it on a
+  small model is for the device pass.
+
+Tests: `ProductLookupToolTests` (barcode path, camera path, uncertain and unreadable reads, no
+picture, named product, bad numbers, no price, nothing found, Local Only), `ProductLookupReplyTests`,
+`ProductLookupSurfacesTests` (every table entry, and the `scan_code` note), more cases in
+`BarcodeDecoderTests`. The first two and the decoder cases were run with Swift 6.2 on Linux, the
+tool against stand-ins for the camera and app types (121 tests pass with P0's). The surfaces tests,
+the `web_search` change and the Vision reader compile only for iOS and first ran in CI.
 
 **P2 — Watches.** `PriceWatchStore` + registry entry, `PeriodicCheckService` (slots, budget,
 power, presence), `DigestSource.shopping` + My Day eligibility + exhaustive-switch updates,
@@ -185,6 +281,61 @@ offline skips, a met watch enqueues once), `DigestCoreTests` update, `DataStoreR
 (ET matrix regenerated). Device pass (owed): ten real supermarket barcodes (hit rate of the identify
 step by provider), three camera-only products, a watch across two days, and the phone-locked check
 (expected: skipped until foreground — recorded as a limit).
+
+**P2 as built (2026-12-25).** A watch is set by `price_watch` (`NativeTools/PriceWatchTool`), kept
+by `PriceWatchStore` (`Application Support/Shopping/price-watches.json`, registered as
+`priceWatches`) and checked by `PriceCheckService`. What differs from the design above:
+
+- **A second tool, not three more actions.** `price_watch` has `set`, `list` and `stop`;
+  `product_lookup` keeps `identify` and `price` and stays a read. One tool with both would have
+  been declared a writer for every call: a timed-out lookup would read as "outcome unknown, do not
+  retry", and a plain "what is this" would be filed in the activity trail as a change.
+- **A watch needs a name in words.** `price_watch` has no camera. The model looks the product up
+  first, so the wearer hears what a pack was read as before thirty days of checks start on it. A
+  bare barcode number is refused for the same reason.
+- **Setting a watch is its first check.** `set` makes one search, records the best price and the
+  shops seen, and files the watch. A price already under the one asked for at two shops sets no
+  watch and says so. With no `below`, the watch is on any drop from the cheapest firm price found;
+  with no price found either, it asks for a price.
+- **Asking again replaces.** A second watch on the same product (same barcode, or the same name
+  with case, spacing and punctuation ignored) replaces the first. Twenty running watches at most;
+  the newest twenty finished ones are kept for the phone's screen.
+- **The schedule is its own, not My Day's.** `PriceCheckPlanner` (pure) opens a morning slot at
+  07:00 and an evening slot at 17:00, local time. A slot stays open until the next one, so a phone
+  first opened at two makes the morning's check then. Ten searches a day, five to a slot, the
+  longest-unchecked watches first; a watch checked in the last four hours waits for the next slot.
+  The day's count is three plain values in `UserDefaults`.
+- **Held, not skipped.** Offline or in reserve power the slot stays due and runs when the phone is
+  back. Checks never run with the switch off, with the `price_watch` tool switched off, or in
+  Medical Compliance mode (where the tool that stops a watch is off too).
+- **A check never asks for permission.** The timer's search goes through
+  `WebSearchTool.asksForPermission = false`: a search service the wearer has not allowed is refused
+  without a question on the screen, and the slot is spent so the refusal happens once.
+- **Told through the digest, not the agent queue.** `AgentNotificationQueue.enqueue` opens the
+  microphone for a reply and files its own digest item. A notice is instead filed under
+  `DigestSource.shopping` (tag "Price"), one item per watch. A firm drop is priority high, so it is
+  a My Day row, is shown on the lens for eight seconds, and is said aloud only when the wearer is
+  present, the assistant is awake, nobody is mid-turn and it is outside quiet hours. A possible
+  drop and an ended watch are priority medium and stay in the digest.
+- **Settings › Everyday › Price Watches**, under My Day & Routines, not a "Shopping" screen: the
+  running watches with what each last saw and when it ends, the finished ones, stop and delete,
+  delete all, and one switch for the check. Check frequency and the budget are fixed, not settings.
+- **No `PrivacyLog.shopping` event** here either. Each search logs as a web search does.
+- **Not a subject store.** `priceWatches` is the wearer's own list (`deleteSubject` n/a), first
+  unlock, excluded from backup. A file that cannot be read, or that a later build wrote, is left as
+  it is and nothing is written over it.
+
+Tests: `PriceWatchBookTests`, `PriceCheckPlannerTests`, `PriceWatchPhraserTests`,
+`PriceCheckServiceTests` (a fake clock and search: two slots a day, the budget stops at ten, reserve
+power, offline, Medical Compliance and the switch all hold, a drop is delivered once, one new shop
+is "possibly" and then met, a watch stopped mid-search stays stopped, a refused search spends the
+slot), `PriceWatchToolTests`, `PriceWatchStoreTests`, `PriceWatchSurfacesTests`. All but the last
+two were run with Swift 6.2 on Linux (169 tests pass with P0's and P1's). The store, the settings
+screen, the app wiring and the table entries compile only for iOS and first ran in CI.
+
+Owed, and not possible from a build machine: the device pass above. Also unchecked on a phone: how
+often the timer fires with the app in the background, and whether a shopping ask on a small model
+finds `price_watch` through `lookup_tools`.
 
 ## Risks
 

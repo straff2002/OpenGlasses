@@ -395,6 +395,8 @@ final class DataStoreRegistryTests: XCTestCase {
             (.characterStickers, CharacterStore.fileProtection),
             (.conversationSounds, SoundStore.fileProtection),
             (.activityTrail, ActivityStore.fileProtection),
+            (.agentAddresses, AgentRelayStore.fileProtection),
+            (.agentActivityLog, AgentActivityLog.fileProtection),
             (.captionSessions, CaptionSessionStore.fileProtection),
             (.owedMeetingNotes, MeetingNotesOwedStore.fileProtection),
         ]
@@ -478,6 +480,17 @@ final class DataStoreRegistryTests: XCTestCase {
         store.append(ActivityEntry(id: UUID(), at: Date(), kind: .action, title: "Saved a note for you",
                                    authorisation: .asked, origin: .wearer, outcome: .done))
         try assertAttributes(of: workspace.appendingPathComponent("activity.json"), match: .activityTrail)
+    }
+
+    /// Plan OB P2: the agent addresses and what the agents asked for, both out of backup.
+    @MainActor
+    func testAgentRelayFileAttributesMatchTheRegistry() throws {
+        try AgentRelayStore.device(directory: workspace).writeFile(Data("{}".utf8))
+        try assertAttributes(of: workspace.appendingPathComponent(AgentRelayStore.fileName), match: .agentAddresses)
+        let log = AgentActivityLog(backing: AgentActivityLog.device(directory: workspace))
+        log.append(AgentActivityEntry(at: Date(), addressID: UUID(), addressName: "desk", decision: .allowed,
+                                      input: "Registry probe"))
+        try assertAttributes(of: workspace.appendingPathComponent(AgentActivityLog.fileName), match: .agentActivityLog)
     }
 
     /// Plan KP P5: a kept caption session is other people's speech, out of backup.

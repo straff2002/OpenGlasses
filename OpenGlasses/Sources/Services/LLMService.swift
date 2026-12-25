@@ -287,6 +287,11 @@ class LLMService: ObservableObject {
     }
     var localTurnOverridesForTesting: LocalTurnOverrides?
 
+    /// Whether Apple's on-device model can be hopped to, in place of asking the system. Tests set
+    /// it: the model is always on the saved list, and a CI simulator reports it available, then
+    /// fails the request.
+    var appleModelAvailableForTesting: Bool?
+
     private func coordinator(for service: LocalLLMService) -> LocalInferenceCoordinator {
         if let injected = localTurnOverridesForTesting?.coordinator { return injected }
         if let localCoordinator { return localCoordinator }
@@ -2205,13 +2210,14 @@ class LLMService: ObservableObject {
     private func unusableFallbackReason(_ model: ModelConfig) -> ModelFallbackChain.Unusable? {
         switch model.llmProvider {
         case .appleOnDevice:
+            if let overridden = appleModelAvailableForTesting { return overridden ? nil : .unavailableOnDevice }
             if #available(iOS 26.0, *) {
                 guard case .available = SystemLanguageModel.default.availability else { return .unavailableOnDevice }
                 return nil
             }
             return .unavailableOnDevice
         case .local:
-            return nil
+            return (try? localModelID(for: model)) == nil ? .notDownloaded : nil
         default:
             // A model with nothing to send with has no route; it fails on its credential as before.
             guard let route = CloudServiceFactsProvider.modelRoute(model),
@@ -2714,7 +2720,7 @@ class LLMService: ObservableObject {
     }
 
     private func completeStateless(_ text: String, system: String, requested: ModelConfig) async throws -> String {
-        let config = try medicalInferenceModel(requested: requested)
+        let config = servedOutsideTurn(try medicalInferenceModel(requested: requested))
         return try await StatelessScope.$workspace.withValue(TurnWorkspace()) {
             switch config.llmProvider {
             case .anthropic:
@@ -2987,7 +2993,7 @@ class LLMService: ObservableObject {
     /// them, and this keeps a future caller from running background inference on the phone.
     func completeTimelineSummary(_ request: TimelineSummaryPrompt.Request) async throws -> TimelineSummaryCompletion {
         guard let requested = Config.activeModel else { throw TimelineSummaryError.unavailable }
-        let config = try medicalInferenceModel(requested: requested)
+        let config = servedOutsideTurn(try medicalInferenceModel(requested: requested))
         guard !RelationEnrichmentPolicy.isOnDevice(config.llmProvider) else {
             throw TimelineSummaryError.unavailable
         }
@@ -5279,6 +5285,22 @@ class LLMService: ObservableObject {
         }
     }
 
+    /// The model a ChatGPT call outside the conversation sends: the saved one, or the account's
+    /// default when its catalog does not list it, as a turn does (`ChatGPTModelAvailability`).
+    /// Without it, conversation notes were refused every time while the turns beside them were
+    /// answered (support report, build 858). Nothing is said: only a turn has someone to tell.
+    private func chatGPTModelServed(for model: String) -> String {
+        ChatGPTModelAvailability.modelForTurn(model, accountID: chatGPTAccount.accountID) ?? model
+    }
+
+    /// `config` naming the model such a call sends, so its usage is counted under that model too.
+    private func servedOutsideTurn(_ config: ModelConfig) -> ModelConfig {
+        guard config.llmProvider == .chatgpt else { return config }
+        var served = config
+        served.model = chatGPTModelServed(for: config.model)
+        return served
+    }
+
     /// One stateless Responses-backend request (BW P4): no conversation-history mutation.
     /// `responseTools`, when given, are already in the Responses shape; `forcedToolName`
     /// forces that function. Returns the raw response JSON, or nil on any failure — callers
@@ -5291,6 +5313,7 @@ class LLMService: ObservableObject {
             hipaaMode: Config.hipaaMode, localOnly: Config.hipaaLocalOnly) else { return nil }
         guard let token = await chatGPTAccount.validAccessToken(),
               let url = URL(string: ChatGPTOAuth.backendResponsesURL) else { return nil }
+        let model = chatGPTModelServed(for: model)
         var body = ResponsesTranslator.requestBody(
             model: model, instructions: instructions,
             history: [["role": "user", "content": userContent]], tools: nil)
@@ -5682,18 +5705,36 @@ class LLMService: ObservableObject {
     /// a fresh timeout on a service that just said it was unavailable, and a tester's 503 turns
     /// each spent it in full before the hop — eight seconds to the 503, thirty more on the retry,
     /// then ChatGPT answered in six. The hop to a different provider is the better retry.
+    ///
+    /// Google's own wait is kept when it names one: a short one is waited out, and a longer one is
+    /// not retried, since a request sent before it is refused again, or left hanging.
     nonisolated static func geminiRetryDelay(after error: Error, failures: Int,
                                              hasAlternative: Bool = false) -> Double? {
         guard !hasAlternative,
-              case LLMError.apiError(_, let status, _, _) = error,
-              status == 429 || (500...599).contains(status) else { return nil }
-        return RealtimeReconnect.Policy(maxAttempts: 1, maxBackoffSeconds: 2).delay(forAttempt: failures)
+              case LLMError.apiError(_, let status, _, let rejection) = error,
+              status == 429 || (500...599).contains(status),
+              let delay = RealtimeReconnect.Policy(maxAttempts: 1, maxBackoffSeconds: 2)
+                .delay(forAttempt: failures) else { return nil }
+        guard let asked = rejection?.retryAfter else { return delay }
+        return asked <= geminiLongestAskedWait ? max(delay, asked) : nil
+    }
+
+    /// The longest wait Google may ask for that a turn sits through before its retry.
+    nonisolated static let geminiLongestAskedWait: TimeInterval = 3
+
+    /// The error a failed retry is reported as. A retry that timed out says nothing about why, so
+    /// the refusal before it stands: a rate limit was said as "they're all unavailable" after 30
+    /// silent seconds (support report, build 858). Any other failure is newer news.
+    nonisolated static func geminiErrorAfterRetry(first: Error?, latest: Error) -> Error {
+        guard let first, (latest as? URLError)?.code == .timedOut else { return latest }
+        return first
     }
 
     /// Run a Gemini request with `geminiRetryDelay`'s single retry. The backoff sleep throws on
     /// cancellation, so a barge-in during the wait ends the turn rather than sending again.
     func withGeminiTransientRetry<T>(_ attempt: () async throws -> T) async throws -> T {
         var failures = 0
+        var refused: Error?
         while true {
             try Task.checkCancellation()
             do {
@@ -5701,7 +5742,10 @@ class LLMService: ObservableObject {
             } catch {
                 failures += 1
                 guard let delay = Self.geminiRetryDelay(after: error, failures: failures,
-                                                        hasAlternative: cascadeHasAlternative) else { throw error }
+                                                        hasAlternative: cascadeHasAlternative) else {
+                    throw Self.geminiErrorAfterRetry(first: refused, latest: error)
+                }
+                refused = error
                 PrivacyLog.model(.streamRetry, provider: PrivacyToken("gemini"), attempt: failures,
                                  seconds: delay, error: SafeErrorSummary(error))
                 try await Task.sleep(nanoseconds: UInt64(delay * 1_000_000_000))

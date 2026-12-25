@@ -39,6 +39,7 @@ final class SubjectErasureTests: XCTestCase {
     private var experienceRecordings: ExperienceRecordingStore!
     private var goals: GoalStore!
     private var activity: ActivityStore!
+    private var agentActivity: AgentActivityLog!
     private var captionSessions: CaptionSessionStore!
     private var preparedCards: PreparedCardStore!
     private var writingStyle: WritingStyleStore!
@@ -70,6 +71,7 @@ final class SubjectErasureTests: XCTestCase {
         experienceRecordings = ExperienceRecordingStore(directory: workspace)
         goals = GoalStore(directory: workspace, hipaaRetentionDays: { nil })
         activity = ActivityStore(directory: workspace, hipaaMode: { false }, hipaaRetentionDays: { nil })
+        agentActivity = AgentActivityLog(backing: AgentActivityLog.device(directory: workspace.appendingPathComponent("AgentRelay", isDirectory: true)))
         captionSessions = makeCaptionSessions()
         preparedCards = PreparedCardStore(directory: workspace.appendingPathComponent("PreparedCards", isDirectory: true))
         writingStyle = WritingStyleStore(directory: workspace.appendingPathComponent("PreparedCards", isDirectory: true))
@@ -122,6 +124,7 @@ final class SubjectErasureTests: XCTestCase {
         stores.experienceRecordings = experienceRecordings
         stores.goals = goals
         stores.activity = activity
+        stores.agentActivity = agentActivity
         stores.captionSessions = captionSessions
         stores.preparedCards = preparedCards
         stores.writingStyle = writingStyle
@@ -224,6 +227,10 @@ final class SubjectErasureTests: XCTestCase {
                                       detail: "You approved: Send a message to \(canary)",
                                       tool: "send_message", authorisation: .asked,
                                       origin: .wearer, outcome: .done))
+        // An agent's message that names them (Plan OB P2).
+        agentActivity.append(AgentActivityEntry(at: Date(), addressID: UUID(), addressName: "desk",
+                                                tool: "tell_wearer", decision: .allowed,
+                                                input: "\(canary) is waiting at the depot", result: .said))
     }
 
     /// Everything a store will say about the subject after it is supposed to be gone.
@@ -256,6 +263,7 @@ final class SubjectErasureTests: XCTestCase {
         note("writingStyle", "\(writingStyle.style.signOff) \(writingStyle.style.freeLine)")
         note("goals", goals.goals.map { "\($0.title) \($0.steps.map(\.title))" }.joined(separator: ","))
         note("activityTrail", activity.entries.map { "\($0.title) \($0.detail ?? "")" }.joined(separator: ","))
+        note("agentActivityLog", agentActivity.entries.compactMap(\.input).joined(separator: ","))
         note("recallIndex", recallIndex.search(phrase: canary, limit: 50).map(\.text).joined(separator: ","))
         note("conversationDigest", conversations.threads.compactMap { $0.digest?.searchableText }
             .joined(separator: ","))
@@ -286,6 +294,7 @@ final class SubjectErasureTests: XCTestCase {
         experienceRecordings = ExperienceRecordingStore(directory: workspace)
         goals = GoalStore(directory: workspace, hipaaRetentionDays: { nil })
         activity = ActivityStore(directory: workspace, hipaaMode: { false }, hipaaRetentionDays: { nil })
+        agentActivity = AgentActivityLog(backing: AgentActivityLog.device(directory: workspace.appendingPathComponent("AgentRelay", isDirectory: true)))
         captionSessions = makeCaptionSessions()
         preparedCards = PreparedCardStore(directory: workspace.appendingPathComponent("PreparedCards", isDirectory: true))
         writingStyle = WritingStyleStore(directory: workspace.appendingPathComponent("PreparedCards", isDirectory: true))

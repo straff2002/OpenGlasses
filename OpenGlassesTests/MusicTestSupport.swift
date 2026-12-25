@@ -22,9 +22,8 @@ final class FakeMusicLibrary: MusicLibraryPlaying {
     var playResult: MusicLibraryMatch?
     var playedRequests: [MusicPlayRequest] = []
 
-    func play() { calls.append("play"); playing = true }
-    func pause() { calls.append("pause"); playing = false }
-    var isPlaying: Bool { playing }
+    func play() { calls.append("play"); playing = true; current?.state = .playing }
+    func pause() { calls.append("pause"); playing = false; current?.state = .paused }
     func skipToNext() { calls.append("next"); pending = afterSkip }
     func skipToPrevious() { calls.append("previous"); pending = afterSkip }
     func shuffleAll() { calls.append("shuffleAll") }

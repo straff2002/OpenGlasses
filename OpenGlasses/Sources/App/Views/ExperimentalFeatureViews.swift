@@ -26,11 +26,29 @@ struct ExperimentalSection: View {
 
     var body: some View {
         ExperimentalOnly {
-            Section {
-                ExperimentalRows(appState: appState, area: area)
-            } header: {
-                Text("Experimental")
+            ExperimentalAreaOffered(area: area, relay: appState.agentRelay) {
+                Section {
+                    ExperimentalRows(appState: appState, area: area)
+                } header: {
+                    Text("Experimental")
+                }
             }
+        }
+    }
+}
+
+/// Draws an area's section only where it has something to show. The Agentic Features area holds one
+/// feature, which needs Agent Mode and a relay (`AgentRelayPlacement`); without them there is no
+/// header either. Every other area always has something.
+struct ExperimentalAreaOffered<Content: View>: View {
+    let area: ExperimentalArea
+    /// Observed so the section comes and goes with a relay, without leaving the screen.
+    @ObservedObject var relay: AgentRelayCoordinator
+    @ViewBuilder let content: () -> Content
+
+    var body: some View {
+        if area != .agentMode || AgentRelayPlacement.current.showsSwitch {
+            content()
         }
     }
 }
@@ -51,10 +69,12 @@ struct ExperimentalFeaturesView: View {
                     .foregroundStyle(.secondary)
             }
             ForEach(areas) { area in
-                Section {
-                    ExperimentalRows(appState: appState, area: area)
-                } header: {
-                    Text(verbatim: area.title)
+                ExperimentalAreaOffered(area: area, relay: appState.agentRelay) {
+                    Section {
+                        ExperimentalRows(appState: appState, area: area)
+                    } header: {
+                        Text(verbatim: area.title)
+                    }
                 }
             }
         }
@@ -87,6 +107,8 @@ struct ExperimentalRows: View {
                         .foregroundStyle(.secondary)
                 }
                 .accessibilityElement(children: .combine)
+            case .ownAgents:
+                OwnAgentsRows(feature: feature, relay: appState.agentRelay)
             default:
                 ExperimentalFeatureToggle(appState: appState, feature: feature)
             }
@@ -153,6 +175,8 @@ private struct ExperimentalFeatureToggle: View {
         // Read when listening starts, and at each claim, so do both again now.
         case .wakeSpeechGate: appState.restartWakeWordIfDirect()
         case .templePauseAfterTap: appState.mediaTrigger.refresh()
+        // The live preset row follows this switch.
+        case .openAIGPTLive: NotificationCenter.default.post(name: .cloudServicesChanged, object: nil)
         default: break
         }
     }

@@ -6,7 +6,7 @@ import Foundation
 
 /// The settings area a feature belongs to, and whose Experimental section holds it.
 enum ExperimentalArea: String, CaseIterable, Identifiable, Sendable {
-    case glasses, voice, myManuals, lookAndFeel, models
+    case glasses, voice, myManuals, lookAndFeel, models, agentMode
 
     var id: String { rawValue }
 
@@ -18,6 +18,7 @@ enum ExperimentalArea: String, CaseIterable, Identifiable, Sendable {
         case .myManuals: return String(localized: "My Manuals")
         case .lookAndFeel: return String(localized: "Look & Feel")
         case .models: return String(localized: "AI Models")
+        case .agentMode: return String(localized: "Agentic Features")
         }
     }
 }
@@ -35,7 +36,9 @@ enum ExperimentalFeature: String, CaseIterable, Identifiable, Sendable {
     // Look & Feel
     case ownCharacter
     // AI Models
-    case localNetworkScan
+    case openAIGPTLive, localNetworkScan
+    // Agentic Features
+    case ownAgents
 
     var id: String { rawValue }
 
@@ -50,8 +53,10 @@ enum ExperimentalFeature: String, CaseIterable, Identifiable, Sendable {
             return .myManuals
         case .ownCharacter:
             return .lookAndFeel
-        case .localNetworkScan:
+        case .openAIGPTLive, .localNetworkScan:
             return .models
+        case .ownAgents:
+            return .agentMode
         }
     }
 
@@ -94,6 +99,8 @@ enum ExperimentalFeature: String, CaseIterable, Identifiable, Sendable {
         case .manualQueryRewrite: return .flag(key: "manualQueryRewriteEnabled")
         case .manualRevisions: return .flag(key: "manualRevisionsEnabled")
         case .ownCharacter: return .flag(key: "ownCharacterEnabled")
+        case .openAIGPTLive: return .flag(key: "openAIGPTLiveEnabled")
+        case .ownAgents: return .flag(key: "agentAddressesEnabled")
         case .heyMeta, .lensPageSwipes, .lensTwistZoom, .lensArmPan, .captureButtonTalk, .localNetworkScan:
             return nil
         }
@@ -117,7 +124,9 @@ enum ExperimentalFeature: String, CaseIterable, Identifiable, Sendable {
         case .manualQueryRewrite: return String(localized: "Reword spoken questions")
         case .manualRevisions: return String(localized: "Newest copy answers")
         case .ownCharacter: return String(localized: "Character")
+        case .openAIGPTLive: return String(localized: "OpenAI GPT-Live models")
         case .localNetworkScan: return String(localized: "Scan local network")
+        case .ownAgents: return String(localized: "Connect your own agents")
         }
     }
 
@@ -142,6 +151,11 @@ enum ExperimentalFeature: String, CaseIterable, Identifiable, Sendable {
             return String(localized: "Reads the revision printed on each manual. When two copies are the same manual, only the newest answers, or the one your company chose, and a citation names the revision. Also removes indexed text a vault no longer lists the next time its manuals are checked.")
         case .ownCharacter:
             return String(localized: "Your own sticker, such as a Memoji, in the session card, with one for each mood if you like.")
+        case .openAIGPTLive:
+            let what = String(localized: "Lets you choose OpenAI's GPT-Live models for live conversations. The glasses camera is sent as video while the camera is on.")
+            return [what, GPTLiveCost.priceLine, GPTLiveCost.extrasLine].joined(separator: " ")
+        case .ownAgents:
+            return String(localized: "Gives each of your AI agents a private address. With it an agent can say something through your glasses, add a note or set a reminder, and you choose what each one may do. Off, nothing from them is fetched or said, and the addresses you made are kept.")
         case .templeTaps, .heyMeta, .lensPageSwipes, .lensTwistZoom, .lensArmPan, .captureButtonTalk,
              .localNetworkScan:
             return ""
@@ -166,7 +180,9 @@ enum ExperimentalFeature: String, CaseIterable, Identifiable, Sendable {
         case .manualQueryRewrite: return "reword-spoken-questions"
         case .manualRevisions: return "newest-copy-answers"
         case .ownCharacter: return "character"
+        case .openAIGPTLive: return "openai-gpt-live-models"
         case .localNetworkScan: return "scan-local-network"
+        case .ownAgents: return "connect-your-own-agents"
         }
     }
 

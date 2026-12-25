@@ -101,6 +101,8 @@ class WakeWordService: NSObject, ObservableObject {
     private(set) var appliedIdlePlan: IdleAudioPlan?
     /// Our own route switches, so their route-change notifications are not taken for disruptions.
     private var routeSwitch = RouteSwitchGeneration()
+    /// One idle re-apply at a time, settled and capped (`IdlePlanReapplyGate`).
+    private var idlePlanReapplyGate = IdlePlanReapplyGate()
     /// Whether the engine running now was started for the turn in progress.
     private var turnEngine = TurnEngineOwnership()
     /// The mic the current conversation records on, once its hand-off is done.
@@ -264,18 +266,6 @@ class WakeWordService: NSObject, ObservableObject {
     /// all — which is precisely where it is needed, since a phrase nobody shipped is a phrase
     /// nobody tuned the recogniser against.
     private var alternativePhrases: [String] { Config.alternativeWakePhrases }
-    private let stopPhrases = ["stop", "stop stop"]
-
-    /// Dynamic stop phrases that include all persona wake words
-    private var allStopPhrases: [String] {
-        var phrases = stopPhrases
-        for persona in Config.enabledPersonas where !persona.wakePhrase.isEmpty {
-            let base = persona.wakePhrase.replacingOccurrences(of: "hey ", with: "")
-            phrases.append("\(persona.wakePhrase) stop")
-            phrases.append("\(base) stop")
-        }
-        return phrases
-    }
 
     override init() {
         super.init()
@@ -1554,7 +1544,7 @@ class WakeWordService: NSObject, ObservableObject {
     /// to start. Speech output and a standalone capture tap are not counted: they come and go.
     var liveSessionOwnsMicrophone: Bool {
         switch sessionCoordinator().currentOwner {
-        case .geminiLive, .openAIRealtime, .expertCall: return true
+        case .geminiLive, .openAIRealtime, .openAILive, .expertCall: return true
         default: return false
         }
     }
@@ -1609,15 +1599,36 @@ class WakeWordService: NSObject, ObservableObject {
     /// session to the plan's new mic. The engine reconfigures under the switch and the
     /// configuration-change observer rebuilds it, consumers and recognizer included. Never under a
     /// turn — a conversation owns the route until its hand-back.
+    ///
+    /// Through `IdlePlanReapplyGate`: one re-apply waits at a time, the plan is compared again once
+    /// the change has settled, and re-tunes are capped. Build 858's 20 Dec log, with captions on,
+    /// shows the idle session re-tuned about once a second, two at a time, for over a minute.
     private func reapplyIdlePlanIfChanged() {
-        guard audioSessionConfigured, pauseHoldCount == 0, turnMicRoute == nil, !carPlayMode,
-              let applied = appliedIdlePlan else { return }
-        let plan = currentIdlePlan()
-        guard plan.holdsSession, plan.listen != applied.listen || plan.hintsShape != applied.hintsShape else { return }
+        guard idlePlanDiffersFromApplied() else { return }
+        guard idlePlanReapplyGate.request() == .schedule else { return }
         Task { @MainActor [weak self] in
-            guard let self, self.pauseHoldCount == 0, self.turnMicRoute == nil else { return }
-            await self.reconfigureAudioSession()
+            try? await Task.sleep(for: .seconds(IdlePlanReapplyGate.settle))
+            guard let self else { return }
+            switch self.idlePlanReapplyGate.due(stillChanged: self.idlePlanDiffersFromApplied(), at: Date()) {
+            case .unchanged:
+                PrivacyLog.audio(.wakeWord, .idlePlanReapplySettled)
+            case .deferred(let retryAfter):
+                PrivacyLog.audio(.wakeWord, .idlePlanReapplyDeferred, milliseconds: Int(retryAfter * 1000))
+                try? await Task.sleep(for: .seconds(retryAfter))
+                self.reapplyIdlePlanIfChanged()
+            case .reapply:
+                await self.reconfigureAudioSession()
+            }
         }
+    }
+
+    /// The idle session holds a plan that no longer matches what the app wants now. Never under a
+    /// turn, a pause hold or CarPlay.
+    private func idlePlanDiffersFromApplied() -> Bool {
+        guard audioSessionConfigured, pauseHoldCount == 0, turnMicRoute == nil, !carPlayMode,
+              let applied = appliedIdlePlan else { return false }
+        let plan = currentIdlePlan()
+        return plan.holdsSession && (plan.listen != applied.listen || plan.hintsShape != applied.hintsShape)
     }
 
     private func cleanupAudioEngine() {
@@ -2053,10 +2064,10 @@ class WakeWordService: NSObject, ObservableObject {
     /// off — and worse, routed the utterance to `onStopCommand` (discarded) rather than `onBargeIn`
     /// (answered), so the user's sentence vanished instead of being replied to.
     ///
-    /// `.anywhere` here, unlike the parser's `.utteranceEdge`: this list is only "stop" plus persona
-    /// variants, and a missed stop means the user cannot interrupt.
+    /// The words are the running recogniser's language's, with English beside them.
     private func containsStopPhrase(_ transcript: String) -> Bool {
-        PhraseMatcher.containsStopPhrase(transcript, phrases: allStopPhrases, position: .anywhere)
+        VoiceCommandParser.interrupts(transcript, language: recognizerLocaleIdentifier,
+                                      wakePhrases: Config.enabledPersonas.map(\.wakePhrase).filter { !$0.isEmpty })
     }
 
     /// Every phrase that may wake the app: each enabled persona's, its alternatives (reporting the
