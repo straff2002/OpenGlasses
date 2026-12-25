@@ -55,6 +55,17 @@ protocol GlassesCameraBackend: AnyObject {
     /// Capture a single still. Implementations return encoded image data (JPEG).
     func capturePhoto() async throws -> Data
 
+    /// Plan OX: whether a photo larger than `capturePhoto()`'s can be asked for right now. Read at
+    /// each photo, because the wearer's switch is part of the answer.
+    ///
+    /// Defaulted to false, because most cameras have one kind of still.
+    var takesFullSizePhotos: Bool { get }
+
+    /// Capture a single still at the camera's full size (JPEG or HEIC, as the glasses made it).
+    /// Slower than `capturePhoto()`, and live video stops for as long as it takes. Falls back to an
+    /// ordinary photo rather than failing where it still can.
+    func captureFullSizePhoto() async throws -> Data
+
     func startStreaming() async throws
     func stopStreaming() async
 
@@ -96,6 +107,10 @@ protocol GlassesCameraBackend: AnyObject {
 
 extension GlassesCameraBackend {
     var scheduledWorkCount: Int { 0 }
+
+    var takesFullSizePhotos: Bool { false }
+
+    func captureFullSizePhoto() async throws -> Data { try await capturePhoto() }
 
     var judgesItsOwnLink: Bool { false }
 

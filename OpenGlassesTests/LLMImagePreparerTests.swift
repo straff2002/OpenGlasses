@@ -39,6 +39,18 @@ final class LLMImagePreparerTests: XCTestCase {
         }
     }
 
+    /// A photo stored on its side with a note saying so. The smaller copy has no such note, so it has
+    /// to be turned: taller than wide, as it is meant to be seen.
+    func testADownscaledPhotoKeepsItsWayUp() throws {
+        let sideways = try XCTUnwrap(UIImage(data: jpeg(width: 4032, height: 3024))?.cgImage)
+        let input = try XCTUnwrap(UIImage(cgImage: sideways, scale: 1, orientation: .right)
+            .jpegData(compressionQuality: 0.9))
+        XCTAssertEqual(UIImage(data: input)?.imageOrientation, .right, "the input must carry the note")
+        let out = try XCTUnwrap(UIImage(data: LLMImagePreparer.prepared(input)))
+        XCTAssertGreaterThan(out.size.height, out.size.width)
+        XCTAssertEqual(longEdge(of: LLMImagePreparer.prepared(input)), Int(LLMImagePreparer.maxLongEdge))
+    }
+
     func testInBoundsImageIsReturnedUntouched() {
         let input = jpeg(width: 1280, height: 720)    // already under both ceilings
         let out = LLMImagePreparer.prepared(input)

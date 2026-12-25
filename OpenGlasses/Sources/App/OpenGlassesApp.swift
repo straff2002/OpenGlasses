@@ -7812,7 +7812,10 @@ class AppState: ObservableObject, AppStateProtocol {
         var result: PhotoTurnResult
         do {
             let grabStartedAt = Date()
-            let photoData = try await cameraService.capturePhoto(allowPhoneFallback: !glassesOnly && phoneCameraFallback)
+            // Plan OX: a photo was asked for, and no question, so it may be full size.
+            let photoData = try await WearersPhotoScope.$isActive.withValue(true) {
+                try await cameraService.capturePhoto(allowPhoneFallback: !glassesOnly && phoneCameraFallback)
+            }
             TurnRecorder.addFrameGrabTime(since: grabStartedAt)
             if currentMode == .direct {
                 cameraService.restoreAudioForWakeWord()
@@ -7957,7 +7960,8 @@ class AppState: ObservableObject, AppStateProtocol {
             try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
             let formatter = DateFormatter()
             formatter.dateFormat = "yyyy-MM-dd_HH-mm-ss"
-            let filename = "OG_\(formatter.string(from: Date())).jpg"
+            let type = PhotoFileFacts(photoData)?.fileExtension ?? "jpg"   // full-size ones may be HEIC
+            let filename = "OG_\(formatter.string(from: Date())).\(type)"
             let fileURL = dir.appendingPathComponent(filename)
             try? photoData.write(to: fileURL)
 
@@ -9320,7 +9324,10 @@ class AppState: ObservableObject, AppStateProtocol {
                                 // The glasses camera or nothing, as for every tap photo.
                                 photoData = try await self.talkAboutViewStill()
                             } else if self.cameraService.hasPhotoLink {
-                                photoData = try await self.cameraService.capturePhoto()
+                                // Plan OX: "take a picture" is the wearer's own photo, so it may be full size.
+                                photoData = try await WearersPhotoScope.$isActive.withValue(true) {
+                                    try await self.cameraService.capturePhoto()
+                                }
                             } else {
                                 let sessions = FieldSessionService.shared
                                 let jobID = sessions.activeSession?.id
