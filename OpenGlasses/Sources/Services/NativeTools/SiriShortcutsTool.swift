@@ -26,7 +26,8 @@ struct SiriShortcutsTool: NativeTool {
     /// Runs the Shortcut and returns what it hands back over x-callback-url, through the same
     /// token-checked round trip as a custom Shortcut tool (`ShortcutRunner`). The output is the
     /// Shortcut's, so `PromptInjectionPolicy` frames it as untrusted data. Outside the foreground
-    /// nothing is opened, and the reply says so rather than claiming a run.
+    /// nothing is opened, and the reply says so rather than claiming a run. A run that didn't finish
+    /// throws the outcome the router records (`ShortcutRunner.result(of:)`).
     func execute(args: [String: Any]) async throws -> String {
         ActivityToolReporting.title("Didn't run a Shortcut")
         guard let shortcutName = (args["shortcut_name"] as? String)?
@@ -38,9 +39,9 @@ struct SiriShortcutsTool: NativeTool {
         switch run.ending {
         case .notRun: break
         case .finished: ActivityToolReporting.title("Ran a Shortcut for you")
-        case .stopped: ActivityToolReporting.title("Opened a Shortcut that didn't finish")
+        case .cancelled, .failed: ActivityToolReporting.title("Opened a Shortcut that didn't finish")
         case .noReply: ActivityToolReporting.title("Opened a Shortcut for you")
         }
-        return run.reply
+        return try ShortcutRunner.result(of: run)
     }
 }

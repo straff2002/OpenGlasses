@@ -40,21 +40,22 @@ struct CustomToolWrapper: NativeTool {
     func execute(args: [String: Any]) async throws -> String {
         switch definition.actionType {
         case .shortcut:
-            return await executeShortcut(args: args)
+            return try await executeShortcut(args: args)
         case .urlScheme:
             return await executeURLScheme(args: args)
         }
     }
 
-    private func executeShortcut(args: [String: Any]) async -> String {
+    private func executeShortcut(args: [String: Any]) async throws -> String {
         guard let shortcutName = definition.shortcutName, !shortcutName.isEmpty else {
             return "No shortcut name configured for tool '\(name)'."
         }
         // The first argument rides as the Shortcut's text input. The run, its token-checked
         // callback and the foreground rule are `ShortcutRunner`'s, shared with `run_shortcut`.
         let input = args.values.first.map { "\($0)" }
-        return await ShortcutRunner.run(shortcutName: shortcutName, input: input, toolName: name,
-                                        isAppActive: isAppActive)
+        let run = await ShortcutRunner.runToEnding(shortcutName: shortcutName, input: input,
+                                                   toolName: name, isAppActive: isAppActive)
+        return try ShortcutRunner.result(of: run)
     }
 
     private func executeURLScheme(args: [String: Any]) async -> String {

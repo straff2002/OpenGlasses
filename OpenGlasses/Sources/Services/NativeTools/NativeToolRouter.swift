@@ -239,6 +239,10 @@ final class NativeToolRouter: ToolExecutionAuthority {
                 return DispatchProfile(seam: .addOn(id: addOn.addOnID), effectClass: addOn.effectClass,
                                        definitionDigest: digest)
             }
+            // A ready-made Shortcut's class is its manifest's: the table by name cannot know an entry.
+            if let entry = tool as? ShortcutEntryTool {
+                return DispatchProfile(seam: .native, effectClass: entry.effectClass, definitionDigest: digest)
+            }
             return DispatchProfile(
                 seam: .native,
                 effectClass: ToolEffectClassifier.nativeClass(name: name, args: args,
@@ -253,6 +257,8 @@ final class NativeToolRouter: ToolExecutionAuthority {
         // An add-on name the registry did not vend (switched off, or withheld under Medical
         // Compliance) is not anybody else's tool: it never falls through to a server or the gateway.
         guard !name.hasPrefix(AddOnToolWrapper.namePrefix) else { return .unrouted }
+        // Nor is a ready-made Shortcut that is withheld right now.
+        guard !registry.isShortcutEntry(named: name) else { return .unrouted }
 
         if let mcp = mcpClient, let tool = mcp.offeredTool(matching: name),
            let server = mcp.server(id: tool.serverId), server.enabled {
@@ -582,6 +588,11 @@ final class NativeToolRouter: ToolExecutionAuthority {
         // never named (Plan GF).
         guard !name.hasPrefix(AddOnToolWrapper.namePrefix) else {
             return .failedBeforeExecution(reason: "That add-on isn't available right now.")
+        }
+        // Nor may a withheld ready-made Shortcut's arguments go to a server or the gateway: the
+        // message a send was withheld with in Medical Compliance would leave by another door.
+        guard !registry.isShortcutEntry(named: name) else {
+            return .failedBeforeExecution(reason: "That Shortcut isn't available right now.")
         }
 
         // 2. Check MCP servers for the tool (matched on its fully-qualified, namespace-isolated

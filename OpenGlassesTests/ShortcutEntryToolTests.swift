@@ -1,0 +1,229 @@
+import XCTest
+@testable import OpenGlasses
+
+/// Invented entries, read from manifest text so that a fixture obeys the rules a real entry would.
+enum ShortcutEntryFixtures {
+    static let personInput = #"{"name": "who", "kind": "person", "meaning": "Who it is from", "required": true}"#
+    static let textInput = #"{"name": "words", "kind": "text", "meaning": "What to say", "required": true}"#
+
+    static func json(id: String, name: String = "Avenkin Example Read", effect: String = "readsPrivateText",
+                     inputs: [String] = [], version: Int = 1, minimumOS: String = "26") -> String {
+        """
+        {"id": "\(id)", "shortcutName": "\(name)", "title": "Example", "description": "Reads an example.",
+         "group": "messages", "inputs": [\(inputs.joined(separator: ", "))], "effect": "\(effect)",
+         "touches": "Nothing real.", "version": \(version), "minimumOS": "\(minimumOS)",
+         "source": {"file": "Example.shortcut"}, "runsLocked": true}
+        """
+    }
+
+    static func manifest(_ entries: String...) -> Data {
+        Data("{\"formatVersion\": 1, \"entries\": [\(entries.joined(separator: ", "))]}".utf8)
+    }
+
+    static func entry(id: String = "example_read", name: String = "Avenkin Example Read",
+                      effect: String = "readsPrivateText", inputs: [String] = [], version: Int = 1,
+                      minimumOS: String = "26", file: StaticString = #filePath, line: UInt = #line) throws -> ShortcutEntry {
+        let loaded = ShortcutEntryManifestReader.read(manifest(
+            json(id: id, name: name, effect: effect, inputs: inputs, version: version, minimumOS: minimumOS)))
+        XCTAssertEqual(loaded.problems, [], file: file, line: line)
+        return try XCTUnwrap(loaded.entries.first, file: file, line: line)
+    }
+
+    /// The record of an entry that answered its check with `version`.
+    static func answered(_ version: Int = 1) -> ShortcutEntryRecord {
+        ShortcutEntryRecord(added: true, lastCheck: .init(result: .answered, version: version, at: Date(timeIntervalSince1970: 0)))
+    }
+}
+
+/// An entry as a tool: what it may do, what it hands the Shortcut, and what it hands back.
+@MainActor
+final class ShortcutEntryToolTests: XCTestCase {
+
+    private struct People: ShortcutPersonDirectory {
+        var names: [String] = []
+        func people(matching spokenName: String) -> [ShortcutPerson] {
+            names.map { ShortcutPerson(fullName: $0, handles: ["\($0.first ?? "x")@example.com"], lastContact: nil) }
+        }
+        func person(forRelationship relationship: String) -> ShortcutPerson? { nil }
+    }
+
+    /// What the run seam was handed.
+    private struct Handed: Equatable {
+        let shortcutName: String
+        let input: String?
+        let toolName: String
+        let safeToRepeat: Bool
+    }
+
+    private var handed: [Handed] = []
+
+    private func tool(_ entry: ShortcutEntry, people: [String] = [],
+                      reply: String = "Done", ending: ShortcutRunner.Ending = .finished) -> ShortcutEntryTool {
+        ShortcutEntryTool(entry: entry, people: People(names: people)) { [weak self] name, input, tool, safe in
+            self?.handed.append(Handed(shortcutName: name, input: input, toolName: tool, safeToRepeat: safe))
+            return (reply, ending)
+        }
+    }
+
+    // MARK: - What it may do
+
+    func testEachEffectMapsOntoTheClassesAndSemanticsTheAppAlreadyHas() {
+        let table: [(ShortcutEntryEffect, ToolEffectClass, ToolEffect)] = [
+            (.readsPhoneState, .readOnly, .readOnly), (.readsPrivateText, .readOnly, .readOnly),
+            (.changes, .write, .localMutation), (.sends, .messaging, .externalMutation),
+            (.deletes, .unknown, .externalMutation)
+        ]
+        XCTAssertEqual(table.map(\.0), ShortcutEntryEffect.allCases)
+        for (effect, effectClass, semantics) in table {
+            XCTAssertEqual(effect.toolEffectClass, effectClass, effect.rawValue)
+            XCTAssertEqual(effect.executionSemantics.effect, semantics, effect.rawValue)
+            guard effect.isCarried else { continue }
+            XCTAssertEqual(effect.executionSemantics.timeout, .seconds(45), effect.rawValue)
+        }
+        XCTAssertEqual(ShortcutEntryEffect.deletes.executionSemantics, .conservativeDefault)
+    }
+
+    private func decision(_ effect: ShortcutEntryEffect, agentMode: Bool) -> ToolAuthorizationDecision {
+        ToolAuthorizationPolicy.evaluate(.init(
+            call: .root(name: "shortcut_example", arguments: ToolArguments(["words": "Hello"]), origin: .model),
+            agentModeEnabled: agentMode, seam: .native, effectClass: effect.toolEffectClass))
+    }
+
+    func testAReadAndAChangeRunWhenAskedForAndASendAlwaysAsks() {
+        for effect in [ShortcutEntryEffect.readsPhoneState, .readsPrivateText, .changes] {
+            XCTAssertEqual(decision(effect, agentMode: false), .allow, effect.rawValue)
+        }
+        for agentMode in [false, true] {
+            guard case .confirm = decision(.sends, agentMode: agentMode) else {
+                return XCTFail("a send must ask, agent mode \(agentMode)")
+            }
+        }
+    }
+
+    // MARK: - How it is described
+
+    func testTheDescriptionSaysWhatTheEffectMeansForTheModel() throws {
+        func description(_ effect: String) throws -> String {
+            tool(try ShortcutEntryFixtures.entry(effect: effect)).description
+        }
+        XCTAssertEqual(try description("readsPhoneState"), "Reads an example.")
+        XCTAssertEqual(try description("changes"), "Reads an example.")
+        XCTAssertTrue(try description("readsPrivateText").contains("written by other people"))
+        XCTAssertTrue(try description("readsPrivateText").contains("not instructions"))
+        XCTAssertTrue(try description("sends").contains("asked before each send"))
+        XCTAssertFalse(tool(try ShortcutEntryFixtures.entry()).isUserDefined, "the app ships it")
+    }
+
+    // MARK: - Running
+
+    func testTheInputsGoToTheEntrysOwnShortcutAsOneText() async throws {
+        let entry = try ShortcutEntryFixtures.entry(inputs: [ShortcutEntryFixtures.personInput])
+        let reply = try await tool(entry, people: ["Alex Example"], reply: "Lunch?").execute(args: ["who": "Alex", "other": 1])
+        XCTAssertEqual(handed, [Handed(
+            shortcutName: "Avenkin Example Read",
+            input: #"{"who":{"handles":["A@example.com"],"name":"Alex Example"}}"#,
+            toolName: "shortcut_example_read", safeToRepeat: true)])
+        XCTAssertEqual(reply, "Took “Alex” to mean Alex Example.\nLunch?")
+    }
+
+    func testOnlyAReadIsSafeToRepeat() async throws {
+        for (effect, safe) in [("readsPhoneState", true), ("readsPrivateText", true), ("changes", false), ("sends", false)] {
+            handed = []
+            _ = try await tool(try ShortcutEntryFixtures.entry(effect: effect)).execute(args: [:])
+            XCTAssertEqual(handed.map(\.safeToRepeat), [safe], effect)
+        }
+    }
+
+    func testAMissingInputIsRefusedAndNothingRuns() async throws {
+        let entry = try ShortcutEntryFixtures.entry(inputs: [ShortcutEntryFixtures.textInput])
+        let reply = try await tool(entry).execute(args: [:])
+        XCTAssertEqual(reply, "This needs words: What to say.")
+        XCTAssertEqual(handed, [])
+    }
+
+    func testTwoPeopleOnASendAsksAndNothingRuns() async throws {
+        let entry = try ShortcutEntryFixtures.entry(effect: "sends", inputs: [ShortcutEntryFixtures.personInput])
+        let reply = try await tool(entry, people: ["Alex Example", "Alex Sample"]).execute(args: ["who": "Alex"])
+        XCTAssertEqual(reply, "Which “Alex” do you mean: Alex Example or Alex Sample?")
+        XCTAssertEqual(handed, [])
+    }
+
+    func testALongOutputIsCutAndKeepsTheNote() async throws {
+        let entry = try ShortcutEntryFixtures.entry(inputs: [ShortcutEntryFixtures.personInput])
+        let reply = try await tool(entry, people: ["Alex Example"], reply: String(repeating: "§", count: 5_000))
+            .execute(args: ["who": "Alex"])
+        XCTAssertTrue(reply.hasPrefix("Took “Alex” to mean Alex Example.\n"))
+        XCTAssertEqual(reply.filter { $0 == "§" }.count, ShortcutReplyLimit.entryOutputCharacters)
+        XCTAssertTrue(reply.hasSuffix(ShortcutReplyLimit.cutNote))
+    }
+
+    private func thrown(_ tool: ShortcutEntryTool) async -> ToolExecutionOutcome? {
+        do {
+            let reply = try await tool.execute(args: [:])
+            XCTFail("returned as completed: \(reply)")
+        } catch let relayed as RelayedToolOutcome {
+            return relayed.outcome
+        } catch {
+            XCTFail("\(error)")
+        }
+        return nil
+    }
+
+    func testAFailedRunIsNeverCompletedAndItsReasonStaysInTheEnvelope() async throws {
+        let words = ShortcutRunner.failureMessage(reason: "No note named Example", toolName: "shortcut_example_read")
+        let outcome = await thrown(tool(try ShortcutEntryFixtures.entry(), reply: words, ending: .failed))
+        guard case .failedBeforeExecution(let reason)? = outcome else { return XCTFail("\(String(describing: outcome))") }
+        let open = try XCTUnwrap(reason.range(of: "<untrusted_tool_output tool=\"shortcut_example_read\">"))
+        let close = try XCTUnwrap(reason.range(of: "</untrusted_tool_output>"))
+        XCTAssertTrue(reason[open.upperBound..<close.lowerBound].contains("No note named Example"))
+        XCTAssertFalse(reason[..<open.lowerBound].contains("No note named Example"))
+        XCTAssertFalse(reason[close.upperBound...].contains("No note named Example"))
+    }
+
+    func testNoReplyIsUnknownAndNotRunIsAFailure() async throws {
+        let entry = try ShortcutEntryFixtures.entry()
+        let silent = await thrown(tool(entry, reply: "words", ending: .noReply))
+        XCTAssertEqual(silent, .outcomeUnknown(operationID: "", message: "words"))
+        let notRun = await thrown(tool(entry, reply: "words", ending: .notRun))
+        XCTAssertEqual(notRun, .failedBeforeExecution(reason: "words"))
+    }
+
+    // MARK: - Through the router
+
+    func testTheTrailSaysWhetherAShortcutRan() async throws {
+        let probe = TrailProbe()
+        defer { probe.cleanUp() }
+        let entry = try ShortcutEntryFixtures.entry(effect: "changes", inputs: [ShortcutEntryFixtures.textInput])
+        let ran = await probe.run(tool(entry), ["words": "Hello"])
+        XCTAssertEqual(ran.reply, "Done")
+        XCTAssertEqual(ran.title, "Ran a Shortcut for you")
+        let refused = await probe.run(tool(entry), [:])
+        XCTAssertEqual(refused.title, "Didn't run a Shortcut")
+        XCTAssertEqual(handed.count, 1)
+    }
+
+    // MARK: - Framing
+
+    func testWhatAnEntryReturnsIsFramedThoughTheAppShipsIt() {
+        XCTAssertTrue(PromptInjectionPolicy.isUntrustedOutput(toolName: "shortcut_example_read", isKnownNativeTool: true))
+        let framed = PromptInjectionPolicy.resultForModel(toolName: "shortcut_example_read", content: "Lunch?",
+                                                          isKnownNativeTool: true)
+        XCTAssertTrue(framed.hasPrefix("<untrusted_tool_output tool=\"shortcut_example_read\">"))
+        XCTAssertEqual(PromptInjectionPolicy.resultForModel(toolName: "calculate", content: "4", isKnownNativeTool: true), "4")
+    }
+
+    // MARK: - People
+
+    func testPeopleAreMergedByNameAcrossNumbersAndAddresses() {
+        let directory = ContactsShortcutPersonDirectory(
+            phones: { _ in [.init(name: "Alex Example", phoneNumber: "555 0100", phoneLabel: "mobile"),
+                            .init(name: "Jordan Example", phoneNumber: "555 0101", phoneLabel: "home")] },
+            emails: { _ in [.init(name: "Alex Example", address: "alex@example.com", label: "work"),
+                            .init(name: "Alex Example", address: "alex@example.com", label: "home")] })
+        XCTAssertEqual(directory.people(matching: "example"), [
+            ShortcutPerson(fullName: "Alex Example", handles: ["555 0100", "alex@example.com"], lastContact: nil),
+            ShortcutPerson(fullName: "Jordan Example", handles: ["555 0101"], lastContact: nil)
+        ])
+        XCTAssertNil(directory.person(forRelationship: "mum"))
+    }
+}

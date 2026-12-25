@@ -9,20 +9,35 @@ final class ShortcutRunnerTests: XCTestCase {
 
     // MARK: - The background refusal
 
-    func testRunShortcutInTheBackgroundOpensNothingAndSaysSo() async throws {
+    func testRunShortcutInTheBackgroundOpensNothingAndSaysSo() async {
         let tool = SiriShortcutsTool(isAppActive: { false })
-        let reply = try await tool.execute(args: ["shortcut_name": "Check Messages"])
+        let reply = await reasonItFailed(tool, ["shortcut_name": "Check Messages"])
         XCTAssertEqual(reply, ShortcutRunner.notInForegroundMessage)
         XCTAssertTrue(reply.contains("only be run while Avenkin is open"))
         XCTAssertFalse(reply.lowercased().contains("running"))
     }
 
-    func testCustomShortcutToolInTheBackgroundOpensNothing() async throws {
+    /// The reason a call gave for failing before anything ran, or an empty text and a failed test.
+    private func reasonItFailed(_ tool: any NativeTool, _ args: [String: Any],
+                                file: StaticString = #filePath, line: UInt = #line) async -> String {
+        do {
+            let reply = try await tool.execute(args: args)
+            XCTFail("returned as completed: \(reply)", file: file, line: line)
+        } catch let relayed as RelayedToolOutcome {
+            if case .failedBeforeExecution(let reason) = relayed.outcome { return reason }
+            XCTFail("ended as \(relayed.outcome)", file: file, line: line)
+        } catch {
+            XCTFail("\(error)", file: file, line: line)
+        }
+        return ""
+    }
+
+    func testCustomShortcutToolInTheBackgroundOpensNothing() async {
         let tool = CustomToolWrapper(
             definition: CustomToolDefinition(id: "t", name: "inbox", description: "Inbox", parameters: [],
                                              actionType: .shortcut, shortcutName: "Inbox", urlTemplate: nil),
             isAppActive: { false })
-        let reply = try await tool.execute(args: [:])
+        let reply = await reasonItFailed(tool, [:])
         XCTAssertEqual(reply, ShortcutRunner.notInForegroundMessage)
     }
 
@@ -35,6 +50,7 @@ final class ShortcutRunnerTests: XCTestCase {
         let line = ShortcutRunner.noReplyMessage(shortcutName: "Inbox")
         XCTAssertTrue(line.contains("may still be running"))
         XCTAssertFalse(line.contains("completed"))
+        XCTAssertTrue(line.contains("Do not run it again"))
     }
 
     // MARK: - The link

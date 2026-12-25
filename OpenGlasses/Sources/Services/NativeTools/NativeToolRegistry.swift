@@ -433,12 +433,17 @@ final class NativeToolRegistry {
 
         // User-defined custom tools
         registerCustomTools()
+
+        // Ready-made Shortcuts the wearer has added and checked
+        ShortcutEntryLibrary.shared.registerTools(in: self)
     }
 
-    /// Register (or re-register) all user-defined custom tools from Config.
+    /// Register (or re-register) all user-defined custom tools from Config. A name a ready-made
+    /// Shortcut's tool holds is left with it; at launch the custom tools come first and keep theirs.
     func registerCustomTools() {
         for definition in Config.customTools {
             let wrapper = CustomToolWrapper(definition: definition)
+            if isShortcutEntry(named: wrapper.name) { continue }
             tools[wrapper.name] = wrapper
         }
     }
@@ -464,6 +469,17 @@ final class NativeToolRegistry {
             tools.removeValue(forKey: name)
         }
     }
+
+    /// Remove every ready-made Shortcut's tool. Their merge calls this first, so an entry that is no
+    /// longer ready leaves the registry.
+    func removeShortcutEntryTools() {
+        for (name, tool) in tools where tool is ShortcutEntryTool {
+            tools.removeValue(forKey: name)
+        }
+    }
+
+    /// Whether a ready-made Shortcut's tool holds this name, offered or not.
+    func isShortcutEntry(named name: String) -> Bool { tools[name] is ShortcutEntryTool }
 
     /// Whether a name is registered at all, offered or not — for a merge that must not overwrite.
     func hasTool(named name: String) -> Bool { tools[name] != nil }

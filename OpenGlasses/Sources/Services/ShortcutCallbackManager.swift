@@ -76,9 +76,20 @@ class ShortcutCallbackManager {
 
     /// What came back from a Shortcut, and how it said it ended.
     struct Reply: Equatable, Sendable {
+        enum Ending: Equatable, Sendable {
+            case finished
+            case cancelled
+            /// Stopped on an error. `reason` is what Shortcuts gave, raw and unframed: text from
+            /// outside, which must be framed before a model reads it. Nil when it gave none.
+            case failed(reason: String?)
+        }
+
+        /// Finished: the Shortcut's output, or a fixed line when it gave none. Cancelled or failed:
+        /// the app's own fixed line, never the Shortcut's words.
         let text: String
-        /// False when it was cancelled or stopped on an error.
-        let finished: Bool
+        let ending: Ending
+
+        var finished: Bool { ending == .finished }
     }
 
     /// `waitForResult`, with how the Shortcut ended.
@@ -103,6 +114,7 @@ class ShortcutCallbackManager {
 
     /// Called when the app receives a callback URL from a shortcut.
     /// URL format: openglasses://shortcut-result?cb=<token>&output=...
+    /// or openglasses://shortcut-error?cb=<token>&errorMessage=...
     func handleCallback(url: URL) {
         guard Self.isMatchingCallback(url: url, expected: pendingToken) else {
             // Either nothing is pending, or this came from something other than the shortcut we
@@ -114,37 +126,54 @@ class ShortcutCallbackManager {
             return
         }
 
-        let host = url.host
-        let params = URLComponents(url: url, resolvingAgainstBaseURL: false)?.queryItems
-        let output = params?.first(where: { $0.name == "output" })?.value
-            ?? params?.first(where: { $0.name == "result" })?.value
-
-        switch host {
-        case "shortcut-result":
-            let result = output ?? "Shortcut completed successfully."
+        guard let reply = Self.reply(from: url) else { return }
+        switch reply.ending {
+        case .finished:
             // The output is whatever the shortcut produced — a calendar, a note, a query against
             // the wearer's own data — and it becomes tool output the model reads. Its length is
             // the only part of it a truncation or empty-result report needs.
             PrivacyLog.deepLink(route: .shortcutCallback, source: PrivacyToken("shortcuts"),
                                 verdict: .handled, action: PrivacyToken("result"))
-            PrivacyLog.toolRun(.succeeded, tool: "run_shortcut", characters: result.count)
-            resume(with: Reply(text: result, finished: true))
+            PrivacyLog.toolRun(.succeeded, tool: "run_shortcut", characters: reply.text.count)
 
-        case "shortcut-cancel":
+        case .cancelled:
             PrivacyLog.deepLink(route: .shortcutCallback, source: PrivacyToken("shortcuts"),
                                 verdict: .handled, action: PrivacyToken("cancelled"))
-            resume(with: Reply(text: "Shortcut was cancelled.", finished: false))
 
-        case "shortcut-error":
-            let error = output ?? "Shortcut encountered an error."
-            // The error string is composed by the shortcut and routinely quotes the input it
-            // choked on, so it is the same class as the result.
+        case .failed(let reason):
+            // The reason is composed by the shortcut and routinely quotes the input it choked on,
+            // so it is the same class as the result: its length only.
             PrivacyLog.deepLink(route: .shortcutCallback, source: PrivacyToken("shortcuts"),
                                 verdict: .failed, action: PrivacyToken("error"))
-            resume(with: Reply(text: "Shortcut error: \(error)", finished: false))
+            PrivacyLog.toolRun(.failed, tool: "run_shortcut", characters: reason?.count ?? 0,
+                               detail: PrivacyToken("shortcutError"))
+        }
+        resume(with: reply)
+    }
+
+    /// What a callback URL says, or nil when its host is none of the three. It checks no token and
+    /// touches nothing pending: `handleCallback` reads a URL only once its token has matched.
+    nonisolated static func reply(from url: URL) -> Reply? {
+        let items = URLComponents(url: url, resolvingAgainstBaseURL: false)?.queryItems ?? []
+        func value(_ name: String) -> String? { items.first { $0.name == name }?.value }
+
+        switch url.host {
+        case "shortcut-result":
+            return Reply(text: value("output") ?? value("result") ?? "Shortcut completed successfully.",
+                         ending: .finished)
+
+        case "shortcut-cancel":
+            return Reply(text: "Shortcut was cancelled.", ending: .cancelled)
+
+        case "shortcut-error":
+            // x-callback-url gives the reason for a failure in `errorMessage`; `result` belongs to
+            // x-success. The other two are read only when it says nothing.
+            let reason = ["errorMessage", "output", "result"].lazy.compactMap(value)
+                .first { !$0.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
+            return Reply(text: "Shortcut encountered an error.", ending: .failed(reason: reason))
 
         default:
-            break
+            return nil
         }
     }
 
