@@ -105,6 +105,39 @@ The app carries a manifest beside them, one record per entry: the id, the fixed 
 and description in the app's string catalog, what the input is, what it reads or changes, the
 version, the lowest iOS it needs, where to get it, and whether a locked run is expected.
 
+### The entry does the exact part, not the wearer (added 2026-12-25)
+
+The wearer says an ordinary sentence. The assistant turns it into the entry's input, and the
+entry and the app between them cope with what is loose in it. An entry that works only when
+the wearer gives an exact name or a formatted input is not finished.
+
+- **Named inputs the assistant fills in.** The manifest gives each input a name, a kind and a
+  one-line meaning, and that becomes the tool's schema. "Anything unread from Sam this week"
+  becomes a person, a time span and unread only, with nothing typed by the wearer.
+- **Loose matching on people and names.** A first name finds the conversation, the note or the
+  mailbox it most plainly means. The app resolves a person from Contacts before the run, and
+  the entry accepts part of a name. When two things match equally, the answer names both and
+  the assistant asks which.
+- **Filter where the search happens.** If the Shortcuts action can filter on sender,
+  conversation, unread or folder, the entry filters there. Fetching the newest few hundred and
+  checking each afterwards misses older matches, and is used only where the action offers no
+  such filter, and then the answer says how far back it looked.
+- **One entry, several ways to ask.** The latest one from a person, anything unread, anything
+  that mentions a word, within a time span, and combinations of those, through the same entry.
+  A new way of asking is a new input, not a new entry.
+- **Forgiving input.** A bare word where a structure was expected is read as the most likely
+  input (a person, for reading messages), not refused.
+- **Capped.** Each entry has a ceiling on how far back and how many it returns, set in the
+  entry and not by the caller, so one request cannot carry a month of messages off the phone.
+- **Answers shaped for speaking.** Who, when and the words, newest first, short enough to say
+  aloud, with a plain sentence when nothing matches. Where an item can be acted on later
+  (answered, marked, added to), it carries an identifier that is the item's own, not one made
+  from its date.
+- **A failure says why.** When a run fails, the reason Shortcuts gives is passed to the
+  assistant as untrusted text, so it can correct a wrong name or input and try again without
+  asking the wearer. The wearer's own Shortcuts, run by name through `run_shortcut`, get the
+  same.
+
 ### An entry has to earn its place
 
 | What the wearer wants | The app's own tool today | A catalogue entry |
@@ -238,6 +271,9 @@ version, the screen offers the new one, and the old one keeps working until the 
    phone from a file and from a link.
 5. Whether "may this run another Shortcut" is asked once or once per entry, and whether a shared
    Shortcut keeps Allow Running When Locked.
+6. For each find action (messages, mail, notes): which fields it can filter on, sender,
+   conversation, unread and folder above all, and whether an item has an identifier of its own.
+   Read in the editor; no run needed.
 
 Done when each row of "An entry has to earn its place" is marked works, works unlocked only, or
 does not work, and the way of making entries is chosen.
@@ -245,7 +281,8 @@ does not work, and the way of making entries is chosen.
 **P1: the core (headless).** The manifest and its reader, the entry states and what moves an
 entry between them, the test answer and version comparison, the effect class of each entry and
 its mapping onto the existing authorisation policy, tool registration from ready entries only,
-and the framing and length limit of what comes back. Tests for each, and a guard that every
+the input schema built from the manifest, resolving a person before a run, the reason for a
+failed run, and the framing and length limit of what comes back. Tests for each, and a guard that every
 manifest entry has a description, an effect and a version.
 
 **P2: the screen and the first set.** Settings › Agentic Features, beside the Shortcut tools:
