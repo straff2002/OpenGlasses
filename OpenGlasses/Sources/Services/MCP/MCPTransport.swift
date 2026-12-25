@@ -311,8 +311,15 @@ struct HTTPTransport: MCPTransport {
         if let era = Self.rememberedEra(for: server) { return era }
 
         let era = MCPProtocolEra.modern(version: MCPProtocolVersion.modern)
-        let answer = try await exchange(["jsonrpc": "2.0", "id": 0, "method": "server/discover"],
+        let answer: HTTPAnswer
+        do {
+            answer = try await exchange(["jsonrpc": "2.0", "id": 0, "method": "server/discover"],
                                         era: era, server: server)
+        } catch let error as URLError where error.code == .timedOut {
+            // A server that says nothing to a request it does not know may still answer the
+            // handshake, as it did before this question existed. Any other fault is rethrown.
+            return try await handshake(server)
+        }
         let supported: [String]
         var instructions: String?
         switch MCPProtocolProbe.classify(status: answer.status, contentType: answer.contentType,

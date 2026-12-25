@@ -251,6 +251,13 @@ final class MCPProtocolTransportTests: XCTestCase {
         XCTAssertNil(HTTPTransport.rememberedEra(for: server))
     }
 
+    func testAServerThatSaysNothingToTheQuestionStillGetsTheHandshake() async throws {
+        MockURLProtocol.script = [.timeout, initialized("2025-03-26"), accepted, ok]
+        _ = try await makeTransport().request(list, server: server)
+        XCTAssertEqual(methods, ["server/discover", "initialize", "notifications/initialized", "tools/list"])
+        XCTAssertEqual(HTTPTransport.rememberedEra(for: server), .older(version: "2025-03-26", sessionID: nil))
+    }
+
     func testANetworkFaultOnFirstContactRemembersNothing() async throws {
         MockURLProtocol.script = [.networkFailure]
         do {

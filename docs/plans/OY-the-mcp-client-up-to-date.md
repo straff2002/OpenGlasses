@@ -763,8 +763,9 @@ and reach no prompt.
   read as it arrives, so they move to P4.
 - The catalogue sync for the two new strings.
 
-A server that never answers the probe, rather than refusing it, costs its 10 seconds and then fails
-as unreachable: a fault on the network says nothing about the era.
+A server that never answers the probe, rather than refusing it, costs its 10 seconds and is then
+sent the older handshake, as it was before the probe existed. Any other fault on the network is
+passed on and nothing is remembered: it says nothing about the era.
 
 - `MCPProtocolProbe` and `MCPRequestBuilder`, pure. The era and version remembered per server.
 - `initialize`'s answer is read: version, capabilities, instructions. The instructions are kept
@@ -795,7 +796,22 @@ P0's pull request (`MCPClientAnswerTests`, `MCPAnswerReaderTests`); P1 adds to t
 GitHub with a token, a Home Assistant; Linear only if the entry comes back). Recorded in this plan. This is the
 first real evidence of how common 2026-07-28 is.
 
-<!-- P1 server evidence goes here -->
+**Read on 2026-12-26 with a command-line request from a Mac, not from the app** (so it says how
+servers answer, and nothing yet about the app's own code):
+
+- Four public servers that need no sign-in answered `server/discover` with
+  `supportedVersions: ["2026-07-28"]`. One of the four sent that answer framed as an event stream.
+  All four also still answered the old `initialize` (with `2024-11-05`), two of them minting a
+  session id. One of them, sent a modern `tools/list`, answered `resultType: complete`, `ttlMs: 0`
+  and three tools.
+- A fifth public server answered the probe with 400 and error `-32000` ("session id header is
+  required"), then answered `initialize` and minted a session. That is the "older" row.
+- Notion, Linear and GitHub answered 401 before anything else, with an empty or plain-text body.
+  That is the "sign-in needed" row, and their era stays unknown until P2.
+
+So the modern form is already common, a server can speak both, and the probe's answer can arrive
+framed. **Still owed:** the same check made by the app itself, in the simulator, against a modern
+server, an older one, the Plan OB test relay and a Home Assistant.
 
 ### P2 — Sign-in
 
