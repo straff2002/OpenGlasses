@@ -48,6 +48,18 @@ final class HomeKitTool: NativeTool, @unchecked Sendable {
     @MainActor
     static var knownHomeCount: Int { _shared?.homeManager?.homes.count ?? 0 }
 
+    /// The Home data permission as iOS last reported it, without creating the manager: nil until
+    /// `prepareShared` has run, because creating it is what asks.
+    @MainActor
+    static var knownAuthorization: HMHomeManagerAuthorizationStatus? { _shared?.homeManager?.authorizationStatus }
+
+    /// Ask for Home data and return the answer when iOS reports it. It gives up after `limit`, so
+    /// nothing waits for ever; the status is empty then.
+    @MainActor
+    static func requestAuthorization(givingUpAfter limit: TimeInterval = 60) async -> HMHomeManagerAuthorizationStatus {
+        await shared.awaitAuthorization(givingUpAfter: limit)
+    }
+
     init() {}
 
     func execute(args: [String: Any]) async throws -> String {
@@ -379,8 +391,46 @@ private class HomeKitManager: NSObject, HMHomeManagerDelegate {
         }
     }
 
+    /// Setup's Home Data row, waiting for the answer. Touched on the main actor only.
+    private var authorizationWaiters: [UUID: CheckedContinuation<HMHomeManagerAuthorizationStatus, Never>] = [:]
+
+    @MainActor
+    func awaitAuthorization(givingUpAfter limit: TimeInterval) async -> HMHomeManagerAuthorizationStatus {
+        guard let homeManager else { return [] }
+        // Empty is "not asked, or not answered yet"; every answer sets at least one flag.
+        guard homeManager.authorizationStatus.isEmpty else { return homeManager.authorizationStatus }
+        let waiter = UUID()
+        return await withCheckedContinuation { (continuation: CheckedContinuation<HMHomeManagerAuthorizationStatus, Never>) in
+            authorizationWaiters[waiter] = continuation
+            Task { @MainActor in
+                // The status is also read as it settles, in case no callback comes for an answer
+                // iOS already had.
+                let deadline = Date().addingTimeInterval(limit)
+                while Date() < deadline, self.authorizationWaiters[waiter] != nil,
+                      self.homeManager?.authorizationStatus.isEmpty != false {
+                    try? await Task.sleep(for: .milliseconds(500))
+                }
+                self.answerAuthorizationWaiter(waiter)
+            }
+        }
+    }
+
+    /// Removed before it is resumed, so the callback and the limit can't both answer one waiter.
+    @MainActor
+    private func answerAuthorizationWaiter(_ waiter: UUID) {
+        authorizationWaiters.removeValue(forKey: waiter)?
+            .resume(returning: homeManager?.authorizationStatus ?? [])
+    }
+
+    @MainActor
+    private func answerAuthorizationWaiters() {
+        guard homeManager?.authorizationStatus.isEmpty == false else { return }
+        for waiter in Array(authorizationWaiters.keys) { answerAuthorizationWaiter(waiter) }
+    }
+
     // HMHomeManagerDelegate
     func homeManagerDidUpdateHomes(_ manager: HMHomeManager) {
+        Task { @MainActor in self.answerAuthorizationWaiters() }
         PrivacyLog.homeBridge(.homeKit, .homesUpdated,
                               status: Int(manager.authorizationStatus.rawValue),
                               count: manager.homes.count)
@@ -393,6 +443,7 @@ private class HomeKitManager: NSObject, HMHomeManagerDelegate {
 
     func homeManager(_ manager: HMHomeManager, didUpdate status: HMHomeManagerAuthorizationStatus) {
         PrivacyLog.homeBridge(.homeKit, .authorizationChanged, status: Int(status.rawValue))
+        Task { @MainActor in self.answerAuthorizationWaiters() }
         if status.contains(.authorized) && !isReady {
             // Auth granted — homes should follow shortly, but mark ready if we have homes
             if !manager.homes.isEmpty {

@@ -91,9 +91,79 @@ enum ModelFetcher {
         return (chat.first { $0.shutdown == nil } ?? chat.first)?.id
     }
 
+    /// What the provider said about the credential when it was asked for its models.
+    enum ListingOutcome: Equatable {
+        /// It answered with a list, which may be empty.
+        case listed
+        /// It answered that this credential isn't allowed in.
+        case refused
+        /// Nothing was learned about the credential: no network, a timeout, any other status, or
+        /// an answer that isn't a model list.
+        case couldNotCheck
+    }
+
+    /// The models a provider listed, and why there are none when there are none.
+    struct ModelListing: Equatable {
+        let models: [RemoteModel]
+        let outcome: ListingOutcome
+
+        static func listed(_ models: [RemoteModel]) -> ModelListing {
+            ModelListing(models: models, outcome: .listed)
+        }
+        static let refused = ModelListing(models: [], outcome: .refused)
+        static let couldNotCheck = ModelListing(models: [], outcome: .couldNotCheck)
+    }
+
+    /// One HTTP answer, or the error that came instead of it.
+    typealias ListingAnswer = Result<(statusCode: Int, data: Data), Error>
+
     /// Fetch models for a provider. Returns an empty array on failure.
     static func fetchModels(provider: LLMProvider, apiKey: String, baseURL: String) async -> [RemoteModel] {
-        uniqueByID(await fetchListing(provider: provider, apiKey: apiKey, baseURL: baseURL))
+        await fetchModelsResult(provider: provider, apiKey: apiKey, baseURL: baseURL).models
+    }
+
+    /// `fetchModels`, saying why the list is empty when it is.
+    static func fetchModelsResult(provider: LLMProvider, apiKey: String, baseURL: String) async -> ModelListing {
+        let listing = await fetchListing(provider: provider, apiKey: apiKey, baseURL: baseURL)
+        return ModelListing(models: uniqueByID(listing.models), outcome: listing.outcome)
+    }
+
+    /// What a status says about the credential. Pure. Gemini answers a wrong key with 400 and the
+    /// reason `API_KEY_INVALID`, so that one 400 is a refusal; any other 400 says nothing.
+    static func listingOutcome(statusCode: Int, data: Data = Data()) -> ListingOutcome {
+        switch statusCode {
+        case 200: return .listed
+        case 401, 403: return .refused
+        case 400 where String(decoding: data, as: UTF8.self).contains("API_KEY_INVALID"): return .refused
+        default: return .couldNotCheck
+        }
+    }
+
+    /// Reads one answer. `parse` returns nil for a body that isn't a model list. Pure.
+    static func listing(from answer: ListingAnswer, parse: (Data) -> [RemoteModel]?) -> ModelListing {
+        guard case .success(let reply) = answer else { return .couldNotCheck }
+        switch listingOutcome(statusCode: reply.statusCode, data: reply.data) {
+        case .refused: return .refused
+        case .couldNotCheck: return .couldNotCheck
+        case .listed:
+            guard let models = parse(reply.data) else { return .couldNotCheck }
+            return .listed(models)
+        }
+    }
+
+    private static func answer(to request: URLRequest) async -> ListingAnswer {
+        do {
+            let (data, response) = try await URLSession.shared.data(for: request)
+            guard let http = response as? HTTPURLResponse else { return .failure(URLError(.badServerResponse)) }
+            return .success((statusCode: http.statusCode, data: data))
+        } catch {
+            return .failure(error)
+        }
+    }
+
+    /// The rows under `key` in a JSON object, or nil when the body isn't one.
+    private static func rows(_ key: String, in data: Data) -> [[String: Any]]? {
+        (try? JSONSerialization.jsonObject(with: data) as? [String: Any])?[key] as? [[String: Any]]
     }
 
     /// The first model under each id, in the order the provider listed them. The model pickers
@@ -104,8 +174,8 @@ enum ModelFetcher {
         return models.filter { seen.insert($0.id).inserted }
     }
 
-    private static func fetchListing(provider: LLMProvider, apiKey: String, baseURL: String) async -> [RemoteModel] {
-        guard MedicalEgressGuard.allows(.providerModelCatalog) else { return [] }
+    private static func fetchListing(provider: LLMProvider, apiKey: String, baseURL: String) async -> ModelListing {
+        guard MedicalEgressGuard.allows(.providerModelCatalog) else { return .couldNotCheck }
         // An xAI model with no key lists what the signed-in account can use: its token carries
         // `api:access`, so the public `/v1/models` takes it as a bearer like a key.
         var apiKey = apiKey
@@ -114,7 +184,7 @@ enum ModelFetcher {
         }
         // Local OpenAI-compatible servers (Ollama, llama.cpp, LM Studio, vLLM…) usually
         // need no API key, so let the custom provider list models without one.
-        guard !apiKey.isEmpty || provider == .custom || provider == .chatgpt else { return [] }
+        guard !apiKey.isEmpty || provider == .custom || provider == .chatgpt else { return .couldNotCheck }
 
         switch provider {
         case .chatgpt:
@@ -132,9 +202,9 @@ enum ModelFetcher {
             // `ModelKindClassifier`, not filtered: the pickers show them where they can't be chosen.
             return await fetchOpenAICompatible(provider: provider, apiKey: apiKey, baseURL: baseURL)
         case .geminiVertex:
-            return []  // OAuth-only; no key-based listing endpoint (type the model ID)
+            return .couldNotCheck  // OAuth-only; no key-based listing endpoint (type the model ID)
         case .local, .appleOnDevice:
-            return []  // Local/Apple models are managed separately
+            return .couldNotCheck  // Local/Apple models are managed separately
         }
     }
 
@@ -143,9 +213,18 @@ enum ModelFetcher {
     /// Fetch the catalog enabled for the connected ChatGPT account. This deliberately uses the
     /// account-scoped Codex endpoint rather than the public API's `/v1/models`: subscription
     /// credentials and API keys belong to different products and are not interchangeable.
-    private static func fetchChatGPT() async -> [RemoteModel] {
-        if case .models(let models) = await fetchChatGPTCatalog() { return models }
-        return []
+    private static func fetchChatGPT() async -> ModelListing {
+        listing(from: await fetchChatGPTCatalog())
+    }
+
+    /// The account catalog's result in the terms every other provider's list uses. Pure.
+    static func listing(from catalog: ChatGPTCatalogResult) -> ModelListing {
+        switch catalog {
+        case .models(let models): return .listed(models)
+        case .emptyCatalog: return .listed([])
+        case .httpError(let status): return listingOutcome(statusCode: status) == .refused ? .refused : .couldNotCheck
+        case .tokenUnavailable, .networkError: return .couldNotCheck
+        }
     }
 
     /// Why a ChatGPT catalog fetch produced no models. The backend is a private surface that
@@ -262,9 +341,9 @@ enum ModelFetcher {
     }
 
     private static func fetchOpenAICompatible(provider: LLMProvider, apiKey: String,
-                                              baseURL: String) async -> [RemoteModel] {
+                                              baseURL: String) async -> ModelListing {
         let modelsURL = modelsEndpoint(from: baseURL)
-        guard let url = URL(string: modelsURL) else { return [] }
+        guard let url = URL(string: modelsURL) else { return .couldNotCheck }
         var request = URLRequest(url: url)
         request.httpMethod = "GET"
         // Keyless local servers don't want an Authorization header at all.
@@ -273,15 +352,8 @@ enum ModelFetcher {
         }
         request.timeoutInterval = 30
 
-        do {
-            let (data, response) = try await URLSession.shared.data(for: request)
-            guard let http = response as? HTTPURLResponse, http.statusCode == 200 else { return [] }
-            guard let json = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
-                  let models = json["data"] as? [[String: Any]] else { return [] }
-
-            return openAICompatibleModels(models, provider: provider)
-        } catch {
-            return []
+        return listing(from: await answer(to: request)) { data in
+            rows("data", in: data).map { openAICompatibleModels($0, provider: provider) }
         }
     }
 
@@ -319,10 +391,10 @@ enum ModelFetcher {
         RemoteModel(id: "glm-4.7", name: "GLM-4.7"),
     ]
 
-    private static func fetchQwen(apiKey: String, baseURL: String) async -> [RemoteModel] {
+    private static func fetchQwen(apiKey: String, baseURL: String) async -> ModelListing {
         // First try the standard OpenAI-compatible /models endpoint
         let openAIResult = await fetchOpenAICompatible(provider: .qwen, apiKey: apiKey, baseURL: baseURL)
-        if !openAIResult.isEmpty { return openAIResult }
+        if !openAIResult.models.isEmpty { return openAIResult }
 
         // Coding Plan API doesn't expose /models — validate the key with a
         // minimal chat request and return known models if the key works.
@@ -333,7 +405,7 @@ enum ModelFetcher {
             chatURL = baseURL.trimmingCharacters(in: CharacterSet(charactersIn: "/")) + "/chat/completions"
         }
 
-        guard let url = URL(string: chatURL) else { return [] }
+        guard let url = URL(string: chatURL) else { return .couldNotCheck }
         var request = URLRequest(url: url)
         request.httpMethod = "POST"
         request.setValue("application/json", forHTTPHeaderField: "Content-Type")
@@ -347,16 +419,10 @@ enum ModelFetcher {
         ]
         request.httpBody = try? JSONSerialization.data(withJSONObject: body)
 
-        do {
-            let (_, response) = try await URLSession.shared.data(for: request)
-            guard let http = response as? HTTPURLResponse,
-                  (200...299).contains(http.statusCode) else { return [] }
-
-            // Key works — return the models the plan accepts
-            return qwenCodingPlanModels
-        } catch {
-            return []
-        }
+        guard case .success(let reply) = await answer(to: request) else { return .couldNotCheck }
+        // Key works — return the models the plan accepts
+        if (200...299).contains(reply.statusCode) { return .listed(qwenCodingPlanModels) }
+        return listingOutcome(statusCode: reply.statusCode) == .refused ? .refused : .couldNotCheck
     }
 
     // MARK: - MiniMax
@@ -370,10 +436,10 @@ enum ModelFetcher {
         ("MiniMax-M2.7", "MiniMax-M2.7 (reasoning)"),
     ]
 
-    private static func fetchMiniMax(apiKey: String, baseURL: String) async -> [RemoteModel] {
+    private static func fetchMiniMax(apiKey: String, baseURL: String) async -> ModelListing {
         // MiniMax documents an OpenAI-shaped `GET /v1/models` (API reference, read 2026-10-30).
         let openAIResult = await fetchOpenAICompatible(provider: .minimax, apiKey: apiKey, baseURL: baseURL)
-        if !openAIResult.isEmpty { return openAIResult }
+        if !openAIResult.models.isEmpty { return openAIResult }
 
         // An endpoint that answers it with nothing (a custom base URL, a plan without it) —
         // validate the key with a minimal chat request and return known models if the key works.
@@ -384,7 +450,7 @@ enum ModelFetcher {
             chatURL = baseURL.trimmingCharacters(in: CharacterSet(charactersIn: "/")) + "/chat/completions"
         }
 
-        guard let url = URL(string: chatURL) else { return [] }
+        guard let url = URL(string: chatURL) else { return .couldNotCheck }
         var request = URLRequest(url: url)
         request.httpMethod = "POST"
         request.setValue("application/json", forHTTPHeaderField: "Content-Type")
@@ -395,6 +461,8 @@ enum ModelFetcher {
         let knownModels = miniMaxProbeModels
 
         var available: [RemoteModel] = []
+        var keyRefused = false
+        var keyWorksWithoutTheseModels = false
         for (modelId, displayName) in knownModels {
             let body: [String: Any] = [
                 "model": modelId,
@@ -403,73 +471,62 @@ enum ModelFetcher {
             ]
             request.httpBody = try? JSONSerialization.data(withJSONObject: body)
 
-            do {
-                let (data, response) = try await URLSession.shared.data(for: request)
-                guard let http = response as? HTTPURLResponse else { continue }
+            guard case .success(let reply) = await answer(to: request) else { continue }
 
-                if (200...299).contains(http.statusCode) {
-                    available.append(RemoteModel(id: modelId, name: displayName,
-                                                 kind: ModelKindClassifier.kind(provider: .minimax, id: modelId)))
-                } else if let json = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
-                          let error = json["error"] as? [String: Any],
-                          let msg = error["message"] as? String,
-                          msg.contains("not support model") {
-                    // Key is valid but model not on plan — skip but keep checking others
-                    continue
-                }
-            } catch {
-                continue
+            if (200...299).contains(reply.statusCode) {
+                available.append(RemoteModel(id: modelId, name: displayName,
+                                             kind: ModelKindClassifier.kind(provider: .minimax, id: modelId)))
+            } else if let json = try? JSONSerialization.jsonObject(with: reply.data) as? [String: Any],
+                      let error = json["error"] as? [String: Any],
+                      let msg = error["message"] as? String,
+                      msg.contains("not support model") {
+                // Key is valid but model not on plan — keep checking others
+                keyWorksWithoutTheseModels = true
+            } else if listingOutcome(statusCode: reply.statusCode) == .refused {
+                keyRefused = true
             }
         }
 
-        return available
+        if !available.isEmpty || keyWorksWithoutTheseModels { return .listed(available) }
+        return keyRefused ? .refused : .couldNotCheck
     }
 
     // MARK: - Anthropic
 
-    private static func fetchAnthropic(apiKey: String) async -> [RemoteModel] {
-        guard let url = URL(string: "https://api.anthropic.com/v1/models") else { return [] }
+    private static func fetchAnthropic(apiKey: String) async -> ModelListing {
+        guard let url = URL(string: "https://api.anthropic.com/v1/models") else { return .couldNotCheck }
         let credential = apiKey.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !credential.isEmpty, !AnthropicAuth.isSignInToken(credential) else { return [] }
+        guard !credential.isEmpty, !AnthropicAuth.isSignInToken(credential) else { return .couldNotCheck }
         var request = URLRequest(url: url)
         request.httpMethod = "GET"
         AnthropicAuth.apply(credential: credential, to: &request)
         request.timeoutInterval = 30
 
-        do {
-            let (data, response) = try await URLSession.shared.data(for: request)
-            guard let http = response as? HTTPURLResponse, http.statusCode == 200 else { return [] }
-            guard let json = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
-                  let models = json["data"] as? [[String: Any]] else { return [] }
-
-            return models.compactMap { dict -> RemoteModel? in
-                guard let id = dict["id"] as? String else { return nil }
-                let displayName = (dict["display_name"] as? String) ?? id
-                return RemoteModel(id: id, name: displayName)
-            }
-            .sorted { $0.id < $1.id }
-        } catch {
-            return []
+        return listing(from: await answer(to: request)) { data in
+            rows("data", in: data).map(anthropicModels)
         }
+    }
+
+    /// The rows of Anthropic's `data[]` list. Pure.
+    private static func anthropicModels(_ rows: [[String: Any]]) -> [RemoteModel] {
+        rows.compactMap { dict -> RemoteModel? in
+            guard let id = dict["id"] as? String else { return nil }
+            let displayName = (dict["display_name"] as? String) ?? id
+            return RemoteModel(id: id, name: displayName)
+        }
+        .sorted { $0.id < $1.id }
     }
 
     // MARK: - Gemini
 
-    private static func fetchGemini(apiKey: String) async -> [RemoteModel] {
-        guard let url = URL(string: "https://generativelanguage.googleapis.com/v1beta/models?key=\(apiKey)") else { return [] }
+    private static func fetchGemini(apiKey: String) async -> ModelListing {
+        guard let url = URL(string: "https://generativelanguage.googleapis.com/v1beta/models?key=\(apiKey)") else { return .couldNotCheck }
         var request = URLRequest(url: url)
         request.httpMethod = "GET"
         request.timeoutInterval = 30
 
-        do {
-            let (data, response) = try await URLSession.shared.data(for: request)
-            guard let http = response as? HTTPURLResponse, http.statusCode == 200 else { return [] }
-            guard let json = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
-                  let models = json["models"] as? [[String: Any]] else { return [] }
-
-            return geminiModels(models)
-        } catch {
-            return []
+        return listing(from: await answer(to: request)) { data in
+            rows("models", in: data).map(geminiModels)
         }
     }
 

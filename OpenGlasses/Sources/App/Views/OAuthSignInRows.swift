@@ -62,6 +62,8 @@ struct OnboardingAccountSignInSection<Service: OAuthSignInService>: View {
     var onSignedOut: () -> Void = {}
 
     @Environment(\.appAccent) private var accent
+    /// With VoiceOver on, the instructions are read before the field they are for.
+    @Environment(\.accessibilityVoiceOverEnabled) private var voiceOverOn
     @StateObject private var flow = SignInSheetModel()
     @State private var code = ""
     @ScaledMetric(relativeTo: .body) private var rowMinHeight: CGFloat = 44
@@ -143,6 +145,8 @@ struct OnboardingAccountSignInSection<Service: OAuthSignInService>: View {
                     .fixedSize(horizontal: false, vertical: true)
             }
 
+            if voiceOverOn { pasteInstructionsText }
+
             TextField("Paste authorization code", text: $code)
                 .autocorrectionDisabled()
                 .textInputAutocapitalization(.never)
@@ -177,11 +181,15 @@ struct OnboardingAccountSignInSection<Service: OAuthSignInService>: View {
             .foregroundStyle(OGTheme.tintedAccentLabel(accent))
             .frame(minHeight: rowMinHeight)
 
-            Text(pasteInstructions)
-                .font(.footnote)
-                .foregroundStyle(.secondary)
-                .fixedSize(horizontal: false, vertical: true)
+            if !voiceOverOn { pasteInstructionsText }
         }
+    }
+
+    private var pasteInstructionsText: some View {
+        Text(pasteInstructions)
+            .font(.footnote)
+            .foregroundStyle(.secondary)
+            .fixedSize(horizontal: false, vertical: true)
     }
 
     private func startSignIn() {
@@ -217,6 +225,8 @@ struct OAuthSignInRows<Service: OAuthSignInService>: View {
     var onChange: () -> Void = {}
 
     @Environment(\.appAccent) private var accent
+    /// With VoiceOver on, the instructions are read before the field they are for.
+    @Environment(\.accessibilityVoiceOverEnabled) private var voiceOverOn
     @StateObject private var flow = SignInSheetModel()
     @State private var code = ""
     @ScaledMetric(relativeTo: .body) private var rowMinHeight: CGFloat = 44
@@ -296,6 +306,8 @@ struct OAuthSignInRows<Service: OAuthSignInService>: View {
                 .fixedSize(horizontal: false, vertical: true)
         }
 
+        if voiceOverOn { pasteInstructionsText }
+
         TextField("Paste authorization code", text: $code)
             .autocorrectionDisabled()
             .textInputAutocapitalization(.never)
@@ -326,6 +338,10 @@ struct OAuthSignInRows<Service: OAuthSignInService>: View {
         .foregroundStyle(OGTheme.tintedAccentLabel(accent))
         .frame(minHeight: rowMinHeight)
 
+        if !voiceOverOn { pasteInstructionsText }
+    }
+
+    private var pasteInstructionsText: some View {
         Text(pasteInstructions)
             .font(.footnote)
             .foregroundStyle(.secondary)
