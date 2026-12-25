@@ -67,11 +67,13 @@ struct ModelConfig: Codable, Identifiable, Equatable {
     /// there. The model editor and the request builder read the same selection.
     func routeSelection(toolsAttached: Bool, learnedToolRejection: Bool = false,
                         learnedResponsesRejection: Bool = false,
+                        learnedNoneRefusal: Bool = false,
                         providerSearch: Bool = false) -> OpenAIRouteSelector.Selection {
         OpenAIRouteSelector.select(provider: llmProvider, model: model, baseURL: baseURL,
                                    toolsAttached: toolsAttached, requested: reasoningEffort,
                                    learnedToolRejection: learnedToolRejection,
                                    learnedResponsesRejection: learnedResponsesRejection,
+                                   learnedNoneRefusal: learnedNoneRefusal,
                                    providerSearch: providerSearch)
     }
 
