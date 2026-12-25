@@ -44,12 +44,17 @@ final class AgentRelayStubProtocol: URLProtocol {
 final class HTTPAgentRelayClientTests: XCTestCase {
 
     private var credentials: AgentRelayCredentials!
+    private var secretText = ""
     private let checkIn = AgentRelayWire.CheckInRequest(proof: nil, tools: ["tell_wearer"], reasons: true, reachability: nil, finished: [])
-    private let make = AgentRelayWire.MakeRequest(phoneKey: "cGhvbmU", proof: .init(kind: .appStore, token: "t"), tools: [], reasons: true, replaces: nil)
+    private let make = AgentRelayWire.MakeRequest(phoneKey: "cGhvbmU", proof: .init(kind: .appStore, token: "t"), tools: [], reasons: true,
+                                                  pairing: .init(code: "ABCD2345", secret: "c2VjcmV0"))
+    private let signIn = AgentRelayWire.SignInRequest(pairing: .init(code: "WXYZ6789", secret: "bmV3"))
 
     override func setUpWithError() throws {
         MedicalEgressGuard.currentMode = { .off }
-        credentials = AgentRelayCredentials(address: try .make(host: "relay.example.test", name: "Claude"), ownerToken: .make())
+        let address = try AgentRelayAddress.make(host: "relay.example.test", name: "Claude")
+        secretText = address.secretText
+        credentials = AgentRelayCredentials(address: address, ownerToken: .make())
     }
 
     override func tearDown() {
@@ -78,7 +83,7 @@ final class HTTPAgentRelayClientTests: XCTestCase {
         XCTAssertEqual(made.standing, .active)
         let seen = try XCTUnwrap(AgentRelayStubProtocol.seen.first)
         XCTAssertEqual(seen.request.httpMethod, "PUT")
-        XCTAssertEqual(seen.request.url, credentials.url(for: .make))
+        XCTAssertEqual(seen.request.url?.absoluteString, "https://relay.example.test/phone/\(credentials.mailboxID)/mailbox")
         XCTAssertEqual(seen.request.value(forHTTPHeaderField: "Authorization"), "Bearer " + credentials.ownerToken.secretText)
         XCTAssertEqual(seen.request.value(forHTTPHeaderField: "Content-Type"), "application/json")
         let body = String(decoding: seen.body, as: UTF8.self)
@@ -92,9 +97,45 @@ final class HTTPAgentRelayClientTests: XCTestCase {
         let response = try await client().checkIn(checkIn, as: credentials)
         XCTAssertEqual(response, .init(standing: .active, waiting: [.init(id: "m", sealed: "AQ")], dropped: 2))
         XCTAssertEqual(AgentRelayStubProtocol.seen.first?.request.httpMethod, "POST")
+        XCTAssertEqual(AgentRelayStubProtocol.seen.first?.request.url?.path, "/phone/\(credentials.mailboxID)/check-in")
         answer(204, "")
         try await client().deleteMailbox(as: credentials)
         XCTAssertEqual(AgentRelayStubProtocol.seen.first?.request.httpMethod, "DELETE")
+        XCTAssertEqual(AgentRelayStubProtocol.seen.first?.request.url?.path, "/phone/\(credentials.mailboxID)/mailbox")
+    }
+
+    func testANewSignIn() async throws {
+        answer(200, #"{"v":1,"standing":"active"}"#)
+        let response = try await client().newSignIn(signIn, as: credentials)
+        XCTAssertEqual(response.standing, .active)
+        let seen = try XCTUnwrap(AgentRelayStubProtocol.seen.first)
+        XCTAssertEqual(seen.request.httpMethod, "POST")
+        XCTAssertEqual(seen.request.url?.absoluteString, "https://relay.example.test/phone/\(credentials.mailboxID)/sign-in")
+        XCTAssertEqual(seen.request.value(forHTTPHeaderField: "Authorization"), "Bearer " + credentials.ownerToken.secretText)
+        XCTAssertEqual(String(decoding: seen.body, as: UTF8.self), #"{"pairing":{"code":"WXYZ6789","secret":"bmV3"},"v":1}"#)
+        // Unlike a check-in, a mailbox that is not there is a failure: there is nothing to sign in to.
+        answer(404, "")
+        let gone = await error { _ = try await self.client().newSignIn(self.signIn, as: self.credentials) }
+        XCTAssertEqual(gone, .gone)
+        answer(400, #"{"v":1,"error":"bad_request"}"#)
+        let refused = await error { _ = try await self.client().newSignIn(self.signIn, as: self.credentials) }
+        XCTAssertEqual(refused, .badRequest)
+    }
+
+    /// No call puts the code, the read secret or the owner token in its URL.
+    func testNoURLHoldsASecret() async throws {
+        answer(200, #"{"v":1,"standing":"active","waiting":[],"dropped":0}"#)
+        _ = try await client().makeMailbox(make, as: credentials)
+        _ = try await client().checkIn(checkIn, as: credentials)
+        _ = try await client().newSignIn(signIn, as: credentials)
+        try await client().deleteMailbox(as: credentials)
+        let urls = AgentRelayStubProtocol.seen.compactMap { $0.request.url?.absoluteString }
+        XCTAssertEqual(urls.count, 4)
+        for url in urls {
+            for secret in ["ABCD2345", "c2VjcmV0", "WXYZ6789", "bmV3", secretText, credentials.ownerToken.secretText] {
+                XCTAssertFalse(url.contains(secret), url)
+            }
+        }
     }
 
     func testAMailboxThatIsNotThere() async throws {
@@ -146,10 +187,34 @@ final class HTTPAgentRelayClientTests: XCTestCase {
         XCTAssertEqual(configuration.timeoutIntervalForRequest, 15)
     }
 
-    /// The in-app network list shows request paths; this path holds the secret.
-    func testTheRequestIsKeptOutOfTheNetworkList() throws {
+    /// The app's own network list shows each call once, by host, path, size and status. The body, with
+    /// the code in it, and the owner token are not there.
+    @MainActor
+    func testACallIsOnTheAppsOwnNetworkList() async throws {
+        let monitor = NetworkMonitorService.shared
+        answer(200, #"{"v":1,"standing":"active"}"#)
+        _ = try await client().newSignIn(signIn, as: credentials)
+        let path = "/phone/\(credentials.mailboxID)/sign-in"
+        let listed = monitor.entries.filter { $0.path == path }
+        XCTAssertEqual(listed.count, 1)
+        let entry = try XCTUnwrap(listed.first)
+        XCTAssertEqual(entry.host, "relay.example.test")
+        XCTAssertEqual(entry.method, "POST")
+        XCTAssertEqual(entry.statusCode, 200)
+        XCTAssertEqual(entry.requestSize, try AgentRelayWire.encode(signIn).count)
+        XCTAssertGreaterThan(entry.responseSize, 0)
+        XCTAssertFalse("\(entry)".contains("WXYZ6789") || "\(entry)".contains(credentials.ownerToken.secretText))
+
+        answer(429, "")
+        _ = await error { _ = try await self.client().newSignIn(self.signIn, as: self.credentials) }
+        XCTAssertEqual(monitor.entries.first { $0.path == path }?.statusCode, 429, "a refusal is listed with its status")
+    }
+
+    /// The interceptor sends a request on through a session that follows redirects and keeps cookies, so
+    /// it must leave this one alone: the client lists the call itself.
+    func testTheRequestStaysInItsOwnSession() throws {
         let request = try HTTPAgentRelayClient.urlRequest(.checkIn, body: Data(), as: credentials)
-        XCTAssertNotNil(URLProtocol.property(forKey: NetworkInterceptor.monitoredKey, in: request))
+        XCTAssertFalse(NetworkInterceptor.canInit(with: request))
         XCTAssertFalse(request.httpShouldHandleCookies)
     }
 

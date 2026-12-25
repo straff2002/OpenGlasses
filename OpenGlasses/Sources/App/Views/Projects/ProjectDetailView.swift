@@ -310,6 +310,9 @@ struct ProjectDetailView: View {
                         tour?.detachEverywhere(documentId: id)
                         tour?.forgetDocument(id)
                     }
+                    // The document store isn't observed here, and a project that isn't a tour changes
+                    // nothing else: without this the next swipe deletes the wrong document.
+                    docRefresh += 1
                 })
             }
             if !signed {

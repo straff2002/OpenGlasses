@@ -4032,6 +4032,11 @@ class LLMService: ObservableObject {
     /// `customEndpointRejectsTools`.
     nonisolated(unsafe) private static var responsesRouteRejections = Set<String>()
 
+    /// Models that refused the reasoning level `none` this run
+    /// (`ReasoningRejectionClassifier.isNoneRefusal`): later turns on them never resolve `none`.
+    /// Same isolation rationale as `customEndpointRejectsTools`.
+    nonisolated(unsafe) private static var noneEffortRefusals = Set<String>()
+
     /// Record the route of one turn (Plan GC): the endpoint token and the reason case in the
     /// privacy log, the endpoint token in the turn trace. Never text.
     static func noteRoute(_ selection: OpenAIRouteSelector.Selection,
@@ -4066,6 +4071,7 @@ class LLMService: ObservableObject {
     static func resetLearnedRouteStateForTesting() {
         reasoningToolRejections.removeAll()
         responsesRouteRejections.removeAll()
+        noneEffortRefusals.removeAll()
         customEndpointRejectsTools = false
     }
 
@@ -4201,6 +4207,7 @@ class LLMService: ObservableObject {
             toolsAttached: routeToolsAttached,
             learnedToolRejection: Self.reasoningToolRejections.contains(config.model),
             learnedResponsesRejection: Self.responsesRouteRejections.contains(config.model),
+            learnedNoneRefusal: Self.noneEffortRefusals.contains(config.model),
             providerSearch: routeForSearch)
         Self.noteRoute(selection, provider: provider, model: config.model)
 
@@ -4209,34 +4216,63 @@ class LLMService: ObservableObject {
             // run yet: a 4xx on round two after `send_message` ran must not send it again
             // (review follow-up 2026-11-10, as `retryingWithoutProviderSearch` already holds).
             let dispatchedBeforeResponses = toolCallsDispatched
-            do {
-                return try await sendOpenAIResponses(
-                    text, systemPrompt: systemPrompt, volatileTail: volatileTail, config: config,
-                    includeTools: includeTools, imageData: imageData, smallContext: smallContext,
-                    selection: selection, searchTurn: searchTurn,
-                    onToken: onToken, onStreamReset: onStreamReset)
-            } catch LLMError.apiError(_, let status, _, _)
-                        where Self.responsesRouteShouldFallBack(status: status)
-                            && toolCallsDispatched == dispatchedBeforeResponses {
-                // Decision 6: a route decision, not a cascade hop. Remember the model for the run,
-                // rewind this turn's own appends (the user message included, so the retry does not
-                // add it twice — `turnHistoryStart` is its index even if `trimHistory` compacted
-                // older messages), and retry once on Chat Completions at `none` with tools. The
-                // retried request's own errors propagate unchanged: its 400 stays terminal.
-                Self.responsesRouteRejections.insert(config.model)
-                Self.reasoningToolRejections.insert(config.model)
-                // Plan KZ: Chat Completions carries no OpenAI or xAI search; our tool answers.
-                searchTurn.forcedOurTool = true
-                let rewindTo = min(max(0, turnHistoryStart), conversationHistory.count)
-                conversationHistory.removeSubrange(rewindTo...)
-                PrivacyLog.model(.routeFallback, provider: PrivacyToken(provider.rawValue),
-                                 model: PrivacyToken(modelName: config.model), status: status,
-                                 detail: PrivacyToken(OpenAIRouteSelector.Endpoint.chatCompletions.rawValue))
-                TurnRecorder.noteRoute(OpenAIRouteSelector.Endpoint.chatCompletions.rawValue)
-                onStreamReset?()
-                selection = config.routeSelection(toolsAttached: routeToolsAttached,
-                                                  learnedToolRejection: true,
-                                                  learnedResponsesRejection: true)
+            var retriedAtAnotherLevel = false
+            attempts: while true {
+                do {
+                    return try await sendOpenAIResponses(
+                        text, systemPrompt: systemPrompt, volatileTail: volatileTail, config: config,
+                        includeTools: includeTools, imageData: imageData, smallContext: smallContext,
+                        selection: selection, searchTurn: searchTurn,
+                        onToken: onToken, onStreamReset: onStreamReset)
+                } catch LLMError.apiError(_, let status, let refusal, _)
+                            where !retriedAtAnotherLevel
+                                && toolCallsDispatched == dispatchedBeforeResponses
+                                && ReasoningRejectionClassifier.isNoneRefusal(
+                                    status: status, message: refusal,
+                                    sentEffort: selection.reasoning.sentEffort) {
+                    // The model does not take `none`, the level a model the table has not met is
+                    // sent on a tool turn. Chat Completions at `none` would be refused the same
+                    // way (support report, build 858: `gpt-6.3-astra` failed on both), so this
+                    // stays on Responses: remember the model for the run, rewind the turn as the
+                    // fallback below does, and ask once more at the lowest level it does take.
+                    retriedAtAnotherLevel = true
+                    Self.noneEffortRefusals.insert(config.model)
+                    let rewindTo = min(max(0, turnHistoryStart), conversationHistory.count)
+                    conversationHistory.removeSubrange(rewindTo...)
+                    onStreamReset?()
+                    selection = config.routeSelection(
+                        toolsAttached: routeToolsAttached,
+                        learnedToolRejection: Self.reasoningToolRejections.contains(config.model),
+                        learnedNoneRefusal: true,
+                        providerSearch: routeForSearch)
+                    PrivacyLog.model(.reasoningRetried, provider: PrivacyToken(provider.rawValue),
+                                     model: PrivacyToken(modelName: config.model), attempt: 1,
+                                     detail: PrivacyToken(selection.reasoning.token))
+                    continue attempts
+                } catch LLMError.apiError(_, let status, _, _)
+                            where Self.responsesRouteShouldFallBack(status: status)
+                                && toolCallsDispatched == dispatchedBeforeResponses {
+                    // Decision 6: a route decision, not a cascade hop. Remember the model for the run,
+                    // rewind this turn's own appends (the user message included, so the retry does not
+                    // add it twice — `turnHistoryStart` is its index even if `trimHistory` compacted
+                    // older messages), and retry once on Chat Completions at `none` with tools. The
+                    // retried request's own errors propagate unchanged: its 400 stays terminal.
+                    Self.responsesRouteRejections.insert(config.model)
+                    Self.reasoningToolRejections.insert(config.model)
+                    // Plan KZ: Chat Completions carries no OpenAI or xAI search; our tool answers.
+                    searchTurn.forcedOurTool = true
+                    let rewindTo = min(max(0, turnHistoryStart), conversationHistory.count)
+                    conversationHistory.removeSubrange(rewindTo...)
+                    PrivacyLog.model(.routeFallback, provider: PrivacyToken(provider.rawValue),
+                                     model: PrivacyToken(modelName: config.model), status: status,
+                                     detail: PrivacyToken(OpenAIRouteSelector.Endpoint.chatCompletions.rawValue))
+                    TurnRecorder.noteRoute(OpenAIRouteSelector.Endpoint.chatCompletions.rawValue)
+                    onStreamReset?()
+                    selection = config.routeSelection(toolsAttached: routeToolsAttached,
+                                                      learnedToolRejection: true,
+                                                      learnedResponsesRejection: true)
+                }
+                break attempts
             }
         }
         let chatSelection = selection

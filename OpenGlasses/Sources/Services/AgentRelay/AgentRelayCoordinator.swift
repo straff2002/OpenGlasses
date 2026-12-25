@@ -1,8 +1,11 @@
 import CryptoKit
 import Foundation
 
-/// "Your agents" (Plan OB P2): the wearer's addresses, what each may do, the check-ins, and what
-/// happens to each message.
+/// "Your agents" (Plan OB P2, P2b): the wearer's agents, how each signs in, what each may do, the
+/// check-ins, and what happens to each message.
+///
+/// A one-time code is held here, in memory, until it is used, runs out or is replaced. It is never
+/// written down: after a relaunch the wearer asks for a new one.
 ///
 /// Nothing opened is written to disk except in the activity log. A message still waiting for a pause
 /// or for the wearer's answer is held in memory only; after a relaunch the relay hands it over
@@ -10,7 +13,7 @@ import Foundation
 @MainActor
 final class AgentRelayCoordinator: ObservableObject {
 
-    /// Why another address can't be made.
+    /// Why another agent can't be added.
     enum MakeBlock: Equatable, Sendable {
         case unavailable(AgentRelayAvailability.Reason)
         case needsSubscription
@@ -47,10 +50,12 @@ final class AgentRelayCoordinator: ObservableObject {
             case .invalidName:
                 return String(localized: "Use a name of 1 to \(AgentRelayLimits.maxDisplayNameLength) characters.")
             case .unknownAddress: return String(localized: "That agent is no longer connected.")
-            case .storage: return String(localized: "The address couldn't be saved on this phone. Unlock it and try again.")
+            case .storage: return String(localized: "The agent couldn't be saved on this phone. Unlock it and try again.")
             case .relay(.unreachable), .relay(.relayFailed), .relay(.badResponse):
                 return String(localized: "The relay couldn't be reached. Try again in a moment.")
             case .relay(.proofRefused): return String(localized: "Your subscription couldn't be confirmed.")
+            case .relay(.gone):
+                return String(localized: "The relay no longer has this agent. Delete it and add it again.")
             case .relay(.mailboxLimit): return MakeBlock.limitReached.message
             case .relay: return String(localized: "The relay refused the request.")
             }
@@ -58,11 +63,11 @@ final class AgentRelayCoordinator: ObservableObject {
     }
 
     enum CheckInResult: Equatable, Sendable {
-        /// Unavailable, no addresses, or the phone has not been unlocked yet.
+        /// Unavailable, no agents, or the phone has not been unlocked yet.
         case skipped
-        /// Every address answered; how many messages were new.
+        /// Every mailbox answered; how many messages were new.
         case done(newMessages: Int)
-        /// At least one address could not check in.
+        /// At least one could not check in.
         case failed
     }
 
@@ -73,15 +78,26 @@ final class AgentRelayCoordinator: ObservableObject {
     private static let voiceRetryInterval: TimeInterval = 30
     private static let quietHoursRecheck: TimeInterval = 5 * AgentRelayLimits.minute
 
+    /// An agent just added, and the code it signs in with.
+    struct NewAgent: Equatable, Sendable {
+        let record: AgentRelayRecord
+        let code: AgentPairingCode
+    }
+
+    /// How often a screen showing a code checks in, so the wearer sees the agent arrive.
+    static let signInCheckInterval: TimeInterval = 15
+
     // MARK: - For the screens
 
-    /// The wearer's addresses, in the order they were made. Each carries its last message time,
+    /// The wearer's agents, in the order they were added. Each carries its sign-in, last message time,
     /// last check-in and standing.
     @Published private(set) var records: [AgentRelayRecord] = []
     /// Oldest first.
     @Published private(set) var pendingAsks: [AgentRelayAsk] = []
     @Published private(set) var availability: AgentRelayAvailability = .unavailable(.agentModeOff)
-    /// nil when another address can be made.
+    /// The codes still out, by agent.
+    @Published private(set) var codes: [UUID: AgentPairingCode] = [:]
+    /// nil when another agent can be added.
     @Published private(set) var makeBlock: MakeBlock?
     @Published private(set) var isCheckingIn = false
 
@@ -122,6 +138,12 @@ final class AgentRelayCoordinator: ObservableObject {
     private var isSpeaking = false
     private var isReconsidering = false
     private var reconsiderAgain = false
+    /// Sign-ins being renewed at the relay.
+    private var renewing: [UUID: Task<AgentPairingCode, any Error>] = [:]
+    /// Counts each agent's new sign-ins, so a check-in that was out meanwhile cannot bring back the old one.
+    private var signInRound: [UUID: Int] = [:]
+    /// The test agent's own tokens on the on-phone test relay.
+    private var testTokens: [UUID: InMemoryAgentRelay.AgentToken] = [:]
     private var checkIn: Task<CheckInResult, Never>?
     private var checkInAgain = false
     private var lastCheckInStarted: Date?
@@ -144,21 +166,86 @@ final class AgentRelayCoordinator: ObservableObject {
         publish()
     }
 
-    // MARK: - Addresses
+    // MARK: - Agents
 
-    /// Makes an address. The name is the wearer's own word for the agent and stays on the phone.
+    /// Makes a mailbox for an agent and the code it signs in with. The name is the wearer's own word for
+    /// the agent and stays on the phone.
     @discardableResult
-    func make(name: String) async throws -> AgentRelayRecord {
+    func add(name: String) async throws -> NewAgent {
         let checked = try validName(name)
-        let relay = try await relayForNewMailbox(countsTowardsCap: true)
+        let relay = try await relayForNewMailbox()
         let secrets = try newSecrets(host: relay.host, name: checked)
-        let staged = try await makeMailbox(secrets, grant: .defaults, reasons: true, replaces: nil, relay: relay)
+        // Made before the call, so it runs out here no later than at the relay.
+        let code = AgentPairingCode.make(at: clock.now, random: random)
+        let staged = try await makeMailbox(secrets, code: code, relay: relay)
         defer { making.remove(staged) }
         let record: AgentRelayRecord
-        do { record = try store.adopt(staged: staged, address: secrets.address, at: clock.now) }
+        do { record = try store.adopt(staged: staged, address: secrets.address, at: clock.now, codeExpiresAt: code.expiresAt) }
         catch { throw Problem.storage }
+        codes[record.id] = code
         publish()
-        return record
+        scheduleWake()
+        return NewAgent(record: record, code: code)
+    }
+
+    /// The code to show for an agent, while it can still be used. nil after a relaunch too: a code is
+    /// never written down.
+    func pairingCode(for id: UUID) -> AgentPairingCode? {
+        codes[id].flatMap { $0.isUsable(at: clock.now) ? $0 : nil }
+    }
+
+    /// A new sign-in for the same mailbox: a new code and a new read secret. The agent's old tokens stop
+    /// at once. Its name, its grants, its activity and its waiting messages stay.
+    @discardableResult
+    func signInAgain(_ id: UUID) async throws -> AgentPairingCode {
+        if let renewing = renewing[id] { return try await renewing.value }
+        let task = Task { try await renewSignIn(id) }
+        renewing[id] = task
+        defer { renewing[id] = nil }
+        return try await task.value
+    }
+
+    /// Another code, for an agent that has not signed in. It checks in first: when the agent signed in
+    /// with the last code after all, that stands, and there is no new one.
+    @discardableResult
+    func newCode(for id: UUID) async throws -> AgentPairingCode? {
+        _ = await checkInNow()
+        guard let record = store.record(id) else { throw Problem.unknownAddress }
+        return record.signedIn ? nil : try await signInAgain(id)
+    }
+
+    private func renewSignIn(_ id: UUID) async throws -> AgentPairingCode {
+        publish()
+        if case .unavailable(let reason) = availability { throw Problem.blocked(.unavailable(reason)) }
+        guard store.load() else { throw Problem.storage }
+        guard let record = store.record(id) else { throw Problem.unknownAddress }
+        guard !record.isOnTestRelay || environment.testRelayOn else { throw Problem.blocked(.unavailable(.noRelay)) }
+        guard let old = try? store.secrets(for: id, name: record.name) else { throw Problem.storage }
+        let secrets = old.withFreshSecret(random: random)
+        let code = AgentPairingCode.make(at: clock.now, random: random)
+        do {
+            let answer = try await client(for: record.host).newSignIn(
+                AgentRelayWire.SignInRequest(pairing: Self.pairing(code, secrets)), as: secrets.credentials)
+            guard answer.standing != .gone else { throw AgentRelayClientError.gone }
+        } catch {
+            // The old secret stays: without an answer the old sign-in may still stand.
+            let problem = error as? AgentRelayClientError ?? .unreachable
+            if problem == .gone { markGone(id) }
+            throw Problem.relay(problem)
+        }
+        do { try store.signInRenewed(id, secrets: secrets, codeExpiresAt: code.expiresAt) }
+        catch AgentRelayStore.StoreError.unknownAddress { throw Problem.unknownAddress }
+        catch { throw Problem.storage }
+        signInRound[id, default: 0] += 1
+        testTokens[id] = nil
+        codes[id] = code
+        publish()
+        scheduleWake()
+        return code
+    }
+
+    private static func pairing(_ code: AgentPairingCode, _ secrets: AgentRelaySecrets) -> AgentRelayWire.Pairing {
+        AgentRelayWire.Pairing(code: code.wireText, secret: secrets.address.secretText)
     }
 
     func rename(_ id: UUID, to name: String) throws {
@@ -166,40 +253,17 @@ final class AgentRelayCoordinator: ObservableObject {
         try change(id) { $0.name = checked }
     }
 
-    /// A new address in place of the old one, keeping its name and grants. The old one stops working
-    /// as soon as the relay has deleted its mailbox, which is asked for at once and again at every
-    /// check-in until it is done. Messages still waiting at the old address are not carried over.
-    func rotate(_ id: UUID) async throws {
-        guard let record = store.record(id) else { throw Problem.unknownAddress }
-        let relay = try await relayForNewMailbox(countsTowardsCap: false)
-        let secrets = try newSecrets(host: relay.host, name: record.name)
-        let staged = try await makeMailbox(secrets, grant: record.grant, reasons: record.tellsReasons,
-                                           replaces: record.mailboxID, relay: relay)
-        defer { making.remove(staged) }
-        do { try store.replace(id, withStaged: staged, secrets: secrets, at: clock.now) }
-        catch { throw store.record(id) == nil ? Problem.unknownAddress : Problem.storage }
-        letGo(of: id)
-        making.remove(staged)
-        publish()
-        await deleteRetired()
-    }
-
-    /// Takes an address off the phone at once, and asks the relay to delete its mailbox, now and at
+    /// Takes an agent off the phone at once, and asks the relay to delete its mailbox, now and at
     /// every check-in until it is done.
     func delete(_ id: UUID) async throws {
         do { try store.retire(id, at: clock.now) }
         catch AgentRelayStore.StoreError.unknownAddress { throw Problem.unknownAddress }
         catch { throw Problem.storage }
         letGo(of: id)
+        codes[id] = nil
+        testTokens[id] = nil
         publish()
         await deleteRetired()
-    }
-
-    /// The whole address, secret included, for the Copy button. Treat it as a password.
-    func addressToCopy(_ id: UUID) throws -> String {
-        guard let record = store.record(id) else { throw Problem.unknownAddress }
-        guard let secrets = try? store.secrets(for: id, name: record.name) else { throw Problem.storage }
-        return secrets.address.secretURLString
     }
 
     func setLevel(_ level: AgentGrant.Level, for tool: AgentTool, on id: UUID) throws {
@@ -222,7 +286,7 @@ final class AgentRelayCoordinator: ObservableObject {
         await reconsider()
     }
 
-    /// Reads the subscription again, for whether another address can be made.
+    /// Reads the subscription again, for whether another agent can be added.
     func refreshSubscription() async {
         subscription = await environment.subscription()
         publish()
@@ -245,22 +309,42 @@ final class AgentRelayCoordinator: ObservableObject {
 
     // MARK: - Developer test relay
 
-    /// A tool call to the on-phone test relay, as an agent holding this address would make it, then
-    /// a check-in. Returns what the agent was told. nil for an address that is not on the test relay.
+    enum TestCallOutcome: Equatable, Sendable {
+        /// What the agent was told. `signedIn`: it had to sign in first.
+        case told(String, signedIn: Bool)
+        /// It has not signed in, and there is no code to do it with.
+        case needsCode
+        /// Deleted, or not on the test relay.
+        case notOnTestRelay
+    }
+
+    /// A tool call to the on-phone test relay, as this agent would make it, then a check-in. An agent
+    /// that has not signed in yet does that first, with the code on the screen.
     func sendTestCall(to id: UUID, tool: AgentTool, text: String, urgency: AgentRelayMessage.Urgency = .now,
-                      when: Date? = nil) async -> String? {
-        guard let record = store.record(id), record.isOnTestRelay, let address = try? addressToCopy(id) else { return nil }
+                      when: Date? = nil) async -> TestCallOutcome {
+        guard let record = store.record(id), record.isOnTestRelay else { return .notOnTestRelay }
+        var signedIn = false
+        if testTokens[id] == nil {
+            guard let code = pairingCode(for: id),
+                  let token = await testRelay.signIn(code: code.displayText, as: Self.testAgentName) else { return .needsCode }
+            testTokens[id] = token
+            signedIn = true
+        }
+        guard let token = testTokens[id] else { return .needsCode }
         var arguments = ["text": text]
         if tool == .tellWearer { arguments["urgency"] = urgency.rawValue }
         if let when { arguments["when"] = when.formatted(.iso8601) }
-        let reply = await testRelay.call(address: address, tool: tool.wireName, arguments: arguments)
+        let reply = await testRelay.call(as: token, tool: tool.wireName, arguments: arguments)
         _ = await checkInNow()
-        return reply.text
+        return .told(reply.text, signedIn: signedIn)
     }
+
+    /// What the test agent registers as.
+    static let testAgentName = "Test agent"
 
     // MARK: - Checking in
 
-    /// Checks in with every address unless one was started less than a minute ago.
+    /// Checks in for every agent unless one was started less than a minute ago.
     @discardableResult
     func checkInIfDue(deliver: Bool = true) async -> CheckInResult {
         if checkIn == nil, let last = lastCheckInStarted {
@@ -270,7 +354,7 @@ final class AgentRelayCoordinator: ObservableObject {
         return await checkInNow(deliver: deliver)
     }
 
-    /// Checks in with every address. One at a time: a call while one is out runs it again after.
+    /// Checks in for every agent. One at a time: a call while one is out runs it again after.
     /// - Parameter deliver: false in a background refresh beside a running voice session, where
     ///   nothing may be said; what came is held for the next change.
     @discardableResult
@@ -321,6 +405,7 @@ final class AgentRelayCoordinator: ObservableObject {
               !record.isOnTestRelay || environment.testRelayOn else { return .skipped }
         guard let secrets = try? store.secrets(for: id, name: record.name) else { return .failed }
         let now = clock.now
+        let round = signInRound[id]
         let proofDue = AgentRelayEligibility.proofResendDue(lastSent: record.proofLastSent, now: now)
             || record.standing == .paused
         let proof = proofDue ? subscription.proof : nil
@@ -332,10 +417,14 @@ final class AgentRelayCoordinator: ObservableObject {
         let response: AgentRelayWire.CheckInResponse
         do { response = try await client(for: record.host).checkIn(request, as: secrets.credentials) }
         catch { return .failed }
-        // Deleted or rotated while the call was out, or the feature went off: the answer is stale.
-        guard availability.isAvailable, let current = store.record(id), current.mailboxID == record.mailboxID else {
-            return .skipped
+        // Deleted while the call was out, or the feature went off: the answer is stale.
+        guard availability.isAvailable, let current = store.record(id) else { return .skipped }
+        guard response.standing != .gone else {
+            markGone(id)
+            return .done(newMessages: 0)
         }
+        // A new sign-in while the call was out: what it says about the agent is about the old one.
+        let agent = signInRound[id] == round ? response.agent ?? .init(signedIn: false) : nil
         let toldIDs = Set(told.map(\.id))
         let waitingIDs = Set(response.waiting.map(\.id))
         let dropped = response.dropped - current.droppedCount
@@ -345,6 +434,11 @@ final class AgentRelayCoordinator: ObservableObject {
             record.lastCheckIn = now
             if proof != nil { record.proofLastSent = now }
             record.droppedCount = max(0, response.dropped)
+            if let agent {
+                record.signedIn = agent.signedIn
+                record.claimedName = agent.signedIn ? AgentRelayAddress.claimedName(agent.name) : nil
+                if agent.signedIn { record.codeExpiresAt = nil }
+            }
             for index in record.finished.indices {
                 let finished = record.finished[index].id
                 // Told already, and the relay still has it: tell it again.
@@ -353,10 +447,7 @@ final class AgentRelayCoordinator: ObservableObject {
             }
             record = AgentRelayStore.pruned(record, stillInHand: inHand, now: now)
         }
-        guard response.standing != .gone else {
-            letGo(of: id)
-            return .done(newMessages: 0)
-        }
+        if agent?.signedIn == true { codes[id] = nil }
         if dropped > 0 {
             activity.append(AgentActivityEntry(at: now, addressID: id, addressName: current.name,
                                                decision: .droppedOverLimit, count: dropped))
@@ -365,6 +456,19 @@ final class AgentRelayCoordinator: ObservableObject {
         var new = 0
         for waiting in response.waiting where receive(waiting, on: id, secrets: secrets, now: now) { new += 1 }
         return .done(newMessages: new)
+    }
+
+    /// The relay has no such mailbox any more.
+    private func markGone(_ id: UUID) {
+        try? store.update(id) { record in
+            record.standing = .gone
+            record.lastCheckIn = clock.now
+            record.signedIn = false
+            record.claimedName = nil
+        }
+        letGo(of: id)
+        codes[id] = nil
+        publish()
     }
 
     /// Opens one message. Returns whether it was new.
@@ -390,7 +494,7 @@ final class AgentRelayCoordinator: ObservableObject {
         return isNew
     }
 
-    /// Why the wearer can't be reached now, as this address may hear it.
+    /// Why the wearer can't be reached now, as this agent may hear it.
     private func reachability(of record: AgentRelayRecord, now: Date) -> String? {
         let owesFirstRun = held.contains {
             $0.key.record == record.id && $0.value.stage != nil && !record.grant.hasRun($0.value.tool)
@@ -613,7 +717,7 @@ final class AgentRelayCoordinator: ObservableObject {
 
     private func close(_ key: Key, record: AgentRelayRecord, outcome: AgentRelayWire.Outcome,
                        decision: AgentActivityEntry.Decision, result: AgentActivityEntry.Result? = nil) {
-        // Let go of while something for it was under way: a deleted address, or a mode that went on.
+        // Let go of while something for it was under way: a deleted agent, or a mode that went on.
         guard let item = held[key] else { return }
         withdrawAsk(key)
         finish(key, outcome: outcome)
@@ -631,7 +735,7 @@ final class AgentRelayCoordinator: ObservableObject {
         }
     }
 
-    /// Lets go of one address's messages without finishing them.
+    /// Lets go of one agent's messages without finishing them.
     private func letGo(of id: UUID) {
         for key in held.keys where key.record == id {
             withdrawAsk(key)
@@ -669,6 +773,8 @@ final class AgentRelayCoordinator: ObservableObject {
                 times.append(item.receivedAt.addingTimeInterval(AgentRelayLimits.requestLifetime))
             }
         }
+        // The screens hear that a code has run out.
+        times += codes.values.map(\.expiresAt)
         // Never sooner than a second from now, so a time already past cannot spin.
         let next = times.min().map { max($0, now.addingTimeInterval(1)) }
         clock.wake(at: next) { [weak self] in await self?.environmentChanged() }
@@ -680,10 +786,10 @@ final class AgentRelayCoordinator: ObservableObject {
         host == AgentRelayAvailability.testRelayHost ? testRelay : hosted
     }
 
-    private func relayForNewMailbox(countsTowardsCap: Bool) async throws -> AgentRelayAvailability.Relay {
+    private func relayForNewMailbox() async throws -> AgentRelayAvailability.Relay {
         await refreshSubscription()
         guard store.load() else { throw Problem.storage }
-        if let block = block(countsTowardsCap: countsTowardsCap) { throw Problem.blocked(block) }
+        if let block = block() { throw Problem.blocked(block) }
         guard case .available(let relay) = availability else { throw Problem.blocked(.unavailable(.noRelay)) }
         return relay
     }
@@ -695,7 +801,7 @@ final class AgentRelayCoordinator: ObservableObject {
     }
 
     /// Makes the mailbox at the relay, its secrets already kept. Returns the staged id, in `making`.
-    private func makeMailbox(_ secrets: AgentRelaySecrets, grant: AgentGrant, reasons: Bool, replaces: String?,
+    private func makeMailbox(_ secrets: AgentRelaySecrets, code: AgentPairingCode,
                              relay: AgentRelayAvailability.Relay) async throws -> UUID {
         // The test relay takes anything, so a developer's phone needs no subscription.
         let proof = subscription.proof ?? AgentRelayWire.Proof(kind: .teamLicence, token: "on-phone-test")
@@ -706,8 +812,8 @@ final class AgentRelayCoordinator: ObservableObject {
         do {
             _ = try await client(for: relay.host).makeMailbox(
                 AgentRelayWire.MakeRequest(phoneKey: secrets.phoneKey.publicKeyBase64URL, proof: proof,
-                                           tools: grant.listedTools(fieldAssist: environment.fieldAssistOn),
-                                           reasons: reasons, replaces: replaces),
+                                           tools: AgentGrant.defaults.listedTools(fieldAssist: environment.fieldAssistOn),
+                                           reasons: true, pairing: Self.pairing(code, secrets)),
                 as: secrets.credentials)
         } catch {
             making.remove(staged)
@@ -763,14 +869,13 @@ final class AgentRelayCoordinator: ObservableObject {
         }
     }
 
-    private func block(countsTowardsCap: Bool) -> MakeBlock? {
+    private func block() -> MakeBlock? {
         switch availability {
         case .unavailable(let reason): return .unavailable(reason)
         case .available(let relay):
-            let existing = countsTowardsCap ? store.records.count : 0
             let standing = relay == .onPhoneTest ? .eligible : AgentRelayEligibility.standing(
                 store: subscription.store, licence: subscription.licence, lastCheckIn: nil, now: clock.now)
-            if AgentRelayEligibility.canMakeMailbox(standing: standing, existingMailboxes: existing) { return nil }
+            if AgentRelayEligibility.canMakeMailbox(standing: standing, existingMailboxes: store.records.count) { return nil }
             switch standing {
             case .eligible: return .limitReached
             case .notEligible: return .needsSubscription
@@ -786,9 +891,12 @@ final class AgentRelayCoordinator: ObservableObject {
             switchedOn: environment.switchedOn)
         if availability != decided { availability = decided }
         store.load()
-        let block = block(countsTowardsCap: true)
+        let block = block()
         if makeBlock != block { makeBlock = block }
         if records != store.records { records = store.records }
+        let now = clock.now
+        let usable = codes.filter { $0.value.isUsable(at: now) }
+        if codes != usable { codes = usable }
         let asks = held.keys.compactMap(pendingAsk).sorted { ($0.receivedAt, $0.id) < ($1.receivedAt, $1.id) }
         if pendingAsks != asks { pendingAsks = asks }
         let live = earlyAnswers.filter { clock.now.timeIntervalSince($0.value.at) < AgentRelayLimits.requestLifetime }

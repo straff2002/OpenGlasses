@@ -1,7 +1,7 @@
 import SwiftUI
 
-/// Developer › Agent Relay (Plan OB P2): the relay inside this app, the relay's host, and a call to
-/// an address on the first of them.
+/// Developer › Agent Relay (Plan OB P2, P2b): the relay inside this app, the relay's host, and a call
+/// from an agent on the first of them.
 struct AgentRelayDeveloperSection: View {
     @ObservedObject var relay: AgentRelayCoordinator
     /// `Config.agentRelayUsesOnPhoneTest`, the same key and default (off).
@@ -9,12 +9,12 @@ struct AgentRelayDeveloperSection: View {
     @State private var host = Config.agentRelayHost
     @State private var hostOutcome: String?
 
-    private var hasTestAddress: Bool { usesOnPhoneTest && relay.records.contains(where: \.isOnTestRelay) }
+    private var hasTestAgent: Bool { usesOnPhoneTest && relay.records.contains(where: \.isOnTestRelay) }
 
     var body: some View {
         OGSection(
             header: "Agent Relay",
-            footer: "Nothing outside this phone can reach the test relay, and addresses made on it stop working when the app is relaunched. With a relay, Agentic Features shows Connect your own agents."
+            footer: "Nothing outside this phone can reach the test relay, and agents added on it stop working when the app is relaunched. With a relay, Agentic Features shows Connect your own agents."
         ) {
             OGRow("On-phone test relay", isOn: $usesOnPhoneTest, icon: "point.3.connected.trianglepath.dotted")
             OGDivider()
@@ -33,13 +33,13 @@ struct AgentRelayDeveloperSection: View {
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(12)
-            if hasTestAddress {
+            if hasTestAgent {
                 OGDivider()
                 NavigationLink {
                     AgentTestCallView(relay: relay)
                 } label: {
                     OGRow("Send a test call", icon: "paperplane",
-                          subtitle: "Calls an address on the test relay as its agent would")
+                          subtitle: "Signs in on the test relay and calls, as an agent would")
                 }
                 .buttonStyle(.plain)
             }
@@ -65,22 +65,23 @@ struct AgentRelayDeveloperSection: View {
 /// One tool call to the on-phone test relay, and what the agent was told back.
 struct AgentTestCallView: View {
     @ObservedObject var relay: AgentRelayCoordinator
-    @State private var address: UUID?
+    @State private var agent: UUID?
     @State private var tool = AgentTool.tellWearer
     @State private var text = ""
     @State private var urgency = AgentRelayMessage.Urgency.now
     @State private var when = Date().addingTimeInterval(AgentRelayLimits.hour)
     @State private var isSending = false
     @State private var reply: String?
+    @State private var signedInFirst = false
 
-    private var addresses: [AgentRelayRecord] { relay.records.filter(\.isOnTestRelay) }
-    private var chosen: UUID? { address ?? addresses.first?.id }
+    private var agents: [AgentRelayRecord] { relay.records.filter(\.isOnTestRelay) }
+    private var chosen: UUID? { agent ?? agents.first?.id }
 
     var body: some View {
         Form {
             Section {
-                Picker("Agent", selection: Binding(get: { chosen }, set: { address = $0 })) {
-                    ForEach(addresses) { Text(verbatim: $0.name).tag(Optional($0.id)) }
+                Picker("Agent", selection: Binding(get: { chosen }, set: { agent = $0 })) {
+                    ForEach(agents) { Text(verbatim: $0.name).tag(Optional($0.id)) }
                 }
                 Picker("Tool", selection: $tool) {
                     // The names on the wire, as an agent sees them.
@@ -105,9 +106,10 @@ struct AgentTestCallView: View {
             Section {
                 Button("Send a test call", action: send)
                     .disabled(isSending || chosen == nil)
+                if signedInFirst { OGStatusLabel("Signed in with the current code first", kind: .ok) }
                 if let reply {
                     VStack(alignment: .leading, spacing: 2) {
-                        Text("The agent was told")
+                        Text("Result")
                             .font(.footnote)
                             .foregroundStyle(.secondary)
                         Text(verbatim: reply)
@@ -115,6 +117,8 @@ struct AgentTestCallView: View {
                     }
                     .accessibilityElement(children: .combine)
                 }
+            } footer: {
+                Text("An agent that hasn't signed in does that first, with the code Your agents shows for it.")
             }
         }
         .navigationTitle("Test Call")
@@ -125,11 +129,21 @@ struct AgentTestCallView: View {
         guard let chosen else { return }
         isSending = true
         reply = nil
+        signedInFirst = false
         Task {
             defer { isSending = false }
-            let told = await relay.sendTestCall(to: chosen, tool: tool, text: text, urgency: urgency,
-                                                when: tool == .addReminder ? when : nil)
-            let line = told ?? String(localized: "The address isn't on the test relay any more.")
+            let outcome = await relay.sendTestCall(to: chosen, tool: tool, text: text, urgency: urgency,
+                                                   when: tool == .addReminder ? when : nil)
+            let line: String
+            switch outcome {
+            case .told(let words, let signedIn):
+                signedInFirst = signedIn
+                line = String(localized: "The agent was told: \(words)")
+            case .needsCode:
+                line = String(localized: "The agent has no code to sign in with. Open it in Your agents and make a new one.")
+            case .notOnTestRelay:
+                line = String(localized: "The agent isn't on the test relay any more.")
+            }
             reply = line
             AccessibilityNotification.Announcement(line).post()
         }
