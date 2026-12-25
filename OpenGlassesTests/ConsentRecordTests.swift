@@ -272,6 +272,15 @@ final class ConsentRecordTests: XCTestCase {
                           RemoteActionConsentGate.recipient(for: .opsPeer(label: "Other Ops")))
     }
 
+    /// Plan OB: an agent address is known by its record's id, never by the name the wearer gave it.
+    func testAnAgentAddressIsKnownByItsIDNotItsName() {
+        let id = UUID()
+        let before = RemoteActionConsentGate.recipient(for: .agentAddress(id: id, name: "desk"))
+        XCTAssertEqual(before, RemoteActionConsentGate.recipient(for: .agentAddress(id: id, name: "Claude")))
+        XCTAssertFalse(before.contains("desk"))
+        XCTAssertNotEqual(before, RemoteActionConsentGate.recipient(for: .agentAddress(id: UUID(), name: "desk")))
+    }
+
     // MARK: - Through the coordinator
 
     func testTheCoordinatorRecordsTheWearersAgreementOnTheFirstYes() async {

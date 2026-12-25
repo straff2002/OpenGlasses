@@ -740,6 +740,50 @@ final class GeminiTransientRetryAndPhotoFailureTests: XCTestCase {
         }
     }
 
+    private func rateLimited(wait: String?) -> LLMError {
+        let details = wait.map {
+            #","details":[{"@type":"type.googleapis.com/google.rpc.RetryInfo","retryDelay":"\#($0)"}]"#
+        } ?? ""
+        let body = Data(#"{"error":{"code":429,"status":"RESOURCE_EXHAUSTED"\#(details)}}"#.utf8)
+        return LLMError.apiError(provider: "Gemini", statusCode: 429, message: nil,
+                                 rejection: ProviderRejection(status: 429, body: body, provider: .gemini))
+    }
+
+    func testTheWaitGoogleNamesIsKept() {
+        XCTAssertEqual(LLMService.geminiRetryDelay(after: rateLimited(wait: nil), failures: 1), 1.0)
+        XCTAssertEqual(LLMService.geminiRetryDelay(after: rateLimited(wait: "0.2s"), failures: 1), 1.0,
+                       "never sooner than our own backoff")
+        XCTAssertEqual(LLMService.geminiRetryDelay(after: rateLimited(wait: "3s"), failures: 1), 3.0)
+        XCTAssertNil(LLMService.geminiRetryDelay(after: rateLimited(wait: "34s"), failures: 1),
+                     "a request sent before the wait is over is refused again")
+        XCTAssertNil(LLMService.geminiRetryDelay(after: rateLimited(wait: "2s"), failures: 2))
+    }
+
+    /// A rate-limited Gemini turn retried, the retry hung for its whole timeout, and the wearer was
+    /// told the models were unavailable (support report, build 858).
+    func testARetryThatTimesOutIsReportedAsTheRefusalBeforeIt() async {
+        let service = LLMService()
+        service.processingConsent = CloudConsentFixture.conversation()
+        var attempts = 0
+        do {
+            let _: String = try await service.withGeminiTransientRetry {
+                attempts += 1
+                if attempts == 1 { throw self.rateLimited(wait: nil) }
+                throw URLError(.timedOut)
+            }
+            XCTFail("expected the turn to fail")
+        } catch {
+            XCTAssertEqual(attempts, 2)
+            guard case LLMError.apiError(_, 429, _, _) = error else { return XCTFail("\(error)") }
+            XCTAssertTrue(ModelSwitchNarrator.exhaustionPhrase(lastError: error).contains("rate-limited"))
+        }
+        // Newer news than a timeout is reported as it is, and so is a timeout with nothing before it.
+        XCTAssertEqual((LLMService.geminiErrorAfterRetry(first: apiError(429), latest: URLError(.notConnectedToInternet))
+                        as? URLError)?.code, .notConnectedToInternet)
+        XCTAssertEqual((LLMService.geminiErrorAfterRetry(first: nil, latest: URLError(.timedOut)) as? URLError)?.code,
+                       .timedOut)
+    }
+
     func testTheTurnTimeoutIsShorterThanTheSystemDefault() {
         XCTAssertEqual(LLMService.geminiTurnTimeout, 30)
         XCTAssertLessThan(LLMService.geminiTurnTimeout, URLRequest(url: URL(string: "https://test.invalid")!).timeoutInterval)

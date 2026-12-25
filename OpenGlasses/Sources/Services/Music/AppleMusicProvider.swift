@@ -90,12 +90,18 @@ final class AppleMusicProvider: MusicProvider {
             library.pause()
             return .done("Music paused.")
         case .toggle:
-            if library.isPlaying {
+            // Read through the bounded reader, never `playbackState` on the main thread: that
+            // waits on the music service with no limit, as `nowPlayingItem` did (builds 802, 858).
+            switch await library.nowPlaying() {
+            case .notAnswering:
+                return .failed(MusicPhraser.notAnswering)
+            case .track(let summary) where summary.state == .playing:
                 library.pause()
                 return .done("Music paused.")
+            case .track, .nothing:
+                library.play()
+                return .done(await playingLine())
             }
-            library.play()
-            return .done(await playingLine())
         case .next:
             return await skip("Skipped to", fallback: "Skipped.") { library.skipToNext() }
         case .previous:

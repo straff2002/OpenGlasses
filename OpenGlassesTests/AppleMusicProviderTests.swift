@@ -222,6 +222,37 @@ final class AppleMusicProviderTests: XCTestCase {
         XCTAssertEqual(library.calls, [])
     }
 
+    /// Play/pause decides from the bounded reader's state, never from `playbackState` on the main
+    /// thread, which waits on the music service with no limit.
+    func testToggleReadsThePlayerFirstAndPausesWhatIsPlaying() async {
+        library.current = track("Karma Police", by: "Radiohead")
+        let result = await provider().perform(.toggle, speaker: nil)
+        XCTAssertEqual(result, .done("Music paused."))
+        XCTAssertEqual(library.calls, ["pause"])
+        XCTAssertGreaterThan(library.reads, 0)
+    }
+
+    func testToggleStartsWhatIsPausedOrNothingAtAll() async {
+        var paused = track("Karma Police", by: "Radiohead")
+        paused.state = .paused
+        library.current = paused
+        let resumed = await provider().perform(.toggle, speaker: nil)
+        XCTAssertEqual(resumed, .done("Playing Karma Police by Radiohead."))
+
+        library.current = nil
+        library.calls = []
+        let started = await provider().perform(.toggle, speaker: nil)
+        XCTAssertEqual(started, .done("Playing."))
+        XCTAssertEqual(library.calls, ["play"])
+    }
+
+    func testToggleThatCannotReadThePlayerDoesNotTouchIt() async {
+        library.readsHang = true
+        let result = await provider().perform(.toggle, speaker: nil)
+        XCTAssertEqual(result, .failed(MusicPhraser.notAnswering))
+        XCTAssertEqual(library.calls, [])
+    }
+
     func testWhatIsPlayingSaysNoAnswerNoAccessAndNothingApart() async {
         let nothing = await provider().perform(.nowPlaying, speaker: nil)
         XCTAssertEqual(nothing, .done(MusicPhraser.nothingPlaying))

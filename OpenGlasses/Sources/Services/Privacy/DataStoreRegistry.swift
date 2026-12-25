@@ -64,6 +64,8 @@ enum SensitiveStore: String, CaseIterable {
     case agentNotificationQueue
     case notificationDigest
     case goals
+    /// The products whose price the wearer asked to be told about (Plan IZ P2).
+    case priceWatches
     /// The My Day cards' state and the wearer's edits of their drafts (Plan KT P1).
     case preparedCards
     /// The wearer's style note for drafts and the edit learner's counts (Plan KT P2).
@@ -173,6 +175,12 @@ enum SensitiveStore: String, CaseIterable {
     case retrievalPhoneRun
     case pilotReports
     case activityTrail
+    /// The wearer's agent addresses (Plan OB P2), without their secrets.
+    case agentAddresses
+    /// Each agent address's secrets (Plan OB P2): one device-only Keychain item per address.
+    case agentAddressSecrets
+    /// What each agent address asked for (Plan OB P2).
+    case agentActivityLog
     case spotlightIndex
 
     // Skills
@@ -557,6 +565,21 @@ enum SensitiveStore: String, CaseIterable {
                           owner: "NotificationDigestService",
                           ownerPaths: ["OpenGlasses/Sources/Services/Digest/NotificationDigestService.swift"],
                           location: "Documents/notification_digest.json")
+
+        case .priceWatches:
+            // Price watches (Plan IZ P2): a product's name, the price asked for, and the best price
+            // and shop each check saw. The wearer's own list of what they may buy; nothing in it
+            // is about another person. First-unlock because a watch is set by voice with the phone
+            // locked.
+            return Record(store: self, dataClass: .personalMemory, subjectLinkage: .wearer,
+                          protection: .completeUntilFirstUserAuthentication, backupExcluded: true,
+                          retention: .policy("at most \(PriceWatch.limit) running, each for 30 days; "
+                                             + "the newest \(PriceWatchBook.finishedLimit) finished ones are kept"),
+                          deleteAll: .api("PriceWatchStore.deleteAll()"),
+                          deleteSubject: .notSubjectLinked,
+                          owner: "PriceWatchStore",
+                          ownerPaths: ["OpenGlasses/Sources/Services/Shopping/PriceWatchStore.swift"],
+                          location: "Application Support/Shopping/price-watches.json")
 
         case .goals:
             // The wearer's goals (Plan IW P1): what they want done, its steps, and what the
@@ -1561,6 +1584,44 @@ enum SensitiveStore: String, CaseIterable {
                           owner: "ActivityStore",
                           ownerPaths: ["OpenGlasses/Sources/Services/Activity/ActivityStore.swift"],
                           location: "Application Support/Activity/activity.json")
+
+        case .agentAddresses:
+            // The addresses the wearer made for their own agents (Plan OB P2): the name they gave
+            // each, its mailbox id and host, what it may do, when it last checked in, and the ids of
+            // messages waiting or finished with. Never a secret, never a message's words.
+            return Record(store: self, dataClass: .operationalAudit, subjectLinkage: .wearer,
+                          protection: .completeUntilFirstUserAuthentication, backupExcluded: true,
+                          retention: .policy("kept until the wearer deletes the address"),
+                          deleteAll: .api("AgentRelayStore.deleteAll()"),
+                          deleteSubject: .notSubjectLinked,
+                          owner: "AgentRelayStore",
+                          ownerPaths: ["OpenGlasses/Sources/Services/AgentRelay/AgentRelayStore.swift"],
+                          location: "Application Support/AgentRelay/addresses.json")
+
+        case .agentAddressSecrets:
+            // The address itself, the key its messages are sealed to and the token the phone checks in
+            // with (Plan OB P2). An address works like a password, so none of it reaches a backup or
+            // a log. Kept past a delete only until the relay confirms the mailbox is gone.
+            return Record(store: self, dataClass: .credential, subjectLinkage: .wearer,
+                          protection: .keychainAfterFirstUnlockThisDeviceOnly, backupExcluded: true,
+                          retention: .none, deleteAll: .api("AgentRelayStore.deleteAll()"),
+                          deleteSubject: .notSubjectLinked, owner: "AgentRelayStore",
+                          ownerPaths: ["OpenGlasses/Sources/Services/AgentRelay/AgentRelayStore.swift"],
+                          location: "Keychain agentRelay.address.<id>: address, private key and owner token")
+
+        case .agentActivityLog:
+            // Every call from every agent address (Plan OB P2): the address's name, the tool, how it was
+            // decided, the agent's words and what came of it. The words can name anyone, so a
+            // person erasure takes the entries that name them.
+            return Record(store: self, dataClass: .operationalAudit, subjectLinkage: .wearer,
+                          protection: .completeUntilFirstUserAuthentication, backupExcluded: true,
+                          retention: .policy("\(Int(AgentActivityRules.horizon / AgentRelayLimits.day)) days, at most "
+                                             + "\(AgentActivityRules.maxEntriesPerAddress) entries for each address"),
+                          deleteAll: .api("AgentActivityLog.deleteAll()"),
+                          deleteSubject: .api("AgentActivityLog.forget(matching:)"),
+                          owner: "AgentActivityLog",
+                          ownerPaths: ["OpenGlasses/Sources/Services/AgentRelay/AgentActivityLog.swift"],
+                          location: "Application Support/AgentRelay/activity.json")
 
         case .diagnosticBreadcrumbs:
             return Record(store: self, dataClass: .operationalAudit, subjectLinkage: .wearer,

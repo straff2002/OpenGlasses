@@ -352,6 +352,7 @@ final class TechnicalDetailsTests: XCTestCase {
             "ToolLoopDriver.swift|detail|call.name": "filtered",
             "ToolLoopDriver.swift|detail|adapter.label": "the adapters' own labels",
             "BoundedHTTPClient.swift|detail|name": "its own case names",
+            "GPTLiveSessionService.swift|state|name": "its own state names",
             "MetaCameraBackend.swift|detail|name": "the SDK's case names, written out",
             "GeminiLiveModelCatalog.swift|detail|version": "one of its own API versions",
             "JSONStore.swift|slot|name": "a store's fixed name, written at its call site",

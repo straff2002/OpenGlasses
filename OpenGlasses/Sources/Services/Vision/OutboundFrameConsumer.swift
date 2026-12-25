@@ -68,6 +68,10 @@ enum OutboundFrameConsumer: String, CaseIterable {
     /// seam's type is what fixes, for every conforming transport, *which* publisher it can be
     /// handed — the relay's, never the camera's.
     case expertTransportProtocol
+    /// The video track of a GPT-Live session (Plan OQ). Camera-rate, so it is fed by the relay
+    /// where the other live sessions push stills through the chokepoint: with the blur on the model
+    /// gets blurred frames, and while the blur can't run it gets none.
+    case gptLiveVideoTrack
 
     // MARK: - Chokepoint-filtered model paths (~1 fps)
 
@@ -109,6 +113,11 @@ enum OutboundFrameConsumer: String, CaseIterable {
     /// its photo. Requested under `.visionAssessment` because the schema assessment is the egress
     /// it exists for; the job copy is the identical, already-filtered still, never a second read.
     case refrigerantGaugeReading
+    /// `product_lookup` (Plan IZ P1): one still of a product. A barcode in it is read on the
+    /// device; with none, the still goes to a cloud model with the product-read schema. Requested
+    /// under `.visionAssessment` because that second step is the egress, and the first must not be
+    /// able to see more than the second may send.
+    case productLookupRead
     /// Assistive mode's continuous guidance loop.
     case assistiveGuidanceLoop
     /// Navigation assist's hazard/landmark loop.
@@ -334,6 +343,7 @@ enum OutboundFrameConsumer: String, CaseIterable {
         case .expertMeetingLinkTransport: return "MeetingLinkTransport"
         case .expertPeerTransport: return "WebRTCPeerTransport"
         case .expertTransportProtocol: return "ExpertStreamTransport"
+        case .gptLiveVideoTrack: return "GPTLiveVideoFeed"
         case .sceneNarration: return "SceneNarrationService"
         case .livePreview: return "LivePreviewView"
         case .phoneViewfinder: return "PhoneViewfinder"
@@ -345,6 +355,7 @@ enum OutboundFrameConsumer: String, CaseIterable {
         case .expertHandoverPhotos: return "ExpertHandoverPhotos"
         case .structuredVisionAssessment: return "StructuredVisionService"
         case .refrigerantGaugeReading: return "RefrigerantGaugeTool"
+        case .productLookupRead: return "ProductLookupTool"
         case .safetyAssessment: return "SafetyAssessmentService"
         case .assistiveGuidanceLoop: return "AssistiveModeService"
         case .navigationAssist: return "NavigationAssistService"
@@ -385,13 +396,14 @@ enum OutboundFrameConsumer: String, CaseIterable {
         case .expertStreamBridge, .expertMJPEGTransport, .expertMeetingLinkTransport,
              .expertPeerTransport, .expertTransportProtocol: return .expertStream
         case .liveSessionPush, .liveSessionPollFallback, .lookCloselyCapture: return .liveSession
+        case .gptLiveVideoTrack: return .liveSessionVideo
         case .directModelTurn: return .directModelTurn
         case .pinnedFrame: return .pinnedFrame
         case .agentAttachment, .hermesAgentTurnAttachment, .hermesBridgePhotoRequest: return .agentAttachment
         case .sceneNarration: return .sceneNarration
         case .livePreview, .phoneViewfinder: return .onDevicePreview
         case .readingCompanion, .fingerspelling, .dwellCapture: return .onDeviceVision
-        case .structuredVisionAssessment, .safetyAssessment, .refrigerantGaugeReading: return .visionAssessment
+        case .structuredVisionAssessment, .safetyAssessment, .refrigerantGaugeReading, .productLookupRead: return .visionAssessment
         case .assistiveGuidanceLoop, .navigationAssist, .liveCoach: return .assistiveGuidance
         case .capturePhotoTool, .rememberSceneTool, .photoLogTool, .moneyIdentifierTool,
              .jobPhoneEvidence, .parkingSignCapture, .parkingPhonePhoto: return .toolPhotoCapture
@@ -418,13 +430,13 @@ enum OutboundFrameConsumer: String, CaseIterable {
              .rtmpBroadcast,
              .webRTCBrowserStream, .expertStreamBridge, .expertMJPEGTransport,
              .expertMeetingLinkTransport, .expertPeerTransport,
-             .expertTransportProtocol: return .outboundRelay
+             .expertTransportProtocol, .gptLiveVideoTrack: return .outboundRelay
         case .liveSessionPollFallback, .directModelTurn, .pinnedFrame, .agentAttachment,
              .hermesAgentTurnAttachment, .sceneNarration, .fitnessPoseFrame: return .latestFrameStill
         case .hermesBridgePhotoRequest: return .filteredStill
         case .dwellCaptureSave: return .rawCameraPublisher
         case .jobPhoneEvidence, .parkingPhonePhoto, .expertHandoverPhotos: return .heldImage
-        case .structuredVisionAssessment, .safetyAssessment, .refrigerantGaugeReading,
+        case .structuredVisionAssessment, .safetyAssessment, .refrigerantGaugeReading, .productLookupRead,
              .assistiveGuidanceLoop,
              .navigationAssist, .liveCoach, .capturePhotoTool, .rememberSceneTool, .photoLogTool, .moneyIdentifierTool,
              .mcpFrameRequest, .studyScan, .teleprompterScan, .readingAccessibilityTool,
@@ -441,13 +453,13 @@ enum OutboundFrameConsumer: String, CaseIterable {
              .rtmpBroadcast,
              .webRTCBrowserStream, .expertStreamBridge, .expertMJPEGTransport,
              .expertMeetingLinkTransport, .expertPeerTransport,
-             .expertTransportProtocol: return .relay
+             .expertTransportProtocol, .gptLiveVideoTrack: return .relay
         case .liveSessionPush, .liveSessionPollFallback, .directModelTurn, .pinnedFrame,
              .agentAttachment, .hermesAgentTurnAttachment, .hermesBridgePhotoRequest: return .chokepoint
         case .sceneNarration, .livePreview, .phoneViewfinder, .readingCompanion,
              .fingerspelling, .dwellCapture, .jobRecordingCapture: return .exemptByScope
         case .jobRecordingOfficeSync: return .organisationExit
-        case .structuredVisionAssessment, .safetyAssessment, .refrigerantGaugeReading,
+        case .structuredVisionAssessment, .safetyAssessment, .refrigerantGaugeReading, .productLookupRead,
              .assistiveGuidanceLoop,
              .navigationAssist, .liveCoach, .capturePhotoTool, .rememberSceneTool, .photoLogTool, .moneyIdentifierTool,
              .mcpFrameRequest, .dwellCaptureSave, .lookCloselyCapture,

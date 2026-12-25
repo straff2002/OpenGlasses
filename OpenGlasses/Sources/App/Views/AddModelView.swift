@@ -77,11 +77,11 @@ struct AddModelView: View {
                     Button("Add") {
                         if isRealtime {
                             do {
-                                _ = try realtimeModel.request()
+                                let saved = try realtimeModel.validatedForSaving()
                                 var models = Config.savedRealtimeModels
-                                models.append(realtimeModel)
+                                models.append(saved)
                                 guard Config.setSavedRealtimeModels(models) else { saveError = String(localized: "Couldn't save the model to Keychain."); return }
-                                Config.setActiveRealtimeModelID(realtimeModel.id)
+                                Config.setActiveRealtimeModelID(saved.id)
                                 dismiss()
                             } catch { saveError = error.localizedDescription }
                             return

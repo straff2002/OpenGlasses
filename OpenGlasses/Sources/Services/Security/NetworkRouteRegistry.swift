@@ -29,6 +29,8 @@ enum NetworkDataClass: String, CaseIterable, Sendable {
     /// A clinic's own stock rows (Plan NK): a day, a line, a lot, a kind of movement, a quantity, a
     /// waste reason and a row key — `ClinicalStockShareRow`, never a person.
     case inventoryRows
+    /// Proof of a subscription (Plan OB P2): the store's signed transaction, or a team's licence code.
+    case subscriptionProof
 }
 
 extension NetworkDataClass {
@@ -55,6 +57,12 @@ extension NetworkDataClass {
             return nil
         case .deviceIdentifier:
             return "NSPrivacyCollectedDataTypeDeviceID"
+        case .subscriptionProof:
+            // `agentRelay` is the only route that sends it, and a build with no relay host (the
+            // default, `Config.agentRelayHost`) never opens that route. The change that gives builds
+            // a host declares `NSPrivacyCollectedDataTypePurchaseHistory` here and in the manifest:
+            // `AgentRelayWiringTests` fails until it does.
+            return nil
         case .inventoryRows:
             // The clinic's vials, written to the clinic's own Microsoft 365 with the clinic user's
             // own sign-in. Nothing about the user, and nothing the developer or a partner of ours
@@ -146,6 +154,8 @@ enum NetworkRoute: String, CaseIterable, Sendable {
 
     // MARK: Realtime and translation
     case openAIRealtimeSession
+    /// Plan OQ: a GPT-Live session, created over HTTPS and then carried by WebRTC.
+    case openAILiveSession
     case openAICompatibleRealtimeSession
     case geminiLiveSession
     case geminiLiveModelCatalog
@@ -247,6 +257,11 @@ enum NetworkRoute: String, CaseIterable, Sendable {
     /// a person scans the supplier's code or opens its link, and about once a day after.
     case supplierCard
 
+    // MARK: Agent addresses
+    /// Plan OB P2: the wearer's agent mailboxes on the relay. Makes one, checks in (which brings back
+    /// sealed messages) and deletes one. Never opened in a build with no relay host.
+    case agentRelay
+
     // MARK: Account linking
     case chatGPTOAuthToken
     case googleOAuthToken
@@ -276,6 +291,7 @@ extension NetworkRoute {
         case .geminiSpeechSynthesis: return "Send the assistant's reply text to Google's Gemini speech model with the Gemini key and play back the returned audio."
         case .geminiSpeechModelCatalog: return "List the models the Gemini key may use, to offer its speech models in the voice picker."
         case .openAIRealtimeSession: return "Hold a live speech-to-speech session, streaming audio and optional frames both ways."
+        case .openAILiveSession: return "Create a GPT-Live session with the wearer's OpenAI key, then stream audio and optional camera video both ways."
         case .openAICompatibleRealtimeSession: return "Hold a live session with the OpenAI-compatible server explicitly configured by the wearer."
         case .geminiLiveSession: return "Hold a live multimodal session, streaming audio and optional frames both ways."
         case .geminiLiveModelCatalog: return "List the realtime models the configured key may use."
@@ -314,6 +330,7 @@ extension NetworkRoute {
         case .supplierSheetAPI: return "Read a supplier's stock list, by part, branch and quantity, from the Google Sheet the supplier shares with its service account, through the Sheets API with a read-only token: the sheet's id and the token are sent to Google and nothing else; no prompt text, person or job. Each branch address the company's profile gives is placed once with Apple's geocoder (only the address is sent), and the technician's location orders the answer on the phone and is never sent."
         case .supplierSheetToken: return "Ask the vendor's licence service, signed by this phone's seat, for an hour-long read-only token for a supplier's stock sheet: the seat's lease and the supplier's id, and nothing else."
         case .supplierCard: return "Fetch a supplier's signed stock-list card from the vendor's licence service, by the card's id from the supplier's code the person scanned or the link they opened, when it is added and about once a day after: one GET with no cookie, account, seat or identifier of this phone, and nothing about the person. The service keeps only an anonymous count of fetches per card per day."
+        case .agentRelay: return "Make, check in with and delete the mailboxes the wearer's own agents write to: a public key made for the mailbox, proof of a subscription, the names of the tools the agent may use, a fixed word for why the wearer can't be reached, and the ids of messages finished with and how each went. Never the wearer's name for an agent, and nothing they said, saw or wrote."
         case .offlineEndpointSync: return "Flush queued offline records to the configured sync endpoint."
         case .twitchChatSocket: return "Read and post broadcast chat messages."
         case .jobRecordingOfficeSync: return "Send a recorded job — its video, sound, timeline and transcript — to the organisation's own office, the one this phone is paired with."
@@ -356,7 +373,7 @@ extension NetworkRoute {
              .geminiLiveModelCatalog, .providerModelCatalog,
              .gatewayConnectionTest, .fhirConnectionTest:
             return [.credential]
-        case .openAIRealtimeSession, .openAICompatibleRealtimeSession, .geminiLiveSession:
+        case .openAIRealtimeSession, .openAILiveSession, .openAICompatibleRealtimeSession, .geminiLiveSession:
             return [.audio, .transcript, .frame, .credential]
         case .cloudTranslationCaptions:
             return [.audio, .transcript, .credential]
@@ -414,6 +431,7 @@ extension NetworkRoute {
         case .licenceSeatLease: return [.deviceIdentifier]
         // The technician's own words about a machine, and the seat that signs them.
         case .teamLearningPortal: return [.transcript, .deviceIdentifier]
+        case .agentRelay: return [.credential, .deviceIdentifier, .subscriptionProof]
         case .offlineEndpointSync:
             return [.transcript, .healthFact, .credential]
         case .twitchChatSocket:
@@ -443,7 +461,7 @@ extension NetworkRoute {
              .elevenLabsSpeechSynthesis, .elevenLabsVoiceCatalog,
              .openAISpeechSynthesis, .xaiSpeechSynthesis, .xaiVoiceCatalog,
              .geminiSpeechSynthesis, .geminiSpeechModelCatalog,
-             .openAIRealtimeSession, .geminiLiveSession, .geminiLiveModelCatalog,
+             .openAIRealtimeSession, .openAILiveSession, .geminiLiveSession, .geminiLiveModelCatalog,
              .cloudTranslationCaptions, .llmCompletion, .intentClassification,
              .providerModelCatalog, .conversationRecallSummary, .connectivityProbe,
              .customAgentHarness, .expertBridgeWebhook, .expertSignaling,
@@ -455,7 +473,7 @@ extension NetworkRoute {
              .localModelRepositoryMetadata, .localModelDownload, .ttsVoiceModelDownload,
              .asrModelDownload, .fingerspellingModelDownload, .searchModelDownload, .localizationCatalogDownload,
              .clawHubCatalog, .vaultPackCatalog, .weatherAttributionMark, .licenceSeatLease, .teamLearningPortal,
-             .supplierSheetToken, .supplierCard:
+             .supplierSheetToken, .supplierCard, .agentRelay:
             return .firstPartyCloud
         case .webSearch, .newsHeadlines, .podcastDirectory, .currencyRates,
              .aircraftOverhead, .aedDirectory, .twitchChatSocket, .playbookHTTPStep, .recipeAddOn,
@@ -554,6 +572,7 @@ extension NetworkRoute {
              .openAISpeechSynthesis, .xaiSpeechSynthesis, .xaiVoiceCatalog,
              .geminiSpeechSynthesis, .geminiSpeechModelCatalog: return ["TextToSpeechService"]
         case .openAIRealtimeSession: return ["RealtimeJSONSessionService"]
+        case .openAILiveSession: return ["GPTLiveSessionService"]
         case .openAICompatibleRealtimeSession: return []
         case .geminiLiveSession: return ["GeminiLiveService"]
         case .geminiLiveModelCatalog: return ["GeminiLiveModelCatalog"]
@@ -591,6 +610,7 @@ extension NetworkRoute {
         case .supplierCard: return []
         case .licenceSeatLease: return ["DeviceSeatHTTPClient"]
         case .teamLearningPortal: return []
+        case .agentRelay: return ["HTTPAgentRelayClient"]
         case .offlineEndpointSync: return ["EndpointSyncSink"]
         case .webRTCBrowserStreaming: return ["WebRTCStreamingService"]
         case .twitchChatSocket: return ["URLSessionChatSocket"]

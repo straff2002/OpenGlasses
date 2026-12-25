@@ -55,6 +55,11 @@ struct NativeEgressProfile: Equatable, Sendable {
     /// `web_search`: the query goes to whichever search backend is configured.
     static let webSearch = NativeEgressProfile(argumentKeys: ["query"], route: .webSearch,
                                                askVerb: String(localized: "Search the web for"))
+    /// `product_lookup`: the product's name, and its barcode number, go to the same search
+    /// backend as `web_search`. A query the tool builds from what the camera read is not
+    /// model-written, and is not screened here.
+    static let productLookup = NativeEgressProfile(argumentKeys: ["product", "barcode"], route: .webSearch,
+                                                   askVerb: String(localized: "Search the web for"))
     /// `find_nearby`: the query goes to Apple Maps.
     static let findNearby = NativeEgressProfile(argumentKeys: ["query"], route: nil,
                                                 askVerb: String(localized: "Search Maps for"))

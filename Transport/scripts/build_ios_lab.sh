@@ -21,9 +21,31 @@ export SWIFT_MODULECACHE_PATH="$transport_root/.tools/swift-module-cache"
 mkdir -p "$transport_root/.tools"
 cd "$transport_root/mobile-core"
 upstream_version=$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["moduleVersion"])' "$transport_root/vendor/syncthing/mobile-extension/pin.json")
-"$go_binary" -C "$transport_root/.tools" mod download "github.com/syncthing/syncthing@$upstream_version"
+# Every step that reaches the network goes through here. A build machine's network drops a request
+# now and then, and a step that is asked again picks up where the module cache left off. After four
+# attempts the step's own message is the failure.
+fetch() {
+  attempt=1
+  until "$@"; do
+    if [ "$attempt" -ge 4 ]; then
+      echo "FAIL: still failing after $attempt attempts: $*" >&2
+      return 1
+    fi
+    echo "Attempt $attempt failed, trying again: $*" >&2
+    sleep $((attempt * 5))
+    attempt=$((attempt + 1))
+  done
+}
+fetch "$go_binary" -C "$transport_root/.tools" mod download "github.com/syncthing/syncthing@$upstream_version"
 python3 "$transport_root/scripts/prepare_mobile_source.py" "$GOMODCACHE" "$transport_root/.tools/syncthing-mobile"
-"$go_binary" mod download
+fetch "$go_binary" mod download
+# gomobile writes the go.mod of the module it generates from `go list -m -json all`, the whole
+# module graph, which reads about a hundred go.mod files that `go mod download` leaves out. It
+# throws that command's error away: one failed lookup left an empty go.mod, and the bind stopped
+# later at "go mod tidy failed ... error reading go.mod: missing module declaration" (Xcode Cloud
+# build 1940). So the graph is read here first, where a failure is retried and says what it was.
+# With those files in the module cache, gomobile's own reading needs no network.
+fetch "$go_binary" list -m -json all >/dev/null
 # The app build (Scripts/build-office-transport.sh) skips this: CI tests the transport in its
 # own job. A hand-run keeps the tests.
 if [ "${AVENKIN_TRANSPORT_SKIP_TESTS:-0}" != "1" ]; then
@@ -37,7 +59,11 @@ mkdir -p "$transport_root/Frameworks"
 # libsqlite3: Syncthing's database driver calls the system's SQLite. Without it the driver compiles
 # its own copy into the framework, which then replaces Apple's for the whole app that links it,
 # without the full-text search the app's recall is built on. The check below holds that.
-"$go_binary" tool gomobile bind -target ios/arm64,iossimulator/arm64,iossimulator/amd64 -iosversion 18.0 -tags noassets,libsqlite3,sqlite_omit_load_extension -o "$transport_root/Frameworks/Mobilecore.xcframework" .
+# The bind is retried too: its `go mod tidy` fetches more. The module gomobile generates requires
+# the whole graph, and Go selects versions for it that this module never uses (with every module
+# of this graph already fetched, it still asked for github.com/chzyer/readline@v1.5.1). Those
+# cannot be listed ahead of time without redoing gomobile's work.
+fetch "$go_binary" tool gomobile bind -target ios/arm64,iossimulator/arm64,iossimulator/amd64 -iosversion 18.0 -tags noassets,libsqlite3,sqlite_omit_load_extension -o "$transport_root/Frameworks/Mobilecore.xcframework" .
 for library in "$transport_root"/Frameworks/Mobilecore.xcframework/*/Mobilecore.framework/Mobilecore; do
   defined=$(nm -gU "$library" 2>/dev/null | grep -c ' T _sqlite3_' || true)
   if [ "$defined" != "0" ]; then

@@ -14,7 +14,6 @@ final class MediaPlayerLibrary: MusicLibraryPlaying {
 
     func play() { player.play() }
     func pause() { player.pause() }
-    var isPlaying: Bool { player.playbackState == .playing }
     func skipToNext() { player.skipToNextItem() }
     func skipToPrevious() { player.skipToPreviousItem() }
 

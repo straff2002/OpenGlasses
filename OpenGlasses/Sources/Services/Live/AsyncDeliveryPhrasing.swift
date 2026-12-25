@@ -63,8 +63,11 @@ enum AsyncDeliveryPhrasing {
     }
 
     /// Deterministic Direct-mode fallback for the long-running-tool timer (no model available to
-    /// phrase it). Varies with elapsed time so repeats don't sound like a stuck loop.
+    /// phrase it). Varies with elapsed time so repeats don't sound like a stuck loop. Spoken as it
+    /// is, so in the app's language.
     static func directModeStillWorking(elapsedSeconds: Int) -> String {
-        elapsedSeconds <= 10 ? "Still working on that." : "Still working — almost there."
+        elapsedSeconds <= 10
+            ? String(localized: "Still working on that.")
+            : String(localized: "Still working — almost there.")
     }
 }

@@ -218,11 +218,12 @@ enum BuiltinActionRunner {
 
         case "gemini_live_toggle":
             // Plan FF P1/PR3 — through the one activation owner, like every other entry point.
-            if appState.geminiLiveSession.isActive {
-                appState.stopLiveSession(.geminiLive, source: .siriShortcut)
+            let target = appState.liveTargetMode
+            if appState.isSessionActive(target) {
+                appState.stopLiveSession(target, source: .siriShortcut)
                 return String(localized: "Live session stopped.")
             }
-            await appState.requestLiveSession(.geminiLive, source: .siriShortcut)
+            await appState.requestLiveSession(target, source: .siriShortcut)
             return String(localized: "Live session started.")
 
         case let modeId where modeId.hasPrefix("live_mode_"):
@@ -256,7 +257,7 @@ enum BuiltinActionRunner {
 
     private static func startLiveMode(_ mode: String, _ appState: AppState) async throws -> String {
         Config.setActiveLiveAIModeId(mode)
-        await appState.requestLiveSession(.geminiLive, source: .siriShortcut, restartIfActive: true)
+        await appState.requestLiveSession(appState.liveTargetMode, source: .siriShortcut, restartIfActive: true)
         return String(localized: "Live session started.")
     }
 

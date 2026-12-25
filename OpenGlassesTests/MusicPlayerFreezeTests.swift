@@ -95,20 +95,24 @@ final class MusicPlayerFreezeTests: XCTestCase {
         }
     }
 
-    /// `MPMusicPlayerController.nowPlayingItem` waits on Apple's music service with no limit, and the
-    /// class may only be used on the main thread. Read `MusicNowPlayingReader.shared` instead.
-    func testNothingInTheAppReadsNowPlayingItem() throws {
+    /// `MPMusicPlayerController.nowPlayingItem` and `.playbackState` wait on Apple's music service
+    /// with no limit, and the class may only be used on the main thread. Read
+    /// `MusicNowPlayingReader.shared` instead (through `MusicLibraryPlaying.nowPlaying()`).
+    func testNothingInTheAppReadsTheMusicPlayersStateOnTheMainThread() throws {
         let sources = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
             .appendingPathComponent("OpenGlasses/Sources")
         let files = try XCTUnwrap(FileManager.default.enumerator(at: sources, includingPropertiesForKeys: nil))
+        let forbidden = ["nowPlayingItem", "playbackState"]
         var scanned = 0
         for case let file as URL in files where file.pathExtension == "swift" {
             scanned += 1
             let text = try String(contentsOf: file, encoding: .utf8)
-            guard text.contains("nowPlayingItem") else { continue }
+            guard forbidden.contains(where: text.contains) else { continue }
             for (number, line) in text.components(separatedBy: "\n").enumerated()
-            where line.contains("nowPlayingItem") && !line.trimmingCharacters(in: .whitespaces).hasPrefix("//") {
-                XCTFail("\(file.lastPathComponent):\(number + 1) reads nowPlayingItem, which can freeze the app")
+            where !line.trimmingCharacters(in: .whitespaces).hasPrefix("//") {
+                for name in forbidden where line.contains(name) {
+                    XCTFail("\(file.lastPathComponent):\(number + 1) reads \(name), which can freeze the app")
+                }
             }
         }
         XCTAssertGreaterThan(scanned, 100, "the sources were found")
