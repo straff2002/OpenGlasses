@@ -1,7 +1,7 @@
 # Plan OS — Setting Up by Ear (first-time setup a VoiceOver user finishes unaided)
 
-**Status:** 🚧 P0 and P1 built 2026-12-24 and in review as PR 1551, not merged: compiled and unit-tested
-by CI only, not yet heard on a phone. P2 and P3 not started. Decisions taken 2026-12-24, all as
+**Status:** 🚧 P0 and P1 merged 2026-12-25 (PR 1551, build 910): unit tests and the accessibility audits
+passed in CI, not yet heard on a phone. P2 and P3 not started. Decisions taken 2026-12-24, all as
 recommended.
 **Track:** Accessibility. Every build; the glasses steps are absent from the phone-only build as today.
 **Comes from:** a blind tester's report, 2026-12-24. They completed setup with VoiceOver, but only with
