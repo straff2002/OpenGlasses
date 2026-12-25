@@ -222,9 +222,19 @@ wearer's to remove, and the screen says so.
 ### Who can use an entry
 
 - **The assistant.** Each ready entry is registered as its own tool, with the manifest's
-  description, so it reaches the prompt and the tool schemas the way every tool does. It runs
-  through `ShortcutRunner`, so it works while Avenkin is in front. With Plan OB P5's relay
-  Shortcut added, the same entries run with the app closed or the phone locked.
+  description, so it reaches the prompt and the tool schemas the way every tool does.
+  - **By the relay, whenever the wearer has set it up** (added 2026-12-25). An app may start a
+    Shortcut only by opening the Shortcuts app, so a run through `ShortcutRunner` puts
+    Shortcuts in front and comes back, in the middle of a conversation. Plan OB P5's relay
+    Shortcut is started by the wearer's own automation, so nothing comes to the front, and it
+    runs with the app closed or the phone locked. Once the relay is set up and has answered
+    its test, every run the assistant makes goes through it, Avenkin in front or not, and so
+    do the wearer's own Shortcuts run by name through `run_shortcut`.
+  - **By `ShortcutRunner` otherwise.** With no relay, or when the relay gives no answer in
+    time, the run falls back to opening Shortcuts, which works only while Avenkin is in
+    front. The app says once that setting up the relay stops the switching, and where.
+  - The relay needs Avenkin's notifications allowed and adds about a second. A run that goes
+    through it is asked, framed and limited exactly as one that does not.
 - **The wearer's outside agents (Plan OB P5).** An entry can be put on an address's list like
   any Shortcut. Unlike the wearer's own, it comes with a description and an input the agent can
   read from `list_shortcuts`. Grants, the first-run rule and the 2 KB limit are Plan OB's.
@@ -289,6 +299,7 @@ does not work, and the way of making entries is chosen.
 **P1: the core (headless).** The manifest and its reader, the entry states and what moves an
 entry between them, the test answer and version comparison, the effect class of each entry and
 its mapping onto the existing authorisation policy, tool registration from ready entries only,
+choosing the relay or the app switch for a run and falling back when the relay is silent,
 the input schema built from the manifest, resolving a person before a run, the reason for a
 failed run, and the framing and length limit of what comes back. Tests for each, and a guard that every
 manifest entry has a description, an effect and a version.
