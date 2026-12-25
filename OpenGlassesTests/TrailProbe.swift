@@ -25,6 +25,18 @@ final class TrailProbe {
     /// One call's reply and its row's title, nil when it made no row. Anything asked is approved.
     func run(_ tool: any NativeTool, _ args: [String: Any],
              file: StaticString = #filePath, line: UInt = #line) async -> (reply: String, title: String?) {
+        let (outcome, title) = await runToOutcome(tool, args, file: file, line: line)
+        guard case .completed(let reply) = outcome else {
+            XCTFail("\(tool.name) \(args) ended as \(outcome)", file: file, line: line)
+            return ("", title)
+        }
+        return (reply, title)
+    }
+
+    /// `run`, for a call that may not complete: how it ended, and its row's title.
+    func runToOutcome(_ tool: any NativeTool, _ args: [String: Any],
+                      file: StaticString = #filePath,
+                      line: UInt = #line) async -> (outcome: ToolExecutionOutcome, title: String?) {
         registry.register(tool)
         let before = recorder.entries.count
         let coordinator = self.coordinator
@@ -38,10 +50,6 @@ final class TrailProbe {
         let outcome = await router.executeRoot(name: tool.name, args: args)
         let rows = recorder.entries.dropFirst(before)
         XCTAssertLessThanOrEqual(rows.count, 1, "\(rows.map(\.title))", file: file, line: line)
-        guard case .completed(let reply) = outcome else {
-            XCTFail("\(tool.name) \(args) ended as \(outcome)", file: file, line: line)
-            return ("", rows.first?.title)
-        }
-        return (reply, rows.first?.title)
+        return (outcome, rows.first?.title)
     }
 }

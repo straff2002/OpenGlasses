@@ -262,7 +262,10 @@ final class MessageAndDeviceTrailTests: XCTestCase {
         var shortcut = SiriShortcutsTool()
         shortcut.isAppActive = { false }
         await expect("Didn't run a Shortcut", shortcut, [:], "none named")
-        await expect("Didn't run a Shortcut", shortcut, ["shortcut_name": "Example"], "the app isn't open")
+        // The app isn't open: recorded as a call that failed, which the trail titles as only tried.
+        let (outcome, title) = await probe.runToOutcome(shortcut, ["shortcut_name": "Example"])
+        XCTAssertEqual(outcome, .failedBeforeExecution(reason: ShortcutRunner.notInForegroundMessage))
+        XCTAssertEqual(title, "Tried to run a Shortcut")
         await expect("Didn't run a quick action", QuickActionTool(), ["action": "run"], "none named")
         await expect("Didn't run a quick action", QuickActionTool(), ["action": "wander"])
         await expect(nil, QuickActionTool(), [:], "no action lists them")
@@ -294,9 +297,11 @@ final class MessageAndDeviceTrailTests: XCTestCase {
     func testHowAShortcutEndedIsKept() async throws {
         let manager = ShortcutCallbackManager()
         let ends: [(String, ShortcutCallbackManager.Reply)] = [
-            ("shortcut-result?cb=t&output=Milk", .init(text: "Milk", finished: true)),
-            ("shortcut-result?cb=t", .init(text: "Shortcut completed successfully.", finished: true)),
-            ("shortcut-cancel?cb=t", .init(text: "Shortcut was cancelled.", finished: false)),
+            ("shortcut-result?cb=t&output=Milk", .init(text: "Milk", ending: .finished)),
+            ("shortcut-result?cb=t", .init(text: "Shortcut completed successfully.", ending: .finished)),
+            ("shortcut-cancel?cb=t", .init(text: "Shortcut was cancelled.", ending: .cancelled)),
+            ("shortcut-error?cb=t&errorMessage=No%20list",
+             .init(text: "Shortcut encountered an error.", ending: .failed(reason: "No list"))),
         ]
         for (link, expected) in ends {
             manager.setPending(toolName: "run_shortcut", callbackToken: "t")
@@ -305,6 +310,7 @@ final class MessageAndDeviceTrailTests: XCTestCase {
             manager.handleCallback(url: try XCTUnwrap(URL(string: "openglasses://" + link)))
             let reply = await wait.value
             XCTAssertEqual(reply, expected, link)
+            XCTAssertEqual(reply?.finished, link.hasPrefix("shortcut-result"), link)
         }
         manager.setPending(toolName: "run_shortcut", callbackToken: "t")
         let none = await manager.waitForReply(timeout: 0.05)
