@@ -1,0 +1,235 @@
+# Plan OW — A Catalogue of Shortcuts (what the phone can do that the app cannot, ready to add)
+
+**Status:** 📝 Drafted 2026-12-25. Nothing built, and nothing here has been run. The first phase is
+a set of checks on a phone, and they decide what the first entries are.
+**Track:** Agentic features, every build that has the `run_shortcut` tool. Shown under an
+Experimental header until the phone checks pass.
+**Comes from:** the owner, 2026-12-25, after reading a shipping app's catalogue of ready-made
+Shortcuts on his own phone: "we should plan how we have our own useful catalogue".
+**Related:** [Plan OB](OB-your-own-agent-address.md) (P5: Shortcuts an outside agent may run, the
+relay Shortcut, grants and the first-run rule), [Plan BG](BG-spine-refactor.md) (tool
+descriptions feed the prompt), [Plan OI](OI-experimental-sections-and-the-meta-review-build.md)
+(where unproven features are shown).
+
+## Outcome
+
+Avenkin offers a list of Shortcuts it has made, grouped by what they reach: Messages, Mail, Notes,
+Focus, the phone's switches, the Clock. The wearer adds the ones they want with one tap each. Once
+added and checked, each is a tool the assistant can use by itself, with a description the model
+can choose from, and, once Plan OB P5 exists, something the wearer's own outside agents can ask
+for by name. An entry exists only where the app cannot do the thing itself.
+
+## Why
+
+iOS gives an app no way to read Messages or Mail, to change Apple Notes, to set a Focus, to turn
+Wi-Fi or Low Power Mode on, or to set an alarm in the Clock app. Shortcuts has actions for all of
+these, and it can run them for the wearer. Today the assistant can run a Shortcut by name, but
+only one the wearer has built and named themselves, and the model knows nothing about it except
+that name. Most wearers will never build one. A catalogue closes both gaps: the Shortcut is
+already built, and the app knows what it does and what to pass it.
+
+## What exists (read in code, `main` @ `08bb8b442`)
+
+- **`run_shortcut`** (`SiriShortcutsTool`) runs any Shortcut by name through `ShortcutRunner`:
+  the `shortcuts://x-callback-url/run-shortcut` round trip with a checked token, text in and text
+  out. It works only while Avenkin is in front. The output is framed as untrusted
+  (`PromptInjectionPolicy`).
+- **Custom Shortcut tools** (`CustomToolWrapper`) let the wearer turn one of their Shortcuts into
+  a named tool with their own description. Same round trip.
+- **Email and message review** (`EmailReview`, `MessageReview`) run the other way: the wearer's
+  own Shortcuts automation finds the text and hands it to an Avenkin intent, and the app sorts it
+  with no tools. This plan leaves that as it is.
+- **The app's own tools already cover** calendar, reminders, contacts, health, music, weather,
+  directions, its own timers and alarms, the torch, screen brightness, HomeKit and Home Assistant.
+- **Plan OB P0b (2026-12-24, on a phone):** an app cannot start a Shortcut from the background,
+  but the wearer's own automation can, with the phone locked, when the Shortcut opens no app. A
+  Shortcut that opens an app waits for a tap and an unlock.
+
+## What is known and what is not (2026-12-25)
+
+**Seen on the owner's phone, in a shipping app's catalogue. Screens only; we ran none of it.**
+
+- It groups ready-made Shortcuts by app and counts them: Messages 7, Mail 3, Calendar 6,
+  Reminders 7, Notes 15, Contacts 3, Clock 11, Photos 11, Music 10, Maps 9, Weather 3, Health 297,
+  and two groups of its own, device readings (26) and switches (29). Mail is small. Health is one
+  entry per kind of reading, so a catalogue that size is generated, not built by hand.
+- One entry, read in the Shortcuts editor, is built like this: it answers a fixed test input with
+  a fixed reply before doing any work; a comment at the top says what it does, what to pass it and
+  which version it is; it checks what kind of input it was given; it ends by handing back one
+  short line of text, and a different line when it was given nothing. The sheet that adds it says
+  it can run when the phone is locked.
+- Its first use raised four questions from Shortcuts, each needing a tap: may the relay run
+  actions from the app, may the relay run this other Shortcut, may the entry share its output
+  with the app, and the entry's own question about the data it touches. Whether the second is
+  asked once or once per entry is not known.
+
+**Read, not checked on a phone.** Apple's release notes for iOS 26 list a Find Message action for
+Mail and Find Message and Find Conversation for Messages. A press report of iOS 27 lists Search
+in Messages, Mark as Read, Delete Messages and Open Inbox. Apple documents signing an exported
+Shortcut file on a Mac so that anyone can import it; reports say the command is fragile, and one
+says the import link takes only iCloud links.
+
+**Not known:**
+
+- What each of those actions hands back: the words of a message or only that one exists, who sent
+  it, when.
+- Whether each runs with the phone locked, or opens its app and so waits for a tap.
+- What each asks the first time, and whether an answer of Always Allow holds.
+- Whether a Shortcut file we sign ourselves imports on a current phone, and whether one made by
+  a script does.
+- Whether the mail research's open question (2026-10-31: does the body of an email arrive while
+  the phone is locked?) is answered by Find Message. The standing answer on reading mail is "not
+  yet", and this plan's first phase is the phone test that research asked for. Reading mail with
+  a mailbox password or a sign-in stays out.
+
+## Design
+
+### What an entry is
+
+One Shortcut, made by us, that does one job.
+
+- **Text in, text out**, the same contract as Plan OB's template. It opens no app, so it can
+  finish in seconds and run locked. An entry that cannot avoid opening an app says so in the
+  catalogue and is never offered for running locked.
+- **A test answer.** Given the fixed test input it returns its name and version and does nothing
+  else. This is how the app learns it is installed, and which version, without side effects.
+- **A plain refusal.** Given nothing, or the wrong thing, it hands back one sentence saying what
+  it needs.
+- **A comment at the top** for a person reading it in Shortcuts: what it does, what it reads or
+  changes, the version.
+- **A fixed name.** A Shortcut is run by name, so the name does not change with the app's
+  language and carries "Avenkin" so it cannot collide with one of the wearer's own.
+
+The app carries a manifest beside them, one record per entry: the id, the fixed name, a title
+and description in the app's string catalog, what the input is, what it reads or changes, the
+version, the lowest iOS it needs, where to get it, and whether a locked run is expected.
+
+### An entry has to earn its place
+
+| What the wearer wants | The app's own tool today | A catalogue entry |
+|---|---|---|
+| Calendar, reminders, contacts, health, music, weather, directions | Yes | No |
+| Read recent messages, or search them | None: no access | Yes, if the action returns the words |
+| Send a message without the compose sheet | Opens the sheet; needs a tap | Yes, asked every time |
+| Find mail | None: no access | Yes, if P0 passes; no credential involved |
+| Apple Notes: find, add to, make | None: the app has its own notes only | Yes |
+| Which Focus is on; turn one on | None | Yes |
+| Wi-Fi, Bluetooth, mobile data, Low Power, aeroplane mode, orientation lock | None | Yes |
+| Alarms and timers in the Clock app | Its own only | Yes |
+| Put text on the clipboard with the app closed | In front only | Yes |
+| Another app's actions (a robot vacuum, a VPN) | None | No: that is the wearer's own Shortcut, run by name as today |
+
+Where the app has its own tool, that tool is used and no Shortcut ships. Outside agents reaching
+the app's own data is Plan OB P3, not this plan.
+
+### Three states, and no guessing
+
+The app cannot list the wearer's Shortcuts. So an entry is **not added**, **added and not
+checked**, **ready**, **update available** or **not found**, and the only evidence is the test
+answer. Add opens the entry in Shortcuts. Check runs the test through `ShortcutRunner` while
+Avenkin is in front, which works today and needs nothing from Plan OB. The first real run is made
+there too, with the wearer present, because that is when Shortcuts asks its questions. Only a
+ready entry becomes a tool. Shortcuts never deletes anything for us: an older copy is the
+wearer's to remove, and the screen says so.
+
+### Who can use an entry
+
+- **The assistant.** Each ready entry is registered as its own tool, with the manifest's
+  description, so it reaches the prompt and the tool schemas the way every tool does. It runs
+  through `ShortcutRunner`, so it works while Avenkin is in front. With Plan OB P5's relay
+  Shortcut added, the same entries run with the app closed or the phone locked.
+- **The wearer's outside agents (Plan OB P5).** An entry can be put on an address's list like
+  any Shortcut. Unlike the wearer's own, it comes with a description and an input the agent can
+  read from `list_shortcuts`. Grants, the first-run rule and the 2 KB limit are Plan OB's.
+- **The wearer**, from Shortcuts, Siri or the Action Button, since it is an ordinary Shortcut.
+
+### What it may do, by what it touches
+
+| An entry that | For the assistant | For an outside agent |
+|---|---|---|
+| Reads the phone's own state (Focus, battery, network) | Runs when asked | Ask first; the wearer may set Always |
+| Reads private text (messages, mail, notes) | Runs when the wearer asked for it | Ask first; the wearer may set Always, per agent |
+| Changes something that can be undone (a switch, a Focus, an alarm) | The app's existing rule for tools that change things | Ask first; the wearer may set Always |
+| Sends, in the wearer's name | Asked every time | Ask first, and it cannot be raised |
+| Deletes | Not in the catalogue | Not in the catalogue |
+
+- **What comes back is other people's words.** Messages, mail and notes are untrusted. For the
+  assistant they go to the model only inside the untrusted envelope, as `run_shortcut` output
+  does today. For an outside agent, the entry's description says the text was written by others.
+- The assistant's side maps each entry onto the app's existing tool effect classes and
+  authorisation policy; it adds no second set of rules.
+- An organisation profile can turn the catalogue off, and can leave out the entries that read
+  private text.
+
+### How entries are made and handed over
+
+Two ways, and P0 picks.
+
+- **By hand, as iCloud links.** Built in Shortcuts on the owner's Mac, shared from his account,
+  the link kept in the manifest. Seen working for another app. The Shortcut itself is not in the
+  repository, and every change is a new link made by hand.
+- **From the manifest, as signed files.** A script writes each Shortcut, a Mac signs it for
+  anyone to import, and the file ships in the app or on the site. Entries are then reviewed as
+  text and rebuilt by one command, which is what a catalogue of more than a few dozen needs.
+  Unproven: see "Not known".
+
+Either way an update is a new version in the manifest. The test answer reports the installed
+version, the screen offers the new one, and the old one keeps working until the wearer swaps it.
+
+## Phases
+
+**P0: phone checks (no app code).** On the owner's phone, current iOS.
+
+1. For Messages, Mail, Notes, Focus, the switches and the Clock: build the smallest Shortcut
+   around each action and record what it hands back, whether it opens its app, what it asks the
+   first time, and whether it runs from the existing `run_shortcut` tool. Reading a few of the
+   shipping catalogue's entries in the editor first is the quick way to see which actions are
+   worth trying.
+2. Run the ones that open nothing with the phone locked, by Plan OB P0b's automation path.
+3. Mail: does Find Message return the body, and does it while locked?
+4. Sign one hand-built Shortcut file and one script-built file on the Mac; import each on the
+   phone from a file and from a link.
+5. Whether "may this run another Shortcut" is asked once or once per entry, and whether a shared
+   Shortcut keeps Allow Running When Locked.
+
+Done when each row of "An entry has to earn its place" is marked works, works unlocked only, or
+does not work, and the way of making entries is chosen.
+
+**P1: the core (headless).** The manifest and its reader, the entry states and what moves an
+entry between them, the test answer and version comparison, the effect class of each entry and
+its mapping onto the existing authorisation policy, tool registration from ready entries only,
+and the framing and length limit of what comes back. Tests for each, and a guard that every
+manifest entry has a description, an effect and a version.
+
+**P2: the screen and the first set.** Settings › Agentic Features, beside the Shortcut tools:
+the catalogue by group, each entry with what it does and what it reads or changes, Add, Check,
+its state, and Update when there is one. The first set is whatever P0 marked as working, twelve
+at most.
+
+**P3: outside agents.** With Plan OB P5: catalogue entries on an address's list, their
+descriptions in `list_shortcuts`, and the defaults in "What it may do".
+
+**P4: more entries.** Only if P0 chose signed files: the script, and entries in bulk.
+
+## Not in this plan
+
+- Reading mail with a password, an app password or a sign-in.
+- Entries that delete.
+- Files or pictures in or out. Text only, as in Plan OB.
+- A Shortcut for anything the app's own tools already do.
+- The wearer's own Shortcuts, which run by name as they do today.
+- The Mac.
+
+## Decisions owed
+
+1. **The first set**, after P0. Proposed, in order: recent messages, search messages, find mail,
+   find a note, add to a note, which Focus is on, turn a Focus on or off, Low Power Mode, Wi-Fi,
+   set an alarm, copy to the clipboard, send a message.
+2. **Names.** Recommended: fixed English names that begin "Avenkin", with the title and
+   description translated in the app.
+3. **Sending.** Recommended: an entry that sends is asked every time for an outside agent, and no
+   grant raises it.
+4. **How entries are made**, after P0. Recommended: iCloud links for the first set, signed files
+   only once they are shown to import.
+5. **Where it is shown.** Recommended: with the Shortcut tools under Agentic Features, under an
+   Experimental header until P0 has passed for the entries shown.
