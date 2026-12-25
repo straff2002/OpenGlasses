@@ -5341,13 +5341,13 @@ struct Config {
         UserDefaults.standard.set(enabled, forKey: "agentModeEnabled")
     }
 
-    /// Plan OB P2: the host the wearer's agent addresses are made on. Empty until a build has one, and
+    /// Plan OB P2: the host the wearer's agents reach this phone through. Empty until a build has one, and
     /// then "Your agents" is unavailable. Before it is given a value, the privacy manifest and the
     /// in-app privacy text say what goes there (`AgentRelayWiringTests`).
     static let agentRelayDefaultHost = ""
     @UserDefaultsBacked("agentRelayHost", default: agentRelayDefaultHost) static var agentRelayHost: String
 
-    /// Developer: agent addresses are made on a relay inside this app (`InMemoryAgentRelay`), which
+    /// Developer: agents are added on a relay inside this app (`InMemoryAgentRelay`), which
     /// nothing outside the phone can reach.
     @UserDefaultsBacked("agentRelayUsesOnPhoneTest", default: false) static var agentRelayUsesOnPhoneTest: Bool
 
