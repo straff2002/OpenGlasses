@@ -309,6 +309,103 @@ final class OpenAIResponsesRouteTests: XCTestCase {
         XCTAssertEqual(effort(RecordingQueueProtocol.requests[0]), "low")
     }
 
+    // MARK: - 3c. Chat Completions refuses `none` → asked again where the model takes a level
+
+    private let chatNoneRefused = #"{"error":{"message":"Unsupported value: 'reasoning_effort' does not support 'none' with this model. Supported values are: 'low', 'medium', 'high', and 'xhigh'.","type":"invalid_request_error","param":"reasoning_effort","code":"unsupported_value"}}"#
+
+    /// `gpt-6-sol` at Automatic goes to Chat Completions at `none`, as a name the table has not
+    /// met does. Here the provider refuses that value: the turn is asked again on Responses, the
+    /// only place such a model takes tools, and later turns start there.
+    func testChatRefusingNoneIsAskedAgainOnResponsesAtLow() async throws {
+        RecordingQueueProtocol.queue = [(400, chatNoneRefused), (200, answerTurn())]
+        let (svc, _) = service()
+        var resets = 0
+
+        let lines = try await capturingLog {
+            let reply = try await svc.sendOpenAICompatibleForTesting(
+                "what time is it", config: config(effort: nil), onStreamReset: { resets += 1 })
+            XCTAssertEqual(reply, "It is noon.")
+        }
+
+        let requests = RecordingQueueProtocol.requests
+        XCTAssertEqual(requests.map(\.url), [
+            "https://api.openai.com/v1/chat/completions", "https://api.openai.com/v1/responses",
+        ])
+        XCTAssertEqual(requests[0].json?["reasoning_effort"] as? String, "none")
+        XCTAssertEqual(effort(requests[1]), "low")
+        XCTAssertGreaterThanOrEqual(resets, 1, "the caller's bubble is cleared before the retry")
+        XCTAssertTrue(lines.contains { $0.contains("reasoningRetried") && $0.contains("low") })
+
+        let userTurns = svc.conversationHistorySnapshotForTesting()
+            .filter { $0.role == "user" && $0.content == "what time is it" }
+        XCTAssertEqual(userTurns.count, 1, "the rewound turn does not append the user message twice")
+
+        // The next turn asks Responses at `low` straight away.
+        RecordingQueueProtocol.queue = [(200, answerTurn("Still noon."))]
+        _ = try await svc.sendOpenAICompatibleForTesting("and now", config: config(effort: nil))
+        XCTAssertEqual(RecordingQueueProtocol.requests.count, 3)
+        XCTAssertEqual(RecordingQueueProtocol.requests[2].url, "https://api.openai.com/v1/responses")
+        XCTAssertEqual(effort(RecordingQueueProtocol.requests[2]), "low")
+    }
+
+    /// Without tools the turn stays on Chat Completions, at the lowest level the model takes.
+    func testChatRefusingAnExplicitNoneWithoutToolsIsAskedAgainAtLow() async throws {
+        RecordingQueueProtocol.queue = [(400, chatNoneRefused), (200, chatAnswer())]
+        let (svc, _) = service()
+
+        let reply = try await svc.sendOpenAICompatibleForTesting(
+            "hello", config: config(effort: "none"), includeTools: false)
+
+        XCTAssertEqual(reply, "Fine.")
+        let requests = RecordingQueueProtocol.requests
+        XCTAssertEqual(requests.map(\.url),
+                       Array(repeating: "https://api.openai.com/v1/chat/completions", count: 2))
+        XCTAssertEqual(requests[0].json?["reasoning_effort"] as? String, "none")
+        XCTAssertEqual(requests[1].json?["reasoning_effort"] as? String, "low")
+    }
+
+    /// The model is learned before the rerun, so the rerun's own refusals end the turn: here
+    /// Responses refuses too, the ordinary fallback asks Chat Completions, and that 400 is final.
+    func testAChatRefusalOfNoneIsRetriedOnlyOnce() async {
+        RecordingQueueProtocol.queue = Array(repeating: (400, chatNoneRefused), count: 4)
+        let (svc, _) = service()
+
+        do {
+            _ = try await svc.sendOpenAICompatibleForTesting("what time is it", config: config(effort: nil))
+            XCTFail("expected the last 400 to propagate")
+        } catch LLMError.apiError(_, let status, _, _) {
+            XCTAssertEqual(status, 400)
+        } catch {
+            XCTFail("unexpected error: \(error)")
+        }
+        let urls = RecordingQueueProtocol.requests.map(\.url)
+        XCTAssertEqual(Array(urls.prefix(3)), [
+            "https://api.openai.com/v1/chat/completions", "https://api.openai.com/v1/responses",
+            "https://api.openai.com/v1/chat/completions",
+        ])
+        XCTAssertLessThanOrEqual(urls.filter { $0.hasSuffix("/responses") }.count, 1,
+                                 "the refused turn is rerun once, never a second time")
+    }
+
+    /// A 400 that is not about `none` is left alone: the error as it came, and no rerun elsewhere.
+    func testAnotherChat400IsNotRetried() async {
+        RecordingQueueProtocol.queue = [
+            (400, #"{"error":{"message":"Invalid schema for function 'x'.","type":"invalid_request_error"}}"#),
+            (200, answerTurn()),
+        ]
+        let (svc, _) = service()
+
+        do {
+            _ = try await svc.sendOpenAICompatibleForTesting("what time is it", config: config(effort: nil))
+            XCTFail("expected the 400 to propagate")
+        } catch LLMError.apiError(_, let status, _, _) {
+            XCTAssertEqual(status, 400)
+        } catch {
+            XCTFail("unexpected error: \(error)")
+        }
+        XCTAssertFalse(RecordingQueueProtocol.requests.contains { $0.url.hasSuffix("/responses") })
+    }
+
     // MARK: - 4. Responses 401 → propagates, not retried
 
     func testResponses401IsNotRetriedOnChat() async {
