@@ -38,6 +38,21 @@ final class ShortcutCatalogueModel: ObservableObject {
         groups.flatMap(\.rows).filter { ShortcutEntryStates.becomesTool($0.state) }.count
     }
 
+    /// The groups with only the entries that hold every word typed, in what the wearer reads: the
+    /// title, what it does, or the group's title. All of them when nothing is typed.
+    func groups(matching search: String) -> [Group] {
+        let words = search.split(whereSeparator: \.isWhitespace)
+        guard !words.isEmpty else { return groups }
+        return groups.compactMap { group in
+            var kept = group
+            kept.rows = group.rows.filter { row in
+                let shown = [group.title, row.wording.title, row.wording.does].joined(separator: " ")
+                return words.allSatisfy { shown.localizedStandardContains(String($0)) }
+            }
+            return kept.rows.isEmpty ? nil : kept
+        }
+    }
+
     func row(_ id: String) -> Row? { groups.lazy.flatMap(\.rows).first { $0.id == id } }
 
     func refresh() {

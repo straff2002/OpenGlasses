@@ -23,8 +23,10 @@ struct ShortcutCatalogueLink: View {
 /// The ready-made Shortcuts: what each does, and adding and checking it.
 struct ShortcutCatalogueView: View {
     @StateObject private var model = ShortcutCatalogueModel()
+    @State private var search = ""
 
     var body: some View {
+        let groups = model.groups(matching: search)
         List {
             Section {
                 Text("Shortcuts made for Avenkin, for things an app can't do by itself. Add one, check it, and the assistant can use it when you ask.")
@@ -37,7 +39,7 @@ struct ShortcutCatalogueView: View {
                         .foregroundStyle(OGTheme.warnLabel)
                 }
             }
-            ForEach(model.groups) { group in
+            ForEach(groups) { group in
                 Section {
                     ForEach(group.rows) { row in
                         NavigationLink {
@@ -53,6 +55,10 @@ struct ShortcutCatalogueView: View {
         }
         .navigationTitle(Text(verbatim: ExperimentalFeature.readyMadeShortcuts.title))
         .ogFormStyle()
+        .searchable(text: $search)
+        .overlay {
+            if groups.isEmpty, !search.isEmpty { ContentUnavailableView.search(text: search) }
+        }
         .onAppear { model.refresh() }
     }
 }

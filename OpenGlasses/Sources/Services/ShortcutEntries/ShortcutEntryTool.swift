@@ -65,7 +65,8 @@ struct ShortcutEntryTool: NativeTool, ConditionallyOfferedTool {
         }
         // Throws the outcome to record for a run that did not finish.
         let output = try ShortcutRunner.result(of: ended)
-        return ShortcutEntryReply.forModel(output: output, notes: notes)
+        return ShortcutEntryReply.forModel(
+            output: entry.newestFirst == true ? ShortcutEntryReply.newestFirst(output) : output, notes: notes)
     }
 }
 

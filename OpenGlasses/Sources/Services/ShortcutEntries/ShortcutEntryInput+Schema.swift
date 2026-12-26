@@ -167,6 +167,19 @@ enum ShortcutEntryInputCoder {
 enum ShortcutEntryReply {
     static let nothingReturned = "The Shortcut finished and returned nothing."
 
+    /// The first line as it is, then the rest with the latest first. Each begins "yyyy-MM-dd HH:mm".
+    /// Messages does not hand them over in order, and the end of a long output is cut, so without
+    /// this the newest could be what is lost.
+    static func newestFirst(_ output: String) -> String {
+        // Only at "\n": the Shortcut has taken every other line break out of what people wrote.
+        let lines = output.replacingOccurrences(of: "\r\n", with: "\n").components(separatedBy: "\n")
+        let dated = lines.dropFirst().filter { !$0.isEmpty }.enumerated().sorted { first, second in
+            let (one, other) = (first.element.prefix(16), second.element.prefix(16))
+            return one == other ? first.offset < second.offset : one > other
+        }
+        return ([lines[0]] + dated.map(\.element)).joined(separator: "\n")
+    }
+
     /// The notes, one per line, then the output cut to the limit for an entry. The notes come first
     /// so that a long output cannot push them out.
     static func forModel(output: String, notes: [String]) -> String {

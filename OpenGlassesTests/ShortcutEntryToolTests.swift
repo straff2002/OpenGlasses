@@ -126,6 +126,18 @@ final class ShortcutEntryToolTests: XCTestCase {
         XCTAssertEqual(reply, "Took “Alex” to mean Alex Example.\nLunch?")
     }
 
+    func testALongAnswerLosesItsOldestLinesAndNotItsNewest() async throws {
+        let old = (10...59).map { "2026-01-01 10:\($0) | A | " + String(repeating: "x", count: 60) }
+        let output = (["Header"] + old + ["2026-01-02 08:00 | B | the newest"]).joined(separator: "\n")
+        var entry = try ShortcutEntryFixtures.entry()
+        let asItCame = try await tool(entry, reply: output).execute(args: [:])
+        XCTAssertFalse(asItCame.contains("the newest"))
+        entry.newestFirst = true
+        let ordered = try await tool(entry, reply: output).execute(args: [:])
+        XCTAssertTrue(ordered.hasPrefix("Header\n2026-01-02 08:00 | B | the newest\n2026-01-01 10:59"))
+        XCTAssertTrue(ordered.hasSuffix(ShortcutReplyLimit.cutNote))
+    }
+
     func testOnlyAReadIsSafeToRepeat() async throws {
         for (effect, safe) in [("readsPhoneState", true), ("readsPrivateText", true), ("changes", false), ("sends", false)] {
             handed = []

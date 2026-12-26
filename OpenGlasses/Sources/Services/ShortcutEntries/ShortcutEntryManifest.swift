@@ -31,6 +31,9 @@ struct ShortcutEntry: Codable, Equatable, Sendable, Identifiable {
     let source: ShortcutEntrySource
     /// Whether a run with the phone locked is expected to work.
     let runsLocked: Bool
+    /// Whether what it hands back is one header line and then dated lines the app puts in order.
+    /// Absent in the manifest means no.
+    var newestFirst: Bool? = nil
 }
 
 extension ShortcutEntry {

@@ -3,15 +3,16 @@
 **Status:** 🚧 P1's core (2026-12-25, PR 1587) and the first part of P2 (2026-12-26) are built:
 the screen, and eight entries made by script and signed (Current Focus, Set Focus, Low Power,
 Hotspot, Background Sounds, Clock Alarm, Find Notes, Add to Note).
-Nothing here has run a real Shortcut. P1 built: the manifest and its reader, the five states, the test answer,
+**21 more entries (2026-12-26)**, Read Messages and Find Mail among them, make 29: "P2 as built, second
+part". Nothing here has run a real Shortcut. P1 built: the manifest and its reader, the five states, the test answer,
 each entry's effect mapped onto the app's tool classes, a tool for each ready entry, resolving a
 person before a run, the choice between a relay and opening Shortcuts (the relay is a stand-in that
 is never set up), and the framing and limits on what comes back. A failed run now passes on the
 reason Shortcuts gives, and a run that failed, was cancelled or never answered is no longer recorded
-as completed, for `run_shortcut` and custom Shortcut tools too. Not done: P0's phone checks, the other
-four entries ("P2 as built" says what each waits for), the relay itself (Plan OB P5) and outside
+as completed, for `run_shortcut` and custom Shortcut tools too. Not done: P0's phone checks of these files,
+Send Message and a mail reply ("P2 as built" says what each waits for), the relay itself (Plan OB P5) and outside
 agents (P3). "P1 as built" lists the choices made and what is open before an entry that sends is added. The first set and a longer list
-are recommended (2026-12-26, see "The entries") and wait for the owner; they come from Apple's action
+are recommended (2026-12-26, see "The entries"), and the owner asked for both the same day; they come from Apple's action
 definitions and pages, and none has been run.
 **Track:** Agentic features, every build that has the `run_shortcut` tool. Shown under an
 Experimental header until the phone checks pass.
@@ -594,13 +595,62 @@ Left out of the first set, and what each waits for:
 
 | Entry | Waits for |
 |---|---|
-| Read Messages, Find Mail | P0's messages and mail checks |
+| Read Messages, Find Mail | Built in the second part, below |
 | Send Message | iOS 27 and the four points under "Open before an entry that sends is added" |
 | Draft Mail Reply | Whether the phone has the action |
 
 For P0 to try with these: import from the share sheet, the name after import, the test answer, what
 Shortcuts asks the first time and a locked run. Also an end time for Set Focus given as ISO 8601, whether
 an alarm's hour and minute come back as plain numbers, and what a locked note does.
+
+**P2 as built (2026-12-26, second part).** The owner asked for the rest of the suggested entries and an
+in-app catalogue to add them from. 21 more, so 29 in all, and a search field on the screen. **None of the
+21 has been run.** The find steps of the first two are the ones P0 ran on a phone.
+
+| Group | Entries |
+|---|---|
+| Messages | Read Messages, Mark Conversation (read or unread) |
+| Mail | Find Mail |
+| Sound | Silent Mode, Volume, Announce Notifications |
+| Calls | Silence Unknown Callers |
+| Clock | List Clock Alarms, New Clock Alarm, Clock Timer, Stopwatch |
+| Apple Notes | Tick Item, Make Note, Pin Note |
+| Screen, Accessibility | Screen (orientation lock, dark appearance), Accessibility (eleven settings in one entry) |
+| Network, Screen Time | Network (the Wi-Fi and VPN names), App Time |
+| Journal and Files, Safari | Journal Entry, Add to File (a .txt at the top of iCloud Drive only), Reading List |
+
+Rules for messages and mail, applied inside the Shortcut, so what is left out never reaches Avenkin:
+
+- **Unknown senders are left out of Read Messages** (owner, 2026-12-26): a sender with no name, or whose name
+  is only a number or an address. How many is said. If Messages gives no sender for what the wearer sent, those
+  are left out and counted too; P0 did not look.
+- **What looks like a sign-in code is left out of both,** and counted: 4 to 8 digits within 60 characters of a word
+  for a code, in the app's larger languages. A code with letters in it is not caught. Mail has no unknown senders,
+  so there this is the only guard. The rule was tried on made-up text only.
+- **Order.** Up to 100 messages are fetched and the app puts what comes back newest first before the cut at
+  2,000 characters (`newestFirst` in the manifest). Mail looks at the newest 50 and returns 6 at most.
+- Each item is one line, so no message can pass itself off as two. Junk mail is left out.
+- **Unread** is read from the item's own mark as text. Where the phone writes it in a way the Shortcut does
+  not know (likely when it is not in English), the answer says so rather than guess.
+- Find Mail starts at version 3: P0's test Shortcut has the same name and answers 2, and has to be deleted.
+
+Where a step's name and settings come from: Shortcuts exported from the Shortcuts app, and Apple's definitions
+in iOS 26.5 and macOS 27.4. Tick Item's action was read only in the definitions, and Notes does not say whether
+the item was there, so the entry says that. Media volume stops at 10, because the assistant is heard at it.
+
+Not built, from "Further entries worth having":
+
+| Entry | Why |
+|---|---|
+| Send Message, a Tapback, answering in a thread | They send. The points under "Open before an entry that sends is added" are PR 1606's |
+| Draft Mail Reply, marking a mail as read | Both need one certain mail, and a found mail has no identifier |
+| The clipboard | The app has its own tool to write it, and reading it could hand over a password |
+| Answering calls automatically | It opens the microphone to whoever rings: the owner's call |
+| Someone arriving or leaving | It needs its own decision |
+| Skipping the sleep alarm, voice memos, a note's folder or links, Always On Display | No stored form of the action seen, or little gained |
+
+For the phone, first: Read Messages with a known sender, an unknown one and a group, beside the Messages app;
+whether what the wearer sent comes back; Find Mail for one person; then one entry from each other group.
 
 **P3: outside agents.** With Plan OB P5: catalogue entries on an address's list, their
 descriptions in `list_shortcuts`, and the defaults in "What it may do".

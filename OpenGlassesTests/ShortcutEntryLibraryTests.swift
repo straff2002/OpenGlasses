@@ -24,9 +24,20 @@ final class ShortcutEntryLibraryTests: XCTestCase {
     func testTheShippedLibraryHasNoProblems() {
         XCTAssertNotNil(ShortcutEntryLibrary.bundledManifest(), "the manifest is in the app")
         XCTAssertEqual(ShortcutEntryLibrary.shared.entries.map(\.id), [
-            "current_focus", "set_focus", "low_power", "hotspot", "background_sounds", "clock_alarm", "find_notes", "add_to_note",
+            "read_messages", "mark_conversation", "find_mail", "current_focus", "set_focus", "low_power", "hotspot", "network",
+            "background_sounds", "silent_mode", "volume", "announce_notifications", "silence_unknown_callers", "clock_alarm",
+            "clock_alarms", "new_clock_alarm", "clock_timer", "stopwatch", "find_notes", "add_to_note", "tick_item", "make_note",
+            "pin_note", "screen", "accessibility", "app_time", "journal_entry", "add_to_file", "reading_list",
         ])
         XCTAssertEqual(ShortcutEntryLibrary.shared.problems, [])
+    }
+
+    func testOnlyMessagesAndMailAreOrderedAndEveryReadOfOthersWordsIsMarkedAsOne() {
+        let entries = ShortcutEntryLibrary.shared.entries
+        XCTAssertEqual(entries.filter { $0.newestFirst == true }.map(\.id), ["read_messages", "find_mail"])
+        XCTAssertEqual(entries.filter(\.effect.returnsOthersWords).map(\.id),
+                       ["read_messages", "find_mail", "find_notes", "app_time", "reading_list"])
+        XCTAssertEqual(entries.filter { $0.effect == .sends }.map(\.id), [])
     }
 
     func testAMissingManifestIsAnEmptyOneAndABadEntryIsAProblem() {

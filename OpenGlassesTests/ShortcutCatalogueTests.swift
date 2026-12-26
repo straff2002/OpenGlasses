@@ -34,6 +34,16 @@ final class ShortcutCatalogueTests: XCTestCase {
         XCTAssertNil(model.row("later"))
     }
 
+    func testSearchKeepsTheEntriesThatHoldEveryWord() throws {
+        let model = model(.shared)
+        XCTAssertEqual(model.groups(matching: "  "), model.groups)
+        let title = try XCTUnwrap(ShortcutEntryWording.own("stopwatch")).title
+        XCTAssertEqual(model.groups(matching: title.lowercased()).flatMap(\.rows).map(\.id), ["stopwatch"])
+        let group = try XCTUnwrap(ShortcutEntryWording.ownGroupTitle("messages"))
+        XCTAssertTrue(model.groups(matching: group).flatMap(\.rows).map(\.id).contains("mark_conversation"))
+        XCTAssertEqual(model.groups(matching: title + " zzzz"), [])
+    }
+
     func testAnEntryIsAddedCheckedAndForgotten() async throws {
         let model = model(library([Fixtures.json(id: "example_read")]))
         let entry = try XCTUnwrap(model.row("example_read")?.entry)
