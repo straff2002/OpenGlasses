@@ -71,7 +71,7 @@ enum ShippedNames {
         "preset-golf-caddy": "Golf Caddy",
     ]
 
-    /// The live modes (`LiveAIMode.builtIn`), by id.
+    /// The live modes (`LiveAIMode.builtIn`, then `LiveAIMode.watchModes`), by id.
     static let liveModes: [String: LocalizedStringResource] = [
         "standard": "Standard",
         "museum": "Museum Guide",
@@ -81,6 +81,10 @@ enum ShippedNames {
         "interpreter": "Interpreter",
         "tutor": "Language Tutor",
         "golf": "Golf Caddy",
+        "observation": "Observation",
+        "audioDescription": "Audio Description",
+        "findSomething": "Find Something",
+        "silent": "Silent",
     ]
 
     /// What a Chinese speaker can say to start a shipped mode: a short "… 模式" and the mode's
