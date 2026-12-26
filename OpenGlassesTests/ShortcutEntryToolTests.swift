@@ -154,7 +154,7 @@ final class ShortcutEntryToolTests: XCTestCase {
         for effect in ["sends", "changes"] {
             let entry = try ShortcutEntryFixtures.entry(effect: effect, inputs: [ShortcutEntryFixtures.personInput])
             let reply = try await tool(entry).execute(args: ["who": "Mira"])
-            XCTAssertEqual(reply, "Nobody in your contacts is called “Mira”. Say the name as it is in Contacts, or give the number or address.")
+            XCTAssertEqual(reply, "Nobody called “Mira” in your contacts has a number or address. Say the name as it is in Contacts, or give the number or address.")
         }
         XCTAssertEqual(handed, [])
     }

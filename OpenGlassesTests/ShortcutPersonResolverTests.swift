@@ -54,7 +54,7 @@ final class ShortcutPersonResolverTests: XCTestCase {
             }
         }
         XCTAssertEqual(ShortcutPersonResolver.notFoundMessage(spoken: "Mira", canLookUp: true),
-                       "Nobody in your contacts is called “Mira”. Say the name as it is in Contacts, or give the number or address.")
+                       "Nobody called “Mira” in your contacts has a number or address. Say the name as it is in Contacts, or give the number or address.")
         XCTAssertEqual(ShortcutPersonResolver.notFoundMessage(spoken: "Mira", canLookUp: false),
                        "This can't look “Mira” up because Avenkin isn't allowed to read Contacts. "
                         + "Give the number or address, or allow Contacts in Settings.")

@@ -123,11 +123,12 @@ enum ShortcutPersonResolver {
         return question + (byHandle ? " To pick one, give that number or address as the person." : "")
     }
 
-    /// Why nothing was run for a name nobody has, and what to say instead.
+    /// Why nothing was run for a name nobody has, and what to say instead. A card with neither a
+    /// number nor an address is never found, so the words allow for one.
     static func notFoundMessage(spoken: String, canLookUp: Bool) -> String {
         canLookUp
-            ? "Nobody in your contacts is called “\(spoken)”. Say the name as it is in Contacts, "
-                + "or give the number or address."
+            ? "Nobody called “\(spoken)” in your contacts has a number or address. "
+                + "Say the name as it is in Contacts, or give the number or address."
             : "This can't look “\(spoken)” up because Avenkin isn't allowed to read Contacts. "
                 + "Give the number or address, or allow Contacts in Settings."
     }
