@@ -220,15 +220,20 @@ targets:
         # iPhone Camera opens it in the app in one tap as a universal link (the licence host serves
         # /.well-known/apple-app-site-association for /s/* only). The App ID must carry the
         # Associated Domains capability before an archive signs. Must match LicenceHost.baseURL.
+        # Plan OY P2: a sign-in to a tool server comes back to https://avenkin.com/mcp/signed-in,
+        # and the system sheet hands that address to the app only when the app is associated with
+        # the host as a web credentials domain (avenkin.com lists the app under webcredentials in
+        # its /.well-known/apple-app-site-association). Must match the host of MCPAuthClient.redirect.
         com.apple.developer.associated-domains:
           - applinks:licence.avenkin.com
+          - webcredentials:avenkin.com
         com.apple.security.application-groups:
           - group.com.openglasses.app
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.openglasses.app
         MARKETING_VERSION: "2026.12"
-        CURRENT_PROJECT_VERSION: "917"
+        CURRENT_PROJECT_VERSION: "919"
         # The commit the project was generated at, for support reports (AppBuildIdentity).
         # Scripts/generate-xcodeproj.sh exports it; the Info.plist reads it as $(...). Stamped at
         # generation, not by a build phase: script sandboxing keeps a phase out of .git.
@@ -342,7 +347,7 @@ targets:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.openglasses.app.GlassesActivityWidget
         MARKETING_VERSION: "2026.12"
-        CURRENT_PROJECT_VERSION: "917"
+        CURRENT_PROJECT_VERSION: "919"
         SWIFT_VERSION: "5.9"
         SKIP_INSTALL: "YES"
         CODE_SIGN_STYLE: Automatic
@@ -380,7 +385,7 @@ targets:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.openglasses.app.ShareExtension
         MARKETING_VERSION: "2026.12"
-        CURRENT_PROJECT_VERSION: "917"
+        CURRENT_PROJECT_VERSION: "919"
         SWIFT_VERSION: "5.9"
         SKIP_INSTALL: "YES"
         CODE_SIGN_STYLE: Automatic

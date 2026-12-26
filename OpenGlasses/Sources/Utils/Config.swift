@@ -2588,11 +2588,9 @@ struct Config {
 
     static var activeLiveAIMode: LiveAIMode {
         let id = activeLiveAIModeId
-        // The model is a Keychain read, and only the watch presets depend on it.
-        guard LiveWatchPolicy.watchPresets.contains(id) else {
-            return LiveWatchPolicy.preset(id: id, modelTakesVideo: false)
-        }
-        return LiveWatchPolicy.preset(id: id, modelTakesVideo: liveModelTakesVideo)
+        // The model is a Keychain read, and only the watch modes depend on it.
+        guard WatchMode(liveModeID: id) != nil else { return LiveModeOffer.mode(storedID: id, engine: .none) }
+        return LiveModeOffer.mode(storedID: id, engine: liveWatchEngine)
     }
 
     // MARK: - Translation Mic Source

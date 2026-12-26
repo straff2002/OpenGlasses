@@ -35,38 +35,46 @@ final class LiveWatchPolicyTests: XCTestCase {
         }
     }
 
+    private func model(_ id: String, profile: RealtimeProtocolProfile = .openAILiveV1) -> RealtimeModelConfig {
+        RealtimeModelConfig(id: "m", name: "OpenAI", providerID: "openai", profileID: profile.rawValue,
+                            endpoint: "", apiKey: "k", model: id, voice: "")
+    }
+
+    private func offered(_ model: RealtimeModelConfig?, gptLiveOffered: Bool = true) -> [LiveAIMode] {
+        LiveModeOffer.modes(engine: LiveModeOffer.Engine(model: model, gptLiveOffered: gptLiveOffered))
+    }
+
     func testTheWatchPresetsNeedAModelThatTakesVideo() {
+        let withVideo = offered(model("gpt-live-1.2")).map(\.id)
+        let without = offered(model("gpt-live-1.1")).map(\.id)
         for id in LiveWatchPolicy.watchPresets {
             XCTAssertTrue(LiveWatchPolicy.wantsCamera(id), id)
-            XCTAssertTrue(LiveWatchPolicy.offered(modelTakesVideo: true).contains { $0.id == id }, id)
-            XCTAssertFalse(LiveWatchPolicy.offered(modelTakesVideo: false).contains { $0.id == id }, id)
+            XCTAssertTrue(withVideo.contains(id), id)
+            XCTAssertFalse(without.contains(id), id)
         }
         for id in existing {
-            XCTAssertTrue(LiveWatchPolicy.offered(modelTakesVideo: false).contains { $0.id == id }, id)
+            XCTAssertTrue(without.contains(id), id)
         }
     }
 
-    /// Every other live engine lists `builtIn`, and none of them can run these.
+    /// They are listed only where the live model can run them, so they stay out of `builtIn`.
     func testTheWatchPresetsAreNotBuiltIn() {
         let builtIn = Set(LiveAIMode.builtIn.map(\.id))
         XCTAssertTrue(Set(existing).isSubset(of: builtIn))
         XCTAssertTrue(LiveWatchPolicy.watchPresets.isDisjoint(with: builtIn))
     }
 
-    func testThePresetsAreTheOnesThePolicyWatchesFor() {
-        XCTAssertEqual(LiveWatchPolicy.presets.count, LiveWatchPolicy.watchPresets.count)
-        XCTAssertEqual(Set(LiveWatchPolicy.presets.map(\.id)), LiveWatchPolicy.watchPresets)
+    /// One list of them for every engine (Plan OR). GPT-Live adds a lead-in and a watch block.
+    func testThePresetsAreTheOneListOfWatchModes() {
+        XCTAssertEqual(LiveWatchPolicy.watchPresets, Set(LiveAIMode.watchModes.map(\.id)))
+        XCTAssertEqual(LiveWatchPolicy.watchPresets.count, LiveAIMode.watchModes.count)
+        XCTAssertEqual(Set(LiveWatchPolicy.leadIns.keys), LiveWatchPolicy.watchPresets)
     }
 
     func testEveryPresetThePickerCanShowHasItsName() {
-        for preset in LiveWatchPolicy.offered(modelTakesVideo: true) {
-            XCTAssertEqual(LiveWatchPolicy.names[preset.id]?.key, preset.name, preset.id)
+        for preset in offered(model("gpt-live-1.2")) {
+            XCTAssertEqual(ShippedNames.liveModes[preset.id]?.key, preset.name, preset.id)
         }
-    }
-
-    private func model(_ id: String, profile: RealtimeProtocolProfile = .openAILiveV1) -> RealtimeModelConfig {
-        RealtimeModelConfig(id: "m", name: "OpenAI", providerID: "openai", profileID: profile.rawValue,
-                            endpoint: "", apiKey: "k", model: id, voice: "")
     }
 
     func testTheWatchPresetsAreListedOnlyForALiveModelThatTakesVideo() {
@@ -75,15 +83,40 @@ final class LiveWatchPolicyTests: XCTestCase {
         XCTAssertFalse(LiveWatchPolicy.takesVideo(model("gpt-live-1.1"), isOffered: true))
         XCTAssertFalse(LiveWatchPolicy.takesVideo(model("gpt-realtime-2.1", profile: .openAIRealtimeV1), isOffered: true))
         XCTAssertFalse(LiveWatchPolicy.takesVideo(nil, isOffered: true))
-        XCTAssertEqual(LiveWatchPolicy.offered(modelTakesVideo: true), LiveAIMode.builtIn + LiveWatchPolicy.presets)
-        XCTAssertEqual(LiveWatchPolicy.offered(modelTakesVideo: false), LiveAIMode.builtIn)
+        XCTAssertEqual(offered(model("gpt-live-1.2")), LiveAIMode.builtIn + LiveAIMode.watchModes)
+        XCTAssertEqual(offered(model("gpt-live-1.1")), LiveAIMode.builtIn)
+        XCTAssertEqual(offered(model("gpt-live-1.2"), gptLiveOffered: false), LiveAIMode.builtIn)
+        XCTAssertEqual(offered(nil), LiveAIMode.builtIn)
+    }
+
+    /// The shared engine sees and can't yet be asked, so it is offered Silent alone.
+    func testAnotherLiveModelThatSeesIsOfferedSilentAlone() {
+        let realtime = offered(model("gpt-realtime-2.1", profile: .openAIRealtimeV1))
+        XCTAssertEqual(realtime, LiveAIMode.builtIn + LiveAIMode.watchModes.filter { $0.id == "silent" })
     }
 
     func testAPresetTheModelCannotRunFallsBackToStandard() {
-        XCTAssertEqual(LiveWatchPolicy.preset(id: "silent", modelTakesVideo: true).id, "silent")
-        XCTAssertEqual(LiveWatchPolicy.preset(id: "silent", modelTakesVideo: false).id, "standard")
-        XCTAssertEqual(LiveWatchPolicy.preset(id: "reading", modelTakesVideo: false).id, "reading")
-        XCTAssertEqual(LiveWatchPolicy.preset(id: "gone", modelTakesVideo: true).id, "standard")
+        let video = LiveModeOffer.Engine(model: model("gpt-live-1.2"), gptLiveOffered: true)
+        let noVideo = LiveModeOffer.Engine(model: model("gpt-live-1.1"), gptLiveOffered: true)
+        XCTAssertEqual(LiveModeOffer.mode(storedID: "silent", engine: video).id, "silent")
+        XCTAssertEqual(LiveModeOffer.mode(storedID: "silent", engine: noVideo).id, "standard")
+        XCTAssertEqual(LiveModeOffer.mode(storedID: "reading", engine: noVideo).id, "reading")
+        XCTAssertEqual(LiveModeOffer.mode(storedID: "gone", engine: video).id, "standard")
+    }
+
+    /// GPT-Live's instruction starts with its own lead-in. Every other engine has no watch block,
+    /// so there the mode's own prefix has to say what the mode is.
+    func testGPTLiveKeepsItsOwnLeadInAndOtherEnginesTheModesPrefix() {
+        for mode in LiveAIMode.watchModes {
+            let leadIn = LiveWatchPolicy.prefix(of: mode, onLiveEngine: true)
+            XCTAssertEqual(leadIn, LiveWatchPolicy.leadIns[mode.id], mode.id)
+            XCTAssertTrue(leadIn.hasSuffix("\n\n"), mode.id)
+            XCTAssertFalse(leadIn.contains(BlindAssistanceContract.heading), mode.id)
+            XCTAssertEqual(LiveWatchPolicy.prefix(of: mode, onLiveEngine: false), mode.promptPrefix, mode.id)
+        }
+        for mode in LiveAIMode.builtIn {
+            XCTAssertEqual(LiveWatchPolicy.prefix(of: mode, onLiveEngine: true), mode.promptPrefix, mode.id)
+        }
     }
 
     func testAQuietWatchSessionGetsAnHour() {

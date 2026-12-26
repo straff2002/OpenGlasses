@@ -32,11 +32,12 @@ final class ShippedNamesTests: XCTestCase {
     }
 
     func testEveryLiveModeHasItsNameInTheTable() {
-        for mode in LiveAIMode.builtIn {
+        let all = LiveAIMode.builtIn + LiveAIMode.watchModes
+        for mode in all {
             XCTAssertEqual(ShippedNames.liveModes[mode.id]?.key, mode.name,
                            "\(mode.name) is missing from ShippedNames.liveModes, or was renamed in one place only")
         }
-        XCTAssertEqual(ShippedNames.liveModes.count, LiveAIMode.builtIn.count)
+        XCTAssertEqual(ShippedNames.liveModes.count, all.count)
     }
 
     func testEveryShippedPromptHasItsNameInTheTable() {
