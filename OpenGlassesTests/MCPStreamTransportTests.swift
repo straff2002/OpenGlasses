@@ -287,7 +287,10 @@ final class MCPStreamTransportTests: XCTestCase {
     func testTheScreenSaysTheLineAndOffersNoType() throws {
         let screen = try String(contentsOf: SourceTree.appSourcesRoot
             .appendingPathComponent("App/Views/MCPServersView.swift"), encoding: .utf8)
-        XCTAssertTrue(screen.contains("server.transport.savedServerLine ?? mcpClient.connectionProblems[server.id]"))
+        // Which of them is said is `MCPSignInRow.serverLine`'s to choose, and has its own test.
+        XCTAssertTrue(screen.contains("MCPSignInRow.serverLine("))
+        XCTAssertTrue(screen.contains("savedServerLine: server.transport.savedServerLine"))
+        XCTAssertTrue(screen.contains("problem: mcpClient.connectionProblems[server.id]"))
         XCTAssertFalse(screen.contains("MCPTransportKind.allCases"))
         XCTAssertFalse(screen.contains("Picker("))
     }

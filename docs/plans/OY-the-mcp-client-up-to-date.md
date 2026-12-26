@@ -12,10 +12,12 @@ forms) merged the same day ([#1593](https://github.com/straff2002/OpenGlasses/pu
 against real servers and the row text for tools left out (see P1). A follow-up the same day
 ([#1601](https://github.com/straff2002/OpenGlasses/pull/1601)) gives a server's row a line for the failures that left it blank
 (see "Why a server has no tools" under P1). **P2a, the core of the sign-in, merged the same day
-([#1594](https://github.com/straff2002/OpenGlasses/pull/1594))**, with no screen and nothing in the app that starts a sign-in;
-P2b is not built (see "As built" under P2). **P4 merged the same day ([#1595](https://github.com/straff2002/OpenGlasses/pull/1595))**:
+([#1594](https://github.com/straff2002/OpenGlasses/pull/1594))**, with no screen and nothing in the app that starts a sign-in.
+**P2b, the sign-in on screen, is written (2026-12-26, [#1607](https://github.com/straff2002/OpenGlasses/pull/1607))**: the system sheet, the confirmation, the row
+states, Sign out, and the site's two files; nobody has signed in to a real server with it, and the
+sheet has not been seen on a phone (see "As built: P2b" under P2). **P4 merged the same day ([#1595](https://github.com/straff2002/OpenGlasses/pull/1595))**:
 answers read as they arrive, an older server's own requests answered, and the old event stream type
-out of the editor; the run against real servers is owed (see "As built" under P4). P3 and P5 are not built. The 13 strings these four pull requests added to the MCP screens and errors are translated in all 15 languages ([#1597](https://github.com/straff2002/OpenGlasses/pull/1597), not yet read by a native speaker). All nine decisions were taken by the owner on 2026-12-26, as recommended (see
+out of the editor; the run against real servers is owed (see "As built" under P4). P3 and P5 are not built. The 13 strings the first four pull requests (P0, P1, P2a, P4) added to the MCP screens and errors are translated in all 15 languages ([#1597](https://github.com/straff2002/OpenGlasses/pull/1597), not yet read by a native speaker). All nine decisions were taken by the owner on 2026-12-26, as recommended (see
 "Decisions"). "What exists" below describes the code as it was read on `main` @ `041bb6d3e`,
 before that pull request. The specification was read on the web the same day;
 what could not be confirmed is listed under "Could not confirm".
@@ -319,7 +321,8 @@ exists with two small changes since. No revision after 2026-07-28 was found.
 - GitHub: whether its sign-in can be finished by an app with no secret, and whether fine-grained
   tokens work.
 - Which associated-domain service Apple asks for when the system sign-in sheet returns to an
-  `https` address. To be read in Apple's documentation in P2.
+  `https` address. **Read in P2b:** `webcredentials`, not `applinks` (the iOS SDK's header for the
+  `https` callback says the host must be associated through web credentials domains).
 
 ## Design
 
@@ -966,10 +969,72 @@ Choices to know about:
 - A look-up of a public name that leads to a private address: the app does not do one.
 - The whole support report: the tests check its redactor and that it is given the tokens.
 
-**Owed:** all of P2b; the "Needs a server" run; a call made while the Keychain cannot be read (it
+**Owed after P2a:** P2b (below); the "Needs a server" run; a call made while the Keychain cannot be read (it
 goes out with no token, and the server's refusal then reads as "sign-in needed"); the support report's line saying whether a server
 is signed in (only its redaction is done); passing in the hosts and client id of a catalogue entry
 (P3).
+
+#### As built: P2b (2026-12-26, [#1607](https://github.com/straff2002/OpenGlasses/pull/1607))
+
+Written. Nothing in it has been seen on a phone, and no real server has been signed in to.
+
+What exists:
+
+- `MCPSignInSheet`: the system sheet with the `https` callback, behind a one-method seam. It shares
+  the browser's session (decision 9). Every failure comes out as one fixed word, because the system's
+  own error can hold the page's address.
+- `MCPSignInModel`: the only thing that can start a sign-in. The MCP Servers screen owns it, and only
+  a tap calls it. `MCPSignInRouteGuardTests` reads the sources and fails if the client, the transport,
+  the tool router or anything else names it, the sheet or the coordinator.
+- `MCPSignInStatus`: a row's state and its one line, worked out from stored facts, and a sentence for
+  every way a sign-in can fail.
+- The confirmation, a second row under a server for its sign-in, and a screen with the date, the
+  sign-in server, the access granted and Sign out.
+- What the assistant is told when a call is refused for want of a sign-in, with the screen to go to:
+  Settings › Connections › MCP Servers.
+- `https://avenkin.com/oauth/mcp-client.json` (from `site/oauth/`), a plain page at the redirect's
+  address (from `site/mcp/signed-in/`), the app under `webcredentials` in the site's association file,
+  and `webcredentials:avenkin.com` in the entitlement. The site's checks fail a deploy that loses one
+  of them.
+
+Choices to know about:
+
+- **Every server gets the confirmation**, one from the catalogue too: no entry lists its sign-in hosts
+  until P3.
+- **The confirmation says who gets access**: "If you sign in, *label* (`host`) gets access to your
+  account at `sign-in host`." P2a asked for this.
+- **What is asked for is what is shown.** For a server the wearer added, only scope names the
+  confirmation can show are asked for: 32 names of up to 128 characters.
+- **More access keeps the access there was.** The request names what the server asked for and what was
+  granted before. The 2026-07-28 page gives this as the client's job; "Refresh" above does not say it.
+- The system sheet opens once the confirmation has left the screen: iOS does not show one sheet while
+  another is going away.
+- After the page fails or is closed, the next tap registers the app again at that sign-in server. The
+  app cannot tell a wearer who closed the page from a page that refused it.
+- Signing out stops offering the server's tools at once, then reads its list again.
+- **A server whose address is not `https` shows no sign-in row.** It cannot sign in, and keeps its
+  pasted token; its row says why its tools could not be read, where the app knows.
+- While the sign-in row says "Not signed in" or "Sign in again", the server's own row does not give a
+  reason of its own, so a refusal is not said twice. If the server cannot be reached later, the row
+  still speaks of the sign-in, and tapping it says that the server could not be reached.
+- A plain "sign in" from a server no longer replaces "asks for more access" or "did not accept the
+  sign-in": starting a sign-in and cancelling it used to lose the reason.
+- For a server with a saved header, the assistant says that the token or key was not accepted. It does
+  not speak of a sign-in.
+
+**Untested, and why:** the sheet, its return to the app, a saved password on a real page, how the
+sheet follows the confirmation, how the detail screen closes after Sign out, the largest text size and
+VoiceOver: all need a phone. Any real server or provider: the owner's to run.
+
+**Before a phone can try it:** the site's files must be deployed (they are when this merges), Apple's
+copy of the association file must have caught up (Apple says within 24 hours), and the app must be
+installed or updated after that. A build signed with another team or bundle id is not in the
+association file, so a sign-in does not return to it.
+
+**Owed:** the "Needs a server" and "Needs a phone" runs above; the catalogue sync for the new strings;
+the question about sending data to a service, which can come up before the confirmation and still
+speaks of conversation content; and the three P2a leftovers above it (the unreadable Keychain, the
+support report's line, the hosts and client id of an entry).
 
 ### P3 — The catalogue, one tap
 
