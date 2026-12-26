@@ -3,7 +3,7 @@
 **Status:** 🚧 P0 merged 2026-12-25 (PR 1552): the table and the parsers reading it. P1 merged
 2026-12-25 (PR 1571): questions that need the camera, new topic and scene narration
 read the table in the recogniser's language, as English rows, with the eight changes to the matching
-code (section 3) and the two questions P0 left settled (under *Phases*). P2 built 2026-12-26 (PR 1609):
+code (section 3) and the two questions P0 left settled (under *Phases*). P2 merged 2026-12-26 (PR 1609):
 tier 1 is in the app for all fourteen rows, Hebrew included, written from
 [the sheets](OV-phrase-sheets/README.md) (4,169 phrases, 332 flagged doubtful by their writers), and
 shipped modes start by a phrase in each language. **No native speaker has read any of it**, and
