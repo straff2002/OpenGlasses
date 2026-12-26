@@ -142,6 +142,9 @@ class RealtimeSessionManager: ObservableObject {
     /// The watch mode this session runs, when its live mode is one (Plan OR). It decides; the
     /// extension at the foot of this file acts.
     private var watch: WatchSessionDriver?
+    /// Counts the questions put to the model, so a reply that comes after its question was given
+    /// up is not taken for the answer to the next one.
+    private var watchAskSerial = 0
     /// The short sound that says a watch command was heard. Unset, a command makes no sound.
     var onWatchConfirm: (() -> Void)?
     /// A streaming provider (Gemini Live) can send the last of the wearer's words after it has
@@ -468,6 +471,10 @@ class RealtimeSessionManager: ObservableObject {
         }
         // Plan HY P1: the server's voice-activity speech-start — the wearer began talking, before
         // any transcript of it exists.
+        providerSession.onAskAnswered = { [weak self] tag, text in
+            guard let self, self.isActive, self.sessionIdentity == identity else { return }
+            self.watchAnswered(text, tag: tag)
+        }
         providerSession.onUserSpeechStarted = { [weak self] in
             guard let self, self.isActive, self.sessionIdentity == identity else { return }
             self.idleClock.noteSpeechHeard()
@@ -1844,6 +1851,9 @@ extension RealtimeSessionManager {
         guard WatchDrive.offered(mode, drive: drive, seesFrames: startsCamera) else { return }
         watch = WatchSessionDriver(mode: mode, drive: drive,
                                    powerMultiplier: PowerPolicyService.shared.posture.frameIntervalMultiplier)
+        watchAskSerial = 0
+        // Gemini Live is the engine here that speaks by itself, and only when its setup asks.
+        providerSession?.wantsProactiveVideo = model.profile == .geminiLiveV1 && drive == .engine && mode.speaksUnasked
         // A hash of the frame the filter already passed. No image leaves the throttler for this.
         // Only a drive that produces an unasked line reads it.
         if drive != .none {
@@ -1879,6 +1889,16 @@ extension RealtimeSessionManager {
                                      at: watchNow))
     }
 
+    /// The model answered a question from `ask`. A line is said only into a quiet session: sent
+    /// while the model is speaking, the request would be refused and its text left in the
+    /// conversation for the model to read later.
+    private func watchAnswered(_ text: String, tag: String) {
+        guard watch != nil, tag == WatchSilentAsk.tag(watchAskSerial) else { return }
+        let busy = (providerSession?.isModelSpeaking ?? false) || (toolCallRouter?.hasInFlightCalls ?? false)
+        applyWatch(watch?.cueAnswered(text, wearerSpeaking: providerSession?.isUserSpeaking ?? false,
+                                      assistantBusy: busy, at: watchNow))
+    }
+
     private func tickWatch() {
         guard watch != nil else { return }
         watch?.setPowerMultiplier(PowerPolicyService.shared.posture.frameIntervalMultiplier)
@@ -1895,10 +1915,16 @@ extension RealtimeSessionManager {
         guard let effects, !effects.isEmpty else { return }
         for effect in effects {
             switch effect {
-            case .ask, .speakLine:
-                // Reached only on a drive that asks, and no session has one yet
-                // (`LiveModeOffer.asksSilently`).
-                break
+            case .ask(let cue):
+                // Reached only on a drive that asks (`LiveModeOffer.asksSilently`).
+                guard canInject else { break }
+                watchAskSerial += 1
+                providerSession.askSilently(cue.text, tag: WatchSilentAsk.tag(watchAskSerial))
+            case .speakLine(let line):
+                // An ordinary response, so the line is in the conversation and the model knows it
+                // said it. No tool may be called for it.
+                guard canInject, supportsTextInjection else { break }
+                providerSession.sendText(WatchModeInstructions.sayExactly(line), completeTurn: true, toolsAllowed: false)
             case .say(let line):
                 if canInject, supportsSuppliedSpeech {
                     providerSession.speakText(line)

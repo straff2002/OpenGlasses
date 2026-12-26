@@ -75,18 +75,40 @@ final class WatchSessionToolTests: XCTestCase {
     }
 
     func testTheSessionBlockAddsOnlyWhatTheSessionCanDo() {
-        XCTAssertNil(WatchModeInstructions.sessionBlock(for: .observation, drive: .engine, takesTools: false))
+        XCTAssertNil(WatchModeInstructions.sessionBlock(for: .observation, drive: .none, takesTools: false))
         XCTAssertNil(WatchModeInstructions.sessionBlock(for: .silent, drive: .asked, takesTools: true))
+        XCTAssertNil(WatchModeInstructions.sessionBlock(for: .silent, drive: .engine, takesTools: true))
 
         let asked = WatchModeInstructions.sessionBlock(for: .observation, drive: .asked, takesTools: false)
         XCTAssertEqual(asked, WatchModeInstructions.askingProtocol(for: .observation))
 
-        let tools = WatchModeInstructions.sessionBlock(for: .observation, drive: .engine, takesTools: true)
+        let tools = WatchModeInstructions.sessionBlock(for: .observation, drive: .none, takesTools: true)
         XCTAssertEqual(tools, WatchModeInstructions.toolProtocol(for: .observation))
+
+        let unasked = WatchModeInstructions.sessionBlock(for: .observation, drive: .engine, takesTools: false)
+        XCTAssertEqual(unasked, WatchModeInstructions.unaskedProtocol(for: .observation))
 
         let both = WatchModeInstructions.sessionBlock(for: .findSomething, drive: .asked, takesTools: true) ?? ""
         XCTAssertTrue(both.contains("WATCH QUESTIONS:"))
         XCTAssertTrue(both.contains("WATCH CONTROLS:"))
+    }
+
+    /// The prefix promises no unasked line, so a model that speaks by itself is told here that it
+    /// may, and when it keeps quiet. A model that is asked is never told so.
+    func testOnlyAModelThatSpeaksByItselfIsGivenLeaveToSpeak() {
+        for mode in WatchMode.allCases {
+            let leave = WatchModeInstructions.unaskedProtocol(for: mode)
+            XCTAssertEqual(leave != nil, mode.speaksUnasked, "\(mode)")
+            for drive in [WatchDrive.asked, .none] {
+                let block = WatchModeInstructions.sessionBlock(for: mode, drive: drive, takesTools: true) ?? ""
+                XCTAssertFalse(block.contains("SPEAKING UNASKED:"), "\(mode) \(drive)")
+            }
+        }
+        let observation = WatchModeInstructions.unaskedProtocol(for: .observation) ?? ""
+        XCTAssertTrue(observation.contains("While nothing has changed, say nothing."))
+        XCTAssertFalse(observation.contains("named a thing"))
+        let finding = WatchModeInstructions.unaskedProtocol(for: .findSomething) ?? ""
+        XCTAssertTrue(finding.contains("Until the wearer has named a thing to look for, say nothing unasked."))
     }
 
     func testAnEngineThatIsNotAskedIsNotToldAboutQuestions() {

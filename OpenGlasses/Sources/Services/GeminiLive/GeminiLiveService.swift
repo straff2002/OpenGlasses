@@ -144,6 +144,11 @@ class GeminiLiveService: ObservableObject {
     private var toolDeclarations: [[String: Any]] = []
     /// `["AUDIO"]` for the voice session; `["TEXT"]` for the translation-caption session (BY P2).
     private var responseModalities: [String] = ["AUDIO"]
+    /// A watch mode that speaks unasked asked for proactive video (Plan OR P2). It goes out only
+    /// on a model that takes it.
+    private var wantsProactiveVideo = false
+    /// Whether the setup that most recently went out asked for proactive video.
+    private(set) var setupAskedForProactiveVideo = false
 
     init() {}
     private var connectionSnapshot: RealtimeModelConfig?
@@ -152,10 +157,11 @@ class GeminiLiveService: ObservableObject {
     /// Configure the session parameters before connecting.
     /// Call this before `connect()` to set mode-specific instructions and tools.
     func configure(systemInstruction: String, toolDeclarations: [[String: Any]],
-                   responseModalities: [String] = ["AUDIO"]) {
+                   responseModalities: [String] = ["AUDIO"], proactiveVideo: Bool = false) {
         self.systemInstruction = systemInstruction
         self.toolDeclarations = toolDeclarations
         self.responseModalities = responseModalities
+        wantsProactiveVideo = proactiveVideo
     }
 
     // MARK: - Connect / Disconnect
@@ -718,13 +724,16 @@ class GeminiLiveService: ObservableObject {
                                        detail: PrivacyToken(resolution.model))
         }
 
+        let proactivity = GeminiLiveProactivity.setup(wanted: wantsProactiveVideo, model: resolution.model)
+        setupAskedForProactiveVideo = proactivity != nil
         var setupBody = GeminiLiveSetup.body(
             model: "models/\(resolution.model)",
             responseModalities: responseModalities,
             systemInstruction: systemInstruction,
             tools: toolsArray,
             sessionResumption: GeminiSessionResumption.setupValue(handle: resumptionHandle),
-            startSensitivity: Config.geminiLiveStartSensitivity)
+            startSensitivity: Config.geminiLiveStartSensitivity,
+            proactivity: proactivity)
         // Only a voice session has model audio to transcribe.
         if responseModalities.contains("AUDIO") {
             setupBody["outputAudioTranscription"] = [:] as [String: Any]
