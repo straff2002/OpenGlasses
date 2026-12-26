@@ -794,14 +794,18 @@ Rules for messages and mail, applied inside the Shortcut, so what is left out ne
 - **Unknown senders are left out of Read Messages** (owner, 2026-12-26): a sender with no name, or whose name
   is only a number or an address. How many is said. If Messages gives no sender for what the wearer sent, those
   are left out and counted too; P0 did not look.
-- **A step is never given nothing (2026-12-27).** The first run of Read Messages on the owner's phone
-  stopped with "Please choose a value for each parameter in this action". Two of its comparisons could be
-  given nothing: whether only unread was asked for, on every ordinary run, and the name of an unknown sender.
-  The phone did not say which step stopped. Now both sides of every comparison start with a fixed mark, a
-  search always has a line break to look through, and a list nothing was added to counts as 0. The script
-  refuses a step that breaks the first two. 26 of the 29 changed and are dated 2026.12.27; Current Focus,
-  Make Note and Journal Entry did not. Read Messages and Find Mail were run on made-up items in a small
-  simulation of these steps, which is not Shortcuts: the corrected files are still to be run on a phone.
+- **What the first phone runs found (2026-12-27).** Read Messages first stopped with "Please choose a value
+  for each parameter in this action", then the corrected copy, and Find Mail, with "Could not evaluate the
+  key path". The second is understood: both asked the input for `person.name`, and Shortcuts stops when the
+  first part of such a path is missing, so any run that named nobody stopped. The same message comes from
+  Apple's own code for that step on a Mac, where asking for `person` alone gives nothing and no error. Now
+  one key is asked for at a time, and the script refuses a path. No other entry used one.
+  The first message is not explained: that copy should have stopped on the path too. The change made for it
+  stands, since a comparison with nothing in it is a fault Shortcuts can stop on: both sides of every
+  comparison start with a fixed mark, a search always has a line break to look through, and a list nothing
+  was added to counts as 0. The script refuses a step that breaks the first two. In all 26 of the 29 changed
+  and are dated 2026.12.27; Current Focus, Make Note and Journal Entry did not. The two were run on made-up
+  items in a small simulation of these steps, which is not Shortcuts: neither has finished on a phone yet.
 - **What looks like a sign-in code is left out of both** (owner, 2026-12-26), and counted: 4 to 8 digits within 60 characters of a word
   for a code, in the app's larger languages. A code with letters in it is not caught. Mail has no unknown senders,
   so there this is the only guard. The rule was tried on made-up text only.

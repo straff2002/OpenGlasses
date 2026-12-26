@@ -158,6 +158,10 @@ class Steps:
         return self.replaced(padded, " $", "")
 
     def value(self, dictionary, key):
+        """What `dictionary` has for `key`: no value when it has none. Never a path like "person.name":
+        Shortcuts stops with "Could not evaluate the key path" when the first part of one is missing."""
+        if "." in key:
+            raise SystemExit(f"{key}: a path stops the Shortcut when a part is missing. Ask for one key at a time.")
         return self.result("getvalueforkey", "Dictionary Value", WFInput=attachment(dictionary), WFDictionaryKey=key)
 
 
@@ -526,6 +530,18 @@ def asked_for(steps, given):
     return steps.result("detect.dictionary", "Dictionary", WFInput=attachment(variable("Asked")))
 
 
+def person_asked(steps, asked):
+    """Who was asked for, their name and their addresses: no value when nobody was."""
+    who = steps.value(asked, "person")
+
+    def named():
+        steps.set("Person", steps.value(who, "name"))
+        steps.set("Addresses", steps.value(who, "handles"))
+
+    steps.when(who, HAS_VALUE, named)
+    return variable("Person"), variable("Addresses")
+
+
 def days_asked(steps, asked, usual):
     steps.set("Days", steps.number(usual))
     given = steps.value(asked, "days")
@@ -573,7 +589,7 @@ def hand_over(steps, what, days, left_out):
 
 def read_messages(steps, given):
     asked = asked_for(steps, given)
-    person, wanted = steps.value(asked, "person.name"), steps.value(asked, "words")
+    (person, _), wanted = person_asked(steps, asked), steps.value(asked, "words")
     days = days_asked(steps, asked, 2)
     # They don't come newest first, so many are fetched and Avenkin orders what is handed over.
     found = find_dated(steps, "com.apple.MobileSMS", "Messages", "MessageEntity", "Messages", "date", days, 100)
@@ -610,7 +626,7 @@ def read_messages(steps, given):
 
 def find_mail(steps, given):
     asked = asked_for(steps, given)
-    person, addresses = steps.value(asked, "person.name"), steps.text(steps.value(asked, "person.handles"))
+    person, addresses = person_asked(steps, asked)
     wanted = steps.value(asked, "words")
     days = days_asked(steps, asked, 7)
     found = find_dated(steps, "com.apple.mobilemail", "Mail", "MailMessageEntity", "Emails", "dateReceived", days, 50)
