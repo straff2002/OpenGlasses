@@ -135,6 +135,10 @@ enum UITestSupport {
         /// Plan OG P1: buttons that hand the app an invented tour file, as a messenger would, in
         /// place of the app's screens. Its review and everything after are the shipping ones.
         case tourFile = "-OGUITestTourFile"
+        /// Plan OK P2: with `tourFile`, two buttons in place of the seven. One adds an invented tour
+        /// and opens the booking email, the other opens the trip reminders. Both screens are the
+        /// shipping ones.
+        case tripReminders = "-OGUITestTripReminders"
         /// Plan ND P2: with `freshInstall`, the first run walks the managed route for an invented
         /// company that offers ChatGPT and the on-device model and pins no model. A profile is signed
         /// by a key this build cannot hold, so no enrolment is faked: only the route's inputs are the

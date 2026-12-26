@@ -11,6 +11,7 @@ struct UITestTourFile: View {
     @EnvironmentObject private var appState: AppState
     /// One tour per launch, so opening it twice finds the first.
     @State private var tourId = UUID().uuidString
+    @State private var showsReminders = false
 
     private static let name = "Lisbon in spring"
 
@@ -19,10 +20,11 @@ struct UITestTourFile: View {
         // that can't scroll is centred, which put the first button above the top of the screen
         // (an iPhone 16e, 25 December 2026) where no tap reaches it.
         ScrollView {
-            buttons
+            if UITestSupport.isSet(.tripReminders) { reminderButtons } else { buttons }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(OGTheme.canvas.ignoresSafeArea())
+        .sheet(isPresented: $showsReminders) { TripReminderSettingsSheet() }
         // A UI-test launch starts with no saved tours (`UITestSupport.applyLaunchState` empties the
         // defaults), but the documents and the memories are in databases it leaves alone. So the two
         // tours with a fixed id are emptied by id: looking for them among the saved tours finds none.
@@ -56,6 +58,31 @@ struct UITestTourFile: View {
         .buttonStyle(.ogProminent)
         .padding()
         .frame(maxWidth: .infinity)
+    }
+
+    /// Plan OK P2: the two ways the trip reminders' tests start. Two buttons fit on a phone at the
+    /// largest text size, so neither has to be scrolled to.
+    private var reminderButtons: some View {
+        VStack(spacing: 16) {
+            Button("Open a booking email") {
+                addTour()
+                openBookingEmail()
+            }
+            .accessibilityIdentifier("tourFixture.bookingEmail")
+            Button("Open the trip reminders") { showsReminders = true }
+                .accessibilityIdentifier("tourFixture.reminders")
+        }
+        .buttonStyle(.ogProminent)
+        .padding()
+        .frame(maxWidth: .infinity)
+    }
+
+    /// A tour with one stop, on the booking email's day, for the booking to go on.
+    private func addTour() {
+        guard let day = Calendar.current.date(byAdding: .day, value: 12, to: Date()) else { return }
+        var tour = Persona.makeTour(named: Self.name, modelId: Config.chosenModelId, id: tourId)
+        tour.tour = TourPlan(stops: [TourStop(title: "Alfama", date: day)])
+        Config.addPersona(tour)
     }
 
     private static let endedTourId = "ui-test-ended-tour"
