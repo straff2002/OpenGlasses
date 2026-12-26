@@ -39,7 +39,156 @@ enum ItalianPhrases {
             .talkThroughStart: talkThroughStart,
             .talkThroughStop: talkThroughStop,
             .talkThroughJustGo: talkThroughJustGo,
-        ])
+        ]).adding(CommandPhrases.lens(lens, articles: ["il", "lo", "la", "i", "le"]))
+
+    /// The lens's words. `CommandPhrases.lensRecipe` says which commands each is part of.
+    private static let lens: [CommandPhrases.LensWord: [String]] = [
+        .next: [
+            "avanti", "successivo", "successiva", "il prossimo", "la prossima", "prossimo",
+        ],
+        .nextPage: ["pagina successiva", "la pagina successiva", "prossima pagina"],
+        .nextLine: ["riga successiva", "prossima riga"],
+        .nextCard: ["scheda successiva", "la scheda successiva", "prossima scheda"],
+        .done: [
+            "fatto", "finito", "completato", "ho finito", "ho fatto", "prossimo passo",
+            "passaggio successivo", "segna come fatto",
+        ],
+        .skip: [
+            "salta", "salta questo", "salta questo passaggio", "saltare", "salta il passaggio",
+        ],
+        .back: ["indietro", "torna indietro", "precedente"],
+        .previousPage: ["pagina precedente", "la pagina precedente"],
+        .previousLine: ["riga precedente"],
+        .previousCard: ["scheda precedente"],
+        .previousStep: ["passaggio precedente", "passo precedente"],
+        .briefing: [
+            "che c'è di nuovo", "cosa c'è di nuovo", "ci sono novità", "novità", "c'è qualcosa per me",
+            "aggiornami", "cosa è pronto", "cosa c'è di pronto", "mostra il mio riepilogo",
+        ],
+        .close: ["chiudi", "chiudere", "chiudilo", "chiudila"],
+        .hide: ["nascondilo", "nascondila", "togli questo", "toglilo", "mettilo via"],
+        .clear: ["cancella", "pulisci"],
+        .closePage: ["chiudi la pagina", "chiudere la pagina"],
+        .exit: ["esci", "annulla"],
+        .showAnswerAgain: [
+            "mostramelo di nuovo", "mostramelo ancora", "mostralo di nuovo", "fammelo rivedere",
+            "fammelo vedere di nuovo", "mostra la risposta", "mostrami la risposta",
+            "mostra di nuovo la risposta", "mostra l'ultima risposta", "mostrami l'ultima risposta",
+            "torna alla risposta", "mostra la conversazione", "mostrami la conversazione",
+            "riporta la risposta",
+        ],
+        .earlierAnswer: [
+            "risposta precedente", "la risposta precedente", "mostra la risposta precedente",
+            "mostrami la risposta precedente", "quella di prima", "meno recente",
+        ],
+        .latestAnswer: [
+            "più recente", "la più recente", "risposta più recente", "la risposta più recente",
+            "mostra la risposta più recente", "torna alla più recente",
+        ],
+        .sayAgain: [
+            "ripetilo", "dillo di nuovo", "dillo ancora", "dimmelo di nuovo",
+            "ripeti quello che hai detto",
+        ],
+        .openMenu: [
+            "menu", "menù", "mostra il menu", "mostra menu", "apri il menu", "apri menu",
+        ],
+        .showToday: [
+            "mostra la mia giornata", "mostrami la mia giornata", "mostra oggi", "mostrami oggi",
+        ],
+        .stop: ["stop", "ferma", "basta", "fermati"],
+        .stopVideo: ["ferma il video", "stop al video", "interrompi il video"],
+        .stopTeleprompter: [
+            "ferma il gobbo", "chiudi il gobbo", "ferma il teleprompter", "chiudi il teleprompter",
+            "stop teleprompter",
+        ],
+        .dismiss: ["ignora", "ignoralo", "ignorala", "scarta"],
+        .later: ["più tardi", "dopo", "non ora", "non adesso", "ricordamelo più tardi"],
+        .notUseful: ["non è utile", "non serve", "non mi serve", "inutile"],
+        .readMessage: [
+            "leggilo", "leggimelo", "leggi il messaggio", "leggimi il messaggio", "leggilo ad alta voce",
+        ],
+        .sendOnPhone: [
+            "invialo dal telefono", "invialo dal mio telefono", "mandalo dal mio telefono",
+            "mettilo sul mio telefono", "invialo dal cellulare",
+        ],
+        .pause: ["pausa", "metti in pausa", "aspetta", "aspetta un attimo"],
+        .resume: ["riprendi", "continua", "vai avanti", "prosegui"],
+        .restart: [
+            "ricomincia", "dall'inizio", "torna all'inizio", "da capo", "ricomincia da capo",
+        ],
+        .faster: ["più veloce", "vai più veloce", "accelera", "più in fretta"],
+        .slower: ["più lento", "più piano", "rallenta", "vai più piano", "troppo veloce"],
+        .zoomIn: ["ingrandisci", "ingrandire", "zoom avanti", "più vicino", "avvicina"],
+        .zoomOut: ["rimpicciolisci", "riduci", "zoom indietro", "più lontano", "allontana"],
+        .wholePage: [
+            "pagina intera", "la pagina intera", "tutta la pagina", "mostra tutta la pagina",
+        ],
+        .up: ["su", "in su", "verso l'alto", "vai su"],
+        .down: ["giù", "in giù", "verso il basso", "vai giù"],
+        .left: ["sinistra", "a sinistra", "vai a sinistra"],
+        .right: ["destra", "a destra", "vai a destra"],
+        .topLeft: [
+            "in alto a sinistra", "alto a sinistra", "angolo in alto a sinistra",
+            "l'angolo in alto a sinistra",
+        ],
+        .topRight: [
+            "in alto a destra", "alto a destra", "angolo in alto a destra", "l'angolo in alto a destra",
+        ],
+        .bottomLeft: [
+            "in basso a sinistra", "basso a sinistra", "angolo in basso a sinistra",
+            "l'angolo in basso a sinistra",
+        ],
+        .bottomRight: [
+            "in basso a destra", "basso a destra", "angolo in basso a destra",
+            "l'angolo in basso a destra",
+        ],
+        .nextDiagram: [
+            "schema successivo", "lo schema successivo", "prossimo schema", "figura successiva",
+            "la figura successiva", "disegno successivo", "altro schema", "l'altro schema",
+        ],
+        .showPage: [
+            "mostra la pagina", "mostrami la pagina", "la pagina", "pagina", "mostra l'immagine",
+            "immagine",
+        ],
+        .readPage: [
+            "leggi", "leggere", "leggi questo", "leggi il testo", "mostra il testo", "il testo", "testo",
+        ],
+        .closeUp: ["primo piano", "da vicino", "guarda da vicino", "guarda più da vicino"],
+        .rightHalf: ["metà destra", "la metà destra", "mostra la metà destra"],
+        .leftHalf: ["metà sinistra", "la metà sinistra", "mostra la metà sinistra"],
+        .goToBottom: [
+            "vai in fondo", "in fondo", "in fondo alla pagina", "fondo della pagina",
+            "vai in fondo alla pagina", "fine della pagina",
+        ],
+        .rows: [
+            "righe", "le righe", "mostra le righe", "mostrami le righe", "leggi la tabella",
+        ],
+        .showRow: ["mostra la riga …", "mostrami la riga …", "mostra …", "mostrami …"],
+        .zoomInto: [
+            "ingrandisci …", "ingrandisci l'…", "zoom su …", "zoom sulla …", "zoom sullo …", "zoom sul …",
+            "zoom sull'…", "avvicina …", "più vicino …",
+        ],
+        .diagramAt: [
+            "lo schema …", "il disegno …", "la figura …", "quello …", "quella …", "il … schema",
+            "il … disegno", "la … figura", "… schema", "… figura", "l'… schema", "l'… disegno",
+            "l'… figura",
+        ],
+        .placeTable: ["tabella"],
+        .placeDiagram: ["schema", "disegno", "figura", "diagramma"],
+        .placeTop: ["in alto", "parte alta"],
+        .placeLeft: ["a sinistra", "sinistra", "lato sinistro"],
+        .placeMiddle: ["al centro", "centro", "in mezzo"],
+        .placeRight: ["a destra", "destra", "lato destro"],
+        .placeBottom: ["in basso", "parte bassa"],
+        .positionTop: ["in alto"],
+        .positionBottom: ["in basso"],
+        .positionLeft: ["a sinistra"],
+        .positionRight: ["a destra"],
+        .positionFirst: ["primo", "prima"],
+        .positionSecond: ["secondo", "seconda"],
+        .positionThird: ["terzo", "terza"],
+        .positionLast: ["ultimo", "ultima"],
+    ]
 
     private static let stop = PhraseSet(
         phrases: [

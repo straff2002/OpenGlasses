@@ -171,8 +171,14 @@ final class CommandPhrasesTests: XCTestCase {
     private let features: [Group] = [.captionsStart, .captionsStop, .hintsStart, .hintsStop, .hintsShow, .hintsAbout,
                                      .talkThroughStart, .talkThroughStop, .talkThroughJustGo]
 
+    /// The lens's commands that are listened for whatever is on it. The others share words with these
+    /// commands and with each other on purpose, and `LensPhraseTests` holds them to their views.
+    private let lens = CommandPhrases.lensRecipe.keys.filter { $0.view == .anywhere }
+
     /// The pairs the app already tells apart, and how.
     private func mayOpen(_ command: String, _ other: String) -> Bool {
+        // The lens's words are everything that was said, and are read before the everyday commands.
+        if lens.contains(where: { $0.name == command || $0.name == other }) { return true }
         // "Stop" opens "stop narrating", and narration is read before stop
         // (`CommandPhraseGroupsTests.testNarrationIsReadBeforeStop`).
         // So it does "stop captions" and "stop hints", and the features are read before stop too
@@ -196,7 +202,7 @@ final class CommandPhrasesTests: XCTestCase {
             var said: [(command: String, phrase: String, units: [String])] = []
             let heard: [[Group: PhraseSet]] = language == "en" ? [row.groups] : [row.groups, englishGroups]
             for groups in heard {
-                for (group, set) in groups {
+                for (group, set) in groups where group.view == nil || group.view == .anywhere {
                     for phrase in set.phrases {
                         said.append((commandName(group), phrase,
                                      PhraseMatcher.units(phrase, unspaced: row.isUnspaced)))
@@ -205,11 +211,10 @@ final class CommandPhrasesTests: XCTestCase {
             }
             for one in said {
                 XCTAssertFalse(one.units.isEmpty, "\(language): \(one.phrase)")
-                for other in said where other.command != one.command {
+                for other in said where other.command != one.command && other.units.starts(with: one.units) {
                     XCTAssertNotEqual(other.units, one.units, "\(language): \(one.command) and \(other.command)")
-                    guard !mayOpen(one.command, other.command) else { continue }
-                    XCTAssertFalse(other.units.starts(with: one.units),
-                                   "\(language): \(one.phrase) (\(one.command)) opens \(other.phrase) (\(other.command))")
+                    XCTAssertTrue(mayOpen(one.command, other.command),
+                                  "\(language): \(one.phrase) (\(one.command)) opens \(other.phrase) (\(other.command))")
                 }
             }
         }

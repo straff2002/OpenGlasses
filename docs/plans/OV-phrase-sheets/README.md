@@ -1,8 +1,8 @@
 # Spoken-command phrase sheets (Plan OV)
 
 One file per row of the phrase table: what a speaker of that language says for each everyday
-command, and to start and stop a feature (captions, live hints, talk-through). The app's rows are written from these
-files, so a correction is made here.
+command, to start and stop a feature (captions, live hints, talk-through), and to what is on the lens.
+The app's rows are written from these files, so a correction is made here.
 `en.json` is the English the app listens for, copied from the code; thirteen were written from it on
 2026-12-24 and Hebrew on 2026-12-26. The plurals, contractions, "restart…" and "where is" in it were
 added on 2026-12-25, when phrases began to be matched as whole words, so that English still hears them.
@@ -11,8 +11,8 @@ added on 2026-12-25, when phrases began to be matched as whole words, so that En
 its writer doubted, with the reason, and `notes` records regional forms, English entries left out
 on purpose, and spellings that depend on the recogniser. A reader starts with those two lists.
 The phrases, matching rules and mode phrases added on 2026-12-26, when the sheets became rows, are
-summed up in the first note of each file. The captions, live hints and talk-through phrases and the
-words around them were added on 2026-12-27.
+summed up in the first note of each file. The captions, live hints and talk-through phrases, the
+words around them and the lens's words were added on 2026-12-27.
 
 ## From a sheet to the app
 
@@ -41,6 +41,7 @@ row and its sheet differ, and English, which is written by hand in `CommandPhras
 | `groups.captions…` | Captions on and off. |
 | `groups.hints…` | Live hints on, off, and the last one shown again. `hintsAbout` adds a word to listen for: its phrases hold a gap, "…", where the word is said. |
 | `groups.talkThrough…` | Talk-through on and off. `talkThroughJustGo` lets it take each step without asking, so its phrases say so and are never a bare "continue". |
+| `lens` | What is said to the lens, each word once (below). |
 | `modes` | What starts a shipped mode ("modo museu"), by the mode's id. Chinese keeps its own table in the app. |
 
 In a group, `phrases` are found inside what was said, as whole words. The rest are its rules:
@@ -55,7 +56,21 @@ In a group, `phrases` are found inside what was said, as whole words. The rest a
 | `longestUtterance` | The longest sentence a short camera form counts in: words, or characters without spaces. |
 | `thanksMayFollowName` | "Thanks" may come after the assistant's name as well as before it. |
 | `articles` | What comes off the front of the word said in a gap: "the", "la". |
-| `wordsBefore` | In place of the file's own `wordsBefore`, for a command that allows fewer. English talk-through only. |
+| `wordsBefore`, `wordsAfter` | In place of the file's own, for a command that allows fewer. English talk-through and lens only. |
+
+## The lens
+
+"Next" is a step done on a task card, the next page of an answer and the next line of the
+teleprompter. So a sheet writes each word once, under `lens`, and
+[`lens/commands.json`](lens/commands.json) says what each word means and which commands it is part of,
+by what has to be on the lens. A word added to `next` is heard everywhere "next" is.
+
+- `zoomInto`, `diagramAt` and `showRow` hold a gap, "…". The first takes a `place…` word, the second a
+  `position…` word, the third a row's name of one or two words. `articles` come off the front.
+- Four words may be left out (`optional`): only Hungarian says a corner differently inside "zoom in on".
+- `en.json` has no `lens`. English kept the list it had for each command, so they are under `groups`.
+- The recipe is written a second time in Swift, as `CommandPhrases.lensRecipe`; a test holds the two
+  together.
 
 ## Checking them
 
@@ -66,26 +81,27 @@ python3 -I docs/plans/OV-phrase-sheets/check-sheets.py
 It fails on a missing group, a phrase in two commands (in the language or against English), a phrase
 that opens another command's phrase, a narration stop inside a narration start, a lead-in that opens
 a command, a `whole` word that is another command's, a short camera form over its own limit, a narration
-phrase inside a feature's phrase, a gap missing or out of place, a phrase that starts two modes, and
+phrase inside a feature's or the lens's phrase, a lens word missing, a phrase shared by two lens commands
+that are listened for at once, a gap missing or out of place, a phrase that starts two modes, and
 text not written the way a recogniser writes it. All fifteen files pass. Its warnings (short phrases matched inside a sentence)
 are for the reader and fail nothing.
 
 | File | Phrases | Flagged uncertain |
 |---|---|---|
-| `nl` Dutch, with Flemish forms | 392 | 22 |
-| `es` Spanish, Spain and Latin America | 474 | 25 |
-| `pt` Portuguese, Brazilian first | 548 | 27 |
-| `fr` French, Canadian first | 377 | 24 |
-| `it` Italian | 374 | 23 |
-| `hu` Hungarian | 353 | 29 |
-| `ru` Russian | 439 | 24 |
-| `uk` Ukrainian | 450 | 27 |
-| `ar` Arabic, standard with Gulf, Egyptian and Levantine forms | 524 | 40 |
-| `ur` Urdu | 433 | 40 |
-| `he` Hebrew, masculine and feminine forms | 550 | 44 |
-| `ko` Korean | 531 | 22 |
-| `ja` Japanese | 443 | 26 |
-| `zh` Chinese, both scripts, mainland and Taiwan | 607 | 26 |
+| `nl` Dutch, with Flemish forms | 668 | 23 |
+| `es` Spanish, Spain and Latin America | 789 | 27 |
+| `pt` Portuguese, Brazilian first | 874 | 29 |
+| `fr` French, Canadian first | 703 | 26 |
+| `it` Italian | 674 | 24 |
+| `hu` Hungarian | 648 | 31 |
+| `ru` Russian | 741 | 26 |
+| `uk` Ukrainian | 761 | 29 |
+| `ar` Arabic, standard with Gulf, Egyptian and Levantine forms | 803 | 43 |
+| `ur` Urdu | 695 | 42 |
+| `he` Hebrew, masculine and feminine forms | 864 | 46 |
+| `ko` Korean | 901 | 24 |
+| `ja` Japanese | 727 | 29 |
+| `zh` Chinese, both scripts, mainland and Taiwan | 1072 | 28 |
 
 ## What the sheets ask of the matching code
 

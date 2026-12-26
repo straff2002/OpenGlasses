@@ -15,7 +15,13 @@ import pathlib
 import sys
 import unicodedata
 
-FOLDER = pathlib.Path(sys.argv[1]) if len(sys.argv) > 1 else pathlib.Path(__file__).resolve().parent
+HERE = pathlib.Path(__file__).resolve().parent
+FOLDER = pathlib.Path(sys.argv[1]) if len(sys.argv) > 1 else HERE
+
+# The lens's commands, by the view that has to be up, and the words each is made of. A sheet gives the
+# words once, under `lens`; the English sheet, which has its own list for each command, does not.
+LENS = json.loads((HERE / "lens/commands.json").read_text(encoding="utf-8"))
+VIEW = {command: view for view, commands in LENS["views"].items() for command in commands}
 
 # Groups that are one command to the wearer: a phrase may sit in more than one of them.
 COMMANDS = {
@@ -38,11 +44,11 @@ NARRATION_STARTS = ["narrationStartNarrating", "narrationStart"]
 ONLY_MATCHED = ["captionsStart", "captionsStop", "hintsStart", "hintsStop", "hintsShow", "hintsAbout",
                 "talkThroughStart", "talkThroughStop", "talkThroughJustGo"]
 # Each of its phrases has one gap, written "…", for what the wearer names. No other group's has.
-WITH_GAP = ["hintsAbout"]
+WITH_GAP = ["hintsAbout", "pageShowRow", "pageZoomInto", "pageDiagramAt"]
 GAP = "\u2026"
 CAMERA_INSIDE = ["cameraQuestion", "cameraPointing"]
-MAY_BE_EMPTY = {"joinedEndings", "ambiguous", "questionWords", "thanks", "around"}
-LISTS = MAY_BE_EMPTY | {"phrases", "whole", "questionOpenings", "notBefore", "articles", "wordsBefore"}
+MAY_BE_EMPTY = {"joinedEndings", "ambiguous", "questionWords", "thanks", "around", "articles", "wordsBefore", "wordsAfter"}
+LISTS = MAY_BE_EMPTY | {"phrases", "whole", "questionOpenings", "notBefore"}
 SCALARS = {"longestUtterance": int, "thanksMayFollowName": bool, "lastWordMayGoOn": bool}
 
 
@@ -65,10 +71,56 @@ def units(text, unspaced):
     return list("".join(words)) if unspaced else words
 
 
+def lens_groups(lens):
+    """The lens's groups, as `CommandPhrases.lens` makes them from a sheet's words."""
+    groups = {}
+    for commands in LENS["views"].values():
+        for command, words in commands.items():
+            groups[command] = {"phrases": [phrase for word in words for phrase in lens.get(word, [])]}
+            if command in LENS["takesArticles"]:
+                groups[command]["articles"] = lens.get("articles", [])
+    return groups
+
+
+def with_lens(sheet):
+    if "lens" not in sheet:
+        return sheet
+    return {**sheet, "groups": {**sheet["groups"], **lens_groups(sheet["lens"])}}
+
+
+def check_lens(sheet, english, errors):
+    """No phrase for two commands that are listened for at once, in the language or beside English."""
+    unspaced = bool(sheet.get("isUnspaced"))
+    said = [(group, phrase, tuple(units(phrase, unspaced)))
+            for source in ([sheet] if sheet.get("language") == "en" else [sheet, english])
+            for group, body in source["groups"].items() for phrase in body.get("phrases", [])]
+    for group, phrase, parts in said:
+        for other, other_phrase, other_parts in said:
+            # "Zoom in" and "zoom in on …" differ by the gap.
+            if group >= other or parts != other_parts or (GAP in phrase) != (GAP in other_phrase):
+                continue
+            views = {VIEW.get(group), VIEW.get(other)}
+            # In one view; anywhere, which is beside every view but the names in a gap; or a feature's,
+            # which is read before the lens is asked. "Stop" on the teleprompter is only everyday's.
+            if len(views) == 1 and views != {None} or "anywhere" in views and not views & {"places", "positions"} \
+                    or None in views and {group, other} & set(ONLY_MATCHED):
+                errors.append(f"{group} and {other}: the same phrase {phrase!r}")
+
+
 def check(sheet, english, name):
     errors, warnings = [], []
     unspaced = bool(sheet.get("isUnspaced"))
+    if sheet.get("language") != "en":
+        lens = sheet.get("lens", {})
+        for word in LENS["words"]:
+            if not lens.get(word) and word not in LENS["optional"]:
+                errors.append(f"lens: no {word!r}")
+        for word in lens:
+            if word != "articles" and word not in LENS["words"]:
+                errors.append(f"lens: unknown word {word!r}")
+    sheet = with_lens(sheet)
     groups = sheet.get("groups", {})
+    check_lens(sheet, english, errors)
 
     for key in ("language", "serves", "questionLeadIns", "wordsBefore", "wordsAfter", "groups", "notes", "uncertain"):
         if key not in sheet:
@@ -208,7 +260,7 @@ def check(sheet, english, name):
                     errors.append(f"{group} {phrase!r} is also a stop phrase")
 
     # Narration is read first, anywhere in what was said, so it would take a feature's command.
-    for group in ONLY_MATCHED:
+    for group in ONLY_MATCHED + list(VIEW):
         for phrase, text in joined(group):
             for other_group in NARRATION_STOPS + NARRATION_STARTS:
                 for other, other_text in joined(other_group):
@@ -217,7 +269,8 @@ def check(sheet, english, name):
                         errors.append(f"{other_group} {other!r} is inside {group} {phrase!r}")
 
     # The words around a feature's command: as a recogniser writes them, and no command themselves.
-    commands = {parts for command, group, phrase, parts in own if group in ONLY_MATCHED}
+    commands = {tuple(units(phrase, unspaced)) for group in ONLY_MATCHED + list(VIEW)
+                for phrase in groups.get(group, {}).get("phrases", [])}
     for key in ("wordsBefore", "wordsAfter"):
         words = sheet.get(key, [])
         if not words:
@@ -262,7 +315,9 @@ def main():
             failed = True
             continue
         errors, warnings = check(sheet, english, path.stem)
+        # A lens word counts once, however many commands it is part of.
         count = sum(len(body.get("phrases", [])) for body in sheet.get("groups", {}).values())
+        count += sum(len(phrases) for word, phrases in sheet.get("lens", {}).items() if word != "articles")
         state = "FAIL" if errors else "ok"
         print(f"{path.name}: {state}, {count} phrases, {len(errors)} errors, {len(warnings)} warnings, "
               f"{len(sheet.get('uncertain', []))} flagged uncertain")

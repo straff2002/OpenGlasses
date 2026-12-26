@@ -38,7 +38,133 @@ enum HungarianPhrases {
             .talkThroughStart: talkThroughStart,
             .talkThroughStop: talkThroughStop,
             .talkThroughJustGo: talkThroughJustGo,
-        ])
+        ]).adding(CommandPhrases.lens(lens, articles: ["a", "az"]))
+
+    /// The lens's words. `CommandPhrases.lensRecipe` says which commands each is part of.
+    private static let lens: [CommandPhrases.LensWord: [String]] = [
+        .next: ["következő", "a következő", "tovább"],
+        .nextPage: ["következő oldal", "a következő oldal"],
+        .nextLine: ["következő sor", "egy sorral tovább"],
+        .nextCard: ["következő kártya", "a következő kártya"],
+        .done: [
+            "kész", "kész van", "készen van", "megvan", "befejeztem", "következő lépés", "jelöld késznek",
+        ],
+        .skip: [
+            "kihagyás", "hagyd ki", "hagyd ki ezt", "hagyd ki ezt a lépést", "ugord át",
+            "ugord át ezt a lépést",
+        ],
+        .back: ["vissza", "menj vissza", "előző", "az előző"],
+        .previousPage: ["előző oldal", "az előző oldal"],
+        .previousLine: ["előző sor", "egy sorral vissza"],
+        .previousCard: ["előző kártya"],
+        .previousStep: ["előző lépés", "egy lépéssel vissza"],
+        .briefing: [
+            "mi újság", "mi az újdonság", "van valami új", "van valami újdonság", "van valami számomra",
+            "mi van kész", "mutasd az összefoglalót", "foglald össze mi történt",
+        ],
+        .close: ["bezárás", "zárd be", "csukd be", "bezár"],
+        .hide: ["rejtsd el", "tüntesd el", "vedd le", "tedd el"],
+        .clear: ["törlés", "töröld"],
+        .closePage: ["zárd be az oldalt", "oldal bezárása"],
+        .exit: ["kilépés", "mégse", "lépj ki"],
+        .showAnswerAgain: [
+            "mutasd újra", "mutasd meg újra", "mutasd még egyszer", "mutasd meg még egyszer",
+            "mutasd a választ", "mutasd meg a választ", "mutasd újra a választ",
+            "mutasd az utolsó választ", "vissza a válaszhoz", "menj vissza a válaszhoz",
+            "mutasd a beszélgetést", "mutasd meg a beszélgetést", "hozd vissza a választ",
+        ],
+        .earlierAnswer: [
+            "korábbi", "korábbi válasz", "a korábbi válasz", "előző válasz", "az előző válasz",
+            "mutasd az előző választ", "mutasd meg az előző választ",
+        ],
+        .latestAnswer: [
+            "legújabb", "a legújabb", "legújabb válasz", "a legújabb válasz", "legfrissebb válasz",
+            "mutasd a legújabb választ", "vissza a legújabbhoz",
+        ],
+        .sayAgain: [
+            "mondd újra", "mondd még egyszer", "mondd el újra", "mondd el még egyszer", "ismételd meg",
+        ],
+        .openMenu: ["menü", "mutasd a menüt", "nyisd meg a menüt", "menü megnyitása"],
+        .showToday: [
+            "mutasd a napomat", "mutasd meg a napomat", "mutasd a mai napot", "mutasd meg a mai napot",
+        ],
+        .stop: ["állj", "stop", "elég", "állj meg"],
+        .stopVideo: ["állítsd le a videót", "videó leállítása", "stop a videóval"],
+        .stopTeleprompter: ["állítsd le a súgógépet", "zárd be a súgógépet", "súgógép leállítása"],
+        .dismiss: ["elvetés", "vesd el", "nem kell"],
+        .later: ["később", "most nem", "majd később", "emlékeztess később"],
+        .notUseful: ["nem hasznos", "ez nem hasznos", "ez nem segít", "nem segít"],
+        .readMessage: ["olvasd fel", "olvasd fel nekem", "olvasd fel az üzenetet"],
+        .sendOnPhone: [
+            "küldd el a telefonomról", "küldd a telefonomról", "tedd a telefonomra",
+            "küldd el a telefonról",
+        ],
+        .pause: ["szünet", "várj", "várj egy kicsit", "állítsd meg"],
+        .resume: ["folytasd", "folytatás", "mehet tovább", "menj tovább"],
+        .restart: [
+            "kezdd elölről", "elölről", "az elejéről", "vissza az elejére", "kezdd újra",
+        ],
+        .faster: ["gyorsabban", "menj gyorsabban", "gyorsíts"],
+        .slower: ["lassabban", "menj lassabban", "lassíts", "túl gyors"],
+        .zoomIn: ["nagyítás", "nagyíts", "nagyítsd", "közelebb", "nagyíts rá"],
+        .zoomOut: ["kicsinyítés", "kicsinyíts", "kicsinyítsd", "távolabb"],
+        .wholePage: [
+            "teljes oldal", "a teljes oldal", "egész oldal", "az egész oldal", "mutasd az egész oldalt",
+            "mutasd a teljes oldalt",
+        ],
+        .up: ["fel", "felfelé", "menj fel", "feljebb"],
+        .down: ["le", "lefelé", "menj le", "lejjebb"],
+        .left: ["balra", "menj balra", "bal"],
+        .right: ["jobbra", "menj jobbra", "jobb"],
+        .topLeft: ["bal felső", "bal felül", "bal felső sarok", "a bal felső sarok"],
+        .topRight: ["jobb felső", "jobb felül", "jobb felső sarok", "a jobb felső sarok"],
+        .bottomLeft: ["bal alsó", "bal alul", "bal alsó sarok", "a bal alsó sarok"],
+        .bottomRight: ["jobb alsó", "jobb alul", "jobb alsó sarok", "a jobb alsó sarok"],
+        .nextDiagram: [
+            "következő ábra", "a következő ábra", "következő rajz", "a következő rajz", "másik ábra",
+            "a másik ábra",
+        ],
+        .showPage: [
+            "mutasd az oldalt", "mutasd meg az oldalt", "az oldal", "oldal", "mutasd a képet", "kép",
+        ],
+        .readPage: [
+            "olvasd", "olvasd el", "olvasás", "mutasd a szöveget", "a szöveg", "szöveg",
+        ],
+        .closeUp: ["közelkép", "közelről", "nézzük közelebbről", "mutasd közelről"],
+        .rightHalf: ["jobb fele", "a jobb fele", "jobb oldali fele", "mutasd a jobb felét"],
+        .leftHalf: ["bal fele", "a bal fele", "bal oldali fele", "mutasd a bal felét"],
+        .goToBottom: [
+            "menj az aljára", "az aljára", "az oldal aljára", "menj az oldal aljára", "az oldal alja",
+            "ugorj az aljára",
+        ],
+        .rows: [
+            "sorok", "a sorok", "mutasd a sorokat", "mutasd meg a sorokat", "olvasd a táblázatot",
+        ],
+        .showRow: ["mutasd …", "mutasd meg …", "mutasd a … sort", "mutasd meg a … sort"],
+        .zoomInto: ["nagyítsd …", "nagyíts …", "nagyítsd ki …", "nagyíts rá …", "közelebb …"],
+        .diagramAt: [
+            "a … ábra", "… ábra", "a … rajz", "… rajz", "a … diagram", "… diagram", "a …",
+        ],
+        .placeTable: ["táblázatot", "táblázatra"],
+        .placeDiagram: ["ábrát", "ábrára", "rajzot", "rajzra", "diagramot", "diagramra"],
+        .placeTop: ["felső részt", "felső részre", "tetejére", "tetejét"],
+        .placeLeft: ["bal oldalt", "bal oldalra"],
+        .placeMiddle: ["közepét", "közepére"],
+        .placeRight: ["jobb oldalt", "jobb oldalra"],
+        .placeBottom: ["alsó részt", "alsó részre", "aljára", "alját"],
+        .placeTopLeft: ["bal felső sarkot", "bal felső sarokra", "bal felső sarokba"],
+        .placeTopRight: ["jobb felső sarkot", "jobb felső sarokra", "jobb felső sarokba"],
+        .placeBottomLeft: ["bal alsó sarkot", "bal alsó sarokra", "bal alsó sarokba"],
+        .placeBottomRight: ["jobb alsó sarkot", "jobb alsó sarokra", "jobb alsó sarokba"],
+        .positionTop: ["felső", "legfelső"],
+        .positionBottom: ["alsó", "legalsó"],
+        .positionLeft: ["bal oldali", "bal"],
+        .positionRight: ["jobb oldali", "jobb"],
+        .positionFirst: ["első", "1"],
+        .positionSecond: ["második", "2"],
+        .positionThird: ["harmadik", "3"],
+        .positionLast: ["utolsó"],
+    ]
 
     private static let stop = PhraseSet(
         phrases: [

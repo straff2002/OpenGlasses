@@ -31,6 +31,131 @@
   "s'il vous plaît"
  ],
  "wordsAfter": ["s'il te plaît", "s'il vous plaît", "maintenant", "merci"],
+ "lens": {
+  "articles": ["le", "la", "les", "l'"],
+  "next": ["suivant", "suivante", "le suivant", "la suivante"],
+  "nextPage": ["page suivante", "la page suivante", "prochaine page"],
+  "nextLine": ["ligne suivante", "prochaine ligne", "avance"],
+  "nextCard": ["carte suivante", "la carte suivante", "prochaine carte"],
+  "done": [
+   "terminé", "fait", "c'est fait", "c'est terminé", "fini", "étape suivante", "prochaine étape",
+   "marque comme fait"
+  ],
+  "skip": ["passer", "passe", "passe ça", "passe cette étape", "passez cette étape", "saute cette étape", "sauter"],
+  "back": ["retour", "reviens", "revenez", "précédent", "précédente", "en arrière"],
+  "previousPage": ["page précédente", "la page précédente"],
+  "previousLine": ["ligne précédente"],
+  "previousCard": ["carte précédente"],
+  "previousStep": ["étape précédente"],
+  "briefing": [
+   "quoi de neuf", "qu'est-ce qu'il y a de neuf", "du nouveau", "il y a du nouveau",
+   "quelque chose pour moi", "mets-moi au courant", "mettez-moi au courant", "qu'est-ce qui est prêt",
+   "montre mon résumé"
+  ],
+  "close": ["fermer", "ferme", "fermez", "ferme ça", "fermez ça"],
+  "hide": ["cache ça", "cachez ça", "enlève ça", "enlevez ça", "range ça"],
+  "clear": ["effacer", "efface", "efface ça"],
+  "closePage": ["ferme la page", "fermez la page", "fermer la page"],
+  "exit": ["quitter", "annuler", "annule"],
+  "showAnswerAgain": [
+   "montre ça encore", "remontre-moi ça", "remontrez-moi ça", "montre-moi ça encore une fois",
+   "montre-le encore", "réaffiche ça", "réaffiche la réponse", "montre la réponse", "montre-moi la réponse",
+   "montrez-moi la réponse", "affiche la réponse", "affiche la dernière réponse",
+   "montre la dernière réponse", "retour à la réponse", "reviens à la réponse", "affiche la conversation",
+   "montre la conversation", "montrez-moi la conversation"
+  ],
+  "earlierAnswer": [
+   "réponse précédente", "la réponse précédente", "montre la réponse précédente",
+   "affiche la réponse précédente", "plus tôt", "celle d'avant"
+  ],
+  "latestAnswer": [
+   "la plus récente", "plus récente", "réponse la plus récente", "la réponse la plus récente",
+   "affiche la réponse la plus récente", "retour à la plus récente"
+  ],
+  "sayAgain": ["redis-le", "redis ça", "redites-le", "dis-le encore", "répète ça", "répétez ça"],
+  "openMenu": ["menu", "affiche le menu", "ouvre le menu", "ouvrir le menu", "ouvrez le menu", "montre le menu"],
+  "showToday": [
+   "montre ma journée", "montre-moi ma journée", "affiche ma journée", "montrez-moi ma journée",
+   "affiche aujourd'hui"
+  ],
+  "stop": ["arrête", "arrêtez", "stop", "arrêter"],
+  "stopVideo": ["arrête la vidéo", "arrêtez la vidéo", "stop la vidéo"],
+  "stopTeleprompter": [
+   "arrête le téléprompteur", "arrêtez le téléprompteur", "ferme le téléprompteur", "arrête le prompteur",
+   "ferme le prompteur"
+  ],
+  "dismiss": ["ignorer", "ignore", "ignore ça", "ignorez ça", "rejeter"],
+  "later": ["plus tard", "pas maintenant", "rappelle-moi plus tard", "rappelez-moi plus tard"],
+  "notUseful": ["pas utile", "ce n'est pas utile", "c'est pas utile", "inutile"],
+  "readMessage": [
+   "lis-le", "lisez-le", "lis-le-moi", "lis le message", "lis-moi le message", "lisez-moi le message",
+   "lis-le à voix haute"
+  ],
+  "sendOnPhone": [
+   "envoie-le de mon téléphone", "envoie-le depuis mon téléphone", "envoyez-le depuis mon téléphone",
+   "mets-le sur mon téléphone", "envoie-le sur mon téléphone"
+  ],
+  "pause": ["pause", "mets en pause", "mettre en pause", "attends", "attendez"],
+  "resume": ["continue", "continuez", "reprends", "reprenez", "reprendre", "poursuis"],
+  "restart": ["recommence", "recommencez", "recommencer", "depuis le début", "retour au début", "reprends au début"],
+  "faster": ["plus vite", "va plus vite", "accélère", "accélérez"],
+  "slower": ["moins vite", "plus lentement", "ralentis", "ralentissez", "trop vite"],
+  "zoomIn": ["zoom avant", "zoome", "agrandis", "agrandir", "plus près", "rapproche"],
+  "zoomOut": ["zoom arrière", "dézoome", "réduis", "plus loin", "éloigne"],
+  "wholePage": ["page entière", "la page entière", "toute la page", "affiche toute la page", "montre toute la page"],
+  "up": ["en haut", "monte", "vers le haut", "plus haut"],
+  "down": ["en bas", "descends", "vers le bas", "plus bas"],
+  "left": ["gauche", "à gauche", "vers la gauche"],
+  "right": ["droite", "à droite", "vers la droite"],
+  "topLeft": ["en haut à gauche", "haut gauche", "coin supérieur gauche", "le coin supérieur gauche"],
+  "topRight": ["en haut à droite", "haut droite", "coin supérieur droit", "le coin supérieur droit"],
+  "bottomLeft": ["en bas à gauche", "bas gauche", "coin inférieur gauche", "le coin inférieur gauche"],
+  "bottomRight": ["en bas à droite", "bas droite", "coin inférieur droit", "le coin inférieur droit"],
+  "nextDiagram": [
+   "schéma suivant", "le schéma suivant", "figure suivante", "la figure suivante", "dessin suivant",
+   "autre schéma", "l'autre schéma"
+  ],
+  "showPage": ["montre la page", "montre-moi la page", "affiche la page", "la page", "page", "affiche l'image", "image"],
+  "readPage": ["lire", "lis", "lis ça", "lis le texte", "affiche le texte", "montre le texte", "le texte", "texte"],
+  "closeUp": ["gros plan", "de près", "regarde de plus près", "voir de près"],
+  "rightHalf": ["moitié droite", "la moitié droite", "affiche la moitié droite"],
+  "leftHalf": ["moitié gauche", "la moitié gauche", "affiche la moitié gauche"],
+  "goToBottom": [
+   "tout en bas", "va tout en bas", "va en bas de la page", "bas de la page", "le bas de la page",
+   "fin de la page"
+  ],
+  "rows": [
+   "lignes", "les lignes", "affiche les lignes", "montre les lignes", "montre-moi les lignes",
+   "lis le tableau"
+  ],
+  "showRow": [
+   "montre la ligne …", "affiche la ligne …", "montre-moi la ligne …", "montre …", "affiche …",
+   "montre-moi …"
+  ],
+  "zoomInto": [
+   "zoome sur …", "zoomez sur …", "zoom sur …", "agrandis …", "agrandissez …", "zoome …", "plus près de …",
+   "plus près du …"
+  ],
+  "diagramAt": [
+   "le schéma …", "le dessin …", "la figure …", "le … schéma", "le … dessin", "la … figure", "celui …",
+   "celle …", "… schéma", "… figure"
+  ],
+  "placeTable": ["tableau"],
+  "placeDiagram": ["schéma", "dessin", "figure", "diagramme"],
+  "placeTop": ["en haut", "haut"],
+  "placeLeft": ["à gauche", "gauche", "côté gauche"],
+  "placeMiddle": ["au milieu", "au centre", "milieu", "centre"],
+  "placeRight": ["à droite", "droite", "côté droit"],
+  "placeBottom": ["en bas", "bas"],
+  "positionTop": ["du haut", "en haut"],
+  "positionBottom": ["du bas", "en bas"],
+  "positionLeft": ["de gauche", "à gauche"],
+  "positionRight": ["de droite", "à droite"],
+  "positionFirst": ["premier", "première"],
+  "positionSecond": ["deuxième", "second", "seconde"],
+  "positionThird": ["troisième"],
+  "positionLast": ["dernier", "dernière"]
+ },
  "groups": {
   "stop": {
    "phrases": [
@@ -565,6 +690,8 @@
   {"group": "captionsStart", "phrase": "ouvre les sous titres", "why": "Said in Quebec as \"ouvre la lumière\" is; odd in France."},
   {"group": "captionsStop", "phrase": "ferme les sous titres", "why": "The same Quebec use of \"fermer\" for switching off."},
   {"group": "hintsShow", "phrase": "ramène les indices", "why": "Written from \"bring the hints back\"; perhaps nobody says it."},
-  {"group": "talkThroughStart", "phrase": "guide-moi", "why": "Also asks for directions; it only counts while a procedure is open."}
+  {"group": "talkThroughStart", "phrase": "guide-moi", "why": "Also asks for directions; it only counts while a procedure is open."},
+  {"group": "lens.skip", "phrase": "passe ça", "why": "Informal."},
+  {"group": "lens.stopTeleprompter", "phrase": "arrête le téléprompteur", "why": "\"Prompteur\" is commoner in speech; both are listed."}
  ]
 }
