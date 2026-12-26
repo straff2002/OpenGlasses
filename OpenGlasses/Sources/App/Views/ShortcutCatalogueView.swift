@@ -184,7 +184,8 @@ struct ShortcutCatalogueEntryView: View {
                 }
                 Text(verbatim: ShortcutEntryWording.stateHelp(row.state, shortcutName: row.entry.shortcutName,
                                                               canSetUp: canSetUp))
-                ForEach(ShortcutEntryWording.allowAdvice(row.state, canSetUp: canSetUp), id: \.self) { line in
+                ForEach(Array(ShortcutEntryWording.allowAdvice(row.state, canSetUp: canSetUp).enumerated()),
+                        id: \.offset) { _, line in
                     Text(verbatim: line)
                 }
             }
