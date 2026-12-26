@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Check the spoken-command phrase sheets against the rules the app's phrase table holds.
 
-A sheet is one language's phrases for every command, written before any of it reaches the app.
+A sheet is one language's phrases for every command, and the app's rows are written from it
+(`write-rows.py`).
 This reads the *.json beside it and fails on anything the table's own tests would
 fail on, plus what only matters while the phrases are still a sheet (shape, case, empty lists).
 
@@ -30,6 +31,8 @@ NARRATION_STOPS = ["narrationStopNarrating", "narrationStop"]
 NARRATION_STARTS = ["narrationStartNarrating", "narrationStart"]
 CAMERA_INSIDE = ["cameraQuestion", "cameraPointing"]
 MAY_BE_EMPTY = {"joinedEndings", "ambiguous", "questionWords", "thanks", "around"}
+LISTS = MAY_BE_EMPTY | {"phrases", "whole", "questionOpenings", "notBefore"}
+SCALARS = {"longestUtterance": int, "thanksMayFollowName": bool, "lastWordMayGoOn": bool}
 
 
 def tokens(text):
@@ -71,6 +74,13 @@ def check(sheet, english, name):
         if not phrases:
             errors.append(f"{group}: no phrases")
         for field, values in body.items():
+            if field in SCALARS:
+                if type(values) is not SCALARS[field]:
+                    errors.append(f"{group}.{field}: not {SCALARS[field].__name__}: {values!r}")
+                continue
+            if field not in LISTS:
+                errors.append(f"{group}: unknown field {field!r}")
+                continue
             if not isinstance(values, list):
                 errors.append(f"{group}.{field}: not a list")
                 continue
@@ -114,6 +124,40 @@ def check(sheet, english, name):
                 continue
             if parts == other_parts:
                 errors.append(f"{group} and {other_group}: the same phrase {phrase!r}")
+
+    # A word that is a command only alone is one command's, and no other's phrase.
+    alone = [(COMMANDS[g], g, p, tuple(units(p, unspaced)))
+             for g, body in groups.items() if g in COMMANDS for p in body.get("whole", [])]
+    for index, (command, group, phrase, parts) in enumerate(alone):
+        for other_command, other_group, other_phrase, other_parts in alone[index + 1:] + own + beside:
+            if parts != other_parts:
+                continue
+            if command != other_command:
+                errors.append(f"{group}.whole and {other_group}: the same phrase {phrase!r}")
+            elif group == other_group:
+                errors.append(f"{group}: {phrase!r} is both whole and a phrase")
+
+    # A short camera phrase longer than its own limit would never be heard.
+    short = groups.get("cameraShort", {})
+    longest = short.get("longestUtterance")
+    if not longest:
+        errors.append("cameraShort: no longestUtterance")
+    else:
+        for phrase in short.get("phrases", []):
+            length = len(units(phrase, True)) if unspaced else len(phrase.split())
+            if length > longest:
+                errors.append(f"cameraShort: {phrase!r} is longer than longestUtterance, {longest}")
+
+    # What starts a shipped mode: every mode, and no phrase for two of them.
+    owners = {}
+    for mode, phrases in sheet.get("modes", {}).items():
+        if not phrases:
+            errors.append(f"modes.{mode}: no phrases")
+        for phrase in phrases:
+            if phrase != phrase.strip().lower():
+                errors.append(f"modes.{mode}: not lowercase or stray spaces: {phrase!r}")
+            if owners.setdefault(tuple(units(phrase, unspaced)), mode) != mode:
+                errors.append(f"modes: {phrase!r} starts two modes")
 
     # Among the commands matched as whole words, none opens another's phrase.
     worded = [entry for entry in own + beside if entry[1] in WORD_MATCHED]

@@ -33,6 +33,18 @@ private struct MCPServersList: View {
     @Binding var editingServer: MCPServerConfig?
     @Binding var discoveredCount: Int
     @Binding var isDiscovering: Bool
+    /// The one thing that can start a sign-in. This screen owns it.
+    @StateObject private var signIns: MCPSignInModel
+
+    init(mcpClient: MCPClient, showAddSheet: Binding<Bool>, editingServer: Binding<MCPServerConfig?>,
+         discoveredCount: Binding<Int>, isDiscovering: Binding<Bool>) {
+        self.mcpClient = mcpClient
+        _showAddSheet = showAddSheet
+        _editingServer = editingServer
+        _discoveredCount = discoveredCount
+        _isDiscovering = isDiscovering
+        _signIns = StateObject(wrappedValue: MCPSignInModel(client: mcpClient))
+    }
 
     private var servers: [MCPServerConfig] { mcpClient.servers }
 
@@ -96,6 +108,10 @@ private struct MCPServersList: View {
                             } label: {
                                 Label("Delete", systemImage: "trash")
                             }
+                        }
+                        // A row of its own: the one above reads as a single element with a switch.
+                        if signIns.row(for: server).state != .none {
+                            MCPSignInRowView(server: server, signIns: signIns)
                         }
                     }
                 }
@@ -195,6 +211,13 @@ private struct MCPServersList: View {
                 mcpClient.updateServer(updated)
             }
         }
+        .sheet(item: $signIns.pending) { pending in
+            MCPSignInConfirmationView(question: pending.question) {
+                signIns.continueSignIn(pending.id)
+            }
+            .onDisappear { signIns.confirmationClosed(pending.id) }
+        }
+        .onAppear { signIns.screenAppeared() }
     }
 
     private func accessibilityLabel(for server: MCPServerConfig) -> String {
@@ -204,7 +227,9 @@ private struct MCPServersList: View {
     }
 
     private func rowLine(for server: MCPServerConfig) -> String? {
-        server.transport.savedServerLine ?? mcpClient.connectionProblems[server.id]
+        MCPSignInRow.serverLine(state: signIns.row(for: server).state,
+                                savedServerLine: server.transport.savedServerLine,
+                                problem: mcpClient.connectionProblems[server.id])
     }
 
     private func discover() {

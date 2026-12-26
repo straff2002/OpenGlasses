@@ -19,6 +19,15 @@ catalogs. Two PRs: P1+P2 (code, reviewable), then P3 (mechanical per-language ca
 
 ## Progress (2026-10-11)
 
+- **Hebrew (2026-12-26).** `he` is the sixteenth complete catalog and the third right-to-left one,
+  with `one`/`two`/`other` plural variants. It was machine translated: no native speaker has read it,
+  and nothing has been run on a phone. Code side: the Languages screen, the reply-language line, the
+  sleep and wake-up phrases, a Hebrew spelling of the wake phrase (the system's own table writes
+  vowel points no recogniser would), and Hebrew text kept from the ElevenLabs model, whose language
+  list lacks it. The other spoken commands are a sheet, not yet in the app (Plan OV). Searching
+  Hebrew manuals is separate work. For a reader:
+  `Scripts/translation-review.py export --language he`.
+
 - **Spanish (Spain) is a complete catalog (2026-12-17).** `es` had stayed the early 180-key slice,
   so a phone set to es-ES showed, and heard, nearly all of the app in English. It is now seeded
   from `es-MX` as decided below: 10,302 keys and the 22 Info.plist privacy descriptions added, with

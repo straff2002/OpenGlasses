@@ -10,6 +10,8 @@ struct MCPSignInConfirmation: Equatable, Sendable {
     let isDifferentSite: Bool
     /// What the server calls itself, cut to one line. Only ever shown as its own words.
     let serverCallsItself: String?
+    /// The access the app is about to ask for, in the server's own words. Empty when none is named.
+    let requestedScopes: [String]
 }
 
 /// Where a server came from, which decides how its sign-in is kept honest.
@@ -44,6 +46,9 @@ final class MCPSignInCoordinator {
     private let network: any MCPAuthNetwork
     private let flights: SingleFlightRefresher
     private var isSigningIn = false
+    /// The sign-in server of the last try, once its metadata had been read and checked. Nil when the
+    /// try stopped before that.
+    private(set) var lastIssuer: String?
 
     init(seams: Seams, store: MCPTokenStore = .shared, network: any MCPAuthNetwork = URLSessionMCPAuthNetwork(),
          flights: SingleFlightRefresher = .shared) {
@@ -61,6 +66,7 @@ final class MCPSignInCoordinator {
                 scope: String? = nil) async throws {
         guard !isSigningIn else { throw MCPAuthError.alreadySigningIn }
         isSigningIn = true
+        lastIssuer = nil
         defer { isSigningIn = false }
 
         let id = PrivateIdentifier(server.id)
@@ -75,12 +81,20 @@ final class MCPSignInCoordinator {
 
             step = .metadata
             let metadata = try await MCPAuthServerMetadata.fetch(resource.signInServer, rules: rules, network: network)
+            lastIssuer = metadata.issuer
+            var wanted = MCPAuthScope.choose(challenge: scope ?? challenge.scope, supported: resource.scopes)
+            if origin == .addedByWearer {
+                // Nothing is asked for that the confirmation does not show. A name too long to show,
+                // or one after the most that are shown, is left out of the request as well.
+                wanted = MCPAuthScope.joined(MCPAuthScope.fitToShow(wanted, without: []))
+            }
             PrivacyLog.mcpSignIn(step, .succeeded, server: id)
 
             // Before anything is sent in the app's name.
             step = .authorize
             if origin == .addedByWearer {
-                let question = try confirmation(for: server, at: address, resource: resource, metadata: metadata)
+                let question = try confirmation(for: server, at: address, resource: resource, metadata: metadata,
+                                                scope: wanted)
                 guard await seams.confirm(question) else { throw MCPAuthError.notConfirmed }
             }
 
@@ -91,8 +105,7 @@ final class MCPSignInCoordinator {
             step = .authorize
             let request = try MCPAuthRequest(
                 metadata: metadata, identity: identity, resource: resource.resource,
-                scope: MCPAuthScope.choose(challenge: scope ?? challenge.scope, supported: resource.scopes),
-                secrets: seams.makeSecrets())
+                scope: wanted, secrets: seams.makeSecrets())
             let code = try request.code(from: try await openPage(request))
             PrivacyLog.mcpSignIn(step, .succeeded, server: id)
 
@@ -113,14 +126,15 @@ final class MCPSignInCoordinator {
     }
 
     private func confirmation(for server: MCPServerConfig, at address: URL, resource: MCPProtectedResource,
-                              metadata: MCPAuthServerMetadata) throws -> MCPSignInConfirmation {
+                              metadata: MCPAuthServerMetadata, scope: String?) throws -> MCPSignInConfirmation {
         guard let host = MCPAuthAddress.asciiHost(of: address),
               let signInHost = MCPAuthAddress.asciiHost(of: metadata.authorizationEndpoint) else {
             throw MCPAuthError.addressNotSecure
         }
         return MCPSignInConfirmation(serverLabel: server.label, serverHost: host, signInHost: signInHost,
                                      isDifferentSite: !MCPAuthAddress.sameSite(host, signInHost),
-                                     serverCallsItself: MCPServerWords.line(resource.name))
+                                     serverCallsItself: MCPServerWords.line(resource.name),
+                                     requestedScopes: MCPAuthScope.fitToShow(scope, without: []))
     }
 
     /// An error from the page can hold the address it was on, which carries the `state` or the

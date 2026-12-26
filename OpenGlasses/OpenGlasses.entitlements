@@ -5,6 +5,7 @@
 	<key>com.apple.developer.associated-domains</key>
 	<array>
 		<string>applinks:licence.avenkin.com</string>
+		<string>webcredentials:avenkin.com</string>
 	</array>
 	<key>com.apple.developer.carplay-voice-based-conversation</key>
 	<true/>
