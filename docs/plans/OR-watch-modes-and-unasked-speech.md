@@ -1,7 +1,7 @@
 # Plan OR — Watch Modes and Speaking Unasked (observation, audio description, finding something and silent, on every live engine)
 
-**Status:** 🚧 P0 (PR 1550), P1 (PRs 1557 and 1603) and the code of P2 built 2026-12-24 to
-2026-12-26, on the recommended answer to each decision below. P2 adds the two ways another engine
+**Status:** 🚧 P0 (PR 1550), P1 (PRs 1557 and 1603) and the code of P2 (PR 1616) built 2026-12-24
+to 2026-12-26 and merged, on the recommended answer to each decision below. P2 adds the two ways another engine
 comes to say a line nobody asked for: a silent question on OpenAI Realtime, and proactive video on
 the two Gemini Live families that have it. Each is its own switch under Experimental, off, and
 each has a check in the Developer panel that runs it against the live service on the owner's key.
@@ -409,6 +409,8 @@ One list of the four modes, and one rule for which live model is offered which.
   still has no caller. A mode is chosen in the Live Mode picker.
 
 ### As built in P2
+
+PR 1616, merged 2026-12-26.
 
 The two ways an engine other than GPT-Live comes to say a line nobody asked for. Both are written
 from the services' documentation as read on 2026-12-26, and neither has been run.

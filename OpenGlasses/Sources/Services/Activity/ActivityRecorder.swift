@@ -146,7 +146,7 @@ enum ActivityFeed {
             + (goalStep.map { [ActivityRef.goal($0.goalID.uuidString.lowercased())] } ?? [])
         let goalID = goalStep?.goalID
         let stepID = goalStep?.stepID
-        let readable = readableName(tool)
+        let use = useOfTool(tool)
 
         switch gate {
         case .ran(let approvalSummary):
@@ -171,21 +171,21 @@ enum ActivityFeed {
 
         case .declined:
             return ActivityEntry(id: id, at: at, kind: .refused,
-                                 title: "Didn't use the \(readable) tool: you said no", tool: tool,
+                                 title: "Didn't \(use): you said no", tool: tool,
                                  goalID: goalID, stepID: stepID,
                                  authorisation: .refused(reason: RefusalCode.declined), origin: origin,
                                  outcome: .failed, refs: linkRefs)
 
         case .refused(let code):
             return ActivityEntry(id: id, at: at, kind: .refused,
-                                 title: "Didn't use the \(readable) tool: it wasn't allowed", tool: tool,
+                                 title: "Didn't \(use): it wasn't allowed", tool: tool,
                                  goalID: goalID, stepID: stepID,
                                  authorisation: .refused(reason: code), origin: origin,
                                  outcome: .failed, refs: linkRefs)
 
         case .held:
             return ActivityEntry(id: id, at: at, kind: .held,
-                                 title: "Your OK to use the \(readable) tool", tool: tool,
+                                 title: "Your OK to \(use)", tool: tool,
                                  goalID: goalID, stepID: stepID,
                                  authorisation: .heldForYou, origin: origin,
                                  outcome: .waitingOnYou, refs: linkRefs, holdKey: holdKey)
@@ -268,6 +268,12 @@ enum ActivityFeed {
         if label == "agent task" { return .scheduled }
         if label.hasPrefix("openclaw") { return .remote(source: "openclaw") }
         return .agent
+    }
+
+    /// "use the send message tool", or "run a Shortcut" for a ready-made one, whose tool name would
+    /// mean nothing to the wearer.
+    static func useOfTool(_ tool: String) -> String {
+        PromptInjectionPolicy.readsAsShortcutEntry(tool) ? "run a Shortcut" : "use the \(readableName(tool)) tool"
     }
 
     /// "send message" for `send_message` — a name a sentence can carry.

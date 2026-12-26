@@ -11,6 +11,7 @@ struct UITestTourFile: View {
     @EnvironmentObject private var appState: AppState
     /// One tour per launch, so opening it twice finds the first.
     @State private var tourId = UUID().uuidString
+    @State private var showsReminders = false
 
     private static let name = "Lisbon in spring"
 
@@ -19,17 +20,18 @@ struct UITestTourFile: View {
         // that can't scroll is centred, which put the first button above the top of the screen
         // (an iPhone 16e, 25 December 2026) where no tap reaches it.
         ScrollView {
-            buttons
+            if UITestSupport.isSet(.tripReminders) { reminderButtons } else { buttons }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(OGTheme.canvas.ignoresSafeArea())
-        // An earlier run's tour would take the wake phrase.
+        .sheet(isPresented: $showsReminders) { TripReminderSettingsSheet() }
+        // A UI-test launch starts with no saved tours (`UITestSupport.applyLaunchState` empties the
+        // defaults), but the documents and the memories are in databases it leaves alone. So the two
+        // tours with a fixed id are emptied by id: looking for them among the saved tours finds none.
         .onAppear {
-            for persona in Config.savedPersonas where persona.name == Self.name {
-                appState.documentStore.clear(namespace: persona.id)
-                appState.userMemory.forgetAll(namespace: persona.id)
-                TripMemoryAnswers.save(nil, for: persona.id)
-                Config.setSavedPersonas(Config.savedPersonas.filter { $0.id != persona.id })
+            for id in [Self.endedTourId, Self.unreadTourId] {
+                appState.documentStore.clear(namespace: id)
+                appState.userMemory.forgetAll(namespace: id)
             }
         }
     }
@@ -58,7 +60,35 @@ struct UITestTourFile: View {
         .frame(maxWidth: .infinity)
     }
 
+    /// Plan OK P2: the two ways the trip reminders' tests start. Two buttons fit on a phone at the
+    /// largest text size, so neither has to be scrolled to.
+    private var reminderButtons: some View {
+        VStack(spacing: 16) {
+            Button("Open a booking email") {
+                addTour()
+                openBookingEmail()
+            }
+            .accessibilityIdentifier("tourFixture.bookingEmail")
+            Button("Open the trip reminders") { showsReminders = true }
+                .accessibilityIdentifier("tourFixture.reminders")
+        }
+        .buttonStyle(.ogProminent)
+        .padding()
+        .frame(maxWidth: .infinity)
+    }
+
+    /// A tour with one stop, on the booking email's day, for the booking to go on.
+    private func addTour() {
+        guard let day = Calendar.current.date(byAdding: .day, value: 12, to: Date()) else { return }
+        var tour = Persona.makeTour(named: Self.name, modelId: Config.chosenModelId, id: tourId)
+        tour.tour = TourPlan(stops: [TourStop(title: "Alfama", date: day)])
+        Config.addPersona(tour)
+    }
+
     private static let endedTourId = "ui-test-ended-tour"
+    /// Not the ended trip's: until 26 December 2026 it was, and the email kept here was then listed
+    /// among that trip's documents in the next test on the same simulator.
+    private static let unreadTourId = "ui-test-unread-tour"
 
     /// Plan OK P3: a trip that ended yesterday with two things kept for it, through the tags a reply
     /// carries, and the app coming to the front the day after.
@@ -79,7 +109,7 @@ struct UITestTourFile: View {
     /// words the readers take nothing from, opened as Files would open an email.
     private func openUnreadBooking() {
         guard let day = Calendar.current.date(byAdding: .day, value: 12, to: Date()) else { return }
-        var tour = Persona.makeTour(named: Self.name, modelId: Config.chosenModelId, id: Self.endedTourId)
+        var tour = Persona.makeTour(named: Self.name, modelId: Config.chosenModelId, id: Self.unreadTourId)
         tour.tour = TourPlan(stops: [TourStop(title: "Alfama", date: day)])
         Config.addPersona(tour)
         let date = TourDay.string(from: day)

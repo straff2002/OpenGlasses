@@ -2,8 +2,12 @@
 
 **Status:** 🚧 **2026-12-26: the relay is live at `connector.avenkin.com` and the app points at it by
 default.** The privacy manifest and the in-app privacy text say what goes there. Connect your own
-agents is still off until the wearer turns it on. **No phone has made a mailbox on it and no real agent
-has signed in to it yet.** Before that: P1 app-side core built headless 2026-12-19, under
+agents is still off until the wearer turns it on. **2026-12-27: the first sign-in tried against it did
+not finish.** A phone made a mailbox and the relay's page took its code, but nothing was listening where
+the page sent the agent back, so no agent was signed in. The phone could not tell and went on showing
+the used code, with no way to make another. **Fixed on the phone 2026-12-27, not yet run on one:** New
+code is offered under a showing code too (see "When a sign-in does not finish"). No sign-in that
+finished on the live relay is recorded here yet. Before that: P1 app-side core built headless 2026-12-19, under
 `Services/AgentRelay/`: `AgentRelayLimits` (every number below in one place),
 `AgentRelayAddress` (make, strict restore, a fresh secret, the wearer's name, the secret redacted
 from every printout, the HKDF read key; changed by P2b), `AgentRelaySealing` (the phone's X25519 key, HPKE base mode opening,
@@ -26,14 +30,16 @@ signing in at one public address, approved with a code from the phone, and the s
 retired** (see "One public address, and a sign-in the phone approves"). **That is P2b, built headless
 2026-12-25 on the phone's side**: `AgentPairingCode`, `AgentSetupGuide`, the four calls of "The
 contract from P2b", the test relay playing the sign-in, the coordinator and the screens (the code with
-its time left, the guides, Sign in again). It has never run on a phone or against the live relay.
+its time left, the guides, Sign in again). Its first run on a phone and against the live relay was the
+sign-in of 2026-12-27 above.
 **P2 is built headless
 (2026-12-24), services and screens**: Settings › Agentic Features › Experimental › Connect your own
 agents (off until turned on), and below it Your agents and Agent activity. **It is
 drawn only in Agent Mode and with a relay host, which every build has had since 2026-12-26.** Developer › Agent Relay has an on-phone test relay
 that stands in for one: it lives in the app's memory, nothing outside the phone can reach it, and
 agents added on it do not survive a relaunch. A build without unfinished features (the phone-only
-store build) has none of this. **Never run:** any of it on a phone, anything against a real relay, the
+store build) has none of this. **Run once, 2026-12-27:** adding an agent and typing its code at the
+live relay. **Never run:** the rest of it on a phone, a message through a real relay, the
 spoken question and its microphone, the notification buttons from a cold launch, check-ins in the
 background. The strings were translated 2026-12-26. Drafted 2026-12-13. Revised 2026-12-19: one address per agent; a grant
 per agent and per tool (Ask first, Always, Never); approval by voice or by notification; the reason
@@ -158,6 +164,16 @@ for everyone.
 4. The relay ties the agent to the mailbox and hands it its tokens. At the next check-in the phone
    learns the sign-in is done and what the agent called itself, and the row changes from "Waiting
    for the agent to sign in" to "Connected".
+
+**When a sign-in does not finish (added 2026-12-27).** The relay takes the code the moment its page
+accepts it, and the agent then has a minute to collect its tokens. An agent that does not (nothing
+was listening where the page sent it back) is not signed in, and the code is used. A check-in says
+only whether an agent is signed in, so the phone cannot tell a used code from one nobody has typed
+yet, and it goes on showing the code. So the code section always has **New code**, under a showing
+code too, with one line that says when to use it: the agent didn't finish signing in, or the
+sign-in page said the code wasn't right. The code that was showing stops working at the relay when
+the new one is taken. Before this, New code was drawn only once a code had run out or the app had
+been reopened, and the wearer waited up to ten minutes.
 
 The code starts on the phone and is typed into the page, not the other way round. A code shown by
 a page and typed into Avenkin would let a stranger's page tie their agent to the wearer's phone.
@@ -569,7 +585,8 @@ not); a redirect to the computer itself is taken on any port.
 - **A fourth row state**, "The agent has to sign in again", for an agent the relay says is no longer
   signed in when no code is out.
 - **While a code is on the screen the phone checks in every 15 seconds**, so the wearer sees the agent
-  arrive. It stops when the code is used, runs out or the screen is left.
+  arrive. It stops when the agent has signed in, the code runs out or the screen is left, and starts
+  again under a new code.
 - **Sign in again needs no subscription check on the phone.** The mailbox already exists, and the relay
   knows its standing. A mailbox the relay no longer has must be deleted and added again.
 - **The public address is an ordinary copy**, without the two-minute limit and shared to the wearer's
@@ -580,14 +597,35 @@ not); a redirect to the computer itself is taken on any port.
 - **The test relay's agent signs in with the code on the screen** before a test call, and the panel says
   when it did.
 
+*Added 2026-12-27, after the first sign-in against the live relay:*
+
+- **New code is offered whenever an agent is not signed in**, a showing code included. What the One-time
+  code section shows is one pure value, `AgentCodeSection` (a showing code, ran out, forgotten when the
+  app closed, signed out), and each has its own line above the button.
+- **It asks nothing first.** The section is drawn only for an agent that is not signed in, so there are
+  no tokens to stop, and New code still checks in before it makes one. Sign in again, for an agent that
+  is signed in, keeps its confirmation.
+- **One code gives way to the next in one step.** The countdown starts again at ten minutes, the
+  15-second check-ins carry on under the new code, and VoiceOver hears "New code ready." and never that
+  a code ran out.
+- **A new code pressed while the agent is collecting its tokens ends that sign-in**, if the check-in
+  before it still says "not signed in". The line above the button says when to press it, and the agent
+  signs in again with the new code.
+- **Not taken: the check-in saying that a code was used.** The phone could then say so by itself, but
+  that changes "The contract from P2b" and the relay with it. Worth another look if wearers still wait on
+  a used code.
+- **The test relay can take a code without finishing** (`takeCodeWithoutFinishing`), so the tests play
+  what the live relay did.
+
 ### Still open
 
 - *(Done 2026-12-26.)* The relay is live at `connector.avenkin.com` and `Config.agentRelayDefaultHost`
   is that host. The manifest declares purchase history (the proof), the route's `subscriptionProof`
   maps to it, and the in-app privacy text says what goes to the relay. `AgentRelayWiringTests` holds
   all three.
-- **Never run against the live relay:** no phone has made a mailbox on it and no real agent has signed
-  in to it.
+- **The live relay, 2026-12-27:** a phone has made a mailbox on it and its page has taken a code. That
+  sign-in did not finish (see "When a sign-in does not finish"). A sign-in that finishes, and a message
+  through it, are not recorded here yet. New code under a showing code has not been run on a phone.
 - **A wearer at their desk is told twice** (the P0 lesson). No rule has been chosen.
 - **Being listed where an agent keeps its connectors** (added 2026-12-25), so a wearer picks
   Avenkin from a list and pastes no address. One public address makes it possible; a secret

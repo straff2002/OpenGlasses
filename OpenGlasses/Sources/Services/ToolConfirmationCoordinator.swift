@@ -246,7 +246,7 @@ final class ToolConfirmationCoordinator: ObservableObject {
             let grant = approvalGrants.issue(for: item.binding, at: now,
                                              ttl: min(ttl, PlanApproval.grantLifetimeCeiling),
                                              scope: scope)
-            grants[item.stepIndex] = PlanStepGrant(nonce: grant.nonce, scope: scope)
+            grants[item.stepIndex] = PlanStepGrant(nonce: grant.nonce, scope: scope, summary: item.summary)
         }
         return .approved(grants: grants)
     }

@@ -5,7 +5,7 @@ import Foundation
 ///
 /// The app ships the entry, but what comes back is messages, mail or notes that other people wrote.
 /// So every tool with this prefix is framed as untrusted (`PromptInjectionPolicy.isUntrustedOutput`).
-struct ShortcutEntryTool: NativeTool, ConditionallyOfferedTool {
+struct ShortcutEntryTool: PreparingTool, ConditionallyOfferedTool {
     /// What a run is handed.
     struct Request: Equatable {
         let shortcutName: String
@@ -70,18 +70,23 @@ struct ShortcutEntryTool: NativeTool, ConditionallyOfferedTool {
     var effectClass: ToolEffectClass { entry.effect.toolEffectClass }
     var isOfferedNow: Bool { isOffered() }
 
-    /// Settles the inputs, runs the Shortcut and hands back what it returned. When an input is
-    /// missing, or a name fits several people, nothing is run and the answer says what is needed.
-    func execute(args: [String: Any]) async throws -> String {
-        ActivityToolReporting.title("Didn't run a Shortcut")
-        let encoded = ShortcutEntryInputCoder.encode(args: args, entry: entry) { spoken in
+    /// Settles the inputs and who a name means. When an input is missing, or a name fits several
+    /// people or nobody, the answer says what is needed and nothing is run.
+    func prepare(args: [String: Any]) -> ToolCallPreparation {
+        ShortcutEntryInputCoder.prepare(args: args, entry: entry) { spoken in
             ShortcutPersonResolver.resolve(spoken: spoken, effect: entry.effect, directory: people)
         }
+    }
+
+    /// Runs the Shortcut with what was settled before the wearer was asked, and hands back what it
+    /// returned. Outside the router nothing was settled yet, so it is settled here.
+    func execute(args: [String: Any]) async throws -> String {
+        ActivityToolReporting.title("Didn't run a Shortcut")
         let input: String
         let notes: [String]
-        switch encoded {
-        case .refused(let message): return message
-        case .input(let text, let lines): (input, notes) = (text, lines)
+        switch ToolPreparationScope.current ?? prepare(args: args) {
+        case .answer(let text): return text
+        case .ready(let text, let lines, _): (input, notes) = (text, lines)
         }
 
         var ended = await run(Request(shortcutName: entry.shortcutName, input: input, toolName: name,

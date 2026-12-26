@@ -60,6 +60,13 @@ enum ToolAuthorizationPolicy {
         /// ever strengthens the verdict: an `allow` becomes a bound confirmation, and an ask
         /// already being made says where the copied part is from.
         let privateSpan: PrivateSpanAsk?
+        /// The line a `PreparingTool` worded for this call once it had settled who and what it is
+        /// about. Used wherever the call would otherwise be described from its raw arguments.
+        let preparedSummary: String?
+        /// The call is to a ready-made Shortcut that sends in the wearer's name. The rules below
+        /// go by tool name and cannot know one, so the router says so, and it is treated as
+        /// `send_message` is.
+        let sendingShortcut: Bool
 
         /// The default context has no rules enabled and reads no settings — the router always
         /// passes a live one, so this keeps a policy assertion free of global state. `seam` and
@@ -73,7 +80,9 @@ enum ToolAuthorizationPolicy {
              seam: ToolDispatchSeam = .native,
              effectClass: ToolEffectClass = .readOnly,
              turnReadWeb: Bool = false,
-             privateSpan: PrivateSpanAsk? = nil) {
+             privateSpan: PrivateSpanAsk? = nil,
+             preparedSummary: String? = nil,
+             sendingShortcut: Bool = false) {
             self.call = call
             self.agentModeEnabled = agentModeEnabled
             self.safetyContext = safetyContext
@@ -82,6 +91,20 @@ enum ToolAuthorizationPolicy {
             self.effectClass = effectClass
             self.turnReadWeb = turnReadWeb
             self.privateSpan = privateSpan
+            self.preparedSummary = preparedSummary
+            self.sendingShortcut = sendingShortcut
+        }
+
+        /// Whether the call takes a real-world action (`PromptInjectionPolicy.isHighImpact`).
+        fileprivate var isHighImpact: Bool {
+            sendingShortcut || PromptInjectionPolicy.isHighImpact(toolName: call.name,
+                                                                  args: call.arguments.rawValues)
+        }
+
+        /// What the call will do, in the words the wearer is shown.
+        fileprivate var actionSummary: String {
+            preparedSummary ?? PromptInjectionPolicy.actionSummary(toolName: call.name,
+                                                                   args: call.arguments.rawValues)
         }
     }
 
@@ -91,7 +114,7 @@ enum ToolAuthorizationPolicy {
         // presence hold all still win, and only an `allow` can be raised to a confirmation.
         var decision = ladder(input)
         if case .allow = decision, input.effectClass.requiresBoundApproval(on: input.seam) {
-            let summary = ToolEffectClassifier.approvalSummary(
+            let summary = input.preparedSummary ?? ToolEffectClassifier.approvalSummary(
                 tool: input.call.name, args: input.call.arguments.rawValues,
                 effectClass: input.effectClass, seam: input.seam)
             decision = .confirm(summary: attributed(summary, call: input.call))
@@ -153,33 +176,29 @@ enum ToolAuthorizationPolicy {
         // 1b. A turn that read the web through the provider's own search (Plan KZ, Decision 8):
         //    a page the model read is not framed as data the way our tool's results are, so every
         //    high-impact call asks first. With agent mode on the supervisor below already does.
-        if !input.agentModeEnabled, input.turnReadWeb,
-           PromptInjectionPolicy.isHighImpact(toolName: name, args: args) {
-            return .confirm(summary: attributed(PromptInjectionPolicy.actionSummary(toolName: name, args: args),
-                                                call: call))
+        if !input.agentModeEnabled, input.turnReadWeb, input.isHighImpact {
+            return .confirm(summary: attributed(input.actionSummary, call: call))
         }
 
         // 2. Deterministic safety supervisor (Plan S) — the single pre-execution gate when agent
         //    mode is on. Even if untrusted content talked the model into a destructive tool, nothing
         //    runs without this.
         guard input.agentModeEnabled else { return .allow }
-        switch SafetySupervisor.evaluate(tool: name, args: args, context: input.safetyContext) {
+        switch SafetySupervisor.evaluate(tool: name, args: args, context: input.safetyContext,
+                                         sendingShortcut: input.sendingShortcut) {
         case .allow:
             return .allow
         case .block(let reason):
             // Plan W: when the block is the presence autonomy ceiling on an acting tool (the user
             // is idle or away), the action was deferred, not forbidden — hold it for re-engagement.
-            if input.safetyContext.autonomy != .autoAct,
-               PromptInjectionPolicy.isHighImpact(toolName: name, args: args) {
-                let summary = PromptInjectionPolicy.actionSummary(toolName: name, args: args)
+            if input.safetyContext.autonomy != .autoAct, input.isHighImpact {
+                let summary = input.actionSummary
                 return .hold(summary: summary, message: holdMessage(name, held: summary))
             }
             return .block(message: blockMessage(name, reason: reason))
         case .confirm(let reason):
             // High-impact tools get the richer action summary; other rules speak their reason.
-            let summary = PromptInjectionPolicy.isHighImpact(toolName: name, args: args)
-                ? PromptInjectionPolicy.actionSummary(toolName: name, args: args)
-                : reason
+            let summary = input.isHighImpact ? input.actionSummary : reason
             return .confirm(summary: attributed(summary, call: call))
         }
     }
