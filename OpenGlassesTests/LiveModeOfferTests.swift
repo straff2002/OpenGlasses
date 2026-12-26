@@ -25,11 +25,38 @@ final class LiveModeOfferTests: XCTestCase {
     }
 
     /// A question whose answer may be `NOTHING` must not reach the wearer's ear. Until an engine
-    /// has been checked for that against its live service, none is asked.
-    func testNoProtocolIsAskedSilentlyYet() {
+    /// has been checked for that against its live service, no phone has it switched on.
+    func testNoRouteIsOnForEveryPhoneYet() {
+        XCTAssertEqual(WatchEngineRoute.shipped, [])
+        XCTAssertEqual(WatchEngineRoute.Switches(on: []), .none)
         for profile in RealtimeProtocolProfile.allCases {
-            XCTAssertFalse(LiveModeOffer.asksSilently(profile), profile.rawValue)
+            XCTAssertFalse(LiveModeOffer.asksSilently(profile, switches: .none), profile.rawValue)
         }
+    }
+
+    /// Only OpenAI's current protocol has a question that has a wire form here.
+    func testOnlyTheCurrentOpenAIProtocolIsAskedAndOnlyWhereSwitchedOn() {
+        let on = WatchEngineRoute.Switches(on: [.openAIRealtimeAsk], shipped: [])
+        for profile in RealtimeProtocolProfile.allCases {
+            XCTAssertEqual(LiveModeOffer.asksSilently(profile, switches: on), profile == .openAIRealtimeV1, profile.rawValue)
+        }
+        let other = WatchEngineRoute.Switches(on: [.geminiProactiveVideo], shipped: [])
+        XCTAssertFalse(LiveModeOffer.asksSilently(.openAIRealtimeV1, switches: other))
+    }
+
+    func testAGeminiModelSpeaksByItselfOnlyWithProactiveVideoSwitchedOn() {
+        let on = WatchEngineRoute.Switches(on: [.geminiProactiveVideo], shipped: [])
+        XCTAssertTrue(LiveModeOffer.geminiSpeaksByItself(model: "gemini-live-1", chosenAtStart: false, switches: on))
+        XCTAssertFalse(LiveModeOffer.geminiSpeaksByItself(model: "gemini-live-1", chosenAtStart: false, switches: .none))
+        XCTAssertFalse(LiveModeOffer.geminiSpeaksByItself(model: "gemini-3.8-live", chosenAtStart: false, switches: on))
+        // The app's own entry picks its model as the session starts, so nothing is promised for it.
+        XCTAssertFalse(LiveModeOffer.geminiSpeaksByItself(model: "gemini-live-1", chosenAtStart: true, switches: on))
+    }
+
+    func testARouteThatShipsIsOnWithoutASwitch() {
+        let shipped = WatchEngineRoute.Switches(on: [], shipped: [.openAIRealtimeAsk])
+        XCTAssertTrue(shipped.isOn(.openAIRealtimeAsk))
+        XCTAssertFalse(shipped.isOn(.geminiProactiveVideo))
     }
 
     func testAModelThatSeesButCannotBeAskedIsOfferedSilentAlone() {

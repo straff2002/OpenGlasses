@@ -1,3 +1,4 @@
+import Combine
 import XCTest
 @testable import OpenGlasses
 
@@ -662,6 +663,72 @@ final class AgentRelayCoordinatorTests: XCTestCase {
         XCTAssertEqual(try record(claude.id).signInState(at: clock.now), .connected)
         let signIns = await recorder.signIns.count
         XCTAssertEqual(signIns, 0)
+    }
+
+    // MARK: - A new code while one is showing
+
+    /// Found in the first sign-in against the live relay (2026-12-27): the page took the code, and the
+    /// agent never came back for its tokens. The check-in says "not signed in", as it did before, so
+    /// the phone goes on showing a code that is dead. The wearer makes another without waiting.
+    func testANewCodeWhileTheLastOneIsStillShowing() async throws {
+        let new = try await coordinator.add(name: "Claude")
+        let id = new.record.id
+        await clock.advance(120)
+        let taken = await relay.takeCodeWithoutFinishing(new.code.displayText)
+        XCTAssertTrue(taken)
+        await coordinator.checkInNow()
+        XCTAssertEqual(coordinator.pairingCode(for: id), new.code, "the phone can't tell")
+        XCTAssertEqual(try record(id).signInState(at: clock.now), .waiting(until: new.code.expiresAt))
+
+        // What the screens watch: the fast check-ins and the "ran out" announcement follow this.
+        var starts: [Date?] = []
+        let watching = coordinator.$codes.map { $0[id]?.validFrom }.removeDuplicates().sink { starts.append($0) }
+        defer { watching.cancel() }
+        let made = try await coordinator.newCode(for: id)
+        let code = try XCTUnwrap(made)
+        XCTAssertNotEqual(code.wireText, new.code.wireText)
+        XCTAssertEqual(starts, [new.code.validFrom, clock.now], "one code gives way to the next: never none between")
+        // The code drawn and its countdown.
+        XCTAssertEqual(coordinator.pairingCode(for: id), code)
+        XCTAssertEqual(code.timeLeft(at: clock.now), 600, "its own ten minutes, not what the last one had left")
+        let waiting = try record(id).signInState(at: clock.now)
+        XCTAssertEqual(waiting, .waiting(until: code.expiresAt))
+        XCTAssertEqual(AgentCodeSection(code: coordinator.pairingCode(for: id), signIn: waiting), .showing(code))
+        let signIns = await recorder.signIns.count, mailboxes = await relay.mailboxCount
+        XCTAssertEqual([signIns, mailboxes], [1, 1])
+
+        // The first code's ten minutes end, and nothing is taken off the screen.
+        await clock.advance(480)
+        XCTAssertEqual(coordinator.pairingCode(for: id), code)
+        XCTAssertEqual(try record(id).signInState(at: clock.now), .waiting(until: code.expiresAt))
+        XCTAssertEqual(starts.count, 2)
+
+        try await signIn(id, code)
+        await coordinator.checkInNow()
+        XCTAssertEqual(try record(id).signInState(at: clock.now), .connected)
+        XCTAssertNil(coordinator.pairingCode(for: id))
+        try await call("tell_wearer", "Hello", on: new.record)
+        await coordinator.checkInNow()
+        XCTAssertEqual(actions.spoken, ["From Claude: Hello"])
+    }
+
+    /// The last code was still good at the relay: it stops there, and the new one runs out by its own clock.
+    func testTheCodeThatWasShowingStopsWorkingAndTheNewOneRunsOutInItsOwnTime() async throws {
+        let new = try await coordinator.add(name: "Claude")
+        let id = new.record.id
+        await clock.advance(300)
+        let made = try await coordinator.newCode(for: id)
+        let code = try XCTUnwrap(made)
+        let old = await relay.signIn(code: new.code.wireText, as: "Claude")
+        XCTAssertNil(old)
+        await clock.advance(300)
+        XCTAssertEqual(coordinator.codes[id], code, "the first code's end is not this one's")
+        await clock.advance(299)
+        XCTAssertNotNil(coordinator.codes[id])
+        await clock.advance(1)
+        XCTAssertNil(coordinator.codes[id], "the screens are told without anything else happening")
+        let after = try record(id).signInState(at: clock.now)
+        XCTAssertEqual(AgentCodeSection(code: coordinator.pairingCode(for: id), signIn: after), .ranOut)
     }
 
     func testARelaunchForgetsTheCode() async throws {

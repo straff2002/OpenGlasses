@@ -18,6 +18,42 @@ struct AgentRelayPlacement: Equatable, Sendable {
     }
 }
 
+/// What the One-time code section shows for an agent that has not signed in (Plan OB P2b). Pure.
+///
+/// A new code can be made from every case, the first included. The relay takes a code once, at its
+/// page. An agent that then fails to finish leaves the code on the phone dead, and a check-in says
+/// "not signed in" exactly as it did before the code was typed. The phone cannot tell the two apart,
+/// so the wearer is never left to wait out a code's ten minutes.
+enum AgentCodeSection: Equatable, Sendable {
+    /// A code is out and can still be typed. Another can be made under it.
+    case showing(AgentPairingCode)
+    /// The last code's ten minutes are over.
+    case ranOut
+    /// A code is out by the clock, but a code is kept in memory only and Avenkin has closed since.
+    case forgotten
+    /// No code is out: the agent was signed in and is not any more.
+    case signedOut
+
+    /// - Parameter code: the code that can still be used, as `AgentRelayCoordinator.pairingCode(for:)`
+    ///   gives it. It wins over what the record says: the record only knows when a code runs out.
+    init(code: AgentPairingCode?, signIn: AgentRelayRecord.SignInState) {
+        if let code {
+            self = .showing(code)
+            return
+        }
+        switch signIn {
+        case .codeRanOut: self = .ranOut
+        case .waiting: self = .forgotten
+        case .signedOut, .connected: self = .signedOut
+        }
+    }
+
+    var code: AgentPairingCode? {
+        if case .showing(let code) = self { return code }
+        return nil
+    }
+}
+
 /// The words on the "Your agents" and "Agent activity" screens that depend on something (Plan OB P2).
 enum AgentRelayWording {
 
@@ -74,6 +110,20 @@ enum AgentRelayWording {
         case .codeRanOut: return String(localized: "The code ran out before the agent signed in")
         case .connected: return String(localized: "Connected", comment: "An agent has signed in and can reach the wearer.")
         case .signedOut: return String(localized: "The agent has to sign in again")
+        }
+    }
+
+    /// The line above New code: when to make one.
+    static func newCodeAdvice(_ section: AgentCodeSection) -> String {
+        switch section {
+        case .showing:
+            return String(localized: "If the agent didn't finish signing in, or the sign-in page said the code wasn't right, make a new code. This one then stops working.")
+        case .ranOut:
+            return String(localized: "A code works for ten minutes. Make a new one when you're ready to sign in.")
+        case .forgotten:
+            return String(localized: "The code was forgotten when Avenkin closed. If the agent hasn't signed in, make a new one.")
+        case .signedOut:
+            return String(localized: "Make a new code and sign the agent in again.")
         }
     }
 

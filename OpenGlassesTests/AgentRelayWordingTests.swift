@@ -79,6 +79,45 @@ final class AgentRelayWordingTests: XCTestCase {
         XCTAssertEqual(Set([.waiting(until: now), .codeRanOut, .connected, .signedOut].map(Wording.signIn)).count, 4)
     }
 
+    // MARK: - The code section
+
+    func testACodeThatCanBeTypedIsShownAndOtherwiseWhyThereIsNone() {
+        let now = Date(timeIntervalSince1970: 1_800_000_000)
+        let code = AgentPairingCode.make(at: now)
+        let waiting = AgentRelayRecord.SignInState.waiting(until: code.expiresAt)
+        XCTAssertEqual(AgentCodeSection(code: code, signIn: waiting), .showing(code))
+        XCTAssertEqual(AgentCodeSection(code: code, signIn: waiting).code, code)
+        XCTAssertEqual(AgentCodeSection(code: nil, signIn: waiting), .forgotten, "kept in memory only, and Avenkin closed")
+        XCTAssertEqual(AgentCodeSection(code: nil, signIn: .codeRanOut), .ranOut)
+        XCTAssertEqual(AgentCodeSection(code: nil, signIn: .signedOut), .signedOut)
+        XCTAssertEqual(AgentCodeSection(code: nil, signIn: .connected), .signedOut)
+        for state in [AgentRelayRecord.SignInState.codeRanOut, .signedOut, .connected] {
+            XCTAssertEqual(AgentCodeSection(code: code, signIn: state), .showing(code), "a code that can be typed is shown")
+            XCTAssertNil(AgentCodeSection(code: nil, signIn: state).code)
+        }
+    }
+
+    /// A showing code is no reason to wait: the relay may have taken it from an agent that never finished.
+    func testEveryCaseSaysWhenToMakeANewCodeAShowingOneIncluded() {
+        let code = AgentPairingCode.make(at: Date(timeIntervalSince1970: 1_800_000_000))
+        XCTAssertEqual(Wording.newCodeAdvice(.showing(code)),
+                       "If the agent didn't finish signing in, or the sign-in page said the code wasn't right, make a new code. This one then stops working.")
+        XCTAssertEqual(Wording.newCodeAdvice(.ranOut), "A code works for ten minutes. Make a new one when you're ready to sign in.")
+        let all = [AgentCodeSection.showing(code), .ranOut, .forgotten, .signedOut].map(Wording.newCodeAdvice)
+        XCTAssertEqual(Set(all).count, 4)
+        XCTAssertFalse(all.contains { $0.isEmpty })
+    }
+
+    func testTheSectionNeverPrintsItsCode() {
+        let code = AgentPairingCode.make(at: Date(timeIntervalSince1970: 1_800_000_000))
+        let section = AgentCodeSection.showing(code)
+        var dumped = ""
+        dump(section, to: &dumped)
+        for text in [String(describing: section), String(reflecting: section), dumped, Wording.newCodeAdvice(section)] {
+            for secret in [code.wireText, code.displayText, code.spokenText] { XCTAssertFalse(text.contains(secret), text) }
+        }
+    }
+
     /// The agent's own name is always said as its claim.
     func testAnAgentsNameForItselfIsAClaim() {
         XCTAssertEqual(Wording.claim("Claude Code (avenkin)"), "Calls itself “Claude Code (avenkin)”")

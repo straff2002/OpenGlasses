@@ -132,6 +132,17 @@ final class WatchSessionDriverTests: XCTestCase {
         XCTAssertEqual(driver.wearerBeganSpeaking(at: 6), [])
     }
 
+    /// The wearer asked something while the question was out and the model has begun its answer.
+    /// A line sent now would be refused and left in the conversation, so it is dropped.
+    func testAnAnswerThatArrivesWhileTheModelAnswersTheWearerIsDropped() {
+        var driver = WatchSessionDriver(mode: .observation, drive: .asked)
+        _ = run(&driver, view: room, from: 0, to: 2) { _ in nil }
+        XCTAssertTrue(driver.isAwaitingAnswer)
+        XCTAssertEqual(driver.cueAnswered("Stairs go down ahead.", wearerSpeaking: false, assistantBusy: true, at: 2.5), [])
+        XCTAssertFalse(driver.unaskedLinePlaying)
+        XCTAssertFalse(driver.isAwaitingAnswer)
+    }
+
     func testAnAnswerThatArrivesWhileTheWearerSpeaksIsDropped() {
         var driver = WatchSessionDriver(mode: .observation, drive: .asked)
         _ = run(&driver, view: room, from: 0, to: 2) { _ in nil }

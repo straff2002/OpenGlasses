@@ -30,6 +30,21 @@ final class AssistantImportUITests: AccessibilityAuditCase {
         for _ in 0..<12 where !(target.exists && target.isHittable) { app.swipeDown() }
     }
 
+    /// Memory's import row, tapped until the import screen is up, and then `target` on that screen,
+    /// looked for below and then above, in case a swipe carried the form past it.
+    ///
+    /// Two of main's nightlies failed at the first thing looked for after a single tap and swipes
+    /// one way: the paste box on 23 December 2026 and the export file button on the 25th, each once,
+    /// on tests that pass on other runs. The console doesn't say whether the import screen opened,
+    /// so both ways it can go wrong are closed.
+    private func openImportScreen(from row: XCUIElement, to target: XCUIElement, named name: String,
+                                  in app: XCUIApplication) {
+        tap(row, until: app.navigationBars["Bring memory"], named: "The import screen", timeout: 20)
+        reveal(target, in: app)
+        for _ in 0..<8 where !(target.exists && target.isHittable) { app.swipeDown() }
+        awaitScreen(target, named: name, timeout: 30)
+    }
+
     /// Scroll on until the row starts in the top half of the screen, clear of the Search bar, which
     /// at the largest text size covers most of a row that has only just appeared: a swipe across
     /// that row lands on Search.
@@ -105,19 +120,12 @@ final class AssistantImportUITests: AccessibilityAuditCase {
         reveal(row, in: app)
         awaitScreen(row, named: "The Memory screen's import row", timeout: 5)
         audit(app, screen: "Memory, nothing saved", deferring: formDeferrals + [memoryScreenPredictions])
-        // On main's nightly of 23 December 2026 the paste box "never appeared" here, once, after
-        // two nights that passed, with no change to either screen in between. The console doesn't
-        // say whether the import screen opened. So both ways it can go wrong are closed: the row is
-        // found again after the audit and tapped until the import screen is up, and the paste box
-        // is looked for above as well as below, in case a swipe carried the form past it.
+        // The audit may have left the list elsewhere.
         refind(row, in: app)
-        tap(row, until: app.navigationBars["Bring memory"], named: "The import screen", timeout: 20)
 
         // The import screen: the request with its Copy button, and the invented answer pasted.
         let paste = element("assistantImport.paste", in: app)
-        reveal(paste, in: app)
-        for _ in 0..<8 where !(paste.exists && paste.isHittable) { app.swipeDown() }
-        awaitScreen(paste, named: "The paste box", timeout: 30)
+        openImportScreen(from: row, to: paste, named: "The paste box", in: app)
         XCTAssertTrue(element("assistantImport.copy", in: app).exists, "No Copy button for the request")
         XCTAssertTrue((paste.value as? String)?.contains("Spoke & Pedal") == true,
                       "The fixture's answer isn't in the paste box")
@@ -193,11 +201,9 @@ final class AssistantImportUITests: AccessibilityAuditCase {
         memoryShot.lifetime = .keepAlways
         add(memoryShot)
         audit(app, screen: "Memory, largest text", deferring: formDeferrals + [scrolledPartlyOff(app)])
-        row.tap()
 
         let paste = element("assistantImport.paste", in: app)
-        reveal(paste, in: app)
-        awaitScreen(paste, named: "The paste box at the largest size", timeout: 30)
+        openImportScreen(from: row, to: paste, named: "The paste box at the largest size", in: app)
         let importShot = XCTAttachment(screenshot: app.screenshot())
         importShot.name = "nz-import-ax5"
         importShot.lifetime = .keepAlways
@@ -234,12 +240,9 @@ final class AssistantImportUITests: AccessibilityAuditCase {
         }
         reveal(row, in: app)
         awaitScreen(row, named: "The Memory screen's import row", timeout: 5)
-        row.tap()
         let choose = app.buttons["assistantImport.chooseFile"]
-        reveal(choose, in: app)
-        awaitScreen(choose, named: "The export file button", timeout: 30)
-        choose.tap()
-        awaitScreen(element("exportSurvey.summary", in: app), named: "What's in your export", timeout: 30)
+        openImportScreen(from: row, to: choose, named: "The export file button", in: app)
+        tap(choose, until: element("exportSurvey.summary", in: app), named: "What's in your export", timeout: 30)
     }
 
     /// The survey's one wrapping button label, named. At the default size the audit predicted it
