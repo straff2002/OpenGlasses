@@ -33,9 +33,9 @@ enum PhraseMatcher {
     private static let apostrophe = CharacterSet(charactersIn: "'")
 
     /// One spelling for what recognisers write in several: the typographic apostrophes, the Arabic
-    /// alef, ta marbuta and final ya forms, Arabic vowel marks, and Russian ё. Only letters whose
-    /// two spellings are the same word to a reader; other accents tell words apart ("para" and
-    /// "pará") and stay.
+    /// alef, ta marbuta and final ya forms, Arabic vowel marks, Hebrew vowel points and
+    /// geresh, and Russian ё. Only letters whose two spellings are the same word to a reader; other
+    /// accents tell words apart ("para" and "pará") and stay.
     private static func folded(_ text: String) -> String {
         // Nothing to fold in plain ASCII, which is most of what is heard.
         guard !text.utf8.allSatisfy({ $0 < 0x80 }) else { return text }
@@ -43,11 +43,12 @@ enum PhraseMatcher {
         // Composed first, so a letter written with a separate mark is the one letter below.
         for scalar in text.precomposedStringWithCanonicalMapping.unicodeScalars {
             switch scalar.value {
-            case 0x2018, 0x2019, 0x02BC: scalars.append("'")
+            case 0x2018, 0x2019, 0x02BC, 0x05F3: scalars.append("'")
             case 0x0622, 0x0623, 0x0625, 0x0671: scalars.append("\u{0627}")  // آ أ إ ٱ → ا
             case 0x0629: scalars.append("\u{0647}")                          // ة → ه
             case 0x0649: scalars.append("\u{064A}")                          // ى → ي
             case 0x0640, 0x064B...0x0652, 0x0670: continue                   // tatweel, vowel marks
+            case 0x0591...0x05BD, 0x05BF, 0x05C1, 0x05C2, 0x05C4, 0x05C5, 0x05C7: continue  // Hebrew points
             case 0x0451: scalars.append("\u{0435}")                          // ё → е
             default: scalars.append(scalar)
             }

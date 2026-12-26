@@ -204,6 +204,7 @@ struct CommandPhrases: Equatable, Sendable {
         "uk": ukrainian,
         "ar": arabic,
         "ur": urdu,
+        "he": hebrew,
         "ko": korean,
         "ja": japanese,
         "zh": chinese,
@@ -423,6 +424,13 @@ struct CommandPhrases: Equatable, Sendable {
             phrases: ["سو جاؤ", "سو جائیں", "سو جاو"],
             around: ["براہ کرم", "مہربانی", "پلیز", "اب", "ٹھیک ہے", "اوکے", "شکریہ", "شب بخیر"]),
         .wakeUp: PhraseSet(phrases: ["جاگ جاؤ", "جاگو", "جاگ جائیں", "اٹھ جاؤ"]),
+    ])
+
+    private static let hebrew = Row(groups: [
+        .sleep: PhraseSet(
+            phrases: ["לך לישון", "לכי לישון", "תלך לישון", "תלכי לישון", "תירדם", "תירדמי"],
+            around: ["בבקשה", "עכשיו", "כבר", "טוב", "בסדר", "אוקיי", "היי", "תודה", "לילה טוב"]),
+        .wakeUp: PhraseSet(phrases: ["תתעורר", "תתעוררי", "התעורר", "התעוררי", "קום", "קומי"]),
     ])
 
     private static let korean = Row(groups: [

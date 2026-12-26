@@ -14,6 +14,9 @@ import Foundation
 /// an otherwise-Hangul sentence ("헤이 GPT"). The results are added as alternatives of the phrase
 /// they came from, and as contextual strings so the recogniser is nudged towards writing them.
 ///
+/// Hebrew has its own letter table (`hebrewSpellings`): the system's writes vowel points and leaves
+/// out the opening alef, which no recogniser does.
+///
 /// Japanese is spelled too, and matched inside the unspaced run its recogniser writes
 /// (`WakePhraseMatcher.embeddedMatch`). Chinese has no Latin-to-Han table; a wearer types the Han
 /// spelling as an alternative and the same embedded matching finds it.
@@ -48,8 +51,9 @@ enum WakePhraseScript {
 
         // Each word's spellings: the Latin one, and the transliterated ones when they differ.
         let spellings: [[String]] = words.enumerated().map { index, word in
-            guard index < mixedWordLimit, hasLatinLetters(word),
-                  let other = word.applyingTransform(transform, reverse: false)?.lowercased(),
+            guard index < mixedWordLimit, hasLatinLetters(word) else { return [word] }
+            if transform == .latinToHebrew { return hebrewSpellings(word) + [word] }
+            guard let other = word.applyingTransform(transform, reverse: false)?.lowercased(),
                   !other.isEmpty, other != word else { return [word] }
             // Transliterated spellings first, the Latin word last, so the fully transliterated
             // phrase leads the list.
@@ -84,6 +88,69 @@ enum WakePhraseScript {
         let plain = String(text.flatMap { obsoleteKana[$0]?.plain ?? String($0) })
         let voiced = String(text.flatMap { obsoleteKana[$0]?.voiced ?? String($0) })
         return [plain, voiced]
+    }
+
+    // MARK: - Hebrew
+
+    /// Greetings said before a name, as Hebrew writes them.
+    private static let hebrewGreetings: [String: [String]] = [
+        "hey": ["היי", "הי"], "hi": ["היי", "הי"], "ok": ["אוקיי", "אוקי"], "okay": ["אוקיי", "אוקי"],
+    ]
+
+    /// Two letters written as one sound. A word that opens with a vowel takes an alef first.
+    private static let hebrewPairs: [String: (text: String, isVowel: Bool)] = [
+        "sh": ("ש", false), "ch": ("צ'", false), "th": ("ת", false), "ph": ("פ", false), "ck": ("ק", false),
+        "oo": ("ו", true), "ou": ("ו", true), "au": ("ו", true), "ee": ("י", true),
+        "ai": ("יי", true), "ay": ("יי", true), "ey": ("יי", true),
+    ]
+
+    /// One letter at a time. "v" is left as it is here: Hebrew writes it two ways.
+    private static let hebrewConsonants: [Character: String] = [
+        "b": "ב", "c": "ק", "d": "ד", "f": "פ", "g": "ג", "h": "ה", "j": "ג'", "k": "ק", "l": "ל",
+        "m": "מ", "n": "נ", "p": "פ", "q": "ק", "r": "ר", "s": "ס", "t": "ט", "v": "v", "w": "וו",
+        "x": "קס", "z": "ז",
+    ]
+
+    private static let hebrewFinals: [Character: Character] = ["מ": "ם", "נ": "ן", "צ": "ץ"]
+
+    /// A Latin word as Hebrew spells a foreign name: no vowel points, "a" and "e" unwritten inside
+    /// the word, "i" as yod, "o" and "u" as vav. "avenkin" gives אבנקין and אוונקין. Written from
+    /// the spelling rules, not from what a recogniser was seen to write.
+    static func hebrewSpellings(_ word: String) -> [String] {
+        if let known = hebrewGreetings[word] { return known }
+        let letters = Array(word.folding(options: .diacriticInsensitive, locale: nil))
+        var spelled = ""
+        var index = 0
+        while index < letters.count {
+            let atStart = index == 0
+            if index + 1 < letters.count, let pair = hebrewPairs[String(letters[index...(index + 1)])] {
+                spelled += (atStart && pair.isVowel ? "א" : "") + pair.text
+                index += 2
+                continue
+            }
+            let letter = letters[index]
+            let atEnd = index == letters.count - 1
+            let isRepeat = !atStart && letters[index - 1] == letter
+            index += 1
+            if let consonant = hebrewConsonants[letter] {
+                // A doubled consonant is written once.
+                if !isRepeat { spelled += consonant }
+                continue
+            }
+            switch letter {
+            case "a": spelled += atStart ? "א" : (atEnd ? "ה" : "")
+            case "e": spelled += atStart ? "א" : ""
+            case "i": spelled += atStart ? "אי" : "י"
+            case "y": spelled += "י"
+            case "o", "u": spelled += atStart ? "או" : "ו"
+            default: spelled.append(letter)
+            }
+        }
+        if spelled.count > 1, let last = spelled.last, let closing = hebrewFinals[last] {
+            spelled = String(spelled.dropLast()) + String(closing)
+        }
+        guard spelled.contains("v") else { return [spelled] }
+        return ["ב", "וו"].map { spelled.replacingOccurrences(of: "v", with: $0) }
     }
 
     static func hasLatinLetters(_ word: String) -> Bool {
