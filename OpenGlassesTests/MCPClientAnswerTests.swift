@@ -263,19 +263,87 @@ final class MCPClientAnswerTests: XCTestCase {
         _ = await client.discoverTools(from: server)
         XCTAssertNotNil(client.connectionProblems[server.id])
 
-        client.transportOverride = FailingTransport(error: URLError(.timedOut))
+        client.transportOverride = FailingTransport(error: MCPAuthError.signInEnded)
         _ = await client.discoverTools(from: server)
         XCTAssertNil(client.connectionProblems[server.id])
     }
 
-    func testALaterPageThatFailsLeavesNoConnectionProblem() async throws {
-        MockURLProtocol.script = opening + [
-            try page([("one", "d")], next: "a"),
-            Scripted(failure: URLError(.appTransportSecurityRequiresSecureConnection)),
+    func testAnAnswerThatIsNotAToolListSaysSoUntilOneIsRead() async throws {
+        let answers: [Scripted] = [
+            Scripted(body: Data("<html>Welcome</html>".utf8), headers: ["Content-Type": "text/html"]),
+            .json(#"{"jsonrpc":"2.0","id":1,"error":{"code":-32601,"message":"server words"}}"#),
+            .json(#"{"jsonrpc":"2.0","id":1,"result":{}}"#),
+            .json(#"{"jsonrpc":"2.0","id":1,"result":{"resultType":"input_required","tools":[]}}"#),
+            Scripted(statusCode: 202, body: Data()),
         ]
+        let client = makeClient()
+        for answer in answers {
+            MockURLProtocol.reset()
+            MockURLProtocol.script = opening + [answer]
+            _ = await client.discoverTools(from: server)
+            XCTAssertEqual(client.connectionProblems,
+                           [server.id: "The server answered, but not with a list of tools."])
+
+            MockURLProtocol.reset()
+            MockURLProtocol.script = opening + [try page([("one", "d")])]
+            _ = await client.discoverTools(from: server)
+            XCTAssertEqual(client.connectionProblems, [:])
+        }
+    }
+
+    func testAnEmptyToolListIsNotAProblem() async throws {
+        MockURLProtocol.script = opening + [try page([])]
         let client = makeClient()
         _ = await client.discoverTools(from: server)
         XCTAssertEqual(client.connectionProblems, [:])
+    }
+
+    /// A redirect to another origin is not followed, and its status does not reach the client: what
+    /// is left is an answer that is not a list of tools.
+    func testARedirectToAnotherOriginReadsAsAnAnswerThatIsNotAToolList() async throws {
+        let elsewhere = try XCTUnwrap(URL(string: "https://example.com/mcp"))
+        MockURLProtocol.script = [.redirect(to: elsewhere, status: 301)]
+        let client = makeClient()
+        _ = await client.discoverTools(from: server)
+        XCTAssertEqual(Set(MockURLProtocol.requests.map { $0.request.url?.host }), ["example.test"])
+        XCTAssertEqual(client.connectionProblems, [server.id: MCPConnectionProblem.notAToolList])
+    }
+
+    func testARefusedSignInDependsOnWhetherAHeaderWasSent() async {
+        let refused = "The server did not accept the header value sent with the request. Check the token in the Header value field."
+        let missing = "The server asks for a token or a sign-in, and none was sent."
+        let cases: [(headers: [String: String], expected: String)] = [
+            (["Authorization": "Bearer example-token"], refused),
+            ([:], missing),
+            // Never sent: the name belongs to the protocol.
+            (["Accept": "text/html"], missing),
+        ]
+        let client = makeClient()
+        for (headers, expected) in cases {
+            var asked = server
+            asked.headers = headers
+            client.servers = [asked]
+            MockURLProtocol.reset()
+            MockURLProtocol.script = [.http(401, "server words")]
+            _ = await client.discoverTools(from: asked)
+            XCTAssertEqual(client.connectionProblems, [server.id: expected])
+        }
+    }
+
+    func testALaterPageThatFailsLeavesNoConnectionProblem() async throws {
+        let failures: [Scripted] = [
+            Scripted(failure: URLError(.appTransportSecurityRequiresSecureConnection)),
+            .http(500, "down"),
+            .json(#"{"jsonrpc":"2.0","id":1,"result":{}}"#),
+        ]
+        for failure in failures {
+            MockURLProtocol.reset()
+            MockURLProtocol.script = opening + [try page([("one", "d")], next: "a"), failure]
+            let client = makeClient()
+            let tools = await client.discoverTools(from: server)
+            XCTAssertEqual(tools.map(\.name), ["one"])
+            XCTAssertEqual(client.connectionProblems, [:])
+        }
     }
 
     func testRemovingOrChangingAServerClearsItsConnectionProblem() async {

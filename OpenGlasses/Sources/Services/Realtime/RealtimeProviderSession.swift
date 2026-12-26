@@ -25,6 +25,11 @@ final class RealtimeProviderSession {
     var onToolCall: ((GeminiToolCall) -> Void)?
     var onToolCallCancellation: ((GeminiToolCallCancellation) -> Void)?
     var onOperationRejected: ((String) -> Void)?
+    /// The reply to `askSilently`, with its tag (Plan OR P2).
+    var onAskAnswered: ((_ tag: String, _ text: String) -> Void)?
+    /// A watch mode that speaks unasked, on a Gemini Live model that does so by itself. Set before
+    /// `configure`. Every other engine ignores it.
+    var wantsProactiveVideo = false
     var playedAudioMilliseconds: (() -> Int)? {
         didSet { json?.playedAudioMilliseconds = playedAudioMilliseconds }
     }
@@ -65,6 +70,7 @@ final class RealtimeProviderSession {
         json?.onReconnected = { [weak self] in self?.onReconnected?() }
         json?.onReconnectExhausted = { [weak self] in self?.onReconnectExhausted?() }
         json?.onOperationRejected = { [weak self] in self?.onOperationRejected?($0) }
+        json?.onAskAnswered = { [weak self] in self?.onAskAnswered?($0, $1) }
         json?.onToolCall = { [weak self] call in
             self?.forwardToolCall(id: call.callId, name: call.name, argumentsJSON: call.argumentsJSON)
         }
@@ -89,7 +95,8 @@ final class RealtimeProviderSession {
     }
     func configure(systemInstruction: String, toolDeclarations: [[String: Any]], recoveredContext: String? = nil) {
         let ready = connectionState == .ready
-        gemini?.configure(systemInstruction: systemInstruction, toolDeclarations: toolDeclarations)
+        gemini?.configure(systemInstruction: systemInstruction, toolDeclarations: toolDeclarations,
+                          proactiveVideo: wantsProactiveVideo)
         json?.configure(model: model, systemInstruction: systemInstruction,
                         toolDeclarations: ToolDeclarations.openAIRealtimeTools(declarations: toolDeclarations))
         live?.configure(systemInstruction: systemInstruction,
@@ -130,6 +137,8 @@ final class RealtimeProviderSession {
         live?.inform(text)
     }
     func speakText(_ text: String) { json?.speakText(text) }
+    /// A question the wearer hears neither asked nor answered. Only a JSON protocol that has one.
+    func askSilently(_ question: String, tag: String) { json?.ask(question, tag: tag) }
     func sendToolResponse(_ response: [String: Any]) {
         if let gemini { gemini.sendToolResponse(response); return }
         guard let toolResponse = response["toolResponse"] as? [String: Any],

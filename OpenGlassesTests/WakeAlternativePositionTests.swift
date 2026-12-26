@@ -180,6 +180,7 @@ final class WakeAlternativePositionTests: XCTestCase {
         let english = WakeAlternativePosition.openers(forLanguage: "en-US")
         XCTAssertEqual(english, ["hey", "ok", "okay", "hi"])
         XCTAssertTrue(WakeAlternativePosition.openers(forLanguage: "de_DE").contains("hallo"))
+        XCTAssertTrue(WakeAlternativePosition.openers(forLanguage: "he-IL").contains("היי"))
         XCTAssertTrue(WakeAlternativePosition.openers(forLanguage: "es").isSuperset(of: english))
         XCTAssertEqual(WakeAlternativePosition.openers(forLanguage: nil), english)
     }

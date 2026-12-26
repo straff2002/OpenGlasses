@@ -59,7 +59,8 @@ final class ExperimentalFeatureTests: XCTestCase {
              Config.acousticEndOfTurnEnabled, Config.dictationVoiceProcessingEnabled,
              Config.geminiLiveStartSensitivity == .low, Config.manualQueryVariantsEnabled,
              Config.manualQueryRewriteEnabled, Config.manualRevisionsEnabled, Config.ownCharacterEnabled,
-             GPTLiveConnection.isOffered, Config.agentAddressesEnabled]
+             GPTLiveConnection.isOffered, Config.watchRouteSwitches.isOn(.openAIRealtimeAsk),
+             Config.watchRouteSwitches.isOn(.geminiProactiveVideo), Config.agentAddressesEnabled]
         }
         XCTAssertEqual(read().count, switches.count, "a switch was added: read it here too")
         ExperimentalFeaturePolicy.includedForTesting = false

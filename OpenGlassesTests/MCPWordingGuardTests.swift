@@ -83,6 +83,7 @@ final class MCPWordingGuardTests: XCTestCase {
         "App/Views/MCPCatalogView.swift",
         "App/Views/MCPServerTrustView.swift",
         "App/Views/MCPServerSettingsView.swift",
+        "App/Views/MCPSignInViews.swift",
     ]
 
     private func source(_ path: String) throws -> String {

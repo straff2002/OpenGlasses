@@ -101,7 +101,7 @@ in the table above is the size it says.
 flagged part. It was written against the 1.2.0 interface and has not been compiled. Its tests
 (`MetaFullSizePhotoChannelTests`) run only in a project generated with the flag.
 
-**Owed with the next catalog sync:** the switch's name, its footnote.
+The switch's name and its footnote were translated 2026-12-26.
 
 ## P2 — the device pass
 

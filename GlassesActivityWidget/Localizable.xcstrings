@@ -27,6 +27,12 @@
             "value" : ", batterie %@"
           }
         },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : ", סוללה %@"
+          }
+        },
         "hu" : {
           "stringUnit" : {
             "state" : "translated",
@@ -119,6 +125,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : ", en charge"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : ", בטעינה"
           }
         },
         "hu" : {
@@ -222,6 +234,12 @@
             "value" : "Un bouton d'écoute rapide, ainsi que la connexion et la batterie de vos lunettes lorsque vous les utilisez."
           }
         },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "מתג האזנה מהיר, וגם החיבור והסוללה של המשקפיים כשמשתמשים בהם."
+          }
+        },
         "hu" : {
           "stringUnit" : {
             "state" : "translated",
@@ -314,6 +332,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Un bouton Écouter rapide."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "מתג האזנה מהיר."
           }
         },
         "hu" : {
@@ -422,6 +446,12 @@
             "value" : "Demander"
           }
         },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "שאל"
+          }
+        },
         "hu" : {
           "stringUnit" : {
             "state" : "translated",
@@ -524,6 +554,12 @@
             "value" : "Demander Avenkin"
           }
         },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "שאל את Avenkin"
+          }
+        },
         "hu" : {
           "stringUnit" : {
             "state" : "translated",
@@ -617,6 +653,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "En veille"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "במצב שינה"
           }
         },
         "hu" : {
@@ -725,6 +767,12 @@
             "value" : "Avenkin"
           }
         },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avenkin"
+          }
+        },
         "hu" : {
           "stringUnit" : {
             "state" : "translated",
@@ -825,6 +873,12 @@
             "value" : "Écoute Avenkin"
           }
         },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avenkin מאזין"
+          }
+        },
         "hu" : {
           "stringUnit" : {
             "state" : "translated",
@@ -917,6 +971,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Connexion"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "התחבר"
           }
         },
         "hu" : {
@@ -1025,6 +1085,12 @@
             "value" : "Connecté"
           }
         },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "מחובר"
+          }
+        },
         "hu" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1123,6 +1189,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Connexion…"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "מתחבר…"
           }
         },
         "hu" : {
@@ -1231,6 +1303,12 @@
             "value" : "Décrire"
           }
         },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "תאר"
+          }
+        },
         "hu" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1329,6 +1407,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Désactiver l'écoute"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "השבת האזנה"
           }
         },
         "hu" : {
@@ -1437,6 +1521,12 @@
             "value" : "Déconnecté"
           }
         },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "מנותק"
+          }
+        },
         "hu" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1537,6 +1627,12 @@
             "value" : "Mettre fin à la session d’indices en direct."
           }
         },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "סיום סשן הרמזים בזמן אמת."
+          }
+        },
         "hu" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1629,6 +1725,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Lunettes"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "משקפיים"
           }
         },
         "hu" : {
@@ -1725,6 +1827,12 @@
             "value" : "Lunettes connectées"
           }
         },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "המשקפיים התחברו"
+          }
+        },
         "hu" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1817,6 +1925,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Connexion des lunettes"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "המשקפיים מתחברים"
           }
         },
         "hu" : {
@@ -1913,6 +2027,12 @@
             "value" : "Lunettes vues connectées pour la dernière fois à %@"
           }
         },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "המשקפיים נראו מחוברים לאחרונה ב-%@"
+          }
+        },
         "hu" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2005,6 +2125,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Lunettes non connectées"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "המשקפיים לא מחוברים"
           }
         },
         "hu" : {
@@ -2101,6 +2227,12 @@
             "value" : "Lunettes en pause"
           }
         },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "המשקפיים מושהים"
+          }
+        },
         "hu" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2193,6 +2325,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Vu connecté pour la dernière fois %@"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "נראו מחוברים לאחרונה %@"
           }
         },
         "hu" : {
@@ -2289,6 +2427,12 @@
             "value" : "Écouter"
           }
         },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "האזנה"
+          }
+        },
         "hu" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2381,6 +2525,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Écoute"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "מאזין"
           }
         },
         "hu" : {
@@ -2489,6 +2639,12 @@
             "value" : "Écoute…"
           }
         },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "מאזין..."
+          }
+        },
         "hu" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2590,6 +2746,12 @@
             "value" : "Indices en direct : à l’écoute"
           }
         },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "רמזים בזמן אמת: מאזין"
+          }
+        },
         "hu" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2682,6 +2844,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Aucunes lunettes ajoutées"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "לא נוספו משקפיים"
           }
         },
         "hu" : {
@@ -2780,6 +2948,12 @@
             "value" : "Désactivé"
           }
         },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "כבוי"
+          }
+        },
         "hu" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2872,6 +3046,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Activé"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "פועל"
           }
         },
         "hu" : {
@@ -2970,6 +3150,12 @@
             "value" : "Ouvrir Avenkin et commencer à écouter immédiatement, sans le mot d'activation."
           }
         },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "פתיחת Avenkin והתחלת האזנה מיד, בלי מילת ההפעלה."
+          }
+        },
         "hu" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3062,6 +3248,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ouvrez Avenkin et activez l'écoute du mot d'activation."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "פתיחת Avenkin והפעלת ההאזנה למילת ההפעלה."
           }
         },
         "hu" : {
@@ -3170,6 +3362,12 @@
             "value" : "Photo"
           }
         },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "תמונה"
+          }
+        },
         "hu" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3270,6 +3468,12 @@
             "value" : "Répéter"
           }
         },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "שוב"
+          }
+        },
         "hu" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3362,6 +3566,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Répéter l’indice"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "חזור על הרמז"
           }
         },
         "hu" : {
@@ -3458,6 +3668,12 @@
             "value" : "Reprise"
           }
         },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "הילוך חוזר"
+          }
+        },
         "hu" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3550,6 +3766,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Redire ou réafficher le dernier indice en direct."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "השמעה או הצגה חוזרת של הרמז האחרון."
           }
         },
         "hu" : {
@@ -3646,6 +3868,12 @@
             "value" : "Définir l'état d'écoute"
           }
         },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "הגדרת מצב האזנה"
+          }
+        },
         "hu" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3740,6 +3968,12 @@
             "value" : "Passer"
           }
         },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "דלג"
+          }
+        },
         "hu" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3832,6 +4066,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Passer l’indice"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "דלג על הרמז"
           }
         },
         "hu" : {
@@ -3938,6 +4178,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "En train de parler…"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "מדבר..."
           }
         },
         "hu" : {
@@ -4052,6 +4298,12 @@
             "value" : "Commencer l'écoute"
           }
         },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "התחל להאזין"
+          }
+        },
         "hu" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4152,6 +4404,12 @@
             "value" : "Arrêter"
           }
         },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "עצור"
+          }
+        },
         "hu" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4244,6 +4502,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Arrêter l'écoute"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "הפסק להאזין"
           }
         },
         "hu" : {
@@ -4340,6 +4604,12 @@
             "value" : "Arrêter les indices en direct"
           }
         },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "עצור רמזים בזמן אמת"
+          }
+        },
         "hu" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4432,6 +4702,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Arrêter l’indice en direct en cours de lecture."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "עצירת הרמז שנאמר כעת."
           }
         },
         "hu" : {
@@ -4528,6 +4804,12 @@
             "value" : "Arrêtez la détection du mot d'activation."
           }
         },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "עצירת זיהוי מילת ההפעלה."
+          }
+        },
         "hu" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4621,6 +4903,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Je vous guide dans ce travail"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "מלווה אותך בקריאת השירות"
           }
         },
         "hu" : {
@@ -4729,6 +5017,12 @@
             "value" : "Réflexion…"
           }
         },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "חושב..."
+          }
+        },
         "hu" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4829,6 +5123,12 @@
             "value" : "Activer/désactiver l'écoute"
           }
         },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "הפעלה וכיבוי של האזנה"
+          }
+        },
         "hu" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4921,6 +5221,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Activez ou désactivez l'écoute du mot d'activation."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "הפעלה או כיבוי של ההאזנה למילת ההפעלה."
           }
         },
         "hu" : {
@@ -5017,6 +5323,12 @@
             "value" : "Activez ou désactivez l'écoute du mot d'activation. Avenkin reste en arrière-plan."
           }
         },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "הפעלה או כיבוי של ההאזנה למילת ההפעלה. Avenkin נשאר ברקע."
+          }
+        },
         "hu" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5109,6 +5421,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Activez ou désactivez l'écoute du mot d'activation. L'activer ouvre Avenkin."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "הפעלה או כיבוי של ההאזנה למילת ההפעלה. ההפעלה פותחת את Avenkin."
           }
         },
         "hu" : {

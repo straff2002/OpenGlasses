@@ -170,6 +170,13 @@ ensure_personal_capabilities() {
     "$buddy" -c "Add :com.apple.developer.associated-domains:0 string applinks:licence.avenkin.com" "$file"
     echo "  Added com.apple.developer.associated-domains to $file"
   fi
+  # Plan OY P2: a sign-in to a tool server comes back to the app from avenkin.com. A copy made
+  # before this has the key without the entry, so the entry itself is looked for.
+  if ! "$buddy" -c "Print :com.apple.developer.associated-domains" "$file" \
+    | grep -qE '^[[:space:]]*webcredentials:avenkin\.com[[:space:]]*$'; then
+    "$buddy" -c "Add :com.apple.developer.associated-domains: string webcredentials:avenkin.com" "$file"
+    echo "  Added webcredentials:avenkin.com to $file"
+  fi
 }
 
 if [[ "${1:-}" == "--from-commit" ]]; then

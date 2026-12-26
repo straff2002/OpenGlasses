@@ -35,6 +35,12 @@
             "value" : "Avenkin fait sonner les alarmes que vous réglez par la voix, même lorsque le téléphone est en mode silencieux."
           }
         },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "השעונים המעוררים שהגדרת בקול ב-Avenkin יצלצלו גם כשהטלפון בשקט."
+          }
+        },
         "hu" : {
           "stringUnit" : {
             "state" : "translated",
@@ -135,6 +141,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Avenkin fait jouer de la musique de votre bibliothèque ou du catalogue Apple Music, ajoute de la musique à votre bibliothèque à votre demande et contrôle la lecture mains libres, par la voix."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avenkin מנגן מוזיקה מהספרייה שלך או מהקטלוג של Apple Music, מוסיף מוזיקה לספרייה כשאתה מבקש, ושולט בהשמעה ללא ידיים, בקול."
           }
         },
         "hu" : {
@@ -239,6 +251,12 @@
             "value" : "Avenkin utilise le Bluetooth pour se connecter à vos lunettes intelligentes (Ray-Ban Meta ou EVEN Realities G2) et à votre bague intelligente."
           }
         },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avenkin משתמש ב-Bluetooth כדי להתחבר למשקפיים החכמים שלך (Ray-Ban Meta או EVEN Realities G2) ולטבעת החכמה שלך."
+          }
+        },
         "hu" : {
           "stringUnit" : {
             "state" : "translated",
@@ -339,6 +357,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Avenkin utilise le Bluetooth pour se connecter à vos lunettes intelligentes (Ray-Ban Meta ou EVEN Realities G2) et à votre bague intelligente."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avenkin משתמש ב-Bluetooth כדי להתחבר למשקפיים החכמים שלך (Ray-Ban Meta או EVEN Realities G2) ולטבעת החכמה שלך."
           }
         },
         "hu" : {
@@ -443,6 +467,12 @@
             "value" : "Avenkin accède à votre calendrier pour vous informer des événements à venir et en créer de nouveaux mains libres."
           }
         },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avenkin ניגש ללוח השנה שלך כדי לספר לך על אירועים קרובים וליצור אירועים חדשים ללא ידיים."
+          }
+        },
         "hu" : {
           "stringUnit" : {
             "state" : "translated",
@@ -543,6 +573,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Avenkin accède à votre calendrier pour vous informer des événements à venir et en créer de nouveaux mains libres."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avenkin ניגש ללוח השנה שלך כדי לספר לך על אירועים קרובים וליצור אירועים חדשים ללא ידיים."
           }
         },
         "hu" : {
@@ -647,6 +683,12 @@
             "value" : "Avenkin utilise l'appareil photo pour numériser les codes de configuration et prendre des photos et des vidéos que l'IA analysera."
           }
         },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avenkin משתמש במצלמה כדי לסרוק קודי הגדרה ולצלם תמונות ווידאו שה-AI ינתח."
+          }
+        },
         "hu" : {
           "stringUnit" : {
             "state" : "translated",
@@ -747,6 +789,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Avenkin consulte vos contacts pour que vous puissiez appeler, envoyer des messages et adresser des courriels par le nom de la personne, mains libres."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avenkin מחפש באנשי הקשר כדי שאפשר יהיה להתקשר, לשלוח הודעות ולכתוב אימייל לפי שם, ללא ידיים."
           }
         },
         "hu" : {
@@ -851,6 +899,12 @@
             "value" : "Avenkin utilise Face ID pour déverrouiller l’app lorsque le mode médical ou le verrouillage des réglages est activé, afin que vous seul puissiez l’ouvrir."
           }
         },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avenkin משתמש ב-Face ID לביטול נעילת האפליקציה כשהמצב הרפואי או נעילת ההגדרות פועלים, כך שרק אתה יכול לפתוח אותה."
+          }
+        },
         "hu" : {
           "stringUnit" : {
             "state" : "translated",
@@ -951,6 +1005,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Avenkin lit votre fréquence cardiaque, votre fréquence cardiaque au repos, votre sommeil, vos pas et vos entraînements dans Apple Health pour répondre à des questions comme « Comment ai-je dormi? » et vous renseigner sur votre activité physique. Ces chiffres ne sont envoyés au fournisseur d'IA de votre choix que si vous activez « Partager les données de santé avec l'IA » dans Réglages; sinon, Avenkin vous les énonce lui-même et ils restent sur votre téléphone."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avenkin קורא מ-Apple Health את הדופק, הדופק במנוחה, השינה, הצעדים והאימונים שלך כדי לענות על שאלות כמו ״איך ישנתי?״ ולספר לך על הפעילות הגופנית שלך. רק אם תפעיל בהגדרות את ״שיתוף נתוני בריאות עם AI״, המספרים האלה יישלחו לספק ה-AI שבחרת; אחרת Avenkin מקריא לך אותם בעצמו והם נשארים בטלפון שלך."
           }
         },
         "hu" : {
@@ -1055,6 +1115,12 @@
             "value" : "Avenkin enregistre dans Apple Health les données d'entraînement de vos séances de coaching en mise en forme, ainsi que la fréquence cardiaque, l'oxygène sanguin, le sommeil et les pas mesurés par votre bague intelligente."
           }
         },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avenkin שומר ב-Apple Health נתוני אימונים ממפגשי אימון כושר, וכן את הדופק, החמצן בדם, השינה והצעדים שהטבעת החכמה שלך מודדת."
+          }
+        },
         "hu" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1155,6 +1221,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Avenkin contrôle les appareils de votre maison intelligente mains libres, par la voix."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avenkin שולט במכשירי הבית החכם שלך ללא ידיים, בקול."
           }
         },
         "hu" : {
@@ -1259,6 +1331,12 @@
             "value" : "Avenkin utilise votre réseau local pour se connecter à votre propre passerelle d'agent, à vos serveurs d'IA et à vos outils MCP, pour trouver des serveurs d'IA auto-hébergés (Ollama, LM Studio, vLLM, LocalAI) sans que vous ayez à saisir d'adresse, et pour diffuser de la vidéo vers un serveur de votre propre réseau. Il se connecte aussi à l'Avenkin Office de votre entreprise, si ce téléphone s'y est joint."
           }
         },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avenkin משתמש ברשת המקומית שלך כדי להתחבר לשער הסוכנים, לשרתי ה-AI ולכלי ה-MCP שלך, למצוא שרתי AI באירוח עצמי (Ollama, LM Studio, vLLM, LocalAI) בלי להקליד כתובת, ולהזרים וידאו לשרת ברשת שלך. הוא גם מתחבר ל-Avenkin Office של החברה שלך, אם הטלפון הזה צורף אליו."
+          }
+        },
         "hu" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1359,6 +1437,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Avenkin utilise votre position en arrière-plan pour vous avertir lorsque vous arrivez à un lieu pour lequel vous avez créé un rappel de lieu, ou lorsque vous le quittez."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avenkin משתמש במיקום שלך ברקע כדי להתריע כשאתה מגיע למקום שהגדרת לו תזכורת מיקום או עוזב אותו."
           }
         },
         "hu" : {
@@ -1463,6 +1547,12 @@
             "value" : "Avenkin utilise votre position pour fournir des réponses pertinentes selon l'endroit où vous vous trouvez."
           }
         },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avenkin משתמש במיקום שלך כדי לתת תשובות שמתאימות למקום שבו אתה נמצא."
+          }
+        },
         "hu" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1563,6 +1653,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Avenkin a besoin d'accéder au microphone pour détecter les mots d'activation et transcrire vos commandes vocales."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avenkin צריך גישה למיקרופון כדי להאזין למילות ההפעלה ולתמלל את הפקודות הקוליות שלך."
           }
         },
         "hu" : {
@@ -1667,6 +1763,12 @@
             "value" : "Avenkin lit votre nombre de pas et la distance parcourue à pied pour faire le bilan de votre activité quotidienne."
           }
         },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avenkin קורא את מספר הצעדים ואת מרחק ההליכה שלך כדי לדווח על הפעילות היומית."
+          }
+        },
         "hu" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1767,6 +1869,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Avenkin enregistre les photos et les vidéos que vous prenez dans votre bibliothèque de photos."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avenkin שומר את התמונות והסרטונים שצילמת בספריית התמונות שלך."
           }
         },
         "hu" : {
@@ -1871,6 +1979,12 @@
             "value" : "Avenkin accède à votre bibliothèque de photos pour classer les photos que vous prenez dans un album dédié."
           }
         },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avenkin ניגש לספריית התמונות שלך כדי לארגן את התמונות שצילמת באלבום ייעודי."
+          }
+        },
         "hu" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1971,6 +2085,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Avenkin crée et gère des rappels pour que vous puissiez les régler mains libres."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avenkin יוצר ומנהל תזכורות כדי שאפשר יהיה להגדיר אותן ללא ידיים."
           }
         },
         "hu" : {
@@ -2075,6 +2195,12 @@
             "value" : "Avenkin crée et gère des rappels pour que vous puissiez les régler mains libres."
           }
         },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avenkin יוצר ומנהל תזכורות כדי שאפשר יהיה להגדיר אותן ללא ידיים."
+          }
+        },
         "hu" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2175,6 +2301,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Avenkin utilise la reconnaissance vocale pour détecter le mot d'activation et transcrire vos questions vocales pour l'assistant IA."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avenkin משתמש בזיהוי דיבור כדי לזהות את מילת ההפעלה ולתמלל את השאלות הקוליות שלך לעוזר ה-AI."
           }
         },
         "hu" : {

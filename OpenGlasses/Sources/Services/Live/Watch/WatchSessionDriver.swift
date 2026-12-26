@@ -106,14 +106,18 @@ struct WatchSessionDriver {
 
     /// The model answered a question from `ask`.
     ///
-    /// - Parameter wearerSpeaking: the wearer is speaking now. The line is dropped rather than
-    ///   said over them, and the view it was about counts as told.
-    mutating func cueAnswered(_ reply: String, wearerSpeaking: Bool, at now: TimeInterval) -> [Effect] {
+    /// - Parameters:
+    ///   - wearerSpeaking: the wearer is speaking now. The line is dropped rather than said over
+    ///     them, and the view it was about counts as told.
+    ///   - assistantBusy: the model began an answer of its own, or a tool is running, since the
+    ///     question went out. The line is dropped: the wearer's own request comes first.
+    mutating func cueAnswered(_ reply: String, wearerSpeaking: Bool, assistantBusy: Bool = false,
+                              at now: TimeInterval) -> [Effect] {
         guard askedAt != nil else { return [] }
         askedAt = nil
         guard case .line(let line) = WatchCueReply.read(reply) else { return [] }
         // Quiet was asked for while the question was out: the answer is dropped.
-        guard !gate.isQuiet, !wearerSpeaking else { return [] }
+        guard !gate.isQuiet, !wearerSpeaking, !assistantBusy else { return [] }
         if mode == .findSomething, search.isLooking {
             _ = search.handle(.sighted, at: now)
         }

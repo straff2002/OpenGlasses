@@ -25,6 +25,7 @@ final class LocalizationCatalogGuardTests: XCTestCase {
         "es": ["one", "many", "other"],
         "es-MX": ["one", "many", "other"],
         "fr-CA": ["one", "many", "other"],
+        "he": ["one", "two", "other"],
         "hu": ["one", "other"],
         "it": ["one", "many", "other"],
         "ja": ["other"],

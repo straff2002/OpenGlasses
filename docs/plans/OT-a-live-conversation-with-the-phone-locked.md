@@ -2,7 +2,7 @@
 
 **Status:** 🚧 P0 merged 2026-12-25 (PR 1559, build 912: `LockedSessionPolicy`, the parked, blur and return
 lines, the model's instructions, no opaque frame or pin to a live model, one support report line). Unit
-tests and the accessibility audits passed in CI; the new lines are not translated yet, and nothing has
+tests and the accessibility audits passed in CI; the new lines were translated 2026-12-26, and nothing has
 been run on a phone or glasses. Gemini Live takes no new instructions
 mid-conversation, so there the model learns the reason at its next connection; the wearer is told either
 way. The lines are spoken without a cue tone, because none of the existing tones means this. P1 (the lock
