@@ -46,7 +46,7 @@ final class ShortcutEntryLibrary {
     static func runInFront(shortcutName: String, input: String) async
         -> (reply: String, ending: ShortcutRunner.Ending) {
         await ShortcutRunner.runToEnding(shortcutName: shortcutName, input: input, toolName: "shortcut_check",
-                                         relay: UnbuiltShortcutRelay())
+                                         relay: NoShortcutRelay())
     }
 
     // MARK: - States

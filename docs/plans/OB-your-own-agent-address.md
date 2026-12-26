@@ -20,8 +20,11 @@ does. **P0, desk agents: passed 2026-12-19.** Claude Code and Codex both call a 
 being asked, so decision 4 lets P2 go ahead (see "P0 results"). **Not done:** the relay's
 subscription-proof check has not been tried from a phone; the rest of P0 (Duet, a Dot, HPKE in Workers, the
 price) is still owed (P0b, Shortcuts without Avenkin in front, was run on a phone 2026-12-24 and
-found a path that runs with the phone locked: see "P0b results"; P5's relay Shortcut was revised
-2026-12-25, design only: see "The relay Shortcut"). **Decided 2026-12-25: an agent connects by
+found a path that runs with the phone locked: see "P0b results"). **P5, the assistant's half, is built
+(2026-12-26)**: the relay Shortcut and its queue, so that a Shortcut the assistant runs need not bring
+Shortcuts to the front. The design was checked on a locked phone with the test app; Avenkin's own relay
+has not been on a phone yet. See "P5 as built, the assistant's half". P5's other half, an outside
+agent running a Shortcut, is not built. **Decided 2026-12-25: an agent connects by
 signing in at one public address, approved with a code from the phone, and the secret address is
 retired** (see "One public address, and a sign-in the phone approves"). **That is P2b, built headless
 2026-12-25 on the phone's side**: `AgentPairingCode`, `AgentSetupGuide`, the four calls of "The
@@ -857,7 +860,29 @@ design, and the list of checks at the end comes before any of it is built.
   the automation on. The same screen shows when the relay last ran and has Test the relay, which
   posts the notification and waits for the relay to call back.
 
-*To check on a phone before P5 is built:* that a Shortcut shared by link keeps its trigger and
+*Changed 2026-12-26, when it was built:* **the relay is handed one request at a time, not all of
+them**, and asks again after each, up to ten times. A Shortcut that fails stops the relay with it (see
+the checks below), so requests handed out together would all be lost to one failure.
+
+*Checked 2026-12-26 on the owner's phone (iPhone Air, iOS 27.4 beta), with the phone locked and the
+test app of P0b, whose log showed protected data unavailable:*
+
+| Check | Result |
+|---|---|
+| Notifications from the app with another title, 4 of them, one passive | The relay did not start. **The title filter holds locked** |
+| A notification with the relay's title | Collected and answered 1.9 s after it was due |
+| A Shortcut that finds mail and returns only lengths, through the relay | Answered in 3.4 s, no question |
+| A Shortcut that does not exist | Collected, and **no result ever came**. Shortcuts posted "Shortcut not Found" under the relay's name, not the missing Shortcut's |
+| A relay file made by script and signed on a Mac, imported from Files | **Kept its trigger and its filter**, and found the app's intents. It arrived with Enabled off. On turning that on, Notify was already off and Allow Running When Locked already on, so Enabled is the wearer's only step |
+| The mail Shortcut through that new relay, which had never been allowed anything | Answered in 5 s, no question |
+| A Shortcut that hands back text from mail, on its first run ever, through the new relay | Answered in 3.8 s, no question. The log holds only a length and padding, so that mail was in it is likely and not proven |
+
+No sharing question ever came up, so what Shortcuts does with one on a locked phone is **still not
+known**. The app would see a request that was collected and never answered, which it reports as unknown
+and does not repeat. Nothing found breaks the design. Not checked: import from an iCloud link, a Focus,
+silenced or summarised notifications, and how long reading the Shortcut list takes.
+
+*What there was to check on a phone before P5 was built (answers above):* that a Shortcut shared by link keeps its trigger and
 its filter; whether **Allow Running When Locked** and the trigger's **Notify** switch travel with
 it or are still set by hand; that the title filter holds on a locked phone; that the link imports
 when it names Avenkin's intents; and how long reading the Shortcut list takes with a few hundred
@@ -932,6 +957,41 @@ link (see "The relay Shortcut"): three intents (Get waiting requests, Hand back 
 Shortcut list), a quiet notification with a fixed title, and the picker that reads real Shortcut
 names. The headless core is the queue: which requests may be handed out, handed out once, the wait,
 and the version check.
+
+**P5 as built, the assistant's half (2026-12-26).** In `Services/ShortcutEntries/`. **Never run on a
+phone with Avenkin itself**: the checks above used the test app's own relay and intents.
+
+- `ShortcutRelayQueue`: oldest first, each handed out once, and withdrawn for good when nobody collects
+  it. A result counts only for a request that is out, by its random 128-bit id, and once. In memory
+  only: a request left over when the app is closed must not run later.
+- `AutomationShortcutRelay` waits 8 s to be collected and 20 s in all for the result. Not collected: the
+  request is withdrawn first, then the run opens Shortcuts if Avenkin is in front. Collected and not
+  answered: the outcome is unknown and **nothing is run again, not even a read** (P1 of Plan OW repeated
+  a read).
+- Two intents, Get Next Shortcut to Run and Hand Back Shortcut Result. Update my Shortcut list is the
+  outside agents' half and is not built.
+- The notification's title is "Avenkin Relay" in every language, as the filter holds it. It is passive
+  and silent, does not name the Shortcut, and is removed when the run is over.
+- The relay is used only after Test the Relay passes. The test first runs it in front, where Shortcuts
+  can ask its questions, then starts it with the notification, and says which step failed. Two runs in
+  a row that nobody collects send it back to "not tested", so a relay that was turned off costs the
+  wearer two waits and no more.
+- **The relay has no test step (owner, 2026-12-26: no test text or function in the Shortcuts).** Version 1
+  answered a fixed text with its name and version. Test the Relay now has the relay run itself: the one
+  inside finds nothing waiting, and that answer is handed back. So the test does what a real run does, and
+  the version comes from the relay's own request for work. The button stays, because the automation has to be
+  turned on by hand and nothing else shows whether it is.
+- The relay's version is the day its steps last changed, 2026.12.26, as every ready-made Shortcut's is
+  (owner, 2026-12-26; Plan OW, "Versions"). Version 1 is still served.
+- `Scripts/make-shortcut-relay.py` writes and signs the relay into the app, with its trigger, filter and
+  version inside. It is handed over as that file, not as an iCloud link. The file names the app by
+  bundle id and team, so a copy of the app signed by someone else needs its own.
+- Set up in Agentic Features › Experimental › Ready-made Shortcuts › Run in the Background. With Agent
+  Mode or that section off, the relay counts as not set up.
+
+To check on a phone with Avenkin's own relay: the import and Test the Relay; a locked run; ten runs
+in a row; whether the trigger fires while Avenkin is in front, where the notification goes to the list
+with no banner; and a run after Avenkin was closed by the system.
 
 ## Not in this plan
 

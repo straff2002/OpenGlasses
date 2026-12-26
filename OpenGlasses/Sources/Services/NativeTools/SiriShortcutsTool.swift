@@ -4,7 +4,11 @@ import Foundation
 /// Allows the user to trigger any shortcut they've created hands-free, while the app is open.
 struct SiriShortcutsTool: NativeTool {
     let name = "run_shortcut"
-    let description = "Run an Apple Shortcut by name and get back what it outputs. Works only while the app is open. Great for custom automations like 'start focus mode', 'log water', or any shortcut the user has created."
+    /// With the relay set up a Shortcut runs with the app closed too, so the model is not told otherwise.
+    var description: String {
+        let limit = ShortcutRunner.relay.standing == .ready ? "" : " Works only while the app is open."
+        return "Run an Apple Shortcut by name and get back what it outputs.\(limit) Great for custom automations like 'start focus mode', 'log water', or any shortcut the user has created."
+    }
     let parametersSchema: [String: Any] = [
         "type": "object",
         "properties": [

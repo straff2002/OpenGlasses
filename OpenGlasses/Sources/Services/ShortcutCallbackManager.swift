@@ -16,6 +16,9 @@ import Foundation
 class ShortcutCallbackManager {
     static let shared = ShortcutCallbackManager()
 
+    /// What a Shortcut that finished and returned nothing is reported as.
+    nonisolated static let finishedWithoutOutput = "Shortcut completed successfully."
+
     /// Query item carrying the per-invocation token.
     static let queryName = "cb"
 
@@ -159,7 +162,7 @@ class ShortcutCallbackManager {
 
         switch url.host {
         case "shortcut-result":
-            return Reply(text: value("output") ?? value("result") ?? "Shortcut completed successfully.",
+            return Reply(text: value("output") ?? value("result") ?? finishedWithoutOutput,
                          ending: .finished)
 
         case "shortcut-cancel":
