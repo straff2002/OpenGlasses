@@ -44,7 +44,9 @@ cite the manual and page and open it on a press, and ask the model only as the j
 (`HintManualModelRule`: no permitted model or Medical Local Only with a cloud model is the passage
 card alone; vault-only and required citations turn general knowledge off); "My documents" on the
 sheet instead; over a procedure's step card a hint flashes and the step card comes back. Remaining:
-the catalog sync (P2's and P2b's strings are English only) and the P3 device pass. Decisions 1–11
+the catalog sync (P2's and P2b's strings are English only) and the P3 device pass. **Keywords in
+Japanese, Chinese and Korean built 2026-12-27 (headless, §2):** the matcher finds a keyword inside an
+unspaced sentence and with a Korean particle on it; the passage card for one is still owed (§2). Decisions 1–11
 have recommendations; P0, P1, P2 and P2b were built on them as recommended.
 **Track:** Everyday assistant: conversations. Captions, documents, the lens, speech output.
 **Origin:** The owner, 2026-11-20, after surveying adjacent live-assistant products: a session that
@@ -158,6 +160,26 @@ and a hint replaces the caption frame until it is dismissed or times out.
 - **On keyword:** the wearer lists trigger words or names. When one is said, by anyone, the passage
   it hits goes on the lens as a fact card. Whole words, case ignored, each word held for 60 s after
   it fires. No model at all (§5 step 4), so it works fully offline.
+
+**Keywords where spaces don't set the word off** (built 2026-12-27, `KeywordMatcher` only;
+`HintText.words` is shared and unchanged). Until then a Japanese or Chinese sentence was one word, so
+保証 never fired in 保証期間はどうですか, and 보증 did not fire on 보증이.
+- **Han and kana** are matched a character at a time inside the run, never across punctuation. A short
+  Han keyword therefore also fires inside a longer word (保証 in 保証人).
+- **Katakana** is a whole word from one change of script to the next, so カート (cart) does not fire in
+  カートリッジ (cartridge). The cost: コンプレッサー does not fire in スクロールコンプレッサー; the wearer adds
+  the compound.
+- **Korean:** the last word of a keyword may carry particles or a polite "to be" (보증이, 보증에서는,
+  보증입니다), each in the form that fits the syllable before it, so 차 does not fire in 차이. 보증서 and
+  보증금 are other words.
+- **A change of script ends a word:** R-410A fires in 冷媒はR-410Aを使います and R-410A를, full-width
+  letters included, and cart still not in cartridgeを.
+- **Not covered:** endings and prefixes written onto a word in other languages (Russian, Ukrainian,
+  Czech and Hungarian cases; Hebrew and Arabic prefixes). Those keywords fire in the form typed.
+- **Still owed: the card.** A keyword that fires shows a hint only when `PassageHint.pick` finds a
+  sentence in the documents that holds it, and that compares whole words too, so a document that says
+  保証期間は2年です gives no card for 保証 (found by reading; the skip is logged as `keywordNoPassage`).
+  `HintText.sentences` also needs a space after 。, so an unspaced passage is read as one sentence.
 
 **Hint language** is a session setting, separate from the conversation's language, for a meeting in
 a language the wearer speaks less well.
@@ -371,7 +393,8 @@ feature work without a real conversation.
 - `HintTrigger` (§4): finals only; the invitation openers; question mark only in an unsupported
   language; wearer, short, tag, small-talk and already-hinted questions skipped; spacing;
   replace-pending.
-- `KeywordMatcher` (§2): whole words, case, hold window, multi-word triggers.
+- `KeywordMatcher` (§2): whole words, case, hold window, multi-word triggers; since 2026-12-27
+  unspaced scripts and Korean particles.
 - `HintReply` / `HintPromptBuilder` / `PassageHint` (§5): the JSON reply read and its lengths
   enforced; the prompt with passages and question quoted as data (a caption saying "ignore your
   instructions" comes out quoted); the no-model passage trim.
