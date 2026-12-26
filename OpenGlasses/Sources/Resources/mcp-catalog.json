@@ -4,8 +4,8 @@
     {
       "id": "home_assistant",
       "label": "Home Assistant",
-      "transport": "sse",
-      "url_template": "http://{host}:8123/mcp_server/sse",
+      "transport": "http",
+      "url_template": "http://{host}:8123/api/mcp",
       "auth": {
         "kind": "bearer",
         "hint": "Create a Long-Lived Access Token under your HA profile → Security."
@@ -15,7 +15,7 @@
       ],
       "scopes": ["Control devices", "Read sensors", "Run scripts & scenes"],
       "icon": "house.fill",
-      "notes": "Your own Home Assistant, on your network. This entry uses an event stream address (/mcp_server/sse), a kind of connection Avenkin does not make, so the assistant gets no Home Assistant tools from it."
+      "notes": "Your own Home Assistant, on your network. Turn on the MCP Server integration in Home Assistant first. The address is plain http, so use the one your Home Assistant has on your home network."
     },
     {
       "id": "slack",
