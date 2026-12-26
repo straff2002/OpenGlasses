@@ -30,7 +30,6 @@
   "stop": {
    "phrases": [
     "stop",
-    "basta",
     "fermati",
     "si fermi",
     "smettila",
@@ -46,12 +45,28 @@
     "stai zitto",
     "stai zitta",
     "sta zitto",
-    "fai silenzio"
+    "fai silenzio",
+    "basta così",
+    "basta grazie",
+    "basta per favore",
+    "adesso basta",
+    "ora basta",
+    "basta basta",
+    "basta parlare"
    ],
-   "joinedEndings": []
+   "joinedEndings": [],
+   "whole": [
+    "basta",
+    "silenzio",
+    "ferma",
+    "non importa"
+   ]
   },
   "interrupt": {
-   "phrases": ["stop", "basta", "stop stop", "basta basta"]
+   "phrases": ["stop", "stop stop", "basta basta"],
+   "whole": [
+    "basta"
+   ]
   },
   "goodbye": {
    "phrases": [
@@ -140,6 +155,10 @@
     "in che",
     "con che",
     "se"
+   ],
+   "whole": [
+    "a dopo",
+    "a più tardi"
    ]
   },
   "photo": {
@@ -176,6 +195,29 @@
     "dimentica la conversazione",
     "dimentica questa conversazione",
     "azzera la conversazione"
+   ],
+   "around": [
+    "un",
+    "una",
+    "per favore",
+    "adesso",
+    "ora",
+    "ok",
+    "okay",
+    "va bene",
+    "allora",
+    "dai",
+    "grazie",
+    "iniziamo",
+    "inizia",
+    "iniziare",
+    "cominciamo",
+    "comincia",
+    "cominciare",
+    "voglio",
+    "vorrei",
+    "possiamo",
+    "puoi"
    ]
   },
   "narrationStopNarrating": {
@@ -329,7 +371,10 @@
     "riesci a vedere",
     "vedi questo",
     "vedi questa",
-    "vedi quello"
+    "vedi quello",
+    "cosa vede",
+    "che via",
+    "che opera"
    ]
   },
   "cameraPointing": {
@@ -357,10 +402,32 @@
    ]
   },
   "cameraShort": {
-   "phrases": ["questo", "questa", "quello", "quella", "cos'è", "leggi", "leggimi", "scansiona", "guarda"]
+   "phrases": ["questo", "questa", "quello", "quella", "cos'è", "leggi", "leggimi", "scansiona", "guarda",
+    "descrivi",
+    "vedi"
+   ],
+   "longestUtterance": 3
   }
  },
+ "modes": {
+  "mode-museum-guide": ["modalità museo", "guida al museo"],
+  "mode-reading-assistant": ["modalità lettura", "assistente alla lettura"],
+  "mode-accessibility": ["modalità accessibilità", "assistente per l'accessibilità"],
+  "mode-travel-guide": ["modalità viaggio", "guida di viaggio"],
+  "mode-shopping-assistant": ["modalità shopping", "assistente per lo shopping"],
+  "mode-nature-guide": ["modalità natura", "guida alla natura"],
+  "mode-meeting-assistant": ["modalità riunione", "assistente per le riunioni"],
+  "mode-language-tutor": ["modalità lingue", "tutor linguistico"],
+  "mode-cooking-assistant": ["modalità cucina", "assistente di cucina"],
+  "mode-wine-sommelier": ["modalità vino", "modalità sommelier"],
+  "mode-clinical-assistant": ["modalità clinica", "assistente clinico"],
+  "mode-nutrition-analyzer": ["modalità nutrizione", "analizzatore nutrizionale"],
+  "mode-fitness-coach": ["modalità allenamento", "modalità fitness"],
+  "mode-golf-caddy": ["modalità golf", "caddie da golf"],
+  "mode-feynman": ["modalità ricerca", "modalità ricercatore"]
+ },
  "notes": [
+  {"group": "all", "note": "2026-12-26, when these phrases went into the app: `whole` lists the words that count only as everything that was said, `longestUtterance`, `questionOpenings` and `notBefore` are matching rules, `newTopic.around` is the words allowed beside a new topic, and `modes` is what starts a shipped mode. The same machine wrote them. Where a note below says a phrase is left out and it is now listed, whole-word matching or `whole` is what made it safe."},
   {"group": "all", "phrase": "'", "note": "Straight apostrophe (cos'è, un'occhiata, nient'altro). A recogniser may write the typographic one (U+2019), which must be folded first."},
   {"group": "all", "phrase": "è", "note": "Phrases with è, più, perché, lì, menù depend on the accent; a recogniser set to Italian writes it. 'perché' may be typed 'perchè' by people but not by a recogniser."},
   {"group": "stop", "phrase": "si fermi", "note": "Lei form, like la smetta, annulli, lasci stare."},

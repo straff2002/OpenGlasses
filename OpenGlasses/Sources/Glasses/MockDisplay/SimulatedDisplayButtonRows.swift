@@ -15,7 +15,7 @@ import WebKit
 /// scripts; `.primary`, `.secondary` and `.outline`; with and without an icon; one to four a row.
 ///
 /// Then the app's own screens, through the HUD's builders and backend: every lens button row in
-/// each of the 14 complete languages, before and after the budget; the reading view with an 8- and
+/// each of the 16 complete languages, before and after the budget; the reading view with an 8- and
 /// a 9-line tile under the question line, and its source tile; the page view (the whole page, fit
 /// width, a wide table's close-up); the rows view; the fit check; and the buttons that were built
 /// with an icon (Today's ready and What's new, a prepared card's primary), which go out as labels.
@@ -34,8 +34,8 @@ struct SimulatedDisplayButtonRows {
             .appendingPathComponent("button-rows", isDirectory: true)
     }
 
-    /// The 15 complete catalog languages (`LocalizationCatalogGuardTests.completeLanguages`).
-    static let languages = ["ar", "es", "es-MX", "fr-CA", "hu", "it", "ja", "ko", "nl", "pt-BR", "ru", "uk",
+    /// The 16 complete catalog languages (`LocalizationCatalogGuardTests.completeLanguages`).
+    static let languages = ["ar", "es", "es-MX", "fr-CA", "he", "hu", "it", "ja", "ko", "nl", "pt-BR", "ru", "uk",
                             "ur", "zh-Hans", "zh-Hant"]
     static let sendDeadline: TimeInterval = 20
 
@@ -356,7 +356,7 @@ struct SimulatedDisplayButtonRows {
                         "estimate": Double(LensButtonRowBudget.width(of: list)),
                         "dom": drawn,
                     ]
-                    if language == "ar" || language == "ru" || language == "ja" {
+                    if language == "ar" || language == "he" || language == "ru" || language == "ja" {
                         if row.name == "reading view, a follow-up" || row.name == "paged card, middle page" {
                             await capture("4-\(language)-\(kind)-\(row.name.replacingOccurrences(of: " ", with: "-").replacingOccurrences(of: ",", with: ""))")
                         }

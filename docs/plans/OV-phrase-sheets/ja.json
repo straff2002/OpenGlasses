@@ -11,7 +11,13 @@
     "ストップ", "止めて", "やめて", "キャンセル", "もういいよ", "もういいです", "やっぱりいいや", "やっぱりいいです",
     "何でもない", "なんでもない", "静かにして", "黙ってて", "黙ってください"
    ],
-   "joinedEndings": []
+   "joinedEndings": [],
+   "whole": [
+    "黙って", "うるさい", "もういい", "キャンセルして"
+   ],
+   "questionOpenings": [
+    "ストップウォッチ", "キャンセル料", "キャンセル待ち", "静かにしてい"
+   ]
   },
   "interrupt": {
    "phrases": ["ストップ", "止めて", "やめて", "ストップストップ"]
@@ -29,12 +35,23 @@
    ],
    "thanks": ["ありがとう", "ありがとうございます", "ありがとうございました", "ありがと", "サンキュー"],
    "ambiguous": ["もう行かなきゃ", "もう行かないと", "そろそろ行かなきゃ", "そろそろ行かないと"],
-   "questionWords": ["どこ", "いつ", "何時", "なぜ", "なんで", "何で", "どうして", "どうやって", "誰", "どれくらい", "どのくらい", "どっち"]
+   "questionWords": ["どこ", "いつ", "何時", "なぜ", "なんで", "何で", "どうして", "どうやって", "誰", "どれくらい", "どのくらい", "どっち"],
+   "whole": [
+    "以上です", "これで終わり", "行かなきゃ"
+   ],
+   "thanksMayFollowName": true
   },
   "photo": {
    "phrases": [
     "写真を撮って", "写真撮って", "写真を撮ってください", "写真撮ってください", "写真とって", "写真を一枚撮って", "写真を1枚撮って", "写真一枚撮って", "写真1枚撮って",
-    "写真をお願い", "写真お願い", "撮影してください", "シャッターを切って", "シャッター切って"
+    "写真をお願い", "写真お願い", "撮影してください", "シャッターを切って", "シャッター切って",
+    "写真を撮っていただけ", "写真撮っていただけ", "写真を撮ってもらえ", "写真撮ってもらえ"
+   ],
+   "whole": [
+    "撮影して"
+   ],
+   "notBefore": [
+    "い", "も", "は", "る", "た", "き", "ない", "なか", "から", "くれた", "くれて"
    ]
   },
   "newTopic": {
@@ -42,6 +59,10 @@
     "新しい話題", "別の話題", "話題を変えて", "話題を変えよう", "話を変えよう", "新しい会話", "新しい会話を始めて", "新しいチャット",
     "最初から", "最初からやり直して", "やり直し", "やり直して", "会話をリセット", "会話をリセットして", "リセットして",
     "会話を消して", "会話をクリア", "会話をクリアして", "この会話を忘れて", "この会話は忘れて", "今のは忘れて", "さっきのは忘れて"
+   ],
+   "around": [
+    "お願い", "お願いします", "ください", "下さい", "で", "に", "を", "は", "ね", "よ", "じゃあ", "では", "今", "さあ", "はい", "オッケー", "ok",
+    "ありがとう", "しよう", "しましょう", "始めて", "始めよう"
    ]
   },
   "narrationStopNarrating": {
@@ -67,6 +88,9 @@
    "phrases": [
     "見守っていて", "見守ってて", "見守りを始めて", "見守りを開始", "見守り開始", "見張っていて", "見張ってて", "見続けて", "ずっと見ていて", "ずっと見てて",
     "周りを見ていて", "周りを見てて", "周りに気をつけていて"
+   ],
+   "whole": [
+    "見守って", "見張って"
    ]
   },
   "cameraQuestion": {
@@ -83,7 +107,8 @@
     "何の料理", "この料理", "何カロリー", "これのカロリー", "何が入って", "原材料",
     "これいくら", "これはいくら", "これの値段", "値段はいくら",
     "これをスキャン", "これスキャン", "それをスキャン", "コードをスキャン", "バーコード", "qrコード",
-    "これを翻訳", "これ翻訳", "これを訳して", "これ訳して", "それを翻訳", "看板を翻訳", "メニューを翻訳", "何語で書", "何色ですか", "この色"
+    "これを翻訳", "これ翻訳", "これを訳して", "これ訳して", "それを翻訳", "看板を翻訳", "メニューを翻訳", "何語で書", "何色ですか", "この色",
+    "スキャンして"
    ]
   },
   "cameraPointing": {
@@ -93,10 +118,29 @@
    ]
   },
   "cameraShort": {
-   "phrases": ["これ", "これは", "これ何", "読んで", "スキャン", "スキャンして", "見て", "見てみて", "説明して"]
+   "phrases": ["これ", "これは", "これ何", "読んで", "スキャン", "見て", "見てみて", "説明して"],
+   "longestUtterance": 5
   }
  },
+ "modes": {
+  "mode-museum-guide": ["博物館モード", "博物館ガイド"],
+  "mode-reading-assistant": ["読書モード", "リーディングモード"],
+  "mode-accessibility": ["アクセシビリティモード", "アクセシビリティアシスタント"],
+  "mode-travel-guide": ["旅行モード", "旅行ガイド"],
+  "mode-shopping-assistant": ["ショッピングモード", "買い物モード"],
+  "mode-nature-guide": ["自然モード", "自然ガイド"],
+  "mode-meeting-assistant": ["会議モード", "会議アシスタント"],
+  "mode-language-tutor": ["語学モード", "語学チューター"],
+  "mode-cooking-assistant": ["料理モード", "料理アシスタント"],
+  "mode-wine-sommelier": ["ワインモード", "ワインソムリエ"],
+  "mode-clinical-assistant": ["臨床モード", "臨床アシスタント"],
+  "mode-nutrition-analyzer": ["栄養モード", "栄養分析"],
+  "mode-fitness-coach": ["フィットネスモード", "フィットネスコーチ"],
+  "mode-golf-caddy": ["ゴルフモード", "ゴルフキャディ"],
+  "mode-feynman": ["リサーチモード", "研究モード"]
+ },
  "notes": [
+  {"group": "all", "note": "2026-12-26, when these phrases went into the app: `whole` lists the words that count only as everything that was said, `longestUtterance`, `questionOpenings` and `notBefore` are matching rules, `newTopic.around` is the words allowed beside a new topic, and `modes` is what starts a shipped mode. The same machine wrote them. Where a note below says a phrase is left out and it is now listed, whole-word matching or `whole` is what made it safe."},
   {"group": "stop", "phrase": "joinedEndings", "note": "Empty: the language is matched by character, so a glued ending already matches at the start of what was said."},
   {"group": "stop", "phrase": "止めて / やめて", "note": "止めて is read both tomete (stop it) and yamete (stop doing it), and a recogniser may write the second in kanji or hiragana. Both writings are given wherever a phrase has the verb."},
   {"group": "stop", "phrase": "キャンセルして", "note": "Left out: アラームをキャンセルして (cancel the alarm) ends on it and would be swallowed."},

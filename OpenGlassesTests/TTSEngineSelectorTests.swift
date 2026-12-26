@@ -267,6 +267,15 @@ final class TTSEngineSelectorTests: XCTestCase {
         XCTAssertEqual(chain(.gemini, medical), [.kokoro, .system])
     }
 
+    /// The ElevenLabs model in use does not list Hebrew, so a Hebrew reply is left to the next voice.
+    func testHebrewIsNotSentToElevenLabs() {
+        XCTAssertFalse(TextToSpeechService.elevenLabsReads("מזג האוויר היום נאה, 22 מעלות."))
+        XCTAssertFalse(TextToSpeechService.elevenLabsReads("אפשר לשאול את Avenkin כל שאלה."))
+        for text in ["The Hebrew for hello is שלום.", "الطقس جميل اليوم", "42", ""] {
+            XCTAssertTrue(TextToSpeechService.elevenLabsReads(text), text)
+        }
+    }
+
     func testEachCloudVoiceNamesItsVendorAndRoute() {
         XCTAssertEqual(TTSEngine.cloudVoices, [.elevenLabs, .openAI, .xai, .gemini])
         XCTAssertEqual(TTSEngine.gemini.speechRoute, .geminiSpeechSynthesis)

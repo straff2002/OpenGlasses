@@ -11,8 +11,8 @@ final class CommandPhrasesTests: XCTestCase {
 
     private let commands: [VoiceCommandParser.Command] = [.stop, .goodbye, .photo, .sleep]
 
-    /// English, a language with only sleep phrases, one written without spaces, and two with no row.
-    private let recognisers = ["en-US", "nl-NL", "zh-Hans-CN", "sv-SE", ""]
+    /// Every language with a row, Hong Kong Chinese, and two with no row.
+    private let recognisers = CommandPhrases.shipped.rows.keys.sorted() + ["zh-HK", "sv-SE", ""]
 
     // MARK: - English
 
@@ -63,7 +63,7 @@ final class CommandPhrasesTests: XCTestCase {
         }
     }
 
-    func testALanguageWithNoRowForAGroupMatchesWhatEnglishAloneDoes() {
+    func testEnglishSentencesMatchTheSameInEveryLanguage() {
         assertSentencesMatchAsEnglish(table: .shipped, languages: recognisers)
     }
 
@@ -148,7 +148,7 @@ final class CommandPhrasesTests: XCTestCase {
         let counts: [String: [Int]] = [
             "en": [2, 2, 16], "es": [5, 3, 8], "fr": [5, 2, 8], "it": [4, 1, 8], "pt": [4, 2, 9],
             "nl": [4, 2, 9], "de": [4, 2, 7], "pl": [2, 2, 7], "hu": [4, 3, 7], "ru": [4, 2, 10],
-            "uk": [5, 2, 10], "ar": [5, 4, 8], "ur": [3, 4, 8], "ko": [6, 3, 7], "ja": [6, 3, 12],
+            "uk": [5, 2, 10], "ar": [5, 4, 8], "ur": [3, 4, 8], "he": [6, 6, 9], "ko": [6, 3, 7], "ja": [6, 3, 12],
             "zh": [9, 7, 17],
         ]
         XCTAssertEqual(AssistantSleepPhrases.sets.mapValues { [$0.sleep.count, $0.wake.count, $0.polite.count] },
@@ -182,7 +182,7 @@ final class CommandPhrasesTests: XCTestCase {
     /// Nothing else in the table needs an exception.
     func testNoPhraseIsOrOpensAnotherCommandsPhrase() {
         let table = CommandPhrases.shipped
-        XCTAssertEqual(table.rows.count, 16)
+        XCTAssertEqual(table.rows.count, 17)
         let englishGroups = table.rows["en"]?.groups ?? [:]
         for (language, row) in table.rows {
             var said: [(command: String, phrase: String, units: [String])] = []
@@ -211,9 +211,12 @@ final class CommandPhrasesTests: XCTestCase {
         for (language, row) in CommandPhrases.shipped.rows {
             for start in narrationStarts.flatMap({ row.groups[$0]?.phrases ?? [] }) {
                 let units = PhraseMatcher.units(start, unspaced: row.isUnspaced)
-                for stop in narrationStops.flatMap({ row.groups[$0]?.phrases ?? [] }) {
-                    XCTAssertTrue(PhraseMatcher.ranges(of: stop, in: units, unspaced: row.isUnspaced).isEmpty,
-                                  "\(language): \(stop) is inside \(start)")
+                for set in narrationStops.compactMap({ row.groups[$0] }) {
+                    for stop in set.phrases {
+                        XCTAssertTrue(PhraseMatcher.ranges(of: stop, in: units, unspaced: row.isUnspaced,
+                                                           lastWordMayGoOn: set.lastWordMayGoOn).isEmpty,
+                                      "\(language): \(stop) is inside \(start)")
+                    }
                 }
             }
         }
