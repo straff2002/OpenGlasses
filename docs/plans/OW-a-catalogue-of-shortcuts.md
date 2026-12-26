@@ -7,8 +7,8 @@ arrive both ways.** Finding mail also ran from Avenkin, and the assistant read t
 run". P1's core (2026-12-25, PR 1587) and the first part of P2 (2026-12-26) are built: the screen, and
 eight entries made by script and signed (Current Focus, Set Focus, Low Power, Hotspot, Background
 Sounds, Clock Alarm, Find Notes, Add to Note). **21 more entries (2026-12-26)**,
-Read Messages and Find Mail among them, make 29: "P2 as built, second part". None of the 29 is known to
-have been run.
+Read Messages and Find Mail among them, make 29: "P2 as built, second part". Read Messages and
+Find Mail work on the owner's phone (2026-12-27); none of the other 27 is known to have been run.
 **The test step is gone from all 29 (owner, 2026-12-26)**: adding an entry makes it a tool, and its first
 real run is what shows it is there. Check became Set Up, which makes that run for an entry that only
 reads and advises Always Allow. Versions are dates. See "No test step", "The first run, and Always Allow"
@@ -236,7 +236,7 @@ parked, files the wearer keeps, the browser's reading list, time spent in apps.
 
 ### The entries (2026-12-26, recommended, for the owner to confirm)
 
-Only the finds behind entries 1 and 2 have been run (see "P0 as run"); the entries themselves have not.
+Entries 1 and 2 work on a phone (2026-12-27); the finds behind them were run first (see "P0 as run").
 Each fact says where it was read:
 
 - **[iOS files]** Apple's own action definitions or wording inside the iOS 27.2 simulator runtime. It
@@ -775,7 +775,7 @@ an alarm's hour and minute come back as plain numbers, and what a locked note do
 
 **P2 as built (2026-12-26, second part).** The owner asked for the rest of the suggested entries and an
 in-app catalogue to add them from. 21 more, so 29 in all, and a search field on the screen. **None of the
-21 has been run.** The find steps of the first two are the ones P0 ran on a phone.
+21 had been run when they were built.** Read Messages and Find Mail have been since (below). The find steps of the first two are the ones P0 ran on a phone.
 
 | Group | Entries |
 |---|---|
@@ -805,7 +805,8 @@ Rules for messages and mail, applied inside the Shortcut, so what is left out ne
   comparison start with a fixed mark, a search always has a line break to look through, and a list nothing
   was added to counts as 0. The script refuses a step that breaks the first two. In all 26 of the 29 changed
   and are dated 2026.12.27; Current Focus, Make Note and Journal Entry did not. The two were run on made-up
-  items in a small simulation of these steps, which is not Shortcuts: neither has finished on a phone yet.
+  items in a small simulation of these steps, which is not Shortcuts, and then
+  on the owner's phone, where both work (owner, 2026-12-27). The other 27 are still to be run.
 - **What looks like a sign-in code is left out of both** (owner, 2026-12-26), and counted: 4 to 8 digits within 60 characters of a word
   for a code, in the app's larger languages. A code with letters in it is not caught. Mail has no unknown senders,
   so there this is the only guard. The rule was tried on made-up text only.
