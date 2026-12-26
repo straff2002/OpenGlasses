@@ -7,7 +7,7 @@ nothing in it has been run on a phone or against a server, and the check of a re
 with a token is still owed (see "As built" under P0). Linear was taken out of the catalogue the
 same day at the owner's request. **The rest of P1 (the protocol in both
 forms) merged the same day ([#1593](https://github.com/straff2002/OpenGlasses/pull/1593))**; owed for it: the check inside the app
-against real servers and the row text for tools left out (see P1). **P2a, the core of the sign-in, merged the same day
+against real servers (see P1). A server's row now says when some of its tools were left out. **P2a, the core of the sign-in, merged the same day
 ([#1594](https://github.com/straff2002/OpenGlasses/pull/1594))**, with no screen and nothing in the app that starts a sign-in;
 P2b is not built (see "As built" under P2). **P4 merged the same day ([#1595](https://github.com/straff2002/OpenGlasses/pull/1595))**:
 answers read as they arrive, an older server's own requests answered, and the old event stream type
@@ -761,9 +761,11 @@ and reach no prompt.
 **Owed:**
 
 - The "Needs a server" check below, inside the app.
-- The row text on the servers screen for how many tools were left out. The numbers are published;
-  no screen reads them. "No version in common" and "a version Avenkin does not know" do show under
-  the server, through the line P0's pull request added for a server that could not be reached.
+- **✅ Written 2026-12-26.** The row text on the servers screen for tools left out
+  (`MCPServerRowLine`): how many are past the limit of 500, how many the protocol does not allow,
+  and, when the list was not read to its end, that some are missing, with no number because it is
+  not known. A line about why the server cannot be used comes first and alone. Not looked at in the
+  app; its five strings need a catalogue sync.
 - **✅ Written in P4 (2026-12-26).** Answering a server's `ping`, and "method not found" to its
   other requests. Both need the stream read as it arrives, so they moved to P4.
 - **✅ Done 2026-12-26 ([#1597](https://github.com/straff2002/OpenGlasses/pull/1597)).** The catalogue sync for the two new strings, with the eleven others the plan's pull requests added.

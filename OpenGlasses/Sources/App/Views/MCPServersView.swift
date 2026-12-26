@@ -204,7 +204,8 @@ private struct MCPServersList: View {
     }
 
     private func rowLine(for server: MCPServerConfig) -> String? {
-        server.transport.savedServerLine ?? mcpClient.connectionProblems[server.id]
+        MCPServerRowLine.line(for: server, connectionProblem: mcpClient.connectionProblems[server.id],
+                              status: mcpClient.protocolStatus[server.id])
     }
 
     private func discover() {
