@@ -17,17 +17,14 @@ final class ShortcutRunRouteTests: XCTestCase {
     }
 
     func testWhatFollowsEveryRelayResult() {
-        let table: [(ShortcutRelayResult, Bool, Bool, ShortcutAfterRelay)] = [
-            (.answered, true, true, .useAnswer), (.answered, true, false, .useAnswer),
-            (.answered, false, true, .useAnswer), (.answered, false, false, .useAnswer),
-            (.notTaken, true, true, .fallBackToAppSwitch), (.notTaken, true, false, .notRun),
-            (.notTaken, false, true, .fallBackToAppSwitch), (.notTaken, false, false, .notRun),
-            (.takenNoAnswer, true, true, .fallBackToAppSwitch), (.takenNoAnswer, true, false, .outcomeUnknown),
-            (.takenNoAnswer, false, true, .outcomeUnknown), (.takenNoAnswer, false, false, .outcomeUnknown)
+        let table: [(ShortcutRelayResult, Bool, ShortcutAfterRelay)] = [
+            (.answered, true, .useAnswer), (.answered, false, .useAnswer),
+            (.notTaken, true, .fallBackToAppSwitch), (.notTaken, false, .notRun),
+            (.takenNoAnswer, true, .outcomeUnknown), (.takenNoAnswer, false, .outcomeUnknown)
         ]
-        for (result, safe, active, expected) in table {
-            XCTAssertEqual(ShortcutRunRouting.afterRelay(result, safeToRepeat: safe, appIsActive: active), expected,
-                           "\(result), safe to repeat: \(safe), in front: \(active)")
+        for (result, active, expected) in table {
+            XCTAssertEqual(ShortcutRunRouting.afterRelay(result, appIsActive: active), expected,
+                           "\(result), in front: \(active)")
         }
     }
 }

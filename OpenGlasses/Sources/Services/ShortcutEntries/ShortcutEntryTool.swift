@@ -19,9 +19,9 @@ struct ShortcutEntryTool: NativeTool, ConditionallyOfferedTool {
     /// Where a spoken name is looked up.
     var people: any ShortcutPersonDirectory = ContactsShortcutPersonDirectory()
     /// Runs the Shortcut and says how it ended.
-    var run: Run = { shortcutName, input, toolName, safeToRepeat in
-        await ShortcutRunner.runToEnding(shortcutName: shortcutName, input: input, toolName: toolName,
-                                         safeToRepeat: safeToRepeat)
+    var run: Run = { shortcutName, input, toolName, _ in
+        // Whether the entry only reads makes no difference here: no run is ever repeated.
+        await ShortcutRunner.runToEnding(shortcutName: shortcutName, input: input, toolName: toolName)
     }
 
     var name: String { Self.toolName(for: entry.id) }

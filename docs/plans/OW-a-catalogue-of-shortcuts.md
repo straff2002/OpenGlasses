@@ -5,12 +5,12 @@ the screen, and eight entries made by script and signed (Current Focus, Set Focu
 Hotspot, Background Sounds, Clock Alarm, Find Notes, Add to Note).
 Nothing here has run a real Shortcut. P1 built: the manifest and its reader, the five states, the test answer,
 each entry's effect mapped onto the app's tool classes, a tool for each ready entry, resolving a
-person before a run, the choice between a relay and opening Shortcuts (the relay is a stand-in that
-is never set up), and the framing and limits on what comes back. A failed run now passes on the
+person before a run, the choice between a relay and opening Shortcuts, and the framing and limits on what comes back. A failed run now passes on the
 reason Shortcuts gives, and a run that failed, was cancelled or never answered is no longer recorded
 as completed, for `run_shortcut` and custom Shortcut tools too. Not done: P0's phone checks, the other
-four entries ("P2 as built" says what each waits for), the relay itself (Plan OB P5) and outside
-agents (P3). "P1 as built" lists the choices made and what is open before an entry that sends is added. The first set and a longer list
+four entries ("P2 as built" says what each waits for) and outside agents (P3). **The relay is built
+(2026-12-26, Plan OB "P5 as built")**: once set up, a Shortcut the assistant runs stays in the
+background. The way it works was checked on a locked phone; Avenkin's own relay has not been. "P1 as built" lists the choices made and what is open before an entry that sends is added. The first set and a longer list
 are recommended (2026-12-26, see "The entries") and wait for the owner; they come from Apple's action
 definitions and pages, and none has been run.
 **Track:** Agentic features, every build that has the `run_shortcut` tool. Shown under an
@@ -431,7 +431,8 @@ wearer's to remove, and the screen says so.
     do the wearer's own Shortcuts run by name through `run_shortcut`.
   - **By `ShortcutRunner` otherwise.** With no relay, or when the relay gives no answer in
     time, the run falls back to opening Shortcuts, which works only while Avenkin is in
-    front. The app says once that setting up the relay stops the switching, and where.
+    front. The app says once that setting up the relay stops the switching, and where. *Not built:
+    the row on the Ready-made Shortcuts screen says it instead.*
   - The relay needs Avenkin's notifications allowed and adds about a second. A run that goes
     through it is asked, framed and limited exactly as one that does not.
 - **The wearer's outside agents (Plan OB P5).** An entry can be put on an address's list like
@@ -517,8 +518,8 @@ the build, for the owner to confirm:
   bytes for the whole input. A text input over 500 characters is cut without a note.
 - Entries are offered only while `run_shortcut` is switched on. An entry that sends is withheld in
   Medical Compliance, as `send_message` is.
-- A relay that took a run and never answered: a read is run again by opening Shortcuts, and
-  anything else is recorded as unknown and not repeated.
+- A relay that took a run and never answered: recorded as unknown and not repeated. *Changed
+  2026-12-26: a read was run again by opening Shortcuts until the relay was built.*
 - "Clearly the more recent" is seven days.
 - Titles and descriptions are English in the manifest. Moving them to the string catalog is P2's.
 - Which entries were added, and the version each last answered with, are kept in the app's

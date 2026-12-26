@@ -33,19 +33,16 @@ enum ShortcutRunRouting {
         return appIsActive ? .appSwitch : .unavailable
     }
 
-    /// Falls back to the app switch when the relay gives no answer, with one deliberate exception.
+    /// Falls back to the app switch only for a request the relay never collected.
     ///
-    /// A request the relay never collected did not run, so running it another way is safe. One it
-    /// did collect may still be running or may have finished without its result getting back, and
-    /// falling back would then make a change or send a message twice. So that falls back only when
-    /// a second run is harmless (`safeToRepeat`, a read); otherwise the outcome is unknown and is
-    /// reported as such.
-    static func afterRelay(_ result: ShortcutRelayResult, safeToRepeat: Bool,
-                           appIsActive: Bool) -> ShortcutAfterRelay {
+    /// That one did not run, so running it another way is safe. One it did collect may still be
+    /// running or may have finished without its result getting back, and a run must never happen
+    /// twice, not even a read's: its outcome is unknown and is reported as such.
+    static func afterRelay(_ result: ShortcutRelayResult, appIsActive: Bool) -> ShortcutAfterRelay {
         switch result {
         case .answered: return .useAnswer
         case .notTaken: return appIsActive ? .fallBackToAppSwitch : .notRun
-        case .takenNoAnswer: return safeToRepeat && appIsActive ? .fallBackToAppSwitch : .outcomeUnknown
+        case .takenNoAnswer: return .outcomeUnknown
         }
     }
 }
