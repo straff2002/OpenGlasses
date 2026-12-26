@@ -163,6 +163,17 @@ final class CommandPhraseRowsTests: XCTestCase {
             looks: ["یہ کیا ہے؟", "دروازے پر کیا لکھا ہے", "اس کا کون سا رنگ ہے", "یہ پڑھو", "اسکین کرو", "یہ"],
             notLooks: ["کل موسم کیسا ہوگا", "سات بجے کا الارم لگاؤ", "بلیوں کا ایک لطیفہ سناؤ"]),
         Speech(
+            language: "hi-IN",
+            stops: ["रुको", "रुक जाओ", "बस", "चुप हो जाओ", "Juno, बस", "बंद करो", "रहने दो"],
+            notStops: ["सबसे नज़दीकी बस स्टॉप", "बस कितने बजे आएगी", "लाइट बंद करो", "अलार्म रद्द करो"],
+            interrupts: ["रुको", "नहीं नहीं रुको"], notInterrupts: ["बस कितने बजे आएगी", "लाइट बंद करो"],
+            goodbyes: ["अलविदा", "बस इतना ही, बहुत धन्यवाद", "धन्यवाद Juno"], notGoodbyes: ["मुझे कब जाना है", "अलविदा कैसे कहते हैं"],
+            photos: ["फ़ोटो लो", "फोटो खींचो", "घर की एक फ़ोटो लो"], notPhotos: ["फ़ोटो कैसे लूँ", "कल की फ़ोटो"],
+            topics: ["नया विषय", "चलो नई बातचीत शुरू करते हैं"], notTopics: ["विज्ञान के नए विषय पर लिखो"],
+            startsNarrating: ["वर्णन करना शुरू करो", "जो दिखे वो बताओ"], stopsNarrating: ["वर्णन करना बंद करो"],
+            looks: ["यह क्या है?", "दरवाज़े पर क्या लिखा है", "इस शर्ट का कौन सा रंग है", "इसे पढ़ो", "कोड स्कैन करो", "यह"],
+            notLooks: ["कल मौसम कैसा रहेगा", "सात बजे का अलार्म लगाओ", "बिल्लियों पर एक चुटकुला सुनाओ"]),
+        Speech(
             language: "he-IL",
             stops: ["תפסיק", "די", "מספיק", "Juno, די", "שקט", "לא משנה"],
             notStops: ["לא משנה מה תגיד", "די חם היום בחוץ", "יש מספיק חלב בבית"],
@@ -229,7 +240,7 @@ final class CommandPhraseRowsTests: XCTestCase {
     func testEveryLanguageWithASheetIsHere() {
         let own = CommandPhrases.shipped.rows.filter { $0.key != "en" && $0.value.groups[.stop] != nil }.keys
         XCTAssertEqual(Set(own), Set(Self.speech.map { CommandPhrases.languageCode($0.language) }))
-        XCTAssertEqual(own.count, 15)
+        XCTAssertEqual(own.count, 16)
     }
 
     func testStop() {

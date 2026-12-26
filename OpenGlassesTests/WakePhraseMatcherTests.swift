@@ -193,6 +193,27 @@ final class WakePhraseScriptTests: XCTestCase {
         XCTAssertNil(WakePhraseMatcher.match(transcript: "מה מזג האוויר היום בתל אביב", candidates: candidates))
     }
 
+    /// The system's Devanagari table writes अवॆन्किन्, so Hindi has its own too.
+    func testTheShippedNameIsSpelledInHindiAsAForeignNameIs() {
+        XCTAssertEqual(WakePhraseScript.transliterations(of: "avenkin", scriptCode: "Deva"),
+                       ["अवेंकिन", "एवेंकिन", "अवेनकिन", "एवेनकिन"])
+        for (word, spelling) in [("claude", "क्लॉड"), ("luna", "लूना"), ("juno", "जूनो"), ("alexa", "अलेक्सा"),
+                                 ("jarvis", "जार्विस"), ("siri", "सिरी"), ("ruby", "रूबी"), ("assistant", "असिस्टेंट")] {
+            XCTAssertEqual(WakePhraseScript.devanagariSpellings(word).first, spelling, word)
+        }
+        XCTAssertEqual(WakePhraseScript.transliterations(of: "अवेंकिन", scriptCode: "Deva"), [])
+    }
+
+    func testTheNameWakesAHindiRecognizer() {
+        let candidates = WakeWordService.withTransliterations(
+            [.init(phrase: "hey avenkin"), .init(phrase: "avenkin")], scriptCode: "Deva")
+        for heard in ["अवेंकिन कितने बजे हैं", "एवेंकिन, कितने बजे हैं?", "एवेनकिन आज मौसम कैसा है"] {
+            XCTAssertEqual(WakePhraseMatcher.match(transcript: heard, candidates: candidates), "avenkin", heard)
+        }
+        XCTAssertNotNil(WakePhraseMatcher.match(transcript: "हे अवेंकिन कितने बजे हैं", candidates: candidates))
+        XCTAssertNil(WakePhraseMatcher.match(transcript: "आज दिल्ली में मौसम कैसा है", candidates: candidates))
+    }
+
     // MARK: - Scripts without word spacing
 
     /// The system table spells the "v" with an obsolete kana; a recogniser writes ベ or ヴェ.

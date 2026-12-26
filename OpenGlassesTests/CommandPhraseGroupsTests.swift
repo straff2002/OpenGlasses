@@ -311,7 +311,8 @@ final class CommandPhraseGroupsTests: XCTestCase {
         for (one, other) in [("إلغاء", "الغاء"), ("أذهب", "اذهب"), ("آسف", "اسف"), ("محادثة", "محادثه"),
                              ("انسى", "انسي"), ("شُكْرًا", "شكرا"), ("всё", "все"), ("пошёл", "пошел"),
                              ("вс\u{0435}\u{0308}", "все"),
-                             ("שָׁלוֹם", "שלום"), ("צ\u{05F3}אט", "צ'אט")] {
+                             ("שָׁלוֹם", "שלום"), ("צ\u{05F3}אט", "צ'אט"),
+                             ("फ़ोटो", "फोटो"), ("ज\u{093C}रा", "जरा"), ("हाँ", "हां"), ("जाएँ", "जाएं")] {
             XCTAssertEqual(PhraseMatcher.tokenize(one), PhraseMatcher.tokenize(other), one)
         }
         // Accents that tell two words apart stay.

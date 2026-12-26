@@ -10,6 +10,7 @@ enum ShippedModePhrases {
         "es": spanish,
         "fr": french,
         "he": hebrew,
+        "hi": hindi,
         "hu": hungarian,
         "it": italian,
         "ja": japanese,
@@ -109,6 +110,24 @@ enum ShippedModePhrases {
         "mode-fitness-coach": ["מצב כושר", "מאמן כושר"],
         "mode-golf-caddy": ["מצב גולף", "קאדי גולף"],
         "mode-feynman": ["מצב מחקר", "מצב חוקר"],
+    ]
+
+    private static let hindi: [String: [String]] = [
+        "mode-museum-guide": ["म्यूज़ियम मोड", "म्यूज़ियम गाइड", "संग्रहालय मोड"],
+        "mode-reading-assistant": ["रीडिंग मोड", "पढ़ने का मोड", "रीडिंग असिस्टेंट"],
+        "mode-accessibility": ["ऐक्सेसिबिलिटी मोड", "एक्सेसिबिलिटी मोड", "दृष्टि असिस्टेंट"],
+        "mode-travel-guide": ["ट्रैवल मोड", "ट्रेवल मोड", "यात्रा मोड", "ट्रैवल गाइड"],
+        "mode-shopping-assistant": ["शॉपिंग मोड", "ख़रीदारी मोड", "शॉपिंग असिस्टेंट"],
+        "mode-nature-guide": ["नेचर मोड", "प्रकृति मोड", "नेचर गाइड"],
+        "mode-meeting-assistant": ["मीटिंग मोड", "मीटिंग असिस्टेंट"],
+        "mode-language-tutor": ["लैंग्वेज मोड", "भाषा मोड", "भाषा ट्यूटर"],
+        "mode-cooking-assistant": ["कुकिंग मोड", "खाना पकाने का मोड", "कुकिंग असिस्टेंट"],
+        "mode-wine-sommelier": ["वाइन मोड", "वाइन गाइड"],
+        "mode-clinical-assistant": ["क्लिनिकल मोड", "क्लीनिकल मोड", "क्लिनिकल असिस्टेंट"],
+        "mode-nutrition-analyzer": ["न्यूट्रिशन मोड", "पोषण मोड"],
+        "mode-fitness-coach": ["फ़िटनेस मोड", "फ़िटनेस कोच"],
+        "mode-golf-caddy": ["गोल्फ़ मोड", "गोल्फ़ कैडी"],
+        "mode-feynman": ["रिसर्च मोड", "शोध मोड"],
     ]
 
     private static let hungarian: [String: [String]] = [

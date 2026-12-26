@@ -15,7 +15,8 @@ import Foundation
 /// they came from, and as contextual strings so the recogniser is nudged towards writing them.
 ///
 /// Hebrew has its own letter table (`hebrewSpellings`): the system's writes vowel points and leaves
-/// out the opening alef, which no recogniser does.
+/// out the opening alef, which no recogniser does. So has Hindi (`devanagariSpellings`): the
+/// system's is a scholar's table, which spells "avenkin" अवॆन्किन्.
 ///
 /// Japanese is spelled too, and matched inside the unspaced run its recogniser writes
 /// (`WakePhraseMatcher.embeddedMatch`). Chinese has no Latin-to-Han table; a wearer types the Han
@@ -36,10 +37,14 @@ enum WakePhraseScript {
         case "Grek": return .latinToGreek
         case "Arab": return .latinToArabic
         case "Hebr": return .latinToHebrew
+        case "Deva": return latinToDevanagari
         case "Thai": return .latinToThai
         default: return nil
         }
     }
+
+    /// Named so that the script counts as one with a table; the spelling is `devanagariSpellings`.
+    static let latinToDevanagari = StringTransform("Latin-Devanagari")
 
     /// Every spelling of `phrase` a recogniser writing `scriptCode` might produce, other than the
     /// phrase itself. Empty for Latin, for an unknown script, and for a phrase with no Latin
@@ -53,6 +58,7 @@ enum WakePhraseScript {
         let spellings: [[String]] = words.enumerated().map { index, word in
             guard index < mixedWordLimit, hasLatinLetters(word) else { return [word] }
             if transform == .latinToHebrew { return hebrewSpellings(word) + [word] }
+            if transform == latinToDevanagari { return devanagariSpellings(word) + [word] }
             guard let other = word.applyingTransform(transform, reverse: false)?.lowercased(),
                   !other.isEmpty, other != word else { return [word] }
             // Transliterated spellings first, the Latin word last, so the fully transliterated
@@ -151,6 +157,85 @@ enum WakePhraseScript {
         }
         guard spelled.contains("v") else { return [spelled] }
         return ["ב", "וו"].map { spelled.replacingOccurrences(of: "v", with: $0) }
+    }
+
+    // MARK: - Devanagari
+
+    /// Words said around a name, and names for an assistant, as Hindi writes them.
+    private static let devanagariWords: [String: [String]] = [
+        "hey": ["हे", "हेय"], "hi": ["हाय"], "ok": ["ओके"], "okay": ["ओके"], "hello": ["हेलो", "हैलो"],
+        "assistant": ["असिस्टेंट"], "computer": ["कंप्यूटर"],
+    ]
+
+    private static let devanagariConsonants: [String: String] = [
+        "b": "ब", "c": "क", "d": "ड", "f": "फ़", "g": "ग", "h": "ह", "j": "ज", "k": "क", "l": "ल", "m": "म",
+        "n": "न", "p": "प", "q": "क", "r": "र", "s": "स", "t": "ट", "v": "व", "w": "व", "x": "क्स", "y": "य",
+        "z": "ज़", "sh": "श", "ch": "च", "th": "थ", "ph": "फ़", "ck": "क", "bh": "भ", "dh": "ध", "gh": "घ", "kh": "ख",
+    ]
+
+    /// Each vowel as a letter of its own, and as the sign a consonant carries.
+    private static let devanagariVowels: [String: (letter: String, sign: String)] = [
+        "a": ("अ", "ा"), "e": ("ए", "े"), "i": ("इ", "ि"), "o": ("ओ", "ो"), "u": ("उ", "ू"),
+        "aa": ("आ", "ा"), "ee": ("ई", "ी"), "oo": ("ऊ", "ू"), "ou": ("आउ", "ाउ"), "au": ("ऑ", "ॉ"),
+        "ai": ("ऐ", "ै"), "ay": ("ए", "े"), "ey": ("ए", "े"),
+    ]
+
+    /// A Latin word as Hindi spells a foreign name. An opening "a" is written अ or ए, and "n" or "m"
+    /// before a consonant as the dot above or as its own letter, so "avenkin" gives अवेंकिन, एवेंकिन,
+    /// अवेनकिन and एवेनकिन. Written from the spelling rules, not from what a recogniser was seen to
+    /// write.
+    static func devanagariSpellings(_ word: String) -> [String] {
+        if let known = devanagariWords[word] { return known }
+        let dotted = devanagariSpelling(word, dotsNasals: true)
+        let spelled = [dotted, devanagariSpelling(word, dotsNasals: false)]
+        var out: [String] = []
+        for spelling in spelled {
+            out.append(spelling)
+            if spelling.first?.unicodeScalars.first == "अ" { out.append("ए" + String(spelling.unicodeScalars.dropFirst())) }
+        }
+        var seen = Set<String>()
+        return out.filter { seen.insert($0).inserted }
+    }
+
+    private static func devanagariSpelling(_ word: String, dotsNasals: Bool) -> String {
+        let letters = word.folding(options: .diacriticInsensitive, locale: nil).map(String.init)
+        var spelled = ""
+        /// Whether what was written last is a consonant with no vowel yet.
+        var isOpen = false
+        var index = 0
+        while index < letters.count {
+            let pair = index + 1 < letters.count ? letters[index] + letters[index + 1] : ""
+            let sound = devanagariConsonants[pair] != nil || devanagariVowels[pair] != nil ? pair : letters[index]
+            let start = index
+            index += sound.count
+            let next = index < letters.count ? letters[index] : nil
+            // "y" is a vowel unless one follows it; a last "i" or "y" is long.
+            if sound == "y" && next.map({ devanagariVowels[$0] == nil }) ?? true || sound == "i" && next == nil {
+                spelled += isOpen ? (next == nil ? "ी" : "ि") : (next == nil ? "ई" : "इ")
+                isOpen = false
+            } else if let vowel = devanagariVowels[sound] {
+                // The silent "e" of "Claude".
+                if sound == "e", next == nil, isOpen, start > 1 { continue }
+                spelled += isOpen ? vowel.sign : vowel.letter
+                isOpen = false
+            } else if var consonant = devanagariConsonants[sound] {
+                // A doubled consonant is written once.
+                if start > 0, letters[start - 1] == sound { continue }
+                if sound == "c", let next, "eiy".contains(next) { consonant = "स" }
+                let isNasal = (sound == "n" || sound == "m") && start > 0 && !isOpen
+                    && next.map { devanagariVowels[$0] == nil && $0 != sound && $0 != "y" } == true
+                if isNasal {
+                    spelled += dotsNasals ? "ं" : consonant
+                    continue
+                }
+                spelled += (isOpen ? "्" : "") + consonant
+                isOpen = true
+            } else {
+                spelled += sound
+                isOpen = false
+            }
+        }
+        return spelled
     }
 
     static func hasLatinLetters(_ word: String) -> Bool {

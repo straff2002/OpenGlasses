@@ -19,6 +19,17 @@ catalogs. Two PRs: P1+P2 (code, reviewable), then P3 (mechanical per-language ca
 
 ## Progress (2026-10-11)
 
+- **Hindi (2026-12-27).** `hi` is the eighteenth complete catalog, with `one`/`other` plural variants;
+  it replaces the 58-string language pack. It was machine translated: no native speaker has read it,
+  and nothing has been run on a phone. Code side: the Languages screen, the reply-language line, the
+  sleep and wake-up phrases, the everyday spoken commands
+  ([the sheet](OV-phrase-sheets/README.md)), quick help seeing, the openers a wake phrase may lose,
+  and the lens buttons. A Hindi recogniser writes Devanagari, so the wake phrase is also spelled in it
+  by a letter table of the app's own (the system's is a scholar's transliteration), and the matcher
+  reads letters with and without the dot below, and the two nasal signs, as one. Approvals and the
+  other commands stay English (Plan OV). For a reader:
+  `Scripts/translation-review.py export --language hi`.
+
 - **Czech (2026-12-27).** `cs` is the seventeenth complete catalog, with `one`/`few`/`many`/`other`
   plural variants. It was machine translated: no native speaker has read it, and nothing has been run
   on a phone. Code side: the Languages screen, the reply-language line, the sleep and wake-up phrases,
