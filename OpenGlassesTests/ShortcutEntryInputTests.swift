@@ -7,6 +7,12 @@ final class ShortcutEntryInputTests: XCTestCase {
 
     private typealias Coder = ShortcutEntryInputCoder
 
+    /// What a preparation comes to, without its summary (`ShortcutEntrySummaryTests`).
+    private enum Encoded: Equatable {
+        case input(text: String, notes: [String])
+        case refused(message: String)
+    }
+
     private func input(_ name: String, _ kind: ShortcutEntryInput.Kind, required: Bool = false,
                        choices: [String]? = nil) -> ShortcutEntryInput {
         ShortcutEntryInput(name: name, kind: kind, meaning: "The \(name)", required: required, choices: choices)
@@ -20,11 +26,14 @@ final class ShortcutEntryInputTests: XCTestCase {
     }
 
     private func encode(_ args: [String: Any], _ entry: ShortcutEntry,
-                        person: ShortcutPersonResolution? = nil) -> Coder.Encoded {
-        Coder.encode(args: args, entry: entry) { person ?? .unknown(spoken: $0) }
+                        person: ShortcutPersonResolution? = nil) -> Encoded {
+        switch Coder.prepare(args: args, entry: entry, resolvePerson: { person ?? .unknown(spoken: $0) }) {
+        case .ready(let input, let notes, _): return .input(text: input, notes: notes)
+        case .answer(let message): return .refused(message: message)
+        }
     }
 
-    private func text(_ expected: String) -> Coder.Encoded { .input(text: expected, notes: []) }
+    private func text(_ expected: String) -> Encoded { .input(text: expected, notes: []) }
 
     /// Arguments as they arrive from a model: decoded from JSON, not built in Swift.
     private func decoded(_ json: String) throws -> [String: Any] {
@@ -43,7 +52,7 @@ final class ShortcutEntryInputTests: XCTestCase {
             "properties": [
                 "words": ["type": "string", "description": "The words", "maxLength": 500] as [String: Any],
                 "who": ["type": "string", "description":
-                    "The who (a name as the user said it, or a relationship such as 'my mum')"],
+                    "The who (a name as the user said it, a relationship such as 'my mum', or a phone number or email address)"],
                 "count": ["type": "number", "description": "The count"],
                 "unread": ["type": "boolean", "description": "The unread"],
                 "since": ["type": "string", "description": "The since (a date or time, ISO 8601)"],
@@ -161,6 +170,14 @@ final class ShortcutEntryInputTests: XCTestCase {
         XCTAssertEqual(encode(["who": "Alex"], entry(input("who", .person)),
                               person: .ask(names: ["Alex Example", "Alex Sample"])),
                        .refused(message: "Which “Alex” do you mean: Alex Example or Alex Sample?"))
+    }
+
+    func testAPersonNobodyHasIsRefusedWithWhatToGiveInstead() {
+        for allowed in [true, false] {
+            XCTAssertEqual(encode(["who": "Mira"], entry(input("who", .person)),
+                                  person: .notFound(spoken: "Mira", canLookUp: allowed)),
+                           .refused(message: ShortcutPersonResolver.notFoundMessage(spoken: "Mira", canLookUp: allowed)))
+        }
     }
 
     func testTheWholeInputIsHeldToTwoThousandBytesNotCharacters() {

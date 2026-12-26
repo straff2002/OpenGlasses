@@ -116,6 +116,21 @@ final class ActivityTitlerTests: XCTestCase {
         XCTAssertEqual(ActivityTitler.genericTitle(tool: "_"), "Used the unnamed tool")
     }
 
+    func testAReadyMadeShortcutIsNamedAsOneAndNeverByItsToolName() {
+        for effectClass in [ToolEffectClass.messaging, .write] {
+            XCTAssertEqual(ActivityTitler.title(tool: "shortcut_send_message", actionKey: nil, effectClass: effectClass)?.title,
+                           "Tried to run a Shortcut")
+        }
+        XCTAssertEqual(ActivityTitler.templates["run_shortcut"]?.title, "Tried to run a Shortcut")
+        XCTAssertEqual(ActivityFeed.useOfTool("shortcut_send_message"), "run a Shortcut")
+        XCTAssertEqual(ActivityFeed.useOfTool("send_message"), "use the send message tool")
+        // A server's tool keeps its own name, whatever the server is called.
+        XCTAssertEqual(ActivityTitler.title(tool: "shortcut_box__send", actionKey: nil, effectClass: .unknown)?.title,
+                       "Used the shortcut box send tool")
+        XCTAssertEqual(ToolPlainName.label(for: "shortcut_send_message"), "Run a Shortcut")
+        XCTAssertEqual(ToolPlainName.label(for: "send_message"), "Send a message")
+    }
+
     // MARK: - Helpers
 
     /// The widest registry this process can build headlessly — the same population the effect-class

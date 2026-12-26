@@ -89,6 +89,9 @@ final class ComposedToolContainmentTests: XCTestCase {
         // Args-dependent at the router; a binding merges caller args, so the name alone decides.
         XCTAssertTrue(ComposedToolPolicy.isRestrictedTarget("code_agent"))
 
+        // A ready-made Shortcut, whatever it does: its name does not say whether it sends.
+        XCTAssertTrue(ComposedToolPolicy.isRestrictedTarget(ShortcutEntryTool.toolName(for: "example_read")))
+
         XCTAssertFalse(ComposedToolPolicy.isRestrictedTarget("get_weather"))
         XCTAssertFalse(ComposedToolPolicy.isRestrictedTarget("save_note"))
         XCTAssertFalse(ComposedToolPolicy.isRestrictedTarget("teleprompter"))

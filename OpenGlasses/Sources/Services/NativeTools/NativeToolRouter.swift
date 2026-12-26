@@ -390,13 +390,18 @@ final class NativeToolRouter: ToolExecutionAuthority {
         // Plan LT §2: after the screen, so it reads what would actually leave.
         let privateSpan = privateSpanAsk(call, profile: profile, outboundArgs: screenedArgs ?? args)
         if privateSpan != nil { PrivacyLog.toolGate(.privateSpanCopied, tool: name) }
+        // Who and what the call is about is settled once, here, before anyone is asked: the
+        // question names it, and the run below uses it as it was shown.
+        let preparation = settle(call)
         var decision = authorizationDecision(call, profile: profile, safetyContext: safetyContext,
-                                             privateSpan: privateSpan)
+                                             privateSpan: privateSpan, preparation: preparation)
         // Plan LE P1: a held call put back in front of the wearer from the check-in always asks,
         // even where the ladder would now let it run by itself. This only ever adds a question; it
         // never lets through anything the ladder stopped.
-        if HeldCallReplay.asksFirst, case .allow = decision {
-            decision = .confirm(summary: PromptInjectionPolicy.actionSummary(toolName: name, args: args))
+        // A call that will only say what it still needs has nothing to ask about.
+        if HeldCallReplay.asksFirst, preparation?.onlyAnswers != true, case .allow = decision {
+            decision = .confirm(summary: preparation?.summary
+                                ?? PromptInjectionPolicy.actionSummary(toolName: name, args: args))
         }
         // What a hold is filed under, and what an answer to the same call finds it by.
         let holdKey = ActivityHoldKey.make(seamIdentity: profile.seam.identity, toolName: name,
@@ -412,8 +417,9 @@ final class NativeToolRouter: ToolExecutionAuthority {
 
         switch decision {
         case .allow:
-            // The same call held earlier ran now: what it was waiting on has happened.
-            answerHold(holdKey, .approved)
+            // The same call held earlier ran now: what it was waiting on has happened. Not when it
+            // only says what it still needs: then nothing ran, and it is still waiting.
+            if preparation?.onlyAnswers != true { answerHold(holdKey, .approved) }
 
         // Every verdict below stopped the call before it ran, so they are all `rejected`: nothing
         // happened, and repeating the call reaches the same answer.
@@ -454,7 +460,9 @@ final class NativeToolRouter: ToolExecutionAuthority {
             // below would be; anything that no longer matches — changed arguments, a moved
             // definition, another plan's grant — spends nothing and the call asks on its own.
             // A copied private span was not on the plan the wearer approved, so it asks on its own.
-            if let planned = PlanApprovalScope.stepGrant, call.context.depth == 0, privateSpan == nil {
+            // Nor does a grant pay when the person settled now is not the one the plan named.
+            if let planned = PlanApprovalScope.stepGrant, call.context.depth == 0, privateSpan == nil,
+               preparation == nil || planned.summary == summary {
                 let atDispatch = dispatchProfile(for: call)
                 let spending = coordinator.approvalGrants.binding(
                     seam: atDispatch.seam, toolName: name,
@@ -567,7 +575,11 @@ final class NativeToolRouter: ToolExecutionAuthority {
                     try await OperationScope.$idempotencyKey.withValue(key) {
                         try await ActionCompletionReport.capture(isRoot: call.context.depth == 0) {
                             try await ActivityToolReporting.$slot.withValue(toolReport) {
-                                try await PhoneCaptureScope.run { try await tool.execute(args: args) }
+                                // Set for every tool, so one that prepares nothing never passes
+                                // on what was settled for a call above it.
+                                try await ToolPreparationScope.$current.withValue(preparation) {
+                                    try await PhoneCaptureScope.run { try await tool.execute(args: args) }
+                                }
                             }
                         }
                     }
@@ -703,12 +715,22 @@ final class NativeToolRouter: ToolExecutionAuthority {
         activityRecorder?.settle(operationID: record.operationID, outcome: outcome)
     }
 
+    /// What a `PreparingTool` settles about this call, or nil for any other tool.
+    private func settle(_ call: ResolvedToolCall) -> ToolCallPreparation? {
+        (registry.tool(named: call.name) as? any PreparingTool)?.prepare(args: call.arguments.rawValues)
+    }
+
     /// The policy ladder's verdict for a call on its resolved profile. One function, so the
     /// dispatch point and a plan's preflight (Plan LP) can never disagree about what asks.
+    ///
+    /// A call that will only answer what it still needs runs nothing, so nobody is asked about it.
+    /// A refusal, a block and a hold stand as they are.
     private func authorizationDecision(_ call: ResolvedToolCall, profile: DispatchProfile,
                                        safetyContext: SafetyContext,
-                                       privateSpan: PrivateSpanAsk? = nil) -> ToolAuthorizationDecision {
-        ToolAuthorizationPolicy.evaluate(.init(
+                                       privateSpan: PrivateSpanAsk? = nil,
+                                       preparation: ToolCallPreparation?) -> ToolAuthorizationDecision {
+        let entry = registry.tool(named: call.name) as? ShortcutEntryTool
+        let decision = ToolAuthorizationPolicy.evaluate(.init(
             call: call,
             agentModeEnabled: Config.agentModeEnabled,
             safetyContext: safetyContext,
@@ -716,7 +738,11 @@ final class NativeToolRouter: ToolExecutionAuthority {
             seam: profile.seam,
             effectClass: profile.effectClass,
             turnReadWeb: TurnWebExposure.turnReadWeb,
-            privateSpan: privateSpan))
+            privateSpan: privateSpan,
+            preparedSummary: preparation?.summary,
+            sendingShortcut: entry?.entry.effect == .sends))
+        if preparation?.onlyAnswers == true, case .confirm = decision { return .allow }
+        return decision
     }
 
     // MARK: - Native egress (Plan LT §2)
@@ -796,8 +822,8 @@ final class NativeToolRouter: ToolExecutionAuthority {
         }
         if nativeEgressRefusal(call, profile: profile) != nil { return .noAsk }   // Plan LT §2
         let safetyContext = safetyContextProvider?() ?? SafetyContext.live(now: Date(), location: nil)
-        guard case .confirm(let summary) = authorizationDecision(call, profile: profile,
-                                                                 safetyContext: safetyContext) else {
+        guard case .confirm(let summary) = authorizationDecision(
+            call, profile: profile, safetyContext: safetyContext, preparation: settle(call)) else {
             return .noAsk
         }
         return .confirm(summary: summary,
