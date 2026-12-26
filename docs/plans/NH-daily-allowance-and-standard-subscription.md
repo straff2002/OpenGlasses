@@ -8,13 +8,14 @@ Settings › Subscription, the Home line, the developer setting "Meter as a stor
 line; owed: P3 sandbox/device pass. All 13 [decisions](#decisions-for-greig) taken as recommended on
 2026-11-25. **Changed by the owner 2026-12-26:** the free allowance is **5 minutes a day**, was 15, and
 Standard has a **free first week** through an App Store introductory offer (decision 13 reversed). The Home
-line now turns amber below 1 minute, was 3. The Standard products and their offers still have to be created
+line now turns amber below 1 minute, was 3. The same day decision 4 was replaced: **quick help seeing is free
+for everyone and everything else counts for everyone**, VoiceOver and Accessibility mode included (§2). The Standard products and their offers still have to be created
 in App Store Connect.
 **Track:** Consumer pricing. The phone-only App Store build first; the glasses build gets the same rules.
 **Builds on:** Plan [GB](GB-field-test-round-3.md) P5 (the spend cap: a pure policy and a gate in
 `LLMService` that answers a turn instead of sending it), Plan [JK](JK-my-manuals.md) (the My Manuals
 subscription and its paywall), Plan [MH](MH-app-store-compliance-gaps.md) P0 (the trial and price line on
-every paywall), Plan [A](A-accessibility-tier.md) (accessibility is never charged for).
+every paywall), Plan [A](A-accessibility-tier.md) (the accessibility features have no paywall; §2 says what that means here).
 **Prices:** set in App Store Connect and the local `.storekit` only, never in this plan or any PR text.
 
 ---
@@ -40,7 +41,8 @@ is built, because a subscription has to unlock something.
 - A Live session that reaches zero gets one spoken warning, finishes the answer it's giving, and closes 60
   seconds later.
 - A subscriber never sees a counter.
-- Someone using VoiceOver, or with Accessibility or the assistive modes switched on, never sees a counter.
+- Anyone asking for quick help seeing ("read this", "what's in front of me?", "which banknote?", "find my
+  keys") is never counted and never refused, with or without VoiceOver. Everything else counts for everyone.
 - Anyone asking for first aid is never counted and never refused.
 
 ## What exists (verified 2026-11-25 on `origin/main` 4d70cafe1)
@@ -90,9 +92,17 @@ Intelligence (decisions 2 and 3). The subscription pays for the app, not for com
 
 1. **A paid tier or licence:** Standard, My Manuals, Field Assist at any tier (store or licence code),
    Medical Compliance, or an organisation profile.
-2. **Accessibility:** VoiceOver is running (`UIAccessibility.isVoiceOverRunning`), Accessibility mode is on,
-   or an assistive mode is active. A sighted user could switch the toggle on to avoid the meter. That is
-   accepted (decision 4).
+2. **Quick help seeing** (owner 2026-12-26): the turn asks to have something read, described, named or found.
+   Three on-device nets, because at zero nothing may reach a model to find out:
+   - `QuickHelpTurnRecognizer` reads the utterance before the gate, in the app's languages and German. In
+     doubt it says yes. A search ("help me find a hotel") or a reading of messages is not quick help.
+   - A turn that runs a seeing tool (`QuickHelpTurnRecognizer.freeingTools`) is not counted, whatever it said.
+     This cannot help at zero, when the turn is refused before a tool is chosen.
+   - A question within 45 seconds of quick help belongs to it. A follow-up starts no window of its own.
+
+   VoiceOver, Accessibility mode and the chosen Live mode lift no limit. A Live session counts every connected
+   second in every mode, Blind Assistant and the watch modes included, because Live answers anything and
+   would otherwise be the whole assistant for free.
 3. **First aid:** the turn is routed to first aid, or a CPR or AED session is running. The gate runs after
    first-aid routing, so an emergency phrase is never metered or refused, even at zero.
 4. **TestFlight and Xcode builds,** unless the developer setting **Meter as a store build** is on
@@ -143,6 +153,8 @@ returns `.proceed`, `.proceedWithNotice(remaining)` below 1 minute, or `.exhaust
 
 - **Home card:** *n min left today* once a turn has run today. Amber below 1 minute. Hidden when exempt.
 - **The exhausted line** (above), spoken in voice modes, as a reply in chat.
+- **The paywall says what stays free** (quick help) and that an AI company may charge for the user's own
+  account with it, before anyone subscribes.
 - **Review notes:** one line saying the free allowance, what counts and the exemptions, with a sandbox
   account to show the paywall. The notes are at their byte limit, so P1 trims to fit.
 - **Privacy:** no new egress and no new data type. The ledger never leaves the phone, so the manifest and
@@ -155,7 +167,7 @@ One PR each.
 ### P0 — The core (headless)
 
 `DailyAllowancePolicy`, `AllowanceExemption`, `AssistantTimeLedger` and the per-turn floor and ceiling, all
-pure or injected, with the clock, the build channel, the entitlements and the accessibility signals passed
+pure or injected, with the clock, the build channel, the entitlements and the first-aid signals passed
 in. Tests:
 
 - the midnight reset and its time zones;
@@ -189,7 +201,10 @@ On the phone-only archive with a sandbox account:
 - check the paywall says the free week and the price after it, and stops saying it once the week is used;
 - restore on a second phone;
 - let the sandbox subscription expire and see the counter come back;
-- turn on VoiceOver: no counter;
+- turn on VoiceOver: the counter stays;
+- at zero, ask "what does this say?" and "find my keys": both answer, and the counter does not move;
+- at zero, ask for the weather: the line says reading and describing are still free;
+- have blind testers use a build metered as a store build for a week, to see whether 5 minutes is right;
 - ask for first aid at zero: it answers;
 - run Live to zero: one warning, then a clean close;
 - ask Siri at zero: the line is spoken and the notification opens the sheet.
@@ -203,10 +218,10 @@ Taken 2026-11-25: all 13 as recommended.
 2. **Local models and Apple Intelligence count too.** *Recommended:* yes. The subscription pays for the
    app, and one rule for every model is easier to explain and harder to game.
 3. **Cloud models on the user's own key count too.** *Recommended:* yes, for the same reason.
-4. **Accessibility exempts the whole user**, when VoiceOver is running, Accessibility mode is on or an
-   assistive mode is active, accepting that the toggle can be misused. *Recommended:* yes. A blind user's
-   weather question is as much accessibility as a reading request, and policing the toggle would put a
-   check on accessibility, which Plan A rules out.
+4. ~~**Accessibility exempts the whole user**, when VoiceOver is running, Accessibility mode is on or an
+   assistive mode is active.~~ *Replaced by the owner 2026-12-26:* quick help seeing is free for everyone, and
+   general questions and Live count for everyone. The features stay free; how much of the assistant someone
+   uses beyond them is what Standard sells, at the same price for all.
 5. **First aid is never counted and never refused.** *Recommended:* yes.
 6. **Every paid tier and organisation licence includes unlimited.** *Recommended:* yes.
 7. **One subscription group: Standard, then My Manuals, then Field Assist solo.** *Superseded 2026-12-03: My Manuals and Field Assist are separate groups so both can be held; Standard sits below My Manuals.* My Manuals moves out of its
@@ -233,6 +248,6 @@ Taken 2026-11-25: all 13 as recommended.
 - A store build without a subscription stops sending turns after 5 minutes of assistant time in a day,
   and starts again after local midnight.
 - Subscribing removes the limit at once, and restoring on another phone does the same.
-- No exempt user ever sees a counter or a refusal, and first aid answers at zero.
+- No exempt user ever sees a counter or a refusal. First aid and quick help seeing answer at zero.
 - No exhausted turn reaches any model, local or cloud.
 - No usage data leaves the phone.

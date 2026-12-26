@@ -60,7 +60,7 @@ enum DailyAllowancePolicy {
 
     /// The reply to a turn that arrives with nothing left, spoken in voice modes and shown in chat.
     static var exhaustedLine: String {
-        String(localized: "That's today's 5 free minutes. Unlimited is in Settings, under Subscription, or the minutes come back at midnight.")
+        String(localized: "That's today's 5 free minutes. Reading and describing things for you is still free. Unlimited is in Settings, under Subscription, or the minutes come back at midnight.")
     }
 
     /// The Live session's one warning.

@@ -1,6 +1,5 @@
 import Combine
 import Foundation
-import UIKit
 
 /// Where a refusal happened, for whoever tells the user about it.
 enum AllowanceRefusalSurface: String, Equatable {
@@ -45,6 +44,10 @@ final class AllowanceService: ObservableObject {
     private var turnDepth = 0
     /// Whether the open turn is counted: an exempt turn never is.
     private var turnCounted = false
+    /// Whether the open turn is quick help, by what was asked or by a tool it used.
+    private var turnIsQuickHelp = false
+    /// Until when a question still belongs to the quick help before it.
+    private var quickHelpFollowUpUntil: Date?
     private var turnLoop: Task<Void, Never>?
 
     // Live
@@ -103,7 +106,11 @@ final class AllowanceService: ObservableObject {
     /// The exemption for a turn saying `utterance`.
     func exemptionInputs(utterance: String?) -> AllowanceExemption.Inputs {
         var current = inputs()
-        if let utterance { current.firstAidTurn = FirstAidTurnRecognizer.isFirstAid(utterance) }
+        if let utterance {
+            current.firstAidTurn = FirstAidTurnRecognizer.isFirstAid(utterance)
+            current.quickHelpTurn = QuickHelpTurnRecognizer.isQuickHelp(utterance)
+                || quickHelpFollowUpUntil.map { now() < $0 } ?? false
+        }
         return current
     }
 
@@ -134,6 +141,7 @@ final class AllowanceService: ObservableObject {
     func turnBegan(utterance: String) {
         turnDepth += 1
         guard turnDepth == 1 else { return }
+        turnIsQuickHelp = QuickHelpTurnRecognizer.isQuickHelp(utterance)
         turnCounted = !AllowanceExemption.isExempt(exemptionInputs(utterance: utterance))
         guard turnCounted else {
             // A counted turn still waiting on its speech ends here; this one is not counted.
@@ -144,12 +152,26 @@ final class AllowanceService: ObservableObject {
         startTurnLoop()
     }
 
+    /// The open turn is running `tool`. A seeing tool makes the turn quick help in any language, so
+    /// its time is not counted.
+    func turnUsedTool(_ tool: String) {
+        guard turnDepth > 0, QuickHelpTurnRecognizer.freeingTools.contains(tool) else { return }
+        turnIsQuickHelp = true
+        guard turnCounted else { return }
+        turnCounted = false
+        tracker.discard()
+    }
+
     /// The turn's reply came back (or it failed). Its time stops when the reply has been spoken,
     /// or, if nothing speaks it, now.
     func turnEnded() {
         guard turnDepth > 0 else { return }
         turnDepth -= 1
-        guard turnDepth == 0, turnCounted else { return }
+        guard turnDepth == 0 else { return }
+        if turnIsQuickHelp {
+            quickHelpFollowUpUntil = now().addingTimeInterval(QuickHelpTurnRecognizer.followUpWindow)
+        }
+        guard turnCounted else { return }
         tracker.replyReturned(at: now(), speaking: speechIsActive())
     }
 
@@ -282,10 +304,6 @@ final class AllowanceService: ObservableObject {
         inputs.medicalActive = store.isMedicalComplianceActive
         inputs.organisationProfile = PolicyEnvelope.isManaged
         inputs.purchasesUnread = !store.hasCheckedEntitlements
-        inputs.voiceOverRunning = UIAccessibility.isVoiceOverRunning
-        inputs.accessibilityModeOn = Config.accessibilityModeEnabled
-        inputs.assistiveModeActive = AssistiveModeService.shared.isActive
-            || Config.activeLiveAIModeId == BlindAssistanceContract.presetID
         inputs.firstAidSessionActive = FirstAidAssistService.shared.isActive
         inputs.isStoreBuild = isStoreBuild
         inputs.meterAsStoreBuild = Config.meterAsStoreBuild

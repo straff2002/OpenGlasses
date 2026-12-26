@@ -11,6 +11,14 @@ enum StandardPaywallCopy {
     static var summary: String {
         String(localized: "Standard removes the 5-minute daily limit on the assistant, on every model you use. Without a subscription, 5 minutes a day are free and come back at midnight. My Manuals, Field Assist and Medical Compliance include no daily limit too.")
     }
+    /// Quick help seeing is free for everyone, so nobody subscribes to get it.
+    static var alwaysFree: String {
+        String(localized: "Quick help stays free for everyone: reading something aloud, describing what's in front of you, naming a color or banknote, and finding your things. Live conversations count towards the 5 minutes.")
+    }
+    /// The AI company's own bill, said before anyone subscribes.
+    static var ownAccount: String {
+        String(localized: "If you use your own account with an AI company, it may charge you as well.")
+    }
     static var renewal: String {
         String(localized: "Subscriptions renew automatically at the displayed price unless cancelled in your Apple Account subscription settings. Any introductory offer applies only to eligible subscribers.")
     }
@@ -82,6 +90,8 @@ struct StandardPaywallSection: View {
             Label(StandardPaywallCopy.headline, systemImage: "infinity")
                 .font(.headline)
             Text(StandardPaywallCopy.summary)
+            Text(StandardPaywallCopy.alwaysFree)
+            Text(StandardPaywallCopy.ownAccount)
             StandardPlanButtons(store: store) { onAccess?() }
             Button("Restore purchases") {
                 Task {
@@ -188,9 +198,6 @@ struct SubscriptionSettingsView: View {
     private var exemptNote: String {
         let reasons = AllowanceExemption.reasons(allowance.exemptionInputs(utterance: nil))
         if reasons.contains(.paidTier) { return String(localized: "Your plan includes no daily limit.") }
-        if reasons.contains(.accessibility) {
-            return String(localized: "No daily limit while VoiceOver, Accessibility or an assistive mode is on.")
-        }
         if reasons.contains(.unmeteredBuild) {
             return String(localized: "No daily limit on this test build. The Developer panel can meter it as a store build.")
         }

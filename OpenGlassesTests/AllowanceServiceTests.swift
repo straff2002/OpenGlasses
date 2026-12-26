@@ -73,7 +73,7 @@ final class AllowanceServiceTests: XCTestCase {
         XCTAssertEqual(allowance.turnOutcome(utterance: "next"), .proceed)
     }
 
-    func testTheNoticeComesBelowThreeMinutes() {
+    func testTheNoticeComesBelowOneMinute() {
         let allowance = service(used: 250)
         XCTAssertEqual(allowance.turnOutcome(utterance: "hello"), .proceedWithNotice(remainingSeconds: 50))
     }
@@ -129,12 +129,64 @@ final class AllowanceServiceTests: XCTestCase {
         XCTAssertEqual(allowance.usedTodaySeconds, 5)
     }
 
+    // MARK: - Quick help seeing
+
+    func testQuickHelpIsNeverRefusedOrCountedAtZero() {
+        let allowance = service(used: 300)
+        XCTAssertEqual(allowance.turnOutcome(utterance: "What does this say?"), .proceed)
+        allowance.turnBegan(utterance: "What does this say?")
+        clock.advance(20)
+        allowance.turnEnded()
+        clock.advance(5)
+        allowance.tick()
+        XCTAssertEqual(allowance.ledger.secondsUsed(on: clock.now), 300, "quick help is never counted")
+        XCTAssertEqual(refusals, [])
+    }
+
+    func testAQuestionStraightAfterQuickHelpBelongsToItOnce() {
+        let allowance = service(used: 300)
+        allowance.turnBegan(utterance: "describe this")
+        clock.advance(10)
+        allowance.turnEnded()
+        clock.advance(20)
+        XCTAssertEqual(allowance.turnOutcome(utterance: "and to the left of it?"), .proceed)
+        allowance.turnBegan(utterance: "and to the left of it?")
+        clock.advance(10)
+        allowance.turnEnded()
+        clock.advance(20)
+        XCTAssertEqual(allowance.turnOutcome(utterance: "tell me a story"),
+                       .answer(DailyAllowancePolicy.exhaustedLine), "a follow-up starts no window of its own")
+    }
+
+    func testASeeingToolMakesTheTurnFreeInAnyLanguage() {
+        let allowance = service(used: 100)
+        allowance.turnBegan(utterance: "zzz")
+        clock.advance(10)
+        allowance.turnUsedTool("identify_color")
+        clock.advance(10)
+        allowance.turnEnded()
+        clock.advance(5)
+        allowance.tick()
+        XCTAssertEqual(allowance.ledger.secondsUsed(on: clock.now), 100)
+    }
+
+    func testAnyOtherToolLeavesTheTurnCounted() {
+        let allowance = service(used: 100)
+        allowance.turnBegan(utterance: "what's the weather")
+        clock.advance(10)
+        allowance.turnUsedTool("get_weather")
+        allowance.turnEnded()
+        clock.advance(5)
+        allowance.tick()
+        XCTAssertEqual(allowance.ledger.secondsUsed(on: clock.now), 110)
+    }
+
     // MARK: - An exempt user
 
     func testAnExemptUserIsNeverCountedAndNeverSeesACounter() {
         let base = inputs!
-        for exempt in [\AllowanceExemption.Inputs.standardActive, \.voiceOverRunning, \.accessibilityModeOn,
-                       \.assistiveModeActive, \.fieldAssistGranted, \.organisationProfile] {
+        for exempt in [\AllowanceExemption.Inputs.standardActive, \.myManualsActive, \.medicalActive,
+                       \.fieldAssistGranted, \.organisationProfile] {
             inputs = base
             inputs[keyPath: exempt] = true
             workspace = FileManager.default.temporaryDirectory
@@ -237,7 +289,7 @@ final class AllowanceServiceTests: XCTestCase {
     }
 
     func testAnExemptLiveSessionIsNeverCountedOrClosed() {
-        inputs.voiceOverRunning = true
+        inputs.standardActive = true
         let allowance = service(used: 300)
         XCTAssertNil(allowance.liveConnectRefusal())
         let probe = LiveProbe()

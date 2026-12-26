@@ -75,6 +75,9 @@ struct TurnChargeTracker: Equatable {
         }
     }
 
+    /// Forget the open turn without charging it: it turned out to be one that is never counted.
+    mutating func discard() { phase = .idle }
+
     /// Close whatever is open at `now` and return its charge.
     mutating func close(at now: Date) -> Int? {
         switch phase {

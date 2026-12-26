@@ -78,7 +78,7 @@ final class DailyAllowancePolicyTests: XCTestCase {
 
     func testTheExhaustedLineIsTheOneThePlanSays() {
         XCTAssertEqual(DailyAllowancePolicy.exhaustedLine,
-                       "That's today's 5 free minutes. Unlimited is in Settings, under Subscription, or the minutes come back at midnight.")
+                       "That's today's 5 free minutes. Reading and describing things for you is still free. Unlimited is in Settings, under Subscription, or the minutes come back at midnight.")
     }
 
     // MARK: - When a turn's time stops
