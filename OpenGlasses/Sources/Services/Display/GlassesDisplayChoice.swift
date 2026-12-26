@@ -16,8 +16,8 @@ enum GlassesDisplayChoice: String, CaseIterable {
         switch self {
         case .none: return String(localized: "None")
         case .metaRayBan: return DisplayBackendChoice.metaRayBan.displayName
-        case .evenG2: return DisplayBackendChoice.evenG2.displayName
-        case .rokidRV101: return DisplayBackendChoice.rokidRV101.displayName
+        case .evenG2: return GlassesFamily.beta(DisplayBackendChoice.evenG2.displayName)
+        case .rokidRV101: return GlassesFamily.beta(DisplayBackendChoice.rokidRV101.displayName)
         }
     }
 

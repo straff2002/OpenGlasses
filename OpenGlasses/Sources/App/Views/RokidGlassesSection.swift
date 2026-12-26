@@ -28,7 +28,7 @@ struct RokidConnectionRows: View {
     let forCamera: Bool
 
     var body: some View {
-        LabeledContent("Rokid glasses", value: session.status.label)
+        LabeledContent(GlassesFamily.rokid.displayName, value: session.status.label)
         switch session.status {
         case .unavailable:
             Text(GlassesFamilyDescriptor.notAvailableYetLine).font(.footnote)

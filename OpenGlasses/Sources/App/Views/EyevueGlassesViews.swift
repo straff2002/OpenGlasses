@@ -21,7 +21,7 @@ struct EyevueGlassesSection: View {
 
     var body: some View {
         Section {
-            LabeledContent("EYEVUE glasses") {
+            LabeledContent(GlassesFamily.eyevue.displayName) {
                 Text(row.status)
                     .foregroundStyle(row.tone == .warn ? OGTheme.warnLabel : Color.secondary)
             }

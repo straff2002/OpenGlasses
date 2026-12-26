@@ -39,7 +39,7 @@ struct EvenConnectionRows: View {
     private var row: GlassesFamilyStatus.Row { GlassesFamilyStatus.evenRow(session.reading) }
 
     var body: some View {
-        LabeledContent("Even G2 glasses") {
+        LabeledContent(GlassesFamily.even.displayName) {
             Text(row.status)
                 .foregroundStyle(row.tone == .warn ? OGTheme.warnLabel : Color.secondary)
         }

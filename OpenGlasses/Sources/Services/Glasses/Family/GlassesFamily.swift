@@ -247,8 +247,23 @@ extension GlassesFamily {
 // The phone-only binary must not carry the glasses' product names (check-phone-only-artifact).
 #if !AVENKIN_PHONE_ONLY
 extension GlassesFamily {
-    /// The name in the choice, as the wearer knows the glasses.
-    var displayName: String {
+    /// Glasses this app connects by their maker's own protocol or app, marked "(Beta)" wherever they are
+    /// chosen (owner decision, 2026-12-26). Not "experimental": that word is for features under test.
+    var isBeta: Bool {
+        switch self {
+        case .heyCyan, .eyevue, .rokid, .even: return true
+        case .meta, .voiceOnly: return false
+        }
+    }
+
+    /// A name with the mark. One phrase, so each language places it once.
+    static func beta(_ name: String) -> String { String(localized: "\(name) (Beta)") }
+
+    /// The name in the choice and on the glasses' own section.
+    var displayName: String { isBeta ? Self.beta(plainName) : plainName }
+
+    /// The name as the wearer knows the glasses, for use inside a sentence.
+    var plainName: String {
         switch self {
         case .meta: return String(localized: "Meta glasses")
         case .heyCyan: return String(localized: "HeyCyan glasses")

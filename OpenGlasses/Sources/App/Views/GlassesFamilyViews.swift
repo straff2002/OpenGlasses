@@ -88,7 +88,7 @@ struct HeyCyanGlassesSection: View {
 
     var body: some View {
         Section {
-            LabeledContent("HeyCyan glasses") {
+            LabeledContent(GlassesFamily.heyCyan.displayName) {
                 Text(row.status)
                     .foregroundStyle(row.tone == .warn ? OGTheme.warnLabel : Color.secondary)
             }

@@ -97,7 +97,7 @@ final class GlassesFamilyTests: XCTestCase {
 
     #if !AVENKIN_PHONE_ONLY
     func testTheEvenWordsSayWhatTheGlassesHave() {
-        XCTAssertEqual(GlassesFamily.even.displayName, "Even G2 glasses")
+        XCTAssertEqual(GlassesFamily.even.plainName, "Even G2 glasses")
         let lines = GlassesFamily.even.descriptor.abilityLines
         XCTAssertTrue(lines.contains("An in-lens display."))
         XCTAssertTrue(lines.contains { $0.contains("this iPhone's camera") && $0.contains("phone or earbuds") })
@@ -165,10 +165,20 @@ final class GlassesFamilyTests: XCTestCase {
         XCTAssertFalse(GlassesFamilyDescriptor.notAvailableYetLine.lowercased().contains("beta"))
     }
 
-    /// Every family is offered plainly (owner decision 2026-12-20): no label on one of them.
-    func testTheWordsPutNoLabelOnAnyFamily() {
+    /// Four families are marked "(Beta)" in their name (owner decision 2026-12-26). Meta's glasses and a
+    /// plain Bluetooth pair are not, and nobody's are called experimental.
+    func testFourFamiliesAreMarkedBeta() {
+        XCTAssertEqual(GlassesFamily.allCases.map(\.displayName),
+                       ["Meta glasses", "HeyCyan glasses (Beta)", "EYEVUE glasses (Beta)", "Rokid glasses (Beta)",
+                        "Even G2 glasses (Beta)", "Other Bluetooth glasses"])
+        XCTAssertEqual(GlassesDisplayChoice.allCases.map(\.displayName).filter { $0.hasSuffix(" (Beta)") },
+                       ["EVEN G2 (Beta)", "Rokid RV101 (Beta)"])
+    }
+
+    /// The mark is in the name only: the other words say what the glasses do.
+    func testTheOtherWordsPutNoLabelOnAnyFamily() {
         for family in GlassesFamily.allCases {
-            let words = [family.displayName, family.choiceSubtitle] + family.descriptor.abilityLines
+            let words = [family.plainName, family.choiceSubtitle] + family.descriptor.abilityLines
             for line in words {
                 for label in ["beta", "experimental", "early support", "not yet tested"] {
                     XCTAssertFalse(line.lowercased().contains(label), line)
@@ -554,7 +564,7 @@ final class GlassesFamilyStatusTests: XCTestCase {
             for found in [nil, GlassesFamily.heyCyan, .eyevue] where found != chosen {
                 let text = GlassesFamilyStatus.notThisFamilyDetail(chosen: chosen, found: found)
                 XCTAssertTrue(text.contains("Settings › Devices & Privacy › Glasses"), text)
-                XCTAssertTrue(text.contains(found?.displayName ?? GlassesFamily.voiceOnly.displayName), text)
+                XCTAssertTrue(text.contains(found?.plainName ?? GlassesFamily.voiceOnly.plainName), text)
             }
         }
     }
