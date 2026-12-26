@@ -7,9 +7,9 @@ code (section 3) and the two questions P0 left settled (under *Phases*). P2 merg
 tier 1 is in the app for all fourteen rows, Hebrew included, written from
 [the sheets](OV-phrase-sheets/README.md) (4,169 phrases, 332 flagged doubtful by their writers), and
 shipped modes start by a phrase in each language. **No native speaker has read any of it**, and
-it has not been tried on a phone. Next is P3, and P4 as each reader comes. Revised 2026-12-24
-(owner): questions that need the camera join the first phase, and every catalog language is written at
-once instead of Dutch first. Decisions taken 2026-12-24, all as recommended.
+it has not been tried on a phone. Czech joined on 2026-12-27 as the fifteenth row. Next is P3, and P4
+as each reader comes. Revised 2026-12-24 (owner): questions that need the camera join the first
+phase, and every catalog language is written at once instead of Dutch first. Decisions taken 2026-12-24, all as recommended.
 **Track:** Voice, every build.
 **Comes from:** a Dutch-speaking blind tester's report, 2026-12-24, and a check of what a Dutch wearer
 can actually say. The screens are in Dutch. Most of what the app listens for is English. A Brazilian
@@ -118,6 +118,7 @@ is, instead of Dutch first.
   `nl-BE` with the Flemish forms where they differ, and the French and Portuguese rows hold the
   European forms beside the Canadian and Brazilian ones. Hebrew, the sixteenth catalog language,
   joined on 2026-12-26 with its own sheet (masculine and feminine forms) and is the fourteenth row.
+  Czech, the seventeenth, joined on 2026-12-27 the same way and is the fifteenth.
 - **What is written.** Tier 1 and its matching rules: the question lead-ins, the words allowed after a
   goodbye, thanks to the assistant by name, and the sign-offs that are also ordinary words. Not a
   word-for-word translation: what a speaker of the language says to do the thing, and what a

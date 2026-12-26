@@ -3,7 +3,7 @@
 One file per row of the phrase table: what a speaker of that language says for each everyday
 command. The app's rows are written from these files, so a correction is made here.
 `en.json` is the English the app listens for, copied from the code; thirteen were written from it on
-2026-12-24 and Hebrew on 2026-12-26. The plurals, contractions, "restart…" and "where is" in it were
+2026-12-24, Hebrew on 2026-12-26 and Czech on 2026-12-27. The plurals, contractions, "restart…" and "where is" in it were
 added on 2026-12-25, when phrases began to be matched as whole words, so that English still hears them.
 
 **No native speaker has read any of them.** Each file says so itself: `uncertain` lists the phrases
@@ -58,7 +58,7 @@ python3 -I docs/plans/OV-phrase-sheets/check-sheets.py
 It fails on a missing group, a phrase in two commands (in the language or against English), a phrase
 that opens another command's phrase, a narration stop inside a narration start, a lead-in that opens
 a command, a `whole` word that is another command's, a short camera form over its own limit, a phrase
-that starts two modes, and text not written the way a recogniser writes it. All fifteen files pass. Its
+that starts two modes, and text not written the way a recogniser writes it. All sixteen files pass. Its
 warnings (short phrases matched inside a sentence) are for the reader and fail nothing.
 
 | File | Phrases | Flagged uncertain |
@@ -69,6 +69,7 @@ warnings (short phrases matched inside a sentence) are for the reader and fail n
 | `fr` French, Canadian first | 215 | 20 |
 | `it` Italian | 246 | 19 |
 | `hu` Hungarian | 214 | 25 |
+| `cs` Czech | 350 | 32 |
 | `ru` Russian | 299 | 19 |
 | `uk` Ukrainian | 308 | 22 |
 | `ar` Arabic, standard with Gulf, Egyptian and Levantine forms | 368 | 33 |

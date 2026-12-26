@@ -19,6 +19,14 @@ catalogs. Two PRs: P1+P2 (code, reviewable), then P3 (mechanical per-language ca
 
 ## Progress (2026-10-11)
 
+- **Czech (2026-12-27).** `cs` is the seventeenth complete catalog, with `one`/`few`/`many`/`other`
+  plural variants. It was machine translated: no native speaker has read it, and nothing has been run
+  on a phone. Code side: the Languages screen, the reply-language line, the sleep and wake-up phrases,
+  the everyday spoken commands ([the sheet](OV-phrase-sheets/README.md)), the openers a wake phrase
+  may lose, and the lens buttons. Approvals and the other commands stay English (Plan OV). Searching
+  Czech manuals is separate work. For a reader:
+  `Scripts/translation-review.py export --language cs`.
+
 - **Hebrew (2026-12-26).** `he` is the sixteenth complete catalog and the third right-to-left one,
   with `one`/`two`/`other` plural variants. It was machine translated: no native speaker has read it,
   and nothing has been run on a phone. Code side: the Languages screen, the reply-language line, the
