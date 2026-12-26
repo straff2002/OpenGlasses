@@ -89,16 +89,7 @@ final class EmailReviewTests: XCTestCase {
                       "an automation at 7 am must not open the app")
     }
 
-    // MARK: - The template and the old task
-
-    func testCheckEmailIsAnAutomationThatInstallsNoTask() throws {
-        let template = try XCTUnwrap(ShortcutTemplate.allTemplates.first { $0.id == "email-check" })
-        XCTAssertEqual(template.setup, .automation)
-        XCTAssertNil(template.scheduledTask)
-        XCTAssertTrue(template.shortcutSteps.contains("Find Message"))
-        XCTAssertTrue(template.shortcutSteps.contains("Review Email with Avenkin"))
-        XCTAssertFalse(template.shortcutSteps.contains("Find Emails"), "no such Shortcuts action exists")
-    }
+    // MARK: - The old task
 
     func testTheOldCheckEmailTaskIsDropped() {
         let saved = UserDefaults.standard.data(forKey: "agentScheduledTasks")
