@@ -7,12 +7,11 @@ nothing in it has been run on a phone or against a server, and the check of a re
 with a token is still owed (see "As built" under P0). Linear was taken out of the catalogue the
 same day at the owner's request. **The rest of P1 (the protocol in both
 forms) merged the same day ([#1593](https://github.com/straff2002/OpenGlasses/pull/1593))**; owed for it: the check inside the app
-against real servers, the row text for tools left out, and the catalogue sync for two new strings
-(see P1). **P2a, the core of the sign-in, merged the same day
+against real servers and the row text for tools left out (see P1). **P2a, the core of the sign-in, merged the same day
 ([#1594](https://github.com/straff2002/OpenGlasses/pull/1594))**, with no screen and nothing in the app that starts a sign-in;
-P2b is not built (see "As built" under P2). **P4 is written (2026-12-26, [#1595](https://github.com/straff2002/OpenGlasses/pull/1595))**:
+P2b is not built (see "As built" under P2). **P4 merged the same day ([#1595](https://github.com/straff2002/OpenGlasses/pull/1595))**:
 answers read as they arrive, an older server's own requests answered, and the old event stream type
-out of the editor; the run against real servers is owed (see "As built" under P4). P3 and P5 are not built. All nine decisions were taken by the owner on 2026-12-26, as recommended (see
+out of the editor; the run against real servers is owed (see "As built" under P4). P3 and P5 are not built. The 13 strings these four pull requests added to the MCP screens and errors are translated in all 15 languages ([#1597](https://github.com/straff2002/OpenGlasses/pull/1597), not yet read by a native speaker). All nine decisions were taken by the owner on 2026-12-26, as recommended (see
 "Decisions"). "What exists" below describes the code as it was read on `main` @ `041bb6d3e`,
 before that pull request. The specification was read on the web the same day;
 what could not be confirmed is listed under "Could not confirm".
@@ -767,7 +766,7 @@ and reach no prompt.
   the server, through the line P0's pull request added for a server that could not be reached.
 - **✅ Written in P4 (2026-12-26).** Answering a server's `ping`, and "method not found" to its
   other requests. Both need the stream read as it arrives, so they moved to P4.
-- The catalogue sync for the two new strings.
+- **✅ Done 2026-12-26 ([#1597](https://github.com/straff2002/OpenGlasses/pull/1597)).** The catalogue sync for the two new strings, with the eleven others the plan's pull requests added.
 
 A server that never answers the probe, rather than refusing it, costs its 10 seconds and is then
 sent the older handshake, as it was before the probe existed. Any other fault on the network is
