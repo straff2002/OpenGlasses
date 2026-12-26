@@ -3,7 +3,7 @@
 One file per row of the phrase table: what a speaker of that language says for each everyday
 command. The app's rows are written from these files, so a correction is made here.
 `en.json` is the English the app listens for, copied from the code; thirteen were written from it on
-2026-12-24, Hebrew on 2026-12-26, Czech and Hindi on 2026-12-27. The plurals, contractions, "restart…" and "where is" in it were
+2026-12-24, Hebrew on 2026-12-26, Czech, Hindi and Cantonese on 2026-12-27. The plurals, contractions, "restart…" and "where is" in it were
 added on 2026-12-25, when phrases began to be matched as whole words, so that English still hears them.
 
 **No native speaker has read any of them.** Each file says so itself: `uncertain` lists the phrases
@@ -35,7 +35,7 @@ row and its sheet differ, and English, which is written by hand in `CommandPhras
 | `groups.photo`, `newTopic` | A picture now; a fresh conversation. |
 | `groups.narration…` | Start and stop the running description, and the watching, for blind wearers. |
 | `groups.camera…` | A question about something in view, which sends a picture with it. |
-| `modes` | What starts a shipped mode ("modo museu"), by the mode's id. Chinese keeps its own table in the app. |
+| `modes` | What starts a shipped mode ("modo museu"), by the mode's id. Chinese keeps its own table in the app, which Cantonese hears too. |
 
 In a group, `phrases` are found inside what was said, as whole words. The rest are its rules:
 
@@ -58,7 +58,7 @@ python3 -I docs/plans/OV-phrase-sheets/check-sheets.py
 It fails on a missing group, a phrase in two commands (in the language or against English), a phrase
 that opens another command's phrase, a narration stop inside a narration start, a lead-in that opens
 a command, a `whole` word that is another command's, a short camera form over its own limit, a phrase
-that starts two modes, and text not written the way a recogniser writes it. All seventeen files pass. Its
+that starts two modes, and text not written the way a recogniser writes it. All eighteen files pass. Its
 warnings (short phrases matched inside a sentence) are for the reader and fail nothing.
 
 | File | Phrases | Flagged uncertain |
@@ -79,13 +79,14 @@ warnings (short phrases matched inside a sentence) are for the reader and fail n
 | `ko` Korean | 287 | 17 |
 | `ja` Japanese | 271 | 21 |
 | `zh` Chinese, both scripts, mainland and Taiwan | 412 | 21 |
+| `yue` Cantonese, both scripts | 593 | 24 |
 
 ## What the sheets ask of the matching code
 
 Writing thirteen languages against rules made for English showed where the rules, not the phrases,
 are the limit. This is how matching stood before P1 changed it (2026-12-25). All eight are dealt with:
-1, 2, 5 and 6 in the matcher, 3, 4 and 7 by the rules above, and 8 by giving a Hong Kong Chinese
-recogniser English alone, bar sleep and wake-up.
+1, 2, 5 and 6 in the matcher, 3, 4 and 7 by the rules above, and 8 by a Cantonese row (2026-12-27;
+until then a Hong Kong recogniser heard English alone, bar sleep and wake-up).
 
 1. **Camera questions are matched inside words, on unprepared text.** `VisionIntentDetector` lowercases
    and looks for the phrase anywhere, so it keeps punctuation and matches inside longer words. A comma

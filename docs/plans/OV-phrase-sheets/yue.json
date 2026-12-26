@@ -1,0 +1,249 @@
+{
+ "language": "yue",
+ "serves": ["zh-HK", "yue-HK", "yue-CN", "zh-MO"],
+ "isUnspaced": true,
+ "questionLeadIns": ["點", "点", "點樣", "点样", "點解", "点解", "我點", "我点", "我點樣", "我点样", "我要點", "我要点", "我應該點", "我应该点", "應該點", "应该点", "要點", "要点", "請問點", "请问点", "請問點樣", "请问点样", "你知唔知點", "你知唔知点", "你知唔知點樣", "你知唔知点样", "如何", "怎樣", "怎样", "為什麼", "为什么"],
+ "groups": {
+  "stop": {
+   "phrases": ["停低", "停一停", "停一陣", "停停停", "停止", "唔好講嘢", "唔好讲嘢", "唔好講啦", "唔好讲啦", "唔好講喇", "唔好讲喇", "唔好再講", "唔好再讲", "咪講嘢", "咪讲嘢", "咪再講", "咪再讲", "收聲", "收声", "收口", "住口", "閉嘴", "闭嘴", "咪嘈", "唔好嘈", "靜啲", "静啲", "安靜啲", "安静啲", "算啦", "算喇", "唔使啦", "唔使喇"],
+   "joinedEndings": [],
+   "whole": ["停", "停啦", "停喇", "停呀", "取消", "夠", "够", "夠啦", "够啦", "夠喇", "够喇", "安靜", "安静", "唔好講", "唔好讲", "咪講", "咪讲", "唔使", "冇嘢", "冇嘢啦", "冇嘢喇", "冇事", "冇事啦", "冇事喇"],
+   "questionOpenings": ["靜啲嘅", "静啲嘅", "安靜啲嘅", "安静啲嘅"]
+  },
+  "interrupt": {
+   "phrases": ["停低", "停一停", "停停停", "收聲", "收声", "唔好講嘢", "唔好讲嘢", "唔好再講", "唔好再讲"],
+   "whole": ["停", "停啦", "停喇", "停呀", "唔好講", "唔好讲", "夠啦", "够啦", "夠喇", "够喇"]
+  },
+  "goodbye": {
+   "phrases": ["拜拜", "再見", "再见", "遲啲見", "迟啲见", "遲啲傾", "迟啲倾", "遲啲再傾", "迟啲再倾", "下次見", "下次见", "下次傾", "下次倾", "下次再傾", "下次再倾", "聽日見", "听日见", "第日再傾", "第日再倾", "就咁先", "係咁先", "系咁先", "就咁啦", "就咁喇", "就係咁多", "就系咁多", "係咁多", "系咁多", "冇其他嘢", "冇其他喇", "冇其他啦", "我講完喇", "我讲完喇", "我講完啦", "我讲完啦", "結束對話", "结束对话", "完結對話", "完结对话", "我走先", "我走喇", "我走啦", "我要走喇", "我要走啦", "我要走先"],
+   "around": ["啦", "喇", "呀", "囉", "喎", "先", "咁", "好", "好啦", "好嘅", "好喇", "ok", "唔該", "唔该", "唔該晒", "唔该晒", "多謝", "多谢", "多謝晒", "多谢晒", "謝謝", "谢谢", "你", "嘅", "幫忙", "帮忙", "幫手", "帮手", "今日", "辛苦", "辛苦晒", "早唞", "晚安", "拜拜", "再見", "再见", "拜", "下次見", "下次见", "聽日見", "听日见", "遲啲見", "迟啲见"],
+   "thanks": ["唔該晒", "唔该晒", "唔該晒你", "唔该晒你", "多謝", "多谢", "多謝你", "多谢你", "多謝晒", "多谢晒", "多謝晒你", "多谢晒你", "謝謝", "谢谢", "謝謝你", "谢谢你"],
+   "ambiguous": ["我走先", "我走喇", "我走啦", "我要走喇", "我要走啦", "我要走先", "聽日見", "听日见", "下次見", "下次见", "遲啲見", "迟啲见", "遲啲傾", "迟啲倾"],
+   "questionWords": ["點", "点", "咩", "乜", "邊", "边", "幾時", "几时", "幾點", "几点", "幾多", "几多", "幾耐", "几耐", "幾遠", "几遠", "係咪", "系咪", "使唔使", "要唔要", "如何"],
+   "whole": ["就咁", "係咁", "系咁"]
+  },
+  "photo": {
+   "phrases": ["影張相", "影张相", "影幅相", "影一張相", "影一张相", "影一幅相", "影返張相", "影返张相", "影番張相", "影番张相", "影個相", "影个相", "幫我影相", "帮我影相", "幫我影張", "帮我影张", "同我影相", "影低佢", "影低呢", "即刻影相", "而家影相", "拍張照", "拍张照", "拍張相", "拍张相", "拍低呢"],
+   "whole": ["影相", "影啦", "拍照"]
+  },
+  "newTopic": {
+   "phrases": ["新話題", "新话题", "轉個話題", "转个话题", "轉話題", "转话题", "換個話題", "换个话题", "傾第二樣", "倾第二样", "傾第二啲", "倾第二啲", "傾下第二樣", "倾下第二样", "傾吓第二樣", "倾吓第二样", "講第二樣", "讲第二样", "講第二啲", "讲第二啲", "新對話", "新对话", "新嘅對話", "新嘅对话", "開個新對話", "开个新对话", "開始新對話", "开始新对话", "開始新嘅對話", "开始新嘅对话", "重新開始", "重新开始", "重新嚟過", "重新嚟过", "由頭開始", "由头开始", "由頭嚟過", "由头嚟过", "從頭開始", "从头开始", "清除對話", "清除对话", "清空對話", "清空对话", "重設對話", "重设对话", "忘記頭先嘅對話", "忘记头先嘅对话", "忘記頭先講嘅", "忘记头先讲嘅"],
+   "around": ["唔該", "唔该", "啦", "喇", "呀", "吖", "囉", "好", "好啦", "好嘅", "ok", "而家", "我哋", "我", "你", "不如", "嚟", "就", "咁", "一個", "一个", "個", "个", "傾", "倾", "傾下", "倾下", "傾吓", "倾吓", "開始", "开始", "多謝", "多谢", "可以", "可唔可以", "幫我", "帮我", "要", "想", "嗯"]
+  },
+  "narrationStopNarrating": {
+   "phrases": ["停止描述", "停止旁述", "停止講解", "停止讲解", "唔好描述", "唔好再描述", "唔使描述", "唔使再描述", "唔好旁述", "唔好再旁述", "唔使旁述", "唔使再旁述", "唔好講解", "唔好讲解", "唔好再講解", "唔好再讲解", "唔使講解", "唔使讲解", "咪再描述", "咪再旁述"]
+  },
+  "narrationStop": {
+   "phrases": ["停止觀察", "停止观察", "停止監察", "停止监察", "停止睇住", "唔好睇住", "唔好再睇住", "唔使睇住", "唔使再睇住", "唔好望住", "唔好再望住", "唔使望住", "關閉描述", "关闭描述", "關閉旁述", "关闭旁述", "熄咗描述", "熄咗旁述", "閂咗旁述", "闩咗旁述"]
+  },
+  "narrationStartNarrating": {
+   "phrases": ["開始描述", "开始描述", "開始旁述", "开始旁述", "開始講解", "开始讲解", "描述你見到嘅", "描述你见到嘅", "描述你睇到嘅", "將你見到嘅講出嚟", "將你见到嘅讲出嚟", "將你睇到嘅講出嚟", "將你睇到嘅讲出嚟", "邊行邊描述", "边行边描述", "邊行邊講", "边行边讲", "一路描述", "一路旁述", "一路講住", "一路讲住", "持續描述", "持续描述", "即時旁述", "即时旁述", "旁述場景", "旁述场景"]
+  },
+  "narrationStart": {
+   "phrases": ["開始觀察", "开始观察", "繼續觀察", "继续观察", "觀察周圍", "观察周围", "觀察四周", "观察四周", "留意周圍", "留意周围", "留意四周", "睇住周圍", "睇住周围", "睇住四周", "望住周圍", "望住周围", "幫我睇住", "帮我睇住", "幫我望住", "帮我望住", "繼續睇住", "继续睇住", "繼續望住", "继续望住", "一直睇住"]
+  },
+  "cameraQuestion": {
+   "phrases": ["呢個係咩", "呢个系咩", "呢個係乜", "呢个系乜", "呢啲係咩", "呢啲系咩", "呢啲係乜", "呢啲系乜", "嗰個係咩", "嗰个系咩", "嗰個係乜", "嗰个系乜", "嗰啲係咩", "嗰啲系咩", "嗰啲係乜", "嗰啲系乜", "呢樣係咩", "呢样系咩", "呢樣係乜", "呢样系乜", "嗰樣係咩", "嗰样系咩", "嗰樣係乜", "嗰样系乜", "呢件係咩", "呢件系咩", "呢件係乜", "呢件系乜", "呢隻係咩", "呢只系咩", "呢隻係乜", "呢只系乜", "係咩嚟", "系咩嚟", "係乜嚟", "系乜嚟", "係咩嘢嚟", "系咩嘢嚟", "係乜嘢嚟", "系乜嘢嚟", "呢個叫咩", "呢个叫咩", "呢個叫乜", "呢个叫乜", "嗰個叫咩", "嗰个叫咩", "嗰個叫乜", "嗰个叫乜", "呢種係咩", "呢种系咩", "呢個係邊種", "呢个系边种", "睇下呢", "睇吓呢", "睇下嗰個", "睇下嗰个", "睇吓嗰個", "睇吓嗰个", "望下呢", "望吓呢", "睇呢個", "睇呢个", "睇嗰個", "睇嗰个", "睇呢度", "見到咩", "见到咩", "見到乜", "见到乜", "見到啲咩", "见到啲咩", "見到啲乜", "见到啲乜", "睇到咩", "睇到乜", "睇到啲咩", "睇到啲乜", "睇緊咩", "睇緊乜", "睇緊啲咩", "睇緊啲乜", "你見唔見到", "你见唔见到", "你睇唔睇到", "你見到", "你见到", "你睇到", "我面前", "我前面", "我眼前", "我周圍", "我周围", "我四周", "我旁邊", "我旁边", "我側邊", "我侧边", "我隔籬", "我隔篱", "我手上", "我手入面", "讀呢", "读呢", "讀下呢", "读下呢", "讀吓呢", "读吓呢", "讀俾我聽", "读俾我听", "讀畀我聽", "读畀我听", "讀出嚟", "读出嚟", "讀餐牌", "读餐牌", "讀標籤", "读标签", "讀招牌", "读招牌", "讀個牌", "读个牌", "上面寫", "上面写", "寫住咩", "写住咩", "寫住乜", "写住乜", "寫住啲咩", "写住啲咩", "寫住啲乜", "写住啲乜", "寫咗咩", "写咗咩", "寫咗乜", "写咗乜", "寫咗啲咩", "写咗啲咩", "寫咗啲乜", "写咗啲乜", "寫咩", "写咩", "寫乜", "写乜", "認下呢", "认下呢", "認吓呢", "认吓呢", "認唔認到呢", "认唔认到呢", "認唔認得呢", "认唔认得呢", "咩牌子", "乜牌子", "咩型號", "咩型号", "乜型號", "乜型号", "係咩花", "系咩花", "係乜花", "系乜花", "係咩樹", "系咩树", "係乜樹", "系乜树", "係咩植物", "系咩植物", "係乜植物", "系乜植物", "係咩雀", "系咩雀", "係乜雀", "系乜雀", "係咩動物", "系咩动物", "係乜動物", "系乜动物", "係咩蟲", "系咩虫", "係乜蟲", "系乜虫", "呢朵花", "呢棵", "呢隻雀", "呢只雀", "呢幅畫", "呢幅画", "邊個畫", "边个画", "邊個整", "边个整", "我喺邊", "我喺边", "呢度係邊", "呢度系边", "呢度係咩地方", "呢度系咩地方", "呢棟樓", "呢栋楼", "呢座大廈", "呢座大厦", "呢條街", "呢条街", "呢間舖", "呢间铺", "呢間鋪", "行邊邊", "行边边", "行去邊", "行去边", "去邊個方向", "去边个方向", "離呢度幾遠", "离呢度几遠", "由呢度點去", "由呢度点去", "由呢度點行", "由呢度点行", "門喺邊", "门喺边", "出口喺邊", "出口喺边", "係咩餸", "系咩餸", "係乜餸", "系乜餸", "呢味餸", "呢碟", "幾多卡路里", "几多卡路里", "咩成分", "乜成分", "咩材料", "呢個幾錢", "呢个几钱", "呢個幾多錢", "呢个几多钱", "嗰個幾錢", "嗰个几钱", "嗰個幾多錢", "嗰个几多钱", "呢啲幾錢", "呢啲几钱", "呢件幾錢", "呢件几钱", "呢張銀紙", "呢张銀纸", "呢張紙幣", "呢张纸币", "掃描呢", "扫描呢", "掃描嗰", "扫描嗰", "掃碼", "扫码", "掃個碼", "扫个码", "二維碼", "二维码", "qrcode", "條碼", "条码", "條形碼", "条形码", "翻譯呢", "翻译呢", "翻譯嗰", "翻译嗰", "翻譯餐牌", "翻译餐牌", "翻譯招牌", "翻译招牌", "譯呢", "译呢", "咩語言", "咩语言", "乜語言", "乜语言", "邊國文字", "边国文字", "咩色", "乜色", "咩顏色", "咩颜色", "乜顏色", "乜颜色", "乜嘢色", "咩嘢色", "乜嘢顏色", "乜嘢颜色", "咩嘢顏色", "咩嘢颜色"]
+  },
+  "cameraPointing": {
+   "phrases": ["呢個係咪", "呢个系咪", "嗰個係咪", "嗰个系咪", "呢啲係咪", "呢啲系咪", "嗰啲係咪", "嗰啲系咪", "呢樣嘢", "呢样嘢", "嗰樣嘢", "嗰样嘢", "呢件嘢", "嗰件嘢", "呢邊呢個", "呢边呢个", "嗰邊嗰個", "嗰边嗰个", "呢度有個", "呢度有个", "嗰度有個", "嗰度有个", "嗰邊有個", "嗰边有个", "就喺嗰邊", "就喺嗰边", "就喺嗰度", "我揸住", "我拎住", "我攞住"]
+  },
+  "cameraShort": {
+   "phrases": ["呢個", "呢个", "嗰個", "嗰个", "呢啲", "嗰啲", "睇下", "睇吓", "讀下", "读下", "讀吓", "读吓", "掃描", "扫描", "描述下", "描述吓"],
+   "longestUtterance": 4
+  }
+ },
+ "notes": [
+  {
+   "group": "all",
+   "note": "Written by a machine on 2026-12-27, from the English and Mandarin sheets. No native speaker has read it."
+  },
+  {
+   "group": "all",
+   "phrase": "traditional / simplified",
+   "note": "A zh-HK recogniser writes Traditional and a yue-CN one Simplified, so both are listed wherever they differ."
+  },
+  {
+   "group": "all",
+   "phrase": "呢個係咩 / 這是什麼",
+   "note": "The phrases are spoken Cantonese as a Hong Kong recogniser writes it. One that turns speech into standard written Chinese would not match them; that has not been tried on a phone."
+  },
+  {
+   "group": "all",
+   "phrase": "啦 喇 / 下 吓 / 俾 畀 / 咩 乜",
+   "note": "Recognisers write these either way, so both are listed where a phrase depends on them. A particle at the end needs no entry: matching is by character."
+  },
+  {
+   "group": "all",
+   "phrase": "modes",
+   "note": "None here: as in Mandarin, the shipped modes start by the Chinese phrases the app already has (博物館模式)."
+  },
+  {
+   "group": "stop",
+   "phrase": "停, 取消, 夠, 安靜",
+   "note": "Only as everything said: 停車場喺邊, 取消聽日嘅鬧鐘, 夠鐘未 and 安靜嘅餐廳 all open on them."
+  },
+  {
+   "group": "stop",
+   "phrase": "唔好講",
+   "note": "Only as everything said: 唔好講俾佢知 is 'don't tell them'. With 嘢, 啦 or 再 it is a stop."
+  },
+  {
+   "group": "goodbye",
+   "phrase": "唔該",
+   "note": "LEFT OUT of thanks: said before a name it is also 'please' or 'excuse me'. 唔該晒 is thanks alone."
+  },
+  {
+   "group": "photo",
+   "phrase": "影相",
+   "note": "Only as everything said: 呢度可唔可以影相 asks whether photos are allowed."
+  },
+  {
+   "group": "narrationStop",
+   "phrase": "唔好睇, 唔使睇",
+   "note": "LEFT OUT: 套戲唔好睇 is 'the film is no good', and 唔使睇醫生 'no need to see a doctor'."
+  },
+  {
+   "group": "narrationStopNarrating",
+   "phrase": "旁白",
+   "note": "LEFT OUT: the Chinese name of iOS VoiceOver. 旁述 is commentary."
+  },
+  {
+   "group": "cameraQuestion",
+   "phrase": "點去",
+   "note": "LEFT OUT alone: 點去機場 asks for a route, not about something in view."
+  },
+  {
+   "group": "cameraPointing",
+   "phrase": "呢, 嗰, 呢度, 嗰度",
+   "note": "LEFT OUT bare: too common, and 呢 is also a sentence ending."
+  },
+  {
+   "group": "cameraShort",
+   "phrase": "longestUtterance",
+   "note": "Characters, not words, as in Mandarin."
+  }
+ ],
+ "uncertain": [
+  {
+   "group": "stop",
+   "phrase": "停低, 停一停",
+   "why": "Also said to a driver: 喺前面停低."
+  },
+  {
+   "group": "stop",
+   "phrase": "收聲, 收口, 閉嘴",
+   "why": "Rude to some ears."
+  },
+  {
+   "group": "stop",
+   "phrase": "靜啲",
+   "why": "Also 'a quieter one', at the end of a request."
+  },
+  {
+   "group": "stop",
+   "phrase": "算啦",
+   "why": "'Forget it', and also a sigh about something else."
+  },
+  {
+   "group": "stop",
+   "phrase": "唔使啦",
+   "why": "Also the ordinary answer to an offer."
+  },
+  {
+   "group": "stop",
+   "phrase": "冇嘢",
+   "why": "'Nothing', also a real answer."
+  },
+  {
+   "group": "goodbye",
+   "phrase": "就咁啦",
+   "why": "Also 'let's do it that way'."
+  },
+  {
+   "group": "goodbye",
+   "phrase": "係咁多",
+   "why": "Also closes a list being dictated."
+  },
+  {
+   "group": "goodbye",
+   "phrase": "我講完喇",
+   "why": "May mean 'I've finished my question'."
+  },
+  {
+   "group": "goodbye",
+   "phrase": "聽日見",
+   "why": "Also a message in the making."
+  },
+  {
+   "group": "photo",
+   "phrase": "幫我影相",
+   "why": "Also in 邊個可以幫我影相 (who can take my photo)."
+  },
+  {
+   "group": "photo",
+   "phrase": "影低呢",
+   "why": "'Take this down in a photo'; a reader may know a commoner form."
+  },
+  {
+   "group": "newTopic",
+   "phrase": "重新嚟過",
+   "why": "May mean 'do that last thing again'."
+  },
+  {
+   "group": "newTopic",
+   "phrase": "忘記頭先講嘅",
+   "why": "A literal 'forget what was just said'."
+  },
+  {
+   "group": "narrationStartNarrating",
+   "phrase": "一路講住",
+   "why": "'Keep talking' about anything."
+  },
+  {
+   "group": "narrationStartNarrating",
+   "phrase": "旁述",
+   "why": "Suggests sport; 描述 may be likelier."
+  },
+  {
+   "group": "narrationStart",
+   "phrase": "幫我睇住",
+   "why": "Also 'mind my things'."
+  },
+  {
+   "group": "cameraQuestion",
+   "phrase": "睇下呢",
+   "why": "Also in 睇下呢個星期嘅日程 (look at this week's schedule)."
+  },
+  {
+   "group": "cameraQuestion",
+   "phrase": "你見到, 你睇到",
+   "why": "As broad as 'you see'."
+  },
+  {
+   "group": "cameraQuestion",
+   "phrase": "讀俾我聽",
+   "why": "Also for messages."
+  },
+  {
+   "group": "cameraQuestion",
+   "phrase": "咩色, 咩顏色",
+   "why": "Also in 你鍾意咩顏色 (what colour do you like)."
+  },
+  {
+   "group": "cameraQuestion",
+   "phrase": "呢碟, 呢味餸",
+   "why": "May refer to a dish just named."
+  },
+  {
+   "group": "cameraPointing",
+   "phrase": "呢樣嘢",
+   "why": "Sometimes about an idea and not an object."
+  },
+  {
+   "group": "cameraShort",
+   "phrase": "嗰個",
+   "why": "Also a filler ('um')."
+  }
+ ]
+}

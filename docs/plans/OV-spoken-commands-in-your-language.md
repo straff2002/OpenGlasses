@@ -207,7 +207,9 @@ What P1 left for the rows, all taken up in P2 (below):
 - The short camera forms need their limit (`longestUtterance`): three words, five characters for
   Japanese, four for Chinese. One Japanese short form, "スキャンして", is six characters, so it needs a
   limit of six or a place among the questions. Japanese and Korean set `thanksMayFollowName`.
-- `zh-HK` hears English alone, bar sleep and wake-up, which the Chinese row already served there.
+- `zh-HK` heard English alone, bar sleep and wake-up, which the Chinese row already served there.
+  Since 2026-12-27 it has a Cantonese row (`yue`), the seventeenth, in both scripts, for every
+  Cantonese recogniser (`zh-HK`, `yue-*`, `zh-MO`). It keeps the Mandarin sleep and wake-up phrases.
 
 What P2 settled (2026-12-26):
 
