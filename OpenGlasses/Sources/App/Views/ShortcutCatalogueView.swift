@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// The row in Agentic Features › Experimental that opens the catalogue.
+/// The row in Agentic Features that opens the catalogue.
 struct ShortcutCatalogueLink: View {
     @StateObject private var model = ShortcutCatalogueModel()
 
@@ -13,7 +13,11 @@ struct ShortcutCatalogueLink: View {
                     Text("Ready: \(model.readyCount)", comment: "How many ready-made Shortcuts the assistant can use.")
                 }
             } label: {
-                Text(verbatim: ExperimentalFeature.readyMadeShortcuts.title)
+                Label {
+                    Text(verbatim: ShortcutEntryWording.screenTitle)
+                } icon: {
+                    Image(systemName: "square.2.layers.3d")
+                }
             }
         }
         .onAppear { model.refresh() }
@@ -53,7 +57,7 @@ struct ShortcutCatalogueView: View {
                 }
             }
         }
-        .navigationTitle(Text(verbatim: ExperimentalFeature.readyMadeShortcuts.title))
+        .navigationTitle(Text(verbatim: ShortcutEntryWording.screenTitle))
         .ogFormStyle()
         .searchable(text: $search)
         .overlay {

@@ -330,14 +330,6 @@ enum SettingsIndex {
                               String(localized: "memoji, sticker, avatar, mood, animation", comment: "Settings search keywords, comma-separated")
                                   + ", " + experimentalKeyword,
                               in: category, opens: .screen(.character), gate: gates)
-            case .ownAgents:
-                return setting(feature.indexID, feature.title, experimentalKeyword, in: category, on: destination,
-                               gate: gates + [.agentRelayPresent])
-            case .readyMadeShortcuts:
-                return screen(feature.indexID, feature.title,
-                              String(localized: "Siri Shortcuts, add a Shortcut, Focus, Do Not Disturb, Low Power Mode", comment: "Settings search keywords, comma-separated")
-                                  + ", " + experimentalKeyword,
-                              in: category, opens: .screen(.readyMadeShortcuts), gate: gates)
             default:
                 return setting(feature.indexID, feature.title, experimentalKeyword, in: category, on: destination,
                                gate: gates)
@@ -401,6 +393,11 @@ enum SettingsIndex {
                     String(localized: "tool definitions, context", comment: "Settings search keywords, comma-separated"),
                     in: .intelligence, gate: [.managed(.key(.organizationToolDefinitionsMode))]),
         ]
+        // Drawn by `ExperimentalOnly`, so found where that shows it.
+        let shortcuts = screen("ready-made-shortcuts", ShortcutEntryWording.screenTitle,
+                               String(localized: "Siri Shortcuts, add a Shortcut, Focus, Do Not Disturb, Low Power Mode", comment: "Settings search keywords, comma-separated"),
+                               in: .intelligence, opens: .screen(.readyMadeShortcuts),
+                               gate: agentic + [.agentMode, .experimental])
         let ownAgents = agentic + [.agentMode, .agentRelayPresent]
         let ownAgentScreens = [
             screen("your-agents", String(localized: "Your agents"),
@@ -410,8 +407,8 @@ enum SettingsIndex {
                    String(localized: "what agents asked, agent history, agent log", comment: "Settings search keywords, comma-separated"),
                    in: .intelligence, opens: .screen(.agentActivity), gate: ownAgents + [.experimental, .ownAgentsOn]),
         ]
-        return entries + experimental(.models, in: .intelligence)
-            + experimental(.agentMode, in: .intelligence, on: .screen(.agenticFeatures), gate: agentic + [.agentMode])
+        return entries + [shortcuts] + experimental(.models, in: .intelligence)
+            + experimental(.agentMode, in: .intelligence, on: .screen(.agenticFeatures), gate: ownAgents)
             + ownAgentScreens
     }
 

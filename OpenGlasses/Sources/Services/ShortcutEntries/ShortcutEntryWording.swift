@@ -4,6 +4,11 @@ import Foundation
 /// for the model, so each shipped entry has its own here; `ShortcutCatalogueTests` fails on one
 /// without. An entry this does not know shows the manifest's.
 struct ShortcutEntryWording: Equatable, Sendable {
+    /// The name of the screen that lists the entries, and of the row that opens it.
+    static var screenTitle: String {
+        String(localized: "Shortcuts", comment: "The settings screen that lists Shortcuts the assistant can use.")
+    }
+
     let title: String
     /// What it does, and what it can't.
     let does: String

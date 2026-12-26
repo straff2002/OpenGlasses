@@ -20,8 +20,8 @@ the relay itself (Plan OB P5) and outside agents (P3). "P1 as built" lists the c
 open before an entry that sends is added. The first set and a longer list are recommended (2026-12-26,
 see "The entries"), and the owner asked for both the same day; they come from Apple's action definitions
 and pages; only the finds behind Read Messages and Find Mail have been run.
-**Track:** Agentic features, every build that has the `run_shortcut` tool. Shown under an
-Experimental header until the phone checks pass.
+**Track:** Agentic features, every build that has the `run_shortcut` tool. Shown as
+**Shortcuts** in Agentic Features, not under an Experimental header (owner, 2026-12-26).
 **Comes from:** the owner, 2026-12-25: a library of the phone's own capabilities, offered as
 Shortcuts. "We should plan how we have our own useful catalogue".
 **Related:** [Plan OB](OB-your-own-agent-address.md) (P5: Shortcuts an outside agent may run, the
@@ -638,9 +638,11 @@ at most.
 **P2 as built (2026-12-26, first part).** The screen, and eight entries: Current Focus, Set Focus, Low
 Power, Hotspot, Background Sounds, Clock Alarm, Find Notes and Add to Note. **None has been run, on a
 phone or a Mac.** They are offered
-before P0 because the section is an Experimental one, and so that P0 can add them from the app.
+before P0 so that P0 can add them from the app, and only in the builds that have unfinished features.
 
-- The screen is Settings › Agentic Features › Experimental › Ready-made Shortcuts. It is there with
+- The screen is Settings › Agentic Features › Shortcuts (it began as Experimental › Ready-made
+  Shortcuts; the owner moved and renamed it on 2026-12-26). **The App Store build does not have it yet**,
+  as before the move: that waits for the phone checks and the owner's word. It is there with
   Agent Mode on, needs no relay, and is found by Settings search. An entry is a tool only while that
   screen can be reached, so none goes on running with nowhere to stop it.
 - "Stop Using It" makes the app forget an entry. The Shortcut stays until the wearer deletes it.
@@ -753,7 +755,7 @@ descriptions in `list_shortcuts`, and the defaults in "What it may do".
    grant raises it.
 4. **How entries are made.** Recommended since 2026-12-26: from a script, as signed files, which
    import from a file.
-5. **Where it is shown.** Recommended: with the Shortcut tools under Agentic Features, under an
-   Experimental header until P0 has passed for the entries shown.
+5. **Where it is shown.** **Decided 2026-12-26 (owner):** Agentic Features › Shortcuts, with no
+   Experimental header. Still open: when the App Store build gets it.
 6. **One-time codes.** Recommended: an entry that reads messages or mail leaves out an item that looks
    like a code, and says that it did.

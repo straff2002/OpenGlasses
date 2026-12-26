@@ -83,6 +83,10 @@ struct ShortcutEntryMergeReport: Equatable {
 }
 
 extension ShortcutEntryTool {
+    /// Whether this copy has the entries. The builds that have unfinished features have them: the
+    /// screen has its own place in Agentic Features, but the App Store build does not carry it yet.
+    static var isInBuild: Bool { ExperimentalFeaturePolicy.isIncluded }
+
     /// The live rule for offering an entry, asked each time so that a change takes effect at once.
     ///
     /// - Only where the catalogue's own screen is: with Agent Mode on, in a build that has it.
@@ -92,7 +96,7 @@ extension ShortcutEntryTool {
     /// - In Medical Compliance an entry that sends is withheld, as `send_message` is
     ///   (`Config.hipaaDisabledTools`): it would carry a patient's details to somebody else.
     static func liveOffer(_ entry: ShortcutEntry) -> Bool {
-        guard Config.agentModeEnabled, ExperimentalFeaturePolicy.isOn(.readyMadeShortcuts),
+        guard Config.agentModeEnabled, isInBuild,
               Config.isToolEnabled("run_shortcut") else { return false }
         return !(Config.hipaaMode && entry.effect == .sends)
     }

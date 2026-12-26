@@ -123,14 +123,17 @@ final class ShortcutCatalogueTests: XCTestCase {
 
     // MARK: - Where it is shown
 
-    func testTheRowIsDrawnWithAgentModeAndNeedsNoRelay() {
-        func drawn(agent: Bool, relay: Bool) -> [ExperimentalFeature] {
-            ExperimentalFeature.drawn(in: .agentMode, agentModeOn: agent, ownAgentsShown: relay)
-        }
-        XCTAssertEqual(drawn(agent: false, relay: false), [])
-        XCTAssertEqual(drawn(agent: true, relay: false), [.readyMadeShortcuts])
-        XCTAssertEqual(drawn(agent: true, relay: true), [.ownAgents, .readyMadeShortcuts])
-        XCTAssertEqual(ExperimentalFeature.drawn(in: .voice, agentModeOn: false, ownAgentsShown: false),
-                       ExperimentalFeature.features(in: .voice))
+    /// The screen has a place of its own in Agentic Features, and is not among the unfinished
+    /// features. Search finds it by its own words only.
+    func testTheScreenIsNotListedAsExperimental() throws {
+        XCTAssertFalse(ExperimentalFeature.allCases.map(\.indexID).contains("ready-made-shortcuts"))
+        let entry = try XCTUnwrap(SettingsIndex.entry("ready-made-shortcuts"))
+        XCTAssertEqual(entry.title, ShortcutEntryWording.screenTitle)
+        let conditions = SettingsSearchConditions(agentMode: true, experimental: true)
+        XCTAssertFalse(SettingsSearch.results(for: "experimental", in: conditions).map(\.id).contains(entry.id))
+        XCTAssertTrue(SettingsSearch.results(for: entry.title, in: conditions).map(\.id).contains(entry.id))
+        let source = try XCTUnwrap(SourceTree.appSource("App/Views/AgenticFeaturesView.swift"))
+        let oneLine = source.text.split(whereSeparator: \.isWhitespace).joined(separator: " ")
+        XCTAssertTrue(oneLine.contains("ExperimentalOnly { Section { ShortcutCatalogueLink() }"))
     }
 }
