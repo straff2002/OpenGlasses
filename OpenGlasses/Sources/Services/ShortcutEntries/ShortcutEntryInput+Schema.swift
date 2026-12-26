@@ -19,7 +19,8 @@ private extension ShortcutEntryInput {
                     "maxLength": ShortcutEntryInputCoder.maxTextCharacters]
         case .person:
             return ["type": "string",
-                    "description": meaning + " (a name as the user said it, or a relationship such as 'my mum')"]
+                    "description": meaning + " (a name as the user said it, a relationship such as 'my mum', "
+                        + "or a phone number or email address)"]
         case .date:
             return ["type": "string", "description": meaning + " (a date or time, ISO 8601)"]
         case .choice:
@@ -38,45 +39,57 @@ enum ShortcutEntryInputCoder {
     /// The most the whole input may be, in UTF-8 bytes.
     static let maxInputBytes = 2000
 
-    enum Encoded: Equatable {
-        /// The input, and lines the answer should carry about how it was read.
-        case input(text: String, notes: [String])
-        /// Nothing is run; `message` says why in plain words.
-        case refused(message: String)
-    }
-
     /// One JSON object holding only the entry's named inputs, with sorted keys, so the same
-    /// arguments always give the same text. The first thing wrong, in the entry's order, refuses it.
-    static func encode(args: [String: Any], entry: ShortcutEntry,
-                       resolvePerson: (String) -> ShortcutPersonResolution) -> Encoded {
+    /// arguments always give the same text, and the line that shows the wearer what is in it. The
+    /// first thing wrong, in the entry's order, is answered in plain words and nothing is run.
+    static func prepare(args: [String: Any], entry: ShortcutEntry,
+                        resolvePerson: (String) -> ShortcutPersonResolution) -> ToolCallPreparation {
         let given = namedValues(in: args, entry: entry)
         var object: [String: Any] = [:]
         var notes: [String] = []
+        var shown: [ShortcutEntrySummary.Part] = []
 
         for input in entry.inputs {
             guard let value = given[input.name] else {
-                if input.required { return .refused(message: missing(input)) }
+                if input.required { return .answer(missing(input)) }
                 continue
             }
             if input.kind == .person {
-                guard let spoken = trimmedText(value) else { return .refused(message: wrongKind(input)) }
+                guard let spoken = trimmedText(value) else { return .answer(wrongKind(input)) }
                 let resolution = resolvePerson(spoken)
-                if case .ask(let names) = resolution {
-                    return .refused(message: ShortcutPersonResolver.question(names: names, spoken: spoken))
+                switch resolution {
+                case .ask(let names, let byHandle):
+                    return .answer(ShortcutPersonResolver.question(names: names, spoken: spoken, byHandle: byHandle))
+                case .notFound(let name, let canLookUp):
+                    return .answer(ShortcutPersonResolver.notFoundMessage(spoken: name, canLookUp: canLookUp))
+                case .person, .leftToEntry, .unknown:
+                    break
                 }
                 object[input.name] = ShortcutPersonResolver.inputValue(for: resolution)
+                shown.append(.named(input.name, value: ShortcutPersonResolver.shownName(for: resolution) ?? spoken))
                 if let note = ShortcutPersonResolver.note(for: resolution, spoken: spoken) { notes.append(note) }
             } else {
-                guard let plain = plainValue(value, for: input) else { return .refused(message: wrongKind(input)) }
+                guard let plain = plainValue(value, for: input) else { return .answer(wrongKind(input)) }
                 object[input.name] = plain
+                shown.append(part(plain, of: input))
             }
         }
 
         guard let data = try? JSONSerialization.data(withJSONObject: object,
                                                      options: [.sortedKeys, .withoutEscapingSlashes]),
               data.count <= maxInputBytes
-        else { return .refused(message: "That is too much to hand to the Shortcut at once. Try again with less.") }
-        return .input(text: String(decoding: data, as: UTF8.self), notes: notes)
+        else { return .answer("That is too much to hand to the Shortcut at once. Try again with less.") }
+        return .ready(input: String(decoding: data, as: UTF8.self), notes: notes,
+                      summary: ShortcutEntrySummary.line(title: entry.title, parts: shown))
+    }
+
+    /// The value as the wearer is shown it: what the entry is handed, not what was said.
+    private static func part(_ value: Any, of input: ShortcutEntryInput) -> ShortcutEntrySummary.Part {
+        switch input.kind {
+        case .text: return .text(value as? String ?? "")
+        case .boolean: return .named(input.name, value: value as? Bool == true ? "yes" : "no")
+        case .person, .number, .date, .choice: return .named(input.name, value: "\(value)")
+        }
     }
 
     // MARK: - Reading the arguments

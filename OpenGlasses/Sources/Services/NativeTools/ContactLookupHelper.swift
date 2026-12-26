@@ -80,6 +80,53 @@ enum ContactLookupHelper {
         return distinctNames.count == 1 ? .one(first) : .ambiguous(names: distinctNames)
     }
 
+    // MARK: - By card
+
+    /// One contact card, kept apart from another card of the same name.
+    struct ContactCard: Equatable, Sendable {
+        /// `CNContact.identifier`.
+        let id: String
+        /// "Given Family", or the business when the card has neither. A card with none of them takes
+        /// the name it was looked up by.
+        let name: String
+        let phoneNumbers: [String]
+        let emailAddresses: [String]
+    }
+
+    /// Whether Contacts may be read. Without it every lookup here finds nobody.
+    static var canReadContacts: Bool { CNContactStore.authorizationStatus(for: .contacts) == .authorized }
+
+    /// The cards a name matches, one record per card.
+    static func cards(name: String) -> [ContactCard] {
+        contacts(matching: CNContact.predicateForContacts(matchingName: name)).map { contact in
+            let shown = displayName(given: contact.givenName, family: contact.familyName,
+                                    organization: contact.organizationName)
+            return card(contact, name: shown.isEmpty ? name : shown)
+        }
+    }
+
+    /// The cards holding a phone number or an email address.
+    static func cards(withHandle handle: String) -> [ContactCard] {
+        let handle = handle.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !handle.isEmpty else { return [] }
+        let predicate = handle.contains("@")
+            ? CNContact.predicateForContacts(matchingEmailAddress: handle)
+            : CNContact.predicateForContacts(matching: CNPhoneNumber(stringValue: handle))
+        return contacts(matching: predicate).map { contact in
+            card(contact, name: displayName(given: contact.givenName, family: contact.familyName,
+                                            organization: contact.organizationName))
+        }
+    }
+
+    private static func card(_ contact: CNContact, name: String) -> ContactCard {
+        func filled(_ values: [String]) -> [String] {
+            values.map { $0.trimmingCharacters(in: .whitespaces) }.filter { !$0.isEmpty }
+        }
+        return ContactCard(id: contact.identifier, name: name,
+                           phoneNumbers: filled(contact.phoneNumbers.map(\.value.stringValue)),
+                           emailAddresses: filled(contact.emailAddresses.map { $0.value as String }))
+    }
+
     // MARK: - By email address (Plan KT §9.4)
 
     /// A phone number on a contact found by email address, with its raw `CNLabeledValue` label
@@ -163,34 +210,33 @@ enum ContactLookupHelper {
             .min { ($0.0, $0.1) < ($1.0, $1.1) }?.2
     }
 
-    // MARK: - The one fetch both paths share
+    // MARK: - The one fetch these paths share
 
-    /// The single trip to Contacts: authorization, keys, name predicate and the display name every
-    /// caller assembles the same way. Not authorized means no matches, not an error — the tools
-    /// above phrase that as "no contact I can use" rather than leaking the permission state.
+    /// A lookup by name, with the display name every caller assembles the same way.
     private static func forEachMatch(name: String, body: (CNContact, String) -> Void) {
-        let status = CNContactStore.authorizationStatus(for: .contacts)
-        guard status == .authorized else { return }
+        for contact in contacts(matching: CNContact.predicateForContacts(matchingName: name)) {
+            let fullName = [contact.givenName, contact.familyName]
+                .filter { !$0.isEmpty }
+                .joined(separator: " ")
+            body(contact, fullName.isEmpty ? name : fullName)
+        }
+    }
+
+    /// The single trip to Contacts: authorization, keys and the fetch. Not authorized means no
+    /// matches, not an error — the tools above phrase that as "no contact I can use" rather than
+    /// leaking the permission state.
+    private static func contacts(matching predicate: NSPredicate) -> [CNContact] {
+        guard canReadContacts else { return [] }
 
         let store = CNContactStore()
         let keysToFetch: [CNKeyDescriptor] = [
             CNContactGivenNameKey as CNKeyDescriptor,
             CNContactFamilyNameKey as CNKeyDescriptor,
             CNContactNicknameKey as CNKeyDescriptor,
+            CNContactOrganizationNameKey as CNKeyDescriptor,
             CNContactPhoneNumbersKey as CNKeyDescriptor,
             CNContactEmailAddressesKey as CNKeyDescriptor,
         ]
-        let predicate = CNContact.predicateForContacts(matchingName: name)
-
-        guard let contacts = try? store.unifiedContacts(matching: predicate, keysToFetch: keysToFetch) else {
-            return
-        }
-
-        for contact in contacts {
-            let fullName = [contact.givenName, contact.familyName]
-                .filter { !$0.isEmpty }
-                .joined(separator: " ")
-            body(contact, fullName.isEmpty ? name : fullName)
-        }
+        return (try? store.unifiedContacts(matching: predicate, keysToFetch: keysToFetch)) ?? []
     }
 }

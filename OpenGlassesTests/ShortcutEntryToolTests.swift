@@ -41,10 +41,12 @@ final class ShortcutEntryToolTests: XCTestCase {
 
     private struct People: ShortcutPersonDirectory {
         var names: [String] = []
+        var canLookUp = true
         func people(matching spokenName: String) -> [ShortcutPerson] {
             names.map { ShortcutPerson(fullName: $0, handles: ["\($0.first ?? "x")@example.com"], lastContact: nil) }
         }
         func person(forRelationship relationship: String) -> ShortcutPerson? { nil }
+        func person(withHandle handle: String) -> ShortcutPerson? { nil }
     }
 
     /// What the run seam was handed.
@@ -148,6 +150,30 @@ final class ShortcutEntryToolTests: XCTestCase {
         XCTAssertEqual(handed, [])
     }
 
+    func testANameNobodyHasOnASendOrAChangeRunsNothing() async throws {
+        for effect in ["sends", "changes"] {
+            let entry = try ShortcutEntryFixtures.entry(effect: effect, inputs: [ShortcutEntryFixtures.personInput])
+            let reply = try await tool(entry).execute(args: ["who": "Mira"])
+            XCTAssertEqual(reply, "Nobody called “Mira” in your contacts has a number or address. Say the name as it is in Contacts, or give the number or address.")
+        }
+        XCTAssertEqual(handed, [])
+    }
+
+    func testWhatTheRouterSettledIsWhatRuns() async throws {
+        let entry = try ShortcutEntryFixtures.entry(effect: "sends", inputs: [ShortcutEntryFixtures.personInput])
+        let settled = ToolCallPreparation.ready(input: "{}", notes: ["One."], summary: "Example")
+        let reply = try await ToolPreparationScope.$current.withValue(settled) {
+            try await tool(entry, people: ["Alex Example"]).execute(args: ["who": "Alex"])
+        }
+        XCTAssertEqual(handed.map(\.input), ["{}"])
+        XCTAssertEqual(reply, "One.\nDone")
+        let answered = try await ToolPreparationScope.$current.withValue(.answer("Who?")) {
+            try await tool(entry, people: ["Alex Example"]).execute(args: ["who": "Alex"])
+        }
+        XCTAssertEqual(answered, "Who?")
+        XCTAssertEqual(handed.count, 1, "an answer never leads to a run")
+    }
+
     func testALongOutputIsCutAndKeepsTheNote() async throws {
         let entry = try ShortcutEntryFixtures.entry(inputs: [ShortcutEntryFixtures.personInput])
         let reply = try await tool(entry, people: ["Alex Example"], reply: String(repeating: "§", count: 5_000))
@@ -214,16 +240,35 @@ final class ShortcutEntryToolTests: XCTestCase {
 
     // MARK: - People
 
-    func testPeopleAreMergedByNameAcrossNumbersAndAddresses() {
-        let directory = ContactsShortcutPersonDirectory(
-            phones: { _ in [.init(name: "Alex Example", phoneNumber: "555 0100", phoneLabel: "mobile"),
-                            .init(name: "Jordan Example", phoneNumber: "555 0101", phoneLabel: "home")] },
-            emails: { _ in [.init(name: "Alex Example", address: "alex@example.com", label: "work"),
-                            .init(name: "Alex Example", address: "alex@example.com", label: "home")] })
-        XCTAssertEqual(directory.people(matching: "example"), [
-            ShortcutPerson(fullName: "Alex Example", handles: ["555 0100", "alex@example.com"], lastContact: nil),
-            ShortcutPerson(fullName: "Jordan Example", handles: ["555 0101"], lastContact: nil)
-        ])
+    private func card(_ id: String, _ name: String, _ numbers: [String] = [],
+                      _ addresses: [String] = []) -> ContactLookupHelper.ContactCard {
+        .init(id: id, name: name, phoneNumbers: numbers, emailAddresses: addresses)
+    }
+
+    func testEachContactCardIsKeptApartWithNumbersBeforeAddresses() {
+        let directory = ContactsShortcutPersonDirectory(isAllowed: { true }, cardsNamed: { _ in
+            [self.card("1", "Mira Lindqvist", ["+64 21 555 0142"], ["mira@example.org"]),
+             self.card("2", "Mira Lindqvist", ["+64 21 555 0143"]),
+             self.card("3", "Tove Example")]
+        })
+        XCTAssertEqual(directory.people(matching: "lindqvist"), [
+            ShortcutPerson(fullName: "Mira Lindqvist", handles: ["+64 21 555 0142", "mira@example.org"],
+                           lastContact: nil, contactID: "1"),
+            ShortcutPerson(fullName: "Mira Lindqvist", handles: ["+64 21 555 0143"], lastContact: nil, contactID: "2")
+        ], "a card with nothing to reach it by is left out")
         XCTAssertNil(directory.person(forRelationship: "mum"))
+        XCTAssertTrue(directory.canLookUp)
+        XCTAssertFalse(ContactsShortcutPersonDirectory(isAllowed: { false }).canLookUp)
+    }
+
+    func testANumberBelongsToOnePersonOrToNobody() {
+        let number = "+64 21 555 0142"
+        func owner(_ cards: ContactLookupHelper.ContactCard...) -> ShortcutPerson? {
+            ContactsShortcutPersonDirectory(isAllowed: { true }, cardsOwning: { _ in cards }).person(withHandle: number)
+        }
+        XCTAssertNil(owner())
+        XCTAssertEqual(owner(card("1", "Mira Lindqvist", [number]))?.fullName, "Mira Lindqvist")
+        XCTAssertNil(owner(card("1", "Mira Lindqvist", [number]), card("2", "Tove Lindqvist", [number])))
+        XCTAssertEqual(owner(card("1", "Mira Lindqvist", [number]), card("2", "Mira Lindqvist", [number]))?.contactID, "1")
     }
 }

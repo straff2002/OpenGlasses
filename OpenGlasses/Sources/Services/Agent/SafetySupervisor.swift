@@ -62,10 +62,18 @@ enum SafetySupervisor {
     /// Evaluate `tool` against the enabled rules. Iterates `SafetyRuleKind.allCases` (a fixed
     /// order) and returns the most severe verdict, breaking ties toward the earlier rule, so the
     /// result — including the reason string — is deterministic.
-    static func evaluate(tool: String, args: [String: Any], context: SafetyContext) -> SafetyVerdict {
+    ///
+    /// `sendingShortcut`: the tool is a ready-made Shortcut that sends in the wearer's name. The
+    /// lists here go by tool name and cannot know one, so the router says so, and it is treated as
+    /// `send_message` is.
+    static func evaluate(tool: String, args: [String: Any], context: SafetyContext,
+                         sendingShortcut: Bool = false) -> SafetyVerdict {
+        let isHighImpact = sendingShortcut || PromptInjectionPolicy.isHighImpact(toolName: tool, args: args)
+        let isMessaging = sendingShortcut || messagingTools.contains(tool)
         var best: SafetyVerdict = .allow
         for rule in SafetyRuleKind.allCases where context.enabledRules.contains(rule) {
-            if let verdict = apply(rule, tool: tool, args: args, context: context),
+            if let verdict = apply(rule, tool: tool, isHighImpact: isHighImpact, isMessaging: isMessaging,
+                                   context: context),
                verdict.severity > best.severity {
                 best = verdict
             }
@@ -74,21 +82,19 @@ enum SafetySupervisor {
         // tool must not run autonomously: `.recommend` requires explicit human confirmation, `.paused`
         // blocks it outright. Read-only tools are untouched (reading is fine while idle), and this
         // only ever *raises* severity — it never overrides a stricter rule verdict.
-        if let ceiling = autonomyCeiling(tool: tool, args: args, autonomy: context.autonomy),
+        if isHighImpact, let ceiling = autonomyCeiling(tool: tool, autonomy: context.autonomy),
            ceiling.severity > best.severity {
             best = ceiling
         }
         return best
     }
 
-    /// The verdict floor imposed by the autonomy ceiling for `tool`, or `nil` when it doesn't apply
-    /// (autonomy is full, or the tool takes no real-world action). Both lowered levels `.block`
-    /// rather than `.confirm`: a disengaged user can't answer a spoken prompt (and
-    /// `requestConfirmation` would suspend the agent loop indefinitely), so the action is held — not
-    /// run, not prompted — and surfaced on re-engagement via the held-recommendation store.
-    private static func autonomyCeiling(tool: String, args: [String: Any],
-                                        autonomy: Autonomy) -> SafetyVerdict? {
-        guard PromptInjectionPolicy.isHighImpact(toolName: tool, args: args) else { return nil }
+    /// The verdict floor imposed by the autonomy ceiling for `tool`, a high-impact one, or `nil`
+    /// when autonomy is full. Both lowered levels `.block` rather than `.confirm`: a disengaged
+    /// user can't answer a spoken prompt (and `requestConfirmation` would suspend the agent loop
+    /// indefinitely), so the action is held — not run, not prompted — and surfaced on re-engagement
+    /// via the held-recommendation store.
+    private static func autonomyCeiling(tool: String, autonomy: Autonomy) -> SafetyVerdict? {
         switch autonomy {
         case .autoAct:   return nil
         case .recommend: return .block(reason: "held — you've been idle, so ‘\(ToolPlainName.label(for: tool))’ wasn't run automatically")
@@ -96,11 +102,11 @@ enum SafetySupervisor {
         }
     }
 
-    private static func apply(_ rule: SafetyRuleKind, tool: String, args: [String: Any],
+    private static func apply(_ rule: SafetyRuleKind, tool: String, isHighImpact: Bool, isMessaging: Bool,
                               context: SafetyContext) -> SafetyVerdict? {
         switch rule {
         case .needsVoiceApproval:
-            return PromptInjectionPolicy.isHighImpact(toolName: tool, args: args)
+            return isHighImpact
                 ? .confirm(reason: "‘\(ToolPlainName.label(for: tool))’ can take a real action — confirm first")
                 : nil
 
@@ -110,7 +116,7 @@ enum SafetySupervisor {
                 : nil
 
         case .timeOfDay:
-            guard messagingTools.contains(tool), isQuietHour(context) else { return nil }
+            guard isMessaging, isQuietHour(context) else { return nil }
             return .confirm(reason: "it's quiet hours — confirm before sending a message")
 
         case .geofence:

@@ -49,6 +49,7 @@ enum ToolPlainName {
 
     static func label(for tool: String) -> String {
         if let known = names[tool] { return known }
+        if PromptInjectionPolicy.readsAsShortcutEntry(tool) { return "Run a Shortcut" }
         let words = tool.replacingOccurrences(of: "_", with: " ").replacingOccurrences(of: "-", with: " ")
             .split(separator: " ").map(String.init)
         guard let first = words.first else { return "Do something" }
