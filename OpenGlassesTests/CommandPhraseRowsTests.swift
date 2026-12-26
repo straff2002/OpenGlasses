@@ -343,6 +343,17 @@ final class CommandPhraseRowsTests: XCTestCase {
         case .captionsStart, .captionsStop:
             return CaptionsVoiceCommand.parse(phrase, language: language) == (group == .captionsStart ? .start : .stop)
                 && narration == nil
+        case .hintsStart, .hintsStop, .hintsShow, .hintsAbout:
+            let commands: [Group: LiveHintsVoiceCommand] = [
+                .hintsStart: .start, .hintsStop: .stop, .hintsShow: .show, .hintsAbout: .addKeyword("Tecumseh"),
+            ]
+            let said = phrase.replacingOccurrences(of: "…", with: "Tecumseh")
+            return LiveHintsVoiceCommand.parse(said, language: language) == commands[group] && narration == nil
+        case .talkThroughStart, .talkThroughStop, .talkThroughJustGo:
+            let commands: [Group: TalkThroughVoiceCommand] = [
+                .talkThroughStart: .start, .talkThroughStop: .stop, .talkThroughJustGo: .justGo,
+            ]
+            return TalkThroughVoiceCommand.parse(phrase, language: language) == commands[group] && narration == nil
         default: return true
         }
     }

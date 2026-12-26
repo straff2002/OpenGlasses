@@ -14,6 +14,7 @@ final class PhraseSheetTests: XCTestCase {
             var whole, around, joinedEndings, thanks, ambiguous, questionWords, questionOpenings, notBefore: [String]?
             var thanksMayFollowName, lastWordMayGoOn: Bool?
             var longestUtterance: Int?
+            var articles, wordsBefore: [String]?
         }
         let language: String
         let isUnspaced: Bool
@@ -29,6 +30,9 @@ final class PhraseSheetTests: XCTestCase {
         "narrationStartNarrating": .narrationStartNarrating, "narrationStart": .narrationStart,
         "cameraQuestion": .cameraQuestion, "cameraPointing": .cameraPointing, "cameraShort": .cameraShort,
         "captionsStart": .captionsStart, "captionsStop": .captionsStop,
+        "hintsStart": .hintsStart, "hintsStop": .hintsStop, "hintsShow": .hintsShow, "hintsAbout": .hintsAbout,
+        "talkThroughStart": .talkThroughStart, "talkThroughStop": .talkThroughStop,
+        "talkThroughJustGo": .talkThroughJustGo,
     ]
 
     private func sheets() throws -> [Sheet] {
@@ -65,6 +69,8 @@ final class PhraseSheetTests: XCTestCase {
                 XCTAssertEqual(set.notBefore, written.notBefore ?? [], place)
                 XCTAssertEqual(set.lastWordMayGoOn, written.lastWordMayGoOn ?? false, place)
                 XCTAssertEqual(set.longestUtterance, written.longestUtterance, place)
+                XCTAssertEqual(set.articles, written.articles ?? [], place)
+                XCTAssertEqual(set.wordsBefore, written.wordsBefore, place)
             }
         }
     }

@@ -45,9 +45,10 @@ enum LiveHintsTapPolicy {
     }
 }
 
-/// The fixed phrases a session answers (§1, §6, P2). Whole utterances only, a leading filler and a
-/// trailing "please" allowed, the same strict matching as the lens's words (`HUDReopenCommand`), so
-/// "how do I start live hints" is a question for the assistant, not a command.
+/// The spoken phrases a session answers (§1, §6, P2; `CommandPhrases`), in the recogniser's language
+/// or in English. Whole utterances only, bar the words the language allows around a command, the same
+/// strict matching as the lens's words (`HUDReopenCommand`), so "how do I start live hints" is a
+/// question for the assistant, not a command.
 ///
 /// Spoken words only: typed text never reaches these.
 enum LiveHintsVoiceCommand: Equatable, Sendable {
@@ -58,51 +59,26 @@ enum LiveHintsVoiceCommand: Equatable, Sendable {
     /// "hint me about the warranty": add a keyword for the session.
     case addKeyword(String)
 
-    static let startPhrases: Set<String> = [
-        "start live hints", "start hints", "start the hints", "turn on live hints", "turn live hints on",
-        "live hints on", "hint me in this meeting", "start hinting",
-    ]
-    static let stopPhrases: Set<String> = [
-        "stop hints", "stop live hints", "stop the hints", "turn off live hints", "turn live hints off",
-        "live hints off", "end live hints", "stop hinting",
-    ]
-    static let showPhrases: Set<String> = [
-        "show hints", "show the hints", "show hints again", "show the hint", "show me the hint",
-        "show the hint again", "show me the hints", "bring the hints back",
-    ]
-    static let keywordOpeners: [[String]] = [
-        ["hint", "me", "about"], ["give", "me", "hints", "about"], ["hint", "me", "on"],
-    ]
     /// A keyword longer than this is a sentence, not a name or a term.
     static let maximumKeywordWords = 5
+    /// The same in a script without spaces, where a borrowed term alone can take ten.
+    static let maximumKeywordCharacters = 15
 
-    private static let fillers: Set<String> = ["ok", "okay", "hey", "please", "uh", "um", "yeah", "yep", "now", "so"]
-
-    static func parse(_ text: String) -> LiveHintsVoiceCommand? {
-        let words = tokens(text)
-        var core = Array(words.drop { fillers.contains($0.lowercased()) })
-        if core.last?.lowercased() == "please" { core.removeLast() }
-        guard !core.isEmpty else { return nil }
-        let folded = core.map { $0.lowercased() }
-        let phrase = folded.joined(separator: " ")
-        if startPhrases.contains(phrase) { return .start }
-        if stopPhrases.contains(phrase) { return .stop }
-        if showPhrases.contains(phrase) { return .show }
-        for opener in keywordOpeners where folded.count > opener.count && Array(folded.prefix(opener.count)) == opener {
-            var rest = Array(core.dropFirst(opener.count))
-            if rest.first?.lowercased() == "the" { rest.removeFirst() }
-            guard !rest.isEmpty, rest.count <= maximumKeywordWords else { return nil }
-            return .addKeyword(rest.joined(separator: " "))
+    static func parse(_ text: String, language: String = SpeechLocaleResolver.current.identifier,
+                      table: CommandPhrases = .shipped) -> LiveHintsVoiceCommand? {
+        func isSaid(_ group: CommandPhrases.Group) -> Bool {
+            table.heard(group, language: language).contains { $0.isOnly(text) }
+        }
+        if isSaid(.hintsStart) { return .start }
+        if isSaid(.hintsStop) { return .stop }
+        if isSaid(.hintsShow) { return .show }
+        for heard in table.heard(.hintsAbout, language: language) {
+            guard let keyword = heard.named(in: text) else { continue }
+            let isShort = heard.isUnspaced
+                ? keyword.count <= maximumKeywordCharacters
+                : keyword.split(separator: " ").count <= maximumKeywordWords
+            return isShort ? .addKeyword(keyword) : nil
         }
         return nil
-    }
-
-    /// The utterance's words with punctuation stripped and the case kept, so a keyword keeps the
-    /// spelling the recogniser gave it ("Tecumseh").
-    private static func tokens(_ text: String) -> [String] {
-        let cleaned = text.replacingOccurrences(of: "\u{2019}", with: "'")
-            .components(separatedBy: CharacterSet.alphanumerics.union(.whitespaces).union(CharacterSet(charactersIn: "'-")).inverted)
-            .joined()
-        return cleaned.split(separator: " ").map(String.init).filter { !$0.isEmpty }
     }
 }

@@ -168,16 +168,20 @@ final class CommandPhrasesTests: XCTestCase {
     private let cameraGroups: [Group] = [.cameraQuestion, .cameraPointing, .cameraShort, .cameraPrompt]
     private let narrationStops: [Group] = [.narrationStopNarrating, .narrationStop]
     private let narrationStarts: [Group] = [.narrationStartNarrating, .narrationStart]
+    private let features: [Group] = [.captionsStart, .captionsStop, .hintsStart, .hintsStop, .hintsShow, .hintsAbout,
+                                     .talkThroughStart, .talkThroughStop, .talkThroughJustGo]
 
     /// The pairs the app already tells apart, and how.
     private func mayOpen(_ command: String, _ other: String) -> Bool {
         // "Stop" opens "stop narrating", and narration is read before stop
         // (`CommandPhraseGroupsTests.testNarrationIsReadBeforeStop`).
-        // So it does "stop captions", and captions are read before stop too
-        // (`FeaturePhraseTests.testCaptionsAreReadBeforeStop`).
+        // So it does "stop captions" and "stop hints", and the features are read before stop too
+        // (`FeaturePhraseTests.testTheFeaturesAreReadBeforeStop`).
         if command == Group.stop.name {
-            return (narrationStops + [.captionsStop]).contains { $0.name == other }
+            return (narrationStops + [.captionsStop, .hintsStop, .talkThroughStop]).contains { $0.name == other }
         }
+        // A feature's command is everything that was said, so it opens nothing.
+        if features.contains(where: { $0.name == command }) { return true }
         // "Look" opens nothing the app acts on: a camera question is no command and takes no turn, so
         // whatever command the words also are is still read.
         return command == Group.cameraQuestion.name
@@ -201,7 +205,9 @@ final class CommandPhrasesTests: XCTestCase {
             }
             for one in said {
                 XCTAssertFalse(one.units.isEmpty, "\(language): \(one.phrase)")
-                for other in said where other.command != one.command && !mayOpen(one.command, other.command) {
+                for other in said where other.command != one.command {
+                    XCTAssertNotEqual(other.units, one.units, "\(language): \(one.command) and \(other.command)")
+                    guard !mayOpen(one.command, other.command) else { continue }
                     XCTAssertFalse(other.units.starts(with: one.units),
                                    "\(language): \(one.phrase) (\(one.command)) opens \(other.phrase) (\(other.command))")
                 }

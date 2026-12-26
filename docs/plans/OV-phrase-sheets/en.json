@@ -406,6 +406,46 @@
     "stop captions", "stop the captions", "stop live captions", "turn off captions", "turn captions off",
     "turn off the captions", "turn off live captions", "captions off", "hide captions"
    ]
+  },
+  "hintsStart": {
+   "phrases": [
+    "start live hints", "start hints", "start the hints", "turn on live hints", "turn live hints on",
+    "live hints on", "hint me in this meeting", "start hinting"
+   ]
+  },
+  "hintsStop": {
+   "phrases": [
+    "stop hints", "stop live hints", "stop the hints", "turn off live hints", "turn live hints off",
+    "live hints off", "end live hints", "stop hinting"
+   ]
+  },
+  "hintsShow": {
+   "phrases": [
+    "show hints", "show the hints", "show hints again", "show the hint", "show me the hint",
+    "show the hint again", "show me the hints", "bring the hints back"
+   ]
+  },
+  "hintsAbout": {
+   "phrases": ["hint me about …", "give me hints about …", "hint me on …"],
+   "articles": ["the"]
+  },
+  "talkThroughStart": {
+   "phrases": [
+    "talk me through it", "talk me through this", "talk me through the job", "talk me through the procedure",
+    "talk me through", "talk me through this job"
+   ],
+   "wordsBefore": ["ok", "okay", "hey", "uh", "um", "now", "so"]
+  },
+  "talkThroughStop": {
+   "phrases": [
+    "stop talking me through", "stop talking me through it", "stop talking me through this",
+    "stop the talk through", "stop talk through", "stop talking me through the job"
+   ],
+   "wordsBefore": ["ok", "okay", "hey", "uh", "um", "now", "so"]
+  },
+  "talkThroughJustGo": {
+   "phrases": ["just go", "just go ahead", "just keep going", "just move me on"],
+   "wordsBefore": ["ok", "okay", "hey", "uh", "um", "now", "so"]
   }
  },
  "notes": [],

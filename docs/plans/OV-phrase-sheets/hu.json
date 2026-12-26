@@ -377,6 +377,64 @@
     "fejezd be a feliratozást", "rejtsd el a feliratokat", "rejtsd el a feliratot", "vedd le a feliratot",
     "kapcsold ki az élő feliratokat", "kapcsold ki az élő feliratot", "kapcsold ki az élő feliratozást"
    ]
+  },
+  "hintsStart": {
+   "phrases": [
+    "élő tippek be", "kapcsold be az élő tippeket", "kapcsold be a élő tippeket",
+    "kapcsolja be az élő tippeket", "kapcsolja be a élő tippeket", "indítsd el az élő tippeket",
+    "indítsd el a élő tippeket", "indítsa el az élő tippeket", "indítsa el a élő tippeket",
+    "élő tippek indítása", "tippek be", "kapcsold be az tippeket", "kapcsold be a tippeket",
+    "kapcsolja be az tippeket", "kapcsolja be a tippeket", "indítsd el az tippeket", "indítsd el a tippeket",
+    "indítsa el az tippeket", "indítsa el a tippeket", "tippek indítása",
+    "adj tippeket ezen a megbeszélésen", "adj tippeket a megbeszélésen", "adj tippeket a beszélgetés közben"
+   ]
+  },
+  "hintsStop": {
+   "phrases": [
+    "élő tippek ki", "kapcsold ki az élő tippeket", "kapcsold ki a élő tippeket",
+    "kapcsolja ki az élő tippeket", "kapcsolja ki a élő tippeket", "állítsd le az élő tippeket",
+    "állítsd le a élő tippeket", "állítsa le az élő tippeket", "állítsa le a élő tippeket",
+    "élő tippek leállítása", "tippek ki", "kapcsold ki az tippeket", "kapcsold ki a tippeket",
+    "kapcsolja ki az tippeket", "kapcsolja ki a tippeket", "állítsd le az tippeket", "állítsd le a tippeket",
+    "állítsa le az tippeket", "állítsa le a tippeket", "tippek leállítása", "ne adj több tippet",
+    "ne adjon több tippet", "elég a tippekből"
+   ]
+  },
+  "hintsShow": {
+   "phrases": [
+    "mutasd a tippet", "mutasd a tippeket", "mutasd meg a tippet", "mutasd meg a tippeket",
+    "mutassa a tippet", "mutassa a tippeket", "mutasd újra a tippet", "mutasd újra a tippeket",
+    "mutasd meg újra a tippet", "mutasd meg még egyszer a tippet", "hozd vissza a tippeket"
+   ]
+  },
+  "hintsAbout": {
+   "phrases": [
+    "figyelj erre a szóra …", "figyeld ezt a szót …", "figyelje ezt a szót …", "figyelj a következő szóra …",
+    "adj tippet erről …", "adj tippeket erről …", "adjon tippeket erről …", "adj tippeket ehhez …"
+   ],
+   "articles": ["a", "az"]
+  },
+  "talkThroughStart": {
+   "phrases": [
+    "vezess végig", "vezess végig rajta", "vezess végig ezen", "vezess végig a munkán",
+    "vezess végig a folyamaton", "vezess végig lépésről lépésre", "vezessen végig", "vezessen végig rajta",
+    "vezessen végig lépésről lépésre", "kísérj végig rajta", "végigvezetés indítása",
+    "indítsd el a végigvezetést"
+   ]
+  },
+  "talkThroughStop": {
+   "phrases": [
+    "ne vezess tovább", "ne vezessen tovább", "hagyd abba a végigvezetést", "hagyja abba a végigvezetést",
+    "állítsd le a végigvezetést", "állítsa le a végigvezetést", "végigvezetés leállítása",
+    "fejezd be a végigvezetést"
+   ]
+  },
+  "talkThroughJustGo": {
+   "phrases": [
+    "lépj tovább kérdezés nélkül", "lépjen tovább kérdezés nélkül", "továbblépés kérdezés nélkül",
+    "menj tovább kérdezés nélkül", "menjen tovább kérdezés nélkül", "folytasd kérdezés nélkül",
+    "folytassa kérdezés nélkül", "ne kérdezd meg minden alkalommal", "ne kérdezz rá mindig"
+   ]
   }
  },
  "modes": {
@@ -428,7 +486,8 @@
   {"group": "cameraPointing", "phrase": "erről", "note": "'about this' ('erről', 'arról') left out: it nearly always refers to the conversation."},
   {"group": "cameraShort", "phrase": "ez", "note": "Left out, with 'az': as a substring it sits inside a large share of words ('kezd', 'vezess', 'igaz')."},
   {"group": "cameraShort", "phrase": "írd le", "note": "'describe' left out: it opens the narration phrases, and alone it means 'write it down'."},
-  {"group": "captionsStart", "phrase": "felirat", "note": "Also a sign or an inscription. The phrases count only as everything that was said, so \"mit ír a felirat\" is still a question for the camera."}
+  {"group": "captionsStart", "phrase": "felirat", "note": "Also a sign or an inscription. The phrases count only as everything that was said, so \"mit ír a felirat\" is still a question for the camera."},
+  {"group": "hintsAbout", "phrase": "adj tippeket erről …", "note": "The word is named after \"erről\" or \"szóra\" so that it stays in its plain form: captions are searched for it exactly as said, and \"a garanciáról\" would only ever find itself."}
  ],
  "uncertain": [
   {"group": "stop", "phrase": "mégsem", "why": "Also 'after all not', which opens ordinary sentences ('mégsem megyek holnap'). 'mégse' has the same use but is mostly the word on cancel buttons."},
@@ -457,6 +516,8 @@
   {"group": "cameraShort", "phrase": "ezt", "why": "Very common in short replies ('ezt nem értem') and sits inside 'végezte'."},
   {"group": "cameraShort", "phrase": "olvasd", "why": "'olvasd fel az üzeneteket' is four words and does not match, but 'olvasd az üzeneteket' does."},
   {"group": "captionsStart", "phrase": "mutasd a feliratot", "why": "Could be asking to be shown a sign."},
-  {"group": "captionsStop", "phrase": "vedd le a feliratot", "why": "Could mean taking down a sign."}
+  {"group": "captionsStop", "phrase": "vedd le a feliratot", "why": "Could mean taking down a sign."},
+  {"group": "hintsAbout", "phrase": "adj tippeket ehhez …", "why": "\"Ehhez\" may only fit a task, not a topic."},
+  {"group": "talkThroughStop", "phrase": "ne vezess tovább", "why": "Also \"don't drive any further\"."}
  ]
 }

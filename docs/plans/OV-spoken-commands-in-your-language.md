@@ -7,8 +7,9 @@ code (section 3) and the two questions P0 left settled (under *Phases*). P2 merg
 tier 1 is in the app for all fourteen rows, Hebrew included, written from
 [the sheets](OV-phrase-sheets/README.md) (4,169 phrases, 332 flagged doubtful by their writers), and
 shipped modes start by a phrase in each language. P5 started 2026-12-27: captions are turned on and off
-in all fourteen rows (748 phrases); live hints, talk-through, "call me" and the lens commands
-are still English. **No native speaker has read any of it**, and it has not been tried on a phone. Next
+in all fourteen rows (748 phrases, PR 1625), and live hints and talk-through answer in them too (1,578
+phrases). The lens commands are still English, and "call me" waits for
+[Plan NP](NP-what-avenkin-calls-you.md) P1 (below). **No native speaker has read any of it**, and it has not been tried on a phone. Next
 are P3 and the rest of P5, and P4 as each reader comes. Revised 2026-12-24
 (owner): questions that need the camera join the first phase, and every catalog language is written at
 once instead of Dutch first. Decisions taken 2026-12-24, all as recommended.
@@ -241,6 +242,28 @@ What P5 settled for captions (2026-12-27), which the next features take up:
   "الترجمة", is also "translation", which the app does too: only the written term and the borrowed
   "الكابشن" are listed, and a reader should say what people would say.
 - German and Polish have no sheet, so captions there stay English.
+
+What it settled for live hints and talk-through (2026-12-27):
+
+- **A gap in a phrase.** "Hint me about …" names a word to listen for, and in Japanese, Korean and Urdu
+  the word comes before the verb. A phrase may hold one gap, "…", anywhere in it; what was said there
+  comes back as the recogniser wrote it, without an article or a particle written against it.
+- **The word has to stay in its plain form.** Captions are searched for a keyword exactly as it was
+  given, so in Hungarian, Russian and Ukrainian the phrases name it after "word" ("следи за словом
+  гарантия"). "Подскажи про гарантию" is left to the assistant: it would only ever find "гарантию".
+- **"Just go" says "without asking".** It lets talk-through take a step unasked, so no language lists a
+  bare "continue" or "go on" for it, which are step words. English keeps the four phrases it had.
+- **English is unchanged**, down to the "yeah" and "please" talk-through never allowed before a command.
+- A yes or no to a step talk-through proposes is still English: those are procedure answers, tier 3.
+- **Not fixed here:** a live hints keyword is matched as a whole word between spaces, so in Japanese and
+  Chinese one is added and then never found inside a sentence, and in Korean only where no particle
+  follows it. It is the same for a keyword typed on the phone.
+
+**"Call me" has nothing to translate yet.** `CallMeRequest` finds the request, but its only reader is
+the memory nudge, which looks for English sentences alone, so a phrase in another language would
+change nothing. The part of Plan NP that makes the proposal without the model (P1) is not built, and its
+decision 8 keeps the parser English. It joins the table when P1 is built, if the owner then changes that
+decision.
 
 ## Tests
 
