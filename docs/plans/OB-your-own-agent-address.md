@@ -597,7 +597,7 @@ not); a redirect to the computer itself is taken on any port.
   tool calls; the phone's check-ins must not count.
 - Not yet run on a phone: the spoken question and its microphone, the notification buttons from a
   cold launch, check-ins in the background, and the screens (VoiceOver and the largest text sizes too).
-- The new strings are not in the catalog yet.
+- The strings are translated in 15 languages (2026-12-26, [#1600](https://github.com/straff2002/OpenGlasses/pull/1600)), not yet read by a native speaker.
 - The feature is named as unfinished. When it leaves the Experimental section, decide whether the
   switch stays.
 
