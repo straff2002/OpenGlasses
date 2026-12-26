@@ -1,13 +1,14 @@
 # Plan OR — Watch Modes and Speaking Unasked (observation, audio description, finding something and silent, on every live engine)
 
-**Status:** 🚧 P0 (PR 1550) and P1 built 2026-12-24 to 2026-12-26, on the recommended answer to
-each decision below. P1 came in two parts: the session wiring (PR 1557), then one list of the four
-modes for every engine, with one rule for which live model is offered which. What a wearer gets
-today: on GPT-Live all four modes, spoken under Plan OQ's own prompt. On OpenAI Realtime, Gemini
-Live and Qwen Omni, Silent alone. On a model that can't see, none. Observation, Audio Description
-and Find Something reach the other engines with P2, when a model can be asked a question the
-wearer does not hear answered. This plan's driver does not steer GPT-Live yet. A Release build is
-owed. Nothing has been run against a live model or tried on glasses.
+**Status:** 🚧 P0 (PR 1550), P1 (PRs 1557 and 1603) and the code of P2 built 2026-12-24 to
+2026-12-26, on the recommended answer to each decision below. P2 adds the two ways another engine
+comes to say a line nobody asked for: a silent question on OpenAI Realtime, and proactive video on
+the two Gemini Live families that have it. Each is its own switch under Experimental, off, and
+each has a check in the Developer panel that runs it against the live service on the owner's key.
+Neither check has been run. What a wearer gets with both switches off, which is every phone today:
+on GPT-Live all four modes under Plan OQ's own prompt, on OpenAI Realtime, Gemini Live and Qwen
+Omni Silent alone, on a model that can't see none. This plan's driver does not steer GPT-Live yet.
+A Release build is owed. Nothing has been run against a live model or tried on glasses.
 **Origin:** a blind TestFlight tester who uses VoiceOver asked for five ways of using a live
 conversation with the glasses camera: observation, audio description, reading, object search and a
 silent mode. Passed on by the owner 2026-12-24.
@@ -407,6 +408,60 @@ One list of the four modes, and one rule for which live model is offered which.
 - **Starting by voice or from the glasses** is Plan OU's and not built, so `LiveModeStart.perform`
   still has no caller. A mode is chosen in the Live Mode picker.
 
+### As built in P2
+
+The two ways an engine other than GPT-Live comes to say a line nobody asked for. Both are written
+from the services' documentation as read on 2026-12-26, and neither has been run.
+
+- **Two switches, both off.** `WatchEngineRoute` names the two routes. Each is a switch under
+  Experimental in AI Models: "Unasked descriptions on OpenAI Realtime" and "Unasked descriptions
+  on Gemini Live". They exist only in a build that has the experimental features.
+  `WatchEngineRoute.shipped` is the list every phone has, and it is empty. A route joins it in a
+  later change, after its check has passed and a session has been tried on glasses.
+- **OpenAI Realtime, the question.** A `response.create` with `conversation: "none"`,
+  `output_modalities: ["text"]`, `tool_choice: "none"` and a tag in `metadata`. It reads the
+  conversation, frames included, adds nothing to it and makes no sound. A response's own
+  instructions stand in for the session's, so the session's are sent again with the question
+  after them: the mode, the rules about people and the wearer's language still hold.
+- **The reply** comes on `response.done` and is known by its tag. It is not the model's turn, so it
+  does not end one. A reply that was cancelled or failed reads as nothing to say. A reply whose
+  question was given up is ignored, by a count the session keeps.
+- **The line** is then said by an ordinary response told to say exactly that, with tools off, as
+  section 6 has it. It is dropped when the wearer is speaking, and also when the model has begun
+  an answer of its own or a tool is running: sent then, the request would be refused and its
+  text left in the conversation.
+- **Only the current OpenAI protocol.** The beta protocol, which some compatible servers still
+  speak, has no question here. Qwen Omni takes no text turn. Both stay on Silent.
+- **Gemini Live, proactive video.** The setup carries `proactivity` with `proactiveAudio` and
+  `proactiveVideo`, at the top level. It goes out only for `gemini-live-1` and `gemini-4-live`
+  and their dated forms, only for a live model the wearer saved (the app's own Gemini entry picks
+  its model as the session starts, so nothing is promised for it), and only in a session whose
+  mode speaks unasked. This endpoint closes the socket on a field it does not know, which is why
+  the field is never guessed.
+- **Leave to speak.** The mode's prefix promises no unasked line. On Gemini the prompt gains a
+  short block that says the model may speak when what the mode describes comes into view, and
+  that it says nothing while nothing has changed. Quiet, carry on and a named thing reach it as
+  context notes, as section 6 has it.
+- **Gemini Live without proactive video is not built**, and those models keep Silent alone. The
+  documentation shows no way to get one answer in text inside a voice session, so `NOTHING` would
+  be spoken unless every answer's sound were held back until its words were known. That would
+  delay every line in order to hide some of them.
+- **The checks** are in the Developer panel under Unasked Descriptions. Neither uses the
+  microphone, the camera or the speaker, and each runs on the saved key.
+  - OpenAI Realtime: opens a session, shows the model one picture drawn on the phone (a red
+    circle), asks about a thing that is there and a thing that is not, then has one line said.
+    It passes when the first reply is a sentence, the second is `NOTHING`, no sound arrived and
+    no turn ended while asking, and the line was then spoken. It shows the tokens each of the
+    three responses used.
+  - Gemini Live: opens a session whose setup asks for proactive video and reports whether the
+    setup was accepted, and the close reason when it was not. It can't show whether the model
+    then speaks unprompted. That needs a moving scene.
+- **Not known until the checks run.** Whether a response outside the conversation reads the
+  conversation's pictures when it is given no input of its own (the first question answers this:
+  it has to see the circle). Whether the service's own voice detection cancels a question in
+  flight, which would only lose that question. What an hour of questions costs: each one reads
+  the whole conversation so far.
+
 ## Tests (P0)
 
 Every `hold` reason and their order. The change threshold, stillness, the ceiling and the glance
@@ -436,14 +491,27 @@ only for a watch mode. `GPTLivePromptTests` covers GPT-Live's side: all four on 
 takes video and none otherwise, Silent alone on the shared engine, the lead-in on GPT-Live and the
 mode's prefix elsewhere. `ShippedNamesTests` covers a name for every mode in the one list.
 
+## Tests (P2)
+
+`WatchEngineRouteTests` covers the question's instructions and tag, reading a reply and one that
+did not finish, which Gemini models take proactive video, when its setup field goes out, and what
+the OpenAI check counts as a pass. `WatchEngineWireTests` covers what a saved model is offered
+with each switch on, the question's wire form, that no other adapter has one, that a reply is not
+a turn and an ordinary response still is, and where `proactivity` sits in Gemini's setup.
+`LiveModeOfferTests` covers that no route is on for every phone, and that only the current OpenAI
+protocol is asked. `WatchSessionDriverTests` adds the line dropped while the model answers the
+wearer, and `WatchSessionToolTests` the leave to speak.
+
 ## Owed checks
 
-With keys (P2):
+With keys (P2). The code is written and each has a check in the Developer panel, under Unasked
+Descriptions:
 
 1. OpenAI Realtime: a text-only response outside the conversation returns `NOTHING` or a line, and
-   costs what is expected.
-2. Gemini Live: the setup with proactive video is accepted, and on which model ids.
-3. Gemini Live without it: whether `NOTHING` can be kept from the ear.
+   costs what is expected. Run "Check OpenAI Realtime" and read the token rows.
+2. Gemini Live: the setup with proactive video is accepted, and on which model ids. Run "Check
+   Gemini Live" with each of the two families saved as a live model.
+3. Gemini Live without it: not built, see "As built in P2".
 
 On glasses, with a blind participant (P3):
 

@@ -37,10 +37,20 @@ enum LiveModeOffer {
     }
 
     /// Whether a session on this protocol can put a question to the model without the wearer
-    /// hearing the answer `NOTHING`. None can yet: each gains it with its own check against the
-    /// live service, and until then Observation, Audio Description and Find Something are offered
-    /// only on a model that speaks by itself.
-    static func asksSilently(_ profile: RealtimeProtocolProfile) -> Bool { false }
+    /// hearing the answer `NOTHING`. Only OpenAI's current Realtime protocol can, and only where
+    /// that route is switched on. Without it Observation, Audio Description and Find Something
+    /// are offered only on a model that speaks by itself.
+    static func asksSilently(_ profile: RealtimeProtocolProfile, switches: WatchEngineRoute.Switches) -> Bool {
+        profile == .openAIRealtimeV1 && switches.isOn(.openAIRealtimeAsk)
+    }
+
+    /// Whether a Gemini Live model says lines nobody asked for: one that takes proactive video,
+    /// where that route is switched on. `chosenAtStart` is the app's own entry, whose model is
+    /// picked from the account's list as the session starts and so is not known here.
+    static func geminiSpeaksByItself(model: String, chosenAtStart: Bool,
+                                     switches: WatchEngineRoute.Switches) -> Bool {
+        switches.isOn(.geminiProactiveVideo) && !chosenAtStart && GeminiLiveProactivity.takesVideo(model)
+    }
 
     /// A live mode that is not a watch mode is offered on every engine.
     static func offers(_ modeID: String, engine: Engine) -> Bool {

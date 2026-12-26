@@ -110,11 +110,33 @@ enum WatchModeInstructions {
         """
     }
 
-    /// What one session adds after the prefix: the asking protocol where the phone asks, and the
-    /// controls where the session can take a tool call. Nil when it adds nothing.
+    /// Added to the prompt only on an engine that speaks by itself and is steered by this app's
+    /// own session (Gemini Live with proactive video). The prefix promises no unasked line, so
+    /// this is where the model is told it may say one, and when to keep quiet.
+    static func unaskedProtocol(for mode: WatchMode) -> String? {
+        guard mode.speaksUnasked else { return nil }
+        var lines = [
+            "SPEAKING UNASKED:",
+            "In this mode you speak without being asked. When what this mode describes comes into view or "
+                + "changes, say it once in one or two short sentences, then be silent.",
+            "While nothing has changed, say nothing. Never greet, check in, fill a silence or repeat yourself.",
+            "Stop at once when the wearer speaks. A line you say unasked is a report, not a reply: do not ask "
+                + "whether they heard it.",
+        ]
+        if mode == .findSomething {
+            lines.append("Until the wearer has named a thing to look for, say nothing unasked. Once they have, "
+                + "say nothing while it is not in view.")
+        }
+        return lines.joined(separator: "\n")
+    }
+
+    /// What one session adds after the prefix: the asking protocol where the phone asks, leave to
+    /// speak where the model speaks by itself, and the controls where the session can take a tool
+    /// call. Nil when it adds nothing.
     static func sessionBlock(for mode: WatchMode, drive: WatchDrive, takesTools: Bool) -> String? {
         var parts: [String] = []
         if drive == .asked, let asking = askingProtocol(for: mode) { parts.append(asking) }
+        if drive == .engine, let unasked = unaskedProtocol(for: mode) { parts.append(unasked) }
         if takesTools, let controls = toolProtocol(for: mode) { parts.append(controls) }
         return parts.isEmpty ? nil : parts.joined(separator: "\n\n")
     }

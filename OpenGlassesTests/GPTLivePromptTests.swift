@@ -41,7 +41,7 @@ final class LiveWatchPolicyTests: XCTestCase {
     }
 
     private func offered(_ model: RealtimeModelConfig?, gptLiveOffered: Bool = true) -> [LiveAIMode] {
-        LiveModeOffer.modes(engine: LiveModeOffer.Engine(model: model, gptLiveOffered: gptLiveOffered))
+        LiveModeOffer.modes(engine: LiveModeOffer.Engine(model: model, gptLiveOffered: gptLiveOffered, switches: .none))
     }
 
     func testTheWatchPresetsNeedAModelThatTakesVideo() {
@@ -96,8 +96,8 @@ final class LiveWatchPolicyTests: XCTestCase {
     }
 
     func testAPresetTheModelCannotRunFallsBackToStandard() {
-        let video = LiveModeOffer.Engine(model: model("gpt-live-1.2"), gptLiveOffered: true)
-        let noVideo = LiveModeOffer.Engine(model: model("gpt-live-1.1"), gptLiveOffered: true)
+        let video = LiveModeOffer.Engine(model: model("gpt-live-1.2"), gptLiveOffered: true, switches: .none)
+        let noVideo = LiveModeOffer.Engine(model: model("gpt-live-1.1"), gptLiveOffered: true, switches: .none)
         XCTAssertEqual(LiveModeOffer.mode(storedID: "silent", engine: video).id, "silent")
         XCTAssertEqual(LiveModeOffer.mode(storedID: "silent", engine: noVideo).id, "standard")
         XCTAssertEqual(LiveModeOffer.mode(storedID: "reading", engine: noVideo).id, "reading")

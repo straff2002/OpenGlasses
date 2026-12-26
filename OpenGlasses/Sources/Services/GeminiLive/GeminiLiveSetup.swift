@@ -38,7 +38,8 @@ enum GeminiLiveSetup {
                      systemInstruction: String,
                      tools: [[String: Any]],
                      sessionResumption: [String: Any],
-                     startSensitivity: GeminiLiveStartSensitivity = .high) -> [String: Any] {
+                     startSensitivity: GeminiLiveStartSensitivity = .high,
+                     proactivity: [String: Any]? = nil) -> [String: Any] {
         var generationConfig: [String: Any] = ["responseModalities": responseModalities]
         // Family-specific, and omitted when unknown — see `GeminiLiveThinkingConfig`. A guessed
         // field here closes the socket rather than being ignored.
@@ -46,7 +47,7 @@ enum GeminiLiveSetup {
             generationConfig["thinkingConfig"] = thinking
         }
 
-        return [
+        var body: [String: Any] = [
             "model": model,
             "generationConfig": generationConfig,
             "systemInstruction": ["parts": [["text": systemInstruction]]],
@@ -71,5 +72,9 @@ enum GeminiLiveSetup {
             // resumes the prior session (goAway rotation / network drop) instead of cold-starting.
             "sessionResumption": sessionResumption
         ]
+        // A top-level field of `setup`, and absent unless a watch mode asked for it on a model
+        // that takes it (`GeminiLiveProactivity`).
+        if let proactivity { body["proactivity"] = proactivity }
+        return body
     }
 }
