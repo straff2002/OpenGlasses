@@ -274,6 +274,13 @@
           "familyShareable": false,
           "groupNumber": 2,
           "internalID": "standard_monthly_001",
+          "introductoryOffer": {
+            "displayPrice": "0.00",
+            "internalID": "standard_monthly_trial",
+            "numberOfPeriods": 1,
+            "paymentMode": "free",
+            "subscriptionPeriod": "P1W"
+          },
           "localizations": [
             {
               "description": "The assistant with no daily limit, billed monthly. Cancel anytime.",
@@ -295,6 +302,13 @@
           "familyShareable": false,
           "groupNumber": 2,
           "internalID": "standard_annual_001",
+          "introductoryOffer": {
+            "displayPrice": "0.00",
+            "internalID": "standard_annual_trial",
+            "numberOfPeriods": 1,
+            "paymentMode": "free",
+            "subscriptionPeriod": "P1W"
+          },
           "localizations": [
             {
               "description": "The assistant with no daily limit, billed annually.",

@@ -64892,102 +64892,102 @@
         }
       }
     },
-    "%lld of 15 min" : {
+    "%lld of 5 min" : {
       "localizations" : {
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%lld من 15 دقيقة"
+            "value" : "%lld من 5 دقائق"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%lld de 15 min"
+            "value" : "%lld de 5 min"
           }
         },
         "es-MX" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%lld de 15 min"
+            "value" : "%lld de 5 min"
           }
         },
         "fr-CA" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%lld sur 15 min"
+            "value" : "%lld sur 5 min"
           }
         },
         "he" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%lld מתוך 15 דק׳"
+            "value" : "%lld מתוך 5 דק׳"
           }
         },
         "hu" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%lld / 15 perc"
+            "value" : "%lld / 5 perc"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%lld di 15 min"
+            "value" : "%lld di 5 min"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%lld / 15分"
+            "value" : "%lld / 5分"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%lld/15분"
+            "value" : "%lld/5분"
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%lld van 15 min"
+            "value" : "%lld van 5 min"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%lld de 15 min"
+            "value" : "%lld de 5 min"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%lld из 15 мин"
+            "value" : "%lld из 5 мин"
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%lld з 15 хв"
+            "value" : "%lld з 5 хв"
           }
         },
         "ur" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "15 میں سے %lld منٹ"
+            "value" : "5 میں سے %lld منٹ"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%lld/15 分钟"
+            "value" : "%lld/5 分钟"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%lld/15 分鐘"
+            "value" : "%lld/5 分鐘"
           }
         }
       }
@@ -293870,102 +293870,102 @@
         }
       }
     },
-    "Counts this build's assistant time against the 15 free minutes a day, as an App Store install would, so the limit and the subscription sheet can be tried with a sandbox account. Off: TestFlight and Xcode builds have no daily limit." : {
+    "Counts this build's assistant time against the 5 free minutes a day, as an App Store install would, so the limit and the subscription sheet can be tried with a sandbox account. Off: TestFlight and Xcode builds have no daily limit." : {
       "localizations" : {
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "يحتسب وقت المساعد في هذا الإصدار ضمن الدقائق المجانية الـ 15 يوميًا، كما يفعل تثبيت من App Store، لتجربة الحد وورقة الاشتراك بحساب بيئة اختبار. عند الإيقاف: لا يوجد حد يومي لإصدارات TestFlight و Xcode."
+            "value" : "يحتسب وقت المساعد في هذا الإصدار ضمن الدقائق المجانية الـ 5 يوميًا، كما يفعل تثبيت من App Store، لتجربة الحد وورقة الاشتراك بحساب بيئة اختبار. عند الإيقاف: لا يوجد حد يومي لإصدارات TestFlight و Xcode."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Cuenta el tiempo del asistente de esta compilación contra los 15 minutos gratis al día, como lo haría una instalación del App Store, para probar el límite y la hoja de suscripción con una cuenta sandbox. Desactivado: las compilaciones de TestFlight y Xcode no tienen límite diario."
+            "value" : "Cuenta el tiempo del asistente de esta compilación contra los 5 minutos gratis al día, como lo haría una instalación del App Store, para probar el límite y la hoja de suscripción con una cuenta sandbox. Desactivado: las compilaciones de TestFlight y Xcode no tienen límite diario."
           }
         },
         "es-MX" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Cuenta el tiempo del asistente de esta compilación contra los 15 minutos gratis al día, como lo haría una instalación del App Store, para probar el límite y la hoja de suscripción con una cuenta sandbox. Desactivado: las compilaciones de TestFlight y Xcode no tienen límite diario."
+            "value" : "Cuenta el tiempo del asistente de esta compilación contra los 5 minutos gratis al día, como lo haría una instalación del App Store, para probar el límite y la hoja de suscripción con una cuenta sandbox. Desactivado: las compilaciones de TestFlight y Xcode no tienen límite diario."
           }
         },
         "fr-CA" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Compte le temps d’assistant de cette version dans les 15 minutes gratuites par jour, comme le ferait une installation depuis l’App Store, afin de tester la limite et la fiche d’abonnement avec un compte sandbox. Désactivé : les versions TestFlight et Xcode n’ont aucune limite quotidienne."
+            "value" : "Compte le temps d’assistant de cette version dans les 5 minutes gratuites par jour, comme le ferait une installation depuis l’App Store, afin de tester la limite et la fiche d’abonnement avec un compte sandbox. Désactivé : les versions TestFlight et Xcode n’ont aucune limite quotidienne."
           }
         },
         "he" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "זמן העוזר בגרסת הבנייה הזו נספר מתוך 15 הדקות החינמיות ביום, כמו בהתקנה מה-App Store, כדי שאפשר יהיה לנסות את המגבלה ואת חלונית המינוי עם חשבון sandbox. כבוי: בגרסאות TestFlight ו-Xcode אין מגבלה יומית."
+            "value" : "זמן העוזר בגרסת הבנייה הזו נספר מתוך 5 הדקות החינמיות ביום, כמו בהתקנה מה-App Store, כדי שאפשר יהיה לנסות את המגבלה ואת חלונית המינוי עם חשבון sandbox. כבוי: בגרסאות TestFlight ו-Xcode אין מגבלה יומית."
           }
         },
         "hu" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ennek a buildnek az asszisztensidejét beszámítja a napi 15 ingyenes percbe, ahogy egy App Store-ból telepített példány tenné, így a limit és az előfizetési lap sandbox-fiókkal kipróbálható. Kikapcsolva: a TestFlight- és Xcode-buildeknek nincs napi limitje."
+            "value" : "Ennek a buildnek az asszisztensidejét beszámítja a napi 5 ingyenes percbe, ahogy egy App Store-ból telepített példány tenné, így a limit és az előfizetési lap sandbox-fiókkal kipróbálható. Kikapcsolva: a TestFlight- és Xcode-buildeknek nincs napi limitje."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Conta il tempo dell’assistente di questa build nei 15 minuti gratuiti al giorno, come farebbe un’installazione dall’App Store, così il limite e la scheda dell’abbonamento si possono provare con un account sandbox. Disattivato: le build di TestFlight e Xcode non hanno limite giornaliero."
+            "value" : "Conta il tempo dell’assistente di questa build nei 5 minuti gratuiti al giorno, come farebbe un’installazione dall’App Store, così il limite e la scheda dell’abbonamento si possono provare con un account sandbox. Disattivato: le build di TestFlight e Xcode non hanno limite giornaliero."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "このビルドのアシスタント利用時間を、App Storeからのインストールと同じように1日15分の無料時間から差し引きます。これにより、サンドボックスアカウントで上限とサブスクリプション画面を試せます。オフの場合、TestFlightとXcodeのビルドには日次制限がありません。"
+            "value" : "このビルドのアシスタント利用時間を、App Storeからのインストールと同じように1日5分の無料時間から差し引きます。これにより、サンドボックスアカウントで上限とサブスクリプション画面を試せます。オフの場合、TestFlightとXcodeのビルドには日次制限がありません。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "이 빌드의 어시스턴트 사용 시간을 App Store 설치본처럼 하루 15분 무료 시간에서 차감하므로, 샌드박스 계정으로 한도와 구독 화면을 시험해 볼 수 있습니다. 끄면 TestFlight 및 Xcode 빌드에는 일일 한도가 없습니다."
+            "value" : "이 빌드의 어시스턴트 사용 시간을 App Store 설치본처럼 하루 5분 무료 시간에서 차감하므로, 샌드박스 계정으로 한도와 구독 화면을 시험해 볼 수 있습니다. 끄면 TestFlight 및 Xcode 빌드에는 일일 한도가 없습니다."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Telt de assistenttijd van deze build mee voor de 15 gratis minuten per dag, zoals bij een installatie uit de App Store, zodat de limiet en het abonnementsscherm met een sandbox-account kunnen worden getest. Uit: TestFlight- en Xcode-builds hebben geen dagelijkse limiet."
+            "value" : "Telt de assistenttijd van deze build mee voor de 5 gratis minuten per dag, zoals bij een installatie uit de App Store, zodat de limiet en het abonnementsscherm met een sandbox-account kunnen worden getest. Uit: TestFlight- en Xcode-builds hebben geen dagelijkse limiet."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Conta o tempo de assistente desta build nos 15 minutos grátis por dia, como faria uma instalação pela App Store, para testar o limite e a tela de assinatura com uma conta sandbox. Desligado: builds do TestFlight e do Xcode não têm limite diário."
+            "value" : "Conta o tempo de assistente desta build nos 5 minutos grátis por dia, como faria uma instalação pela App Store, para testar o limite e a tela de assinatura com uma conta sandbox. Desligado: builds do TestFlight e do Xcode não têm limite diário."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Засчитывает время ассистента в этой сборке в 15 бесплатных минут в день, как при установке из App Store, чтобы лимит и окно подписки можно было опробовать с тестовой учётной записью песочницы. Выключено: у сборок TestFlight и Xcode нет дневного лимита."
+            "value" : "Засчитывает время ассистента в этой сборке в 5 бесплатных минут в день, как при установке из App Store, чтобы лимит и окно подписки можно было опробовать с тестовой учётной записью песочницы. Выключено: у сборок TestFlight и Xcode нет дневного лимита."
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Зараховує час асистента в цій збірці до 15 безкоштовних хвилин на день, як для встановлення з App Store, щоб ліміт і вікно підписки можна було випробувати з тестовим обліковим записом пісочниці. Вимкнено: збірки TestFlight і Xcode не мають денного ліміту."
+            "value" : "Зараховує час асистента в цій збірці до 5 безкоштовних хвилин на день, як для встановлення з App Store, щоб ліміт і вікно підписки можна було випробувати з тестовим обліковим записом пісочниці. Вимкнено: збірки TestFlight і Xcode не мають денного ліміту."
           }
         },
         "ur" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "اس بلڈ کے اسسٹنٹ وقت کو روزانہ 15 مفت منٹ میں شمار کرتا ہے، جیسے App Store سے انسٹال کرنے پر ہوتا، تاکہ حد اور سبسکرپشن شیٹ کو سینڈ باکس اکاؤنٹ سے آزمایا جا سکے۔ آف: TestFlight اور Xcode بلڈز کی کوئی روزانہ حد نہیں۔"
+            "value" : "اس بلڈ کے اسسٹنٹ وقت کو روزانہ 5 مفت منٹ میں شمار کرتا ہے، جیسے App Store سے انسٹال کرنے پر ہوتا، تاکہ حد اور سبسکرپشن شیٹ کو سینڈ باکس اکاؤنٹ سے آزمایا جا سکے۔ آف: TestFlight اور Xcode بلڈز کی کوئی روزانہ حد نہیں۔"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "像 App Store 安装版一样，把此构建的助手使用时间计入每天 15 分钟的免费时间，这样就能用沙盒账户试用限额和订阅页面。关闭时，TestFlight 和 Xcode 构建没有每日限额。"
+            "value" : "像 App Store 安装版一样，把此构建的助手使用时间计入每天 5 分钟的免费时间，这样就能用沙盒账户试用限额和订阅页面。关闭时，TestFlight 和 Xcode 构建没有每日限额。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "像 App Store 安裝版本一樣，把此建置版本的助理使用時間計入每天 15 分鐘的免費時間，這樣就能用沙盒帳號試用限額和訂閱頁面。關閉時，TestFlight 和 Xcode 建置版本沒有每日上限。"
+            "value" : "像 App Store 安裝版本一樣，把此建置版本的助理使用時間計入每天 5 分鐘的免費時間，這樣就能用沙盒帳號試用限額和訂閱頁面。關閉時，TestFlight 和 Xcode 建置版本沒有每日上限。"
           }
         }
       }
@@ -403812,102 +403812,102 @@
         }
       }
     },
-    "Free · 15 minutes a day" : {
+    "Free · 5 minutes a day" : {
       "localizations" : {
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "مجاني · 15 دقيقة يوميًا"
+            "value" : "مجاني · 5 دقائق يوميًا"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Gratis · 15 minutos al día"
+            "value" : "Gratis · 5 minutos al día"
           }
         },
         "es-MX" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Gratis · 15 minutos al día"
+            "value" : "Gratis · 5 minutos al día"
           }
         },
         "fr-CA" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Gratuit · 15 minutes par jour"
+            "value" : "Gratuit · 5 minutes par jour"
           }
         },
         "he" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "חינם · 15 דקות ביום"
+            "value" : "חינם · 5 דקות ביום"
           }
         },
         "hu" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ingyenes · napi 15 perc"
+            "value" : "Ingyenes · napi 5 perc"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Gratis · 15 minuti al giorno"
+            "value" : "Gratis · 5 minuti al giorno"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "無料 · 1日15分"
+            "value" : "無料 · 1日5分"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "무료 · 하루 15분"
+            "value" : "무료 · 하루 5분"
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Gratis · 15 minuten per dag"
+            "value" : "Gratis · 5 minuten per dag"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Grátis · 15 minutos por dia"
+            "value" : "Grátis · 5 minutos por dia"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Бесплатно · 15 минут в день"
+            "value" : "Бесплатно · 5 минут в день"
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Безкоштовно · 15 хвилин на день"
+            "value" : "Безкоштовно · 5 хвилин на день"
           }
         },
         "ur" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "مفت · روزانہ 15 منٹ"
+            "value" : "مفت · روزانہ 5 منٹ"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "免费 · 每天 15 分钟"
+            "value" : "免费 · 每天 5 分钟"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "免費 · 每天 15 分鐘"
+            "value" : "免費 · 每天 5 分鐘"
           }
         }
       }
@@ -456209,6 +456209,106 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "我想讓你記住一件關於我認識的人的事。問我是誰、要記什麼，儲存後用一行話確認。"
+          }
+        }
+      }
+    },
+    "If you use your own account with an AI company, it may charge you as well." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "إذا كنت تستخدم حسابك الخاص لدى شركة ذكاء اصطناعي، فقد تفرض عليك رسومًا أيضًا."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Si usas tu propia cuenta con una empresa de IA, es posible que también te cobre."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Si usas tu propia cuenta con una empresa de IA, es posible que también te cobre."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Si vous utilisez votre propre compte auprès d’une entreprise d’IA, elle peut aussi vous facturer."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "אם יש לך חשבון משלך אצל חברת AI והאפליקציה משתמשת בו, ייתכן שגם החברה תחייב אותך."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ha a saját fiókodat használod egy MI-cégnél, az a cég is felszámíthat díjat."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se usi il tuo account presso un’azienda di IA, anche questa potrebbe addebitarti dei costi."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "AI企業のご自身のアカウントを使う場合は、その企業からも料金を請求されることがあります。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "AI 회사의 본인 계정을 사용하면 해당 회사에서도 요금을 청구할 수 있습니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Als u uw eigen account bij een AI-bedrijf gebruikt, kan dat bedrijf ook kosten in rekening brengen."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se você usa sua própria conta em uma empresa de IA, ela também pode cobrar de você."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Если вы используете собственный аккаунт в компании ИИ, она тоже может взимать с вас плату."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Якщо ви користуєтеся власним обліковим записом у компанії ШІ, вона теж може стягувати з вас плату."
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "اگر آپ کسی AI کمپنی کا اپنا اکاؤنٹ استعمال کرتے ہیں تو وہ بھی آپ سے رقم لے سکتی ہے۔"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "如果你使用自己在 AI 公司的账户，该公司也可能向你收费。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "如果你使用自己在 AI 公司的帳號，該公司也可能向你收費。"
           }
         }
       }
@@ -590557,106 +590657,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "目前沒有每日上限。"
-          }
-        }
-      }
-    },
-    "No daily limit while VoiceOver, Accessibility or an assistive mode is on." : {
-      "localizations" : {
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "لا يوجد حد يومي ما دام VoiceOver أو «إمكانية الوصول» أو وضع مساعد مفعّلًا."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sin límite diario mientras VoiceOver, Accesibilidad o un modo de asistencia esté activado."
-          }
-        },
-        "es-MX" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sin límite diario mientras VoiceOver, Accesibilidad o un modo de asistencia esté activado."
-          }
-        },
-        "fr-CA" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sans limite quotidienne quand VoiceOver, Accessibilité ou un mode d’assistance est activé."
-          }
-        },
-        "he" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "אין מגבלה יומית כש-VoiceOver, נגישות או מצב סיוע פועלים."
-          }
-        },
-        "hu" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Nincs napi limit, amíg a VoiceOver, a Hozzáférhetőség vagy egy kisegítő mód be van kapcsolva."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Nessun limite giornaliero mentre VoiceOver, Accessibilità o una modalità assistiva è attiva."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "VoiceOver、アクセシビリティ、またはアシスティブモードがオンの間は、日次制限はありません。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "VoiceOver, 접근성 또는 보조 모드가 켜져 있는 동안에는 일일 한도가 없습니다."
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Geen dagelijkse limiet zolang VoiceOver, Toegankelijkheid of een ondersteunende modus aan staat."
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sem limite diário enquanto o VoiceOver, a Acessibilidade ou um modo assistivo estiver ativado."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Дневного лимита нет, пока включены VoiceOver, «Специальные возможности» или вспомогательный режим."
-          }
-        },
-        "uk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Денного ліміту немає, поки ввімкнено VoiceOver, «Доступність» або допоміжний режим."
-          }
-        },
-        "ur" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "جب VoiceOver، رسائی پذیری یا کوئی معاون موڈ آن ہو تو کوئی روزانہ حد نہیں۔"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "开启 VoiceOver、无障碍访问或辅助模式时，没有每日限额。"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "開啟 VoiceOver、無障礙或輔助模式時，沒有每日上限。"
           }
         }
       }
@@ -740866,6 +740866,106 @@
         }
       }
     },
+    "Quick help stays free for everyone: reading something aloud, describing what's in front of you, naming a color or banknote, and finding your things. Live conversations count towards the 5 minutes." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تبقى المساعدة السريعة مجانية للجميع: قراءة شيء بصوت عالٍ، ووصف ما أمامك، وتسمية لون أو ورقة نقدية، والعثور على أغراضك. تُحتسب المحادثات المباشرة ضمن الدقائق الـ 5."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La ayuda rápida sigue siendo gratis para todos: leer algo en voz alta, describir lo que tienes delante, decir un color o un billete y encontrar tus cosas. Las conversaciones en vivo cuentan para los 5 minutos."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La ayuda rápida sigue siendo gratis para todos: leer algo en voz alta, describir lo que tienes delante, decir un color o un billete y encontrar tus cosas. Las conversaciones en vivo cuentan para los 5 minutos."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L’aide rapide reste gratuite pour tout le monde : lire quelque chose à voix haute, décrire ce qui est devant vous, nommer une couleur ou un billet de banque et retrouver vos affaires. Les conversations en direct comptent dans les 5 minutes."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "עזרה מהירה נשארת בחינם לכולם: להקריא משהו בקול, לתאר את מה שנמצא מולך, לזהות צבע או שטר ולמצוא את החפצים שלך. שיחות חיות נספרות בתוך 5 הדקות."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A gyors segítség mindenkinek ingyenes marad: valami felolvasása, az előtted lévő dolgok leírása, egy szín vagy bankjegy megnevezése és a holmid megtalálása. Az élő beszélgetések beleszámítanak az 5 percbe."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L’aiuto rapido resta gratuito per tutti: leggere qualcosa ad alta voce, descrivere ciò che hai davanti, dire un colore o una banconota e trovare le tue cose. Le conversazioni dal vivo contano nei 5 minuti."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ちょっとした手助けは、誰でもずっと無料です：読み上げ、目の前のものの説明、色や紙幣の判別、持ち物探し。ライブ会話は5分に含まれます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "간단한 도움은 누구에게나 계속 무료입니다: 소리 내어 읽기, 앞에 있는 것 설명하기, 색이나 지폐 알려 주기, 내 물건 찾기. 라이브 대화는 5분에 포함됩니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Snelle hulp blijft voor iedereen gratis: iets voorlezen, beschrijven wat er voor u is, een kleur of bankbiljet noemen en uw spullen vinden. Livegesprekken tellen mee voor de 5 minuten."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A ajuda rápida continua grátis para todos: ler algo em voz alta, descrever o que está à sua frente, dizer uma cor ou uma cédula e encontrar suas coisas. As conversas ao vivo contam nos 5 minutos."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Быстрая помощь остаётся бесплатной для всех: прочитать что-то вслух, описать, что перед вами, назвать цвет или купюру и найти ваши вещи. Живые разговоры засчитываются в эти 5 минут."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Швидка допомога лишається безкоштовною для всіх: прочитати щось уголос, описати, що перед вами, назвати колір або купюру та знайти ваші речі. Живі розмови зараховуються до цих 5 хвилин."
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "فوری مدد سب کے لیے مفت رہتی ہے: کچھ پڑھ کر سنانا، آپ کے سامنے کی چیز بیان کرنا، رنگ یا نوٹ بتانا، اور آپ کی چیزیں ڈھونڈنا۔ لائیو گفتگو ان 5 منٹ میں شمار ہوتی ہے۔"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "快速帮助对所有人始终免费：朗读内容、描述你面前的东西、说出颜色或钞票面额，以及帮你找东西。实时对话计入这 5 分钟。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "快速協助對所有人始終免費：朗讀內容、描述你面前的東西、說出顏色或鈔票面額，以及幫你找東西。即時對話計入這 5 分鐘。"
+          }
+        }
+      }
+    },
     "Quick Vision" : {
       "localizations" : {
         "ar" : {
@@ -845566,102 +845666,102 @@
         }
       }
     },
-    "Session ended: today's 15 free minutes are used" : {
+    "Session ended: today's 5 free minutes are used" : {
       "localizations" : {
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "انتهت الجلسة: نفدت الدقائق المجانية الـ 15 لليوم"
+            "value" : "انتهت الجلسة: نفدت الدقائق المجانية الـ 5 لليوم"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sesión terminada: se usaron los 15 minutos gratis de hoy"
+            "value" : "Sesión terminada: se usaron los 5 minutos gratis de hoy"
           }
         },
         "es-MX" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sesión terminada: se usaron los 15 minutos gratis de hoy"
+            "value" : "Sesión terminada: se usaron los 5 minutos gratis de hoy"
           }
         },
         "fr-CA" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Séance terminée : les 15 minutes gratuites d’aujourd’hui sont épuisées"
+            "value" : "Séance terminée : les 5 minutes gratuites d’aujourd’hui sont épuisées"
           }
         },
         "he" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "הסשן הסתיים: 15 הדקות החינמיות של היום נוצלו"
+            "value" : "הסשן הסתיים: 5 הדקות החינמיות של היום נוצלו"
           }
         },
         "hu" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "A munkamenet véget ért: a mai 15 ingyenes perc elfogyott"
+            "value" : "A munkamenet véget ért: a mai 5 ingyenes perc elfogyott"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sessione terminata: i 15 minuti gratuiti di oggi sono esauriti"
+            "value" : "Sessione terminata: i 5 minuti gratuiti di oggi sono esauriti"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "セッション終了：今日の無料時間15分を使い切りました"
+            "value" : "セッション終了：今日の無料時間5分を使い切りました"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "세션 종료: 오늘의 무료 시간 15분을 모두 사용했습니다"
+            "value" : "세션 종료: 오늘의 무료 시간 5분을 모두 사용했습니다"
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sessie beëindigd: de 15 gratis minuten van vandaag zijn op"
+            "value" : "Sessie beëindigd: de 5 gratis minuten van vandaag zijn op"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sessão encerrada: os 15 minutos grátis de hoje acabaram"
+            "value" : "Sessão encerrada: os 5 minutos grátis de hoje acabaram"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Сеанс завершён: 15 бесплатных минут на сегодня израсходованы"
+            "value" : "Сеанс завершён: 5 бесплатных минут на сегодня израсходованы"
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Сеанс завершено: 15 безкоштовних хвилин на сьогодні вичерпано"
+            "value" : "Сеанс завершено: 5 безкоштовних хвилин на сьогодні вичерпано"
           }
         },
         "ur" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "سیشن ختم: آج کے 15 مفت منٹ استعمال ہو چکے ہیں"
+            "value" : "سیشن ختم: آج کے 5 مفت منٹ استعمال ہو چکے ہیں"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "会话已结束：今天的 15 分钟免费时间已用完"
+            "value" : "会话已结束：今天的 5 分钟免费时间已用完"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "工作階段已結束：今天的 15 分鐘免費時間已用完"
+            "value" : "工作階段已結束：今天的 5 分鐘免費時間已用完"
           }
         }
       }
@@ -892371,102 +892471,102 @@
         }
       }
     },
-    "Standard removes the 15-minute daily limit on the assistant, on every model you use. Without a subscription, 15 minutes a day are free and come back at midnight. My Manuals, Field Assist and Medical Compliance include no daily limit too." : {
+    "Standard removes the 5-minute daily limit on the assistant, on every model you use. Without a subscription, 5 minutes a day are free and come back at midnight. My Manuals, Field Assist and Medical Compliance include no daily limit too." : {
       "localizations" : {
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "تزيل خطة «قياسي» الحد اليومي البالغ 15 دقيقة على المساعد، في كل نموذج تستخدمه. بدون اشتراك، تكون 15 دقيقة يوميًا مجانية وتعود عند منتصف الليل. كما لا يوجد حد يومي في «أدلتي» و Field Assist و«الامتثال الطبي»."
+            "value" : "تزيل خطة «قياسي» الحد اليومي البالغ 5 دقائق على المساعد، في كل نموذج تستخدمه. بدون اشتراك، تكون 5 دقائق يوميًا مجانية وتعود عند منتصف الليل. كما لا يوجد حد يومي في «أدلتي» و Field Assist و«الامتثال الطبي»."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Estándar quita el límite diario de 15 minutos del asistente, en todos los modelos que uses. Sin suscripción, 15 minutos al día son gratis y vuelven a la medianoche. Mis manuales, Field Assist y Cumplimiento médico también incluyen uso sin límite diario."
+            "value" : "Estándar quita el límite diario de 5 minutos del asistente, en todos los modelos que uses. Sin suscripción, 5 minutos al día son gratis y vuelven a la medianoche. Mis manuales, Field Assist y Cumplimiento médico también incluyen uso sin límite diario."
           }
         },
         "es-MX" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Estándar quita el límite diario de 15 minutos del asistente, en todos los modelos que uses. Sin suscripción, 15 minutos al día son gratis y vuelven a la medianoche. Mis manuales, Field Assist y Cumplimiento médico también incluyen uso sin límite diario."
+            "value" : "Estándar quita el límite diario de 5 minutos del asistente, en todos los modelos que uses. Sin suscripción, 5 minutos al día son gratis y vuelven a la medianoche. Mis manuales, Field Assist y Cumplimiento médico también incluyen uso sin límite diario."
           }
         },
         "fr-CA" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Standard supprime la limite quotidienne de 15 minutes de l’assistant, sur tous les modèles que vous utilisez. Sans abonnement, 15 minutes par jour sont gratuites et reviennent à minuit. Mes manuels, Field Assist et Conformité médicale sont aussi sans limite quotidienne."
+            "value" : "Standard supprime la limite quotidienne de 5 minutes de l’assistant, sur tous les modèles que vous utilisez. Sans abonnement, 5 minutes par jour sont gratuites et reviennent à minuit. Mes manuels, Field Assist et Conformité médicale sont aussi sans limite quotidienne."
           }
         },
         "he" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "התוכנית ״רגיל״ מסירה את מגבלת 15 הדקות היומית על העוזר, בכל מודל שבשימושך. בלי מינוי, 15 דקות ביום הן בחינם ומתחדשות בחצות. גם ״המדריכים שלי״, Field Assist ותאימות רפואית כוללים שימוש ללא מגבלה יומית."
+            "value" : "התוכנית ״רגיל״ מסירה את מגבלת 5 הדקות היומית על העוזר, בכל מודל שבשימושך. בלי מינוי, 5 דקות ביום הן בחינם ומתחדשות בחצות. גם ״המדריכים שלי״, Field Assist ותאימות רפואית כוללים שימוש ללא מגבלה יומית."
           }
         },
         "hu" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "A Standard megszünteti az asszisztens 15 perces napi limitjét, minden használt modellen. Előfizetés nélkül napi 15 perc ingyenes, és ezek éjfélkor visszajárnak. A Kézikönyveim, a Field Assist és az Orvosi megfelelőség szintén nem tartalmaz napi limitet."
+            "value" : "A Standard megszünteti az asszisztens 5 perces napi limitjét, minden használt modellen. Előfizetés nélkül napi 5 perc ingyenes, és ezek éjfélkor visszajárnak. A Kézikönyveim, a Field Assist és az Orvosi megfelelőség szintén nem tartalmaz napi limitet."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Standard rimuove il limite giornaliero di 15 minuti dell’assistente, su ogni modello che usi. Senza abbonamento, 15 minuti al giorno sono gratuiti e tornano a mezzanotte. Anche I miei manuali, Field Assist e Conformità medica sono senza limite giornaliero."
+            "value" : "Standard rimuove il limite giornaliero di 5 minuti dell’assistente, su ogni modello che usi. Senza abbonamento, 5 minuti al giorno sono gratuiti e tornano a mezzanotte. Anche I miei manuali, Field Assist e Conformità medica sono senza limite giornaliero."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "「標準」は、使うすべてのモデルで、アシスタントの1日15分の日次制限をなくします。サブスクリプションがない場合、1日15分は無料で、午前0時に戻ります。マイマニュアル、Field Assist、医療コンプライアンスにも日次制限はありません。"
+            "value" : "「標準」は、使うすべてのモデルで、アシスタントの1日5分の日次制限をなくします。サブスクリプションがない場合、1日5分は無料で、午前0時に戻ります。マイマニュアル、Field Assist、医療コンプライアンスにも日次制限はありません。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "표준은 사용하는 모든 모델에서 어시스턴트의 15분 일일 한도를 없애 줍니다. 구독하지 않으면 하루 15분이 무료이며 자정에 다시 채워집니다. 내 매뉴얼, Field Assist, 의료 규정 준수에도 일일 한도가 없습니다."
+            "value" : "표준은 사용하는 모든 모델에서 어시스턴트의 5분 일일 한도를 없애 줍니다. 구독하지 않으면 하루 5분이 무료이며 자정에 다시 채워집니다. 내 매뉴얼, Field Assist, 의료 규정 준수에도 일일 한도가 없습니다."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Standaard heft de dagelijkse limiet van 15 minuten voor de assistent op, voor elk model dat u gebruikt. Zonder abonnement zijn 15 minuten per dag gratis en komen ze om middernacht terug. Mijn handleidingen, Field Assist en Medische naleving hebben ook geen dagelijkse limiet."
+            "value" : "Standaard heft de dagelijkse limiet van 5 minuten voor de assistent op, voor elk model dat u gebruikt. Zonder abonnement zijn 5 minuten per dag gratis en komen ze om middernacht terug. Mijn handleidingen, Field Assist en Medische naleving hebben ook geen dagelijkse limiet."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "O Padrão remove o limite diário de 15 minutos do assistente, em todos os modelos que você usa. Sem assinatura, 15 minutos por dia são grátis e voltam à meia-noite. Meus manuais, Field Assist e Conformidade Médica também vêm sem limite diário."
+            "value" : "O Padrão remove o limite diário de 5 minutos do assistente, em todos os modelos que você usa. Sem assinatura, 5 minutos por dia são grátis e voltam à meia-noite. Meus manuais, Field Assist e Conformidade Médica também vêm sem limite diário."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "План «Стандартный» снимает 15-минутный дневной лимит на ассистента для всех используемых вами моделей. Без подписки 15 минут в день бесплатны, и они возвращаются в полночь. «Мои руководства», Field Assist и «Медицинское соответствие» тоже работают без дневного лимита."
+            "value" : "План «Стандартный» снимает 5-минутный дневной лимит на ассистента для всех используемых вами моделей. Без подписки 5 минут в день бесплатны, и они возвращаются в полночь. «Мои руководства», Field Assist и «Медицинское соответствие» тоже работают без дневного лимита."
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "План «Стандартний» знімає 15-хвилинний денний ліміт на асистента для всіх моделей, якими ви користуєтеся. Без підписки 15 хвилин на день безкоштовні й поновлюються опівночі. «Мої посібники», Field Assist і «Медична відповідність» теж не мають денного ліміту."
+            "value" : "План «Стандартний» знімає 5-хвилинний денний ліміт на асистента для всіх моделей, якими ви користуєтеся. Без підписки 5 хвилин на день безкоштовні й поновлюються опівночі. «Мої посібники», Field Assist і «Медична відповідність» теж не мають денного ліміту."
           }
         },
         "ur" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "معیاری پلان اسسٹنٹ پر 15 منٹ کی روزانہ حد ختم کر دیتا ہے، آپ کے استعمال کردہ ہر ماڈل پر۔ سبسکرپشن کے بغیر روزانہ 15 منٹ مفت ہیں اور آدھی رات کو واپس آ جاتے ہیں۔ میرے مینوئلز، Field Assist اور میڈیکل کمپلائنس میں بھی کوئی روزانہ حد نہیں۔"
+            "value" : "معیاری پلان اسسٹنٹ پر 5 منٹ کی روزانہ حد ختم کر دیتا ہے، آپ کے استعمال کردہ ہر ماڈل پر۔ سبسکرپشن کے بغیر روزانہ 5 منٹ مفت ہیں اور آدھی رات کو واپس آ جاتے ہیں۔ میرے مینوئلز، Field Assist اور میڈیکل کمپلائنس میں بھی کوئی روزانہ حد نہیں۔"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "“标准”方案取消助手每天 15 分钟的每日限额，适用于你使用的所有模型。没有订阅时，每天有 15 分钟免费，午夜会恢复。“我的手册”、Field Assist 和医疗合规也都没有每日限额。"
+            "value" : "“标准”方案取消助手每天 5 分钟的每日限额，适用于你使用的所有模型。没有订阅时，每天有 5 分钟免费，午夜会恢复。“我的手册”、Field Assist 和医疗合规也都没有每日限额。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "「標準」方案取消助理每天 15 分鐘的每日上限，適用於你使用的所有模型。沒有訂閱時，每天有 15 分鐘免費，午夜會恢復。「我的手冊」、Field Assist 和醫療合規也都沒有每日上限。"
+            "value" : "「標準」方案取消助理每天 5 分鐘的每日上限，適用於你使用的所有模型。沒有訂閱時，每天有 5 分鐘免費，午夜會恢復。「我的手冊」、Field Assist 和醫療合規也都沒有每日上限。"
           }
         }
       }
@@ -963664,102 +963764,102 @@
         }
       }
     },
-    "That's today's 15 free minutes. Unlimited is in Settings, under Subscription, or the minutes come back at midnight." : {
+    "That's today's 5 free minutes. Reading and describing things for you is still free. Unlimited is in Settings, under Subscription, or the minutes come back at midnight." : {
       "localizations" : {
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "انتهت الدقائق المجانية الـ 15 لهذا اليوم. الاستخدام غير المحدود موجود في الإعدادات، ضمن الاشتراك، أو تعود الدقائق عند منتصف الليل."
+            "value" : "انتهت الدقائق المجانية الـ 5 لهذا اليوم. تبقى قراءة الأشياء ووصفها لك مجانية. الاستخدام غير المحدود موجود في الإعدادات، ضمن الاشتراك، أو تعود الدقائق عند منتصف الليل."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Esos son los 15 minutos gratis de hoy. El uso ilimitado está en Ajustes, en Suscripción, o los minutos vuelven a la medianoche."
+            "value" : "Esos son los 5 minutos gratis de hoy. Leerte y describirte cosas sigue siendo gratis. El uso ilimitado está en Ajustes, en Suscripción, o los minutos vuelven a la medianoche."
           }
         },
         "es-MX" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Esos son los 15 minutos gratis de hoy. El uso ilimitado está en Configuración, en Suscripción, o los minutos vuelven a la medianoche."
+            "value" : "Esos son los 5 minutos gratis de hoy. Leerte y describirte cosas sigue siendo gratis. El uso ilimitado está en Configuración, en Suscripción, o los minutos vuelven a la medianoche."
           }
         },
         "fr-CA" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ce sont les 15 minutes gratuites d’aujourd’hui. L’accès illimité se trouve dans Réglages, sous Abonnement, sinon les minutes reviennent à minuit."
+            "value" : "Ce sont les 5 minutes gratuites d’aujourd’hui. La lecture et la description de ce qui vous entoure restent gratuites. L’accès illimité se trouve dans Réglages, sous Abonnement, sinon les minutes reviennent à minuit."
           }
         },
         "he" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "15 הדקות החינמיות של היום נגמרו. שימוש ללא הגבלה נמצא בהגדרות, תחת מינוי, או שהדקות יחזרו בחצות."
+            "value" : "5 הדקות החינמיות של היום נגמרו. הקראה ותיאור של דברים עדיין בחינם. שימוש ללא הגבלה נמצא בהגדרות, תחת מינוי, או שהדקות יחזרו בחצות."
           }
         },
         "hu" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ennyi volt a mai 15 ingyenes perc. Korlátlan használat a Beállításokban, az Előfizetés alatt érhető el, vagy a percek éjfélkor visszajárnak."
+            "value" : "Ennyi volt a mai 5 ingyenes perc. A felolvasás és a dolgok leírása továbbra is ingyenes. Korlátlan használat a Beállításokban, az Előfizetés alatt érhető el, vagy a percek éjfélkor visszajárnak."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Questi erano i 15 minuti gratuiti di oggi. L’uso illimitato è in Impostazioni, sotto Abbonamento, altrimenti i minuti tornano a mezzanotte."
+            "value" : "Questi erano i 5 minuti gratuiti di oggi. Leggerti e descriverti le cose resta gratuito. L’uso illimitato è in Impostazioni, sotto Abbonamento, altrimenti i minuti tornano a mezzanotte."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "今日の無料時間15分を使い切りました。無制限のプランは設定の「サブスクリプション」にあります。または、午前0時に無料時間が戻ります。"
+            "value" : "今日の無料時間5分を使い切りました。読み上げと、ものの説明は引き続き無料です。無制限のプランは設定の「サブスクリプション」にあります。または、午前0時に無料時間が戻ります。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "오늘의 무료 시간 15분을 모두 사용했습니다. 무제한은 설정의 구독에서 이용할 수 있으며, 아니면 자정에 무료 시간이 다시 채워집니다."
+            "value" : "오늘의 무료 시간 5분을 모두 사용했습니다. 읽어 주기와 주변 설명은 계속 무료입니다. 무제한은 설정의 구독에서 이용할 수 있으며, 아니면 자정에 무료 시간이 다시 채워집니다."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dat waren de 15 gratis minuten van vandaag. Onbeperkt vindt u in Instellingen, onder Abonnement, of de minuten komen om middernacht terug."
+            "value" : "Dat waren de 5 gratis minuten van vandaag. Voorlezen en beschrijven blijft gratis. Onbeperkt vindt u in Instellingen, onder Abonnement, of de minuten komen om middernacht terug."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Esses foram os 15 minutos grátis de hoje. O uso ilimitado está em Configurações, em Assinatura, ou os minutos voltam à meia-noite."
+            "value" : "Esses foram os 5 minutos grátis de hoje. Ler e descrever coisas para você continua grátis. O uso ilimitado está em Configurações, em Assinatura, ou os minutos voltam à meia-noite."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Это все 15 бесплатных минут на сегодня. Безлимит есть в «Настройки», в разделе «Подписка». Или минуты вернутся в полночь."
+            "value" : "Это все 5 бесплатных минут на сегодня. Чтение вслух и описание предметов по-прежнему бесплатны. Безлимит есть в «Настройки», в разделе «Подписка». Или минуты вернутся в полночь."
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Це всі 15 безкоштовних хвилин на сьогодні. Безліміт є в «Налаштуваннях», у розділі «Підписка», або хвилини поновляться опівночі."
+            "value" : "Це всі 5 безкоштовних хвилин на сьогодні. Читання вголос і опис предметів і далі безкоштовні. Безліміт є в «Налаштуваннях», у розділі «Підписка», або хвилини поновляться опівночі."
           }
         },
         "ur" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "یہ آج کے 15 مفت منٹ تھے۔ لامحدود استعمال ترتیبات میں، سبسکرپشن کے تحت ہے، ورنہ منٹ آدھی رات کو واپس آ جائیں گے۔"
+            "value" : "یہ آج کے 5 مفت منٹ تھے۔ چیزیں پڑھ کر سنانا اور بیان کرنا اب بھی مفت ہے۔ لامحدود استعمال ترتیبات میں، سبسکرپشن کے تحت ہے، ورنہ منٹ آدھی رات کو واپس آ جائیں گے۔"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "今天的 15 分钟免费时间已用完。无限使用可在“设置”的“订阅”中开通，或者等到午夜免费时间恢复。"
+            "value" : "今天的 5 分钟免费时间已用完。朗读和描述仍然免费。无限使用可在“设置”的“订阅”中开通，或者等到午夜免费时间恢复。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "今天的 15 分鐘免費時間已用完。無限使用可在「設定」的「訂閱」中開通，或者等到午夜免費時間恢復。"
+            "value" : "今天的 5 分鐘免費時間已用完。朗讀和描述仍然免費。無限使用可在「設定」的「訂閱」中開通，或者等到午夜免費時間恢復。"
           }
         }
       }

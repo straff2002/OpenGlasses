@@ -1,0 +1,32 @@
+import XCTest
+@testable import OpenGlasses
+
+/// Plan NH (owner 2026-12-26): quick help seeing is free for everyone; everything else counts.
+final class QuickHelpTurnRecognizerTests: XCTestCase {
+
+    func testQuickHelpIsRecognised() {
+        for said in ["Read this.", "What does this label say?", "What do you see?", "What\u{2019}s in front of me?",
+                     "Hey, what's this?", "What colour is my shirt?", "What color is it", "Which banknote is this?",
+                     "Find my keys", "Where are my glasses?", "What's around me?", "Is there a step?"] {
+            XCTAssertTrue(QuickHelpTurnRecognizer.isQuickHelp(said), said)
+        }
+    }
+
+    func testQuickHelpIsRecognisedInTheAppsLanguages() {
+        for said in ["¿Qué ves?", "¿Qué dice esto?", "Que vois-tu ?", "Di che colore è?", "Was siehst du?",
+                     "Wat zie je?", "Lees dit voor", "O que você vê?", "Mit látsz?", "Какого цвета это?",
+                     "Якого кольору це?", "ماذا ترى؟", "کیا لکھا ہے؟", "מה כתוב כאן?", "これは何色ですか？",
+                     "이거 읽어 줘", "这是什么？", "這是什麼顏色？"] {
+            XCTAssertTrue(QuickHelpTurnRecognizer.isQuickHelp(said), said)
+        }
+    }
+
+    func testEverythingElseCounts() {
+        for said in ["", "What's the weather tomorrow?", "What's this week's weather?", "Read my messages",
+                     "Read my email", "Help me find a hotel in Rome", "Tell me a story", "Describe the French Revolution",
+                     "Plan my week", "Zoek een restaurant voor mij", "Прочитай мои сообщения", "帮我找一家餐厅",
+                     "レストランを探して"] {
+            XCTAssertFalse(QuickHelpTurnRecognizer.isQuickHelp(said), said)
+        }
+    }
+}

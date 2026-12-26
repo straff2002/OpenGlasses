@@ -34,8 +34,8 @@ class StoreKitService: ObservableObject {
     /// Monthly is offered now; annual receipts remain recognised for restore.
     nonisolated static let myManualsCatalogProductIds: Set<String> = [myManualsMonthlyId]
 
-    /// Standard (Plan NH): no daily limit on the assistant. Both periods are offered, with no free
-    /// trial — the daily allowance is the trial (decisions 12 and 13). Every paid tier above it
+    /// Standard (Plan NH): no daily limit on the assistant. Both periods are offered,
+    /// each with a free first week from the App Store (decisions 12 and 13). Every paid tier above it
     /// includes unlimited too; nothing here depends on which subscription group a product is in.
     nonisolated static let standardMonthlyId = "com.openglasses.standard_monthly"
     nonisolated static let standardAnnualId = "com.openglasses.standard_annual"
