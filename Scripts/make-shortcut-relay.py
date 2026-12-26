@@ -9,12 +9,13 @@ automation on. After that Avenkin posts a quiet notification, the trigger starts
 relay asks Avenkin for one run at a time: run it, hand back the result, ask again, up to RUNS times.
 
 It stops at a Shortcut that fails, which Shortcuts does and nothing here can catch, so it never holds
-more than one run. Given the test input it answers with its name and version and does nothing else.
+more than one run. It has no step for the app to test it: Test the Relay has it run itself, and the
+one inside finds nothing waiting and says so, which is IDLE.
 
-A change to the steps needs a higher VERSION here and in ShortcutRelayStandings. The name and the
-title filter are AutomationShortcutRelay.shortcutName and ShortcutRelayNotification.title, and never
-change. An app's actions are named by its bundle id and team, so a copy of the app signed as another
-one needs its own file.
+A change to the steps needs a higher VERSION here and in ShortcutRelayStandings. The name, IDLE and the
+title filter are AutomationShortcutRelay.shortcutName, AutomationShortcutRelay.idleReply and
+ShortcutRelayNotification.title, and never change. An app's actions are named by its bundle id and
+team, so a copy of the app signed as another one needs its own file.
 """
 import importlib.util
 import pathlib
@@ -29,7 +30,8 @@ spec = importlib.util.spec_from_file_location("entries", HERE / "make-shortcut-e
 entries = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(entries)
 
-NAME, VERSION, RUNS = "Avenkin Relay", 1, 10
+NAME, VERSION, RUNS = "Avenkin Relay", 2, 10
+IDLE = "Nothing is waiting."
 TITLE = "Avenkin Relay"
 APP = {"BundleIdentifier": "com.openglasses.app", "Name": "Avenkin", "TeamIdentifier": "B9L8ANZQZX"}
 OUT = entries.RESOURCES / "ShortcutRelay" / f"{NAME}.shortcut"
@@ -52,16 +54,13 @@ def workflow():
               "Runs the Shortcuts your assistant asks for, without opening Shortcuts. A quiet notification from Avenkin "
               "starts it. It asks Avenkin what to run, runs that one Shortcut, gives Avenkin the result, and asks again "
               "until nothing is waiting. It changes nothing itself.\n\n"
-              f"Given the text {entries.TEST_INPUT}, it answers with its name and version and does nothing else. Keep the "
-              "name as it is: Avenkin tests this Shortcut by its name.")
-    given = steps.result("gettext", "Text", WFTextActionText=text({"Type": "ExtensionInput"}))
-    steps.when(given, entries.IS, lambda: steps.answer(f"{NAME} {VERSION}"), text=entries.TEST_INPUT)
+              "Keep the name as it is: Avenkin runs this Shortcut by its name.")
 
     group = steps._id()
     steps.add("repeat.count", GroupingIdentifier=group, WFControlFlowMode=0, WFRepeatCount=RUNS)
     waiting = ours(steps, "GetNextShortcutRunIntent", "Get Next Shortcut to Run", relayVersion=VERSION)
     asked = steps.result("detect.dictionary", "Dictionary", WFInput=attachment(waiting))
-    steps.when(steps.value(asked, "name"), entries.HAS_NO_VALUE, lambda: steps.answer("Nothing is waiting."))
+    steps.when(steps.value(asked, "name"), entries.HAS_NO_VALUE, lambda: steps.answer(IDLE))
     run, name = steps.text(steps.value(asked, "id")), steps.text(steps.value(asked, "name"))
     given_to_it = steps.value(asked, "input")
     result = steps.result("runworkflow", "Shortcut Result", WFWorkflow=attachment(name),
@@ -79,7 +78,7 @@ def workflow():
         "WFQuickActionSurfaces": [],
         "WFWorkflowInputContentItemClasses": ["WFStringContentItem"],
         "WFWorkflowOutputContentItemClasses": ["WFStringContentItem"],
-        "WFWorkflowHasShortcutInputVariables": True,
+        "WFWorkflowHasShortcutInputVariables": False,
         "WFWorkflowHasOutputFallback": False,
         "WFWorkflowActions": steps.actions,
         "WFWorkflowTriggers": [{

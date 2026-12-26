@@ -216,18 +216,18 @@ final class AutomationShortcutRelayTests: XCTestCase {
             }).run()
     }
 
-    /// What the relay Shortcut does with one run.
+    /// What the relay Shortcut does with one run: here the run is the relay itself, which asks too.
     private func serve(_ relay: AutomationShortcutRelay, _ result: String) {
         let out = (try? handedOut(relay.next(forRelayVersion: 1))) ?? [:]
         XCTAssertEqual(out["name"], AutomationShortcutRelay.shortcutName)
-        XCTAssertEqual(out["input"], ShortcutEntryTestAnswer.testInput)
+        XCTAssertEqual(relay.next(forRelayVersion: 1), ShortcutRelayHandout.nothing, "nothing for the one inside")
         relay.handBack(requestID: out["id"] ?? "", result: result)
     }
 
     func testTheTestPassesOnlyWhenBothStepsAnswer() async {
         let records = Records()
         let relay = relay(records)
-        let outcome = await tested(relay, front: "Avenkin Relay 1", byItself: "Avenkin Relay 1")
+        let outcome = await tested(relay, front: AutomationShortcutRelay.idleReply, byItself: AutomationShortcutRelay.idleReply + "\n")
         XCTAssertEqual(outcome, .passed(version: 1))
         XCTAssertEqual(relay.standing, .ready)
     }
@@ -235,12 +235,12 @@ final class AutomationShortcutRelayTests: XCTestCase {
     func testTheTestSaysWhichStepFailed() async {
         await clock.pass(AutomationShortcutRelay.collectTimeout)
         await clock.pass(ShortcutRunner.relayAnswerTimeout)
-        let good = "Avenkin Relay 1"
+        let good = AutomationShortcutRelay.idleReply
         let table: [(ShortcutRelayTestOutcome, front: String?, ending: ShortcutRunner.Ending, notifications: Bool,
                      byItself: String?, collects: Bool)] = [
             (.notificationsOff, good, .finished, false, good, true),
             (.notFound, nil, .failed, true, good, true),
-            (.notFound, "Something Else 1", .finished, true, good, true),
+            (.notFound, "Something Else", .finished, true, good, true),
             (.unfinished, nil, .noReply, true, good, true),
             (.unfinished, nil, .cancelled, true, good, true),
             (.notStarted, good, .finished, true, nil, false),
@@ -261,9 +261,9 @@ final class AutomationShortcutRelayTests: XCTestCase {
         let relay = relay(Records())
         let test = ShortcutRelayTest(
             relay: relay,
-            runInFront: { self.serve(relay, "Avenkin Relay 1"); return .finished },
+            runInFront: { self.serve(relay, AutomationShortcutRelay.idleReply); return .finished },
             notificationsAllowed: { true },
-            post: { _ in self.serve(relay, "Avenkin Relay 1"); return true })
+            post: { _ in self.serve(relay, AutomationShortcutRelay.idleReply); return true })
         let model = ShortcutRelaySetupModel(relay: relay, test: test)
         XCTAssertEqual(model.standing, .notSetUp)
         model.noteAddOpened()
@@ -311,6 +311,9 @@ final class AutomationShortcutRelayTests: XCTestCase {
         XCTAssertTrue(script.contains("NAME, VERSION, RUNS = \"\(AutomationShortcutRelay.shortcutName)\", "
             + "\(ShortcutRelayStandings.currentVersion), "))
         XCTAssertTrue(script.contains("TITLE = \"\(ShortcutRelayNotification.title)\""))
+        XCTAssertTrue(script.contains("IDLE = \"\(AutomationShortcutRelay.idleReply)\""))
+        // The owner's rule (2026-12-26): no Shortcut has a step for the app to test it.
+        XCTAssertFalse(script.contains("TEST_INPUT"))
         // The steps name our actions and their parameters: renaming either breaks a relay already added.
         for name in [String(describing: GetNextShortcutRunIntent.self), String(describing: HandBackShortcutResultIntent.self)] {
             XCTAssertTrue(script.contains("\"\(name)\""), name)

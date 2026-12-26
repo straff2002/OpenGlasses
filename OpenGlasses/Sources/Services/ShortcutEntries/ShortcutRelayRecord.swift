@@ -15,7 +15,7 @@ struct ShortcutRelayRecord: Codable, Equatable, Sendable {
 /// How the relay's standing follows from what is known about it.
 enum ShortcutRelayStandings {
     /// The version of the relay Shortcut in the app.
-    static let currentVersion = 1
+    static let currentVersion = 2
     /// The oldest version still given work.
     static let oldestServed = 1
     /// After this many runs in a row that nothing collected, runs stop waiting for the relay until

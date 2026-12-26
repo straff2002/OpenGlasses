@@ -21,7 +21,9 @@ enum ShortcutRelayTestOutcome: Equatable, Sendable {
 /// which shows it is installed and is when Shortcuts asks its questions. Then the notification is
 /// posted, as for any run, which shows that the automation is on.
 ///
-/// The run it asks for both times is the relay's own test answer, so the test touches nothing.
+/// The run it asks for both times is the relay itself. The one inside finds nothing waiting and says
+/// so, which is handed back. So the test does what a real run does, one Shortcut run by the relay and
+/// its answer returned, and touches nothing. The Shortcut has no step of its own for being tested.
 @MainActor
 struct ShortcutRelayTest {
     let relay: AutomationShortcutRelay
@@ -50,29 +52,30 @@ struct ShortcutRelayTest {
         var ending = ShortcutRunner.Ending.notRun
         // The answer comes back before Shortcuts does, so there is nothing to wait for afterwards.
         let inFront = await relay.run(shortcutName: AutomationShortcutRelay.shortcutName,
-                                      input: ShortcutEntryTestAnswer.testInput,
+                                      input: "{}",
                                       collectWithin: 0, answerWithin: 0) { _ in
             ending = await runInFront()
             return false
         }
         guard case .answered(let reply) = inFront else { return ending == .failed ? .notFound : .unfinished }
-        guard Self.version(in: reply) != nil else { return .notFound }
+        guard version(answering: reply) != nil else { return .notFound }
 
         let byItself = await relay.run(shortcutName: AutomationShortcutRelay.shortcutName,
-                                       input: ShortcutEntryTestAnswer.testInput,
+                                       input: "{}",
                                        collectWithin: AutomationShortcutRelay.collectTimeout,
                                        answerWithin: ShortcutRunner.relayAnswerTimeout, start: post)
         switch byItself {
-        case .answered(let reply): return Self.version(in: reply).map { .passed(version: $0) } ?? .notFound
+        case .answered(let reply): return version(answering: reply).map { .passed(version: $0) } ?? .notFound
         case .notTaken: return .notStarted
         case .takenNoAnswer: return .startedNoAnswer
         }
     }
 
-    private static func version(in reply: ShortcutCallbackManager.Reply) -> Int? {
-        guard let answer = ShortcutEntryTestAnswer.parse(reply.text),
-              answer.name == AutomationShortcutRelay.shortcutName else { return nil }
-        return answer.version
+    /// The version that asked for work, when what came back is the relay's own answer.
+    private func version(answering reply: ShortcutCallbackManager.Reply) -> Int? {
+        guard reply.text.trimmingCharacters(in: .whitespacesAndNewlines) == AutomationShortcutRelay.idleReply
+        else { return nil }
+        return relay.record?.lastVersion
     }
 
     static func askForNotifications() async -> Bool {

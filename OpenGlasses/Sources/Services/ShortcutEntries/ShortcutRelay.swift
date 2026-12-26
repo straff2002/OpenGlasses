@@ -50,6 +50,9 @@ final class AutomationShortcutRelay: ShortcutRelay {
     /// The relay's name in Shortcuts, fixed in every language: the test runs it by name.
     nonisolated static let shortcutName = "Avenkin Relay"
 
+    /// What the relay answers when nothing is waiting.
+    nonisolated static let idleReply = "Nothing is waiting."
+
     /// How long a run waits to be collected. Seen on a phone: 1.4 to 3.9 seconds.
     nonisolated static let collectTimeout: TimeInterval = 8
 

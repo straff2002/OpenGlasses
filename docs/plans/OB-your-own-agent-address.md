@@ -976,6 +976,11 @@ phone with Avenkin itself**: the checks above used the test app's own relay and 
   can ask its questions, then starts it with the notification, and says which step failed. Two runs in
   a row that nobody collects send it back to "not tested", so a relay that was turned off costs the
   wearer two waits and no more.
+- **The relay has no test step (owner, 2026-12-26: no test text or function in the Shortcuts).** Version 1
+  answered a fixed text with its name and version. Test the Relay now has the relay run itself: the one
+  inside finds nothing waiting, and that answer is handed back. So the test does what a real run does, and
+  the version comes from the relay's own request for work. The button stays, because the automation has to be
+  turned on by hand and nothing else shows whether it is.
 - `Scripts/make-shortcut-relay.py` writes and signs the relay into the app, with its trigger, filter and
   version inside. It is handed over as that file, not as an iCloud link. The file names the app by
   bundle id and team, so a copy of the app signed by someone else needs its own.
