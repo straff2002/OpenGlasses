@@ -4,9 +4,9 @@ import XCTest
 /// What a server's row says when some of its tools are missing (Plan OY).
 final class MCPServerRowLineTests: XCTestCase {
 
-    private func server(enabled: Bool = true, transport: MCPTransportKind = .http) -> MCPServerConfig {
+    private func server(enabled: Bool = true) -> MCPServerConfig {
         MCPServerConfig(id: "s", label: "Server", url: "https://example.com/mcp", headers: [:],
-                        enabled: enabled, transport: transport)
+                        enabled: enabled)
     }
 
     private func leftOut(unread: Int = 0, morePages: Bool = false, invalid: Int = 0) -> String? {
@@ -16,8 +16,8 @@ final class MCPServerRowLineTests: XCTestCase {
 
     func testNothingIsSaidWhenEveryToolWasKept() {
         XCTAssertNil(leftOut())
-        XCTAssertNil(MCPServerRowLine.line(for: server(), connectionProblem: nil, status: MCPServerProtocolStatus()))
-        XCTAssertNil(MCPServerRowLine.line(for: server(), connectionProblem: nil, status: nil))
+        XCTAssertNil(MCPServerRowLine.line(for: server(), trouble: nil, status: MCPServerProtocolStatus()))
+        XCTAssertNil(MCPServerRowLine.line(for: server(), trouble: nil, status: nil))
     }
 
     func testToolsPastTheLimitAreCounted() {
@@ -48,15 +48,14 @@ final class MCPServerRowLineTests: XCTestCase {
 
     func testWhatStopsTheServerComesFirstAndAlone() {
         let status = MCPServerProtocolStatus(toolsLeftUnread: 3)
-        XCTAssertEqual(MCPServerRowLine.line(for: server(), connectionProblem: "No answer.", status: status), "No answer.")
-        XCTAssertEqual(MCPServerRowLine.line(for: server(transport: .sse), connectionProblem: "No answer.", status: status),
-                       MCPTransportKind.sse.savedServerLine)
+        XCTAssertEqual(MCPServerRowLine.line(for: server(), trouble: "No answer.", status: status), "No answer.")
+        XCTAssertEqual(MCPServerRowLine.line(for: server(enabled: false), trouble: "No answer.", status: status), "No answer.")
     }
 
     func testAServerThatIsOffSaysNothingAboutItsTools() {
         let status = MCPServerProtocolStatus(toolsLeftUnread: 3)
-        XCTAssertNil(MCPServerRowLine.line(for: server(enabled: false), connectionProblem: nil, status: status))
-        XCTAssertNotNil(MCPServerRowLine.line(for: server(), connectionProblem: nil, status: status))
+        XCTAssertNil(MCPServerRowLine.line(for: server(enabled: false), trouble: nil, status: status))
+        XCTAssertNotNil(MCPServerRowLine.line(for: server(), trouble: nil, status: status))
     }
 
     func testTheLinesSayWhatTheAppDoesToday() {

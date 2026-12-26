@@ -2075,16 +2075,16 @@ class WakeWordService: NSObject, ObservableObject {
     /// script, each of those as that recogniser would spell it (`WakePhraseScript`). An
     /// alternative made of ordinary words in the recogniser's language is start-only (Plan LT §5).
     private var wakeCandidates: [WakePhraseMatcher.Candidate] {
+        let locale = recognizerLocaleIdentifier
         let configured = Config.enabledPersonas.filter { !$0.wakePhrase.isEmpty }.flatMap { persona in
             [WakePhraseMatcher.Candidate(phrase: persona.wakePhrase)] +
-            // `allPhrases` starts with the wake phrase; the rest are its alternatives, a shipped
-            // mode's Chinese phrases included.
-            persona.allPhrases.dropFirst().map {
+            // These start with the wake phrase; the rest are its alternatives, a shipped mode's in
+            // the running recogniser's language and in Chinese included.
+            persona.phrases(heardIn: locale).dropFirst().map {
                 WakePhraseMatcher.Candidate(phrase: $0, primary: persona.wakePhrase)
             }
         } + [WakePhraseMatcher.Candidate(phrase: wakePhrase)]
         + alternativePhrases.map { WakePhraseMatcher.Candidate(phrase: $0, primary: wakePhrase) }
-        let locale = recognizerLocaleIdentifier
         let marked = WakeAlternativePosition.marked(configured) { word in
             WakeLexicon.isOrdinaryWord(word, localeIdentifier: locale)
         }

@@ -29,12 +29,18 @@ struct VoiceCommandParser {
     var photoPhrases: [String] { allPhrases(for: .photo) }
 
     /// The same parser, also taking "thanks" and "thank you" followed by the assistant's name,
-    /// which the wearer can change.
+    /// which the wearer can change, and the name as a recogniser of this language would write it.
     func named(_ assistantName: String) -> VoiceCommandParser {
         var parser = self
-        parser.thankedNames.append(assistantName.lowercased())
-        parser.sleepNames.append(assistantName)
+        parser.thankedNames += Self.spellings(of: [assistantName.lowercased()], language: language)
+        parser.sleepNames += Self.spellings(of: [assistantName], language: language)
         return parser
+    }
+
+    /// `names`, then how a recogniser that writes another script spells them ("아벤킨" for "Avenkin").
+    private static func spellings(of names: [String], language: String) -> [String] {
+        names + WakePhraseScript.transliterations(of: names,
+                                                  scriptCode: SpeechLocaleResolver.scriptCode(of: language))
     }
 
     /// The same parser, hearing "go to sleep" in the recogniser's language and with any of the
@@ -133,6 +139,11 @@ struct VoiceCommandParser {
 
             for phrase in phrases(in: heard) {
                 for range in PhraseMatcher.ranges(of: phrase, in: tokens, unspaced: heard.isUnspaced) {
+                    // "I took a photo" opens with the command in some languages, and isn't it.
+                    let rest = tokens[range.upperBound...]
+                    if heard.set.notBefore.contains(where: {
+                        rest.starts(with: PhraseMatcher.units($0, unspaced: heard.isUnspaced))
+                    }) { continue }
                     occurrences += 1
 
                     // Rule A — interrogative frame (.photo and .goodbye).
@@ -212,7 +223,8 @@ struct VoiceCommandParser {
     /// forms, and a missed stop means the wearer cannot interrupt.
     static func interrupts(_ transcript: String, language: String, wakePhrases: [String],
                            table: CommandPhrases = .shipped) -> Bool {
-        let names = wakePhrases + wakePhrases.map { $0.replacingOccurrences(of: "hey ", with: "") }
+        let names = spellings(of: wakePhrases + wakePhrases.map { $0.replacingOccurrences(of: "hey ", with: "") },
+                              language: language)
         return table.heard(.interrupt, language: language).contains { heard in
             var phrases = heard.set.phrases
             if let stop = phrases.first { phrases += names.map { "\($0) \(stop)" } }

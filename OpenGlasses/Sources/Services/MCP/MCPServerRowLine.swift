@@ -6,9 +6,9 @@ import Foundation
 /// be reached says which of its tools are missing.
 enum MCPServerRowLine {
 
-    static func line(for server: MCPServerConfig, connectionProblem: String?,
-                     status: MCPServerProtocolStatus?) -> String? {
-        if let problem = server.transport.savedServerLine ?? connectionProblem { return problem }
+    /// `trouble` is what `MCPSignInRow.serverLine` chose to say, if anything.
+    static func line(for server: MCPServerConfig, trouble: String?, status: MCPServerProtocolStatus?) -> String? {
+        if let trouble { return trouble }
         guard server.enabled, let status else { return nil }
         return leftOutLine(for: status)
     }

@@ -25,3 +25,7 @@ docs/field-assist-vault-guide.md
 docs/field-assist-vault-guide.pdf
 docs/skillpack-authoring.md
 docs/webrtc/expert-client.html
+# The app's identity at every sign-in server, and the one address a sign-in to a tool server comes
+# back to. Both are compiled into the app (MCPAuthClient): moving either signs every wearer out.
+oauth/mcp-client.json
+mcp/signed-in/index.html

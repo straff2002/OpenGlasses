@@ -2350,9 +2350,9 @@ struct Config {
 
     /// Find which persona matches a detected wake phrase.
     static func persona(forPhrase phrase: String) -> Persona? {
-        let lower = phrase.lowercased()
+        let lower = phrase.lowercased(), language = SpeechLocaleResolver.current.identifier
         return enabledPersonas.first { persona in
-            persona.wakePhrase == lower || persona.allPhrases.contains(lower)
+            persona.wakePhrase == lower || persona.phrases(heardIn: language).contains(lower)
         }
     }
 
@@ -2367,7 +2367,8 @@ struct Config {
 
     /// All wake phrases across all enabled personas (for speech recognition boosting).
     static var allActiveWakePhrases: [String] {
-        enabledPersonas.flatMap(\.allPhrases)
+        let language = SpeechLocaleResolver.current.identifier
+        return enabledPersonas.flatMap { $0.phrases(heardIn: language) }
     }
 
     // MARK: - Custom Tool Definitions

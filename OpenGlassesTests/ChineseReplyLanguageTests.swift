@@ -76,6 +76,17 @@ final class ChineseReplyLanguageTests: XCTestCase {
                        "한국어로 답하세요.")
         XCTAssertEqual(TurnReplyLanguage.line(for: "Hola, ¿qué tal el tiempo hoy?", clause: .followUser, appChineseScript: taiwan),
                        "Responde en español.")
+        XCTAssertEqual(TurnReplyLanguage.line(for: "מה מזג האוויר היום?", clause: .followUser, appChineseScript: taiwan),
+                       "יש לענות בעברית.")
+    }
+
+    func testAShortHebrewTurnIsReadAndAVoiceWithoutHebrewAddsNoLine() {
+        let taiwan = Config.ChineseScript.traditionalTaiwan
+        XCTAssertEqual(TurnReplyLanguage.line(for: "מה זה?", clause: .followUser, appChineseScript: taiwan),
+                       "יש לענות בעברית.")
+        XCTAssertNil(TurnReplyLanguage.line(for: "כן", clause: .followUser, appChineseScript: taiwan), "two letters")
+        let withoutHebrew = ReplyLanguagePolicy.Clause.limited(speaks: ["en", "zh"], fallback: "en")
+        XCTAssertNil(TurnReplyLanguage.line(for: "מה מזג האוויר היום?", clause: withoutHebrew, appChineseScript: taiwan))
     }
 
     func testEnglishAndUnclearTurnsLeaveThePromptAlone() {
@@ -93,7 +104,7 @@ final class ChineseReplyLanguageTests: XCTestCase {
 
     func testEveryLineIsWrittenInItsOwnLanguage() {
         XCTAssertEqual(Set(TurnReplyLanguage.sentences.keys),
-                       ["ja", "ko", "es", "fr", "de", "it", "pt", "nl", "ru", "uk", "pl", "hu", "ar", "ur"])
+                       ["ja", "ko", "es", "fr", "de", "it", "pt", "nl", "ru", "uk", "pl", "hu", "ar", "ur", "he"])
         for (code, sentence) in TurnReplyLanguage.sentences {
             let detected = TurnReplyLanguage.detect(sentence + " " + sentence, appChineseScript: .simplified)
             XCTAssertEqual(detected.map(TurnReplyLanguage.code(of:)), code, sentence)
