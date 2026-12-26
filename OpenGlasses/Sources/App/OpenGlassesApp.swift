@@ -10382,9 +10382,9 @@ class AppState: ObservableObject, AppStateProtocol {
         // mid-session (wake-word mode always could); re-matching the ACTIVE persona's own
         // phrase just strips the prefix without re-applying routing.
         do {
-            let personas = Config.enabledPersonas
+            let personas = Config.enabledPersonas, language = SpeechLocaleResolver.current.identifier
             let personaPhrases = personas.map {
-                VoiceCommandParser.PersonaPhrases(id: $0.id, phrases: $0.allPhrases)
+                VoiceCommandParser.PersonaPhrases(id: $0.id, phrases: $0.phrases(heardIn: language))
             }
             if let match = voiceCommandParser.detectPersona(in: text, personas: personaPhrases),
                let persona = personas.first(where: { $0.id == match.personaId }) {
