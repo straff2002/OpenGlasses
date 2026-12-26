@@ -12,9 +12,24 @@ struct HeyCyanLinkReading: Equatable, Sendable {
     var microphoneOpen: Bool
     var batteryLevel: Int?
     var bluetooth = HeyCyanBluetoothState.unknown
+    /// The family the connected device belongs to instead, when it isn't HeyCyan's and the app knows it.
+    var otherFamily: GlassesFamily?
 
     static let nothingChosen = HeyCyanLinkReading(hasChosenGlasses: false, phase: .idle, lock: .unknown,
                                                   microphoneOpen: false, batteryLevel: nil)
+}
+
+/// What the EYEVUE session says about its link, read off it in one go (Plan OZ). Nothing here is Meta's.
+struct EyevueLinkReading: Equatable, Sendable {
+    /// A pair has been chosen on this phone.
+    var hasChosenGlasses: Bool
+    var phase: EyevueLinkPhase
+    var batteryLevel: Int?
+    var bluetooth = EyevueBluetoothState.unknown
+    /// The family the connected device belongs to instead, when the app knows it.
+    var otherFamily: GlassesFamily?
+
+    static let nothingChosen = EyevueLinkReading(hasChosenGlasses: false, phase: .idle)
 }
 
 /// What the Even G2 session says about its link, read off it in one go (Plan OP). Like the HeyCyan
@@ -109,7 +124,7 @@ enum GlassesFamilyStatus {
             return Pill(word: String(localized: "Glasses not recognised"), tone: .quiet, showsLiveDot: false,
                         action: .hint,
                         accessibilityHint: String(localized: "Double-tap for what to do."),
-                        hint: notThisFamilyDetail)
+                        hint: notThisFamilyDetail(chosen: .heyCyan, found: reading.otherFamily))
         case .idle, .disconnected:
             // A connect can't work, so a press says why instead.
             if let problem = bluetoothProblem(reading.bluetooth) {
@@ -168,7 +183,8 @@ enum GlassesFamilyStatus {
         case .connecting, .discovering, .opening:
             return Row(status: String(localized: "Connecting…"), detail: nil, action: nil, tone: .warn)
         case .notThisFamily:
-            return Row(status: String(localized: "Not recognised"), detail: notThisFamilyDetail,
+            return Row(status: String(localized: "Not recognised"),
+                       detail: notThisFamilyDetail(chosen: .heyCyan, found: reading.otherFamily),
                        action: .pair, tone: .quiet)
         case .idle, .disconnected:
             return Row(status: String(localized: "Not connected"),
@@ -181,6 +197,7 @@ enum GlassesFamilyStatus {
     static func rowStatus(family: GlassesFamily, metaPhase: GlassesConnectionPhase, metaPaused: Bool,
                           heyCyan: HeyCyanLinkReading, audioGlasses: AudioGlassesPresence,
                           even: EvenLinkReading = .nothingChosen,
+                          eyevue: EyevueLinkReading = .nothingChosen,
                           rokidStatus: String = String(localized: "Can't connect")) -> String {
         switch family {
         case .meta:
@@ -197,10 +214,70 @@ enum GlassesFamilyStatus {
             return rokidStatus
         case .even:
             return evenRow(even).status
+        case .eyevue:
+            return eyevueRow(eyevue).status
         case .voiceOnly:
             return voiceOnlyRow(audioGlasses).status
         }
     }
+
+    // MARK: EYEVUE
+
+    /// The pill for EYEVUE glasses, or nil while no pair has been chosen.
+    static func eyevuePill(_ reading: EyevueLinkReading, glassesSupported: Bool) -> Pill? {
+        guard glassesSupported, reading.hasChosenGlasses else { return nil }
+        switch reading.phase {
+        case .ready:
+            return Pill(word: String(localized: "Glasses attached"), tone: .ok, showsLiveDot: true,
+                        action: .disconnect,
+                        accessibilityHint: String(localized: "Double-tap to disconnect the glasses."), hint: nil)
+        case .connecting, .discovering, .opening:
+            return Pill(word: String(localized: "Connecting…"), tone: .warn, showsLiveDot: false, action: .none,
+                        accessibilityHint: String(localized: "Glasses are linking up."), hint: nil)
+        case .notThisFamily:
+            return Pill(word: String(localized: "Glasses not recognised"), tone: .quiet, showsLiveDot: false,
+                        action: .hint, accessibilityHint: String(localized: "Double-tap for what to do."),
+                        hint: notThisFamilyDetail(chosen: .eyevue, found: reading.otherFamily))
+        case .idle, .disconnected:
+            // A connect can't work with Bluetooth off, so a press says why instead.
+            let problem = bluetoothProblem(reading.bluetooth)
+            return Pill(word: String(localized: "Glasses away"), tone: .quiet, showsLiveDot: false,
+                        action: problem == nil ? .connect : .hint,
+                        accessibilityHint: problem == nil
+                            ? String(localized: "Double-tap to connect the glasses.")
+                            : String(localized: "Double-tap for what to do."),
+                        hint: problem)
+        }
+    }
+
+    /// The glasses settings' top row for EYEVUE glasses.
+    static func eyevueRow(_ reading: EyevueLinkReading) -> Row {
+        guard reading.hasChosenGlasses else {
+            return Row(status: String(localized: "Not set up"),
+                       detail: String(localized: "Pair your glasses from this app. It takes a minute, and ends with a test photo."),
+                       action: .pair, tone: .quiet)
+        }
+        switch reading.phase {
+        case .ready:
+            let battery = reading.batteryLevel.map { level -> String in
+                let percent = (Double(level) / 100).formatted(.percent)
+                return String(localized: "Battery \(percent).")
+            }
+            return Row(status: String(localized: "Connected"), detail: battery, action: .disconnect, tone: .ok)
+        case .connecting, .discovering, .opening:
+            return Row(status: String(localized: "Connecting…"), detail: nil, action: nil, tone: .warn)
+        case .notThisFamily:
+            return Row(status: String(localized: "Not recognised"),
+                       detail: notThisFamilyDetail(chosen: .eyevue, found: reading.otherFamily),
+                       action: .pair, tone: .quiet)
+        case .idle, .disconnected:
+            return Row(status: String(localized: "Not connected"),
+                       detail: bluetoothProblem(reading.bluetooth) ?? eyevueNotConnectedDetail,
+                       action: .connect, tone: .quiet)
+        }
+    }
+
+    static let eyevueNotConnectedDetail = String(localized: "These glasses connect only when you press Connect, while the app is open. If they don't, close the EYEVUE app fully: the glasses talk to one app at a time.")
 
     // MARK: Even G2
 
@@ -293,6 +370,18 @@ enum GlassesFamilyStatus {
     /// tries of a drop, so the first thing to say is that a press is needed.
     static let notConnectedDetail = String(localized: "These glasses connect only when you press Connect, while the app is open. If they don't, close the HeyCyan app fully: the glasses talk to one app at a time.")
 
-
-    static let notThisFamilyDetail = String(localized: "The chosen device doesn't answer the way HeyCyan glasses do. Pair again and pick your glasses from the list.")
+    /// The chosen device connected and turned out to be something else. Said on the main screen too, so
+    /// it says where to go. `found` is what the device is, when its services give it away.
+    static func notThisFamilyDetail(chosen: GlassesFamily, found: GlassesFamily?) -> String {
+        switch (chosen, found) {
+        case (_, .eyevue?):
+            return String(localized: "These are EYEVUE glasses. In Settings › Devices & Privacy › Glasses, choose EYEVUE glasses, then pair them there.")
+        case (_, .heyCyan?):
+            return String(localized: "These are HeyCyan glasses. In Settings › Devices & Privacy › Glasses, choose HeyCyan glasses, then pair them there.")
+        case (.eyevue, _):
+            return String(localized: "The chosen device doesn't answer the way EYEVUE glasses do. If you picked the wrong one, pair again. If your glasses are another make, choose it in Settings › Devices & Privacy › Glasses. If the make isn't listed, choose Other Bluetooth glasses to use them for voice.")
+        default:
+            return String(localized: "The chosen device doesn't answer the way HeyCyan glasses do. If you picked the wrong one, pair again. If your glasses are another make, choose it in Settings › Devices & Privacy › Glasses. If the make isn't listed, choose Other Bluetooth glasses to use them for voice.")
+        }
+    }
 }

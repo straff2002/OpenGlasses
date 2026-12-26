@@ -1439,6 +1439,11 @@ class AppState: ObservableObject, AppStateProtocol {
                 errorMessage = String(localized: "Pair your glasses first, in Settings › Devices & Privacy › Glasses.")
             }
             return
+        case .eyevue:
+            if !EyevueGlassesSession.shared.connectRemembered() {
+                errorMessage = String(localized: "Pair your glasses first, in Settings › Devices & Privacy › Glasses.")
+            }
+            return
         case .heyCyan:
             if !HeyCyanGlassesSession.shared.connectRemembered() {
                 errorMessage = String(localized: "Pair your glasses first, in Settings › Devices & Privacy › Glasses.")
@@ -9740,7 +9745,9 @@ class AppState: ObservableObject, AppStateProtocol {
     func chooseGlassesFamily(_ family: GlassesFamily) {
         let leavingRokid = GlassesFamily.chosen == .rokid && family != .rokid
         let leavingEven = GlassesFamily.chosen == .even && family != .even
+        let leavingEyevue = GlassesFamily.chosen == .eyevue && family != .eyevue
         GlassesFamily.choose(family)
+        if leavingEyevue { EyevueGlassesSession.shared.disconnect() }
         if leavingRokid && Config.glassesDisplayChoice != .rokidRV101 {
             RokidSession.shared.disconnect()
         }

@@ -76,6 +76,8 @@ struct TechnicalReport {
         /// HeyCyan glasses, while that family is chosen (Plan OC): readings, counts, typed
         /// reasons and the hex frame log, never an identifier (`HeyCyanReport`).
         var heyCyan: HeyCyanReportRecord?
+        /// EYEVUE glasses, while that family is chosen (Plan OZ): the same kinds of value (`EyevueReport`).
+        var eyevue: EyevueReportRecord?
         var even: EvenReportRecord?
         /// Glasses that are only a Bluetooth headset (Plan MF P0): fixed words, never their name.
         var audioGlasses: AudioGlassesReportRecord?
@@ -190,6 +192,7 @@ extension TechnicalReport {
         lines += MotionProbeLedger.lines(for: glasses.motionProbe, word: TechnicalWord.motionProbeError)
         lines += CaptureButtonLedger.lines(for: glasses.captureButton, timeZone: timeZone)
         lines += HeyCyanReport.lines(for: glasses.heyCyan)
+        lines += EyevueReport.lines(for: glasses.eyevue)
         lines += EvenReport.lines(for: glasses.even)
         lines += [glasses.audioGlasses?.line].compactMap { $0 }
         return lines
