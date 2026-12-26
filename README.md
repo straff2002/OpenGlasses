@@ -83,10 +83,10 @@ Avenkin isn't tied to one maker of glasses. Say which kind you have in **Setting
 | Glasses | What you get |
 |---|---|
 | **Meta glasses** (Ray-Ban, Oakley) | Photos, live video and voice, linked through the Meta AI app. Ray-Ban Display adds answers, captions and task controls in the lens. |
-| **HeyCyan glasses** | Photos, and voice once they are paired as a Bluetooth headset. A photo takes a few seconds. Connected from Avenkin over Bluetooth while the app is open. No live video. |
-| **EYEVUE glasses** | Small photos, and voice once they are paired as a Bluetooth headset. A photo takes about three seconds. Connected from Avenkin over Bluetooth while the app is open. No live video. |
-| **Rokid Glasses** | Text in the lens and photos, connected through the Hi Rokid app. Voice over Bluetooth. No live video. |
-| **Even G2 glasses** | Text in the lens, connected from Avenkin over Bluetooth while the app is open. No camera and no speaker: you talk and listen through the phone or earbuds, and photos and video use your iPhone's camera. |
+| **HeyCyan glasses (Beta)** | Photos, and voice once they are paired as a Bluetooth headset. A photo takes a few seconds. Connected from Avenkin over Bluetooth while the app is open. No live video. |
+| **EYEVUE glasses (Beta)** | Small photos, and voice once they are paired as a Bluetooth headset. A photo takes about three seconds. Connected from Avenkin over Bluetooth while the app is open. No live video. |
+| **Rokid Glasses (Beta)** | Text in the lens and photos, connected through the Hi Rokid app. Voice over Bluetooth. No live video. |
+| **Even G2 glasses (Beta)** | Text in the lens, connected from Avenkin over Bluetooth while the app is open. No camera and no speaker: you talk and listen through the phone or earbuds, and photos and video use your iPhone's camera. |
 | **Other Bluetooth glasses** | Voice. You talk and listen through the glasses, and photos and video use your iPhone's camera. |
 
 We run Meta glasses ourselves. HeyCyan, EYEVUE, Rokid, Even G2 and other Bluetooth glasses have not been on hardware of our own yet, so a report from someone who owns a pair is how they get checked. The [HeyCyan checklist](docs/heycyan-hardware-validation.md), the [EYEVUE checklist](docs/eyevue-hardware-validation.md), the [Rokid checklist](docs/rokid-hardware-validation.md) and the [Even G2 checklist](docs/even-g2-hardware-validation.md) say what to try and what to send back.

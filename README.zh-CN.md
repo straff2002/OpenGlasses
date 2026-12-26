@@ -83,10 +83,10 @@ Avenkin 不绑定某一家的眼镜。在 **设置 → 设备与隐私 → 眼�
 | 眼镜 | 可以做什么 |
 |---|---|
 | **Meta 眼镜**（Ray-Ban、Oakley） | 拍照、实时视频和语音，通过 Meta AI 应用连接。Ray-Ban Display 还能在镜片内显示回答、字幕和任务控制。 |
-| **HeyCyan 眼镜** | 拍照。在 iPhone 上配对为蓝牙耳机后，还可以语音对话。每张照片需要几秒钟。应用打开时，由 Avenkin 通过蓝牙连接。不支持实时视频。 |
-| **EYEVUE 眼镜** | 拍摄小尺寸照片。在 iPhone 上配对为蓝牙耳机后，还可以语音对话。每张照片大约需要三秒钟。应用打开时，由 Avenkin 通过蓝牙连接。不支持实时视频。 |
-| **Rokid Glasses** | 在镜片内显示文字，并可拍照，通过 Hi Rokid 应用连接。语音走蓝牙。不支持实时视频。 |
-| **Even G2 眼镜** | 在镜片内显示文字。应用打开时，由 Avenkin 通过蓝牙连接。没有相机，也没有扬声器：通过手机或耳机说话和收听，拍照和视频使用 iPhone 的相机。 |
+| **HeyCyan 眼镜（Beta）** | 拍照。在 iPhone 上配对为蓝牙耳机后，还可以语音对话。每张照片需要几秒钟。应用打开时，由 Avenkin 通过蓝牙连接。不支持实时视频。 |
+| **EYEVUE 眼镜（Beta）** | 拍摄小尺寸照片。在 iPhone 上配对为蓝牙耳机后，还可以语音对话。每张照片大约需要三秒钟。应用打开时，由 Avenkin 通过蓝牙连接。不支持实时视频。 |
+| **Rokid Glasses（Beta）** | 在镜片内显示文字，并可拍照，通过 Hi Rokid 应用连接。语音走蓝牙。不支持实时视频。 |
+| **Even G2 眼镜（Beta）** | 在镜片内显示文字。应用打开时，由 Avenkin 通过蓝牙连接。没有相机，也没有扬声器：通过手机或耳机说话和收听，拍照和视频使用 iPhone 的相机。 |
 | **其他 Bluetooth 眼镜** | 语音。通过眼镜说话和收听，拍照和视频使用 iPhone 的相机。 |
 
 Meta 眼镜我们自己在用。HeyCyan、EYEVUE、Rokid、Even G2 和其他蓝牙眼镜还没有在我们自己的硬件上运行过，所以要靠拥有这些眼镜的人反馈来验证。[HeyCyan 检查清单](docs/heycyan-hardware-validation.md)、[EYEVUE 检查清单](docs/eyevue-hardware-validation.md)、[Rokid 检查清单](docs/rokid-hardware-validation.md)和 [Even G2 检查清单](docs/even-g2-hardware-validation.md)（英文）写明了要试什么、要发回什么。

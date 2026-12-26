@@ -189,11 +189,11 @@ The app targets **iOS 26+**; source builds require **Xcode 26+**. See [Building 
 | iPhone | Runs the app and models; provides microphone and camera fallback for phone-based use |
 | Compatible Meta glasses | Hands-free audio and camera through the Meta integration; pair with Meta AI and complete registration and permissions |
 | Ray-Ban Display | In-lens answers, captions, cards, and task controls on display-capable hardware |
-| HeyCyan glasses | Photos, and voice once they are paired as a Bluetooth headset in the iPhone's settings. A photo takes a few seconds and is small. No live video and no in-lens display. Connected from this app over Bluetooth when you press Connect, and only while the app is open |
-| EYEVUE glasses | Photos, and voice once they are paired as a Bluetooth headset in the iPhone's settings. A photo takes about three seconds and is small (320×180), so fine print can't be read from it. No live video and no in-lens display. Connected from this app over Bluetooth when you press Connect, and only while the app is open |
-| Rokid Glasses (RV101) | Text on the in-lens display and photos, connected through the Hi Rokid app. Voice uses Bluetooth. No live video |
+| HeyCyan glasses (Beta) | Photos, and voice once they are paired as a Bluetooth headset in the iPhone's settings. A photo takes a few seconds and is small. No live video and no in-lens display. Connected from this app over Bluetooth when you press Connect, and only while the app is open |
+| EYEVUE glasses (Beta) | Photos, and voice once they are paired as a Bluetooth headset in the iPhone's settings. A photo takes about three seconds and is small (320×180), so fine print can't be read from it. No live video and no in-lens display. Connected from this app over Bluetooth when you press Connect, and only while the app is open |
+| Rokid Glasses (RV101) (Beta) | Text on the in-lens display and photos, connected through the Hi Rokid app. Voice uses Bluetooth. No live video |
 | Other Bluetooth glasses | Voice only. You talk and listen through the glasses, and photos and video use the iPhone's camera. Paired in the iPhone's Bluetooth settings, like a headset |
-| Even G2 glasses | Text on the in-lens display, as one page of text. No camera and no speaker: you talk and listen through the phone or earbuds, and photos and video use the iPhone's camera. Connected from this app over Bluetooth, and only while the app is open. Can also be the display beside another family's camera |
+| Even G2 glasses (Beta) | Text on the in-lens display, as one page of text. No camera and no speaker: you talk and listen through the phone or earbuds, and photos and video use the iPhone's camera. Connected from this app over Bluetooth, and only while the app is open. Can also be the display beside another family's camera |
 | Apple Watch | Companion controls and status, including photo and video controls, map cards, and Today (Now Playing, the next of today's calendar items, today's weather) |
 | CarPlay | Voice-assistant interface on the vehicle display |
 

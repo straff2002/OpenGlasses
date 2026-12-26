@@ -65,6 +65,9 @@ HeyCyan chosen, nothing of Meta's starts by itself. Nothing changes for anyone w
    locked. Nothing loops, retries or touches the authorisation.
 8. **Offered plainly, with no label** (owner, 2026-12-20). It said "Early support — not yet tested on
    these glasses by us" until Plan OI. We still own no pair; the descriptor's `testedByUs` records that.
+   **Changed by the owner, 2026-12-26:** HeyCyan, EYEVUE, Rokid and Even G2 glasses are marked "(Beta)" in
+   their name wherever they are chosen (`GlassesFamily.isBeta`). Never "Experimental". Meta's glasses and
+   other Bluetooth glasses carry no mark, and the mark is in the name only.
 
 ## P0 — the family, the gates, the status (built)
 

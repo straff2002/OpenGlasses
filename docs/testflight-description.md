@@ -17,9 +17,9 @@ WHAT IT DOES
 YOUR CHOICE OF GLASSES
 Say which kind you have in Settings › Devices & Privacy › Glasses.
 • Meta glasses (Ray-Ban, Oakley): photos, live video and voice. Ray-Ban Display also shows answers and captions in the lens
-• HeyCyan glasses: photos and voice. A photo takes a few seconds
-• EYEVUE glasses: small photos and voice. A photo takes about three seconds
-• Rokid Glasses: text in the lens and photos, through the Hi Rokid app
+• HeyCyan glasses (Beta): photos and voice. A photo takes a few seconds
+• EYEVUE glasses (Beta): small photos and voice. A photo takes about three seconds
+• Rokid Glasses (Beta): text in the lens and photos, through the Hi Rokid app
 • Other Bluetooth glasses: voice. Photos and video use your iPhone's camera
 We run Meta glasses ourselves and have no HeyCyan, EYEVUE or Rokid pair of our own. If you have one, please send a report from the app and tell us how it goes.
 

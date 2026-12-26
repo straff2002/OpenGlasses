@@ -43,7 +43,8 @@ shows).
 4. **Temple Taps is experimental**, beside Capture button to talk in Glasses › Experimental.
 5. **HeyCyan glasses stay a choice in onboarding, with no label** there, in Glasses settings or in the
    support report. It is a choice of glasses, not an experimental feature, so `AVENKIN_EXPERIMENTAL=0`
-   does not remove it.
+   does not remove it. (Since 2026-12-26 its name carries "(Beta)", with EYEVUE, Rokid and Even G2: Plan OC,
+   decision 8. Still not experimental.)
 
 ## Where each one goes
 
