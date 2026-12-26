@@ -430,10 +430,12 @@ def main(arguments):
         out = RESOURCES / "Shortcuts" / file_name
         out.parent.mkdir(exist_ok=True)
         with tempfile.TemporaryDirectory() as folder:
-            source = pathlib.Path(folder) / file_name
+            source, signed = pathlib.Path(folder) / file_name, pathlib.Path(folder) / f"signed {file_name}"
             source.write_bytes(data)
-            subprocess.run(["shortcuts", "sign", "--mode", "anyone", "--input", str(source), "--output", str(out)],
+            subprocess.run(["shortcuts", "sign", "--mode", "anyone", "--input", str(source), "--output", str(signed)],
                            check=True, timeout=60)
+            # A copy, never the signing tool's own file: those disappeared from the folder later.
+            out.write_bytes(signed.read_bytes())
         print(f"{entry['id']}: {out.relative_to(ROOT)}, {out.stat().st_size} bytes")
 
 
