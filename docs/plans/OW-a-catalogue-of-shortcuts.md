@@ -702,7 +702,7 @@ Rules for messages and mail, applied inside the Shortcut, so what is left out ne
 - **Unknown senders are left out of Read Messages** (owner, 2026-12-26): a sender with no name, or whose name
   is only a number or an address. How many is said. If Messages gives no sender for what the wearer sent, those
   are left out and counted too; P0 did not look.
-- **What looks like a sign-in code is left out of both,** and counted: 4 to 8 digits within 60 characters of a word
+- **What looks like a sign-in code is left out of both** (owner, 2026-12-26), and counted: 4 to 8 digits within 60 characters of a word
   for a code, in the app's larger languages. A code with letters in it is not caught. Mail has no unknown senders,
   so there this is the only guard. The rule was tried on made-up text only.
 - **Order.** Up to 100 messages are fetched and the app puts what comes back newest first before the cut at
@@ -757,5 +757,6 @@ descriptions in `list_shortcuts`, and the defaults in "What it may do".
    import from a file.
 5. **Where it is shown.** **Decided 2026-12-26 (owner):** Agentic Features › Shortcuts, with no
    Experimental header. Still open: when the App Store build gets it.
-6. **One-time codes.** Recommended: an entry that reads messages or mail leaves out an item that looks
-   like a code, and says that it did.
+6. **One-time codes.** **Decided 2026-12-26 (owner), as recommended:** "Leave codes out". An entry that
+   reads messages or mail leaves out an item that looks like a code, and says how many it left out. Read
+   Messages and Find Mail do.
