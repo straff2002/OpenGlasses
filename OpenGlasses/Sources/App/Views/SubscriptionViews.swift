@@ -9,7 +9,7 @@ import SwiftUI
 enum StandardPaywallCopy {
     static var headline: String { String(localized: "No daily limit") }
     static var summary: String {
-        String(localized: "Standard removes the 15-minute daily limit on the assistant, on every model you use. Without a subscription, 15 minutes a day are free and come back at midnight. My Manuals, Field Assist and Medical Compliance include no daily limit too.")
+        String(localized: "Standard removes the 5-minute daily limit on the assistant, on every model you use. Without a subscription, 5 minutes a day are free and come back at midnight. My Manuals, Field Assist and Medical Compliance include no daily limit too.")
     }
     static var renewal: String {
         String(localized: "Subscriptions renew automatically at the displayed price unless cancelled in your Apple Account subscription settings. Any introductory offer applies only to eligible subscribers.")
@@ -130,7 +130,7 @@ struct SubscriptionSettingsView: View {
                     Text(exemptNote).font(.footnote).foregroundStyle(.secondary)
                 } else {
                     LabeledContent("Used today",
-                                   value: String(localized: "\(allowance.usedTodaySeconds / 60) of 15 min"))
+                                   value: String(localized: "\(allowance.usedTodaySeconds / 60) of 5 min"))
                     if let status = allowance.homeStatus {
                         Text(status.text)
                             .font(.footnote)
@@ -182,7 +182,7 @@ struct SubscriptionSettingsView: View {
         if let organisation = PolicyEnvelope.organizationName {
             return String(localized: "Provided by \(organisation)")
         }
-        return String(localized: "Free · 15 minutes a day")
+        return String(localized: "Free · 5 minutes a day")
     }
 
     private var exemptNote: String {

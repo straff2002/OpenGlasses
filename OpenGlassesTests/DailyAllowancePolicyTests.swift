@@ -9,31 +9,31 @@ final class DailyAllowancePolicyTests: XCTestCase {
 
     // MARK: - The decision
 
-    func testFifteenMinutesADay() {
-        XCTAssertEqual(DailyAllowancePolicy.allowanceSeconds, 900)
+    func testFiveMinutesADay() {
+        XCTAssertEqual(DailyAllowancePolicy.allowanceSeconds, 300)
         XCTAssertEqual(DailyAllowancePolicy.decide(usedSeconds: 0, exempt: false), .proceed)
-        XCTAssertEqual(DailyAllowancePolicy.decide(usedSeconds: 900, exempt: false), .exhausted)
+        XCTAssertEqual(DailyAllowancePolicy.decide(usedSeconds: 300, exempt: false), .exhausted)
         XCTAssertEqual(DailyAllowancePolicy.decide(usedSeconds: 2_000, exempt: false), .exhausted)
     }
 
-    func testTheNoticeStartsBelowThreeMinutes() {
-        XCTAssertEqual(DailyAllowancePolicy.decide(usedSeconds: 900 - 180, exempt: false), .proceed,
-                       "exactly three minutes left is not yet below three")
-        XCTAssertEqual(DailyAllowancePolicy.decide(usedSeconds: 900 - 179, exempt: false),
-                       .proceedWithNotice(remainingSeconds: 179))
-        XCTAssertEqual(DailyAllowancePolicy.decide(usedSeconds: 899, exempt: false),
+    func testTheNoticeStartsBelowOneMinute() {
+        XCTAssertEqual(DailyAllowancePolicy.decide(usedSeconds: 300 - 60, exempt: false), .proceed,
+                       "exactly a minute left is not yet below one")
+        XCTAssertEqual(DailyAllowancePolicy.decide(usedSeconds: 300 - 59, exempt: false),
+                       .proceedWithNotice(remainingSeconds: 59))
+        XCTAssertEqual(DailyAllowancePolicy.decide(usedSeconds: 299, exempt: false),
                        .proceedWithNotice(remainingSeconds: 1))
     }
 
     func testAnExemptUserIsNeverRefusedOrNoticed() {
-        for used in [0, 800, 900, 10_000] {
+        for used in [0, 250, 300, 10_000] {
             XCTAssertEqual(DailyAllowancePolicy.decide(usedSeconds: used, exempt: true), .proceed)
         }
     }
 
     func testRemainingNeverGoesNegative() {
         XCTAssertEqual(DailyAllowancePolicy.remaining(usedSeconds: 1_000), 0)
-        XCTAssertEqual(DailyAllowancePolicy.remaining(usedSeconds: -5), 900)
+        XCTAssertEqual(DailyAllowancePolicy.remaining(usedSeconds: -5), 300)
     }
 
     // MARK: - A turn's floor and ceiling
@@ -60,25 +60,25 @@ final class DailyAllowancePolicyTests: XCTestCase {
 
     func testTheHomeLineWaitsForTheFirstTurnAndHidesWhenExempt() {
         XCTAssertNil(DailyAllowancePolicy.homeStatus(usedSeconds: 0, exempt: false), "nothing run today")
-        XCTAssertNil(DailyAllowancePolicy.homeStatus(usedSeconds: 600, exempt: true), "exempt: no counter")
+        XCTAssertNil(DailyAllowancePolicy.homeStatus(usedSeconds: 200, exempt: true), "exempt: no counter")
         let started = DailyAllowancePolicy.homeStatus(usedSeconds: 5, exempt: false)
-        XCTAssertEqual(started?.remainingSeconds, 895)
+        XCTAssertEqual(started?.remainingSeconds, 295)
         XCTAssertEqual(started?.isLow, false)
-        XCTAssertEqual(started?.text, "14 min left today")
+        XCTAssertEqual(started?.text, "4 min left today")
     }
 
-    func testTheHomeLineIsAmberBelowThreeMinutes() {
-        XCTAssertEqual(DailyAllowancePolicy.homeStatus(usedSeconds: 720, exempt: false)?.isLow, false)
-        XCTAssertEqual(DailyAllowancePolicy.homeStatus(usedSeconds: 721, exempt: false)?.isLow, true)
-        XCTAssertEqual(DailyAllowancePolicy.homeStatus(usedSeconds: 870, exempt: false)?.text,
+    func testTheHomeLineIsAmberBelowOneMinute() {
+        XCTAssertEqual(DailyAllowancePolicy.homeStatus(usedSeconds: 240, exempt: false)?.isLow, false)
+        XCTAssertEqual(DailyAllowancePolicy.homeStatus(usedSeconds: 241, exempt: false)?.isLow, true)
+        XCTAssertEqual(DailyAllowancePolicy.homeStatus(usedSeconds: 270, exempt: false)?.text,
                        "Less than a minute left today")
-        XCTAssertEqual(DailyAllowancePolicy.homeStatus(usedSeconds: 900, exempt: false)?.text,
+        XCTAssertEqual(DailyAllowancePolicy.homeStatus(usedSeconds: 300, exempt: false)?.text,
                        "No free minutes left today")
     }
 
     func testTheExhaustedLineIsTheOneThePlanSays() {
         XCTAssertEqual(DailyAllowancePolicy.exhaustedLine,
-                       "That's today's 15 free minutes. Unlimited is in Settings, under Subscription, or the minutes come back at midnight.")
+                       "That's today's 5 free minutes. Unlimited is in Settings, under Subscription, or the minutes come back at midnight.")
     }
 
     // MARK: - When a turn's time stops

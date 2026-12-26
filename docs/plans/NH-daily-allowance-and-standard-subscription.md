@@ -1,12 +1,15 @@
-# Plan NH — Daily Allowance and the Standard Subscription (15 minutes of the assistant a day for everyone, unlimited for subscribers)
+# Plan NH — Daily Allowance and the Standard Subscription (5 minutes of the assistant a day for everyone, unlimited for subscribers)
 
 **Status:** 🚧 P0–P1 built 2026-11-26 (headless): the allowance core (`DailyAllowancePolicy`,
 `AllowanceExemption`, `AssistantTimeLedger`, registered as `assistantTime`), the turn gate in `LLMService`,
 the Live gate and one-second meter in `RealtimeSessionManager` with backstops at each socket's `connect()`,
 the Standard products in `StoreKitService` and one subscription group in the `.storekit`, the paywall,
 Settings › Subscription, the Home line, the developer setting "Meter as a store build" and the review-notes
-line; owed: P2 catalog sync, P3 sandbox/device pass. All 13 [decisions](#decisions-for-greig) taken as
-recommended on 2026-11-25.
+line; owed: P3 sandbox/device pass. All 13 [decisions](#decisions-for-greig) taken as recommended on
+2026-11-25. **Changed by the owner 2026-12-26:** the free allowance is **5 minutes a day**, was 15, and
+Standard has a **free first week** through an App Store introductory offer (decision 13 reversed). The Home
+line now turns amber below 1 minute, was 3. The Standard products and their offers still have to be created
+in App Store Connect.
 **Track:** Consumer pricing. The phone-only App Store build first; the glasses build gets the same rules.
 **Builds on:** Plan [GB](GB-field-test-round-3.md) P5 (the spend cap: a pure policy and a gate in
 `LLMService` that answers a turn instead of sending it), Plan [JK](JK-my-manuals.md) (the My Manuals
@@ -19,7 +22,8 @@ every paywall), Plan [A](A-accessibility-tier.md) (accessibility is never charge
 ## Trigger
 
 The owner, 2026-11-25, preparing the first App Store submission. Personal users were going to pay once
-for the app. Ongoing maintenance means it has to be a subscription instead: **15 minutes a day free across
+for the app. Ongoing maintenance means it has to be a subscription instead: **15 minutes a day free (5 since
+2026-12-26) across
 the whole app, and a monthly Standard subscription for no limit** (the intent first recorded 2026-11-20).
 The Field Assist solo prices were set the same day. Nothing on `main` meters anything: there is no
 allowance, no Standard product and no paywall for one. The Standard subscription can't be sold until this
@@ -28,9 +32,9 @@ is built, because a subscription has to unlock something.
 ## Outcome
 
 - A new user downloads the app for free, picks a model and talks to it. The Home card's status line shows
-  *14 min left today* once they've started.
-- With 3 minutes left the line turns amber. When the minutes run out, the reply that was in progress
-  finishes, and the next request is answered with: *"That's today's 15 free minutes. Unlimited is in
+  *4 min left today* once they've started.
+- With under a minute left the line turns amber. When the minutes run out, the reply that was in progress
+  finishes, and the next request is answered with: *"That's today's 5 free minutes. Unlimited is in
   Settings, under Subscription, or the minutes come back at midnight."* The subscription sheet opens on
   the phone. From Siri, the Watch or CarPlay the line is spoken and a notification opens the sheet.
 - A Live session that reaches zero gets one spoken warning, finishes the answer it's giving, and closes 60
@@ -99,8 +103,8 @@ Intelligence (decisions 2 and 3). The subscription pays for the app, not for com
 `AssistantTimeLedger` keeps seconds used per local calendar day, on the phone only, file-protected, and
 part of the subject-erasure walk. The day resets at local midnight. Changing the clock or reinstalling can
 reset it, and that is accepted (decision 10). It is not stored in iCloud and never leaves the phone.
-`DailyAllowancePolicy` is pure. It takes seconds used, the allowance (900), exemption and the clock, and
-returns `.proceed`, `.proceedWithNotice(remaining)` below 3 minutes, or `.exhausted`.
+`DailyAllowancePolicy` is pure. It takes seconds used, the allowance (300), exemption and the clock, and
+returns `.proceed`, `.proceedWithNotice(remaining)` below 1 minute, or `.exhausted`.
 
 ### 4 · The gate
 
@@ -124,7 +128,11 @@ returns `.proceed`, `.proceedWithNotice(remaining)` below 3 minutes, or `.exhaus
 - ~~**One subscription group for the ladder** (decision 7): Standard, then My Manuals, then Field Assist
   solo, lowest to highest. Moving up or down prorates. The My Manuals products move into the group from
   their own one. Medical Compliance stays its own group and also includes unlimited.~~
-- **No free trial on Standard** (decision 13). The daily allowance is the trial.
+- **A free first week on Standard** (decision 13, 2026-12-26): an App Store introductory offer on both
+  products, not a free week the app runs itself. App Review guideline 3.1.2(a) has subscription apps set
+  their trial up in App Store Connect, and the paywall's line comes from StoreKit and shows only to an
+  eligible account. Apple allows one introductory offer per person in each subscription group, so someone who
+  has used the Standard week gets no free week on My Manuals, and the other way round.
 - **The paywall** reuses the My Manuals paywall's layout: what Standard includes ("No daily limit"), the
   price and period from StoreKit, `SubscriptionOfferTerms`, Restore, and the Privacy and standard EULA
   links. It opens from the exhausted line, from **Settings › Subscription** and from the minutes line on
@@ -133,7 +141,7 @@ returns `.proceed`, `.proceedWithNotice(remaining)` below 3 minutes, or `.exhaus
 
 ### 6 · What the user is told
 
-- **Home card:** *n min left today* once a turn has run today. Amber below 3 minutes. Hidden when exempt.
+- **Home card:** *n min left today* once a turn has run today. Amber below 1 minute. Hidden when exempt.
 - **The exhausted line** (above), spoken in voice modes, as a reply in chat.
 - **Review notes:** one line saying the free allowance, what counts and the exemptions, with a sandbox
   account to show the paywall. The notes are at their byte limit, so P1 trims to fit.
@@ -177,7 +185,8 @@ The lines, the paywall and the settings page in all 13 languages, add-only.
 
 On the phone-only archive with a sandbox account:
 
-- use 15 minutes and see the line, then subscribe and see the counter go;
+- use 5 minutes and see the line, then start the free week and see the counter go;
+- check the paywall says the free week and the price after it, and stops saying it once the week is used;
 - restore on a second phone;
 - let the sandbox subscription expire and see the counter come back;
 - turn on VoiceOver: no counter;
@@ -190,7 +199,7 @@ On the phone-only archive with a sandbox account:
 Taken 2026-11-25: all 13 as recommended.
 
 1. **What counts is assistant time, as §1 defines it**, not turns or tokens. *Recommended:* yes. It is the
-   "15 minutes" the owner named, and it treats a long Live chat and many short questions the same way.
+   "15 minutes" the owner named then, and it treats a long Live chat and many short questions the same way.
 2. **Local models and Apple Intelligence count too.** *Recommended:* yes. The subscription pays for the
    app, and one rule for every model is easier to explain and harder to game.
 3. **Cloud models on the user's own key count too.** *Recommended:* yes, for the same reason.
@@ -215,12 +224,13 @@ Taken 2026-11-25: all 13 as recommended.
     Cutting off mid-answer is the worst way to meet a limit.
 12. **An annual Standard product as well as the monthly.** *Recommended:* yes. The figure is set in App
     Store Connect.
-13. **No free trial on Standard.** *Recommended:* yes. The daily allowance is the trial, and it keeps the
+13. **No free trial on Standard.** *Reversed 2026-12-26: a free first week through the App Store.*
+    *Recommended:* yes. The daily allowance is the trial, and it keeps the
     paywall's terms simple.
 
 ## Acceptance
 
-- A store build without a subscription stops sending turns after 15 minutes of assistant time in a day,
+- A store build without a subscription stops sending turns after 5 minutes of assistant time in a day,
   and starts again after local midnight.
 - Subscribing removes the limit at once, and restoring on another phone does the same.
 - No exempt user ever sees a counter or a refusal, and first aid answers at zero.

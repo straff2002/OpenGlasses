@@ -62,7 +62,7 @@ struct DeveloperPanelView: View {
 
             OGSection(
                 header: "Daily Allowance",
-                footer: "Counts this build's assistant time against the 15 free minutes a day, as an App Store install would, so the limit and the subscription sheet can be tried with a sandbox account. Off: TestFlight and Xcode builds have no daily limit."
+                footer: "Counts this build's assistant time against the 5 free minutes a day, as an App Store install would, so the limit and the subscription sheet can be tried with a sandbox account. Off: TestFlight and Xcode builds have no daily limit."
             ) {
                 OGRow("Meter as a store build", isOn: $meterAsStoreBuild, icon: "timer")
                     .onChange(of: meterAsStoreBuild) { _, _ in AllowanceService.shared.refresh() }

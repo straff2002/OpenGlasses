@@ -49,33 +49,33 @@ final class AllowanceServiceTests: XCTestCase {
     // MARK: - The turn gate
 
     func testAnExhaustedTurnIsAnsweredWithTheLineAndOpensTheSheet() {
-        let allowance = service(used: 900)
+        let allowance = service(used: 300)
         XCTAssertEqual(allowance.turnOutcome(utterance: "what's the weather"),
                        .answer(DailyAllowancePolicy.exhaustedLine))
         XCTAssertEqual(refusals, [.turn])
     }
 
     func testFirstAidAtZeroIsNeverRefusedOrCounted() {
-        let allowance = service(used: 900)
+        let allowance = service(used: 300)
         XCTAssertEqual(allowance.turnOutcome(utterance: "someone is choking, what do I do"), .proceed)
         allowance.turnBegan(utterance: "someone is choking, what do I do")
         clock.advance(40)
         allowance.turnEnded()
         clock.advance(5)
         allowance.tick()
-        XCTAssertEqual(allowance.ledger.secondsUsed(on: clock.now), 900, "an emergency is never counted")
+        XCTAssertEqual(allowance.ledger.secondsUsed(on: clock.now), 300, "an emergency is never counted")
         XCTAssertEqual(refusals, [])
     }
 
     func testARunningFirstAidSessionIsNeverRefused() {
         inputs.firstAidSessionActive = true
-        let allowance = service(used: 900)
+        let allowance = service(used: 300)
         XCTAssertEqual(allowance.turnOutcome(utterance: "next"), .proceed)
     }
 
     func testTheNoticeComesBelowThreeMinutes() {
-        let allowance = service(used: 800)
-        XCTAssertEqual(allowance.turnOutcome(utterance: "hello"), .proceedWithNotice(remainingSeconds: 100))
+        let allowance = service(used: 250)
+        XCTAssertEqual(allowance.turnOutcome(utterance: "hello"), .proceedWithNotice(remainingSeconds: 50))
     }
 
     func testATurnIsChargedFromSendUntilItsReplyIsSpoken() {
@@ -95,11 +95,11 @@ final class AllowanceServiceTests: XCTestCase {
         speaking = false
         allowance.speechActivityChanged(false)
         XCTAssertEqual(allowance.usedTodaySeconds, 15)
-        XCTAssertEqual(allowance.homeStatus?.remainingSeconds, 885)
+        XCTAssertEqual(allowance.homeStatus?.remainingSeconds, 285)
     }
 
     func testATurnThatStartsWithOneSecondLeftFinishes() {
-        let allowance = service(used: 899)
+        let allowance = service(used: 299)
         XCTAssertEqual(allowance.turnOutcome(utterance: "plan my week"), .proceedWithNotice(remainingSeconds: 1))
         allowance.turnBegan(utterance: "plan my week")
         // The day runs out while the turn is still going (a Live second elsewhere, say).
@@ -113,7 +113,7 @@ final class AllowanceServiceTests: XCTestCase {
         allowance.turnEnded()
         clock.advance(2)
         allowance.tick()
-        XCTAssertEqual(allowance.ledger.secondsUsed(on: clock.now), 899 + 10 + 50)
+        XCTAssertEqual(allowance.ledger.secondsUsed(on: clock.now), 299 + 10 + 50)
         XCTAssertEqual(refusals, [], "the turn finished")
         XCTAssertEqual(allowance.turnOutcome(utterance: "and the week after"),
                        .answer(DailyAllowancePolicy.exhaustedLine), "the next one is refused")
@@ -140,7 +140,7 @@ final class AllowanceServiceTests: XCTestCase {
             workspace = FileManager.default.temporaryDirectory
                 .appendingPathComponent("AllowanceServiceTests_\(UUID().uuidString)", isDirectory: true)
             defer { try? FileManager.default.removeItem(at: workspace) }
-            let allowance = service(used: 900)
+            let allowance = service(used: 300)
             XCTAssertEqual(allowance.turnOutcome(utterance: "hello"), .proceed, "\(exempt)")
             allowance.turnBegan(utterance: "hello")
             clock.advance(30)
@@ -149,7 +149,7 @@ final class AllowanceServiceTests: XCTestCase {
             allowance.tick()
             allowance.refresh()
             XCTAssertNil(allowance.homeStatus, "\(exempt): no counter")
-            XCTAssertEqual(allowance.ledger.secondsUsed(on: clock.now), 900, "\(exempt): nothing counted")
+            XCTAssertEqual(allowance.ledger.secondsUsed(on: clock.now), 300, "\(exempt): nothing counted")
             XCTAssertNil(allowance.liveConnectRefusal(), "\(exempt)")
         }
         XCTAssertEqual(refusals, [])
@@ -157,14 +157,14 @@ final class AllowanceServiceTests: XCTestCase {
 
     func testATestBuildIsUnmeteredUntilTheDeveloperSettingIsOn() {
         inputs.isStoreBuild = false
-        let allowance = service(used: 900)
+        let allowance = service(used: 300)
         XCTAssertEqual(allowance.turnOutcome(utterance: "hello"), .proceed)
         inputs.meterAsStoreBuild = true
         XCTAssertEqual(allowance.turnOutcome(utterance: "hello"), .answer(DailyAllowancePolicy.exhaustedLine))
     }
 
     func testSubscribingLiftsTheLimitAtOnce() {
-        let allowance = service(used: 900)
+        let allowance = service(used: 300)
         XCTAssertNotNil(allowance.homeStatus)
         inputs.standardActive = true
         allowance.refresh()
@@ -190,12 +190,12 @@ final class AllowanceServiceTests: XCTestCase {
     }
 
     func testALiveSessionAtZeroClosesAfterItsGrace() {
-        let allowance = service(used: 880)
+        let allowance = service(used: 280)
         let probe = LiveProbe()
         probe.answering = true
         startLive(allowance, probe: probe)
         for _ in 0..<20 { clock.advance(1); allowance.liveTick() }
-        XCTAssertEqual(allowance.ledger.secondsUsed(on: clock.now), 900)
+        XCTAssertEqual(allowance.ledger.secondsUsed(on: clock.now), 300)
         XCTAssertEqual(probe.warnings, [DailyAllowancePolicy.liveWarningLine], "one warning")
         XCTAssertTrue(probe.closes.isEmpty, "the answer under way finishes")
         XCTAssertNil(allowance.liveConnectRefusal(), "a metered session may reconnect in its grace")
@@ -211,7 +211,7 @@ final class AllowanceServiceTests: XCTestCase {
     }
 
     func testALiveSessionAtZeroClosesWhenItsAnswerFinishes() {
-        let allowance = service(used: 895)
+        let allowance = service(used: 295)
         let probe = LiveProbe()
         probe.answering = true
         startLive(allowance, probe: probe)
@@ -238,19 +238,19 @@ final class AllowanceServiceTests: XCTestCase {
 
     func testAnExemptLiveSessionIsNeverCountedOrClosed() {
         inputs.voiceOverRunning = true
-        let allowance = service(used: 900)
+        let allowance = service(used: 300)
         XCTAssertNil(allowance.liveConnectRefusal())
         let probe = LiveProbe()
         startLive(allowance, probe: probe)
         for _ in 0..<120 { clock.advance(1); allowance.liveTick() }
         XCTAssertTrue(probe.closes.isEmpty)
         XCTAssertTrue(probe.warnings.isEmpty)
-        XCTAssertEqual(allowance.ledger.secondsUsed(on: clock.now), 900)
+        XCTAssertEqual(allowance.ledger.secondsUsed(on: clock.now), 300)
         allowance.stopLiveMeter()
     }
 
     func testALiveSessionCannotStartAtZero() {
-        let allowance = service(used: 900)
+        let allowance = service(used: 300)
         XCTAssertEqual(allowance.liveConnectRefusal(), DailyAllowancePolicy.exhaustedLine)
         XCTAssertEqual(refusals, [.live])
     }
@@ -271,7 +271,7 @@ final class AllowanceServiceTests: XCTestCase {
     /// exhausted turn if one slipped through.
     func testTheGateNeverSendsAnExhaustedTurn() async throws {
         RecordingQueueProtocol.reset()
-        let allowance = service(used: 900)
+        let allowance = service(used: 300)
         let llm = llm(allowance)
 
         let config = ModelConfig(id: "nh", name: "nh", provider: LLMProvider.anthropic.rawValue,
@@ -290,7 +290,7 @@ final class AllowanceServiceTests: XCTestCase {
         XCTAssertEqual(cascaded, DailyAllowancePolicy.exhaustedLine)
         XCTAssertTrue(RecordingQueueProtocol.requests.isEmpty, "an exhausted turn reached a model")
         XCTAssertEqual(llm.allowanceOutcome(utterance: "hello"), .answer(DailyAllowancePolicy.exhaustedLine))
-        XCTAssertEqual(allowance.ledger.secondsUsed(on: clock.now), 900, "a refused turn costs nothing")
+        XCTAssertEqual(allowance.ledger.secondsUsed(on: clock.now), 300, "a refused turn costs nothing")
         XCTAssertFalse(llm.isProcessing)
     }
 
