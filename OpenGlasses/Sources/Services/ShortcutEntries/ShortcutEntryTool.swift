@@ -84,12 +84,15 @@ struct ShortcutEntryMergeReport: Equatable {
 extension ShortcutEntryTool {
     /// The live rule for offering an entry, asked each time so that a change takes effect at once.
     ///
+    /// - Only where the catalogue's own screen is: with Agent Mode on, in a build that has it.
+    ///   Otherwise an entry would go on running with nowhere to stop it.
     /// - Turning off `run_shortcut` turns the entries off too: they run Shortcuts the same way, and
     ///   whoever closed that tool, the wearer or an organisation, meant Shortcuts.
     /// - In Medical Compliance an entry that sends is withheld, as `send_message` is
     ///   (`Config.hipaaDisabledTools`): it would carry a patient's details to somebody else.
     static func liveOffer(_ entry: ShortcutEntry) -> Bool {
-        guard Config.isToolEnabled("run_shortcut") else { return false }
+        guard Config.agentModeEnabled, ExperimentalFeaturePolicy.isOn(.readyMadeShortcuts),
+              Config.isToolEnabled("run_shortcut") else { return false }
         return !(Config.hipaaMode && entry.effect == .sends)
     }
 }

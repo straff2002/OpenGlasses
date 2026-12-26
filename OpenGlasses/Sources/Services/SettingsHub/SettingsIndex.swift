@@ -63,7 +63,7 @@ enum SettingsIndexGate: Hashable, Sendable {
 enum SettingsScreenID: String, CaseIterable, Sendable {
     // AI & Personality
     case realtimeModels, personas, systemPrompt, smartRouting, visionImages, agenticFeatures
-    case yourAgents, agentActivity
+    case yourAgents, agentActivity, readyMadeShortcuts
     // Voice & Triggers
     case buttonsAndGestures, sounds
     // Everyday
@@ -97,7 +97,7 @@ enum SettingsScreenID: String, CaseIterable, Sendable {
         case .weatherData: return .appleIntegrations
         case .insights, .teleprompterOnPhone: return .hardwarePrivacy
         case .displayBackend, .templeTaps: return .glasses
-        case .yourAgents, .agentActivity: return .agenticFeatures
+        case .yourAgents, .agentActivity, .readyMadeShortcuts: return .agenticFeatures
         default: return nil
         }
     }
@@ -330,6 +330,14 @@ enum SettingsIndex {
                               String(localized: "memoji, sticker, avatar, mood, animation", comment: "Settings search keywords, comma-separated")
                                   + ", " + experimentalKeyword,
                               in: category, opens: .screen(.character), gate: gates)
+            case .ownAgents:
+                return setting(feature.indexID, feature.title, experimentalKeyword, in: category, on: destination,
+                               gate: gates + [.agentRelayPresent])
+            case .readyMadeShortcuts:
+                return screen(feature.indexID, feature.title,
+                              String(localized: "Siri Shortcuts, add a Shortcut, Focus, Do Not Disturb, Low Power Mode", comment: "Settings search keywords, comma-separated")
+                                  + ", " + experimentalKeyword,
+                              in: category, opens: .screen(.readyMadeShortcuts), gate: gates)
             default:
                 return setting(feature.indexID, feature.title, experimentalKeyword, in: category, on: destination,
                                gate: gates)
@@ -403,7 +411,7 @@ enum SettingsIndex {
                    in: .intelligence, opens: .screen(.agentActivity), gate: ownAgents + [.experimental, .ownAgentsOn]),
         ]
         return entries + experimental(.models, in: .intelligence)
-            + experimental(.agentMode, in: .intelligence, on: .screen(.agenticFeatures), gate: ownAgents)
+            + experimental(.agentMode, in: .intelligence, on: .screen(.agenticFeatures), gate: agentic + [.agentMode])
             + ownAgentScreens
     }
 

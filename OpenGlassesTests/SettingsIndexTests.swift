@@ -228,7 +228,7 @@ final class SettingsIndexTests: XCTestCase {
         for id in ["scheduled-tasks", "suggested-skills", "mcp-server", "let-agents-see", "run-on-device-model",
                    "my-day-contents", "scheduled-delivery", "my-day-on-home", "apple-watch", "field-sync",
                    "experts", "workiz", "category-assisting", "connect-your-own-agents", "your-agents",
-                   "agent-activity"] {
+                   "agent-activity", "ready-made-shortcuts"] {
             XCTAssertFalse(off.contains(id), id)
             XCTAssertTrue(on.contains(id), id)
         }
@@ -250,6 +250,17 @@ final class SettingsIndexTests: XCTestCase {
         }
         XCTAssertEqual(SettingsIndex.entry("your-agents").map { SettingsIndex.breadcrumb(for: $0, on: SettingsHubPhone(glassesSupported: true)) }?
             .hasSuffix("Agentic Features"), true)
+    }
+
+    func testReadyMadeShortcutsAreFoundWithAgentModeAndNeedNoRelay() {
+        for (label, found, change) in [("no relay", true, { $0.agentRelayPresent = false }),
+                                       ("no Agent Mode", false, { $0.agentMode = false }),
+                                       ("not in the build", false, { $0.experimental = false })]
+            as [(String, Bool, (inout SettingsSearchConditions) -> Void)] {
+            var conditions = everythingOn
+            change(&conditions)
+            XCTAssertEqual(ids(conditions).contains("ready-made-shortcuts"), found, label)
+        }
     }
 
     func testHealthAndFitnessIsUnderDevicesOnlyWhereEverydayIsNotOnTheHub() {
@@ -449,6 +460,7 @@ final class SettingsIndexTests: XCTestCase {
         .realtimeModels: "RealtimeModelsView", .personas: "PersonasView", .systemPrompt: "PromptPresetsView",
         .smartRouting: "SmartRoutingView", .visionImages: "LLMImageSettingsView",
         .agenticFeatures: "AgenticFeaturesView", .yourAgents: "YourAgentsView", .agentActivity: "AgentActivityView",
+        .readyMadeShortcuts: "ShortcutCatalogueView",
         .templeTaps: "TempleTapSettingsView",
         .buttonsAndGestures: "ButtonsAndGesturesView", .sounds: "SoundsSettingsView", .memory: "MemoryView",
         .goals: "GoalsView", .activity: "ActivityView", .myDayContents: "MyDayContentsSettingsView",

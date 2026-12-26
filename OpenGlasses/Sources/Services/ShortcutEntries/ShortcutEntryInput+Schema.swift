@@ -67,6 +67,10 @@ enum ShortcutEntryInputCoder {
                 object[input.name] = ShortcutPersonResolver.inputValue(for: resolution)
                 if let note = ShortcutPersonResolver.note(for: resolution, spoken: spoken) { notes.append(note) }
             } else {
+                // A read can lose the end of a long search. Words to be written or sent can't.
+                if input.kind == .text, !entry.effect.isRead, (trimmedText(value)?.count ?? 0) > maxTextCharacters {
+                    return .refused(message: "\(input.name) is longer than \(maxTextCharacters) characters, so nothing was done. Shorten it, or do it in parts.")
+                }
                 guard let plain = plainValue(value, for: input) else { return .refused(message: wrongKind(input)) }
                 object[input.name] = plain
             }

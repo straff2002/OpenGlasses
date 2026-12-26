@@ -1,1 +1,52 @@
-{"formatVersion": 1, "entries": []}
+{
+  "formatVersion": 1,
+  "entries": [
+    {
+      "id": "current_focus",
+      "shortcutName": "Avenkin Current Focus",
+      "title": "Current Focus",
+      "description": "Says which Focus is on, on the user's iPhone, such as Do Not Disturb, Work or Sleep, or that none is. Use it to answer which Focus is on. It changes nothing.",
+      "group": "focus",
+      "inputs": [],
+      "effect": "readsPhoneState",
+      "touches": "Reads the name of the Focus that is on.",
+      "version": 1,
+      "minimumOS": "26.0",
+      "source": {"file": "Avenkin Current Focus.shortcut"},
+      "runsLocked": true
+    },
+    {
+      "id": "set_focus",
+      "shortcutName": "Avenkin Set Focus",
+      "title": "Do Not Disturb",
+      "description": "Turns Do Not Disturb on or off on the user's iPhone, and can end it at a time. It cannot turn on any other Focus, such as Work or Sleep.",
+      "group": "focus",
+      "inputs": [
+        {"name": "state", "kind": "choice", "meaning": "Whether Do Not Disturb should be on or off", "required": true, "choices": ["on", "off"]},
+        {"name": "until", "kind": "date", "meaning": "When it should end, only when turning it on; leave out to keep it on until it is turned off"}
+      ],
+      "effect": "changes",
+      "touches": "Changes whether Do Not Disturb is on.",
+      "version": 1,
+      "minimumOS": "26.0",
+      "source": {"file": "Avenkin Set Focus.shortcut"},
+      "runsLocked": true
+    },
+    {
+      "id": "low_power",
+      "shortcutName": "Avenkin Low Power",
+      "title": "Low Power Mode",
+      "description": "Turns Low Power Mode on or off on the user's iPhone. To read whether it is on, or the battery level, use device_info instead.",
+      "group": "battery",
+      "inputs": [
+        {"name": "state", "kind": "choice", "meaning": "Whether Low Power Mode should be on or off", "required": true, "choices": ["on", "off"]}
+      ],
+      "effect": "changes",
+      "touches": "Changes whether Low Power Mode is on.",
+      "version": 1,
+      "minimumOS": "26.0",
+      "source": {"file": "Avenkin Low Power.shortcut"},
+      "runsLocked": true
+    }
+  ]
+}

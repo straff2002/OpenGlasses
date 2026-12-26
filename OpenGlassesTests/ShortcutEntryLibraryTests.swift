@@ -21,9 +21,9 @@ final class ShortcutEntryLibraryTests: XCTestCase {
 
     // MARK: - The manifest
 
-    func testTheShippedLibraryIsEmptyAndHasNoProblems() {
+    func testTheShippedLibraryHasNoProblems() {
         XCTAssertNotNil(ShortcutEntryLibrary.bundledManifest(), "the manifest is in the app")
-        XCTAssertEqual(ShortcutEntryLibrary.shared.entries, [])
+        XCTAssertEqual(ShortcutEntryLibrary.shared.entries.map(\.id), ["current_focus", "set_focus", "low_power"])
         XCTAssertEqual(ShortcutEntryLibrary.shared.problems, [])
     }
 

@@ -92,6 +92,19 @@ final class ShortcutEntryInputTests: XCTestCase {
                        text(#"{"words":""# + String(repeating: "a", count: 500) + #""}"#))
     }
 
+    /// Cutting what will be written or sent would change what the wearer said.
+    func testTextToWriteOrSendIsRefusedRatherThanCut() throws {
+        for effect in ["changes", "sends"] {
+            let entry = try ShortcutEntryFixtures.entry(effect: effect, inputs: [ShortcutEntryFixtures.textInput])
+            XCTAssertEqual(encode(["words": String(repeating: "a", count: 500)], entry),
+                           text(#"{"words":""# + String(repeating: "a", count: 500) + #""}"#), effect)
+            guard case .refused(let message) = encode(["words": String(repeating: "a", count: 501)], entry) else {
+                XCTFail(effect); continue
+            }
+            XCTAssertTrue(message.contains("nothing was done"), message)
+        }
+    }
+
     func testANumberMayBeWrittenAsText() throws {
         let count = entry(input("count", .number))
         for args: [String: Any] in [["count": 3], ["count": 3.0], ["count": " 3 "], ["count": "3.0"],
