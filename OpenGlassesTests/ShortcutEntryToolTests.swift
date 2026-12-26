@@ -80,7 +80,8 @@ final class ShortcutEntryToolTests: XCTestCase {
             XCTAssertEqual(effect.toolEffectClass, effectClass, effect.rawValue)
             XCTAssertEqual(effect.executionSemantics.effect, semantics, effect.rawValue)
             guard effect.isCarried else { continue }
-            XCTAssertEqual(effect.executionSemantics.timeout, .seconds(45), effect.rawValue)
+            XCTAssertEqual(effect.executionSemantics.timeout, .seconds(ShortcutEntryEffect.runTimeout),
+                           effect.rawValue)
         }
         XCTAssertEqual(ShortcutEntryEffect.deletes.executionSemantics, .conservativeDefault)
     }
@@ -124,7 +125,7 @@ final class ShortcutEntryToolTests: XCTestCase {
         XCTAssertEqual(handed, [ShortcutEntryTool.Request(
             shortcutName: "Avenkin Example Read",
             input: #"{"who":{"handles":["A@example.com"],"name":"Alex Example"}}"#,
-            toolName: "shortcut_example_read", safeToRepeat: true, inFront: false)])
+            toolName: "shortcut_example_read", inFront: false)])
         XCTAssertEqual(reply, "Took “Alex” to mean Alex Example.\nLunch?")
     }
 
@@ -138,14 +139,6 @@ final class ShortcutEntryToolTests: XCTestCase {
         let ordered = try await tool(entry, reply: output).execute(args: [:])
         XCTAssertTrue(ordered.hasPrefix("Header\n2026-01-02 08:00 | B | the newest\n2026-01-01 10:59"))
         XCTAssertTrue(ordered.hasSuffix(ShortcutReplyLimit.cutNote))
-    }
-
-    func testOnlyAReadIsSafeToRepeat() async throws {
-        for (effect, safe) in [("readsPhoneState", true), ("readsPrivateText", true), ("changes", false), ("sends", false)] {
-            handed = []
-            _ = try await tool(try ShortcutEntryFixtures.entry(effect: effect)).execute(args: [:])
-            XCTAssertEqual(handed.map(\.safeToRepeat), [safe], effect)
-        }
     }
 
     func testAMissingInputIsRefusedAndNothingRuns() async throws {

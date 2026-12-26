@@ -11,7 +11,6 @@ struct ShortcutEntryTool: PreparingTool, ConditionallyOfferedTool {
         let shortcutName: String
         let input: String?
         let toolName: String
-        let safeToRepeat: Bool
         /// Whether Shortcuts must be opened for it, rather than the relay used.
         let inFront: Bool
     }
@@ -35,8 +34,8 @@ struct ShortcutEntryTool: PreparingTool, ConditionallyOfferedTool {
     /// Runs the Shortcut and says how it ended.
     var run: Run = { request in
         await ShortcutRunner.runToEnding(shortcutName: request.shortcutName, input: request.input,
-                                         toolName: request.toolName, safeToRepeat: request.safeToRepeat,
-                                         relay: request.inFront ? UnbuiltShortcutRelay() : nil)
+                                         toolName: request.toolName,
+                                         relay: request.inFront ? NoShortcutRelay() : nil)
     }
 
     /// Goes before what Shortcuts said about a first run that failed.
@@ -90,7 +89,7 @@ struct ShortcutEntryTool: PreparingTool, ConditionallyOfferedTool {
         }
 
         var ended = await run(Request(shortcutName: entry.shortcutName, input: input, toolName: name,
-                                      safeToRepeat: entry.effect.isRead, inFront: !hasFinishedBefore))
+                                      inFront: !hasFinishedBefore))
         noteEnding(ended.ending)
         if !hasFinishedBefore {
             switch ended.ending {

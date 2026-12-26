@@ -15,15 +15,17 @@ reads and advises Always Allow. Versions are dates. See "No test step", "The fir
 and "Versions".
 P1 built: the manifest and its reader, the entry states,
 each entry's effect mapped onto the app's tool classes, a tool for each ready entry, resolving a
-person before a run, the choice between a relay and opening Shortcuts (the relay is a stand-in that
-is never set up), and the framing and limits on what comes back. A failed run now passes on the
+person before a run, the choice between a relay and opening Shortcuts, and the framing and limits on what
+comes back. A failed run now passes on the
 reason Shortcuts gives, and a run that failed, was cancelled or never answered is no longer recorded
 as completed, for `run_shortcut` and custom Shortcut tools too. The rules an entry that sends needs
 are built too (2026-12-26, unit tests only): the person is settled before the wearer is asked, and a
-send follows quiet hours and the hold while away. Not done: the rest of P0's phone checks, the phone
-checks of these files, Send Message and a mail reply ("P2 as built" says what each waits for), the
-relay itself (Plan OB P5) and outside agents (P3). "P1 as built" lists the choices made, and "Before
-an entry that sends" what was closed and what is left. The first set and a longer list are
+send follows quiet hours and the hold while away. **The relay is built (2026-12-26, Plan OB "P5 as
+built")**: once set up, a Shortcut the assistant runs stays in the background, except an entry's first
+run. The way it works was checked on a locked phone; Avenkin's own relay has not been. Not done: the
+rest of P0's phone checks, the phone checks of these files, Send Message and a mail reply ("P2 as
+built" says what each waits for), and outside agents (P3). "P1 as built" lists the choices made, and
+"Before an entry that sends" what was closed and what is left. The first set and a longer list are
 recommended (2026-12-26, see "The entries"), and the owner asked for both the same day; they come
 from Apple's action definitions and pages; only the finds behind Read Messages and Find Mail have
 been run.
@@ -514,7 +516,8 @@ old 1, 2 and 3 are lower than any. The reader refuses a number that is not a rea
     do the wearer's own Shortcuts run by name through `run_shortcut`.
   - **By `ShortcutRunner` otherwise.** With no relay, or when the relay gives no answer in
     time, the run falls back to opening Shortcuts, which works only while Avenkin is in
-    front. The app says once that setting up the relay stops the switching, and where.
+    front. The app says once that setting up the relay stops the switching, and where. *Not built:
+    the row on the Ready-made Shortcuts screen says it instead.*
   - The relay needs Avenkin's notifications allowed and adds about a second. A run that goes
     through it is asked, framed and limited exactly as one that does not.
 - **The wearer's outside agents (Plan OB P5).** An entry can be put on an address's list like
@@ -634,7 +637,7 @@ entry that reads needs the wearer at the phone, and the screen should say so. **
 the next run, which returned an answer of the same length, so whether it covers mail that arrives later
 is not known. Nor is what happens if the question comes up while the phone is locked, which matters for
 the relay. Avenkin's own approval was asked on every run, and Shortcuts came to the front each time;
-the relay that ends the switching is not built (Plan OB P5).
+the relay that ends the switching was not built then (Plan OB P5 has it now).
 
 *A rule this needs.* The find covers Unknown Senders, which is where one-time codes from banks and
 sign-ins arrive. An entry that reads messages, or mail, could hand one to the model. See "Decisions
@@ -662,8 +665,8 @@ the build, for the owner to confirm:
   entry that changes or sends.
 - Entries are offered only while `run_shortcut` is switched on. An entry that sends is withheld in
   Medical Compliance, as `send_message` is.
-- A relay that took a run and never answered: a read is run again by opening Shortcuts, and
-  anything else is recorded as unknown and not repeated.
+- A relay that took a run and never answered: recorded as unknown and not repeated. *Changed
+  2026-12-26: a read was run again by opening Shortcuts until the relay was built.*
 - "Clearly the more recent" is seven days.
 - Titles and descriptions are English in the manifest. Moving them to the string catalog is P2's.
 - Which entries were added, at which version, and whether a run has finished, are kept in the app's

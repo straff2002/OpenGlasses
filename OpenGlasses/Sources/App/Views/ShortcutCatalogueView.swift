@@ -43,6 +43,11 @@ struct ShortcutCatalogueView: View {
                         .foregroundStyle(OGTheme.warnLabel)
                 }
             }
+            Section {
+                ShortcutRelayLink()
+            } footer: {
+                Text("Keeps the Shortcuts app from opening each time the assistant runs a Shortcut.")
+            }
             ForEach(groups) { group in
                 Section {
                     ForEach(group.rows) { row in

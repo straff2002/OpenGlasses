@@ -50,7 +50,7 @@ final class ShortcutEntryLibrary {
     /// wearer has to be there to answer them. What the entry read is dropped here.
     static func runInFront(shortcutName: String, input: String) async -> ShortcutRunner.Ending {
         await ShortcutRunner.runToEnding(shortcutName: shortcutName, input: input, toolName: "shortcut_set_up",
-                                         safeToRepeat: true, relay: UnbuiltShortcutRelay()).ending
+                                         relay: NoShortcutRelay()).ending
     }
 
     /// Runs an entry that only reads once, for real, so that Shortcuts asks its questions while the
