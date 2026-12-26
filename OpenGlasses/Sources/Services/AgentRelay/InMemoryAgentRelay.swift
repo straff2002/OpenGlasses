@@ -191,6 +191,18 @@ actor InMemoryAgentRelay: AgentRelayClient {
         return token
     }
 
+    /// The page takes a code and the agent never collects its tokens (nothing was listening where
+    /// the page sent it back, say). The code is used up and no agent is signed in, so a check-in
+    /// answers as it did before the code was typed. False when the code was refused.
+    func takeCodeWithoutFinishing(_ typed: String) -> Bool {
+        let now = clock()
+        for id in mailboxes.keys where mailboxes[id]?.pairing?.use(typed: typed, at: now) == true {
+            mailboxes[id]?.pairing = nil
+            return true
+        }
+        return false
+    }
+
     // MARK: - The agent's side
 
     /// The tool names this agent is shown.
