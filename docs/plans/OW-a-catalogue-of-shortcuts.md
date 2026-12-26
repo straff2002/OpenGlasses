@@ -11,10 +11,12 @@ each entry's effect mapped onto the app's tool classes, a tool for each ready en
 person before a run, the choice between a relay and opening Shortcuts (the relay is a stand-in that
 is never set up), and the framing and limits on what comes back. A failed run now passes on the
 reason Shortcuts gives, and a run that failed, was cancelled or never answered is no longer recorded
-as completed, for `run_shortcut` and custom Shortcut tools too. Not done: the rest of P0's phone checks. Not built: any
-entry, the screen (P2), the relay itself (Plan OB P5) and outside agents (P3). "P1 as built" lists
-the choices made and what is open before an entry that sends is added. The first set and a longer list
-are recommended (2026-12-26, see "The entries") and wait for the owner; they come from Apple's action
+as completed, for `run_shortcut` and custom Shortcut tools too. The rules an entry that sends needs
+are built too (2026-12-26, unit tests only): the person is settled before the wearer is asked, and a
+send follows quiet hours and the hold while away. Not done: the rest of P0's phone checks. Not
+built: any entry, the screen (P2), the relay itself (Plan OB P5) and outside agents (P3). "P1 as
+built" lists the choices made, and "Before an entry that sends" what was closed and what is left.
+The first set and a longer list are recommended (2026-12-26, see "The entries") and wait for the owner; they come from Apple's action
 definitions and pages; only the finds behind the first two have been run.
 **Track:** Agentic features, every build that has the `run_shortcut` tool. Shown under an
 Experimental header until the phone checks pass.
@@ -298,7 +300,8 @@ Rules the set adds:
 
 - **The text to send is never cut.** Today a text input over 500 characters is cut without a note.
   For entries 6, 9 and 10 the run must be refused instead, saying it is too long.
-- **Entry 9 waits for the four points under "Open before an entry that sends is added".**
+- **Entry 9 waits for the points under "Still open before an entry that sends is added".** The four
+  it first waited for are built (2026-12-26, "Before an entry that sends").
 - An entry's description says what it cannot do (mail: not the body's words) as well as what it can.
 
 #### Further entries worth having
@@ -596,15 +599,35 @@ the build, for the owner to confirm:
 - Which entries were added, and the version each last answered with, are kept in the app's
   preferences.
 
-Open before an entry that sends is added:
+**Before an entry that sends (built 2026-12-26).** Four things P1 left open, closed. Nothing here
+has looked anyone up in a real Contacts or run a real Shortcut.
 
-- The approval shows the name as it was said. The person is resolved after the yes.
-- Contacts with the same full name count as one person, so a send would be handed both people's
-  numbers and addresses. The contact lookup cannot tell two contacts from one with two numbers.
-- A name Contacts does not hold, or any name when Contacts is not allowed, goes to the entry as it
-  was said.
-- Quiet hours and the hold while the wearer is away are keyed on tool names and do not know an
-  entry. A send by an entry is still asked every time.
+- **The person is settled first.** The router prepares the call once, before anyone is asked. The
+  approval names the person found, in full, and the text, and the run uses exactly what was shown.
+  When a name is unclear or an input is missing, the answer says so and no approval goes up. A
+  plan's one yes pays for a send only while the send would still be asked about in the same words.
+- **The same name is not the same person.** Two contact cards with one name are one person only
+  when they share a number or address. A send or a change asks which, telling them apart by number
+  or address. A read looks at both and says so.
+- **A name nobody has is refused for a send or a change**, and so is any name when Contacts may not
+  be read. A number or an address is accepted as the person, and only that one is used. A read
+  still passes the words on.
+- **Quiet hours and the hold while away know an entry that sends**, as they do `send_message`. An
+  entry that changes something follows the rule for the app's own tools that do, and runs when
+  asked, away or not.
+- A skill pack or a Siri action cannot run any entry, one that only reads included: that rule goes
+  by the tool's name, which does not say which kind it is.
+- Activity says "a Shortcut" for an entry that failed, was declined or was held.
+
+Still open before an entry that sends is added:
+
+- A text over 500 characters is cut without a note, and the approval shows the first 140. The run
+  must be refused instead (see "Rules the set adds").
+- "Which one?" names four people at most, so a fifth of the same name is not offered.
+- Two cards for one person that hold the number in different forms (with and without the country
+  code) count as two people, so a send asks which.
+- Limited access to Contacts counts as none, as it does for the app's other contact lookups, so the
+  answer says Contacts may not be read.
 
 Not built in P1:
 
@@ -614,7 +637,6 @@ Not built in P1:
   yet.
 - A link from an entry that reads private text to `PrivateSpanCheck`, which has no source for
   messages.
-- An Activity title for an entry's run that failed. It reads as the generic tool line.
 
 Where the code differed from this plan:
 

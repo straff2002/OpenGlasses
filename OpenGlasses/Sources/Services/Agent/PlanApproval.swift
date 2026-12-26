@@ -23,6 +23,10 @@ enum PlanStepPreflight: Equatable {
 struct PlanStepGrant: Sendable, Equatable {
     let nonce: String
     let scope: String
+    /// The line the wearer said yes to, for a step whose tool settles who it is about
+    /// (`PreparingTool`): the grant pays only for a call that would still be asked about in the
+    /// same words.
+    var summary: String?
 }
 
 /// Carries the step's grant from `PlanExecutor` to the router's confirmation branch for exactly

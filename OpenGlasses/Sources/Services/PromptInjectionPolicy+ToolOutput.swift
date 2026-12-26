@@ -47,6 +47,12 @@ extension PromptInjectionPolicy {
     /// also compiled without the rest of the app.
     static let shortcutEntryToolPrefix = "shortcut_"
 
+    /// Whether a tool is to be called "a Shortcut" when it is named to the wearer. A server's tool
+    /// ("label__tool") keeps its own name, whatever the server is called.
+    static func readsAsShortcutEntry(_ toolName: String) -> Bool {
+        toolName.hasPrefix(shortcutEntryToolPrefix) && !toolName.contains("__")
+    }
+
     /// Whether a tool's output must be treated as untrusted data. The named tools above, the
     /// ready-made Shortcuts, the OpenClaw `execute` gateway tool, and any tool that is not one the
     /// app ships (an external MCP server's, or one the wearer defined) are all untrusted.

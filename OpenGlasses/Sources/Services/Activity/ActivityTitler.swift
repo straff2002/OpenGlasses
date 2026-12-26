@@ -43,12 +43,19 @@ enum ActivityTitler {
         if let template = templates[tool] {
             if let action, template.reads.contains(action) { return nil }
             title = action.flatMap { template.actions[$0] } ?? template.title
+        } else if PromptInjectionPolicy.readsAsShortcutEntry(tool) {
+            // Each ready-made Shortcut is a tool of its own, and titles its own calls like
+            // `run_shortcut`; this is for one that failed or never said.
+            title = shortcutEntryTitle
         } else {
             title = genericTitle(tool: tool)
         }
         return ActivityTitle(title: ActivityEntry.clamp(title, to: ActivityEntry.titleLength),
                              detail: approvalSummary.flatMap(approvedDetail))
     }
+
+    /// The words `run_shortcut` has, for a ready-made Shortcut's tool.
+    static let shortcutEntryTitle = "Tried to run a Shortcut"
 
     static func hasTemplate(for tool: String) -> Bool { templates[tool] != nil }
 
@@ -236,7 +243,7 @@ enum ActivityTitler {
             "run_automation": "Tried to run a home automation",
         ], reads: ["get_state", "list_entities", "list"]),
         "quick_action": .init("Tried to run a quick action", reads: ["list"]),
-        "run_shortcut": .init("Tried to run a Shortcut"),
+        "run_shortcut": .init(shortcutEntryTitle),
         "flashlight": .init("Tried to switch the torch"),
         "brightness": .init("Tried to change your screen brightness"),
         "openclaw_skills": .init("Tried to look up your gateway's skills", reads: [

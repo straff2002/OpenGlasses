@@ -33,9 +33,13 @@ enum ComposedToolPolicy {
     /// treated as high-impact for all of them. Empty arguments are the conservative probe —
     /// `PromptInjectionPolicy` reads an absent action as the dispatching one, and
     /// `mayRequireConfirmation` is already argument-independent.
+    ///
+    /// Every ready-made Shortcut is off-limits by its name, as `run_shortcut` is: a name does not
+    /// say whether the entry reads or sends.
     static func isRestrictedTarget(_ toolName: String) -> Bool {
         HighImpactToolPolicy.mayRequireConfirmation(tool: toolName)
             || PromptInjectionPolicy.isHighImpact(toolName: toolName, args: [:])
+            || toolName.hasPrefix(PromptInjectionPolicy.shortcutEntryToolPrefix)
     }
 
     /// Why a binding to `target` can't be admitted — for an install-time rejection list.
