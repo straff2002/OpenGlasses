@@ -12,11 +12,12 @@ It stops at a Shortcut that fails, which Shortcuts does and nothing here can cat
 more than one run. It has no step for the app to test it: Test the Relay has it run itself, and the
 one inside finds nothing waiting and says so, which is IDLE.
 
-A change to the steps needs a higher VERSION here and in ShortcutRelayStandings. The name, IDLE and the
-title filter are AutomationShortcutRelay.shortcutName, AutomationShortcutRelay.idleReply and
-ShortcutRelayNotification.title, and never change. An app's actions are named by its bundle id and
+A change to the steps needs a new VERSION, that day's date, here and in ShortcutRelayStandings. The
+name, IDLE and the title filter are AutomationShortcutRelay.shortcutName, AutomationShortcutRelay.idleReply
+and ShortcutRelayNotification.title, and never change. An app's actions are named by its bundle id and
 team, so a copy of the app signed as another one needs its own file.
 """
+import datetime
 import importlib.util
 import pathlib
 import plistlib
@@ -30,7 +31,7 @@ spec = importlib.util.spec_from_file_location("entries", HERE / "make-shortcut-e
 entries = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(entries)
 
-NAME, VERSION, RUNS = "Avenkin Relay", 2, 10
+NAME, VERSION, RUNS = "Avenkin Relay", 20261226, 10
 IDLE = "Nothing is waiting."
 TITLE = "Avenkin Relay"
 APP = {"BundleIdentifier": "com.openglasses.app", "Name": "Avenkin", "TeamIdentifier": "B9L8ANZQZX"}
@@ -50,7 +51,8 @@ def ours(steps, intent, name, **parameters):
 def workflow():
     steps = entries.Steps({"id": "avenkin_relay"})
     text, attachment = entries.text, entries.attachment
-    steps.add("comment", WFCommentActionText=f"{NAME}, version {VERSION}. Made for the Avenkin app.\n\n"
+    written = datetime.datetime.strptime(str(VERSION), "%Y%m%d").strftime("%Y.%m.%d")
+    steps.add("comment", WFCommentActionText=f"{NAME}, version {written}. Made for the Avenkin app.\n\n"
               "Runs the Shortcuts your assistant asks for, without opening Shortcuts. A quiet notification from Avenkin "
               "starts it. It asks Avenkin what to run, runs that one Shortcut, gives Avenkin the result, and asks again "
               "until nothing is waiting. It changes nothing itself.\n\n"

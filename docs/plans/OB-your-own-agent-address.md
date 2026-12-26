@@ -981,6 +981,8 @@ phone with Avenkin itself**: the checks above used the test app's own relay and 
   inside finds nothing waiting, and that answer is handed back. So the test does what a real run does, and
   the version comes from the relay's own request for work. The button stays, because the automation has to be
   turned on by hand and nothing else shows whether it is.
+- The relay's version is the day its steps last changed, 2026.12.26, as every ready-made Shortcut's is
+  (owner, 2026-12-26; Plan OW, "Versions"). Version 1 is still served.
 - `Scripts/make-shortcut-relay.py` writes and signs the relay into the app, with its trigger, filter and
   version inside. It is handed over as that file, not as an iCloud link. The file names the app by
   bundle id and team, so a copy of the app signed by someone else needs its own.
