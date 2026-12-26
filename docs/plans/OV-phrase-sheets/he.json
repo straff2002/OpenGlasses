@@ -1,0 +1,791 @@
+{
+ "language": "he",
+ "serves": [
+  "he-IL"
+ ],
+ "isUnspaced": false,
+ "questionLeadIns": [
+  "איך",
+  "ואיך",
+  "כיצד",
+  "מה קורה אם",
+  "מה יקרה אם",
+  "מה עושה",
+  "מה זה אומר",
+  "מה הפירוש של",
+  "מה המשמעות של",
+  "למה",
+  "מדוע",
+  "מה הדרך הכי טובה",
+  "מה הדרך הטובה ביותר",
+  "האם אפשר",
+  "אתה יודע איך",
+  "את יודעת איך"
+ ],
+ "groups": {
+  "stop": {
+   "phrases": [
+    "תפסיק",
+    "תפסיקי",
+    "הפסק",
+    "הפסיקי",
+    "עצור",
+    "עצרי",
+    "תעצור",
+    "תעצרי",
+    "סטופ",
+    "תהיה בשקט",
+    "תהיי בשקט",
+    "שתוק",
+    "שתקי",
+    "תשתוק",
+    "תשתקי",
+    "בטל",
+    "בטלי",
+    "תבטל",
+    "תבטלי",
+    "ביטול",
+    "לא משנה",
+    "לא חשוב",
+    "עזוב",
+    "עזבי",
+    "עזוב את זה",
+    "עזבי את זה"
+   ],
+   "joinedEndings": []
+  },
+  "interrupt": {
+   "phrases": [
+    "תפסיק",
+    "תפסיקי",
+    "עצור",
+    "עצרי",
+    "סטופ",
+    "תפסיק תפסיק"
+   ]
+  },
+  "goodbye": {
+   "phrases": [
+    "ביי",
+    "ביי ביי",
+    "יאללה ביי",
+    "להתראות",
+    "נתראה",
+    "נתראה אחר כך",
+    "זה הכל",
+    "זה הכול",
+    "זהו זה",
+    "זהו להיום",
+    "סיימתי",
+    "סיים את השיחה",
+    "סיימי את השיחה",
+    "תסיים את השיחה",
+    "תסיימי את השיחה",
+    "לסיים את השיחה",
+    "אני צריך ללכת",
+    "אני צריכה ללכת",
+    "אני חייב ללכת",
+    "אני חייבת ללכת",
+    "אני חייב לזוז",
+    "אני חייבת לזוז",
+    "נדבר אחר כך",
+    "נדבר בהמשך",
+    "נדבר מאוחר יותר"
+   ],
+   "around": [
+    "עכשיו",
+    "אז",
+    "אוקיי",
+    "אוקי",
+    "טוב",
+    "בסדר",
+    "סבבה",
+    "יאללה",
+    "תודה",
+    "ותודה",
+    "רבה",
+    "המון",
+    "לך",
+    "בבקשה",
+    "ביי",
+    "להתראות",
+    "שלום",
+    "על",
+    "העזרה",
+    "עזרה",
+    "הכל",
+    "הכול",
+    "זה",
+    "זהו",
+    "מאוד",
+    "שוב",
+    "להיום",
+    "בינתיים",
+    "אחר כך",
+    "לילה טוב",
+    "ערב טוב",
+    "יום טוב",
+    "המשך יום נעים",
+    "שבת שלום"
+   ],
+   "thanks": [
+    "תודה",
+    "תודה לך",
+    "תודה רבה",
+    "תודה רבה לך",
+    "המון תודה"
+   ],
+   "ambiguous": [
+    "אני צריך ללכת",
+    "אני צריכה ללכת",
+    "אני חייב ללכת",
+    "אני חייבת ללכת",
+    "אני חייב לזוז",
+    "אני חייבת לזוז"
+   ],
+   "questionWords": [
+    "כמה",
+    "איפה",
+    "היכן",
+    "לאן",
+    "מתי",
+    "איך",
+    "מה",
+    "למה",
+    "מדוע",
+    "מי",
+    "איזה",
+    "איזו",
+    "האם"
+   ]
+  },
+  "photo": {
+   "phrases": [
+    "צלם תמונה",
+    "צלמי תמונה",
+    "תצלם תמונה",
+    "תצלמי תמונה",
+    "צלם לי",
+    "צלמי לי",
+    "תצלם לי",
+    "תצלמי לי",
+    "צלם את זה",
+    "צלמי את זה",
+    "תצלם את זה",
+    "תצלמי את זה",
+    "לצלם תמונה",
+    "קח תמונה",
+    "קחי תמונה",
+    "תעשה תמונה",
+    "תעשי תמונה"
+   ]
+  },
+  "newTopic": {
+   "phrases": [
+    "נושא חדש",
+    "נחליף נושא",
+    "נעבור נושא",
+    "שיחה חדשה",
+    "צ'אט חדש",
+    "נתחיל מחדש",
+    "בוא נתחיל מחדש",
+    "בואי נתחיל מחדש",
+    "תתחיל מחדש",
+    "תתחילי מחדש",
+    "התחל מחדש",
+    "מתחילים מחדש",
+    "נתחיל מהתחלה",
+    "תתחיל מהתחלה",
+    "תתחילי מהתחלה",
+    "נקה את השיחה",
+    "נקי את השיחה",
+    "תנקה את השיחה",
+    "תנקי את השיחה",
+    "מחק את השיחה",
+    "מחקי את השיחה",
+    "תמחק את השיחה",
+    "תמחקי את השיחה",
+    "אפס את השיחה",
+    "תאפס את השיחה",
+    "תאפסי את השיחה",
+    "תשכח מהשיחה הזאת",
+    "תשכחי מהשיחה הזאת",
+    "תשכח מהשיחה הזו",
+    "תשכחי מהשיחה הזו",
+    "תשכח מזה",
+    "תשכחי מזה"
+   ]
+  },
+  "narrationStopNarrating": {
+   "phrases": [
+    "תפסיק לתאר",
+    "תפסיקי לתאר",
+    "הפסק לתאר",
+    "הפסיקי לתאר",
+    "תפסיק את התיאור",
+    "תפסיקי את התיאור",
+    "הפסק את התיאור",
+    "עצור את התיאור",
+    "עצרי את התיאור",
+    "די לתאר",
+    "מספיק לתאר",
+    "אל תתאר",
+    "אל תתארי",
+    "תפסיק לספר מה אתה רואה",
+    "תפסיקי לספר מה את רואה"
+   ]
+  },
+  "narrationStop": {
+   "phrases": [
+    "תפסיק להסתכל",
+    "תפסיקי להסתכל",
+    "תפסיק לצפות",
+    "תפסיקי לצפות",
+    "תפסיק לעקוב",
+    "תפסיקי לעקוב",
+    "תפסיק את המעקב",
+    "תפסיקי את המעקב",
+    "כבה את התיאור",
+    "כבי את התיאור",
+    "תכבה את התיאור",
+    "תכבי את התיאור",
+    "כבה את המעקב",
+    "כבי את המעקב",
+    "תכבה את המעקב",
+    "תכבי את המעקב"
+   ]
+  },
+  "narrationStartNarrating": {
+   "phrases": [
+    "תתחיל לתאר",
+    "תתחילי לתאר",
+    "התחל לתאר",
+    "התחילי לתאר",
+    "תמשיך לתאר",
+    "תמשיכי לתאר",
+    "תפעיל את התיאור",
+    "תפעילי את התיאור",
+    "הפעל את התיאור",
+    "הפעילי את התיאור",
+    "תתאר מה אתה רואה",
+    "תתארי מה את רואה",
+    "תאר מה אתה רואה",
+    "תארי מה את רואה",
+    "תתאר לי מה אתה רואה",
+    "תתארי לי מה את רואה",
+    "תאר לי מה אתה רואה",
+    "תארי לי מה את רואה",
+    "תתאר את הסביבה",
+    "תתארי את הסביבה",
+    "תתאר לי את הסביבה",
+    "תתארי לי את הסביבה",
+    "תתאר תוך כדי הליכה",
+    "תתארי תוך כדי הליכה",
+    "תספר לי מה אתה רואה בדרך",
+    "תספרי לי מה את רואה בדרך"
+   ]
+  },
+  "narrationStart": {
+   "phrases": [
+    "תתחיל להסתכל",
+    "תתחילי להסתכל",
+    "תתחיל לעקוב",
+    "תתחילי לעקוב",
+    "תמשיך להסתכל",
+    "תמשיכי להסתכל",
+    "תמשיך לעקוב",
+    "תמשיכי לעקוב",
+    "תפעיל את המעקב",
+    "תפעילי את המעקב",
+    "הפעל את המעקב",
+    "תסתכל על מה שאני רואה",
+    "תסתכלי על מה שאני רואה",
+    "תשים לב לסביבה",
+    "תשימי לב לסביבה",
+    "תפקח עין",
+    "תפקחי עין"
+   ]
+  },
+  "cameraQuestion": {
+   "phrases": [
+    "תסתכל על",
+    "תסתכלי על",
+    "הסתכל על",
+    "תסתכל בזה",
+    "תסתכלי בזה",
+    "תעיף מבט",
+    "תעיפי מבט",
+    "תראה את זה",
+    "תראי את זה",
+    "על מה אני מסתכל",
+    "על מה אני מסתכלת",
+    "מה אתה רואה",
+    "מה את רואה",
+    "מה רואים",
+    "מה אני רואה",
+    "אתה רואה את",
+    "את רואה את",
+    "מה זה",
+    "מה זאת",
+    "מה זו",
+    "מהו זה",
+    "מה הדבר הזה",
+    "מה הדברים האלה",
+    "מה אלה",
+    "מי זה",
+    "מי זאת",
+    "תתאר את זה",
+    "תתארי את זה",
+    "תתאר לי את זה",
+    "תתארי לי את זה",
+    "תראה לי",
+    "תראי לי",
+    "מה יש מולי",
+    "מה מולי",
+    "נמצא מולי",
+    "מה לפניי",
+    "מה יש לפניי",
+    "מה יש סביבי",
+    "מה סביבי",
+    "מה יש פה",
+    "מה יש כאן",
+    "תקרא את זה",
+    "תקראי את זה",
+    "קרא את זה",
+    "קראי את זה",
+    "תקרא לי את זה",
+    "תקראי לי את זה",
+    "תקרא לי את",
+    "תקראי לי את",
+    "תקריא לי",
+    "תקריאי לי",
+    "תקריא את זה",
+    "תקריאי את זה",
+    "תקרא את השלט",
+    "תקראי את השלט",
+    "תקרא את התפריט",
+    "תקראי את התפריט",
+    "תקרא את התווית",
+    "תקראי את התווית",
+    "תקרא את הטקסט",
+    "תקראי את הטקסט",
+    "מה כתוב",
+    "מה רשום",
+    "כתוב כאן",
+    "כתוב פה",
+    "כתוב שם",
+    "תזהה את זה",
+    "תזהי את זה",
+    "זהה את זה",
+    "איך קוראים לזה",
+    "איזה סוג",
+    "מאיזה סוג",
+    "איזה מותג",
+    "איזו חברה",
+    "איזה דגם",
+    "איזה צמח",
+    "איזה פרח",
+    "איזו ציפור",
+    "איזו חיה",
+    "איזה חרק",
+    "איזה ציור",
+    "איזו תמונה",
+    "מי צייר",
+    "מי ייצר את זה",
+    "מי עשה את זה",
+    "איפה אני",
+    "איפה אנחנו",
+    "איפה נמצא",
+    "איפה נמצאת",
+    "איזה בניין",
+    "איזה רחוב",
+    "איזו חנות",
+    "לאיזה כיוון",
+    "באיזה כיוון",
+    "כמה רחוק",
+    "מה המרחק",
+    "איך מגיעים",
+    "איך אני מגיע",
+    "איך אני מגיעה",
+    "איזה אוכל",
+    "איזו מנה",
+    "כמה קלוריות יש בזה",
+    "כמה קלוריות",
+    "מה הרכיבים",
+    "אילו רכיבים",
+    "כמה זה עולה",
+    "כמה עולה זה",
+    "מה המחיר",
+    "תסרוק את זה",
+    "תסרקי את זה",
+    "סרוק את זה",
+    "סרקי את זה",
+    "תסרוק את הקוד",
+    "תסרקי את הקוד",
+    "סרוק את הקוד",
+    "תסרוק את הברקוד",
+    "תסרקי את הברקוד",
+    "סרוק את הברקוד",
+    "תתרגם את זה",
+    "תתרגמי את זה",
+    "תרגם את זה",
+    "תרגמי את זה",
+    "תתרגם לי את זה",
+    "תתרגמי לי את זה",
+    "תתרגם את השלט",
+    "תתרגמי את השלט",
+    "תתרגם את התפריט",
+    "תתרגמי את התפריט",
+    "באיזו שפה זה",
+    "באיזה שפה זה",
+    "איזו שפה זאת",
+    "איזו שפה זו",
+    "איזה צבע",
+    "באיזה צבע",
+    "מה הצבע",
+    "אילו צבעים"
+   ]
+  },
+  "cameraPointing": {
+   "phrases": [
+    "האם זה",
+    "האם זאת",
+    "האם זו",
+    "האם אלה",
+    "לגבי זה",
+    "זה כאן",
+    "זה פה",
+    "זה שם",
+    "הדבר הזה",
+    "הדברים האלה",
+    "ממש כאן",
+    "ממש פה",
+    "ממש שם",
+    "פה מולי",
+    "כאן מולי",
+    "שם בצד"
+   ]
+  },
+  "cameraShort": {
+   "phrases": [
+    "וזה",
+    "וזאת",
+    "ואת זה",
+    "מה זה",
+    "מה זאת",
+    "תקרא",
+    "תקראי",
+    "תקריא",
+    "תקריאי",
+    "סרוק",
+    "תסרוק",
+    "תסרקי",
+    "תסתכל",
+    "תסתכלי",
+    "תראה",
+    "תראי",
+    "תתאר",
+    "תתארי"
+   ]
+  }
+ },
+ "notes": [
+  {
+   "group": "(all)",
+   "phrase": "",
+   "note": "Masculine and feminine forms are both listed: speakers address a device either way. The everyday command is the future form (תפסיק, תצלמי); the short imperative (הפסק, צלמי) is more formal and is listed where it is still said."
+  },
+  {
+   "group": "(all)",
+   "phrase": "",
+   "note": "Written without vowel points, as a recogniser writes. Words with two current spellings are listed twice where they matter (הכל / הכול, אוקיי / אוקי). Not every pair is."
+  },
+  {
+   "group": "(all)",
+   "phrase": "",
+   "note": "Attached particles: ו, ה, ב, ל, מ, ש and כ are written onto the next word, so whole-word matching misses ותפסיק, שתצלם תמונה and similar. A few are listed (ותודה, וזה)."
+  },
+  {
+   "group": "stop",
+   "phrase": "joinedEndings",
+   "note": "Empty: nothing is run onto the end of a one-word stop."
+  },
+  {
+   "group": "stop",
+   "phrase": "די / מספיק / שקט",
+   "note": "Left out: די is also 'quite' (די טוב), מספיק also 'enough of' (מספיק טוב, לא מספיק) and שקט closes ordinary sentences (אני צריך שקט). The most natural short stops, so they belong in a list that counts only as everything said."
+  },
+  {
+   "group": "interrupt",
+   "phrase": "שתוק / בטל / עזוב",
+   "note": "Left out to keep the group narrow."
+  },
+  {
+   "group": "goodbye",
+   "phrase": "זהו",
+   "note": "Left out: 'that's it', but it opens and closes ordinary sentences. It belongs with the words that count only as everything said. זהו זה and זהו להיום are listed."
+  },
+  {
+   "group": "goodbye",
+   "phrase": "שלום",
+   "note": "Left out: hello as well as goodbye, and peace. Allowed around another goodbye."
+  },
+  {
+   "group": "goodbye",
+   "phrase": "לילה טוב",
+   "note": "Good night is allowed after a goodbye, not a goodbye itself, matching English."
+  },
+  {
+   "group": "questionLeadIns",
+   "phrase": "אפשר / אתה יכול / את יכולה",
+   "note": "Left out: these open polite requests, not questions about a command."
+  },
+  {
+   "group": "photo",
+   "phrase": "צלם / צלמי / תצלם / תצלמי",
+   "note": "The bare words are what most people would say, but photo is looked for anywhere in a sentence, and צלם is also 'photographer' (אני צלם) and תצלם 'she will photograph'. They belong with the words that count only as everything said."
+  },
+  {
+   "group": "newTopic",
+   "phrase": "עזוב את זה",
+   "note": "English 'forget that' is given as תשכח מזה; עזוב את זה is a stop here (never mind)."
+  },
+  {
+   "group": "narrationStopNarrating",
+   "phrase": "תפסיק לתאר",
+   "note": "Opens with the stop word תפסיק, so narration has to be read before stop, as it is."
+  },
+  {
+   "group": "cameraQuestion",
+   "phrase": "מולי / סביבי / לפניי",
+   "note": "Given only with the words before them: alone they sit in ordinary sentences."
+  },
+  {
+   "group": "cameraQuestion",
+   "phrase": "איפה",
+   "note": "English 'where is' narrowed to איפה אני and איפה נמצא: איפה alone opens most questions about places and people."
+  },
+  {
+   "group": "cameraPointing",
+   "phrase": "זה",
+   "note": "Left out alone: 'this', 'that' and 'it', in nearly every sentence. Statements such as 'this is' (זה שולחן) are therefore not heard as pointing."
+  },
+  {
+   "group": "cameraPointing",
+   "phrase": "הנה / שם / כאן / פה",
+   "note": "Left out alone: too common, and שם is also 'name'."
+  },
+  {
+   "group": "cameraShort",
+   "phrase": "זה / זאת",
+   "note": "Left out: they would send a picture with short remarks (זה טוב) and with the goodbye זה הכל. וזה ('and this?') is listed."
+  },
+  {
+   "group": "questionLeadIns",
+   "phrase": "מה קורה כש",
+   "note": "'What happens when' left out: כש is written onto the next word, so it is never a word of its own."
+  },
+  {
+   "group": "questionLeadIns",
+   "phrase": "האם אפשר",
+   "note": "Kept: with האם it is a question. Without it (אפשר לצלם תמונה) it is a polite request."
+  }
+ ],
+ "uncertain": [
+  {
+   "group": "stop",
+   "phrase": "עצור",
+   "why": "Also 'a detainee' and 'stopped' (התור עצור), which can end a sentence."
+  },
+  {
+   "group": "stop",
+   "phrase": "הפסק",
+   "why": "Correct but formal; תפסיק is what people say."
+  },
+  {
+   "group": "stop",
+   "phrase": "סטופ",
+   "why": "The loanword; a recogniser may write it in Latin letters, which the English row catches."
+  },
+  {
+   "group": "stop",
+   "phrase": "שתוק",
+   "why": "Blunt, as 'shut up' is; also שתקי, תשתוק and תשתקי."
+  },
+  {
+   "group": "stop",
+   "phrase": "בטל",
+   "why": "Opens requests such as בטל את הפגישה, as English 'cancel' does; also spelled the same as 'void'."
+  },
+  {
+   "group": "stop",
+   "phrase": "ביטול",
+   "why": "A button label more than something said; it can also end a sentence about a cancellation."
+  },
+  {
+   "group": "stop",
+   "phrase": "לא משנה",
+   "why": "Never mind, but it opens לא משנה מה (no matter what)."
+  },
+  {
+   "group": "stop",
+   "phrase": "לא חשוב",
+   "why": "Also 'not important' as an ordinary remark."
+  },
+  {
+   "group": "stop",
+   "phrase": "עזוב",
+   "why": "Never mind, but it opens עזוב אותי and similar."
+  },
+  {
+   "group": "interrupt",
+   "phrase": "עצור",
+   "why": "Same doubt as under stop, and here it is looked for anywhere."
+  },
+  {
+   "group": "goodbye",
+   "phrase": "נתראה",
+   "why": "Also 'we'll meet' inside a plan (מחר נתראה)."
+  },
+  {
+   "group": "goodbye",
+   "phrase": "זה הכל",
+   "why": "Can end an ordinary sentence, as English 'that's all' can."
+  },
+  {
+   "group": "goodbye",
+   "phrase": "סיימתי",
+   "why": "Also 'I finished' when telling something."
+  },
+  {
+   "group": "goodbye",
+   "phrase": "לסיים את השיחה",
+   "why": "Listed to catch אפשר לסיים את השיחה; also part of a statement."
+  },
+  {
+   "group": "photo",
+   "phrase": "לצלם תמונה",
+   "why": "Listed to catch אתה יכול לצלם תמונה, but matches a statement such as רציתי לצלם תמונה."
+  },
+  {
+   "group": "photo",
+   "phrase": "קח תמונה",
+   "why": "A literal 'take a picture', heard but not idiomatic; also 'take this picture' of a printed one."
+  },
+  {
+   "group": "photo",
+   "phrase": "תעשה תמונה",
+   "why": "Colloquial; not sure how common."
+  },
+  {
+   "group": "photo",
+   "phrase": "צלם לי",
+   "why": "May be followed by something that is not a photo (צלם לי סרטון, film me a video)."
+  },
+  {
+   "group": "newTopic",
+   "phrase": "תשכח מזה",
+   "why": "Forget it; many would mean 'never mind' by it."
+  },
+  {
+   "group": "newTopic",
+   "phrase": "אפס את השיחה",
+   "why": "אפס is also 'zero'; the recogniser writes both the same."
+  },
+  {
+   "group": "newTopic",
+   "phrase": "צ'אט חדש",
+   "why": "The mark after צ may be written as an apostrophe, as a Hebrew geresh or not at all."
+  },
+  {
+   "group": "newTopic",
+   "phrase": "נקי את השיחה",
+   "why": "נקי is also 'clean' (adjective)."
+  },
+  {
+   "group": "narrationStopNarrating",
+   "phrase": "די לתאר",
+   "why": "Understandable; not sure people say it."
+  },
+  {
+   "group": "narrationStop",
+   "phrase": "תפסיק לעקוב",
+   "why": "לעקוב is also 'to follow' someone; a native reader may prefer another verb for watching the scene."
+  },
+  {
+   "group": "narrationStart",
+   "phrase": "תתחיל לעקוב",
+   "why": "Same doubt."
+  },
+  {
+   "group": "narrationStart",
+   "phrase": "תפעיל את המעקב",
+   "why": "מעקב can sound like surveillance."
+  },
+  {
+   "group": "narrationStart",
+   "phrase": "תפקח עין",
+   "why": "The set phrase for 'keep an eye out'; idiomatic with people, less sure with a device."
+  },
+  {
+   "group": "narrationStart",
+   "phrase": "תשים לב לסביבה",
+   "why": "Correct; also plain advice to someone."
+  },
+  {
+   "group": "narrationStartNarrating",
+   "phrase": "תתאר תוך כדי הליכה",
+   "why": "Mirrors the English idea; long."
+  },
+  {
+   "group": "cameraQuestion",
+   "phrase": "מה זה",
+   "why": "The everyday 'what is this', but it also opens questions with nothing in view (מה זה אומר, what does it mean)."
+  },
+  {
+   "group": "cameraQuestion",
+   "phrase": "תראה לי",
+   "why": "As broad as English 'show me'."
+  },
+  {
+   "group": "cameraQuestion",
+   "phrase": "מה המחיר",
+   "why": "Also asked with nothing in view."
+  },
+  {
+   "group": "cameraQuestion",
+   "phrase": "איזה סוג",
+   "why": "Also asked with nothing in view."
+  },
+  {
+   "group": "cameraQuestion",
+   "phrase": "איזו תמונה",
+   "why": "Meant for a painting; also 'which photo'."
+  },
+  {
+   "group": "cameraQuestion",
+   "phrase": "מי זה",
+   "why": "Asks who someone is, which the app does not answer from a face; it can also be asked of a statue or a portrait."
+  },
+  {
+   "group": "cameraQuestion",
+   "phrase": "איפה נמצא",
+   "why": "Also places far away (איפה נמצא המוזיאון)."
+  },
+  {
+   "group": "cameraPointing",
+   "phrase": "האם זה",
+   "why": "Formal; in speech the question is usually only intonation, which cannot be listed. Also האם זה נכון (is that right)."
+  },
+  {
+   "group": "cameraPointing",
+   "phrase": "זה שם",
+   "why": "Also 'that is a name'."
+  },
+  {
+   "group": "cameraShort",
+   "phrase": "תראה",
+   "why": "Also 'look,' as a filler that opens a remark."
+  }
+ ]
+}

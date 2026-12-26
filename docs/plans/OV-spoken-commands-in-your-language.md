@@ -4,8 +4,8 @@
 2026-12-25 (PR 1571): questions that need the camera, new topic and scene narration
 read the table in the recogniser's language, as English rows, with the eight changes to the matching
 code (section 3) and the two questions P0 left settled (under *Phases*). The writing half of P2 is
-done: tier 1 is written for all thirteen rows and passes the checker
-([the sheets](OV-phrase-sheets/README.md), 3,699 phrases, 293 flagged doubtful by their writers), read
+done: tier 1 is written for all fourteen rows (Hebrew added 2026-12-26) and passes the checker
+([the sheets](OV-phrase-sheets/README.md), 4,049 phrases, 332 flagged doubtful by their writers), read
 by no native speaker and by nothing in the app; the sheets become rows after P1. Revised 2026-12-24
 (owner): questions that need the camera join the first phase, and every catalog language is written at
 once instead of Dutch first. Decisions taken 2026-12-24, all as recommended.
@@ -115,7 +115,8 @@ is, instead of Dutch first.
   Japanese and Chinese in both scripts. The table is keyed by language, so that is thirteen rows:
   one Spanish row and one Chinese row each serve two catalog entries, the Dutch row serves `nl-NL` and
   `nl-BE` with the Flemish forms where they differ, and the French and Portuguese rows hold the
-  European forms beside the Canadian and Brazilian ones.
+  European forms beside the Canadian and Brazilian ones. Hebrew, the sixteenth catalog language,
+  joined on 2026-12-26 with its own sheet (masculine and feminine forms) and is the fourteenth row.
 - **What is written.** Tier 1 and its matching rules: the question lead-ins, the words allowed after a
   goodbye, thanks to the assistant by name, and the sign-offs that are also ordinary words. Not a
   word-for-word translation: what a speaker of the language says to do the thing, and what a

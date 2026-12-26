@@ -2,7 +2,7 @@
 
 One file per row of the phrase table: what a speaker of that language says for each everyday
 command, written before any of it reaches the app. `en.json` is the English the app listens for
-today, copied from the code; the other thirteen were written from it on 2026-12-24. The plurals,
+today, copied from the code; thirteen were written from it on 2026-12-24 and Hebrew on 2026-12-26. The plurals,
 contractions, "restart…" and "where is" in it were added on 2026-12-25, when phrases began to be
 matched as whole words, so that English still hears them.
 
@@ -34,7 +34,7 @@ python3 -I docs/plans/OV-phrase-sheets/check-sheets.py
 
 It fails on a missing group, a phrase in two commands (in the language or against English), a phrase
 that opens another command's phrase, a narration stop inside a narration start, a lead-in that opens
-a command, and text not written the way a recogniser writes it. All fourteen files pass. Its
+a command, and text not written the way a recogniser writes it. All fifteen files pass. Its
 warnings (short phrases matched inside a sentence) are for the reader and fail nothing.
 
 | File | Phrases | Flagged uncertain |
@@ -49,6 +49,7 @@ warnings (short phrases matched inside a sentence) are for the reader and fail n
 | `uk` Ukrainian | 287 | 22 |
 | `ar` Arabic, standard with Gulf, Egyptian and Levantine forms | 351 | 33 |
 | `ur` Urdu | 273 | 35 |
+| `he` Hebrew, masculine and feminine forms | 350 | 39 |
 | `ko` Korean | 280 | 17 |
 | `ja` Japanese | 267 | 21 |
 | `zh` Chinese, both scripts, mainland and Taiwan | 412 | 21 |
