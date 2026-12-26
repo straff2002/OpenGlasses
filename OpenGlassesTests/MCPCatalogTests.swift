@@ -236,11 +236,21 @@ final class MCPCatalogTests: XCTestCase {
         }
     }
 
-    /// Home Assistant's address is repaired only after it has been checked against a real Home
-    /// Assistant. Until then the entry's notes say it does not connect, and this test is the reminder.
-    func testHomeAssistantIsTheOnlyEntryAvenkinCannotConnect() throws {
+    /// An entry with a connection type the app does not make would install a server that never connects.
+    func testEveryBundledEntryUsesAConnectionTheAppMakes() throws {
         let unreachable = try bundledCatalogue().entries.filter { !$0.transport.isLive }
-        XCTAssertEqual(unreachable.map(\.id), ["home_assistant"])
+        XCTAssertEqual(unreachable.map(\.id), [])
+    }
+
+    func testBundledHomeAssistantInstallsItsCurrentAddressWithTheTypedToken() throws {
+        let entry = try XCTUnwrap(bundledCatalogue().entries.first { $0.id == "home_assistant" })
+        XCTAssertEqual(entry.transport, .http)
+        XCTAssertEqual(entry.resolvedURL(from: ["host": "10.0.0.2"]), "http://10.0.0.2:8123/api/mcp")
+
+        let config = try XCTUnwrap(entry.makeServerConfig(values: ["host": "10.0.0.2"], token: "tok"))
+        XCTAssertEqual(config.url, "http://10.0.0.2:8123/api/mcp")
+        XCTAssertEqual(config.transport, .http)
+        XCTAssertEqual(config.headers, ["Authorization": "Bearer tok"])
     }
 
     func testBundledCatalogueFileRejectsNothing() throws {
