@@ -1708,6 +1708,9 @@ enum PrivacyLog {
         // as it was (a re-tune is refused from there) and only its preferred input moved; the
         // route token and where the request came from (`linkReturned`, `routeReturned`).
         case sessionKeptInBackground
+        // The listener would have re-tuned or restarted under a line being spoken, and waited for
+        // the line to end instead; which of the two asked (`configure`, `deviceReturned`).
+        case sessionLeftToSpokenLine
     }
 
     @discardableResult

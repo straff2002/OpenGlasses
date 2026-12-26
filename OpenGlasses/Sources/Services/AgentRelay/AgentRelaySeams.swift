@@ -53,12 +53,30 @@ enum AgentVoiceAnswer: Equatable, Sendable {
     case withdrawn
 }
 
+/// How a line said in the wearer's ear ended.
+enum AgentSpokenResult: Equatable, Sendable {
+    /// Played to its end. Not proof that it was heard.
+    case said
+    /// Stopped before its end: by the wearer, another line, or the audio going away.
+    case cutShort
+    /// Never said, or the voice failed: muted, the route refused it, or no engine could speak it.
+    case notSaid
+
+    init(_ outcome: SpeechDeliveryOutcome) {
+        switch outcome {
+        case .completed: self = .said
+        case .interrupted: self = .cutShort
+        case .suppressed, .failed: self = .notSaid
+        }
+    }
+}
+
 /// What the coordinator can make happen. The text in these is the agent's: said, shown or stored,
 /// never read as an instruction.
 @MainActor
 protocol AgentRelayActions: AnyObject {
-    /// Says a line in the wearer's ear. False when it was not said (muted, or the route refused it).
-    func say(_ line: String) async -> Bool
+    /// Says a line in the wearer's ear, and how that ended.
+    func say(_ line: String) async -> AgentSpokenResult
     /// Puts a line on the notification list, without saying it.
     func list(_ line: String) async
     /// Adds a note marked as from the agent.

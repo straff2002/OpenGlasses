@@ -108,4 +108,19 @@ final class ConversationFreshActivationTests: XCTestCase {
         XCTAssertEqual(service.turnMicRoute, .phone, "no glasses port in the simulator")
         XCTAssertTrue(service.turnPhoneChosenInForeground)
     }
+
+    /// The app coming forward re-tunes the idle session. Under a line already being spoken, that
+    /// took the line's route away; now it waits for the line.
+    func testComingForwardDoesNotReTuneTheSessionUnderASpokenLine() async {
+        let session = FakeSession()
+        let coordinator = AudioSessionCoordinator(session: session)
+        let service = makeService(foreground: true, session: session, coordinator: coordinator)
+        service.assistantSpeechContext = { .speaking(text: "From Claude: hello") }
+
+        await service.pauseOtherAudio()
+        await service.reconfigureAudioSessionIfNeeded()
+
+        XCTAssertEqual(session.calls, ["setCategory:exclusive+handsFree", "activate"],
+                       "the line keeps the session it asked for")
+    }
 }

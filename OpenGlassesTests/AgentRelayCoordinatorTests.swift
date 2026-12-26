@@ -57,12 +57,18 @@ final class AgentRelayCoordinatorTests: XCTestCase {
     private final class FakeActions: AgentRelayActions {
         var spoken: [String] = [], listed: [String] = [], notes: [String] = [], reminders: [String] = []
         var asked: [AgentRelayAsk] = [], posted: [AgentRelayAsk] = [], withdrawn: [String] = [], withdrawnVoice: [String] = []
-        var canBeHeard = true, notificationsOn = true, succeeds = true
+        var spokenResult = AgentSpokenResult.said, notificationsOn = true, succeeds = true
+        /// Runs while a line is being said.
+        var whileSaying: (@MainActor () async -> Void)?
         /// nil leaves the question open until `finishVoice`.
         var voiceAnswer: AgentVoiceAnswer?
         private var open: CheckedContinuation<AgentVoiceAnswer, Never>?
 
-        func say(_ line: String) async -> Bool { if canBeHeard { spoken.append(line) }; return canBeHeard }
+        func say(_ line: String) async -> AgentSpokenResult {
+            if spokenResult != .notSaid { spoken.append(line) }
+            await whileSaying?()
+            return spokenResult
+        }
         func list(_ line: String) async { listed.append(line) }
         func addNote(_ text: String, from addressName: String) async -> Bool { notes.append("\(addressName): \(text)"); return succeeds }
         func setReminder(_ text: String, when: Date, from addressName: String) async -> Bool {
@@ -246,11 +252,58 @@ final class AgentRelayCoordinatorTests: XCTestCase {
 
     func testALineThatWasNotHeardIsListed() async throws {
         let claude = try await signedIn("Claude")
-        actions.canBeHeard = false
+        actions.spokenResult = .notSaid
         try await call("tell_wearer", "Hello", on: claude)
         await coordinator.checkInNow()
         XCTAssertEqual(actions.listed, ["From Claude: Hello"])
         XCTAssertEqual(activity.entries.first?.result, .listed)
+    }
+
+    /// Cut off part-way, the whole message is left on the list, and the agent hears what it always did.
+    func testALineCutShortIsListedWholeAndNotSaidAgain() async throws {
+        let claude = try await signedIn("Claude")
+        actions.spokenResult = .cutShort
+        try await call("tell_wearer", "Mostly cloudy with showers", on: claude)
+        await coordinator.checkInNow()
+        XCTAssertEqual(actions.spoken, ["From Claude: Mostly cloudy with showers"])
+        XCTAssertEqual(actions.listed, ["From Claude: Mostly cloudy with showers"])
+        XCTAssertEqual(activity.entries.map(\.result), [.cutShort])
+        let told = await recorder.checkIns.flatMap(\.finished)
+        XCTAssertEqual(told.map(\.outcome), [.delivered])
+
+        // Every later chance to say it: a pause, a check-in, a relaunch.
+        actions.spokenResult = .said
+        await coordinator.environmentChanged()
+        await clock.advance(AgentRelayLimits.minute)
+        await coordinator.checkInNow()
+        launch()
+        await coordinator.checkInNow()
+        XCTAssertEqual(actions.spoken.count, 1)
+        XCTAssertEqual(actions.listed.count, 1)
+    }
+
+    /// Medical Compliance turned on mid-line: nothing more of the message is shown.
+    func testALineCutShortByAModeThatTurnsAgentsOffIsNotListed() async throws {
+        let claude = try await signedIn("Claude")
+        actions.spokenResult = .cutShort
+        actions.whileSaying = { [environment, coordinator] in
+            environment?.medicalMode = true
+            await coordinator?.environmentChanged()
+        }
+        try await call("tell_wearer", "Hello", on: claude)
+        await coordinator.checkInNow()
+        XCTAssertEqual(actions.spoken.count, 1)
+        XCTAssertTrue(actions.listed.isEmpty)
+        XCTAssertTrue(activity.entries.isEmpty)
+    }
+
+    func testHowTheVoiceEndedIsRead() {
+        XCTAssertEqual(AgentSpokenResult(.completed), .said)
+        for cause in [SpeechDeliveryOutcome.Interruption.bargeIn, .stop, .newUtterance] {
+            XCTAssertEqual(AgentSpokenResult(.interrupted(by: cause)), .cutShort)
+        }
+        XCTAssertEqual(AgentSpokenResult(.suppressed(reason: .noRoute)), .notSaid)
+        XCTAssertEqual(AgentSpokenResult(.failed(reason: "engine unresponsive")), .notSaid)
     }
 
     func testADuplicateIsNotSaidTwice() async throws {

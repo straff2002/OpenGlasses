@@ -240,13 +240,9 @@ final class LiveAgentRelayActions: AgentRelayActions {
 
     init(app: AppState) { self.app = app }
 
-    func say(_ line: String) async -> Bool {
-        guard let app else { return false }
-        switch await app.speechService.speakReporting(line, source: .agent) {
-        // Cut short by the wearer or the next line: it was heard starting, and is in Agent activity.
-        case .completed, .interrupted: return true
-        case .suppressed, .failed: return false
-        }
+    func say(_ line: String) async -> AgentSpokenResult {
+        guard let app else { return .notSaid }
+        return AgentSpokenResult(await app.speechService.speakReporting(line, source: .agent))
     }
 
     func list(_ line: String) async {

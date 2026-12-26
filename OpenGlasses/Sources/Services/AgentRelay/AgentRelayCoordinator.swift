@@ -574,15 +574,24 @@ final class AgentRelayCoordinator: ObservableObject {
         case .speakNow:
             held[key]?.acting = true
             isSpeaking = true
-            let said = await actions.say(line)
+            let spoken = await actions.say(line)
             isSpeaking = false
-            // Not said (muted, or the route refused it): it is not lost, and not tried in a loop.
-            if !said { await actions.list(line) }
-            closeRun(key, record: record, decision: decision, result: said ? .said : .listed)
+            // Not said, or not to its end: it goes on the list once, whole, and is never said again.
+            // Let go of meanwhile (the agent deleted, a mode turned on), nothing is shown either.
+            if spoken != .said, held[key] != nil { await actions.list(line) }
+            closeRun(key, record: record, decision: decision, result: Self.result(of: spoken))
         case .notificationList:
             held[key]?.acting = true
             await actions.list(line)
             closeRun(key, record: record, decision: decision, result: .listed)
+        }
+    }
+
+    private static func result(of spoken: AgentSpokenResult) -> AgentActivityEntry.Result {
+        switch spoken {
+        case .said: return .said
+        case .cutShort: return .cutShort
+        case .notSaid: return .listed
         }
     }
 
