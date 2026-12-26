@@ -65,16 +65,17 @@
 <main>
 
 <h1>Avenkin Privacy Policy</h1>
-<p class="meta">Effective 24 December 2026</p>
+<p class="meta">Draft. Effective date to be set when published</p>
 
 <div class="summary">
 <p><strong>The short version</strong></p>
 <ul>
-  <li>There is no Avenkin account. You don't sign up with us.</li>
+  <li>The app has no Avenkin account. You don't sign up with us to use it.</li>
   <li>The app has no analytics, advertising or tracking, and no crash-reporting service of its own. If Avenkin closes unexpectedly, the phone keeps a short technical note of where. It is sent only in a report you choose to send.</li>
   <li>Most of what the app keeps (conversation history, memories, notes, recordings) is stored on your iPhone.</li>
   <li>Data leaves your phone when you use a feature that needs an outside service, such as the AI provider you picked, a voice service, or a live stream you start. It goes to that service.</li>
   <li>Many of these services only run after you add your own API key or turn the feature on.</li>
+  <li>If your organisation uses Avenkin Office, our online service for organisations, we process its job records on its behalf. See <a href="#office">Avenkin Office</a>.</li>
 </ul>
 </div>
 
@@ -86,6 +87,7 @@
   <li><a href="#camera">Camera, microphone and people around you</a></li>
   <li><a href="#health">Health data</a></li>
   <li><a href="#medical">Medical Compliance mode</a></li>
+  <li><a href="#office">Avenkin Office</a></li>
   <li><a href="#permissions">Permissions</a></li>
   <li><a href="#children">Children</a></li>
   <li><a href="#retention">Retention and deletion</a></li>
@@ -100,8 +102,8 @@
 </nav>
 
 <h2 id="who">1. Who we are</h2>
-<p>Avenkin is an iPhone app: a private AI assistant you use on your phone, from your watch, or with compatible smart glasses. It is made by SKUNKWORKS NZ LIMITED, a company in New Zealand ("we", "us"). Avenkin is source-available software, licensed under the Business Source License 1.1. This policy explains what the app does with personal information, and it applies to the iPhone app together with its Apple Watch app, widgets and share extension.</p>
-<p>We don't run an account system for the people who use the app, and no server of ours receives your conversations, recordings or usage data. The one service we run is for organisations: the licence service, which a phone talks to only when it uses an organisation's licence. Section 3 describes it, together with the other services the app can talk to.</p>
+<p>Avenkin is an iPhone app: a private AI assistant you use on your phone, from your watch, or with compatible smart glasses. It is made by SKUNKWORKS NZ LIMITED, a company in New Zealand ("we", "us"). Avenkin is source-available software, licensed under the Business Source License 1.1. This policy explains what the app does with personal information, and it applies to the iPhone app together with its Apple Watch app, widgets and share extension. <a href="#office">Section 7</a> covers Avenkin Office, our online service for organisations.</p>
+<p>We don't run an account system for the people who use the app, and when you use the app for yourself, no server of ours receives your conversations, recordings or usage data. We run two services, both for organisations. One is the licence service, which a phone talks to only when it uses an organisation's licence. The other is Avenkin Office, which receives job records from an organisation's paired phones. Section 3 describes the licence service, together with the other services the app can talk to, and section 7 describes Avenkin Office.</p>
 
 <h2 id="device">2. What stays on your device</h2>
 <p>The following is stored in the app's own storage on your iPhone. None of it is sent to us.</p>
@@ -206,6 +208,11 @@
   <td>Downloads</td>
   <td>A request for the file, which reveals your IP address to the host but carries none of your content. On-device AI models and voices come from Hugging Face and GitHub. Extra language packs and the skill and vault catalogues come from GitHub. The public skill catalogue comes from clawhub.ai.</td>
   <td>When you download a model, language pack or skill, or browse a catalogue.</td>
+</tr>
+<tr>
+  <td>Your organisation's Avenkin Office</td>
+  <td>Job records, reports, photos, parts requests, signed receipts and details of the paired phone. Transcripts and job recordings go only where your organisation's settings allow them. See <a href="#office">Avenkin Office</a>.</td>
+  <td>Only on a phone your organisation has paired with its Office.</td>
 </tr>
 <tr>
   <td>Avenkin licence service (organisation licences only)</td>
@@ -314,7 +321,38 @@
 <p>A further option, "Local LLM Only", sends requests to an on-device model instead of a cloud provider. If no on-device model is available, the request is refused.</p>
 <p>This mode is a set of technical safeguards. It is not a certification, and using it does not by itself make an organisation compliant with any law. Organisational duties, such as agreements with any cloud provider you use, remain your responsibility.</p>
 
-<h2 id="permissions">7. Permissions</h2>
+<h2 id="office">7. Avenkin Office</h2>
+<p>Avenkin Office is an online service for organisations with people in the field. It sends jobs to their phones and keeps the reports that come back. This section covers what we do with an organisation's data when it uses the service. A Mac app is also available, and is covered at the end.</p>
+
+<h3>Your organisation's data</h3>
+<p>The data an organisation puts into Office belongs to that organisation. It decides what goes in, who can see it and how long to keep it. We process it on the organisation's behalf, to provide and support the service. We don't sell it, use it for advertising or use it to train AI. If your details are in an organisation's Office, ask that organisation first.</p>
+
+<h3>What we process</h3>
+<ul>
+  <li><strong>Accounts:</strong> the email address and role of each person who can sign in, and a log of changes to who has access.</li>
+  <li><strong>Jobs and customers:</strong> job details, customer names, contact details and addresses, equipment, stock and billing records.</li>
+  <li><strong>Reports from the field:</strong> work records, time on the job, readings, photos, customer signatures and reports. Transcripts and job recordings are included only where the organisation's settings allow them.</li>
+  <li><strong>Phones:</strong> which phones are paired and who uses them.</li>
+  <li><strong>Manuals and procedures</strong> the organisation adds.</li>
+</ul>
+
+<h3>Companies that help us provide it</h3>
+<p>We use other companies for hosting, storage, backups, sign-in and the emails that carry sign-in codes. They process data only to provide those services to us, and they may do so in other countries. An organisation can ask us for the current list and where they process its data.</p>
+<p>If an organisation connects Office to another service, such as its job management or payment system, that service receives what the connection needs and handles it under its own terms.</p>
+
+<h3>When we look at an organisation's data</h3>
+<p>We only look at it when the organisation asks us for help, when we have to fix a fault or a security problem, or when the law requires it. We look at no more than we need to.</p>
+
+<h3>Security</h3>
+<p>Data is encrypted on its way between Office and people's browsers and phones. Each organisation's data is kept separate from every other organisation's. If someone gets at an organisation's data without permission, we tell the organisation as soon as we can, with what it needs to inform the people affected and any regulator.</p>
+
+<h3>Keeping and deleting</h3>
+<p>We keep an organisation's data while it uses Office, unless it deletes something sooner. When it leaves, it can ask for a copy, and we then delete its data. Deleted data can remain in backups for a limited time before it is removed automatically. An organisation can ask us how long that is.</p>
+
+<h3>The Mac app</h3>
+<p>With the Mac app, an organisation keeps its records on its own computer and we don't receive them. The app contacts our licence service to activate. A manual the organisation chooses to publish through that service is stored there encrypted, so only its phones can open it. Phones sync over the local network, or through a relay that passes encrypted traffic on and doesn't keep it.</p>
+
+<h2 id="permissions">8. Permissions</h2>
 <p>iOS asks for your permission before the app can use each of these. You can change your answer at any time in the iPhone Settings app.</p>
 <ul>
   <li><strong>Bluetooth</strong>: to connect to your glasses.</li>
@@ -331,10 +369,10 @@
 </ul>
 <p>Information from these sources is only sent to an AI provider when it is part of answering your request.</p>
 
-<h2 id="children">8. Children</h2>
-<p>Avenkin is not directed at children under 13, and we don't knowingly collect personal information from children. Apart from the seat check of an organisation's licence, described in section 3, we don't collect personal information through the app from anyone. If you believe a child's information has reached us some other way, for example by email, contact us and we will delete it.</p>
+<h2 id="children">9. Children</h2>
+<p>Avenkin is not directed at children under 13, and we don't knowingly collect personal information from children. Apart from the seat check of an organisation's licence, described in section 3, and the job records Avenkin Office receives for an organisation, described in section 7, we don't collect personal information through the app from anyone. If you believe a child's information has reached us some other way, for example by email, contact us and we will delete it.</p>
 
-<h2 id="retention">9. Retention and deletion</h2>
+<h2 id="retention">10. Retention and deletion</h2>
 <p>Because your data is on your phone, you control how long it's kept.</p>
 <ul>
   <li><strong>Conversation history and memories</strong> are kept until you delete them, unless you choose a period in Settings, "History" (30 days, 90 days, 6 months or 1 year). Anything older is deleted, not hidden, the next time the app opens or returns to the foreground. You can delete conversations one at a time or all at once from the conversation list.</li>
@@ -343,9 +381,10 @@
   <li><strong>Export files</strong> the app prepares for sharing are temporary, and it deletes them automatically. A report you save to Files stays there until you delete it.</li>
   <li><strong>Deleting the app</strong> removes the data in the app's storage. iOS may keep Keychain items after an app is deleted, so remove your API keys and sign out in the app first if you want to be sure those are gone too.</li>
 </ul>
+<p>Records your organisation's Avenkin Office has received are kept as described in <a href="#office">section 7</a>. Deleting them from your phone doesn't delete them from the Office.</p>
 <p>Data you sent to a third-party service is kept under that service's policy. Contact the service to have it deleted.</p>
 
-<h2 id="security">10. Security</h2>
+<h2 id="security">11. Security</h2>
 <ul>
   <li>API keys and sign-in tokens are stored in the iOS Keychain, on this device only. They are not synced to iCloud or included in backups. Each key is sent only to the service it belongs to.</li>
   <li>App data is protected by iOS Data Protection. Conversations stay encrypted until the phone is first unlocked after it starts, and can then be saved while it is locked, so a conversation held through the glasses with the phone in a pocket is not lost. In Medical Compliance mode, recordings, their transcripts, the list of recorded sessions, the audit log and clinical exports are also unreadable while the phone is locked, as described under <a href="#medical">Medical Compliance mode</a>.</li>
@@ -355,7 +394,7 @@
 </ul>
 <p>No system is perfectly secure. If you find a security problem, please report it privately to the contact address below rather than in public.</p>
 
-<h2 id="transfers">11. International transfers</h2>
+<h2 id="transfers">12. International transfers</h2>
 <p>The services in section 3 may process your data outside New Zealand, under their own privacy policies. Before you use a service, check where it processes data and read its policy:</p>
 <ul>
   <li><a href="https://www.anthropic.com/legal/privacy">Anthropic</a></li>
@@ -383,18 +422,19 @@
   <li><a href="https://www.apple.com/legal/privacy/">Apple</a></li>
   <li><a href="https://www.cloudflare.com/privacypolicy/">Cloudflare</a> (carries connections to our licence service)</li>
 </ul>
+<p>The companies that help us provide Avenkin Office may also process data outside New Zealand, or outside the country your organisation is in. See <a href="#office">section 7</a>.</p>
 <p>The aircraft, defibrillator and exchange-rate look-ups (adsb.fi, the Overpass API, Frankfurter and its fallback AllRatesToday) are public data services that receive only the look-up described in section 3. Servers you configure yourself (a self-hosted AI, an agent gateway, an MCP server, Home Assistant, a streaming server, a browser-streaming relay or your organisation's systems) are governed by whoever runs them.</p>
 
-<h2 id="jurisdictions">12. Jurisdictions and legal basis</h2>
+<h2 id="jurisdictions">13. Jurisdictions and legal basis</h2>
 <p>SKUNKWORKS NZ LIMITED is the company responsible for the personal information we handle (the "controller", in the words of the GDPR). The New Zealand Privacy Act 2020 applies to everyone who uses Avenkin. If you are in the European Union, the European Economic Area or the United Kingdom, the GDPR or the UK GDPR applies as well.</p>
-<p>We handle very little ourselves, because most of what the app does happens on your phone or between your phone and a service you chose. Where the law asks what that rests on, these are the grounds we rely on:</p>
+<p>For the app, we handle very little ourselves, because most of what it does happens on your phone or between your phone and a service you chose. Where the law asks what that rests on, these are the grounds we rely on:</p>
 <ul>
-  <li><strong>Your own decision.</strong> The app only uses a feature, and only sends anything to a service, because you turned the feature on, used it, or connected that service yourself. Nothing reaches us when you do.</li>
+  <li><strong>Your own decision.</strong> The app only uses a feature, and only sends anything to a service, because you turned the feature on, used it, or connected that service yourself. Nothing reaches us when you do, unless the service is your organisation's Avenkin Office.</li>
   <li><strong>The subscription you bought.</strong> We provide what you paid for. Purchases are handled by Apple, and the app checks what you're entitled to on your phone.</li>
   <li><strong>The licence your organisation bought.</strong> To provide an organisation's licence, the licence service holds the organisation's name and billing contact, its invoices and payments, the sign-ins of the people who manage it in our portal (their email, a hashed password and an authenticator), the settings and vaults it publishes, the manuals it uploads, and the seat records described in section 3. A manual an organisation uploads is handled for that organisation, and is published encrypted so that only its phones can open it.</li>
   <li><strong>Our legitimate interest in fixing problems.</strong> When you choose to send us a report, or email us, we use it to look into the problem and answer you, and for nothing else.</li>
 </ul>
-<p>If your employer or another organisation gave you Avenkin, that organisation decides which job records, reports and transcripts its own systems receive, and it is responsible for what it does with them.</p>
+<p>If your employer or another organisation gave you Avenkin, that organisation decides which job records, reports and transcripts its own systems receive, and it is responsible for what it does with them. When those records go to Avenkin Office, your organisation is still the one responsible (the "controller"), and we handle them on its behalf (as its "processor").</p>
 <p>We have not appointed a representative in the EU or the UK. If you are there, contact us directly at the address under <a href="#contact">Contact</a>.</p>
 <p>If you are in the EU, the EEA or the UK, you have the GDPR rights listed under <a href="#rights">Your rights</a>, as well as the New Zealand ones.</p>
 
@@ -408,19 +448,19 @@
 </ul>
 <p>Some things are not marked: spoken answers, because no file is made; messages the assistant drafts, because you read, change and send them yourself; live broadcasts, because there is no file to carry a mark; and camera photos, because nothing in them was made by AI.</p>
 
-<h2 id="rights">13. Your rights</h2>
-<p>Under the New Zealand Privacy Act 2020 you have the right to ask for access to personal information we hold about you and to ask us to correct it. We hold very little: usually just what's in any email you send us, and, if you use the app on an organisation's licence, your phone's seat record. Contact us at the address below. For information on your phone, you can view, change and delete it in the app. For information held by a service you chose, contact that service.</p>
+<h2 id="rights">14. Your rights</h2>
+<p>Under the New Zealand Privacy Act 2020 you have the right to ask for access to personal information we hold about you and to ask us to correct it. We hold very little: usually just what's in any email you send us, and, if you use the app on an organisation's licence, your phone's seat record. Data in Avenkin Office belongs to the organisation that uses it, so ask that organisation; if you ask us, we will pass your request on. Contact us at the address below. For information on your phone, you can view, change and delete it in the app. For information held by a service you chose, contact that service.</p>
 <p>If you are in the EU, the EEA or the UK, you also have the right to ask us to delete the personal information we hold about you, to restrict how we use it, to have it in a portable form, and to object to our using it for our legitimate interest. Ask at the same address.</p>
 <p>If you are not satisfied with how we handle a privacy concern, you can complain to the Office of the Privacy Commissioner at <a href="https://www.privacy.org.nz/">privacy.org.nz</a>. In the EU or the EEA you can also complain to the <a href="https://www.edpb.europa.eu/about-edpb/about-edpb/members_en">data protection authority</a> where you live or work, and in the UK to the <a href="https://ico.org.uk/">Information Commissioner's Office</a>.</p>
 
-<h2 id="changes">14. Changes to this policy</h2>
+<h2 id="changes">15. Changes to this policy</h2>
 <p>If the app's handling of data changes, we will update this page and its effective date.</p>
 
-<h2 id="website">15. This website</h2>
+<h2 id="website">16. This website</h2>
 <p>avenkin.com is a static website. It sets no cookies, runs no analytics or advertising, and loads nothing from other sites: no hosted fonts, embedded video or social widgets.</p>
 <p>The site is hosted on GitHub Pages. Like any web host, GitHub receives your IP address and browser details when you load a page and may keep them in its logs, under the <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement">GitHub privacy statement</a>. We do not receive those logs.</p>
 
-<h2 id="contact">16. Contact</h2>
+<h2 id="contact">17. Contact</h2>
 <p>SKUNKWORKS NZ LIMITED, New Zealand<br>
 Privacy enquiries: <a href="mailto:g@skunkworks.kiwi">g@skunkworks.kiwi</a></p>
 
