@@ -9,8 +9,9 @@ is never set up), and the framing and limits on what comes back. A failed run no
 reason Shortcuts gives, and a run that failed, was cancelled or never answered is no longer recorded
 as completed, for `run_shortcut` and custom Shortcut tools too. Not built: P0's phone checks, any
 entry, the screen (P2), the relay itself (Plan OB P5) and outside agents (P3). "P1 as built" lists
-the choices made and what is open before an entry that sends is added. The range of entries is set
-out (see "The range"); the exact entries are still to be chosen.
+the choices made and what is open before an entry that sends is added. The first set and a longer list
+are recommended (2026-12-26, see "The entries") and wait for the owner; they come from Apple's action
+definitions and pages, and none has been run.
 **Track:** Agentic features, every build that has the `run_shortcut` tool. Shown under an
 Experimental header until the phone checks pass.
 **Comes from:** the owner, 2026-12-25: a library of the phone's own capabilities, offered as
@@ -177,9 +178,7 @@ the app's own data is Plan OB P3, not this plan.
 
 ### The range (2026-12-25)
 
-This plan does not name the entries. Choosing them, from the actions that exist and from
-whatever else is worth having, is its own piece of work (see "Decisions owed"). What is fixed
-here is the range: the kinds of entry the catalogue carries, the order they are tried in, and
+The entries themselves are under "The entries", below. What is fixed here is the range: the kinds of entry the catalogue carries, the order they are tried in, and
 what it never carries. The order is by what a wearer gains with their hands full, and by what
 the first run of one entry tells us about every entry of its kind.
 
@@ -216,6 +215,197 @@ parked, files the wearer keeps, the browser's reading list, time spent in apps.
 - **Anything the app's own tools already do:** calendar, reminders, contacts, weather, music,
   podcasts, health, directions, the torch, brightness, speaking and notifications.
 - **Settings nobody asks for aloud:** mobile plans, roaming, charge limits, wallpapers.
+
+### The entries (2026-12-26, recommended, for the owner to confirm)
+
+Nothing below has been run. Each fact says where it was read:
+
+- **[iOS files]** Apple's own action definitions or wording inside the iOS 27.2 simulator runtime. It
+  shows the action exists in iOS, not how it behaves on a phone.
+- **[Mac]** the same files on macOS 27.4. The simulator carries no definitions for Mail, Notes,
+  Journal or the accessibility settings, so for those the phone is **unconfirmed**.
+- **[Apple]** Apple's "What's new in Shortcuts" pages, with the iOS version they give.
+- **[assumed]** not found in any of these.
+
+The app needs iOS 26, so an entry's lowest iOS is 26.0 unless it says otherwise.
+
+#### The first set
+
+One entry for each kind in "The range", in its order. Version 1 of each.
+
+| | Entry | Id | Inputs | What it hands back | Effect | Expected locked |
+|---|---|---|---|---|---|---|
+| 1 | Avenkin Read Messages | `read_messages` | `person` (person), `words` (text), `unread_only` (boolean), `since` (date), none required | Up to 10, newest first: who, when, the words, the message's own identifier | reads private text | to be found out |
+| 2 | Avenkin Find Mail | `find_mail` | `person` (person), `subject_words` (text), `unread_only` (boolean), `since` (date), none required | Up to 5, newest first: sender, when, subject, the start of the body | reads private text | to be found out |
+| 3 | Avenkin Current Focus | `current_focus` | none | The Focus that is on, or "No Focus is on" | reads the phone's state | yes |
+| 4 | Avenkin Low Power | `low_power` | `state` (choice: on, off), required | "Low Power Mode is on" | changes | yes |
+| 5 | Avenkin Find Notes | `find_notes` | `words` (text), `title` (text), `since` (date), none required | Up to 3 notes: title, when changed, the text, cut short; the titles only when more match | reads private text | to be found out |
+| 6 | Avenkin Add to Note | `add_to_note` | `note` (text), `text` (text), both required; `checklist` (boolean) | The full title of the note it added to; or the titles that fit, and nothing changed | changes | to be found out |
+| 7 | Avenkin Set Focus | `set_focus` | `state` (choice: on, off), required; `focus` (text), `until` (date) | The Focus, and when it ends | changes | yes |
+| 8 | Avenkin Clock Alarm | `clock_alarm` | `alarm` (text: its name or time), `state` (choice: on, off), both required | The alarm it switched, with its time and name | changes | yes |
+| 9 | Avenkin Send Message | `send_message` | `person` (person), `text` (text), both required | "Sent to" and the full name | sends | to be found out |
+| 10 | Avenkin Draft Mail Reply | `draft_mail_reply` | `person` (person), `text` (text), both required; `subject_words` (text) | Which mail the reply is to, and that it waits in Mail | changes | no: it opens Mail |
+| 11 | Avenkin Hotspot | `hotspot` | `state` (choice: on, off), required | "The hotspot is on" | changes | yes |
+| 12 | Avenkin Background Sounds | `background_sounds` | `state` (choice: on, off), required | "Background sounds are on" | changes | yes |
+
+What the wearer gains with their hands full, the action behind it, and why the app cannot do it:
+
+1. **Read Messages.** Hears what came in, from whom, without taking the phone out. Wraps Find Message
+   (Messages) [Apple, iOS 26]. A message there has a body, a sender, a date, a conversation, a read
+   mark and an identifier of its own [iOS files]. The app has no access to messages.
+2. **Find Mail.** "Anything from the office today?" with no mailbox password. Wraps Find Message (Mail)
+   [Apple, iOS 26]. It filters on read, sender, subject and date sent, and **not** on mailbox or on
+   words in the body [Mac], so the input is `subject_words` and the description must say so. A found
+   mail has no identifier of its own [Mac]. The app has no access to mail.
+3. **Current Focus.** Lets the assistant keep back what can wait. Wraps Get Current Focus [Apple, iOS
+   16.1; iOS files]. An app can learn only that some Focus is on, not which.
+4. **Low Power.** One sentence when the battery is going. Wraps Set Low Power Mode [Mac; phone
+   assumed]. `device_info` reads the switch; no app can change it.
+5. **Find Notes.** Hears the note kept in Apple Notes. Wraps Find Notes [Apple, iOS 16; iOS files],
+   which filters on name, content, folder, tags and dates and gives the body [Mac]. The app's own
+   notes are a separate store.
+6. **Add to Note.** Adds to the shopping list with both hands busy. Wraps Append to Note, and Append
+   Checklist Item when `checklist` is true [Apple, iOS 16, for the first; Mac for both]. It adds only
+   when exactly one note fits.
+7. **Set Focus.** "Do not disturb until three." Wraps Set Focus, which takes on or off and an end by
+   time [iOS files]. No app can set one.
+8. **Clock Alarm.** Switches off tomorrow's six o'clock without finding the phone. Wraps Toggle Alarm
+   after finding the alarm by name, hour and minute [iOS files]. The app's own alarm already rings
+   through silent mode and Focus, so a new Clock alarm adds little. Alarms the wearer already keeps in
+   the Clock are what the app cannot see.
+9. **Send Message.** Sent without a sheet to tap. Wraps Send Message with Show When Run off [Apple, iOS
+   16.5; iOS files]. The app's own `send_message` can only open the sheet. **Lowest iOS 27.0:** Apple's
+   iOS 27 notes list a fixed fault where a Shortcut holding this action might fail to import or share.
+10. **Draft Mail Reply.** Answers a mail that was just read out; the wearer sends it. Wraps Mail's
+    reply action, which opens Mail [Mac; phone assumed]. Only a reply earns a place: the app already
+    opens a new mail filled in. If the phone has no such action, this entry is dropped, not replaced.
+11. **Hotspot.** Gets the laptop in the van online from the roof. Wraps Set Personal Hotspot [Apple, iOS
+    16; iOS files]. Apple says it can be found for only a short time after it is switched on. No app
+    can switch it.
+12. **Background Sounds.** Steady noise in a loud or an unsettling place. Wraps Set Background Sounds
+    [Mac has the setting; phone assumed]. Chosen over Live Captions, because the app has captions of
+    its own, and over the display settings, which do nothing for someone not looking at the phone.
+
+Rules the set adds:
+
+- **The text to send is never cut.** Today a text input over 500 characters is cut without a note.
+  For entries 6, 9 and 10 the run must be refused instead, saying it is too long.
+- **Entry 9 waits for the four points under "Open before an entry that sends is added".**
+- An entry's description says what it cannot do (mail: not the body's words) as well as what it can.
+
+#### Further entries worth having
+
+Not in an order, and none runs until the entry of its kind in the first set has worked.
+
+**Messages**
+- React to a message with a Tapback. Kind 9: it sends.
+- Mark a conversation as read once it has been read out. Kind 1's data, changed: a new kind.
+- Answer a particular message in its thread, by the identifier entry 1 hands back. Kind 9.
+
+**Mail**
+- Mark a mail as read once it has been read out. A new kind, with the message one.
+
+**Apple Notes**
+- Make a note, named and in a folder. Kind 6.
+- Tick off, or put back, an item on a checklist: "done the milk". Kind 6. The best of this list.
+- Add a photo's or page's link to a note. Kind 6.
+- Pin a note, or move it to a folder. Kind 6.
+
+**Focus, sound and silence**
+- Silent mode on or off. Kind 4. The action is in iOS and not on the Mac.
+- The ringer's or the media volume, to a level. Kind 7.
+- Announce Notifications on or off, so that Siri and Avenkin do not both speak. Kind 4.
+- Silence unknown callers on or off. Kind 4.
+
+**The Clock**
+- What alarms are set, and which are on. Kind 3.
+- Set an alarm in the Clock itself, for a wearer who wants all of them in one place. Kind 8.
+- Start, pause or ask after the Clock's timer. Kind 8.
+- A stopwatch: start, lap, stop. Kind 8. The app has none.
+- Skip the next sleep alarm. Kind 8.
+
+**The screen, for someone who does look at it**
+- Orientation lock; dark or light appearance; Always On Display. Kind 4.
+
+**Accessibility**
+- Live Captions for whatever the phone itself is playing. Kind 12.
+- LED flash for alerts, mono audio, vehicle motion cues, audio descriptions. Kind 12.
+- Increase contrast, reduce white point, invert, colour filters, reduce motion. Kind 12.
+- Answer calls automatically, for someone who cannot reach the phone. Kind 12, and the owner's call:
+  it opens the microphone to whoever rings.
+
+**The phone's own state**
+- Which Wi-Fi network the phone is on. Kind 3.
+- Whether a VPN is connected, and which. Kind 3.
+- Time spent in an app or a site today. Kind 3. The answer is private, though nobody else wrote it.
+
+**The clipboard**
+- Put text on the clipboard with the app closed. Wider.
+- Read what is on the clipboard. Wider; reads private text, and a password may be on it.
+
+**Writing things down**
+- Add a journal entry. Wider. Apple's definition asks for the phone to be unlocked [Mac].
+- Add a line to a text file kept in Files. Wider.
+- Find a voice memo and hand back its words. A new kind: recordings the wearer made themselves.
+
+**Reading for later**
+- Add a link to the reading list, or say what is on it. Wider. Adding opens Safari [iOS files].
+
+**People (a new kind: where someone is)**
+- Be told when someone who shares their location arrives or leaves. Reads another person's movements,
+  so it needs its own decision before anything else.
+
+#### Looked at and rejected
+
+| Candidate | The rule |
+|---|---|
+| Deleting messages, conversations, mail, notes, folders, tags, alarms, files | "Anything that deletes" |
+| Aeroplane mode, Bluetooth, mobile data, Wi-Fi | "Switches that can cut the glasses or the assistant off" |
+| Sending a mail or a saved draft | "Sending mail" |
+| Recording sound, taking a photo, a video or a screenshot | "Capture the wearer did not start and cannot see" |
+| Running a script on another computer | "Anything that runs commands on another computer" |
+| Opening an app, a conversation, a mailbox, Control Centre; placing a call | "Entries that only open something" |
+| A new mail draft | The app already opens one filled in |
+| Calendar, reminders, contacts, weather, music, song recognition, podcasts, health, directions, torch, brightness, speaking, notifications | "Anything the app's own tools already do" |
+| Where the car is parked | The app's `parking` tool saves and finds it |
+| Battery level, storage, steps, where I am, time in another city, sports results | The app's own tools answer these |
+| Mobile plans, roaming, voice and data, charge limit, wallpapers, AirDrop receiving | "Settings nobody asks for aloud" |
+| Turning a VPN on or off | "Another app's actions", and it can cut the assistant off |
+| Finding, saving or sorting photos | "Files or pictures in or out" (Not in this plan) |
+| The hotspot's password, read or set | No rule yet: see the first proposal below |
+
+#### Changes to the range, proposed
+
+Nothing in "The range" has been altered. For the owner:
+
+1. **Never carry an entry that hands back or sets a password.** A password would go to the model.
+2. **Row 8's gain should read** "Switch an alarm you already keep in the Clock". The app's own alarm
+   already sounds whatever Avenkin is doing.
+3. **Drop "where the car was parked" from "Wider"**, since the app has its own tool.
+4. **Turning a VPN off** belongs with the switches that can cut the assistant off.
+5. **Health is ruled out as covered, but the app only reads most of it.** Logging water or a blood
+   pressure by voice is a gap. It is better closed in the app than by an entry for each measure.
+
+#### What only a phone run can settle
+
+For every entry: whether it opens an app, what it asks the first time, whether Always Allow holds,
+whether it runs locked, how long it takes, and whether its test answer comes back with no question.
+Also whether an action marked [Mac] or [assumed] is in the phone's list at all, and under what name.
+
+| | Entry | Record as well |
+|---|---|---|
+| 1 | Read Messages | Whether body, sender and date come back as text; the filters the editor offers; a sender not in Contacts; a group; what a message that is only a picture gives; whether reading marks it read |
+| 2 | Find Mail | Whether the body arrives, whole or cut, and locked; whether a sender filter takes a plain address; whether every account is searched; mail not yet downloaded; whether reading marks it read |
+| 3 | Current Focus | The answer with none on; a Focus the wearer named; what a scheduled one gives |
+| 4 | Low Power | Whether it runs with no question; whether it stays on when charging |
+| 5 | Find Notes | Whether the body comes back; what a locked note gives (its title, nothing or an error); shared notes; whether a checklist keeps its ticks |
+| 6 | Add to Note | Whether the note can come from a find by part of its name; whether a line break is added; a locked note; a checklist item in a note that has no checklist |
+| 7 | Set Focus | Whether the Focus can be chosen from text or only picked in the editor, in which case the entry needs a branch for each; how the end time is passed; ending one that a schedule started |
+| 8 | Clock Alarm | Whether it opens the Clock; finding by time as well as by name; two alarms at one time; whether the sleep alarm is among them |
+| 9 | Send Message | Whether Shortcuts asks before every send with Show When Run off; locked; which of a person's numbers it uses; what comes back when it fails to send; whether the Shortcut imports |
+| 10 | Draft Mail Reply | Whether the reply action exists and takes what entry 2 finds; whether the draft is kept if the wearer never looks; what happens locked |
+| 11 | Hotspot | Whether the app's connection and the glasses survive it; how long the hotspot can be found; what it says with no mobile signal |
+| 12 | Background Sounds | Whether it plays through the glasses; whether it stops or lowers Avenkin's voice; whether the microphone hears it |
 
 ### Three states, and no guessing
 
@@ -384,9 +574,9 @@ descriptions in `list_shortcuts`, and the defaults in "What it may do".
 
 ## Decisions owed
 
-1. **The entries themselves.** The range and what is never carried are in "The range". Which
-   exact entries fill it, and which further ones are wanted, is to be worked out separately, and
-   P0 then says which of them work.
+1. **The entries themselves.** Recommended: the first set in "The entries", one for each kind in "The
+   range", with the longer list there to draw on later, and the five changes proposed there to the
+   range. P0 then says which of them work.
 2. **Names.** Recommended: fixed English names that begin "Avenkin", with the title and
    description translated in the app.
 3. **Sending.** Recommended: an entry that sends is asked every time for an outside agent, and no
