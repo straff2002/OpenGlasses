@@ -66,7 +66,7 @@ private struct MCPServersList: View {
                                         .font(.caption)
                                         .foregroundStyle(.secondary)
                                         .lineLimit(1)
-                                    if let problem = mcpClient.connectionProblems[server.id] {
+                                    if let problem = rowLine(for: server) {
                                         Text(problem)
                                             .font(.caption)
                                             .foregroundStyle(OGTheme.warnLabel)
@@ -102,7 +102,7 @@ private struct MCPServersList: View {
             } header: {
                 Text("MCP Servers")
             } footer: {
-                Text("MCP servers expose tools the AI can call. Tap a server to edit it (URL, token, transport). Popular servers: Home Assistant, Notion, GitHub, Slack, and more.")
+                Text("MCP servers expose tools the AI can call. Tap a server to edit it (URL, token). Popular servers: Home Assistant, Notion, GitHub, Slack, and more.")
             }
 
             // MARK: Catalogue (Plan V) — one-tap install of vetted servers
@@ -199,8 +199,12 @@ private struct MCPServersList: View {
 
     private func accessibilityLabel(for server: MCPServerConfig) -> String {
         let row = String(localized: "\(server.label), \(server.enabled ? String(localized: "enabled") : String(localized: "disabled")). \(server.url)")
-        guard let problem = mcpClient.connectionProblems[server.id] else { return row }
+        guard let problem = rowLine(for: server) else { return row }
         return "\(row). \(problem)"
+    }
+
+    private func rowLine(for server: MCPServerConfig) -> String? {
+        server.transport.savedServerLine ?? mcpClient.connectionProblems[server.id]
     }
 
     private func discover() {
@@ -224,13 +228,18 @@ struct MCPServerEditorView: View {
     @State private var url: String
     @State private var authHeader: String
     @State private var authValue: String
-    @State private var transport: MCPTransportKind
     @State private var authKind: MCPAuthKind
 
     /// Edit mode (issue #246): preserves the server's identity/enabled/policy so a token rotation
     /// or URL fix is an in-place update, not a delete-and-re-add.
     private let isEditing: Bool
     private let existing: MCPServerConfig?
+
+    /// Not picked by the wearer. A server saved with the retired type keeps it until its address is
+    /// changed.
+    private var transport: MCPTransportKind {
+        (existing?.transport ?? .http).afterAddressChange(from: existing?.url, to: url)
+    }
 
     /// `prefill` seeds the form (catalogue one-tap install lands here with label/url/transport/auth
     /// already set); the user can still edit anything before saving. Defaults to a blank manual add.
@@ -241,7 +250,6 @@ struct MCPServerEditorView: View {
         self.existing = prefill
         _label      = State(initialValue: prefill?.label ?? "")
         _url        = State(initialValue: prefill?.url ?? "")
-        _transport  = State(initialValue: prefill?.transport ?? .http)
         _authKind   = State(initialValue: prefill?.authKind ?? .bearer)
         let existingHeader = prefill?.headers.first
         _authHeader = State(initialValue: existingHeader?.key ?? "Authorization")
@@ -257,11 +265,6 @@ struct MCPServerEditorView: View {
                         .autocorrectionDisabled()
                         .textInputAutocapitalization(.never)
                         .keyboardType(.URL)
-                    Picker("Transport", selection: $transport) {
-                        ForEach(MCPTransportKind.allCases) { kind in
-                            Text(kind.label).tag(kind)
-                        }
-                    }
                 } header: {
                     Text("Server")
                 } footer: {

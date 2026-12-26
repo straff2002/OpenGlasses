@@ -444,6 +444,9 @@ final class MCPClient: ObservableObject {
                                 + "version this app does not know."), nil)
             default: break
             }
+            if let failure = error as? MCPStreamFailure {
+                return (.answered(Self.unansweredText(tool: tool, server: server, failure: failure)), nil)
+            }
             // Not typed as a failure, on purpose, and neither is an unreadable answer below: when
             // the request did not come back the app cannot say whether the call took effect.
             if let hint = LocalNetworkAccessHint.line(for: error, host: URL(string: server.url)?.host,
@@ -475,6 +478,22 @@ final class MCPClient: ObservableObject {
     nonisolated static func toolFailedText(tool: MCPTool, server: MCPServerConfig, said text: String) -> String {
         "'\(tool.qualifiedName)' on '\(server.label)' reported that it failed."
             + (text.isEmpty ? " It gave no reason." : serverSaid(text, tool: tool))
+    }
+
+    /// What the model is told when the server began to answer and no answer came of it. The server's
+    /// word that a tool only reads is not taken for it, so this is said of every tool.
+    nonisolated static func unansweredText(tool: MCPTool, server: MCPServerConfig,
+                                           failure: MCPStreamFailure) -> String {
+        let what: String
+        switch failure {
+        case .closedBeforeAnswer:
+            what = "'\(server.label)' closed the connection before answering '\(tool.qualifiedName)'."
+        case .silent, .outOfTime:
+            what = "'\(server.label)' did not finish answering '\(tool.qualifiedName)' in time."
+        case .tooManyBytes, .tooManyEvents, .eventTooLarge:
+            what = "'\(server.label)' sent more than this app reads in answer to '\(tool.qualifiedName)'."
+        }
+        return what + " The call may or may not have taken effect."
     }
 
     /// What the model is told when the server answered with a JSON-RPC error instead of a result.
@@ -581,11 +600,15 @@ final class MCPClient: ObservableObject {
 
     /// Single JSON-RPC round-trip seam. Selects the transport for `server.transport` and delegates;
     /// `discoverTools`/`performCall` are transport-agnostic, so the Plan R egress screen and inbound
-    /// framing stay in exactly one place. A server saved with the SSE kind throws cleanly.
+    /// framing stay in exactly one place. A server saved with the retired connection type is never
+    /// sent anything.
     private func mcpRequest(server: MCPServerConfig, payload: [String: Any],
                             context: MCPRequestContext = MCPRequestContext()) async throws -> Data {
-        let transport = transportOverride ?? MCPTransportFactory.transport(for: server.transport)
         do {
+            guard let selected = MCPTransportFactory.transport(for: server.transport) else {
+                throw MCPTransportError.notYetSupported(server.transport)
+            }
+            let transport = transportOverride ?? selected
             return try await transport.request(payload, server: server, context: context)
         } catch {
             PrivacyLog.mcpFailed(.transport, server: PrivateIdentifier(server.id),
@@ -605,8 +628,8 @@ struct MCPServerConfig: Codable, Identifiable, Equatable {
     var enabled: Bool
     /// Outbound egress policy for this server's tool calls (Plan R). Default `.redact`.
     var policy: EgressPolicy = .redact
-    /// Wire transport this server speaks (Plan V). Default `.http` — the only live path today, and
-    /// the behaviour every pre-Plan-V server had implicitly.
+    /// Wire transport this server speaks (Plan V). Default `.http`: the only one the app connects
+    /// with, and the behaviour every pre-Plan-V server had implicitly.
     var transport: MCPTransportKind = .http
     /// How this server authenticates (Plan V). Metadata for the catalogue/editor + future OAuth;
     /// the actual credential still travels in `headers`. Default `.bearer`.

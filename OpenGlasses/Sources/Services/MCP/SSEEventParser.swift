@@ -14,10 +14,9 @@ struct SSEEvent: Equatable {
 
 /// Pure, streaming parser for the Server-Sent Events wire format (`text/event-stream`).
 ///
-/// This is the deterministic heart of the deferred SSE transport: framing the byte stream into
-/// events, and correlating a JSON-RPC response to its request `id`, are exactly the parts that can
-/// — and should — be unit-tested without a live socket. The transport that opens the connection and
-/// performs the initialize handshake is deferred (Plan V); when it lands it feeds chunks here.
+/// Framing the stream into events, and correlating a JSON-RPC response to its request `id`, are the
+/// parts that can be unit-tested without a live socket. `MCPEventStreamReader` feeds it the bytes of
+/// an MCP server's answer as they arrive.
 ///
 /// The format (WHATWG): events are separated by a blank line; each line is `field: value` (a single
 /// leading space after the colon is stripped); `data` lines accumulate; lines beginning with `:`

@@ -1,16 +1,18 @@
 # Plan OY — The MCP Client, Up to Date (the current protocol, sign-in with one tap, and a catalogue that says what it does)
 
-**Status:** 🚧 The first pull request ([#1592](https://github.com/straff2002/OpenGlasses/pull/1592), 2026-12-26, a draft) is **P0 plus four client fixes
+**Status:** 🚧 The first pull request ([#1592](https://github.com/straff2002/OpenGlasses/pull/1592), merged 2026-12-26) is **P0 plus four client fixes
 brought forward from P1 and P4**, and it stops the app refusing plain `http` to a Tailscale name
-(whether iOS then allows that request is unverified). Its unit tests run in CI;
+(whether iOS then allows that request is unverified). Its unit tests pass in CI;
 nothing in it has been run on a phone or against a server, and the check of a real Home Assistant
 with a token is still owed (see "As built" under P0). Linear was taken out of the catalogue the
 same day at the owner's request. **The rest of P1 (the protocol in both
-forms) is written in a second pull request on top of it**; owed for it: the check inside the app
+forms) merged the same day ([#1593](https://github.com/straff2002/OpenGlasses/pull/1593))**; owed for it: the check inside the app
 against real servers, the row text for tools left out, and the catalogue sync for two new strings
-(see P1). The rest of P4, and P2, P3 and P5, are not built. **P2a, the core of the sign-in, was then
-written on top of that (2026-12-26)**, with no screen and nothing in the app that starts a sign-in;
-P2b is not built (see "As built" under P2). All nine decisions were taken by the owner on 2026-12-26, as recommended (see
+(see P1). **P2a, the core of the sign-in, merged the same day
+([#1594](https://github.com/straff2002/OpenGlasses/pull/1594))**, with no screen and nothing in the app that starts a sign-in;
+P2b is not built (see "As built" under P2). **P4 is written (2026-12-26, [#1595](https://github.com/straff2002/OpenGlasses/pull/1595))**:
+answers read as they arrive, an older server's own requests answered, and the old event stream type
+out of the editor; the run against real servers is owed (see "As built" under P4). P3 and P5 are not built. All nine decisions were taken by the owner on 2026-12-26, as recommended (see
 "Decisions"). "What exists" below describes the code as it was read on `main` @ `041bb6d3e`,
 before that pull request. The specification was read on the web the same day;
 what could not be confirmed is listed under "Could not confirm".
@@ -594,6 +596,7 @@ today. No "coming", "soon", "deferred", "not yet", "for now". A guard test holds
    with empty data (the 2025-11-25 opening event) is skipped; today the "first event" fallback
    would return it as the answer. The "first event" fallback goes.
 5. **Limits.** 4 MB per answer, 2,000 events, 120 s overall for a tool call, 30 s without a byte.
+   (As built, the wait without a byte is 120 s: see P4.)
 6. **A stream that ends with no answer** is a failed call, and the model is told the server
    closed the connection before answering. For a call that changes something, the model is told
    it may or may not have happened. Nothing is sent again by the transport. The existing
@@ -762,8 +765,8 @@ and reach no prompt.
 - The row text on the servers screen for how many tools were left out. The numbers are published;
   no screen reads them. "No version in common" and "a version Avenkin does not know" do show under
   the server, through the line P0's pull request added for a server that could not be reached.
-- Answering a server's `ping`, and "method not found" to its other requests. Both need the stream
-  read as it arrives, so they move to P4.
+- **✅ Written in P4 (2026-12-26).** Answering a server's `ping`, and "method not found" to its
+  other requests. Both need the stream read as it arrives, so they moved to P4.
 - The catalogue sync for the two new strings.
 
 A server that never answers the probe, rather than refusing it, costs its 10 seconds and is then
@@ -965,6 +968,44 @@ unchanged. (P0's pull request changed one of them: the fixture of
 not a response.)
 **Needs a server:** one that answers every POST as a stream and one that sends progress first.
 Notion is tried (and Linear, if the entry comes back); what each does is recorded here.
+
+#### As built (2026-12-26)
+
+Written. The reader and its tests were run by themselves on a Mac, also against a scripted
+connection that never ends. The transport, the client, the screen and their tests had not been
+compiled when this note was written, and nothing has been tried against a server or on a phone.
+
+- `MCPEventStreamReader` turns bytes into events within the limits, and finds one request's answer.
+  Plan BL can use either half.
+- `HTTPTransport` reads an event stream with it and closes the stream at the answer. Any other answer
+  is read whole, with no size limit, as before. All requests go out through one `send`.
+- An error that names no request is taken as the answer. A response that names another request is
+  used only if the stream ends with nothing better, as before: some servers number by themselves.
+- On first contact, a stream with no answer leads to the older handshake, like any other server that
+  does not know the question.
+- A call whose stream gave no answer is told to the model as uncertain ("may or may not have taken
+  effect"), for every tool: a server's word that a tool only reads is not relied on.
+- A `ping` gets an empty result and any other request gets `-32601`, each as its own POST with the
+  session, version header and token of the call. They go out beside the call, which neither waits for
+  them nor fails with them. A server in the 2026-07-28 form is not answered: it may not ask.
+- `sse` cannot be picked, so the picker is gone: there was one type left. A server saved with it loads,
+  is sent nothing, and its row says so. Changing its address in the editor changes its type.
+
+**The numbers.** From the design: 4 MB, 2,000 events, 120 s in all for a tool call. Chosen here: 120 s
+without a byte, where the design said 30 s (below); one event may be as large as the whole answer (4 MB), because the answer is one
+event; other requests have their own time limit in all (15 s, and 10 s for the first question); 16
+replies per call, 15 s for each; an id longer than 256 characters is not answered. The total is
+counted from when the request left, not from when the wearer was asked about sending it.
+
+**The wait without a byte is 120 s, not the design's 30 s.** Before this phase a tool call that sent
+nothing was given 120 s. A server may open its stream at once, work for a minute and only then answer,
+and at 30 s that call would fail where it used to succeed, with the model told it may or may not have
+happened. So the wait stays what it was, and for a tool call the 120 s in all is reached at the same
+moment. Whether a shorter wait is safe is for the run against real servers to show.
+
+**Owed:** the "Needs a server" run above; the catalogue sync for two strings; Home Assistant's
+catalogue entry, which still installs with the old type, so its new row shows the line until the entry
+is repaired or the address is changed.
 
 ### P5 — The pass on a phone
 

@@ -426,7 +426,10 @@ final class MCPCatalogTests: XCTestCase {
     func testRelaunchRediscoveryRepopulatesToolsAndRescans() async throws {
         // Fresh client models a relaunch: nothing discovered in memory, servers persisted.
         let ha = try entry("ha")
-        let config = try XCTUnwrap(ha.makeServerConfig(values: ["host": "h"], token: "t"))
+        var config = try XCTUnwrap(ha.makeServerConfig(values: ["host": "h"], token: "t"))
+        // The sample entry is of the retired connection type, and a server saved with it is sent
+        // nothing. What this test is about needs a server that is asked.
+        config.transport = .http
         let client = MCPClient()
         client.transportOverride = StubMCPTransport(body: Self.toolsListJSON)
         client.servers = [config]
