@@ -5,7 +5,7 @@ brought forward from P1 and P4**, and it stops the app refusing plain `http` to 
 (whether iOS then allows that request is unverified). Its unit tests pass in CI;
 nothing in it has been run on a phone or against a server. The check of a real Home Assistant with a
 token was run on 2026-12-26 from a phone on build 858, which has the client from before this plan, and
-it passed. The catalogue entry is repaired in PR_NUMBER_PLACEHOLDER. A run of the current client
+it passed. The catalogue entry is repaired in [#1598](https://github.com/straff2002/OpenGlasses/pull/1598). A run of the current client
 against a Home Assistant is still owed (see "As built" under P0). Linear was taken out of the catalogue the
 same day at the owner's request. **The rest of P1 (the protocol in both
 forms) merged the same day ([#1593](https://github.com/straff2002/OpenGlasses/pull/1593))**; owed for it: the check inside the app
@@ -650,7 +650,7 @@ Text and data only. No sign-in, no protocol change.
   comes back.**
 - Home Assistant: the address becomes `/api/mcp`, one request per call, **after** the check
   below. If the check fails, the entry says exactly what works and what does not. **✅ Done
-  2026-12-26** (PR_NUMBER_PLACEHOLDER): the check passed and the address is changed.
+  2026-12-26** ([#1598](https://github.com/straff2002/OpenGlasses/pull/1598)): the check passed and the address is changed.
 - GitHub and Notion: the hint says to paste a token and how to make one, and that Avenkin sends
   it as a Bearer header. Notion's says who can make one.
 - A guard test fails on "coming", "soon", "deferred", "not yet", "for now" and "isn't wired" in
@@ -693,7 +693,7 @@ plain `http`, removed.
   still answers 401; an unknown path answers 404. Not shown: that a long-lived token is accepted
   at `/api/mcp`, or that this client completes `initialize` and `tools/list` there. **That check
   is still owed**, and the entry's address changes only after it.
-  **Checked and repaired later the same day (2026-12-26, PR_NUMBER_PLACEHOLDER).** The entry now
+  **Checked and repaired later the same day (2026-12-26, [#1598](https://github.com/straff2002/OpenGlasses/pull/1598)).** The entry now
   installs `http://{host}:8123/api/mcp` with the one-request type.
   - What was run: build 858 on a phone, on the same home network as a Home Assistant 2026.12.3 with
     its MCP Server integration loaded. Build 858 has the client from before this plan, which opens
@@ -1024,7 +1024,7 @@ happened. So the wait stays what it was, and for a tool call the 120 s in all is
 moment. Whether a shorter wait is safe is for the run against real servers to show.
 
 **Owed:** the "Needs a server" run above; the catalogue sync for two strings. Home Assistant's
-catalogue entry is repaired (2026-12-26, PR_NUMBER_PLACEHOLDER) and installs with the one-request type.
+catalogue entry is repaired (2026-12-26, [#1598](https://github.com/straff2002/OpenGlasses/pull/1598)) and installs with the one-request type.
 A server already saved from the old entry keeps the old type, is sent nothing, and its row shows the
 line until its address is changed in the editor.
 
