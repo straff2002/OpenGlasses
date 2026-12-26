@@ -419779,6 +419779,100 @@
         }
       }
     },
+    "If you use your own account with an AI company, it may charge you as well." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "إذا كنت تستخدم حسابك الخاص لدى شركة ذكاء اصطناعي، فقد تفرض عليك رسومًا أيضًا."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Si usas tu propia cuenta con una empresa de IA, es posible que también te cobre."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Si usas tu propia cuenta con una empresa de IA, es posible que también te cobre."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Si vous utilisez votre propre compte auprès d’une entreprise d’IA, elle peut aussi vous facturer."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ha a saját fiókodat használod egy MI-cégnél, az a cég is felszámíthat díjat."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se usi il tuo account presso un’azienda di IA, anche questa potrebbe addebitarti dei costi."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "AI企業のご自身のアカウントを使う場合は、その企業からも料金を請求されることがあります。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "AI 회사의 본인 계정을 사용하면 해당 회사에서도 요금을 청구할 수 있습니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Als u uw eigen account bij een AI-bedrijf gebruikt, kan dat bedrijf ook kosten in rekening brengen."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se você usa sua própria conta em uma empresa de IA, ela também pode cobrar de você."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Если вы используете собственный аккаунт в компании ИИ, она тоже может взимать с вас плату."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Якщо ви користуєтеся власним обліковим записом у компанії ШІ, вона теж може стягувати з вас плату."
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "اگر آپ کسی AI کمپنی کا اپنا اکاؤنٹ استعمال کرتے ہیں تو وہ بھی آپ سے رقم لے سکتی ہے۔"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "如果你使用自己在 AI 公司的账户，该公司也可能向你收费。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "如果你使用自己在 AI 公司的帳號，該公司也可能向你收費。"
+          }
+        }
+      }
+    },
     "I'll add it later" : {
       "localizations" : {
         "ar" : {
@@ -543844,100 +543938,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "目前沒有每日上限。"
-          }
-        }
-      }
-    },
-    "No daily limit while VoiceOver, Accessibility or an assistive mode is on." : {
-      "localizations" : {
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "لا يوجد حد يومي ما دام VoiceOver أو «إمكانية الوصول» أو وضع مساعد مفعّلًا."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sin límite diario mientras VoiceOver, Accesibilidad o un modo de asistencia esté activado."
-          }
-        },
-        "es-MX" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sin límite diario mientras VoiceOver, Accesibilidad o un modo de asistencia esté activado."
-          }
-        },
-        "fr-CA" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sans limite quotidienne quand VoiceOver, Accessibilité ou un mode d’assistance est activé."
-          }
-        },
-        "hu" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Nincs napi limit, amíg a VoiceOver, a Hozzáférhetőség vagy egy kisegítő mód be van kapcsolva."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Nessun limite giornaliero mentre VoiceOver, Accessibilità o una modalità assistiva è attiva."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "VoiceOver、アクセシビリティ、またはアシスティブモードがオンの間は、日次制限はありません。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "VoiceOver, 접근성 또는 보조 모드가 켜져 있는 동안에는 일일 한도가 없습니다."
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Geen dagelijkse limiet zolang VoiceOver, Toegankelijkheid of een ondersteunende modus aan staat."
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sem limite diário enquanto o VoiceOver, a Acessibilidade ou um modo assistivo estiver ativado."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Дневного лимита нет, пока включены VoiceOver, «Специальные возможности» или вспомогательный режим."
-          }
-        },
-        "uk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Денного ліміту немає, поки ввімкнено VoiceOver, «Доступність» або допоміжний режим."
-          }
-        },
-        "ur" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "جب VoiceOver، رسائی پذیری یا کوئی معاون موڈ آن ہو تو کوئی روزانہ حد نہیں۔"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "开启 VoiceOver、无障碍访问或辅助模式时，没有每日限额。"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "開啟 VoiceOver、無障礙或輔助模式時，沒有每日上限。"
           }
         }
       }
@@ -682325,6 +682325,100 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "快速動作、工具、技能與作業手冊"
+          }
+        }
+      }
+    },
+    "Quick help stays free for everyone: reading something aloud, describing what's in front of you, naming a color or banknote, and finding your things. Live conversations count towards the 5 minutes." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تبقى المساعدة السريعة مجانية للجميع: قراءة شيء بصوت عالٍ، ووصف ما أمامك، وتسمية لون أو ورقة نقدية، والعثور على أغراضك. تُحتسب المحادثات المباشرة ضمن الدقائق الـ 5."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La ayuda rápida sigue siendo gratis para todos: leer algo en voz alta, describir lo que tienes delante, decir un color o un billete y encontrar tus cosas. Las conversaciones en vivo cuentan para los 5 minutos."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La ayuda rápida sigue siendo gratis para todos: leer algo en voz alta, describir lo que tienes delante, decir un color o un billete y encontrar tus cosas. Las conversaciones en vivo cuentan para los 5 minutos."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L’aide rapide reste gratuite pour tout le monde : lire quelque chose à voix haute, décrire ce qui est devant vous, nommer une couleur ou un billet de banque et retrouver vos affaires. Les conversations en direct comptent dans les 5 minutes."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A gyors segítség mindenkinek ingyenes marad: valami felolvasása, az előtted lévő dolgok leírása, egy szín vagy bankjegy megnevezése és a holmid megtalálása. Az élő beszélgetések beleszámítanak az 5 percbe."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L’aiuto rapido resta gratuito per tutti: leggere qualcosa ad alta voce, descrivere ciò che hai davanti, dire un colore o una banconota e trovare le tue cose. Le conversazioni dal vivo contano nei 5 minuti."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ちょっとした手助けは、誰でもずっと無料です：読み上げ、目の前のものの説明、色や紙幣の判別、持ち物探し。ライブ会話は5分に含まれます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "간단한 도움은 누구에게나 계속 무료입니다: 소리 내어 읽기, 앞에 있는 것 설명하기, 색이나 지폐 알려 주기, 내 물건 찾기. 라이브 대화는 5분에 포함됩니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Snelle hulp blijft voor iedereen gratis: iets voorlezen, beschrijven wat er voor u is, een kleur of bankbiljet noemen en uw spullen vinden. Livegesprekken tellen mee voor de 5 minuten."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A ajuda rápida continua grátis para todos: ler algo em voz alta, descrever o que está à sua frente, dizer uma cor ou uma cédula e encontrar suas coisas. As conversas ao vivo contam nos 5 minutos."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Быстрая помощь остаётся бесплатной для всех: прочитать что-то вслух, описать, что перед вами, назвать цвет или купюру и найти ваши вещи. Живые разговоры засчитываются в эти 5 минут."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Швидка допомога лишається безкоштовною для всіх: прочитати щось уголос, описати, що перед вами, назвати колір або купюру та знайти ваші речі. Живі розмови зараховуються до цих 5 хвилин."
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "فوری مدد سب کے لیے مفت رہتی ہے: کچھ پڑھ کر سنانا، آپ کے سامنے کی چیز بیان کرنا، رنگ یا نوٹ بتانا، اور آپ کی چیزیں ڈھونڈنا۔ لائیو گفتگو ان 5 منٹ میں شمار ہوتی ہے۔"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "快速帮助对所有人始终免费：朗读内容、描述你面前的东西、说出颜色或钞票面额，以及帮你找东西。实时对话计入这 5 分钟。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "快速協助對所有人始終免費：朗讀內容、描述你面前的東西、說出顏色或鈔票面額，以及幫你找東西。即時對話計入這 5 分鐘。"
           }
         }
       }
@@ -888628,96 +888722,96 @@
         }
       }
     },
-    "That's today's 5 free minutes. Unlimited is in Settings, under Subscription, or the minutes come back at midnight." : {
+    "That's today's 5 free minutes. Reading and describing things for you is still free. Unlimited is in Settings, under Subscription, or the minutes come back at midnight." : {
       "localizations" : {
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "انتهت الدقائق المجانية الـ 5 لهذا اليوم. الاستخدام غير المحدود موجود في الإعدادات، ضمن الاشتراك، أو تعود الدقائق عند منتصف الليل."
+            "value" : "انتهت الدقائق المجانية الـ 5 لهذا اليوم. تبقى قراءة الأشياء ووصفها لك مجانية. الاستخدام غير المحدود موجود في الإعدادات، ضمن الاشتراك، أو تعود الدقائق عند منتصف الليل."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Esos son los 5 minutos gratis de hoy. El uso ilimitado está en Ajustes, en Suscripción, o los minutos vuelven a la medianoche."
+            "value" : "Esos son los 5 minutos gratis de hoy. Leerte y describirte cosas sigue siendo gratis. El uso ilimitado está en Ajustes, en Suscripción, o los minutos vuelven a la medianoche."
           }
         },
         "es-MX" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Esos son los 5 minutos gratis de hoy. El uso ilimitado está en Configuración, en Suscripción, o los minutos vuelven a la medianoche."
+            "value" : "Esos son los 5 minutos gratis de hoy. Leerte y describirte cosas sigue siendo gratis. El uso ilimitado está en Configuración, en Suscripción, o los minutos vuelven a la medianoche."
           }
         },
         "fr-CA" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ce sont les 5 minutes gratuites d’aujourd’hui. L’accès illimité se trouve dans Réglages, sous Abonnement, sinon les minutes reviennent à minuit."
+            "value" : "Ce sont les 5 minutes gratuites d’aujourd’hui. La lecture et la description de ce qui vous entoure restent gratuites. L’accès illimité se trouve dans Réglages, sous Abonnement, sinon les minutes reviennent à minuit."
           }
         },
         "hu" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ennyi volt a mai 5 ingyenes perc. Korlátlan használat a Beállításokban, az Előfizetés alatt érhető el, vagy a percek éjfélkor visszajárnak."
+            "value" : "Ennyi volt a mai 5 ingyenes perc. A felolvasás és a dolgok leírása továbbra is ingyenes. Korlátlan használat a Beállításokban, az Előfizetés alatt érhető el, vagy a percek éjfélkor visszajárnak."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Questi erano i 5 minuti gratuiti di oggi. L’uso illimitato è in Impostazioni, sotto Abbonamento, altrimenti i minuti tornano a mezzanotte."
+            "value" : "Questi erano i 5 minuti gratuiti di oggi. Leggerti e descriverti le cose resta gratuito. L’uso illimitato è in Impostazioni, sotto Abbonamento, altrimenti i minuti tornano a mezzanotte."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "今日の無料時間5分を使い切りました。無制限のプランは設定の「サブスクリプション」にあります。または、午前0時に無料時間が戻ります。"
+            "value" : "今日の無料時間5分を使い切りました。読み上げと、ものの説明は引き続き無料です。無制限のプランは設定の「サブスクリプション」にあります。または、午前0時に無料時間が戻ります。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "오늘의 무료 시간 5분을 모두 사용했습니다. 무제한은 설정의 구독에서 이용할 수 있으며, 아니면 자정에 무료 시간이 다시 채워집니다."
+            "value" : "오늘의 무료 시간 5분을 모두 사용했습니다. 읽어 주기와 주변 설명은 계속 무료입니다. 무제한은 설정의 구독에서 이용할 수 있으며, 아니면 자정에 무료 시간이 다시 채워집니다."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dat waren de 5 gratis minuten van vandaag. Onbeperkt vindt u in Instellingen, onder Abonnement, of de minuten komen om middernacht terug."
+            "value" : "Dat waren de 5 gratis minuten van vandaag. Voorlezen en beschrijven blijft gratis. Onbeperkt vindt u in Instellingen, onder Abonnement, of de minuten komen om middernacht terug."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Esses foram os 5 minutos grátis de hoje. O uso ilimitado está em Configurações, em Assinatura, ou os minutos voltam à meia-noite."
+            "value" : "Esses foram os 5 minutos grátis de hoje. Ler e descrever coisas para você continua grátis. O uso ilimitado está em Configurações, em Assinatura, ou os minutos voltam à meia-noite."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Это все 5 бесплатных минут на сегодня. Безлимит есть в «Настройки», в разделе «Подписка». Или минуты вернутся в полночь."
+            "value" : "Это все 5 бесплатных минут на сегодня. Чтение вслух и описание предметов по-прежнему бесплатны. Безлимит есть в «Настройки», в разделе «Подписка». Или минуты вернутся в полночь."
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Це всі 5 безкоштовних хвилин на сьогодні. Безліміт є в «Налаштуваннях», у розділі «Підписка», або хвилини поновляться опівночі."
+            "value" : "Це всі 5 безкоштовних хвилин на сьогодні. Читання вголос і опис предметів і далі безкоштовні. Безліміт є в «Налаштуваннях», у розділі «Підписка», або хвилини поновляться опівночі."
           }
         },
         "ur" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "یہ آج کے 5 مفت منٹ تھے۔ لامحدود استعمال ترتیبات میں، سبسکرپشن کے تحت ہے، ورنہ منٹ آدھی رات کو واپس آ جائیں گے۔"
+            "value" : "یہ آج کے 5 مفت منٹ تھے۔ چیزیں پڑھ کر سنانا اور بیان کرنا اب بھی مفت ہے۔ لامحدود استعمال ترتیبات میں، سبسکرپشن کے تحت ہے، ورنہ منٹ آدھی رات کو واپس آ جائیں گے۔"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "今天的 5 分钟免费时间已用完。无限使用可在“设置”的“订阅”中开通，或者等到午夜免费时间恢复。"
+            "value" : "今天的 5 分钟免费时间已用完。朗读和描述仍然免费。无限使用可在“设置”的“订阅”中开通，或者等到午夜免费时间恢复。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "今天的 5 分鐘免費時間已用完。無限使用可在「設定」的「訂閱」中開通，或者等到午夜免費時間恢復。"
+            "value" : "今天的 5 分鐘免費時間已用完。朗讀和描述仍然免費。無限使用可在「設定」的「訂閱」中開通，或者等到午夜免費時間恢復。"
           }
         }
       }
