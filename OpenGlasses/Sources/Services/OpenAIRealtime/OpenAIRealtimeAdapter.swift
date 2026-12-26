@@ -15,6 +15,8 @@ class OpenAIRealtimeAdapter: RealtimeProtocolAdapter {
         case .configure(let instructions, let tools): return [Self.sessionUpdate(instructions: instructions, tools: tools)]
         case .updateContext(let instructions): return [["type": "session.update", "session": ["instructions": instructions]]]
         case .speakText: throw RealtimeAdapterError.unsupportedOperation(String(localized: "speaking supplied text"))
+        // Only the current protocol is asked: the beta has no setting for it that has been run.
+        case .ask: throw RealtimeAdapterError.unsupportedOperation(String(localized: "a silent question"))
         case .audio(let data): return [["type": "input_audio_buffer.append", "audio": data.base64EncodedString()]]
         case .image(let data, let prompt): return [LiveInjectionEnvelope.realtimeImage(base64JPEG: data.base64EncodedString(), prompt: prompt)]
         case .text(let text, let complete, let toolsAllowed):
@@ -68,10 +70,18 @@ final class OpenAIRealtimeGAAdapter: RealtimeProtocolAdapter {
             return [["type": "session.update", "session": ["type": "realtime", "instructions": instructions]]]
         case .image(let data, let prompt):
             return [LiveInjectionEnvelope.realtimeImageDataURI(base64JPEG: data.base64EncodedString(), prompt: prompt)]
+        case .ask(let instructions, let tag): return [Self.silentAsk(instructions: instructions, tag: tag)]
         case .speakText, .audio, .text, .toolResult, .interrupt, .mute, .close:
             // Unchanged between the beta and the current protocol.
             return try OpenAIRealtimeAdapter().encode(command)
         }
+    }
+    /// A response outside the default conversation: it reads the conversation, frames included,
+    /// and adds nothing to it. Text only, so no audio is made, and no tool may be called.
+    static func silentAsk(instructions: String, tag: String) -> [String: Any] {
+        ["type": "response.create",
+         "response": ["conversation": "none", "output_modalities": ["text"], "instructions": instructions,
+                      "tool_choice": "none", "metadata": [WatchSilentAsk.metadataKey: tag]] as [String: Any]]
     }
     static func sessionUpdate(instructions: String, tools: [[String: Any]]) -> [String: Any] {
         let pcm: [String: Any] = ["type": "audio/pcm", "rate": 24000]
@@ -133,7 +143,12 @@ enum OpenAIRealtimeEvents {
         case "session.created": return [.configureRequested]
         case "session.updated": return [.ready]
         case "response.done":
+            // The reply to a silent question is not the model's turn: nothing was said, and a
+            // turn that is being spoken beside it has not ended.
             var events: [RealtimeEvent] = [.turnComplete]
+            if let response = json["response"] as? [String: Any], let tag = WatchSilentAsk.tag(ofResponse: response) {
+                events = [.askAnswered(text: WatchSilentAsk.text(ofResponse: response), tag: tag)]
+            }
             if let usage = RealtimeUsage.openAIResponseUsage(json) { events.append(.usage(tokensIn: usage.tokensIn, tokensOut: usage.tokensOut)) }
             return events
         case "input_audio_buffer.speech_started": return [.userSpeaking(true)]

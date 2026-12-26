@@ -49,6 +49,15 @@
    "phrases": [
     "stop",
     "stop stop"
+   ],
+   "joinedEndings": [
+    "it",
+    "now",
+    "please",
+    "talking",
+    "speaking",
+    "there",
+    "stop"
    ]
   },
   "goodbye": {
@@ -153,6 +162,47 @@
     "forget that",
     "reset the conversation",
     "fresh start"
+   ],
+   "around": [
+    "a",
+    "am",
+    "at",
+    "can",
+    "currently",
+    "do",
+    "for",
+    "have",
+    "here",
+    "hey",
+    "how",
+    "i",
+    "is",
+    "it",
+    "just",
+    "left",
+    "let",
+    "lets",
+    "like",
+    "me",
+    "moment",
+    "my",
+    "now",
+    "ok",
+    "okay",
+    "on",
+    "outside",
+    "phone",
+    "please",
+    "right",
+    "s",
+    "start",
+    "tell",
+    "the",
+    "today",
+    "tomorrow",
+    "we",
+    "what",
+    "where"
    ]
   },
   "narrationStopNarrating": {
@@ -340,7 +390,8 @@
     "look",
     "see",
     "describe"
-   ]
+   ],
+   "longestUtterance": 3
   }
  },
  "notes": [],

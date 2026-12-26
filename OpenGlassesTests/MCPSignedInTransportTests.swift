@@ -218,6 +218,15 @@ final class MCPSignedInTransportTests: XCTestCase {
         XCTAssertEqual(HTTPTransport.signInReading(for: F.server()), .moreAccess(["read", "write"]), "still wanted")
     }
 
+    /// A sign-in the wearer starts and then cancels asks the server without a token.
+    func testAskingWhereToSignInKeepsWhatWasSaidBefore() async throws {
+        try store.save(try F.record())
+        MockURLProtocol.script = [modern, refusal(403, #"Bearer error="insufficient_scope", scope="read write""#), refusal(401, "Bearer")]
+        await assertStops(.moreAccessNeeded) { try await self.ask() }
+        _ = try await makeTransport().signInChallenge(of: F.server())
+        XCTAssertEqual(HTTPTransport.signInReading(for: F.server()), .moreAccess(["read", "write"]))
+    }
+
     func testATokenEchoedAsAScopeIsNotInTheReading() async throws {
         try store.save(try F.record())
         MockURLProtocol.script = [modern, refusal(403, "Bearer error=\"insufficient_scope\", scope=\"read \(F.access)\"")]

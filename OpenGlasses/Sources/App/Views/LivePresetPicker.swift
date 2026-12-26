@@ -9,8 +9,8 @@ struct LivePresetPicker: View {
     var body: some View {
         if choices.takesVideo {
             Picker("Live preset", selection: Binding(get: { choices.selection }, set: { choices.choose($0) })) {
-                ForEach(LiveWatchPolicy.offered(modelTakesVideo: true)) { preset in
-                    Label(LiveWatchPolicy.displayName(of: preset), systemImage: preset.icon).tag(preset.id)
+                ForEach(choices.offered) { preset in
+                    Label(preset.displayName, systemImage: preset.icon).tag(preset.id)
                 }
             }
         }
@@ -22,6 +22,7 @@ struct LivePresetPicker: View {
 @MainActor
 private final class LivePresetChoices: ObservableObject {
     @Published private(set) var takesVideo = Config.liveModelTakesVideo
+    @Published private(set) var offered = LiveModeOffer.modes(engine: Config.liveWatchEngine)
     @Published private(set) var selection = Config.activeLiveAIMode.id
     private var changes: AnyCancellable?
 
@@ -39,6 +40,7 @@ private final class LivePresetChoices: ObservableObject {
 
     private func reload() {
         takesVideo = Config.liveModelTakesVideo
+        offered = LiveModeOffer.modes(engine: Config.liveWatchEngine)
         selection = Config.activeLiveAIMode.id
     }
 }

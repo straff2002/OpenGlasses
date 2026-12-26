@@ -35,7 +35,7 @@ that stands in for one: it lives in the app's memory, nothing outside the phone 
 agents added on it do not survive a relaunch. A build without unfinished features (the phone-only
 store build) has none of this. **Never run:** any of it on a phone, anything against a real relay, the
 spoken question and its microphone, the notification buttons from a cold launch, check-ins in the
-background. The new strings owe a catalog sync. Drafted 2026-12-13. Revised 2026-12-19: one address per agent; a grant
+background. The strings were translated 2026-12-26. Drafted 2026-12-13. Revised 2026-12-19: one address per agent; a grant
 per agent and per tool (Ask first, Always, Never); approval by voice or by notification; the reason
 the wearer can't be reached goes back to the agent; one activity list; desk coding agents as
 callers; agent-run Shortcuts as P5, after a spike (P0b).
@@ -597,7 +597,7 @@ not); a redirect to the computer itself is taken on any port.
   tool calls; the phone's check-ins must not count.
 - Not yet run on a phone: the spoken question and its microphone, the notification buttons from a
   cold launch, check-ins in the background, and the screens (VoiceOver and the largest text sizes too).
-- The new strings are not in the catalog yet.
+- The strings are translated in 15 languages (2026-12-26, [#1600](https://github.com/straff2002/OpenGlasses/pull/1600)), not yet read by a native speaker.
 - The feature is named as unfinished. When it leaves the Experimental section, decide whether the
   switch stays.
 
@@ -909,8 +909,8 @@ notification). Agent activity. Check-ins. Delivery through the existing notifica
 
 **P2b: the sign-in, in place of the secret address (added 2026-12-25).** *The phone's side is built
 headless 2026-12-25; the core's tests ran on a Mac. Still owed: a run on a phone (the code at the
-largest text size and with VoiceOver, the countdown, the sign-in seen arriving), a real relay, and the
-catalog sync for the new strings.* The headless core first:
+largest text size and with VoiceOver, the countdown, the sign-in seen arriving) and a real relay.
+The strings were translated 2026-12-26.* The headless core first:
 `AgentPairingCode`, the changed contract and clients, `InMemoryAgentRelay` playing the sign-in, the
 coordinator and the screens. The agent guides in Add an agent. Nothing here needs the Worker; the
 Worker's sign-in is built with it, in its own repository.

@@ -175,6 +175,24 @@ final class WakePhraseScriptTests: XCTestCase {
         XCTAssertEqual(WakeWordService.withTransliterations(candidates, scriptCode: "Latn"), candidates)
     }
 
+    /// The system's Hebrew table writes vowel points and no opening alef, so Hebrew has its own.
+    func testTheShippedNameIsSpelledInHebrewWithoutVowelPoints() {
+        XCTAssertEqual(WakePhraseScript.transliterations(of: "avenkin", scriptCode: "Hebr"), ["אבנקין", "אוונקין"])
+        XCTAssertEqual(WakePhraseScript.hebrewSpellings("claude"), ["קלוד"])
+        XCTAssertEqual(WakePhraseScript.hebrewSpellings("assistant"), ["אסיסטנט"])
+        XCTAssertEqual(WakePhraseScript.hebrewSpellings("luna"), ["לונה"])
+        XCTAssertEqual(WakePhraseScript.transliterations(of: "אבנקין", scriptCode: "Hebr"), [])
+    }
+
+    func testTheNameWakesAHebrewRecognizer() {
+        let candidates = WakeWordService.withTransliterations(
+            [.init(phrase: "hey avenkin"), .init(phrase: "avenkin")], scriptCode: "Hebr")
+        XCTAssertEqual(WakePhraseMatcher.match(transcript: "אבנקין מה השעה", candidates: candidates), "avenkin")
+        XCTAssertEqual(WakePhraseMatcher.match(transcript: "אוונקין, מה השעה?", candidates: candidates), "avenkin")
+        XCTAssertNotNil(WakePhraseMatcher.match(transcript: "היי אבנקין מה השעה", candidates: candidates))
+        XCTAssertNil(WakePhraseMatcher.match(transcript: "מה מזג האוויר היום בתל אביב", candidates: candidates))
+    }
+
     // MARK: - Scripts without word spacing
 
     /// The system table spells the "v" with an obsolete kana; a recogniser writes ベ or ヴェ.

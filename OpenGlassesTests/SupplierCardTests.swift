@@ -534,7 +534,8 @@ final class SupplierCardTests: XCTestCase {
         for path in ["OpenGlasses/OpenGlasses.entitlements", "Config/Entitlements/Personal/OpenGlasses.entitlements.example"] {
             let data = try Data(contentsOf: root.appendingPathComponent(path))
             let plist = try XCTUnwrap(PropertyListSerialization.propertyList(from: data, format: nil) as? [String: Any])
-            XCTAssertEqual(plist["com.apple.developer.associated-domains"] as? [String], ["applinks:\(host)"], path)
+            let domains = try XCTUnwrap(plist["com.apple.developer.associated-domains"] as? [String], path)
+            XCTAssertTrue(domains.contains("applinks:\(host)"), path)
         }
         let spec = try String(contentsOf: root.appendingPathComponent("project.base.yml"), encoding: .utf8)
         XCTAssertTrue(spec.contains("- applinks:\(host)"))

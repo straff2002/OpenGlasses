@@ -3,15 +3,22 @@
 **Status:** 🚧 The first pull request ([#1592](https://github.com/straff2002/OpenGlasses/pull/1592), merged 2026-12-26) is **P0 plus four client fixes
 brought forward from P1 and P4**, and it stops the app refusing plain `http` to a Tailscale name
 (whether iOS then allows that request is unverified). Its unit tests pass in CI;
-nothing in it has been run on a phone or against a server, and the check of a real Home Assistant
-with a token is still owed (see "As built" under P0). Linear was taken out of the catalogue the
+nothing in it has been run on a phone or against a server. The check of a real Home Assistant with a
+token was run on 2026-12-26 from a phone on build 858, which has the client from before this plan, and
+it passed. The catalogue entry is repaired in [#1598](https://github.com/straff2002/OpenGlasses/pull/1598). A run of the current client
+against a Home Assistant is still owed (see "As built" under P0). Linear was taken out of the catalogue the
 same day at the owner's request. **The rest of P1 (the protocol in both
 forms) merged the same day ([#1593](https://github.com/straff2002/OpenGlasses/pull/1593))**; owed for it: the check inside the app
-against real servers and the row text for tools left out (see P1). **P2a, the core of the sign-in, merged the same day
-([#1594](https://github.com/straff2002/OpenGlasses/pull/1594))**, with no screen and nothing in the app that starts a sign-in;
-P2b is not built (see "As built" under P2). **P4 merged the same day ([#1595](https://github.com/straff2002/OpenGlasses/pull/1595))**:
+against real servers (see P1). A follow-up the same day
+([#1601](https://github.com/straff2002/OpenGlasses/pull/1601)) gives a server's row a line for the failures that left it blank
+(see "Why a server has no tools" under P1), and another ([#1614](https://github.com/straff2002/OpenGlasses/pull/1614)) a line for tools
+that were left out. **P2a, the core of the sign-in, merged the same day
+([#1594](https://github.com/straff2002/OpenGlasses/pull/1594))**, with no screen and nothing in the app that starts a sign-in.
+**P2b, the sign-in on screen, is written (2026-12-26, [#1607](https://github.com/straff2002/OpenGlasses/pull/1607))**: the system sheet, the confirmation, the row
+states, Sign out, and the site's two files; nobody has signed in to a real server with it, and the
+sheet has not been seen on a phone (see "As built: P2b" under P2). **P4 merged the same day ([#1595](https://github.com/straff2002/OpenGlasses/pull/1595))**:
 answers read as they arrive, an older server's own requests answered, and the old event stream type
-out of the editor; the run against real servers is owed (see "As built" under P4). P3 and P5 are not built. The 13 strings these four pull requests added to the MCP screens and errors are translated in all 15 languages ([#1597](https://github.com/straff2002/OpenGlasses/pull/1597), not yet read by a native speaker). All nine decisions were taken by the owner on 2026-12-26, as recommended (see
+out of the editor; the run against real servers is owed (see "As built" under P4). P3 and P5 are not built. The 13 strings the first four pull requests (P0, P1, P2a, P4) added to the MCP screens and errors are translated in all 15 languages ([#1597](https://github.com/straff2002/OpenGlasses/pull/1597), not yet read by a native speaker). The 78 strings that came after them (#1601, #1607, #1614) are translated in all 16 languages, Hebrew now among them, since 2026-12-27, also not yet read by a native speaker. All nine decisions were taken by the owner on 2026-12-26, as recommended (see
 "Decisions"). "What exists" below describes the code as it was read on `main` @ `041bb6d3e`,
 before that pull request. The specification was read on the web the same day;
 what could not be confirmed is listed under "Could not confirm".
@@ -309,11 +316,14 @@ exists with two small changes since. No revision after 2026-07-28 was found.
 - Any rule on signing out or on telling a sign-in server to revoke a token. None was found.
 - What a client does with a 401 once it holds a token. Only the 403 case is described.
 - Home Assistant: whether `/api/mcp` is the one-request connection, which release added it, and
-  whether a long-lived access token is taken there. Its page states none of the three.
+  whether a long-lived access token is taken there. Its page states none of the three. **Answered
+  in part by the check of 2026-12-26 (see "As built" under P0):** it is the one-request connection
+  and it takes a long-lived access token. Which release added it was not looked up.
 - GitHub: whether its sign-in can be finished by an app with no secret, and whether fine-grained
   tokens work.
 - Which associated-domain service Apple asks for when the system sign-in sheet returns to an
-  `https` address. To be read in Apple's documentation in P2.
+  `https` address. **Read in P2b:** `webcredentials`, not `applinks` (the iOS SDK's header for the
+  `https` callback says the host must be associated through web credentials domains).
 
 ## Design
 
@@ -570,7 +580,7 @@ a `client_id` for a server that has no other way. A version 1 reader ignores bot
 | Notion | `https://mcp.notion.com/mcp` | Install and sign in | Pinned to `mcp.notion.com`. |
 | Linear | `https://mcp.linear.app/mcp` | Install and sign in | **Not in the catalogue since 2026-12-26 (owner).** This row is what the entry would be if it comes back. Pinned to `mcp.linear.app`. An API key in the editor stays possible. |
 | GitHub | `https://api.githubcopilot.com/mcp/` | A personal access token, pasted | Its sign-in takes no app that has not registered with GitHub by hand (decision 4). The hint says how to make the token and nothing else. |
-| Home Assistant | `http://{host}:8123/api/mcp` | A long-lived access token, pasted | Only after P0's check on a real Home Assistant. One on a public `https` address can be added by hand and signs in like any server. |
+| Home Assistant | `http://{host}:8123/api/mcp` | A long-lived access token, pasted | Only after P0's check on a real Home Assistant, which passed 2026-12-26. One on a public `https` address can be added by hand and signs in like any server. |
 | Slack (own server) | as now | A pasted token | No change. |
 | Graph Memory (own server) | as now | A pasted token, Agent Mode | No change. |
 
@@ -644,7 +654,8 @@ Text and data only. No sign-in, no protocol change.
   the entry was taken out instead (owner, 2026-12-26). The repair stays written here for when it
   comes back.**
 - Home Assistant: the address becomes `/api/mcp`, one request per call, **after** the check
-  below. If the check fails, the entry says exactly what works and what does not.
+  below. If the check fails, the entry says exactly what works and what does not. **✅ Done
+  2026-12-26** ([#1598](https://github.com/straff2002/OpenGlasses/pull/1598)): the check passed and the address is changed.
 - GitHub and Notion: the hint says to paste a token and how to make one, and that Avenkin sends
   it as a Bearer header. Notion's says who can make one.
 - A guard test fails on "coming", "soon", "deferred", "not yet", "for now" and "isn't wired" in
@@ -687,12 +698,26 @@ plain `http`, removed.
   still answers 401; an unknown path answers 404. Not shown: that a long-lived token is accepted
   at `/api/mcp`, or that this client completes `initialize` and `tools/list` there. **That check
   is still owed**, and the entry's address changes only after it.
+  **Checked and repaired later the same day (2026-12-26, [#1598](https://github.com/straff2002/OpenGlasses/pull/1598)).** The entry now
+  installs `http://{host}:8123/api/mcp` with the one-request type.
+  - What was run: build 858 on a phone, on the same home network as a Home Assistant 2026.12.3 with
+    its MCP Server integration loaded. Build 858 has the client from before this plan, which opens
+    with `initialize` asking for 2024-11-05. The server was added by hand, not from the catalogue:
+    `/api/mcp` on port 8123 over plain `http`, one request per call, a long-lived access token
+    pasted as an `Authorization: Bearer` header.
+  - What happened: the token was accepted, `initialize` and `tools/list` completed, and 27 tools
+    were read. In a conversation the assistant asked to run Home Assistant's turn-on tool for the
+    lights in one room. After the wearer approved, the call succeeded in 0.3 s, and Home Assistant
+    itself then showed those lights on.
+  - Not shown: the current client against a Home Assistant. Build 858 predates P1 and P4, so the
+    modern form first, the older handshake asking for 2025-11-25, and the reading of stream answers
+    were not exercised. Also not shown: an install from the catalogue entry itself.
 - Read on each service's public pages, 2026-12-26. Confirmed: Notion's "MCP token" (New MCP
   token in its Developer portal, workspace owners on Business and Enterprise plans, sent as a
   Bearer header); GitHub's personal access token as a Bearer header and the path to make one.
   Not stated on the pages: the menu path to Notion's Developer portal; whether GitHub needs a
   fine-grained or a classic token; whether Home Assistant takes a long-lived token at `/api/mcp`
-  (every example there signs in).
+  (every example there signs in). The check on 2026-12-26 showed that it does.
 
 **Four client fixes, brought forward from P1 and P4** (marked ✅ in those phases):
 
@@ -742,9 +767,10 @@ tests that need the bundled file). **Not checked:** anything on a phone or again
 the new row line has never been seen on a screen. The app's own test target first compiles and
 runs these in CI on the pull request.
 
-**Owed:** the Home Assistant check with a token; a check on a phone that a `ts.net` name over
-plain `http` gets past iOS; the sync of the changed and new strings to the
-catalogue of translations, in its own pull request; a look at the new row line on a phone.
+**Owed:** the current client (P1 and P4 included) against a Home Assistant, installed from the
+catalogue entry; a check on a phone that a `ts.net` name over plain `http` gets past iOS, which has
+not been tried on a build with this change; a look at the new row line on a phone. The changed and new
+strings are translated ([#1597](https://github.com/straff2002/OpenGlasses/pull/1597)).
 
 ### P1 — The protocol
 
@@ -761,12 +787,30 @@ and reach no prompt.
 **Owed:**
 
 - The "Needs a server" check below, inside the app.
-- The row text on the servers screen for how many tools were left out. The numbers are published;
-  no screen reads them. "No version in common" and "a version Avenkin does not know" do show under
-  the server, through the line P0's pull request added for a server that could not be reached.
+- **✅ Written 2026-12-26 ([#1614](https://github.com/straff2002/OpenGlasses/pull/1614)).** The row text on the servers screen for tools left out
+  (`MCPServerRowLine`): how many are past the limit of 500, how many the protocol does not allow,
+  and, when the list was not read to its end, that some are missing, with no number because it is
+  not known. A line about why the server cannot be used comes first and alone. Not looked at in the
+  app. Its five strings are translated (2026-12-27).
 - **✅ Written in P4 (2026-12-26).** Answering a server's `ping`, and "method not found" to its
   other requests. Both need the stream read as it arrives, so they moved to P4.
 - **✅ Done 2026-12-26 ([#1597](https://github.com/straff2002/OpenGlasses/pull/1597)).** The catalogue sync for the two new strings, with the eleven others the plan's pull requests added.
+
+**Why a server has no tools (written 2026-12-26, [#1601](https://github.com/straff2002/OpenGlasses/pull/1601), a follow-up to P0 and P1).** When "Discover Tools"
+fails, the row says what happened:
+
+- A refusal by status: 401 and 403, worded by whether a saved header was sent; 404 and 405, which
+  point at the path; 429; 5xx; and any other by its number.
+- No answer in time, a name iOS cannot find, no connection to the port, a connection that ended
+  early, no network, a secure connection or certificate that failed, and more sent than the app reads.
+- An answer that is not a list of tools (a web page, a JSON-RPC error, a result without tools).
+
+The Local Network hint still comes first where it applies. No line holds the address, a header value
+or the server's words. Three things have no line of their own: a sign-in that stopped (P2b's row
+states), a cancelled request, and a redirect to another address. The app does not follow that
+redirect and the transport drops its status, so the row says the answer was not a list of tools.
+Which error iOS gives for each real failure is read from the names of its codes, not seen on a
+phone. **Owed:** a look at these on a phone. The 18 new strings are translated (2026-12-27).
 
 A server that never answers the probe, rather than refusing it, costs its 10 seconds and is then
 sent the older handshake, as it was before the probe existed. Any other fault on the network is
@@ -928,10 +972,72 @@ Choices to know about:
 - A look-up of a public name that leads to a private address: the app does not do one.
 - The whole support report: the tests check its redactor and that it is given the tokens.
 
-**Owed:** all of P2b; the "Needs a server" run; a call made while the Keychain cannot be read (it
+**Owed after P2a:** P2b (below); the "Needs a server" run; a call made while the Keychain cannot be read (it
 goes out with no token, and the server's refusal then reads as "sign-in needed"); the support report's line saying whether a server
 is signed in (only its redaction is done); passing in the hosts and client id of a catalogue entry
 (P3).
+
+#### As built: P2b (2026-12-26, [#1607](https://github.com/straff2002/OpenGlasses/pull/1607))
+
+Written. Nothing in it has been seen on a phone, and no real server has been signed in to.
+
+What exists:
+
+- `MCPSignInSheet`: the system sheet with the `https` callback, behind a one-method seam. It shares
+  the browser's session (decision 9). Every failure comes out as one fixed word, because the system's
+  own error can hold the page's address.
+- `MCPSignInModel`: the only thing that can start a sign-in. The MCP Servers screen owns it, and only
+  a tap calls it. `MCPSignInRouteGuardTests` reads the sources and fails if the client, the transport,
+  the tool router or anything else names it, the sheet or the coordinator.
+- `MCPSignInStatus`: a row's state and its one line, worked out from stored facts, and a sentence for
+  every way a sign-in can fail.
+- The confirmation, a second row under a server for its sign-in, and a screen with the date, the
+  sign-in server, the access granted and Sign out.
+- What the assistant is told when a call is refused for want of a sign-in, with the screen to go to:
+  Settings › Connections › MCP Servers.
+- `https://avenkin.com/oauth/mcp-client.json` (from `site/oauth/`), a plain page at the redirect's
+  address (from `site/mcp/signed-in/`), the app under `webcredentials` in the site's association file,
+  and `webcredentials:avenkin.com` in the entitlement. The site's checks fail a deploy that loses one
+  of them.
+
+Choices to know about:
+
+- **Every server gets the confirmation**, one from the catalogue too: no entry lists its sign-in hosts
+  until P3.
+- **The confirmation says who gets access**: "If you sign in, *label* (`host`) gets access to your
+  account at `sign-in host`." P2a asked for this.
+- **What is asked for is what is shown.** For a server the wearer added, only scope names the
+  confirmation can show are asked for: 32 names of up to 128 characters.
+- **More access keeps the access there was.** The request names what the server asked for and what was
+  granted before. The 2026-07-28 page gives this as the client's job; "Refresh" above does not say it.
+- The system sheet opens once the confirmation has left the screen: iOS does not show one sheet while
+  another is going away.
+- After the page fails or is closed, the next tap registers the app again at that sign-in server. The
+  app cannot tell a wearer who closed the page from a page that refused it.
+- Signing out stops offering the server's tools at once, then reads its list again.
+- **A server whose address is not `https` shows no sign-in row.** It cannot sign in, and keeps its
+  pasted token; its row says why its tools could not be read, where the app knows.
+- While the sign-in row says "Not signed in" or "Sign in again", the server's own row does not give a
+  reason of its own, so a refusal is not said twice. If the server cannot be reached later, the row
+  still speaks of the sign-in, and tapping it says that the server could not be reached.
+- A plain "sign in" from a server no longer replaces "asks for more access" or "did not accept the
+  sign-in": starting a sign-in and cancelling it used to lose the reason.
+- For a server with a saved header, the assistant says that the token or key was not accepted. It does
+  not speak of a sign-in.
+
+**Untested, and why:** the sheet, its return to the app, a saved password on a real page, how the
+sheet follows the confirmation, how the detail screen closes after Sign out, the largest text size and
+VoiceOver: all need a phone. Any real server or provider: the owner's to run.
+
+**Before a phone can try it:** the site's files must be deployed (they are when this merges), Apple's
+copy of the association file must have caught up (Apple says within 24 hours), and the app must be
+installed or updated after that. A build signed with another team or bundle id is not in the
+association file, so a sign-in does not return to it.
+
+**Owed:** the "Needs a server" and "Needs a phone" runs above;
+the question about sending data to a service, which can come up before the confirmation and still
+speaks of conversation content; and the three P2a leftovers above it (the unreadable Keychain, the
+support report's line, the hosts and client id of an entry).
 
 ### P3 — The catalogue, one tap
 
@@ -1002,14 +1108,21 @@ and at 30 s that call would fail where it used to succeed, with the model told i
 happened. So the wait stays what it was, and for a tool call the 120 s in all is reached at the same
 moment. Whether a shorter wait is safe is for the run against real servers to show.
 
-**Owed:** the "Needs a server" run above; the catalogue sync for two strings; Home Assistant's
-catalogue entry, which still installs with the old type, so its new row shows the line until the entry
-is repaired or the address is changed.
+**Owed:** the "Needs a server" run above. Home Assistant's
+catalogue entry is repaired (2026-12-26, [#1598](https://github.com/straff2002/OpenGlasses/pull/1598)) and installs with the one-request type.
+A server already saved from the old entry keeps the old type, is sent nothing, and its row shows the
+line until its address is changed in the editor.
 
 ### P5 — The pass on a phone
 
 Everything above that says "needs a phone", in one sitting, with the glasses on for the spoken
 lines. Then the strings go to the catalogue of translations in their own pull request, as usual.
+
+Two things seen on build 858 during the Home Assistant check (2026-12-26), to look at here:
+
+- The turn's diagnostic trace recorded the MCP tool call under the name "unrecognised tool".
+- The approval card and the status line show the tool's raw qualified name
+  (`home_assistant__intent__HassTurnOn`).
 
 ## Not in this plan
 

@@ -96,6 +96,7 @@ enum WakeAlternativePosition {
         case "it": return common.union(["ehi", "ciao"])
         case "pt": return common.union(["oi", "olá", "ei"])
         case "nl": return common.union(["hoi", "hé"])
+        case "he": return common.union(["היי", "הי", "שלום"])
         default: return common
         }
     }
