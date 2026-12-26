@@ -318,7 +318,7 @@ modes outside `builtIn`.
   report would be worse than none.
 - "Still looking." is held while anyone is speaking and said at the next clear moment. The
   5-minute limit does not wait.
-- The spoken lines are seven new strings, owed a catalog sync.
+- The spoken lines are seven new strings, translated 2026-12-26.
 
 ### As built in P1, first part
 
@@ -372,7 +372,7 @@ acts on what it decides, from one extension at the foot of the file and eight on
 - **Not built:** pausing the questions while the glasses are off (`isWorn`), and the battery and
   heat check before a watch mode starts. Both need the glasses' state, which the session manager
   does not hold.
-- The refusals are four new strings, owed a catalog sync.
+- The refusals are four new strings, translated 2026-12-26.
 
 ### As built in P1, second part
 
