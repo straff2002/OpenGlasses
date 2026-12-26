@@ -78,7 +78,8 @@ final class ShortcutEntryToolTests: XCTestCase {
             XCTAssertEqual(effect.toolEffectClass, effectClass, effect.rawValue)
             XCTAssertEqual(effect.executionSemantics.effect, semantics, effect.rawValue)
             guard effect.isCarried else { continue }
-            XCTAssertEqual(effect.executionSemantics.timeout, .seconds(45), effect.rawValue)
+            XCTAssertEqual(effect.executionSemantics.timeout, .seconds(ShortcutEntryEffect.runTimeout),
+                           effect.rawValue)
         }
         XCTAssertEqual(ShortcutEntryEffect.deletes.executionSemantics, .conservativeDefault)
     }
