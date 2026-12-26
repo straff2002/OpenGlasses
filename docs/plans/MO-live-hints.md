@@ -46,7 +46,7 @@ card alone; vault-only and required citations turn general knowledge off); "My d
 sheet instead; over a procedure's step card a hint flashes and the step card comes back. Remaining:
 the catalog sync (P2's and P2b's strings are English only) and the P3 device pass. **Keywords in
 Japanese, Chinese and Korean built 2026-12-27 (headless, §2):** the matcher finds a keyword inside an
-unspaced sentence and with a Korean particle on it; the passage card for one is still owed (§2). Decisions 1–11
+unspaced sentence and with a Korean particle on it, and so does the passage card (§2). Decisions 1–11
 have recommendations; P0, P1, P2 and P2b were built on them as recommended.
 **Track:** Everyday assistant: conversations. Captions, documents, the lens, speech output.
 **Origin:** The owner, 2026-11-20, after surveying adjacent live-assistant products: a session that
@@ -161,7 +161,7 @@ and a hint replaces the caption frame until it is dismissed or times out.
   it hits goes on the lens as a fact card. Whole words, case ignored, each word held for 60 s after
   it fires. No model at all (§5 step 4), so it works fully offline.
 
-**Keywords where spaces don't set the word off** (built 2026-12-27, `KeywordMatcher` only;
+**Keywords where spaces don't set the word off** (built 2026-12-27 in `KeywordMatcher`;
 `HintText.words` is shared and unchanged). Until then a Japanese or Chinese sentence was one word, so
 保証 never fired in 保証期間はどうですか, and 보증 did not fire on 보증이.
 - **Han and kana** are matched a character at a time inside the run, never across punctuation. A short
@@ -176,10 +176,13 @@ and a hint replaces the caption frame until it is dismissed or times out.
   letters included, and cart still not in cartridgeを.
 - **Not covered:** endings and prefixes written onto a word in other languages (Russian, Ukrainian,
   Czech and Hungarian cases; Hebrew and Arabic prefixes). Those keywords fire in the form typed.
-- **Still owed: the card.** A keyword that fires shows a hint only when `PassageHint.pick` finds a
-  sentence in the documents that holds it, and that compares whole words too, so a document that says
-  保証期間は2年です gives no card for 保証 (found by reading; the skip is logged as `keywordNoPassage`).
-  `HintText.sentences` also needs a space after 。, so an unspaced passage is read as one sentence.
+- **The card finds it the same way.** `PassageHint.pick(from:for:isKeyword:)` reads a document's
+  sentence with the same matcher, so 保証 puts up 保証期間は2年です. Before, the keyword fired and nothing
+  was shown (`keywordNoPassage` in the log). English picks the sentence it always did. Only a keyword's
+  card changes: the instant card for a *question* in these languages still compares whole words, and
+  the model's answer covers it.
+- **The search still has to return the passage.** The wearer's own documents are searched by
+  embedding, so a Japanese, Chinese or Korean one is reached only with its script's model on the phone.
 
 **Hint language** is a session setting, separate from the conversation's language, for a meeting in
 a language the wearer speaks less well.

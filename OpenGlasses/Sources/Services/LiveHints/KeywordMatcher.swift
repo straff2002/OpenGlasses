@@ -61,6 +61,13 @@ struct KeywordMatcher: Equatable {
         return hits.map { keywords[$0.index] }
     }
 
+    /// Whether `text` says any of the keywords, held or not. Holds nothing.
+    func isSaid(in text: String) -> Bool {
+        guard !isEmpty else { return false }
+        let units = Self.units(text)
+        return folded.contains { Self.firstPosition(of: $0, in: units) != nil }
+    }
+
     /// Forget every hold (a new session).
     mutating func reset() { firedAt.removeAll() }
 
