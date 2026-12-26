@@ -425,7 +425,10 @@ final class TourFileLargeTextUITests: TourFileCase {
     func testATripsFactsAreAskedAboutAndForgottenAtTheLargestTextSize() {
         executionTimeAllowance = 600
         continueAfterFailure = true
-        let app = launch([.configured, .tourFile], contentSizeCategory: Self.largestText)
+        // Restarted once if the fixture isn't up: a launch can reach the app without its arguments
+        // (as in `openFile`; here on a Mac, 26 December 2026), and shows the home screen.
+        let app = launch([.configured, .tourFile], contentSizeCategory: Self.largestText,
+                         firstShown: { $0.buttons["tourFixture.open"] })
         let end = reach("tourFixture.endTrip", in: app)
         let alert = app.alerts.firstMatch
         tap(end, until: alert, named: "End a trip", timeout: 30)

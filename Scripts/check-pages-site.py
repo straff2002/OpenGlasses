@@ -17,6 +17,8 @@ the site's promises:
                    sign-in result and handed to the app
   script policy    every page under the site's Content-Security-Policy lists the SHA-256 of each
                    inline script it carries, so the sign-in hand-off is never silently blocked
+  app sign-in      oauth/mcp-client.json names itself and the app's one redirect and holds no secret,
+                   and the association file lets the app take that redirect
   404, security    404.html and a well-formed .well-known/security.txt exist
   vault guide      the guide page was converted from the Markdown as it stands now
   support guide    its PDF was printed from the Markdown as it stands now
@@ -27,6 +29,7 @@ Standard library only. Exit status is nonzero on any failure, which stops the de
 import base64
 import datetime
 import hashlib
+import json
 import re
 import sys
 from html.parser import HTMLParser
@@ -57,6 +60,12 @@ RESOURCE_ATTRS = {
     "object": ("data",), "link": ("href",), "form": ("action",), "track": ("src",),
     "input": ("src",),
 }
+
+# The app's client id at sign-in servers, its one redirect (MCPAuthClient in the app), and the app
+# itself as iOS names it. None of them moves.
+CLIENT_DOCUMENT = "https://avenkin.com/oauth/mcp-client.json"
+CLIENT_REDIRECT = "https://avenkin.com/mcp/signed-in"
+APP_ID = "B9L8ANZQZX.com.openglasses.app"
 
 CSS_URL = re.compile(r"url\(\s*['\"]?([^'\")\s]+)", re.I)
 CSS_IMPORT = re.compile(r"@import\s+(?:url\()?\s*['\"]?([^'\")\s;]+)", re.I)
@@ -100,6 +109,26 @@ class Page(HTMLParser):
 
 def is_external(url):
     return bool(urlsplit(url).scheme in ("http", "https") or url.startswith("//"))
+
+
+def json_object(path):
+    """The JSON object in a file, or None when the file is missing or is anything else."""
+    try:
+        value = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return None
+    return value if isinstance(value, dict) else None
+
+
+def keys_in(value):
+    """Every key at any depth."""
+    if isinstance(value, dict):
+        for key, inner in value.items():
+            yield key
+            yield from keys_in(inner)
+    elif isinstance(value, list):
+        for inner in value:
+            yield from keys_in(inner)
 
 
 def main():
@@ -206,6 +235,30 @@ def main():
                 fail(rel, f"stylesheet loads from another site: {url}")
             elif not url.startswith("data:") and resolve(rel, url) is None:
                 fail(rel, f"stylesheet names a file that is not staged: {url}")
+
+    # --- the app's sign-in to tool servers ---------------------------------------------------------
+    rel = "oauth/mcp-client.json"
+    client = json_object(site / rel)
+    if client is None:
+        fail(rel, "is missing or is not a JSON object")
+    else:
+        if client.get("client_id") != CLIENT_DOCUMENT:
+            fail(rel, f"client_id must be its own address, {CLIENT_DOCUMENT}")
+        if client.get("redirect_uris") != [CLIENT_REDIRECT]:
+            fail(rel, f"redirect_uris must be exactly [{CLIENT_REDIRECT}]")
+        for key in keys_in(client):
+            if "secret" in key.lower():
+                fail(rel, f"holds a key named {key}; a public file has no secret")
+
+    rel = ".well-known/apple-app-site-association"
+    association = json_object(site / rel)
+    if association is None:
+        fail(rel, "is missing or is not a JSON object")
+    else:
+        credentials = association.get("webcredentials")
+        apps = credentials.get("apps") if isinstance(credentials, dict) else None
+        if not isinstance(apps, list) or APP_ID not in apps:
+            fail(rel, f"webcredentials.apps must list {APP_ID}, or a sign-in cannot return to the app")
 
     # --- 404 and security.txt -------------------------------------------------------------------
     if not (site / "404.html").is_file():

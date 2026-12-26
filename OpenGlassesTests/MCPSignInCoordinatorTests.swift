@@ -79,7 +79,54 @@ final class MCPSignInCoordinatorTests: XCTestCase {
         try await signIn()
         XCTAssertEqual(asked, [MCPSignInConfirmation(serverLabel: "Notes", serverHost: "mcp.example.test",
                                                      signInHost: "login.example.test", isDifferentSite: true,
-                                                     serverCallsItself: "Big Bank")])
+                                                     serverCallsItself: "Big Bank",
+                                                     requestedScopes: ["read", "write"])])
+    }
+
+    private func scopeSent() -> String? {
+        opened.last.flatMap { URLComponents(url: $0, resolvingAgainstBaseURL: false) }?
+            .queryItems?.first { $0.name == "scope" }?.value
+    }
+
+    func testTheWearerIsShownTheAccessThatIsThenAskedFor() async throws {
+        try await signIn()
+        XCTAssertEqual(scopeSent(), "read write")
+        XCTAssertEqual(asked.last?.requestedScopes.joined(separator: " "), scopeSent())
+
+        try await makeCoordinator(challenge: MCPAuthChallenge(scope: "read"))
+            .signIn(to: F.server(), origin: .addedByWearer, scope: "read admin")
+        XCTAssertEqual(scopeSent(), "read admin")
+        XCTAssertEqual(asked.last?.requestedScopes, ["read", "admin"])
+    }
+
+    /// A name past the most that are shown would otherwise be asked for without the wearer seeing it.
+    func testAccessThatCannotBeShownIsNotAskedFor() async throws {
+        let many = (1...40).map { "s\($0)" }
+        let long = String(repeating: "x", count: 200)
+        try await makeCoordinator(challenge: MCPAuthChallenge(scope: ([long] + many).joined(separator: " ")))
+            .signIn(to: F.server(), origin: .addedByWearer)
+        let shown = try XCTUnwrap(asked.last).requestedScopes
+        XCTAssertEqual(shown, Array(many.prefix(32)))
+        XCTAssertEqual(scopeSent(), shown.joined(separator: " "))
+    }
+
+    func testNoAccessNamedIsShownAndSentAsNone() async throws {
+        party.answer(F.resourceAtPath, .json(F.resource()))
+        try await signIn()
+        XCTAssertEqual(asked.last?.requestedScopes, [])
+        XCTAssertNil(scopeSent())
+    }
+
+    func testTheSignInServerOfTheLastTryIsKnownOnceItsDetailsAreRead() async throws {
+        let coordinator = makeCoordinator()
+        XCTAssertNil(coordinator.lastIssuer)
+        pageError = MCPAuthError.signInPageClosed
+        await assertStops(.signInPageClosed) { try await coordinator.signIn(to: F.server(), origin: .addedByWearer) }
+        XCTAssertEqual(coordinator.lastIssuer, F.issuer)
+
+        party.answer(F.metadataAddress, .json(F.metadata(["issuer": "https://evil.example.test"])))
+        await assertStops(.issuerMismatch) { try await coordinator.signIn(to: F.server(), origin: .addedByWearer) }
+        XCTAssertNil(coordinator.lastIssuer)
     }
 
     func testASecondTapWhileSigningInIsRefused() async throws {

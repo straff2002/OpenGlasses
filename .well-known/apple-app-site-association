@@ -7,5 +7,8 @@
         "paths": ["/auth/meta", "/auth/meta/*"]
       }
     ]
+  },
+  "webcredentials": {
+    "apps": ["B9L8ANZQZX.com.openglasses.app"]
   }
 }

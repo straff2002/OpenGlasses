@@ -1,0 +1,118 @@
+#!/usr/bin/env python3
+"""Write the app's phrase rows from the sheets beside this script.
+
+    python3 -I docs/plans/OV-phrase-sheets/write-rows.py
+
+A native reader's correction goes into the sheet; this carries it into Swift. It writes one file per
+language under Sources/Services/Flow/Phrases, and ShippedModePhrases.swift for the phrases that start
+a shipped mode. `PhraseSheetTests` fails when a row and its sheet differ. English is written by hand.
+"""
+import json
+import pathlib
+
+SHEETS = pathlib.Path(__file__).resolve().parent
+OUT = SHEETS.parents[2] / "OpenGlasses/Sources/Services/Flow/Phrases"
+
+NAMES = {
+    "ar": "Arabic", "es": "Spanish", "fr": "French", "he": "Hebrew", "hu": "Hungarian",
+    "it": "Italian", "ja": "Japanese", "ko": "Korean", "nl": "Dutch", "pt": "Portuguese",
+    "ru": "Russian", "uk": "Ukrainian", "ur": "Urdu", "zh": "Chinese",
+}
+# The order PhraseSet declares them in, which is the order Swift wants them.
+FIELDS = ["phrases", "whole", "around", "joinedEndings", "thanks", "thanksMayFollowName", "ambiguous",
+          "questionWords", "questionOpenings", "notBefore", "lastWordMayGoOn", "longestUtterance"]
+WIDTH = 108
+
+
+def quoted(text):
+    return '"' + text.replace("\\", "\\\\").replace('"', '\\"') + '"'
+
+
+def array(values, indent):
+    """A Swift array literal, on one line when it fits."""
+    line = "[" + ", ".join(quoted(value) for value in values) + "]"
+    if indent + len(line) + 24 <= WIDTH:
+        return line
+    rows, row = [], ""
+    for value in values:
+        piece = quoted(value) + ", "
+        if row and indent + 4 + len(row) + len(piece) > WIDTH:
+            rows.append(row.rstrip())
+            row = ""
+        row += piece
+    rows.append(row.rstrip())
+    pad = " " * (indent + 4)
+    return "[\n" + "\n".join(pad + line for line in rows) + "\n" + " " * indent + "]"
+
+
+def phrase_set(body):
+    unknown = set(body) - set(FIELDS)
+    if unknown:
+        raise SystemExit(f"unknown fields {sorted(unknown)}")
+    parts = []
+    for field in FIELDS:
+        value = body.get(field)
+        if value is None or value == [] or value is False:
+            continue
+        if isinstance(value, bool):
+            value = "true"
+        elif isinstance(value, list):
+            value = array(value, 8)
+        parts.append(f"        {field}: {value}")
+    return "PhraseSet(\n" + ",\n".join(parts) + ")"
+
+
+def row(code, name, sheet):
+    lines = [
+        f"// Written from docs/plans/OV-phrase-sheets/{code}.json by write-rows.py. Change the sheet, not this.",
+        "",
+        f"/// What a {name} speaker says for the everyday commands (Plan OV P2).",
+        f"enum {name}Phrases {{",
+        "    typealias PhraseSet = CommandPhrases.PhraseSet",
+        "",
+        "    static let row = CommandPhrases.Row(",
+    ]
+    if sheet["isUnspaced"]:
+        lines.append("        isUnspaced: true,")
+    lines += [f"        questionLeadIns: {array(sheet['questionLeadIns'], 8)},", "        groups: ["]
+    lines += [f"            .{group}: {group}," for group in sheet["groups"]]
+    lines += ["        ])", ""]
+    for group, body in sheet["groups"].items():
+        lines += [f"    private static let {group} = {phrase_set(body)}", ""]
+    lines[-1] = "}"
+    return "\n".join(lines) + "\n"
+
+
+def modes(sheets):
+    lines = [
+        "// Written from docs/plans/OV-phrase-sheets by write-rows.py. Change the sheets, not this.",
+        "",
+        "/// What starts a shipped mode in each language, by the recogniser's language and the mode's id",
+        "/// (Plan OV P2). Chinese is `ShippedNames.chineseModePhrases`, and English is in the modes",
+        "/// themselves.",
+        "enum ShippedModePhrases {",
+        "    static let byLanguage: [String: [String: [String]]] = [",
+    ]
+    lines += [f'        "{code}": {NAMES[code].lower()},' for code in sheets]
+    lines += ["    ]", ""]
+    for code, table in sheets.items():
+        lines.append(f"    private static let {NAMES[code].lower()}: [String: [String]] = [")
+        lines += [f'        "{mode}": {array(phrases, 8)},' for mode, phrases in table.items()]
+        lines += ["    ]", ""]
+    lines[-1] = "}"
+    return "\n".join(lines) + "\n"
+
+
+def main():
+    OUT.mkdir(parents=True, exist_ok=True)
+    starts = {}
+    for code, name in NAMES.items():
+        sheet = json.loads((SHEETS / f"{code}.json").read_text(encoding="utf-8"))
+        (OUT / f"{name}Phrases.swift").write_text(row(code, name, sheet), encoding="utf-8")
+        if "modes" in sheet:
+            starts[code] = sheet["modes"]
+    (OUT / "ShippedModePhrases.swift").write_text(modes(starts), encoding="utf-8")
+
+
+if __name__ == "__main__":
+    main()

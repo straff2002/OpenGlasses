@@ -1,17 +1,27 @@
 # Spoken-command phrase sheets (Plan OV)
 
 One file per row of the phrase table: what a speaker of that language says for each everyday
-command, written before any of it reaches the app. `en.json` is the English the app listens for
-today, copied from the code; the other thirteen were written from it on 2026-12-24. The plurals,
-contractions, "restart…" and "where is" in it were added on 2026-12-25, when phrases began to be
-matched as whole words, so that English still hears them.
+command. The app's rows are written from these files, so a correction is made here.
+`en.json` is the English the app listens for, copied from the code; thirteen were written from it on
+2026-12-24 and Hebrew on 2026-12-26. The plurals, contractions, "restart…" and "where is" in it were
+added on 2026-12-25, when phrases began to be matched as whole words, so that English still hears them.
 
 **No native speaker has read any of them.** Each file says so itself: `uncertain` lists the phrases
 its writer doubted, with the reason, and `notes` records regional forms, English entries left out
 on purpose, and spellings that depend on the recogniser. A reader starts with those two lists.
+The phrases, matching rules and mode phrases added on 2026-12-26, when the sheets became rows, are
+summed up in the first note of each file.
 
-Nothing in the app reads these files. They become rows in `CommandPhrases` once the remaining
-everyday groups are in the table (Plan [OV](../OV-spoken-commands-in-your-language.md), P1 then P2).
+## From a sheet to the app
+
+```bash
+python3 -I docs/plans/OV-phrase-sheets/write-rows.py
+```
+
+It writes one Swift file per language under `OpenGlasses/Sources/Services/Flow/Phrases`, and
+`ShippedModePhrases.swift` for the modes. Never edit those by hand. `PhraseSheetTests` fails when a
+row and its sheet differ, and English, which is written by hand in `CommandPhrases`, is held to
+`en.json` the same way. Sleep and wake-up phrases are not in the sheets; they are in `CommandPhrases`.
 
 ## What a file holds
 
@@ -25,6 +35,19 @@ everyday groups are in the table (Plan [OV](../OV-spoken-commands-in-your-langua
 | `groups.photo`, `newTopic` | A picture now; a fresh conversation. |
 | `groups.narration…` | Start and stop the running description, and the watching, for blind wearers. |
 | `groups.camera…` | A question about something in view, which sends a picture with it. |
+| `modes` | What starts a shipped mode ("modo museu"), by the mode's id. Chinese keeps its own table in the app. |
+
+In a group, `phrases` are found inside what was said, as whole words. The rest are its rules:
+
+| Key | Meaning |
+|---|---|
+| `whole` | A command only when it is everything said: "para", "хватит", "停". |
+| `around` | Words that may stand beside the command: thanks after a goodbye, "please" round a new topic. |
+| `questionOpenings` | Openings that make a stop part of a question: "kun je stoppen met…". |
+| `notBefore` | What turns the phrase into something else when it follows: "took a photo" in Japanese and Korean. |
+| `lastWordMayGoOn` | Korean only: the last word may carry an ending, so "이게 뭐" is also "이게 뭐야". |
+| `longestUtterance` | The longest sentence a short camera form counts in: words, or characters without spaces. |
+| `thanksMayFollowName` | "Thanks" may come after the assistant's name as well as before it. |
 
 ## Checking them
 
@@ -34,30 +57,33 @@ python3 -I docs/plans/OV-phrase-sheets/check-sheets.py
 
 It fails on a missing group, a phrase in two commands (in the language or against English), a phrase
 that opens another command's phrase, a narration stop inside a narration start, a lead-in that opens
-a command, and text not written the way a recogniser writes it. All fourteen files pass. Its
+a command, a `whole` word that is another command's, a short camera form over its own limit, a phrase
+that starts two modes, and text not written the way a recogniser writes it. All fifteen files pass. Its
 warnings (short phrases matched inside a sentence) are for the reader and fail nothing.
 
 | File | Phrases | Flagged uncertain |
 |---|---|---|
-| `nl` Dutch, with Flemish forms | 246 | 18 |
-| `es` Spanish, Spain and Latin America | 310 | 20 |
-| `pt` Portuguese, Brazilian first | 332 | 23 |
-| `fr` French, Canadian first | 213 | 20 |
-| `it` Italian | 236 | 19 |
-| `hu` Hungarian | 206 | 25 |
-| `ru` Russian | 286 | 19 |
-| `uk` Ukrainian | 287 | 22 |
-| `ar` Arabic, standard with Gulf, Egyptian and Levantine forms | 351 | 33 |
-| `ur` Urdu | 273 | 35 |
-| `ko` Korean | 280 | 17 |
-| `ja` Japanese | 267 | 21 |
+| `nl` Dutch, with Flemish forms | 255 | 18 |
+| `es` Spanish, Spain and Latin America | 311 | 20 |
+| `pt` Portuguese, Brazilian first | 357 | 23 |
+| `fr` French, Canadian first | 215 | 20 |
+| `it` Italian | 246 | 19 |
+| `hu` Hungarian | 214 | 25 |
+| `ru` Russian | 299 | 19 |
+| `uk` Ukrainian | 308 | 22 |
+| `ar` Arabic, standard with Gulf, Egyptian and Levantine forms | 368 | 33 |
+| `ur` Urdu | 276 | 35 |
+| `he` Hebrew, masculine and feminine forms | 350 | 39 |
+| `ko` Korean | 287 | 17 |
+| `ja` Japanese | 271 | 21 |
 | `zh` Chinese, both scripts, mainland and Taiwan | 412 | 21 |
 
 ## What the sheets ask of the matching code
 
 Writing thirteen languages against rules made for English showed where the rules, not the phrases,
-are the limit. Each is for the step that moves these groups into the table (P1, built 2026-12-25; what
-it leaves for the rows is under *Phases* in the plan).
+are the limit. This is how matching stood before P1 changed it (2026-12-25). All eight are dealt with:
+1, 2, 5 and 6 in the matcher, 3, 4 and 7 by the rules above, and 8 by giving a Hong Kong Chinese
+recogniser English alone, bar sleep and wake-up.
 
 1. **Camera questions are matched inside words, on unprepared text.** `VisionIntentDetector` lowercases
    and looks for the phrase anywhere, so it keeps punctuation and matches inside longer words. A comma

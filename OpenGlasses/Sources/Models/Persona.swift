@@ -36,12 +36,17 @@ struct Persona: Codable, Identifiable, Equatable {
 
     /// All phrases this persona responds to (primary + alternatives). None when its wake phrase is
     /// empty, as a received tour's is when another persona already has the phrase (Plan OG).
-    /// A shipped mode also answers to its Chinese phrases (`ShippedNames.chineseModePhrases`),
+    /// A shipped mode also answers to its phrases in the recogniser's language and in Chinese,
     /// added here rather than stored, so modes installed before them answer too.
-    var allPhrases: [String] {
+    var allPhrases: [String] { phrases(heardIn: SpeechLocaleResolver.current.identifier) }
+
+    /// `allPhrases` for a recogniser of `language`.
+    func phrases(heardIn language: String) -> [String] {
         let own = ([wakePhrase] + alternativeWakePhrases).filter { !$0.isEmpty }
         guard isBuiltIn == true, !wakePhrase.isEmpty else { return own }
-        return own + ShippedNames.chinesePhrases(modeId: id).filter { !own.contains($0) }
+        let shipped = ShippedNames.modePhrases(modeId: id, language: language)
+            + ShippedNames.chinesePhrases(modeId: id)
+        return own + shipped.filter { !own.contains($0) }
     }
 
     /// Alternatives typed as a list. A Chinese keyboard types "，" or "、" where an English one types
@@ -52,12 +57,14 @@ struct Persona: Codable, Identifiable, Equatable {
             .filter { !$0.isEmpty }
     }
 
-    /// The alternatives a screen lists. On a Chinese phone a shipped mode's Chinese phrases come
-    /// first, in the phone's script: they are the ones its wearer can say.
+    /// The alternatives a screen lists. A shipped mode's phrases in the phone's language come first,
+    /// Chinese in the phone's script: they are the ones its wearer can say.
     func listedAlternatives(languageCode: String = Config.preferredLanguageCode,
                             script: Config.ChineseScript = Config.preferredChineseScript) -> [String] {
-        guard languageCode == "zh", isBuiltIn == true,
-              let phrases = ShippedNames.chineseModePhrases[id] else { return alternativeWakePhrases }
+        guard isBuiltIn == true else { return alternativeWakePhrases }
+        guard languageCode == "zh", let phrases = ShippedNames.chineseModePhrases[id] else {
+            return ShippedNames.modePhrases(modeId: id, language: languageCode) + alternativeWakePhrases
+        }
         return (script == .simplified ? phrases.simplified : phrases.traditional) + alternativeWakePhrases
     }
 

@@ -39,7 +39,13 @@
     "hallgass el",
     "fogd be"
    ],
-   "joinedEndings": []
+   "joinedEndings": [],
+   "whole": [
+    "elég",
+    "csend",
+    "felejtsd el",
+    "állítsd le"
+   ]
   },
   "interrupt": {
    "phrases": ["állj", "stop", "állj állj"]
@@ -162,6 +168,23 @@
     "töröld ezt a beszélgetést",
     "felejtsd el a beszélgetést",
     "felejtsd el ezt a beszélgetést"
+   ],
+   "around": [
+    "egy",
+    "kérlek",
+    "most",
+    "oké",
+    "ok",
+    "jó",
+    "akkor",
+    "na",
+    "köszönöm",
+    "köszi",
+    "kezdj",
+    "kezdjünk",
+    "indíts",
+    "legyen",
+    "szeretnék"
    ]
   },
   "narrationStopNarrating": {
@@ -299,7 +322,13 @@
     "milyen színű",
     "milyen szín",
     "látod ezt",
-    "látod azt"
+    "látod azt",
+    "mi az ott",
+    "mi van ott",
+    "mit ír",
+    "melyik utcában",
+    "milyen utcában",
+    "milyen színben"
    ]
   },
   "cameraPointing": {
@@ -313,14 +342,39 @@
     "ott van",
     "pont itt",
     "amott",
-    "odaát"
+    "odaát",
+    "az ott",
+    "pont ott"
    ]
   },
   "cameraShort": {
-   "phrases": ["ezt", "mi ez", "olvasd", "szkenneld", "nézd", "nézze", "látod"]
+   "phrases": ["ezt", "mi ez", "olvasd", "szkenneld", "nézd", "nézze", "látod"],
+   "whole": [
+    "ez",
+    "az"
+   ],
+   "longestUtterance": 3
   }
  },
+ "modes": {
+  "mode-museum-guide": ["múzeum mód", "múzeumi kalauz"],
+  "mode-reading-assistant": ["olvasó mód", "olvasási asszisztens"],
+  "mode-accessibility": ["akadálymentes mód", "hozzáférhetőségi asszisztens"],
+  "mode-travel-guide": ["utazási mód", "útikalauz mód"],
+  "mode-shopping-assistant": ["vásárlási mód", "vásárlási asszisztens"],
+  "mode-nature-guide": ["természet mód", "természetkalauz mód"],
+  "mode-meeting-assistant": ["megbeszélés mód", "megbeszélési asszisztens"],
+  "mode-language-tutor": ["nyelvtanulás mód", "nyelvtanár mód"],
+  "mode-cooking-assistant": ["főzés mód", "főzési asszisztens"],
+  "mode-wine-sommelier": ["bor mód", "borszakértő mód"],
+  "mode-clinical-assistant": ["klinikai mód", "klinikai asszisztens"],
+  "mode-nutrition-analyzer": ["táplálkozás mód", "tápértékelemző mód"],
+  "mode-fitness-coach": ["edzés mód", "fitnesz mód"],
+  "mode-golf-caddy": ["golf mód", "golfcaddie mód"],
+  "mode-feynman": ["kutatás mód", "kutató mód"]
+ },
  "notes": [
+  {"group": "all", "note": "2026-12-26, when these phrases went into the app: `whole` lists the words that count only as everything that was said, `longestUtterance`, `questionOpenings` and `notBefore` are matching rules, `newTopic.around` is the words allowed beside a new topic, and `modes` is what starts a shipped mode. The same machine wrote them. Where a note below says a phrase is left out and it is now listed, whole-word matching or `whole` is what made it safe."},
   {"group": "all", "phrase": "írd le mit látsz", "note": "Written Hungarian puts a comma inside many of these ('írd le, mit látsz', 'mi történik, ha'). A recogniser that punctuates will write it, so punctuation has to go before the substring groups are compared."},
   {"group": "stop", "phrase": "hagyd abba", "note": "Opens the narration forms 'hagyd abba a leírást', '... a narrációt' and '... a figyelést', as English 'stop' opens 'stop narrating'. They are what people say, so they are kept; test narration before stop, or drop them: the 'fejezd be' forms have no overlap."},
   {"group": "stop", "phrase": "hagyja abba", "note": "Polite (ön) form."},

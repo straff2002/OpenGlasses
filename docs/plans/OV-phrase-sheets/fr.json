@@ -41,7 +41,16 @@
     "taisez vous",
     "chut"
    ],
-   "joinedEndings": []
+   "joinedEndings": [],
+   "whole": [
+    "silence",
+    "oublie ça",
+    "ferme la",
+    "ça suffit"
+   ],
+   "questionOpenings": [
+    "où"
+   ]
   },
   "interrupt": {
    "phrases": ["arrête", "arrêtez", "stop", "arrête arrête"]
@@ -135,6 +144,10 @@
     "est ce que",
     "qu'est",
     "si"
+   ],
+   "whole": [
+    "à plus tard",
+    "bonne journée"
    ]
   },
   "photo": {
@@ -170,6 +183,28 @@
     "oublie cette conversation",
     "oublie la conversation",
     "réinitialise la conversation"
+   ],
+   "around": [
+    "un",
+    "une",
+    "s'il te plaît",
+    "s'il vous plaît",
+    "maintenant",
+    "ok",
+    "okay",
+    "d'accord",
+    "bon",
+    "allez",
+    "merci",
+    "on",
+    "peut",
+    "commence",
+    "commençons",
+    "commencer",
+    "démarre",
+    "je veux",
+    "je voudrais",
+    "peux tu"
    ]
   },
   "narrationStopNarrating": {
@@ -340,10 +375,36 @@
    ]
   },
   "cameraShort": {
-   "phrases": ["ceci", "c'est quoi", "lire", "scanne", "regarde", "regardez"]
+   "phrases": ["ceci", "c'est quoi", "lire", "scanne", "regarde", "regardez",
+    "lis",
+    "décris"
+   ],
+   "whole": [
+    "ça",
+    "et ça"
+   ],
+   "longestUtterance": 3
   }
  },
+ "modes": {
+  "mode-museum-guide": ["mode musée", "guide du musée"],
+  "mode-reading-assistant": ["mode lecture", "assistant de lecture"],
+  "mode-accessibility": ["mode accessibilité", "assistant d'accessibilité"],
+  "mode-travel-guide": ["mode voyage", "guide de voyage"],
+  "mode-shopping-assistant": ["mode magasinage", "mode shopping"],
+  "mode-nature-guide": ["mode nature", "guide de la nature"],
+  "mode-meeting-assistant": ["mode réunion", "assistant de réunion"],
+  "mode-language-tutor": ["mode langue", "tuteur de langue"],
+  "mode-cooking-assistant": ["mode cuisine", "assistant de cuisine"],
+  "mode-wine-sommelier": ["mode vin", "mode sommelier"],
+  "mode-clinical-assistant": ["mode clinique", "assistant clinique"],
+  "mode-nutrition-analyzer": ["mode nutrition", "analyseur nutritionnel"],
+  "mode-fitness-coach": ["mode entraînement", "mode fitness"],
+  "mode-golf-caddy": ["mode golf", "caddie de golf"],
+  "mode-feynman": ["mode recherche", "mode chercheur"]
+ },
  "notes": [
+  {"group": "all", "note": "2026-12-26, when these phrases went into the app: `whole` lists the words that count only as everything that was said, `longestUtterance`, `questionOpenings` and `notBefore` are matching rules, `newTopic.around` is the words allowed beside a new topic, and `modes` is what starts a shipped mode. The same machine wrote them. Where a note below says a phrase is left out and it is now listed, whole-word matching or `whole` is what made it safe."},
   {"group": "all", "phrase": "'", "note": "Written with the straight apostrophe. A recogniser may write the typographic one (U+2019: qu’est-ce que c’est, c’est tout, j’ai fini); the app must fold it to ' before comparing or most of these phrases never match."},
   {"group": "all", "phrase": "qu'est ce que", "note": "Hyphens are written here as spaces (tais toi, là bas, où suis je, vois tu, week end). A recogniser writes qu'est-ce que, tais-toi, là-bas, so the text heard has to have its hyphens turned into spaces before the substring groups are compared too."},
   {"group": "cameraQuestion", "phrase": "jette un œil", "note": "Depends on the recogniser writing the ligature œ; 'oeil', 'oeuvre' would not match. Same for garde l'œil ouvert, jette un coup d'œil, quelle œuvre."},

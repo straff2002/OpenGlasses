@@ -113,6 +113,8 @@ Host an `apple-app-site-association` file at `https://YOUR-DOMAIN/.well-known/ap
 
 The failure mode when either end is wrong: approval completes in the Meta AI app, but the approval callback (a Universal Link) never reaches Avenkin — registration never finalises, the devices listener never fires, and connecting fails. The in-app error names the stalled registration state and points here.
 
+Signing in to an MCP tool server is a separate association. It comes back to the app through `https://avenkin.com/mcp/signed-in`, and avenkin.com lists only the published app, so in a build signed with another team or bundle ID the sign-in page does not return to the app. Servers that take a pasted token work in any build.
+
 ### 5. Enable Developer Mode
 
 On iPhone: Meta AI app → Settings → About → tap version number **5 times** → toggle Developer Mode on.
@@ -261,13 +263,15 @@ in whatever the dependency graph does cover. It is a floor, not the SwiftPM revi
 graph it sees is the root manifest's, so treat a clean dependency review as necessary and not
 sufficient.
 
-**The store variant is compiled on every PR.** The App Store build is the phone-only variant
-(`OPENGLASSES_PHONE_ONLY=1`, see [app-store-phone-only-build.md](app-store-phone-only-build.md)),
-and every other job builds the glasses beta. The `phone-only-build` job in the unit workflow
-(check name **Phone-only (store) build**) generates the project with that variable and runs a
-Debug `xcodebuild build` for one named simulator, then checks the app is stamped `phone-only`. It
-runs no tests. A glasses-only type used outside its `#if !AVENKIN_PHONE_ONLY` guard turns it red.
-Before this job, only the store workflow in Xcode Cloud caught that kind of break.
+**The build for Meta's review is checked on every PR.** That build is the ordinary glasses build,
+made with no flags. The unit workflow's `test` job builds it, then runs
+`Scripts/check-archive-dat-experimental.sh` on the app and fails unless it reads `STORE-SAFE`. This is
+a Debug simulator build, so check the archive itself before submitting it.
+
+**The phone-only variant is not compiled by GitHub Actions** (since 2026-12-26, because Meta's review
+comes first). A glasses-only type used outside its `#if !AVENKIN_PHONE_ONLY` guard no longer turns a
+PR red. Before a phone-only submission, follow
+[app-store-phone-only-build.md](app-store-phone-only-build.md) and fix what no longer compiles.
 
 The unit workflow also writes a `provenance.txt` artifact (retained 90 days): commit, runner,
 macOS build, Xcode and SDK versions, the XcodeGen pin, the lockfile digest and the digest of each

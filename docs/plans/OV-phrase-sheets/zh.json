@@ -12,10 +12,19 @@
     "停止", "停下", "停下来", "停下來", "停一下", "停停停", "别说了", "別說了", "不要说了", "不要說了", "别讲了", "別講了", "不要講了",
     "算了", "不用了", "没事了", "沒事了", "闭嘴", "閉嘴", "安静点", "安靜點", "安静一点", "安靜一點"
    ],
-   "joinedEndings": []
+   "joinedEndings": [],
+   "whole": [
+    "停", "取消", "安静", "安靜", "够了", "夠了"
+   ],
+   "questionOpenings": [
+    "算了一下", "安静一点的", "安靜一點的", "安静点的", "安靜點的"
+   ]
   },
   "interrupt": {
-   "phrases": ["停下", "停一下", "停停停", "别说了", "別說了"]
+   "phrases": ["停下", "停一下", "停停停", "别说了", "別說了"],
+   "whole": [
+    "停"
+   ]
   },
   "goodbye": {
    "phrases": [
@@ -29,12 +38,18 @@
    ],
    "thanks": ["谢谢", "謝謝", "谢谢你", "謝謝你", "多谢", "多謝", "感谢", "感謝"],
    "ambiguous": ["我先走了", "我要走了", "我得走了", "我该走了", "我該走了", "拜拜"],
-   "questionWords": ["怎么", "怎麼", "什么", "什麼", "哪", "多久", "多远", "多遠", "几", "幾", "谁", "誰", "是不是", "要不要", "如何"]
+   "questionWords": ["怎么", "怎麼", "什么", "什麼", "哪", "多久", "多远", "多遠", "几", "幾", "谁", "誰", "是不是", "要不要", "如何"],
+   "whole": [
+    "就这样", "就這樣"
+   ]
   },
   "photo": {
    "phrases": [
     "拍张照", "拍張照", "拍一张照", "拍一張照", "拍个照", "拍個照", "拍一张", "拍一張", "照张相", "照張相", "照个相", "照個相",
     "帮我拍照", "幫我拍照", "请拍照", "請拍照", "现在拍照", "現在拍照", "把这个拍下来", "把這個拍下來"
+   ],
+   "whole": [
+    "拍照"
    ]
   },
   "newTopic": {
@@ -42,6 +57,10 @@
     "新话题", "新話題", "换个话题", "換個話題", "聊点别的", "聊點別的", "新对话", "新對話", "新的对话", "新的對話", "开始新对话", "開始新對話", "开始新的对话", "開始新的對話",
     "重新开始", "重新開始", "从头开始", "從頭開始", "从头来", "從頭來", "重来", "重來", "重新来", "重新來",
     "清空对话", "清空對話", "清除对话", "清除對話", "重置对话", "重置對話", "忘掉刚才的对话", "忘掉剛才的對話", "忘掉刚才说的", "忘掉剛才說的"
+   ],
+   "around": [
+    "请", "請", "吧", "了", "啦", "吗", "嗎", "好", "好的", "现在", "現在", "我们", "我們", "来", "來", "那", "就", "一个", "一個", "个",
+    "個", "聊", "开始", "開始", "谢谢", "謝謝", "可以", "能", "帮我", "幫我", "你", "我", "要", "想", "嗯", "ok"
    ]
   },
   "narrationStopNarrating": {
@@ -95,10 +114,12 @@
   "cameraShort": {
    "phrases": [
     "这个", "這個", "那个", "那個", "这是啥", "這是啥", "看看", "看一下", "看这里", "看這裡", "读一下", "讀一下", "识别", "識別", "辨識", "扫描", "掃描", "描述一下"
-   ]
+   ],
+   "longestUtterance": 4
   }
  },
  "notes": [
+  {"group": "all", "note": "2026-12-26, when these phrases went into the app: `whole` lists the words that count only as everything that was said, `longestUtterance`, `questionOpenings` and `notBefore` are matching rules, `newTopic.around` is the words allowed beside a new topic. The same machine wrote them. Where a note below says a phrase is left out and it is now listed, whole-word matching or `whole` is what made it safe."},
   {"group": "all", "phrase": "simplified / traditional", "note": "Both scripts are listed wherever they differ. A phrase written the same in both appears once."},
   {"group": "all", "phrase": "zh-HK", "note": "The phrases are Mandarin. A Hong Kong recogniser normally hears Cantonese and writes it (影張相, 呢個係咩, 唔好講嘢), and almost nothing here matches that. Cantonese needs its own read, and probably its own row."},
   {"group": "all", "phrase": "Taiwan forms", "note": "掰掰, 不要講了, 唸一下, 唸給我聽, 辨識, 招牌, 幾大卡, 條碼, 即時解說 are the usual Taiwan words. The mainland ones beside them are 拜拜, 别说了, 念一下, 识别, 牌子, 多少热量, 条形码, 实时解说."},
