@@ -1322,7 +1322,7 @@ class LLMService: ObservableObject {
         // turn already under way (a cascade's attempts, a hop) is one turn and always finishes.
         let metersAllowance = allowance != nil && !OffConversationScope.isActive && !TurnRecorder.isOffTurnWork
         if metersAllowance, case .answer(let line) = allowanceOutcome(utterance: text) {
-            // `.proceedWithNotice` is shown, not said: the Home line turns amber below 3 minutes.
+            // `.proceedWithNotice` is shown, not said: the Home line turns amber under a minute.
             return line
         }
         if metersAllowance { allowance?.turnBegan(utterance: text) }
@@ -2116,9 +2116,11 @@ class LLMService: ObservableObject {
 
     /// Enter a model tool call in the turn's ledger as it is dispatched; returns its id.
     private func ledgerDispatched(_ name: String, args: [String: Any], arguments: String? = nil) -> Int {
-        turnToolLedger.dispatched(tool: name, arguments: arguments ?? AttemptToolLedger.canonicalArguments(args),
-                                  effect: callEffect(ofTool: name, args: args),
-                                  isNative: nativeToolRouter?.registry.isKnownNativeTool(named: name) == true)
+        // Plan NH: a seeing tool makes the turn quick help, which the allowance never counts.
+        if !OffConversationScope.isActive, !TurnRecorder.isOffTurnWork { allowance?.turnUsedTool(name) }
+        return turnToolLedger.dispatched(tool: name, arguments: arguments ?? AttemptToolLedger.canonicalArguments(args),
+                                         effect: callEffect(ofTool: name, args: args),
+                                         isNative: nativeToolRouter?.registry.isKnownNativeTool(named: name) == true)
     }
 
     /// The decision for a hop the chain is about to make (Plan KL P2). Returns normally to hop —
@@ -2437,7 +2439,7 @@ class LLMService: ObservableObject {
         // turn already under way (a cascade's attempts, a hop) is one turn and always finishes.
         let metersAllowance = allowance != nil && !OffConversationScope.isActive && !TurnRecorder.isOffTurnWork
         if metersAllowance, case .answer(let line) = allowanceOutcome(utterance: text) {
-            // `.proceedWithNotice` is shown, not said: the Home line turns amber below 3 minutes.
+            // `.proceedWithNotice` is shown, not said: the Home line turns amber under a minute.
             return line
         }
         if metersAllowance { allowance?.turnBegan(utterance: text) }

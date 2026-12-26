@@ -229,9 +229,9 @@ final class MyManualsStoreKitCatalogTests: XCTestCase {
                           "My Manuals and Field Assist are held side by side")
     }
 
-    /// Plan NH: Standard loads with the catalog, monthly and annual, with no free trial (decision
-    /// 13), at the bottom of the same ladder. Medical Compliance stays a group of its own.
-    func testLocalCatalogLoadsStandardAtTheBottomOfTheLadderWithNoTrial() async throws {
+    /// Plan NH: Standard loads with the catalog, monthly and annual, each with a free first week
+    /// (decision 13), at the bottom of the same ladder. Medical Compliance stays a group of its own.
+    func testLocalCatalogLoadsStandardAtTheBottomOfTheLadderWithAFreeWeek() async throws {
         guard ProcessInfo.processInfo.environment["XCTestConfigurationFilePath"] != nil else {
             throw XCTSkip("StoreKit integration requires Xcode's app-host test launch; the direct resource runner has no StoreKit app identity.")
         }
@@ -246,7 +246,13 @@ final class MyManualsStoreKitCatalogTests: XCTestCase {
                        [StoreKitService.standardMonthlyId, StoreKitService.standardAnnualId])
         for product in store.standardProducts {
             XCTAssertGreaterThan(product.price, 0, product.id)
-            XCTAssertNil(product.subscription?.introductoryOffer, "\(product.id): no free trial on Standard")
+            let offer = try XCTUnwrap(product.subscription?.introductoryOffer, "\(product.id): a free first week")
+            XCTAssertEqual(offer.paymentMode, .freeTrial, product.id)
+            XCTAssertEqual(offer.periodCount, 1, product.id)
+            // One week, which StoreKit may report as seven days.
+            let days = offer.period.unit == .week ? offer.period.value * 7 : offer.period.value
+            XCTAssertTrue([.week, .day].contains(offer.period.unit), product.id)
+            XCTAssertEqual(days, 7, product.id)
         }
         let standard = try XCTUnwrap(store.standardProducts.first)
         let personal = try XCTUnwrap(store.myManualsProducts.first)
