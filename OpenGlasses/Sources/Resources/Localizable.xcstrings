@@ -456213,106 +456213,6 @@
         }
       }
     },
-    "If you use your own account with an AI company, it may charge you as well." : {
-      "localizations" : {
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "إذا كنت تستخدم حسابك الخاص لدى شركة ذكاء اصطناعي، فقد تفرض عليك رسومًا أيضًا."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Si usas tu propia cuenta con una empresa de IA, es posible que también te cobre."
-          }
-        },
-        "es-MX" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Si usas tu propia cuenta con una empresa de IA, es posible que también te cobre."
-          }
-        },
-        "fr-CA" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Si vous utilisez votre propre compte auprès d’une entreprise d’IA, elle peut aussi vous facturer."
-          }
-        },
-        "he" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "אם יש לך חשבון משלך אצל חברת AI והאפליקציה משתמשת בו, ייתכן שגם החברה תחייב אותך."
-          }
-        },
-        "hu" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ha a saját fiókodat használod egy MI-cégnél, az a cég is felszámíthat díjat."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Se usi il tuo account presso un’azienda di IA, anche questa potrebbe addebitarti dei costi."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "AI企業のご自身のアカウントを使う場合は、その企業からも料金を請求されることがあります。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "AI 회사의 본인 계정을 사용하면 해당 회사에서도 요금을 청구할 수 있습니다."
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Als u uw eigen account bij een AI-bedrijf gebruikt, kan dat bedrijf ook kosten in rekening brengen."
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Se você usa sua própria conta em uma empresa de IA, ela também pode cobrar de você."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Если вы используете собственный аккаунт в компании ИИ, она тоже может взимать с вас плату."
-          }
-        },
-        "uk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Якщо ви користуєтеся власним обліковим записом у компанії ШІ, вона теж може стягувати з вас плату."
-          }
-        },
-        "ur" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "اگر آپ کسی AI کمپنی کا اپنا اکاؤنٹ استعمال کرتے ہیں تو وہ بھی آپ سے رقم لے سکتی ہے۔"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "如果你使用自己在 AI 公司的账户，该公司也可能向你收费。"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "如果你使用自己在 AI 公司的帳號，該公司也可能向你收費。"
-          }
-        }
-      }
-    },
     "I'll add it later" : {
       "localizations" : {
         "ar" : {
@@ -460320,6 +460220,106 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "如果現在移除金鑰，未傳送的報告會保留在這支手機上；只有重新連線到 Workiz 並從相應工作中傳送，報告才會送達 Workiz。"
+          }
+        }
+      }
+    },
+    "If you use your own account with an AI company, it may charge you as well." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "إذا كنت تستخدم حسابك الخاص لدى شركة ذكاء اصطناعي، فقد تفرض عليك رسومًا أيضًا."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Si usas tu propia cuenta con una empresa de IA, es posible que también te cobre."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Si usas tu propia cuenta con una empresa de IA, es posible que también te cobre."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Si vous utilisez votre propre compte auprès d’une entreprise d’IA, elle peut aussi vous facturer."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "אם יש לך חשבון משלך אצל חברת AI והאפליקציה משתמשת בו, ייתכן שגם החברה תחייב אותך."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ha a saját fiókodat használod egy MI-cégnél, az a cég is felszámíthat díjat."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se usi il tuo account presso un’azienda di IA, anche questa potrebbe addebitarti dei costi."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "AI企業のご自身のアカウントを使う場合は、その企業からも料金を請求されることがあります。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "AI 회사의 본인 계정을 사용하면 해당 회사에서도 요금을 청구할 수 있습니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Als u uw eigen account bij een AI-bedrijf gebruikt, kan dat bedrijf ook kosten in rekening brengen."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se você usa sua própria conta em uma empresa de IA, ela também pode cobrar de você."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Если вы используете собственный аккаунт в компании ИИ, она тоже может взимать с вас плату."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Якщо ви користуєтеся власним обліковим записом у компанії ШІ, вона теж може стягувати з вас плату."
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "اگر آپ کسی AI کمپنی کا اپنا اکاؤنٹ استعمال کرتے ہیں تو وہ بھی آپ سے رقم لے سکتی ہے۔"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "如果你使用自己在 AI 公司的账户，该公司也可能向你收费。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "如果你使用自己在 AI 公司的帳號，該公司也可能向你收費。"
           }
         }
       }
