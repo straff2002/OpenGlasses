@@ -407,9 +407,9 @@ enum SettingsIndex {
                    String(localized: "what agents asked, agent history, agent log", comment: "Settings search keywords, comma-separated"),
                    in: .intelligence, opens: .screen(.agentActivity), gate: ownAgents + [.experimental, .ownAgentsOn]),
         ]
-        return entries + [shortcuts] + experimental(.models, in: .intelligence)
+        return entries + experimental(.models, in: .intelligence)
             + experimental(.agentMode, in: .intelligence, on: .screen(.agenticFeatures), gate: ownAgents)
-            + ownAgentScreens
+            + [shortcuts] + ownAgentScreens
     }
 
     // MARK: Voice & Triggers
