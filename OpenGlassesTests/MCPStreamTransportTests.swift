@@ -291,6 +291,7 @@ final class MCPStreamTransportTests: XCTestCase {
         XCTAssertTrue(screen.contains("MCPSignInRow.serverLine("))
         XCTAssertTrue(screen.contains("savedServerLine: server.transport.savedServerLine"))
         XCTAssertTrue(screen.contains("problem: mcpClient.connectionProblems[server.id]"))
+        XCTAssertTrue(screen.contains("MCPServerRowLine.line(for: server, trouble: trouble"))
         XCTAssertFalse(screen.contains("MCPTransportKind.allCases"))
         XCTAssertFalse(screen.contains("Picker("))
     }
