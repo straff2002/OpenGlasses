@@ -1,18 +1,23 @@
 # Plan OW — A Catalogue of Shortcuts (what the phone can do that the app cannot, ready to add)
 
-**Status:** 🚧 P1's core (2026-12-25, PR 1587) and the first part of P2 (2026-12-26) are built:
-the screen, and eight entries made by script and signed (Current Focus, Set Focus, Low Power,
-Hotspot, Background Sounds, Clock Alarm, Find Notes, Add to Note).
-Nothing here has run a real Shortcut. P1 built: the manifest and its reader, the five states, the test answer,
+**Status:** 🚧 P0 is started (2026-12-26): the first two kinds were run on the owner's phone,
+and both work. **Reading messages and finding mail both work, unlocked and locked, and the words
+arrive both ways.** Finding mail also ran from Avenkin, and the assistant read the answer. The order of
+"The range" stands. A Shortcut written by a script and signed on a Mac imports and runs. See "P0 as
+run". P1's core (2026-12-25, PR 1587) and the first part of P2 (2026-12-26) are built: the screen, and
+eight entries made by script and signed (Current Focus, Set Focus, Low Power, Hotspot, Background
+Sounds, Clock Alarm, Find Notes, Add to Note). None of those eight is known to have been run.
+P1 built: the manifest and its reader, the five states, the test answer,
 each entry's effect mapped onto the app's tool classes, a tool for each ready entry, resolving a
 person before a run, the choice between a relay and opening Shortcuts (the relay is a stand-in that
 is never set up), and the framing and limits on what comes back. A failed run now passes on the
 reason Shortcuts gives, and a run that failed, was cancelled or never answered is no longer recorded
-as completed, for `run_shortcut` and custom Shortcut tools too. Not done: P0's phone checks, the other
-four entries ("P2 as built" says what each waits for), the relay itself (Plan OB P5) and outside
-agents (P3). "P1 as built" lists the choices made and what is open before an entry that sends is added. The first set and a longer list
+as completed, for `run_shortcut` and custom Shortcut tools too. Not done: the rest of P0's phone checks,
+the other four entries ("P2 as built" says what each waits for), the relay itself (Plan OB P5) and
+outside agents (P3). "P1 as built" lists the choices made and what is open before an entry that sends
+is added. The first set and a longer list
 are recommended (2026-12-26, see "The entries") and wait for the owner; they come from Apple's action
-definitions and pages, and none has been run.
+definitions and pages; only the finds behind the first two have been run.
 **Track:** Agentic features, every build that has the `run_shortcut` tool. Shown under an
 Experimental header until the phone checks pass.
 **Comes from:** the owner, 2026-12-25: a library of the phone's own capabilities, offered as
@@ -82,16 +87,18 @@ says the import link takes only iCloud links.
 
 **Not known:**
 
-- What each of those actions hands back: the words of a message or only that one exists, who sent
-  it, when.
-- Whether each runs with the phone locked, or opens its app and so waits for a tap.
+- What each action hands back, for every kind but messages and mail (settled 2026-12-26, see "P0 as
+  run").
+- Whether each runs with the phone locked, or opens its app and so waits for a tap. Messages and
+  mail do run locked.
+- Why the find in Messages does not hand its items back newest first, and whether it is the same on a
+  released iOS. The phone was on an iOS 27.4 beta.
 - What each asks the first time, and whether an answer of Always Allow holds.
-- Whether a Shortcut file we sign ourselves imports on a current phone, and whether one made by
-  a script does.
-- Whether the mail research's open question (2026-10-31: does the body of an email arrive while
-  the phone is locked?) is answered by Find Message. The standing answer on reading mail is "not
-  yet", and this plan's first phase is the phone test that research asked for. Reading mail with
-  a mailbox password or a sign-in stays out.
+- Whether a signed Shortcut file imports from a link. From a file it does.
+
+**Settled 2026-12-26:** the mail research's open question (2026-10-31: does the body of an email
+arrive while the phone is locked?). It does. Reading mail with a mailbox password or a sign-in stays
+out.
 
 ## Design
 
@@ -161,9 +168,9 @@ the wearer gives an exact name or a formatted input is not finished.
 | What the wearer wants | The app's own tool today | A catalogue entry |
 |---|---|---|
 | Calendar, reminders, contacts, health, music, weather, directions | Yes | No |
-| Read recent messages, or search them | None: no access | Yes, if the action returns the words |
+| Read recent messages, or search them | None: no access | **Works**, unlocked and locked (2026-12-26): the words, the time, and the sender or the conversation |
 | Send a message without the compose sheet | Opens the sheet; needs a tap | Yes, asked every time |
-| Find mail | None: no access | Yes, if P0 passes; no credential involved |
+| Find mail | None: no access | **Works**, unlocked and locked (2026-12-26): time, sender's name and address, subject and body. No credential involved |
 | Apple Notes: find, add to, make | None: the app has its own notes only | Yes |
 | Which Focus is on; turn one on | None | Yes |
 | Wi-Fi, Bluetooth, mobile data, Low Power, aeroplane mode, orientation lock | None | Yes |
@@ -219,7 +226,8 @@ parked, files the wearer keeps, the browser's reading list, time spent in apps.
 
 ### The entries (2026-12-26, recommended, for the owner to confirm)
 
-Nothing below has been run. Each fact says where it was read:
+Only the finds behind entries 1 and 2 have been run (see "P0 as run"); the entries themselves have not.
+Each fact says where it was read:
 
 - **[iOS files]** Apple's own action definitions or wording inside the iOS 27.2 simulator runtime. It
   shows the action exists in iOS, not how it behaves on a phone.
@@ -236,8 +244,8 @@ One entry for each kind in "The range", in its order. Version 1 of each.
 
 | | Entry | Id | Inputs | What it hands back | Effect | Expected locked |
 |---|---|---|---|---|---|---|
-| 1 | Avenkin Read Messages | `read_messages` | `person` (person), `words` (text), `unread_only` (boolean), `since` (date), none required | Up to 10, newest first: who, when, the words, the message's own identifier | reads private text | to be found out |
-| 2 | Avenkin Find Mail | `find_mail` | `person` (person), `subject_words` (text), `unread_only` (boolean), `since` (date), none required | Up to 5, newest first: sender, when, subject, the start of the body | reads private text | to be found out |
+| 1 | Avenkin Read Messages | `read_messages` | `person` (person), `words` (text), `unread_only` (boolean), `since` (date), none required | Up to 10, newest first: who, when, the words, the message's own identifier | reads private text | yes: the find ran locked |
+| 2 | Avenkin Find Mail | `find_mail` | `person` (person), `subject_words` (text), `unread_only` (boolean), `since` (date), none required | Up to 5, newest first: sender, when, subject, the start of the body | reads private text | yes: the find ran locked |
 | 3 | Avenkin Current Focus | `current_focus` | none | The Focus that is on, or "No Focus is on" | reads the phone's state | yes |
 | 4 | Avenkin Low Power | `low_power` | `state` (choice: on, off), required | "Low Power Mode is on" | changes | yes |
 | 5 | Avenkin Find Notes | `find_notes` | `words` (text), `title` (text), `since` (date), none required | Up to 3 notes: title, when changed, the text, cut short; the titles only when more match | reads private text | to be found out |
@@ -253,7 +261,8 @@ What the wearer gains with their hands full, the action behind it, and why the a
 
 1. **Read Messages.** Hears what came in, from whom, without taking the phone out. Wraps Find Message
    (Messages) [Apple, iOS 26]. A message there has a body, a sender, a date, a conversation, a read
-   mark and an identifier of its own [iOS files]. The app has no access to messages.
+   mark and an identifier of its own [iOS files]. The find does not hand them back newest first, so the
+   entry fetches many and puts them in order before it cuts to 10. The app has no access to messages.
 2. **Find Mail.** "Anything from the office today?" with no mailbox password. Wraps Find Message (Mail)
    [Apple, iOS 26]. It filters on read, sender, subject and date sent, and **not** on mailbox or on
    words in the body [Mac], so the input is `subject_words` and the description must say so. A found
@@ -467,7 +476,8 @@ Two ways, and P0 picks.
 - **From the manifest, as signed files.** A script writes each Shortcut, a Mac signs it for
   anyone to import, and the file ships in the app or on the site. Entries are then reviewed as
   text and rebuilt by one command, which is what a catalogue of more than a few dozen needs.
-  Unproven: see "Not known".
+  Shown to work from a file (2026-12-26): a file written by a script and signed with
+  `shortcuts sign --mode anyone` was added on the phone and ran. From a link was not tried.
 
 Either way an update is a new version in the manifest. The test answer reports the installed
 version, the screen offers the new one, and the old one keeps working until the wearer swaps it.
@@ -494,6 +504,70 @@ version, the screen offers the new one, and the old one keeps working until the 
 
 Done when each row of "An entry has to earn its place" is marked works, works unlocked only, or
 does not work, and the way of making entries is chosen.
+
+**P0 as run (2026-12-26): messages and mail.** An iPhone Air on an iOS 27.4 beta. Every Shortcut was
+written by a script and signed on a Mac. Only the shape of what came back is recorded here.
+
+| | Messages | Mail |
+|---|---|---|
+| Unlocked, from the Shortcuts app | Works | Works |
+| Locked, from a Time of Day automation | Works, in about a second, with nothing to approve | Works, in about a second, with nothing to approve |
+| From Avenkin's `run_shortcut`, unlocked | Not run | Works: three runs, about 1,700 characters back each time. 7.9 and 13.5 seconds with a question from Shortcuts, 1.3 seconds once it was set to Always Allow |
+| Complete | 22 messages in 2 days. Every text seen in one conversation in Messages was among them | The newest 5 were the first 5 of the newest 50 |
+| Order | **Not newest first**, see below | Newest first |
+| Words | Yes, for SMS and iMessage. 3 of the 22 had none; one was at the time of a photo | The body, not a preview: about 780 to 4,400 characters in the items read |
+| Sender | A contact's name. Empty for a sender in Unknown Senders, where the conversation gives the number | Name and address |
+
+*The locked runs.* The phone lay face down until after the run. For mail, the notification hid its
+text until Face ID opened it, and the answer held a mail that had arrived six minutes before. For
+messages, the count and the total length of the words were exactly those of the unlocked run: 22 items,
+1,252 characters. Both checks told the answer to a notification. Neither handed it to another app while
+locked.
+
+*The run from Avenkin.* The assistant asked for approval, Shortcuts came to the front, asked its own
+question, and Avenkin came back with the answer. The Shortcut returned the first 250 characters of each
+body, and the assistant told the wearer what the five mails were.
+
+*Rules for a find step, learned the hard way:*
+
+- **Every number comes from a Number step.** The editor drops a number written as text and says
+  nothing: the days went empty, and the limit fell back to 5. An early check that seemed to show
+  iMessage texts missing had compared 5 with 5.
+- **A small limit on messages gives the wrong ones.** Asked for the latest first, the find put
+  three older items, the ones with no words, ahead of newer texts and gave the rest in order. So a
+  limit of 5 returned those three and left out newer texts. So the entry fetches many more than it
+  returns, and the entry or the app puts them in order before cutting. Mail did not need this.
+- **The last step is set to respond**, or a run from the Shortcuts app shows nothing.
+
+*Step 4, a signed file.* `shortcuts sign --mode anyone` took about five seconds, and the file was added
+from Files on the phone and ran. Not tried: a hand-built file, and a link.
+
+*Step 6, what each find can filter on.*
+
+- **Messages, read in the phone's editor:** read or not, body, subject, sender, date. **No
+  conversation filter**, so a conversation is matched after the fetch. Apple's definitions on a Mac
+  give a message and a conversation an identifier each; whether the phone's editor offers it was not
+  looked at.
+- **Mail:** the date received filters and sorts on the phone. The phone's full list was not read.
+  Apple's definitions on a Mac list read or not, sender, subject and date sent, with no mailbox,
+  account or body, and show no identifier on a found mail.
+
+*What Shortcuts asked.* The first mail check asked to allow notifications. A check that copied its
+answer to the clipboard was asked whether it may copy 10 messages there, with previews, though only
+times and lengths were in the text; it offers Allow Once and Always Allow. An answer handed to Avenkin
+raises the same kind of question, naming Avenkin, the 5 mails and their 5 senders. So the first run of an
+entry that reads needs the wearer at the phone, and the screen should say so. **Always Allow held** on
+the next run, which returned an answer of the same length, so whether it covers mail that arrives later
+is not known. Nor is what happens if the question comes up while the phone is locked, which matters for
+the relay. Avenkin's own approval was asked on every run, and Shortcuts came to the front each time;
+the relay that ends the switching is not built (Plan OB P5).
+
+*A rule this needs.* The find covers Unknown Senders, which is where one-time codes from banks and
+sign-ins arrive. An entry that reads messages, or mail, could hand one to the model. See "Decisions
+owed".
+
+*Not run:* messages from `run_shortcut`; the test answer read back by the
+app; every other kind.
 
 **P1: the core (headless).** The manifest and its reader, the entry states and what moves an
 entry between them, the test answer and version comparison, the effect class of each entry and
@@ -572,7 +646,8 @@ before P0 because the section is an Experimental one, and so that P0 can add the
   manifest's stay English and are the model's. The string catalog sync is still to do.
 - Text over 500 characters for an entry that changes or sends is refused, not cut. A read still cuts.
 - `Scripts/make-shortcut-entries.py` holds the steps, takes names and versions from the manifest, and
-  signs the files into `Resources/Shortcuts`. Read back, each signed file holds the script's steps.
+  signs the files and copies them into `Resources/Shortcuts`. (Files that the signing tool wrote there
+  itself disappeared about an hour and a half later; copies stay.) Read back, each signed file holds the script's steps.
   Signing sends the file to Apple and needs a Mac signed in to iCloud. The certificate in each file
   names no person, and its id is new each time. It ends in January 2028; whether a file still imports
   after that is not known.
@@ -594,7 +669,7 @@ Left out of the first set, and what each waits for:
 
 | Entry | Waits for |
 |---|---|
-| Read Messages, Find Mail | P0's messages and mail checks |
+| Read Messages, Find Mail | The entries themselves. The finds behind them ran on the phone, see "P0 as run" |
 | Send Message | iOS 27 and the four points under "Open before an entry that sends is added" |
 | Draft Mail Reply | Whether the phone has the action |
 
@@ -625,7 +700,9 @@ descriptions in `list_shortcuts`, and the defaults in "What it may do".
    description translated in the app.
 3. **Sending.** Recommended: an entry that sends is asked every time for an outside agent, and no
    grant raises it.
-4. **How entries are made**, after P0. Recommended: iCloud links for the first set, signed files
-   only once they are shown to import.
+4. **How entries are made.** Recommended since 2026-12-26: from a script, as signed files, which
+   import from a file.
 5. **Where it is shown.** Recommended: with the Shortcut tools under Agentic Features, under an
    Experimental header until P0 has passed for the entries shown.
+6. **One-time codes.** Recommended: an entry that reads messages or mail leaves out an item that looks
+   like a code, and says that it did.
