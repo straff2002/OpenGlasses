@@ -59,6 +59,12 @@ final class AgentRelayWiring {
         guard let app, watches.isEmpty else { return }
         let coordinator = coordinator
 
+        // Before the signals below, so the decision they lead to already knows the audio is settling.
+        environment.audioWillChange()
+        app.$isConnected.removeDuplicates().filter { $0 }
+            .sink { [environment] _ in environment.audioWillChange() }
+            .store(in: &watches)
+
         // `@Published` sends before the value is stored, and a turn changes several at once: wait for
         // them to settle, then read them all.
         let signals: [AnyPublisher<Void, Never>] = [
@@ -94,7 +100,8 @@ final class AgentRelayWiring {
             .store(in: &watches)
 
         NotificationCenter.default.publisher(for: UIApplication.didBecomeActiveNotification)
-            .sink { _ in
+            .sink { [environment] _ in
+                environment.audioWillChange()
                 Task {
                     await coordinator.checkInIfDue()
                     // Even when no check-in was due: the app may speak again.
@@ -167,8 +174,17 @@ final class LiveAgentRelayClock: AgentRelayClock {
 @MainActor
 final class LiveAgentRelayEnvironment: AgentRelayEnvironment {
     private weak var app: AppState?
+    private var audioChangedAt: Date?
 
     init(app: AppState) { self.app = app }
+
+    /// The app came forward or the glasses connected: the listener is about to be started again.
+    func audioWillChange() { audioChangedAt = Date() }
+
+    var audioSettling: Bool {
+        AgentSpeechSettling.isSettling(since: audioChangedAt,
+                                       audioChanging: app?.wakeWordService.isAudioChanging ?? false, now: Date())
+    }
 
     var agentModeOn: Bool { Config.agentModeEnabled }
     var medicalMode: Bool { Config.hipaaMode }
@@ -247,6 +263,14 @@ final class LiveAgentRelayActions: AgentRelayActions {
 
     func list(_ line: String) async {
         app?.agentNotificationQueue.list(message: line, source: Self.listSource)
+    }
+
+    func showInConversation(_ text: String, from addressName: String) {
+        // Conversation history off, or a private conversation open: nothing is stored. The private one
+        // is not given it either, since its transcript is what the model is sent.
+        guard let app, app.persistsConversation, !Config.hipaaMode else { return }
+        app.conversationStore.addAgentMessage(text, from: addressName, mode: app.currentMode.rawValue,
+                                              personaId: app.activePersona?.id)
     }
 
     func addNote(_ text: String, from addressName: String) async -> Bool {

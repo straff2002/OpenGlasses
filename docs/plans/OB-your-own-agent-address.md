@@ -9,8 +9,9 @@ the used code, with no way to make another. **Fixed on the phone 2026-12-27, not
 code is offered under a showing code too (see "When a sign-in does not finish"). **Later on 2026-12-27 a
 sign-in finished on the live relay and an agent's message reached the phone.** It waited until the app
 was opened, there being no push, and then only two words of it were heard. The likely cause is changed
-in the code and a message cut short is now kept on the notification list, **neither yet run on a
-phone** (see "The first message, cut to two words"). Before that: P1 app-side core built headless 2026-12-19, under
+in the code, a message cut short is now kept on the notification list, and a delivered message is shown
+in the conversation and in History, **none of it yet run on a phone** (see "The first message, cut to two
+words" and "In the conversation"). Before that: P1 app-side core built headless 2026-12-19, under
 `Services/AgentRelay/`: `AgentRelayLimits` (every number below in one place),
 `AgentRelayAddress` (make, strict restore, a fresh secret, the wearer's name, the secret redacted
 from every printout, the HKDF read key; changed by P2b), `AgentRelaySealing` (the phone's X25519 key, HPKE base mode opening,
@@ -540,7 +541,9 @@ not); a redirect to the computer itself is taken on any port.
   twice in a minute by itself.
 - **When the app cannot speak** (in the background with no voice session) the glasses count as not
   worn: messages go to the list and asks become notifications. The same while the assistant is asleep.
-- **A live conversation is not a pause.** An agent's words are never put into one.
+- **A live conversation is not a pause.** An agent's words are never spoken into one, never interrupt
+  one, and are never sent to the model that is answering in it. Once delivered they are shown in the
+  conversation on screen, under the agent's name (see "In the conversation").
 - **A line that could not be said goes on the list** and is not tried again.
 - **Nor is a line that was cut short** *(added 2026-12-27)*. The whole message goes on the list, Agent
   activity says it was cut short, and the agent hears `delivered`, as it does for any message put on the
@@ -647,6 +650,10 @@ log was read, so what follows is read from the code.
   the listener, with no regard for a line being spoken, and a restart that fails re-tunes it again.
 - **Changed:** while a line is spoken outside a conversation, the listener leaves the session alone and
   comes back when the line ends. This covers every such line, not only an agent's.
+- **An agent's line also waits until the audio has settled**, since a re-tune already under way when the
+  line starts would still land on it: 3 seconds after the app comes forward or the glasses connect, and
+  longer while the listener is starting or the route is changing, up to 10 seconds. The same for a spoken
+  question. What goes to the list does not wait. The delivery policy is unchanged.
 - **Not changed: the clipped start.** The link still takes a moment to come up.
 - **Another way it could have happened:** the app stops all speech when a Bluetooth output leaves the
   route and none is left, and that check does not know the app's own route switches.
@@ -658,6 +665,28 @@ log was read, so what follows is read from the code.
   `interrupted-` and the cause) and the wake-word audio lines around it: `routeChanged` with its reason,
   `deviceReconnected`, `idlePlanSelected`, and the new `sessionLeftToSpokenLine`, which says the
   listener waited.
+
+### In the conversation (added 2026-12-27)
+
+- **A message that was said or listed is also shown in the conversation on the main screen and in
+  History**, as the agent's words: "From Claude" above it, an outline of its own, the same said by
+  VoiceOver and written in a shared transcript. Links in it are not made tappable.
+- **It joins the open conversation, or opens one when there is none**, named after the agent until the
+  wearer says something in it. During a live session, whose words are not kept on the main screen, it is
+  in History.
+- **It is not the wearer's activity.** It does not keep a quiet conversation open, and asking a question
+  again does not remove it.
+- **It is left out of everything sent to a model:** the conversation's replay, its summaries and notes,
+  recall, the search and summary tools, and the hand-over to a live session. It is outside text, a model
+  reads a conversation only as the wearer's words or its own, and nothing the agent wrote should be able
+  to act as either. So the assistant cannot answer "what did Claude just say?".
+- **It is not in a job's transcript.**
+- **It follows the conversation settings:** nothing is stored with conversation history off, in Medical
+  Compliance, or while a private conversation is open. Delivered while the history is locked, it is
+  added when it unlocks.
+- **Deleting, exporting and retention treat it as any other message.** Erasing a person removes each
+  agent's message that names them, as it does in Agent activity.
+- **Not shown:** a message that was refused or ran out, one still waiting, and notes and reminders.
 
 ### Still open
 

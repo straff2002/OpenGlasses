@@ -136,6 +136,8 @@ final class AgentRelayCoordinator: ObservableObject {
     private var voiceAsk: String?
     private var voiceRetryAt: Date?
     private var isSpeaking = false
+    /// Something could be said or asked now but for the audio still settling; looked at again shortly.
+    private var waitsForAudio = false
     private var isReconsidering = false
     private var reconsiderAgain = false
     /// Sign-ins being renewed at the relay.
@@ -514,6 +516,7 @@ final class AgentRelayCoordinator: ObservableObject {
         isReconsidering = true
         repeat {
             reconsiderAgain = false
+            waitsForAudio = false
             let order = held.sorted { ($0.value.message.createdAt, $0.key.message) < ($1.value.message.createdAt, $1.key.message) }
             for (key, _) in order where availability.isAvailable { await decide(key) }
         } while reconsiderAgain
@@ -572,6 +575,7 @@ final class AgentRelayCoordinator: ObservableObject {
         case .drop(.expired):
             close(key, record: record, outcome: .expired, decision: .expired)
         case .speakNow:
+            guard !environment.audioSettling else { waitsForAudio = true; return }
             held[key]?.acting = true
             isSpeaking = true
             let spoken = await actions.say(line)
@@ -579,12 +583,20 @@ final class AgentRelayCoordinator: ObservableObject {
             // Not said, or not to its end: it goes on the list once, whole, and is never said again.
             // Let go of meanwhile (the agent deleted, a mode turned on), nothing is shown either.
             if spoken != .said, held[key] != nil { await actions.list(line) }
-            closeRun(key, record: record, decision: decision, result: Self.result(of: spoken))
+            delivered(key, item, record: record, decision: decision, result: Self.result(of: spoken))
         case .notificationList:
             held[key]?.acting = true
             await actions.list(line)
-            closeRun(key, record: record, decision: decision, result: .listed)
+            delivered(key, item, record: record, decision: decision, result: .listed)
         }
+    }
+
+    /// A message that was said or listed is shown in the conversation too, once.
+    private func delivered(_ key: Key, _ item: Held, record: AgentRelayRecord,
+                           decision: AgentActivityEntry.Decision, result: AgentActivityEntry.Result) {
+        guard held[key] != nil else { return }
+        actions.showInConversation(item.message.text, from: record.name)
+        closeRun(key, record: record, decision: decision, result: result)
     }
 
     private static func result(of spoken: AgentSpokenResult) -> AgentActivityEntry.Result {
@@ -631,6 +643,7 @@ final class AgentRelayCoordinator: ObservableObject {
             withdrawAsk(key)
             held[key]?.stage = .waitingForPause
             guard !busy, voiceRetryAt.map({ $0 <= now }) ?? true else { return }
+            guard !environment.audioSettling else { waitsForAudio = true; return }
             startVoiceAsk(key, id: id)
         case .postNotification:
             if item.stage == .notificationPosted || item.stage == .onScreenOnly { return }
@@ -782,6 +795,7 @@ final class AgentRelayCoordinator: ObservableObject {
                 times.append(item.receivedAt.addingTimeInterval(AgentRelayLimits.requestLifetime))
             }
         }
+        if waitsForAudio, !held.isEmpty { times.append(now) }
         // The screens hear that a code has run out.
         times += codes.values.map(\.expiresAt)
         // Never sooner than a second from now, so a time already past cannot spin.

@@ -101,6 +101,8 @@ class WakeWordService: NSObject, ObservableObject {
     private(set) var appliedIdlePlan: IdleAudioPlan?
     /// Our own route switches, so their route-change notifications are not taken for disruptions.
     private var routeSwitch = RouteSwitchGeneration()
+    /// The listener is starting, or one of our own route switches is still landing.
+    var isAudioChanging: Bool { inFlightStart != nil || routeSwitch.isOwnSwitch(at: Date()) }
     /// One idle re-apply at a time, settled and capped (`IdlePlanReapplyGate`).
     private var idlePlanReapplyGate = IdlePlanReapplyGate()
     /// Whether the engine running now was started for the turn in progress.

@@ -54,7 +54,7 @@ struct SessionSearchTool: NativeTool {
         var scored: [(thread: ConversationThread, score: Int, matchedMessages: [ConversationMessage])] = []
 
         for thread in threads {
-            guard !thread.messages.isEmpty else { continue }
+            guard thread.messages.contains(where: { !$0.isFromAgent }) else { continue }
             // Skip the currently active thread (the user is asking about *past* sessions)
             if thread.id == activeId { continue }
 
@@ -70,8 +70,9 @@ struct SessionSearchTool: NativeTool {
                 for field in summaryFields where field.contains(kw) { threadScore += 2 }
             }
 
-            // Search message content
-            for msg in thread.messages {
+            // Search message content. What this returns goes to the model, and an agent's message
+            // never does (Plan OB).
+            for msg in thread.messages where !msg.isFromAgent {
                 let contentLower = msg.content.lowercased()
                 var msgScore = 0
                 for kw in keywords {

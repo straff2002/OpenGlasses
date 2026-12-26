@@ -46,6 +46,7 @@ final class AgentRelayCoordinatorTests: XCTestCase {
         var canSpeak = true
         var inQuietHours = false
         var conversationBusy = false
+        var audioSettling = false
         var phoneLocked = false
         var fieldAssistOn = false
         var facts = AgentRelaySubscription(
@@ -58,6 +59,8 @@ final class AgentRelayCoordinatorTests: XCTestCase {
         var spoken: [String] = [], listed: [String] = [], notes: [String] = [], reminders: [String] = []
         var asked: [AgentRelayAsk] = [], posted: [AgentRelayAsk] = [], withdrawn: [String] = [], withdrawnVoice: [String] = []
         var spokenResult = AgentSpokenResult.said, notificationsOn = true, succeeds = true
+        /// What each message put in the conversation was shown as: who from, and its words.
+        var shown: [String] = []
         /// Runs while a line is being said.
         var whileSaying: (@MainActor () async -> Void)?
         /// nil leaves the question open until `finishVoice`.
@@ -70,6 +73,7 @@ final class AgentRelayCoordinatorTests: XCTestCase {
             return spokenResult
         }
         func list(_ line: String) async { listed.append(line) }
+        func showInConversation(_ text: String, from addressName: String) { shown.append("\(addressName) | \(text)") }
         func addNote(_ text: String, from addressName: String) async -> Bool { notes.append("\(addressName): \(text)"); return succeeds }
         func setReminder(_ text: String, when: Date, from addressName: String) async -> Bool {
             reminders.append("\(addressName): \(text)"); return succeeds
@@ -280,6 +284,7 @@ final class AgentRelayCoordinatorTests: XCTestCase {
         await coordinator.checkInNow()
         XCTAssertEqual(actions.spoken.count, 1)
         XCTAssertEqual(actions.listed.count, 1)
+        XCTAssertEqual(actions.shown, ["Claude | Mostly cloudy with showers"])
     }
 
     /// Medical Compliance turned on mid-line: nothing more of the message is shown.
@@ -293,7 +298,7 @@ final class AgentRelayCoordinatorTests: XCTestCase {
         try await call("tell_wearer", "Hello", on: claude)
         await coordinator.checkInNow()
         XCTAssertEqual(actions.spoken.count, 1)
-        XCTAssertTrue(actions.listed.isEmpty)
+        XCTAssertTrue(actions.listed.isEmpty && actions.shown.isEmpty)
         XCTAssertTrue(activity.entries.isEmpty)
     }
 
@@ -304,6 +309,135 @@ final class AgentRelayCoordinatorTests: XCTestCase {
         }
         XCTAssertEqual(AgentSpokenResult(.suppressed(reason: .noRoute)), .notSaid)
         XCTAssertEqual(AgentSpokenResult(.failed(reason: "engine unresponsive")), .notSaid)
+    }
+
+    /// The agent is deleted while its line plays: nothing more is made of the message.
+    func testAnAgentDeletedMidLineLeavesNothingBehind() async throws {
+        let claude = try await signedIn("Claude")
+        actions.spokenResult = .cutShort
+        actions.whileSaying = { [unowned self] in try? await coordinator.delete(claude.id) }
+        try await call("tell_wearer", "Hello", on: claude)
+        await coordinator.checkInNow()
+        XCTAssertEqual(actions.spoken.count, 1)
+        XCTAssertTrue(actions.listed.isEmpty && actions.shown.isEmpty && activity.entries.isEmpty)
+    }
+
+    // MARK: - While the audio settles
+
+    func testNothingIsSaidUntilTheAudioHasSettled() async throws {
+        let claude = try await signedIn("Claude")
+        environment.audioSettling = true
+        try await call("tell_wearer", "Hello", on: claude)
+        await coordinator.checkInNow()
+        XCTAssertTrue(actions.spoken.isEmpty && actions.listed.isEmpty && activity.entries.isEmpty)
+        let waiting = await relay.waiting(mailboxID: claude.mailboxID)
+        XCTAssertEqual(waiting.count, 1, "not acknowledged until it is said")
+        // Looked at again by itself, with nothing else changing.
+        await clock.advance(2)
+        XCTAssertTrue(actions.spoken.isEmpty)
+        environment.audioSettling = false
+        await clock.advance(1)
+        XCTAssertEqual(actions.spoken, ["From Claude: Hello"])
+        XCTAssertEqual(activity.entries.first?.result, .said)
+    }
+
+    /// Only a line about to be said waits. What goes to the list goes there at once.
+    func testSettlingDoesNotHoldWhatIsListed() async throws {
+        let claude = try await signedIn("Claude")
+        environment.audioSettling = true
+        environment.glassesWorn = false
+        try await call("tell_wearer", "Hello", on: claude)
+        await coordinator.checkInNow()
+        XCTAssertEqual(actions.listed, ["From Claude: Hello"])
+    }
+
+    func testAQuestionWaitsForTheAudioToo() async throws {
+        let claude = try await signedIn("Claude")
+        environment.audioSettling = true
+        try await call("add_reminder", "Water the plants", on: claude, when: tomorrow)
+        await coordinator.checkInNow()
+        XCTAssertTrue(actions.asked.isEmpty && actions.posted.isEmpty)
+        environment.audioSettling = false
+        actions.voiceAnswer = .allowed
+        await clock.advance(1)
+        await coordinator.voiceTask?.value
+        XCTAssertEqual(actions.asked.count, 1)
+        XCTAssertEqual(actions.reminders, ["Claude: Water the plants"])
+    }
+
+    func testHowLongSettlingLasts() {
+        let start = clock.now
+        func settling(_ after: TimeInterval, changing: Bool = false) -> Bool {
+            AgentSpeechSettling.isSettling(since: start, audioChanging: changing, now: start + after)
+        }
+        XCTAssertFalse(AgentSpeechSettling.isSettling(since: nil, audioChanging: true, now: start))
+        XCTAssertTrue(settling(0) && settling(2.9))
+        XCTAssertFalse(settling(3))
+        XCTAssertTrue(settling(3, changing: true) && settling(9.9, changing: true))
+        XCTAssertFalse(settling(10, changing: true), "never held for good")
+        XCTAssertFalse(settling(-5, changing: true), "a clock set back")
+    }
+
+    // MARK: - In the conversation
+
+    /// Said, or put on the list: either way it is in the conversation once, under the agent's name and
+    /// without the spoken "From".
+    func testADeliveredMessageIsInTheConversation() async throws {
+        let claude = try await signedIn("Claude")
+        try await call("tell_wearer", "One", on: claude)
+        await coordinator.checkInNow()
+        environment.inQuietHours = true
+        try await call("tell_wearer", "Two", on: claude)
+        await coordinator.checkInNow()
+        environment.inQuietHours = false
+        actions.spokenResult = .notSaid
+        try await call("tell_wearer", "Three", on: claude)
+        await coordinator.checkInNow()
+        XCTAssertEqual(actions.shown, ["Claude | One", "Claude | Two", "Claude | Three"])
+    }
+
+    /// Held for a pause, it is not in the conversation until it is said.
+    func testAHeldMessageIsNotInTheConversationYet() async throws {
+        let claude = try await signedIn("Claude")
+        environment.conversationBusy = true
+        try await call("tell_wearer", "Now please.", on: claude, urgency: "now")
+        await coordinator.checkInNow()
+        XCTAssertTrue(actions.shown.isEmpty)
+        environment.conversationBusy = false
+        await coordinator.environmentChanged()
+        XCTAssertEqual(actions.shown, ["Claude | Now please."])
+    }
+
+    func testWhatWasNotDeliveredIsNotInTheConversation() async throws {
+        let claude = try await signedIn("Claude")
+        // Never, with the message already waiting.
+        environment.conversationBusy = true
+        try await call("tell_wearer", "Refused", on: claude, urgency: "now")
+        await coordinator.checkInNow()
+        try coordinator.setLevel(.never, for: .tellWearer, on: claude.id)
+        await settle()
+        XCTAssertEqual(activity.entries.map(\.decision), [.refused])
+        // Ask first, and the wearer says no.
+        environment.conversationBusy = false
+        try coordinator.setLevel(.askFirst, for: .tellWearer, on: claude.id)
+        await settle()
+        actions.voiceAnswer = .refused
+        try await call("tell_wearer", "Not allowed", on: claude)
+        await coordinator.checkInNow()
+        await coordinator.voiceTask?.value
+        XCTAssertEqual(activity.entries.map(\.decision), [.refused, .refused])
+        // Too old.
+        try coordinator.setLevel(.always, for: .tellWearer, on: claude.id)
+        await settle()
+        try await call("tell_wearer", "Old news", on: claude)
+        time.advance(AgentRelayLimits.messageLifetime)
+        await coordinator.checkInNow()
+        XCTAssertEqual(activity.entries.last?.decision, .expired)
+        // A note is not something said to the wearer.
+        try await call("add_note", "Milk", on: claude)
+        await coordinator.checkInNow()
+        XCTAssertEqual(actions.notes, ["Claude: Milk"])
+        XCTAssertTrue(actions.shown.isEmpty)
     }
 
     func testADuplicateIsNotSaidTwice() async throws {
