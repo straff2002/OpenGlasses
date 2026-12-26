@@ -84,11 +84,12 @@ Avenkin isn't tied to one maker of glasses. Say which kind you have in **Setting
 |---|---|
 | **Meta glasses** (Ray-Ban, Oakley) | Photos, live video and voice, linked through the Meta AI app. Ray-Ban Display adds answers, captions and task controls in the lens. |
 | **HeyCyan glasses** | Photos, and voice once they are paired as a Bluetooth headset. A photo takes a few seconds. Connected from Avenkin over Bluetooth while the app is open. No live video. |
+| **EYEVUE glasses** | Small photos, and voice once they are paired as a Bluetooth headset. A photo takes about three seconds. Connected from Avenkin over Bluetooth while the app is open. No live video. |
 | **Rokid Glasses** | Text in the lens and photos, connected through the Hi Rokid app. Voice over Bluetooth. No live video. |
 | **Even G2 glasses** | Text in the lens, connected from Avenkin over Bluetooth while the app is open. No camera and no speaker: you talk and listen through the phone or earbuds, and photos and video use your iPhone's camera. |
 | **Other Bluetooth glasses** | Voice. You talk and listen through the glasses, and photos and video use your iPhone's camera. |
 
-We run Meta glasses ourselves. HeyCyan, Rokid, Even G2 and other Bluetooth glasses have not been on hardware of our own yet, so a report from someone who owns a pair is how they get checked. The [HeyCyan checklist](docs/heycyan-hardware-validation.md), the [Rokid checklist](docs/rokid-hardware-validation.md) and the [Even G2 checklist](docs/even-g2-hardware-validation.md) say what to try and what to send back.
+We run Meta glasses ourselves. HeyCyan, EYEVUE, Rokid, Even G2 and other Bluetooth glasses have not been on hardware of our own yet, so a report from someone who owns a pair is how they get checked. The [HeyCyan checklist](docs/heycyan-hardware-validation.md), the [EYEVUE checklist](docs/eyevue-hardware-validation.md), the [Rokid checklist](docs/rokid-hardware-validation.md) and the [Even G2 checklist](docs/even-g2-hardware-validation.md) say what to try and what to send back.
 
 The choice of glasses is in the TestFlight beta. The App Store version is the [phone-only build](docs/app-store-phone-only-build.md), which has no glasses choice.
 
@@ -106,7 +107,7 @@ Security, privacy and AI engineering is documented against SOC 2, ISO 27001, ISO
 
 ## Quick Start
 
-Start on an **iPhone running iOS 26+**; the phone is enough on its own. Add **smart glasses** to go hands-free: Meta, HeyCyan, Rokid, Even G2, or any Bluetooth pair for voice.
+Start on an **iPhone running iOS 26+**; the phone is enough on its own. Add **smart glasses** to go hands-free: Meta, HeyCyan, EYEVUE, Rokid, Even G2, or any Bluetooth pair for voice.
 
 Avenkin is in beta. The quickest way in is TestFlight, Apple's app for pre-release builds; building from source is the route for contributors. See [availability and the first-use checklist](docs/BUILDING.md#availability-and-first-use) before starting.
 
@@ -138,4 +139,4 @@ Found a security defect? Please report it privately—see [SECURITY.md](SECURITY
 
 Avenkin is **source-available under [BSL 1.1](LICENSE)**, with non-commercial use permitted and a stated change date of March 24, 2030 to Apache 2.0. Commercial use requires a separate licence: [g@skunkworks.kiwi](mailto:g@skunkworks.kiwi).
 
-Built by [Skunk0](https://github.com/straff2002) at **SKUNKWORKS NZ LIMITED**. Independent of Meta, Rokid, HeyCyan, Even Realities and Anthropic.
+Built by [Skunk0](https://github.com/straff2002) at **SKUNKWORKS NZ LIMITED**. Independent of Meta, Rokid, HeyCyan, EYEVUE, Even Realities and Anthropic.
