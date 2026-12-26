@@ -178,6 +178,25 @@ final class MCPSignInStatusTests: XCTestCase {
         XCTAssertNil(MCPSignInRow.serverLine(state: .none, savedServerLine: nil, problem: nil))
     }
 
+    /// An address that is not secure can never be signed in to, so there is no button for it and the
+    /// connection problem is the one thing said.
+    func testAServerThatCannotBeSignedInToHasNoRow() {
+        XCTAssertTrue(F.server().canSignIn)
+        XCTAssertFalse(F.server(url: "http://192.0.2.10:8000/mcp").canSignIn)
+        let readings: [MCPSignInReading?] = [nil, .needed(nil), .refused, .ended, .moreAccess(["read"]), .notRenewed]
+        for reading in readings {
+            var insecure = facts(reading, header: true)
+            insecure.canSignIn = false
+            XCTAssertEqual(State(insecure), State.none)
+            let notes: [MCPSignInRow.Note?] = [nil, .failed("It failed.", state: .none), .signedOut(.revoked)]
+            for note in notes { XCTAssertEqual(row(insecure, note), .empty) }
+            XCTAssertEqual(MCPSignInRow.serverLine(state: State(insecure), savedServerLine: nil, problem: "problem"), "problem")
+        }
+        var kept = facts(kept: kept())
+        kept.canSignIn = false
+        XCTAssertEqual(State(kept), .signedIn(signedIn), "a sign-in on the phone can still be ended")
+    }
+
     // MARK: - The confirmation
 
     private func question(label: String = "Notes", host: String = "mcp.example.test", at signInHost: String = "login.example.net",

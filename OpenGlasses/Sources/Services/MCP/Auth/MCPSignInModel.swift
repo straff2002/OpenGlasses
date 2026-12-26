@@ -28,10 +28,12 @@ final class MCPSignInModel: ObservableObject {
     /// The server a sign-in is under way for.
     private var signingIn: String?
     private var signingOut: Set<String> = []
-    private var notes: [String: MCPSignInRow.Note] = [:]
+    /// By server id, each with the address it was made at. A server at another address is another
+    /// server, so neither these nor the issuers below outlive a change of it.
+    private var notes: [String: (url: String, note: MCPSignInRow.Note)] = [:]
     /// Where the page failed last time, by server id. A sign-in server that has forgotten the app
     /// says so on its page and not to the app, so the next try registers again.
-    private var issuerOfFailedPage: [String: String] = [:]
+    private var issuerOfFailedPage: [String: (url: String, issuer: String)] = [:]
     private var answer: (id: UUID, isYes: Bool, waiting: CheckedContinuation<Bool, Never>)?
     private var changes: AnyCancellable?
     /// The reading of the tool list that a sign-out started.
@@ -75,12 +77,12 @@ final class MCPSignInModel: ObservableObject {
     private func refresh() { refresh(client.servers, client.signInReadings) }
 
     private func refresh(_ servers: [MCPServerConfig], _ readings: [String: MCPSignInReading]) {
-        let ids = Set(servers.map(\.id))
-        notes = notes.filter { ids.contains($0.key) }
-        issuerOfFailedPage = issuerOfFailedPage.filter { ids.contains($0.key) }
+        let addresses = Dictionary(servers.map { ($0.id, $0.url) }, uniquingKeysWith: { first, _ in first })
+        notes = notes.filter { addresses[$0.key] == $0.value.url }
+        issuerOfFailedPage = issuerOfFailedPage.filter { addresses[$0.key] == $0.value.url }
         var next: [String: MCPSignInRow] = [:]
         for server in servers {
-            next[server.id] = MCPSignInRow(facts: facts(server, readings[server.id]), note: notes[server.id],
+            next[server.id] = MCPSignInRow(facts: facts(server, readings[server.id]), note: notes[server.id]?.note,
                                            serverLabel: MCPServerWords.line(server.label) ?? server.label)
         }
         if rows != next { rows = next }
@@ -92,7 +94,8 @@ final class MCPSignInModel: ObservableObject {
             isUnderWay: signingIn == server.id,
             kept: ending.store.record(for: server).map { MCPSignInState.Kept($0, now: date) },
             reading: reading,
-            hasSavedHeader: server.headers.contains { !$0.key.isEmpty && !$0.value.isEmpty })
+            hasSavedHeader: server.hasSavedHeader,
+            canSignIn: server.canSignIn)
     }
 
     // MARK: - Signing in
@@ -106,16 +109,20 @@ final class MCPSignInModel: ObservableObject {
         }
         guard !signingOut.contains(server.id) else { return nil }
 
-        // What the server asked for, when that is why the wearer signs in again.
+        // What the server asked for, when that is why the wearer signs in again. The access granted
+        // before goes with it, or the new sign-in would lose it. What the server needs now is
+        // first, so a limit on how many are asked for never drops it.
         var scope: String?
-        if case .signInAgain(.moreAccess(let names)) = MCPSignInState(facts(server, client.signInReadings[server.id])),
-           !names.isEmpty {
-            scope = names.joined(separator: " ")
+        let current = facts(server, client.signInReadings[server.id])
+        if case .signInAgain(.moreAccess(let names)) = MCPSignInState(current), !names.isEmpty {
+            let granted = current.kept?.signedIn.scopes ?? []
+            // Too long together, the names alone.
+            scope = MCPAuthScope.joined(names + granted) ?? MCPAuthScope.joined(names)
         }
-        if let issuer = issuerOfFailedPage.removeValue(forKey: server.id) {
-            ending.store.forgetRegistration(issuer: issuer)
+        if let failed = issuerOfFailedPage.removeValue(forKey: server.id), failed.url == server.url {
+            ending.store.forgetRegistration(issuer: failed.issuer)
         }
-        let earlier = notes.removeValue(forKey: server.id)
+        let earlier = notes.removeValue(forKey: server.id)?.note
         signingIn = server.id
         refresh()
 
@@ -136,10 +143,12 @@ final class MCPSignInModel: ObservableObject {
         signingIn = nil
         client.refreshSignInReading(of: server)
         guard let error else { return refresh() }
-        if error as? MCPAuthError == .signInPageClosed { issuerOfFailedPage[server.id] = coordinator.lastIssuer }
-        if case .signedOut? = earlier, error as? MCPAuthError == .notConfirmed {
+        if error as? MCPAuthError == .signInPageClosed {
+            issuerOfFailedPage[server.id] = coordinator.lastIssuer.map { (server.url, $0) }
+        }
+        if let earlier, case .signedOut = earlier, error as? MCPAuthError == .notConfirmed {
             // The wearer changed nothing, so what was last said still holds.
-            notes[server.id] = earlier
+            notes[server.id] = (server.url, earlier)
             refresh()
         } else {
             note(error, for: server)
@@ -150,7 +159,8 @@ final class MCPSignInModel: ObservableObject {
         if let sentence = MCPSignInTexts.line(for: error) {
             // As it is set up now, which is what the row is worked out from.
             let current = client.server(id: server.id) ?? server
-            notes[server.id] = .failed(sentence, state: MCPSignInState(facts(current, client.signInReadings[server.id])))
+            let state = MCPSignInState(facts(current, client.signInReadings[server.id]))
+            notes[server.id] = (current.url, .failed(sentence, state: state))
         }
         refresh()
     }
@@ -189,7 +199,7 @@ final class MCPSignInModel: ObservableObject {
         guard signingIn != server.id, signingOut.insert(server.id).inserted else { return }
         let outcome = await ending.signOut(server)
         signingOut.remove(server.id)
-        notes[server.id] = .signedOut(outcome)
+        notes[server.id] = (server.url, .signedOut(outcome))
         client.refreshSignInReading(of: server)
         refresh()
         guard outcome != .notDeleted else { return }

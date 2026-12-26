@@ -505,7 +505,8 @@ final class MCPClient: ObservableObject {
     /// Where the wearer signs in, in the app's own screen titles.
     nonisolated static let signInPath = "Settings › Connections › MCP Servers"
 
-    /// What the model is told when a call stopped for want of a sign-in, so nothing was run. Nil for
+    /// What the model is told when a call stopped for want of a sign-in, or of a token or key the
+    /// server accepts, so nothing was run. Nil for
     /// any other error. Nothing the server wrote is in it.
     nonisolated static func signInText(for error: Error, tool: MCPTool, server: MCPServerConfig) -> String? {
         let start = "'\(tool.qualifiedName)' was not called: "
@@ -514,7 +515,17 @@ final class MCPClient: ObservableObject {
             start + "'\(server.label)' needs the wearer to \(what). They can do that in the Avenkin app, under "
                 + signInPath + "." + neverHere
         }
-        if case .http(status: 401, body: _)? = error as? MCPTransportError { return signIn("sign in") }
+        if case .http(status: 401, body: _)? = error as? MCPTransportError {
+            if server.hasSavedHeader {
+                return start + "'\(server.label)' did not accept the token or key saved for it. The wearer can check it "
+                    + "in the Avenkin app, under " + signInPath + "."
+            }
+            if !server.canSignIn {
+                return start + "'\(server.label)' asks for a token or key, and none is saved for it. The wearer can add "
+                    + "one in the Avenkin app, under " + signInPath + "."
+            }
+            return signIn("sign in")
+        }
         switch error as? MCPAuthError {
         case .signInEnded?, .tokenRefused?:
             return signIn("sign in again")

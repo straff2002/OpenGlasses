@@ -67,6 +67,32 @@ final class MCPSignInFromACallTests: XCTestCase {
         }
     }
 
+    /// A server with a pasted token, and one that can only take one, are not signed in to.
+    func testARefusedCallToAServerWithAPastedToken() async {
+        let home = "http://192.0.2.10:8000/mcp"
+        let key = ["Authorization": "Bearer pasted"]
+        let refused = "'notes__add_note' was not called: 'Notes' did not accept the token or key saved for it. "
+            + "The wearer can check it in the Avenkin app, under Settings › Connections › MCP Servers."
+        let missing = "'notes__add_note' was not called: 'Notes' asks for a token or key, and none is saved for it. "
+            + "The wearer can add one in the Avenkin app, under Settings › Connections › MCP Servers."
+        let cases: [(MCPServerConfig, String)] = [
+            (F.server(headers: key), refused),
+            (F.server(url: home, headers: key), refused),
+            (F.server(url: home), missing),
+            (F.server(url: home, headers: ["Authorization": ""]), missing),
+            (F.server(headers: ["Authorization": ""]), expected[0].1),
+        ]
+        for (server, line) in cases {
+            let transport = Refusing(MCPTransportError.http(status: 401, body: "who are you"))
+            let client = makeClient(transport)
+            client.servers = [server]
+            let outcome = await client.performCall(tool: tool, server: server, arguments: [:])
+            XCTAssertEqual(outcome, .failed(line))
+            XCTAssertEqual(MCPWordingGuard.findings(in: line), [])
+            XCTAssertFalse(line.contains("pasted"))
+        }
+    }
+
     func testOtherErrorsAreNotAboutSigningIn() {
         for error: Error in [MCPTransportError.http(status: 403, body: ""), MCPTransportError.badURL, MCPAuthError.redirected,
                              URLError(.timedOut)] {

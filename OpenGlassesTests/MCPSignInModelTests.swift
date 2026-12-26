@@ -200,17 +200,72 @@ final class MCPSignInModelTests: XCTestCase {
         XCTAssertEqual(lists.asked, [])
     }
 
-    func testMoreAccessAsksForWhatTheServerNamed() async throws {
-        try store.save(try F.record())
+    /// The new sign-in replaces the old one, so what was granted before is asked for again.
+    func testMoreAccessAsksForWhatTheServerNamedAndWhatWasGranted() async throws {
+        var record = try F.record()
+        record.scope = "read calendar"
+        try store.save(record)
         let model = makeModel()
-        serverSaid(.moreAccess(["read", "admin"]))
-        XCTAssertEqual(model.row(for: F.server()).state, .signInAgain(.moreAccess(["read", "admin"])))
-        try await signIn(model)
-        XCTAssertEqual(page.scope, "read admin")
+        serverSaid(.moreAccess(["admin", "read"]))
+        XCTAssertEqual(model.row(for: F.server()).state, .signInAgain(.moreAccess(["admin", "read"])))
+        let task = try XCTUnwrap(model.signIn(to: F.server()))
+        let asked = try await question(model)
+        XCTAssertEqual(asked.question.requestedScopes, ["admin", "read", "calendar"])
+        model.continueSignIn(asked.id)
+        model.confirmationClosed(asked.id)
+        await task.value
+        XCTAssertEqual(page.scope, "admin read calendar")
 
         serverSaid(.moreAccess([]))
         try await signIn(model)
         XCTAssertEqual(page.scope, "read write", "with no names, what the server lists")
+    }
+
+    /// Ones too many to ask for are left out from the end, which is what was granted before.
+    func testWhatTheServerNeedsNowIsNeverLeftOut() async throws {
+        let long = (10..<50).map { "s\($0)" + String(repeating: "x", count: 120) }
+        var record = try F.record()
+        record.scope = long.joined(separator: " ")
+        try store.save(record)
+        let model = makeModel()
+        serverSaid(.moreAccess(["admin"]))
+        try await signIn(model)
+        XCTAssertEqual(page.scope?.split(separator: " ").first, "admin")
+    }
+
+    func testWhatWasSaidGoesWithTheAddress() async throws {
+        let moved = F.server(url: "https://mcp.example.test/other")
+        let model = try await signOut(answer: MCPAuthParty.Reply(status: 200))
+        XCTAssertEqual(model.row(for: F.server()).line, "Signed out.")
+        client.servers = [moved]
+        XCTAssertEqual(model.row(for: moved), .empty)
+
+        client.servers = [F.server()]
+        XCTAssertEqual(model.row(for: F.server()), .empty, "gone for good, not hidden")
+        serverSaid(.needed(nil))
+        page.answer = { _ in throw URLError(.cancelled) }
+        try await signIn(model)
+        XCTAssertEqual(model.row(for: F.server()).line, "The sign-in page closed before the sign-in finished.")
+        client.servers = [moved]
+        XCTAssertNotEqual(model.row(for: moved).line, "The sign-in page closed before the sign-in finished.")
+
+        // The failed page was the other address's: its registration is not forgotten for this one.
+        client.servers = [F.server()]
+        try await signIn(model)
+        XCTAssertEqual(party.calls(to: F.register).count, 1)
+    }
+
+    func testAServerWithoutASecureAddressGetsNoButton() async throws {
+        let home = F.server(url: "http://192.0.2.10:8000/mcp", headers: ["Authorization": "Bearer pasted"])
+        client.servers = [home]
+        let model = makeModel()
+        reading = .needed(nil)
+        client.refreshSignInReading(of: home)
+        XCTAssertEqual(client.signInReadings[home.id], .needed(nil))
+        XCTAssertEqual(model.row(for: home), .empty)
+        await model.signIn(to: home)?.value
+        XCTAssertEqual(model.row(for: home), .empty)
+        XCTAssertTrue(page.opened.isEmpty)
     }
 
     func testARefusalDuringACallChangesTheRow() throws {

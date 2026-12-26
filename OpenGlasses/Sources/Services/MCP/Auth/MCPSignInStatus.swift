@@ -36,6 +36,11 @@ enum MCPSignInState: Equatable, Sendable {
         var kept: Kept?
         var reading: MCPSignInReading?
         var hasSavedHeader = false
+        /// Whether a sign-in could ever work at the server's address.
+        var canSignIn = true
+
+        /// No sign-in to show, and none that could be made: the server has no sign-in row.
+        var hasNothingToOffer: Bool { !canSignIn && kept == nil }
     }
 
     /// What a row needs to know of a stored sign-in. No token is in it.
@@ -61,7 +66,9 @@ enum MCPSignInState: Equatable, Sendable {
     }
 
     init(_ facts: Facts) {
-        if facts.isUnderWay {
+        if facts.hasNothingToOffer {
+            self = .none
+        } else if facts.isUnderWay {
             self = .signingIn
         } else if let kept = facts.kept {
             self = Self.withSignIn(kept, reading: facts.reading)
@@ -161,6 +168,14 @@ extension MCPSignInState.Reason {
     }
 }
 
+extension MCPServerConfig {
+    /// The wearer saved a header for this server, with a token or key in it.
+    var hasSavedHeader: Bool { headers.contains { !$0.key.isEmpty && !$0.value.isEmpty } }
+
+    /// A sign-in needs a secure address, and its first step refuses any other.
+    var canSignIn: Bool { (try? MCPAuthAddress.secure(url)) != nil }
+}
+
 /// What a server's row shows about signing in: a state, and one line.
 struct MCPSignInRow: Equatable, Sendable {
     /// The last thing the wearer did about this server's sign-in, kept until they do another.
@@ -184,6 +199,10 @@ struct MCPSignInRow: Equatable, Sendable {
     /// dropped once the state has moved on from there.
     init(facts: MCPSignInState.Facts, note: Note?, serverLabel: String) {
         let state = MCPSignInState(facts)
+        guard !facts.hasNothingToOffer else {
+            self.init(state: state, line: nil)
+            return
+        }
         switch note {
         case .failed(let sentence, let before)? where before == state:
             // A failure is said even where the state alone says nothing.
