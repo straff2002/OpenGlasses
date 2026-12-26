@@ -6,8 +6,13 @@
     Scripts/make-shortcut-entries.py --unsigned DIR  write unsigned files to DIR, to read or compare
 
 The names and versions come from OpenGlasses/Sources/Resources/ShortcutEntries.json; the steps are
-below, one function per entry id. A change to an entry's steps needs a higher version in the
-manifest, or a phone that has the old one is never offered the new one.
+below, one function per entry id.
+
+A version is the day the entry's steps last changed, 20261226, written 2026.12.26 in the Shortcut. A
+change to the steps needs a new date, or a phone that has the old one is never offered the new one. An
+entry that did not change keeps its date, whatever the app's version: a new one means the wearer has to
+delete it, add it and answer Shortcuts' questions again. A second change on the day a version shipped
+takes the next day's date.
 
 Signing needs a Mac signed in to iCloud: `shortcuts sign` sends each file to Apple. The signed files
 go in OpenGlasses/Sources/Resources/Shortcuts. The file's name is the name Shortcuts gives it.
@@ -15,6 +20,7 @@ go in OpenGlasses/Sources/Resources/Shortcuts. The file's name is the name Short
 Every entry keeps one contract: text in, text out; with nothing, or the wrong thing, it says what it
 needs and changes nothing. An entry does its own job and nothing else: no steps for the app to test it.
 """
+import datetime
 import json
 import pathlib
 import plistlib
@@ -993,7 +999,8 @@ BUILDERS = {
 
 def workflow(entry):
     steps = Steps(entry)
-    name, version = entry["shortcutName"], entry["version"]
+    name, version = entry["shortcutName"], str(entry["version"])
+    version = datetime.datetime.strptime(version, "%Y%m%d").strftime("%Y.%m.%d")  # stops on what is no date
     steps.add("comment", WFCommentActionText=f"{name}, version {version}. Made for the Avenkin app.\n\n"
               f"{entry['touches']}\n\nKeep the name as it is: Avenkin runs this Shortcut by its name.")
     given = steps.result("gettext", "Text", WFTextActionText=text({"Type": "ExtensionInput"}))

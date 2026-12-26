@@ -3,11 +3,15 @@ import XCTest
 
 /// Invented entries, read from manifest text so that a fixture obeys the rules a real entry would.
 enum ShortcutEntryFixtures {
+    static let version = 20260131
+    static let laterVersion = 20260201
+
     static let personInput = #"{"name": "who", "kind": "person", "meaning": "Who it is from", "required": true}"#
     static let textInput = #"{"name": "words", "kind": "text", "meaning": "What to say", "required": true}"#
 
     static func json(id: String, name: String = "Avenkin Example Read", effect: String = "readsPrivateText",
-                     inputs: [String] = [], version: Int = 1, minimumOS: String = "26") -> String {
+                     inputs: [String] = [], version: Int = ShortcutEntryFixtures.version,
+                     minimumOS: String = "26") -> String {
         """
         {"id": "\(id)", "shortcutName": "\(name)", "title": "Example", "description": "Reads an example.",
          "group": "messages", "inputs": [\(inputs.joined(separator: ", "))], "effect": "\(effect)",
@@ -21,7 +25,7 @@ enum ShortcutEntryFixtures {
     }
 
     static func entry(id: String = "example_read", name: String = "Avenkin Example Read",
-                      effect: String = "readsPrivateText", inputs: [String] = [], version: Int = 1,
+                      effect: String = "readsPrivateText", inputs: [String] = [], version: Int = ShortcutEntryFixtures.version,
                       minimumOS: String = "26", file: StaticString = #filePath, line: UInt = #line) throws -> ShortcutEntry {
         let loaded = ShortcutEntryManifestReader.read(manifest(
             json(id: id, name: name, effect: effect, inputs: inputs, version: version, minimumOS: minimumOS)))
@@ -30,7 +34,7 @@ enum ShortcutEntryFixtures {
     }
 
     /// The record of an entry added at `version`.
-    static func added(_ version: Int = 1, run: ShortcutEntryRecord.Run? = nil) -> ShortcutEntryRecord {
+    static func added(_ version: Int = ShortcutEntryFixtures.version, run: ShortcutEntryRecord.Run? = nil) -> ShortcutEntryRecord {
         ShortcutEntryRecord(version: version, run: run)
     }
 }

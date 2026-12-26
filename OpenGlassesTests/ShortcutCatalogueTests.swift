@@ -9,10 +9,10 @@ final class ShortcutCatalogueTests: XCTestCase {
     private typealias Fixtures = ShortcutEntryFixtures
     private let iOS26 = OperatingSystemVersion(majorVersion: 26, minorVersion: 0, patchVersion: 0)
 
-    private func library(_ entries: [String]) -> ShortcutEntryLibrary {
+    private func library(_ entries: [String], ending: ShortcutRunner.Ending = .finished) -> ShortcutEntryLibrary {
         ShortcutEntryLibrary(
             manifest: Data("{\"formatVersion\": 1, \"entries\": [\(entries.joined(separator: ", "))]}".utf8),
-            records: InMemoryShortcutEntryRecords())
+            records: InMemoryShortcutEntryRecords(), run: { _, _ in ending })
     }
 
     private func model(_ library: ShortcutEntryLibrary) -> ShortcutCatalogueModel {
@@ -43,14 +43,19 @@ final class ShortcutCatalogueTests: XCTestCase {
         XCTAssertEqual(model.groups(matching: title + " zzzz"), [])
     }
 
-    func testAnEntryIsReadyOnceAddedAndCanBeForgotten() throws {
+    func testAnEntryIsUsableOnceAddedReadyOnceSetUpAndCanBeForgotten() async throws {
         let model = model(library([Fixtures.json(id: "example_read")]))
         let entry = try XCTUnwrap(model.row("example_read")?.entry)
         XCTAssertEqual(model.row(entry.id)?.state, .notAdded)
-        XCTAssertEqual(model.readyCount, 0)
+        XCTAssertEqual(model.usableCount, 0)
         model.noteAddOpened(entry)
+        XCTAssertEqual(model.row(entry.id)?.state, .added)
+        XCTAssertEqual(model.usableCount, 1)
+        await model.setUp(entry)
         XCTAssertEqual(model.row(entry.id)?.state, .ready)
-        XCTAssertEqual(model.readyCount, 1)
+        XCTAssertEqual(model.usableCount, 1)
+        XCTAssertNil(model.settingUp)
+        XCTAssertNil(model.unfinished)
         model.forget(entry)
         XCTAssertEqual(model.row(entry.id)?.state, .notAdded)
     }
@@ -63,9 +68,36 @@ final class ShortcutCatalogueTests: XCTestCase {
         library.noteRun(entry, ending: .failed)
         model.refresh()
         XCTAssertEqual(model.row(entry.id)?.state, .didNotRun)
-        XCTAssertEqual(model.readyCount, 0)
+        XCTAssertEqual(model.usableCount, 0)
         model.useAgain(entry)
-        XCTAssertEqual(model.row(entry.id)?.state, .ready)
+        XCTAssertEqual(model.row(entry.id)?.state, .added)
+    }
+
+    func testASetUpThatDidNotFinishSaysSoAndChangesNothing() async throws {
+        for ending in [ShortcutRunner.Ending.noReply, .cancelled, .notRun] {
+            let model = model(library([Fixtures.json(id: "example_read")], ending: ending))
+            let entry = try XCTUnwrap(model.row("example_read")?.entry)
+            model.noteAddOpened(entry)
+            await model.setUp(entry)
+            XCTAssertEqual(model.row(entry.id)?.state, .added, "\(ending)")
+            XCTAssertEqual(model.unfinished, entry.id, "\(ending)")
+            model.noteAddOpened(entry)
+            XCTAssertNil(model.unfinished)
+        }
+    }
+
+    /// The advice comes before the first run, whoever starts it, and says which answer to choose.
+    func testAlwaysAllowIsAdvisedBeforeAnEntryHasWorkedAndNotAfter() {
+        for canSetUp in [true, false] {
+            for state in [ShortcutEntryState.added, .didNotRun] {
+                XCTAssertEqual(ShortcutEntryWording.allowAdvice(state, canSetUp: canSetUp).count, 2)
+            }
+            for state in [ShortcutEntryState.notAdded, .ready, .updateAvailable] {
+                XCTAssertEqual(ShortcutEntryWording.allowAdvice(state, canSetUp: canSetUp), [])
+            }
+            XCTAssertNotEqual(ShortcutEntryWording.stateHelp(.added, shortcutName: "A", canSetUp: canSetUp),
+                              ShortcutEntryWording.stateHelp(.added, shortcutName: "A", canSetUp: !canSetUp))
+        }
     }
 
     func testAddOpensALinkOrAFileThatIsThere() throws {
@@ -129,6 +161,7 @@ final class ShortcutCatalogueTests: XCTestCase {
         let script = try String(contentsOf: SourceTree.repoRoot.appendingPathComponent(paths[0]), encoding: .utf8)
         XCTAssertTrue(script.contains("if name in repr(steps.actions[1:]):"))
         XCTAssertFalse(script.contains("TEST_INPUT"))
+        XCTAssertTrue(script.contains("%Y.%m.%d"), "the date is written as the screen writes it")
     }
 
     // MARK: - Where it is shown

@@ -23,7 +23,7 @@ struct ShortcutEntry: Codable, Equatable, Sendable, Identifiable {
     let effect: ShortcutEntryEffect
     /// What it reads or changes, in one line for the wearer. 1 to 200 characters.
     let touches: String
-    /// The version on offer, 1 or more.
+    /// The version on offer: the day its steps last changed, 20261226 for 2026.12.26.
     let version: Int
     /// The lowest iOS it needs, "26.0" or "27".
     let minimumOS: String
@@ -34,6 +34,25 @@ struct ShortcutEntry: Codable, Equatable, Sendable, Identifiable {
     /// Whether what it hands back is one header line and then dated lines the app puts in order.
     /// Absent in the manifest means no.
     var newestFirst: Bool? = nil
+    /// What Set Up gives an entry that reads, by input name, when it would do nothing without one.
+    var setUpInput: [String: String]? = nil
+}
+
+/// An entry's version: the day its steps last changed, as one number, so that a later one is higher.
+/// It does not follow the app's version. An entry whose steps did not change keeps its date, because a
+/// new one means the wearer has to delete it, add it and answer Shortcuts' questions again.
+enum ShortcutEntryVersion {
+    /// Whether the number is a real day, written as year, month and day.
+    static func isDate(_ version: Int) -> Bool {
+        guard (1000_01_01...9999_12_31).contains(version) else { return false }
+        return DateComponents(calendar: Calendar(identifier: .gregorian), year: version / 10_000,
+                              month: version / 100 % 100, day: version % 100).isValidDate
+    }
+
+    /// "2026.12.26", as the Shortcut's own comment has it.
+    static func text(_ version: Int) -> String {
+        String(format: "%04d.%02d.%02d", version / 10_000, version / 100 % 100, version % 100)
+    }
 }
 
 extension ShortcutEntry {
@@ -258,7 +277,7 @@ enum ShortcutEntryManifestReader {
         check(entry.effect.isCarried, .deletes)
         check(!isBlank(entry.touches), .emptyTouches)
         check(isOneLine(entry.touches, atMost: 200), .badTouches)
-        check(entry.version >= 1, .badVersion)
+        check(ShortcutEntryVersion.isDate(entry.version), .badVersion)
         check(entry.minimumOSVersion != nil, .badMinimumOS)
         check(isUsable(entry.source), .badSource)
         return kinds

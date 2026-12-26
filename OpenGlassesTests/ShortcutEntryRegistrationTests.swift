@@ -32,13 +32,13 @@ final class ShortcutEntryRegistrationTests: XCTestCase {
 
     func testOnlyAReadyEntryIsRegistered() throws {
         let entries = try ["ready", "worked", "not_added", "outdated", "did_not_run"].map {
-            try ShortcutEntryFixtures.entry(id: "example_\($0)", version: 2)
+            try ShortcutEntryFixtures.entry(id: "example_\($0)", version: ShortcutEntryFixtures.laterVersion)
         }
         let records = [
-            "example_ready": ShortcutEntryFixtures.added(2),
-            "example_worked": ShortcutEntryFixtures.added(2, run: .finished),
-            "example_outdated": ShortcutEntryFixtures.added(1),
-            "example_did_not_run": ShortcutEntryFixtures.added(2, run: .failed)
+            "example_ready": ShortcutEntryFixtures.added(ShortcutEntryFixtures.laterVersion),
+            "example_worked": ShortcutEntryFixtures.added(ShortcutEntryFixtures.laterVersion, run: .finished),
+            "example_outdated": ShortcutEntryFixtures.added(),
+            "example_did_not_run": ShortcutEntryFixtures.added(ShortcutEntryFixtures.laterVersion, run: .failed)
         ]
         let registry = registry()
         let report = merge(entries, records, into: registry)

@@ -5,10 +5,18 @@ import XCTest
 @MainActor
 final class ShortcutEntryLibraryTests: XCTestCase {
 
-    private func library() -> ShortcutEntryLibrary {
+    private var ran: [String] = []
+
+    private func library(effect: String = "readsPrivateText", inputs: [String] = [],
+                         ending: ShortcutRunner.Ending = .finished) -> ShortcutEntryLibrary {
         ShortcutEntryLibrary(
-            manifest: ShortcutEntryFixtures.manifest(ShortcutEntryFixtures.json(id: "example_read", version: 2)),
-            records: InMemoryShortcutEntryRecords())
+            manifest: ShortcutEntryFixtures.manifest(
+                ShortcutEntryFixtures.json(id: "example_read", effect: effect, inputs: inputs)),
+            records: InMemoryShortcutEntryRecords(),
+            run: { [weak self] name, input in
+                self?.ran.append("\(name)|\(input)")
+                return ending
+            })
     }
 
     // MARK: - The manifest
@@ -82,11 +90,54 @@ final class ShortcutEntryLibraryTests: XCTestCase {
         XCTAssertEqual(library.state(of: entry), .didNotRun)
         library.useAgain(entry)
         XCTAssertTrue(isATool())
+        XCTAssertEqual(library.state(of: entry), .added)
         library.noteRun(entry, ending: .finished)
         library.noteRun(entry, ending: .failed)
         XCTAssertTrue(isATool(), "it has worked, so a later error is that run's own")
         library.remove(entry)
         XCTAssertFalse(isATool())
+    }
+
+    // MARK: - Set Up
+
+    func testSetUpRunsAReadOnceAndItsEndingSaysWhetherItWorks() async throws {
+        let table: [(ShortcutRunner.Ending, learned: Bool, ShortcutEntryState)] = [
+            (.finished, true, .ready), (.failed, true, .didNotRun),
+            (.cancelled, false, .added), (.noReply, false, .added), (.notRun, false, .added)
+        ]
+        for (ending, learned, state) in table {
+            ran = []
+            let library = library(ending: ending)
+            let entry = try XCTUnwrap(library.entries.first)
+            library.noteAddOpened(entry)
+            XCTAssertEqual(library.state(of: entry), .added)
+            let said = await library.setUp(entry)
+            XCTAssertEqual(said, learned, "\(ending)")
+            XCTAssertEqual(library.state(of: entry), state, "\(ending)")
+            XCTAssertEqual(ran, ["Avenkin Example Read|{}"], "a real run, with nothing asked of it")
+        }
+    }
+
+    /// Nothing is changed or sent just to raise Shortcuts' questions, and a read that needs something
+    /// said first would only ask for it.
+    func testNothingElseIsRunToSetItUp() async throws {
+        for library in [library(effect: "changes"), library(effect: "sends"),
+                        library(inputs: [ShortcutEntryFixtures.textInput])] {
+            let entry = try XCTUnwrap(library.entries.first)
+            library.noteAddOpened(entry)
+            let said = await library.setUp(entry)
+            XCTAssertFalse(said)
+            XCTAssertEqual(library.state(of: entry), .added)
+        }
+        XCTAssertEqual(ran, [])
+    }
+
+    func testEveryShippedReadCanBeSetUpAndNothingElseCan() {
+        for entry in ShortcutEntryLibrary.shared.entries {
+            XCTAssertEqual(entry.inputForSetUp != nil, entry.effect.isRead, entry.id)
+        }
+        let notes = ShortcutEntryLibrary.shared.entries.first { $0.id == "find_notes" }
+        XCTAssertEqual(notes?.inputForSetUp, #"{"words":"a"}"#, "with nothing to find it never opens Notes")
     }
 
     // MARK: - The store
@@ -97,8 +148,8 @@ final class ShortcutEntryLibraryTests: XCTestCase {
         defer { defaults.removePersistentDomain(forName: suite) }
 
         XCTAssertEqual(ShortcutEntryRecordStore(defaults: defaults).records(), [:])
-        let worked = ShortcutEntryFixtures.added(3, run: .finished)
-        let opened = ShortcutEntryFixtures.added(3)
+        let worked = ShortcutEntryFixtures.added(20260103, run: .finished)
+        let opened = ShortcutEntryFixtures.added(20260103)
         ShortcutEntryRecordStore(defaults: defaults).setRecord(worked, for: "example_read")
         ShortcutEntryRecordStore(defaults: defaults).setRecord(opened, for: "example_send")
         XCTAssertEqual(ShortcutEntryRecordStore(defaults: defaults).records(),

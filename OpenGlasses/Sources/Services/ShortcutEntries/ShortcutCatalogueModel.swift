@@ -19,6 +19,10 @@ final class ShortcutCatalogueModel: ObservableObject {
 
     /// In the manifest's order, without the entries that need a newer iOS than this phone's.
     @Published private(set) var groups: [Group] = []
+    /// The entry being set up. One at a time: each opens Shortcuts.
+    @Published private(set) var settingUp: String?
+    /// The entry whose set-up ended without saying anything.
+    @Published private(set) var unfinished: String?
 
     private let library: ShortcutEntryLibrary
     private let osVersion: OperatingSystemVersion
@@ -30,7 +34,8 @@ final class ShortcutCatalogueModel: ObservableObject {
         refresh()
     }
 
-    var readyCount: Int {
+    /// How many the assistant can use.
+    var usableCount: Int {
         groups.flatMap(\.rows).filter { ShortcutEntryStates.becomesTool($0.state) }.count
     }
 
@@ -65,7 +70,18 @@ final class ShortcutCatalogueModel: ObservableObject {
         groups = found
     }
 
+    func setUp(_ entry: ShortcutEntry) async {
+        guard settingUp == nil else { return }
+        settingUp = entry.id
+        unfinished = nil
+        let learned = await library.setUp(entry)
+        settingUp = nil
+        if !learned { unfinished = entry.id }
+        refresh()
+    }
+
     func noteAddOpened(_ entry: ShortcutEntry) {
+        unfinished = nil
         library.noteAddOpened(entry)
         refresh()
     }
@@ -78,6 +94,7 @@ final class ShortcutCatalogueModel: ObservableObject {
 
     /// Stops the assistant using it. The Shortcut stays in Shortcuts until the wearer deletes it.
     func forget(_ entry: ShortcutEntry) {
+        unfinished = nil
         library.remove(entry)
         refresh()
     }

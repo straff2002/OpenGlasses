@@ -9,8 +9,10 @@ eight entries made by script and signed (Current Focus, Set Focus, Low Power, Ho
 Sounds, Clock Alarm, Find Notes, Add to Note). **21 more entries (2026-12-26)**,
 Read Messages and Find Mail among them, make 29: "P2 as built, second part". None of the 29 is known to
 have been run.
-**The test step is gone from all 29, and Check from the screen (owner, 2026-12-26)**: adding an entry
-makes it a tool, and its first real run is what shows it is there. See "No test step".
+**The test step is gone from all 29 (owner, 2026-12-26)**: adding an entry makes it a tool, and its first
+real run is what shows it is there. Check became Set Up, which makes that run for an entry that only
+reads and advises Always Allow. Versions are dates. See "No test step", "The first run, and Always Allow"
+and "Versions".
 P1 built: the manifest and its reader, the entry states,
 each entry's effect mapped onto the app's tool classes, a tool for each ready entry, resolving a
 person before a run, the choice between a relay and opening Shortcuts (the relay is a stand-in that
@@ -427,29 +429,28 @@ answered with its name and version, and a Check button ran it. The owner had it 
 test text / functionality from shortcuts please". It was the first thing a wearer read when adding a
 Shortcut, and it had nothing to do with what the Shortcut does.
 
-The app still cannot list the wearer's Shortcuts, so an entry is one of four things:
+The app still cannot list the wearer's Shortcuts, so an entry is one of five things:
 
 - **Not added.**
-- **Ready**, from the moment the wearer sends it to Shortcuts from the screen. The app keeps the version
-  it handed over. A ready entry is a tool.
+- **Added**, from the moment the wearer sends it to Shortcuts from the screen. The app keeps the version
+  it handed over. It is a tool from here on.
+- **Ready**, once a run of it has finished on this phone.
 - **Update available**, when the manifest's version is higher than the one kept. It is not a tool until
   the new version is added.
 - **Didn't run**, when its first run stopped on an error. It stops being a tool, the assistant is told it
-  may not be in Shortcuts or not under its name, and the screen offers Add Again and, for when the
-  wearer finds it there, Use It Again.
+  may not be in Shortcuts or not under its name, and the screen offers Add Again, and Set Up once more or,
+  for an entry that changes something, Use It Again.
 
 The first run always opens Shortcuts, never the relay, because that is when Shortcuts asks its questions
 and the wearer has to be there. Once one run has finished, the relay may be used, and a later error is that run's
 own and changes nothing. A run that was cancelled or never answered changes nothing either; on a first
-run the assistant is told to ask what Shortcuts showed. The screen has no button that tries an entry: the
-wearer asks for what it does.
+run the assistant is told to ask what Shortcuts showed.
 
 What this costs:
 
-- An entry the wearer never finished adding looks ready until it is first asked for.
-- Shortcuts' first questions come at first use, which may be when the wearer's hands are full. That was
-  mostly so before: the check did none of the work, so it could not raise the questions about the data.
-  The screen says to ask the first time with the phone in hand.
+- An entry the wearer never finished adding reads "Added" until it is set up or first asked for.
+- For an entry that changes something, Shortcuts' questions come at first use, which may be when the
+  wearer's hands are full. The screen says to ask the first time with the phone in hand.
 - The app knows which version it handed over, not which one is there. If the wearer keeps an old copy, the
   new one gets another name and the old one goes on running. The screen says to delete the old one first.
 - A first run that fails for another reason, such as a refused permission, reads as "Didn't run" too.
@@ -459,6 +460,42 @@ What Shortcuts sends back when it has no Shortcut of the name, an error or nothi
 a phone. If it is nothing, the entry stays ready and the assistant says no answer came.
 
 Shortcuts never deletes anything for us: an older copy is the wearer's to remove.
+
+### The first run, and Always Allow
+
+The owner, adding entries on a phone (2026-12-26): "you run a check and this starts the shortcut and shows
+the none / allow once / always allow notifications. Maybe we need to advise that select always allow for
+agentic access?"
+
+- **An entry that only reads has Set Up**, shown until a run has finished. It is one real run, with Shortcuts
+  in front and the wearer there to answer. What was read is dropped: the app keeps only how the run ended. All
+  eight that read can run with nothing asked of them. Find Notes would only ask for words, so it is given one
+  letter (`setUpInput` in the manifest), or it would never open Notes.
+- **An entry that changes something has no Set Up.** Nothing is changed just to raise questions. The screen
+  says that Shortcuts may ask the first time.
+- **Both say, before the first run, to choose Always Allow**, what it saves (answering each time, perhaps when
+  nobody is looking at the phone) and what it gives: what a Shortcut finds goes to the assistant without
+  Shortcuts asking again. It does not change what Avenkin asks.
+- **Don't Allow** reads as "Didn't run" if Shortcuts reports an error. The screen says to delete the entry and
+  add it again, so that Shortcuts asks again. Shortcuts also keeps the answer somewhere in the Shortcut's own
+  settings; the path is to be read on a phone before the screen names it.
+- A new copy of an entry has no answers yet, so an update means answering again. The screen says so.
+
+The check before this stopped at the test answer. So it could raise the question about handing text to
+Avenkin and not the ones about Notes, Messages or Mail. That is read from the steps; which questions come,
+and whether one Always Allow covers them all, is for the phone.
+
+### Versions
+
+An entry's version is **the day its own steps last changed, as YYYY.MM.DD** (owner, 2026-12-26: "YYYY.MM.DD
+following the main version?"). The manifest holds it as one number, 20261226, so a later one is higher and the
+old 1, 2 and 3 are lower than any. The reader refuses a number that is not a real day.
+
+- It does not move with the app's releases. A new version makes the wearer delete, add and allow the entry
+  again, so an entry that did not change keeps its date.
+- It is in the comment at the top of the Shortcut and on the entry's screen in Avenkin, so a person can
+  compare the two. The app itself cannot read the one in Shortcuts.
+- One date a day. A second change on the day a version shipped takes the next day's date.
 
 ### Who can use an entry
 
@@ -512,7 +549,8 @@ Two ways, and P0 picks.
   Shown to work from a file (2026-12-26): a file written by a script and signed with
   `shortcuts sign --mode anyone` was added on the phone and ran. From a link was not tried.
 
-Either way an update is a new version in the manifest, compared with the one the app last handed over.
+Either way an update is a new date in the manifest ("Versions"), compared with the one the app last handed
+over.
 
 ## Phases
 
@@ -613,7 +651,7 @@ the build, for the owner to confirm:
 
 - A tool is named `shortcut_` and the entry's id. The Shortcut is handed one JSON object as text.
   (P1 also had the test answer, since removed.)
-- Only a ready entry is a tool. One with an update available is not offered until the wearer has
+- Only an entry that was added is a tool. One with an update available is not offered until the wearer has
   added the new version, because the tool's inputs are the new version's.
 - Limits: 2,000 characters of output, 300 of a failure reason, 500 for one text input and 2,000
   bytes for the whole input. A text input over 500 characters is cut without a note.
@@ -657,7 +695,7 @@ Where the code differed from this plan:
   says so.
 
 **P2: the screen and the first set.** Settings › Agentic Features, beside the Shortcut tools:
-the catalogue by group, each entry with what it does and what it reads or changes, Add,
+the catalogue by group, each entry with what it does and what it reads or changes, Add, Set Up,
 its state, and Update when there is one. The first set is whatever P0 marked as working, twelve
 at most.
 
@@ -704,7 +742,8 @@ Left out of the first set, and what each waits for:
 | Draft Mail Reply | Whether the phone has the action |
 
 For P0 to try with these: import from the share sheet, the name after import, what Shortcuts asks the
-first time, what comes back when there is no Shortcut of the name, and a locked run. Also an end time for Set Focus given as ISO 8601, whether
+first time and whether Always Allow covers all of it, what comes back after Don't Allow and when there is no
+Shortcut of the name, where Shortcuts lets the answer be changed, and a locked run. Also an end time for Set Focus given as ISO 8601, whether
 an alarm's hour and minute come back as plain numbers, and what a locked note does.
 
 **P2 as built (2026-12-26, second part).** The owner asked for the rest of the suggested entries and an

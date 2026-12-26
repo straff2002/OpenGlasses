@@ -43,12 +43,14 @@ struct ShortcutEntryTool: NativeTool, ConditionallyOfferedTool {
     static let firstRunFailedMessage =
         "This Shortcut's first run on this phone failed, so it has been taken off your tools and calling it "
             + "again will not work, whatever is said below. It may not be in the Shortcuts app, or not under its "
-            + "own name. Tell the user, and that they can add it again in Avenkin under Agentic Features > Shortcuts."
+            + "own name, or the user chose Don't Allow. Tell the user, and that they can put it right in Avenkin under "
+            + "Agentic Features > Shortcuts."
 
     /// Goes after the words for a first run that was cancelled or never answered.
     static let firstRunUnfinishedMessage =
         "This was its first run on this phone. Shortcuts may have asked a question that was not answered, or "
-            + "said the Shortcut isn't there. Ask the user what Shortcuts showed."
+            + "said the Shortcut isn't there. Ask the user what Shortcuts showed. If it asked what the Shortcut may "
+            + "share, choosing Always Allow stops it asking every time."
 
     var name: String { Self.toolName(for: entry.id) }
 

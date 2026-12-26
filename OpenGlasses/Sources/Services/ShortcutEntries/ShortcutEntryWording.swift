@@ -175,6 +175,7 @@ struct ShortcutEntryWording: Equatable, Sendable {
     static func stateTitle(_ state: ShortcutEntryState) -> String {
         switch state {
         case .notAdded: return String(localized: "Not added", comment: "A ready-made Shortcut that isn't on this phone.")
+        case .added: return String(localized: "Added", comment: "A ready-made Shortcut that was added and hasn't run yet.")
         case .ready: return String(localized: "Ready", comment: "A ready-made Shortcut the assistant can use.")
         case .updateAvailable: return String(localized: "Update available", comment: "A ready-made Shortcut with a newer version.")
         case .didNotRun: return String(localized: "Didn't run", comment: "A ready-made Shortcut whose first run stopped on an error.")
@@ -182,16 +183,37 @@ struct ShortcutEntryWording: Equatable, Sendable {
     }
 
     /// What the wearer does next, or what the state means.
-    static func stateHelp(_ state: ShortcutEntryState, shortcutName: String) -> String {
+    /// - Parameter canSetUp: whether the screen has Set Up for it, which only an entry that reads has.
+    static func stateHelp(_ state: ShortcutEntryState, shortcutName: String, canSetUp: Bool) -> String {
         switch state {
         case .notAdded:
-            return String(localized: "Tap Add, choose Shortcuts, then add it there. The assistant can use it as soon as you come back.")
+            return String(localized: "Tap Add, choose Shortcuts, then add it there and come back here.")
+        case .added where canSetUp:
+            return String(localized: "Tap Set Up. Shortcuts opens, runs this once and asks what it may share.")
+        case .added:
+            return String(localized: "Just ask the assistant for it. The first time, Shortcuts opens and may ask what this may do, so have your iPhone in hand.")
         case .ready:
-            return String(localized: "Just ask the assistant for what it does. The first time, Shortcuts opens and may ask you to allow it, so ask while you have your iPhone in hand.")
+            return String(localized: "Just ask the assistant for what it does.")
         case .updateAvailable:
-            return String(localized: "Delete “\(shortcutName)” in Shortcuts first, then tap Add New Version. The assistant can't use it until then.")
+            return String(localized: "Delete “\(shortcutName)” in Shortcuts first, then tap Add New Version. The assistant can't use it until then. Shortcuts asks its questions again for the new version.")
+        case .didNotRun where canSetUp:
+            return String(localized: "Shortcuts couldn't run “\(shortcutName)”. If it isn't there, tap Add Again and keep its name as it is. If you chose Don't Allow, delete it in Shortcuts and add it again, so that Shortcuts asks again. Otherwise tap Set Up to try once more.")
         case .didNotRun:
-            return String(localized: "Shortcuts couldn't run “\(shortcutName)”. If it isn't there, tap Add Again and keep its name as it is. If it is there, tap Use It Again.")
+            return String(localized: "Shortcuts couldn't run “\(shortcutName)”. If it isn't there, tap Add Again and keep its name as it is. If you chose Don't Allow, delete it in Shortcuts and add it again, so that Shortcuts asks again. Otherwise tap Use It Again.")
         }
+    }
+
+    /// Which answer to give Shortcuts, and what it means. Shown before the first run, whoever starts it.
+    static func allowAdvice(_ state: ShortcutEntryState, canSetUp: Bool) -> [String] {
+        guard state == .added || state == .didNotRun else { return [] }
+        return [
+            String(localized: "When Shortcuts asks, choose Always Allow. Then the assistant can use this without you answering each time. With Allow Once it asks again next time, when you may not be looking at your iPhone.",
+                   comment: "“Always Allow” and “Allow Once” are buttons in Apple's Shortcuts app. Use Apple's own words for them."),
+            canSetUp
+                ? String(localized: "Always Allow means that what this finds goes to the assistant without Shortcuts asking you again.",
+                         comment: "“Always Allow” is a button in Apple's Shortcuts app.")
+                : String(localized: "Always Allow answers Shortcuts only. It doesn't change what Avenkin asks you itself.",
+                         comment: "“Always Allow” is a button in Apple's Shortcuts app.")
+        ]
     }
 }

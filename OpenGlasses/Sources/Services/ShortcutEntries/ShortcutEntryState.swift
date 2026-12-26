@@ -8,12 +8,16 @@ import Foundation
 // run is what shows it: until one has finished, a run that stops on an error means "didn't run", and
 // the entry stops being a tool. Once one has finished, a later error is that run's own.
 //
-//   any              + add opened              → ready, at the manifest's version
-//   ready            + finished                → ready, and known to work
-//   ready, no finish + failed                  → didn't run
-//   ready, finished  + failed                  → ready
-//   ready            + manifest version rises  → update available (no event: the state is derived)
-//   didn't run       + use again               → ready, as if just added
+// That first run is Set Up for an entry that only reads, and the assistant's first use for one that
+// changes something.
+//
+//   any              + add opened              → added, at the manifest's version
+//   added            + finished                → ready
+//   added            + failed                  → didn't run
+//   ready            + failed                  → ready
+//   added or ready   + manifest version rises  → update available (no event: the state is derived)
+//   didn't run       + finished                → ready (Set Up, tried again)
+//   didn't run       + use again               → added
 //   any              + cancelled, no reply or not run → unchanged
 //   any              + removed                 → not added
 
@@ -29,6 +33,9 @@ struct ShortcutEntryRecord: Codable, Equatable, Sendable {
 
 enum ShortcutEntryState: Equatable, Sendable {
     case notAdded
+    /// Added, and no run has finished yet.
+    case added
+    /// A run has finished on this phone.
     case ready
     case updateAvailable
     /// Its first run stopped on an error, so it may not be in Shortcuts, or not under its name.
@@ -48,7 +55,11 @@ enum ShortcutEntryStates {
     static func state(of record: ShortcutEntryRecord?, entry: ShortcutEntry) -> ShortcutEntryState {
         guard let record else { return .notAdded }
         guard let version = record.version, version >= entry.version else { return .updateAvailable }
-        return record.run == .failed ? .didNotRun : .ready
+        switch record.run {
+        case nil: return .added
+        case .finished: return .ready
+        case .failed: return .didNotRun
+        }
     }
 
     static func applying(_ event: Event, to record: ShortcutEntryRecord?,
@@ -65,10 +76,10 @@ enum ShortcutEntryStates {
         return next
     }
 
-    /// True only for a ready entry. One with an update available is not offered to the assistant
+    /// True for an entry that was added, whether or not it has run. One with an update available is not offered to the assistant
     /// until the wearer has added the new version, because the tool's inputs are the new version's
     /// and the older copy may not know them.
-    static func becomesTool(_ state: ShortcutEntryState) -> Bool { state == .ready }
+    static func becomesTool(_ state: ShortcutEntryState) -> Bool { state == .added || state == .ready }
 }
 
 /// Where the records are kept.

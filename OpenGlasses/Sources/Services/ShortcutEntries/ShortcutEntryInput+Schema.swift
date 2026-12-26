@@ -190,3 +190,15 @@ enum ShortcutEntryReply {
         return (notes + [body]).joined(separator: "\n")
     }
 }
+
+extension ShortcutEntry {
+    /// What Set Up hands the entry, or nil when it can't be set up: one that changes or sends is not
+    /// run just to be tried, nor is one that needs something said first.
+    var inputForSetUp: String? {
+        guard effect.isRead,
+              case .input(let text, _) = ShortcutEntryInputCoder.encode(args: setUpInput ?? [:], entry: self,
+                                                                       resolvePerson: { .unknown(spoken: $0) })
+        else { return nil }
+        return text
+    }
+}

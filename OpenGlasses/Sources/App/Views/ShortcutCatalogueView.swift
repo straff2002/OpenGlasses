@@ -9,8 +9,8 @@ struct ShortcutCatalogueLink: View {
             ShortcutCatalogueView()
         } label: {
             LabeledContent {
-                if model.readyCount > 0 {
-                    Text("Ready: \(model.readyCount)", comment: "How many ready-made Shortcuts the assistant can use.")
+                if model.usableCount > 0 {
+                    Text("Added: \(model.usableCount)", comment: "How many ready-made Shortcuts the assistant can use.")
                 }
             } label: {
                 Label {
@@ -99,6 +99,7 @@ private struct ShortcutEntryStateLabel: View {
     private var symbol: String {
         switch state {
         case .notAdded: return "circle.dashed"
+        case .added: return "plus.circle"
         case .ready: return "checkmark.circle"
         case .updateAvailable: return "arrow.down.circle"
         case .didNotRun: return "exclamationmark.triangle"
@@ -109,12 +110,12 @@ private struct ShortcutEntryStateLabel: View {
         switch state {
         case .ready: return OGTheme.okLabel
         case .updateAvailable, .didNotRun: return OGTheme.warnLabel
-        case .notAdded: return .secondary
+        case .notAdded, .added: return .secondary
         }
     }
 }
 
-/// One entry: what it does, what it touches, its state, and Add and Stop Using It.
+/// One entry: what it does, what it touches, its state, and Add, Set Up and Stop Using It.
 struct ShortcutCatalogueEntryView: View {
     @ObservedObject var model: ShortcutCatalogueModel
     let id: String
@@ -148,18 +149,45 @@ struct ShortcutCatalogueEntryView: View {
             Text(verbatim: row.wording.does)
             LabeledContent("What it touches") { Text(verbatim: row.wording.touches) }
             LabeledContent("Name in Shortcuts") { Text(verbatim: row.entry.shortcutName) }
+            // The comment at the top of the Shortcut has its date too, so the two can be compared.
+            LabeledContent("Version") { Text(verbatim: ShortcutEntryVersion.text(row.entry.version)) }
         }
     }
 
     private func state(_ row: ShortcutCatalogueModel.Row) -> some View {
-        Section {
+        let canSetUp = row.entry.inputForSetUp != nil
+        let hasNotWorked = row.state == .added || row.state == .didNotRun
+        return Section {
             ShortcutEntryStateLabel(state: row.state)
             Button(addTitle(row.state)) { add(row.entry) }
-            if row.state == .didNotRun {
+            if canSetUp, hasNotWorked {
+                Button {
+                    Task { await model.setUp(row.entry) }
+                } label: {
+                    HStack {
+                        Text("Set Up", comment: "Button: runs a ready-made Shortcut once, so that Shortcuts asks its questions now.")
+                        if model.settingUp == id {
+                            Spacer()
+                            ProgressView()
+                        }
+                    }
+                }
+                .disabled(model.settingUp != nil)
+            } else if row.state == .didNotRun {
                 Button("Use It Again") { model.useAgain(row.entry) }
             }
         } footer: {
-            Text(verbatim: ShortcutEntryWording.stateHelp(row.state, shortcutName: row.entry.shortcutName))
+            VStack(alignment: .leading, spacing: 6) {
+                if model.unfinished == id {
+                    Text("That didn't finish. Tap Set Up, answer what Shortcuts asks, and wait until Avenkin is back.")
+                        .foregroundStyle(OGTheme.warnLabel)
+                }
+                Text(verbatim: ShortcutEntryWording.stateHelp(row.state, shortcutName: row.entry.shortcutName,
+                                                              canSetUp: canSetUp))
+                ForEach(ShortcutEntryWording.allowAdvice(row.state, canSetUp: canSetUp), id: \.self) { line in
+                    Text(verbatim: line)
+                }
+            }
         }
     }
 
@@ -175,7 +203,7 @@ struct ShortcutCatalogueEntryView: View {
         switch state {
         case .notAdded: return "Add"
         case .updateAvailable: return "Add New Version"
-        case .ready, .didNotRun: return "Add Again"
+        case .added, .ready, .didNotRun: return "Add Again"
         }
     }
 

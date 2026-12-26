@@ -27,12 +27,12 @@ final class ShortcutEntryStateTests: XCTestCase {
 
     func testARecordIsInTheStateItIsNamedFor() {
         XCTAssertEqual(States.state(of: nil, entry: entry), .notAdded)
-        XCTAssertEqual(States.state(of: justAdded, entry: entry), .ready)
+        XCTAssertEqual(States.state(of: justAdded, entry: entry), .added)
         XCTAssertEqual(States.state(of: worked, entry: entry), .ready)
         XCTAssertEqual(States.state(of: failed, entry: entry), .didNotRun)
         XCTAssertEqual(States.state(of: old, entry: entry), .updateAvailable)
         XCTAssertEqual(States.state(of: Record(version: 2, run: .failed), entry: entry), .updateAvailable)
-        XCTAssertEqual(States.state(of: Record(version: 4, run: nil), entry: entry), .ready)
+        XCTAssertEqual(States.state(of: Record(version: 4, run: .finished), entry: entry), .ready)
     }
 
     func testAHigherVersionInTheManifestMakesAnUpdateAvailableWithNoEvent() {
@@ -48,7 +48,13 @@ final class ShortcutEntryStateTests: XCTestCase {
         XCTAssertEqual(States.state(of: record, entry: entry), .updateAvailable)
     }
 
-    func testOnlyAReadyEntryBecomesATool() {
+    /// Versions were 1, 2 and 3 before they were dates.
+    func testAnOldNumberIsBeforeAnyDate() {
+        XCTAssertEqual(States.state(of: worked, entry: Self.entry(version: 20261226)), .updateAvailable)
+    }
+
+    func testAnEntryIsAToolOnceAddedAndNotWhenItIsOldOrDidNotRun() {
+        XCTAssertTrue(States.becomesTool(.added))
         XCTAssertTrue(States.becomesTool(.ready))
         for state in [ShortcutEntryState.notAdded, .updateAvailable, .didNotRun] {
             XCTAssertFalse(States.becomesTool(state), "\(state)")
@@ -67,6 +73,7 @@ final class ShortcutEntryStateTests: XCTestCase {
         XCTAssertEqual(States.applying(.ran(.failed), to: justAdded, entry: entry), failed)
         XCTAssertEqual(States.applying(.ran(.failed), to: failed, entry: entry), failed)
         XCTAssertEqual(States.applying(.ran(.finished), to: justAdded, entry: entry), worked)
+        XCTAssertEqual(States.applying(.ran(.finished), to: failed, entry: entry), worked, "set up again")
         XCTAssertEqual(States.applying(.ran(.failed), to: worked, entry: entry), worked)
     }
 
