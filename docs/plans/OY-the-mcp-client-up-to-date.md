@@ -10,7 +10,7 @@ forms) merged the same day ([#1593](https://github.com/straff2002/OpenGlasses/pu
 against real servers, the row text for tools left out, and the catalogue sync for two new strings
 (see P1). **P2a, the core of the sign-in, merged the same day
 ([#1594](https://github.com/straff2002/OpenGlasses/pull/1594))**, with no screen and nothing in the app that starts a sign-in.
-**P2b, the sign-in on screen, is written (2026-12-26)**: the system sheet, the confirmation, the row
+**P2b, the sign-in on screen, is written (2026-12-26, [#1607](https://github.com/straff2002/OpenGlasses/pull/1607))**: the system sheet, the confirmation, the row
 states, Sign out, and the site's two files; nobody has signed in to a real server with it, and the
 sheet has not been seen on a phone (see "As built: P2b" under P2). **P4 is written (2026-12-26, [#1595](https://github.com/straff2002/OpenGlasses/pull/1595))**:
 answers read as they arrive, an older server's own requests answered, and the old event stream type
@@ -937,7 +937,7 @@ goes out with no token, and the server's refusal then reads as "sign-in needed")
 is signed in (only its redaction is done); passing in the hosts and client id of a catalogue entry
 (P3).
 
-#### As built: P2b (2026-12-26)
+#### As built: P2b (2026-12-26, [#1607](https://github.com/straff2002/OpenGlasses/pull/1607))
 
 Written. Nothing in it has been seen on a phone, and no real server has been signed in to.
 
