@@ -13,14 +13,14 @@ final class ShortcutEntryManifestTests: XCTestCase {
      "description": "Reads the example.", "group": "messages",
      "inputs": [{"name": "who", "kind": "person", "meaning": "Who wrote it", "required": true},
                 {"name": "span", "kind": "choice", "meaning": "How far back", "choices": ["today", "week"]}],
-     "effect": "readsPrivateText", "touches": "Reads the example.", "version": 3, "minimumOS": "26.1",
+     "effect": "readsPrivateText", "touches": "Reads the example.", "version": 20260103, "minimumOS": "26.1",
      "source": {"link": "https://example.com/read"}, "runsLocked": true}
     """
 
     private let other = """
     {"id": "example_switch", "shortcutName": "Avenkin Example Switch", "title": "Example switch",
      "description": "Turns the example on.", "group": "switches", "inputs": [], "effect": "changes",
-     "touches": "Turns the example on or off.", "version": 1, "minimumOS": "26",
+     "touches": "Turns the example on or off.", "version": 20260101, "minimumOS": "26",
      "source": {"file": "Example Switch.shortcut"}, "runsLocked": false}
     """
 
@@ -48,7 +48,7 @@ final class ShortcutEntryManifestTests: XCTestCase {
             inputs: [.init(name: "who", kind: .person, meaning: "Who wrote it", required: true, choices: nil),
                      .init(name: "span", kind: .choice, meaning: "How far back", required: false,
                            choices: ["today", "week"])],
-            effect: .readsPrivateText, touches: "Reads the example.", version: 3, minimumOS: "26.1",
+            effect: .readsPrivateText, touches: "Reads the example.", version: 20260103, minimumOS: "26.1",
             source: .link(try XCTUnwrap(URL(string: "https://example.com/read"))), runsLocked: true))
         XCTAssertEqual(loaded.entries.last?.source, .file("Example Switch.shortcut"))
     }
@@ -91,7 +91,6 @@ final class ShortcutEntryManifestTests: XCTestCase {
             (.badShortcutName, changed("Avenkin Example Read", "Example Read")),
             (.badShortcutName, changed("Avenkin Example Read", "Avenkin ")),
             (.badShortcutName, changed("Avenkin Example Read", "Avenkin  Example")),
-            (.badShortcutName, changed("Avenkin Example Read", "Avenkin Example Version")),
             (.badShortcutName, changed("Avenkin Example Read", "Avenkin \(long(53))")),
             (.emptyTitle, changed("\"title\": \"Example read\"", "\"title\": \" \"")),
             (.badTitle, changed("\"title\": \"Example read\"", "\"title\": \"\(long(61))\"")),
@@ -115,7 +114,11 @@ final class ShortcutEntryManifestTests: XCTestCase {
             (.deletes, changed("readsPrivateText", "deletes")),
             (.emptyTouches, changed("\"touches\": \"Reads the example.\"", "\"touches\": \"\"")),
             (.badTouches, changed("\"touches\": \"Reads the example.\"", "\"touches\": \"\(long(201))\"")),
-            (.badVersion, changed("\"version\": 3", "\"version\": 0")),
+            (.badVersion, changed("\"version\": 20260103", "\"version\": 0")),
+            (.badVersion, changed("\"version\": 20260103", "\"version\": 3")),
+            (.badVersion, changed("\"version\": 20260103", "\"version\": 20260230")),
+            (.badVersion, changed("\"version\": 20260103", "\"version\": 20261301")),
+            (.badVersion, changed("\"version\": 20260103", "\"version\": 202601030")),
             (.badMinimumOS, changed("\"26.1\"", "\"26.1.2\"")),
             (.badSource, changed("https://example.com/read", "http://example.com/read")),
             (.badSource, changed("https://example.com/read", "https:///read")),

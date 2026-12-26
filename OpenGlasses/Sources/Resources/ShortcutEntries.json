@@ -2,6 +2,63 @@
   "formatVersion": 1,
   "entries": [
     {
+      "id": "read_messages",
+      "shortcutName": "Avenkin Read Messages",
+      "title": "Read Messages",
+      "description": "Reads recent messages in Messages on the user's iPhone, newest first: when, who from, and the words. It leaves out senders Messages doesn't know and anything that looks like a sign-in code, and says how many. It cannot send or answer, and reading marks nothing as read.",
+      "group": "messages",
+      "inputs": [
+        {"name": "person", "kind": "person", "meaning": "Only messages from this person, or in this group"},
+        {"name": "words", "kind": "text", "meaning": "Only messages with these words in them"},
+        {"name": "which", "kind": "choice", "meaning": "unread for only the messages not read yet; leave out for all", "choices": ["unread", "all"]},
+        {"name": "days", "kind": "number", "meaning": "How many days back to look; leave out for 2"}
+      ],
+      "effect": "readsPrivateText",
+      "touches": "Reads recent messages in Messages, but none from unknown senders.",
+      "version": 20261226,
+      "minimumOS": "26.0",
+      "source": {"file": "Avenkin Read Messages.shortcut"},
+      "runsLocked": true,
+      "newestFirst": true
+    },
+    {
+      "id": "mark_conversation",
+      "shortcutName": "Avenkin Mark Conversation",
+      "title": "Mark Conversation",
+      "description": "Marks one conversation in Messages on the user's iPhone as read, or as unread. Use it only when the user asks. It needs the conversation's full name.",
+      "group": "messages",
+      "inputs": [
+        {"name": "conversation", "kind": "text", "meaning": "The conversation's full name in Messages: a person's name as Messages shows it, or a group's", "required": true},
+        {"name": "state", "kind": "choice", "meaning": "What to mark it as", "required": true, "choices": ["read", "unread"]}
+      ],
+      "effect": "changes",
+      "touches": "Changes whether one conversation in Messages is marked as read.",
+      "version": 20261226,
+      "minimumOS": "26.0",
+      "source": {"file": "Avenkin Mark Conversation.shortcut"},
+      "runsLocked": false
+    },
+    {
+      "id": "find_mail",
+      "shortcutName": "Avenkin Find Mail",
+      "title": "Find Mail",
+      "description": "Finds recent mail in Mail on the user's iPhone, newest first, and reads the start of up to 6: when, who from, the subject and the first words. It looks through the newest 50. It leaves out junk and anything that looks like a sign-in code. It cannot answer, move or delete mail.",
+      "group": "mail",
+      "inputs": [
+        {"name": "person", "kind": "person", "meaning": "Only mail from this person, company or address"},
+        {"name": "words", "kind": "text", "meaning": "Only mail with these words in its subject or text"},
+        {"name": "which", "kind": "choice", "meaning": "unread for only the mail not read yet; leave out for all", "choices": ["unread", "all"]},
+        {"name": "days", "kind": "number", "meaning": "How many days back to look; leave out for 7"}
+      ],
+      "effect": "readsPrivateText",
+      "touches": "Reads recent mail in Mail.",
+      "version": 20261226,
+      "minimumOS": "26.0",
+      "source": {"file": "Avenkin Find Mail.shortcut"},
+      "runsLocked": true,
+      "newestFirst": true
+    },
+    {
       "id": "current_focus",
       "shortcutName": "Avenkin Current Focus",
       "title": "Current Focus",
@@ -10,7 +67,7 @@
       "inputs": [],
       "effect": "readsPhoneState",
       "touches": "Reads the name of the Focus that is on.",
-      "version": 1,
+      "version": 20261226,
       "minimumOS": "26.0",
       "source": {"file": "Avenkin Current Focus.shortcut"},
       "runsLocked": true
@@ -28,7 +85,7 @@
       ],
       "effect": "changes",
       "touches": "Changes which Focus is on.",
-      "version": 2,
+      "version": 20261226,
       "minimumOS": "26.0",
       "source": {"file": "Avenkin Set Focus.shortcut"},
       "runsLocked": true
@@ -44,7 +101,7 @@
       ],
       "effect": "changes",
       "touches": "Changes whether Low Power Mode is on.",
-      "version": 2,
+      "version": 20261226,
       "minimumOS": "26.0",
       "source": {"file": "Avenkin Low Power.shortcut"},
       "runsLocked": true
@@ -60,9 +117,23 @@
       ],
       "effect": "changes",
       "touches": "Changes whether Personal Hotspot is on.",
-      "version": 1,
+      "version": 20261226,
       "minimumOS": "26.0",
       "source": {"file": "Avenkin Hotspot.shortcut"},
+      "runsLocked": true
+    },
+    {
+      "id": "network",
+      "shortcutName": "Avenkin Network",
+      "title": "Wi-Fi and VPN",
+      "description": "Says which Wi-Fi network the user's iPhone is on, and which VPN it is connected to, if any. It changes neither.",
+      "group": "network",
+      "inputs": [],
+      "effect": "readsPhoneState",
+      "touches": "Reads the names of the Wi-Fi network and the VPN.",
+      "version": 20261226,
+      "minimumOS": "26.0",
+      "source": {"file": "Avenkin Network.shortcut"},
       "runsLocked": true
     },
     {
@@ -76,9 +147,74 @@
       ],
       "effect": "changes",
       "touches": "Changes whether Background Sounds are playing.",
-      "version": 1,
+      "version": 20261226,
       "minimumOS": "26.0",
       "source": {"file": "Avenkin Background Sounds.shortcut"},
+      "runsLocked": true
+    },
+    {
+      "id": "silent_mode",
+      "shortcutName": "Avenkin Silent Mode",
+      "title": "Silent Mode",
+      "description": "Turns Silent Mode, which stops the ringer and alerts, on or off on the user's iPhone.",
+      "group": "sound",
+      "inputs": [
+        {"name": "state", "kind": "choice", "meaning": "Whether Silent Mode should be on or off", "required": true, "choices": ["on", "off"]}
+      ],
+      "effect": "changes",
+      "touches": "Changes whether Silent Mode is on.",
+      "version": 20261226,
+      "minimumOS": "26.0",
+      "source": {"file": "Avenkin Silent Mode.shortcut"},
+      "runsLocked": true
+    },
+    {
+      "id": "volume",
+      "shortcutName": "Avenkin Volume",
+      "title": "Volume",
+      "description": "Sets one of the user's iPhone's volumes, from 0 to 100 in tens. The assistant itself is heard at the media volume. It cannot say what a volume is now.",
+      "group": "sound",
+      "inputs": [
+        {"name": "which", "kind": "choice", "meaning": "Which volume", "required": true, "choices": ["ringtone", "alarms and timers", "alerts", "media"]},
+        {"name": "level", "kind": "choice", "meaning": "How loud, out of 100. media cannot be 0", "required": true, "choices": ["0", "10", "20", "30", "40", "50", "60", "70", "80", "90", "100"]}
+      ],
+      "effect": "changes",
+      "touches": "Changes one volume.",
+      "version": 20261226,
+      "minimumOS": "26.0",
+      "source": {"file": "Avenkin Volume.shortcut"},
+      "runsLocked": true
+    },
+    {
+      "id": "announce_notifications",
+      "shortcutName": "Avenkin Announce Notifications",
+      "title": "Announce Notifications",
+      "description": "Turns Siri's Announce Notifications, which reads notifications aloud in headphones, on or off on the user's iPhone.",
+      "group": "sound",
+      "inputs": [
+        {"name": "state", "kind": "choice", "meaning": "Whether Announce Notifications should be on or off", "required": true, "choices": ["on", "off"]}
+      ],
+      "effect": "changes",
+      "touches": "Changes whether Siri announces notifications.",
+      "version": 20261226,
+      "minimumOS": "26.0",
+      "source": {"file": "Avenkin Announce Notifications.shortcut"},
+      "runsLocked": true
+    },
+    {
+      "id": "silence_unknown_callers",
+      "shortcutName": "Avenkin Silence Unknown Callers",
+      "title": "Silence Unknown Callers",
+      "description": "Turns Silence Unknown Callers on or off on the user's iPhone. While it is on, calls from numbers the user doesn't know don't ring.",
+      "group": "calls",
+      "inputs": [
+        {"name": "state", "kind": "choice", "meaning": "Whether Silence Unknown Callers should be on or off", "required": true, "choices": ["on", "off"]}
+      ],
+      "effect": "changes",
+      "touches": "Changes whether calls from unknown numbers ring.",
+      "version": 20261226,
+      "minimumOS": "26.0",
+      "source": {"file": "Avenkin Silence Unknown Callers.shortcut"},
       "runsLocked": true
     },
     {
@@ -95,9 +231,74 @@
       ],
       "effect": "changes",
       "touches": "Reads the alarms in Clock, and turns one on or off.",
-      "version": 1,
+      "version": 20261226,
       "minimumOS": "26.0",
       "source": {"file": "Avenkin Clock Alarm.shortcut"},
+      "runsLocked": true
+    },
+    {
+      "id": "clock_alarms",
+      "shortcutName": "Avenkin List Clock Alarms",
+      "title": "List Clock Alarms",
+      "description": "Lists the alarms in the iPhone's Clock app: the time, the name, whether each is on and the days it repeats. These are not the alarms the assistant sets itself.",
+      "group": "clock",
+      "inputs": [],
+      "effect": "readsPhoneState",
+      "touches": "Reads the alarms in Clock.",
+      "version": 20261226,
+      "minimumOS": "26.0",
+      "source": {"file": "Avenkin List Clock Alarms.shortcut"},
+      "runsLocked": true
+    },
+    {
+      "id": "new_clock_alarm",
+      "shortcutName": "Avenkin New Clock Alarm",
+      "title": "New Clock Alarm",
+      "description": "Makes a new alarm in the iPhone's Clock app, once or repeating. Use it only when the user wants the alarm in Clock; otherwise use the assistant's own alarm. It cannot change or delete one.",
+      "group": "clock",
+      "inputs": [
+        {"name": "time", "kind": "text", "meaning": "The time as hours and minutes on the 24-hour clock, such as 06:45", "required": true},
+        {"name": "name", "kind": "text", "meaning": "A name for the alarm"},
+        {"name": "repeat", "kind": "choice", "meaning": "The days it repeats; leave out for once", "choices": ["every day", "weekdays", "weekends", "monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday"]}
+      ],
+      "effect": "changes",
+      "touches": "Adds an alarm to Clock.",
+      "version": 20261226,
+      "minimumOS": "26.0",
+      "source": {"file": "Avenkin New Clock Alarm.shortcut"},
+      "runsLocked": true
+    },
+    {
+      "id": "clock_timer",
+      "shortcutName": "Avenkin Clock Timer",
+      "title": "Clock Timer",
+      "description": "Starts, pauses, resumes, cancels or checks the timer in the iPhone's Clock app. Use it only for the timer in Clock; the assistant's own timers are separate.",
+      "group": "clock",
+      "inputs": [
+        {"name": "do", "kind": "choice", "meaning": "What to do with the timer", "required": true, "choices": ["start", "pause", "resume", "cancel", "check"]},
+        {"name": "minutes", "kind": "number", "meaning": "How long, only to start one"}
+      ],
+      "effect": "changes",
+      "touches": "Reads and changes the timer in Clock.",
+      "version": 20261226,
+      "minimumOS": "26.0",
+      "source": {"file": "Avenkin Clock Timer.shortcut"},
+      "runsLocked": true
+    },
+    {
+      "id": "stopwatch",
+      "shortcutName": "Avenkin Stopwatch",
+      "title": "Stopwatch",
+      "description": "Starts, laps, stops or resets the stopwatch in the iPhone's Clock app. It cannot say the time on it.",
+      "group": "clock",
+      "inputs": [
+        {"name": "do", "kind": "choice", "meaning": "What to do with the stopwatch", "required": true, "choices": ["start", "lap", "stop", "reset"]}
+      ],
+      "effect": "changes",
+      "touches": "Changes the stopwatch in Clock.",
+      "version": 20261226,
+      "minimumOS": "26.0",
+      "source": {"file": "Avenkin Stopwatch.shortcut"},
       "runsLocked": true
     },
     {
@@ -112,7 +313,8 @@
       ],
       "effect": "readsPrivateText",
       "touches": "Reads the notes in Apple Notes that fit.",
-      "version": 1,
+      "setUpInput": {"words": "a"},
+      "version": 20261226,
       "minimumOS": "26.0",
       "source": {"file": "Avenkin Find Notes.shortcut"},
       "runsLocked": false
@@ -130,9 +332,160 @@
       ],
       "effect": "changes",
       "touches": "Reads the titles of notes in Apple Notes, and adds to one.",
-      "version": 1,
+      "version": 20261226,
       "minimumOS": "26.0",
       "source": {"file": "Avenkin Add to Note.shortcut"},
+      "runsLocked": false
+    },
+    {
+      "id": "tick_item",
+      "shortcutName": "Avenkin Tick Item",
+      "title": "Tick Item",
+      "description": "Ticks an item off a checklist in a note the user has in Apple Notes, or unticks it. It acts only when one note fits. It cannot tell whether the item was there, so give its exact words, read from the note first.",
+      "group": "notes",
+      "inputs": [
+        {"name": "note", "kind": "text", "meaning": "The note's title, or part of it", "required": true},
+        {"name": "item", "kind": "text", "meaning": "The checklist item, in its exact words", "required": true},
+        {"name": "state", "kind": "choice", "meaning": "not done to untick it; leave out to tick it", "choices": ["done", "not done"]}
+      ],
+      "effect": "changes",
+      "touches": "Reads the titles of notes in Apple Notes, and ticks an item in one.",
+      "version": 20261226,
+      "minimumOS": "26.0",
+      "source": {"file": "Avenkin Tick Item.shortcut"},
+      "runsLocked": false
+    },
+    {
+      "id": "make_note",
+      "shortcutName": "Avenkin Make Note",
+      "title": "Make Note",
+      "description": "Makes a new note in Apple Notes on the user's iPhone. Use it when the user wants it in Apple Notes; the assistant keeps notes of its own as well.",
+      "group": "notes",
+      "inputs": [
+        {"name": "title", "kind": "text", "meaning": "The note's title"},
+        {"name": "text", "kind": "text", "meaning": "What the note says. Lists and checklists may be written in Markdown", "required": true}
+      ],
+      "effect": "changes",
+      "touches": "Adds a note to Apple Notes.",
+      "version": 20261226,
+      "minimumOS": "26.0",
+      "source": {"file": "Avenkin Make Note.shortcut"},
+      "runsLocked": false
+    },
+    {
+      "id": "pin_note",
+      "shortcutName": "Avenkin Pin Note",
+      "title": "Pin Note",
+      "description": "Pins a note in Apple Notes to the top of its list, or unpins it. It acts only when one note fits.",
+      "group": "notes",
+      "inputs": [
+        {"name": "note", "kind": "text", "meaning": "The note's title, or part of it", "required": true},
+        {"name": "state", "kind": "choice", "meaning": "unpin to unpin it; leave out to pin it", "choices": ["pin", "unpin"]}
+      ],
+      "effect": "changes",
+      "touches": "Reads the titles of notes in Apple Notes, and pins or unpins one.",
+      "version": 20261226,
+      "minimumOS": "26.0",
+      "source": {"file": "Avenkin Pin Note.shortcut"},
+      "runsLocked": false
+    },
+    {
+      "id": "screen",
+      "shortcutName": "Avenkin Screen",
+      "title": "Screen",
+      "description": "Turns the user's iPhone's orientation lock on or off, or its dark appearance on or off.",
+      "group": "screen",
+      "inputs": [
+        {"name": "setting", "kind": "choice", "meaning": "Which setting", "required": true, "choices": ["orientation lock", "dark appearance"]},
+        {"name": "state", "kind": "choice", "meaning": "Whether it should be on or off", "required": true, "choices": ["on", "off"]}
+      ],
+      "effect": "changes",
+      "touches": "Changes the orientation lock or the appearance.",
+      "version": 20261226,
+      "minimumOS": "26.0",
+      "source": {"file": "Avenkin Screen.shortcut"},
+      "runsLocked": true
+    },
+    {
+      "id": "accessibility",
+      "shortcutName": "Avenkin Accessibility",
+      "title": "Accessibility",
+      "description": "Turns one of the iPhone's accessibility settings on or off. Live Captions here are the iPhone's own, for what the phone is playing.",
+      "group": "accessibility",
+      "inputs": [
+        {"name": "setting", "kind": "choice", "meaning": "Which setting", "required": true, "choices": ["Live Captions", "LED flash for alerts", "mono audio", "audio descriptions", "vehicle motion cues", "increase contrast", "reduce white point", "smart invert", "classic invert", "colour filters", "reduce motion"]},
+        {"name": "state", "kind": "choice", "meaning": "Whether it should be on or off", "required": true, "choices": ["on", "off"]}
+      ],
+      "effect": "changes",
+      "touches": "Changes one accessibility setting.",
+      "version": 20261226,
+      "minimumOS": "26.0",
+      "source": {"file": "Avenkin Accessibility.shortcut"},
+      "runsLocked": true
+    },
+    {
+      "id": "app_time",
+      "shortcutName": "Avenkin App Time",
+      "title": "App Time",
+      "description": "Says how long the user has spent in apps and on websites on their iPhone, as Screen Time counts it.",
+      "group": "screen_time",
+      "inputs": [
+        {"name": "when", "kind": "choice", "meaning": "Which days; leave out for today", "choices": ["today", "yesterday", "this week", "last week", "this month"]},
+        {"name": "app", "kind": "text", "meaning": "Only this app or site"}
+      ],
+      "effect": "readsPrivateText",
+      "touches": "Reads which apps and sites were used, and for how long.",
+      "version": 20261226,
+      "minimumOS": "26.0",
+      "source": {"file": "Avenkin App Time.shortcut"},
+      "runsLocked": false
+    },
+    {
+      "id": "journal_entry",
+      "shortcutName": "Avenkin Journal Entry",
+      "title": "Journal Entry",
+      "description": "Adds an entry dated now to the Journal app on the user's iPhone. It cannot read the journal. Write what the user said, in their words.",
+      "group": "writing",
+      "inputs": [
+        {"name": "title", "kind": "text", "meaning": "A title for the entry"},
+        {"name": "text", "kind": "text", "meaning": "What the entry says", "required": true}
+      ],
+      "effect": "changes",
+      "touches": "Adds an entry to Journal.",
+      "version": 20261226,
+      "minimumOS": "26.0",
+      "source": {"file": "Avenkin Journal Entry.shortcut"},
+      "runsLocked": false
+    },
+    {
+      "id": "add_to_file",
+      "shortcutName": "Avenkin Add to File",
+      "title": "Add to File",
+      "description": "Adds a line to the end of a plain text file at the top of the user's iCloud Drive, and makes the file when there is none. It cannot read a file, or reach a folder or any other kind of file.",
+      "group": "writing",
+      "inputs": [
+        {"name": "file", "kind": "text", "meaning": "The file's name, without a folder. It always ends in .txt", "required": true},
+        {"name": "text", "kind": "text", "meaning": "What to add", "required": true}
+      ],
+      "effect": "changes",
+      "touches": "Adds to one text file in iCloud Drive.",
+      "version": 20261226,
+      "minimumOS": "26.0",
+      "source": {"file": "Avenkin Add to File.shortcut"},
+      "runsLocked": false
+    },
+    {
+      "id": "reading_list",
+      "shortcutName": "Avenkin Reading List",
+      "title": "Reading List",
+      "description": "Lists up to 20 pages on the user's Safari Reading List: each title and address. It cannot add or remove one.",
+      "group": "reading",
+      "inputs": [],
+      "effect": "readsPrivateText",
+      "touches": "Reads the titles and addresses on the Reading List.",
+      "version": 20261226,
+      "minimumOS": "26.0",
+      "source": {"file": "Avenkin Reading List.shortcut"},
       "runsLocked": false
     }
   ]

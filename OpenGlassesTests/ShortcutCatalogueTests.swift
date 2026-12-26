@@ -9,11 +9,10 @@ final class ShortcutCatalogueTests: XCTestCase {
     private typealias Fixtures = ShortcutEntryFixtures
     private let iOS26 = OperatingSystemVersion(majorVersion: 26, minorVersion: 0, patchVersion: 0)
 
-    private func library(_ entries: [String], reply: String = "Avenkin Example Read 1",
-                         ending: ShortcutRunner.Ending = .finished) -> ShortcutEntryLibrary {
+    private func library(_ entries: [String], ending: ShortcutRunner.Ending = .finished) -> ShortcutEntryLibrary {
         ShortcutEntryLibrary(
             manifest: Data("{\"formatVersion\": 1, \"entries\": [\(entries.joined(separator: ", "))]}".utf8),
-            records: InMemoryShortcutEntryRecords(), run: { _, _ in (reply, ending) })
+            records: InMemoryShortcutEntryRecords(), run: { _, _ in ending })
     }
 
     private func model(_ library: ShortcutEntryLibrary) -> ShortcutCatalogueModel {
@@ -34,38 +33,71 @@ final class ShortcutCatalogueTests: XCTestCase {
         XCTAssertNil(model.row("later"))
     }
 
-    func testAnEntryIsAddedCheckedAndForgotten() async throws {
+    func testSearchKeepsTheEntriesThatHoldEveryWord() throws {
+        let model = model(.shared)
+        XCTAssertEqual(model.groups(matching: "  "), model.groups)
+        let title = try XCTUnwrap(ShortcutEntryWording.own("stopwatch")).title
+        XCTAssertEqual(model.groups(matching: title.lowercased()).flatMap(\.rows).map(\.id), ["stopwatch"])
+        let group = try XCTUnwrap(ShortcutEntryWording.ownGroupTitle("messages"))
+        XCTAssertTrue(model.groups(matching: group).flatMap(\.rows).map(\.id).contains("mark_conversation"))
+        XCTAssertEqual(model.groups(matching: title + " zzzz"), [])
+    }
+
+    func testAnEntryIsUsableOnceAddedReadyOnceSetUpAndCanBeForgotten() async throws {
         let model = model(library([Fixtures.json(id: "example_read")]))
         let entry = try XCTUnwrap(model.row("example_read")?.entry)
         XCTAssertEqual(model.row(entry.id)?.state, .notAdded)
+        XCTAssertEqual(model.usableCount, 0)
         model.noteAddOpened(entry)
-        XCTAssertEqual(model.row(entry.id)?.state, .addedNotChecked)
-        XCTAssertEqual(model.readyCount, 0)
-        await model.check(entry)
-        XCTAssertEqual(model.row(entry.id)?.state, .ready(installed: 1))
-        XCTAssertEqual(model.readyCount, 1)
-        XCTAssertNil(model.checking)
-        XCTAssertNil(model.unanswered)
+        XCTAssertEqual(model.row(entry.id)?.state, .added)
+        XCTAssertEqual(model.usableCount, 1)
+        await model.setUp(entry)
+        XCTAssertEqual(model.row(entry.id)?.state, .ready)
+        XCTAssertEqual(model.usableCount, 1)
+        XCTAssertNil(model.settingUp)
+        XCTAssertNil(model.unfinished)
         model.forget(entry)
         XCTAssertEqual(model.row(entry.id)?.state, .notAdded)
     }
 
-    func testACheckThatNeverAnsweredSaysSoAndChangesNothing() async throws {
+    func testAnEntryWhoseFirstRunFailedCanBeUsedAgain() throws {
+        let library = library([Fixtures.json(id: "example_read")])
+        let model = model(library)
+        let entry = try XCTUnwrap(model.row("example_read")?.entry)
+        model.noteAddOpened(entry)
+        library.noteRun(entry, ending: .failed)
+        model.refresh()
+        XCTAssertEqual(model.row(entry.id)?.state, .didNotRun)
+        XCTAssertEqual(model.usableCount, 0)
+        model.useAgain(entry)
+        XCTAssertEqual(model.row(entry.id)?.state, .added)
+    }
+
+    func testASetUpThatDidNotFinishSaysSoAndChangesNothing() async throws {
         for ending in [ShortcutRunner.Ending.noReply, .cancelled, .notRun] {
             let model = model(library([Fixtures.json(id: "example_read")], ending: ending))
             let entry = try XCTUnwrap(model.row("example_read")?.entry)
             model.noteAddOpened(entry)
-            await model.check(entry)
-            XCTAssertEqual(model.row(entry.id)?.state, .addedNotChecked, "\(ending)")
-            XCTAssertEqual(model.unanswered, entry.id, "\(ending)")
+            await model.setUp(entry)
+            XCTAssertEqual(model.row(entry.id)?.state, .added, "\(ending)")
+            XCTAssertEqual(model.unfinished, entry.id, "\(ending)")
             model.noteAddOpened(entry)
-            XCTAssertNil(model.unanswered)
+            XCTAssertNil(model.unfinished)
         }
-        let wrong = model(library([Fixtures.json(id: "example_read")], reply: "something else"))
-        let entry = try XCTUnwrap(wrong.row("example_read")?.entry)
-        await wrong.check(entry)
-        XCTAssertEqual(wrong.row(entry.id)?.state, .notFound)
-        XCTAssertNil(wrong.unanswered, "it did answer, just not as ours does")
+    }
+
+    /// The advice comes before the first run, whoever starts it, and says which answer to choose.
+    func testAlwaysAllowIsAdvisedBeforeAnEntryHasWorkedAndNotAfter() {
+        for canSetUp in [true, false] {
+            for state in [ShortcutEntryState.added, .didNotRun] {
+                XCTAssertEqual(ShortcutEntryWording.allowAdvice(state, canSetUp: canSetUp).count, 2)
+            }
+            for state in [ShortcutEntryState.notAdded, .ready, .updateAvailable] {
+                XCTAssertEqual(ShortcutEntryWording.allowAdvice(state, canSetUp: canSetUp), [])
+            }
+            XCTAssertNotEqual(ShortcutEntryWording.stateHelp(.added, shortcutName: "A", canSetUp: canSetUp),
+                              ShortcutEntryWording.stateHelp(.added, shortcutName: "A", canSetUp: !canSetUp))
+        }
     }
 
     func testAddOpensALinkOrAFileThatIsThere() throws {
@@ -111,16 +143,40 @@ final class ShortcutCatalogueTests: XCTestCase {
         }
     }
 
+    /// The owner's rule (2026-12-26): a Shortcut does its own job and has no step for the app to
+    /// test it. The signed files can't be read here, so this reads what makes them and what runs them;
+    /// the script itself refuses a step that answers with the Shortcut's own name.
+    func testNoShortcutHasATestStep() throws {
+        let input = ["avenkin", "test"].joined(separator: "-")
+        var paths = ["Scripts/make-shortcut-entries.py", "OpenGlasses/Sources/Resources/ShortcutEntries.json",
+                     "OpenGlasses/Sources/Services/NativeTools/ShortcutRunner.swift"]
+        let folder = "OpenGlasses/Sources/Services/ShortcutEntries"
+        paths += try FileManager.default.contentsOfDirectory(atPath: SourceTree.repoRoot.appendingPathComponent(folder).path)
+            .filter { $0.hasSuffix(".swift") }.map { "\(folder)/\($0)" }
+        XCTAssertGreaterThan(paths.count, 10)
+        for path in paths {
+            let text = try String(contentsOf: SourceTree.repoRoot.appendingPathComponent(path), encoding: .utf8)
+            XCTAssertFalse(text.lowercased().contains(input), path)
+        }
+        let script = try String(contentsOf: SourceTree.repoRoot.appendingPathComponent(paths[0]), encoding: .utf8)
+        XCTAssertTrue(script.contains("if name in repr(steps.actions[1:]):"))
+        XCTAssertFalse(script.contains("TEST_INPUT"))
+        XCTAssertTrue(script.contains("%Y.%m.%d"), "the date is written as the screen writes it")
+    }
+
     // MARK: - Where it is shown
 
-    func testTheRowIsDrawnWithAgentModeAndNeedsNoRelay() {
-        func drawn(agent: Bool, relay: Bool) -> [ExperimentalFeature] {
-            ExperimentalFeature.drawn(in: .agentMode, agentModeOn: agent, ownAgentsShown: relay)
-        }
-        XCTAssertEqual(drawn(agent: false, relay: false), [])
-        XCTAssertEqual(drawn(agent: true, relay: false), [.readyMadeShortcuts])
-        XCTAssertEqual(drawn(agent: true, relay: true), [.ownAgents, .readyMadeShortcuts])
-        XCTAssertEqual(ExperimentalFeature.drawn(in: .voice, agentModeOn: false, ownAgentsShown: false),
-                       ExperimentalFeature.features(in: .voice))
+    /// The screen has a place of its own in Agentic Features, and is not among the unfinished
+    /// features. Search finds it by its own words only.
+    func testTheScreenIsNotListedAsExperimental() throws {
+        XCTAssertFalse(ExperimentalFeature.allCases.map(\.indexID).contains("ready-made-shortcuts"))
+        let entry = try XCTUnwrap(SettingsIndex.entry("ready-made-shortcuts"))
+        XCTAssertEqual(entry.title, ShortcutEntryWording.screenTitle)
+        let conditions = SettingsSearchConditions(agentMode: true, experimental: true)
+        XCTAssertFalse(SettingsSearch.results(for: "experimental", in: conditions).map(\.id).contains(entry.id))
+        XCTAssertTrue(SettingsSearch.results(for: entry.title, in: conditions).map(\.id).contains(entry.id))
+        let source = try XCTUnwrap(SourceTree.appSource("App/Views/AgenticFeaturesView.swift"))
+        let oneLine = source.text.split(whereSeparator: \.isWhitespace).joined(separator: " ")
+        XCTAssertTrue(oneLine.contains("ExperimentalOnly { Section { ShortcutCatalogueLink() }"))
     }
 }

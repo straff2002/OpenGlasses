@@ -38,7 +38,7 @@ enum ExperimentalFeature: String, CaseIterable, Identifiable, Sendable {
     // AI Models
     case openAIGPTLive, localNetworkScan
     // Agentic Features
-    case ownAgents, readyMadeShortcuts
+    case ownAgents
 
     var id: String { rawValue }
 
@@ -55,7 +55,7 @@ enum ExperimentalFeature: String, CaseIterable, Identifiable, Sendable {
             return .lookAndFeel
         case .openAIGPTLive, .localNetworkScan:
             return .models
-        case .ownAgents, .readyMadeShortcuts:
+        case .ownAgents:
             return .agentMode
         }
     }
@@ -103,7 +103,7 @@ enum ExperimentalFeature: String, CaseIterable, Identifiable, Sendable {
         case .openAIGPTLive: return .flag(key: "openAIGPTLiveEnabled")
         case .ownAgents: return .flag(key: "agentAddressesEnabled")
         case .heyMeta, .lensPageSwipes, .lensTwistZoom, .lensArmPan, .captureButtonTalk, .fullSizePhotos,
-             .localNetworkScan, .readyMadeShortcuts:
+             .localNetworkScan:
             return nil
         }
     }
@@ -130,7 +130,6 @@ enum ExperimentalFeature: String, CaseIterable, Identifiable, Sendable {
         case .openAIGPTLive: return String(localized: "OpenAI GPT-Live models")
         case .localNetworkScan: return String(localized: "Scan local network")
         case .ownAgents: return String(localized: "Connect your own agents")
-        case .readyMadeShortcuts: return String(localized: "Ready-made Shortcuts")
         }
     }
 
@@ -161,7 +160,7 @@ enum ExperimentalFeature: String, CaseIterable, Identifiable, Sendable {
         case .ownAgents:
             return String(localized: "Lets your own AI agents reach you. You sign each one in with a one-time code from this phone. An agent can then say something through your glasses, add a note or set a reminder, and you choose what each one may do. Off, nothing from them is fetched or said, and the agents you added are kept.")
         case .templeTaps, .heyMeta, .lensPageSwipes, .lensTwistZoom, .lensArmPan, .captureButtonTalk,
-             .fullSizePhotos, .localNetworkScan, .readyMadeShortcuts:
+             .fullSizePhotos, .localNetworkScan:
             return ""
         }
     }
@@ -188,23 +187,10 @@ enum ExperimentalFeature: String, CaseIterable, Identifiable, Sendable {
         case .openAIGPTLive: return "openai-gpt-live-models"
         case .localNetworkScan: return "scan-local-network"
         case .ownAgents: return "connect-your-own-agents"
-        case .readyMadeShortcuts: return "ready-made-shortcuts"
         }
     }
 
     static func features(in area: ExperimentalArea) -> [ExperimentalFeature] {
         allCases.filter { $0.area == area }
-    }
-
-    /// The area's features that have something to draw now. Agentic Features' need Agent Mode, and
-    /// connecting your own agents needs a relay as well (`AgentRelayPlacement`).
-    static func drawn(in area: ExperimentalArea, agentModeOn: Bool, ownAgentsShown: Bool) -> [ExperimentalFeature] {
-        features(in: area).filter { feature in
-            switch feature {
-            case .ownAgents: return ownAgentsShown
-            case .readyMadeShortcuts: return agentModeOn
-            default: return true
-            }
-        }
     }
 }

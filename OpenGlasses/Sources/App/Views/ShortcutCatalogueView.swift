@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// The row in Agentic Features › Experimental that opens the catalogue.
+/// The row in Agentic Features that opens the catalogue.
 struct ShortcutCatalogueLink: View {
     @StateObject private var model = ShortcutCatalogueModel()
 
@@ -9,25 +9,31 @@ struct ShortcutCatalogueLink: View {
             ShortcutCatalogueView()
         } label: {
             LabeledContent {
-                if model.readyCount > 0 {
-                    Text("Ready: \(model.readyCount)", comment: "How many ready-made Shortcuts the assistant can use.")
+                if model.usableCount > 0 {
+                    Text("Added: \(model.usableCount)", comment: "How many ready-made Shortcuts the assistant can use.")
                 }
             } label: {
-                Text(verbatim: ExperimentalFeature.readyMadeShortcuts.title)
+                Label {
+                    Text(verbatim: ShortcutEntryWording.screenTitle)
+                } icon: {
+                    Image(systemName: "square.2.layers.3d")
+                }
             }
         }
         .onAppear { model.refresh() }
     }
 }
 
-/// The ready-made Shortcuts: what each does, and adding and checking it.
+/// The ready-made Shortcuts: what each does, and adding it.
 struct ShortcutCatalogueView: View {
     @StateObject private var model = ShortcutCatalogueModel()
+    @State private var search = ""
 
     var body: some View {
+        let groups = model.groups(matching: search)
         List {
             Section {
-                Text("Shortcuts made for Avenkin, for things an app can't do by itself. Add one, check it, and the assistant can use it when you ask.")
+                Text("Shortcuts made for Avenkin, for things an app can't do by itself. Add one, and the assistant can use it when you ask.")
                     .font(.footnote)
                     .foregroundStyle(.secondary)
                 if !Config.isToolEnabled("run_shortcut") {
@@ -37,7 +43,7 @@ struct ShortcutCatalogueView: View {
                         .foregroundStyle(OGTheme.warnLabel)
                 }
             }
-            ForEach(model.groups) { group in
+            ForEach(groups) { group in
                 Section {
                     ForEach(group.rows) { row in
                         NavigationLink {
@@ -51,8 +57,12 @@ struct ShortcutCatalogueView: View {
                 }
             }
         }
-        .navigationTitle(Text(verbatim: ExperimentalFeature.readyMadeShortcuts.title))
+        .navigationTitle(Text(verbatim: ShortcutEntryWording.screenTitle))
         .ogFormStyle()
+        .searchable(text: $search)
+        .overlay {
+            if groups.isEmpty, !search.isEmpty { ContentUnavailableView.search(text: search) }
+        }
         .onAppear { model.refresh() }
     }
 }
@@ -89,23 +99,23 @@ private struct ShortcutEntryStateLabel: View {
     private var symbol: String {
         switch state {
         case .notAdded: return "circle.dashed"
-        case .addedNotChecked: return "questionmark.circle"
+        case .added: return "plus.circle"
         case .ready: return "checkmark.circle"
         case .updateAvailable: return "arrow.down.circle"
-        case .notFound: return "exclamationmark.triangle"
+        case .didNotRun: return "exclamationmark.triangle"
         }
     }
 
     private var style: Color {
         switch state {
         case .ready: return OGTheme.okLabel
-        case .updateAvailable, .notFound: return OGTheme.warnLabel
-        case .notAdded, .addedNotChecked: return .secondary
+        case .updateAvailable, .didNotRun: return OGTheme.warnLabel
+        case .notAdded, .added: return .secondary
         }
     }
 }
 
-/// One entry: what it does, what it touches, its state, and Add, Check and Forget.
+/// One entry: what it does, what it touches, its state, and Add, Set Up and Stop Using It.
 struct ShortcutCatalogueEntryView: View {
     @ObservedObject var model: ShortcutCatalogueModel
     let id: String
@@ -123,6 +133,7 @@ struct ShortcutCatalogueEntryView: View {
         }
         .navigationTitle(Text(verbatim: model.row(id)?.wording.title ?? ""))
         .ogFormStyle()
+        .onAppear { model.refresh() }
         .sheet(item: $share) { item in
             ShareSheet(items: item.items, onComplete: item.onComplete)
         }
@@ -138,33 +149,44 @@ struct ShortcutCatalogueEntryView: View {
             Text(verbatim: row.wording.does)
             LabeledContent("What it touches") { Text(verbatim: row.wording.touches) }
             LabeledContent("Name in Shortcuts") { Text(verbatim: row.entry.shortcutName) }
+            // The comment at the top of the Shortcut has its date too, so the two can be compared.
+            LabeledContent("Version") { Text(verbatim: ShortcutEntryVersion.text(row.entry.version)) }
         }
     }
 
     private func state(_ row: ShortcutCatalogueModel.Row) -> some View {
-        Section {
+        let canSetUp = row.entry.inputForSetUp != nil
+        let hasNotWorked = row.state == .added || row.state == .didNotRun
+        return Section {
             ShortcutEntryStateLabel(state: row.state)
             Button(addTitle(row.state)) { add(row.entry) }
-            Button {
-                Task { await model.check(row.entry) }
-            } label: {
-                HStack {
-                    Text("Check", comment: "Button: asks a ready-made Shortcut whether it is there.")
-                    if model.checking == id {
-                        Spacer()
-                        ProgressView()
+            if canSetUp, hasNotWorked {
+                Button {
+                    Task { await model.setUp(row.entry) }
+                } label: {
+                    HStack {
+                        Text("Set Up", comment: "Button: runs a ready-made Shortcut once, so that Shortcuts asks its questions now.")
+                        if model.settingUp == id {
+                            Spacer()
+                            ProgressView()
+                        }
                     }
                 }
+                .disabled(model.settingUp != nil)
+            } else if row.state == .didNotRun {
+                Button("Use It Again") { model.useAgain(row.entry) }
             }
-            .disabled(model.checking != nil)
         } footer: {
             VStack(alignment: .leading, spacing: 6) {
-                if model.unanswered == id {
-                    Text("The check didn't finish. Tap Check and stay with it until Avenkin is back.")
+                if model.unfinished == id {
+                    Text("That didn't finish. Tap Set Up, answer what Shortcuts asks, and wait until Avenkin is back.")
                         .foregroundStyle(OGTheme.warnLabel)
                 }
-                Text(verbatim: ShortcutEntryWording.stateHelp(row.state, shortcutName: row.entry.shortcutName))
-                Text("A check does none of the Shortcut's work. The first time the assistant uses it, Shortcuts may ask you to allow it.")
+                Text(verbatim: ShortcutEntryWording.stateHelp(row.state, shortcutName: row.entry.shortcutName,
+                                                              canSetUp: canSetUp))
+                ForEach(ShortcutEntryWording.allowAdvice(row.state, canSetUp: canSetUp), id: \.self) { line in
+                    Text(verbatim: line)
+                }
             }
         }
     }
@@ -181,7 +203,7 @@ struct ShortcutCatalogueEntryView: View {
         switch state {
         case .notAdded: return "Add"
         case .updateAvailable: return "Add New Version"
-        case .addedNotChecked, .ready, .notFound: return "Add Again"
+        case .added, .ready, .didNotRun: return "Add Again"
         }
     }
 

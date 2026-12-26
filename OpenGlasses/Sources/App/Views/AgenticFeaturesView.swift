@@ -277,6 +277,16 @@ struct AgenticFeaturesView: View {
                     Text("These follow the OpenClaw agent convention. The soul defines who the agent is, skills define what it can do, and memory stores what it learns. The agent can update its own memory but never modify code — that requires a connected OpenClaw.")
                 }
 
+                // Shortcuts the assistant can use. In the builds and for the people the unfinished
+                // features are for (`ShortcutEntryTool.isInBuild`), in a place of its own.
+                ExperimentalOnly {
+                    Section {
+                        ShortcutCatalogueLink()
+                    } footer: {
+                        Text("Shortcuts made for Avenkin. Add the ones you want, and the assistant can use them when you ask.")
+                    }
+                }
+
                 // Shortcut templates
                 Section {
                     NavigationLink {
