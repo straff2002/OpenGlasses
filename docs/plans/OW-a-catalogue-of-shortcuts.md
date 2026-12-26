@@ -318,7 +318,7 @@ written by a script and signed on a Mac. Only the shape of what came back is rec
 |---|---|---|
 | Unlocked, from the Shortcuts app | Works | Works |
 | Locked, from a Time of Day automation | Works, in about a second, with nothing to approve | Works, in about a second, with nothing to approve |
-| From Avenkin's `run_shortcut`, unlocked | Not run | Works: one run, 7.9 seconds with the approval below in it, 1,624 characters back |
+| From Avenkin's `run_shortcut`, unlocked | Not run | Works: three runs, about 1,700 characters back each time. 7.9 and 13.5 seconds with a question from Shortcuts, 1.3 seconds once it was set to Always Allow |
 | Complete | 22 messages in 2 days. Every text seen in one conversation in Messages was among them | The newest 5 were the first 5 of the newest 50 |
 | Order | **Not newest first**, see below | Newest first |
 | Words | Yes, for SMS and iMessage. 3 of the 22 had none; one was at the time of a photo | The body, not a preview: about 780 to 4,400 characters in the items read |
@@ -362,15 +362,17 @@ from Files on the phone and ran. Not tried: a hand-built file, and a link.
 answer to the clipboard was asked whether it may copy 10 messages there, with previews, though only
 times and lengths were in the text; it offers Allow Once and Always Allow. An answer handed to Avenkin
 raises the same kind of question, naming Avenkin, the 5 mails and their 5 senders. So the first run of an
-entry that reads needs the wearer at the phone, and the screen should say so. Whether Always Allow
-holds is not known. Nor is what happens if the question comes up while the phone is locked, which matters
-for the relay.
+entry that reads needs the wearer at the phone, and the screen should say so. **Always Allow held** on
+the next run, which returned an answer of the same length, so whether it covers mail that arrives later
+is not known. Nor is what happens if the question comes up while the phone is locked, which matters for
+the relay. Avenkin's own approval was asked on every run, and Shortcuts came to the front each time;
+the relay that ends the switching is not built (Plan OB P5).
 
 *A rule this needs.* The find covers Unknown Senders, which is where one-time codes from banks and
 sign-ins arrive. An entry that reads messages, or mail, could hand one to the model. See "Decisions
 owed".
 
-*Not run:* messages from `run_shortcut`; a second run of mail from it; the test answer read back by the
+*Not run:* messages from `run_shortcut`; the test answer read back by the
 app; every other kind.
 
 **P1: the core (headless).** The manifest and its reader, the entry states and what moves an
