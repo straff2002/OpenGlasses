@@ -173454,6 +173454,384 @@
         }
       }
     },
+    "Avenkin does not connect over %@." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "لا يتصل Avenkin عبر %@."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avenkin no se conecta mediante %@."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avenkin no se conecta mediante %@."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avenkin ne se connecte pas par %@."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Az Avenkin nem csatlakozik %@ kapcsolaton keresztül."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avenkin non si connette tramite %@."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avenkinは%@では接続しません。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avenkin은 %@ 방식으로 연결하지 않습니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avenkin maakt geen verbinding via %@."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O Avenkin não se conecta por %@."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avenkin не подключается через %@."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avenkin не підключається через %@."
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avenkin %@ کے ذریعے کنیکٹ نہیں ہوتا۔"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avenkin 不通过 %@ 连接。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avenkin 不透過 %@ 連線。"
+          }
+        }
+      }
+    },
+    "Avenkin does not connect over %@. This server is saved, but the assistant cannot use its tools." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "لا يتصل Avenkin عبر %@. هذا الخادم محفوظ، لكن المساعد لا يستطيع استخدام أدواته."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avenkin no se conecta mediante %@. Este servidor está guardado, pero el asistente no puede usar sus herramientas."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avenkin no se conecta mediante %@. Este servidor está guardado, pero el asistente no puede usar sus herramientas."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avenkin ne se connecte pas par %@. Ce serveur est enregistré, mais l’assistant ne peut pas utiliser ses outils."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Az Avenkin nem csatlakozik %@ kapcsolaton keresztül. Ez a szerver el van mentve, de az asszisztens nem tudja használni az eszközeit."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avenkin non si connette tramite %@. Questo server è salvato, ma l’assistente non può usare i suoi strumenti."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avenkinは%@では接続しません。このサーバーは保存されていますが、アシスタントはそのツールを使えません。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avenkin은 %@ 방식으로 연결하지 않습니다. 이 서버는 저장되어 있지만 어시스턴트가 서버의 도구를 사용할 수 없습니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avenkin maakt geen verbinding via %@. Deze server is opgeslagen, maar de assistent kan de tools ervan niet gebruiken."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O Avenkin não se conecta por %@. Este servidor está salvo, mas o assistente não pode usar as ferramentas dele."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avenkin не подключается через %@. Этот сервер сохранён, но ассистент не может использовать его инструменты."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avenkin не підключається через %@. Цей сервер збережено, але асистент не може використовувати його інструменти."
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avenkin %@ کے ذریعے کنیکٹ نہیں ہوتا۔ یہ سرور محفوظ ہے، لیکن اسسٹنٹ اس کے ٹولز استعمال نہیں کر سکتا۔"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avenkin 不通过 %@ 连接。此服务器已保存，但助手无法使用它的工具。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avenkin 不透過 %@ 連線。此伺服器已儲存，但助理無法使用它的工具。"
+          }
+        }
+      }
+    },
+    "Avenkin does not connect to an address on a private network here." : {
+      "comment" : "Shown when a server's address is on a private network and this connection may only use public addresses.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "لا يتصل Avenkin هنا بعنوان على شبكة خاصة."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aquí Avenkin no se conecta a una dirección de una red privada."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aquí Avenkin no se conecta a una dirección de una red privada."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ici, Avenkin ne se connecte pas à une adresse d’un réseau privé."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Az Avenkin itt nem csatlakozik magánhálózaton lévő címhez."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Qui Avenkin non si connette a un indirizzo su una rete privata."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ここでは、Avenkinはプライベートネットワーク上のアドレスに接続しません。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "여기서는 Avenkin이 사설 네트워크의 주소에 연결하지 않습니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avenkin maakt hier geen verbinding met een adres op een privénetwerk."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aqui o Avenkin não se conecta a um endereço em uma rede privada."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Здесь Avenkin не подключается к адресу в частной сети."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Тут Avenkin не підключається до адреси в приватній мережі."
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avenkin یہاں نجی نیٹ ورک کے کسی پتے سے کنیکٹ نہیں ہوتا۔"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avenkin 在这里不连接专用网络中的地址。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avenkin 在這裡不連線到私人網路中的位址。"
+          }
+        }
+      }
+    },
+    "Avenkin does not make an unencrypted connection to this address. Use your server's address on your home network, or an address that starts with https://." : {
+      "comment" : "Shown under an MCP tool server whose address starts with http:// and is not on the wearer's own network. Keep https:// as it is.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "لا ينشئ Avenkin اتصالًا غير مشفر بهذا العنوان. استخدم عنوان خادمك على شبكتك المنزلية، أو عنوانًا يبدأ بـ https://."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avenkin no hace una conexión sin cifrar a esta dirección. Usa la dirección de tu servidor en tu red doméstica o una dirección que empiece por https://."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avenkin no hace una conexión sin cifrar a esta dirección. Usa la dirección de tu servidor en tu red doméstica o una dirección que empiece con https://."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avenkin n’établit pas de connexion non chiffrée avec cette adresse. Utilisez l’adresse de votre serveur sur votre réseau domestique, ou une adresse qui commence par https://."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Az Avenkin nem létesít titkosítatlan kapcsolatot ezzel a címmel. Használja a szerver otthoni hálózati címét, vagy egy https:// kezdetű címet."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avenkin non stabilisce una connessione non cifrata con questo indirizzo. Usa l’indirizzo del tuo server sulla rete di casa, oppure un indirizzo che inizia con https://."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avenkinはこのアドレスへの暗号化されていない接続を行いません。自宅のネットワーク上のサーバーのアドレスか、https://で始まるアドレスを使用してください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avenkin은 이 주소로 암호화되지 않은 연결을 만들지 않습니다. 홈 네트워크에 있는 서버 주소나 https://로 시작하는 주소를 사용하세요."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avenkin maakt geen onversleutelde verbinding met dit adres. Gebruik het adres van uw server op uw thuisnetwerk, of een adres dat begint met https://."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O Avenkin não faz uma conexão não criptografada com este endereço. Use o endereço do seu servidor na sua rede doméstica ou um endereço que comece com https://."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avenkin не устанавливает незашифрованное соединение с этим адресом. Используйте адрес вашего сервера в домашней сети или адрес, который начинается с https://."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avenkin не встановлює незашифроване з’єднання з цією адресою. Використайте адресу вашого сервера в домашній мережі або адресу, що починається з https://."
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avenkin اس پتے سے غیر انکرپٹڈ کنکشن نہیں بناتا۔ اپنے گھر کے نیٹ ورک پر اپنے سرور کا پتہ استعمال کریں، یا ایسا پتہ جو https:// سے شروع ہو۔"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avenkin 不会与此地址建立未加密连接。请使用服务器在你家庭网络中的地址，或以 https:// 开头的地址。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avenkin 不會與此位址建立未加密連線。請使用伺服器在你家用網路中的位址，或以 https:// 開頭的位址。"
+          }
+        }
+      }
+    },
     "Avenkin doesn't have permission to add to your photo library, so the recording isn't in Photos. You can turn that on in Settings. It is safe in %@%@" : {
       "localizations" : {
         "ar" : {
@@ -447952,6 +448330,196 @@
         }
       }
     },
+    "iOS did not allow an unencrypted connection to this address. Use an address that starts with https://." : {
+      "comment" : "Shown under an MCP tool server whose address starts with http:// when iOS itself refused the connection.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "لم يسمح iOS باتصال غير مشفر بهذا العنوان. استخدم عنوانًا يبدأ بـ https://."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iOS no permitió una conexión sin cifrar a esta dirección. Usa una dirección que empiece por https://."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iOS no permitió una conexión sin cifrar a esta dirección. Usa una dirección que empiece con https://."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iOS n’a pas permis de connexion non chiffrée à cette adresse. Utilisez une adresse qui commence par https://."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Az iOS nem engedélyezte a titkosítatlan kapcsolatot ehhez a címhez. Használjon https:// kezdetű címet."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iOS non ha consentito una connessione non cifrata a questo indirizzo. Usa un indirizzo che inizia con https://."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iOSがこのアドレスへの暗号化されていない接続を許可しませんでした。https://で始まるアドレスを使用してください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iOS가 이 주소로의 암호화되지 않은 연결을 허용하지 않았습니다. https://로 시작하는 주소를 사용하세요."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iOS stond geen onversleutelde verbinding met dit adres toe. Gebruik een adres dat begint met https://."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O iOS não permitiu uma conexão não criptografada com este endereço. Use um endereço que comece com https://."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iOS не разрешила незашифрованное соединение с этим адресом. Используйте адрес, который начинается с https://."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iOS не дозволила незашифроване з’єднання з цією адресою. Використайте адресу, що починається з https://."
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iOS نے اس پتے سے غیر انکرپٹڈ کنکشن کی اجازت نہیں دی۔ ایسا پتہ استعمال کریں جو https:// سے شروع ہو۔"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iOS 未允许与此地址建立未加密连接。请使用以 https:// 开头的地址。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iOS 未允許與此位址建立未加密連線。請使用以 https:// 開頭的位址。"
+          }
+        }
+      }
+    },
+    "iOS does not allow an unencrypted connection to a Tailscale address written as numbers. Use an address that starts with https://, or your server's address on your home network." : {
+      "comment" : "Shown under an MCP tool server whose address is a Tailscale number such as http://100.64.0.1. Tailscale is a product name; keep https:// as it is.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "لا يسمح iOS باتصال غير مشفر بعنوان Tailscale مكتوب بالأرقام. استخدم عنوانًا يبدأ بـ https://، أو عنوان خادمك على شبكتك المنزلية."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iOS no permite una conexión sin cifrar a una dirección de Tailscale escrita con números. Usa una dirección que empiece por https:// o la dirección de tu servidor en tu red doméstica."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iOS no permite una conexión sin cifrar a una dirección de Tailscale escrita con números. Usa una dirección que empiece con https:// o la dirección de tu servidor en tu red doméstica."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iOS ne permet pas de connexion non chiffrée à une adresse Tailscale écrite en chiffres. Utilisez une adresse qui commence par https://, ou l’adresse de votre serveur sur votre réseau domestique."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Az iOS nem engedélyez titkosítatlan kapcsolatot számokkal írt Tailscale-címhez. Használjon https:// kezdetű címet, vagy a szerver otthoni hálózati címét."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iOS non consente una connessione non cifrata a un indirizzo Tailscale scritto in numeri. Usa un indirizzo che inizia con https://, oppure l’indirizzo del tuo server sulla rete di casa."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iOSでは、数字で書かれたTailscaleアドレスへの暗号化されていない接続は許可されません。https://で始まるアドレスか、自宅のネットワーク上のサーバーのアドレスを使用してください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iOS는 숫자로 적힌 Tailscale 주소로의 암호화되지 않은 연결을 허용하지 않습니다. https://로 시작하는 주소나 홈 네트워크에 있는 서버 주소를 사용하세요."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iOS staat geen onversleutelde verbinding toe met een Tailscale-adres dat in cijfers is geschreven. Gebruik een adres dat begint met https://, of het adres van uw server op uw thuisnetwerk."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O iOS não permite uma conexão não criptografada com um endereço do Tailscale escrito em números. Use um endereço que comece com https:// ou o endereço do seu servidor na sua rede doméstica."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iOS не разрешает незашифрованное соединение с адресом Tailscale, записанным цифрами. Используйте адрес, который начинается с https://, или адрес вашего сервера в домашней сети."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iOS не дозволяє незашифроване з’єднання з адресою Tailscale, записаною цифрами. Використайте адресу, що починається з https://, або адресу вашого сервера в домашній мережі."
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iOS اعداد میں لکھے گئے Tailscale پتے سے غیر انکرپٹڈ کنکشن کی اجازت نہیں دیتا۔ ایسا پتہ استعمال کریں جو https:// سے شروع ہو، یا اپنے گھر کے نیٹ ورک پر اپنے سرور کا پتہ۔"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iOS 不允许与以数字书写的 Tailscale 地址建立未加密连接。请使用以 https:// 开头的地址，或服务器在你家庭网络中的地址。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iOS 不允許與以數字書寫的 Tailscale 位址建立未加密連線。請使用以 https:// 開頭的位址，或伺服器在你家用網路中的位址。"
+          }
+        }
+      }
+    },
     "iOS Fallback Voice" : {
       "localizations" : {
         "ar" : {
@@ -512408,6 +512976,100 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "MCP 伺服器提供 AI 可以調用的工具。點擊伺服器以編輯它（URL、令牌、傳輸方式）。熱門伺服器：Home Assistant、Notion、GitHub、Slack 等。"
+          }
+        }
+      }
+    },
+    "MCP servers expose tools the AI can call. Tap a server to edit it (URL, token). Popular servers: Home Assistant, Notion, GitHub, Slack, and more." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تعرّض خوادم MCP الأدوات التي يمكن للذكاء الاصطناعي استدعاؤها. اضغط على خادم لتعديله (URL، الرمز). الخوادم الشائعة: Home Assistant، Notion، GitHub، Slack، والمزيد."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Los servidores MCP exponen herramientas que la IA puede llamar. Toca un servidor para editarlo (URL, token). Servidores populares: Home Assistant, Notion, GitHub, Slack y más."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Los servidores MCP exponen herramientas que la IA puede llamar. Toca un servidor para editarlo (URL, token). Servidores populares: Home Assistant, Notion, GitHub, Slack y más."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les serveurs MCP exposent des outils que l’IA peut appeler. Touchez un serveur pour le modifier (URL, jeton). Serveurs populaires : Home Assistant, Notion, GitHub, Slack, et plus."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Az MCP-szerverek olyan eszközöket tesznek elérhetővé, amelyeket az AI hívhat. Érintsen meg egy szervert a szerkesztéséhez (URL, token). Népszerű szerverek: Home Assistant, Notion, GitHub, Slack és még sok más."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "I server MCP espongono strumenti che l’IA può chiamare. Tocca un server per modificarlo (URL, token). Server popolari: Home Assistant, Notion, GitHub, Slack e altri."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "MCPサーバーはAIが呼び出せるツールを公開します。サーバーをタップして編集（URL、トークン）します。人気のサーバー：Home Assistant、Notion、GitHub、Slackなど。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "MCP 서버는 AI가 호출할 수 있는 도구를 노출합니다. 서버를 탭하여 편집하세요(URL, 토큰). 인기 있는 서버: Home Assistant, Notion, GitHub, Slack 등."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "MCP-servers bieden tools die de AI kan aanroepen. Tik op een server om deze te bewerken (URL, token). Populaire servers: Home Assistant, Notion, GitHub, Slack en meer."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Os servidores MCP expõem ferramentas que a IA pode chamar. Toque em um servidor para editá-lo (URL, token). Servidores populares: Home Assistant, Notion, GitHub, Slack e muito mais."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "MCP-серверы предоставляют инструменты, которые может вызывать ИИ. Нажмите на сервер, чтобы изменить его (URL, токен). Популярные серверы: Home Assistant, Notion, GitHub, Slack и другие."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "MCP-сервери надають інструменти, які може викликати ШІ. Торкніться сервера, щоб змінити його (URL-адреса, токен). Популярні сервери: Home Assistant, Notion, GitHub, Slack та інші."
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "MCP سرورز ایسے ٹولز فراہم کرتے ہیں جنہیں AI استعمال کر سکتا ہے۔ کسی سرور میں ترمیم کرنے کے لیے اسے ٹیپ کریں (URL، ٹوکن)۔ مقبول سرورز: Home Assistant، Notion، GitHub، Slack، اور مزید۔"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "MCP 服务器提供 AI 可以调用的工具。点击服务器以编辑它（URL、令牌）。流行服务器：Home Assistant、Notion、GitHub、Slack 等。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "MCP 伺服器提供 AI 可以調用的工具。點擊伺服器以編輯它（URL、令牌）。熱門伺服器：Home Assistant、Notion、GitHub、Slack 等。"
           }
         }
       }
@@ -906720,6 +907382,101 @@
         }
       }
     },
+    "The address has a user name or password in it. Take it out of the address. A token goes in the Header value field." : {
+      "comment" : "Shown under an MCP tool server whose address is written like http://name:password@host. 'Header value' is the name of a field on the screen where the server is edited.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يحتوي العنوان على اسم مستخدم أو كلمة مرور. احذفهما من العنوان. الرمز يوضع في حقل قيمة الترويسة."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La dirección lleva un nombre de usuario o una contraseña. Quítalos de la dirección. El token va en el campo Valor del encabezado."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La dirección lleva un nombre de usuario o una contraseña. Quítalos de la dirección. El token va en el campo Valor del encabezado."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L’adresse contient un nom d’utilisateur ou un mot de passe. Retirez-le de l’adresse. Un jeton va dans le champ Valeur de l’en-tête."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A címben felhasználónév vagy jelszó szerepel. Törölje a címből. A token a Fejlécérték mezőbe kerül."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L’indirizzo contiene un nome utente o una password. Toglili dall’indirizzo. Il token va nel campo Valore dell’intestazione."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "アドレスにユーザー名またはパスワードが含まれています。アドレスから取り除いてください。トークンは「ヘッダー値」欄に入力します。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "주소에 사용자 이름이나 비밀번호가 들어 있습니다. 주소에서 빼 주세요. 토큰은 헤더 값 필드에 입력합니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Het adres bevat een gebruikersnaam of wachtwoord. Haal die uit het adres. Een token hoort in het veld Headerwaarde."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O endereço contém um nome de usuário ou uma senha. Tire isso do endereço. O token vai no campo Valor do cabeçalho."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "В адресе есть имя пользователя или пароль. Уберите их из адреса. Токен указывается в поле «Значение заголовка»."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "В адресі є ім’я користувача або пароль. Приберіть їх з адреси. Токен вказується в полі «Значення заголовка»."
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "پتے میں صارف نام یا پاس ورڈ موجود ہے۔ اسے پتے سے نکال دیں۔ ٹوکن ہیڈر ویلیو کے خانے میں جاتا ہے۔"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "地址中带有用户名或密码。请将其从地址中去掉。令牌应填在“标头值”栏中。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "位址中帶有使用者名稱或密碼。請將其從位址中移除。令牌應填在「標頭值」欄位中。"
+          }
+        }
+      }
+    },
     "The address in this setup code can't be used. Check the code with your gateway." : {
       "localizations" : {
         "ar" : {
@@ -906810,6 +907567,101 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "無法使用此設定碼中的位址。請向你的閘道核對該代碼。"
+          }
+        }
+      }
+    },
+    "The address must start with http:// or https://." : {
+      "comment" : "Shown under an MCP tool server whose address has no scheme, or one that is not a web address.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يجب أن يبدأ العنوان بـ http:// أو https://."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La dirección debe empezar por http:// o https://."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La dirección debe empezar con http:// o https://."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L’adresse doit commencer par http:// ou https://."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A címnek http:// vagy https:// előtaggal kell kezdődnie."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L’indirizzo deve iniziare con http:// o https://."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "アドレスはhttp://またはhttps://で始まる必要があります。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "주소는 http:// 또는 https://로 시작해야 합니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Het adres moet beginnen met http:// of https://."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O endereço deve começar com http:// ou https://."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Адрес должен начинаться с http:// или https://."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Адреса має починатися з http:// або https://."
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "پتہ http:// یا https:// سے شروع ہونا چاہیے۔"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "地址必须以 http:// 或 https:// 开头。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "位址必須以 http:// 或 https:// 開頭。"
           }
         }
       }
@@ -938844,6 +939696,100 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "MCP 端點 URL。%1$@ 連接尚未支持實時通話 — 伺服器會被保存，但在 SSE 支援推出之前不會連接。"
+          }
+        }
+      }
+    },
+    "The MCP endpoint URL. Avenkin does not connect over %@: the server is saved, but the assistant cannot use its tools." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "رابط نقطة نهاية MCP. لا يتصل Avenkin عبر %@: الخادم محفوظ، لكن المساعد لا يستطيع استخدام أدواته."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La URL del endpoint MCP. Avenkin no se conecta mediante %@: el servidor está guardado, pero el asistente no puede usar sus herramientas."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La URL del endpoint MCP. Avenkin no se conecta mediante %@: el servidor está guardado, pero el asistente no puede usar sus herramientas."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L’URL du point de terminaison MCP. Avenkin ne se connecte pas par %@ : le serveur est enregistré, mais l’assistant ne peut pas utiliser ses outils."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Az MCP végpont URL-je. Az Avenkin nem csatlakozik %@ kapcsolaton keresztül: a szerver el van mentve, de az asszisztens nem tudja használni az eszközeit."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L’URL dell’endpoint MCP. Avenkin non si connette tramite %@: il server è salvato, ma l’assistente non può usare i suoi strumenti."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "MCPエンドポイントURL。Avenkinは%@では接続しません。サーバーは保存されていますが、アシスタントはそのツールを使えません。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "MCP 엔드포인트 URL입니다. Avenkin은 %@ 방식으로 연결하지 않습니다. 서버는 저장되어 있지만 어시스턴트가 서버의 도구를 사용할 수 없습니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De MCP-eindpunt-URL. Avenkin maakt geen verbinding via %@: de server is opgeslagen, maar de assistent kan de tools ervan niet gebruiken."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O URL do endpoint MCP. O Avenkin não se conecta por %@: o servidor está salvo, mas o assistente não pode usar as ferramentas dele."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "URL конечной точки MCP. Avenkin не подключается через %@: сервер сохранён, но ассистент не может использовать его инструменты."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "URL кінцевої точки MCP. Avenkin не підключається через %@: сервер збережено, але асистент не може використовувати його інструменти."
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "MCP اینڈپوائنٹ URL۔ Avenkin %@ کے ذریعے کنیکٹ نہیں ہوتا: سرور محفوظ ہے، لیکن اسسٹنٹ اس کے ٹولز استعمال نہیں کر سکتا۔"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "MCP 端点 URL。Avenkin 不通过 %@ 连接：服务器已保存，但助手无法使用它的工具。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "MCP 端點 URL。Avenkin 不透過 %@ 連線：伺服器已儲存，但助理無法使用它的工具。"
           }
         }
       }
@@ -978585,6 +979531,101 @@
         }
       }
     },
+    "This address uses a connection type Avenkin does not use, so change it to the server's current address." : {
+      "comment" : "Shown under an MCP tool server that was saved with a retired connection type. No request is made to it.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يستخدم هذا العنوان نوع اتصال لا يستخدمه Avenkin، لذا غيّره إلى العنوان الحالي للخادم."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esta dirección usa un tipo de conexión que Avenkin no usa, así que cámbiala por la dirección actual del servidor."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esta dirección usa un tipo de conexión que Avenkin no usa, así que cámbiala por la dirección actual del servidor."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cette adresse utilise un type de connexion qu’Avenkin n’utilise pas, alors remplacez-la par l’adresse actuelle du serveur."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ez a cím olyan kapcsolattípust használ, amelyet az Avenkin nem használ, ezért cserélje le a szerver jelenlegi címére."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Questo indirizzo usa un tipo di connessione che Avenkin non usa, quindi sostituiscilo con l’indirizzo attuale del server."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "このアドレスはAvenkinが使わない接続方式のものです。サーバーの現在のアドレスに変更してください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 주소는 Avenkin이 사용하지 않는 연결 유형을 사용합니다. 서버의 현재 주소로 변경하세요."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dit adres gebruikt een verbindingstype dat Avenkin niet gebruikt, dus wijzig het in het huidige adres van de server."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este endereço usa um tipo de conexão que o Avenkin não usa; troque-o pelo endereço atual do servidor."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Этот адрес использует тип подключения, который Avenkin не использует, поэтому замените его на текущий адрес сервера."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ця адреса використовує тип підключення, який Avenkin не використовує, тому змініть її на поточну адресу сервера."
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "یہ پتہ ایسی کنکشن قسم استعمال کرتا ہے جو Avenkin استعمال نہیں کرتا، اس لیے اسے سرور کے موجودہ پتے سے بدل دیں۔"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此地址使用的连接类型 Avenkin 不使用，请将它改为服务器当前的地址。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此位址使用的連線類型 Avenkin 不使用，請將它改為伺服器目前的位址。"
+          }
+        }
+      }
+    },
     "This agent can no longer reach you" : {
       "localizations" : {
         "ar" : {
@@ -1004924,6 +1005965,194 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "這會將此文件的文字（%1$lld 個字元）傳送給 %2$@，僅此一次，其中包括所含的姓名和預訂編號。只會保留文件本身寫明的內容，並由你選擇保留哪些。"
+          }
+        }
+      }
+    },
+    "This server and Avenkin have no protocol version in common." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "لا يوجد إصدار بروتوكول مشترك بين هذا الخادم وبين Avenkin."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este servidor y Avenkin no tienen ninguna versión del protocolo en común."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este servidor y Avenkin no tienen ninguna versión del protocolo en común."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ce serveur et Avenkin n’ont aucune version du protocole en commun."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ennek a szervernek és az Avenkinnek nincs közös protokollverziója."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Questo server e Avenkin non hanno nessuna versione del protocollo in comune."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "このサーバーとAvenkinには共通のプロトコルバージョンがありません。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 서버와 Avenkin에 공통된 프로토콜 버전이 없습니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deze server en Avenkin hebben geen protocolversie gemeen."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este servidor e o Avenkin não têm nenhuma versão do protocolo em comum."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "У этого сервера и Avenkin нет общей версии протокола."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Цей сервер і Avenkin не мають спільної версії протоколу."
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "اس سرور اور Avenkin میں کوئی پروٹوکول ورژن مشترک نہیں ہے۔"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此服务器与 Avenkin 没有共同的协议版本。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此伺服器與 Avenkin 沒有共同的通訊協定版本。"
+          }
+        }
+      }
+    },
+    "This server answered with a protocol version Avenkin does not know." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ردّ هذا الخادم بإصدار بروتوكول لا يعرفه Avenkin."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este servidor respondió con una versión del protocolo que Avenkin no conoce."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este servidor respondió con una versión del protocolo que Avenkin no conoce."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ce serveur a répondu avec une version du protocole qu’Avenkin ne connaît pas."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ez a szerver olyan protokollverzióval válaszolt, amelyet az Avenkin nem ismer."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Questo server ha risposto con una versione del protocollo che Avenkin non conosce."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "このサーバーはAvenkinが認識できないプロトコルバージョンで応答しました。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 서버가 Avenkin이 알지 못하는 프로토콜 버전으로 응답했습니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deze server antwoordde met een protocolversie die Avenkin niet kent."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este servidor respondeu com uma versão do protocolo que o Avenkin não conhece."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Этот сервер ответил версией протокола, которую Avenkin не знает."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Цей сервер відповів версією протоколу, якої Avenkin не знає."
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "اس سرور نے ایسے پروٹوکول ورژن کے ساتھ جواب دیا جسے Avenkin نہیں جانتا۔"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此服务器回应的协议版本 Avenkin 无法识别。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此伺服器回應的通訊協定版本 Avenkin 無法識別。"
           }
         }
       }
