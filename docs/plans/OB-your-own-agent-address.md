@@ -2,16 +2,18 @@
 
 **Status:** 🚧 **2026-12-26: the relay is live at `connector.avenkin.com` and the app points at it by
 default.** The privacy manifest and the in-app privacy text say what goes there. Connect your own
-agents is still off until the wearer turns it on. **2026-12-27: the first sign-in tried against it did
-not finish.** A phone made a mailbox and the relay's page took its code, but nothing was listening where
+agents is still off until the wearer turns it on. **2026-12-27: it works from an agent to a phone.**
+Claude Code is signed in to the live relay, `mailbox_status` answers that its last message was
+delivered with none waiting, and the owner saw a message from Claude's desktop app arrive on the phone.
+Not recorded: whether it was spoken or only shown, and whether the phone was locked. **The first
+sign-in tried, earlier the same day, did not finish.** A phone made a mailbox and the relay's page took its code, but nothing was listening where
 the page sent the agent back, so no agent was signed in. The phone could not tell and went on showing
 the used code, with no way to make another. **Fixed on the phone 2026-12-27, not yet run on one:** New
-code is offered under a showing code too (see "When a sign-in does not finish"). **Later on 2026-12-27 a
-sign-in finished on the live relay and an agent's message reached the phone.** It waited until the app
-was opened, there being no push, and then only two words of it were heard. The likely cause is changed
-in the code, a message cut short is now kept on the notification list, and a delivered message is shown
-in the conversation and in History, **none of it yet run on a phone** (see "The first message, cut to two
-words" and "In the conversation"). Before that: P1 app-side core built headless 2026-12-19, under
+code is offered under a showing code too (see "When a sign-in does not finish"). **The first message to
+arrive that day was cut to two words when it was spoken** (whether it is the one above is not
+recorded). It had waited until the app was opened, there being no push. The likely cause is changed in the code, a message cut short is now kept on the
+notification list, and a delivered message is shown in the conversation and in History, **none of it yet
+run on a phone** (see "The first message, cut to two words" and "In the conversation"). Before that: P1 app-side core built headless 2026-12-19, under
 `Services/AgentRelay/`: `AgentRelayLimits` (every number below in one place),
 `AgentRelayAddress` (make, strict restore, a fresh secret, the wearer's name, the secret redacted
 from every printout, the HKDF read key; changed by P2b), `AgentRelaySealing` (the phone's X25519 key, HPKE base mode opening,
@@ -42,9 +44,9 @@ agents (off until turned on), and below it Your agents and Agent activity. **It 
 drawn only in Agent Mode and with a relay host, which every build has had since 2026-12-26.** Developer › Agent Relay has an on-phone test relay
 that stands in for one: it lives in the app's memory, nothing outside the phone can reach it, and
 agents added on it do not survive a relaunch. A build without unfinished features (the phone-only
-store build) has none of this. **Run on a phone, 2026-12-27:** adding an agent, typing its code at the
-live relay, a sign-in that finished, and one message through it. **Never run:** the rest of it on a
-phone, the spoken question and its microphone, the notification buttons from a cold launch, check-ins in the
+store build) has none of this. **Run, 2026-12-27:** adding an agent, typing its code at the
+live relay, and a message through it to the phone. **Not recorded as run:** the rest of it on a phone, the
+spoken question and its microphone, the notification buttons from a cold launch, check-ins in the
 background. The strings were translated 2026-12-26. Drafted 2026-12-13. Revised 2026-12-19: one address per agent; a grant
 per agent and per tool (Ask first, Always, Never); approval by voice or by notification; the reason
 the wearer can't be reached goes back to the agent; one activity list; desk coding agents as
@@ -642,8 +644,8 @@ log was read, so what follows is read from the code.
 
 - **Most likely: the listener moved the audio session under the line.** An agent's line outside a
   conversation takes the conversation session, which asks for the glasses' hands-free link. While that
-  link comes up the start of the line is lost. The link arrives as a new Bluetooth device, and the
-  wake-word listener read that as the glasses coming back: it stopped its engine and, half a second
+  link comes up the start of the line is lost. iOS can report the link as a new Bluetooth device, and
+  the wake-word listener read that as the glasses coming back: it stopped its engine and, half a second
   later, put the session back to its idle shape while the line was still playing. A conversation was
   already protected from this; a line spoken outside one was not. Half a second is about two words.
 - **The app coming forward does the same by another path.** It re-tunes the idle session and restarts
@@ -1018,8 +1020,9 @@ notification). Agent activity. Check-ins. Delivery through the existing notifica
 (`AgentNotificationQueue`). Privacy text and manifest.
 
 **P2b: the sign-in, in place of the secret address (added 2026-12-25).** *The phone's side is built
-headless 2026-12-25; the core's tests ran on a Mac. Still owed: a run on a phone (the code at the
-largest text size and with VoiceOver, the countdown, the sign-in seen arriving) and a real relay.
+headless 2026-12-25; the core's tests ran on a Mac. A sign-in on the live relay finished and a message
+reached a phone, 2026-12-27. Still owed on a phone: the code at the largest text size and with
+VoiceOver, the countdown, and the sign-in seen arriving.
 The strings were translated 2026-12-26.* The headless core first:
 `AgentPairingCode`, the changed contract and clients, `InMemoryAgentRelay` playing the sign-in, the
 coordinator and the screens. The agent guides in Add an agent. Nothing here needs the Worker; the
