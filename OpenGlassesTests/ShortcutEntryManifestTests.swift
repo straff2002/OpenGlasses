@@ -91,7 +91,6 @@ final class ShortcutEntryManifestTests: XCTestCase {
             (.badShortcutName, changed("Avenkin Example Read", "Example Read")),
             (.badShortcutName, changed("Avenkin Example Read", "Avenkin ")),
             (.badShortcutName, changed("Avenkin Example Read", "Avenkin  Example")),
-            (.badShortcutName, changed("Avenkin Example Read", "Avenkin Example Version")),
             (.badShortcutName, changed("Avenkin Example Read", "Avenkin \(long(53))")),
             (.emptyTitle, changed("\"title\": \"Example read\"", "\"title\": \" \"")),
             (.badTitle, changed("\"title\": \"Example read\"", "\"title\": \"\(long(61))\"")),

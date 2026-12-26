@@ -12,8 +12,8 @@ manifest, or a phone that has the old one is never offered the new one.
 Signing needs a Mac signed in to iCloud: `shortcuts sign` sends each file to Apple. The signed files
 go in OpenGlasses/Sources/Resources/Shortcuts. The file's name is the name Shortcuts gives it.
 
-Every entry keeps one contract: text in, text out; the test input answers "<name> <version>" before
-any work is done; with nothing, or the wrong thing, it says what it needs and changes nothing.
+Every entry keeps one contract: text in, text out; with nothing, or the wrong thing, it says what it
+needs and changes nothing. An entry does its own job and nothing else: no steps for the app to test it.
 """
 import json
 import pathlib
@@ -25,7 +25,6 @@ import uuid
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 RESOURCES = ROOT / "OpenGlasses/Sources/Resources"
-TEST_INPUT = "avenkin-test"
 IS, IS_NOT, CONTAINS, LACKS, HAS_VALUE, HAS_NO_VALUE = 4, 5, 99, 999, 100, 101
 
 # The Focuses iOS comes with, by the name it stores. One the wearer made has an id of its own on each
@@ -176,7 +175,7 @@ def text(*parts):
     return {"Value": {"string": string, "attachmentsByRange": attachments}, "WFSerializationType": "WFTextTokenString"}
 
 
-# The steps of each entry, after the test answer. `given` is the input as text.
+# The steps of each entry. `given` is the input as text.
 
 def current_focus(steps, given):
     focus = steps.result("dnd.getfocus", "Current Focus")
@@ -996,11 +995,12 @@ def workflow(entry):
     steps = Steps(entry)
     name, version = entry["shortcutName"], entry["version"]
     steps.add("comment", WFCommentActionText=f"{name}, version {version}. Made for the Avenkin app.\n\n"
-              f"{entry['touches']}\n\nGiven the text {TEST_INPUT}, it answers with its name and version and does "
-              "nothing else. Keep the name as it is: Avenkin runs this Shortcut by its name.")
+              f"{entry['touches']}\n\nKeep the name as it is: Avenkin runs this Shortcut by its name.")
     given = steps.result("gettext", "Text", WFTextActionText=text({"Type": "ExtensionInput"}))
-    steps.when(given, IS, lambda: steps.answer(f"{name} {version}"), text=TEST_INPUT)
     BUILDERS[entry["id"]](steps, given)
+    # Only the comment names the Shortcut. A step that knows its own name is one that answers the app.
+    if name in repr(steps.actions[1:]):
+        raise SystemExit(f"{entry['id']}: a step answers with the Shortcut's own name")
     return {
         "WFWorkflowMinimumClientVersion": 900,
         "WFWorkflowMinimumClientVersionString": "900",

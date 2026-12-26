@@ -175,10 +175,9 @@ struct ShortcutEntryWording: Equatable, Sendable {
     static func stateTitle(_ state: ShortcutEntryState) -> String {
         switch state {
         case .notAdded: return String(localized: "Not added", comment: "A ready-made Shortcut that isn't on this phone.")
-        case .addedNotChecked: return String(localized: "Not checked", comment: "A ready-made Shortcut that was added and hasn't been checked yet.")
         case .ready: return String(localized: "Ready", comment: "A ready-made Shortcut the assistant can use.")
         case .updateAvailable: return String(localized: "Update available", comment: "A ready-made Shortcut with a newer version.")
-        case .notFound: return String(localized: "Not found", comment: "A ready-made Shortcut that didn't answer its check.")
+        case .didNotRun: return String(localized: "Didn't run", comment: "A ready-made Shortcut whose first run stopped on an error.")
         }
     }
 
@@ -186,15 +185,13 @@ struct ShortcutEntryWording: Equatable, Sendable {
     static func stateHelp(_ state: ShortcutEntryState, shortcutName: String) -> String {
         switch state {
         case .notAdded:
-            return String(localized: "Tap Add, choose Shortcuts, then add it there. Come back and tap Check.")
-        case .addedNotChecked:
-            return String(localized: "Tap Check. Shortcuts opens and may ask you to allow it. The assistant can use this once the check passes.")
+            return String(localized: "Tap Add, choose Shortcuts, then add it there. The assistant can use it as soon as you come back.")
         case .ready:
-            return String(localized: "The assistant can use this. Just ask for what it does.")
+            return String(localized: "Just ask the assistant for what it does. The first time, Shortcuts opens and may ask you to allow it, so ask while you have your iPhone in hand.")
         case .updateAvailable:
-            return String(localized: "Delete “\(shortcutName)” in Shortcuts, tap Add for the new version, then tap Check. The assistant can't use it until then.")
-        case .notFound:
-            return String(localized: "Shortcuts has no “\(shortcutName)” that answers as this one should. Add it again and keep its name as it is.")
+            return String(localized: "Delete “\(shortcutName)” in Shortcuts first, then tap Add New Version. The assistant can't use it until then.")
+        case .didNotRun:
+            return String(localized: "Shortcuts couldn't run “\(shortcutName)”. If it isn't there, tap Add Again and keep its name as it is. If it is there, tap Use It Again.")
         }
     }
 }

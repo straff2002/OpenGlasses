@@ -31,28 +31,31 @@ final class ShortcutEntryRegistrationTests: XCTestCase {
     }
 
     func testOnlyAReadyEntryIsRegistered() throws {
-        let entries = try ["ready", "not_added", "not_checked", "outdated", "not_found"].map {
+        let entries = try ["ready", "worked", "not_added", "outdated", "did_not_run"].map {
             try ShortcutEntryFixtures.entry(id: "example_\($0)", version: 2)
         }
         let records = [
-            "example_ready": ShortcutEntryFixtures.answered(2),
-            "example_not_checked": ShortcutEntryRecord(added: true, lastCheck: nil),
-            "example_outdated": ShortcutEntryFixtures.answered(1),
-            "example_not_found": ShortcutEntryRecord(
-                added: true, lastCheck: .init(result: .notFound, version: nil, at: Date(timeIntervalSince1970: 0)))
+            "example_ready": ShortcutEntryFixtures.added(2),
+            "example_worked": ShortcutEntryFixtures.added(2, run: .finished),
+            "example_outdated": ShortcutEntryFixtures.added(1),
+            "example_did_not_run": ShortcutEntryFixtures.added(2, run: .failed)
         ]
         let registry = registry()
         let report = merge(entries, records, into: registry)
         XCTAssertEqual(report, ShortcutEntryMergeReport(
-            registered: ["shortcut_example_ready"],
-            notReady: ["example_not_added", "example_not_checked", "example_outdated", "example_not_found"]))
-        XCTAssertEqual(registry.toolNames.filter { $0.hasPrefix("shortcut_") }, ["shortcut_example_ready"])
+            registered: ["shortcut_example_ready", "shortcut_example_worked"],
+            notReady: ["example_not_added", "example_outdated", "example_did_not_run"]))
+        XCTAssertEqual(registry.toolNames.filter { $0.hasPrefix("shortcut_") }.sorted(),
+                       ["shortcut_example_ready", "shortcut_example_worked"])
+        for (name, finished) in [("shortcut_example_ready", false), ("shortcut_example_worked", true)] {
+            XCTAssertEqual((registry.tool(named: name) as? ShortcutEntryTool)?.hasFinishedBefore, finished, name)
+        }
     }
 
     func testAnEntryThatNeedsANewerSystemIsLeftOut() throws {
         let registry = registry()
         let report = merge([try ShortcutEntryFixtures.entry(minimumOS: "26.1")],
-                           ["example_read": ShortcutEntryFixtures.answered()], into: registry)
+                           ["example_read": ShortcutEntryFixtures.added()], into: registry)
         XCTAssertEqual(report, ShortcutEntryMergeReport(unsupported: ["example_read"]))
         XCTAssertFalse(registry.hasTool(named: toolName))
     }
@@ -60,7 +63,7 @@ final class ShortcutEntryRegistrationTests: XCTestCase {
     func testTheToolIsWhatTheManifestSays() throws {
         let registry = registry()
         let entry = try ShortcutEntryFixtures.entry(inputs: [ShortcutEntryFixtures.personInput])
-        merge([entry], ["example_read": ShortcutEntryFixtures.answered()], into: registry)
+        merge([entry], ["example_read": ShortcutEntryFixtures.added()], into: registry)
         let tool = try XCTUnwrap(registry.tool(named: toolName))
         XCTAssertTrue(tool.description.hasPrefix(entry.description))
         XCTAssertEqual(tool.parametersSchema as NSDictionary, entry.parametersSchema as NSDictionary)
@@ -71,7 +74,7 @@ final class ShortcutEntryRegistrationTests: XCTestCase {
     func testANewMergeRemovesWhatIsNoLongerReady() throws {
         let registry = registry()
         let entry = try ShortcutEntryFixtures.entry()
-        merge([entry], ["example_read": ShortcutEntryFixtures.answered()], into: registry)
+        merge([entry], ["example_read": ShortcutEntryFixtures.added()], into: registry)
         XCTAssertNotNil(registry.tool(named: toolName))
         merge([entry], [:], into: registry)
         XCTAssertFalse(registry.hasTool(named: toolName))
@@ -82,7 +85,7 @@ final class ShortcutEntryRegistrationTests: XCTestCase {
     func testANameInUseKeepsItsTool() throws {
         let registry = registry()
         registry.register(customTool(named: toolName))
-        let report = merge([try ShortcutEntryFixtures.entry()], ["example_read": ShortcutEntryFixtures.answered()], into: registry)
+        let report = merge([try ShortcutEntryFixtures.entry()], ["example_read": ShortcutEntryFixtures.added()], into: registry)
         XCTAssertEqual(report, ShortcutEntryMergeReport(collisions: [toolName]))
         XCTAssertTrue(registry.tool(named: toolName) is CustomToolWrapper)
     }
@@ -91,7 +94,7 @@ final class ShortcutEntryRegistrationTests: XCTestCase {
         let saved = Config.customTools
         defer { Config.setCustomTools(saved) }
         let registry = registry()
-        merge([try ShortcutEntryFixtures.entry()], ["example_read": ShortcutEntryFixtures.answered()], into: registry)
+        merge([try ShortcutEntryFixtures.entry()], ["example_read": ShortcutEntryFixtures.added()], into: registry)
         Config.setCustomTools([customTool(named: toolName).definition, customTool(named: "example_custom").definition])
         registry.registerCustomTools()
         XCTAssertTrue(registry.tool(named: toolName) is ShortcutEntryTool)
@@ -103,7 +106,7 @@ final class ShortcutEntryRegistrationTests: XCTestCase {
     func testAWithheldEntryIsNeitherListedNorVended() throws {
         var offered = true
         let registry = registry()
-        merge([try ShortcutEntryFixtures.entry()], ["example_read": ShortcutEntryFixtures.answered()], into: registry,
+        merge([try ShortcutEntryFixtures.entry()], ["example_read": ShortcutEntryFixtures.added()], into: registry,
               isOffered: { _ in offered })
         XCTAssertTrue(registry.toolNames.contains(toolName))
         offered = false
@@ -148,7 +151,7 @@ final class ShortcutEntryRegistrationTests: XCTestCase {
     func testTheRouterUsesTheManifestsClassOnTheNativeSeam() throws {
         for (effect, expected) in [("readsPrivateText", ToolEffectClass.readOnly), ("changes", .write), ("sends", .messaging)] {
             let registry = registry()
-            merge([try ShortcutEntryFixtures.entry(effect: effect)], ["example_read": ShortcutEntryFixtures.answered()],
+            merge([try ShortcutEntryFixtures.entry(effect: effect)], ["example_read": ShortcutEntryFixtures.added()],
                   into: registry)
             let profile = NativeToolRouter(registry: registry).dispatchProfile(for: .root(name: toolName, origin: .model))
             XCTAssertEqual(profile.seam, .native, effect)
@@ -160,7 +163,7 @@ final class ShortcutEntryRegistrationTests: XCTestCase {
     /// A withheld entry is not an unknown tool: its arguments never go on to a server or the gateway.
     func testAWithheldEntryGoesNowhereElse() async throws {
         let registry = registry()
-        merge([try ShortcutEntryFixtures.entry(effect: "sends")], ["example_read": ShortcutEntryFixtures.answered()],
+        merge([try ShortcutEntryFixtures.entry(effect: "sends")], ["example_read": ShortcutEntryFixtures.added()],
               into: registry, isOffered: { _ in false })
         let router = NativeToolRouter(registry: registry)
         let call = ResolvedToolCall.root(name: toolName, origin: .model)

@@ -9,7 +9,9 @@ eight entries made by script and signed (Current Focus, Set Focus, Low Power, Ho
 Sounds, Clock Alarm, Find Notes, Add to Note). **21 more entries (2026-12-26)**,
 Read Messages and Find Mail among them, make 29: "P2 as built, second part". None of the 29 is known to
 have been run.
-P1 built: the manifest and its reader, the five states, the test answer,
+**The test step is gone from all 29, and Check from the screen (owner, 2026-12-26)**: adding an entry
+makes it a tool, and its first real run is what shows it is there. See "No test step".
+P1 built: the manifest and its reader, the entry states,
 each entry's effect mapped onto the app's tool classes, a tool for each ready entry, resolving a
 person before a run, the choice between a relay and opening Shortcuts (the relay is a stand-in that
 is never set up), and the framing and limits on what comes back. A failed run now passes on the
@@ -111,8 +113,7 @@ One Shortcut, made by us, that does one job.
 - **Text in, text out**, the same contract as Plan OB's template. It opens no app, so it can
   finish in seconds and run locked. An entry that cannot avoid opening an app says so in the
   catalogue and is never offered for running locked.
-- **A test answer.** Given the fixed test input it returns its name and version and does nothing
-  else. This is how the app learns it is installed, and which version, without side effects.
+- **Its own job and nothing else.** No step is there for the app to test it ("No test step").
 - **A plain refusal.** Given nothing, or the wrong thing, it hands back one sentence saying what
   it needs.
 - **A comment at the top** for a person reading it in Shortcuts: what it does, what it reads or
@@ -401,7 +402,7 @@ Nothing in "The range" has been altered. For the owner:
 #### What only a phone run can settle
 
 For every entry: whether it opens an app, what it asks the first time, whether Always Allow holds,
-whether it runs locked, how long it takes, and whether its test answer comes back with no question.
+whether it runs locked and how long it takes.
 Also whether an action marked [Mac] or [assumed] is in the phone's list at all, and under what name.
 
 | | Entry | Record as well |
@@ -419,15 +420,45 @@ Also whether an action marked [Mac] or [assumed] is in the phone's list at all, 
 | 11 | Hotspot | Whether the app's connection and the glasses survive it; how long the hotspot can be found; what it says with no mobile signal |
 | 12 | Background Sounds | Whether it plays through the glasses; whether it stops or lowers Avenkin's voice; whether the microphone hears it |
 
-### Three states, and no guessing
+### No test step
 
-The app cannot list the wearer's Shortcuts. So an entry is **not added**, **added and not
-checked**, **ready**, **update available** or **not found**, and the only evidence is the test
-answer. Add opens the entry in Shortcuts. Check runs the test through `ShortcutRunner` while
-Avenkin is in front, which works today and needs nothing from Plan OB. The first real run is made
-there too, with the wearer present, because that is when Shortcuts asks its questions. Only a
-ready entry becomes a tool. Shortcuts never deletes anything for us: an older copy is the
-wearer's to remove, and the screen says so.
+Until 2026-12-26 every entry began with a step that compared its input with a fixed test text and
+answered with its name and version, and a Check button ran it. The owner had it removed: "Can we remove
+test text / functionality from shortcuts please". It was the first thing a wearer read when adding a
+Shortcut, and it had nothing to do with what the Shortcut does.
+
+The app still cannot list the wearer's Shortcuts, so an entry is one of four things:
+
+- **Not added.**
+- **Ready**, from the moment the wearer sends it to Shortcuts from the screen. The app keeps the version
+  it handed over. A ready entry is a tool.
+- **Update available**, when the manifest's version is higher than the one kept. It is not a tool until
+  the new version is added.
+- **Didn't run**, when its first run stopped on an error. It stops being a tool, the assistant is told it
+  may not be in Shortcuts or not under its name, and the screen offers Add Again and, for when the
+  wearer finds it there, Use It Again.
+
+The first run always opens Shortcuts, never the relay, because that is when Shortcuts asks its questions
+and the wearer has to be there. Once one run has finished, the relay may be used, and a later error is that run's
+own and changes nothing. A run that was cancelled or never answered changes nothing either; on a first
+run the assistant is told to ask what Shortcuts showed. The screen has no button that tries an entry: the
+wearer asks for what it does.
+
+What this costs:
+
+- An entry the wearer never finished adding looks ready until it is first asked for.
+- Shortcuts' first questions come at first use, which may be when the wearer's hands are full. That was
+  mostly so before: the check did none of the work, so it could not raise the questions about the data.
+  The screen says to ask the first time with the phone in hand.
+- The app knows which version it handed over, not which one is there. If the wearer keeps an old copy, the
+  new one gets another name and the old one goes on running. The screen says to delete the old one first.
+- A first run that fails for another reason, such as a refused permission, reads as "Didn't run" too.
+  Shortcuts gives its reason in the phone's language, so the app does not try to tell them apart.
+
+What Shortcuts sends back when it has no Shortcut of the name, an error or nothing, has not been seen on
+a phone. If it is nothing, the entry stays ready and the assistant says no answer came.
+
+Shortcuts never deletes anything for us: an older copy is the wearer's to remove.
 
 ### Who can use an entry
 
@@ -438,7 +469,7 @@ wearer's to remove, and the screen says so.
     Shortcuts in front and comes back, in the middle of a conversation. Plan OB P5's relay
     Shortcut is started by the wearer's own automation, so nothing comes to the front, and it
     runs with the app closed or the phone locked. Once the relay is set up and has answered
-    its test, every run the assistant makes goes through it, Avenkin in front or not, and so
+    its test, every run the assistant makes, after an entry's first, goes through it, Avenkin in front or not, and so
     do the wearer's own Shortcuts run by name through `run_shortcut`.
   - **By `ShortcutRunner` otherwise.** With no relay, or when the relay gives no answer in
     time, the run falls back to opening Shortcuts, which works only while Avenkin is in
@@ -481,8 +512,7 @@ Two ways, and P0 picks.
   Shown to work from a file (2026-12-26): a file written by a script and signed with
   `shortcuts sign --mode anyone` was added on the phone and ran. From a link was not tried.
 
-Either way an update is a new version in the manifest. The test answer reports the installed
-version, the screen offers the new one, and the old one keeps working until the wearer swaps it.
+Either way an update is a new version in the manifest, compared with the one the app last handed over.
 
 ## Phases
 
@@ -568,11 +598,10 @@ the relay that ends the switching is not built (Plan OB P5).
 sign-ins arrive. An entry that reads messages, or mail, could hand one to the model. See "Decisions
 owed".
 
-*Not run:* messages from `run_shortcut`; the test answer read back by the
-app; every other kind.
+*Not run:* messages from `run_shortcut`; every other kind.
 
 **P1: the core (headless).** The manifest and its reader, the entry states and what moves an
-entry between them, the test answer and version comparison, the effect class of each entry and
+entry between them, the version comparison, the effect class of each entry and
 its mapping onto the existing authorisation policy, tool registration from ready entries only,
 choosing the relay or the app switch for a run and falling back when the relay is silent,
 the input schema built from the manifest, resolving a person before a run, the reason for a
@@ -583,12 +612,9 @@ manifest entry has a description, an effect and a version.
 the build, for the owner to confirm:
 
 - A tool is named `shortcut_` and the entry's id. The Shortcut is handed one JSON object as text.
-  The test input is `avenkin-test`, and the test answer is the Shortcut's fixed name followed by
-  its version number.
+  (P1 also had the test answer, since removed.)
 - Only a ready entry is a tool. One with an update available is not offered until the wearer has
-  updated and checked it, because the tool's inputs are the new version's. "Three states" says
-  both that only a ready entry becomes a tool and that an older copy keeps working; the first was
-  taken.
+  added the new version, because the tool's inputs are the new version's.
 - Limits: 2,000 characters of output, 300 of a failure reason, 500 for one text input and 2,000
   bytes for the whole input. A text input over 500 characters is cut without a note.
 - Entries are offered only while `run_shortcut` is switched on. An entry that sends is withheld in
@@ -597,7 +623,7 @@ the build, for the owner to confirm:
   anything else is recorded as unknown and not repeated.
 - "Clearly the more recent" is seven days.
 - Titles and descriptions are English in the manifest. Moving them to the string catalog is P2's.
-- Which entries were added, and the version each last answered with, are kept in the app's
+- Which entries were added, at which version, and whether a run has finished, are kept in the app's
   preferences.
 
 Open before an entry that sends is added:
@@ -631,7 +657,7 @@ Where the code differed from this plan:
   says so.
 
 **P2: the screen and the first set.** Settings › Agentic Features, beside the Shortcut tools:
-the catalogue by group, each entry with what it does and what it reads or changes, Add, Check,
+the catalogue by group, each entry with what it does and what it reads or changes, Add,
 its state, and Update when there is one. The first set is whatever P0 marked as working, twelve
 at most.
 
@@ -677,8 +703,8 @@ Left out of the first set, and what each waits for:
 | Send Message | iOS 27 and the four points under "Open before an entry that sends is added" |
 | Draft Mail Reply | Whether the phone has the action |
 
-For P0 to try with these: import from the share sheet, the name after import, the test answer, what
-Shortcuts asks the first time and a locked run. Also an end time for Set Focus given as ISO 8601, whether
+For P0 to try with these: import from the share sheet, the name after import, what Shortcuts asks the
+first time, what comes back when there is no Shortcut of the name, and a locked run. Also an end time for Set Focus given as ISO 8601, whether
 an alarm's hour and minute come back as plain numbers, and what a locked note does.
 
 **P2 as built (2026-12-26, second part).** The owner asked for the rest of the suggested entries and an
@@ -710,7 +736,7 @@ Rules for messages and mail, applied inside the Shortcut, so what is left out ne
 - Each item is one line, so no message can pass itself off as two. Junk mail is left out.
 - **Unread** is read from the item's own mark as text. Where the phone writes it in a way the Shortcut does
   not know (likely when it is not in English), the answer says so rather than guess.
-- Find Mail starts at version 3: P0's test Shortcut has the same name and answers 2, and has to be deleted.
+- P0's test Shortcut has Find Mail's name, and has to be deleted before the entry is added.
 
 Where a step's name and settings come from: Shortcuts exported from the Shortcuts app, and Apple's definitions
 in iOS 26.5 and macOS 27.4. Tick Item's action was read only in the definitions, and Notes does not say whether

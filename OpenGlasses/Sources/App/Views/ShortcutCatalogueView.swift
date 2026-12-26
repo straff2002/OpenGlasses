@@ -24,7 +24,7 @@ struct ShortcutCatalogueLink: View {
     }
 }
 
-/// The ready-made Shortcuts: what each does, and adding and checking it.
+/// The ready-made Shortcuts: what each does, and adding it.
 struct ShortcutCatalogueView: View {
     @StateObject private var model = ShortcutCatalogueModel()
     @State private var search = ""
@@ -33,7 +33,7 @@ struct ShortcutCatalogueView: View {
         let groups = model.groups(matching: search)
         List {
             Section {
-                Text("Shortcuts made for Avenkin, for things an app can't do by itself. Add one, check it, and the assistant can use it when you ask.")
+                Text("Shortcuts made for Avenkin, for things an app can't do by itself. Add one, and the assistant can use it when you ask.")
                     .font(.footnote)
                     .foregroundStyle(.secondary)
                 if !Config.isToolEnabled("run_shortcut") {
@@ -99,23 +99,22 @@ private struct ShortcutEntryStateLabel: View {
     private var symbol: String {
         switch state {
         case .notAdded: return "circle.dashed"
-        case .addedNotChecked: return "questionmark.circle"
         case .ready: return "checkmark.circle"
         case .updateAvailable: return "arrow.down.circle"
-        case .notFound: return "exclamationmark.triangle"
+        case .didNotRun: return "exclamationmark.triangle"
         }
     }
 
     private var style: Color {
         switch state {
         case .ready: return OGTheme.okLabel
-        case .updateAvailable, .notFound: return OGTheme.warnLabel
-        case .notAdded, .addedNotChecked: return .secondary
+        case .updateAvailable, .didNotRun: return OGTheme.warnLabel
+        case .notAdded: return .secondary
         }
     }
 }
 
-/// One entry: what it does, what it touches, its state, and Add, Check and Forget.
+/// One entry: what it does, what it touches, its state, and Add and Stop Using It.
 struct ShortcutCatalogueEntryView: View {
     @ObservedObject var model: ShortcutCatalogueModel
     let id: String
@@ -133,6 +132,7 @@ struct ShortcutCatalogueEntryView: View {
         }
         .navigationTitle(Text(verbatim: model.row(id)?.wording.title ?? ""))
         .ogFormStyle()
+        .onAppear { model.refresh() }
         .sheet(item: $share) { item in
             ShareSheet(items: item.items, onComplete: item.onComplete)
         }
@@ -155,27 +155,11 @@ struct ShortcutCatalogueEntryView: View {
         Section {
             ShortcutEntryStateLabel(state: row.state)
             Button(addTitle(row.state)) { add(row.entry) }
-            Button {
-                Task { await model.check(row.entry) }
-            } label: {
-                HStack {
-                    Text("Check", comment: "Button: asks a ready-made Shortcut whether it is there.")
-                    if model.checking == id {
-                        Spacer()
-                        ProgressView()
-                    }
-                }
+            if row.state == .didNotRun {
+                Button("Use It Again") { model.useAgain(row.entry) }
             }
-            .disabled(model.checking != nil)
         } footer: {
-            VStack(alignment: .leading, spacing: 6) {
-                if model.unanswered == id {
-                    Text("The check didn't finish. Tap Check and stay with it until Avenkin is back.")
-                        .foregroundStyle(OGTheme.warnLabel)
-                }
-                Text(verbatim: ShortcutEntryWording.stateHelp(row.state, shortcutName: row.entry.shortcutName))
-                Text("A check does none of the Shortcut's work. The first time the assistant uses it, Shortcuts may ask you to allow it.")
-            }
+            Text(verbatim: ShortcutEntryWording.stateHelp(row.state, shortcutName: row.entry.shortcutName))
         }
     }
 
@@ -191,7 +175,7 @@ struct ShortcutCatalogueEntryView: View {
         switch state {
         case .notAdded: return "Add"
         case .updateAvailable: return "Add New Version"
-        case .addedNotChecked, .ready, .notFound: return "Add Again"
+        case .ready, .didNotRun: return "Add Again"
         }
     }
 

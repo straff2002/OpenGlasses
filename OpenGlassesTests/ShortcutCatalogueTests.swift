@@ -9,11 +9,10 @@ final class ShortcutCatalogueTests: XCTestCase {
     private typealias Fixtures = ShortcutEntryFixtures
     private let iOS26 = OperatingSystemVersion(majorVersion: 26, minorVersion: 0, patchVersion: 0)
 
-    private func library(_ entries: [String], reply: String = "Avenkin Example Read 1",
-                         ending: ShortcutRunner.Ending = .finished) -> ShortcutEntryLibrary {
+    private func library(_ entries: [String]) -> ShortcutEntryLibrary {
         ShortcutEntryLibrary(
             manifest: Data("{\"formatVersion\": 1, \"entries\": [\(entries.joined(separator: ", "))]}".utf8),
-            records: InMemoryShortcutEntryRecords(), run: { _, _ in (reply, ending) })
+            records: InMemoryShortcutEntryRecords())
     }
 
     private func model(_ library: ShortcutEntryLibrary) -> ShortcutCatalogueModel {
@@ -44,38 +43,29 @@ final class ShortcutCatalogueTests: XCTestCase {
         XCTAssertEqual(model.groups(matching: title + " zzzz"), [])
     }
 
-    func testAnEntryIsAddedCheckedAndForgotten() async throws {
+    func testAnEntryIsReadyOnceAddedAndCanBeForgotten() throws {
         let model = model(library([Fixtures.json(id: "example_read")]))
         let entry = try XCTUnwrap(model.row("example_read")?.entry)
         XCTAssertEqual(model.row(entry.id)?.state, .notAdded)
-        model.noteAddOpened(entry)
-        XCTAssertEqual(model.row(entry.id)?.state, .addedNotChecked)
         XCTAssertEqual(model.readyCount, 0)
-        await model.check(entry)
-        XCTAssertEqual(model.row(entry.id)?.state, .ready(installed: 1))
+        model.noteAddOpened(entry)
+        XCTAssertEqual(model.row(entry.id)?.state, .ready)
         XCTAssertEqual(model.readyCount, 1)
-        XCTAssertNil(model.checking)
-        XCTAssertNil(model.unanswered)
         model.forget(entry)
         XCTAssertEqual(model.row(entry.id)?.state, .notAdded)
     }
 
-    func testACheckThatNeverAnsweredSaysSoAndChangesNothing() async throws {
-        for ending in [ShortcutRunner.Ending.noReply, .cancelled, .notRun] {
-            let model = model(library([Fixtures.json(id: "example_read")], ending: ending))
-            let entry = try XCTUnwrap(model.row("example_read")?.entry)
-            model.noteAddOpened(entry)
-            await model.check(entry)
-            XCTAssertEqual(model.row(entry.id)?.state, .addedNotChecked, "\(ending)")
-            XCTAssertEqual(model.unanswered, entry.id, "\(ending)")
-            model.noteAddOpened(entry)
-            XCTAssertNil(model.unanswered)
-        }
-        let wrong = model(library([Fixtures.json(id: "example_read")], reply: "something else"))
-        let entry = try XCTUnwrap(wrong.row("example_read")?.entry)
-        await wrong.check(entry)
-        XCTAssertEqual(wrong.row(entry.id)?.state, .notFound)
-        XCTAssertNil(wrong.unanswered, "it did answer, just not as ours does")
+    func testAnEntryWhoseFirstRunFailedCanBeUsedAgain() throws {
+        let library = library([Fixtures.json(id: "example_read")])
+        let model = model(library)
+        let entry = try XCTUnwrap(model.row("example_read")?.entry)
+        model.noteAddOpened(entry)
+        library.noteRun(entry, ending: .failed)
+        model.refresh()
+        XCTAssertEqual(model.row(entry.id)?.state, .didNotRun)
+        XCTAssertEqual(model.readyCount, 0)
+        model.useAgain(entry)
+        XCTAssertEqual(model.row(entry.id)?.state, .ready)
     }
 
     func testAddOpensALinkOrAFileThatIsThere() throws {
@@ -119,6 +109,26 @@ final class ShortcutCatalogueTests: XCTestCase {
         for entry in ShortcutEntryLibrary.shared.entries {
             XCTAssertTrue(script.contains("\"\(entry.id)\": \(entry.id)"), "\(entry.id) has no steps in the script")
         }
+    }
+
+    /// The owner's rule (2026-12-26): a Shortcut does its own job and has no step for the app to
+    /// test it. The signed files can't be read here, so this reads what makes them and what runs them;
+    /// the script itself refuses a step that answers with the Shortcut's own name.
+    func testNoShortcutHasATestStep() throws {
+        let input = ["avenkin", "test"].joined(separator: "-")
+        var paths = ["Scripts/make-shortcut-entries.py", "OpenGlasses/Sources/Resources/ShortcutEntries.json",
+                     "OpenGlasses/Sources/Services/NativeTools/ShortcutRunner.swift"]
+        let folder = "OpenGlasses/Sources/Services/ShortcutEntries"
+        paths += try FileManager.default.contentsOfDirectory(atPath: SourceTree.repoRoot.appendingPathComponent(folder).path)
+            .filter { $0.hasSuffix(".swift") }.map { "\(folder)/\($0)" }
+        XCTAssertGreaterThan(paths.count, 10)
+        for path in paths {
+            let text = try String(contentsOf: SourceTree.repoRoot.appendingPathComponent(path), encoding: .utf8)
+            XCTAssertFalse(text.lowercased().contains(input), path)
+        }
+        let script = try String(contentsOf: SourceTree.repoRoot.appendingPathComponent(paths[0]), encoding: .utf8)
+        XCTAssertTrue(script.contains("if name in repr(steps.actions[1:]):"))
+        XCTAssertFalse(script.contains("TEST_INPUT"))
     }
 
     // MARK: - Where it is shown

@@ -19,10 +19,6 @@ final class ShortcutCatalogueModel: ObservableObject {
 
     /// In the manifest's order, without the entries that need a newer iOS than this phone's.
     @Published private(set) var groups: [Group] = []
-    /// The entry being checked. One at a time: each check opens Shortcuts.
-    @Published private(set) var checking: String?
-    /// The entry whose last check ended without an answer.
-    @Published private(set) var unanswered: String?
 
     private let library: ShortcutEntryLibrary
     private let osVersion: OperatingSystemVersion
@@ -70,24 +66,18 @@ final class ShortcutCatalogueModel: ObservableObject {
     }
 
     func noteAddOpened(_ entry: ShortcutEntry) {
-        unanswered = nil
         library.noteAddOpened(entry)
         refresh()
     }
 
-    func check(_ entry: ShortcutEntry) async {
-        guard checking == nil else { return }
-        checking = entry.id
-        unanswered = nil
-        let answered = await library.checkAnswered(entry)
-        checking = nil
-        if !answered { unanswered = entry.id }
+    /// It is in Shortcuts after all, though its first run failed.
+    func useAgain(_ entry: ShortcutEntry) {
+        library.useAgain(entry)
         refresh()
     }
 
     /// Stops the assistant using it. The Shortcut stays in Shortcuts until the wearer deletes it.
     func forget(_ entry: ShortcutEntry) {
-        unanswered = nil
         library.remove(entry)
         refresh()
     }

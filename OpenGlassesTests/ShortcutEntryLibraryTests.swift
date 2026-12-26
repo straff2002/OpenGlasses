@@ -1,22 +1,14 @@
 import XCTest
 @testable import OpenGlasses
 
-/// The entries on offer, what a check does to an entry's state, and where that is kept.
+/// The entries on offer, what adding and running do to an entry's state, and where that is kept.
 @MainActor
 final class ShortcutEntryLibraryTests: XCTestCase {
 
-    private var asked: [String] = []
-
-    private func library(version: Int = 2, records: any ShortcutEntryRecordStoring = InMemoryShortcutEntryRecords(),
-                         reply: String = "", ending: ShortcutRunner.Ending = .finished) -> ShortcutEntryLibrary {
+    private func library() -> ShortcutEntryLibrary {
         ShortcutEntryLibrary(
-            manifest: ShortcutEntryFixtures.manifest(ShortcutEntryFixtures.json(id: "example_read", version: version)),
-            records: records,
-            run: { [weak self] name, input in
-                self?.asked.append("\(name)|\(input)")
-                return (reply, ending)
-            },
-            now: { Date(timeIntervalSince1970: 0) })
+            manifest: ShortcutEntryFixtures.manifest(ShortcutEntryFixtures.json(id: "example_read", version: 2)),
+            records: InMemoryShortcutEntryRecords())
     }
 
     // MARK: - The manifest
@@ -51,65 +43,50 @@ final class ShortcutEntryLibraryTests: XCTestCase {
         XCTAssertEqual(bad.problems.map(\.kind), [.deletes])
     }
 
-    // MARK: - Checks
+    // MARK: - Adding and running
 
-    func testACheckMovesTheEntryByHowItEnded() async throws {
-        let table: [(String, ShortcutRunner.Ending, ShortcutEntryState)] = [
-            ("Avenkin Example Read 2", .finished, .ready(installed: 2)),
-            ("Avenkin Example Read 1", .finished, .updateAvailable(installed: 1, offered: 2)),
-            ("Avenkin Another 2", .finished, .notFound),
-            ("Milk and bread", .finished, .notFound),
-            ("words", .failed, .notFound),
-            ("words", .cancelled, .addedNotChecked),
-            ("words", .noReply, .addedNotChecked),
-            ("words", .notRun, .addedNotChecked)
-        ]
-        for (reply, ending, expected) in table {
-            asked = []
-            let library = library(reply: reply, ending: ending)
-            let entry = try XCTUnwrap(library.entries.first)
-            XCTAssertEqual(library.state(of: entry), .notAdded)
-            library.noteAddOpened(entry)
-            XCTAssertEqual(library.state(of: entry), .addedNotChecked)
-            let state = await library.check(entry)
-            XCTAssertEqual(state, expected, "\(reply), \(ending)")
-            XCTAssertEqual(library.state(of: entry), expected, "\(reply), \(ending)")
-            XCTAssertEqual(asked, ["Avenkin Example Read|avenkin-test"])
-        }
-    }
-
-    func testOnChangeFiresOnlyWhenARecordChanged() async throws {
+    func testOnChangeFiresOnlyWhenARecordChanged() throws {
         var changes = 0
-        let learned = library(reply: "Avenkin Example Read 2")
-        learned.onChange = { changes += 1 }
-        let entry = try XCTUnwrap(learned.entries.first)
-        learned.remove(entry)
-        XCTAssertEqual(changes, 0, "there was nothing to forget")
-        learned.noteAddOpened(entry)
+        let library = library()
+        library.onChange = { changes += 1 }
+        let entry = try XCTUnwrap(library.entries.first)
+        library.remove(entry)
+        library.noteRun(entry, ending: .finished)
+        XCTAssertEqual(changes, 0, "there was nothing to change")
+        library.noteAddOpened(entry)
         XCTAssertEqual(changes, 1)
-        _ = await learned.check(entry)
-        XCTAssertEqual(changes, 2)
-        learned.remove(entry)
+        library.noteRun(entry, ending: .noReply)
+        XCTAssertEqual(changes, 1, "a run that said nothing changes nothing")
+        library.noteRun(entry, ending: .finished)
+        library.noteRun(entry, ending: .finished)
+        library.noteRun(entry, ending: .failed)
+        XCTAssertEqual(changes, 2, "only the first run to finish is news")
+        library.remove(entry)
         XCTAssertEqual(changes, 3)
-        XCTAssertEqual(learned.state(of: entry), .notAdded)
-
-        let silent = library(ending: .noReply)
-        silent.onChange = { changes += 1 }
-        _ = await silent.check(entry)
-        XCTAssertEqual(changes, 3, "a check that learned nothing changes nothing")
+        XCTAssertEqual(library.state(of: entry), .notAdded)
     }
 
-    func testAnEntryBecomesAToolOnceItAnswersAndStopsWhenRemoved() async throws {
+    /// Adding makes an entry a tool, a first run that fails takes it away, and the wearer can give
+    /// it back or stop it.
+    func testAnEntryIsAToolFromBeingAddedUntilItsFirstRunFailsOrItIsRemoved() throws {
         let registry = NativeToolRegistry(locationService: LocationService())
-        let library = library(reply: "Avenkin Example Read 2")
+        let library = library()
         library.onChange = { [weak library] in library?.registerTools(in: registry) }
         let entry = try XCTUnwrap(library.entries.first)
+        func isATool() -> Bool { registry.hasTool(named: "shortcut_example_read") }
+        XCTAssertFalse(isATool())
         library.noteAddOpened(entry)
-        XCTAssertFalse(registry.hasTool(named: "shortcut_example_read"))
-        _ = await library.check(entry)
-        XCTAssertTrue(registry.hasTool(named: "shortcut_example_read"))
+        XCTAssertTrue(isATool())
+        library.noteRun(entry, ending: .failed)
+        XCTAssertFalse(isATool())
+        XCTAssertEqual(library.state(of: entry), .didNotRun)
+        library.useAgain(entry)
+        XCTAssertTrue(isATool())
+        library.noteRun(entry, ending: .finished)
+        library.noteRun(entry, ending: .failed)
+        XCTAssertTrue(isATool(), "it has worked, so a later error is that run's own")
         library.remove(entry)
-        XCTAssertFalse(registry.hasTool(named: "shortcut_example_read"))
+        XCTAssertFalse(isATool())
     }
 
     // MARK: - The store
@@ -120,12 +97,12 @@ final class ShortcutEntryLibraryTests: XCTestCase {
         defer { defaults.removePersistentDomain(forName: suite) }
 
         XCTAssertEqual(ShortcutEntryRecordStore(defaults: defaults).records(), [:])
-        let answered = ShortcutEntryFixtures.answered(3)
-        let opened = ShortcutEntryRecord(added: true, lastCheck: nil)
-        ShortcutEntryRecordStore(defaults: defaults).setRecord(answered, for: "example_read")
+        let worked = ShortcutEntryFixtures.added(3, run: .finished)
+        let opened = ShortcutEntryFixtures.added(3)
+        ShortcutEntryRecordStore(defaults: defaults).setRecord(worked, for: "example_read")
         ShortcutEntryRecordStore(defaults: defaults).setRecord(opened, for: "example_send")
         XCTAssertEqual(ShortcutEntryRecordStore(defaults: defaults).records(),
-                       ["example_read": answered, "example_send": opened])
+                       ["example_read": worked, "example_send": opened])
 
         let store = ShortcutEntryRecordStore(defaults: defaults)
         store.setRecord(nil, for: "example_read")

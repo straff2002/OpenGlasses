@@ -283,13 +283,12 @@ enum ShortcutEntryManifestReader {
         text.count <= limit && !text.contains(where: \.isNewline)
     }
 
-    /// "Avenkin " and at least one more word, in single spaces, so the name can be compared with a
-    /// test answer. It may not end in "version": the answer "… version 3" would lose that word.
+    /// "Avenkin " and at least one more word, in single spaces, since the entry is run by
+    /// this name and it must not be one of the wearer's own.
     private static func isShortcutName(_ name: String) -> Bool {
         let words = name.split(whereSeparator: \.isWhitespace)
         return name.count <= 60 && words.count >= 2 && words[0] == "Avenkin"
             && words.joined(separator: " ") == name
-            && words.last?.lowercased() != "version"
     }
 
     /// Choices are matched without regard to case or surrounding space, so they must differ by more.

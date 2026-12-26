@@ -15,7 +15,7 @@
       ],
       "effect": "readsPrivateText",
       "touches": "Reads recent messages in Messages, but none from unknown senders.",
-      "version": 1,
+      "version": 2,
       "minimumOS": "26.0",
       "source": {"file": "Avenkin Read Messages.shortcut"},
       "runsLocked": true,
@@ -33,7 +33,7 @@
       ],
       "effect": "changes",
       "touches": "Changes whether one conversation in Messages is marked as read.",
-      "version": 1,
+      "version": 2,
       "minimumOS": "26.0",
       "source": {"file": "Avenkin Mark Conversation.shortcut"},
       "runsLocked": false
@@ -52,7 +52,7 @@
       ],
       "effect": "readsPrivateText",
       "touches": "Reads recent mail in Mail.",
-      "version": 3,
+      "version": 4,
       "minimumOS": "26.0",
       "source": {"file": "Avenkin Find Mail.shortcut"},
       "runsLocked": true,
@@ -67,7 +67,7 @@
       "inputs": [],
       "effect": "readsPhoneState",
       "touches": "Reads the name of the Focus that is on.",
-      "version": 1,
+      "version": 2,
       "minimumOS": "26.0",
       "source": {"file": "Avenkin Current Focus.shortcut"},
       "runsLocked": true
@@ -85,7 +85,7 @@
       ],
       "effect": "changes",
       "touches": "Changes which Focus is on.",
-      "version": 2,
+      "version": 3,
       "minimumOS": "26.0",
       "source": {"file": "Avenkin Set Focus.shortcut"},
       "runsLocked": true
@@ -101,7 +101,7 @@
       ],
       "effect": "changes",
       "touches": "Changes whether Low Power Mode is on.",
-      "version": 2,
+      "version": 3,
       "minimumOS": "26.0",
       "source": {"file": "Avenkin Low Power.shortcut"},
       "runsLocked": true
@@ -117,7 +117,7 @@
       ],
       "effect": "changes",
       "touches": "Changes whether Personal Hotspot is on.",
-      "version": 1,
+      "version": 2,
       "minimumOS": "26.0",
       "source": {"file": "Avenkin Hotspot.shortcut"},
       "runsLocked": true
@@ -131,7 +131,7 @@
       "inputs": [],
       "effect": "readsPhoneState",
       "touches": "Reads the names of the Wi-Fi network and the VPN.",
-      "version": 1,
+      "version": 2,
       "minimumOS": "26.0",
       "source": {"file": "Avenkin Network.shortcut"},
       "runsLocked": true
@@ -147,7 +147,7 @@
       ],
       "effect": "changes",
       "touches": "Changes whether Background Sounds are playing.",
-      "version": 1,
+      "version": 2,
       "minimumOS": "26.0",
       "source": {"file": "Avenkin Background Sounds.shortcut"},
       "runsLocked": true
@@ -163,7 +163,7 @@
       ],
       "effect": "changes",
       "touches": "Changes whether Silent Mode is on.",
-      "version": 1,
+      "version": 2,
       "minimumOS": "26.0",
       "source": {"file": "Avenkin Silent Mode.shortcut"},
       "runsLocked": true
@@ -180,7 +180,7 @@
       ],
       "effect": "changes",
       "touches": "Changes one volume.",
-      "version": 1,
+      "version": 2,
       "minimumOS": "26.0",
       "source": {"file": "Avenkin Volume.shortcut"},
       "runsLocked": true
@@ -196,7 +196,7 @@
       ],
       "effect": "changes",
       "touches": "Changes whether Siri announces notifications.",
-      "version": 1,
+      "version": 2,
       "minimumOS": "26.0",
       "source": {"file": "Avenkin Announce Notifications.shortcut"},
       "runsLocked": true
@@ -212,7 +212,7 @@
       ],
       "effect": "changes",
       "touches": "Changes whether calls from unknown numbers ring.",
-      "version": 1,
+      "version": 2,
       "minimumOS": "26.0",
       "source": {"file": "Avenkin Silence Unknown Callers.shortcut"},
       "runsLocked": true
@@ -231,7 +231,7 @@
       ],
       "effect": "changes",
       "touches": "Reads the alarms in Clock, and turns one on or off.",
-      "version": 1,
+      "version": 2,
       "minimumOS": "26.0",
       "source": {"file": "Avenkin Clock Alarm.shortcut"},
       "runsLocked": true
@@ -245,7 +245,7 @@
       "inputs": [],
       "effect": "readsPhoneState",
       "touches": "Reads the alarms in Clock.",
-      "version": 1,
+      "version": 2,
       "minimumOS": "26.0",
       "source": {"file": "Avenkin List Clock Alarms.shortcut"},
       "runsLocked": true
@@ -263,7 +263,7 @@
       ],
       "effect": "changes",
       "touches": "Adds an alarm to Clock.",
-      "version": 1,
+      "version": 2,
       "minimumOS": "26.0",
       "source": {"file": "Avenkin New Clock Alarm.shortcut"},
       "runsLocked": true
@@ -280,7 +280,7 @@
       ],
       "effect": "changes",
       "touches": "Reads and changes the timer in Clock.",
-      "version": 1,
+      "version": 2,
       "minimumOS": "26.0",
       "source": {"file": "Avenkin Clock Timer.shortcut"},
       "runsLocked": true
@@ -296,7 +296,7 @@
       ],
       "effect": "changes",
       "touches": "Changes the stopwatch in Clock.",
-      "version": 1,
+      "version": 2,
       "minimumOS": "26.0",
       "source": {"file": "Avenkin Stopwatch.shortcut"},
       "runsLocked": true
@@ -313,7 +313,7 @@
       ],
       "effect": "readsPrivateText",
       "touches": "Reads the notes in Apple Notes that fit.",
-      "version": 1,
+      "version": 2,
       "minimumOS": "26.0",
       "source": {"file": "Avenkin Find Notes.shortcut"},
       "runsLocked": false
@@ -331,7 +331,7 @@
       ],
       "effect": "changes",
       "touches": "Reads the titles of notes in Apple Notes, and adds to one.",
-      "version": 1,
+      "version": 2,
       "minimumOS": "26.0",
       "source": {"file": "Avenkin Add to Note.shortcut"},
       "runsLocked": false
@@ -349,7 +349,7 @@
       ],
       "effect": "changes",
       "touches": "Reads the titles of notes in Apple Notes, and ticks an item in one.",
-      "version": 1,
+      "version": 2,
       "minimumOS": "26.0",
       "source": {"file": "Avenkin Tick Item.shortcut"},
       "runsLocked": false
@@ -366,7 +366,7 @@
       ],
       "effect": "changes",
       "touches": "Adds a note to Apple Notes.",
-      "version": 1,
+      "version": 2,
       "minimumOS": "26.0",
       "source": {"file": "Avenkin Make Note.shortcut"},
       "runsLocked": false
@@ -383,7 +383,7 @@
       ],
       "effect": "changes",
       "touches": "Reads the titles of notes in Apple Notes, and pins or unpins one.",
-      "version": 1,
+      "version": 2,
       "minimumOS": "26.0",
       "source": {"file": "Avenkin Pin Note.shortcut"},
       "runsLocked": false
@@ -400,7 +400,7 @@
       ],
       "effect": "changes",
       "touches": "Changes the orientation lock or the appearance.",
-      "version": 1,
+      "version": 2,
       "minimumOS": "26.0",
       "source": {"file": "Avenkin Screen.shortcut"},
       "runsLocked": true
@@ -417,7 +417,7 @@
       ],
       "effect": "changes",
       "touches": "Changes one accessibility setting.",
-      "version": 1,
+      "version": 2,
       "minimumOS": "26.0",
       "source": {"file": "Avenkin Accessibility.shortcut"},
       "runsLocked": true
@@ -434,7 +434,7 @@
       ],
       "effect": "readsPrivateText",
       "touches": "Reads which apps and sites were used, and for how long.",
-      "version": 1,
+      "version": 2,
       "minimumOS": "26.0",
       "source": {"file": "Avenkin App Time.shortcut"},
       "runsLocked": false
@@ -451,7 +451,7 @@
       ],
       "effect": "changes",
       "touches": "Adds an entry to Journal.",
-      "version": 1,
+      "version": 2,
       "minimumOS": "26.0",
       "source": {"file": "Avenkin Journal Entry.shortcut"},
       "runsLocked": false
@@ -468,7 +468,7 @@
       ],
       "effect": "changes",
       "touches": "Adds to one text file in iCloud Drive.",
-      "version": 1,
+      "version": 2,
       "minimumOS": "26.0",
       "source": {"file": "Avenkin Add to File.shortcut"},
       "runsLocked": false
@@ -482,7 +482,7 @@
       "inputs": [],
       "effect": "readsPrivateText",
       "touches": "Reads the titles and addresses on the Reading List.",
-      "version": 1,
+      "version": 2,
       "minimumOS": "26.0",
       "source": {"file": "Avenkin Reading List.shortcut"},
       "runsLocked": false

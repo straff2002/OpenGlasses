@@ -29,9 +29,9 @@ enum ShortcutEntryFixtures {
         return try XCTUnwrap(loaded.entries.first, file: file, line: line)
     }
 
-    /// The record of an entry that answered its check with `version`.
-    static func answered(_ version: Int = 1) -> ShortcutEntryRecord {
-        ShortcutEntryRecord(added: true, lastCheck: .init(result: .answered, version: version, at: Date(timeIntervalSince1970: 0)))
+    /// The record of an entry added at `version`.
+    static func added(_ version: Int = 1, run: ShortcutEntryRecord.Run? = nil) -> ShortcutEntryRecord {
+        ShortcutEntryRecord(version: version, run: run)
     }
 }
 
@@ -48,19 +48,15 @@ final class ShortcutEntryToolTests: XCTestCase {
     }
 
     /// What the run seam was handed.
-    private struct Handed: Equatable {
-        let shortcutName: String
-        let input: String?
-        let toolName: String
-        let safeToRepeat: Bool
-    }
+    private var handed: [ShortcutEntryTool.Request] = []
+    private var noted: [ShortcutRunner.Ending] = []
 
-    private var handed: [Handed] = []
-
-    private func tool(_ entry: ShortcutEntry, people: [String] = [],
+    private func tool(_ entry: ShortcutEntry, people: [String] = [], hasFinishedBefore: Bool = true,
                       reply: String = "Done", ending: ShortcutRunner.Ending = .finished) -> ShortcutEntryTool {
-        ShortcutEntryTool(entry: entry, people: People(names: people)) { [weak self] name, input, tool, safe in
-            self?.handed.append(Handed(shortcutName: name, input: input, toolName: tool, safeToRepeat: safe))
+        ShortcutEntryTool(entry: entry, hasFinishedBefore: hasFinishedBefore,
+                          noteEnding: { [weak self] in self?.noted.append($0) },
+                          people: People(names: people)) { [weak self] request in
+            self?.handed.append(request)
             return (reply, ending)
         }
     }
@@ -119,10 +115,10 @@ final class ShortcutEntryToolTests: XCTestCase {
     func testTheInputsGoToTheEntrysOwnShortcutAsOneText() async throws {
         let entry = try ShortcutEntryFixtures.entry(inputs: [ShortcutEntryFixtures.personInput])
         let reply = try await tool(entry, people: ["Alex Example"], reply: "Lunch?").execute(args: ["who": "Alex", "other": 1])
-        XCTAssertEqual(handed, [Handed(
+        XCTAssertEqual(handed, [ShortcutEntryTool.Request(
             shortcutName: "Avenkin Example Read",
             input: #"{"who":{"handles":["A@example.com"],"name":"Alex Example"}}"#,
-            toolName: "shortcut_example_read", safeToRepeat: true)])
+            toolName: "shortcut_example_read", safeToRepeat: true, inFront: false)])
         XCTAssertEqual(reply, "Took “Alex” to mean Alex Example.\nLunch?")
     }
 
@@ -197,6 +193,38 @@ final class ShortcutEntryToolTests: XCTestCase {
         let silent = await thrown(tool(entry, reply: "words", ending: .noReply))
         XCTAssertEqual(silent, .outcomeUnknown(operationID: "", message: "words"))
         let notRun = await thrown(tool(entry, reply: "words", ending: .notRun))
+        XCTAssertEqual(notRun, .failedBeforeExecution(reason: "words"))
+    }
+
+    // MARK: - The first run
+
+    func testShortcutsIsOpenedUntilARunHasFinishedAndEachEndingIsNoted() async throws {
+        let entry = try ShortcutEntryFixtures.entry()
+        let first = try await tool(entry, hasFinishedBefore: false).execute(args: [:])
+        XCTAssertEqual(first, "Done")
+        _ = try await tool(entry).execute(args: [:])
+        XCTAssertEqual(handed.map(\.inFront), [true, false])
+        XCTAssertEqual(noted, [.finished, .finished])
+    }
+
+    func testAFirstRunThatFailedSaysTheShortcutMayNotBeThere() async throws {
+        let entry = try ShortcutEntryFixtures.entry()
+        let words = ShortcutRunner.failureMessage(reason: "Nothing of that name", toolName: "shortcut_example_read")
+        let first = await thrown(tool(entry, hasFinishedBefore: false, reply: words, ending: .failed))
+        XCTAssertEqual(first, .failedBeforeExecution(reason: ShortcutEntryTool.firstRunFailedMessage + "\n\n" + words))
+        let later = await thrown(tool(entry, reply: words, ending: .failed))
+        XCTAssertEqual(later, .failedBeforeExecution(reason: words))
+        XCTAssertEqual(noted, [.failed, .failed])
+    }
+
+    func testAFirstRunThatNeverAnsweredAsksWhatShortcutsShowed() async throws {
+        let entry = try ShortcutEntryFixtures.entry()
+        let words = "words " + ShortcutEntryTool.firstRunUnfinishedMessage
+        let silent = await thrown(tool(entry, hasFinishedBefore: false, reply: "words", ending: .noReply))
+        XCTAssertEqual(silent, .outcomeUnknown(operationID: "", message: words))
+        let cancelled = await thrown(tool(entry, hasFinishedBefore: false, reply: "words", ending: .cancelled))
+        XCTAssertEqual(cancelled, .failedBeforeExecution(reason: words))
+        let notRun = await thrown(tool(entry, hasFinishedBefore: false, reply: "words", ending: .notRun))
         XCTAssertEqual(notRun, .failedBeforeExecution(reason: "words"))
     }
 
