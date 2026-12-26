@@ -45,6 +45,24 @@ class TourFileCase: AccessibilityAuditCase {
         XCTAssertFalse(close.exists, "the review is still up")
     }
 
+    /// Whether `target` can be tapped and the list under it has stopped, so a tap lands where it is.
+    ///
+    /// `reach` and `find` leave their loops on this. Until 26 December 2026 they had the check in a
+    /// `for ... where`, which skips a pass and doesn't end the loop, so a row already on the screen
+    /// was looked up about 40 times: 30 to 80 s each time on CI, 305 of one test's 406.
+    private func isAtRest(_ target: XCUIElement) -> Bool {
+        guard target.exists, target.isHittable else { return false }
+        var last = target.frame
+        for _ in 0..<10 {
+            RunLoop.current.run(until: Date().addingTimeInterval(0.2))
+            guard target.exists else { return false }
+            let now = target.frame
+            if now == last { return target.isHittable }
+            last = now
+        }
+        return false
+    }
+
     /// Scrolls to `identifier` with short drags, so a small screen can't be swiped past it: down, or
     /// with `up` up first and then down. An audit changes the text size and back, which can leave a
     /// long list on either side of where it was. A direction ends when the screen has stopped
@@ -56,7 +74,8 @@ class TourFileCase: AccessibilityAuditCase {
         for goesUp in up ? [true, false] : [false] {
             var last = Data()
             var still = 0
-            for _ in 0..<40 where still < 2 && !(target.exists && target.isHittable) {
+            for _ in 0..<40 {
+                if still >= 2 || isAtRest(target) { break }
                 let from = app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: goesUp ? 0.45 : 0.7))
                 from.press(forDuration: 0.05, thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: goesUp ? 0.7 : 0.45)))
                 let now = app.screenshot().pngRepresentation
@@ -76,7 +95,8 @@ class TourFileCase: AccessibilityAuditCase {
         for goesUp in [false, true] {
             var last = Data()
             var still = 0
-            for _ in 0..<40 where still < 2 && !(target.exists && target.isHittable) {
+            for _ in 0..<40 {
+                if still >= 2 || isAtRest(target) { break }
                 let from = app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: goesUp ? 0.35 : 0.8))
                 let to = app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: goesUp ? 0.8 : 0.35))
                 from.press(forDuration: 0.05, thenDragTo: to, withVelocity: .default, thenHoldForDuration: 0.2)
@@ -241,9 +261,10 @@ final class TourFileUITests: TourFileCase {
         attach(app, "review")
 
         // A document can be read before anything is added.
-        reach("tourFile.document", in: app).tap()
+        // One tap on CI on 26 December 2026 was lost: it was in the middle of the row, on a screen
+        // that wasn't moving, and the recording shows nothing opened. So it is made again.
         let words = app.staticTexts.matching(NSPredicate(format: "label CONTAINS 'walk up through Alfama'")).firstMatch
-        XCTAssertTrue(words.waitForExistence(timeout: 15), "the document can't be read")
+        tap(reach("tourFile.document", in: app), until: words, named: "The document's words")
         app.navigationBars.buttons.firstMatch.tap()
 
         tap(reach("tourFile.add", in: app), until: element("tourFile.added", in: app), named: "Add this tour", timeout: 60)
