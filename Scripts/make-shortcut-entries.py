@@ -32,6 +32,8 @@ import uuid
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 RESOURCES = ROOT / "OpenGlasses/Sources/Resources"
 IS, IS_NOT, CONTAINS, LACKS, HAS_VALUE, HAS_NO_VALUE = 4, 5, 99, 999, 100, 101
+COMPARISONS = (IS, IS_NOT, CONTAINS, LACKS)
+MARK = "="  # goes before both sides of a comparison, so that neither is empty
 
 # The Focuses iOS comes with, by the name it stores. One the wearer made has an id of its own on each
 # phone, so it can be turned off here and not on.
@@ -50,7 +52,12 @@ FOCUSES = {
 
 
 class Steps:
-    """The actions of one Shortcut, in order. Ids are made from the entry, so a rebuild is the same."""
+    """The actions of one Shortcut, in order. Ids are made from the entry, so a rebuild is the same.
+
+    Shortcuts stops with "Please choose a value for each parameter in this action" when a step is
+    given nothing, and most of what is read here can be nothing: an input that was not said, a message
+    with no words, a sender with no name. So a step that compares, searches or counts never is.
+    """
 
     def __init__(self, entry):
         self.entry = entry
@@ -72,9 +79,15 @@ class Steps:
         return {"OutputUUID": action_id, "Type": "ActionOutput", "OutputName": name}
 
     def when(self, value, condition, then, text=None):
-        """If `value` meets `condition`, does `then`."""
+        """If `value` meets `condition`, does `then`. `text` that is worked out must not be empty when
+        the condition is CONTAINS or LACKS: ask first whether it has a value."""
+        if condition in COMPARISONS:
+            value = self.text(MARK, value)
         group = self._id()
-        extra = {} if text is None else {"WFConditionalActionString": as_text(text)}
+        extra = {}
+        if text is not None:
+            parts = (MARK, text) if condition in (IS, IS_NOT) else (text,)
+            extra["WFConditionalActionString"] = as_text(*parts)
         self.add("conditional", GroupingIdentifier=group, WFControlFlowMode=0, WFCondition=condition,
                  WFInput={"Type": "Variable", "Variable": attachment(value)}, **extra)
         then()
@@ -103,7 +116,11 @@ class Steps:
 
     def count(self, name):
         """How many `name` holds, as text, so it is compared as text."""
-        return self.text(self.result("count", "Count", WFCountType="Items", Input=attachment(variable(name))))
+        counted = f"{name} counted"
+        self.set(counted, self.text("0"))
+        self.when(variable(name), HAS_VALUE, lambda: self.set(counted, self.text(
+            self.result("count", "Count", WFCountType="Items", Input=attachment(variable(name))))))
+        return variable(counted)
 
     def joined(self, name, separator="\n"):
         return self.result("text.combine", "Combined Text", WFTextSeparator="Custom",
@@ -124,9 +141,10 @@ class Steps:
         return self.first_of(self.result("detect.number", "Numbers", WFInput=attachment(self.text(value))))
 
     def matches(self, value, pattern):
-        """What in `value` fits the pattern: no value when nothing does. Never minds capitals."""
+        """What in `value` fits the pattern: no value when nothing does. Never minds capitals. A line
+        break is added at the end, where `$` still fits before it."""
         return self.result("text.match", "Matches", WFMatchTextCaseSensitive=False,
-                           WFMatchTextPattern=pattern, text=text(value))
+                           WFMatchTextPattern=pattern, text=text(value, "\n"))
 
     def replaced(self, value, pattern, replacement):
         return self.result("text.replace", "Updated Text", WFInput=text(value), WFReplaceTextFind=pattern,
@@ -136,7 +154,8 @@ class Steps:
     def one_line(self, value):
         """On one line, so no message can pass itself off as two, and without the invisible
         characters that pad the start of a mail."""
-        return self.replaced(value, r"[\s\x0B\x85\u200B-\u200F\u034F\uFEFF\u00AD\uFFFC]+", " ")
+        padded = self.replaced(self.text(value, "\n"), r"[\s\x0B\x85\u200B-\u200F\u034F\uFEFF\u00AD\uFFFC]+", " ")
+        return self.replaced(padded, " $", "")
 
     def value(self, dictionary, key):
         return self.result("getvalueforkey", "Dictionary Value", WFInput=attachment(dictionary), WFDictionaryKey=key)
@@ -161,8 +180,8 @@ def app_action(bundle, name, identifier):
     return {"TeamIdentifier": "0000000000", "BundleIdentifier": bundle, "Name": name, "AppIntentIdentifier": identifier}
 
 
-def as_text(value):
-    return value if isinstance(value, str) else text(value)
+def as_text(*parts):
+    return "".join(parts) if all(isinstance(part, str) for part in parts) else text(*parts)
 
 
 def attachment(reference):
@@ -347,8 +366,7 @@ def find_notes(steps, given):
     def read():
         changed = steps.result("format.date", "Formatted Date", WFDateFormatStyle="Custom", WFDateFormat="yyyy-MM-dd HH:mm",
                                WFDate=text(field(ITEM, "Last Modified Date", "modificationDate")))
-        start = steps.result("text.match", "Matches", WFMatchTextCaseSensitive=False,
-                             WFMatchTextPattern="^[\\s\\S]{1,550}", text=text(field(ITEM, "Body", "content")))
+        start = steps.matches(field(ITEM, "Body", "content"), r"^[\s\S]{1,550}")
         steps.collect("Found", steps.text(NOTE_NAME, " (changed ", changed, "):\n", start))
 
     steps.for_each(variable("Notes"), read)
@@ -504,7 +522,7 @@ def find_dated(steps, bundle, app, entity, output, date, days, limit):
 def asked_for(steps, given):
     """The input as a dictionary, for an entry that needs nothing said: run by hand it is given no text."""
     steps.set("Asked", steps.text("{}"))
-    steps.when(given, HAS_VALUE, lambda: steps.set("Asked", given))
+    steps.when(steps.matches(given, r"\S"), HAS_VALUE, lambda: steps.set("Asked", given))
     return steps.result("detect.dictionary", "Dictionary", WFInput=attachment(variable("Asked")))
 
 
@@ -573,7 +591,7 @@ def read_messages(steps, given):
         drop_the_read(steps, asked)
 
         def keep():
-            start = steps.matches(words, r"^ ?\S[\s\S]{0,149}")
+            start = steps.matches(words, r"^ ?\S[^\n]{0,149}")
             steps.set("Words", steps.text("(no words, such as a photo)"))
             steps.when(start, HAS_VALUE, lambda: steps.set("Words", steps.text(start)))
             steps.collect("Found", steps.text(when_it_came(steps, "date"), " | ", variable("Who"), " | ", variable("Words")))
@@ -619,13 +637,13 @@ def find_mail(steps, given):
         drop_the_read(steps, asked)
 
         def keep():
-            start = steps.matches(body, r"^ ?\S[\s\S]{0,199}")
+            start = steps.matches(body, r"^ ?\S[^\n]{0,199}")
             steps.collect("Found", steps.text(when_it_came(steps, "dateReceived"), " | ", name, " <", address, "> | ",
                                               subject, " | ", start))
 
         # Only the start is handed over, so only a little past it is looked at for a code.
         steps.when(variable("Keep"), IS, lambda: keep_unless_a_code(
-            steps, steps.text(subject, " ", steps.matches(body, r"^[\s\S]{1,300}")), keep), text="yes")
+            steps, steps.text(subject, " ", steps.matches(body, r"^[^\n]{1,300}")), keep), text="yes")
 
     steps.for_each(found, lambda: steps.when(steps.count("Found"), IS_NOT, look, text="6"))
     hand_over(steps, "mail", days, ["6 at most, each cut short. Left out: ", steps.count("Codes"),
@@ -997,6 +1015,23 @@ BUILDERS = {
 }
 
 
+def never_given_nothing(entry, actions):
+    """Stops on a step written by hand that would compare, search or replace what may be empty."""
+    texts = {action["WFWorkflowActionParameters"].get("UUID"): action["WFWorkflowActionParameters"]["WFTextActionText"]
+             for action in actions if action["WFWorkflowActionIdentifier"].endswith(".gettext")}
+    for action in actions:
+        name, given = action["WFWorkflowActionIdentifier"].split(".")[-1], action["WFWorkflowActionParameters"]
+        if name == "conditional" and given.get("WFCondition") in COMPARISONS:
+            compared = texts.get(given["WFInput"]["Variable"]["Value"].get("OutputUUID"))
+            fine = compared is not None and compared["Value"]["string"].startswith(MARK)
+        elif name == "match":
+            fine = given["text"]["Value"]["string"].endswith("\n")
+        else:
+            continue
+        if not fine:
+            raise SystemExit(f"{entry['id']}: a step may be given nothing")
+
+
 def workflow(entry):
     steps = Steps(entry)
     name, version = entry["shortcutName"], str(entry["version"])
@@ -1008,6 +1043,7 @@ def workflow(entry):
     # Only the comment names the Shortcut. A step that knows its own name is one that answers the app.
     if name in repr(steps.actions[1:]):
         raise SystemExit(f"{entry['id']}: a step answers with the Shortcut's own name")
+    never_given_nothing(entry, steps.actions)
     return {
         "WFWorkflowMinimumClientVersion": 900,
         "WFWorkflowMinimumClientVersionString": "900",

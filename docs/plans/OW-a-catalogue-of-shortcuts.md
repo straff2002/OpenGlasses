@@ -794,6 +794,14 @@ Rules for messages and mail, applied inside the Shortcut, so what is left out ne
 - **Unknown senders are left out of Read Messages** (owner, 2026-12-26): a sender with no name, or whose name
   is only a number or an address. How many is said. If Messages gives no sender for what the wearer sent, those
   are left out and counted too; P0 did not look.
+- **A step is never given nothing (2026-12-27).** The first run of Read Messages on the owner's phone
+  stopped with "Please choose a value for each parameter in this action". Two of its comparisons could be
+  given nothing: whether only unread was asked for, on every ordinary run, and the name of an unknown sender.
+  The phone did not say which step stopped. Now both sides of every comparison start with a fixed mark, a
+  search always has a line break to look through, and a list nothing was added to counts as 0. The script
+  refuses a step that breaks the first two. 26 of the 29 changed and are dated 2026.12.27; Current Focus,
+  Make Note and Journal Entry did not. Read Messages and Find Mail were run on made-up items in a small
+  simulation of these steps, which is not Shortcuts: the corrected files are still to be run on a phone.
 - **What looks like a sign-in code is left out of both** (owner, 2026-12-26), and counted: 4 to 8 digits within 60 characters of a word
   for a code, in the app's larger languages. A code with letters in it is not caught. Mail has no unknown senders,
   so there this is the only guard. The rule was tried on made-up text only.
