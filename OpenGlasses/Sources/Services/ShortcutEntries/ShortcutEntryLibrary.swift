@@ -63,9 +63,19 @@ final class ShortcutEntryLibrary {
 
     /// Asks the entry for its test answer, which does none of its work, and gives the state after.
     func check(_ entry: ShortcutEntry) async -> ShortcutEntryState {
-        let ended = await run(entry.shortcutName, ShortcutEntryTestAnswer.testInput)
-        apply(.checked(Self.outcome(of: ended), at: now()), to: entry)
+        _ = await checkAnswered(entry)
         return state(of: entry)
+    }
+
+    /// As `check`, saying whether it learned anything. A run that was cancelled, never answered or
+    /// never started leaves the state as it was.
+    func checkAnswered(_ entry: ShortcutEntry) async -> Bool {
+        let outcome = Self.outcome(of: await run(entry.shortcutName, ShortcutEntryTestAnswer.testInput))
+        apply(.checked(outcome, at: now()), to: entry)
+        switch outcome {
+        case .cancelled, .noReply, .notRun: return false
+        case .answered, .wrongAnswer, .failed: return true
+        }
     }
 
     private static func outcome(of run: (reply: String, ending: ShortcutRunner.Ending)) -> ShortcutEntryCheckOutcome {

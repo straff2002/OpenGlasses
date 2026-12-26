@@ -228,7 +228,7 @@ final class SettingsIndexTests: XCTestCase {
         for id in ["scheduled-tasks", "suggested-skills", "mcp-server", "let-agents-see", "run-on-device-model",
                    "my-day-contents", "scheduled-delivery", "my-day-on-home", "apple-watch", "field-sync",
                    "experts", "workiz", "category-assisting", "connect-your-own-agents", "your-agents",
-                   "agent-activity"] {
+                   "agent-activity", "ready-made-shortcuts"] {
             XCTAssertFalse(off.contains(id), id)
             XCTAssertTrue(on.contains(id), id)
         }
@@ -252,6 +252,17 @@ final class SettingsIndexTests: XCTestCase {
             .hasSuffix("Agentic Features"), true)
     }
 
+    func testReadyMadeShortcutsAreFoundWithAgentModeAndNeedNoRelay() {
+        for (label, found, change) in [("no relay", true, { $0.agentRelayPresent = false }),
+                                       ("no Agent Mode", false, { $0.agentMode = false }),
+                                       ("not in the build", false, { $0.experimental = false })]
+            as [(String, Bool, (inout SettingsSearchConditions) -> Void)] {
+            var conditions = everythingOn
+            change(&conditions)
+            XCTAssertEqual(ids(conditions).contains("ready-made-shortcuts"), found, label)
+        }
+    }
+
     func testHealthAndFitnessIsUnderDevicesOnlyWhereEverydayIsNotOnTheHub() {
         XCTAssertFalse(ids(SettingsSearchConditions()).contains("health-fitness-devices"))
         let simple = ids(SettingsSearchConditions(simpleMode: true))
@@ -267,7 +278,8 @@ final class SettingsIndexTests: XCTestCase {
         "system-prompt", "keep-talking-without-signal", "smart-routing", "auto-model-routing",
         "model-fallback", "stuck-reply", "narrate-model-switches", "vision-images", "agentic-features",
         "let-agents-see", "run-on-device-model", "look-up-tools", "openai-gpt-live-models", "scan-local-network",
-        "connect-your-own-agents", "your-agents", "agent-activity", "category-voice", "assistant-name",
+        "connect-your-own-agents", "ready-made-shortcuts", "your-agents", "agent-activity",
+        "category-voice", "assistant-name",
         "listen-for-wake-phrase", "go-to-sleep", "wake-phrase", "push-to-talk", "siri-questions", "quiet-after-actions",
         "sounds", "thinking-sound", "connecting-cue", "pause-before-answering", "interrupt-when-you-speak", "one-question-at-a-time",
         "check-before-sending", "ignore-nearby-chatter", "hands-free-triggers", "buttons-and-gestures",
@@ -449,6 +461,7 @@ final class SettingsIndexTests: XCTestCase {
         .realtimeModels: "RealtimeModelsView", .personas: "PersonasView", .systemPrompt: "PromptPresetsView",
         .smartRouting: "SmartRoutingView", .visionImages: "LLMImageSettingsView",
         .agenticFeatures: "AgenticFeaturesView", .yourAgents: "YourAgentsView", .agentActivity: "AgentActivityView",
+        .readyMadeShortcuts: "ShortcutCatalogueView",
         .templeTaps: "TempleTapSettingsView",
         .buttonsAndGestures: "ButtonsAndGesturesView", .sounds: "SoundsSettingsView", .memory: "MemoryView",
         .goals: "GoalsView", .activity: "ActivityView", .myDayContents: "MyDayContentsSettingsView",

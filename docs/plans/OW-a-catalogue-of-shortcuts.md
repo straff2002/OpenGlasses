@@ -4,16 +4,18 @@
 and both work. **Reading messages and finding mail both work, unlocked and locked, and the words
 arrive both ways.** Finding mail also ran from Avenkin, and the assistant read the answer. The order of
 "The range" stands. A Shortcut written by a script and signed on a Mac imports and runs. See "P0 as
-run". P1's core is built (2026-12-25, PR 1587) and covered by unit tests only:
-it has run no real Shortcut. The bundled manifest is empty, so no entry is offered and the
-assistant can do nothing new. Built: the manifest and its reader, the five states, the test answer,
+run". P1's core (2026-12-25, PR 1587) and the first part of P2 (2026-12-26) are built: the screen, and
+eight entries made by script and signed (Current Focus, Set Focus, Low Power, Hotspot, Background
+Sounds, Clock Alarm, Find Notes, Add to Note). None of those eight is known to have been run.
+P1 built: the manifest and its reader, the five states, the test answer,
 each entry's effect mapped onto the app's tool classes, a tool for each ready entry, resolving a
 person before a run, the choice between a relay and opening Shortcuts (the relay is a stand-in that
 is never set up), and the framing and limits on what comes back. A failed run now passes on the
 reason Shortcuts gives, and a run that failed, was cancelled or never answered is no longer recorded
-as completed, for `run_shortcut` and custom Shortcut tools too. Not done: the rest of P0's phone checks. Not built: any
-entry, the screen (P2), the relay itself (Plan OB P5) and outside agents (P3). "P1 as built" lists
-the choices made and what is open before an entry that sends is added. The first set and a longer list
+as completed, for `run_shortcut` and custom Shortcut tools too. Not done: the rest of P0's phone checks,
+the other four entries ("P2 as built" says what each waits for), the relay itself (Plan OB P5) and
+outside agents (P3). "P1 as built" lists the choices made and what is open before an entry that sends
+is added. The first set and a longer list
 are recommended (2026-12-26, see "The entries") and wait for the owner; they come from Apple's action
 definitions and pages; only the finds behind the first two have been run.
 **Track:** Agentic features, every build that has the `run_shortcut` tool. Shown under an
@@ -630,6 +632,50 @@ Where the code differed from this plan:
 the catalogue by group, each entry with what it does and what it reads or changes, Add, Check,
 its state, and Update when there is one. The first set is whatever P0 marked as working, twelve
 at most.
+
+**P2 as built (2026-12-26, first part).** The screen, and eight entries: Current Focus, Set Focus, Low
+Power, Hotspot, Background Sounds, Clock Alarm, Find Notes and Add to Note. **None has been run, on a
+phone or a Mac.** They are offered
+before P0 because the section is an Experimental one, and so that P0 can add them from the app.
+
+- The screen is Settings › Agentic Features › Experimental › Ready-made Shortcuts. It is there with
+  Agent Mode on, needs no relay, and is found by Settings search. An entry is a tool only while that
+  screen can be reached, so none goes on running with nowhere to stop it.
+- "Stop Using It" makes the app forget an entry. The Shortcut stays until the wearer deletes it.
+- Each shipped entry has its own title, what it does and what it touches in the app's strings. The
+  manifest's stay English and are the model's. The string catalog sync is still to do.
+- Text over 500 characters for an entry that changes or sends is refused, not cut. A read still cuts.
+- `Scripts/make-shortcut-entries.py` holds the steps, takes names and versions from the manifest, and
+  signs the files and copies them into `Resources/Shortcuts`. (Files that the signing tool wrote there
+  itself disappeared about an hour and a half later; copies stay.) Read back, each signed file holds the script's steps.
+  Signing sends the file to Apple and needs a Mac signed in to iCloud. The certificate in each file
+  names no person, and its id is new each time. It ends in January 2028; whether a file still imports
+  after that is not known.
+- Add hands the file to the share sheet, and the wearer picks Shortcuts there.
+
+Where the parameters come from: each action was read back from a Shortcut exported from the Shortcuts
+app, so its stored name and settings are the app's own. The steps around it are ours.
+
+Where these differ from the list in "The first set":
+
+- **Set Focus** turns on Do Not Disturb and the other Focuses iOS comes with, each by its stored id. One
+  the wearer made has its own id on each phone, so it can be turned off and not on.
+- **Clock Alarm** takes `name`, or `hour` and `minute`. It switches one alarm, and only when one fits.
+- **Find Notes** has no `since`. It reads up to 550 characters of up to 3 notes.
+- **Add to Note** takes `as` (text or checklist item). With more than one match it adds only to the one
+  whose title is exactly what was asked for, and otherwise lists the titles.
+
+Left out of the first set, and what each waits for:
+
+| Entry | Waits for |
+|---|---|
+| Read Messages, Find Mail | The entries themselves. The finds behind them ran on the phone, see "P0 as run" |
+| Send Message | iOS 27 and the four points under "Open before an entry that sends is added" |
+| Draft Mail Reply | Whether the phone has the action |
+
+For P0 to try with these: import from the share sheet, the name after import, the test answer, what
+Shortcuts asks the first time and a locked run. Also an end time for Set Focus given as ISO 8601, whether
+an alarm's hour and minute come back as plain numbers, and what a locked note does.
 
 **P3: outside agents.** With Plan OB P5: catalogue entries on an address's list, their
 descriptions in `list_shortcuts`, and the defaults in "What it may do".

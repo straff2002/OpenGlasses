@@ -37,9 +37,15 @@ struct ExperimentalSection: View {
     }
 }
 
-/// Draws an area's section only where it has something to show. The Agentic Features area holds one
-/// feature, which needs Agent Mode and a relay (`AgentRelayPlacement`); without them there is no
-/// header either. Every other area always has something.
+extension ExperimentalFeature {
+    /// `drawn(in:agentModeOn:ownAgentsShown:)` for this phone, now.
+    @MainActor static func drawnNow(in area: ExperimentalArea) -> [ExperimentalFeature] {
+        drawn(in: area, agentModeOn: Config.agentModeEnabled, ownAgentsShown: AgentRelayPlacement.current.showsSwitch)
+    }
+}
+
+/// Draws an area's section only where it has something to show (`ExperimentalFeature.drawn`), so an
+/// area with nothing has no header either.
 struct ExperimentalAreaOffered<Content: View>: View {
     let area: ExperimentalArea
     /// Observed so the section comes and goes with a relay, without leaving the screen.
@@ -47,7 +53,7 @@ struct ExperimentalAreaOffered<Content: View>: View {
     @ViewBuilder let content: () -> Content
 
     var body: some View {
-        if area != .agentMode || AgentRelayPlacement.current.showsSwitch {
+        if !ExperimentalFeature.drawnNow(in: area).isEmpty {
             content()
         }
     }
@@ -89,7 +95,7 @@ struct ExperimentalRows: View {
     let area: ExperimentalArea
 
     var body: some View {
-        ForEach(ExperimentalFeature.features(in: area).filter { $0.metaFeature == nil }) { feature in
+        ForEach(ExperimentalFeature.drawnNow(in: area).filter { $0.metaFeature == nil }) { feature in
             switch feature {
             case .templeTaps:
                 #if !AVENKIN_PHONE_ONLY
@@ -109,6 +115,8 @@ struct ExperimentalRows: View {
                 .accessibilityElement(children: .combine)
             case .ownAgents:
                 OwnAgentsRows(feature: feature, relay: appState.agentRelay)
+            case .readyMadeShortcuts:
+                ShortcutCatalogueLink()
             default:
                 ExperimentalFeatureToggle(appState: appState, feature: feature)
             }

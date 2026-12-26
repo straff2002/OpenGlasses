@@ -1,0 +1,95 @@
+import Combine
+import Foundation
+
+/// What the ready-made Shortcuts screen shows, and what its buttons do.
+@MainActor
+final class ShortcutCatalogueModel: ObservableObject {
+    struct Row: Identifiable, Equatable {
+        let entry: ShortcutEntry
+        let state: ShortcutEntryState
+        var id: String { entry.id }
+        var wording: ShortcutEntryWording { ShortcutEntryWording(entry) }
+    }
+
+    struct Group: Identifiable, Equatable {
+        let id: String
+        var rows: [Row]
+        var title: String { ShortcutEntryWording.groupTitle(id) }
+    }
+
+    /// In the manifest's order, without the entries that need a newer iOS than this phone's.
+    @Published private(set) var groups: [Group] = []
+    /// The entry being checked. One at a time: each check opens Shortcuts.
+    @Published private(set) var checking: String?
+    /// The entry whose last check ended without an answer.
+    @Published private(set) var unanswered: String?
+
+    private let library: ShortcutEntryLibrary
+    private let osVersion: OperatingSystemVersion
+
+    init(library: ShortcutEntryLibrary? = nil,
+         osVersion: OperatingSystemVersion = ProcessInfo.processInfo.operatingSystemVersion) {
+        self.library = library ?? .shared
+        self.osVersion = osVersion
+        refresh()
+    }
+
+    var readyCount: Int {
+        groups.flatMap(\.rows).filter { ShortcutEntryStates.becomesTool($0.state) }.count
+    }
+
+    func row(_ id: String) -> Row? { groups.lazy.flatMap(\.rows).first { $0.id == id } }
+
+    func refresh() {
+        var found: [Group] = []
+        for entry in library.entries
+        where entry.isSupported(onMajor: osVersion.majorVersion, minor: osVersion.minorVersion) {
+            let row = Row(entry: entry, state: library.state(of: entry))
+            if let index = found.firstIndex(where: { $0.id == entry.group }) {
+                found[index].rows.append(row)
+            } else {
+                found.append(Group(id: entry.group, rows: [row]))
+            }
+        }
+        groups = found
+    }
+
+    func noteAddOpened(_ entry: ShortcutEntry) {
+        unanswered = nil
+        library.noteAddOpened(entry)
+        refresh()
+    }
+
+    func check(_ entry: ShortcutEntry) async {
+        guard checking == nil else { return }
+        checking = entry.id
+        unanswered = nil
+        let answered = await library.checkAnswered(entry)
+        checking = nil
+        if !answered { unanswered = entry.id }
+        refresh()
+    }
+
+    /// Stops the assistant using it. The Shortcut stays in Shortcuts until the wearer deletes it.
+    func forget(_ entry: ShortcutEntry) {
+        unanswered = nil
+        library.remove(entry)
+        refresh()
+    }
+
+    /// Where Add takes the wearer.
+    enum AddTarget: Equatable {
+        case link(URL)
+        case file(URL)
+    }
+
+    /// Nil when the file is missing from the app.
+    nonisolated static func addTarget(for entry: ShortcutEntry, in bundle: Bundle = .main) -> AddTarget? {
+        switch entry.source {
+        case .link(let url):
+            return .link(url)
+        case .file(let name):
+            return bundle.url(forResource: name, withExtension: nil).map(AddTarget.file)
+        }
+    }
+}

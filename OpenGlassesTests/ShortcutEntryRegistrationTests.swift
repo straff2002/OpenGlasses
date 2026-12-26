@@ -111,10 +111,15 @@ final class ShortcutEntryRegistrationTests: XCTestCase {
         XCTAssertNil(registry.tool(named: toolName))
     }
 
-    func testTheLiveRuleFollowsRunShortcutAndMedicalCompliance() throws {
+    func testTheLiveRuleFollowsAgentModeTheBuildRunShortcutAndMedicalCompliance() throws {
         let disabled = Config.disabledTools
         let medical = Config.hipaaMode
+        let agentMode = Config.agentModeEnabled
+        Config.setAgentModeEnabled(true)
+        ExperimentalFeaturePolicy.includedForTesting = true
         defer {
+            Config.setAgentModeEnabled(agentMode)
+            ExperimentalFeaturePolicy.includedForTesting = nil
             Config.setDisabledTools(disabled)
             Config.hipaaMode = medical
         }
@@ -124,6 +129,12 @@ final class ShortcutEntryRegistrationTests: XCTestCase {
         Config.setToolEnabled("run_shortcut", enabled: true)
         XCTAssertTrue(ShortcutEntryTool.liveOffer(read))
         XCTAssertTrue(ShortcutEntryTool.liveOffer(send))
+        Config.setAgentModeEnabled(false)
+        XCTAssertFalse(ShortcutEntryTool.liveOffer(read), "its screen is hidden")
+        Config.setAgentModeEnabled(true)
+        ExperimentalFeaturePolicy.includedForTesting = false
+        XCTAssertFalse(ShortcutEntryTool.liveOffer(read), "its screen is not in the build")
+        ExperimentalFeaturePolicy.includedForTesting = true
         Config.hipaaMode = true
         XCTAssertTrue(ShortcutEntryTool.liveOffer(read))
         XCTAssertFalse(ShortcutEntryTool.liveOffer(send))
