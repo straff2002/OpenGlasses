@@ -7,7 +7,7 @@
 <meta name="color-scheme" content="light dark">
 <meta name="referrer" content="no-referrer">
 <title>Avenkin: a private AI assistant for iPhone, headphones, Apple Watch and glasses</title>
-<meta name="description" content="Your AI. Your terms. Avenkin is a private AI assistant that works for you, not for a platform: your choice of AI, your memory on your device, on your iPhone, through headphones or AirPods, from your watch or with your glasses. In beta on TestFlight.">
+<meta name="description" content="Your AI. Your terms. Avenkin is a private AI assistant for iPhone, headphones, Apple Watch and glasses. You choose the AI, and your memory stays on your device. In beta on TestFlight.">
 <!-- The script below must stay inline and first: it hands a returning Meta sign-in to the app
      before anything renders. The Content-Security-Policy above allows it by its SHA-256, so any
      edit to the script needs the hash updated; Scripts/check-pages-site.py fails the deploy if the
@@ -45,12 +45,13 @@
 })();
 </script>
 <link rel="stylesheet" href="/assets/site.css">
+<link rel="stylesheet" href="/assets/home.css">
 <link rel="icon" href="/assets/mark.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Avenkin">
 <meta property="og:title" content="Avenkin: Your AI. Your terms.">
-<meta property="og:description" content="Your AI. Your terms. Avenkin is a private AI assistant that works for you, not for a platform: your choice of AI, your memory on your device, on your iPhone, through headphones or AirPods, from your watch or with your glasses. In beta on TestFlight.">
+<meta property="og:description" content="Your AI. Your terms. Avenkin is a private AI assistant for iPhone, headphones, Apple Watch and glasses. You choose the AI, and your memory stays on your device. In beta on TestFlight.">
 <meta property="og:url" content="https://avenkin.com/">
 <meta property="og:image" content="https://avenkin.com/assets/og.png">
 <meta property="og:image:width" content="1200">
@@ -60,7 +61,7 @@
 </head>
 <body>
 <div id="home">
-<div class="stage">
+<div class="h-top">
 <header class="site-header">
   <a class="brand" href="/"><img src="/assets/mark.svg" alt="" width="30" height="30">Avenkin</a>
   <nav class="site-nav" aria-label="Main">
@@ -72,153 +73,115 @@
     <a href="/pricing/">Plans</a>
   </nav>
 </header>
-<section class="hero-grid">
-  <div>
-    <p class="kicker">A private AI assistant</p>
-    <h1>Your AI. <em>Your terms.</em></h1>
-    <p class="lede">Avenkin is a private AI assistant that works for you, not for a platform: your choice of AI, your memory on your device, on your iPhone, through headphones or AirPods, from your watch or with your glasses.</p>
-    <p class="devices">On your iPhone, through headphones or AirPods, from your wrist, or hands-free with glasses.</p>
+<section class="h-in h-hero">
+  <h1 class="h-h"><span>Your AI.</span> <span><em>Your terms.</em></span></h1>
+  <div class="h-pitch">
+    <p>Avenkin is a private AI assistant that works for you, not for a platform: your choice of AI, your memory on your device, on your iPhone, through headphones or AirPods, from your watch or with your glasses.</p>
     <div class="actions">
       <a class="button" href="https://testflight.apple.com/join/1dcAytte">Join the beta on TestFlight</a>
       <a class="button ghost" href="/app/">See what it does</a>
-      <a class="button ghost" href="/field-assist/">For teams in the field</a>
-    </div>
-    <ul class="facts">
-      <li>No account</li>
-      <li>In beta on TestFlight</li>
-    </ul>
-  </div>
-  <div class="scene">
-    <img class="glyph" src="/assets/mark.svg" alt="">
-    <div class="talk" role="img" aria-label="An example conversation. You ask: Where did I park? Avenkin answers: Level 2, space 41. You asked me to remember it this morning.">
-      <p class="bubble you"><b>You</b>Where did I park?</p>
-      <p class="bubble it"><b>Avenkin</b>Level 2, space 41. You asked me to remember it this morning.</p>
-      <p class="where">Remembered on your device</p>
     </div>
   </div>
 </section>
 </div>
 
 <main>
-  <div class="wrap">
-    <section class="section">
-      <div class="section-head">
-        <p class="eyebrow">What it does</p>
-        <h2>Say it. See it. Get it done.</h2>
-        <p>One assistant for what is in front of you, what was said, and what needs doing next.</p>
-      </div>
-      <div class="tiles">
-        <article class="tile">
-          <p class="eyebrow">See</p>
-          <h3>Understands what you are looking at</h3>
-          <p>Read a sign, ask about a piece of equipment, or read contact details from a business card.</p>
-          <p class="say">&ldquo;What does this label say?&rdquo;</p>
-        </article>
-        <article class="tile">
-          <p class="eyebrow">Talk</p>
-          <h3>A live conversation, in your language</h3>
-          <p>Ask a quick question or settle in. Translate spoken language and follow along with captions.</p>
-          <p class="say">&ldquo;Translate what she is saying.&rdquo;</p>
-        </article>
-        <article class="tile">
-          <p class="eyebrow">Remember</p>
-          <h3>Keeps the details that matter</h3>
-          <p>Where you parked, notes about people and places, and meeting notes you can ask about later.</p>
-          <p class="say">&ldquo;What did we agree on Tuesday?&rdquo;</p>
-          <p class="more"><a href="/memory/">How memory and the brain work</a></p>
-        </article>
-        <article class="tile">
-          <p class="eyebrow">Act</p>
-          <h3>Does the next thing for you</h3>
-          <p>Calendar, reminders, directions, music and the lights, plus Home Assistant, Siri Shortcuts and MCP tool servers.</p>
-          <p class="say">&ldquo;Turn on the workshop lights.&rdquo;</p>
-        </article>
-        <article class="tile">
-          <p class="eyebrow">Choose</p>
-          <h3>Runs on the AI you pick</h3>
-          <p>A cloud model, your own server, Apple Intelligence on a supported device, or a downloaded model running with MLX or llama.cpp. Route different requests to different models.</p>
-          <p class="say">&ldquo;Use my own server for this.&rdquo;</p>
-        </article>
-        <article class="tile">
-          <p class="eyebrow">Offline</p>
-          <h3>Keeps going without a signal</h3>
-          <p>With the on-device setup&mdash;local AI, speech recognition and voice&mdash;the conversation runs offline on your device, with downloadable models such as Gemma 4.</p>
-          <p class="say">&ldquo;No signal? Carry on.&rdquo;</p>
-        </article>
-      </div>
-    </section>
+  <section class="h-span" aria-label="An example: Avenkin remembers where the boat keys are">
+    <div class="h-half h-night">
+      <p class="h-when">Last night, in the garage</p>
+      <p class="h-you"><span class="h-who">You: </span>&ldquo;The boat keys are in the tackle box, top tray.&rdquo;</p>
+      <p class="h-it"><span class="h-who">Avenkin: </span>&ldquo;Got it. I&rsquo;ll remember.&rdquo;</p>
+    </div>
+    <div class="h-half h-morning">
+      <p class="h-when">This morning, in the driveway</p>
+      <p class="h-you"><span class="h-who">You: </span>&ldquo;Where&rsquo;d I put the boat keys?&rdquo;</p>
+      <p class="h-it"><span class="h-who">Avenkin: </span>&ldquo;In the tackle box, top tray. You told me last night.&rdquo;</p>
+    </div>
+    <img class="h-mark" src="/assets/mark.svg" alt="" width="704" height="566">
+  </section>
 
-    <section class="section">
-      <div class="section-head">
-        <p class="eyebrow">Accessibility</p>
-        <h2>Hear text. Ask about what is around you.</h2>
-        <p>Reading Assistant, spoken descriptions, captions and voice controls, with no separate accessibility unlock.</p>
+  <section class="h-in h-day">
+    <h2 class="h-h">Then there&rsquo;s the rest of the day.</h2>
+    <div class="h-moment">
+      <div><h3>On the road</h3><p>Give it a place and it speaks up when you arrive. Location access needs to be set to Always.</p></div>
+      <div class="h-talk">
+        <p class="h-you"><span class="h-who">You: </span>&ldquo;Remind me when we get to the bait shop. Pilchards and ice.&rdquo;</p>
+        <p class="h-later">Later, pulling in</p>
+        <p class="h-it"><span class="h-who">Avenkin: </span>&ldquo;You&rsquo;re at the bait shop. Pilchards and ice.&rdquo;</p>
       </div>
-      <div class="body">
-        <p>Begin with your iPhone, headphones or AirPods, or compatible glasses. Our accessibility page explains the features, setup, and the independent-use validation still needed.</p>
-        <p><a href="/accessibility/">Explore accessibility and help shape what comes next</a>.</p>
+    </div>
+    <div class="h-moment">
+      <div><h3>At the boat ramp</h3><p>Turn on memory rewind and it holds the last ten minutes of sound, so you can ask about what you missed.</p></div>
+      <div class="h-talk">
+        <p class="h-you"><span class="h-who">You: </span>&ldquo;What did he just say about coming back in?&rdquo;</p>
+        <p class="h-it"><span class="h-who">Avenkin: </span>&ldquo;Keep left of the green marker, and be back before the tide turns, around two.&rdquo;</p>
       </div>
-    </section>
+    </div>
+    <div class="h-moment">
+      <div><h3>Back in the shed</h3><p>Look at it through camera glasses, or point your iPhone at it.</p></div>
+      <div class="h-talk">
+        <p class="h-you"><span class="h-who">You: </span>&ldquo;What mix does this oil want?&rdquo;</p>
+        <p class="h-it"><span class="h-who">Avenkin: </span>&ldquo;The label says fifty to one.&rdquo;</p>
+      </div>
+    </div>
+    <p class="h-more">It handles your calendar, reminders, directions, music and lights too. It can also read text aloud, describe what&rsquo;s in front of you and caption a conversation, and there&rsquo;s no paid unlock for <a href="/accessibility/">accessibility</a>.</p>
+  </section>
 
-    <section class="section">
-      <div class="section-head">
-        <p class="eyebrow">Where it lives</p>
-        <h2>One assistant. More ways to use it.</h2>
-        <p>Start on iPhone. Add headphones or AirPods, or reach the assistant from your Apple Watch or compatible glasses.</p>
-      </div>
-      <div class="trio">
-        <div><p class="num">1</p><h3>Your iPhone</h3><p>An iPhone running iOS 26 or later is enough on its own, camera included. The standard phone version is also usable on iPad and iPhone Duo.</p></div>
-        <div><p class="num">2</p><h3>Your headphones</h3><p>Hear replies through headphones or AirPods connected to your iPhone or iPad.</p></div>
-        <div><p class="num">3</p><h3>Your wrist</h3><p>Start a conversation from your Apple Watch, paired with your iPhone, without reaching for the phone.</p></div>
-        <div><p class="num">4</p><h3>Your glasses</h3><p>Meta, HeyCyan and Rokid glasses add hands-free photos and voice through your iPhone, with answers in the lens on Ray-Ban Display and Rokid. Any other Bluetooth glasses work for voice.</p></div>
-      </div>
-      <p class="meta">It also works with CarPlay in the car. Dedicated versions for iPad and iPhone Duo are coming soon.</p>
-    </section>
-  </div>
+  <section class="h-in h-pick">
+    <div class="h-copy">
+      <h2 class="h-h"><span class="h-line">Change the AI.</span> <span class="h-line">Keep your memory.</span></h2>
+      <p>Use Claude, ChatGPT, Gemini or Mistral. Use your own server. Or download Gemma 4 E2B and run it on the iPhone itself, then add newer models as they come out.</p>
+      <p>Found one you like better? Switch. What you&rsquo;ve asked Avenkin to remember lives on your device, so it doesn&rsquo;t get left behind with the last one.</p>
+      <p><a href="/memory/">How memory works</a></p>
+    </div>
+    <img class="h-screen" src="/assets/home/choose-ai.webp" width="600" height="1304" loading="lazy" alt="The Choose your AI screen in Avenkin. The first option starts without an API key and runs on the iPhone. Below it are Anthropic, Google, OpenAI, ChatGPT, Groq, DeepSeek and Mistral AI.">
+  </section>
 
-  <section class="statement">
-    <div class="wrap">
-      <p class="kicker">Private by design</p>
-      <h2>No account. No analytics. <span>No one in the middle.</span></h2>
-      <div class="trio">
-        <div><h3>It stays on your device</h3><p>Conversation history, memories, notes and recordings are stored on the device running Avenkin.</p></div>
-        <div><h3>It goes only where you send it</h3><p>Data leaves your device only when a feature needs an outside service, such as the AI provider you picked.</p></div>
-        <div><h3>This site keeps the same promise</h3><p>No cookies, no analytics and nothing loaded from anyone else. <a href="/privacy.html">Read the privacy policy</a>.</p></div>
+  <section class="h-private">
+    <div class="h-in">
+      <h2 class="h-h"><span>No account.</span> <span>No analytics.</span> <span>No one in the middle.</span></h2>
+      <div>
+        <p>Pick a cloud AI and your question goes to that company, not through us. Set up a model, speech recognition and a voice on your iPhone and the conversation stays there, signal or no signal.</p>
+        <p>Your conversations, memories, notes and recordings are kept on your device. This website has no cookies or trackers either. <a href="/privacy.html">Read the privacy policy</a></p>
       </div>
     </div>
   </section>
 
-  <div class="wrap">
-    <section class="section">
-      <div class="section-head">
-        <p class="eyebrow">For work</p>
-        <h2>Expertise where the work happens.</h2>
-        <p>The same assistant, with your organisation's procedures and manuals behind it.</p>
-      </div>
-      <div class="duo">
-        <article class="tile">
-          <p class="eyebrow">For the trades</p>
-          <h3>Field Assist</h3>
-          <p>Procedures and reference knowledge within speaking distance: guided steps, fault look-ups from your own manuals, and a remote expert when the job needs another pair of eyes.</p>
-          <p class="more"><a href="/field-assist/">About Field Assist</a></p>
-        </article>
-        <article class="tile">
-          <p class="eyebrow">For the organisation</p>
-          <h3>Avenkin Office</h3>
-          <p>A desktop app that brings jobs, manuals and devices together for teams in the field, and keeps the organisation's records on the organisation's own computer. An early release is available for macOS.</p>
-          <p class="more"><a href="/office/">About Avenkin Office</a></p>
-        </article>
-      </div>
-    </section>
-  </div>
+  <section class="h-in h-where">
+    <h2 class="h-h">Your iPhone is enough.</h2>
+    <p class="h-lede">On your iPhone, through headphones or AirPods, from your wrist, or hands-free with glasses.</p>
+    <dl>
+      <dt>iPhone</dt><dd>Any iPhone on iOS 26 or later. It uses the phone&rsquo;s own camera, microphone and speaker.</dd>
+      <dt>Headphones or AirPods</dt><dd>Hear the answers and leave the phone in your pocket.</dd>
+      <dt>Apple Watch</dt><dd>Start talking from your wrist.</dd>
+      <dt>Smart glasses</dt><dd>Meta, HeyCyan and Rokid glasses add photos and voice, with answers in the lens on Ray-Ban Display and Rokid. Other Bluetooth glasses work for voice.</dd>
+    </dl>
+  </section>
 
-  <section class="closing">
-    <span class="pill">In beta</span>
-    <h2>Yours, from the first word.</h2>
-    <p>Avenkin is coming to the App Store. Until then, you can try the beta on your iPhone through TestFlight, Apple's app for testing pre-release builds.</p>
-    <div class="actions">
-      <a class="button" href="https://testflight.apple.com/join/1dcAytte">Join the beta on TestFlight</a>
-      <a class="button ghost" href="mailto:g@skunkworks.kiwi?subject=Tell%20me%20when%20Avenkin%20is%20on%20the%20App%20Store">Tell me at launch</a>
+  <section class="h-in h-work">
+    <img class="h-screen" src="/assets/field-assist/job.webp" width="660" height="1434" loading="lazy" alt="A job in Field Assist, showing the time on the job, the unit and the list of work, with sample data.">
+    <div class="h-copy">
+      <h2 class="h-h">It goes to work, too.</h2>
+      <p>Field Assist is Avenkin for technicians. Ask about a fault code beside the unit, check the page of your own manual it came from, and have the customer sign before you leave.</p>
+      <p>Avenkin Office sends the jobs out and files what comes back. It's online, so the office just signs in.</p>
+      <ul class="h-links">
+        <li><a href="/field-assist/">Field Assist</a></li>
+        <li><a href="/office/">Avenkin Office</a></li>
+        <li><a href="/clinics/">Clinics</a></li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="h-end">
+    <div class="h-in">
+      <div>
+        <h2 class="h-h">Have a go.</h2>
+        <p>Avenkin is in beta and free to join through TestFlight, Apple&rsquo;s app for trying things before they reach the App Store. Made in New Zealand by Skunkworks.</p>
+      </div>
+      <div class="actions">
+        <a class="button" href="https://testflight.apple.com/join/1dcAytte">Join the beta on TestFlight</a>
+        <a class="button ghost" href="mailto:g@skunkworks.kiwi?subject=Tell%20me%20when%20Avenkin%20is%20on%20the%20App%20Store">Tell me at launch</a>
+      </div>
     </div>
   </section>
 </main>
