@@ -1,7 +1,7 @@
 import XCTest
 
 /// Plan OC — "which glasses", where a wearer meets it: the first run's device page, and Settings ›
-/// Devices & Privacy › Glasses with each family chosen, down to the HeyCyan and Even G2 pairing, check
+/// Devices & Privacy › Glasses with each family chosen, down to the HeyCyan, EYEVUE and Even G2 pairing, check
 /// and What to try screens. No glasses are involved: a simulator has no Bluetooth, so each screen is audited in the
 /// state it opens in, which is the state every wearer reads first.
 final class GlassesFamilyAccessibilityTests: AccessibilityAuditCase {
@@ -84,6 +84,44 @@ final class GlassesFamilyAccessibilityTests: AccessibilityAuditCase {
         scrollClearOfTheBottomStrip(whatToTry, in: app)
         tap(whatToTry, until: app.navigationBars["What to try"], named: "The What to try screen")
         audit(app, screen: "HeyCyan — What to try",
+              deferring: formDeferrals + [.contentUnderTheTabBar(of: app)])
+    }
+
+    /// EYEVUE chosen the same way: its own section, then the screens it leads to. Nothing here scans or
+    /// connects, so iOS has no Bluetooth question to ask.
+    func testEyevueGlassesSettingsPassAccessibilityAudit() {
+        executionTimeAllowance = 600
+        let app = launch([.configured])
+        openGlassesSettings(app)
+
+        let eyevue = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'EYEVUE glasses'")).firstMatch
+        awaitScreen(eyevue, named: "The EYEVUE glasses choice")
+        let pair = app.buttons["Pair glasses"]
+        tap(eyevue, until: pair, named: "The EYEVUE section")
+        XCTAssertTrue(eyevue.isSelected, "The chosen family is not said to be selected")
+        audit(app, screen: "Glasses settings — which glasses, EYEVUE chosen",
+              deferring: formDeferrals + [.contentUnderTheTabBar(of: app)])
+
+        scrollClearOfTheBottomStrip(pair, in: app)
+        tap(pair, until: app.navigationBars["Pair glasses"], named: "The pairing screen")
+        awaitScreen(app.buttons["Continue"], named: "The pairing screen's Continue")
+        audit(app, screen: "EYEVUE — Pair glasses, before you start",
+              deferring: formDeferrals + [.contentUnderTheTabBar(of: app)])
+        app.navigationBars["Pair glasses"].buttons.firstMatch.tap()
+
+        let check = app.buttons["Glasses check"]
+        awaitScreen(check, named: "The Glasses check row")
+        scrollClearOfTheBottomStrip(check, in: app)
+        tap(check, until: app.navigationBars["Glasses check"], named: "The Glasses check screen")
+        audit(app, screen: "EYEVUE — Glasses check",
+              deferring: formDeferrals + [.contentUnderTheTabBar(of: app)])
+        app.navigationBars["Glasses check"].buttons.firstMatch.tap()
+
+        let whatToTry = app.buttons["What to try"]
+        awaitScreen(whatToTry, named: "The What to try row")
+        scrollClearOfTheBottomStrip(whatToTry, in: app)
+        tap(whatToTry, until: app.navigationBars["What to try"], named: "The What to try screen")
+        audit(app, screen: "EYEVUE — What to try",
               deferring: formDeferrals + [.contentUnderTheTabBar(of: app)])
     }
 
@@ -173,7 +211,7 @@ final class GlassesFamilyAccessibilityTests: AccessibilityAuditCase {
         if !meta.exists { tap(addGlasses, until: meta, named: "The which-glasses answers") }
         let other = app.buttons["Other Bluetooth glasses"]
         // The page's buttons ride over its foot, and the list builds only the rows near the
-        // screen. With six answers (the sixth came on 24 December 2026) the last is under the
+        // screen. With seven answers the last is under the
         // button on a small phone and not built, so each answer is brought up before it is looked
         // for, and the page is put back for the audit.
         let next = app.buttons["Continue"]

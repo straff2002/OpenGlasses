@@ -40,6 +40,20 @@ final class GlassesFamilyTests: XCTestCase {
                        .degraded(String(localized: "Captures from these glasses take several seconds — they're fetched from the glasses rather than streamed.")))
     }
 
+    /// Plan OZ: photos over Bluetooth, connected by this app, and nothing claimed that needs their Wi-Fi.
+    func testEyevueIsStillsOnlySlowAndConnectedByThisApp() {
+        let eyevue = GlassesFamily.eyevue.descriptor
+        XCTAssertFalse(eyevue.streamsLiveVideo)
+        XCTAssertTrue(eyevue.takesPhotos)
+        XCTAssertTrue(eyevue.photosTakeSeconds)
+        XCTAssertFalse(eyevue.capabilities.concurrentWithMic)
+        XCTAssertEqual(eyevue.lens, .none)
+        XCTAssertEqual(eyevue.connection, .bluetoothFromThisApp)
+        XCTAssertFalse(eyevue.usesMetaSDK)
+        XCTAssertFalse(eyevue.testedByUs)
+        XCTAssertEqual(eyevue.setupSteps, [.closeTheirOwnApp, .pairAudioInBluetoothSettings, .scanAndConnect, .testPhoto])
+    }
+
     func testRokidUsesOnlyItsOwnCompanionWhenIncluded() {
         let rokid = GlassesFamily.rokid.descriptor
         XCTAssertEqual(rokid.connection, RokidSession.included ? .throughHiRokid : .notAvailableYet)
@@ -199,6 +213,8 @@ final class GlassesFamilyTests: XCTestCase {
             (.meta, false, false),
             (.heyCyan, true, false),
             (.heyCyan, false, false),
+            (.eyevue, true, false),
+            (.eyevue, false, false),
             (.rokid, true, false),
             (.rokid, false, false),
             (.even, true, false),
@@ -304,7 +320,7 @@ final class GlassesFamilyStatusTests: XCTestCase {
                         XCTAssertEqual(pill.action, .none, label)
                     case .notThisFamily:
                         XCTAssertEqual(pill.action, .hint, label)
-                        XCTAssertEqual(pill.hint, GlassesFamilyStatus.notThisFamilyDetail, label)
+                        XCTAssertEqual(pill.hint, GlassesFamilyStatus.notThisFamilyDetail(chosen: .heyCyan, found: nil), label)
                     case .idle, .disconnected:
                         XCTAssertEqual(pill.word, "Glasses away", label)
                         XCTAssertEqual(pill.action, .connect, "\(label): they never reconnect by themselves")
@@ -494,6 +510,52 @@ final class GlassesFamilyStatusTests: XCTestCase {
             }
             XCTAssertNil(pill(.nothingChosen), "no pair chosen: the card says nothing about glasses")
             XCTAssertNil(pill(even(.ready), supported: false))
+        }
+    }
+
+    /// Plan OZ: EYEVUE glasses' card and settings row, over every phase of their own link.
+    func testEyevueGlassesReadOnlyTheirOwnLink() throws {
+        func reading(_ phase: EyevueLinkPhase, chosen: Bool = true) -> EyevueLinkReading {
+            EyevueLinkReading(hasChosenGlasses: chosen, phase: phase, batteryLevel: 86, bluetooth: .on)
+        }
+        let table: [(EyevueLinkPhase, String, SessionCardGlassesPill.Action, GlassesFamilyStatus.Row.Action?)] = [
+            (.idle, "Glasses away", .connect, .connect),
+            (.connecting, "Connecting…", .none, nil),
+            (.discovering, "Connecting…", .none, nil),
+            (.opening, "Connecting…", .none, nil),
+            (.ready, "Glasses attached", .disconnect, .disconnect),
+            (.notThisFamily, "Glasses not recognised", .hint, .pair),
+            (.disconnected, "Glasses away", .connect, .connect),
+        ]
+        for link in [GlassesConnectionPhase.noGlassesAdded, .connected] {
+            func pill(_ reading: EyevueLinkReading, supported: Bool = true) -> SessionCardGlassesPill.Presentation? {
+                SessionCardGlassesPill.presentation(family: .eyevue, link: link, stoodDown: false,
+                                                    glassesSupported: supported, heyCyan: .nothingChosen,
+                                                    audioGlasses: .none, metaRegisteredBefore: true, eyevue: reading)
+            }
+            for (phase, word, action, rowAction) in table {
+                XCTAssertEqual(pill(reading(phase))?.word, word)
+                XCTAssertEqual(pill(reading(phase))?.action, action)
+                XCTAssertEqual(GlassesFamilyStatus.eyevueRow(reading(phase)).action, rowAction)
+            }
+            XCTAssertNil(pill(.nothingChosen), "no pair chosen: the card says nothing about glasses")
+            XCTAssertNil(pill(reading(.ready), supported: false))
+        }
+        XCTAssertEqual(GlassesFamilyStatus.eyevueRow(.nothingChosen).action, .pair)
+        XCTAssertTrue(GlassesFamilyStatus.eyevueRow(reading(.ready)).detail?.contains("86") == true)
+        var off = reading(.disconnected)
+        off.bluetooth = .off
+        XCTAssertEqual(GlassesFamilyStatus.eyevueRow(off).detail, GlassesFamilyStatus.bluetoothProblem(.off))
+    }
+
+    /// Glasses of another make are never left at "pair again and pick your glasses".
+    func testTheWrongGlassesAreToldWhereToGo() {
+        for chosen in [GlassesFamily.heyCyan, .eyevue] {
+            for found in [nil, GlassesFamily.heyCyan, .eyevue] where found != chosen {
+                let text = GlassesFamilyStatus.notThisFamilyDetail(chosen: chosen, found: found)
+                XCTAssertTrue(text.contains("Settings › Devices & Privacy › Glasses"), text)
+                XCTAssertTrue(text.contains(found?.displayName ?? GlassesFamily.voiceOnly.displayName), text)
+            }
         }
     }
 

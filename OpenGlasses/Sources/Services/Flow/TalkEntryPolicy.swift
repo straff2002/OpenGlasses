@@ -337,7 +337,8 @@ extension SessionCardGlassesPill {
     static func presentation(family: GlassesFamily, link: GlassesConnectionPhase, stoodDown: Bool,
                              glassesSupported: Bool, heyCyan: HeyCyanLinkReading,
                              audioGlasses: AudioGlassesPresence, metaRegisteredBefore: Bool,
-                             even: EvenLinkReading = .nothingChosen) -> Presentation? {
+                             even: EvenLinkReading = .nothingChosen,
+                             eyevue: EyevueLinkReading = .nothingChosen) -> Presentation? {
         switch family {
         case .meta:
             if link == .noGlassesAdded, !metaRegisteredBefore {
@@ -348,6 +349,9 @@ extension SessionCardGlassesPill {
             return presentation(link: link, stoodDown: stoodDown, glassesSupported: glassesSupported)
         case .heyCyan:
             return GlassesFamilyStatus.heyCyanPill(heyCyan, glassesSupported: glassesSupported)
+                .map(presentation(of:))
+        case .eyevue:
+            return GlassesFamilyStatus.eyevuePill(eyevue, glassesSupported: glassesSupported)
                 .map(presentation(of:))
         case .voiceOnly:
             return GlassesFamilyStatus.voiceOnlyPill(audioGlasses, couldDoMore: false,

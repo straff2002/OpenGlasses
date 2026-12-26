@@ -3,12 +3,13 @@ import Foundation
 /// Which device family serves the camera. Camera only — display and audio run on their own
 /// services. Read once, when `CameraService` is built, so a change applies from the next launch.
 ///
-/// Plan IG P4 added HeyCyan-family glasses and Plan JU the Rokid RV101; all share this one list and
+/// Plan IG P4 added HeyCyan-family glasses, Plan JU the Rokid RV101 and Plan OZ EYEVUE; all share this one list and
 /// the `cameraBackend` key. Since Plan OC this key is where `GlassesFamily` is stored, chosen in
 /// Devices & Privacy › Glasses and in onboarding; read it through `GlassesFamily.chosen`.
 enum CameraBackendChoice: String, CaseIterable {
     case metaRayBan
     case heyCyan
+    case eyevue
     case rokidRV101
     /// Display glasses with no camera (Plan OP): photos use the phone's.
     case evenG2
@@ -21,6 +22,7 @@ enum CameraBackendChoice: String, CaseIterable {
         switch self {
         case .metaRayBan: return "Ray-Ban Meta"
         case .heyCyan: return "HeyCyan"
+        case .eyevue: return "EYEVUE"
         case .rokidRV101: return "Rokid RV101"
         case .evenG2: return "Even G2"
         case .voiceOnly: return "Other Bluetooth"

@@ -1151,6 +1151,11 @@ struct GlassesSettingsView: View {
                  metaLinkConnected: appState.glassesPhase.isConnected)
     }
 
+    /// The picked pair's name as a Bluetooth headset, for the families that have one.
+    private var chosenAudioName: String? {
+        family == .voiceOnly ? voiceOnlyGlassesName : family == .eyevue ? Config.eyevueGlassesName : nil
+    }
+
     /// Plan CQ P0: what class of device is connected, resolved from the three things that
     /// actually determine it. Re-read on each render — this view is cheap and the answer
     /// changes when glasses connect or drop.
@@ -1160,7 +1165,7 @@ struct GlassesSettingsView: View {
             displayBackendActive: appState.glassesDisplay.isDisplayActive,
             // Asked without Meta's link: a Meta pair whose camera isn't ready is still heard.
             audioGlasses: .resolve(ports: bluetoothAudio.ports,
-                                   chosenName: family == .voiceOnly ? voiceOnlyGlassesName : nil,
+                                   chosenName: chosenAudioName,
                                    metaLinkConnected: false)
         )
     }
@@ -1183,6 +1188,9 @@ struct GlassesSettingsView: View {
             GlassesFamilyChoiceSection(appState: appState, editable: familyChoiceEditable)
             if family == .heyCyan {
                 HeyCyanGlassesSection(appState: appState)
+            }
+            if family == .eyevue {
+                EyevueGlassesSection(appState: appState, bluetoothAudio: bluetoothAudio)
             }
             if family == .rokid {
                 RokidGlassesSection()
@@ -1363,8 +1371,8 @@ struct GlassesSettingsView: View {
                     ),
                     info: "Only while the wake word listens on the glasses' own mic (Listen for the wake word on: Same as Microphone, with Glasses Mic) — that is what keeps their mic open. Listening on the iPhone holds nothing open on the glasses, so they never sleep and the wake word keeps listening on the phone when you take them off. Glasses you take off sleep after 30 seconds and wake when you put them back on. Glasses you're wearing stay awake however quiet it gets, unless this is on: then they also sleep after \(Config.autoSleepMinutes) minutes of silence, and wake when you take them off and put them on again, or tap to talk. Glasses that can't tell whether they're worn always sleep after that much silence. With push-to-talk, or listening off, nothing is held open and the glasses never sleep."
                 )
-                // Meta's own update screens, for Meta's glasses. HeyCyan glasses are updated in
-                // the HeyCyan app.
+                // Meta's own update screens, for Meta's glasses. HeyCyan and EYEVUE glasses are
+                // updated in their own apps.
                 if family == .meta {
                     Button("Update Glasses App") { Task { await openGlassesAppUpdate() } }
                     Button("Update Glasses Firmware") { Task { await openGlassesFirmwareUpdate() } }

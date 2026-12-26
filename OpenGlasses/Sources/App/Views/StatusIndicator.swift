@@ -35,6 +35,8 @@ struct StatusIndicator: View {
     @ObservedObject private var heyCyanSession = HeyCyanGlassesSession.shared
     /// Plan OP: Even G2 glasses' own link, the same way.
     @ObservedObject private var evenSession = EvenSession.shared
+    /// Plan OZ: EYEVUE glasses' own link, the same way.
+    @ObservedObject private var eyevueSession = EyevueGlassesSession.shared
     #endif
     /// Plan MF P0: glasses that are only a Bluetooth headset, for the same pill.
     @ObservedObject private var bluetoothAudio = BluetoothAudioPortMonitor.shared
@@ -389,9 +391,11 @@ struct StatusIndicator: View {
         #if AVENKIN_PHONE_ONLY
         let heyCyan = HeyCyanLinkReading.nothingChosen
         let even = EvenLinkReading.nothingChosen
+        let eyevue = EyevueLinkReading.nothingChosen
         #else
         let heyCyan = heyCyanSession.linkReading
         let even = evenSession.reading
+        let eyevue = eyevueSession.linkReading
         #endif
         return SessionCardGlassesPill.presentation(family: GlassesFamily.chosen,
                                                    link: appState.glassesPhase,
@@ -403,7 +407,7 @@ struct StatusIndicator: View {
                                                     chosenName: Config.chosenGlassesPortName,
                                                     metaLinkConnected: appState.glassesPhase.isConnected),
                                                    metaRegisteredBefore: Config.hasRegisteredWithMeta,
-                                                   even: even)
+                                                   even: even, eyevue: eyevue)
     }
 
     @ViewBuilder
@@ -461,6 +465,10 @@ struct StatusIndicator: View {
                         evenSession.disconnect()
                         return
                     }
+                    if GlassesFamily.chosen == .eyevue {
+                        eyevueSession.disconnect()
+                        return
+                    }
                     #endif
                     appState.disconnectGlasses()
                 }
@@ -496,10 +504,11 @@ struct StatusIndicator: View {
                     ?? SessionCardGlassesPill.awayHint(for: appState.glassesReachability.diagnosis),
                 severity: .advisory, source: .glasses)
         case .connect:
-            // HeyCyan and Even glasses: one connect to the remembered pair; the pill shows it coming up.
+            // HeyCyan, EYEVUE and Even glasses: one connect to the remembered pair; the pill shows it coming up.
             #if !AVENKIN_PHONE_ONLY
             if GlassesFamily.chosen == .heyCyan { heyCyanSession.connectRemembered() }
             if GlassesFamily.chosen == .even { evenSession.connectRemembered() }
+            if GlassesFamily.chosen == .eyevue { eyevueSession.connectRemembered() }
             #endif
         case .none:
             break
