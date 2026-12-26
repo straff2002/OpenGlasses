@@ -128,6 +128,19 @@ final class CommandPhraseRowsTests: XCTestCase {
             looks: ["що це таке?", "Скажи, що написано на дверях", "якого кольору светр", "прочитай це", "он там стоїть", "проскануй код"],
             notLooks: ["яка завтра погода", "постав будильник на сьому", "розкажи анекдот про котів"]),
         Speech(
+            language: "cs-CZ",
+            stops: ["stop", "Přestaň!", "Juno, dost", "mlč", "to stačí", "zruš to"],
+            notStops: ["dost bylo teplo celý den", "zruš schůzku v pátek", "stačí mi dva rohlíky", "proč je tu takové ticho"],
+            interrupts: ["stop", "ne ne stop"], notInterrupts: ["dost bylo teplo", "stopky na telefonu"],
+            goodbyes: ["na shledanou", "to je všechno, děkuju", "díky, Juno", "tak ahoj"],
+            notGoodbyes: ["kdy musím jít", "jak se řekne na shledanou"],
+            photos: ["vyfoť to", "udělej fotku domu"], notPhotos: ["jak udělat fotku", "ta fotka ze včerejška"],
+            topics: ["nové téma", "tak začněme znovu"], notTopics: ["napiš něco na nové téma z fyziky"],
+            startsNarrating: ["popisuj, co vidíš"], stopsNarrating: ["přestaň popisovat", "nepopisuj co vidíš"],
+            looks: ["co to je?", "Přečti mi, co je napsáno na dveřích", "jakou barvu má ten svetr", "přečti to",
+                    "co je to za strom", "naskenuj kód"],
+            notLooks: ["jaké bude zítra počasí", "nastav budík na sedm", "řekni mi vtip o kočkách"]),
+        Speech(
             language: "ar-SA",
             stops: ["توقف", "بس", "خلاص", "اسكت", "إلغاء"],
             notStops: ["بس أريد أسأل عن الطقس", "متى توقف المطر", "خلاص الدرس بعد ساعة"],
@@ -216,7 +229,7 @@ final class CommandPhraseRowsTests: XCTestCase {
     func testEveryLanguageWithASheetIsHere() {
         let own = CommandPhrases.shipped.rows.filter { $0.key != "en" && $0.value.groups[.stop] != nil }.keys
         XCTAssertEqual(Set(own), Set(Self.speech.map { CommandPhrases.languageCode($0.language) }))
-        XCTAssertEqual(own.count, 14)
+        XCTAssertEqual(own.count, 15)
     }
 
     func testStop() {
