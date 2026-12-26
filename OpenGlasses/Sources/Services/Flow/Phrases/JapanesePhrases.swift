@@ -1,6 +1,6 @@
 // Written from docs/plans/OV-phrase-sheets/ja.json by write-rows.py. Change the sheet, not this.
 
-/// What a Japanese speaker says for the everyday commands (Plan OV P2).
+/// What a Japanese speaker says for the everyday commands and the features (Plan OV).
 enum JapanesePhrases {
     typealias PhraseSet = CommandPhrases.PhraseSet
 
@@ -9,6 +9,10 @@ enum JapanesePhrases {
         questionLeadIns: [
             "どうやって", "どうやったら", "どうすれば", "どうしたら", "どうして", "どのように", "なぜ", "なんで", "何で", "どんな方法で",
         ],
+        wordsBefore: [
+            "オッケー", "ok", "はい", "じゃあ", "では", "ねえ", "えっと", "あの", "さあ", "今", "今すぐ", "すみません",
+        ],
+        wordsAfter: ["ください", "下さい", "お願い", "お願いします", "ね", "よ", "くれる", "くれますか", "ちょうだい"],
         groups: [
             .stop: stop,
             .interrupt: interrupt,
@@ -22,6 +26,8 @@ enum JapanesePhrases {
             .cameraQuestion: cameraQuestion,
             .cameraPointing: cameraPointing,
             .cameraShort: cameraShort,
+            .captionsStart: captionsStart,
+            .captionsStop: captionsStop,
         ])
 
     private static let stop = PhraseSet(
@@ -124,4 +130,20 @@ enum JapanesePhrases {
     private static let cameraShort = PhraseSet(
         phrases: ["これ", "これは", "これ何", "読んで", "スキャン", "見て", "見てみて", "説明して"],
         longestUtterance: 5)
+
+    private static let captionsStart = PhraseSet(
+        phrases: [
+            "字幕オン", "字幕をオン", "字幕をオンに", "字幕をオンにして", "字幕つけて", "字幕をつけて", "字幕付けて", "字幕を付けて", "字幕出して", "字幕を出して",
+            "字幕表示", "字幕を表示", "字幕を表示して", "字幕を見せて", "字幕を始めて", "字幕開始", "字幕を開始", "字幕を開始して", "字幕をスタート",
+            "キャプションオン", "キャプションをオンにして", "キャプションをつけて", "ライブ字幕オン", "ライブ字幕をオンにして", "リアルタイム字幕をオンにして",
+            "ライブキャプションをオンにして",
+        ])
+
+    private static let captionsStop = PhraseSet(
+        phrases: [
+            "字幕オフ", "字幕をオフ", "字幕をオフに", "字幕をオフにして", "字幕消して", "字幕を消して", "字幕けして", "字幕を止めて", "字幕をとめて", "字幕止めて",
+            "字幕をやめて", "字幕やめて", "字幕停止", "字幕を停止", "字幕を停止して", "字幕終了", "字幕を終了", "字幕を終了して", "字幕非表示", "字幕を非表示",
+            "字幕を非表示にして", "字幕を隠して", "キャプションオフ", "キャプションをオフにして", "キャプションを消して", "ライブ字幕オフ", "ライブ字幕をオフにして",
+            "リアルタイム字幕をオフにして", "ライブキャプションをオフにして",
+        ])
 }

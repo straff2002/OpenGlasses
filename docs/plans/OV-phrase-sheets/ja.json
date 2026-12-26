@@ -5,6 +5,8 @@
  "questionLeadIns": [
   "どうやって", "どうやったら", "どうすれば", "どうしたら", "どうして", "どのように", "なぜ", "なんで", "何で", "どんな方法で"
  ],
+ "wordsBefore": ["オッケー", "ok", "はい", "じゃあ", "では", "ねえ", "えっと", "あの", "さあ", "今", "今すぐ", "すみません"],
+ "wordsAfter": ["ください", "下さい", "お願い", "お願いします", "ね", "よ", "くれる", "くれますか", "ちょうだい"],
  "groups": {
   "stop": {
    "phrases": [
@@ -120,6 +122,21 @@
   "cameraShort": {
    "phrases": ["これ", "これは", "これ何", "読んで", "スキャン", "見て", "見てみて", "説明して"],
    "longestUtterance": 5
+  },
+  "captionsStart": {
+   "phrases": [
+    "字幕オン", "字幕をオン", "字幕をオンに", "字幕をオンにして", "字幕つけて", "字幕をつけて", "字幕付けて", "字幕を付けて", "字幕出して", "字幕を出して", "字幕表示",
+    "字幕を表示", "字幕を表示して", "字幕を見せて", "字幕を始めて", "字幕開始", "字幕を開始", "字幕を開始して", "字幕をスタート", "キャプションオン",
+    "キャプションをオンにして", "キャプションをつけて", "ライブ字幕オン", "ライブ字幕をオンにして", "リアルタイム字幕をオンにして", "ライブキャプションをオンにして"
+   ]
+  },
+  "captionsStop": {
+   "phrases": [
+    "字幕オフ", "字幕をオフ", "字幕をオフに", "字幕をオフにして", "字幕消して", "字幕を消して", "字幕けして", "字幕を止めて", "字幕をとめて", "字幕止めて", "字幕をやめて",
+    "字幕やめて", "字幕停止", "字幕を停止", "字幕を停止して", "字幕終了", "字幕を終了", "字幕を終了して", "字幕非表示", "字幕を非表示", "字幕を非表示にして",
+    "字幕を隠して", "キャプションオフ", "キャプションをオフにして", "キャプションを消して", "ライブ字幕オフ", "ライブ字幕をオフにして", "リアルタイム字幕をオフにして",
+    "ライブキャプションをオフにして"
+   ]
   }
  },
  "modes": {
@@ -160,7 +177,9 @@
   {"group": "cameraPointing", "phrase": "これは, それは, これ, それ, あれ", "note": "Left out: they open a large share of ordinary sentences, and それは and あれ are also fillers."},
   {"group": "cameraPointing", "phrase": "over here", "note": "こっち is left out: also 'my side' or 'as for me'."},
   {"group": "cameraShort", "phrase": "all", "note": "The three-word limit has no meaning without spaces. A count of spaces makes any sentence one word, and これ would then match nearly everything. It needs a limit in characters (about five) or the whole utterance."},
-  {"group": "cameraShort", "phrase": "それ, あれ", "note": "Left out: それで, それは and あれ (huh) are common one-word replies."}
+  {"group": "cameraShort", "phrase": "それ, あれ", "note": "Left out: それで, それは and あれ (huh) are common one-word replies."},
+  {"group": "captionsStart", "phrase": "字幕をオンにしました", "note": "Not matched: it is what the app itself says once they are on, and the phrase has to be all that was said."},
+  {"group": "captionsStart", "phrase": "字幕をお願いします", "note": "字幕 alone is no command, so this is not heard."}
  ],
  "uncertain": [
   {"group": "stop", "phrase": "ストップ", "why": "By character it also opens ストップウォッチ (stopwatch), so a request for a stopwatch would be swallowed. Kept because it is the commonest spoken stop; it needs an exception, or to count only as the whole utterance."},
@@ -183,6 +202,8 @@
   {"group": "cameraQuestion", "phrase": "これを識別", "why": "Close to the English 'identify this'; people more often say これは何."},
   {"group": "cameraQuestion", "phrase": "どんな種類, 何が入って", "why": "Also asked about things not in view."},
   {"group": "cameraPointing", "phrase": "これについて, これのこと", "why": "May point at the last answer instead of a thing in view."},
-  {"group": "cameraPointing", "phrase": "ここにある, そこにある, あそこの", "why": "Also used about places under discussion."}
+  {"group": "cameraPointing", "phrase": "ここにある, そこにある, あそこの", "why": "Also used about places under discussion."},
+  {"group": "captionsStart", "phrase": "字幕を始めて", "why": "Close to the English \"start captions\"; つけて or 出して is what people say."},
+  {"group": "captionsStop", "phrase": "字幕けして", "why": "A mishearing the recogniser may write for 消して."}
  ]
 }

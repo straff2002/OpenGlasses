@@ -8,6 +8,8 @@
   "що буде якщо", "що буде коли", "що станеться якщо", "що станеться коли", "що означає", "що робить",
   "чому", "навіщо", "чи можна", "чи можливо", "ти знаєш як", "чи знаєш ти як", "чи ти знаєш як", "знаєш як"
  ],
+ "wordsBefore": ["ок", "окей", "добре", "гаразд", "так", "ну", "гей", "давай", "тепер", "зараз", "будь ласка"],
+ "wordsAfter": ["будь ласка", "зараз", "тепер", "дякую"],
  "groups": {
   "stop": {
    "phrases": [
@@ -155,6 +157,24 @@
     "це"
    ],
    "longestUtterance": 3
+  },
+  "captionsStart": {
+   "phrases": [
+    "увімкни субтитри", "ввімкни субтитри", "увімкніть субтитри", "ввімкніть субтитри", "увімкнути субтитри",
+    "ввімкнути субтитри", "включи субтитри", "субтитри увімкни", "запусти субтитри", "запустіть субтитри",
+    "запустити субтитри", "покажи субтитри", "покажіть субтитри", "показуй субтитри", "показати субтитри",
+    "виведи субтитри", "увімкни живі субтитри", "ввімкни живі субтитри", "увімкни субтитри наживо",
+    "ввімкни субтитри наживо"
+   ]
+  },
+  "captionsStop": {
+   "phrases": [
+    "вимкни субтитри", "вимкніть субтитри", "вимкнути субтитри", "субтитри вимкни", "виключи субтитри",
+    "відключи субтитри", "прибери субтитри", "приберіть субтитри", "прибрати субтитри", "зупини субтитри",
+    "зупиніть субтитри", "зупинити субтитри", "сховай субтитри", "сховайте субтитри", "приховай субтитри",
+    "приховати субтитри", "не показуй субтитри", "досить субтитрів", "вимкни живі субтитри",
+    "вимкни субтитри наживо"
+   ]
   }
  },
  "modes": {
@@ -211,7 +231,8 @@
   {"group": "cameraPointing", "phrase": "он там, он той, он та, онде", "note": "The natural 'over there' forms, LEFT OUT because matching is inside words: 'телефон там', 'балкон той', 'телефон та', 'конденсатор' contain them. Add if matching becomes whole-word."},
   {"group": "cameraPointing", "phrase": "оце, оці, отам, ота", "note": "Natural, but LEFT OUT: процес contains оце, соціальний contains оці, котам contains отам, робота contains ота."},
   {"group": "cameraShort", "phrase": "це", "note": "Bare 'це' is LEFT OUT: it is the first word of the goodbye 'це все' and of short remarks such as 'це правда'."},
-  {"group": "cameraShort", "phrase": "переклади", "note": "LEFT OUT, because 'переклади hello' is a translation request with nothing in view."}
+  {"group": "cameraShort", "phrase": "переклади", "note": "LEFT OUT, because 'переклади hello' is a translation request with nothing in view."},
+  {"group": "captionsStart", "phrase": "субтитри увімкнено", "note": "Left out: it is what the app itself says once they are on."}
  ],
  "uncertain": [
   {"group": "stop", "phrase": "заткнися", "why": "Rude, as 'shut up' is, and close to the Russian 'заткнись'. 'Замовкни' does the same job; a reviewer may prefer to drop it."},
@@ -235,6 +256,8 @@
   {"group": "cameraQuestion", "phrase": "ти бачиш", "why": "Also matches figurative use: 'які ти бачиш варіанти'. English 'do you see' has the same doubt."},
   {"group": "cameraPointing", "phrase": "ось це", "why": "The core pointing form, kept although 'щось це мені не подобається' and 'якось це' contain it. The cost is a picture nobody asked for."},
   {"group": "cameraPointing", "phrase": "оцей", "why": "Colloquial fused forms (оцей, оця, оцю, отой). Natural in speech, but a recogniser may split or normalise them."},
-  {"group": "cameraShort", "phrase": "дивись", "why": "Often a filler, 'look, ...'. The three-word limit contains most of it."}
+  {"group": "cameraShort", "phrase": "дивись", "why": "Often a filler, 'look, ...'. The three-word limit contains most of it."},
+  {"group": "captionsStart", "phrase": "включи субтитри", "why": "Widely said, though \"увімкни\" is the standard word."},
+  {"group": "captionsStop", "phrase": "виключи субтитри, відключи субтитри", "why": "The same: widely said beside the standard \"вимкни\"."}
  ]
 }

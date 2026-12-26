@@ -1,6 +1,6 @@
 // Written from docs/plans/OV-phrase-sheets/fr.json by write-rows.py. Change the sheet, not this.
 
-/// What a French speaker says for the everyday commands (Plan OV P2).
+/// What a French speaker says for the everyday commands and the features (Plan OV).
 enum FrenchPhrases {
     typealias PhraseSet = CommandPhrases.PhraseSet
 
@@ -13,6 +13,11 @@ enum FrenchPhrases {
             "à quoi ça sert", "que veut dire", "pourquoi est ce que", "pourquoi ça", "pourquoi tu as",
             "pourquoi as tu", "quelle est la meilleure façon de", "c'est quoi la meilleure façon de",
         ],
+        wordsBefore: [
+            "ok", "okay", "bon", "alors", "hé", "hey", "euh", "oui", "ouais", "allez", "maintenant",
+            "s'il te plaît", "s'il vous plaît",
+        ],
+        wordsAfter: ["s'il te plaît", "s'il vous plaît", "maintenant", "merci"],
         groups: [
             .stop: stop,
             .interrupt: interrupt,
@@ -26,6 +31,8 @@ enum FrenchPhrases {
             .cameraQuestion: cameraQuestion,
             .cameraPointing: cameraPointing,
             .cameraShort: cameraShort,
+            .captionsStart: captionsStart,
+            .captionsStop: captionsStop,
         ])
 
     private static let stop = PhraseSet(
@@ -150,4 +157,30 @@ enum FrenchPhrases {
         ],
         whole: ["ça", "et ça"],
         longestUtterance: 3)
+
+    private static let captionsStart = PhraseSet(
+        phrases: [
+            "active les sous titres", "activez les sous titres", "activer les sous titres",
+            "mets les sous titres", "mettez les sous titres", "mettre les sous titres",
+            "mets des sous titres", "mets moi les sous titres", "allume les sous titres",
+            "ouvre les sous titres", "démarre les sous titres", "démarrez les sous titres",
+            "lance les sous titres", "lancez les sous titres", "commence les sous titres",
+            "affiche les sous titres", "affichez les sous titres", "afficher les sous titres",
+            "montre les sous titres", "montre moi les sous titres", "active le sous titrage",
+            "activer le sous titrage", "active les sous titres en direct",
+            "activer les sous titres en direct", "affiche les sous titres en direct",
+        ])
+
+    private static let captionsStop = PhraseSet(
+        phrases: [
+            "désactive les sous titres", "désactivez les sous titres", "désactiver les sous titres",
+            "enlève les sous titres", "enlevez les sous titres", "enlever les sous titres",
+            "retire les sous titres", "arrête les sous titres", "arrêtez les sous titres",
+            "arrêter les sous titres", "coupe les sous titres", "coupez les sous titres",
+            "ferme les sous titres", "éteins les sous titres", "cache les sous titres",
+            "cachez les sous titres", "masque les sous titres", "masquer les sous titres",
+            "désactive le sous titrage", "désactiver le sous titrage", "arrête le sous titrage",
+            "désactive les sous titres en direct", "désactiver les sous titres en direct",
+            "arrête les sous titres en direct",
+        ])
 }

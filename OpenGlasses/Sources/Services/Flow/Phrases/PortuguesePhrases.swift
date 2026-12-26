@@ -1,6 +1,6 @@
 // Written from docs/plans/OV-phrase-sheets/pt.json by write-rows.py. Change the sheet, not this.
 
-/// What a Portuguese speaker says for the everyday commands (Plan OV P2).
+/// What a Portuguese speaker says for the everyday commands and the features (Plan OV).
 enum PortuguesePhrases {
     typealias PhraseSet = CommandPhrases.PhraseSet
 
@@ -11,6 +11,10 @@ enum PortuguesePhrases {
             "você sabe como", "sabe como", "sabes como", "qual é a melhor maneira de",
             "qual a melhor maneira de", "qual é a melhor forma de", "qual a melhor forma de",
         ],
+        wordsBefore: [
+            "ok", "okay", "tá", "tá bom", "bom", "então", "ei", "oi", "é", "sim", "agora", "por favor",
+        ],
+        wordsAfter: ["por favor", "por gentileza", "agora", "aí", "obrigado", "obrigada"],
         groups: [
             .stop: stop,
             .interrupt: interrupt,
@@ -24,6 +28,8 @@ enum PortuguesePhrases {
             .cameraQuestion: cameraQuestion,
             .cameraPointing: cameraPointing,
             .cameraShort: cameraShort,
+            .captionsStart: captionsStart,
+            .captionsStop: captionsStop,
         ])
 
     private static let stop = PhraseSet(
@@ -179,4 +185,32 @@ enum PortuguesePhrases {
             "veja", "descreve", "descreva",
         ],
         longestUtterance: 3)
+
+    private static let captionsStart = PhraseSet(
+        phrases: [
+            "ativa as legendas", "ative as legendas", "ativar as legendas", "liga as legendas",
+            "ligue as legendas", "ligar as legendas", "coloca as legendas", "coloque as legendas",
+            "colocar as legendas", "põe as legendas", "mostra as legendas", "mostre as legendas",
+            "mostrar as legendas", "ativa a legenda", "ative a legenda", "ativar a legenda",
+            "liga a legenda", "ligue a legenda", "ligar a legenda", "coloca a legenda",
+            "coloque a legenda", "colocar a legenda", "põe a legenda", "mostra a legenda",
+            "mostre a legenda", "mostrar a legenda", "ativar legendas", "ligar legendas",
+            "mostrar legendas", "bota a legenda", "bota as legendas", "inicia as legendas",
+            "inicie as legendas", "activa as legendas", "activar as legendas", "ativa as legendas ao vivo",
+            "ative as legendas ao vivo", "liga as legendas ao vivo", "mostra as legendas ao vivo",
+        ])
+
+    private static let captionsStop = PhraseSet(
+        phrases: [
+            "desativa as legendas", "desative as legendas", "desativar as legendas", "desliga as legendas",
+            "desligue as legendas", "desligar as legendas", "tira as legendas", "tire as legendas",
+            "tirar as legendas", "esconde as legendas", "esconda as legendas", "oculta as legendas",
+            "oculte as legendas", "desativa a legenda", "desative a legenda", "desativar a legenda",
+            "desliga a legenda", "desligue a legenda", "desligar a legenda", "tira a legenda",
+            "tire a legenda", "tirar a legenda", "esconde a legenda", "esconda a legenda",
+            "oculta a legenda", "oculte a legenda", "desativar legendas", "desligar legendas",
+            "ocultar legendas", "pare as legendas", "parar as legendas", "desactiva as legendas",
+            "desactivar as legendas", "desativa as legendas ao vivo", "desative as legendas ao vivo",
+            "desliga as legendas ao vivo",
+        ])
 }

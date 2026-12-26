@@ -1,6 +1,6 @@
 // Written from docs/plans/OV-phrase-sheets/zh.json by write-rows.py. Change the sheet, not this.
 
-/// What a Chinese speaker says for the everyday commands (Plan OV P2).
+/// What a Chinese speaker says for the everyday commands and the features (Plan OV).
 enum ChinesePhrases {
     typealias PhraseSet = CommandPhrases.PhraseSet
 
@@ -10,6 +10,10 @@ enum ChinesePhrases {
             "怎么", "怎麼", "怎样", "怎樣", "如何", "为什么", "為什麼", "为啥", "為啥", "我怎么", "我怎麼", "我要怎么", "我要怎麼", "我该怎么",
             "我該怎麼", "要怎么", "要怎麼", "该怎么", "該怎麼", "请问怎么", "請問怎麼", "请问如何", "請問如何", "你知道怎么", "你知道怎麼",
         ],
+        wordsBefore: [
+            "请", "請", "好", "好的", "嗯", "那", "现在", "現在", "来", "來", "帮我", "幫我", "麻烦你", "麻煩你", "你", "ok",
+        ],
+        wordsAfter: ["吧", "一下", "啦", "了", "谢谢", "謝謝", "好吗", "好嗎", "可以吗", "可以嗎"],
         groups: [
             .stop: stop,
             .interrupt: interrupt,
@@ -23,6 +27,8 @@ enum ChinesePhrases {
             .cameraQuestion: cameraQuestion,
             .cameraPointing: cameraPointing,
             .cameraShort: cameraShort,
+            .captionsStart: captionsStart,
+            .captionsStop: captionsStop,
         ])
 
     private static let stop = PhraseSet(
@@ -131,4 +137,18 @@ enum ChinesePhrases {
             "辨識", "扫描", "掃描", "描述一下",
         ],
         longestUtterance: 4)
+
+    private static let captionsStart = PhraseSet(
+        phrases: [
+            "打开字幕", "打開字幕", "打开一下字幕", "打開一下字幕", "开启字幕", "開啟字幕", "开字幕", "開字幕", "开始字幕", "開始字幕", "启动字幕",
+            "啟動字幕", "显示字幕", "顯示字幕", "字幕打开", "字幕打開", "把字幕打开", "把字幕打開", "打开实时字幕", "打開即時字幕", "开启实时字幕",
+            "開啟即時字幕", "显示实时字幕", "顯示即時字幕",
+        ])
+
+    private static let captionsStop = PhraseSet(
+        phrases: [
+            "关闭字幕", "關閉字幕", "关掉字幕", "關掉字幕", "关字幕", "關字幕", "停止字幕", "隐藏字幕", "隱藏字幕", "取消字幕", "不要字幕", "字幕关掉",
+            "字幕關掉", "字幕关闭", "字幕關閉", "把字幕关掉", "把字幕關掉", "把字幕关了", "把字幕關了", "关闭实时字幕", "關閉即時字幕", "关掉实时字幕",
+            "關掉即時字幕", "停止实时字幕", "停止即時字幕",
+        ])
 }

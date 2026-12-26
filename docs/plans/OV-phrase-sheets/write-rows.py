@@ -66,7 +66,7 @@ def row(code, name, sheet):
     lines = [
         f"// Written from docs/plans/OV-phrase-sheets/{code}.json by write-rows.py. Change the sheet, not this.",
         "",
-        f"/// What a {name} speaker says for the everyday commands (Plan OV P2).",
+        f"/// What a {name} speaker says for the everyday commands and the features (Plan OV).",
         f"enum {name}Phrases {{",
         "    typealias PhraseSet = CommandPhrases.PhraseSet",
         "",
@@ -74,7 +74,8 @@ def row(code, name, sheet):
     ]
     if sheet["isUnspaced"]:
         lines.append("        isUnspaced: true,")
-    lines += [f"        questionLeadIns: {array(sheet['questionLeadIns'], 8)},", "        groups: ["]
+    lines += [f"        {key}: {array(sheet[key], 8)},"
+              for key in ("questionLeadIns", "wordsBefore", "wordsAfter")] + ["        groups: ["]
     lines += [f"            .{group}: {group}," for group in sheet["groups"]]
     lines += ["        ])", ""]
     for group, body in sheet["groups"].items():

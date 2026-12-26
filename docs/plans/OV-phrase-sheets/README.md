@@ -1,7 +1,8 @@
 # Spoken-command phrase sheets (Plan OV)
 
 One file per row of the phrase table: what a speaker of that language says for each everyday
-command. The app's rows are written from these files, so a correction is made here.
+command, and to start and stop a feature (captions so far). The app's rows are written from these
+files, so a correction is made here.
 `en.json` is the English the app listens for, copied from the code; thirteen were written from it on
 2026-12-24 and Hebrew on 2026-12-26. The plurals, contractions, "restart…" and "where is" in it were
 added on 2026-12-25, when phrases began to be matched as whole words, so that English still hears them.
@@ -10,7 +11,8 @@ added on 2026-12-25, when phrases began to be matched as whole words, so that En
 its writer doubted, with the reason, and `notes` records regional forms, English entries left out
 on purpose, and spellings that depend on the recogniser. A reader starts with those two lists.
 The phrases, matching rules and mode phrases added on 2026-12-26, when the sheets became rows, are
-summed up in the first note of each file.
+summed up in the first note of each file. The captions phrases and the words around them were added on
+2026-12-27.
 
 ## From a sheet to the app
 
@@ -30,11 +32,13 @@ row and its sheet differ, and English, which is written by hand in `CommandPhras
 | `serves` | The recogniser languages the row is for. |
 | `isUnspaced` | The script has no spaces between words, so matching is by character. |
 | `questionLeadIns` | Openings that make a sentence a question about a command, not the command. |
+| `wordsBefore`, `wordsAfter` | What may stand beside a feature's command, which otherwise has to be everything that was said: any number of the first ("okay, so"), one of the second ("please"). |
 | `groups.stop`, `interrupt` | Stop. `interrupt` is looked for anywhere while the assistant talks, so it holds only the barest words. |
 | `groups.goodbye` | Ends the conversation; `around`, `thanks`, `ambiguous` and `questionWords` are its matching rules. |
 | `groups.photo`, `newTopic` | A picture now; a fresh conversation. |
 | `groups.narration…` | Start and stop the running description, and the watching, for blind wearers. |
 | `groups.camera…` | A question about something in view, which sends a picture with it. |
+| `groups.captions…` | Captions on and off. |
 | `modes` | What starts a shipped mode ("modo museu"), by the mode's id. Chinese keeps its own table in the app. |
 
 In a group, `phrases` are found inside what was said, as whole words. The rest are its rules:
@@ -57,26 +61,27 @@ python3 -I docs/plans/OV-phrase-sheets/check-sheets.py
 
 It fails on a missing group, a phrase in two commands (in the language or against English), a phrase
 that opens another command's phrase, a narration stop inside a narration start, a lead-in that opens
-a command, a `whole` word that is another command's, a short camera form over its own limit, a phrase
-that starts two modes, and text not written the way a recogniser writes it. All fifteen files pass. Its
-warnings (short phrases matched inside a sentence) are for the reader and fail nothing.
+a command, a `whole` word that is another command's, a short camera form over its own limit, a narration
+phrase inside a captions phrase, a phrase that starts two modes, and text not written the way a
+recogniser writes it. All fifteen files pass. Its warnings (short phrases matched inside a sentence)
+are for the reader and fail nothing.
 
 | File | Phrases | Flagged uncertain |
 |---|---|---|
-| `nl` Dutch, with Flemish forms | 255 | 18 |
-| `es` Spanish, Spain and Latin America | 311 | 20 |
-| `pt` Portuguese, Brazilian first | 357 | 23 |
-| `fr` French, Canadian first | 215 | 20 |
-| `it` Italian | 246 | 19 |
-| `hu` Hungarian | 214 | 25 |
-| `ru` Russian | 299 | 19 |
-| `uk` Ukrainian | 308 | 22 |
-| `ar` Arabic, standard with Gulf, Egyptian and Levantine forms | 368 | 33 |
-| `ur` Urdu | 276 | 35 |
-| `he` Hebrew, masculine and feminine forms | 350 | 39 |
-| `ko` Korean | 287 | 17 |
-| `ja` Japanese | 271 | 21 |
-| `zh` Chinese, both scripts, mainland and Taiwan | 412 | 21 |
+| `nl` Dutch, with Flemish forms | 305 | 20 |
+| `es` Spanish, Spain and Latin America | 365 | 22 |
+| `pt` Portuguese, Brazilian first | 432 | 25 |
+| `fr` French, Canadian first | 264 | 22 |
+| `it` Italian | 284 | 21 |
+| `hu` Hungarian | 259 | 27 |
+| `ru` Russian | 337 | 21 |
+| `uk` Ukrainian | 348 | 24 |
+| `ar` Arabic, standard with Gulf, Egyptian and Levantine forms | 414 | 36 |
+| `ur` Urdu | 331 | 37 |
+| `he` Hebrew, masculine and feminine forms | 419 | 41 |
+| `ko` Korean | 372 | 19 |
+| `ja` Japanese | 326 | 23 |
+| `zh` Chinese, both scripts, mainland and Taiwan | 461 | 23 |
 
 ## What the sheets ask of the matching code
 

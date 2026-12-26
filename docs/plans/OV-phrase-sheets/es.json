@@ -26,6 +26,8 @@
   "de qué manera",
   "de qué forma"
  ],
+ "wordsBefore": ["ok", "okay", "vale", "bueno", "oye", "eh", "sí", "venga", "dale", "ahora", "pues", "por favor"],
+ "wordsAfter": ["por favor", "porfa", "ahora", "ya", "gracias"],
  "groups": {
   "stop": {
    "phrases": [
@@ -531,6 +533,30 @@
     "y eso"
    ],
    "longestUtterance": 3
+  },
+  "captionsStart": {
+   "phrases": [
+    "activa los subtítulos", "activá los subtítulos", "active los subtítulos", "activar los subtítulos",
+    "activa subtítulos", "activar subtítulos", "pon los subtítulos", "poné los subtítulos",
+    "ponga los subtítulos", "ponme los subtítulos", "poner los subtítulos", "pon subtítulos",
+    "poner subtítulos", "enciende los subtítulos", "encendé los subtítulos", "prende los subtítulos",
+    "prendé los subtítulos", "inicia los subtítulos", "iniciar subtítulos", "muestra los subtítulos",
+    "mostrá los subtítulos", "muéstrame los subtítulos", "mostrar los subtítulos", "mostrar subtítulos",
+    "activa los subtítulos en vivo", "activar subtítulos en vivo", "activa los subtítulos en directo",
+    "activar subtítulos en directo"
+   ]
+  },
+  "captionsStop": {
+   "phrases": [
+    "desactiva los subtítulos", "desactivá los subtítulos", "desactive los subtítulos",
+    "desactivar los subtítulos", "desactiva subtítulos", "desactivar subtítulos", "quita los subtítulos",
+    "quitá los subtítulos", "quite los subtítulos", "quítame los subtítulos", "quitar los subtítulos",
+    "quitar subtítulos", "apaga los subtítulos", "apagá los subtítulos", "apague los subtítulos",
+    "apagar subtítulos", "detén los subtítulos", "detener subtítulos", "oculta los subtítulos",
+    "ocultá los subtítulos", "ocultar los subtítulos", "ocultar subtítulos",
+    "desactiva los subtítulos en vivo", "desactivar subtítulos en vivo",
+    "desactiva los subtítulos en directo", "desactivar subtítulos en directo"
+   ]
   }
  },
  "modes": {
@@ -736,7 +762,9 @@
    "group": "cameraShort",
    "phrase": "ver",
    "note": "LEFT OUT: it sits in \"verdad\" and \"verano\"."
-  }
+  },
+  {"group": "captionsStop", "phrase": "para los subtítulos", "note": "Left out: it is also \"for the subtitles\", the end of a sentence cut short."},
+  {"group": "captionsStart", "phrase": "subtítulos activados", "note": "Left out: it is what the app itself says once they are on."}
  ],
  "uncertain": [
   {
@@ -838,6 +866,8 @@
    "group": "cameraShort",
    "phrase": "qué dice",
    "why": "also \"qué dice Juan\", which is three words."
-  }
+  },
+  {"group": "captionsStart", "phrase": "prende los subtítulos", "why": "Latin American; in Spain \"prender\" is to set alight."},
+  {"group": "captionsStop", "phrase": "detén los subtítulos", "why": "Correct, but people more often say \"quita\"."}
  ]
 }

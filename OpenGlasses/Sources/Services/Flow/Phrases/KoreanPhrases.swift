@@ -1,6 +1,6 @@
 // Written from docs/plans/OV-phrase-sheets/ko.json by write-rows.py. Change the sheet, not this.
 
-/// What a Korean speaker says for the everyday commands (Plan OV P2).
+/// What a Korean speaker says for the everyday commands and the features (Plan OV).
 enum KoreanPhrases {
     typealias PhraseSet = CommandPhrases.PhraseSet
 
@@ -8,6 +8,8 @@ enum KoreanPhrases {
         questionLeadIns: [
             "어떻게", "어떡하면", "내가 어떻게", "제가 어떻게", "이거 어떻게", "이걸로 어떻게", "혹시 어떻게", "왜", "어째서", "어떤 방법으로",
         ],
+        wordsBefore: ["오케이", "응", "네", "자", "저기", "음", "그럼", "이제", "지금", "제발"],
+        wordsAfter: ["제발", "부탁해", "부탁해요", "이제", "지금", "고마워"],
         groups: [
             .stop: stop,
             .interrupt: interrupt,
@@ -21,6 +23,8 @@ enum KoreanPhrases {
             .cameraQuestion: cameraQuestion,
             .cameraPointing: cameraPointing,
             .cameraShort: cameraShort,
+            .captionsStart: captionsStart,
+            .captionsStop: captionsStop,
         ])
 
     private static let stop = PhraseSet(
@@ -131,4 +135,23 @@ enum KoreanPhrases {
             "스캔해 줘", "스캔해줘",
         ],
         longestUtterance: 3)
+
+    private static let captionsStart = PhraseSet(
+        phrases: [
+            "자막 켜", "자막 켜 줘", "자막 켜줘", "자막 켜 주세요", "자막 켜주세요", "자막 시작", "자막 시작해", "자막 시작해 줘", "자막 시작해줘",
+            "자막 보여 줘", "자막 보여줘", "자막 보여 주세요", "자막 보여주세요", "자막 틀어", "자막 틀어 줘", "자막 틀어줘", "자막 좀 켜 줘",
+            "자막 좀 켜줘", "자막을 켜 줘", "자막을 켜줘", "자막을 보여 줘", "자막을 보여줘", "캡션 켜", "캡션 켜 줘", "캡션 켜줘", "캡션 켜 주세요",
+            "캡션 켜주세요", "캡션 시작", "캡션 시작해", "캡션 시작해 줘", "캡션 시작해줘", "캡션 보여 줘", "캡션 보여줘", "캡션 보여 주세요",
+            "캡션 보여주세요", "캡션을 켜 줘", "캡션을 켜줘", "실시간 자막 켜", "실시간 자막 켜 줘", "실시간 자막 켜줘", "실시간 자막 시작",
+            "실시간 캡션 켜 줘", "실시간 캡션 켜줘",
+        ])
+
+    private static let captionsStop = PhraseSet(
+        phrases: [
+            "자막 꺼", "자막 꺼 줘", "자막 꺼줘", "자막 꺼 주세요", "자막 꺼주세요", "자막 중지", "자막 중지해", "자막 중지해 줘", "자막 중지해줘",
+            "자막 멈춰", "자막 그만", "자막 숨겨", "자막 숨겨 줘", "자막 숨겨줘", "자막 없애 줘", "자막 없애줘", "자막 좀 꺼 줘", "자막 좀 꺼줘",
+            "자막을 꺼 줘", "자막을 꺼줘", "캡션 꺼", "캡션 꺼 줘", "캡션 꺼줘", "캡션 꺼 주세요", "캡션 꺼주세요", "캡션 중지", "캡션 중지해",
+            "캡션 중지해 줘", "캡션 중지해줘", "캡션 멈춰", "캡션 그만", "캡션 숨겨", "캡션 숨겨 줘", "캡션 숨겨줘", "캡션을 꺼 줘", "캡션을 꺼줘",
+            "실시간 자막 꺼", "실시간 자막 꺼 줘", "실시간 자막 꺼줘", "실시간 자막 중지", "실시간 캡션 꺼 줘", "실시간 캡션 꺼줘",
+        ])
 }

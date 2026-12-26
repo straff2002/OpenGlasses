@@ -1,6 +1,6 @@
 // Written from docs/plans/OV-phrase-sheets/ru.json by write-rows.py. Change the sheet, not this.
 
-/// What a Russian speaker says for the everyday commands (Plan OV P2).
+/// What a Russian speaker says for the everyday commands and the features (Plan OV).
 enum RussianPhrases {
     typealias PhraseSet = CommandPhrases.PhraseSet
 
@@ -12,6 +12,11 @@ enum RussianPhrases {
             "что значит", "что означает", "что делает", "почему", "зачем", "можно ли", "возможно ли",
             "ты знаешь как", "знаешь как",
         ],
+        wordsBefore: [
+            "ок", "окей", "ладно", "хорошо", "так", "ну", "эй", "да", "давай", "теперь", "сейчас",
+            "пожалуйста",
+        ],
+        wordsAfter: ["пожалуйста", "сейчас", "теперь", "спасибо"],
         groups: [
             .stop: stop,
             .interrupt: interrupt,
@@ -25,6 +30,8 @@ enum RussianPhrases {
             .cameraQuestion: cameraQuestion,
             .cameraPointing: cameraPointing,
             .cameraShort: cameraShort,
+            .captionsStart: captionsStart,
+            .captionsStop: captionsStop,
         ])
 
     private static let stop = PhraseSet(
@@ -168,4 +175,23 @@ enum RussianPhrases {
         ],
         whole: ["это"],
         longestUtterance: 3)
+
+    private static let captionsStart = PhraseSet(
+        phrases: [
+            "включи субтитры", "включите субтитры", "включай субтитры", "включить субтитры",
+            "субтитры включи", "запусти субтитры", "запустите субтитры", "запустить субтитры",
+            "покажи субтитры", "покажите субтитры", "показывай субтитры", "показать субтитры",
+            "выведи субтитры", "включи живые субтитры", "запусти живые субтитры",
+            "включи субтитры в реальном времени",
+        ])
+
+    private static let captionsStop = PhraseSet(
+        phrases: [
+            "выключи субтитры", "выключите субтитры", "выключай субтитры", "выключить субтитры",
+            "субтитры выключи", "отключи субтитры", "отключите субтитры", "отключить субтитры",
+            "убери субтитры", "уберите субтитры", "убрать субтитры", "останови субтитры",
+            "остановите субтитры", "остановить субтитры", "скрой субтитры", "скрыть субтитры",
+            "спрячь субтитры", "не показывай субтитры", "хватит субтитров", "выключи живые субтитры",
+            "отключи живые субтитры", "выключи субтитры в реальном времени",
+        ])
 }

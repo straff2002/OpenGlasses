@@ -1,6 +1,6 @@
 // Written from docs/plans/OV-phrase-sheets/it.json by write-rows.py. Change the sheet, not this.
 
-/// What a Italian speaker says for the everyday commands (Plan OV P2).
+/// What a Italian speaker says for the everyday commands and the features (Plan OV).
 enum ItalianPhrases {
     typealias PhraseSet = CommandPhrases.PhraseSet
 
@@ -12,6 +12,11 @@ enum ItalianPhrases {
             "a cosa serve", "cosa significa", "cosa vuol dire", "perché hai", "perché si",
             "qual è il modo migliore per",
         ],
+        wordsBefore: [
+            "ok", "okay", "allora", "bene", "va bene", "ehi", "eh", "sì", "dai", "ora", "adesso",
+            "per favore",
+        ],
+        wordsAfter: ["per favore", "per piacere", "ora", "adesso", "grazie"],
         groups: [
             .stop: stop,
             .interrupt: interrupt,
@@ -25,6 +30,8 @@ enum ItalianPhrases {
             .cameraQuestion: cameraQuestion,
             .cameraPointing: cameraPointing,
             .cameraShort: cameraShort,
+            .captionsStart: captionsStart,
+            .captionsStop: captionsStop,
         ])
 
     private static let stop = PhraseSet(
@@ -152,4 +159,26 @@ enum ItalianPhrases {
             "descrivi", "vedi",
         ],
         longestUtterance: 3)
+
+    private static let captionsStart = PhraseSet(
+        phrases: [
+            "attiva i sottotitoli", "attivi i sottotitoli", "attivare i sottotitoli", "attiva sottotitoli",
+            "metti i sottotitoli", "metta i sottotitoli", "mettere i sottotitoli", "mettimi i sottotitoli",
+            "accendi i sottotitoli", "avvia i sottotitoli", "avviare i sottotitoli",
+            "inizia i sottotitoli", "fai partire i sottotitoli", "mostra i sottotitoli",
+            "mostrami i sottotitoli", "mostrare i sottotitoli", "fammi vedere i sottotitoli",
+            "attiva i sottotitoli in tempo reale", "mostra i sottotitoli in tempo reale",
+            "attiva i sottotitoli dal vivo",
+        ])
+
+    private static let captionsStop = PhraseSet(
+        phrases: [
+            "disattiva i sottotitoli", "disattivi i sottotitoli", "disattivare i sottotitoli",
+            "disattiva sottotitoli", "togli i sottotitoli", "tolga i sottotitoli",
+            "togliere i sottotitoli", "leva i sottotitoli", "spegni i sottotitoli",
+            "spegnere i sottotitoli", "ferma i sottotitoli", "interrompi i sottotitoli",
+            "nascondi i sottotitoli", "nascondere i sottotitoli", "basta sottotitoli",
+            "disattiva i sottotitoli in tempo reale", "togli i sottotitoli in tempo reale",
+            "disattiva i sottotitoli dal vivo",
+        ])
 }

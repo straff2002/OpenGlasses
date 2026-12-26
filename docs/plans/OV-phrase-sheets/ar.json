@@ -38,6 +38,11 @@
   "إيه اللي يحصل لو",
   "ايه اللي يحصل لو"
  ],
+ "wordsBefore": [
+  "حسنا", "طيب", "تمام", "أوكي", "يلا", "نعم", "أيوه", "الآن", "الحين", "دلوقتي", "هلأ", "من فضلك",
+  "لو سمحت"
+ ],
+ "wordsAfter": ["من فضلك", "لو سمحت", "لو سمحتي", "الآن", "الحين", "دلوقتي", "هلأ", "شكرا"],
  "groups": {
   "stop": {
    "phrases": [
@@ -604,6 +609,28 @@
     "ده"
    ],
    "longestUtterance": 3
+  },
+  "captionsStart": {
+   "phrases": [
+    "شغل التسميات التوضيحية", "شغلي التسميات التوضيحية", "تشغيل التسميات التوضيحية",
+    "فعل التسميات التوضيحية", "فعلي التسميات التوضيحية", "تفعيل التسميات التوضيحية",
+    "ابدأ التسميات التوضيحية", "ابدئي التسميات التوضيحية", "اعرض التسميات التوضيحية",
+    "اعرضي التسميات التوضيحية", "عرض التسميات التوضيحية", "أظهر التسميات التوضيحية",
+    "أظهري التسميات التوضيحية", "شغل التسميات", "فعل التسميات", "اعرض التسميات",
+    "شغل التسميات التوضيحية المباشرة", "تشغيل التسميات التوضيحية المباشرة", "شغل الكابشن", "شغلي الكابشن",
+    "افتح الكابشن", "افتحي الكابشن"
+   ]
+  },
+  "captionsStop": {
+   "phrases": [
+    "أوقف التسميات التوضيحية", "أوقفي التسميات التوضيحية", "إيقاف التسميات التوضيحية",
+    "وقف التسميات التوضيحية", "أطفئ التسميات التوضيحية", "أطفئي التسميات التوضيحية",
+    "طفي التسميات التوضيحية", "عطل التسميات التوضيحية", "عطلي التسميات التوضيحية",
+    "تعطيل التسميات التوضيحية", "أخف التسميات التوضيحية", "أخفي التسميات التوضيحية",
+    "إخفاء التسميات التوضيحية", "سكر التسميات التوضيحية", "اقفل التسميات التوضيحية",
+    "إلغاء تفعيل التسميات التوضيحية", "أوقف التسميات", "أخف التسميات", "أوقف التسميات التوضيحية المباشرة",
+    "إيقاف التسميات التوضيحية المباشرة", "وقف الكابشن", "سكر الكابشن", "طفي الكابشن", "اقفل الكابشن"
+   ]
   }
  },
  "modes": {
@@ -799,7 +826,9 @@
    "group": "cameraShort",
    "phrase": "ده / بص / صف",
    "note": "Left out: matched as text they are inside عنده, بصراحة and صفحة. اوصف is left out because it opens narration phrases."
-  }
+  },
+  {"group": "captionsStart", "phrase": "الترجمة", "note": "Left out: the everyday word for subtitles, and also \"translation\", which the app does as well. A reader should say whether \"شغل الترجمة\" would be heard as captions."},
+  {"group": "captionsStart", "phrase": "التسميات التوضيحية", "note": "What the app's own screens say. It is the written term, and longer than people would like to say."}
  ],
  "uncertain": [
   {
@@ -966,6 +995,9 @@
    "group": "cameraShort",
    "phrase": "اقرا",
    "why": "Also inside اقراص (tablets)."
-  }
+  },
+  {"group": "captionsStart", "phrase": "شغل الكابشن", "why": "The English word, as Gulf and Egyptian speakers may say it; a recogniser may not write it this way."},
+  {"group": "captionsStart", "phrase": "شغل التسميات", "why": "The short form also means \"the names\" or \"the labels\"."},
+  {"group": "captionsStop", "phrase": "وقف الكابشن", "why": "As above for the word, in the spoken forms."}
  ]
 }

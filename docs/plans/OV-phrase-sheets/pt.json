@@ -25,6 +25,8 @@
   "qual é a melhor forma de",
   "qual a melhor forma de"
  ],
+ "wordsBefore": ["ok", "okay", "tá", "tá bom", "bom", "então", "ei", "oi", "é", "sim", "agora", "por favor"],
+ "wordsAfter": ["por favor", "por gentileza", "agora", "aí", "obrigado", "obrigada"],
  "groups": {
   "stop": {
    "phrases": [
@@ -581,6 +583,32 @@
     "descreva"
    ],
    "longestUtterance": 3
+  },
+  "captionsStart": {
+   "phrases": [
+    "ativa as legendas", "ative as legendas", "ativar as legendas", "liga as legendas", "ligue as legendas",
+    "ligar as legendas", "coloca as legendas", "coloque as legendas", "colocar as legendas",
+    "põe as legendas", "mostra as legendas", "mostre as legendas", "mostrar as legendas", "ativa a legenda",
+    "ative a legenda", "ativar a legenda", "liga a legenda", "ligue a legenda", "ligar a legenda",
+    "coloca a legenda", "coloque a legenda", "colocar a legenda", "põe a legenda", "mostra a legenda",
+    "mostre a legenda", "mostrar a legenda", "ativar legendas", "ligar legendas", "mostrar legendas",
+    "bota a legenda", "bota as legendas", "inicia as legendas", "inicie as legendas", "activa as legendas",
+    "activar as legendas", "ativa as legendas ao vivo", "ative as legendas ao vivo",
+    "liga as legendas ao vivo", "mostra as legendas ao vivo"
+   ]
+  },
+  "captionsStop": {
+   "phrases": [
+    "desativa as legendas", "desative as legendas", "desativar as legendas", "desliga as legendas",
+    "desligue as legendas", "desligar as legendas", "tira as legendas", "tire as legendas",
+    "tirar as legendas", "esconde as legendas", "esconda as legendas", "oculta as legendas",
+    "oculte as legendas", "desativa a legenda", "desative a legenda", "desativar a legenda",
+    "desliga a legenda", "desligue a legenda", "desligar a legenda", "tira a legenda", "tire a legenda",
+    "tirar a legenda", "esconde a legenda", "esconda a legenda", "oculta a legenda", "oculte a legenda",
+    "desativar legendas", "desligar legendas", "ocultar legendas", "pare as legendas", "parar as legendas",
+    "desactiva as legendas", "desactivar as legendas", "desativa as legendas ao vivo",
+    "desative as legendas ao vivo", "desliga as legendas ao vivo"
+   ]
   }
  },
  "modes": {
@@ -801,7 +829,9 @@
    "group": "cameraShort",
    "phrase": "descreve",
    "note": "LEFT OUT: it is the opening of the narration phrase \"descreve o que você vê\". \"me descreve\" is in."
-  }
+  },
+  {"group": "captionsStop", "phrase": "para as legendas", "note": "Left out: it is also \"for the captions\". \"Pare as legendas\" is listed."},
+  {"group": "captionsStart", "phrase": "activa, desactiva", "note": "The spelling a European recogniser may still write."}
  ],
  "uncertain": [
   {
@@ -918,6 +948,8 @@
    "group": "cameraShort",
    "phrase": "o que diz",
    "why": "also asked about a message or a person."
-  }
+  },
+  {"group": "captionsStart", "phrase": "bota a legenda", "why": "Brazilian and informal."},
+  {"group": "captionsStop", "phrase": "parar as legendas", "why": "Close to the English; \"tira\" or \"desliga\" is what people say."}
  ]
 }

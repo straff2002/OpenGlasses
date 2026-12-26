@@ -6,8 +6,10 @@ read the table in the recogniser's language, as English rows, with the eight cha
 code (section 3) and the two questions P0 left settled (under *Phases*). P2 merged 2026-12-26 (PR 1609):
 tier 1 is in the app for all fourteen rows, Hebrew included, written from
 [the sheets](OV-phrase-sheets/README.md) (4,169 phrases, 332 flagged doubtful by their writers), and
-shipped modes start by a phrase in each language. **No native speaker has read any of it**, and
-it has not been tried on a phone. Next is P3, and P4 as each reader comes. Revised 2026-12-24
+shipped modes start by a phrase in each language. P5 started 2026-12-27: captions are turned on and off
+in all fourteen rows (748 phrases); live hints, talk-through, "call me" and the lens commands
+are still English. **No native speaker has read any of it**, and it has not been tried on a phone. Next
+are P3 and the rest of P5, and P4 as each reader comes. Revised 2026-12-24
 (owner): questions that need the camera join the first phase, and every catalog language is written at
 once instead of Dutch first. Decisions taken 2026-12-24, all as recommended.
 **Track:** Voice, every build.
@@ -226,6 +228,19 @@ What P2 settled (2026-12-26):
   English and Chinese ones, and a phone lists its own language's first.
 - **Left out on purpose.** A word that is a command in one sentence and ordinary talk in many others
   stays out, named in its sheet's notes.
+
+What P5 settled for captions (2026-12-27), which the next features take up:
+
+- **Everything that was said.** Captions are a command only as the whole turn, as before. What may stand
+  beside one is a row's own `wordsBefore` (any number: "okay, so") and `wordsAfter` (one: "please"), not
+  each phrase's, so a reader corrects them once. English keeps the fillers it had.
+- **One change in English.** "Captions on 2" used to count, because the old parser dropped digits; it no
+  longer does.
+- **Left out on purpose.** "Para los subtítulos" and "para as legendas" are also "for the subtitles", and
+  "plus de sous-titres" is both "more" and "no more". In Arabic the everyday word for subtitles,
+  "الترجمة", is also "translation", which the app does too: only the written term and the borrowed
+  "الكابشن" are listed, and a reader should say what people would say.
+- German and Polish have no sheet, so captions there stay English.
 
 ## Tests
 

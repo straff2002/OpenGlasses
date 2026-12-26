@@ -206,14 +206,17 @@ final class CaptionsControlTests: XCTestCase {
     // MARK: - The spoken phrases
 
     func testThePhrases() {
-        XCTAssertEqual(CaptionsVoiceCommand.parse("Start captions"), .start)
-        XCTAssertEqual(CaptionsVoiceCommand.parse("okay, turn on captions please."), .start)
+        for phrase in ["Start captions", "okay, turn on captions please.", "captions on"] {
+            XCTAssertEqual(CaptionsVoiceCommand.parse(phrase), .start, phrase)
+        }
         XCTAssertEqual(CaptionsVoiceCommand.parse("Captions off."), .stop)
-        XCTAssertNil(CaptionsVoiceCommand.parse("how do I turn on captions"))
-        XCTAssertNil(CaptionsVoiceCommand.parse("write captions for this photo"))
-        XCTAssertNil(CaptionsVoiceCommand.parse("stop"))
-        for phrase in CaptionsVoiceCommand.startPhrases.union(CaptionsVoiceCommand.stopPhrases) {
-            XCTAssertNil(LiveHintsVoiceCommand.parse(phrase), phrase)
+        for phrase in ["how do I turn on captions", "write captions for this photo", "stop"] {
+            XCTAssertNil(CaptionsVoiceCommand.parse(phrase), phrase)
+        }
+        for group in [CommandPhrases.Group.captionsStart, .captionsStop] {
+            for phrase in CommandPhrases.shipped.rows["en"]?.groups[group]?.phrases ?? [] {
+                XCTAssertNil(LiveHintsVoiceCommand.parse(phrase), phrase)
+            }
         }
     }
 

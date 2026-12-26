@@ -18,6 +18,8 @@
   "weet u hoe",
   "wat is de beste manier om"
  ],
+ "wordsBefore": ["oké", "ok", "oke", "hé", "hey", "hoi", "ja", "nou", "dus", "nu", "eh", "uh", "alsjeblieft", "alstublieft"],
+ "wordsAfter": ["alsjeblieft", "alstublieft", "graag", "nu", "maar"],
  "groups": {
   "stop": {
    "phrases": [
@@ -466,6 +468,28 @@
     "en dat"
    ],
    "longestUtterance": 3
+  },
+  "captionsStart": {
+   "phrases": [
+    "ondertiteling aan", "zet ondertiteling aan", "zet de ondertiteling aan", "doe de ondertiteling aan",
+    "schakel de ondertiteling in", "start ondertiteling", "start de ondertiteling", "toon ondertiteling",
+    "toon de ondertiteling", "laat de ondertiteling zien", "ondertitels aan", "zet ondertitels aan",
+    "zet de ondertitels aan", "doe de ondertitels aan", "schakel de ondertitels in", "start ondertitels",
+    "start de ondertitels", "toon ondertitels", "toon de ondertitels", "laat de ondertitels zien",
+    "begin met ondertitelen", "live ondertiteling aan", "zet live ondertiteling aan",
+    "zet de live ondertiteling aan", "start live ondertiteling", "start de live ondertiteling"
+   ]
+  },
+  "captionsStop": {
+   "phrases": [
+    "ondertiteling uit", "zet ondertiteling uit", "zet de ondertiteling uit", "doe de ondertiteling uit",
+    "schakel de ondertiteling uit", "stop ondertiteling", "stop de ondertiteling", "verberg ondertiteling",
+    "verberg de ondertiteling", "ondertitels uit", "zet ondertitels uit", "zet de ondertitels uit",
+    "doe de ondertitels uit", "schakel de ondertitels uit", "stop ondertitels", "stop de ondertitels",
+    "verberg ondertitels", "verberg de ondertitels", "stop met ondertitelen", "live ondertiteling uit",
+    "zet live ondertiteling uit", "zet de live ondertiteling uit", "stop live ondertiteling",
+    "stop de live ondertiteling"
+   ]
   }
  },
  "modes": {
@@ -661,7 +685,8 @@
    "group": "cameraShort",
    "phrase": "kijk",
    "note": "LEFT OUT alone: it is the opening of the narration phrase \"kijk met me mee\", and one command's phrase may not open another's. \"beschrijf\" is out for the same reason."
-  }
+  },
+  {"group": "captionsStart", "phrase": "ondertiteling, ondertitels", "note": "\"Ondertiteling\" is what the app's own screens say; \"ondertitels\" is as common in speech."}
  ],
  "uncertain": [
   {
@@ -753,6 +778,8 @@
    "group": "cameraShort",
    "phrase": "dit",
    "why": "sits inside \"editie\" and \"conditie\"."
-  }
+  },
+  {"group": "captionsStart", "phrase": "doe de ondertiteling aan", "why": "Everyday, but perhaps said only of the television."},
+  {"group": "captionsStart", "phrase": "begin met ondertitelen", "why": "Could be asking for a video to be subtitled."}
  ]
 }

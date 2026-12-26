@@ -1,6 +1,6 @@
 // Written from docs/plans/OV-phrase-sheets/hu.json by write-rows.py. Change the sheet, not this.
 
-/// What a Hungarian speaker says for the everyday commands (Plan OV P2).
+/// What a Hungarian speaker says for the everyday commands and the features (Plan OV).
 enum HungarianPhrases {
     typealias PhraseSet = CommandPhrases.PhraseSet
 
@@ -11,6 +11,11 @@ enum HungarianPhrases {
             "mit jelent", "mit csinál", "mire való", "miért kell", "miért készítettél", "miért csináltál",
             "mi a legjobb módja",
         ],
+        wordsBefore: [
+            "ok", "oké", "jó", "rendben", "hé", "hát", "na", "igen", "akkor", "most", "kérlek",
+            "légy szíves",
+        ],
+        wordsAfter: ["kérlek", "légy szíves", "legyen szíves", "most", "köszönöm", "köszi"],
         groups: [
             .stop: stop,
             .interrupt: interrupt,
@@ -24,6 +29,8 @@ enum HungarianPhrases {
             .cameraQuestion: cameraQuestion,
             .cameraPointing: cameraPointing,
             .cameraShort: cameraShort,
+            .captionsStart: captionsStart,
+            .captionsStop: captionsStop,
         ])
 
     private static let stop = PhraseSet(
@@ -135,4 +142,27 @@ enum HungarianPhrases {
         phrases: ["ezt", "mi ez", "olvasd", "szkenneld", "nézd", "nézze", "látod"],
         whole: ["ez", "az"],
         longestUtterance: 3)
+
+    private static let captionsStart = PhraseSet(
+        phrases: [
+            "kapcsold be a feliratokat", "kapcsold be a feliratot", "kapcsold be a feliratozást",
+            "kapcsolja be a feliratokat", "kapcsolja be a feliratot", "feliratok be", "felirat be",
+            "feliratokat be", "feliratot be", "feliratok bekapcsolása", "felirat bekapcsolása",
+            "indítsd el a feliratokat", "indítsd el a feliratot", "indítsd el a feliratozást",
+            "indítsd a feliratozást", "kezdd el a feliratozást", "mutasd a feliratokat",
+            "mutasd a feliratot", "jelenítsd meg a feliratokat", "kérek feliratot",
+            "kapcsold be az élő feliratokat", "kapcsold be az élő feliratot",
+            "kapcsold be az élő feliratozást",
+        ])
+
+    private static let captionsStop = PhraseSet(
+        phrases: [
+            "kapcsold ki a feliratokat", "kapcsold ki a feliratot", "kapcsold ki a feliratozást",
+            "kapcsolja ki a feliratokat", "kapcsolja ki a feliratot", "feliratok ki", "felirat ki",
+            "feliratokat ki", "feliratot ki", "feliratok kikapcsolása", "felirat kikapcsolása",
+            "állítsd le a feliratokat", "állítsd le a feliratot", "állítsd le a feliratozást",
+            "hagyd abba a feliratozást", "fejezd be a feliratozást", "rejtsd el a feliratokat",
+            "rejtsd el a feliratot", "vedd le a feliratot", "kapcsold ki az élő feliratokat",
+            "kapcsold ki az élő feliratot", "kapcsold ki az élő feliratozást",
+        ])
 }
