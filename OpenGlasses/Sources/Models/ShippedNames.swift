@@ -113,6 +113,13 @@ enum ShippedNames {
         "mode-feynman": (["研究模式", "研究員模式"], ["研究模式", "研究员模式"]),
     ]
 
+    /// What a speaker of a recogniser's language other than English or Chinese can say to start a
+    /// shipped mode: "modo museo", "guía de museo". Only that language's: a recogniser writes one
+    /// language, and close words in another ("modo viagem") would only add false wakes.
+    static func modePhrases(modeId: String, language: String) -> [String] {
+        ShippedModePhrases.byLanguage[CommandPhrases.languageCode(language)]?[modeId] ?? []
+    }
+
     /// A shipped mode's Chinese phrases, both scripts, with the phone's script first; none for
     /// any other persona.
     static func chinesePhrases(modeId: String,

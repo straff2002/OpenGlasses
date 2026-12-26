@@ -1440,6 +1440,14 @@ class TextToSpeechService: NSObject, ObservableObject, AVSpeechSynthesizerDelega
 
     // MARK: - ElevenLabs TTS
 
+    /// Whether `elevenLabsModelID` reads the language of `text`. Its published language list has no
+    /// Hebrew, so text mostly in Hebrew letters goes to the next voice in the chain.
+    nonisolated static func elevenLabsReads(_ text: String) -> Bool {
+        let letters = text.unicodeScalars.filter { $0.properties.isAlphabetic }
+        let hebrew = letters.filter { (0x05D0...0x05EA).contains($0.value) }
+        return hebrew.count * 2 <= letters.count
+    }
+
     /// Internal rather than private so the medical egress canary can drive the exact point where
     /// the ElevenLabs request is built, instead of inferring it from playback.
     func speakWithElevenLabs(text: String, apiKey: String) async throws {
@@ -1557,6 +1565,7 @@ class TextToSpeechService: NSObject, ObservableObject, AVSpeechSynthesizerDelega
         // Defence in depth: the engine chain already drops ElevenLabs in local-only mode, but the
         // request is built here, so the refusal belongs here too. Throwing advances the chain.
         try MedicalEgressGuard.check(.elevenLabsSpeechSynthesis)
+        guard Self.elevenLabsReads(text) else { throw TTSError.languageNotSpoken }
         // The chain skips a refused key already; a streamed reply's sentences in flight do not.
         try refuseLatchedKey(.elevenLabs, key: apiKey)
 
@@ -2241,12 +2250,15 @@ enum TTSError: LocalizedError {
     case invalidURL
     case apiError(statusCode: Int)
     case audioPlaybackFailed
+    /// The voice does not speak the text's language; nothing was sent.
+    case languageNotSpoken
 
     var errorDescription: String? {
         switch self {
         case .invalidURL: return "Invalid cloud voice URL"
         case .apiError(let code): return "Cloud voice API error: \(code)"
         case .audioPlaybackFailed: return "Audio playback failed"
+        case .languageNotSpoken: return "The voice does not speak this language"
         }
     }
 }

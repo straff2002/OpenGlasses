@@ -12,10 +12,16 @@
     "그만", "그만해", "그만해요", "그만하세요", "멈춰", "멈춰 줘", "멈춰 주세요", "정지", "스톱", "스탑",
     "취소", "아니야 됐어", "조용히 해", "조용히 해 줘", "조용히 해줘", "조용히 하세요", "입 다물어", "닥쳐"
    ],
-   "joinedEndings": ["줘", "주세요", "라", "좀"]
+   "joinedEndings": ["줘", "주세요", "라", "좀"],
+   "whole": [
+    "됐어", "됐어요", "조용히", "조용", "말하지 마", "취소해 줘", "취소해줘"
+   ]
   },
   "interrupt": {
-   "phrases": ["그만", "그만해", "멈춰", "그만 그만"]
+   "phrases": ["그만", "그만해", "멈춰", "그만 그만"],
+   "whole": [
+    "스톱", "스탑", "조용히 해"
+   ]
   },
   "goodbye": {
    "phrases": [
@@ -34,7 +40,11 @@
    "ambiguous": ["이제 가야 돼", "이제 가야 해", "이제 가 봐야 돼", "이제 가봐야 돼"],
    "questionWords": [
     "어디", "어디로", "어디에", "어디까지", "언제", "몇", "왜", "어떻게", "누가", "누구", "누구랑", "뭐", "얼마나", "어느", "무슨"
-   ]
+   ],
+   "whole": [
+    "가야 돼"
+   ],
+   "thanksMayFollowName": true
   },
   "photo": {
    "phrases": [
@@ -43,6 +53,9 @@
     "사진 좀 찍어", "사진 좀 찍어 줘", "사진 좀 찍어줘", "사진 좀 찍어 주세요", "사진 좀 찍어주세요",
     "사진 한 장 찍어", "사진 한 장 찍어 줘", "사진 한 장 찍어줘", "사진 한 장 찍어주세요", "사진 한장 찍어줘",
     "사진 촬영해", "사진 촬영해 줘", "사진 촬영해줘"
+   ],
+   "notBefore": [
+    "봤어", "봤어요", "봤는데", "본", "놨어", "뒀어", "준", "줬어", "줬어요", "줬는데", "줘서", "주셔서"
    ]
   },
   "newTopic": {
@@ -52,6 +65,10 @@
     "처음부터 다시", "다시 시작", "다시 시작해", "다시 시작하자",
     "대화 지워 줘", "대화 지워줘", "대화 내용 지워 줘", "대화 내용 지워줘", "대화 초기화", "대화 초기화해 줘", "대화 초기화해줘",
     "이 대화 잊어 줘", "이 대화 잊어줘", "방금 한 말 잊어 줘", "방금 한 말 잊어줘"
+   ],
+   "around": [
+    "이제", "지금", "좀", "제발", "그럼", "자", "오케이", "네", "응", "고마워", "우리", "하자", "시작해", "시작하자", "시작해 줘", "시작해줘",
+    "해 줘", "해줘", "부탁해"
    ]
   },
   "narrationStopNarrating": {
@@ -59,24 +76,28 @@
     "설명 그만", "설명 멈춰", "설명 중지", "설명하지 마", "설명하지마", "설명 안 해도 돼",
     "해설 그만", "해설 멈춰", "해설 중지", "해설하지 마", "해설하지마",
     "중계 그만", "내레이션 그만", "내레이션 중지", "나레이션 그만", "나레이션 중지"
-   ]
+   ],
+   "lastWordMayGoOn": true
   },
   "narrationStop": {
    "phrases": [
     "보는 거 그만", "지켜보지 마", "지켜보지마", "지켜보는 거 그만", "안 지켜봐도 돼", "이제 안 봐도 돼", "이제 보지 마", "이제 보지마",
     "관찰 그만", "관찰 중지", "해설 꺼", "내레이션 꺼", "나레이션 꺼"
-   ]
+   ],
+   "lastWordMayGoOn": true
   },
   "narrationStartNarrating": {
    "phrases": [
     "해설 시작", "설명 시작", "내레이션 시작", "나레이션 시작", "보이는 대로 설명해", "보이는 대로 말해", "보이는 대로 계속 말해",
     "보이는 거 계속 설명해", "보이는 거 계속 말해", "가면서 설명해", "주변 상황 계속 설명해", "주변 상황 계속 알려", "주변 상황 중계해", "장면 해설해"
-   ]
+   ],
+   "lastWordMayGoOn": true
   },
   "narrationStart": {
    "phrases": [
     "지켜봐 줘", "지켜봐줘", "지켜봐 주세요", "지켜봐주세요", "계속 지켜봐", "계속 보고 있어", "계속 봐 줘", "계속 봐줘",
-    "주변 살펴봐", "주변을 살펴봐", "주변 잘 봐", "관찰 시작"
+    "주변 살펴봐", "주변을 살펴봐", "주변 잘 봐", "관찰 시작",
+    "관찰 시작해", "관찰 시작해 줘", "관찰 시작해줘", "주변 살펴봐줘", "계속 지켜봐줘"
    ]
   },
   "cameraQuestion": {
@@ -93,21 +114,43 @@
     "이거 얼마", "이건 얼마", "저거 얼마", "가격이 얼마",
     "이거 스캔", "바코드", "큐알 코드", "큐알코드", "qr 코드", "qr코드",
     "이거 번역", "이것 좀 번역", "저거 번역", "간판 번역", "메뉴 번역", "메뉴판 번역", "어느 나라 말", "무슨 언어", "무슨 색"
-   ]
+   ],
+   "lastWordMayGoOn": true
   },
   "cameraPointing": {
    "phrases": [
     "여기 이거", "여기 이게", "저기 저거", "저기 저게", "여기 있는", "저기 있는", "저쪽에 있는", "바로 여기", "바로 저기",
     "이거 맞", "이게 맞", "이거 혹시", "이게 혹시", "이거에 대해", "이것에 대해"
-   ]
+   ],
+   "lastWordMayGoOn": true
   },
   "cameraShort": {
    "phrases": [
-    "이거", "저거", "이게 뭐야", "저게 뭐야", "읽어", "읽어 줘", "읽어줘", "스캔", "스캔해", "봐봐", "봐 봐", "설명해 줘", "설명해줘"
-   ]
+    "이거", "저거", "이게 뭐야", "저게 뭐야", "읽어", "읽어 줘", "읽어줘", "스캔", "스캔해", "봐봐", "봐 봐", "설명해 줘", "설명해줘",
+    "스캔해 줘", "스캔해줘"
+   ],
+   "longestUtterance": 3
   }
  },
+ "modes": {
+  "mode-museum-guide": ["박물관 모드", "박물관 안내"],
+  "mode-reading-assistant": ["독서 모드", "읽기 모드"],
+  "mode-accessibility": ["접근성 모드", "접근성 어시스턴트"],
+  "mode-travel-guide": ["여행 모드", "여행 안내"],
+  "mode-shopping-assistant": ["쇼핑 모드", "쇼핑 어시스턴트"],
+  "mode-nature-guide": ["자연 모드", "자연 안내"],
+  "mode-meeting-assistant": ["회의 모드", "회의 어시스턴트"],
+  "mode-language-tutor": ["언어 모드", "언어 교사"],
+  "mode-cooking-assistant": ["요리 모드", "요리 어시스턴트"],
+  "mode-wine-sommelier": ["와인 모드", "와인 소믈리에"],
+  "mode-clinical-assistant": ["임상 모드", "임상 어시스턴트"],
+  "mode-nutrition-analyzer": ["영양 모드", "영양 분석"],
+  "mode-fitness-coach": ["피트니스 모드", "피트니스 코치"],
+  "mode-golf-caddy": ["골프 모드", "골프 캐디"],
+  "mode-feynman": ["연구 모드", "연구원 모드"]
+ },
  "notes": [
+  {"group": "all", "note": "2026-12-26, when these phrases went into the app: `whole` lists the words that count only as everything that was said, `longestUtterance`, `questionOpenings` and `notBefore` are matching rules, `newTopic.around` is the words allowed beside a new topic, and `modes` is what starts a shipped mode. The same machine wrote them. Where a note below says a phrase is left out and it is now listed, whole-word matching or `whole` is what made it safe."},
   {"group": "all", "phrase": "찍어 줘 / 찍어줘", "note": "Standard spelling puts a space before the helper verb 줘/주세요, but joining it is allowed and recognisers write both. Whole-word groups need both forms, so both are listed; a spaced form is often already covered by its shorter plain form (사진 찍어), and is kept so a reader sees the pair."},
   {"group": "stop", "phrase": "됐어", "note": "Left out alone although it is the usual 'never mind'. It ends ordinary sentences: 준비 됐어 (it's ready), 잘 됐어 (it went well). 아니야 됐어 stands in for it."},
   {"group": "stop", "phrase": "조용히, 조용", "note": "Left out alone: 조용히 opens ordinary sentences, and 조용 plus an ending is 'it is quiet here'."},

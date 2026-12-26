@@ -16,6 +16,7 @@ PHONE_USAGE_STRINGS = {
         "es": "Avenkin guarda en Apple Health los datos de entrenamiento de las sesiones con el entrenador de fitness.",
         "es-MX": "Avenkin guarda en Apple Health los datos de entrenamiento de las sesiones con el entrenador de fitness.",
         "fr-CA": "Avenkin enregistre dans Apple Health les données d'entraînement de vos séances de coaching en mise en forme.",
+        "he": "Avenkin שומר ב-Apple Health נתוני אימון מאימוני הכושר המודרכים.",
         "hu": "Az Avenkin a fitneszedzői foglalkozások edzésadatait az Apple Healthbe menti.",
         "it": "Avenkin salva in Apple Health i dati degli allenamenti delle sessioni di coaching fitness.",
         "ja": "Avenkinは、フィットネスコーチングセッションのワークアウトデータをApple Healthに保存します。",

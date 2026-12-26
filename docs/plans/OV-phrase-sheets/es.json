@@ -36,7 +36,6 @@
     "párale",
     "para para",
     "para por favor",
-    "basta",
     "basta ya",
     "ya basta",
     "cállate",
@@ -51,15 +50,31 @@
     "déjalo así",
     "dejalo así",
     "cancela eso",
-    "cancelá eso"
+    "cancelá eso",
+    "basta basta"
    ],
-   "joinedEndings": []
+   "joinedEndings": [],
+   "whole": [
+    "para",
+    "para ya",
+    "basta",
+    "silencio",
+    "déjalo",
+    "dejalo",
+    "cancela",
+    "cancelá",
+    "alto"
+   ]
   },
   "interrupt": {
    "phrases": [
     "detente",
     "pará",
     "para para"
+   ],
+   "whole": [
+    "para",
+    "basta"
    ]
   },
   "goodbye": {
@@ -185,6 +200,10 @@
     "cuánta",
     "cuántos",
     "cuántas"
+   ],
+   "whole": [
+    "hasta mañana",
+    "nada más"
    ]
   },
   "photo": {
@@ -236,6 +255,29 @@
     "olvida eso",
     "olvidá eso",
     "reinicia la conversación"
+   ],
+   "around": [
+    "un",
+    "una",
+    "por favor",
+    "ahora",
+    "vale",
+    "ok",
+    "okay",
+    "bueno",
+    "venga",
+    "oye",
+    "gracias",
+    "vamos a",
+    "quiero",
+    "podemos",
+    "puedes",
+    "empezar",
+    "empieza",
+    "empezá",
+    "empecemos",
+    "iniciar",
+    "inicia"
    ]
   },
   "narrationStopNarrating": {
@@ -481,11 +523,35 @@
     "descríbelo",
     "describilo",
     "qué dice",
-    "qué pone"
-   ]
+    "qué pone",
+    "describe"
+   ],
+   "whole": [
+    "eso",
+    "y eso"
+   ],
+   "longestUtterance": 3
   }
  },
+ "modes": {
+  "mode-museum-guide": ["modo museo", "guía de museo"],
+  "mode-reading-assistant": ["modo lectura", "asistente de lectura"],
+  "mode-accessibility": ["modo accesibilidad", "asistente de accesibilidad"],
+  "mode-travel-guide": ["modo viaje", "guía de viajes"],
+  "mode-shopping-assistant": ["modo compras", "asistente de compras"],
+  "mode-nature-guide": ["modo naturaleza", "guía de naturaleza"],
+  "mode-meeting-assistant": ["modo reunión", "asistente de reuniones"],
+  "mode-language-tutor": ["modo idiomas", "tutor de idiomas"],
+  "mode-cooking-assistant": ["modo cocina", "asistente de cocina"],
+  "mode-wine-sommelier": ["modo vino", "modo sumiller"],
+  "mode-clinical-assistant": ["modo clínico", "asistente clínico"],
+  "mode-nutrition-analyzer": ["modo nutrición", "analizador nutricional"],
+  "mode-fitness-coach": ["modo entrenamiento", "entrenador personal"],
+  "mode-golf-caddy": ["modo golf", "caddie de golf"],
+  "mode-feynman": ["modo investigación", "modo investigador"]
+ },
  "notes": [
+  {"group": "all", "note": "2026-12-26, when these phrases went into the app: `whole` lists the words that count only as everything that was said, `longestUtterance`, `questionOpenings` and `notBefore` are matching rules, `newTopic.around` is the words allowed beside a new topic, and `modes` is what starts a shipped mode. The same machine wrote them. Where a note below says a phrase is left out and it is now listed, whole-word matching or `whole` is what made it safe."},
   {
    "group": "stop",
    "phrase": "para",

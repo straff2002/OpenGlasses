@@ -113,6 +113,8 @@ Host an `apple-app-site-association` file at `https://YOUR-DOMAIN/.well-known/ap
 
 The failure mode when either end is wrong: approval completes in the Meta AI app, but the approval callback (a Universal Link) never reaches Avenkin — registration never finalises, the devices listener never fires, and connecting fails. The in-app error names the stalled registration state and points here.
 
+Signing in to an MCP tool server is a separate association. It comes back to the app through `https://avenkin.com/mcp/signed-in`, and avenkin.com lists only the published app, so in a build signed with another team or bundle ID the sign-in page does not return to the app. Servers that take a pasted token work in any build.
+
 ### 5. Enable Developer Mode
 
 On iPhone: Meta AI app → Settings → About → tap version number **5 times** → toggle Developer Mode on.

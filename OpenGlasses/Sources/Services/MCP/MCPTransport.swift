@@ -278,9 +278,14 @@ struct HTTPTransport: MCPTransport {
 
     private static func note(_ reading: MCPSignInReading, for server: MCPServerConfig) {
         memory.withLock { memory in
-            // A server asks for a sign-in once the old one is over: the older reason says more.
-            if case .needed = reading, let last = memory.signIns[server.id], last.url == server.url,
-               last.reading == .ended { return }
+            // A server asked without a token says that it needs one. What it said about the sign-in
+            // before that says more.
+            if case .needed = reading, let last = memory.signIns[server.id], last.url == server.url {
+                switch last.reading {
+                case .ended, .refused, .moreAccess: return
+                case .needed, .notRenewed: break
+                }
+            }
             memory.signIns[server.id] = (url: server.url, reading: reading)
         }
     }
