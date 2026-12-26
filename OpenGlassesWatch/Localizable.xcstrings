@@ -54,6 +54,12 @@
             "value" : "%@ ב-iPhone"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iPhone पर %@"
+          }
+        },
         "hu" : {
           "stringUnit" : {
             "state" : "translated",
@@ -158,6 +164,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "לפני %lld דק׳"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld मिनट पहले"
           }
         },
         "hu" : {
@@ -266,6 +278,12 @@
             "value" : "%lld דק׳ באופניים"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "साइकल से %lld मिनट"
+          }
+        },
         "hu" : {
           "stringUnit" : {
             "state" : "translated",
@@ -370,6 +388,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%lld דק׳ נסיעה"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "गाड़ी से %lld मिनट"
           }
         },
         "hu" : {
@@ -478,6 +502,12 @@
             "value" : "%lld דק׳ הליכה"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "पैदल %lld मिनट"
+          }
+        },
         "hu" : {
           "stringUnit" : {
             "state" : "translated",
@@ -584,6 +614,12 @@
             "value" : "עוד %lld ב-iPhone"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "आपके iPhone पर %lld और"
+          }
+        },
         "hu" : {
           "stringUnit" : {
             "state" : "translated",
@@ -688,6 +724,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "עוד %lld להיום ב-iPhone."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "आज के %lld और आपके iPhone पर हैं।"
           }
         },
         "hu" : {
@@ -800,6 +842,12 @@
             "value" : "כל היום"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "पूरा दिन"
+          }
+        },
         "hu" : {
           "stringUnit" : {
             "state" : "translated",
@@ -904,6 +952,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "נכון ל-%@"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ तक की स्थिति"
           }
         },
         "hu" : {
@@ -1014,6 +1068,12 @@
             "value" : "שאל את Avenkin"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avenkin से पूछें"
+          }
+        },
         "hu" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1119,6 +1179,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "במצב שינה"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "सो रहा है"
           }
         },
         "hu" : {
@@ -1239,6 +1305,12 @@
             "value" : "Avenkin"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avenkin"
+          }
+        },
         "hu" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1351,6 +1423,12 @@
             "value" : "ל-Avenkin אין אפשרות לקרוא את לוח השנה. אפשר את הגישה ב-iPhone."
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avenkin आपका कैलेंडर नहीं पढ़ सकता। अपने iPhone पर ऐक्सेस की अनुमति दें।"
+          }
+        },
         "hu" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1452,6 +1530,12 @@
           }
         },
         "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avenkin: %@"
+          }
+        },
+        "hi" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Avenkin: %@"
@@ -1563,6 +1647,12 @@
             "value" : "סוללה %lld אחוזים"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "बैटरी %lld प्रतिशत"
+          }
+        },
         "hu" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1667,6 +1757,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "לוח שנה"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "कैलेंडर"
           }
         },
         "hu" : {
@@ -1775,6 +1871,12 @@
             "value" : "לוח השנה כבוי ב״היום שלי״ ב-iPhone."
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "आपके iPhone पर “मेरा दिन” में कैलेंडर बंद है।"
+          }
+        },
         "hu" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1879,6 +1981,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "התחבר"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "कनेक्ट करें"
           }
         },
         "hu" : {
@@ -1987,6 +2095,12 @@
             "value" : "הכתבה"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "डिक्टेट करें"
+          }
+        },
         "hu" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2091,6 +2205,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "הוראות ההגעה התחילו ב-iPhone."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "आपके iPhone पर दिशानिर्देश शुरू हो गए।"
           }
         },
         "hu" : {
@@ -2201,6 +2321,12 @@
             "value" : "סגור"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ख़ारिज करें"
+          }
+        },
         "hu" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2305,6 +2431,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "סיום"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ख़त्म करें"
           }
         },
         "hu" : {
@@ -2413,6 +2545,12 @@
             "value" : "סיום מצב פרטי"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "निजी बातचीत ख़त्म करें"
+          }
+        },
         "hu" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2518,6 +2656,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "סיום השיחה הפרטית"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "निजी बातचीत ख़त्म करें"
           }
         },
         "hu" : {
@@ -2638,6 +2782,12 @@
             "value" : "אירוע"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "इवेंट"
+          }
+        },
         "hu" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2748,6 +2898,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "שמות אירועים ומקומות מוסתרים כשתאימות רפואית פועלת."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“मेडिकल अनुपालन” चालू रहने पर इवेंट के नाम और जगहें छिपी रहती हैं।"
           }
         },
         "hu" : {
@@ -2868,6 +3024,12 @@
             "value" : "המשקפיים התחברו"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "चश्मा कनेक्ट हुआ"
+          }
+        },
         "hu" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2978,6 +3140,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "קדימה"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "चलें"
           }
         },
         "hu" : {
@@ -3092,6 +3260,12 @@
             "value" : "מקס׳ %1$@  מינ׳ %2$@"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "अधि॰ %1$@  न्यून॰ %2$@"
+          }
+        },
         "hu" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3196,6 +3370,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "בקו אווירי"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "सीधी रेखा में"
           }
         },
         "hu" : {
@@ -3316,6 +3496,12 @@
             "value" : "ה-iPhone מחובר"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iPhone कनेक्टेड"
+          }
+        },
         "hu" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3428,6 +3614,12 @@
             "value" : "אין חיבור ל-iPhone"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iPhone से संपर्क नहीं हो पा रहा"
+          }
+        },
         "hu" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3532,6 +3724,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "השאר במסך הראשי"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "मुख्य स्क्रीन पर रखें"
           }
         },
         "hu" : {
@@ -3640,6 +3838,12 @@
             "value" : "מאוחר יותר"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "बाद में"
+          }
+        },
         "hu" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3744,6 +3948,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "ייחוס משפטי"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "क़ानूनी श्रेय"
           }
         },
         "hu" : {
@@ -3852,6 +4062,12 @@
             "value" : "רשימה"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "सूची"
+          }
+        },
         "hu" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3956,6 +4172,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "האזנה"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "सुनें"
           }
         },
         "hu" : {
@@ -4064,6 +4286,12 @@
             "value" : "מאזין"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "सुन रहा है"
+          }
+        },
         "hu" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4170,6 +4398,12 @@
             "value" : "המפות כבויות כשמצב רפואי מקומי בלבד פועל."
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "मेडिकल अनुपालन में “सिर्फ़ लोकल LLM” चालू रहने पर नक़्शे बंद रहते हैं।"
+          }
+        },
         "hu" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4274,6 +4508,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "עוד"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "और"
           }
         },
         "hu" : {
@@ -4384,6 +4624,12 @@
             "value" : "הבא"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "अगला"
+          }
+        },
         "hu" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4488,6 +4734,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "אין חיבור"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "संपर्क नहीं हो पा रहा"
           }
         },
         "hu" : {
@@ -4596,6 +4848,12 @@
             "value" : "אין עוד כלום בלוח השנה שלך להיום."
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "आज आपके कैलेंडर में और कुछ नहीं है।"
+          }
+        },
         "hu" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4700,6 +4958,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "עכשיו"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "अभी"
           }
         },
         "hu" : {
@@ -4808,6 +5072,12 @@
             "value" : "מתנגן כעת"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "अभी चल रहा है"
+          }
+        },
         "hu" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4912,6 +5182,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "מתנגן כעת, לוח שנה, מזג אוויר"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "अभी चल रहा है, कैलेंडर, मौसम"
           }
         },
         "hu" : {
@@ -5020,6 +5296,12 @@
             "value" : "מוצג כעת"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "अभी दिख रहा है"
+          }
+        },
         "hu" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5124,6 +5406,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "עכשיו: %@"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "अभी: %@"
           }
         },
         "hu" : {
@@ -5232,6 +5520,12 @@
             "value" : "כדי לראות את זה, יש לפתוח את Avenkin ב-iPhone."
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "यह देखने के लिए अपने iPhone पर Avenkin खोलें।"
+          }
+        },
         "hu" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5338,6 +5632,12 @@
             "value" : "כדי לעדכן את ״היום״, יש לפתוח את Avenkin ב-iPhone."
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "आज की जानकारी अपडेट करने के लिए अपने iPhone पर Avenkin खोलें।"
+          }
+        },
         "hu" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5442,6 +5742,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "יש לפתוח את Avenkin ב-iPhone ולנסות שוב."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "अपने iPhone पर Avenkin खोलें, फिर दोबारा कोशिश करें।"
           }
         },
         "hu" : {
@@ -5560,6 +5866,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "פרסונות"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "पर्सोना"
           }
         },
         "hu" : {
@@ -5686,6 +5998,12 @@
             "value" : "תמונה"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "फ़ोटो"
+          }
+        },
         "hu" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5799,6 +6117,12 @@
             "value" : "פרטי"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "निजी"
+          }
+        },
         "hu" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5904,6 +6228,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "שיחה פרטית. שום דבר ממנה לא נשמר."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "निजी बातचीत। इसका कुछ भी नहीं रखा जाता।"
           }
         },
         "hu" : {
@@ -6012,6 +6342,12 @@
             "value" : "פעולות מהירות"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "क्विक ऐक्शन"
+          }
+        },
         "hu" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6118,6 +6454,12 @@
             "value" : "קרא את ההודעה ב-iPhone."
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "संदेश अपने iPhone पर पढ़ें।"
+          }
+        },
         "hu" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6222,6 +6564,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "מוכן"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "तैयार"
           }
         },
         "hu" : {
@@ -6332,6 +6680,12 @@
             "value" : "לאחרונה"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "हालिया"
+          }
+        },
         "hu" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6436,6 +6790,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "הקלט וידאו"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "वीडियो रिकॉर्ड करें"
           }
         },
         "hu" : {
@@ -6544,6 +6904,12 @@
             "value" : "הקלטה"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "रिकॉर्डिंग"
+          }
+        },
         "hu" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6650,6 +7016,12 @@
             "value" : "מקליט וידאו"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "वीडियो रिकॉर्ड हो रहा है"
+          }
+        },
         "hu" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6754,6 +7126,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "הסר מהמסך הראשי"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "मुख्य स्क्रीन से हटाएँ"
           }
         },
         "hu" : {
@@ -6874,6 +7252,12 @@
             "value" : "תשובה"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "जवाब"
+          }
+        },
         "hu" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6986,6 +7370,12 @@
             "value" : "פועל ב-iPhone שלך."
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "आपके iPhone पर चलता है।"
+          }
+        },
         "hu" : {
           "stringUnit" : {
             "state" : "translated",
@@ -7092,6 +7482,12 @@
             "value" : "שומר תמונה מהמשקפיים."
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "आपके चश्मे से एक फ़ोटो सहेजता है।"
+          }
+        },
         "hu" : {
           "stringUnit" : {
             "state" : "translated",
@@ -7196,6 +7592,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "שינה"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "नींद"
           }
         },
         "hu" : {
@@ -7305,6 +7707,12 @@
             "value" : "התחל שיחה פרטית"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "निजी बातचीत शुरू करें"
+          }
+        },
         "hu" : {
           "stringUnit" : {
             "state" : "translated",
@@ -7409,6 +7817,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "מתחיל הוראות הליכה ב-iPhone שלך."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "आपके iPhone पर पैदल रास्ते के दिशानिर्देश शुरू करता है।"
           }
         },
         "hu" : {
@@ -7517,6 +7931,12 @@
             "value" : "הפסק להאזין"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "सुनना बंद करें"
+          }
+        },
         "hu" : {
           "stringUnit" : {
             "state" : "translated",
@@ -7621,6 +8041,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "הפסק לתמלל"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ट्रांसक्राइब करना रोकें"
           }
         },
         "hu" : {
@@ -7729,6 +8155,12 @@
             "value" : "עצור וידאו"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "वीडियो रोकें"
+          }
+        },
         "hu" : {
           "stringUnit" : {
             "state" : "translated",
@@ -7833,6 +8265,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "צלם תמונה"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "फ़ोटो लें"
           }
         },
         "hu" : {
@@ -7941,6 +8379,12 @@
             "value" : "מצלם תמונה במשקפיים ואז שואל עליה."
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "आपके चश्मे से फ़ोटो लेता है, फिर उसके बारे में पूछता है।"
+          }
+        },
         "hu" : {
           "stringUnit" : {
             "state" : "translated",
@@ -8045,6 +8489,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "הקש על הנעץ כדי להשאיר פריט גם במסך הראשי."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "किसी आइटम को मुख्य स्क्रीन पर भी रखने के लिए पिन पर टैप करें।"
           }
         },
         "hu" : {
@@ -8153,6 +8603,12 @@
             "value" : "זה לא הצליח."
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "यह नहीं हो सका।"
+          }
+        },
         "hu" : {
           "stringUnit" : {
             "state" : "translated",
@@ -8257,6 +8713,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "היום"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "आज"
           }
         },
         "hu" : {
@@ -8365,6 +8827,12 @@
             "value" : "״היום בשעון שלך״ כבוי. הפעל אותו ב-Avenkin ב-iPhone, תחת Apple Watch."
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“आपकी वॉच पर आज” बंद है। इसे अपने iPhone पर Avenkin में “Apple Watch” के तहत चालू करें।"
+          }
+        },
         "hu" : {
           "stringUnit" : {
             "state" : "translated",
@@ -8469,6 +8937,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "תמלל"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ट्रांसक्राइब करें"
           }
         },
         "hu" : {
@@ -8577,6 +9051,12 @@
             "value" : "כדי לעדכן את ״היום״, יש לבטל את נעילת ה-iPhone."
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "आज की जानकारी अपडेट करने के लिए अपना iPhone अनलॉक करें।"
+          }
+        },
         "hu" : {
           "stringUnit" : {
             "state" : "translated",
@@ -8681,6 +9161,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "עודכן ב-%@"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "अपडेट किया गया: %@"
           }
         },
         "hu" : {
@@ -8789,6 +9275,12 @@
             "value" : "וידאו"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "वीडियो"
+          }
+        },
         "hu" : {
           "stringUnit" : {
             "state" : "translated",
@@ -8893,6 +9385,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "מזג אוויר"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "मौसम"
           }
         },
         "hu" : {
@@ -9001,6 +9499,12 @@
             "value" : "מקורות נתוני מזג האוויר מפורטים שם ותחת ״היום שלי״ ב-Avenkin ב-iPhone."
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "मौसम के डेटा के स्रोत वहाँ और आपके iPhone पर Avenkin में “मेरा दिन” के तहत दिए गए हैं।"
+          }
+        },
         "hu" : {
           "stringUnit" : {
             "state" : "translated",
@@ -9105,6 +9609,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "מזג האוויר כבוי ב״היום שלי״ ב-iPhone."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "आपके iPhone पर “मेरा दिन” में मौसम बंद है।"
           }
         },
         "hu" : {
@@ -9213,6 +9723,12 @@
             "value" : "מזג האוויר כבוי כל עוד מצב רפואי מקומי בלבד פועל."
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "जब तक मेडिकल अनुपालन में “सिर्फ़ लोकल LLM” चालू है, मौसम बंद रहता है।"
+          }
+        },
         "hu" : {
           "stringUnit" : {
             "state" : "translated",
@@ -9317,6 +9833,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "מזג האוויר לא זמין כרגע."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "मौसम की जानकारी अभी उपलब्ध नहीं है।"
           }
         },
         "hu" : {
@@ -9425,6 +9947,12 @@
             "value" : "מזג האוויר צריך את המיקום שלך ב-iPhone."
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "मौसम के लिए आपके iPhone पर आपकी लोकेशन चाहिए।"
+          }
+        },
         "hu" : {
           "stringUnit" : {
             "state" : "translated",
@@ -9531,6 +10059,12 @@
             "value" : "המקום שבו אתה נמצא"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "आप कहाँ हैं"
+          }
+        },
         "hu" : {
           "stringUnit" : {
             "state" : "translated",
@@ -9635,6 +10169,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "לא ניתן היה לקרוא את לוח השנה שלך."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "आपका कैलेंडर पढ़ा नहीं जा सका।"
           }
         },
         "hu" : {

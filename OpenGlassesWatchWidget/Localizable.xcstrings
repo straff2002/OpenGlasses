@@ -51,6 +51,12 @@
             "value" : "Avenkin"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avenkin"
+          }
+        },
         "hu" : {
           "stringUnit" : {
             "state" : "translated",
@@ -163,6 +169,12 @@
             "value" : "הגדרת תוספת ההאזנה."
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "सुनने वाला कॉम्प्लिकेशन कॉन्फ़िगर करें।"
+          }
+        },
         "hu" : {
           "stringUnit" : {
             "state" : "translated",
@@ -267,6 +279,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "הגדרת תוספת פתק התמונה."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "फ़ोटो नोट वाला कॉम्प्लिकेशन कॉन्फ़िगर करें।"
           }
         },
         "hu" : {
@@ -375,6 +393,12 @@
             "value" : "הגדרת תוספת התמלול."
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ट्रांसक्राइब करने वाला कॉम्प्लिकेशन कॉन्फ़िगर करें।"
+          }
+        },
         "hu" : {
           "stringUnit" : {
             "state" : "translated",
@@ -479,6 +503,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "האזנה"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "सुनें"
           }
         },
         "hu" : {
@@ -587,6 +617,12 @@
             "value" : "הגדרת האזנה"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "सुनने का कॉन्फ़िगरेशन"
+          }
+        },
         "hu" : {
           "stringUnit" : {
             "state" : "translated",
@@ -693,6 +729,12 @@
             "value" : "מאזין"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "सुन रहा है"
+          }
+        },
         "hu" : {
           "stringUnit" : {
             "state" : "translated",
@@ -797,6 +839,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "אין תשובה מה-AI"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "AI से कोई जवाब नहीं"
           }
         },
         "hu" : {
@@ -917,6 +965,12 @@
             "value" : "תמונה"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "फ़ोटो"
+          }
+        },
         "hu" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1029,6 +1083,12 @@
             "value" : "פתק תמונה"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "फ़ोटो नोट"
+          }
+        },
         "hu" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1133,6 +1193,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "הגדרת פתק תמונה"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "फ़ोटो नोट का कॉन्फ़िगरेशन"
           }
         },
         "hu" : {
@@ -1241,6 +1307,12 @@
             "value" : "הקלטה"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "रिकॉर्डिंग"
+          }
+        },
         "hu" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1345,6 +1417,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "בשקט · נוסף לתמלול"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "मौन · ट्रांसक्रिप्ट में जोड़ा गया"
           }
         },
         "hu" : {
@@ -1453,6 +1531,12 @@
             "value" : "צילום תמונה בשקט והוספתה לתמלול הפגישה."
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "बिना आवाज़ के फ़ोटो लें और उसे मीटिंग के ट्रांसक्रिप्ट में जोड़ें।"
+          }
+        },
         "hu" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1557,6 +1641,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "התחלה/עצירה של תמלול בלי תשובת AI."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "AI के जवाब के बिना ट्रांसक्रिप्शन शुरू/बंद करें।"
           }
         },
         "hu" : {
@@ -1677,6 +1767,12 @@
             "value" : "הקש לעצירה"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "रोकने के लिए टैप करें"
+          }
+        },
         "hu" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1789,6 +1885,12 @@
             "value" : "החלפת מצב האזנה"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "सुनना चालू/बंद करें"
+          }
+        },
         "hu" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1893,6 +1995,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "הפעלה או כיבוי של ההאזנה במשקפיים."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "अपने चश्मे पर सुनना चालू या बंद करें।"
           }
         },
         "hu" : {
@@ -2001,6 +2109,12 @@
             "value" : "החלפת מצב תמלול"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ट्रांसक्राइब करना चालू/बंद करें"
+          }
+        },
         "hu" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2107,6 +2221,12 @@
             "value" : "תמלל"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ट्रांसक्राइब करें"
+          }
+        },
         "hu" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2211,6 +2331,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "הגדרת תמלול"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ट्रांसक्राइब करने का कॉन्फ़िगरेशन"
           }
         },
         "hu" : {
