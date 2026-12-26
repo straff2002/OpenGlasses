@@ -1,0 +1,8 @@
+{
+  "client_id": "https://avenkin.com/oauth/mcp-client.json",
+  "client_name": "Avenkin",
+  "redirect_uris": ["https://avenkin.com/mcp/signed-in"],
+  "grant_types": ["authorization_code", "refresh_token"],
+  "response_types": ["code"],
+  "token_endpoint_auth_method": "none"
+}

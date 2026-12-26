@@ -60,6 +60,13 @@ final class MCPClient: ObservableObject {
     /// holds the server's address.
     @Published private(set) var connectionProblems: [String: String] = [:]
 
+    /// What each server last said about signing in, by server id, for its row (Plan OY P2). Nothing
+    /// here opens a sign-in.
+    @Published private(set) var signInReadings: [String: MCPSignInReading] = [:]
+
+    /// Where `signInReadings` come from; tests pass their own.
+    var readSignIn: (MCPServerConfig) -> MCPSignInReading? = { HTTPTransport.signInReading(for: $0) }
+
     /// How each server talks and what was left out of its list, by server id.
     @Published private(set) var protocolStatus: [String: MCPServerProtocolStatus] = [:]
 
@@ -155,6 +162,25 @@ final class MCPClient: ObservableObject {
         tools.insert(contentsOf: list.tools, at: index)
         discoveredTools = tools
         return list
+    }
+
+    /// Read a server's tool list again, because the wearer signed in to it or out of it.
+    func readToolsAgain(of server: MCPServerConfig) async {
+        guard let current = self.server(id: server.id), current.enabled, current.url == server.url else { return }
+        await rereadToolList(of: current)
+    }
+
+    /// Stop offering what a server listed. `rereadToolList` leaves the old list in place when the
+    /// server does not answer with a new one.
+    func dropTools(ofServer id: String) {
+        discoveredTools.removeAll { $0.serverId == id }
+    }
+
+    /// Take over what the server last said about signing in. Published only when it changed.
+    func refreshSignInReading(of server: MCPServerConfig) {
+        guard self.server(id: server.id)?.url == server.url else { return }
+        let reading = readSignIn(server)
+        if signInReadings[server.id] != reading { signInReadings[server.id] = reading }
     }
 
     /// Discover tools from a single MCP server, every page of its list (Plan OY).
@@ -449,6 +475,9 @@ final class MCPClient: ObservableObject {
                                 + "version this app does not know."), nil)
             default: break
             }
+            if let text = Self.signInText(for: error, tool: tool, server: server) {
+                return (.failed(text), nil)
+            }
             if let failure = error as? MCPStreamFailure {
                 return (.answered(Self.unansweredText(tool: tool, server: server, failure: failure)), nil)
             }
@@ -475,6 +504,43 @@ final class MCPClient: ObservableObject {
                               + "it took effect is unknown."), nil)
         case .unreadable:
             return (.answered("MCP server '\(server.label)' returned an error for tool '\(tool.name)'."), nil)
+        }
+    }
+
+    /// Where the wearer signs in, in the app's own screen titles.
+    nonisolated static let signInPath = "Settings › Connections › MCP Servers"
+
+    /// What the model is told when a call stopped for want of a sign-in, or of a token or key the
+    /// server accepts, so nothing was run. Nil for
+    /// any other error. Nothing the server wrote is in it.
+    nonisolated static func signInText(for error: Error, tool: MCPTool, server: MCPServerConfig) -> String? {
+        let start = "'\(tool.qualifiedName)' was not called: "
+        let neverHere = " Avenkin does not open a sign-in from a conversation."
+        func signIn(_ what: String) -> String {
+            start + "'\(server.label)' needs the wearer to \(what). They can do that in the Avenkin app, under "
+                + signInPath + "." + neverHere
+        }
+        if case .http(status: 401, body: _)? = error as? MCPTransportError {
+            if server.hasSavedHeader {
+                return start + "'\(server.label)' did not accept the token or key saved for it. The wearer can check it "
+                    + "in the Avenkin app, under " + signInPath + "."
+            }
+            if !server.canSignIn {
+                return start + "'\(server.label)' asks for a token or key, and none is saved for it. The wearer can add "
+                    + "one in the Avenkin app, under " + signInPath + "."
+            }
+            return signIn("sign in")
+        }
+        switch error as? MCPAuthError {
+        case .signInEnded?, .tokenRefused?:
+            return signIn("sign in again")
+        case .moreAccessNeeded?:
+            return start + "'\(server.label)' asks for more access than the wearer granted. They can sign in again in "
+                + "the Avenkin app, under " + signInPath + "." + neverHere
+        case .renewalFailed?:
+            return start + "Avenkin could not renew the sign-in to '\(server.label)' just now. Trying again later may work."
+        default:
+            return nil
         }
     }
 
@@ -553,6 +619,7 @@ final class MCPClient: ObservableObject {
         discoveredTools.removeAll { $0.serverId == id }
         serversWithUnreadTools.remove(id)
         connectionProblems[id] = nil
+        if signInReadings[id] != nil { signInReadings[id] = nil }
         protocolStatus[id] = nil
         lastRelist[id] = nil
         Config.setMCPServers(servers)
@@ -584,6 +651,7 @@ final class MCPClient: ObservableObject {
         guard materialChange else { return }
         discoveredTools.removeAll { $0.serverId == server.id }
         connectionProblems[server.id] = nil
+        if signInReadings[server.id] != nil { signInReadings[server.id] = nil }
         protocolStatus[server.id] = nil
         lastRelist[server.id] = nil
         if old.url == server.url {
@@ -609,6 +677,8 @@ final class MCPClient: ObservableObject {
     /// sent anything.
     private func mcpRequest(server: MCPServerConfig, payload: [String: Any],
                             context: MCPRequestContext = MCPRequestContext()) async throws -> Data {
+        // Whether it worked or not: the transport has noted by then what the server said.
+        defer { refreshSignInReading(of: server) }
         do {
             guard let selected = MCPTransportFactory.transport(for: server.transport) else {
                 throw MCPTransportError.notYetSupported(server.transport)

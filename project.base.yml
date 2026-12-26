@@ -219,8 +219,13 @@ targets:
         # iPhone Camera opens it in the app in one tap as a universal link (the licence host serves
         # /.well-known/apple-app-site-association for /s/* only). The App ID must carry the
         # Associated Domains capability before an archive signs. Must match LicenceHost.baseURL.
+        # Plan OY P2: a sign-in to a tool server comes back to https://avenkin.com/mcp/signed-in,
+        # and the system sheet hands that address to the app only when the app is associated with
+        # the host as a web credentials domain (avenkin.com lists the app under webcredentials in
+        # its /.well-known/apple-app-site-association). Must match the host of MCPAuthClient.redirect.
         com.apple.developer.associated-domains:
           - applinks:licence.avenkin.com
+          - webcredentials:avenkin.com
         com.apple.security.application-groups:
           - group.com.openglasses.app
     settings:
