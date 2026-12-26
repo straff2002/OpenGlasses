@@ -14,7 +14,8 @@ enum LiveModeChoice {
         case selectAndRestart(AppMode)
     }
 
-    /// The live modes to list, in the shipped order.
+    /// The live modes to list, in the shipped order. `modes` is what the live model in use is
+    /// offered (`LiveModeOffer.modes`), so a watch mode is listed only where it can run.
     ///
     /// The Interpreter is left out: it is asked for by voice with a language, runs only on Gemini
     /// Live and only when switched on under Translation, so chosen here it could refuse to start.
@@ -25,9 +26,13 @@ enum LiveModeChoice {
     }
 
     /// The live mode a stored id stands for, read as `Config.activeLiveAIMode` reads it: an id
-    /// nothing answers to is the first one, Standard.
-    static func selected(storedID: String) -> LiveAIMode {
-        LiveAIMode.builtIn.first { $0.id == storedID } ?? LiveAIMode.builtIn[0]
+    /// nothing answers to, or a watch mode the live model in use is not offered, is the first
+    /// one, Standard.
+    ///
+    /// - Parameter engine: read only for a watch mode's id, because finding it reads the Keychain.
+    static func selected(storedID: String,
+                         engine: @autoclosure () -> LiveModeOffer.Engine = Config.liveWatchEngine) -> LiveAIMode {
+        LiveModeOffer.mode(storedID: storedID, engine: WatchMode(liveModeID: storedID) == nil ? .none : engine())
     }
 
     /// `runningEngine` is the conversation mode whose live session is running, or nil.
@@ -37,8 +42,9 @@ enum LiveModeChoice {
     }
 
     /// The live mode as the status line names it: nothing for Standard, which adds nothing.
-    static func statusName(storedID: String) -> String? {
-        let mode = selected(storedID: storedID)
+    static func statusName(storedID: String,
+                           engine: @autoclosure () -> LiveModeOffer.Engine = Config.liveWatchEngine) -> String? {
+        let mode = selected(storedID: storedID, engine: engine())
         return mode.id == LiveAIMode.builtIn[0].id ? nil : mode.displayName
     }
 }
