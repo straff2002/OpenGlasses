@@ -287,7 +287,8 @@ final class MCPStreamTransportTests: XCTestCase {
     func testTheScreenSaysTheLineAndOffersNoType() throws {
         let screen = try String(contentsOf: SourceTree.appSourcesRoot
             .appendingPathComponent("App/Views/MCPServersView.swift"), encoding: .utf8)
-        XCTAssertTrue(screen.contains("server.transport.savedServerLine ?? mcpClient.connectionProblems[server.id]"))
+        // The helper puts the saved line first (`MCPServerRowLineTests`).
+        XCTAssertTrue(screen.contains("MCPServerRowLine.line(for: server, connectionProblem: mcpClient.connectionProblems[server.id]"))
         XCTAssertFalse(screen.contains("MCPTransportKind.allCases"))
         XCTAssertFalse(screen.contains("Picker("))
     }

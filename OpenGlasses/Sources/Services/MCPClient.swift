@@ -51,8 +51,7 @@ final class MCPClient: ObservableObject {
     @Published var isDiscovering = false
 
     /// Ids of the servers whose last discovery stopped before the end of their tool list, so some
-    /// of their tools are missing here (Plan OY). Nothing on screen reads it yet: it is kept for the
-    /// server's row.
+    /// of their tools are missing here (Plan OY). The server's row says so from `protocolStatus`.
     @Published private(set) var serversWithUnreadTools: Set<String> = []
 
     /// Why the last discovery could not read a server's tools, by server id, in words for the wearer
@@ -118,8 +117,11 @@ final class MCPClient: ObservableObject {
 
         var tools: [MCPTool] = []
         for server in servers where server.enabled {
-            let serverTools = await discoverTools(from: server)
-            tools.append(contentsOf: serverTools)
+            guard let list = await readToolList(from: server) else {
+                forgetLeftOutTools(of: server)
+                continue
+            }
+            tools.append(contentsOf: list.tools)
         }
         discoveredTools = tools
         PrivacyLog.mcpDiscovery(tools: tools.count, servers: servers.filter(\.enabled).count)
@@ -288,6 +290,15 @@ final class MCPClient: ObservableObject {
         default: status.problem = nil
         }
         update(&status)
+        if protocolStatus[server.id] != status { protocolStatus[server.id] = status }
+    }
+
+    /// None of the server's tools are offered any more, so what was left out of them says nothing.
+    private func forgetLeftOutTools(of server: MCPServerConfig) {
+        guard var status = protocolStatus[server.id] else { return }
+        status.toolsLeftUnread = 0
+        status.hasUnreadPages = false
+        status.toolsWithInvalidHeaders = 0
         if protocolStatus[server.id] != status { protocolStatus[server.id] = status }
     }
 
