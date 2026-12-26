@@ -9,6 +9,12 @@
             "value" : "Avenkin"
           }
         },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avenkin"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -127,6 +133,12 @@
             "value" : "اضبط تعقيد الاستماع."
           }
         },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nastavte komplikaci pro poslouchání."
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -225,6 +237,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "اضبط تعقيد ملاحظة الصورة."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nastavte komplikaci pro poznámku s fotkou."
           }
         },
         "es" : {
@@ -327,6 +345,12 @@
             "value" : "اضبط تعقيد النسخ الصوتي."
           }
         },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nastavte komplikaci pro přepis."
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -425,6 +449,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "الاستماع"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Poslouchat"
           }
         },
         "es" : {
@@ -527,6 +557,12 @@
             "value" : "إعدادات الاستماع"
           }
         },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nastavení poslouchání"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -625,6 +661,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "جارٍ الاستماع"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Poslouchám"
           }
         },
         "es" : {
@@ -727,6 +769,12 @@
             "value" : "لا رد من الذكاء الاصطناعي"
           }
         },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Žádná odpověď AI"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -825,6 +873,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "صورة"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fotka"
           }
         },
         "de" : {
@@ -945,6 +999,12 @@
             "value" : "ملاحظة صورة"
           }
         },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Poznámka s fotkou"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1043,6 +1103,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "إعدادات ملاحظة الصورة"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nastavení poznámky s fotkou"
           }
         },
         "es" : {
@@ -1145,6 +1211,12 @@
             "value" : "جار التسجيل"
           }
         },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nahrávání"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1243,6 +1315,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "صامت · أُضيف إلى النص"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Potichu · přidáno do přepisu"
           }
         },
         "es" : {
@@ -1345,6 +1423,12 @@
             "value" : "التقط صورة بصمت وأضفها إلى نص الاجتماع."
           }
         },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Potichu pořídí fotku a přidá ji do přepisu schůzky."
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1445,6 +1529,12 @@
             "value" : "ابدأ/أوقف النسخ الصوتي دون رد من الذكاء الاصطناعي."
           }
         },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Spustí nebo zastaví přepis bez odpovědi AI."
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1543,6 +1633,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "انقر للإيقاف"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Klepnutím zastavíte"
           }
         },
         "de" : {
@@ -1663,6 +1759,12 @@
             "value" : "تبديل الاستماع"
           }
         },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Přepnout poslouchání"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1761,6 +1863,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "بدّل الاستماع على نظاراتك."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zapne nebo vypne poslouchání v brýlích."
           }
         },
         "es" : {
@@ -1863,6 +1971,12 @@
             "value" : "تبديل النسخ الصوتي"
           }
         },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Přepnout přepis"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1963,6 +2077,12 @@
             "value" : "نسخ صوتي"
           }
         },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Přepisovat"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2061,6 +2181,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "إعدادات النسخ الصوتي"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nastavení přepisu"
           }
         },
         "es" : {
