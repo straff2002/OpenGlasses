@@ -48,15 +48,39 @@
     "deixa para lá",
     "deixa quieto",
     "deixa estar",
-    "cancela isso"
+    "cancela isso",
+    "pode parar de falar"
    ],
-   "joinedEndings": []
+   "joinedEndings": [],
+   "whole": [
+    "para",
+    "para aí",
+    "basta",
+    "chega",
+    "silêncio",
+    "cancela",
+    "esquece",
+    "deixa lá"
+   ],
+   "questionOpenings": [
+    "pode parar a música",
+    "pode parar a gravação",
+    "pode parar o alarme",
+    "pode parar o cronômetro",
+    "pode parar o timer",
+    "pode parar o vídeo"
+   ]
   },
   "interrupt": {
    "phrases": [
     "pare",
     "pára",
     "para para"
+   ],
+   "whole": [
+    "para",
+    "basta",
+    "chega"
    ]
   },
   "goodbye": {
@@ -181,6 +205,10 @@
     "quantos",
     "por que",
     "porquê"
+   ],
+   "whole": [
+    "até amanhã",
+    "falou"
    ]
   },
   "photo": {
@@ -202,6 +230,9 @@
     "pode tirar uma foto para mim",
     "consegue tirar uma foto",
     "podes tirar uma foto"
+   ],
+   "whole": [
+    "pode tirar uma foto"
    ]
   },
   "newTopic": {
@@ -227,6 +258,29 @@
     "esquece esta conversa",
     "esquece isso",
     "reinicia a conversa"
+   ],
+   "around": [
+    "um",
+    "uma",
+    "por favor",
+    "agora",
+    "tá",
+    "bom",
+    "ok",
+    "okay",
+    "então",
+    "vamos",
+    "quero",
+    "podemos",
+    "pode",
+    "obrigado",
+    "obrigada",
+    "começar",
+    "começa",
+    "comece",
+    "iniciar",
+    "inicia",
+    "inicie"
    ]
   },
   "narrationStopNarrating": {
@@ -244,6 +298,9 @@
     "pare de dizer o que você vê",
     "pare a narração",
     "pare a descrição"
+   ],
+   "whole": [
+    "para a narração"
    ]
   },
   "narrationStop": {
@@ -462,7 +519,26 @@
     "tá vendo isso",
     "estás a ver isto",
     "consegue ver",
-    "consegues ver"
+    "consegues ver",
+    "o que é esse",
+    "o que é essa",
+    "o que é este",
+    "o que é esta",
+    "que marca",
+    "que modelo",
+    "que planta",
+    "que flor",
+    "que árvore",
+    "que pássaro",
+    "que animal",
+    "que bicho",
+    "que inseto",
+    "que prédio",
+    "que rua",
+    "que loja",
+    "que cor",
+    "ler isso",
+    "ler isto"
    ]
   },
   "cameraPointing": {
@@ -497,11 +573,35 @@
     "escaneia",
     "escaneie",
     "o que diz",
-    "me descreve"
-   ]
+    "me descreve",
+    "olha",
+    "olhe",
+    "veja",
+    "descreve",
+    "descreva"
+   ],
+   "longestUtterance": 3
   }
  },
+ "modes": {
+  "mode-museum-guide": ["modo museu", "guia do museu"],
+  "mode-reading-assistant": ["modo leitura", "assistente de leitura"],
+  "mode-accessibility": ["modo acessibilidade", "assistente de acessibilidade"],
+  "mode-travel-guide": ["modo viagem", "guia de viagem"],
+  "mode-shopping-assistant": ["modo compras", "assistente de compras"],
+  "mode-nature-guide": ["modo natureza", "guia da natureza"],
+  "mode-meeting-assistant": ["modo reunião", "assistente de reuniões"],
+  "mode-language-tutor": ["modo idiomas", "tutor de idiomas"],
+  "mode-cooking-assistant": ["modo cozinha", "assistente de cozinha"],
+  "mode-wine-sommelier": ["modo vinho", "sommelier de vinhos"],
+  "mode-clinical-assistant": ["modo clínico", "assistente clínico"],
+  "mode-nutrition-analyzer": ["modo nutrição", "analisador nutricional"],
+  "mode-fitness-coach": ["modo treino", "treinador fitness"],
+  "mode-golf-caddy": ["modo golfe", "caddie de golfe"],
+  "mode-feynman": ["modo pesquisa", "modo pesquisador"]
+ },
  "notes": [
+  {"group": "all", "note": "2026-12-26, when these phrases went into the app: `whole` lists the words that count only as everything that was said, `longestUtterance`, `questionOpenings` and `notBefore` are matching rules, `newTopic.around` is the words allowed beside a new topic, and `modes` is what starts a shipped mode. The same machine wrote them. Where a note below says a phrase is left out and it is now listed, whole-word matching or `whole` is what made it safe."},
   {
    "group": "stop",
    "phrase": "para",

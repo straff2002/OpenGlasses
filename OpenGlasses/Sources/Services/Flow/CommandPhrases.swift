@@ -6,6 +6,9 @@ import Foundation
 /// Adding a language is adding a row, or a group to the row it has. English is accepted beside every
 /// other language, each phrase under its own language's rules, so a row never changes what the
 /// English phrases match. A language with no row for a group hears the English phrases alone.
+///
+/// The everyday commands of every language but English are written from the sheets in
+/// `docs/plans/OV-phrase-sheets` (`Phrases/`), where a native reader corrects them.
 struct CommandPhrases: Equatable, Sendable {
 
     /// What a wrong match costs, which decides when a language's phrases may be used.
@@ -86,6 +89,14 @@ struct CommandPhrases: Equatable, Sendable {
         /// missed one costs more, so a language lists the few it needs here. Not read while the
         /// assistant is speaking.
         var questionOpenings: [String] = []
+        /// What turns a phrase into something else when it comes straight after it: Japanese and
+        /// Korean put the tense at the end, so "took a photo" opens with "take a photo". Not read for
+        /// `stop`, and not for the groups that any words may surround.
+        var notBefore: [String] = []
+        /// Whether the last word of a phrase may run on, for a language that puts its endings there:
+        /// Korean "이게 뭐" is also "이게 뭐야" and "이게 뭐예요". For the groups that any words may
+        /// surround, and not for `whole`.
+        var lastWordMayGoOn = false
         /// The longest thing said that `phrases` are looked for in, or nil for any length: in words,
         /// or in characters where words are not spaced. Three English words are about five
         /// characters of Japanese and four of Chinese.
@@ -106,6 +117,12 @@ struct CommandPhrases: Equatable, Sendable {
         /// ("can i") costs a working command when it guesses wrong.
         var questionLeadIns: [String] = []
         let groups: [Group: PhraseSet]
+
+        /// The same row with more groups, for the ones a sheet does not hold.
+        func adding(_ more: [Group: PhraseSet]) -> Row {
+            Row(isUnspaced: isUnspaced, nativeReadOn: nativeReadOn, questionLeadIns: questionLeadIns,
+                groups: groups.merging(more) { _, new in new })
+        }
     }
 
     /// A group as one language says it, with the rules of that language.
@@ -127,7 +144,9 @@ struct CommandPhrases: Equatable, Sendable {
                 if length > longest { return false }
             }
             return set.phrases.contains {
-                !ignored.contains($0) && !PhraseMatcher.ranges(of: $0, in: said, unspaced: isUnspaced).isEmpty
+                !ignored.contains($0)
+                    && !PhraseMatcher.ranges(of: $0, in: said, unspaced: isUnspaced,
+                                             lastWordMayGoOn: set.lastWordMayGoOn).isEmpty
             }
         }
 
@@ -334,7 +353,7 @@ struct CommandPhrases: Equatable, Sendable {
         "can you see", "do you see",
     ]
 
-    private static let spanish = Row(groups: [
+    private static let spanish = SpanishPhrases.row.adding([
         .sleep: PhraseSet(
             phrases: ["vete a dormir", "ve a dormir", "ve a dormirte", "duérmete",
                       "anda a dormir"],
@@ -343,7 +362,7 @@ struct CommandPhrases: Equatable, Sendable {
         .wakeUp: PhraseSet(phrases: ["despierta", "despiértate", "despertate"]),
     ])
 
-    private static let french = Row(groups: [
+    private static let french = FrenchPhrases.row.adding([
         .sleep: PhraseSet(
             phrases: ["va dormir", "vas dormir", "va te coucher", "endors-toi", "rendors-toi"],
             around: ["s'il te plaît", "s'il vous plaît", "maintenant", "bon", "d'accord", "hé",
@@ -351,7 +370,7 @@ struct CommandPhrases: Equatable, Sendable {
         .wakeUp: PhraseSet(phrases: ["réveille-toi", "réveillez-vous"]),
     ])
 
-    private static let italian = Row(groups: [
+    private static let italian = ItalianPhrases.row.adding([
         .sleep: PhraseSet(
             phrases: ["vai a dormire", "va a dormire", "addormentati", "mettiti a dormire"],
             around: ["per favore", "adesso", "ora", "va bene", "ehi", "grazie", "buonanotte",
@@ -359,7 +378,7 @@ struct CommandPhrases: Equatable, Sendable {
         .wakeUp: PhraseSet(phrases: ["svegliati"]),
     ])
 
-    private static let portuguese = Row(groups: [
+    private static let portuguese = PortuguesePhrases.row.adding([
         .sleep: PhraseSet(
             phrases: ["vai dormir", "vá dormir", "pode dormir", "durma"],
             around: ["por favor", "agora", "tá bom", "está bem", "ei", "oi", "obrigado",
@@ -367,7 +386,7 @@ struct CommandPhrases: Equatable, Sendable {
         .wakeUp: PhraseSet(phrases: ["acorda", "acorde"]),
     ])
 
-    private static let dutch = Row(groups: [
+    private static let dutch = DutchPhrases.row.adding([
         .sleep: PhraseSet(
             phrases: ["ga slapen", "ga maar slapen", "ga nu slapen", "ga weer slapen"],
             around: ["alsjeblieft", "alstublieft", "nu", "oké", "hé", "hoi", "dank je", "bedankt",
@@ -389,14 +408,14 @@ struct CommandPhrases: Equatable, Sendable {
         .wakeUp: PhraseSet(phrases: ["obudź się", "wstawaj"]),
     ])
 
-    private static let hungarian = Row(groups: [
+    private static let hungarian = HungarianPhrases.row.adding([
         .sleep: PhraseSet(
             phrases: ["menj aludni", "aludj el", "aludj", "feküdj le aludni"],
             around: ["kérlek", "most", "oké", "jó", "hé", "köszönöm", "jó éjszakát"]),
         .wakeUp: PhraseSet(phrases: ["ébredj fel", "ébredj", "kelj fel"]),
     ])
 
-    private static let russian = Row(groups: [
+    private static let russian = RussianPhrases.row.adding([
         .sleep: PhraseSet(
             phrases: ["иди спать", "ложись спать", "засыпай", "усни"],
             around: ["пожалуйста", "теперь", "сейчас", "ладно", "хорошо", "ок", "окей", "эй",
@@ -404,7 +423,7 @@ struct CommandPhrases: Equatable, Sendable {
         .wakeUp: PhraseSet(phrases: ["проснись", "просыпайся"]),
     ])
 
-    private static let ukrainian = Row(groups: [
+    private static let ukrainian = UkrainianPhrases.row.adding([
         .sleep: PhraseSet(
             phrases: ["йди спати", "іди спати", "лягай спати", "засинай", "засни"],
             around: ["будь ласка", "зараз", "тепер", "добре", "гаразд", "ок", "окей", "гей",
@@ -412,35 +431,35 @@ struct CommandPhrases: Equatable, Sendable {
         .wakeUp: PhraseSet(phrases: ["прокинься", "прокидайся"]),
     ])
 
-    private static let arabic = Row(groups: [
+    private static let arabic = ArabicPhrases.row.adding([
         .sleep: PhraseSet(
             phrases: ["اذهب للنوم", "اذهب إلى النوم", "اذهبي للنوم", "اذهبي إلى النوم", "روح نام"],
             around: ["من فضلك", "لو سمحت", "الآن", "حسنا", "طيب", "يا", "شكرا", "تصبح على خير"]),
         .wakeUp: PhraseSet(phrases: ["استيقظ", "استيقظي", "اصحى", "اصحي"]),
     ])
 
-    private static let urdu = Row(groups: [
+    private static let urdu = UrduPhrases.row.adding([
         .sleep: PhraseSet(
             phrases: ["سو جاؤ", "سو جائیں", "سو جاو"],
             around: ["براہ کرم", "مہربانی", "پلیز", "اب", "ٹھیک ہے", "اوکے", "شکریہ", "شب بخیر"]),
         .wakeUp: PhraseSet(phrases: ["جاگ جاؤ", "جاگو", "جاگ جائیں", "اٹھ جاؤ"]),
     ])
 
-    private static let hebrew = Row(groups: [
+    private static let hebrew = HebrewPhrases.row.adding([
         .sleep: PhraseSet(
             phrases: ["לך לישון", "לכי לישון", "תלך לישון", "תלכי לישון", "תירדם", "תירדמי"],
             around: ["בבקשה", "עכשיו", "כבר", "טוב", "בסדר", "אוקיי", "היי", "תודה", "לילה טוב"]),
         .wakeUp: PhraseSet(phrases: ["תתעורר", "תתעוררי", "התעורר", "התעוררי", "קום", "קומי"]),
     ])
 
-    private static let korean = Row(groups: [
+    private static let korean = KoreanPhrases.row.adding([
         .sleep: PhraseSet(
             phrases: ["가서 자", "자러 가", "이제 자", "잠자", "잠들어", "가서 주무세요"],
             around: ["이제", "제발", "지금", "좀", "오케이", "고마워", "잘 자"]),
         .wakeUp: PhraseSet(phrases: ["일어나", "깨어나", "일어나세요"]),
     ])
 
-    private static let japanese = Row(isUnspaced: true, groups: [
+    private static let japanese = JapanesePhrases.row.adding([
         .sleep: PhraseSet(
             phrases: ["寝て", "ねて", "寝なさい", "眠って", "おやすみして", "スリープして"],
             around: ["ください", "下さい", "もう", "今", "ねえ", "ね", "よ", "いいよ", "じゃあ", "オッケー", "ありがとう",
@@ -448,7 +467,7 @@ struct CommandPhrases: Equatable, Sendable {
         .wakeUp: PhraseSet(phrases: ["起きて", "おきて", "目を覚まして"]),
     ])
 
-    private static let chinese = Row(isUnspaced: true, groups: [
+    private static let chinese = ChinesePhrases.row.adding([
         .sleep: PhraseSet(
             phrases: ["去睡觉", "去睡覺", "睡觉", "睡覺", "去睡", "睡吧", "休眠", "进入休眠", "進入休眠"],
             around: ["好的", "好了", "好", "现在", "現在", "请", "請", "你", "可以", "快", "嗯", "吧", "了", "啦",

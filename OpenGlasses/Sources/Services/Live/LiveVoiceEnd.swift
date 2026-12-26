@@ -16,6 +16,10 @@ enum LiveVoiceEndPolicy {
     /// The most words the backstop reads as a sign-off. Anything longer is left to the model.
     static let maxBackstopWords = 6
 
+    /// The same limit in characters for Japanese and Chinese, where a whole sentence is one word:
+    /// about two to an English word, and a little over for "thank you, that's all for today".
+    static let maxBackstopCharacters = 14
+
     /// How long the goodbye may take to finish before the session ends regardless.
     static let speakingBound: TimeInterval = 8
 
@@ -55,8 +59,19 @@ enum LiveVoiceEndPolicy {
     static func backstopApplies(transcript: String, modelReplied: Bool, jobActive: Bool,
                                 interpreting: Bool = false, parser: VoiceCommandParser) -> Bool {
         guard modelReplied, !jobActive, !interpreting else { return false }
-        guard PhraseMatcher.tokenize(transcript).count <= maxBackstopWords else { return false }
+        guard isShort(transcript) else { return false }
         return parser.isGoodbye(transcript)
+    }
+
+    private static func isShort(_ transcript: String) -> Bool {
+        let words = PhraseMatcher.tokenize(transcript)
+        let unspaced = words.joined().unicodeScalars.filter { isWrittenWithoutSpaces($0) }.count
+        return words.count <= maxBackstopWords && unspaced <= maxBackstopCharacters
+    }
+
+    /// Japanese kana and the characters Chinese and Japanese share.
+    private static func isWrittenWithoutSpaces(_ scalar: Unicode.Scalar) -> Bool {
+        (0x3041...0x30FF).contains(scalar.value) || (0x3400...0x9FFF).contains(scalar.value)
     }
 
     /// Whether a finished turn told the assistant to go to sleep (Plan ON). The wearer's words

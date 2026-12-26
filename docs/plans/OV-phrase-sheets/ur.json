@@ -57,7 +57,21 @@
     "چھوڑو",
     "کینسل"
    ],
-   "joinedEndings": []
+   "joinedEndings": [],
+   "whole": [
+    "بند کرو",
+    "بند کریں",
+    "بس",
+    "روکو",
+    "کینسل کرو",
+    "کینسل کریں"
+   ],
+   "questionOpenings": [
+    "چپ چاپ",
+    "قریب ترین",
+    "نزدیک ترین",
+    "اگلا"
+   ]
   },
   "interrupt": {
    "phrases": [
@@ -164,7 +178,12 @@
     "کونسی",
     "کونسے",
     "کس"
-   ]
+   ],
+   "whole": [
+    "میں چلتا ہوں",
+    "میں چلتی ہوں"
+   ],
+   "thanksMayFollowName": true
   },
   "photo": {
    "phrases": [
@@ -214,6 +233,25 @@
     "یہ گفتگو بھول جائیں",
     "اسے بھول جاؤ",
     "اسے بھول جائیں"
+   ],
+   "around": [
+    "پلیز",
+    "براہ کرم",
+    "مہربانی",
+    "اب",
+    "ابھی",
+    "ٹھیک ہے",
+    "اوکے",
+    "اچھا",
+    "چلو",
+    "چلیں",
+    "شکریہ",
+    "ایک",
+    "کوئی",
+    "ہم",
+    "شروع کرو",
+    "شروع کریں",
+    "شروع کرتے ہیں"
    ]
   },
   "narrationStopNarrating": {
@@ -385,7 +423,10 @@
     "کس رنگ کا",
     "کس رنگ کی",
     "رنگ کیا ہے",
-    "کیا رنگ ہے"
+    "کیا رنگ ہے",
+    "اسکین کرو",
+    "اسکین کریں",
+    "اسکین کر دو"
    ]
   },
   "cameraPointing": {
@@ -421,10 +462,33 @@
     "اسکین",
     "سکین",
     "بیان کرو"
-   ]
+   ],
+   "whole": [
+    "یہ",
+    "وہ"
+   ],
+   "longestUtterance": 3
   }
  },
+ "modes": {
+  "mode-museum-guide": ["میوزیم موڈ", "میوزیم گائیڈ"],
+  "mode-reading-assistant": ["ریڈنگ موڈ", "ریڈنگ اسسٹنٹ"],
+  "mode-accessibility": ["رسائی موڈ", "ایکسیسبلٹی موڈ"],
+  "mode-travel-guide": ["ٹریول موڈ", "ٹریول گائیڈ"],
+  "mode-shopping-assistant": ["شاپنگ موڈ", "شاپنگ اسسٹنٹ"],
+  "mode-nature-guide": ["نیچر موڈ", "نیچر گائیڈ"],
+  "mode-meeting-assistant": ["میٹنگ موڈ", "میٹنگ اسسٹنٹ"],
+  "mode-language-tutor": ["لینگویج موڈ", "زبان کا استاد"],
+  "mode-cooking-assistant": ["ککنگ موڈ", "کوکنگ موڈ"],
+  "mode-wine-sommelier": ["وائن موڈ", "وائن سومیلیئر"],
+  "mode-clinical-assistant": ["کلینیکل موڈ", "طبی اسسٹنٹ"],
+  "mode-nutrition-analyzer": ["نیوٹریشن موڈ", "غذائیت موڈ"],
+  "mode-fitness-coach": ["فٹنس موڈ", "فٹنس کوچ"],
+  "mode-golf-caddy": ["گولف موڈ", "گولف کیڈی"],
+  "mode-feynman": ["ریسرچ موڈ", "تحقیق موڈ"]
+ },
  "notes": [
+  {"group": "all", "note": "2026-12-26, when these phrases went into the app: `whole` lists the words that count only as everything that was said, `longestUtterance`, `questionOpenings` and `notBefore` are matching rules, `newTopic.around` is the words allowed beside a new topic, and `modes` is what starts a shipped mode. The same machine wrote them. Where a note below says a phrase is left out and it is now listed, whole-word matching or `whole` is what made it safe."},
   {
    "group": "(all)",
    "phrase": "",

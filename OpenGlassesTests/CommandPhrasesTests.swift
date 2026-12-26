@@ -11,8 +11,8 @@ final class CommandPhrasesTests: XCTestCase {
 
     private let commands: [VoiceCommandParser.Command] = [.stop, .goodbye, .photo, .sleep]
 
-    /// English, a language with only sleep phrases, one written without spaces, and two with no row.
-    private let recognisers = ["en-US", "nl-NL", "zh-Hans-CN", "sv-SE", ""]
+    /// Every language with a row, Hong Kong Chinese, and two with no row.
+    private let recognisers = CommandPhrases.shipped.rows.keys.sorted() + ["zh-HK", "sv-SE", ""]
 
     // MARK: - English
 
@@ -63,7 +63,7 @@ final class CommandPhrasesTests: XCTestCase {
         }
     }
 
-    func testALanguageWithNoRowForAGroupMatchesWhatEnglishAloneDoes() {
+    func testEnglishSentencesMatchTheSameInEveryLanguage() {
         assertSentencesMatchAsEnglish(table: .shipped, languages: recognisers)
     }
 
@@ -211,9 +211,12 @@ final class CommandPhrasesTests: XCTestCase {
         for (language, row) in CommandPhrases.shipped.rows {
             for start in narrationStarts.flatMap({ row.groups[$0]?.phrases ?? [] }) {
                 let units = PhraseMatcher.units(start, unspaced: row.isUnspaced)
-                for stop in narrationStops.flatMap({ row.groups[$0]?.phrases ?? [] }) {
-                    XCTAssertTrue(PhraseMatcher.ranges(of: stop, in: units, unspaced: row.isUnspaced).isEmpty,
-                                  "\(language): \(stop) is inside \(start)")
+                for set in narrationStops.compactMap({ row.groups[$0] }) {
+                    for stop in set.phrases {
+                        XCTAssertTrue(PhraseMatcher.ranges(of: stop, in: units, unspaced: row.isUnspaced,
+                                                           lastWordMayGoOn: set.lastWordMayGoOn).isEmpty,
+                                      "\(language): \(stop) is inside \(start)")
+                    }
                 }
             }
         }

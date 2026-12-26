@@ -52,7 +52,15 @@
     "עזוב את זה",
     "עזבי את זה"
    ],
-   "joinedEndings": []
+   "joinedEndings": [],
+   "whole": [
+    "די",
+    "מספיק",
+    "שקט"
+   ],
+   "questionOpenings": [
+    "לא משנה מה"
+   ]
   },
   "interrupt": {
    "phrases": [
@@ -157,6 +165,9 @@
     "איזה",
     "איזו",
     "האם"
+   ],
+   "whole": [
+    "זהו"
    ]
   },
   "photo": {
@@ -178,6 +189,17 @@
     "קחי תמונה",
     "תעשה תמונה",
     "תעשי תמונה"
+   ],
+   "whole": [
+    "צלם",
+    "צלמי",
+    "תצלם",
+    "תצלמי"
+   ],
+   "notBefore": [
+    "סרטון",
+    "וידאו",
+    "סרט"
    ]
   },
   "newTopic": {
@@ -214,6 +236,28 @@
     "תשכחי מהשיחה הזו",
     "תשכח מזה",
     "תשכחי מזה"
+   ],
+   "around": [
+    "בבקשה",
+    "עכשיו",
+    "אז",
+    "טוב",
+    "בסדר",
+    "אוקיי",
+    "אוקי",
+    "סבבה",
+    "יאללה",
+    "תודה",
+    "בוא",
+    "בואי",
+    "אפשר",
+    "אני",
+    "רוצה",
+    "תתחיל",
+    "תתחילי",
+    "תפתח",
+    "תפתחי",
+    "נתחיל"
    ]
   },
   "narrationStopNarrating": {
@@ -486,10 +530,33 @@
     "תראי",
     "תתאר",
     "תתארי"
-   ]
+   ],
+   "whole": [
+    "זה",
+    "זאת"
+   ],
+   "longestUtterance": 3
   }
  },
+ "modes": {
+  "mode-museum-guide": ["מצב מוזיאון", "מדריך מוזיאון"],
+  "mode-reading-assistant": ["מצב קריאה", "עוזר קריאה"],
+  "mode-accessibility": ["מצב נגישות", "עוזר נגישות"],
+  "mode-travel-guide": ["מצב טיולים", "מדריך טיולים"],
+  "mode-shopping-assistant": ["מצב קניות", "עוזר קניות"],
+  "mode-nature-guide": ["מצב טבע", "מדריך טבע"],
+  "mode-meeting-assistant": ["מצב פגישה", "עוזר פגישות"],
+  "mode-language-tutor": ["מצב שפות", "מורה לשפות"],
+  "mode-cooking-assistant": ["מצב בישול", "עוזר בישול"],
+  "mode-wine-sommelier": ["מצב יין", "סומלייה יין"],
+  "mode-clinical-assistant": ["מצב קליני", "עוזר קליני"],
+  "mode-nutrition-analyzer": ["מצב תזונה", "מנתח תזונה"],
+  "mode-fitness-coach": ["מצב כושר", "מאמן כושר"],
+  "mode-golf-caddy": ["מצב גולף", "קאדי גולף"],
+  "mode-feynman": ["מצב מחקר", "מצב חוקר"]
+ },
  "notes": [
+  {"group": "all", "note": "2026-12-26, when these phrases went into the app: `whole` lists the words that count only as everything that was said, `longestUtterance`, `questionOpenings` and `notBefore` are matching rules, `newTopic.around` is the words allowed beside a new topic, and `modes` is what starts a shipped mode. The same machine wrote them. Where a note below says a phrase is left out and it is now listed, whole-word matching or `whole` is what made it safe."},
   {
    "group": "(all)",
    "phrase": "",

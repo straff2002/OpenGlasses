@@ -26,7 +26,8 @@ enum PhraseMatcher {
     static func tokenize(_ text: String) -> [String] {
         folded(text.lowercased())
             .split { !($0.isLetter || $0.isNumber || $0 == "'") }
-            .map { $0.trimmingCharacters(in: apostrophe) }
+            // Trimmed only where there is something to trim: this runs over every phrase of a language.
+            .map { $0.first == "'" || $0.last == "'" ? $0.trimmingCharacters(in: apostrophe) : String($0) }
             .filter { !$0.isEmpty }
     }
 
@@ -34,8 +35,9 @@ enum PhraseMatcher {
 
     /// One spelling for what recognisers write in several: the typographic apostrophes, the Arabic
     /// alef, ta marbuta and final ya forms, Arabic vowel marks, Hebrew vowel points and
-    /// geresh, and Russian ё. Only letters whose two spellings are the same word to a reader; other
-    /// accents tell words apart ("para" and "pará") and stay.
+    /// geresh, Russian ё, and the invisible joiners inside Urdu words. Only letters whose two
+    /// spellings are the same word to a reader; other accents tell words apart ("para" and "pará")
+    /// and stay.
     private static func folded(_ text: String) -> String {
         // Nothing to fold in plain ASCII, which is most of what is heard.
         guard !text.utf8.allSatisfy({ $0 < 0x80 }) else { return text }
@@ -50,6 +52,7 @@ enum PhraseMatcher {
             case 0x0640, 0x064B...0x0652, 0x0670: continue                   // tatweel, vowel marks
             case 0x0591...0x05BD, 0x05BF, 0x05C1, 0x05C2, 0x05C4, 0x05C5, 0x05C7: continue  // Hebrew points
             case 0x0451: scalars.append("\u{0435}")                          // ё → е
+            case 0x200C, 0x200D: continue                                    // joiners, in Urdu
             default: scalars.append(scalar)
             }
         }
@@ -65,18 +68,22 @@ enum PhraseMatcher {
     }
 
     /// Where `phrase` occurs in `tokens` as a whole-token subsequence — every occurrence, in order.
-    /// With `unspaced`, `tokens` are the characters `units(_:unspaced:)` gives.
+    /// With `unspaced`, `tokens` are the characters `units(_:unspaced:)` gives. With
+    /// `lastWordMayGoOn`, a word that only begins with the phrase's last one counts as it.
     ///
     /// Returns token index ranges so callers can reason about *position*, which is what the
     /// demotion rules in `VoiceCommandParser` need (is the match inside a question frame? does it
     /// end the utterance?).
-    static func ranges(of phrase: String, in tokens: [String], unspaced: Bool = false) -> [Range<Int>] {
+    static func ranges(of phrase: String, in tokens: [String], unspaced: Bool = false,
+                       lastWordMayGoOn: Bool = false) -> [Range<Int>] {
         let needle = units(phrase, unspaced: unspaced)
-        guard !needle.isEmpty, tokens.count >= needle.count else { return [] }
+        guard let last = needle.last, tokens.count >= needle.count else { return [] }
         var found: [Range<Int>] = []
         for start in 0...(tokens.count - needle.count) {
-            if Array(tokens[start..<(start + needle.count)]) == needle {
-                found.append(start..<(start + needle.count))
+            let end = start + needle.count
+            guard tokens[start..<(end - 1)].elementsEqual(needle.dropLast()) else { continue }
+            if tokens[end - 1] == last || lastWordMayGoOn && tokens[end - 1].hasPrefix(last) {
+                found.append(start..<end)
             }
         }
         return found

@@ -3,10 +3,11 @@
 **Status:** 🚧 P0 merged 2026-12-25 (PR 1552): the table and the parsers reading it. P1 merged
 2026-12-25 (PR 1571): questions that need the camera, new topic and scene narration
 read the table in the recogniser's language, as English rows, with the eight changes to the matching
-code (section 3) and the two questions P0 left settled (under *Phases*). The writing half of P2 is
-done: tier 1 is written for all fourteen rows (Hebrew added 2026-12-26) and passes the checker
-([the sheets](OV-phrase-sheets/README.md), 4,049 phrases, 332 flagged doubtful by their writers), read
-by no native speaker and by nothing in the app; the sheets become rows after P1. Revised 2026-12-24
+code (section 3) and the two questions P0 left settled (under *Phases*). P2 built 2026-12-26 (PR @@):
+tier 1 is in the app for all fourteen rows, Hebrew included, written from
+[the sheets](OV-phrase-sheets/README.md) (4,169 phrases, 332 flagged doubtful by their writers), and
+shipped modes start by a phrase in each language. **No native speaker has read any of it**, and
+it has not been tried on a phone. Next is P3, and P4 as each reader comes. Revised 2026-12-24
 (owner): questions that need the camera join the first phase, and every catalog language is written at
 once instead of Dutch first. Decisions taken 2026-12-24, all as recommended.
 **Track:** Voice, every build.
@@ -178,7 +179,7 @@ speaker. Those two languages are read first.
 |---|---|---|
 | P0 | `CommandPhrases`, the sleep table folded in, the three parser call sites, per-language matching rules; English behaviour unchanged | one |
 | P1 | The remaining tier 1 groups into the table as English rows (questions that need the camera, new topic, narration start and stop), each reader taking the recogniser's language, with the matching changes section 3 lists; what English matches is unchanged except where a test says so | one |
-| P2 | Tier 1 written for all thirteen rows by translation agents and checked by script (done 2026-12-24, [the sheets](OV-phrase-sheets/README.md)), then added as rows; mode wake phrases per language | one, plus its catalog sync |
+| P2 | Tier 1 written for all fourteen rows by translation agents and checked by script ([the sheets](OV-phrase-sheets/README.md)), then added as rows; mode wake phrases per language | one (no strings, so no catalog sync) |
 | P3 | The English-only spoken lines into the catalog and the guard; help copy taking phrases as values | one, plus its catalog sync |
 | P4 | Native reads, recorded as each reader finishes: Dutch and Brazilian Portuguese first; corrections | docs and a small fix each |
 | P5 | Tier 2, a feature at a time, all rows | one each |
@@ -193,7 +194,7 @@ Two questions P0 left, settled in P1:
 - **An English lead-in before another language's phrase.** It demotes the phrase, so "how do I say
   tot ziens" is a question. Another language's lead-ins never touch the English phrases.
 
-What P1 leaves for the rows (P2):
+What P1 left for the rows, all taken up in P2 (below):
 
 - The sheets have no list of commands that count only as everything said ("para", "хватит", "停"), and
   the ones left out are named in each sheet's notes. They go in a set's `whole`.
@@ -203,6 +204,28 @@ What P1 leaves for the rows (P2):
   Japanese, four for Chinese. One Japanese short form, "スキャンして", is six characters, so it needs a
   limit of six or a place among the questions. Japanese and Korean set `thanksMayFollowName`.
 - `zh-HK` hears English alone, bar sleep and wake-up, which the Chinese row already served there.
+
+What P2 settled (2026-12-26):
+
+- **The sheets are the source.** `write-rows.py` writes each row's Swift from its sheet and a test
+  fails when the two differ, so a native reader's correction is made in one place.
+- **Commands that are only the whole of what was said** are in: "para", "chega", "basta", "хватит",
+  "досить", "停", "די", "بس". Inside a sentence they are ordinary words and do nothing.
+- **What follows can undo a photo.** Japanese, Korean and Hebrew say "took a photo", "may I take a
+  photo" or "film me a video" with the command's own words first. A set lists what may not follow it
+  (`notBefore`).
+- **Korean endings.** P1's whole words lost "이게 뭐야" for "이게 뭐". For the groups found anywhere in a
+  sentence, a Korean phrase's last word may run on (`lastWordMayGoOn`).
+- **The assistant's name in the recogniser's script.** "아벤킨 고마워" and a stop after the name are heard
+  when the name is set in Latin letters.
+- **Every reader takes the recogniser's language**: the finished turn, stop while the assistant speaks,
+  the live session's backstop, the camera question, narration and new topic. One needed a fix: the
+  live backstop's six-word limit let any length of Japanese or Chinese through as one word, so it
+  now also counts characters (fourteen).
+- **Modes.** A shipped mode answers to its phrases in the running recogniser's language, beside its
+  English and Chinese ones, and a phone lists its own language's first.
+- **Left out on purpose.** A word that is a command in one sentence and ordinary talk in many others
+  stays out, named in its sheet's notes.
 
 ## Tests
 
