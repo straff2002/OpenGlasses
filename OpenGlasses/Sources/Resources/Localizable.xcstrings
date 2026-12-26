@@ -184586,6 +184586,12 @@
             "value" : "Avenkin ne se connecte pas par %@."
           }
         },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avenkin לא מתחבר דרך %@."
+          }
+        },
         "hu" : {
           "stringUnit" : {
             "state" : "translated",
@@ -184678,6 +184684,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Avenkin ne se connecte pas par %@. Ce serveur est enregistré, mais l’assistant ne peut pas utiliser ses outils."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avenkin לא מתחבר דרך %@. השרת נשמר, אבל העוזר לא יכול להשתמש בכלים שלו."
           }
         },
         "hu" : {
@@ -184775,6 +184787,12 @@
             "value" : "Ici, Avenkin ne se connecte pas à une adresse d’un réseau privé."
           }
         },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avenkin לא מתחבר כאן לכתובת ברשת פרטית."
+          }
+        },
         "hu" : {
           "stringUnit" : {
             "state" : "translated",
@@ -184868,6 +184886,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Avenkin n’établit pas de connexion non chiffrée avec cette adresse. Utilisez l’adresse de votre serveur sur votre réseau domestique, ou une adresse qui commence par https://."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avenkin לא יוצר חיבור לא מוצפן לכתובת הזו. יש להשתמש בכתובת של השרת ברשת הביתית שלך, או בכתובת שמתחילה ב-https://."
           }
         },
         "hu" : {
@@ -476821,6 +476845,12 @@
             "value" : "iOS n’a pas permis de connexion non chiffrée à cette adresse. Utilisez une adresse qui commence par https://."
           }
         },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iOS לא אפשר חיבור לא מוצפן לכתובת הזו. יש להשתמש בכתובת שמתחילה ב-https://."
+          }
+        },
         "hu" : {
           "stringUnit" : {
             "state" : "translated",
@@ -476914,6 +476944,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "iOS ne permet pas de connexion non chiffrée à une adresse Tailscale écrite en chiffres. Utilisez une adresse qui commence par https://, ou l’adresse de votre serveur sur votre réseau domestique."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iOS לא מאפשר חיבור לא מוצפן לכתובת Tailscale שכתובה במספרים. יש להשתמש בכתובת שמתחילה ב-https://, או בכתובת של השרת ברשת הביתית שלך."
           }
         },
         "hu" : {
@@ -477313,7 +477349,7 @@
         "he" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "iOS שולחת את כפתורי הבקר רק לאפליקציה שעל המסך, לכן הם לא עושים כלום כשהטלפון נעול או בכיס."
+            "value" : "iOS שולח את כפתורי הבקר רק לאפליקציה שעל המסך, לכן הם לא עושים כלום כשהטלפון נעול או בכיס."
           }
         },
         "hu" : {
@@ -545566,6 +545602,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Les serveurs MCP exposent des outils que l’IA peut appeler. Touchez un serveur pour le modifier (URL, jeton). Serveurs populaires : Home Assistant, Notion, GitHub, Slack, et plus."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "שרתי MCP חושפים כלים שה-AI יכול לקרוא להם. הקש על שרת כדי לערוך אותו (כתובת URL, אסימון). שרתים נפוצים: Home Assistant, Notion, GitHub, Slack ועוד."
           }
         },
         "hu" : {
@@ -964967,6 +965009,12 @@
             "value" : "L’adresse contient un nom d’utilisateur ou un mot de passe. Retirez-le de l’adresse. Un jeton va dans le champ Valeur de l’en-tête."
           }
         },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "הכתובת מכילה שם משתמש או סיסמה. יש להסיר אותם מהכתובת. אסימון מזינים בשדה ״ערך הכותרת״."
+          }
+        },
         "hu" : {
           "stringUnit" : {
             "state" : "translated",
@@ -965160,6 +965208,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "L’adresse doit commencer par http:// ou https://."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "הכתובת חייבת להתחיל ב-http:// או ב-https://."
           }
         },
         "hu" : {
@@ -999334,6 +999388,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "L’URL du point de terminaison MCP. Avenkin ne se connecte pas par %@ : le serveur est enregistré, mais l’assistant ne peut pas utiliser ses outils."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "כתובת ה-URL של נקודת הקצה של MCP. Avenkin לא מתחבר דרך %@: השרת נשמר, אבל העוזר לא יכול להשתמש בכלים שלו."
           }
         },
         "hu" : {
@@ -1041694,6 +1041754,12 @@
             "value" : "Cette adresse utilise un type de connexion qu’Avenkin n’utilise pas, alors remplacez-la par l’adresse actuelle du serveur."
           }
         },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "הכתובת הזו משתמשת בסוג חיבור ש-Avenkin לא משתמש בו, ולכן יש לשנות אותה לכתובת הנוכחית של השרת."
+          }
+        },
         "hu" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1069811,6 +1069877,12 @@
             "value" : "Ce serveur et Avenkin n’ont aucune version du protocole en commun."
           }
         },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "לשרת הזה ול-Avenkin אין גרסת פרוטוקול משותפת."
+          }
+        },
         "hu" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1069903,6 +1069975,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ce serveur a répondu avec une version du protocole qu’Avenkin ne connaît pas."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "השרת הזה ענה בגרסת פרוטוקול ש-Avenkin לא מכיר."
           }
         },
         "hu" : {
@@ -1162527,7 +1162605,7 @@
         "he" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "מתי iOS העירה את האפליקציה, באיזה איחור ביחס למבוקש, ומה כל משתתף עשה. iOS מחליטה מתי; כאן נרשם מה קרה בפועל."
+            "value" : "מתי iOS העיר את האפליקציה, באיזה איחור ביחס למבוקש, ומה כל משתתף עשה. iOS מחליט מתי; כאן נרשם מה קרה בפועל."
           }
         },
         "hu" : {
