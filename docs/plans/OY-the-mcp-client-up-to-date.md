@@ -18,7 +18,7 @@ that were left out. **P2a, the core of the sign-in, merged the same day
 states, Sign out, and the site's two files; nobody has signed in to a real server with it, and the
 sheet has not been seen on a phone (see "As built: P2b" under P2). **P4 merged the same day ([#1595](https://github.com/straff2002/OpenGlasses/pull/1595))**:
 answers read as they arrive, an older server's own requests answered, and the old event stream type
-out of the editor; the run against real servers is owed (see "As built" under P4). P3 and P5 are not built. The 13 strings the first four pull requests (P0, P1, P2a, P4) added to the MCP screens and errors are translated in all 15 languages ([#1597](https://github.com/straff2002/OpenGlasses/pull/1597), not yet read by a native speaker). All nine decisions were taken by the owner on 2026-12-26, as recommended (see
+out of the editor; the run against real servers is owed (see "As built" under P4). P3 and P5 are not built. The 13 strings the first four pull requests (P0, P1, P2a, P4) added to the MCP screens and errors are translated in all 15 languages ([#1597](https://github.com/straff2002/OpenGlasses/pull/1597), not yet read by a native speaker). The 78 strings that came after them (#1601, #1607, #1614) are translated in all 16 languages, Hebrew now among them, since 2026-12-27, also not yet read by a native speaker. All nine decisions were taken by the owner on 2026-12-26, as recommended (see
 "Decisions"). "What exists" below describes the code as it was read on `main` @ `041bb6d3e`,
 before that pull request. The specification was read on the web the same day;
 what could not be confirmed is listed under "Could not confirm".
@@ -791,7 +791,7 @@ and reach no prompt.
   (`MCPServerRowLine`): how many are past the limit of 500, how many the protocol does not allow,
   and, when the list was not read to its end, that some are missing, with no number because it is
   not known. A line about why the server cannot be used comes first and alone. Not looked at in the
-  app; its five strings need a catalogue sync.
+  app. Its five strings are translated (2026-12-27).
 - **✅ Written in P4 (2026-12-26).** Answering a server's `ping`, and "method not found" to its
   other requests. Both need the stream read as it arrives, so they moved to P4.
 - **✅ Done 2026-12-26 ([#1597](https://github.com/straff2002/OpenGlasses/pull/1597)).** The catalogue sync for the two new strings, with the eleven others the plan's pull requests added.
@@ -810,7 +810,7 @@ or the server's words. Three things have no line of their own: a sign-in that st
 states), a cancelled request, and a redirect to another address. The app does not follow that
 redirect and the transport drops its status, so the row says the answer was not a list of tools.
 Which error iOS gives for each real failure is read from the names of its codes, not seen on a
-phone. **Owed:** a look at these on a phone, and the catalogue sync for 18 new strings.
+phone. **Owed:** a look at these on a phone. The 18 new strings are translated (2026-12-27).
 
 A server that never answers the probe, rather than refusing it, costs its 10 seconds and is then
 sent the older handshake, as it was before the probe existed. Any other fault on the network is
@@ -1034,7 +1034,7 @@ copy of the association file must have caught up (Apple says within 24 hours), a
 installed or updated after that. A build signed with another team or bundle id is not in the
 association file, so a sign-in does not return to it.
 
-**Owed:** the "Needs a server" and "Needs a phone" runs above; the catalogue sync for the new strings;
+**Owed:** the "Needs a server" and "Needs a phone" runs above;
 the question about sending data to a service, which can come up before the confirmation and still
 speaks of conversation content; and the three P2a leftovers above it (the unreadable Keychain, the
 support report's line, the hosts and client id of an entry).
