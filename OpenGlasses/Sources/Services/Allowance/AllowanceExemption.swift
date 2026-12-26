@@ -24,12 +24,10 @@ enum AllowanceExemption {
         /// never refused in the second before their receipt is read.
         var purchasesUnread = false
 
-        // 2. Accessibility (decision 4). Never a product, an entitlement or a paywall (Plan A).
-        var voiceOverRunning = false
-        /// Settings › Accessibility mode.
-        var accessibilityModeOn = false
-        /// An assistive mode is running, or the Blind Assistant is the chosen live mode.
-        var assistiveModeActive = false
+        // 2. Quick help seeing (owner 2026-12-26, in place of decision 4). VoiceOver, Accessibility
+        // mode and a Live mode remove no limit: what is free is the help, for everyone.
+        /// This turn asks for quick help (`QuickHelpTurnRecognizer`), or follows straight on from it.
+        var quickHelpTurn = false
 
         // 3. First aid (decision 5).
         /// This turn asks for first aid (`FirstAidTurnRecognizer`).
@@ -47,7 +45,7 @@ enum AllowanceExemption {
     enum Reason: String, Equatable, CaseIterable {
         case paidTier
         case purchasesUnread
-        case accessibility
+        case quickHelp
         case firstAid
         case unmeteredBuild
     }
@@ -60,9 +58,7 @@ enum AllowanceExemption {
             reasons.append(.paidTier)
         }
         if inputs.purchasesUnread { reasons.append(.purchasesUnread) }
-        if inputs.voiceOverRunning || inputs.accessibilityModeOn || inputs.assistiveModeActive {
-            reasons.append(.accessibility)
-        }
+        if inputs.quickHelpTurn { reasons.append(.quickHelp) }
         if inputs.firstAidTurn || inputs.firstAidSessionActive { reasons.append(.firstAid) }
         if !inputs.isStoreBuild && !inputs.meterAsStoreBuild { reasons.append(.unmeteredBuild) }
         return reasons

@@ -211,7 +211,7 @@ struct StatusIndicator: View {
                     .accessibilityHidden(showsAsleep)
             }
 
-            // Plan NH: once a turn has run today, the free minutes left, amber below three. Never
+            // Plan NH: once a turn has run today, the free minutes left, amber under one. Never
             // drawn for a subscriber, an accessibility user or a test build.
             AllowanceHomeLine(allowance: allowance) { appState.subscriptionSheetPresented = true }
 

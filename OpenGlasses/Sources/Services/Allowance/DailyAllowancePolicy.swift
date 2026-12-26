@@ -1,6 +1,6 @@
 import Foundation
 
-/// Plan NH — 15 minutes of the assistant a day for everyone, unlimited with a subscription.
+/// Plan NH — 5 minutes of the assistant a day for everyone, unlimited with a subscription.
 ///
 /// The allowance counts **assistant time**: a turn from the moment it is sent until its reply has
 /// finished (spoken or shown), and every second a Live session is connected. Every model counts the
@@ -13,9 +13,9 @@ import Foundation
 enum DailyAllowancePolicy {
 
     /// The free allowance, in seconds of assistant time a local calendar day.
-    static let allowanceSeconds = 900
+    static let allowanceSeconds = 300
     /// Below this many seconds left the Home line turns amber and the decision carries a notice.
-    static let noticeBelowSeconds = 180
+    static let noticeBelowSeconds = 60
     /// A Live session says its one warning with this many seconds left.
     static let liveWarningSeconds = 60
     /// A Live session that reaches zero finishes the answer it is giving, and closes this many
@@ -60,7 +60,7 @@ enum DailyAllowancePolicy {
 
     /// The reply to a turn that arrives with nothing left, spoken in voice modes and shown in chat.
     static var exhaustedLine: String {
-        String(localized: "That's today's 15 free minutes. Unlimited is in Settings, under Subscription, or the minutes come back at midnight.")
+        String(localized: "That's today's 5 free minutes. Reading and describing things for you is still free. Unlimited is in Settings, under Subscription, or the minutes come back at midnight.")
     }
 
     /// The Live session's one warning.
@@ -70,7 +70,7 @@ enum DailyAllowancePolicy {
 
     /// The status card's line after a Live session closed at zero.
     static var liveEndedNotice: String {
-        String(localized: "Session ended: today's 15 free minutes are used")
+        String(localized: "Session ended: today's 5 free minutes are used")
     }
 
     /// The Home card's line. Nil when it is not shown: for an exempt user, and before any turn has
