@@ -124,11 +124,16 @@ pass before the first block (**Measured**).
 
 1. In about one photo in five, on one pair, a block is sent twice. The bytes received are then more than the
    size announced, and one stretch is followed at once by an identical copy of itself. Remove one copy.
-   The blocks' own "how many came before" numbers were not reliable enough to find it by.
-2. Some firmware adds up to four `00` bytes after the JPEG's end marker. Trim them.
+   The blocks' own "how many came before" numbers were not reliable enough to find it by. A flat part of
+   the picture can look like a repeat too. When taking out different stretches gives different whole
+   photos, nothing says which is right, so the photo is thrown away.
+2. Some firmware adds up to four `00` bytes after the JPEG's end marker. Trim them, after the repeat is out:
+   the block that holds them can be the one sent twice.
 
 A photo that isn't the announced size after that, or doesn't begin `FF D8` and end `FF D9`, is thrown away.
-A photo sometimes never comes at all, with no error, so every wait needs a limit.
+A photo sometimes never comes at all, with no error, so every wait needs a limit. While the glasses' own
+Wi-Fi is on, a photo request gets no answer at all (**Measured**). This app waits 6 s for the first block
+after `22 01`, and 3 s without it.
 
 ## 6. Sound
 

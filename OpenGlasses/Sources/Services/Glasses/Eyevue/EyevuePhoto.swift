@@ -4,7 +4,8 @@ import Foundation
 ///
 /// The blocks are joined in the order they arrive. The glasses sometimes send a block twice, and the
 /// place each block gives for itself was measured to be no help in finding it, so the repair looks at the
-/// bytes: a stretch followed at once by its own copy, as long as the extra the photo came with.
+/// bytes: a stretch followed at once by its own copy, as long as the extra the photo came with. A flat part
+/// of a picture (a wall, the dark) can look the same, so when more than one repair fits, none is made.
 struct EyevuePhotoTransfer: Equatable, Sendable {
 
     static let startCommand: UInt8 = 0x97
@@ -18,6 +19,8 @@ struct EyevuePhotoTransfer: Equatable, Sendable {
         case incomplete
         /// More bytes than announced, and no repeated block to explain them.
         case damaged
+        /// More bytes than announced, and more than one repeat that could explain them.
+        case ambiguous
         case notAJPEG
     }
 
@@ -47,47 +50,77 @@ struct EyevuePhotoTransfer: Equatable, Sendable {
     /// The photo, or why there isn't one. Never a damaged one.
     func finish() -> Result<Data, Failure> {
         guard bytes.count >= announced else { return .failure(.incomplete) }
-        // Some firmware pads the end with a few zeros, which the announced size may or may not count.
-        let zeros = bytes.reversed().prefix { $0 == 0 }.count
-        let unpadded = Array(bytes.dropLast(zeros))
+        // Some firmware pads the end with a few zeros, which the announced size may or may not count. They
+        // are trimmed after the repair: the block that holds them can be the one sent twice.
+        let zeros = Self.zerosAtEnd(of: bytes)
         let extra = bytes.count - announced
-        guard let photo = (0...min(zeros, extra)).lazy.compactMap({
-            Self.removingRepeats(from: unpadded, extra: extra - $0)
-        }).first else { return .failure(.damaged) }
-        guard photo.count > 4, photo.starts(with: [0xFF, 0xD8]), photo.suffix(2) == [0xFF, 0xD9] else {
-            return .failure(.notAJPEG)
+        let repairs = (0...min(zeros, extra)).reduce(into: Set<[UInt8]>()) {
+            $0.formUnion(Self.repairs(of: bytes, extra: extra - $1).map { Array($0.dropLast(Self.zerosAtEnd(of: $0))) })
         }
+        let photos = repairs.filter {
+            $0.count > 4 && $0.starts(with: [0xFF, 0xD8]) && $0.suffix(2) == [0xFF, 0xD9]
+        }
+        guard let photo = photos.first else { return .failure(repairs.isEmpty ? .damaged : .notAJPEG) }
+        guard photos.count == 1 else { return .failure(.ambiguous) }
         return .success(Data(photo))
     }
 
-    /// `bytes` without the `extra` that came from blocks sent twice, or nil when repeats don't account
-    /// for it. Up to three repeats of the same length are looked for.
-    static func removingRepeats(from bytes: [UInt8], extra: Int) -> [UInt8]? {
-        guard extra > 0 else { return bytes }
+    private static func zerosAtEnd(of bytes: [UInt8]) -> Int { bytes.reversed().prefix { $0 == 0 }.count }
+
+    /// Every different result of taking out `extra` bytes that came from blocks sent twice. Empty when
+    /// repeats don't account for it. Up to three repeats of the same length are looked for.
+    static func repairs(of bytes: [UInt8], extra: Int) -> Set<[UInt8]> {
+        guard extra > 0 else { return [bytes] }
+        var results: Set<[UInt8]> = []
         for count in 1...3 where extra % count == 0 && extra / count >= shortestRepeat {
-            var remaining = bytes
-            var found = 0
-            while found < count, let start = firstRepeat(in: remaining, length: extra / count) {
-                remaining.removeSubrange(start..<(start + extra / count))
-                found += 1
-            }
-            if found == count { return remaining }
+            let length = extra / count
+            removeRepeats(count, of: length, in: repeats(in: bytes, length: length)[...], from: bytes, into: &results)
         }
-        return nil
+        return results
     }
 
     /// Shorter repeats happen in ordinary picture data.
     private static let shortestRepeat = 32
+    /// Two different results already settle that the photo can't be trusted.
+    private static let enoughResults = 2
 
-    /// Where a stretch of `length` bytes is followed at once by its own copy.
-    private static func firstRepeat(in bytes: [UInt8], length: Int) -> Int? {
-        guard bytes.count >= length * 2 else { return nil }
+    /// A place where a stretch is followed at once by its own copy, `copies` times over. Whichever of the
+    /// copies goes, the same bytes are left.
+    private struct Repeat {
+        let start: Int
+        let copies: Int
+    }
+
+    private static func repeats(in bytes: [UInt8], length: Int) -> [Repeat] {
+        guard bytes.count >= length * 2 else { return [] }
+        var found: [Repeat] = []
         // How many bytes in a row, ending here, equal the one `length` further on.
         var run = 0
-        for index in 0..<(bytes.count - length) {
-            run = bytes[index] == bytes[index + length] ? run + 1 : 0
-            if run == length { return index - length + 1 }
+        for index in 0...(bytes.count - length) {
+            if index < bytes.count - length, bytes[index] == bytes[index + length] {
+                run += 1
+            } else {
+                if run >= length { found.append(Repeat(start: index - run, copies: run / length)) }
+                run = 0
+            }
         }
-        return nil
+        return found
+    }
+
+    /// Takes `count` copies out of `places` in each way there is. From the last place back, so that the
+    /// earlier ones stay where they were found.
+    private static func removeRepeats(_ count: Int, of length: Int, in places: ArraySlice<Repeat>,
+                                      from bytes: [UInt8], into results: inout Set<[UInt8]>) {
+        guard results.count < enoughResults else { return }
+        guard count > 0 else {
+            results.insert(bytes)
+            return
+        }
+        guard let place = places.last else { return }
+        for copies in (0...min(count, place.copies)).reversed() {
+            var remaining = bytes
+            remaining.removeSubrange(place.start..<(place.start + copies * length))
+            removeRepeats(count - copies, of: length, in: places.dropLast(), from: remaining, into: &results)
+        }
     }
 }

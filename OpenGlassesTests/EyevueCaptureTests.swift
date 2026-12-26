@@ -52,11 +52,34 @@ final class EyevueCaptureTests: XCTestCase {
         XCTAssertEqual(finish(photo, announced: 5000, repeating: [1, 6]), .success(Data(photo)), "two of them")
     }
 
+    /// A wall or the dark is one short pattern over and over, which looks like a block sent twice.
+    func testAFlatAreaIsNotMistakenForTheRepeatedBlock() {
+        let plain = EyevueFixture.jpeg(5000)
+        let flat = Array(plain[..<700]) + [UInt8](repeating: 0x55, count: 1200) + plain[700...]
+        XCTAssertEqual(finish(flat, announced: flat.count), .success(Data(flat)), "nothing extra, nothing removed")
+        // Taking the extra out of the flat area would leave a photo of the right size and the wrong picture.
+        XCTAssertEqual(finish(flat, announced: flat.count, repeating: [7]), .failure(.ambiguous))
+    }
+
+    /// Three in a row is one place, whichever two of them go.
+    func testABlockSentThreeTimesIsRepaired() {
+        let photo = EyevueFixture.jpeg(5000)
+        let sent = Array(photo[..<992]) + photo[496..<992] + photo[496..<992] + photo[992...]
+        XCTAssertEqual(finish(sent, announced: 5000), .success(Data(photo)))
+    }
+
     func testPaddingIsTrimmedWhetherOrNotItWasCounted() {
         let photo = EyevueFixture.jpeg(5000)
         XCTAssertEqual(finish(photo + [0, 0, 0], announced: 5003), .success(Data(photo)))
         XCTAssertEqual(finish(photo + [0, 0, 0], announced: 5000), .success(Data(photo)))
         XCTAssertEqual(finish(photo + [0, 0, 0], announced: 5000, repeating: [3]), .success(Data(photo)))
+    }
+
+    /// The zeros run on into a block of their own, and the block before it is the one sent twice.
+    func testTheBlockThatHoldsThePaddingCanBeTheRepeatedOne() {
+        let photo = EyevueFixture.jpeg(990)
+        XCTAssertEqual(finish(photo + [0, 0, 0], announced: 990, repeating: [1]), .success(Data(photo)))
+        XCTAssertEqual(finish(photo + [0, 0, 0], announced: 993, repeating: [1]), .success(Data(photo)))
     }
 
     func testADamagedPhotoIsNeverHandedOver() {
@@ -114,10 +137,49 @@ final class EyevueCaptureTests: XCTestCase {
 
     func testAPhotoThatNeverComesIsAskedForOnceMore() {
         XCTAssertEqual(step(.request(1), at: 0), [.send(.photo)])
+        XCTAssertEqual(step(.answered(accepted: true), at: 0.1), [])
         XCTAssertEqual(step(.tick, at: 5.9), [])
         XCTAssertEqual(step(.tick, at: 6), [.send(.photo)])
+        XCTAssertEqual(step(.answered(accepted: true), at: 6.1), [])
+        XCTAssertEqual(step(.tick, at: 11.9), [])
         XCTAssertEqual(step(.tick, at: 12), [.finished(1, .failure(.noPhoto))])
         XCTAssertEqual(step(.tick, at: 30), [])
+    }
+
+    /// Their camera says nothing at all while their Wi-Fi is on.
+    func testGlassesThatDontSayYesAreGivenUpOnSooner() {
+        for refuses in [false, true] {
+            setUp()
+            XCTAssertEqual(step(.request(1), at: 0), [.send(.photo)])
+            if refuses { XCTAssertEqual(step(.answered(accepted: false), at: 0.1), []) }
+            XCTAssertEqual(step(.tick, at: 2.9), [])
+            XCTAssertEqual(step(.tick, at: 3), [.send(.photo)])
+            if refuses { XCTAssertEqual(step(.answered(accepted: false), at: 3.1), []) }
+            XCTAssertEqual(step(.tick, at: 5.9), [])
+            XCTAssertEqual(step(.tick, at: 6), [.finished(1, .failure(.noPhoto))])
+            XCTAssertFalse(machine.isBusy)
+        }
+    }
+
+    /// The yes is a courtesy: a photo that comes without one, or after a no, is still the photo.
+    func testAPhotoCountsWhateverTheAnswerWas() {
+        let photo = EyevueFixture.jpeg(1200)
+        for answer in [nil, false, true] {
+            setUp()
+            _ = step(.request(1), at: 0)
+            if let answer { XCTAssertEqual(step(.answered(accepted: answer), at: 0.1), []) }
+            XCTAssertEqual(step(.tick, at: 2.2), [])
+            XCTAssertEqual(send(whole(photo), at: 2.5), [.finished(1, .success(Data(photo)))])
+        }
+    }
+
+    /// A press of the glasses' own button sends the same answer, asked or not.
+    func testAnAnswerNobodyIsWaitingForChangesNothing() {
+        XCTAssertEqual(step(.answered(accepted: true), at: 0), [])
+        XCTAssertFalse(machine.isBusy)
+        _ = step(.request(1), at: 0)
+        for time in [0.1, 2, 5] { XCTAssertEqual(step(.answered(accepted: true), at: time), []) }
+        XCTAssertEqual(step(.tick, at: 6), [.send(.photo)], "a later yes doesn't extend the wait")
     }
 
     func testAPhotoThatStopsShortIsAskedForOnceMore() {

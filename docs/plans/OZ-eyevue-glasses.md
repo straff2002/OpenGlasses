@@ -47,7 +47,9 @@ say the photos are small.
 3. **An allowlist.** `EyevueCommand` can express eight commands. The write path checks the byte again. Factory
    reset, firmware, "download finished" (which can delete media) and Wi-Fi are not expressible.
 4. **Never a damaged photo.** A block the glasses sent twice is removed; anything that still isn't the announced size
-   and a whole JPEG is thrown away and taken once more, then reported as failed.
+   and a whole JPEG is thrown away and taken once more, then reported as failed. So is one that could be repaired in
+   more than one way (2026-12-27): a flat part of the picture can look like the block sent twice, and taking the
+   wrong one out leaves a photo of the right size with the wrong picture in it.
 5. **Voice is iOS's.** The glasses' audio name is the name the scan shows, so pairing remembers it (on this phone
    only) and "Glasses Mic" uses the device with exactly that name. No name pattern was added to
    `MicRoutePolicy`: the names are short codes, and a pattern would sooner or later claim someone's earbuds.

@@ -36,7 +36,10 @@ enum EyevueCaptureError: Error, Equatable, LocalizedError {
 /// Takes one photo at a time from EYEVUE glasses (Plan OZ). Pure: the session feeds it inputs with the
 /// time and performs its effects.
 ///
-/// 1. Ask (`22 31`). The first block was measured about 2.2 s later; ``startTimeout`` allows for more.
+/// 1. Ask (`22 31`). The glasses normally say yes at once, and the first block was measured about 2.2 s
+///    later; after a yes, ``startTimeout`` allows for more. With no yes, a photo that hasn't begun by
+///    ``unansweredTimeout`` isn't coming. That is later than a photo normally begins, so glasses that
+///    never answer, or answer in a way this app doesn't know, still get their photo through.
 /// 2. Collect the blocks until the end frame, or until ``blockTimeout`` passes with none.
 /// 3. A photo that never came, stopped short or can't be repaired is asked for once more. The glasses keep
 ///    no copy to fetch again, so that is a new photo of whatever is in front of them.
@@ -48,6 +51,7 @@ struct EyevueCaptureMachine {
     typealias RequestID = Int
 
     static let startTimeout: TimeInterval = 6
+    static let unansweredTimeout: TimeInterval = 3
     static let blockTimeout: TimeInterval = 3
     static let attempts = 2
     static let queueCap: TimeInterval = 20
@@ -64,6 +68,8 @@ struct EyevueCaptureMachine {
     enum Input: Equatable {
         case request(RequestID)
         case cancel(RequestID)
+        /// The glasses' answer to being asked.
+        case answered(accepted: Bool)
         /// A frame from the photo channel.
         case photoFrame(EyevueFrame)
         case disconnected
@@ -80,7 +86,7 @@ struct EyevueCaptureMachine {
         case idle
         /// The microphone has just stopped.
         case settling(RequestID, until: TimeInterval)
-        case asked(RequestID, attempt: Int, deadline: TimeInterval)
+        case asked(RequestID, attempt: Int, since: TimeInterval, accepted: Bool)
         case receiving(RequestID, attempt: Int, EyevuePhotoTransfer, deadline: TimeInterval)
         /// A photo nobody is waiting for may still be arriving.
         case draining(until: TimeInterval)
@@ -111,6 +117,11 @@ struct EyevueCaptureMachine {
             guard active == id else { return [] }
             if case .settling = state { state = .idle } else { state = .draining(until: now + Self.drainLimit) }
             return [.finished(id, .failure(.cancelled))] + startNext(at: now)
+        case .answered(let accepted):
+            guard case .asked(let id, let attempt, let since, _) = state else { return [] }
+            guard accepted else { return [.note("photo: the glasses didn't say yes")] }
+            state = .asked(id, attempt: attempt, since: since, accepted: true)
+            return []
         case .photoFrame(let frame):
             return receive(frame, at: now) + startNext(at: now)
         case .disconnected:
@@ -127,7 +138,7 @@ struct EyevueCaptureMachine {
     private var active: RequestID? {
         switch state {
         case .idle, .draining: return nil
-        case .settling(let id, _), .asked(let id, _, _), .receiving(let id, _, _, _): return id
+        case .settling(let id, _), .asked(let id, _, _, _), .receiving(let id, _, _, _): return id
         }
     }
 
@@ -151,7 +162,7 @@ struct EyevueCaptureMachine {
     }
 
     private mutating func ask(_ id: RequestID, attempt: Int, at now: TimeInterval) -> Effect {
-        state = .asked(id, attempt: attempt, deadline: now + Self.startTimeout)
+        state = .asked(id, attempt: attempt, since: now, accepted: false)
         lastBlocks = 0
         return .send(.photo)
     }
@@ -165,7 +176,7 @@ struct EyevueCaptureMachine {
             return []
         }
         switch (state, frame.command) {
-        case (.asked(let id, let attempt, _), EyevuePhotoTransfer.startCommand),
+        case (.asked(let id, let attempt, _, _), EyevuePhotoTransfer.startCommand),
              (.receiving(let id, let attempt, _, _), EyevuePhotoTransfer.startCommand):
             guard let transfer = EyevuePhotoTransfer(start: frame) else {
                 return [.note("photo: a start with no size")]
@@ -219,9 +230,10 @@ struct EyevueCaptureMachine {
             // The microphone may have been started again while this waited.
             state = .idle
             queue.insert((id, now), at: 0)
-        case .asked(let id, let attempt, let deadline):
-            guard now >= deadline else { break }
-            effects += failed(id, attempt: attempt, with: .noPhoto, at: now)
+        case .asked(let id, let attempt, let since, let accepted):
+            guard now >= since + (accepted ? Self.startTimeout : Self.unansweredTimeout) else { break }
+            effects += [.note("photo: none came" + (accepted ? "" : ", and no yes"))]
+                + failed(id, attempt: attempt, with: .noPhoto, at: now)
         case .receiving(let id, let attempt, let transfer, let deadline):
             guard now >= deadline else { break }
             // The end frame can be lost with everything else there.

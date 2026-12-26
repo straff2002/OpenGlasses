@@ -371,6 +371,7 @@ final class EyevueGlassesSession: ObservableObject {
         if case .audio(let packet) = notification {
             return apply(microphone.receive(packet, at: now))
         }
+        if case .photoAnswered(let accepted) = notification { runCapture(.answered(accepted: accepted)) }
         apply(session.handle(.notification(notification), at: now))
         battery = session.battery
         versions = session.versions

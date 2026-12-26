@@ -112,6 +112,32 @@ final class EyevueSessionTests: XCTestCase {
         XCTAssertEqual(session.reportRecord(cameraIsTheseGlasses: true).captures.first?.outcome, .photo(bytes: 1200))
     }
 
+    /// The answer comes on the command channel, and the photo that should follow on the other.
+    func testTheAnswerToAPhotoRequestReachesTheCapture() async {
+        open()
+        for (answered, wait) in [(false, 6.2), (true, 12.2)] {
+            let capture = Task { try await session.capturePhoto() }
+            while !session.captureInProgress { await Task.yield() }
+            let asked = transport.commands.filter { $0 == 0x22 }.count
+            for _ in 0..<Int(wait * 10) where session.captureInProgress {
+                if answered { transport.send(EyevueFrame(command: 0x22, payload: [1])) }
+                advance(by: 0.1)
+            }
+            XCTAssertFalse(session.captureInProgress, "answered: \(answered)")
+            XCTAssertEqual(transport.commands.filter { $0 == 0x22 }.count, asked + 1)
+            do {
+                _ = try await capture.value
+                XCTFail("no photo came")
+            } catch {
+                XCTAssertEqual(error as? EyevueCaptureError, .noPhoto)
+            }
+        }
+        let seconds = session.reportRecord(cameraIsTheseGlasses: true).captures.map(\.seconds)
+        XCTAssertEqual(seconds.count, 2)
+        XCTAssertEqual(seconds.first ?? 0, 6, accuracy: 0.2)
+        XCTAssertEqual(seconds.last ?? 0, 12, accuracy: 0.2)
+    }
+
     func testAPhotoFailsWhenTheLinkGoes() async {
         open()
         let capture = Task { try await session.capturePhoto() }
@@ -217,7 +243,7 @@ final class EyevueSessionTests: XCTestCase {
     }
 
     func testAConnectThatNeverFinishesIsGivenUp() {
-        session.remember(glasses, name: "E09-5DD9")
+        session.remember(glasses, name: "E09-12AB")
         session.connect(to: glasses)
         advance(by: 29.5)
         XCTAssertEqual(session.phase, .connecting)
@@ -231,9 +257,9 @@ final class EyevueSessionTests: XCTestCase {
     /// The glasses' sound comes through iOS, under the name they were paired by here.
     func testTheirNameIsHowGlassesMicFindsThem() {
         GlassesFamily.choose(.eyevue)
-        session.remember(glasses, name: "E09-5DD9")
-        XCTAssertEqual(Config.chosenGlassesPortName, "E09-5DD9")
-        XCTAssertTrue(MicRoutePolicy.isGlasses(portName: "E09-5DD9", chosenName: Config.chosenGlassesPortName))
+        session.remember(glasses, name: "E09-12AB")
+        XCTAssertEqual(Config.chosenGlassesPortName, "E09-12AB")
+        XCTAssertTrue(MicRoutePolicy.isGlasses(portName: "E09-12AB", chosenName: Config.chosenGlassesPortName))
         XCTAssertFalse(MicRoutePolicy.isGlasses(portName: "E09-1111", chosenName: Config.chosenGlassesPortName))
         GlassesFamily.choose(.heyCyan)
         XCTAssertNil(Config.chosenGlassesPortName, "only while they are the chosen glasses")
@@ -263,7 +289,7 @@ final class EyevueSessionTests: XCTestCase {
     // MARK: The report
 
     func testTheReportSaysWhatHappenedAndNamesNobody() {
-        session.remember(glasses, name: "E09-5DD9")
+        session.remember(glasses, name: "E09-12AB")
         open()
         transport.send(EyevueFrame(command: 0x64, payload: [0x54, 0x31, 0, 0, 0x30, 0x33, 0x31, 0x33]))
         let lines = EyevueReport.lines(for: session.reportRecord(cameraIsTheseGlasses: true))
@@ -271,7 +297,7 @@ final class EyevueSessionTests: XCTestCase {
         XCTAssertTrue(lines.contains("Project: T1 0313"))
         XCTAssertTrue(lines.contains("Opening requests: 1 of 5 answered"))
         for line in lines {
-            XCTAssertFalse(line.contains("5DD9"), line)
+            XCTAssertFalse(line.contains("12AB"), line)
             XCTAssertFalse(HeyCyanReport.holdsIdentifier(line), line)
         }
         XCTAssertEqual(EyevueReport.lines(for: nil), [])
@@ -289,8 +315,8 @@ final class EyevuePairingFlowTests: XCTestCase {
         XCTAssertEqual(flow.handle(.begin), [.startScan])
         XCTAssertEqual(flow.handle(.linkPhase(.ready)), [])
         XCTAssertEqual(flow.stage, .choosing, "the list waits for the wearer")
-        XCTAssertEqual(flow.handle(.pick(id, name: "E09-5DD9")),
-                       [.stopScan, .remember(id, name: "E09-5DD9"), .connect(id)])
+        XCTAssertEqual(flow.handle(.pick(id, name: "E09-12AB")),
+                       [.stopScan, .remember(id, name: "E09-12AB"), .connect(id)])
         XCTAssertFalse(flow.canTakeTestPhoto)
         _ = flow.handle(.linkPhase(.ready))
         XCTAssertEqual(flow.handle(.takeTestPhoto), [.takePhoto])

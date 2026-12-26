@@ -12,7 +12,7 @@ enum EyevueGATT {
     /// Photo transfer, with a frame of its own.
     static let photo = "AA15"
 
-    /// Whether an advertised name suggests these glasses: `E09-5DD9`, `CY03-1466`, or an M98.
+    /// Whether an advertised name suggests these glasses: `E09-12AB`, `CY03-34CD`, or an M98.
     static func nameSuggestsFamily(_ name: String?) -> Bool {
         guard let name = name?.trimmingCharacters(in: .whitespaces).uppercased(), !name.isEmpty else { return false }
         if name.contains("EYEVUE") || name.hasPrefix("M98") { return true }

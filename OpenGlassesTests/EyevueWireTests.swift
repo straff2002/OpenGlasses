@@ -100,10 +100,10 @@ final class EyevueWireTests: XCTestCase {
     }
 
     func testNamesAreAHint() {
-        for name in ["E09-5DD9", "CY03-1466", "M98", "M98-A1", "eyevue"] {
+        for name in ["E09-12AB", "CY03-34CD", "M98", "M98-A1", "eyevue"] {
             XCTAssertTrue(EyevueGATT.nameSuggestsFamily(name), name)
         }
-        for name in [nil, "", "E09", "E09-5DDG", "E09-5DD91", "CY 01_A1B2", "M08T_1", "AirPods Pro", "JBL Flip 5"] {
+        for name in [nil, "", "E09", "E09-12AG", "E09-12AB1", "CY 01_A1B2", "M08T_1", "AirPods Pro", "JBL Flip 5"] {
             XCTAssertFalse(EyevueGATT.nameSuggestsFamily(name), name ?? "nil")
         }
     }
