@@ -88,11 +88,11 @@ enum MCPConnectionProblem {
             return String(localized: "iOS could not find a server with this name. Check the address.",
                           comment: "Shown under an MCP tool server when the host name in its address could not be looked up.")
         case .cannotConnectToHost:
-            return String(localized: "Nothing answered at this address. Check the port number, and that the server is running.",
+            return String(localized: "No connection could be made to this address. Check the port number, and that the server is running.",
                           comment: "Shown under an MCP tool server when no connection could be made to the host and port in its address.")
         case .notConnectedToInternet:
-            return String(localized: "This phone has no network connection to reach the server.",
-                          comment: "Shown under an MCP tool server when iOS reported that the phone is offline.")
+            return String(localized: "iOS found no network connection to reach the server.",
+                          comment: "Shown under an MCP tool server when iOS reported no network connection for the app's request.")
         case .secureConnectionFailed:
             return String(localized: "A secure connection to the server could not be made.",
                           comment: "Shown under an MCP tool server whose address starts with https:// when the encrypted connection failed.")

@@ -8,7 +8,8 @@ with a token is still owed (see "As built" under P0). Linear was taken out of th
 same day at the owner's request. **The rest of P1 (the protocol in both
 forms) merged the same day ([#1593](https://github.com/straff2002/OpenGlasses/pull/1593))**; owed for it: the check inside the app
 against real servers, the row text for tools left out, and the catalogue sync for two new strings
-(see P1). **P2a, the core of the sign-in, merged the same day
+(see P1). A follow-up the same day gives a server's row a line for the failures that left it blank
+(see "Why a server has no tools" under P1). **P2a, the core of the sign-in, merged the same day
 ([#1594](https://github.com/straff2002/OpenGlasses/pull/1594))**, with no screen and nothing in the app that starts a sign-in;
 P2b is not built (see "As built" under P2). **P4 is written (2026-12-26, [#1595](https://github.com/straff2002/OpenGlasses/pull/1595))**:
 answers read as they arrive, an older server's own requests answered, and the old event stream type
@@ -768,6 +769,22 @@ and reach no prompt.
 - **✅ Written in P4 (2026-12-26).** Answering a server's `ping`, and "method not found" to its
   other requests. Both need the stream read as it arrives, so they moved to P4.
 - The catalogue sync for the two new strings.
+
+**Why a server has no tools (written 2026-12-26, a follow-up to P0 and P1).** When "Discover Tools"
+fails, the row says what happened:
+
+- A refusal by status: 401 and 403, worded by whether a saved header was sent; 404 and 405, which
+  point at the path; 429; 5xx; and any other by its number.
+- No answer in time, a name iOS cannot find, no connection to the port, a connection that ended
+  early, no network, a secure connection or certificate that failed, and more sent than the app reads.
+- An answer that is not a list of tools (a web page, a JSON-RPC error, a result without tools).
+
+The Local Network hint still comes first where it applies. No line holds the address, a header value
+or the server's words. Three things have no line of their own: a sign-in that stopped (P2b's row
+states), a cancelled request, and a redirect to another address. The app does not follow that
+redirect and the transport drops its status, so the row says the answer was not a list of tools.
+Which error iOS gives for each real failure is read from the names of its codes, not seen on a
+phone. **Owed:** a look at these on a phone, and the catalogue sync for 18 new strings.
 
 A server that never answers the probe, rather than refusing it, costs its 10 seconds and is then
 sent the older handshake, as it was before the probe existed. Any other fault on the network is
