@@ -28,13 +28,33 @@ struct ShortcutEntryWording: Equatable, Sendable {
                         does: String(localized: "Tells you which Focus is on, such as Do Not Disturb, Work or Sleep."),
                         touches: String(localized: "Reads the name of the Focus that is on."))
         case "set_focus":
-            return Self(title: String(localized: "Do Not Disturb", comment: "A ready-made Shortcut."),
-                        does: String(localized: "Turns Do Not Disturb on or off, and can end it at a time you say. It can't turn on your other Focuses."),
-                        touches: String(localized: "Changes whether Do Not Disturb is on."))
+            return Self(title: String(localized: "Set Focus", comment: "A ready-made Shortcut."),
+                        does: String(localized: "Turns on Do Not Disturb, Work, Sleep or another Focus that comes with your iPhone, and can end it at a time you say. Turns off whichever is on. It can't turn on a Focus you made yourself."),
+                        touches: String(localized: "Changes which Focus is on."))
         case "low_power":
             return Self(title: String(localized: "Low Power Mode", comment: "A ready-made Shortcut."),
                         does: String(localized: "Turns Low Power Mode on or off."),
                         touches: String(localized: "Changes whether Low Power Mode is on."))
+        case "hotspot":
+            return Self(title: String(localized: "Personal Hotspot", comment: "A ready-made Shortcut."),
+                        does: String(localized: "Turns Personal Hotspot on or off. Your other device can find it for only a short time after it's turned on."),
+                        touches: String(localized: "Changes whether Personal Hotspot is on."))
+        case "background_sounds":
+            return Self(title: String(localized: "Background Sounds", comment: "A ready-made Shortcut."),
+                        does: String(localized: "Turns Background Sounds, such as rain or ocean, on or off. It can't choose the sound."),
+                        touches: String(localized: "Changes whether Background Sounds are playing."))
+        case "clock_alarm":
+            return Self(title: String(localized: "Clock Alarm", comment: "A ready-made Shortcut."),
+                        does: String(localized: "Turns an alarm you already have in Clock on or off, by its name or its time. It can't make, change or delete one."),
+                        touches: String(localized: "Reads your alarms in Clock, and turns one on or off."))
+        case "find_notes":
+            return Self(title: String(localized: "Find Notes", comment: "A ready-made Shortcut."),
+                        does: String(localized: "Finds notes in Apple Notes by words in the note or its title, and reads you the start of up to 3."),
+                        touches: String(localized: "Reads the notes in Apple Notes that fit."))
+        case "add_to_note":
+            return Self(title: String(localized: "Add to Note", comment: "A ready-made Shortcut."),
+                        does: String(localized: "Adds text or a checklist item to a note you already have in Apple Notes. It adds only when one note fits."),
+                        touches: String(localized: "Reads the titles of notes in Apple Notes, and adds to one."))
         default:
             return nil
         }
@@ -47,6 +67,10 @@ struct ShortcutEntryWording: Equatable, Sendable {
         switch group {
         case "focus": return String(localized: "Focus", comment: "The iPhone's Focus modes. A group of ready-made Shortcuts.")
         case "battery": return String(localized: "Battery", comment: "A group of ready-made Shortcuts.")
+        case "network": return String(localized: "Network", comment: "A group of ready-made Shortcuts.")
+        case "sound": return String(localized: "Sound", comment: "A group of ready-made Shortcuts.")
+        case "clock": return String(localized: "Clock", comment: "The iPhone's Clock app. A group of ready-made Shortcuts.")
+        case "notes": return String(localized: "Apple Notes", comment: "A group of ready-made Shortcuts.")
         default: return nil
         }
     }

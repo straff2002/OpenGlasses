@@ -18,16 +18,17 @@
     {
       "id": "set_focus",
       "shortcutName": "Avenkin Set Focus",
-      "title": "Do Not Disturb",
-      "description": "Turns Do Not Disturb on or off on the user's iPhone, and can end it at a time. It cannot turn on any other Focus, such as Work or Sleep.",
+      "title": "Set Focus",
+      "description": "Turns a Focus on, or turns off whichever Focus is on, on the user's iPhone. It can turn on Do Not Disturb and the other Focuses iOS comes with, and end one at a time. It cannot turn on a Focus the user made.",
       "group": "focus",
       "inputs": [
-        {"name": "state", "kind": "choice", "meaning": "Whether Do Not Disturb should be on or off", "required": true, "choices": ["on", "off"]},
-        {"name": "until", "kind": "date", "meaning": "When it should end, only when turning it on; leave out to keep it on until it is turned off"}
+        {"name": "state", "kind": "choice", "meaning": "on turns one on; off turns off whichever is on", "required": true, "choices": ["on", "off"]},
+        {"name": "focus", "kind": "choice", "meaning": "Which Focus to turn on; leave out for Do Not Disturb", "choices": ["Do Not Disturb", "Sleep", "Work", "Personal", "Driving", "Fitness", "Gaming", "Mindfulness", "Reading", "Reduce Interruptions"]},
+        {"name": "until", "kind": "date", "meaning": "When it should end, only when turning one on; leave out to keep it on until it is turned off"}
       ],
       "effect": "changes",
-      "touches": "Changes whether Do Not Disturb is on.",
-      "version": 1,
+      "touches": "Changes which Focus is on.",
+      "version": 2,
       "minimumOS": "26.0",
       "source": {"file": "Avenkin Set Focus.shortcut"},
       "runsLocked": true
@@ -43,10 +44,96 @@
       ],
       "effect": "changes",
       "touches": "Changes whether Low Power Mode is on.",
-      "version": 1,
+      "version": 2,
       "minimumOS": "26.0",
       "source": {"file": "Avenkin Low Power.shortcut"},
       "runsLocked": true
+    },
+    {
+      "id": "hotspot",
+      "shortcutName": "Avenkin Hotspot",
+      "title": "Personal Hotspot",
+      "description": "Turns Personal Hotspot on or off on the user's iPhone. Another device can find it for only a short time after it is turned on.",
+      "group": "network",
+      "inputs": [
+        {"name": "state", "kind": "choice", "meaning": "Whether Personal Hotspot should be on or off", "required": true, "choices": ["on", "off"]}
+      ],
+      "effect": "changes",
+      "touches": "Changes whether Personal Hotspot is on.",
+      "version": 1,
+      "minimumOS": "26.0",
+      "source": {"file": "Avenkin Hotspot.shortcut"},
+      "runsLocked": true
+    },
+    {
+      "id": "background_sounds",
+      "shortcutName": "Avenkin Background Sounds",
+      "title": "Background Sounds",
+      "description": "Turns Background Sounds, the steady noise iOS can play such as rain or ocean, on or off on the user's iPhone. It cannot choose the sound.",
+      "group": "sound",
+      "inputs": [
+        {"name": "state", "kind": "choice", "meaning": "Whether Background Sounds should be on or off", "required": true, "choices": ["on", "off"]}
+      ],
+      "effect": "changes",
+      "touches": "Changes whether Background Sounds are playing.",
+      "version": 1,
+      "minimumOS": "26.0",
+      "source": {"file": "Avenkin Background Sounds.shortcut"},
+      "runsLocked": true
+    },
+    {
+      "id": "clock_alarm",
+      "shortcutName": "Avenkin Clock Alarm",
+      "title": "Clock Alarm",
+      "description": "Turns an alarm the user already has in the iPhone's Clock app on or off. Find it by its name, or by its hour and minute. It cannot make, change or delete an alarm.",
+      "group": "clock",
+      "inputs": [
+        {"name": "state", "kind": "choice", "meaning": "Whether the alarm should be on or off", "required": true, "choices": ["on", "off"]},
+        {"name": "name", "kind": "text", "meaning": "Part of the alarm's name; leave out to find it by its time"},
+        {"name": "hour", "kind": "number", "meaning": "The alarm's hour, 0 to 23; give the minute too"},
+        {"name": "minute", "kind": "number", "meaning": "The alarm's minute, 0 to 59; 0 for on the hour"}
+      ],
+      "effect": "changes",
+      "touches": "Reads the alarms in Clock, and turns one on or off.",
+      "version": 1,
+      "minimumOS": "26.0",
+      "source": {"file": "Avenkin Clock Alarm.shortcut"},
+      "runsLocked": true
+    },
+    {
+      "id": "find_notes",
+      "shortcutName": "Avenkin Find Notes",
+      "title": "Find Notes",
+      "description": "Finds notes in Apple Notes on the user's iPhone by words in the note or in its title, and reads the start of up to 3. These are not the notes the assistant keeps itself.",
+      "group": "notes",
+      "inputs": [
+        {"name": "words", "kind": "text", "meaning": "Words that are in the note, as they are written there"},
+        {"name": "title", "kind": "text", "meaning": "Part of the note's title"}
+      ],
+      "effect": "readsPrivateText",
+      "touches": "Reads the notes in Apple Notes that fit.",
+      "version": 1,
+      "minimumOS": "26.0",
+      "source": {"file": "Avenkin Find Notes.shortcut"},
+      "runsLocked": false
+    },
+    {
+      "id": "add_to_note",
+      "shortcutName": "Avenkin Add to Note",
+      "title": "Add to Note",
+      "description": "Adds text to the end of a note the user already has in Apple Notes, such as a shopping list. It adds only when one note fits, and never makes a note.",
+      "group": "notes",
+      "inputs": [
+        {"name": "note", "kind": "text", "meaning": "The note's title, or part of it", "required": true},
+        {"name": "text", "kind": "text", "meaning": "What to add, as it should be written", "required": true},
+        {"name": "as", "kind": "choice", "meaning": "checklist item to add a box to tick; leave out for plain text", "choices": ["text", "checklist item"]}
+      ],
+      "effect": "changes",
+      "touches": "Reads the titles of notes in Apple Notes, and adds to one.",
+      "version": 1,
+      "minimumOS": "26.0",
+      "source": {"file": "Avenkin Add to Note.shortcut"},
+      "runsLocked": false
     }
   ]
 }

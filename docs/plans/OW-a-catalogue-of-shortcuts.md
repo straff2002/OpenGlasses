@@ -1,14 +1,15 @@
 # Plan OW — A Catalogue of Shortcuts (what the phone can do that the app cannot, ready to add)
 
 **Status:** 🚧 P1's core (2026-12-25, PR 1587) and the first part of P2 (2026-12-26) are built:
-the screen, and three entries made by script and signed (Current Focus, Low Power, Do Not Disturb).
+the screen, and eight entries made by script and signed (Current Focus, Set Focus, Low Power,
+Hotspot, Background Sounds, Clock Alarm, Find Notes, Add to Note).
 Nothing here has run a real Shortcut. P1 built: the manifest and its reader, the five states, the test answer,
 each entry's effect mapped onto the app's tool classes, a tool for each ready entry, resolving a
 person before a run, the choice between a relay and opening Shortcuts (the relay is a stand-in that
 is never set up), and the framing and limits on what comes back. A failed run now passes on the
 reason Shortcuts gives, and a run that failed, was cancelled or never answered is no longer recorded
 as completed, for `run_shortcut` and custom Shortcut tools too. Not done: P0's phone checks, the other
-nine entries ("P2 as built" says what each waits for), the relay itself (Plan OB P5) and outside
+four entries ("P2 as built" says what each waits for), the relay itself (Plan OB P5) and outside
 agents (P3). "P1 as built" lists the choices made and what is open before an entry that sends is added. The first set and a longer list
 are recommended (2026-12-26, see "The entries") and wait for the owner; they come from Apple's action
 definitions and pages, and none has been run.
@@ -558,8 +559,9 @@ the catalogue by group, each entry with what it does and what it reads or change
 its state, and Update when there is one. The first set is whatever P0 marked as working, twelve
 at most.
 
-**P2 as built (2026-12-26, first part).** The screen, and three entries: Current Focus, Low Power, and
-Set Focus for Do Not Disturb only. **None has been run, on a phone or a Mac.** They are offered
+**P2 as built (2026-12-26, first part).** The screen, and eight entries: Current Focus, Set Focus, Low
+Power, Hotspot, Background Sounds, Clock Alarm, Find Notes and Add to Note. **None has been run, on a
+phone or a Mac.** They are offered
 before P0 because the section is an Experimental one, and so that P0 can add them from the app.
 
 - The screen is Settings › Agentic Features › Experimental › Ready-made Shortcuts. It is there with
@@ -576,23 +578,29 @@ before P0 because the section is an Experimental one, and so that P0 can add the
   after that is not known.
 - Add hands the file to the share sheet, and the wearer picks Shortcuts there.
 
-Where the parameters come from: Low Power and Set Focus are switched with the names the system's own
-code uses, read in the iOS 27.2 simulator. Current Focus takes none.
+Where the parameters come from: each action was read back from a Shortcut exported from the Shortcuts
+app, so its stored name and settings are the app's own. The steps around it are ours.
+
+Where these differ from the list in "The first set":
+
+- **Set Focus** turns on Do Not Disturb and the other Focuses iOS comes with, each by its stored id. One
+  the wearer made has its own id on each phone, so it can be turned off and not on.
+- **Clock Alarm** takes `name`, or `hour` and `minute`. It switches one alarm, and only when one fits.
+- **Find Notes** has no `since`. It reads up to 550 characters of up to 3 notes.
+- **Add to Note** takes `as` (text or checklist item). With more than one match it adds only to the one
+  whose title is exactly what was asked for, and otherwise lists the titles.
 
 Left out of the first set, and what each waits for:
 
 | Entry | Waits for |
 |---|---|
 | Read Messages, Find Mail | P0's messages and mail checks |
-| Find Notes, Add to Note, Clock Alarm | How the phone stores a find step: one made by hand and read back |
-| Set Focus, for the wearer's other Focuses | How a Focus is chosen from text |
-| Hotspot | The stored name of its on or off. A wrong name is ignored, so "off" would switch it on |
-| Background Sounds | Whether the phone has the action at all. None was found in the iOS files |
 | Send Message | iOS 27 and the four points under "Open before an entry that sends is added" |
 | Draft Mail Reply | Whether the phone has the action |
 
-For P0 to try with these three: import from the share sheet, the name after import, the test answer,
-what Shortcuts asks the first time, a locked run, and for Set Focus an end time given as ISO 8601.
+For P0 to try with these: import from the share sheet, the name after import, the test answer, what
+Shortcuts asks the first time and a locked run. Also an end time for Set Focus given as ISO 8601, whether
+an alarm's hour and minute come back as plain numbers, and what a locked note does.
 
 **P3: outside agents.** With Plan OB P5: catalogue entries on an address's list, their
 descriptions in `list_shortcuts`, and the defaults in "What it may do".
