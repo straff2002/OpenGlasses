@@ -127,6 +127,22 @@ final class InMemoryAgentRelayTests: XCTestCase {
         XCTAssertNotNil(new)
     }
 
+    /// The page took the code and the agent never came back for its tokens.
+    func testACodeThePageTookIsUsedUpWhoeverFinishes() async throws {
+        _ = try await newSignIn("WXYZ6789")
+        let taken = await relay.takeCodeWithoutFinishing("wxyz-6789")
+        XCTAssertTrue(taken)
+        let agent = try await checkIn().agent
+        XCTAssertEqual(agent?.signedIn, false, "as before the code was typed")
+        let again = await relay.signIn(code: "WXYZ6789", as: "Codex")
+        XCTAssertNil(again)
+        let twice = await relay.takeCodeWithoutFinishing("WXYZ6789")
+        XCTAssertFalse(twice)
+        _ = try await newSignIn("MNPQ2345")
+        let fresh = await relay.signIn(code: "MNPQ2345", as: "Codex")
+        XCTAssertNotNil(fresh)
+    }
+
     func testANewSignInNeedsAMailboxAndAReadablePairing() async throws {
         for (code, secret) in [("SHORT", self.secret), ("ABCD234O", self.secret), ("ABCD2345", "c2hvcnQ")] {
             do { _ = try await newSignIn(code, secret: secret); XCTFail(code) }

@@ -25,23 +25,22 @@ struct AgentSignInSections: View {
     // MARK: - The code
 
     private var codeSection: some View {
-        Section {
-            // Read for this draw and kept nowhere.
-            if let code = relay.pairingCode(for: record.id) {
+        // The code is read for this draw and kept nowhere.
+        let section = AgentCodeSection(code: relay.pairingCode(for: record.id), signIn: record.signInState(at: Date()))
+        return Section {
+            if let code = section.code {
                 AgentCodeView(code: code)
+                    // A new code is a new view, so its countdown ticks from its own start.
+                    .id(code.validFrom)
                 Text("Type it yourself, on the sign-in page your agent opens. Never give this code to anyone who asks for it, whoever they say they are.")
                     .font(.callout)
-            } else {
-                switch record.signInState(at: Date()) {
-                case .codeRanOut:
-                    Text("A code works for ten minutes. Make a new one when you're ready to sign in.")
-                case .waiting:
-                    Text("The code was forgotten when Avenkin closed. If the agent hasn't signed in, make a new one.")
-                case .signedOut, .connected:
-                    Text("Make a new code and sign the agent in again.")
-                }
-                NewAgentCodeButton(relay: relay, id: record.id)
             }
+            Text(verbatim: AgentRelayWording.newCodeAdvice(section))
+                .font(section.code == nil ? nil : .callout)
+            // One button for every case, a showing code included, so it keeps its place, its progress
+            // and VoiceOver's focus when a code comes or goes. Nothing is asked first: this agent is
+            // not signed in, so a new code stops no tokens (and `newCode` checks in before it makes one).
+            NewAgentCodeButton(relay: relay, id: record.id)
         } header: {
             Text("One-time code")
         }
@@ -125,7 +124,8 @@ private struct AgentCodeView: View {
     }
 }
 
-/// Asks for another code. An agent that turned out to have signed in stays signed in.
+/// Asks for another code, whether or not one is showing. An agent that turned out to have signed in
+/// stays signed in. A code that was showing stops working at the relay once the new one is taken.
 struct NewAgentCodeButton: View {
     @ObservedObject var relay: AgentRelayCoordinator
     let id: UUID
