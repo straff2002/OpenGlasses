@@ -439,6 +439,19 @@ final class MCPProtocolTransportTests: XCTestCase {
         XCTAssertEqual(client.protocolStatus[server.id]?.hasUnreadPages, true)
     }
 
+    func testAFailedDiscoveryForgetsWhatWasLeftOut() async throws {
+        MockURLProtocol.script = [modern, try page((0..<503).map { definition("t\($0)") })]
+        let client = makeClient()
+        await client.discoverAllTools()
+        XCTAssertEqual(client.protocolStatus[server.id]?.toolsLeftUnread, 3)
+
+        MockURLProtocol.reset()
+        MockURLProtocol.script = [.http(500, "down")]
+        await client.discoverAllTools()
+        XCTAssertTrue(client.discoveredTools.isEmpty)
+        XCTAssertEqual(client.protocolStatus[server.id]?.toolsLeftUnread, 0)
+    }
+
     func testAHeaderMismatchReadsTheListAndTriesOnceMore() async throws {
         let mismatch = Scripted.http(400, #"{"jsonrpc":"2.0","id":1,"error":{"code":-32020,"message":"m"}}"#)
         let client = makeClient()
