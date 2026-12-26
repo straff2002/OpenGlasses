@@ -3,7 +3,7 @@ import XCTest
 /// Plan OG P1: opening a tour somebody sent, adding it and looking at what sending it on would
 /// send. The file is handed to the app as a messenger would; only the trip is made up.
 ///
-/// What the three suites below share. They are three so that they fill two audit groups: together
+/// What the three suites below share. They are three so that each is its own audit group: together
 /// they took 18 to 20 minutes on a Mac (25 December 2026), and CI takes about twice a Mac's time,
 /// which is the whole of a group's 35.
 class TourFileCase: AccessibilityAuditCase {
@@ -15,16 +15,21 @@ class TourFileCase: AccessibilityAuditCase {
     }
 
     fileprivate func openFile(_ button: String = "tourFixture.open", size: String? = nil) -> XCUIApplication {
-        var app = launch([.configured, .tourFile], contentSizeCategory: size)
+        let app = launchFixture([.configured, .tourFile], button: button, size: size)
+        tap(app.buttons[button], until: element("tourFile.summary", in: app), named: "Open the tour file", timeout: 30)
+        return app
+    }
+
+    /// Launches to the fixture's buttons and waits for `button`.
+    fileprivate func launchFixture(_ states: [LaunchState], button: String, size: String?) -> XCUIApplication {
+        var app = launch(states, contentSizeCategory: size)
         // Once, on 25 December 2026, the first launch after an install came up on the welcome page
         // at the default text size, as a launch with none of its arguments does, and stayed there.
         // The suite's first test is its longest, so it gets one more launch before it is believed.
         if !app.buttons[button].waitForExistence(timeout: 20) {
-            app = launch([.configured, .tourFile], contentSizeCategory: size)
+            app = launch(states, contentSizeCategory: size)
         }
-        let open = app.buttons[button]
-        awaitScreen(open, named: "The button that opens the file")
-        tap(open, until: element("tourFile.summary", in: app), named: "Open the tour file", timeout: 30)
+        awaitScreen(app.buttons[button], named: "The fixture's button")
         return app
     }
 
@@ -40,6 +45,24 @@ class TourFileCase: AccessibilityAuditCase {
         XCTAssertFalse(close.exists, "the review is still up")
     }
 
+    /// Whether `target` can be tapped and the list under it has stopped, so a tap lands where it is.
+    ///
+    /// `reach` and `find` leave their loops on this. Until 26 December 2026 they had the check in a
+    /// `for ... where`, which skips a pass and doesn't end the loop, so a row already on the screen
+    /// was looked up about 40 times: 30 to 80 s each time on CI, 305 of one test's 406.
+    private func isAtRest(_ target: XCUIElement) -> Bool {
+        guard target.exists, target.isHittable else { return false }
+        var last = target.frame
+        for _ in 0..<10 {
+            RunLoop.current.run(until: Date().addingTimeInterval(0.2))
+            guard target.exists else { return false }
+            let now = target.frame
+            if now == last { return target.isHittable }
+            last = now
+        }
+        return false
+    }
+
     /// Scrolls to `identifier` with short drags, so a small screen can't be swiped past it: down, or
     /// with `up` up first and then down. An audit changes the text size and back, which can leave a
     /// long list on either side of where it was. A direction ends when the screen has stopped
@@ -51,7 +74,8 @@ class TourFileCase: AccessibilityAuditCase {
         for goesUp in up ? [true, false] : [false] {
             var last = Data()
             var still = 0
-            for _ in 0..<40 where still < 2 && !(target.exists && target.isHittable) {
+            for _ in 0..<40 {
+                if still >= 2 || isAtRest(target) { break }
                 let from = app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: goesUp ? 0.45 : 0.7))
                 from.press(forDuration: 0.05, thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: goesUp ? 0.7 : 0.45)))
                 let now = app.screenshot().pngRepresentation
@@ -71,7 +95,8 @@ class TourFileCase: AccessibilityAuditCase {
         for goesUp in [false, true] {
             var last = Data()
             var still = 0
-            for _ in 0..<40 where still < 2 && !(target.exists && target.isHittable) {
+            for _ in 0..<40 {
+                if still >= 2 || isAtRest(target) { break }
                 let from = app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: goesUp ? 0.35 : 0.8))
                 let to = app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: goesUp ? 0.8 : 0.35))
                 from.press(forDuration: 0.05, thenDragTo: to, withVelocity: .default, thenHoldForDuration: 0.2)
@@ -196,12 +221,9 @@ class TourFileCase: AccessibilityAuditCase {
         add(shot)
     }
 
-    /// Adds the tour, opens the booking email, puts its one booking on the tour and opens the tour.
+    /// Opens the booking email, puts its one booking on the tour that is here and opens the tour.
     /// `audited` also checks what was read and audits the two screens on the way.
     fileprivate func keepTheBookingInTheEmail(in app: XCUIApplication, audited: Bool) {
-        tap(reach("tourFile.add", in: app), until: element("tourFile.added", in: app), named: "Add this tour", timeout: 60)
-        closeTheReview(in: app)
-
         let summary = element("bookingFile.summary", in: app)
         tap(reach("tourFixture.bookingEmail", in: app), until: summary, named: "Open the booking email", timeout: 30)
         if audited {
@@ -239,9 +261,10 @@ final class TourFileUITests: TourFileCase {
         attach(app, "review")
 
         // A document can be read before anything is added.
-        reach("tourFile.document", in: app).tap()
+        // One tap on CI on 26 December 2026 was lost: it was in the middle of the row, on a screen
+        // that wasn't moving, and the recording shows nothing opened. So it is made again.
         let words = app.staticTexts.matching(NSPredicate(format: "label CONTAINS 'walk up through Alfama'")).firstMatch
-        XCTAssertTrue(words.waitForExistence(timeout: 15), "the document can't be read")
+        tap(reach("tourFile.document", in: app), until: words, named: "The document's words")
         app.navigationBars.buttons.firstMatch.tap()
 
         tap(reach("tourFile.add", in: app), until: element("tourFile.added", in: app), named: "Add this tour", timeout: 60)
@@ -360,6 +383,8 @@ final class TourFileLargeTextUITests: TourFileCase {
         executionTimeAllowance = 600
         continueAfterFailure = true
         let app = openFile(size: Self.largestText)
+        tap(reach("tourFile.add", in: app), until: element("tourFile.added", in: app), named: "Add this tour", timeout: 60)
+        closeTheReview(in: app)
         keepTheBookingInTheEmail(in: app, audited: true)
         let row = reach("tourBookings.booking", in: app)
         XCTAssertTrue(row.label.contains("ZQ 481") && row.label.contains("Alfama"), row.label)
@@ -467,34 +492,64 @@ final class TourFileLargeTextUITests: TourFileCase {
     }
 }
 
-/// Plan OK P2: a kept booking offers the calendar and the reminders, at the largest text size. Until
-/// 25 December 2026 this was the end of the booking email's test in the suite above, which then took
-/// 619 s on CI against the 600 a test may have, and the job ran out of time trying it again. It is a
-/// suite so that it can run in the default-size suite's group, which has the time for it
-/// (Scripts/accessibility-groups.py).
+/// Plan OK P2: a kept booking offers the calendar and the reminders, at the largest text size. As one
+/// test this took 655 and 670 s on CI, over the 600 a test may have (26 December 2026). An audit
+/// pass took 14 s there, so most of that was scrolling. These are three tests that scroll less:
+/// the tour is here already, the reminders open from the fixture where the tour's screen isn't what
+/// is tested, and the pickers are visited in one pass down the sheet.
 final class TourBookingRemindersUITests: TourFileCase {
 
-    /// The booking is kept here a second time, without the audits on the way.
+    private func launchFixture(button: String) -> XCUIApplication {
+        launchFixture([.configured, .tourFile, .tripReminders], button: button, size: Self.largestText)
+    }
+
+    private func openReminders() -> XCUIApplication {
+        let app = launchFixture(button: "tourFixture.reminders")
+        tap(app.buttons["tourFixture.reminders"], until: element("tripReminders.enabled", in: app), named: "Trip reminders", timeout: 30)
+        return app
+    }
+
+    /// The booking is kept from its email here a second time, without the audits on the way.
     func testAKeptBookingOffersTheCalendarAndTheRemindersAtTheLargestTextSize() {
         executionTimeAllowance = 600
         continueAfterFailure = true
-        let app = openFile(size: Self.largestText)
+        let app = launchFixture(button: "tourFixture.bookingEmail")
         keepTheBookingInTheEmail(in: app, audited: false)
-        // Both come after the bookings and the three ways to add one, and nothing has moved the
-        // list yet, so down is the only way to them.
+        // Both come after the bookings and the ways to add one, and nothing has moved the list yet,
+        // so down is the only way to them.
         XCTAssertTrue(reach("tourBookings.calendar", in: app).isEnabled)
         tap(reach("tourBookings.reminders", in: app), until: element("tripReminders.enabled", in: app), named: "Trip reminders", timeout: 30)
+    }
+
+    /// The top of the sheet, as it opens.
+    func testTheTripRemindersPassTheAuditAtTheLargestTextSize() {
+        executionTimeAllowance = 600
+        continueAfterFailure = true
+        let app = openReminders()
         attach(app, "trip-reminders-ax5")
         audit(app, screen: "Trip reminders, AX5", deferring: [Self.bookingBarButtons, .secondaryCopyContrast])
-        // The rest of the sheet, each picker wholly on the screen. A value cut short is a finding.
-        for (identifier, name) in [("tripReminders.checkIn", "check-in"), ("tripReminders.stays", "stays"), ("tripReminders.domestic", "airport")] {
-            _ = reach(identifier, up: name != "stays", in: app)
-            let goesUp = name == "airport"
-            app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: goesUp ? 0.45 : 0.7)).press(
-                forDuration: 0.05, thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: goesUp ? 0.7 : 0.45)))
-            attach(app, "trip-reminders-\(name)-ax5")
-        }
+    }
+
+    /// The rest of the sheet, each picker wholly on the screen. A value cut short is a finding. The
+    /// pickers are visited from the top down. The audit runs with the airport times on the screen,
+    /// and the stays' time is the sheet's last row, so down still finds it wherever the audit leaves
+    /// the list.
+    func testTheReminderTimesAreReadWholeAtTheLargestTextSize() {
+        executionTimeAllowance = 600
+        continueAfterFailure = true
+        let app = openReminders()
+        show("tripReminders.checkIn", as: "check-in", in: app)
+        show("tripReminders.domestic", as: "airport", in: app)
         audit(app, screen: "Trip reminders, the times, AX5",
               deferring: [Self.bookingBarButtons, .secondaryCopyContrast, .systemFormChrome, Self.pickerValue])
+        show("tripReminders.stays", as: "stays", in: app)
+    }
+
+    /// Scrolls down to a picker, and one drag more so that the whole of it is on the screen.
+    private func show(_ identifier: String, as name: String, in app: XCUIApplication) {
+        _ = reach(identifier, in: app)
+        app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.7)).press(
+            forDuration: 0.05, thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.45)))
+        attach(app, "trip-reminders-\(name)-ax5")
     }
 }

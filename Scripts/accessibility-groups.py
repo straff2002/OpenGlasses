@@ -45,8 +45,14 @@ GROUPS = {
     # tests at the default size took 6 to 7 minutes and the four at the largest 12 to 13. CI took
     # twice that on its first run of the two groups, 13 and 27 minutes, and the booking test's 619
     # seconds were over the 600 a test may have (635 on the second run). So that test's second half
-    # is a suite of its own, in the group with the time for it.
-    "tours": ["TourFileUITests", "TourBookingRemindersUITests"],
+    # is a suite of its own, which ran in "tours" until 26 December 2026. There it took 670 and 655
+    # seconds on two pull requests, over the 600 again, so the group ran it twice each time, and on
+    # one the second try hit the step's 40 minutes with every test passed. The tour file suite took
+    # 1,166 and 1,029 seconds on those two. So the reminders suite is now three shorter tests
+    # (estimated 6 to 10 minutes together) in a group of its own: with the tour file suite's 20
+    # they would be past the 25 a group is meant to take at its longest.
+    "tours": ["TourFileUITests"],
+    "tours-reminders": ["TourBookingRemindersUITests"],
     "tours-large-text": ["TourFileLargeTextUITests"],
     # 18-19 minutes for the whole job on 2 and 13 December 2026. The glasses family suite is
     # estimated at 5 (3 launches, 8 audits), the chat list deletion suite at 1 (one launch, no audit).
