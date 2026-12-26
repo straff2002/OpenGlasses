@@ -29,6 +29,7 @@ final class DoubaoRealtimeAdapter: RealtimeProtocolAdapter {
         case .audio(let data): return [["type": "input_audio_buffer.append", "audio": data.base64EncodedString()]]
         case .image: throw RealtimeAdapterError.unsupportedOperation(String(localized: "images"))
         case .text: throw RealtimeAdapterError.unsupportedOperation(String(localized: "text injection"))
+        case .ask: throw RealtimeAdapterError.unsupportedOperation(String(localized: "a silent question"))
         case .updateContext(let instructions):
             sessionConfiguration["instructions"] = instructions
             // This API declares model/audio mandatory on session updates as well as creation.

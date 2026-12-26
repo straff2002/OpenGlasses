@@ -11,6 +11,10 @@ enum RealtimeCommand {
     case updateContext(instructions: String)
     /// Speak exact app text; this does not ask the model to compose a response.
     case speakText(String)
+    /// A watch mode's question (Plan OR P2): answered in text only, outside the conversation, so
+    /// the wearer hears neither the question nor an answer of `NOTHING`. `instructions` are the
+    /// whole of what the model is told for this one response.
+    case ask(instructions: String, tag: String)
     case toolResult(id: String, output: String)
     case interrupt(itemID: String?, contentIndex: Int, playedMilliseconds: Int)
     case mute(Bool)
@@ -25,6 +29,8 @@ enum RealtimeEvent {
     case userSpeaking(Bool), interrupted, turnComplete
     case speechFinished
     case toolCalls([OpenAIRealtimeFunctionCall])
+    /// The reply to an `ask`. Not a turn of the model's: nothing was said.
+    case askAnswered(text: String, tag: String)
     case usage(tokensIn: Int, tokensOut: Int)
     case failure(message: String, retryable: Bool)
     case closed

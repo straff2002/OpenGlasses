@@ -171,6 +171,7 @@ struct DeveloperPanelView: View {
             }
 
             GPTLiveCheckSection(appState: appState)
+            WatchEngineCheckSection(appState: appState)
 
             OGSection(header: "Turn Latency") {
                 NavigationLink {
@@ -287,6 +288,53 @@ private struct GPTLiveCheckSection: View {
             .padding(12)
             OGDivider()
         }
+    }
+}
+
+/// Plan OR P2: runs each engine's way to an unasked line against its live service, on the saved key.
+private struct WatchEngineCheckSection: View {
+    @StateObject private var check: WatchEngineCheck
+
+    @MainActor init(appState: AppState) {
+        _check = StateObject(wrappedValue: WatchEngineCheck(isBusy: { [weak appState] in
+            ExpertCallAudioCoordinator.shared.isCallActive
+                || (appState?.geminiLiveSession.isActive ?? false)
+                || (appState?.openAIRealtimeSession.isActive ?? false)
+        }))
+    }
+
+    var body: some View {
+        OGSection(
+            header: "Unasked Descriptions",
+            footer: "Each check opens a short live session on your own key and closes it, with no microphone or camera. The OpenAI check shows the model one drawn picture, asks it two questions without sound and has one line spoken. The Gemini check opens a session that asks for proactive video."
+        ) {
+            row(.openAIRealtimeAsk, title: "Check OpenAI Realtime")
+            OGDivider()
+            row(.geminiProactiveVideo, title: "Check Gemini Live")
+        }
+    }
+
+    @ViewBuilder
+    private func row(_ route: WatchEngineRoute, title: LocalizedStringKey) -> some View {
+        if let result = check.results[route] {
+            VStack(alignment: .leading, spacing: 3) {
+                ForEach(Array(result.allRows.enumerated()), id: \.offset) { _, row in
+                    Text(verbatim: row.text)
+                }
+            }
+            .font(.footnote)
+            .foregroundStyle(.secondary)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(12)
+            OGDivider()
+        }
+        Button {
+            Task { await check.run(route) }
+        } label: {
+            OGRow(title, icon: "eye", mutedIcon: true, showsChevron: false)
+        }
+        .buttonStyle(.plain)
+        .disabled(check.running != nil)
     }
 }
 

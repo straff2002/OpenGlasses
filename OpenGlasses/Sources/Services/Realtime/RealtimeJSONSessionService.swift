@@ -32,6 +32,10 @@ class RealtimeJSONSessionService: ObservableObject {
     var onReconnected: (() -> Void)?
     var onReconnectExhausted: (() -> Void)?
     var onToolCall: ((OpenAIRealtimeFunctionCall) -> Void)?
+    /// The reply to a silent question, with the tag it was asked under (Plan OR P2).
+    var onAskAnswered: ((_ tag: String, _ text: String) -> Void)?
+    /// Tokens one response used, for a check that reports them. `UsageTracker` is told either way.
+    var onUsage: ((_ tokensIn: Int, _ tokensOut: Int) -> Void)?
     var playedAudioMilliseconds: (() -> Int)?
     private(set) var modelConfiguration: RealtimeModelConfig?
     private var instructions = ""
@@ -290,6 +294,13 @@ class RealtimeJSONSessionService: ObservableObject {
     func sendText(_ text: String, completeTurn: Bool, toolsAllowed: Bool = true) {
         send(.text(text, completeTurn: completeTurn, toolsAllowed: toolsAllowed))
     }
+    /// Put a question to the model that the wearer hears neither asked nor answered. The session's
+    /// instructions go with it, so its rules hold for the answer.
+    func ask(_ question: String, tag: String) {
+        let whole = WatchSilentAsk.instructions(session: appContext.instructions(appendingTo: instructions),
+                                                question: question)
+        send(.ask(instructions: whole, tag: tag))
+    }
     func sendToolResult(id: String, output: String) { send(.toolResult(id: id, output: output)) }
     func sendToolMessage(_ json: [String: Any]) {
         guard connectionState == .ready, let transport else { return }
@@ -354,7 +365,9 @@ class RealtimeJSONSessionService: ObservableObject {
         case .speechFinished: isModelSpeaking = false
         case .turnComplete: isModelSpeaking = false; currentAudioItemID = nil; onTurnComplete?()
         case .toolCalls(let calls): for call in calls { onToolCall?(call) }
+        case .askAnswered(let text, let tag): onAskAnswered?(tag, text)
         case .usage(let input, let output):
+            onUsage?(input, output)
             if let modelConfiguration {
                 UsageTracker.shared.record(provider: modelConfiguration.providerID == "openai" ? .openai : .custom,
                                            model: modelConfiguration.model, tokensIn: input, tokensOut: output)
