@@ -25,14 +25,14 @@ final class ShortcutRelayRouteTests: XCTestCase {
     private var switches = 0
 
     private func run(_ relay: any ShortcutRelay, inFront: Bool) async
-        -> (reply: String, ending: ShortcutRunner.Ending) {
+        -> ShortcutRunner.Run {
         switches = 0
         return await ShortcutRunner.runToEnding(
             shortcutName: "Avenkin Example Read", input: "{}", toolName: "shortcut_example_read",
             isAppActive: { inFront }, relay: relay,
             appSwitch: { [weak self] _, _, _ in
                 self?.switches += 1
-                return ("by the app switch", .finished)
+                return ShortcutRunner.Run(reply: "by the app switch", ending: .finished)
             })
     }
 
@@ -51,9 +51,11 @@ final class ShortcutRelayRouteTests: XCTestCase {
         let failed = await run(StandInRelay(.ready, .answered(.init(text: "x", ending: .failed(reason: "No note")))), inFront: true)
         XCTAssertEqual(failed.reply, ShortcutRunner.failureMessage(reason: "No note", toolName: "shortcut_example_read"))
         XCTAssertEqual(failed.ending, .failed)
+        XCTAssertEqual(failed.reason, "No note")
         let cancelled = await run(StandInRelay(.ready, .answered(.init(text: "x", ending: .cancelled))), inFront: true)
         XCTAssertEqual(cancelled.reply, ShortcutRunner.cancelledMessage)
         XCTAssertEqual(cancelled.ending, .cancelled)
+        XCTAssertNil(cancelled.reason)
         XCTAssertEqual(switches, 0)
     }
 

@@ -7,6 +7,8 @@ final class ShortcutCatalogueModel: ObservableObject {
     struct Row: Identifiable, Equatable {
         let entry: ShortcutEntry
         let state: ShortcutEntryState
+        /// Why its first run failed, in Shortcuts' words.
+        var reason: String?
         var id: String { entry.id }
         var wording: ShortcutEntryWording { ShortcutEntryWording(entry) }
     }
@@ -60,7 +62,7 @@ final class ShortcutCatalogueModel: ObservableObject {
         var found: [Group] = []
         for entry in library.entries
         where entry.isSupported(onMajor: osVersion.majorVersion, minor: osVersion.minorVersion) {
-            let row = Row(entry: entry, state: library.state(of: entry))
+            let row = Row(entry: entry, state: library.state(of: entry), reason: library.reason(for: entry))
             if let index = found.firstIndex(where: { $0.id == entry.group }) {
                 found[index].rows.append(row)
             } else {

@@ -460,7 +460,11 @@ What this costs:
 - The app knows which version it handed over, not which one is there. If the wearer keeps an old copy, the
   new one gets another name and the old one goes on running. The screen says to delete the old one first.
 - A first run that fails for another reason, such as a refused permission, reads as "Didn't run" too.
-  Shortcuts gives its reason in the phone's language, so the app does not try to tell them apart.
+  Shortcuts gives its reason in the phone's language, so the app does not try to tell them apart. The
+  entry's screen shows that reason in Shortcuts' own words (2026-12-27, after "Didn't run" said nothing
+  useful on the owner's phone), whether Set Up or the assistant started the run. It is one line of at most
+  300 characters, held until the app closes and never logged or saved, because Shortcuts may quote what the
+  Shortcut was reading. When the first run timed out there is no reason to show.
 
 What Shortcuts sends back when it has no Shortcut of the name, an error or nothing, has not been seen on
 a phone. If it is nothing, the entry stays ready and the assistant says no answer came.
