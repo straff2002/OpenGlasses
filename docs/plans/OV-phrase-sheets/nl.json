@@ -35,11 +35,29 @@
     "nee laat maar",
     "laat maar zitten",
     "vergeet het maar",
-    "annuleer dat"
+    "annuleer dat",
+    "kun je stoppen",
+    "kan je stoppen",
+    "kunt u stoppen",
+    "wil je stoppen",
+    "stoppen met praten"
    ],
    "joinedEndings": [
     "nu",
     "maar"
+   ],
+   "whole": [
+    "laat maar",
+    "stil",
+    "annuleer",
+    "genoeg",
+    "stoppen"
+   ],
+   "questionOpenings": [
+    "kun je stoppen met",
+    "kan je stoppen met",
+    "kunt u stoppen met",
+    "wil je stoppen met"
    ]
   },
   "interrupt": {
@@ -160,6 +178,10 @@
     "welke",
     "welk",
     "of"
+   ],
+   "whole": [
+    "dag",
+    "tot morgen"
    ]
   },
   "photo": {
@@ -180,6 +202,9 @@
     "wil je een foto maken",
     "kan je een foto nemen",
     "kan je een foto trekken"
+   ],
+   "whole": [
+    "foto maken"
    ]
   },
   "newTopic": {
@@ -199,6 +224,31 @@
     "vergeet dit gesprek",
     "vergeet dat",
     "reset het gesprek"
+   ],
+   "around": [
+    "een",
+    "graag",
+    "alsjeblieft",
+    "alstublieft",
+    "nu",
+    "oké",
+    "ok",
+    "oke",
+    "goed",
+    "dan",
+    "bedankt",
+    "dank je",
+    "laten we",
+    "we",
+    "met",
+    "begin",
+    "beginnen",
+    "start",
+    "even",
+    "kunnen",
+    "kun je",
+    "ik",
+    "wil"
    ]
   },
   "narrationStopNarrating": {
@@ -405,11 +455,38 @@
     "kijk even",
     "wat staat er",
     "beschrijf het",
-    "beschrijf eens"
-   ]
+    "beschrijf eens",
+    "lees",
+    "zie",
+    "kijk",
+    "beschrijf"
+   ],
+   "whole": [
+    "dat",
+    "en dat"
+   ],
+   "longestUtterance": 3
   }
  },
+ "modes": {
+  "mode-museum-guide": ["museummodus", "museum modus"],
+  "mode-reading-assistant": ["leesmodus", "leesassistent modus"],
+  "mode-accessibility": ["toegankelijkheidsmodus", "toegankelijkheid modus"],
+  "mode-travel-guide": ["reismodus", "reisgids modus"],
+  "mode-shopping-assistant": ["winkelmodus", "winkel modus"],
+  "mode-nature-guide": ["natuurmodus", "natuur modus"],
+  "mode-meeting-assistant": ["vergadermodus", "vergader modus"],
+  "mode-language-tutor": ["taalmodus", "taalleraar modus"],
+  "mode-cooking-assistant": ["kookmodus", "kookassistent modus"],
+  "mode-wine-sommelier": ["wijnmodus", "wijnsommelier modus"],
+  "mode-clinical-assistant": ["klinische modus", "klinisch assistent modus"],
+  "mode-nutrition-analyzer": ["voedingsmodus", "voeding modus"],
+  "mode-fitness-coach": ["fitnessmodus", "fitness modus"],
+  "mode-golf-caddy": ["golfmodus", "golf modus"],
+  "mode-feynman": ["onderzoeksmodus", "onderzoeker modus"]
+ },
  "notes": [
+  {"group": "all", "note": "2026-12-26, when these phrases went into the app: `whole` lists the words that count only as everything that was said, `longestUtterance`, `questionOpenings` and `notBefore` are matching rules, `newTopic.around` is the words allowed beside a new topic, and `modes` is what starts a shipped mode. The same machine wrote them. Where a note below says a phrase is left out and it is now listed, whole-word matching or `whole` is what made it safe."},
   {
    "group": "stop",
    "phrase": "hou uw mond",

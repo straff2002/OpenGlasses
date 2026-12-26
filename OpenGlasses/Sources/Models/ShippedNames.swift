@@ -71,7 +71,7 @@ enum ShippedNames {
         "preset-golf-caddy": "Golf Caddy",
     ]
 
-    /// The live modes (`LiveAIMode.builtIn`), by id.
+    /// The live modes (`LiveAIMode.builtIn`, then `LiveAIMode.watchModes`), by id.
     static let liveModes: [String: LocalizedStringResource] = [
         "standard": "Standard",
         "museum": "Museum Guide",
@@ -81,6 +81,10 @@ enum ShippedNames {
         "interpreter": "Interpreter",
         "tutor": "Language Tutor",
         "golf": "Golf Caddy",
+        "observation": "Observation",
+        "audioDescription": "Audio Description",
+        "findSomething": "Find Something",
+        "silent": "Silent",
     ]
 
     /// What a Chinese speaker can say to start a shipped mode: a short "… 模式" and the mode's
@@ -108,6 +112,13 @@ enum ShippedNames {
         "mode-golf-caddy": (["高爾夫模式", "高爾夫桿弟"], ["高尔夫模式", "高尔夫球童"]),
         "mode-feynman": (["研究模式", "研究員模式"], ["研究模式", "研究员模式"]),
     ]
+
+    /// What a speaker of a recogniser's language other than English or Chinese can say to start a
+    /// shipped mode: "modo museo", "guía de museo". Only that language's: a recogniser writes one
+    /// language, and close words in another ("modo viagem") would only add false wakes.
+    static func modePhrases(modeId: String, language: String) -> [String] {
+        ShippedModePhrases.byLanguage[CommandPhrases.languageCode(language)]?[modeId] ?? []
+    }
 
     /// A shipped mode's Chinese phrases, both scripts, with the phone's script first; none for
     /// any other persona.

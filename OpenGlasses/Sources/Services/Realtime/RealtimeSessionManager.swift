@@ -1490,7 +1490,7 @@ class RealtimeSessionManager: ObservableObject {
         // note when that preset is the selected one (Plan FF P0).
         let mode = Config.activeLiveAIMode
         var prompt = BlindAssistanceContract.composeLiveInstruction(
-            modePrefix: mode.promptPrefix,
+            modePrefix: LiveWatchPolicy.prefix(of: mode, onLiveEngine: sessionModel?.profile == .openAILiveV1),
             basePrompt: Config.systemPrompt(device: LLMService.deviceInUse()),   // Plan FY F3: read once per session
             modeID: mode.id)
 
@@ -1827,27 +1827,30 @@ extension RealtimeSessionManager: RealtimeSessionResetting {
 // MARK: - Watch modes (Plan OR P1)
 
 extension RealtimeSessionManager {
-    /// Whether this session can put a question to the model without the wearer hearing the answer
-    /// `NOTHING`. No engine can yet: each gains it with its own check against the live service.
-    private var canAskSilently: Bool { false }
-
     private var watchNow: TimeInterval { Date().timeIntervalSinceReferenceDate }
 
     /// A watch mode's driver for this session, when the live mode is one and the session can keep
     /// its promise. Otherwise the mode's prefix stands by itself, which promises nothing unasked.
+    ///
+    /// GPT-Live runs the watch modes under its own watch block and speaks by itself. This driver
+    /// does not steer it: quiet, carry on and a named thing reach it once that has been run
+    /// against the model.
     private func startWatch(model: RealtimeModelConfig) {
         watch = nil
         frameThrottler.onFrameHash = nil
-        guard interpreterPair == nil, let capabilities = model.capabilities,
+        guard interpreterPair == nil, model.profile != .openAILiveV1,
               let mode = WatchMode(liveModeID: Config.activeLiveAIMode.id) else { return }
-        let drive = WatchDrive.session(capabilities: capabilities, canAskSilently: canAskSilently)
+        let drive = LiveModeOffer.Engine(model: model).drive
         guard WatchDrive.offered(mode, drive: drive, seesFrames: startsCamera) else { return }
         watch = WatchSessionDriver(mode: mode, drive: drive,
                                    powerMultiplier: PowerPolicyService.shared.posture.frameIntervalMultiplier)
         // A hash of the frame the filter already passed. No image leaves the throttler for this.
-        frameThrottler.onFrameHash = { [weak self] hash in
-            guard let self else { return }
-            self.watch?.frame(hash: hash, at: self.watchNow)
+        // Only a drive that produces an unasked line reads it.
+        if drive != .none {
+            frameThrottler.onFrameHash = { [weak self] hash in
+                guard let self else { return }
+                self.watch?.frame(hash: hash, at: self.watchNow)
+            }
         }
         // A watch session is quiet by design, so it is not ended for being quiet. The clock already
         // runs: this only lengthens its limit, and keeps the warning time it was started with.
@@ -1893,7 +1896,8 @@ extension RealtimeSessionManager {
         for effect in effects {
             switch effect {
             case .ask, .speakLine:
-                // Reached only on a drive that asks, and no session has one yet (`canAskSilently`).
+                // Reached only on a drive that asks, and no session has one yet
+                // (`LiveModeOffer.asksSilently`).
                 break
             case .say(let line):
                 if canInject, supportsSuppliedSpeech {

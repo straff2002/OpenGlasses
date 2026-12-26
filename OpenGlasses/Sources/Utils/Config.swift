@@ -2350,9 +2350,9 @@ struct Config {
 
     /// Find which persona matches a detected wake phrase.
     static func persona(forPhrase phrase: String) -> Persona? {
-        let lower = phrase.lowercased()
+        let lower = phrase.lowercased(), language = SpeechLocaleResolver.current.identifier
         return enabledPersonas.first { persona in
-            persona.wakePhrase == lower || persona.allPhrases.contains(lower)
+            persona.wakePhrase == lower || persona.phrases(heardIn: language).contains(lower)
         }
     }
 
@@ -2367,7 +2367,8 @@ struct Config {
 
     /// All wake phrases across all enabled personas (for speech recognition boosting).
     static var allActiveWakePhrases: [String] {
-        enabledPersonas.flatMap(\.allPhrases)
+        let language = SpeechLocaleResolver.current.identifier
+        return enabledPersonas.flatMap { $0.phrases(heardIn: language) }
     }
 
     // MARK: - Custom Tool Definitions
@@ -2587,11 +2588,9 @@ struct Config {
 
     static var activeLiveAIMode: LiveAIMode {
         let id = activeLiveAIModeId
-        // The model is a Keychain read, and only the watch presets depend on it.
-        guard LiveWatchPolicy.watchPresets.contains(id) else {
-            return LiveWatchPolicy.preset(id: id, modelTakesVideo: false)
-        }
-        return LiveWatchPolicy.preset(id: id, modelTakesVideo: liveModelTakesVideo)
+        // The model is a Keychain read, and only the watch modes depend on it.
+        guard WatchMode(liveModeID: id) != nil else { return LiveModeOffer.mode(storedID: id, engine: .none) }
+        return LiveModeOffer.mode(storedID: id, engine: liveWatchEngine)
     }
 
     // MARK: - Translation Mic Source

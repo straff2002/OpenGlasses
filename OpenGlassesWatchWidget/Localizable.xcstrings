@@ -39,6 +39,12 @@
             "value" : "Avenkin"
           }
         },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avenkin"
+          }
+        },
         "hu" : {
           "stringUnit" : {
             "state" : "translated",
@@ -139,6 +145,12 @@
             "value" : "Configurez la complication Écouter."
           }
         },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "הגדרת תוספת ההאזנה."
+          }
+        },
         "hu" : {
           "stringUnit" : {
             "state" : "translated",
@@ -231,6 +243,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Configurez la complication Note photo."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "הגדרת תוספת פתק התמונה."
           }
         },
         "hu" : {
@@ -327,6 +345,12 @@
             "value" : "Configurez la complication Transcrire."
           }
         },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "הגדרת תוספת התמלול."
+          }
+        },
         "hu" : {
           "stringUnit" : {
             "state" : "translated",
@@ -419,6 +443,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Écouter"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "האזנה"
           }
         },
         "hu" : {
@@ -515,6 +545,12 @@
             "value" : "Configuration d'Écouter"
           }
         },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "הגדרת האזנה"
+          }
+        },
         "hu" : {
           "stringUnit" : {
             "state" : "translated",
@@ -609,6 +645,12 @@
             "value" : "Écoute"
           }
         },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "מאזין"
+          }
+        },
         "hu" : {
           "stringUnit" : {
             "state" : "translated",
@@ -701,6 +743,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Aucune réponse de l'IA"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "אין תשובה מה-AI"
           }
         },
         "hu" : {
@@ -809,6 +857,12 @@
             "value" : "Photo"
           }
         },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "תמונה"
+          }
+        },
         "hu" : {
           "stringUnit" : {
             "state" : "translated",
@@ -909,6 +963,12 @@
             "value" : "Note photo"
           }
         },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "פתק תמונה"
+          }
+        },
         "hu" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1001,6 +1061,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Configuration de Note photo"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "הגדרת פתק תמונה"
           }
         },
         "hu" : {
@@ -1097,6 +1163,12 @@
             "value" : "Enregistrement"
           }
         },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "הקלטה"
+          }
+        },
         "hu" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1189,6 +1261,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Silencieux · ajouté à la transcription"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "בשקט · נוסף לתמלול"
           }
         },
         "hu" : {
@@ -1285,6 +1363,12 @@
             "value" : "Capturez une photo en silence et ajoutez-la à la transcription de la réunion."
           }
         },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "צילום תמונה בשקט והוספתה לתמלול הפגישה."
+          }
+        },
         "hu" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1377,6 +1461,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Démarrez ou arrêtez la transcription sans réponse de l'IA."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "התחלה/עצירה של תמלול בלי תשובת AI."
           }
         },
         "hu" : {
@@ -1485,6 +1575,12 @@
             "value" : "Touchez pour arrêter"
           }
         },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "הקש לעצירה"
+          }
+        },
         "hu" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1585,6 +1681,12 @@
             "value" : "Activer/désactiver Écouter"
           }
         },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "החלפת מצב האזנה"
+          }
+        },
         "hu" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1677,6 +1779,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Activez ou désactivez l'écoute sur vos lunettes."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "הפעלה או כיבוי של ההאזנה במשקפיים."
           }
         },
         "hu" : {
@@ -1773,6 +1881,12 @@
             "value" : "Activer/désactiver Transcrire"
           }
         },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "החלפת מצב תמלול"
+          }
+        },
         "hu" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1867,6 +1981,12 @@
             "value" : "Transcrire"
           }
         },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "תמלל"
+          }
+        },
         "hu" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1959,6 +2079,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Configuration de Transcrire"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "הגדרת תמלול"
           }
         },
         "hu" : {

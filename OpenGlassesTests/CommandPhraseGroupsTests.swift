@@ -4,15 +4,15 @@ import XCTest
 /// The everyday groups read outside `VoiceCommandParser` (questions that need the camera, a new
 /// topic, scene narration), and the matching rules a language other than English needs (Plan OV).
 ///
-/// The languages here are fixtures: made-up words, or the few real ones a rule is about. None of
-/// them is a row the app ships.
+/// The languages here are fixtures: made-up words, or the few real ones a rule is about. The rows the
+/// app ships are in `CommandPhraseRowsTests`.
 final class CommandPhraseGroupsTests: XCTestCase {
 
     private typealias Group = CommandPhrases.Group
     private typealias PhraseSet = CommandPhrases.PhraseSet
     private typealias Row = CommandPhrases.Row
 
-    private let recognisers = ["en-US", "nl-NL", "zh-Hans-CN", "zh-HK", "sv-SE", ""]
+    private let recognisers = CommandPhrases.shipped.rows.keys.sorted() + ["zh-HK", "sv-SE", ""]
 
     /// `row` as the language "xx", beside the English the app ships.
     private func table(_ row: Row) -> CommandPhrases {
@@ -310,7 +310,8 @@ final class CommandPhraseGroupsTests: XCTestCase {
     func testLettersWrittenTwoWaysAreOneSpelling() {
         for (one, other) in [("إلغاء", "الغاء"), ("أذهب", "اذهب"), ("آسف", "اسف"), ("محادثة", "محادثه"),
                              ("انسى", "انسي"), ("شُكْرًا", "شكرا"), ("всё", "все"), ("пошёл", "пошел"),
-                             ("вс\u{0435}\u{0308}", "все")] {
+                             ("вс\u{0435}\u{0308}", "все"),
+                             ("שָׁלוֹם", "שלום"), ("צ\u{05F3}אט", "צ'אט")] {
             XCTAssertEqual(PhraseMatcher.tokenize(one), PhraseMatcher.tokenize(other), one)
         }
         // Accents that tell two words apart stay.

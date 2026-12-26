@@ -129,7 +129,7 @@ Built as written; where the plan left a choice open, or the code differs:
   on and offer the temple taps' list (the picker logic now shared as `TempleActionPicker`); the footnote
   reads "Press the capture button on your glasses to talk to Avenkin. Holding it stays with your
   glasses. Meta may also take a photo when you press. Keeps the glasses' session open, which uses some
-  battery." New strings are not yet in the catalog (a separate catalog sync).
+  battery." These strings are in the catalog in 15 languages.
 
 ## First device run (2026-12-20, build 858)
 

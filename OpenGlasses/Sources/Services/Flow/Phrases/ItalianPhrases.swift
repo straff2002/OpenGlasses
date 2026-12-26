@@ -1,0 +1,155 @@
+// Written from docs/plans/OV-phrase-sheets/it.json by write-rows.py. Change the sheet, not this.
+
+/// What a Italian speaker says for the everyday commands (Plan OV P2).
+enum ItalianPhrases {
+    typealias PhraseSet = CommandPhrases.PhraseSet
+
+    static let row = CommandPhrases.Row(
+        questionLeadIns: [
+            "come faccio a", "come faccio per", "come si fa a", "come si", "come posso", "come fai a",
+            "come hai fatto a", "come funziona", "come mai", "sai come", "sa come", "cosa succede se",
+            "cosa succede quando", "che cosa succede se", "che succede se", "che succede quando",
+            "a cosa serve", "cosa significa", "cosa vuol dire", "perché hai", "perché si",
+            "qual è il modo migliore per",
+        ],
+        groups: [
+            .stop: stop,
+            .interrupt: interrupt,
+            .goodbye: goodbye,
+            .photo: photo,
+            .newTopic: newTopic,
+            .narrationStopNarrating: narrationStopNarrating,
+            .narrationStop: narrationStop,
+            .narrationStartNarrating: narrationStartNarrating,
+            .narrationStart: narrationStart,
+            .cameraQuestion: cameraQuestion,
+            .cameraPointing: cameraPointing,
+            .cameraShort: cameraShort,
+        ])
+
+    private static let stop = PhraseSet(
+        phrases: [
+            "stop", "fermati", "si fermi", "smettila", "la smetta", "annulla", "annulli", "lascia stare",
+            "lasci stare", "lascia perdere", "come non detto", "zitto", "zitta", "stai zitto",
+            "stai zitta", "sta zitto", "fai silenzio", "basta così", "basta grazie", "basta per favore",
+            "adesso basta", "ora basta", "basta basta", "basta parlare",
+        ],
+        whole: ["basta", "silenzio", "ferma", "non importa"])
+
+    private static let interrupt = PhraseSet(
+        phrases: ["stop", "stop stop", "basta basta"],
+        whole: ["basta"])
+
+    private static let goodbye = PhraseSet(
+        phrases: [
+            "arrivederci", "arrivederla", "ciao ciao", "grazie ciao", "grazie mille ciao", "ok ciao",
+            "va bene ciao", "a presto", "alla prossima", "è tutto", "ho finito", "nient'altro grazie",
+            "termina la conversazione", "chiudi la conversazione", "fine conversazione", "devo andare",
+            "devo proprio andare", "devo scappare", "ci sentiamo", "ci sentiamo dopo",
+            "ci sentiamo più tardi", "ci vediamo", "ci vediamo dopo",
+        ],
+        whole: ["a dopo", "a più tardi"],
+        around: [
+            "grazie", "grazie mille", "mille grazie", "tante grazie", "molte grazie", "di tutto",
+            "per tutto", "per l'aiuto", "dell'aiuto", "del tuo aiuto", "del suo aiuto", "per ora",
+            "per adesso", "per oggi", "per me", "ora", "adesso", "allora", "via", "va bene", "e",
+            "per favore", "ciao", "arrivederci", "a dopo", "a presto", "a più tardi", "a domani",
+            "alla prossima", "buona giornata", "buona serata", "buonanotte", "buona notte",
+            "sei stato utile", "sei stato gentile",
+        ],
+        thanks: ["grazie", "grazie mille", "ti ringrazio"],
+        ambiguous: [
+            "devo andare", "devo proprio andare", "devo scappare", "ci sentiamo", "ci vediamo",
+        ],
+        questionWords: [
+            "come", "dove", "quando", "cosa", "perché", "chi", "quale", "quali", "quanto", "quanti",
+            "quante", "a che", "in che", "con che", "se",
+        ])
+
+    private static let photo = PhraseSet(
+        phrases: [
+            "fai una foto", "fammi una foto", "farmi una foto", "fare una foto", "faccia una foto",
+            "fai la foto", "fai un'altra foto", "fai una fotografia", "scatta una foto",
+            "scattare una foto", "scatti una foto", "scattami una foto", "fotografa questo",
+        ])
+
+    private static let newTopic = PhraseSet(
+        phrases: [
+            "nuovo argomento", "cambia argomento", "cambiamo argomento", "nuova conversazione",
+            "nuova chat", "ricominciamo", "ricomincia da capo", "ricominciamo da capo",
+            "ricomincia da zero", "ripartiamo da zero", "cancella la conversazione",
+            "cancella questa conversazione", "dimentica la conversazione",
+            "dimentica questa conversazione", "azzera la conversazione",
+        ],
+        around: [
+            "un", "una", "per favore", "adesso", "ora", "ok", "okay", "va bene", "allora", "dai", "grazie",
+            "iniziamo", "inizia", "iniziare", "cominciamo", "comincia", "cominciare", "voglio", "vorrei",
+            "possiamo", "puoi",
+        ])
+
+    private static let narrationStopNarrating = PhraseSet(
+        phrases: [
+            "smetti di descrivere", "smetta di descrivere", "smettere di descrivere",
+            "smetti di raccontare", "smetti di parlare di quello che vedi", "ferma la narrazione",
+            "interrompi la narrazione", "ferma la descrizione",
+        ])
+
+    private static let narrationStop = PhraseSet(
+        phrases: [
+            "smetti di guardare", "smetta di guardare", "smettere di guardare", "smetti di osservare",
+            "non guardare più", "disattiva la narrazione", "spegni la narrazione",
+        ])
+
+    private static let narrationStartNarrating = PhraseSet(
+        phrases: [
+            "inizia a descrivere", "comincia a descrivere", "descrivi quello che vedi",
+            "descrivimi quello che vedi", "descrivi cosa vedi", "descrivimi cosa vedi",
+            "descriva quello che vede", "descrivi man mano", "dimmi man mano cosa vedi",
+            "raccontami quello che vedi", "inizia la narrazione", "avvia la narrazione",
+        ])
+
+    private static let narrationStart = PhraseSet(
+        phrases: [
+            "inizia a guardare", "comincia a guardare", "inizia a osservare", "osserva la scena",
+            "osserva quello che vedo", "tieni d'occhio la scena", "tieni gli occhi aperti",
+            "continua a guardare", "attiva la narrazione della scena",
+        ])
+
+    private static let cameraQuestion = PhraseSet(
+        phrases: [
+            "guarda questo", "guarda questa", "guarda qui", "guarda qua", "guardi questo",
+            "dai un'occhiata", "dia un'occhiata", "dare un'occhiata", "cosa vedi", "cosa riesci a vedere",
+            "cosa puoi vedere", "cosa sto guardando", "cos'è questo", "cos'è questa", "cos'è quello",
+            "cos'è quella", "cosa è questo", "cosa sono questi", "cosa sono queste", "cosa sono quelli",
+            "cosa sono quelle", "descrivi questo", "descrivimi questo", "davanti a me", "di fronte a me",
+            "intorno a me", "attorno a me", "leggi questo", "leggi questa", "leggimi questo", "leggi qui",
+            "leggi il cartello", "leggi il menù", "leggi il menu", "leggi l'etichetta", "leggi la scritta",
+            "leggi il testo", "cosa c'è scritto", "che c'è scritto", "cosa dice qui", "cosa dice questo",
+            "cosa dice il cartello", "identifica questo", "identifica questa", "riconosci questo",
+            "riconosci questa", "che tipo di", "che genere di", "che marca", "che modello", "che pianta",
+            "che fiore", "che uccello", "che animale", "che insetto", "che quadro", "che opera d'arte",
+            "chi ha dipinto", "chi l'ha fatto", "dove mi trovo", "dove sono adesso", "dove sono ora",
+            "che edificio", "che palazzo", "in che via", "che strada", "che negozio", "da che parte",
+            "in che direzione", "quanto è lontano", "quanto dista", "come ci arrivo", "come arrivo",
+            "che cibo", "che piatto", "quante calorie", "che ingredienti", "quali ingredienti",
+            "quanto costa", "quanto viene", "qual è il prezzo", "scansiona questo", "scannerizza questo",
+            "scansiona il codice", "scansiona il qr", "traduci questo", "traduci questa",
+            "traducimi questo", "traduci il cartello", "traduci il menù", "traduci il menu",
+            "che lingua è", "in che lingua", "che colore", "riesci a vedere", "vedi questo", "vedi questa",
+            "vedi quello", "cosa vede", "che via", "che opera",
+        ])
+
+    private static let cameraPointing = PhraseSet(
+        phrases: [
+            "questo è", "questa è", "questi sono", "queste sono", "è questo", "è questa", "quello è",
+            "quella è", "quelli sono", "quelle sono", "questo qui", "questa qui", "questo qua",
+            "quello lì", "quella lì", "qui davanti", "lì davanti", "laggiù", "proprio qui", "proprio lì",
+        ])
+
+    private static let cameraShort = PhraseSet(
+        phrases: [
+            "questo", "questa", "quello", "quella", "cos'è", "leggi", "leggimi", "scansiona", "guarda",
+            "descrivi", "vedi",
+        ],
+        longestUtterance: 3)
+}

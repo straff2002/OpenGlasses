@@ -260,6 +260,7 @@ enum BargeInPolicy {
     static let spelledNumberLanguages = [
         "en", "fr", "de", "es", "it", "pt", "nl", "sv", "da", "nb", "fi", "pl", "cs", "sk", "hr",
         "ro", "hu", "tr", "el", "ru", "id", "ms", "vi", "ko", "hi", "th", "ar", "ca",
+        "he",
     ]
 
     /// The words those languages spell 0–20, the tens, a hundred, a thousand and a million with —
