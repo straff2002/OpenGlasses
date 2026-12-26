@@ -63,7 +63,10 @@ final class BookingModelUITests: AccessibilityAuditCase {
     func testAnUnreadEmailIsReadByTheModelAfterSayingWhatIsSentAtTheLargestTextSize() {
         executionTimeAllowance = 600
         continueAfterFailure = true
-        let app = launch([.configured, .tourFile], contentSizeCategory: Self.largestText)
+        // Restarted once if the fixture isn't up: a launch can reach the app without its arguments
+        // (as in `TourFileUITests.openFile`; here on a Mac, 26 December 2026), and shows the home screen.
+        let app = launch([.configured, .tourFile], contentSizeCategory: Self.largestText,
+                         firstShown: { $0.buttons["tourFixture.open"] })
         tap(reach("tourFixture.unreadBooking", in: app), until: element("bookingFile.summary", in: app), named: "Open the email", timeout: 30)
         XCTAssertTrue(element("bookingFile.summary", in: app).label.contains("No booking"))
 
