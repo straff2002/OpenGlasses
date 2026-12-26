@@ -11,8 +11,9 @@ struct LiveAIMode: Codable, Identifiable, Hashable {
     /// `TranslationPromptBuilder.spokenInstruction` replaces the whole prompt.
     static let interpreterID = "interpreter"
 
-    /// Observation, Audio Description, Find Something and Silent (Plan OR). Kept out of `builtIn`
-    /// until a session drives them, so no list offers a mode that would only change the prompt.
+    /// Observation, Audio Description, Find Something and Silent (Plan OR). The one list of them,
+    /// for every live engine. Kept out of `builtIn` because they are offered only where the live
+    /// model can run them: lists and the stored choice go through `LiveModeOffer`.
     static let watchModes: [LiveAIMode] = WatchMode.allCases.map(\.liveMode)
 
     static let builtIn: [LiveAIMode] = [
