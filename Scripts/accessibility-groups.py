@@ -21,23 +21,19 @@ GROUPS = {
     "jobs": ["JobTabAccessibilityTests"],
     "workiz-dark": ["WorkizDarkAccessibilityTests", "WorkizLargestDarkAccessibilityTests"],
     # About 21 minutes of tests on 19 December 2026. The report screen's 5 were here too until then.
-    # The booking model suite is estimated at 3 (one launch, 3 audits). With it the tests took 25
-    # minutes on one run on 25 December 2026 and went past the job's 40 on another, on a slow
-    # runner (one test 542 s where it had taken 216). It can't go to a tour group as it is: its
-    # fixture keeps a booking and a document on a tour with the id of the one the trip facts test
-    # ends, and on a simulator where it had run first that test failed five runs of six, and
-    # passed the three where it hadn't (a Mac, 25 December 2026).
-    "workiz-light": ["WorkizLightAccessibilityTests", "WorkizLargestLightAccessibilityTests",
-                     "BookingModelUITests"],
+    # The booking model suite's 3 were here from 23 to 26 December 2026: the step then took 24 to 28
+    # minutes on five runs, and went past its 40 on another, on a slow runner (one test 542 s where
+    # it had taken 216).
+    "workiz-light": ["WorkizLightAccessibilityTests", "WorkizLargestLightAccessibilityTests"],
     "signoff-settings": ["JobSignOffScreenshotTests", "SettingsAccessibilityTests",
                          "ProcedureStepScreenTests"],
     "day-debrief": ["GoalsActivityAccessibilityTests", "JobDebriefScreenshotTests",
                     "AdaptiveWorkspaceUITests", "PreparedCardUITests"],
-    # 21 minutes for the whole job on 17 December 2026, the shortest then.
+    # The shortest: 13 to 21 minutes on five runs on 25 December 2026, before the booking model suite's 3.
     "conversation-setup": ["OnboardingAccessibilityTests", "ManagedOnboardingUITests",
                            "SessionSurfaceAccessibilityTests", "ConversationPageTests",
                            "PrivateConversationUITests", "LiveHintsAccessibilityTests",
-                           "RealtimeModelSetupUITests"],
+                           "RealtimeModelSetupUITests", "BookingModelUITests"],
     # The tour file suites, each alone. They were one suite in "conversation-setup" until 25
     # December 2026 and never finished there: on 22, 23 and 24 December 2026 the rest of the group
     # took 18 to 19 minutes, the suite's first four tests 16 more (the booking test 587 seconds of
