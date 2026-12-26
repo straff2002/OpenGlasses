@@ -5,14 +5,14 @@ import Foundation
 /// The blocks are instructions to the model, so they are not localized. None of them identifies a
 /// person: Meta's Acceptable Use Policy forbids it, and two of them say so to the model.
 enum LiveWatchPolicy {
-    // These four are offered only on GPT-Live, by `offered(modelTakesVideo:)`.
-    static let observation = "observation"
-    static let audioDescription = "audioDescription"
-    static let findSomething = "findSomething"
-    static let silent = "silent"
+    // The watch modes' ids (`WatchMode`). Which live model is offered them is `LiveModeOffer`'s.
+    static let observation = WatchMode.observation.id
+    static let audioDescription = WatchMode.audioDescription.id
+    static let findSomething = WatchMode.findSomething.id
+    static let silent = WatchMode.silent.id
 
     /// Presets that are nothing without a live view.
-    static let watchPresets: Set<String> = [observation, audioDescription, findSomething, silent]
+    static let watchPresets = Set(WatchMode.allCases.map(\.id))
 
     /// The presets besides Blind Assistant that are written for a wearer who cannot see, and so carry
     /// `BlindAssistanceContract` and the reply check's phrase tables as it does.
@@ -27,59 +27,33 @@ enum LiveWatchPolicy {
         presetID == "reading" || presetID == silent ? .low : .medium
     }
 
-    /// The presets that watch, kept out of `LiveAIMode.builtIn` because no other live model can run
-    /// them. Plan OR's `LiveAIMode.watchModes` replaces this list once it has merged.
+    /// GPT-Live's own lead-in for each watch mode, in place of the mode's prefix.
     ///
-    /// What each watches for, and when it speaks, is `watchBlock`'s; a prefix only has to be safe by
-    /// itself.
-    static let presets: [LiveAIMode] = [
-        LiveAIMode(id: observation, name: "Observation", icon: "eye",
-                   promptPrefix: "The wearer cannot see. Tell them about what is around them, and never guess at what "
-                    + "you can't make out.\n\n"),
-        LiveAIMode(id: audioDescription, name: "Audio Description", icon: "waveform.and.person.filled",
-                   promptPrefix: "Describe what is happening for someone who cannot see it. Never name or identify "
-                    + "anyone.\n\n"),
-        LiveAIMode(id: findSomething, name: "Find Something", icon: "magnifyingglass",
-                   promptPrefix: "Help the wearer find a thing they name. You can't identify people, so never look for "
-                    + "a particular person.\n\n"),
-        LiveAIMode(id: silent, name: "Silent", icon: "speaker.slash",
-                   promptPrefix: "Stay silent until the wearer speaks to you.\n\n"),
+    /// The modes themselves are `LiveAIMode.watchModes` (Plan OR), one list for every engine. On
+    /// GPT-Live what each watches for, and when it speaks, is `watchBlock`'s, and the
+    /// blind-assistance contract is laid over the instruction whole (`GPTLivePromptComposer`), so a
+    /// lead-in only has to be safe by itself. The mode's own prefix says all of that again for the
+    /// engines that have no watch block.
+    static let leadIns: [String: String] = [
+        observation: "The wearer cannot see. Tell them about what is around them, and never guess at what "
+            + "you can't make out.\n\n",
+        audioDescription: "Describe what is happening for someone who cannot see it. Never name or identify "
+            + "anyone.\n\n",
+        findSomething: "Help the wearer find a thing they name. You can't identify people, so never look for "
+            + "a particular person.\n\n",
+        silent: "Stay silent until the wearer speaks to you.\n\n",
     ]
 
-    /// Every offered preset's name, in the wearer's language.
-    static let names: [String: LocalizedStringResource] = [
-        "standard": "Standard",
-        "museum": "Museum Guide",
-        "accessibility": "Blind Assistant",
-        "reading": "Reading Assistant",
-        "translator": "Live Translator",
-        "interpreter": "Interpreter",
-        "tutor": "Language Tutor",
-        "golf": "Golf Caddy",
-        observation: "Observation",
-        audioDescription: "Audio Description",
-        findSomething: "Find Something",
-        silent: "Silent",
-    ]
-
-    static func displayName(of preset: LiveAIMode) -> String {
-        names[preset.id].map { String(localized: $0) } ?? preset.name
-    }
-
-    /// The presets the chosen live model can run.
-    static func offered(modelTakesVideo: Bool) -> [LiveAIMode] {
-        modelTakesVideo ? LiveAIMode.builtIn + presets : LiveAIMode.builtIn
+    /// What a session's instruction starts with for `mode`.
+    static func prefix(of mode: LiveAIMode, onLiveEngine: Bool) -> String {
+        guard onLiveEngine, let leadIn = leadIns[mode.id] else { return mode.promptPrefix }
+        return leadIn
     }
 
     /// Whether the presets that watch can run: a GPT-Live model that takes video, switched on.
     static func takesVideo(_ model: RealtimeModelConfig?, isOffered: Bool = GPTLiveConnection.isOffered) -> Bool {
         guard isOffered, let model, model.profile == .openAILiveV1 else { return false }
         return GPTLiveModel.takesVideo(model.model)
-    }
-
-    /// The chosen preset, or Standard when the chosen live model can't run it.
-    static func preset(id: String, modelTakesVideo: Bool) -> LiveAIMode {
-        offered(modelTakesVideo: modelTakesVideo).first { $0.id == id } ?? LiveAIMode.builtIn[0]
     }
 
     /// Quiet is what the watch presets are for, so on GPT-Live they get an hour, with the warning a

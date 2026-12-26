@@ -218,4 +218,24 @@ final class ShortcutEntryInputTests: XCTestCase {
         XCTAssertEqual(ShortcutEntryReply.forModel(output: String(repeating: "a", count: limit), notes: []),
                        String(repeating: "a", count: limit))
     }
+
+    func testDatedLinesArePutNewestFirstUnderTheirHeader() {
+        let output = """
+        From the last 2 days.
+        2026-01-02 09:00 | A | one
+        2026-01-03 08:00 | B | two
+        2026-01-02 09:00 | C | three
+
+        2026-01-03 18:30 | D | four
+        """
+        XCTAssertEqual(ShortcutEntryReply.newestFirst(output), """
+        From the last 2 days.
+        2026-01-03 18:30 | D | four
+        2026-01-03 08:00 | B | two
+        2026-01-02 09:00 | A | one
+        2026-01-02 09:00 | C | three
+        """)
+        XCTAssertEqual(ShortcutEntryReply.newestFirst("No message fits."), "No message fits.")
+        XCTAssertEqual(ShortcutEntryReply.newestFirst(""), "")
+    }
 }

@@ -59,7 +59,7 @@ final class AutomationShortcutRelay: ShortcutRelay {
     /// Whether the relay may be used at all: the same rule as the screen that sets it up, so that it
     /// never goes on working with nowhere to stop it.
     static func liveRule() -> Bool {
-        Config.agentModeEnabled && ExperimentalFeaturePolicy.isOn(.readyMadeShortcuts)
+        Config.agentModeEnabled && ShortcutEntryTool.isInBuild
     }
 
     /// Everything outside the queue, so tests can stand in for it.

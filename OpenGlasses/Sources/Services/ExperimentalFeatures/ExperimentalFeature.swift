@@ -36,9 +36,9 @@ enum ExperimentalFeature: String, CaseIterable, Identifiable, Sendable {
     // Look & Feel
     case ownCharacter
     // AI Models
-    case openAIGPTLive, localNetworkScan
+    case openAIGPTLive, localNetworkScan, unaskedOnOpenAIRealtime, unaskedOnGeminiLive
     // Agentic Features
-    case ownAgents, readyMadeShortcuts
+    case ownAgents
 
     var id: String { rawValue }
 
@@ -53,9 +53,9 @@ enum ExperimentalFeature: String, CaseIterable, Identifiable, Sendable {
             return .myManuals
         case .ownCharacter:
             return .lookAndFeel
-        case .openAIGPTLive, .localNetworkScan:
+        case .openAIGPTLive, .localNetworkScan, .unaskedOnOpenAIRealtime, .unaskedOnGeminiLive:
             return .models
-        case .ownAgents, .readyMadeShortcuts:
+        case .ownAgents:
             return .agentMode
         }
     }
@@ -101,9 +101,11 @@ enum ExperimentalFeature: String, CaseIterable, Identifiable, Sendable {
         case .manualRevisions: return .flag(key: "manualRevisionsEnabled")
         case .ownCharacter: return .flag(key: "ownCharacterEnabled")
         case .openAIGPTLive: return .flag(key: "openAIGPTLiveEnabled")
+        case .unaskedOnOpenAIRealtime: return .flag(key: "unaskedOnOpenAIRealtimeEnabled")
+        case .unaskedOnGeminiLive: return .flag(key: "unaskedOnGeminiLiveEnabled")
         case .ownAgents: return .flag(key: "agentAddressesEnabled")
         case .heyMeta, .lensPageSwipes, .lensTwistZoom, .lensArmPan, .captureButtonTalk, .fullSizePhotos,
-             .localNetworkScan, .readyMadeShortcuts:
+             .localNetworkScan:
             return nil
         }
     }
@@ -129,8 +131,9 @@ enum ExperimentalFeature: String, CaseIterable, Identifiable, Sendable {
         case .ownCharacter: return String(localized: "Character")
         case .openAIGPTLive: return String(localized: "OpenAI GPT-Live models")
         case .localNetworkScan: return String(localized: "Scan local network")
+        case .unaskedOnOpenAIRealtime: return String(localized: "Unasked descriptions on OpenAI Realtime")
+        case .unaskedOnGeminiLive: return String(localized: "Unasked descriptions on Gemini Live")
         case .ownAgents: return String(localized: "Connect your own agents")
-        case .readyMadeShortcuts: return String(localized: "Ready-made Shortcuts")
         }
     }
 
@@ -158,10 +161,14 @@ enum ExperimentalFeature: String, CaseIterable, Identifiable, Sendable {
         case .openAIGPTLive:
             let what = String(localized: "Lets you choose OpenAI's GPT-Live models for live conversations. The glasses camera is sent as video while the camera is on.")
             return [what, GPTLiveCost.priceLine, GPTLiveCost.extrasLine].joined(separator: " ")
+        case .unaskedOnOpenAIRealtime:
+            return String(localized: "Adds Observation, Audio Description and Find Something to the live modes on OpenAI Realtime. While one runs and the view changes, the phone asks the model about it without a sound, and the model speaks only when it has something to tell you. Each question is another model call on your OpenAI key, over the whole conversation so far. Applies from the next live session.")
+        case .unaskedOnGeminiLive:
+            return String(localized: "Adds Observation, Audio Description and Find Something to the live modes on the Gemini Live models that can speak about what they see without being asked: Gemini Live 1 and Gemini 4 Live, saved as a live model of your own. A session in one of those modes asks Gemini for proactive video. Applies from the next live session.")
         case .ownAgents:
             return String(localized: "Lets your own AI agents reach you. You sign each one in with a one-time code from this phone. An agent can then say something through your glasses, add a note or set a reminder, and you choose what each one may do. Off, nothing from them is fetched or said, and the agents you added are kept.")
         case .templeTaps, .heyMeta, .lensPageSwipes, .lensTwistZoom, .lensArmPan, .captureButtonTalk,
-             .fullSizePhotos, .localNetworkScan, .readyMadeShortcuts:
+             .fullSizePhotos, .localNetworkScan:
             return ""
         }
     }
@@ -187,24 +194,13 @@ enum ExperimentalFeature: String, CaseIterable, Identifiable, Sendable {
         case .ownCharacter: return "character"
         case .openAIGPTLive: return "openai-gpt-live-models"
         case .localNetworkScan: return "scan-local-network"
+        case .unaskedOnOpenAIRealtime: return "unasked-on-openai-realtime"
+        case .unaskedOnGeminiLive: return "unasked-on-gemini-live"
         case .ownAgents: return "connect-your-own-agents"
-        case .readyMadeShortcuts: return "ready-made-shortcuts"
         }
     }
 
     static func features(in area: ExperimentalArea) -> [ExperimentalFeature] {
         allCases.filter { $0.area == area }
-    }
-
-    /// The area's features that have something to draw now. Agentic Features' need Agent Mode, and
-    /// connecting your own agents needs a relay as well (`AgentRelayPlacement`).
-    static func drawn(in area: ExperimentalArea, agentModeOn: Bool, ownAgentsShown: Bool) -> [ExperimentalFeature] {
-        features(in: area).filter { feature in
-            switch feature {
-            case .ownAgents: return ownAgentsShown
-            case .readyMadeShortcuts: return agentModeOn
-            default: return true
-            }
-        }
     }
 }
