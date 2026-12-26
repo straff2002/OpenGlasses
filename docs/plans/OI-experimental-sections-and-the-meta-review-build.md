@@ -145,6 +145,8 @@ declarations ask for "any information a reviewer needs to test the main flow".
 
 - Made with no flags. `Scripts/check-archive-dat-experimental.sh` also reads
   our stamp (done in P0); the verdict for this archive must be `STORE-SAFE`.
+  Since 2026-12-26 the `test` job in CI requires the same verdict of the app it builds, on every PR.
+  It replaced the job that compiled the phone-only variant.
 - Walk it from a fresh install, as a reviewer would: onboarding, connect, ask a question, take a photo, use
   the lens on a Display. Nothing unfinished may be on that path outside an Experimental section.
 
