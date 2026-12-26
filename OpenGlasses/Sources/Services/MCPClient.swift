@@ -54,7 +54,7 @@ final class MCPClient: ObservableObject {
     /// of their tools are missing here (Plan OY). The server's row says so from `protocolStatus`.
     @Published private(set) var serversWithUnreadTools: Set<String> = []
 
-    /// Why the last discovery could not reach a server, by server id, in words for the wearer
+    /// Why the last discovery could not read a server's tools, by server id, in words for the wearer
     /// (`MCPConnectionProblem`). Only failures the app can explain are here, and a line never
     /// holds the server's address.
     @Published private(set) var connectionProblems: [String: String] = [:]
@@ -204,8 +204,13 @@ final class MCPClient: ObservableObject {
             }
             // The first page settles whether the server can be reached; a later one changes nothing.
             if pagesRead == 0 {
-                connectionProblems[server.id] = failure.flatMap {
-                    MCPConnectionProblem.line(for: $0, host: URL(string: server.url)?.host)
+                if let failure {
+                    connectionProblems[server.id] = MCPConnectionProblem.line(
+                        for: failure, host: URL(string: server.url)?.host,
+                        // A saved header with one of the protocol's own names is never sent.
+                        sendsHeader: server.headers.keys.contains { !MCPRequestBuilder.isReserved(header: $0) })
+                } else {
+                    connectionProblems[server.id] = answer == nil ? MCPConnectionProblem.notAToolList : nil
                 }
             }
             guard let page = answer else {

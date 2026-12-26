@@ -1,12 +1,13 @@
 # Plan OR — Watch Modes and Speaking Unasked (observation, audio description, finding something and silent, on every live engine)
 
-**Status:** 🚧 P0 (PR 1550) and the first part of P1 (PR 1557) built 2026-12-24, on the recommended
-answer to each decision below. P1 so far is the session wiring: a watch mode's driver, its session
-tools, the call that starts a mode and the idle rule. Their 150 tests pass in CI, beside Plan OQ's
-code. A Release build is owed. On GPT-Live the app now lists the four modes through Plan OQ's code, and the model speaks
-under OQ's own prompt. This plan's driver does not steer that engine yet, and no engine can be
-asked a question silently, so nothing here changes what a session does. Nothing has been run
-against a live model or tried on glasses.
+**Status:** 🚧 P0 (PR 1550) and P1 built 2026-12-24 to 2026-12-26, on the recommended answer to
+each decision below. P1 came in two parts: the session wiring (PR 1557), then one list of the four
+modes for every engine, with one rule for which live model is offered which. What a wearer gets
+today: on GPT-Live all four modes, spoken under Plan OQ's own prompt. On OpenAI Realtime, Gemini
+Live and Qwen Omni, Silent alone. On a model that can't see, none. Observation, Audio Description
+and Find Something reach the other engines with P2, when a model can be asked a question the
+wearer does not hear answered. This plan's driver does not steer GPT-Live yet. A Release build is
+owed. Nothing has been run against a live model or tried on glasses.
 **Origin:** a blind TestFlight tester who uses VoiceOver asked for five ways of using a live
 conversation with the glasses camera: observation, audio description, reading, object search and a
 silent mode. Passed on by the owner 2026-12-24.
@@ -326,17 +327,16 @@ answers with what the session should do. `WatchSessionTool` holds the session's 
 `LiveModeStart` is the call that starts a mode by id. `RealtimeSessionManager` feeds the driver and
 acts on what it decides, from one extension at the foot of the file and eight one-line hooks.
 
-- **Still not reachable on the shared engine.** The modes are not in `builtIn` or `ShippedNames`,
-  and `Config.activeLiveAIMode` resolves them only for GPT-Live. The picker work changes those
-  same lines and is still in review, so that step waits for it (the second part of P1).
+- **Still not reachable on the shared engine** when this part merged. The second part of P1,
+  below, lists them.
 - **Beside Plan OQ's code, which merged first.** `LiveWatchPolicy` lists the four modes for a
   GPT-Live model that takes video, and the model speaks by itself under OQ's watch block. A
   GPT-Live session is not given the `engine` drive yet, so in Observation, Audio Description and
   Find Something no driver starts there. In Silent one starts and does nothing: Silent has no
   tools, reads no commands and is never asked. Giving GPT-Live the `engine` drive is what brings
   it quiet, carry on and the search notes, and it needs a run against the model first. Two lists
-  now hold the same four modes (`LiveWatchPolicy.presets` and `LiveAIMode.watchModes`). They
-  become one in the second part of P1, with decision 1.
+  then held the same four modes (GPT-Live's own and `LiveAIMode.watchModes`). The second part of
+  P1 made them one, with decision 1.
 - **No engine is asked yet.** A session's drive is `asked` only once it can put a question without
   the wearer hearing `NOTHING` (`WatchDrive.session`). No engine has that until P2, so today a
   session can run Silent and nothing else, and the driver's `ask` and `speakLine` are acted on by
@@ -374,6 +374,39 @@ acts on what it decides, from one extension at the foot of the file and eight on
   does not hold.
 - The refusals are four new strings, owed a catalog sync.
 
+### As built in P1, second part
+
+One list of the four modes, and one rule for which live model is offered which.
+
+- **One list.** `LiveAIMode.watchModes` is the only definition of the four modes, on decision 1's
+  recommended answer. GPT-Live's own list, its table of names and its offer rule are gone.
+- **One rule.** `LiveModeOffer` answers which modes a live model is offered. Both pickers, the
+  status line and the stored choice ask it. A model that speaks by itself is offered all four. A
+  model that sees and can't be asked is offered Silent. A model that can't see is offered none.
+- **Not in `builtIn`.** Section 7 said the modes join `builtIn`. They stay beside it, because
+  `builtIn` is read by lists that have no live model to ask about. Every list that should show
+  them goes through `LiveModeOffer.modes`.
+- **No protocol is asked yet.** `LiveModeOffer.asksSilently` is false for every protocol, and a
+  test fails when that changes without being meant. P2 turns it on per engine.
+- **GPT-Live keeps its own lead-in.** Section 5 has the mode's prefix on every engine. On GPT-Live
+  the instruction still starts with the short lead-in Plan OQ wrote (`LiveWatchPolicy.leadIns`),
+  so its instruction is unchanged by this work: its watch block says what the prefix would say
+  again, and the blind-assistance contract is laid over it whole. The mode's own prefix is what
+  every other engine gets. One prompt for both wants a run against the model to compare.
+- **GPT-Live is not steered.** The session's driver does not start on GPT-Live at all. In the
+  first part it started there in Silent and did nothing.
+- **Names** are in `ShippedNames.liveModes`, and were already in the catalog through Plan OQ.
+- **The audio description icon** is this plan's (`captions.bubble`).
+- **A stored mode the model is not offered** becomes Standard, and the pickers show Standard.
+  Section 7 also has the wearer told why when a session starts. That is not built: the session
+  has no way to say an app line in the wearer's language before the model speaks.
+- **The reply check and the allowance read the stored id**, not the resolved mode. A wearer who
+  chose Observation and then changed to a model that can't run it keeps the blind reply check.
+  The allowance treats Blind Assistant as an assistive mode and does not treat the watch modes
+  so. Both were so before this work. The second is a pricing question for the owner.
+- **Starting by voice or from the glasses** is Plan OU's and not built, so `LiveModeStart.perform`
+  still has no caller. A mode is chosen in the Live Mode picker.
+
 ## Tests (P0)
 
 Every `hold` reason and their order. The change threshold, stillness, the ceiling and the glance
@@ -392,6 +425,16 @@ person refused, the camera lost, and the gaps under power pressure. `WatchSessio
 the tools each mode has, what both wire shapes need of a declaration, and what the prompt says
 about them. `LiveModeStartTests` covers every refusal, a stored choice that can no longer start,
 the order of the start call, the drive a session really has and the idle rule.
+
+## Tests (P1, second part)
+
+`LiveModeOfferTests` covers what each protocol is offered today, what it gains when it can be
+asked or speaks by itself, the order of the list, a stored choice on an engine that can and can't
+run it, and that the start call reads the same answer. `LiveModeChoiceTests` covers the picker's
+list on each kind of engine, the selected row, the status line, and that the live model is read
+only for a watch mode. `GPTLivePromptTests` covers GPT-Live's side: all four on a model that
+takes video and none otherwise, Silent alone on the shared engine, the lead-in on GPT-Live and the
+mode's prefix elsewhere. `ShippedNamesTests` covers a name for every mode in the one list.
 
 ## Owed checks
 
