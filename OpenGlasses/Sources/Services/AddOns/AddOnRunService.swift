@@ -26,14 +26,14 @@ final class AddOnRunService {
     private let lookup: @MainActor (String) -> AddOnStore.Loaded?
     private let conditions: @MainActor () -> AddOnAvailability.Conditions
     private let medicalBlocks: @MainActor () -> Bool
-    private let context: @MainActor (RecipeAddOnManifest.Permissions) -> RecipeRunContext
+    private let context: @MainActor (RecipeAddOnManifest.Permissions) async -> RecipeRunContext
     private let sinks: Sinks
 
     init(runner: RecipeRunner,
          lookup: @escaping @MainActor (String) -> AddOnStore.Loaded?,
          conditions: @escaping @MainActor () -> AddOnAvailability.Conditions,
          medicalBlocks: @escaping @MainActor () -> Bool = { MedicalEgressGuard.blocks(.recipeAddOn) },
-         context: @escaping @MainActor (RecipeAddOnManifest.Permissions) -> RecipeRunContext,
+         context: @escaping @MainActor (RecipeAddOnManifest.Permissions) async -> RecipeRunContext,
          sinks: Sinks = Sinks()) {
         self.runner = runner
         self.lookup = lookup
@@ -58,7 +58,7 @@ final class AddOnRunService {
         if manifest.slow { await sinks.announce(String(localized: "One moment.")) }
 
         let runner = self.runner
-        let runContext = context(manifest.permissions)
+        let runContext = await context(manifest.permissions)
         let boxed = SendableArguments(arguments)
         let admission = await queue.run(addOnID: addOnID) {
             await runner.run(manifest, skill: skill, arguments: boxed.value, context: runContext)

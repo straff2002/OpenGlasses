@@ -68,7 +68,8 @@ final class EmergencyInfoTool: NativeTool, @unchecked Sendable {
     ]
 
     func execute(args: [String: Any]) async throws -> String {
-        let location = await locationService.awaitFix(timeout: 2.0)
+        // The numbers are wanted now, so an unanswered question holds them up only briefly.
+        let location = await locationService.fixForRequest(answerLimit: 6)
 
         var info: [String] = []
 

@@ -32,6 +32,8 @@ struct ObjectMemoryTool: NativeTool {
                 return "What object should I remember? Say something like: remember my keys are on the kitchen counter."
             }
             let locationDesc = (args["location_description"] as? String) ?? "here"
+            // "Here" means nothing later without a position.
+            if args["location_description"] as? String == nil { _ = await locationService.fixForRequest() }
             let currentLoc = await MainActor.run { locationService.recentFix() }
 
             let entry = ObjectMemoryEntry(

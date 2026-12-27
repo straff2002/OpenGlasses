@@ -35,6 +35,11 @@ final class WeatherTool: NativeTool, @unchecked Sendable {
         var provider: any WeatherProviding
         /// The best fix there is, or nil. Awaits briefly; it may be old, and the answer then says so.
         var currentLocation: @MainActor () async -> CLLocation?
+        /// The same for a question the wearer asked, which may be what brings iOS's own question up.
+        /// Nil uses `currentLocation`. My Day never uses it.
+        var requestedLocation: (@MainActor () async -> CLLocation?)?
+        /// What to say without a location, given the usual line.
+        var missingLocationLine: @MainActor (String) -> String = { $0 }
         /// Apple's geocoder, on the phone.
         var geocode: (String) async -> CLLocation?
         /// "Wellington", for the answer's "in …".
@@ -68,6 +73,8 @@ final class WeatherTool: NativeTool, @unchecked Sendable {
         self.init(dependencies: Dependencies(
             provider: provider,
             currentLocation: { await locationService.awaitFix(timeout: 2.0) },
+            requestedLocation: { await locationService.fixForRequest() },
+            missingLocationLine: { locationService.missingLine($0) },
             geocode: { await GeocodingHelper.geocodeAddress($0) },
             placeName: { location in
                 guard let place = await GeocodingHelper.reverseGeocode(location) else { return nil }
@@ -81,23 +88,25 @@ final class WeatherTool: NativeTool, @unchecked Sendable {
     }
 
     func execute(args: [String: Any]) async throws -> String {
-        switch await lookUp(args: args) {
+        switch await lookUp(args: args, asked: true) {
         case .answered(let text, _):
             dependencies.onAnswered()
             return text
         case .refused(let message):
             return message
+        case .failed(.noLocation):
+            return await dependencies.missingLocationLine(WeatherFetchFailure.noLocation.spokenMessage)
         case .failed(let failure):
             return failure.spokenMessage
         }
     }
 
     /// The look-up without the conversation side effects — My Day's entry point.
-    func lookUp(args: [String: Any]) async -> Lookup {
+    func lookUp(args: [String: Any], asked: Bool = false) async -> Lookup {
         guard dependencies.isAllowed() else { return .refused(MedicalEgressRefusal.userMessage) }
 
         let target: Target
-        switch await resolveLocation(args: args) {
+        switch await resolveLocation(args: args, asked: asked) {
         case .success(let resolved): target = resolved
         case .failure(let failure): return .failed(failure)
         }
@@ -138,7 +147,7 @@ final class WeatherTool: NativeTool, @unchecked Sendable {
         var isHere = false
     }
 
-    private func resolveLocation(args: [String: Any]) async
+    private func resolveLocation(args: [String: Any], asked: Bool) async
         -> Result<Target, WeatherFetchFailure> {
         if let lat = Self.number(args["latitude"]), let lon = Self.number(args["longitude"]),
            (-90...90).contains(lat), (-180...180).contains(lon) {
@@ -149,7 +158,8 @@ final class WeatherTool: NativeTool, @unchecked Sendable {
             guard let found = await dependencies.geocode(place) else { return .failure(.placeNotFound(place)) }
             return .success(Target(location: found, namedPlace: place))
         }
-        guard let fix = await dependencies.currentLocation() else { return .failure(.noLocation) }
+        let here = asked ? dependencies.requestedLocation ?? dependencies.currentLocation : dependencies.currentLocation
+        guard let fix = await here() else { return .failure(.noLocation) }
         return .success(Target(location: fix, isHere: true))
     }
 

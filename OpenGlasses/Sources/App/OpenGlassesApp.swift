@@ -4009,6 +4009,9 @@ class AppState: ObservableObject, AppStateProtocol {
         // Structured capture flows (Plan U): persist finished records to the offline queue (Plan T)
         // and stamp each captured value with the current GPS for provenance.
         CaptureFlowService.shared.offlineQueue = offlineQueue
+        CaptureFlowService.shared.askForLocation = { [weak self] in
+            Task { await self?.locationService.askIfNeeded() }
+        }
         CaptureFlowService.shared.location = { [weak self] in
             self?.locationService.recentFix().map { (lat: $0.coordinate.latitude, lon: $0.coordinate.longitude) }
         }
@@ -4997,8 +5000,8 @@ class AppState: ObservableObject, AppStateProtocol {
             launchActivationDecided = true
             startModeSubstrateOnLaunch()
         }
-        locationService.startTracking()
-        // Never what asks: that waits for the first smart home request.
+        // Never what asks, either of them: that waits for the first request that needs it.
+        locationService.startTrackingIfAnswered()
         HomeKitTool.prepareSharedIfAsked()
     }
 
@@ -8956,6 +8959,7 @@ class AppState: ObservableObject, AppStateProtocol {
             lookup: { id in try? store.loaded(id: id).get() },
             conditions: { AddOnLiveContext.conditions() },
             context: { permissions in
+                if permissions.location { _ = await location.fixForRequest() }
                 let fix = permissions.location ? location.currentLocation?.coordinate : nil
                 return AddOnRunContextSource.context(permissions: permissions,
                                                      latitude: fix?.latitude, longitude: fix?.longitude)
@@ -9031,6 +9035,7 @@ class AppState: ObservableObject, AppStateProtocol {
                 nativeToolNames: { AppState.addOnNativeToolNames(registry) },
                 wearerFacts: { memory.allEntries().map(\.value) },
                 runContext: { permissions in
+                    if permissions.location { _ = await location.fixForRequest() }
                     let fix = permissions.location ? location.currentLocation?.coordinate : nil
                     return AddOnRunContextSource.context(permissions: permissions,
                                                          latitude: fix?.latitude, longitude: fix?.longitude)

@@ -46,6 +46,8 @@ final class LocationSearchTool: NativeTool, @unchecked Sendable {
     /// Everything live, so a test runs the tool against stub map items.
     struct Seams {
         var currentLocation: () async -> CLLocation?
+        /// What to say without one, given the usual line.
+        var missingLine: (String) async -> String = { $0 }
         var search: (MKLocalSearch.Request) async throws -> [MKMapItem] = { request in
             try await MKLocalSearch(request: request).start().mapItems
         }
@@ -65,7 +67,9 @@ final class LocationSearchTool: NativeTool, @unchecked Sendable {
 
     convenience init(locationService: LocationService) {
         self.init(seams: Seams(currentLocation: { [weak locationService] in
-            await locationService?.awaitFix(timeout: 2.0)
+            await locationService?.fixForRequest()
+        }, missingLine: { [weak locationService] usual in
+            await locationService?.missingLine(usual) ?? usual
         }))
     }
 
@@ -80,7 +84,7 @@ final class LocationSearchTool: NativeTool, @unchecked Sendable {
 
         // Get current location
         guard let location = await seams.currentLocation() else {
-            return "I don't have your current location. Make sure location services are enabled."
+            return await seams.missingLine("I don't have your current location. Make sure location services are enabled.")
         }
 
         let request = MKLocalSearch.Request()

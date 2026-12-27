@@ -27,6 +27,8 @@ final class CaptureFlowService: ObservableObject {
     var offlineQueue: OfflineQueue?
     /// Current GPS for capture provenance (set by AppState).
     var location: (() -> (lat: Double, lon: Double)?)?
+    /// Called as a flow starts: its records carry where they were taken. The flow does not wait.
+    var askForLocation: (() -> Void)?
     /// region id → inside? for `inside_region` preconditions (set by AppState; nil ⇒ can't tell).
     var insideRegion: ((String) -> Bool?)?
 
@@ -58,6 +60,7 @@ final class CaptureFlowService: ObservableObject {
         guard runner == nil else { throw CaptureFlowError.alreadyRunning }
         guard let flow = lib.flow(id: flowId) else { throw CaptureFlowError.unknownFlow(flowId) }
         let sessionId = sessions.activeSession!.id
+        askForLocation?()
 
         let r = CaptureFlowRunner(
             flow: flow, sessionId: sessionId, assetId: assetId,

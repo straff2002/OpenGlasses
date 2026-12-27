@@ -51,7 +51,7 @@ struct SafetyRulesView: View {
 
             Section {
                 Toggle("Use my current location as home", isOn: $hasHome)
-                    .onChange(of: hasHome) { _, on in setHome(on) }
+                    .onChange(of: hasHome) { _, on in Task { await setHome(on) } }
                 if hasHome {
                     Stepper("Radius \(Int(homeRadius)) m", value: $homeRadius, in: 50...2000, step: 50)
                         .onChange(of: homeRadius) { _, r in updateHomeRadius(r) }
@@ -79,12 +79,15 @@ struct SafetyRulesView: View {
         )
     }
 
-    private func setHome(_ on: Bool) {
-        homeError = nil
+    private func setHome(_ on: Bool) async {
+        // Switched back off below, without a location: the reason stays on screen.
         guard on else {
             SafetySettings.setHomeRegion(nil)
             return
         }
+        homeError = nil
+        _ = await appState.locationService.fixForRequest()
+        guard hasHome else { return }
         guard let loc = appState.locationService.recentFix() else {
             hasHome = false
             homeError = String(localized: "No location available yet. Allow location access and try again.")

@@ -41,8 +41,8 @@ final class SaveLocationTool: NativeTool, @unchecked Sendable {
             return "No label provided. Tell me what to call this spot, like 'hotel' or 'meeting point'."
         }
 
-        guard let location = await locationService.awaitFix(timeout: 2.0) else {
-            return "I don't have your current location. Make sure location services are enabled."
+        guard let location = await locationService.fixForRequest() else {
+            return await locationService.missingLine("I don't have your current location. Make sure location services are enabled.")
         }
         if let refusal = LocationFreshness.refusalForHere(location) { return "I haven't saved '\(label)'. \(refusal)" }
 

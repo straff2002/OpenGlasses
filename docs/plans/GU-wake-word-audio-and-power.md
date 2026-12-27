@@ -449,6 +449,9 @@ once it was allowed, listened through the rest of setup (two TestFlight reports,
 `Config.isPastOnboarding`, which turns true as soon as a key is saved, halfway through.
 Home data waits too: leaving setup used to make iOS ask for it at once. `HomeDataAsk` now leaves the
 question to setup's own row or to the first smart home request.
+Location waits the same way (`LocationAsk`): iOS asks when the wearer asks for something that needs
+their position, opens My Day, or switches on a parking or home-area setting. Launch and work the app
+starts by itself (a My Day refresh, a job card) only read it.
 
 ## Risks
 

@@ -33,8 +33,8 @@ final class WhereAmITool: NativeTool, @unchecked Sendable {
         // A nil fix is usually transient (cold launch, backgrounded when-in-use permission) —
         // request a fresh one and wait briefly instead of giving up immediately.
         let service = locationService
-        guard let location = await service.awaitFix(timeout: 2.0) else {
-            return "I don't have your location right now — make sure location access is enabled."
+        guard let location = await service.fixForRequest() else {
+            return await service.missingLine("I don't have your location right now — make sure location access is enabled.")
         }
 
         let lat = location.coordinate.latitude

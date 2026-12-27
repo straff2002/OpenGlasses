@@ -145,7 +145,7 @@ final class WalkingRouteService: ObservableObject {
 
     private func currentOrigin() async throws -> CLLocation? {
         if let originFix { return await originFix() }
-        let fix = await locationService?.awaitFix(timeout: 3)
+        let fix = await locationService?.fixForRequest(timeout: 3)
         // Directions from where the wearer was earlier would start with a wrong turn.
         if let fix, let refusal = LocationFreshness.refusalForHere(fix) { throw NavigationError.oldLocation(refusal) }
         return fix

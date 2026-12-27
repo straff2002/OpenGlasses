@@ -1,6 +1,5 @@
 import Foundation
 import HomeKit
-import UIKit
 
 /// Controls smart home devices via Apple HomeKit.
 /// Supports lights, switches, thermostats, locks, and scene activation.
@@ -82,7 +81,7 @@ final class HomeKitTool: NativeTool, @unchecked Sendable {
         // The first request for something in the home is what brings iOS's question up.
         let step = await MainActor.run {
             HomeDataAsk.step(asked: HomeDataAsk.hasAsked(),
-                             appInFront: UIApplication.shared.applicationState == .active)
+                             appInFront: PermissionMoment.phoneInFront)
         }
         switch step {
         case .proceed:
