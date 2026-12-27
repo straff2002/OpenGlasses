@@ -39,6 +39,9 @@ enum RussianPhrases {
             .talkThroughStart: talkThroughStart,
             .talkThroughStop: talkThroughStop,
             .talkThroughJustGo: talkThroughJustGo,
+            .stepNext: stepNext,
+            .stepRepeat: stepRepeat,
+            .whatWasThat: whatWasThat,
         ]).adding(CommandPhrases.lens(lens, articles: []))
 
     /// The lens's words. `CommandPhrases.lensRecipe` says which commands each is part of.
@@ -390,5 +393,26 @@ enum RussianPhrases {
             "переходи дальше без вопросов", "иди дальше без вопросов", "продолжай без вопросов",
             "продолжайте без вопросов", "не спрашивай каждый раз", "не спрашивайте каждый раз",
             "переходи не спрашивая",
+        ])
+
+    private static let stepNext = PhraseSet(
+        phrases: [
+            "дальше", "далее", "следующий", "следующая", "следующее", "следующий шаг", "к следующему шагу",
+            "продолжай", "продолжайте", "продолжить", "продолжаем", "идём дальше", "идем дальше",
+            "давай дальше",
+        ])
+
+    private static let stepRepeat = PhraseSet(
+        phrases: [
+            "повтори", "повторите", "повторить", "повтори шаг", "повторите шаг", "повторить шаг",
+            "ещё раз", "еще раз", "снова", "прочитай ещё раз", "прочитай еще раз", "прочитай снова",
+            "скажи ещё раз", "скажи это ещё раз", "повтори это", "скажи снова", "что это было",
+        ])
+
+    private static let whatWasThat = PhraseSet(
+        phrases: [
+            "что это было", "что ты сказал", "что ты сказала", "что вы сказали", "что ты сделал",
+            "что ты сделала", "что вы сделали", "что случилось", "что произошло", "скажи это",
+            "скажите это", "скажи ещё раз", "скажи это ещё раз", "повтори это", "скажи снова",
         ])
 }

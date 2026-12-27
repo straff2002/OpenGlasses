@@ -771,6 +771,26 @@
     "تابع دون سؤال", "تابعي دون سؤال", "تابع بدون سؤال", "كمل من غير ما تسأل", "كمل بدون ما تسأل",
     "لا تسألني كل مرة", "لا تسألني في كل مرة"
    ]
+  },
+  "stepNext": {
+   "phrases": [
+    "التالي", "التالية", "الذي بعده", "الخطوة التالية", "إلى الخطوة التالية", "تابع", "تابعي", "استمر",
+    "استمري", "واصل", "واصلي", "أكمل", "أكملي"
+   ]
+  },
+  "stepRepeat": {
+   "phrases": [
+    "كرر", "كرري", "تكرار", "أعد", "أعيدي", "كرر الخطوة", "أعد الخطوة", "أعد الخطوة من جديد", "مرة أخرى",
+    "مرة ثانية", "من جديد", "اقرأها مرة أخرى", "اقرأ الخطوة مرة أخرى", "قلها مرة أخرى", "قل ذلك مرة أخرى",
+    "قولها مرة ثانية", "أعد ما قلته", "كرر ذلك", "ماذا كان ذلك"
+   ]
+  },
+  "whatWasThat": {
+   "phrases": [
+    "ماذا كان ذلك", "ماذا كان هذا", "ما كان ذلك", "ماذا قلت", "ماذا فعلت", "ماذا فعلت الآن", "ماذا حدث",
+    "ماذا حصل", "ما الذي حدث", "قلها", "قوليها", "قل ذلك", "قلها مرة أخرى", "قل ذلك مرة أخرى",
+    "قولها مرة ثانية", "أعد ما قلته", "كرر ذلك"
+   ]
   }
  },
  "modes": {
@@ -1146,6 +1166,7 @@
   {"group": "talkThroughStart", "phrase": "امش معي خطوة بخطوة", "why": "Written from the English; may not be said."},
   {"group": "lens.done", "phrase": "خلصت", "why": "Dialect, beside the standard forms."},
   {"group": "lens.later", "phrase": "مو الحين", "why": "Gulf dialect."},
-  {"group": "lens.stopTeleprompter", "phrase": "أوقف الملقن", "why": "May not be the word people use for a teleprompter."}
+  {"group": "lens.stopTeleprompter", "phrase": "أوقف الملقن", "why": "May not be the word people use for a teleprompter."},
+  {"group": "stepRepeat", "phrase": "أعد", "why": "without vowels it is also \"I count\" or \"prepare\"."}
  ]
 }

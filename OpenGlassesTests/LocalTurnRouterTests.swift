@@ -126,11 +126,13 @@ final class LocalTurnRouterTests: XCTestCase {
 
     /// The no-model procedure voice's step words mean the same here.
     func testTheNoModelVoicesStepWordsRouteTheSameWay() {
-        for phrase in ProcedureVoiceDecider.plainNextPhrases {
-            XCTAssertEqual(R.stepCommand(phrase), .procedureNext, phrase)
-        }
-        for phrase in ProcedureVoiceDecider.repeatPhrases {
-            XCTAssertEqual(R.stepCommand(phrase), .procedureRepeat, phrase)
+        for (language, row) in CommandPhrases.shipped.rows {
+            for phrase in row.groups[.stepNext]?.phrases ?? [] {
+                XCTAssertEqual(R.stepCommand(phrase, language: language), .procedureNext, "\(language): \(phrase)")
+            }
+            for phrase in row.groups[.stepRepeat]?.phrases ?? [] {
+                XCTAssertEqual(R.stepCommand(phrase, language: language), .procedureRepeat, "\(language): \(phrase)")
+            }
         }
     }
 

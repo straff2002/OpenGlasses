@@ -25,6 +25,11 @@ final class SpokenPhrasesInAppTextTests: XCTestCase {
         ("Replies play over the glasses' call link", [.interrupt]),
         ("Say \"take a photo\"", [.photo]),
         ("Say “go to sleep” in a conversation", [.sleep, .wakeUp]),
+        ("When something you asked for has fully happened", [.whatWasThat]),
+        ("I can take the answer to this step", [.stepNext, .taskBack, .stepRepeat]),
+        ("Note added. Say next", [.stepNext]),
+        ("Recorded: %@. Say next", [.stepNext]),
+        ("This is the last step. Say next", [.stepNext]),
     ]
 
     /// Strings that quote a word which is also a command, and are not telling anyone to say it to
@@ -33,8 +38,9 @@ final class SpokenPhrasesInAppTextTests: XCTestCase {
         ("Answers are POSTed here", "\"text\" is a value in a web request"),
         ("It can hear that it's your quiet hours", "\"not now\" is what an agent is told"),
         ("Goals stay on this iPhone", "asked of the assistant, in any words"),
-        ("When something you asked for has fully happened", "\"Done\" is what VoiceOver says"),
         ("Where “play”, “pause” and “skip” go", "asked of the assistant, in any words"),
+        ("Your display's busy. Say", "asked of the assistant, in any words"),
+        ("While another app is using the in-lens display", "asked of the assistant, in any words"),
     ]
 
     /// Every language the app's text is complete in, and the recogniser that goes with it.

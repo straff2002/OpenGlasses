@@ -706,6 +706,26 @@
     "תמשיך בלי לשאול", "תמשיכי בלי לשאול", "תעבור הלאה בלי לשאול", "תעברי הלאה בלי לשאול",
     "עבור הלאה בלי לשאול", "תתקדם בלי לשאול", "תתקדמי בלי לשאול", "אל תשאל כל פעם", "אל תשאלי כל פעם"
    ]
+  },
+  "stepNext": {
+   "phrases": [
+    "הבא", "הבאה", "קדימה", "השלב הבא", "לשלב הבא", "תמשיך", "תמשיכי", "המשך", "להמשיך", "ממשיכים",
+    "נמשיך"
+   ]
+  },
+  "stepRepeat": {
+   "phrases": [
+    "שוב", "עוד פעם", "פעם נוספת", "תחזור על השלב", "תחזרי על השלב", "חזור על השלב", "חזרה על השלב",
+    "תקריא שוב", "תקריאי שוב", "תקרא שוב", "תקראי שוב", "תגיד את זה שוב", "תגידי את זה שוב", "תגיד שוב",
+    "תגידי שוב", "תחזור על זה", "תחזרי על זה", "מה זה היה"
+   ]
+  },
+  "whatWasThat": {
+   "phrases": [
+    "מה זה היה", "מה היה זה", "מה אמרת", "מה עשית", "מה עשית עכשיו", "מה עשית הרגע", "מה קרה",
+    "תגיד את זה", "תגידי את זה", "תגיד את זה שוב", "תגידי את זה שוב", "תגיד שוב", "תגידי שוב",
+    "תחזור על זה", "תחזרי על זה"
+   ]
   }
  },
  "modes": {
@@ -1032,6 +1052,7 @@
   {"group": "hintsAbout", "phrase": "תן לי רמז על …", "why": "Could be asking for a clue in a game."},
   {"group": "talkThroughStart", "phrase": "תלווה אותי", "why": "Also \"come with me\"; it only counts while a procedure is open."},
   {"group": "lens.goToBottom", "phrase": "לתחתית העמוד", "why": "May sound formal."},
-  {"group": "lens.placeMiddle", "phrase": "באמצע", "why": "With and without the article."}
+  {"group": "lens.placeMiddle", "phrase": "באמצע", "why": "With and without the article."},
+  {"group": "stepNext", "phrase": "המשך", "why": "also the noun \"continuation\"; written the same."}
  ]
 }

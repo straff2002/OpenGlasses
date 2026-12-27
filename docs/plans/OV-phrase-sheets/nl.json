@@ -647,6 +647,27 @@
     "ga gewoon verder zonder te vragen", "doorgaan zonder te vragen", "je hoeft het niet steeds te vragen",
     "je hoeft niet steeds te vragen", "vraag het niet elke keer"
    ]
+  },
+  "stepNext": {
+   "phrases": [
+    "volgende", "de volgende", "verder", "volgende stap", "de volgende stap", "naar de volgende stap",
+    "ga verder", "ga door", "doorgaan", "verdergaan"
+   ]
+  },
+  "stepRepeat": {
+   "phrases": [
+    "herhaal", "herhaal dat", "herhaal de stap", "herhaal deze stap", "stap herhalen", "opnieuw",
+    "nog een keer", "nog eens", "lees het nog eens", "lees de stap opnieuw", "lees dat opnieuw voor",
+    "zeg dat nog eens", "zeg dat opnieuw", "zeg het nog eens", "zeg het opnieuw", "nog eens zeggen",
+    "wat was dat"
+   ]
+  },
+  "whatWasThat": {
+   "phrases": [
+    "wat was dat", "wat zei je", "wat zei je net", "wat heb je gedaan", "wat heb je net gedaan",
+    "wat deed je", "wat is er gebeurd", "wat gebeurde er", "zeg het", "zeg het maar", "herhaal dat",
+    "zeg dat nog eens", "zeg dat opnieuw", "zeg het nog eens", "zeg het opnieuw", "nog eens zeggen"
+   ]
   }
  },
  "modes": {
@@ -940,6 +961,7 @@
   {"group": "captionsStart", "phrase": "begin met ondertitelen", "why": "Could be asking for a video to be subtitled."},
   {"group": "hintsAbout", "phrase": "hint me over …", "why": "\"Hinten\" with a person is English word order; \"geef me hints over\" is safer."},
   {"group": "talkThroughStart", "phrase": "praat me erdoorheen", "why": "Copied from the English; \"begeleid me erdoorheen\" is what the screen says."},
-  {"group": "lens.later", "phrase": "straks", "why": "Might be an answer to something else; it only counts with a card on the lens."}
+  {"group": "lens.later", "phrase": "straks", "why": "Might be an answer to something else; it only counts with a card on the lens."},
+  {"group": "whatWasThat", "phrase": "zeg het maar", "why": "also \"go ahead, tell me\", said to a person."}
  ]
 }

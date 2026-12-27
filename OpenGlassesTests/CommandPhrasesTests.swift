@@ -170,6 +170,9 @@ final class CommandPhrasesTests: XCTestCase {
     /// the camera groups, one question read four ways.
     private func commandName(_ group: Group) -> String {
         if group == .interrupt { return Group.stop.name }
+        // One request, for whatever was said last: the answer on the lens, the step, or the reply not
+        // said. The lens's is read first.
+        if group == .whatWasThat || group == .readSayAgain { return Group.stepRepeat.name }
         return cameraGroups.contains(group) ? Group.cameraQuestion.name : group.name
     }
 
@@ -177,7 +180,8 @@ final class CommandPhrasesTests: XCTestCase {
     private let narrationStops: [Group] = [.narrationStopNarrating, .narrationStop]
     private let narrationStarts: [Group] = [.narrationStartNarrating, .narrationStart]
     private let features: [Group] = [.captionsStart, .captionsStop, .hintsStart, .hintsStop, .hintsShow, .hintsAbout,
-                                     .talkThroughStart, .talkThroughStop, .talkThroughJustGo]
+                                     .talkThroughStart, .talkThroughStop, .talkThroughJustGo,
+                                     .stepNext, .stepRepeat, .whatWasThat]
 
     /// The lens's commands that are listened for whatever is on it. The others share words with these
     /// commands and with each other on purpose, and `LensPhraseTests` holds them to their views.

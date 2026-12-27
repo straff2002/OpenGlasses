@@ -40,6 +40,9 @@ enum CzechPhrases {
             .talkThroughStart: talkThroughStart,
             .talkThroughStop: talkThroughStop,
             .talkThroughJustGo: talkThroughJustGo,
+            .stepNext: stepNext,
+            .stepRepeat: stepRepeat,
+            .whatWasThat: whatWasThat,
         ]).adding(CommandPhrases.lens(lens, articles: []))
 
     /// The lens's words. `CommandPhrases.lensRecipe` says which commands each is part of.
@@ -461,5 +464,26 @@ enum CzechPhrases {
             "pokračuj bez ptaní", "pokračujte bez ptaní", "postupuj bez ptaní", "postupuj dál bez ptaní",
             "jdi dál bez ptaní", "přecházej dál bez ptaní", "pokračuj a neptej se", "jdi dál a neptej se",
             "neptej se pokaždé", "neptejte se pokaždé", "pokaždé se neptej", "neptej se mě pokaždé",
+        ])
+
+    private static let stepNext = PhraseSet(
+        phrases: [
+            "další", "dál", "dále", "následující", "další krok", "následující krok", "na další krok",
+            "pokračuj", "pokračujte", "pokračovat", "jdeme dál", "můžeme dál",
+        ])
+
+    private static let stepRepeat = PhraseSet(
+        phrases: [
+            "opakuj", "opakujte", "zopakuj krok", "zopakujte krok", "zopakujte", "zopakovat", "opakovat",
+            "znovu", "ještě jednou", "přečti to znovu", "přečti krok znovu", "přečtěte to znovu",
+            "řekni to znovu", "řekni to ještě jednou", "zopakuj to", "zopakuj", "zopakujte to",
+            "co to bylo",
+        ])
+
+    private static let whatWasThat = PhraseSet(
+        phrases: [
+            "co to bylo", "co to teď bylo", "co jsi řekl", "co jsi řekla", "co jste řekl", "co jsi říkal",
+            "co jsi udělal", "co jsi udělala", "co jste udělal", "co se stalo", "řekni to", "řekněte to",
+            "řekni to znovu", "řekni to ještě jednou", "zopakuj to", "zopakuj", "zopakujte to",
         ])
 }

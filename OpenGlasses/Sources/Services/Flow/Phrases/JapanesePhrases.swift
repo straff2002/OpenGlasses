@@ -35,6 +35,9 @@ enum JapanesePhrases {
             .talkThroughStart: talkThroughStart,
             .talkThroughStop: talkThroughStop,
             .talkThroughJustGo: talkThroughJustGo,
+            .stepNext: stepNext,
+            .stepRepeat: stepRepeat,
+            .whatWasThat: whatWasThat,
         ]).adding(CommandPhrases.lens(lens, articles: []))
 
     /// The lens's words. `CommandPhrases.lensRecipe` says which commands each is part of.
@@ -280,5 +283,23 @@ enum JapanesePhrases {
         phrases: [
             "確認せずに進めて", "確認しないで進めて", "確認せずに次へ進んで", "確認しないで次へ進んで", "確認せずに次へ進む", "確認なしで進めて", "確認なしで次へ進んで",
             "聞かずに進めて", "聞かないで進めて", "いちいち聞かないで", "いちいち確認しないで", "毎回確認しないで",
+        ])
+
+    private static let stepNext = PhraseSet(
+        phrases: [
+            "次", "次へ", "次に進んで", "次に進む", "次のステップ", "次の手順", "次のステップへ", "次の手順へ", "続けて", "続けてください", "続ける",
+            "進んで", "進めて", "次お願いします",
+        ])
+
+    private static let stepRepeat = PhraseSet(
+        phrases: [
+            "もう一度", "もう一回", "繰り返して", "繰り返し", "くり返して", "もう一度読んで", "もう一回読んで", "手順をもう一度", "ステップをもう一度",
+            "もう一度言って", "もう一回言って", "それをもう一度言って", "今のをもう一度", "今のは何",
+        ])
+
+    private static let whatWasThat = PhraseSet(
+        phrases: [
+            "今のは何", "今のは何だった", "今の何", "今のなに", "今のは何でしたか", "何て言った", "何て言ったの", "なんて言った", "何をしたの", "何をした",
+            "今何をしたの", "何があったの", "何が起きたの", "それを言って", "もう一度言って", "もう一回言って", "それをもう一度言って", "今のをもう一度",
         ])
 }

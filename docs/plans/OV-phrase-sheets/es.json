@@ -737,6 +737,28 @@
     "avanzar sin preguntar", "sigue sin preguntar", "sigue sin preguntarme", "siga sin preguntar",
     "seguí sin preguntar", "continúa sin preguntar", "no me preguntes cada vez", "no preguntes cada vez"
    ]
+  },
+  "stepNext": {
+   "phrases": [
+    "siguiente", "el siguiente", "la siguiente", "próximo", "siguiente paso", "el siguiente paso",
+    "paso siguiente", "próximo paso", "continúa", "continuar", "continúe", "sigue", "seguir", "siga",
+    "adelante"
+   ]
+  },
+  "stepRepeat": {
+   "phrases": [
+    "repite", "repetir", "repita", "repítelo", "repítalo", "repite el paso", "repita el paso",
+    "repetir el paso", "repite este paso", "otra vez", "de nuevo", "una vez más", "léelo otra vez",
+    "lee el paso otra vez", "léelo de nuevo", "dilo otra vez", "dilo de nuevo", "dímelo otra vez",
+    "vuelve a decirlo", "repite eso", "qué fue eso"
+   ]
+  },
+  "whatWasThat": {
+   "phrases": [
+    "qué fue eso", "qué ha sido eso", "qué era eso", "qué dijiste", "qué has dicho", "qué hiciste",
+    "qué has hecho", "qué acabas de hacer", "qué pasó", "qué ha pasado", "dilo", "dímelo", "repítelo",
+    "dilo otra vez", "dilo de nuevo", "dímelo otra vez", "vuelve a decirlo", "repite eso"
+   ]
   }
  },
  "modes": {
@@ -1053,6 +1075,7 @@
   {"group": "talkThroughStart", "phrase": "guíame", "why": "Also asks for directions; it only counts while a procedure is open."},
   {"group": "hintsStart", "phrase": "dame pistas en esta reunión", "why": "Written from the English; a reader should say what people would say."},
   {"group": "lens.previousStep", "phrase": "un paso atrás", "why": "May sound literal."},
-  {"group": "lens.stopTeleprompter", "phrase": "para el teleprónter", "why": "Both spellings are listed; which one a recogniser writes was not tried."}
+  {"group": "lens.stopTeleprompter", "phrase": "para el teleprónter", "why": "Both spellings are listed; which one a recogniser writes was not tried."},
+  {"group": "stepNext", "phrase": "sigue / siga", "why": "also \"it continues\"; only as all that was said."}
  ]
 }

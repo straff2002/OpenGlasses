@@ -109,8 +109,8 @@ read their group from the same table instead of holding a list.
 | Tier | Groups | Rule |
 |---|---|---|
 | 1. Everyday control | stop, goodbye, photo, questions that need the camera, new topic, narration start and stop, and Plan OU's live conversation phrases | Ship for a language when its phrases are written; English beside. A wrong match interrupts or ends something the wearer can start again. |
-| 2. Features | captions, live hints, talk-through, "call me", the lens commands | Same rule, after tier 1, a feature at a time. |
-| 3. Consent, money, privacy | approve or deny an action, spend-cap "continue", private conversation, send report, procedure answers | Only after a native speaker has read that language's phrases, as Plan LU decided. Until then English only, and the screen says which words to say. |
+| 2. Features | captions, live hints, talk-through, "call me", the lens commands, a procedure's step words (next, back, repeat) and "what was that" after a quiet turn | Same rule, after tier 1, a feature at a time. |
+| 3. Consent, money, privacy | approve or deny an action, spend-cap "continue", private conversation, send report, procedure answers (yes, no, a number) | Only after a native speaker has read that language's phrases, as Plan LU decided. Until then English only, and the screen says which words to say. |
 
 ### 3. Every catalog language at once
 
@@ -151,8 +151,7 @@ is, instead of Dutch first.
   recogniser does not hear, and when a new string quotes a command and is on neither of its lists.
   Before it, 18 strings quoted the English word in most languages, or a phrase nothing listened for
   (Spanish "Alto", Dutch "wat is nieuw"). It follows the app's language: someone who sets the recogniser
-  to another one reads the app language's phrase. Procedure steps keep "next", "back" and "repeat" in
-  English, because their answers are heard in English until P3 and tier 3 reach them.
+  to another one reads the app language's phrase.
 - Shipped modes get wake phrases in each language the way they have Chinese ones.
 
 **Written 2026-12-24.** The thirteen sheets, the English they were written from and the checker are in
@@ -292,7 +291,21 @@ What it settled for the lens commands (2026-12-27):
 - **English is unchanged but for three things:** "right-hand" and "right hand" are the same word, "the one
   at the the top" is forgiven its second "the", and a day's card takes one "please" after it, not several.
 - **Left in English, tier 3:** a procedure's spoken answers and the replies to cards read aloud. Both used
-  the lens's parsers and now ask them for English.
+  the lens's parsers and now ask them for English. *Changed the same day for a procedure's step words, below.*
+
+What it settled for a procedure's step words and "what was that" (2026-12-27, owner):
+
+- **Next, back and repeat are heard in every row, before a native read.** They move between steps and
+  say a step again. None of them records anything, and a wrong match is undone by saying the other one.
+- **An answer is still English: yes, no and spoken number words.** A yes puts a reading on the record, so
+  it stays tier 3 and waits for the read. Digits are read as they always were.
+- **"Done" is not in the step words.** On a step that asks yes or no it is the answer in English, so it is
+  read after the answers, as before.
+- **"What was that" is heard in every row** in the half minute after a quiet turn, and as all that was
+  said. That is why some languages can list a bare "say it" there.
+- **"Say that again" belongs to three listeners on purpose** (the answer on the lens, the step, the reply
+  that was not said), because it asks each for the same thing.
+- The five strings that quote these words quote the ones their language hears, held by the same test.
 
 **"Call me" has nothing to translate yet.** `CallMeRequest` finds the request, but its only reader is
 the memory nudge, which looks for English sentences alone, so a phrase in another language would
@@ -334,7 +347,8 @@ one feature and say the phrase it quotes.
    They are half of all the phrases and serve the fewest people. *Changed 2026-12-27 (owner): still last,
    but in all fourteen languages.*
 4. **Field Assist phrases stay out of this plan** until a partner works in another language. Procedure
-   answers are tier 3 by nature.
+   answers are tier 3 by nature. *Changed 2026-12-27 (owner): a procedure's step words are in, as tier 2.
+   Its answers still wait.*
 
 5. **Every catalog language is written at once, by translation agents, not Dutch first** (owner,
    2026-12-24). It follows from decision 1: tier 1 ships unread with English beside it, so nothing is

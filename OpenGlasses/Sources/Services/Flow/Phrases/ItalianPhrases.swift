@@ -39,6 +39,9 @@ enum ItalianPhrases {
             .talkThroughStart: talkThroughStart,
             .talkThroughStop: talkThroughStop,
             .talkThroughJustGo: talkThroughJustGo,
+            .stepNext: stepNext,
+            .stepRepeat: stepRepeat,
+            .whatWasThat: whatWasThat,
         ]).adding(CommandPhrases.lens(lens, articles: ["il", "lo", "la", "i", "le"]))
 
     /// The lens's words. `CommandPhrases.lensRecipe` says which commands each is part of.
@@ -401,5 +404,29 @@ enum ItalianPhrases {
             "vai avanti senza chiedere", "vai avanti senza chiedermelo", "vai avanti senza chiedermi",
             "continua senza chiedere", "continua senza chiedermelo", "prosegui senza chiedere",
             "non chiedermelo ogni volta", "non chiedere ogni volta",
+        ])
+
+    private static let stepNext = PhraseSet(
+        phrases: [
+            "avanti", "successivo", "successiva", "il prossimo", "la prossima", "prossimo",
+            "prossimo passo", "il prossimo passo", "prossimo passaggio", "passaggio successivo",
+            "passo successivo", "continua", "continui", "continuare", "vai avanti", "vada avanti",
+            "prosegui",
+        ])
+
+    private static let stepRepeat = PhraseSet(
+        phrases: [
+            "ripeti", "ripeta", "ripetere", "ripeti il passo", "ripeti il passaggio",
+            "ripeta il passaggio", "di nuovo", "ancora", "ancora una volta", "un'altra volta", "rileggilo",
+            "rileggi il passaggio", "ripetilo", "dillo di nuovo", "dillo ancora", "dimmelo di nuovo",
+            "ripeti quello che hai detto", "cos'era",
+        ])
+
+    private static let whatWasThat = PhraseSet(
+        phrases: [
+            "cos'era", "cos'era quello", "che cos'era", "che cosa era", "cosa hai detto", "che hai detto",
+            "cos'hai detto", "cosa hai fatto", "cos'hai fatto", "che hai fatto", "cosa è successo",
+            "cos'è successo", "che è successo", "dillo", "dimmelo", "ripetilo", "dillo di nuovo",
+            "dillo ancora", "dimmelo di nuovo", "ripeti quello che hai detto",
         ])
 }

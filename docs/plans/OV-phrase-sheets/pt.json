@@ -789,6 +789,28 @@
     "continue sem perguntar", "segue sem perguntar", "siga sem perguntar", "vai sem perguntar",
     "não precisa perguntar toda vez", "não pergunta toda vez", "não pergunte toda vez"
    ]
+  },
+  "stepNext": {
+   "phrases": [
+    "próximo", "próxima", "o próximo", "a próxima", "seguinte", "avançar", "próximo passo",
+    "o próximo passo", "próxima etapa", "a próxima etapa", "passo seguinte", "continua", "continue",
+    "continuar", "segue", "siga", "pode continuar"
+   ]
+  },
+  "stepRepeat": {
+   "phrases": [
+    "repete", "repita", "repetir", "repete o passo", "repita o passo", "repita a etapa", "repetir o passo",
+    "repetir a etapa", "de novo", "outra vez", "mais uma vez", "lê de novo", "leia de novo", "repete isso",
+    "repita isso", "fala de novo", "fale de novo", "diz de novo", "diga de novo", "fala isso de novo",
+    "o que foi isso"
+   ]
+  },
+  "whatWasThat": {
+   "phrases": [
+    "o que foi isso", "o que foi isto", "o que você disse", "o que disseste", "o que você fez",
+    "o que fizeste", "o que você acabou de fazer", "o que aconteceu", "fala", "diz", "diga", "repete isso",
+    "repita isso", "fala de novo", "fale de novo", "diz de novo", "diga de novo", "fala isso de novo"
+   ]
   }
  },
  "modes": {
@@ -1134,6 +1156,7 @@
   {"group": "hintsAbout", "phrase": "me dá dicas sobre …", "why": "Also how someone asks the assistant for tips; it is only taken while live hints are running."},
   {"group": "talkThroughStart", "phrase": "me guia", "why": "Also asks for directions; it only counts while a procedure is open."},
   {"group": "lens.showAnswerAgain", "phrase": "mostra isso de novo", "why": "Written for Brazil first; Portugal says \"mostra-me isso outra vez\"."},
-  {"group": "lens.closeUp", "phrase": "close up", "why": "Bare \"close\" is left out, being the English word that closes the page."}
+  {"group": "lens.closeUp", "phrase": "close up", "why": "Bare \"close\" is left out, being the English word that closes the page."},
+  {"group": "whatWasThat", "phrase": "fala / diz / diga", "why": "bare \"say (it)\"; heard only in the half minute after a quiet turn, and as all that was said."}
  ]
 }

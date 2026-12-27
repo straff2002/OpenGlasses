@@ -391,6 +391,10 @@ final class CommandPhraseRowsTests: XCTestCase {
                 .talkThroughStart: .start, .talkThroughStop: .stop, .talkThroughJustGo: .justGo,
             ]
             return TalkThroughVoiceCommand.parse(phrase, language: language) == commands[group] && narration == nil
+        case .stepNext: return ProcedureVoiceDecider.command(phrase, language: language) == .next && narration == nil
+        case .stepRepeat:
+            return ProcedureVoiceDecider.command(phrase, language: language) == .repeatStep && narration == nil
+        case .whatWasThat: return QuietReplayWindow.asksForReplay(phrase, language: language) && narration == nil
         default: return true
         }
     }
