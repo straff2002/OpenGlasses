@@ -1,6 +1,6 @@
 // Written from docs/plans/OV-phrase-sheets/nl.json by write-rows.py. Change the sheet, not this.
 
-/// What a Dutch speaker says for the everyday commands (Plan OV P2).
+/// What a Dutch speaker says for the everyday commands and the features (Plan OV).
 enum DutchPhrases {
     typealias PhraseSet = CommandPhrases.PhraseSet
 
@@ -9,6 +9,11 @@ enum DutchPhrases {
             "hoe", "waarom", "wat gebeurt er als", "wat gebeurt er wanneer", "wat doet", "wat betekent",
             "is het mogelijk om", "weet je hoe", "weet jij hoe", "weet u hoe", "wat is de beste manier om",
         ],
+        wordsBefore: [
+            "oké", "ok", "oke", "hé", "hey", "hoi", "ja", "nou", "dus", "nu", "eh", "uh", "alsjeblieft",
+            "alstublieft",
+        ],
+        wordsAfter: ["alsjeblieft", "alstublieft", "graag", "nu", "maar"],
         groups: [
             .stop: stop,
             .interrupt: interrupt,
@@ -22,6 +27,8 @@ enum DutchPhrases {
             .cameraQuestion: cameraQuestion,
             .cameraPointing: cameraPointing,
             .cameraShort: cameraShort,
+            .captionsStart: captionsStart,
+            .captionsStop: captionsStop,
         ])
 
     private static let stop = PhraseSet(
@@ -156,4 +163,29 @@ enum DutchPhrases {
         ],
         whole: ["dat", "en dat"],
         longestUtterance: 3)
+
+    private static let captionsStart = PhraseSet(
+        phrases: [
+            "ondertiteling aan", "zet ondertiteling aan", "zet de ondertiteling aan",
+            "doe de ondertiteling aan", "schakel de ondertiteling in", "start ondertiteling",
+            "start de ondertiteling", "toon ondertiteling", "toon de ondertiteling",
+            "laat de ondertiteling zien", "ondertitels aan", "zet ondertitels aan",
+            "zet de ondertitels aan", "doe de ondertitels aan", "schakel de ondertitels in",
+            "start ondertitels", "start de ondertitels", "toon ondertitels", "toon de ondertitels",
+            "laat de ondertitels zien", "begin met ondertitelen", "live ondertiteling aan",
+            "zet live ondertiteling aan", "zet de live ondertiteling aan", "start live ondertiteling",
+            "start de live ondertiteling",
+        ])
+
+    private static let captionsStop = PhraseSet(
+        phrases: [
+            "ondertiteling uit", "zet ondertiteling uit", "zet de ondertiteling uit",
+            "doe de ondertiteling uit", "schakel de ondertiteling uit", "stop ondertiteling",
+            "stop de ondertiteling", "verberg ondertiteling", "verberg de ondertiteling",
+            "ondertitels uit", "zet ondertitels uit", "zet de ondertitels uit", "doe de ondertitels uit",
+            "schakel de ondertitels uit", "stop ondertitels", "stop de ondertitels", "verberg ondertitels",
+            "verberg de ondertitels", "stop met ondertitelen", "live ondertiteling uit",
+            "zet live ondertiteling uit", "zet de live ondertiteling uit", "stop live ondertiteling",
+            "stop de live ondertiteling",
+        ])
 }

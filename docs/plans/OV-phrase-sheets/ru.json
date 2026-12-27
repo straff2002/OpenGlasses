@@ -8,6 +8,8 @@
   "что будет если", "что будет когда", "что произойдёт если", "что произойдет если", "что значит", "что означает", "что делает",
   "почему", "зачем", "можно ли", "возможно ли", "ты знаешь как", "знаешь как"
  ],
+ "wordsBefore": ["ок", "окей", "ладно", "хорошо", "так", "ну", "эй", "да", "давай", "теперь", "сейчас", "пожалуйста"],
+ "wordsAfter": ["пожалуйста", "сейчас", "теперь", "спасибо"],
  "groups": {
   "stop": {
    "phrases": [
@@ -159,6 +161,23 @@
     "это"
    ],
    "longestUtterance": 3
+  },
+  "captionsStart": {
+   "phrases": [
+    "включи субтитры", "включите субтитры", "включай субтитры", "включить субтитры", "субтитры включи",
+    "запусти субтитры", "запустите субтитры", "запустить субтитры", "покажи субтитры", "покажите субтитры",
+    "показывай субтитры", "показать субтитры", "выведи субтитры", "включи живые субтитры",
+    "запусти живые субтитры", "включи субтитры в реальном времени"
+   ]
+  },
+  "captionsStop": {
+   "phrases": [
+    "выключи субтитры", "выключите субтитры", "выключай субтитры", "выключить субтитры", "субтитры выключи",
+    "отключи субтитры", "отключите субтитры", "отключить субтитры", "убери субтитры", "уберите субтитры",
+    "убрать субтитры", "останови субтитры", "остановите субтитры", "остановить субтитры", "скрой субтитры",
+    "скрыть субтитры", "спрячь субтитры", "не показывай субтитры", "хватит субтитров",
+    "выключи живые субтитры", "отключи живые субтитры", "выключи субтитры в реальном времени"
+   ]
   }
  },
  "modes": {
@@ -213,7 +232,8 @@
   {"group": "cameraPointing", "phrase": "об этом, про это", "note": "'About this' is LEFT OUT: it normally refers to the topic of the talk, not to a thing in view."},
   {"group": "cameraPointing", "phrase": "вот та", "note": "LEFT OUT. It sits inside 'вот так' ('like this', 'that's how it is')."},
   {"group": "cameraShort", "phrase": "это", "note": "Bare 'это' is LEFT OUT: it is the first word of the goodbye 'это всё' and of short remarks such as 'это правда'."},
-  {"group": "cameraShort", "phrase": "переведи", "note": "LEFT OUT. 'Переведи деньги' means 'transfer the money'."}
+  {"group": "cameraShort", "phrase": "переведи", "note": "LEFT OUT. 'Переведи деньги' means 'transfer the money'."},
+  {"group": "captionsStart", "phrase": "субтитры включены", "note": "Left out: it is what the app itself says once they are on."}
  ],
  "uncertain": [
   {"group": "stop", "phrase": "отмена", "why": "Common with Russian voice assistants, but it is a noun: 'отмена рейса что делать' opens with it and would be taken as stop."},
@@ -234,6 +254,8 @@
   {"group": "cameraQuestion", "phrase": "ты видишь", "why": "Also matches figurative use: 'какие ты видишь варианты'. English 'do you see' has the same doubt."},
   {"group": "cameraPointing", "phrase": "вот это", "why": "Also an exclamation: 'вот это да', 'вот это новость'."},
   {"group": "cameraPointing", "phrase": "вот тут", "why": "Sometimes discourse, not pointing: 'вот тут я не согласен'. The same goes for 'вот здесь'."},
-  {"group": "cameraShort", "phrase": "смотри", "why": "Often a filler, 'look, ...'. The three-word limit contains most of it."}
+  {"group": "cameraShort", "phrase": "смотри", "why": "Often a filler, 'look, ...'. The three-word limit contains most of it."},
+  {"group": "captionsStart", "phrase": "живые субтитры", "why": "A translation of \"live captions\"; people may say only \"субтитры\"."},
+  {"group": "captionsStop", "phrase": "останови субтитры", "why": "Close to the English; \"убери\" or \"выключи\" is what people say."}
  ]
 }

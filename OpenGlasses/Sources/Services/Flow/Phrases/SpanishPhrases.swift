@@ -1,6 +1,6 @@
 // Written from docs/plans/OV-phrase-sheets/es.json by write-rows.py. Change the sheet, not this.
 
-/// What a Spanish speaker says for the everyday commands (Plan OV P2).
+/// What a Spanish speaker says for the everyday commands and the features (Plan OV).
 enum SpanishPhrases {
     typealias PhraseSet = CommandPhrases.PhraseSet
 
@@ -11,6 +11,11 @@ enum SpanishPhrases {
             "sabe cómo", "cuál es la mejor manera de", "cuál es la mejor forma de", "de qué manera",
             "de qué forma",
         ],
+        wordsBefore: [
+            "ok", "okay", "vale", "bueno", "oye", "eh", "sí", "venga", "dale", "ahora", "pues",
+            "por favor",
+        ],
+        wordsAfter: ["por favor", "porfa", "ahora", "ya", "gracias"],
         groups: [
             .stop: stop,
             .interrupt: interrupt,
@@ -24,6 +29,8 @@ enum SpanishPhrases {
             .cameraQuestion: cameraQuestion,
             .cameraPointing: cameraPointing,
             .cameraShort: cameraShort,
+            .captionsStart: captionsStart,
+            .captionsStop: captionsStop,
         ])
 
     private static let stop = PhraseSet(
@@ -166,4 +173,30 @@ enum SpanishPhrases {
         ],
         whole: ["eso", "y eso"],
         longestUtterance: 3)
+
+    private static let captionsStart = PhraseSet(
+        phrases: [
+            "activa los subtítulos", "activá los subtítulos", "active los subtítulos",
+            "activar los subtítulos", "activa subtítulos", "activar subtítulos", "pon los subtítulos",
+            "poné los subtítulos", "ponga los subtítulos", "ponme los subtítulos", "poner los subtítulos",
+            "pon subtítulos", "poner subtítulos", "enciende los subtítulos", "encendé los subtítulos",
+            "prende los subtítulos", "prendé los subtítulos", "inicia los subtítulos",
+            "iniciar subtítulos", "muestra los subtítulos", "mostrá los subtítulos",
+            "muéstrame los subtítulos", "mostrar los subtítulos", "mostrar subtítulos",
+            "activa los subtítulos en vivo", "activar subtítulos en vivo",
+            "activa los subtítulos en directo", "activar subtítulos en directo",
+        ])
+
+    private static let captionsStop = PhraseSet(
+        phrases: [
+            "desactiva los subtítulos", "desactivá los subtítulos", "desactive los subtítulos",
+            "desactivar los subtítulos", "desactiva subtítulos", "desactivar subtítulos",
+            "quita los subtítulos", "quitá los subtítulos", "quite los subtítulos",
+            "quítame los subtítulos", "quitar los subtítulos", "quitar subtítulos", "apaga los subtítulos",
+            "apagá los subtítulos", "apague los subtítulos", "apagar subtítulos", "detén los subtítulos",
+            "detener subtítulos", "oculta los subtítulos", "ocultá los subtítulos",
+            "ocultar los subtítulos", "ocultar subtítulos", "desactiva los subtítulos en vivo",
+            "desactivar subtítulos en vivo", "desactiva los subtítulos en directo",
+            "desactivar subtítulos en directo",
+        ])
 }

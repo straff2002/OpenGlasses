@@ -1,6 +1,6 @@
 // Written from docs/plans/OV-phrase-sheets/uk.json by write-rows.py. Change the sheet, not this.
 
-/// What a Ukrainian speaker says for the everyday commands (Plan OV P2).
+/// What a Ukrainian speaker says for the everyday commands and the features (Plan OV).
 enum UkrainianPhrases {
     typealias PhraseSet = CommandPhrases.PhraseSet
 
@@ -12,6 +12,10 @@ enum UkrainianPhrases {
             "навіщо", "чи можна", "чи можливо", "ти знаєш як", "чи знаєш ти як", "чи ти знаєш як",
             "знаєш як",
         ],
+        wordsBefore: [
+            "ок", "окей", "добре", "гаразд", "так", "ну", "гей", "давай", "тепер", "зараз", "будь ласка",
+        ],
+        wordsAfter: ["будь ласка", "зараз", "тепер", "дякую"],
         groups: [
             .stop: stop,
             .interrupt: interrupt,
@@ -25,6 +29,8 @@ enum UkrainianPhrases {
             .cameraQuestion: cameraQuestion,
             .cameraPointing: cameraPointing,
             .cameraShort: cameraShort,
+            .captionsStart: captionsStart,
+            .captionsStop: captionsStop,
         ])
 
     private static let stop = PhraseSet(
@@ -166,4 +172,23 @@ enum UkrainianPhrases {
         ],
         whole: ["це"],
         longestUtterance: 3)
+
+    private static let captionsStart = PhraseSet(
+        phrases: [
+            "увімкни субтитри", "ввімкни субтитри", "увімкніть субтитри", "ввімкніть субтитри",
+            "увімкнути субтитри", "ввімкнути субтитри", "включи субтитри", "субтитри увімкни",
+            "запусти субтитри", "запустіть субтитри", "запустити субтитри", "покажи субтитри",
+            "покажіть субтитри", "показуй субтитри", "показати субтитри", "виведи субтитри",
+            "увімкни живі субтитри", "ввімкни живі субтитри", "увімкни субтитри наживо",
+            "ввімкни субтитри наживо",
+        ])
+
+    private static let captionsStop = PhraseSet(
+        phrases: [
+            "вимкни субтитри", "вимкніть субтитри", "вимкнути субтитри", "субтитри вимкни",
+            "виключи субтитри", "відключи субтитри", "прибери субтитри", "приберіть субтитри",
+            "прибрати субтитри", "зупини субтитри", "зупиніть субтитри", "зупинити субтитри",
+            "сховай субтитри", "сховайте субтитри", "приховай субтитри", "приховати субтитри",
+            "не показуй субтитри", "досить субтитрів", "вимкни живі субтитри", "вимкни субтитри наживо",
+        ])
 }

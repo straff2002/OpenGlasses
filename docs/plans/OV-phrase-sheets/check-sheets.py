@@ -24,11 +24,15 @@ COMMANDS = {
     "narrationStopNarrating": "narrationStopNarrating", "narrationStop": "narrationStop",
     "narrationStartNarrating": "narrationStartNarrating", "narrationStart": "narrationStart",
     "cameraQuestion": "camera", "cameraPointing": "camera", "cameraShort": "camera",
+    "captionsStart": "captionsStart", "captionsStop": "captionsStop",
 }
 # Matched as whole words, so "opens another command's phrase" is a real collision between them.
 WORD_MATCHED = ["stop", "interrupt", "goodbye", "photo", "newTopic"]
 NARRATION_STOPS = ["narrationStopNarrating", "narrationStop"]
 NARRATION_STARTS = ["narrationStartNarrating", "narrationStart"]
+# A command only as everything that was said, bar `wordsBefore` and `wordsAfter`. Read after narration
+# and before every other command.
+ONLY_MATCHED = ["captionsStart", "captionsStop"]
 CAMERA_INSIDE = ["cameraQuestion", "cameraPointing"]
 MAY_BE_EMPTY = {"joinedEndings", "ambiguous", "questionWords", "thanks", "around"}
 LISTS = MAY_BE_EMPTY | {"phrases", "whole", "questionOpenings", "notBefore"}
@@ -59,7 +63,7 @@ def check(sheet, english, name):
     unspaced = bool(sheet.get("isUnspaced"))
     groups = sheet.get("groups", {})
 
-    for key in ("language", "serves", "questionLeadIns", "groups", "notes", "uncertain"):
+    for key in ("language", "serves", "questionLeadIns", "wordsBefore", "wordsAfter", "groups", "notes", "uncertain"):
         if key not in sheet:
             errors.append(f"missing top-level key {key!r}")
     for group in english["groups"]:
@@ -191,6 +195,31 @@ def check(sheet, english, name):
             for stop, stop_text in joined("stop") + joined("interrupt"):
                 if text and text == stop_text:
                     errors.append(f"{group} {phrase!r} is also a stop phrase")
+
+    # Narration is read first, anywhere in what was said, so it would take a feature's command.
+    for group in ONLY_MATCHED:
+        for phrase, text in joined(group):
+            for other_group in NARRATION_STOPS + NARRATION_STARTS:
+                for other, other_text in joined(other_group):
+                    inside = other_text in text if unspaced else f" {other_text} " in f" {text} "
+                    if other_text and inside:
+                        errors.append(f"{other_group} {other!r} is inside {group} {phrase!r}")
+
+    # The words around a feature's command: as a recogniser writes them, and no command themselves.
+    commands = {parts for command, group, phrase, parts in own if group in ONLY_MATCHED}
+    for key in ("wordsBefore", "wordsAfter"):
+        words = sheet.get(key, [])
+        if not words:
+            errors.append(f"{key}: empty")
+        if len(set(words)) != len(words):
+            errors.append(f"{key}: a word is listed twice")
+        for word in words:
+            if word != word.strip().lower() or "  " in word or "\u2019" in word:
+                errors.append(f"{key}: not lowercase, stray spaces or a typographic apostrophe: {word!r}")
+            if not units(word, unspaced):
+                errors.append(f"{key}: nothing left of {word!r} once tokenized")
+            if tuple(units(word, unspaced)) in commands:
+                errors.append(f"{key}: {word!r} is a command")
 
     # A lead-in that opens one of the language's own commands would demote the command itself.
     for lead_in in sheet.get("questionLeadIns", []):

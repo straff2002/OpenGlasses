@@ -1,6 +1,6 @@
 // Written from docs/plans/OV-phrase-sheets/ur.json by write-rows.py. Change the sheet, not this.
 
-/// What a Urdu speaker says for the everyday commands (Plan OV P2).
+/// What a Urdu speaker says for the everyday commands and the features (Plan OV).
 enum UrduPhrases {
     typealias PhraseSet = CommandPhrases.PhraseSet
 
@@ -11,6 +11,10 @@ enum UrduPhrases {
             "کیا آپ کو پتہ ہے کیسے", "کیا تمہیں پتہ ہے کیسے", "کیا ہوگا اگر", "کیا ہو گا اگر",
             "کیا ہوتا ہے جب", "کیا ہوتا ہے اگر", "اگر میں کہوں", "آپ کیوں", "تم کیوں", "یہ کیوں",
         ],
+        wordsBefore: [
+            "اوکے", "ٹھیک ہے", "اچھا", "ہاں", "جی", "ارے", "تو", "چلو", "اب", "ابھی", "پلیز", "براہ کرم",
+        ],
+        wordsAfter: ["پلیز", "براہ کرم", "مہربانی", "ابھی", "اب", "شکریہ"],
         groups: [
             .stop: stop,
             .interrupt: interrupt,
@@ -24,6 +28,8 @@ enum UrduPhrases {
             .cameraQuestion: cameraQuestion,
             .cameraPointing: cameraPointing,
             .cameraShort: cameraShort,
+            .captionsStart: captionsStart,
+            .captionsStop: captionsStop,
         ])
 
     private static let stop = PhraseSet(
@@ -143,4 +149,25 @@ enum UrduPhrases {
         ],
         whole: ["یہ", "وہ"],
         longestUtterance: 3)
+
+    private static let captionsStart = PhraseSet(
+        phrases: [
+            "کیپشنز آن", "کیپشنز آن کرو", "کیپشنز آن کریں", "کیپشنز آن کر دو", "کیپشنز آن کر دیں",
+            "کیپشنز شروع کرو", "کیپشنز شروع کریں", "کیپشنز چلاؤ", "کیپشنز چلائیں", "کیپشنز لگاؤ",
+            "کیپشنز لگائیں", "کیپشنز دکھاؤ", "کیپشنز دکھائیں", "کیپشن آن کرو", "کیپشن آن کریں",
+            "کیپشن شروع کرو", "کیپشن شروع کریں", "سب ٹائٹلز آن کرو", "سب ٹائٹلز آن کریں",
+            "سب ٹائٹلز شروع کریں", "سب ٹائٹلز لگاؤ", "سب ٹائٹلز لگائیں", "سب ٹائٹلز دکھاؤ",
+            "سب ٹائٹلز دکھائیں", "سب ٹائٹل آن کرو", "سب ٹائٹل آن کریں", "لائیو کیپشنز آن کرو",
+            "لائیو کیپشنز آن کریں", "لائیو کیپشنز شروع کرو", "لائیو کیپشنز شروع کریں",
+        ])
+
+    private static let captionsStop = PhraseSet(
+        phrases: [
+            "کیپشنز آف", "کیپشنز بند", "کیپشنز بند کرو", "کیپشنز بند کریں", "کیپشنز بند کر دو",
+            "کیپشنز بند کر دیں", "کیپشنز آف کرو", "کیپشنز آف کریں", "کیپشنز روکو", "کیپشنز روکیں",
+            "کیپشنز ہٹاؤ", "کیپشنز ہٹائیں", "کیپشنز چھپاؤ", "کیپشنز چھپائیں", "کیپشن بند کرو",
+            "کیپشن بند کریں", "سب ٹائٹلز بند کرو", "سب ٹائٹلز بند کریں", "سب ٹائٹلز بند کر دیں",
+            "سب ٹائٹلز ہٹاؤ", "سب ٹائٹلز ہٹائیں", "سب ٹائٹل بند کرو", "سب ٹائٹل بند کریں",
+            "لائیو کیپشنز بند کرو", "لائیو کیپشنز بند کریں",
+        ])
 }

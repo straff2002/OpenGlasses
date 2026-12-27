@@ -24,6 +24,8 @@
   "how did you",
   "how does it"
  ],
+ "wordsBefore": ["ok", "okay", "hey", "please", "uh", "um", "yeah", "yep", "now", "so"],
+ "wordsAfter": ["please"],
  "groups": {
   "stop": {
    "phrases": [
@@ -392,6 +394,18 @@
     "describe"
    ],
    "longestUtterance": 3
+  },
+  "captionsStart": {
+   "phrases": [
+    "start captions", "start the captions", "start live captions", "turn on captions", "turn captions on",
+    "turn on the captions", "turn on live captions", "captions on", "show captions"
+   ]
+  },
+  "captionsStop": {
+   "phrases": [
+    "stop captions", "stop the captions", "stop live captions", "turn off captions", "turn captions off",
+    "turn off the captions", "turn off live captions", "captions off", "hide captions"
+   ]
   }
  },
  "notes": [],

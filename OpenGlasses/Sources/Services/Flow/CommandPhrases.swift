@@ -7,7 +7,7 @@ import Foundation
 /// other language, each phrase under its own language's rules, so a row never changes what the
 /// English phrases match. A language with no row for a group hears the English phrases alone.
 ///
-/// The everyday commands of every language but English are written from the sheets in
+/// The commands of every language but English are written from the sheets in
 /// `docs/plans/OV-phrase-sheets` (`Phrases/`), where a native reader corrects them.
 struct CommandPhrases: Equatable, Sendable {
 
@@ -61,6 +61,12 @@ struct CommandPhrases: Equatable, Sendable {
         /// the wearer. It is what they tell the assistant to do, never "wake me": "wake me up at
         /// seven" is a request for an alarm, so 叫醒我, "despiértame" and "разбуди меня" stay out.
         static let wakeUp = Group(name: "wake-up", tier: .everyday)
+
+        /// Captions on and off. Everything that was said, bar the words the row lets stand before and
+        /// after it (`Heard.isOnly`): "how do I turn on captions" is a question. Read before `stop`,
+        /// which "stop captions" opens with.
+        static let captionsStart = Group(name: "captions-start", tier: .feature)
+        static let captionsStop = Group(name: "captions-stop", tier: .feature)
     }
 
     /// One language's phrases for one group, and the rules that tell the command from a sentence.
@@ -116,11 +122,17 @@ struct CommandPhrases: Equatable, Sendable {
         /// the list narrow for the same reason: a lead-in that is only sometimes a question
         /// ("can i") costs a working command when it guesses wrong.
         var questionLeadIns: [String] = []
+        /// Words that may come before a feature's command, any number of them, where the command has
+        /// to be all that was said: "okay, please", "so".
+        var wordsBefore: [String] = []
+        /// What may come after it, one of them: "please".
+        var wordsAfter: [String] = []
         let groups: [Group: PhraseSet]
 
         /// The same row with more groups, for the ones a sheet does not hold.
         func adding(_ more: [Group: PhraseSet]) -> Row {
             Row(isUnspaced: isUnspaced, nativeReadOn: nativeReadOn, questionLeadIns: questionLeadIns,
+                wordsBefore: wordsBefore, wordsAfter: wordsAfter,
                 groups: groups.merging(more) { _, new in new })
         }
     }
@@ -131,6 +143,8 @@ struct CommandPhrases: Equatable, Sendable {
         let set: PhraseSet
         let questionLeadIns: [String]
         let isUnspaced: Bool
+        let wordsBefore: [String]
+        let wordsAfter: [String]
 
         /// Whether one of the phrases is somewhere in `text`, as whole words. For the groups that
         /// any words may surround.
@@ -165,6 +179,21 @@ struct CommandPhrases: Equatable, Sendable {
                                               of: around, unspaced: isUnspaced)
             }
         }
+
+        /// Whether `text` is one of the phrases, once, with nothing before it but `wordsBefore` and
+        /// nothing after it but one of `wordsAfter`. For the features' commands: "okay, captions on
+        /// please" is one, "captions on the telly" isn't.
+        func isOnly(_ text: String) -> Bool {
+            let said = PhraseMatcher.units(text, unspaced: isUnspaced)
+            let after = [[]] + wordsAfter.map { PhraseMatcher.units($0, unspaced: isUnspaced) }
+            return set.phrases.contains { phrase in
+                PhraseMatcher.ranges(of: phrase, in: said, unspaced: isUnspaced).contains { found in
+                    after.contains(Array(said[found.upperBound...]))
+                        && PhraseMatcher.consists(Array(said[..<found.lowerBound]), of: wordsBefore,
+                                                  unspaced: isUnspaced)
+                }
+            }
+        }
     }
 
     let rows: [String: Row]
@@ -197,7 +226,7 @@ struct CommandPhrases: Equatable, Sendable {
         // Never the other way round: another language's lead-ins leave the English phrases alone.
         let english = code == "en" ? [] : rows["en"]?.questionLeadIns ?? []
         return Heard(language: code, set: set, questionLeadIns: row.questionLeadIns + english,
-                     isUnspaced: row.isUnspaced)
+                     isUnspaced: row.isUnspaced, wordsBefore: row.wordsBefore, wordsAfter: row.wordsAfter)
     }
 
     /// Everything that counts as the command for a recogniser of this language: its own phrases,
@@ -236,6 +265,8 @@ struct CommandPhrases: Equatable, Sendable {
             "is it possible to", "do you know how to", "what's the best way to",
             "what is the best way to", "how did you", "how does it",
         ],
+        wordsBefore: ["ok", "okay", "hey", "please", "uh", "um", "yeah", "yep", "now", "so"],
+        wordsAfter: ["please"],
         groups: [
             .stop: PhraseSet(
                 phrases: ["stop", "nevermind", "never mind", "cancel", "shut up", "be quiet",
@@ -305,6 +336,14 @@ struct CommandPhrases: Equatable, Sendable {
                          "thanks", "thank you", "good night", "goodnight", "goodbye", "bye",
                          "that's all"]),
             .wakeUp: PhraseSet(phrases: ["wake up", "wakeup"]),
+            .captionsStart: PhraseSet(
+                phrases: ["start captions", "start the captions", "start live captions",
+                          "turn on captions", "turn captions on", "turn on the captions",
+                          "turn on live captions", "captions on", "show captions"]),
+            .captionsStop: PhraseSet(
+                phrases: ["stop captions", "stop the captions", "stop live captions",
+                          "turn off captions", "turn captions off", "turn off the captions",
+                          "turn off live captions", "captions off", "hide captions"]),
         ])
 
     /// Phrases are matched as whole words, so the plurals are listed. So is "where is", which first

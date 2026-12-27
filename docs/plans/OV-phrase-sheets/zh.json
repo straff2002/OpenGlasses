@@ -6,6 +6,8 @@
   "怎么", "怎麼", "怎样", "怎樣", "如何", "为什么", "為什麼", "为啥", "為啥", "我怎么", "我怎麼", "我要怎么", "我要怎麼", "我该怎么", "我該怎麼",
   "要怎么", "要怎麼", "该怎么", "該怎麼", "请问怎么", "請問怎麼", "请问如何", "請問如何", "你知道怎么", "你知道怎麼"
  ],
+ "wordsBefore": ["请", "請", "好", "好的", "嗯", "那", "现在", "現在", "来", "來", "帮我", "幫我", "麻烦你", "麻煩你", "你", "ok"],
+ "wordsAfter": ["吧", "一下", "啦", "了", "谢谢", "謝謝", "好吗", "好嗎", "可以吗", "可以嗎"],
  "groups": {
   "stop": {
    "phrases": [
@@ -116,6 +118,19 @@
     "这个", "這個", "那个", "那個", "这是啥", "這是啥", "看看", "看一下", "看这里", "看這裡", "读一下", "讀一下", "识别", "識別", "辨識", "扫描", "掃描", "描述一下"
    ],
    "longestUtterance": 4
+  },
+  "captionsStart": {
+   "phrases": [
+    "打开字幕", "打開字幕", "打开一下字幕", "打開一下字幕", "开启字幕", "開啟字幕", "开字幕", "開字幕", "开始字幕", "開始字幕", "启动字幕", "啟動字幕", "显示字幕",
+    "顯示字幕", "字幕打开", "字幕打開", "把字幕打开", "把字幕打開", "打开实时字幕", "打開即時字幕", "开启实时字幕", "開啟即時字幕", "显示实时字幕", "顯示即時字幕"
+   ]
+  },
+  "captionsStop": {
+   "phrases": [
+    "关闭字幕", "關閉字幕", "关掉字幕", "關掉字幕", "关字幕", "關字幕", "停止字幕", "隐藏字幕", "隱藏字幕", "取消字幕", "不要字幕", "字幕关掉", "字幕關掉",
+    "字幕关闭", "字幕關閉", "把字幕关掉", "把字幕關掉", "把字幕关了", "把字幕關了", "关闭实时字幕", "關閉即時字幕", "关掉实时字幕", "關掉即時字幕", "停止实时字幕",
+    "停止即時字幕"
+   ]
   }
  },
  "notes": [
@@ -141,7 +156,8 @@
   {"group": "cameraPointing", "phrase": "这, 那, 这是, 那是, 这里, 那里", "note": "Left out: too common in ordinary sentences, and 那 is also 'then'."},
   {"group": "cameraPointing", "phrase": "关于这个", "note": "Left out: usually 'on this subject', about the conversation."},
   {"group": "cameraShort", "phrase": "all", "note": "The three-word limit has no meaning without spaces. A count of spaces makes any sentence one word, and 这个 would then match a great many. It needs a limit in characters (about four) or the whole utterance."},
-  {"group": "cameraShort", "phrase": "描述", "note": "Listed as 描述一下, because 描述 would open 描述你看到的, which starts narration."}
+  {"group": "cameraShort", "phrase": "描述", "note": "Listed as 描述一下, because 描述 would open 描述你看到的, which starts narration."},
+  {"group": "captionsStart", "phrase": "字幕已开启, 字幕已開啟", "note": "Not matched: it is what the app itself says once they are on, and the phrase has to be all that was said."}
  ],
  "uncertain": [
   {"group": "stop", "phrase": "算了", "why": "Opens 算了一下 (I worked it out) and ends 计算了."},
@@ -164,6 +180,8 @@
   {"group": "cameraQuestion", "phrase": "什么颜色", "why": "Also in 你喜欢什么颜色 (what colour do you like), as in English."},
   {"group": "cameraQuestion", "phrase": "这家店, 这道菜", "why": "May refer to one the assistant just named."},
   {"group": "cameraPointing", "phrase": "这个东西, 这玩意", "why": "Sometimes about an idea and not an object."},
-  {"group": "cameraShort", "phrase": "那个", "why": "Also the commonest filler ('um')."}
+  {"group": "cameraShort", "phrase": "那个", "why": "Also the commonest filler ('um')."},
+  {"group": "captionsStart", "phrase": "开始字幕, 開始字幕", "why": "Close to the English \"start captions\"; 打开字幕 is what people say."},
+  {"group": "captionsStop", "phrase": "不要字幕", "why": "Also said when choosing a film."}
  ]
 }

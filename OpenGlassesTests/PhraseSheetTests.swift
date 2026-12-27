@@ -18,6 +18,7 @@ final class PhraseSheetTests: XCTestCase {
         let language: String
         let isUnspaced: Bool
         let questionLeadIns: [String]
+        let wordsBefore, wordsAfter: [String]
         let groups: [String: Phrases]
         var modes: [String: [String]]?
     }
@@ -27,6 +28,7 @@ final class PhraseSheetTests: XCTestCase {
         "narrationStopNarrating": .narrationStopNarrating, "narrationStop": .narrationStop,
         "narrationStartNarrating": .narrationStartNarrating, "narrationStart": .narrationStart,
         "cameraQuestion": .cameraQuestion, "cameraPointing": .cameraPointing, "cameraShort": .cameraShort,
+        "captionsStart": .captionsStart, "captionsStop": .captionsStop,
     ]
 
     private func sheets() throws -> [Sheet] {
@@ -45,6 +47,8 @@ final class PhraseSheetTests: XCTestCase {
             let row = try XCTUnwrap(CommandPhrases.shipped.rows[sheet.language], sheet.language)
             XCTAssertEqual(row.isUnspaced, sheet.isUnspaced, sheet.language)
             XCTAssertEqual(row.questionLeadIns, sheet.questionLeadIns, sheet.language)
+            XCTAssertEqual(row.wordsBefore, sheet.wordsBefore, sheet.language)
+            XCTAssertEqual(row.wordsAfter, sheet.wordsAfter, sheet.language)
             XCTAssertEqual(Set(sheet.groups.keys), Set(Self.groups.keys), sheet.language)
             for (name, written) in sheet.groups {
                 let place = "\(sheet.language), \(name)"

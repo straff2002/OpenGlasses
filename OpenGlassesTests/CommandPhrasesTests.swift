@@ -173,7 +173,11 @@ final class CommandPhrasesTests: XCTestCase {
     private func mayOpen(_ command: String, _ other: String) -> Bool {
         // "Stop" opens "stop narrating", and narration is read before stop
         // (`CommandPhraseGroupsTests.testNarrationIsReadBeforeStop`).
-        if command == Group.stop.name { return narrationStops.contains { $0.name == other } }
+        // So it does "stop captions", and captions are read before stop too
+        // (`FeaturePhraseTests.testCaptionsAreReadBeforeStop`).
+        if command == Group.stop.name {
+            return (narrationStops + [.captionsStop]).contains { $0.name == other }
+        }
         // "Look" opens nothing the app acts on: a camera question is no command and takes no turn, so
         // whatever command the words also are is still read.
         return command == Group.cameraQuestion.name

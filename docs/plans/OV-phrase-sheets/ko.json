@@ -6,6 +6,8 @@
   "어떻게", "어떡하면", "내가 어떻게", "제가 어떻게", "이거 어떻게", "이걸로 어떻게", "혹시 어떻게",
   "왜", "어째서", "어떤 방법으로"
  ],
+ "wordsBefore": ["오케이", "응", "네", "자", "저기", "음", "그럼", "이제", "지금", "제발"],
+ "wordsAfter": ["제발", "부탁해", "부탁해요", "이제", "지금", "고마워"],
  "groups": {
   "stop": {
    "phrases": [
@@ -130,6 +132,24 @@
     "스캔해 줘", "스캔해줘"
    ],
    "longestUtterance": 3
+  },
+  "captionsStart": {
+   "phrases": [
+    "자막 켜", "자막 켜 줘", "자막 켜줘", "자막 켜 주세요", "자막 켜주세요", "자막 시작", "자막 시작해", "자막 시작해 줘", "자막 시작해줘", "자막 보여 줘",
+    "자막 보여줘", "자막 보여 주세요", "자막 보여주세요", "자막 틀어", "자막 틀어 줘", "자막 틀어줘", "자막 좀 켜 줘", "자막 좀 켜줘", "자막을 켜 줘",
+    "자막을 켜줘", "자막을 보여 줘", "자막을 보여줘", "캡션 켜", "캡션 켜 줘", "캡션 켜줘", "캡션 켜 주세요", "캡션 켜주세요", "캡션 시작", "캡션 시작해",
+    "캡션 시작해 줘", "캡션 시작해줘", "캡션 보여 줘", "캡션 보여줘", "캡션 보여 주세요", "캡션 보여주세요", "캡션을 켜 줘", "캡션을 켜줘", "실시간 자막 켜",
+    "실시간 자막 켜 줘", "실시간 자막 켜줘", "실시간 자막 시작", "실시간 캡션 켜 줘", "실시간 캡션 켜줘"
+   ]
+  },
+  "captionsStop": {
+   "phrases": [
+    "자막 꺼", "자막 꺼 줘", "자막 꺼줘", "자막 꺼 주세요", "자막 꺼주세요", "자막 중지", "자막 중지해", "자막 중지해 줘", "자막 중지해줘", "자막 멈춰",
+    "자막 그만", "자막 숨겨", "자막 숨겨 줘", "자막 숨겨줘", "자막 없애 줘", "자막 없애줘", "자막 좀 꺼 줘", "자막 좀 꺼줘", "자막을 꺼 줘", "자막을 꺼줘",
+    "캡션 꺼", "캡션 꺼 줘", "캡션 꺼줘", "캡션 꺼 주세요", "캡션 꺼주세요", "캡션 중지", "캡션 중지해", "캡션 중지해 줘", "캡션 중지해줘", "캡션 멈춰",
+    "캡션 그만", "캡션 숨겨", "캡션 숨겨 줘", "캡션 숨겨줘", "캡션을 꺼 줘", "캡션을 꺼줘", "실시간 자막 꺼", "실시간 자막 꺼 줘", "실시간 자막 꺼줘",
+    "실시간 자막 중지", "실시간 캡션 꺼 줘", "실시간 캡션 꺼줘"
+   ]
   }
  },
  "modes": {
@@ -168,7 +188,9 @@
   {"group": "cameraQuestion", "phrase": "어떻게 가", "note": "Left out bare: it sits inside 어떻게 가능해 (how is it possible)."},
   {"group": "cameraQuestion", "phrase": "show me, check this out", "note": "보여 줘 is left out: it is how people ask the app for a list, a map or a photo, not about a thing in view."},
   {"group": "cameraPointing", "phrase": "이게, 이거, 이건, 그거", "note": "Left out bare: everyday words, and 이거 sits inside the ending -이거든."},
-  {"group": "cameraPointing", "phrase": "여기 이, 저기 저", "note": "Left out: they sit inside 여기 이상해 (it's strange here) and 저기 저는 (um, I)."}
+  {"group": "cameraPointing", "phrase": "여기 이, 저기 저", "note": "Left out: they sit inside 여기 이상해 (it's strange here) and 저기 저는 (um, I)."},
+  {"group": "captionsStart", "phrase": "자막, 캡션", "note": "\"캡션\" is what the app's own screens say; \"자막\" is the everyday word."},
+  {"group": "captionsStart", "phrase": "켜 줘, 켜줘", "note": "Both spacings are listed, because recognisers write either."}
  ],
  "uncertain": [
   {"group": "stop", "phrase": "취소", "why": "People also say 알람 취소 or 예약 취소 as the whole request, which ends on it. English 'cancel' has the same problem at the start."},
@@ -187,6 +209,8 @@
   {"group": "cameraQuestion", "phrase": "무슨 색", "why": "Also in 무슨 색 좋아해 (what colour do you like), as in English."},
   {"group": "cameraQuestion", "phrase": "누가 만들었", "why": "Also asked about things not in view, as English 'who made' is."},
   {"group": "cameraPointing", "phrase": "바로 여기, 바로 저기", "why": "Less common as an opening than the English 'right here'."},
-  {"group": "cameraShort", "phrase": "설명해 줘", "why": "Also 'explain' about the last answer."}
+  {"group": "cameraShort", "phrase": "설명해 줘", "why": "Also 'explain' about the last answer."},
+  {"group": "captionsStart", "phrase": "캡션", "why": "Also a photo's caption, so 캡션 보여 줘 could ask for one."},
+  {"group": "captionsStop", "phrase": "자막 그만", "why": "Short; could be a remark."}
  ]
 }
