@@ -1,0 +1,109 @@
+import XCTest
+@testable import OpenGlasses
+
+/// Where the app's text tells the wearer what to say, the translation gives a phrase the app hears
+/// in that language (Plan OV). Before this, most languages quoted the English word, and a few gave a
+/// phrase of their own that nothing listened for ("Alto", where Spanish hears "detente").
+final class SpokenPhrasesInAppTextTests: XCTestCase {
+
+    private typealias Group = CommandPhrases.Group
+
+    /// The start of an English string, and the commands it names.
+    private let told: [(start: String, commands: [Group])] = [
+        ("Auto-advances by listening", [.prompterFaster, .prompterSlower, .prompterPause, .prompterNext, .prompterBack]),
+        ("Holds each page still", [.prompterNext, .prompterBack, .prompterPause]),
+        ("No auto-advance — drive it with", [.prompterNext, .prompterBack]),
+        ("Choose the source and target languages under Translation. Press", [.captionsStart]),
+        ("Or say “Start live hints”", [.hintsStart]),
+        ("Shows AI responses, live captions", [.taskDone, .taskSkip, .taskBack]),
+        ("Until closed keeps an answer", [.answerClose]),
+        ("Start a workflow or say “menu”", [.menuOpen]),
+        ("Say “what's new”", [.briefing]),
+        ("“What's new” —", [.briefing]),
+        ("On, the assistant stops talking", [.interrupt]),
+        ("Say “Stop” to interrupt", [.interrupt]),
+        ("Replies play over the glasses' call link", [.interrupt]),
+        ("Say \"take a photo\"", [.photo]),
+        ("Say “go to sleep” in a conversation", [.sleep, .wakeUp]),
+    ]
+
+    /// Strings that quote a word which is also a command, and are not telling anyone to say it to
+    /// the listener the phrase table serves.
+    private let notCommands: [(start: String, why: String)] = [
+        ("Answers are POSTed here", "\"text\" is a value in a web request"),
+        ("It can hear that it's your quiet hours", "\"not now\" is what an agent is told"),
+        ("Goals stay on this iPhone", "asked of the assistant, in any words"),
+        ("When something you asked for has fully happened", "\"Done\" is what VoiceOver says"),
+        ("Where “play”, “pause” and “skip” go", "asked of the assistant, in any words"),
+    ]
+
+    /// Every language the app's text is complete in, and the recogniser that goes with it.
+    private let languages = [
+        "ar": "ar-SA", "cs": "cs-CZ", "es": "es-ES", "es-MX": "es-MX", "fr-CA": "fr-CA", "he": "he-IL",
+        "hi": "hi-IN", "hu": "hu-HU", "it": "it-IT", "ja": "ja-JP", "ko": "ko-KR", "nl": "nl-NL",
+        "pt-BR": "pt-BR", "ru": "ru-RU", "uk": "uk-UA", "ur": "ur-PK", "zh-Hans": "zh-CN", "zh-Hant": "zh-TW",
+    ]
+
+    private func catalog() throws -> [String: [String: String]] {
+        let url = SourceTree.appSourcesRoot.appendingPathComponent("Resources/Localizable.xcstrings")
+        let root = try JSONSerialization.jsonObject(with: Data(contentsOf: url)) as? [String: Any]
+        let strings = try XCTUnwrap(root?["strings"] as? [String: [String: Any]])
+        return strings.mapValues { entry in
+            (entry["localizations"] as? [String: [String: Any]] ?? [:]).compactMapValues {
+                ($0["stringUnit"] as? [String: Any])?["value"] as? String
+            }
+        }
+    }
+
+    /// What `text` puts in quotation marks, in any of the languages' marks. A single mark inside a
+    /// word is an apostrophe, but Korean puts its particles straight after the closing one.
+    private func quoted(_ text: String) -> [[String]] {
+        let marks = "“”„\"«»「」『』״"
+        let pattern = "[\(marks)]([^\(marks)]+)[\(marks)]|(?<!\\w)['‘]([^'‘’]+)['’](?![\\w&&[^가-힣]])"
+        guard let regex = try? NSRegularExpression(pattern: pattern) else { return [] }
+        return regex.matches(in: text, range: NSRange(text.startIndex..., in: text)).compactMap { match in
+            [1, 2].compactMap { Range(match.range(at: $0), in: text) }.first
+                .map { PhraseMatcher.tokenize(String(text[$0])) }
+        }
+    }
+
+    private func phrases(_ command: Group, _ recogniser: String) -> [[String]] {
+        let row = CommandPhrases.shipped.rows[CommandPhrases.languageCode(recogniser)]
+        return (row?.groups[command]?.phrases ?? []).map { PhraseMatcher.tokenize($0) }
+    }
+
+    func testEveryLanguageIsToldAPhraseItsRecogniserHears() throws {
+        let catalog = try catalog()
+        for (start, commands) in told {
+            let strings = catalog.filter { $0.key.hasPrefix(start) }
+            XCTAssertFalse(strings.isEmpty, "No string starts with: \(start)")
+            for (key, values) in strings {
+                for (language, recogniser) in languages {
+                    guard let text = values[language] else {
+                        XCTFail("\(language) has no translation of: \(key.prefix(60))")
+                        continue
+                    }
+                    let said = quoted(text)
+                    for command in commands where !phrases(command, recogniser).contains(where: said.contains) {
+                        XCTFail("\(language) names no phrase for \(command.name), in: \(text.prefix(120))")
+                    }
+                }
+            }
+        }
+    }
+
+    /// A new string that quotes a command joins one of the two lists above.
+    func testEveryStringThatQuotesACommandIsListed() throws {
+        let english = try XCTUnwrap(CommandPhrases.shipped.rows["en"])
+        let words: Set<[String]> = Set(english.groups.filter { group, _ in
+            group.view != .places && group.view != .positions
+        }.values.flatMap(\.phrases).map { PhraseMatcher.tokenize($0) })
+        let listed = told.map(\.start) + notCommands.map(\.start)
+        for key in try catalog().keys where quoted(key).contains(where: words.contains) {
+            XCTAssertTrue(listed.contains(where: key.hasPrefix), "Not listed: \(key.prefix(120))")
+        }
+        for (start, why) in notCommands {
+            XCTAssertTrue(try catalog().keys.contains { $0.hasPrefix(start) }, "Gone from the app: \(start) (\(why))")
+        }
+    }
+}

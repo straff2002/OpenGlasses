@@ -11,7 +11,9 @@ in fourteen rows (748 phrases, PR 1625), live hints and talk-through answer in t
 phrases, PR 1626), and so do the lens commands (4,425 phrases). That is all of P5 but "call me", which
 waits for [Plan NP](NP-what-avenkin-calls-you.md) P1 (below). Czech joined on 2026-12-27 as the
 fifteenth row and Hindi as the sixteenth, both with all of these. **No native speaker has read any of it**,
-and it has not been tried on a phone or on glasses. Next are P3, and P4 as each reader comes. Revised 2026-12-24
+and it has not been tried on a phone or on glasses. P3's help copy followed the same day: where a setting
+or a help page says what to say, all eighteen translations quote a phrase the app hears (below). Next are
+P3's spoken lines, and P4 as each reader comes. Revised 2026-12-24
 (owner): questions that need the camera join the first phase, and every catalog language is written at
 once instead of Dutch first. Decisions taken 2026-12-24, all as recommended.
 **Track:** Voice, every build.
@@ -142,8 +144,15 @@ is, instead of Dutch first.
 - **Unread, with English beside it** (decision 1). A row ships once it is written and checked. Tier 3
   still waits for its read.
 - The English-only spoken lines move into the catalog, and their files join the spoken-line guard.
-- Help and settings copy stop quoting a phrase inside a translated sentence. The sentence takes the
-  phrase as a value from the table, so Dutch help quotes the Dutch phrase.
+- Help and settings copy quotes the phrase of its own language. *Changed 2026-12-27:* the phrase stays
+  inside the translated sentence and a test holds it to the table, where the plan had the sentence take
+  it as a value. Most languages wrap it in grammar or their own quotation marks, and which phrase reads
+  best differs by sentence. `SpokenPhrasesInAppTextTests` fails when a translation quotes something its
+  recogniser does not hear, and when a new string quotes a command and is on neither of its lists.
+  Before it, 18 strings quoted the English word in most languages, or a phrase nothing listened for
+  (Spanish "Alto", Dutch "wat is nieuw"). It follows the app's language: someone who sets the recogniser
+  to another one reads the app language's phrase. Procedure steps keep "next", "back" and "repeat" in
+  English, because their answers are heard in English until P3 and tier 3 reach them.
 - Shipped modes get wake phrases in each language the way they have Chinese ones.
 
 **Written 2026-12-24.** The thirteen sheets, the English they were written from and the checker are in
@@ -300,7 +309,7 @@ decision.
 - A language with no row for a group matches what it matches today.
 - Tier 3 matches nothing in a language whose read is not recorded.
 - The spoken-line guard lists the narration, done-cue, consent, procedure and spend-cap files.
-- No catalog string holds a command phrase inside a sentence: phrases reach copy as values.
+- Every command a catalog string quotes is one its language's recogniser hears.
 - Dutch cases for stop inside a question ("kun je stoppen met…") and a sign-off at the end of a
   sentence.
 - A question that needs the camera brings it in each language, and a sample of ordinary sentences
