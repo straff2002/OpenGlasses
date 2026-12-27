@@ -57,8 +57,8 @@ final class ShortcutEntryApprovalTests: XCTestCase {
         let entry = try ShortcutEntryFixtures.entry(
             id: "example_send", effect: effect,
             inputs: [ShortcutEntryFixtures.personInput, ShortcutEntryFixtures.textInput])
-        let tool = ShortcutEntryTool(entry: entry, people: people) { [weak self] _, input, _, _ in
-            self?.inputs.append(input)
+        let tool = ShortcutEntryTool(entry: entry, people: people) { [weak self] request in
+            self?.inputs.append(request.input)
             return ("Done", .finished)
         }
         let registry = NativeToolRegistry(locationService: LocationService())

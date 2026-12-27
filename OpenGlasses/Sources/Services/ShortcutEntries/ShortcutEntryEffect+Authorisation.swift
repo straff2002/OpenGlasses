@@ -26,9 +26,9 @@ extension ShortcutEntryEffect {
         }
     }
 
-    /// The relay's turn, then the app switch's, and a little over, so that the run's own ending is
-    /// what gets reported rather than the router's timeout.
+    /// The longest a run can take and a little over, so that the run's own ending is what gets
+    /// reported rather than the router's timeout.
     @MainActor static var runTimeout: TimeInterval {
-        ShortcutRunner.relayAnswerTimeout + ShortcutRunner.callbackTimeout + 5
+        ShortcutRunner.longestRun + 5
     }
 }

@@ -244,6 +244,8 @@ struct SettingsIndexDestinationScreen: View {
             return AnyView(YourAgentsView(relay: appState.agentRelay))
         case .agentActivity:
             return AnyView(AgentActivityView(log: appState.agentRelay.activity))
+        case .readyMadeShortcuts:
+            return AnyView(ShortcutCatalogueView())
         // Voice & Triggers
         case .buttonsAndGestures:
             return AnyView(ButtonsAndGesturesView(appState: appState))
