@@ -114,9 +114,9 @@ final class HUDRouter: ObservableObject {
 
     /// Plan LC §6: the words that stop a clip while it plays (the clip has no buttons, and the
     /// band's Back would end the whole display session).
-    static func isStopClipCommand(_ text: String) -> Bool {
-        ["stop", "stop video", "stop the video", "stop clip", "stop the clip", "close", "back", "done"]
-            .contains(HUDLauncher.normalize(text))
+    static func isStopClipCommand(_ text: String, language: String = SpeechLocaleResolver.current.identifier,
+                                  table: CommandPhrases = .shipped) -> Bool {
+        table.heard(.clipStop, language: language).contains { $0.isOnly(text) }
     }
 
     /// Voice leg of the band+voice+phone input model: while a task card is active,
@@ -663,27 +663,14 @@ enum PreparedCardVoiceCommand: Equatable {
     case readIt
     case sendOnPhone
 
-    static func parse(_ text: String) -> PreparedCardVoiceCommand? {
-        let words = text.lowercased()
-            .components(separatedBy: CharacterSet.alphanumerics.union(.whitespaces).inverted)
-            .joined()
-            .split(separator: " ").map(String.init)
-        let filler: Set<String> = ["ok", "okay", "hey", "please", "uh", "um", "yeah", "yep", "now"]
-        var core = Array(words.drop(while: { filler.contains($0) }))
-        while let last = core.last, last == "please" { core.removeLast() }
-        switch core.joined(separator: " ") {
-        case "next", "next page": return .next
-        case "next card", "skip", "skip it", "skip this", "next one": return .nextCard
-        case "back", "go back", "previous", "previous card", "last card": return .back
-        case "later", "later please", "not now", "remind me later": return .later
-        case "not useful", "thats not useful", "that is not useful", "not helpful": return .notUseful
-        case "dismiss", "dismiss it", "dismiss that": return .dismiss
-        case "close", "close it", "close that", "clear", "done": return .close
-        case "read it", "read it out", "read it to me", "read the message", "read me the message": return .readIt
-        case "send it on my phone", "send it on the phone", "send on my phone", "send on phone",
-             "send it on phone", "put it on my phone", "send it from my phone":
-            return .sendOnPhone
-        default: return nil
-        }
+    static func parse(_ text: String, language: String = SpeechLocaleResolver.current.identifier,
+                      table: CommandPhrases = .shipped) -> PreparedCardVoiceCommand? {
+        table.only(commands, in: text, language: language)
     }
+
+    private static let commands: CommandPhrases.Commands<PreparedCardVoiceCommand> = [
+        (.cardNext, .next), (.cardSkip, .nextCard), (.cardBack, .back), (.cardLater, .later),
+        (.cardNotUseful, .notUseful), (.cardDismiss, .dismiss), (.cardClose, .close), (.cardRead, .readIt),
+        (.cardSendOnPhone, .sendOnPhone),
+    ]
 }

@@ -26,6 +26,9 @@ struct CommandPhrases: Equatable, Sendable {
     struct Group: Hashable, Sendable {
         let name: String
         let tier: Tier
+        /// The view on the lens that has to be up for it, or nil for a command that is not the lens's
+        /// (`CommandPhrases+Lens`).
+        var view: LensView?
 
         /// A finished turn that tells the assistant to stop.
         static let stop = Group(name: "stop", tier: .everyday)
@@ -125,6 +128,8 @@ struct CommandPhrases: Equatable, Sendable {
         var articles: [String] = []
         /// Instead of the row's own `wordsBefore`, for a command that allows fewer.
         var wordsBefore: [String]?
+        /// The same for `wordsAfter`.
+        var wordsAfter: [String]?
     }
 
     /// One language.
@@ -204,7 +209,7 @@ struct CommandPhrases: Equatable, Sendable {
         func isOnly(_ text: String) -> Bool {
             let said = PhraseMatcher.units(text, unspaced: isUnspaced)
             let before = set.wordsBefore ?? wordsBefore
-            let after = [[]] + wordsAfter.map { PhraseMatcher.units($0, unspaced: isUnspaced) }
+            let after = [[]] + (set.wordsAfter ?? wordsAfter).map { PhraseMatcher.units($0, unspaced: isUnspaced) }
             return set.phrases.contains { phrase in
                 PhraseMatcher.ranges(of: phrase, in: said, unspaced: isUnspaced).contains { found in
                     after.contains(Array(said[found.upperBound...]))
@@ -218,7 +223,14 @@ struct CommandPhrases: Equatable, Sendable {
         /// me about R-410A please". Nil when that is not all that was said.
         func named(in text: String) -> String? {
             PhraseGap.filling(of: set.phrases, in: text, before: set.wordsBefore ?? wordsBefore,
-                              after: wordsAfter, articles: set.articles, unspaced: isUnspaced)
+                              after: set.wordsAfter ?? wordsAfter, articles: set.articles, unspaced: isUnspaced)
+        }
+
+        /// Everything the gap could hold, the shortest first, for a command that knows what it is
+        /// looking for: "the bottom" and "bottom" of "the one at the bottom".
+        func names(in text: String) -> [String] {
+            PhraseGap.fillings(of: set.phrases, in: text, before: set.wordsBefore ?? wordsBefore,
+                               after: set.wordsAfter ?? wordsAfter, articles: set.articles, unspaced: isUnspaced)
         }
     }
 
@@ -260,6 +272,15 @@ struct CommandPhrases: Equatable, Sendable {
     func heard(_ group: Group, language identifier: String) -> [Heard] {
         let languages = Self.languageCode(identifier) == "en" ? ["en"] : [identifier, "en"]
         return languages.compactMap { own(group, language: $0) }
+    }
+
+    /// The groups a parser listens for, each with what it means there.
+    typealias Commands<Command> = [(group: Group, command: Command)]
+
+    /// The first of `commands` that is all that was said.
+    func only<Command>(_ commands: Commands<Command>, in text: String,
+                       language identifier: String) -> Command? {
+        commands.first { heard($0.group, language: identifier).contains { $0.isOnly(text) } }?.command
     }
 
     // MARK: - The table
@@ -396,7 +417,7 @@ struct CommandPhrases: Equatable, Sendable {
             .talkThroughJustGo: PhraseSet(
                 phrases: ["just go", "just go ahead", "just keep going", "just move me on"],
                 wordsBefore: englishTalkThroughBefore),
-        ])
+        ]).adding(englishLensGroups)
 
     /// Fewer than the row's: talk-through never allowed "yeah", "yep" or "please" there.
     private static let englishTalkThroughBefore = ["ok", "okay", "hey", "uh", "um", "now", "so"]

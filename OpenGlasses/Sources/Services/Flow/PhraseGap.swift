@@ -29,6 +29,16 @@ enum PhraseGap {
             .flatMap { $0.isEmpty ? nil : $0 }
     }
 
+    /// Everything the phrases leave in their gaps, the shortest first.
+    static func fillings(of phrases: [String], in text: String, before: [String], after: [String],
+                         articles: [String], unspaced: Bool) -> [String] {
+        let said = Said(text: text, before: before, after: after, unspaced: unspaced)
+        return phrases
+            .compactMap { said.filling(of: $0, articles: articles) }
+            .filter { !$0.isEmpty }
+            .sorted { $0.count < $1.count }
+    }
+
     private struct Said {
         let text: String
         let unspaced: Bool

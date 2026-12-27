@@ -446,6 +446,419 @@
   "talkThroughJustGo": {
    "phrases": ["just go", "just go ahead", "just keep going", "just move me on"],
    "wordsBefore": ["ok", "okay", "hey", "uh", "um", "now", "so"]
+  },
+  "taskDone": {
+   "phrases": [
+    "done", "next", "complete", "completed", "finish", "finished", "next step", "mark done", "mark complete",
+    "done with this", "next one"
+   ],
+   "wordsBefore": ["ok", "okay", "hey", "please", "uh", "um", "yeah", "yep", "now"],
+   "wordsAfter": []
+  },
+  "taskSkip": {
+   "phrases": ["skip", "skip this", "skip step", "skip this step"],
+   "wordsBefore": ["ok", "okay", "hey", "please", "uh", "um", "yeah", "yep", "now"],
+   "wordsAfter": []
+  },
+  "taskBack": {
+   "phrases": ["back", "go back", "previous", "previous step", "step back"],
+   "wordsBefore": ["ok", "okay", "hey", "please", "uh", "um", "yeah", "yep", "now"],
+   "wordsAfter": []
+  },
+  "answerNext": {
+   "phrases": ["next", "next page"],
+   "wordsBefore": ["ok", "okay", "hey", "please", "uh", "um", "yeah", "yep", "now"],
+   "wordsAfter": []
+  },
+  "answerBack": {
+   "phrases": ["back", "go back", "previous", "previous page"],
+   "wordsBefore": ["ok", "okay", "hey", "please", "uh", "um", "yeah", "yep", "now"],
+   "wordsAfter": []
+  },
+  "answerClose": {
+   "phrases": [
+    "close", "clear", "close that", "clear that", "close it", "dismiss", "hide that", "hide it",
+    "put it away", "put that away"
+   ],
+   "wordsBefore": ["ok", "okay", "hey", "please", "uh", "um", "yeah", "yep", "now"],
+   "wordsAfter": []
+  },
+  "cardNext": {
+   "phrases": ["next", "next page"],
+   "wordsBefore": ["ok", "okay", "hey", "please", "uh", "um", "yeah", "yep", "now"]
+  },
+  "cardSkip": {
+   "phrases": ["next card", "skip", "skip it", "skip this", "next one"],
+   "wordsBefore": ["ok", "okay", "hey", "please", "uh", "um", "yeah", "yep", "now"]
+  },
+  "cardBack": {
+   "phrases": ["back", "go back", "previous", "previous card", "last card"],
+   "wordsBefore": ["ok", "okay", "hey", "please", "uh", "um", "yeah", "yep", "now"]
+  },
+  "cardLater": {
+   "phrases": ["later", "not now", "remind me later"],
+   "wordsBefore": ["ok", "okay", "hey", "please", "uh", "um", "yeah", "yep", "now"]
+  },
+  "cardNotUseful": {
+   "phrases": ["not useful", "that's not useful", "thats not useful", "that is not useful", "not helpful"],
+   "wordsBefore": ["ok", "okay", "hey", "please", "uh", "um", "yeah", "yep", "now"]
+  },
+  "cardDismiss": {
+   "phrases": ["dismiss", "dismiss it", "dismiss that"],
+   "wordsBefore": ["ok", "okay", "hey", "please", "uh", "um", "yeah", "yep", "now"]
+  },
+  "cardClose": {
+   "phrases": ["close", "close it", "close that", "clear", "done"],
+   "wordsBefore": ["ok", "okay", "hey", "please", "uh", "um", "yeah", "yep", "now"]
+  },
+  "cardRead": {
+   "phrases": ["read it", "read it out", "read it to me", "read the message", "read me the message"],
+   "wordsBefore": ["ok", "okay", "hey", "please", "uh", "um", "yeah", "yep", "now"]
+  },
+  "cardSendOnPhone": {
+   "phrases": [
+    "send it on my phone", "send it on the phone", "send on my phone", "send on phone", "send it on phone",
+    "put it on my phone", "send it from my phone"
+   ],
+   "wordsBefore": ["ok", "okay", "hey", "please", "uh", "um", "yeah", "yep", "now"]
+  },
+  "prompterNext": {
+   "phrases": ["next", "next line", "forward", "skip", "skip line", "next one"],
+   "wordsBefore": ["ok", "okay", "hey", "please", "uh", "um", "yeah", "yep", "now"],
+   "wordsAfter": []
+  },
+  "prompterBack": {
+   "phrases": ["back", "go back", "previous", "previous line", "step back", "last line"],
+   "wordsBefore": ["ok", "okay", "hey", "please", "uh", "um", "yeah", "yep", "now"],
+   "wordsAfter": []
+  },
+  "prompterPause": {
+   "phrases": ["pause", "hold", "hold on", "wait", "pause teleprompter"],
+   "wordsBefore": ["ok", "okay", "hey", "please", "uh", "um", "yeah", "yep", "now"],
+   "wordsAfter": []
+  },
+  "prompterResume": {
+   "phrases": ["resume", "go on", "keep going", "play", "continue", "carry on"],
+   "wordsBefore": ["ok", "okay", "hey", "please", "uh", "um", "yeah", "yep", "now"],
+   "wordsAfter": []
+  },
+  "prompterRestart": {
+   "phrases": ["restart", "start over", "from the top", "back to the top", "beginning", "from the start"],
+   "wordsBefore": ["ok", "okay", "hey", "please", "uh", "um", "yeah", "yep", "now"],
+   "wordsAfter": []
+  },
+  "prompterStop": {
+   "phrases": [
+    "stop", "stop teleprompter", "close teleprompter", "end teleprompter", "exit teleprompter", "close",
+    "exit"
+   ],
+   "wordsBefore": ["ok", "okay", "hey", "please", "uh", "um", "yeah", "yep", "now"],
+   "wordsAfter": []
+  },
+  "prompterFaster": {
+   "phrases": ["faster", "go faster", "speed up", "quicker", "speed it up"],
+   "wordsBefore": ["ok", "okay", "hey", "please", "uh", "um", "yeah", "yep", "now"],
+   "wordsAfter": []
+  },
+  "prompterSlower": {
+   "phrases": ["slower", "go slower", "slow down", "slow it down", "too fast"],
+   "wordsBefore": ["ok", "okay", "hey", "please", "uh", "um", "yeah", "yep", "now"],
+   "wordsAfter": []
+  },
+  "clipStop": {
+   "phrases": ["stop", "stop video", "stop the video", "stop clip", "stop the clip", "close", "back", "done"],
+   "wordsBefore": [],
+   "wordsAfter": []
+  },
+  "menuBack": {
+   "phrases": ["back", "go back"],
+   "wordsBefore": [],
+   "wordsAfter": []
+  },
+  "menuClose": {
+   "phrases": ["close", "exit", "dismiss", "cancel"],
+   "wordsBefore": [],
+   "wordsAfter": []
+  },
+  "pageZoomIn": {
+   "phrases": ["zoom in", "closer", "zoom closer", "get closer"],
+   "wordsBefore": ["ok", "okay", "hey", "please", "uh", "um", "yeah", "yep", "now"]
+  },
+  "pageZoomOut": {
+   "phrases": ["zoom out", "further out", "farther out"],
+   "wordsBefore": ["ok", "okay", "hey", "please", "uh", "um", "yeah", "yep", "now"]
+  },
+  "pageWhole": {
+   "phrases": ["whole page", "the whole page", "show the whole page", "show whole page", "full page"],
+   "wordsBefore": ["ok", "okay", "hey", "please", "uh", "um", "yeah", "yep", "now"]
+  },
+  "pageUp": {
+   "phrases": ["up", "move up", "go up"],
+   "wordsBefore": ["ok", "okay", "hey", "please", "uh", "um", "yeah", "yep", "now"]
+  },
+  "pageDown": {
+   "phrases": ["down", "move down", "go down"],
+   "wordsBefore": ["ok", "okay", "hey", "please", "uh", "um", "yeah", "yep", "now"]
+  },
+  "pageLeft": {
+   "phrases": ["left", "move left", "go left"],
+   "wordsBefore": ["ok", "okay", "hey", "please", "uh", "um", "yeah", "yep", "now"]
+  },
+  "pageRight": {
+   "phrases": ["right", "move right", "go right"],
+   "wordsBefore": ["ok", "okay", "hey", "please", "uh", "um", "yeah", "yep", "now"]
+  },
+  "pageTopLeft": {
+   "phrases": ["top left", "the top left", "top left corner"],
+   "wordsBefore": ["ok", "okay", "hey", "please", "uh", "um", "yeah", "yep", "now"]
+  },
+  "pageTopRight": {
+   "phrases": ["top right", "the top right", "top right corner"],
+   "wordsBefore": ["ok", "okay", "hey", "please", "uh", "um", "yeah", "yep", "now"]
+  },
+  "pageBottomLeft": {
+   "phrases": ["bottom left", "the bottom left", "bottom left corner"],
+   "wordsBefore": ["ok", "okay", "hey", "please", "uh", "um", "yeah", "yep", "now"]
+  },
+  "pageBottomRight": {
+   "phrases": ["bottom right", "the bottom right", "bottom right corner"],
+   "wordsBefore": ["ok", "okay", "hey", "please", "uh", "um", "yeah", "yep", "now"]
+  },
+  "pageNext": {
+   "phrases": ["next"],
+   "wordsBefore": ["ok", "okay", "hey", "please", "uh", "um", "yeah", "yep", "now"]
+  },
+  "pageNextPage": {
+   "phrases": ["next page", "the next page"],
+   "wordsBefore": ["ok", "okay", "hey", "please", "uh", "um", "yeah", "yep", "now"]
+  },
+  "pageNextDiagram": {
+   "phrases": [
+    "next diagram", "the next diagram", "next drawing", "the next drawing", "next figure", "the next figure",
+    "other diagram", "the other diagram", "another diagram"
+   ],
+   "wordsBefore": ["ok", "okay", "hey", "please", "uh", "um", "yeah", "yep", "now"]
+  },
+  "pageBack": {
+   "phrases": ["back", "go back", "previous"],
+   "wordsBefore": ["ok", "okay", "hey", "please", "uh", "um", "yeah", "yep", "now"]
+  },
+  "pageShow": {
+   "phrases": [
+    "show the page", "show page", "show me the page", "the page", "page", "picture", "show the picture",
+    "show me the picture"
+   ],
+   "wordsBefore": ["ok", "okay", "hey", "please", "uh", "um", "yeah", "yep", "now"]
+  },
+  "pageRead": {
+   "phrases": ["read it", "read", "read that", "read the text", "show the text", "the text", "text"],
+   "wordsBefore": ["ok", "okay", "hey", "please", "uh", "um", "yeah", "yep", "now"]
+  },
+  "pageClose": {
+   "phrases": [
+    "close", "close the page", "close page", "close it", "close that", "hide that", "hide it", "put it away",
+    "put that away"
+   ],
+   "wordsBefore": ["ok", "okay", "hey", "please", "uh", "um", "yeah", "yep", "now"]
+  },
+  "pageCloseUp": {
+   "phrases": [
+    "close up", "closeup", "a close up", "the close up", "show the close up", "show me the close up",
+    "closer look", "a closer look", "take a closer look", "read it closely", "read it close up"
+   ],
+   "wordsBefore": ["ok", "okay", "hey", "please", "uh", "um", "yeah", "yep", "now"]
+  },
+  "pageRightHalf": {
+   "phrases": [
+    "right half", "the right half", "show the right half", "right hand side", "the right hand side",
+    "go to the right half"
+   ],
+   "wordsBefore": ["ok", "okay", "hey", "please", "uh", "um", "yeah", "yep", "now"]
+  },
+  "pageLeftHalf": {
+   "phrases": [
+    "left half", "the left half", "show the left half", "left hand side", "the left hand side",
+    "go to the left half"
+   ],
+   "wordsBefore": ["ok", "okay", "hey", "please", "uh", "um", "yeah", "yep", "now"]
+  },
+  "pageBottom": {
+   "phrases": [
+    "go to the bottom", "to the bottom", "the bottom", "bottom of the page", "the bottom of the page",
+    "go to the bottom of the page", "scroll to the bottom", "show the bottom", "show the bottom of the page"
+   ],
+   "wordsBefore": ["ok", "okay", "hey", "please", "uh", "um", "yeah", "yep", "now"]
+  },
+  "pageRows": {
+   "phrases": [
+    "rows", "the rows", "show the rows", "show me the rows", "show rows", "table rows", "the table rows",
+    "read the rows", "read the table", "show the table as rows"
+   ],
+   "wordsBefore": ["ok", "okay", "hey", "please", "uh", "um", "yeah", "yep", "now"]
+  },
+  "pageShowRow": {
+   "phrases": ["show …", "show me …", "show row …", "show me row …"],
+   "wordsBefore": ["ok", "okay", "hey", "please", "uh", "um", "yeah", "yep", "now"]
+  },
+  "pageZoomInto": {
+   "phrases": [
+    "zoom in on …", "zoom into …", "zoom in to …", "zoom in at …", "closer at …", "closer on …",
+    "closer to …", "get closer to …", "get closer at …", "go closer to …"
+   ],
+   "articles": ["the"],
+   "wordsBefore": ["ok", "okay", "hey", "please", "uh", "um", "yeah", "yep", "now"]
+  },
+  "pageDiagramAt": {
+   "phrases": [
+    "… one", "… diagram", "… drawing", "… figure", "one at the …", "one on the …", "the one at the …",
+    "the one on the …"
+   ],
+   "articles": ["the"],
+   "wordsBefore": ["ok", "okay", "hey", "please", "uh", "um", "yeah", "yep", "now"]
+  },
+  "placeTable": {
+   "phrases": ["table"],
+   "wordsBefore": [],
+   "wordsAfter": []
+  },
+  "placeDiagram": {
+   "phrases": ["diagram", "drawing", "figure"],
+   "wordsBefore": [],
+   "wordsAfter": []
+  },
+  "placeTopLeft": {
+   "phrases": ["top left", "top left corner"],
+   "wordsBefore": [],
+   "wordsAfter": []
+  },
+  "placeTop": {
+   "phrases": ["top", "top middle"],
+   "wordsBefore": [],
+   "wordsAfter": []
+  },
+  "placeTopRight": {
+   "phrases": ["top right", "top right corner"],
+   "wordsBefore": [],
+   "wordsAfter": []
+  },
+  "placeLeft": {
+   "phrases": ["left", "left side"],
+   "wordsBefore": [],
+   "wordsAfter": []
+  },
+  "placeMiddle": {
+   "phrases": ["middle", "centre", "center"],
+   "wordsBefore": [],
+   "wordsAfter": []
+  },
+  "placeRight": {
+   "phrases": ["right", "right side"],
+   "wordsBefore": [],
+   "wordsAfter": []
+  },
+  "placeBottomLeft": {
+   "phrases": ["bottom left", "bottom left corner"],
+   "wordsBefore": [],
+   "wordsAfter": []
+  },
+  "placeBottom": {
+   "phrases": ["bottom", "bottom middle"],
+   "wordsBefore": [],
+   "wordsAfter": []
+  },
+  "placeBottomRight": {
+   "phrases": ["bottom right", "bottom right corner"],
+   "wordsBefore": [],
+   "wordsAfter": []
+  },
+  "positionTop": {
+   "phrases": ["top", "upper", "uppermost", "topmost"],
+   "wordsBefore": [],
+   "wordsAfter": []
+  },
+  "positionBottom": {
+   "phrases": ["bottom", "lower", "lowest", "bottommost"],
+   "wordsBefore": [],
+   "wordsAfter": []
+  },
+  "positionLeft": {
+   "phrases": ["left", "leftmost", "lefthand", "left hand"],
+   "wordsBefore": [],
+   "wordsAfter": []
+  },
+  "positionRight": {
+   "phrases": ["right", "rightmost", "righthand", "right hand"],
+   "wordsBefore": [],
+   "wordsAfter": []
+  },
+  "positionFirst": {
+   "phrases": ["first", "1st"],
+   "wordsBefore": [],
+   "wordsAfter": []
+  },
+  "positionSecond": {
+   "phrases": ["second", "2nd"],
+   "wordsBefore": [],
+   "wordsAfter": []
+  },
+  "positionThird": {
+   "phrases": ["third", "3rd"],
+   "wordsBefore": [],
+   "wordsAfter": []
+  },
+  "positionLast": {
+   "phrases": ["last"],
+   "wordsBefore": [],
+   "wordsAfter": []
+  },
+  "menuOpen": {
+   "phrases": ["menu", "show menu", "open menu", "open the menu", "hud menu"],
+   "wordsBefore": [],
+   "wordsAfter": []
+  },
+  "showToday": {
+   "phrases": ["show my day", "show me my day", "show today", "show me today"],
+   "wordsBefore": [],
+   "wordsAfter": []
+  },
+  "briefing": {
+   "phrases": [
+    "what's new", "whats new", "what is new", "catch me up", "briefing", "my briefing", "anything for me",
+    "anything new", "show briefing", "what's ready", "whats ready", "what is ready", "what's next",
+    "whats next", "what is next", "anything ready"
+   ],
+   "wordsBefore": ["ok", "okay", "hey", "please", "uh", "um", "yeah", "yep", "now"],
+   "wordsAfter": []
+  },
+  "showAnswerAgain": {
+   "phrases": [
+    "show that again", "show it again", "show me that again", "show me it again", "show me again",
+    "show the answer", "show the answer again", "show me the answer", "show me the answer again",
+    "show the last answer", "show me the last answer", "back to the answer", "go back to the answer",
+    "show the conversation", "show me the conversation", "bring it back", "bring that back",
+    "bring the answer back"
+   ],
+   "wordsBefore": ["ok", "okay", "hey", "please", "uh", "um", "yeah", "yep", "now"]
+  },
+  "readEarlier": {
+   "phrases": [
+    "earlier", "earlier answer", "the earlier answer", "previous answer", "the previous answer",
+    "show the previous answer", "show me the previous answer", "go to the previous answer",
+    "the answer before", "answer before that"
+   ],
+   "wordsBefore": ["ok", "okay", "hey", "please", "uh", "um", "yeah", "yep", "now"]
+  },
+  "readLatest": {
+   "phrases": [
+    "latest", "the latest", "latest answer", "the latest answer", "show the latest answer",
+    "show me the latest answer", "back to the latest", "back to the latest answer", "newest",
+    "the newest answer"
+   ],
+   "wordsBefore": ["ok", "okay", "hey", "please", "uh", "um", "yeah", "yep", "now"]
+  },
+  "readSayAgain": {
+   "phrases": ["say that again", "say it again", "say again"],
+   "wordsBefore": ["ok", "okay", "hey", "please", "uh", "um", "yeah", "yep", "now"]
   }
  },
  "notes": [],

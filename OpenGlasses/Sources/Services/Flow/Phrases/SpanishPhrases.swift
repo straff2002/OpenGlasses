@@ -38,7 +38,160 @@ enum SpanishPhrases {
             .talkThroughStart: talkThroughStart,
             .talkThroughStop: talkThroughStop,
             .talkThroughJustGo: talkThroughJustGo,
-        ])
+        ]).adding(CommandPhrases.lens(lens, articles: ["el", "la", "los", "las"]))
+
+    /// The lens's words. `CommandPhrases.lensRecipe` says which commands each is part of.
+    private static let lens: [CommandPhrases.LensWord: [String]] = [
+        .next: ["siguiente", "el siguiente", "la siguiente", "próximo"],
+        .nextPage: [
+            "siguiente página", "la siguiente página", "página siguiente", "próxima página",
+        ],
+        .nextLine: ["siguiente línea", "línea siguiente", "adelante"],
+        .nextCard: ["siguiente tarjeta", "la siguiente tarjeta", "tarjeta siguiente"],
+        .done: [
+            "listo", "hecho", "terminado", "ya está", "completado", "siguiente paso", "paso siguiente",
+            "marcar como hecho",
+        ],
+        .skip: [
+            "omitir", "omite", "omite esto", "omite este paso", "salta este paso", "saltar este paso",
+            "sáltalo",
+        ],
+        .back: ["atrás", "vuelve atrás", "volver", "regresa", "anterior"],
+        .previousPage: ["página anterior", "la página anterior"],
+        .previousLine: ["línea anterior"],
+        .previousCard: ["tarjeta anterior"],
+        .previousStep: ["paso anterior", "un paso atrás"],
+        .briefing: [
+            "qué hay de nuevo", "qué hay nuevo", "hay algo nuevo", "hay algo para mí", "ponme al día",
+            "ponme al corriente", "qué está listo", "muestra mi resumen",
+        ],
+        .close: ["cerrar", "cierra", "cierra eso", "ciérralo", "cierre"],
+        .hide: ["oculta eso", "ocúltalo", "esconde eso", "quita eso", "quítalo"],
+        .clear: ["borrar", "borra eso", "limpiar"],
+        .closePage: ["cierra la página", "cerrar la página"],
+        .exit: ["salir", "cancelar", "cancela"],
+        .showAnswerAgain: [
+            "muéstralo otra vez", "muéstralo de nuevo", "muéstrame eso otra vez", "muéstrame eso de nuevo",
+            "muéstramelo otra vez", "muéstramelo de nuevo", "muestra eso otra vez", "muestra la respuesta",
+            "muéstrame la respuesta", "muestra la última respuesta", "vuelve a la respuesta",
+            "vuelve a mostrar la respuesta", "muestra la conversación", "muéstrame la conversación",
+        ],
+        .earlierAnswer: [
+            "respuesta anterior", "la respuesta anterior", "muestra la respuesta anterior",
+            "muéstrame la respuesta anterior", "más antigua", "la de antes",
+        ],
+        .latestAnswer: [
+            "la más reciente", "más reciente", "respuesta más reciente", "la respuesta más reciente",
+            "muestra la respuesta más reciente", "vuelve a la más reciente",
+        ],
+        .sayAgain: [
+            "repítelo", "dilo otra vez", "dilo de nuevo", "dímelo otra vez", "vuelve a decirlo",
+            "repite eso",
+        ],
+        .openMenu: [
+            "menú", "menu", "muestra el menú", "mostrar menú", "abre el menú", "abrir menú",
+        ],
+        .showToday: [
+            "muestra mi día", "muéstrame mi día", "muestra el día de hoy", "muéstrame el día de hoy",
+        ],
+        .stop: ["para", "detente", "stop", "alto", "parar"],
+        .stopVideo: ["para el video", "para el vídeo", "detén el video", "detén el vídeo"],
+        .stopTeleprompter: [
+            "para el teleprónter", "detén el teleprónter", "cierra el teleprónter", "para el teleprompter",
+            "detén el teleprompter", "cierra el teleprompter",
+        ],
+        .dismiss: ["descartar", "descarta", "descártalo", "descarta eso"],
+        .later: [
+            "más tarde", "luego", "ahora no", "después", "recuérdamelo más tarde", "recuérdamelo luego",
+        ],
+        .notUseful: ["no es útil", "no me sirve", "eso no es útil", "eso no me sirve"],
+        .readMessage: [
+            "léelo", "léemelo", "lee el mensaje", "léeme el mensaje", "léelo en voz alta",
+        ],
+        .sendOnPhone: [
+            "envíalo desde mi teléfono", "envíalo en mi teléfono", "envíalo desde el teléfono",
+            "ponlo en mi teléfono", "envíalo desde el móvil", "envíalo desde mi celular",
+        ],
+        .pause: ["pausa", "pausar", "espera", "espera un momento"],
+        .resume: ["continúa", "continuar", "sigue", "reanudar", "reanuda", "seguir"],
+        .restart: [
+            "desde el principio", "vuelve al principio", "vuelve a empezar", "empieza de nuevo",
+            "volver al inicio", "desde arriba",
+        ],
+        .faster: ["más rápido", "ve más rápido", "acelera"],
+        .slower: ["más lento", "más despacio", "ve más despacio", "demasiado rápido"],
+        .zoomIn: ["acercar", "acerca", "acércate", "amplía", "ampliar", "más cerca"],
+        .zoomOut: ["alejar", "aleja", "aléjate", "más lejos", "reducir"],
+        .wholePage: [
+            "página completa", "la página completa", "toda la página", "muestra toda la página",
+            "página entera",
+        ],
+        .up: ["arriba", "sube", "hacia arriba"],
+        .down: ["abajo", "baja", "hacia abajo"],
+        .left: ["izquierda", "a la izquierda", "hacia la izquierda"],
+        .right: ["derecha", "a la derecha", "hacia la derecha"],
+        .topLeft: [
+            "arriba a la izquierda", "esquina superior izquierda", "la esquina superior izquierda",
+            "superior izquierda",
+        ],
+        .topRight: [
+            "arriba a la derecha", "esquina superior derecha", "la esquina superior derecha",
+            "superior derecha",
+        ],
+        .bottomLeft: [
+            "abajo a la izquierda", "esquina inferior izquierda", "la esquina inferior izquierda",
+            "inferior izquierda",
+        ],
+        .bottomRight: [
+            "abajo a la derecha", "esquina inferior derecha", "la esquina inferior derecha",
+            "inferior derecha",
+        ],
+        .nextDiagram: [
+            "siguiente diagrama", "el siguiente diagrama", "siguiente figura", "la siguiente figura",
+            "siguiente dibujo", "otro diagrama", "el otro diagrama",
+        ],
+        .showPage: [
+            "muestra la página", "muéstrame la página", "la página", "página", "muestra la imagen",
+            "imagen",
+        ],
+        .readPage: [
+            "leer", "lee", "lee esto", "lee eso", "lee el texto", "muestra el texto", "el texto", "texto",
+        ],
+        .closeUp: ["primer plano", "de cerca", "ver de cerca", "mira más de cerca"],
+        .rightHalf: ["mitad derecha", "la mitad derecha", "muestra la mitad derecha"],
+        .leftHalf: ["mitad izquierda", "la mitad izquierda", "muestra la mitad izquierda"],
+        .goToBottom: [
+            "ve al final", "al final", "ve al final de la página", "final de la página",
+            "el final de la página", "baja hasta el final",
+        ],
+        .rows: [
+            "filas", "las filas", "muestra las filas", "muéstrame las filas", "lee la tabla",
+        ],
+        .showRow: ["muestra la fila …", "muéstrame la fila …", "muestra …", "muéstrame …"],
+        .zoomInto: [
+            "amplía …", "acércate a …", "acércate al …", "acerca …", "haz zoom en …", "más cerca de …",
+            "más cerca del …",
+        ],
+        .diagramAt: [
+            "el diagrama de …", "el dibujo de …", "la figura de …", "el de …", "la de …", "… diagrama",
+            "… dibujo", "… figura", "el diagrama …", "la figura …",
+        ],
+        .placeTable: ["tabla"],
+        .placeDiagram: ["diagrama", "dibujo", "figura", "esquema"],
+        .placeTop: ["arriba", "parte de arriba", "parte superior"],
+        .placeLeft: ["izquierda", "lado izquierdo"],
+        .placeMiddle: ["centro", "medio"],
+        .placeRight: ["derecha", "lado derecho"],
+        .placeBottom: ["abajo", "parte de abajo", "parte inferior"],
+        .positionTop: ["arriba", "superior"],
+        .positionBottom: ["abajo", "inferior"],
+        .positionLeft: ["la izquierda", "izquierdo", "izquierda"],
+        .positionRight: ["la derecha", "derecho", "derecha"],
+        .positionFirst: ["primer", "primero", "primera"],
+        .positionSecond: ["segundo", "segunda"],
+        .positionThird: ["tercer", "tercero", "tercera"],
+        .positionLast: ["último", "última"],
+    ]
 
     private static let stop = PhraseSet(
         phrases: [

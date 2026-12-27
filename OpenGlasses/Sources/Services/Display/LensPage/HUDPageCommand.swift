@@ -45,153 +45,116 @@ enum HUDPageCommand: Equatable {
     /// takes it only when the page's table has a row by that name.
     case showRow(String)
 
-    static func parse(_ text: String) -> HUDPageCommand? {
-        let stripped = text.lowercased()
-            .components(separatedBy: CharacterSet.alphanumerics.union(.whitespaces).inverted)
-            .joined()
-        let words = stripped.split(separator: " ").map(String.init).filter { !$0.isEmpty }
-        let filler: Set<String> = ["ok", "okay", "hey", "please", "uh", "um", "yeah", "yep", "now"]
-        var core = Array(words.drop(while: { filler.contains($0) }))
-        if core.last == "please" { core.removeLast() }
-
-        if let position = diagramPosition(core) { return .diagram(position) }
-        if let zoom = zoomInto(core) { return zoom }
-        if let close = closeUpOrPlace(core) { return close }
-
-        switch core.joined(separator: " ") {
-        case "zoom in", "closer", "zoom closer", "get closer":
-            return .zoomIn
-        case "zoom out", "further out", "farther out":
-            return .zoomOut
-        case "whole page", "the whole page", "show the whole page", "show whole page", "full page":
-            return .wholePage
-        case "up", "move up", "go up":
-            return .move(.up)
-        case "down", "move down", "go down":
-            return .move(.down)
-        case "left", "move left", "go left":
-            return .move(.left)
-        case "right", "move right", "go right":
-            return .move(.right)
-        case "top left", "the top left", "top left corner":
-            return .corner(.topLeft)
-        case "top right", "the top right", "top right corner":
-            return .corner(.topRight)
-        case "bottom left", "the bottom left", "bottom left corner":
-            return .corner(.bottomLeft)
-        case "bottom right", "the bottom right", "bottom right corner":
-            return .corner(.bottomRight)
-        case "next page", "the next page":
-            return .nextPage
-        case "next diagram", "the next diagram", "next drawing", "the next drawing", "next figure",
-             "the next figure", "other diagram", "the other diagram", "another diagram":
-            return .nextDiagram
-        case "back", "go back", "previous":
-            return .back
-        case "next":
-            return .next
-        case "show the page", "show page", "show me the page", "the page", "page", "picture",
-             "show the picture", "show me the picture":
-            return .showPage
-        case "read it", "read", "read that", "read the text", "show the text", "the text", "text":
-            return .readIt
-        case "close", "close the page", "close page", "close it", "close that",
-             "hide that", "hide it", "put it away", "put that away":
-            return .close
-        default:
-            return showRow(core)
+    static func parse(_ text: String, language: String = SpeechLocaleResolver.current.identifier,
+                      table: CommandPhrases = .shipped) -> HUDPageCommand? {
+        func only<Command>(_ commands: CommandPhrases.Commands<Command>, in text: String) -> Command? {
+            table.only(commands, in: text, language: language)
         }
-    }
-
-    /// Plan MU §6: "close-up", "right half", "go to the bottom", "rows".
-    private static func closeUpOrPlace(_ words: [String]) -> HUDPageCommand? {
-        switch words.joined(separator: " ") {
-        case "close up", "closeup", "a close up", "the close up", "show the close up", "show me the close up",
-             "closer look", "a closer look", "take a closer look", "read it closely", "read it close up":
-            return .closeUp
-        case "right half", "the right half", "show the right half", "right hand side", "the right hand side",
-             "go to the right half":
-            return .half(.right)
-        case "left half", "the left half", "show the left half", "left hand side", "the left hand side",
-             "go to the left half":
-            return .half(.left)
-        case "go to the bottom", "to the bottom", "the bottom", "bottom of the page", "the bottom of the page",
-             "go to the bottom of the page", "scroll to the bottom", "show the bottom", "show the bottom of the page":
-            return .bottom
-        case "rows", "the rows", "show the rows", "show me the rows", "show rows", "table rows", "the table rows",
-             "read the rows", "read the table", "show the table as rows":
-            return .rows
-        default:
+        func named<Command>(in group: CommandPhrases.Group,
+                            _ names: CommandPhrases.Commands<Command>) -> Command? {
+            for heard in table.heard(group, language: language) {
+                for name in heard.names(in: text) {
+                    if let command = only(names, in: name) { return command }
+                }
+            }
             return nil
         }
+        if let command = only(commands, in: text) { return command }
+        if let position = named(in: .pageDiagramAt, positions) { return .diagram(position) }
+        if let zoom = named(in: .pageZoomInto, places) { return zoom }
+        // "Show menu" and "show my day" are the lens's other words, never a row's name.
+        guard !elsewhere.contains(where: { group in
+            table.heard(group, language: language).contains { $0.isOnly(text) }
+        }) else { return nil }
+        for heard in table.heard(.pageShowRow, language: language) {
+            if let said = heard.names(in: text).first, let row = rowName(said, unspaced: heard.isUnspaced) {
+                return .showRow(row)
+            }
+        }
+        return nil
     }
 
-    /// "show E7", "show row E7", "show me E7": "show", then a short row name. Two words at most
-    /// after it, and never "the …" (that is a request), so "show me the wiring diagram" stays one.
-    /// Nor another view's own short words: "show me again" brings the answer back, "show menu",
-    /// "show my day" and "show briefing" are the HUD's.
-    private static func showRow(_ words: [String]) -> HUDPageCommand? {
-        guard words.first == "show" else { return nil }
-        var rest = Array(words.dropFirst())
-        if rest.first == "me" { rest.removeFirst() }
-        if rest.first == "row" { rest.removeFirst() }
-        guard (1...2).contains(rest.count), !notRowNames.contains(rest[0]),
-              !rest.contains(where: notRowWords.contains) else { return nil }
-        return .showRow(rest.joined(separator: " "))
+    private static let commands: CommandPhrases.Commands<HUDPageCommand> = [
+        (.pageZoomIn, .zoomIn),
+        (.pageZoomOut, .zoomOut),
+        (.pageWhole, .wholePage),
+        (.pageUp, .move(.up)),
+        (.pageDown, .move(.down)),
+        (.pageLeft, .move(.left)),
+        (.pageRight, .move(.right)),
+        (.pageTopLeft, .corner(.topLeft)),
+        (.pageTopRight, .corner(.topRight)),
+        (.pageBottomLeft, .corner(.bottomLeft)),
+        (.pageBottomRight, .corner(.bottomRight)),
+        (.pageNextPage, .nextPage),
+        (.pageNextDiagram, .nextDiagram),
+        (.pageBack, .back),
+        (.pageNext, .next),
+        (.pageShow, .showPage),
+        (.pageRead, .readIt),
+        (.pageClose, .close),
+        (.pageCloseUp, .closeUp),
+        (.pageRightHalf, .half(.right)),
+        (.pageLeftHalf, .half(.left)),
+        (.pageBottom, .bottom),
+        (.pageRows, .rows),
+    ]
+
+    /// Plan MG §4: "zoom in on the bottom right", "zoom into the table", "closer at the top". A zoom
+    /// word, then one of these; the whole utterance, so "zoom in on the wiring" stays a request.
+    private static let places: CommandPhrases.Commands<HUDPageCommand> = [
+        (.placeTable, .zoomIntoTable),
+        (.placeDiagram, .zoomIntoDiagram),
+        (.placeTopLeft, .zoomInto(.topLeft)),
+        (.placeTop, .zoomInto(.top)),
+        (.placeTopRight, .zoomInto(.topRight)),
+        (.placeLeft, .zoomInto(.left)),
+        (.placeMiddle, .zoomInto(.centre)),
+        (.placeRight, .zoomInto(.right)),
+        (.placeBottomLeft, .zoomInto(.bottomLeft)),
+        (.placeBottom, .zoomInto(.bottom)),
+        (.placeBottomRight, .zoomInto(.bottomRight)),
+    ]
+
+    /// "The bottom one", "the second drawing", "the one on the left". The noun (or "one") is part of
+    /// the phrase, so a bare "left" stays a move and "top left" a corner.
+    private static let positions: CommandPhrases.Commands<PageFigurePosition> = [
+        (.positionTop, .top),
+        (.positionBottom, .bottom),
+        (.positionLeft, .left),
+        (.positionRight, .right),
+        (.positionFirst, .first),
+        (.positionSecond, .second),
+        (.positionThird, .third),
+        (.positionLast, .last),
+    ]
+
+    private static let elsewhere: [CommandPhrases.Group] = [
+        .menuOpen, .showToday, .briefing, .showAnswerAgain, .readEarlier, .readLatest, .readSayAgain,
+    ]
+
+    /// "Show E7", "show row E7", "show me E7": two words at most, and never "the …" (that is a
+    /// request), so "show me the wiring diagram" stays one. The page view takes it only when its table
+    /// has a row by that name.
+    private static func rowName(_ said: String, unspaced: Bool) -> String? {
+        let words = said.lowercased()
+            .components(separatedBy: CharacterSet.alphanumerics.union(.whitespaces).inverted)
+            .joined()
+            .split(separator: " ").map(String.init)
+        let name = words.joined(separator: " ")
+        guard let first = words.first, words.count <= 2, !unspaced || name.count <= maximumRowNameCharacters,
+              !notRowNames.contains(first), !words.contains(where: notRowWords.contains) else { return nil }
+        return name
     }
+
+    /// Two words, in a script without spaces.
+    private static let maximumRowNameCharacters = 10
 
     /// A row name never starts with one of these.
     private static let notRowNames: Set<String> = [
         "the", "a", "an", "it", "that", "this", "page", "picture", "text", "more", "everything",
-        "my", "me", "us", "all", "menu", "briefing", "today", "answer", "conversation",
+        "my", "me", "us", "all", "row", "menu", "briefing", "today", "answer", "conversation",
     ]
     /// Nor holds one of these anywhere ("show it again", "show me again").
     private static let notRowWords: Set<String> = ["again", "menu", "briefing", "today"]
-
-    /// Plan MG §4: "zoom in on the bottom right", "zoom into the table", "closer at the top",
-    /// "get closer to the left". A zoom word, then a place; the whole utterance, so "zoom in on the
-    /// wiring" stays a request.
-    private static func zoomInto(_ words: [String]) -> HUDPageCommand? {
-        let leads: [[String]] = [
-            ["zoom", "in", "on"], ["zoom", "into"], ["zoom", "in", "to"], ["zoom", "in", "at"],
-            ["closer", "at"], ["closer", "on"], ["closer", "to"], ["get", "closer", "to"],
-            ["get", "closer", "at"], ["go", "closer", "to"],
-        ]
-        guard let lead = leads.first(where: { words.starts(with: $0) }) else { return nil }
-        var place = Array(words.dropFirst(lead.count))
-        if place.first == "the" { place.removeFirst() }
-        if place.last == "corner", place.count == 3 { place.removeLast() }
-        switch place.joined(separator: " ") {
-        case "table": return .zoomIntoTable
-        case "diagram", "drawing", "figure": return .zoomIntoDiagram
-        case "top left": return .zoomInto(.topLeft)
-        case "top", "top middle": return .zoomInto(.top)
-        case "top right": return .zoomInto(.topRight)
-        case "left", "left side": return .zoomInto(.left)
-        case "middle", "centre", "center": return .zoomInto(.centre)
-        case "right", "right side": return .zoomInto(.right)
-        case "bottom left": return .zoomInto(.bottomLeft)
-        case "bottom", "bottom middle": return .zoomInto(.bottom)
-        case "bottom right": return .zoomInto(.bottomRight)
-        default: return nil
-        }
-    }
-
-    /// "the bottom one", "top diagram", "the second drawing", "the one at the bottom", "the one on
-    /// the left". The noun (or "one") is required, so a bare "left" stays a move and "top left" a
-    /// corner.
-    private static func diagramPosition(_ words: [String]) -> PageFigurePosition? {
-        var core = words
-        if core.first == "the" { core.removeFirst() }
-        let nouns: Set<String> = ["one", "diagram", "drawing", "figure"]
-        if core.count == 2, nouns.contains(core[1]), let position = PageFigurePosition(word: core[0]) {
-            return position
-        }
-        // "one at the bottom", "one on the left"
-        if core.count == 4, core[0] == "one", ["at", "on"].contains(core[1]), core[2] == "the",
-           let position = PageFigurePosition(word: core[3]) {
-            return position
-        }
-        return nil
-    }
 }
