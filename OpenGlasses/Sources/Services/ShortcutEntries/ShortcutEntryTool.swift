@@ -15,7 +15,7 @@ struct ShortcutEntryTool: PreparingTool, ConditionallyOfferedTool {
         let inFront: Bool
     }
 
-    typealias Run = @MainActor (Request) async -> (reply: String, ending: ShortcutRunner.Ending)
+    typealias Run = @MainActor (Request) async -> ShortcutRunner.Run
 
     nonisolated static let namePrefix = PromptInjectionPolicy.shortcutEntryToolPrefix
 
@@ -27,8 +27,8 @@ struct ShortcutEntryTool: PreparingTool, ConditionallyOfferedTool {
     /// Whether a run of it has finished on this phone. Until one has, a run opens Shortcuts: that is
     /// when Shortcuts asks its questions, and the wearer has to be there to answer them.
     var hasFinishedBefore = true
-    /// Told how each run ended.
-    var noteEnding: @MainActor (ShortcutRunner.Ending) -> Void = { _ in }
+    /// Told how each run ended, and why when it failed and Shortcuts said.
+    var noteEnding: @MainActor (_ ending: ShortcutRunner.Ending, _ reason: String?) -> Void = { _, _ in }
     /// Where a spoken name is looked up.
     var people: any ShortcutPersonDirectory = ContactsShortcutPersonDirectory()
     /// Runs the Shortcut and says how it ended.
@@ -90,7 +90,7 @@ struct ShortcutEntryTool: PreparingTool, ConditionallyOfferedTool {
 
         var ended = await run(Request(shortcutName: entry.shortcutName, input: input, toolName: name,
                                       inFront: !hasFinishedBefore))
-        noteEnding(ended.ending)
+        noteEnding(ended.ending, ended.reason)
         if !hasFinishedBefore {
             switch ended.ending {
             case .failed: ended.reply = Self.firstRunFailedMessage + "\n\n" + ended.reply
@@ -155,7 +155,7 @@ extension NativeToolRegistry {
         records: [String: ShortcutEntryRecord],
         osVersion: OperatingSystemVersion = ProcessInfo.processInfo.operatingSystemVersion,
         isOffered: @escaping @MainActor (ShortcutEntry) -> Bool = ShortcutEntryTool.liveOffer,
-        noteRun: @escaping @MainActor (ShortcutEntry, ShortcutRunner.Ending) -> Void = { _, _ in }
+        noteRun: @escaping @MainActor (ShortcutEntry, ShortcutRunner.Ending, _ reason: String?) -> Void = { _, _, _ in }
     ) -> ShortcutEntryMergeReport {
         removeShortcutEntryTools()
         var report = ShortcutEntryMergeReport()
@@ -171,7 +171,7 @@ extension NativeToolRegistry {
             }
             let tool = ShortcutEntryTool(entry: entry, isOffered: { isOffered(entry) },
                                          hasFinishedBefore: records[entry.id]?.run == .finished,
-                                         noteEnding: { noteRun(entry, $0) })
+                                         noteEnding: { noteRun(entry, $0, $1) })
             guard !hasTool(named: tool.name) else {
                 report.collisions.append(tool.name)
                 continue
