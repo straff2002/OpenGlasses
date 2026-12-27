@@ -101,6 +101,8 @@ class WakeWordService: NSObject, ObservableObject {
     private(set) var appliedIdlePlan: IdleAudioPlan?
     /// Our own route switches, so their route-change notifications are not taken for disruptions.
     private var routeSwitch = RouteSwitchGeneration()
+    /// The listener is starting, or one of our own route switches is still landing.
+    var isAudioChanging: Bool { inFlightStart != nil || routeSwitch.isOwnSwitch(at: Date()) }
     /// One idle re-apply at a time, settled and capped (`IdlePlanReapplyGate`).
     private var idlePlanReapplyGate = IdlePlanReapplyGate()
     /// Whether the engine running now was started for the turn in progress.
@@ -301,6 +303,21 @@ class WakeWordService: NSObject, ObservableObject {
     /// flow and the TTS-speaking flow nest cleanly — Music/Podcasts stay paused for the
     /// whole interaction and only resume after everything finishes.
     private var pauseHoldCount: Int = 0
+
+    /// A line is being spoken on the conversation session outside a turn (an agent's message, a
+    /// reminder). Its route is the line's until it ends: moving the session back to the idle shape
+    /// under it takes the voice's output away part-way through.
+    ///
+    /// A turn is not this: it stands the listener down (`.sharedEngine`), and `turnOwnsCapture`
+    /// answers for it.
+    private var spokenLineHoldsSession: Bool {
+        guard pauseHoldCount > 0, deliberatePause != .sharedEngine,
+              case .speaking? = assistantSpeechContext?() else { return false }
+        return true
+    }
+    /// The listener, or its session, was wanted while a spoken line held the session. The end of the
+    /// line's hold brings it back, on the idle plan of that moment.
+    private var listenerOwedAfterLine = false
 
     /// Plan GU §2 — the first hold also asks for the **conversation** mic: non-mixable (other audio
     /// pauses, as before), the conversation route's options, and that route's port preferred. The
@@ -517,7 +534,9 @@ class WakeWordService: NSObject, ObservableObject {
             return
         }
         guard !conversationReleaseInProgress else { return }
-        let wasListening = isListening || recognitionTask != nil
+        let owed = listenerOwedAfterLine
+        listenerOwedAfterLine = false
+        let wasListening = owed || isListening || recognitionTask != nil
             || deliberatePause == .speechGateClosed || deliberatePause == .sharedEngine
         await handBackSession()
         PrivacyLog.audio(.wakeWord, .otherAudioResumed)
@@ -656,6 +675,11 @@ class WakeWordService: NSObject, ObservableObject {
     /// ownership is recorded and the activation runs through the no-deactivate `reconfigure`.
     func configureAudioSession() async {
         guard !audioSessionConfigured else { return }
+        guard !spokenLineHoldsSession else {
+            listenerOwedAfterLine = true
+            PrivacyLog.audio(.wakeWord, .sessionLeftToSpokenLine, detail: PrivacyToken("configure"))
+            return
+        }
         // Register as the baseline owner first (supersedes any prior lease); the reconfigure below
         // performs the real activation while keeping the tuned config.
         sessionLease = sessionCoordinator().assumeOwnership(.wakeWord)
@@ -862,6 +886,15 @@ class WakeWordService: NSObject, ObservableObject {
     func bluetoothMicReturned() {
         guard !turnOwnsCapture else {
             PrivacyLog.audio(.wakeWord, .deviceReconnected, detail: PrivacyToken("turnKept"))
+            onBluetoothReconnected?()
+            return
+        }
+        // Nor under a line being spoken. The line asked for the hands-free link itself, and its
+        // arrival is not the glasses coming back: recovering from it moved the session to the idle
+        // shape half a second into what the wearer could hear.
+        guard !spokenLineHoldsSession else {
+            listenerOwedAfterLine = true
+            PrivacyLog.audio(.wakeWord, .sessionLeftToSpokenLine, detail: PrivacyToken("deviceReturned"))
             onBluetoothReconnected?()
             return
         }
@@ -1341,6 +1374,8 @@ class WakeWordService: NSObject, ObservableObject {
         conversationReleaseInProgress = true
         defer { conversationReleaseInProgress = false }
         pauseHoldCount = 0
+        // The end of a conversation re-arms the listener itself.
+        listenerOwedAfterLine = false
         await handBackSession()
         PrivacyLog.audio(.wakeWord, .otherAudioResumed)
     }

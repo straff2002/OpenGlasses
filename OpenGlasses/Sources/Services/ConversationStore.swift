@@ -3,7 +3,7 @@ import Foundation
 /// A single message in a conversation thread.
 struct ConversationMessage: Codable, Identifiable, Sendable {
     let id: String
-    let role: String          // "user", "assistant", "system"
+    let role: String          // "user", "assistant", "system", or `agentRole`
     let content: String
     let imageAttached: Bool
     let timestamp: Date
@@ -37,10 +37,22 @@ struct ConversationMessage: Codable, Identifiable, Sendable {
     /// Optional and nil for every ordinary reply, so threads saved before it decode unchanged.
     let heldActions: [String]?
 
+    /// Plan OB: the wearer's name for the agent that sent this message, at the time. Set only with
+    /// `agentRole`; optional so threads saved before it existed decode unchanged.
+    let agentName: String?
+
+    /// A message one of the wearer's own agents sent (Plan OB). Outside text: shown and searched on
+    /// the phone, never sent to a model and never taken for the wearer's or the assistant's words.
+    static let agentRole = "agent"
+    var isFromAgent: Bool { role == Self.agentRole }
+    /// "From Claude": who a message from an agent is shown and read out as being from.
+    var agentByline: String { String(localized: "From \(agentName ?? "")") }
+
     init(role: String, content: String, imageAttached: Bool = false, answeredOnDevice: Bool = false,
          toolNames: [String] = [], webSources: [WebSource] = [],
          searchSuggestions: SearchSuggestions? = nil, endedQuietly: Bool = false,
-         heldActions: [String] = []) {
+         heldActions: [String] = [], agentName: String? = nil) {
+        self.agentName = agentName
         self.id = UUID().uuidString
         self.role = role
         self.content = content
@@ -159,7 +171,9 @@ struct ConversationThread: Codable, Identifiable, Sendable {
 class ConversationStore: ObservableObject {
     @Published var threads: [ConversationThread] = []
     @Published var activeThreadId: String?
-    @Published var isLocked: Bool = false
+    @Published var isLocked: Bool = false {
+        didSet { if !isLocked { addOwedAgentMessages() } }
+    }
 
     /// When the active thread was last touched — a message, a start, or a resume (opening it is
     /// choosing to carry on with it). Feeds the idle-gap rule in `JobThreadPolicy`; nil whenever
@@ -385,6 +399,89 @@ class ConversationStore: ObservableObject {
         return msg.id
     }
 
+    // MARK: - Agents' messages (Plan OB)
+
+    /// Delivered while the history could not be written (locked, or not read yet). In memory only;
+    /// added once it can be. Agent activity has them either way.
+    private var owedAgentMessages: [(message: ConversationMessage, mode: String, personaId: String?)] = []
+    private static let mostOwedAgentMessages = 50
+
+    /// Show a delivered agent's message in the open conversation, or in a new one when none is open.
+    ///
+    /// It is not the wearer's activity: it does not keep a quiet conversation open past the idle gap,
+    /// and moves a conversation in the list only when agents' messages are all it holds.
+    func addAgentMessage(_ text: String, from name: String, mode: String, personaId: String? = nil) {
+        let message = ConversationMessage(role: ConversationMessage.agentRole, content: text, agentName: name)
+        guard isTimelineWritable else {
+            owedAgentMessages = Array((owedAgentMessages + [(message, mode, personaId)]).suffix(Self.mostOwedAgentMessages))
+            return
+        }
+        add(message, mode: mode, personaId: personaId)
+    }
+
+    private func add(_ message: ConversationMessage, mode: String, personaId: String?) {
+        if !threads.contains(where: { $0.id == activeThreadId }) { startThread(mode: mode, personaId: personaId) }
+        guard let index = threads.firstIndex(where: { $0.id == activeThreadId }) else { return }
+        if threads[index].messages.isEmpty, threads[index].title == "New Conversation" {
+            threads[index].title = message.agentByline
+        }
+        threads[index].messages.append(message)
+        if threads[index].messages.allSatisfy(\.isFromAgent) { threads[index].updatedAt = message.timestamp }
+        save()
+    }
+
+    private func addOwedAgentMessages() {
+        guard isTimelineWritable, !owedAgentMessages.isEmpty else { return }
+        let owed = owedAgentMessages
+        owedAgentMessages = []
+        // Turned off, or Medical Compliance turned on, while they waited: they are not stored either.
+        guard Config.conversationPersistenceEnabled, !Config.hipaaMode else { return }
+        for item in owed { add(item.message, mode: item.mode, personaId: item.personaId) }
+    }
+
+    /// Whether the title says only that nothing better was known: the placeholder, or the one an
+    /// agent's message gave the conversation it opened.
+    private static func hasPlaceholderTitle(_ thread: ConversationThread) -> Bool {
+        if thread.title == "New Conversation" { return true }
+        guard let first = thread.messages.first, first.isFromAgent else { return false }
+        return thread.title == first.agentByline
+    }
+
+    /// Remove every agent's message that names `token`, or came from an agent named so, as Agent
+    /// activity does (a subject erasure). A conversation left empty goes with them.
+    /// - Returns: how many went, or nil when the store cannot be searched honestly.
+    @discardableResult
+    func dropAgentMessages(naming token: String) -> Int? {
+        let needle = token.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !needle.isEmpty else { return 0 }
+        func names(_ message: ConversationMessage) -> Bool {
+            message.isFromAgent && (message.content.localizedCaseInsensitiveContains(needle)
+                || (message.agentName?.localizedCaseInsensitiveContains(needle) ?? false))
+        }
+        owedAgentMessages.removeAll { names($0.message) }
+        guard isTimelineWritable else { return nil }
+        var removed = 0
+        var emptied: [String] = []
+        for index in threads.indices {
+            let named = Self.hasPlaceholderTitle(threads[index])
+            let before = threads[index].messages.count
+            threads[index].messages.removeAll(where: names)
+            let gone = before - threads[index].messages.count
+            guard gone > 0 else { continue }
+            removed += gone
+            if threads[index].messages.isEmpty { emptied.append(threads[index].id) }
+            // The title may be the removed message's own "From …".
+            if named {
+                let first = threads[index].messages.first
+                threads[index].title = first?.isFromAgent == true ? first!.agentByline : "New Conversation"
+            }
+        }
+        guard removed > 0 else { return 0 }
+        save()
+        for id in emptied { deleteThread(id) }
+        return removed
+    }
+
     // MARK: - Recall index (Memory & Recall Phase 2)
 
     /// Map a persisted user/assistant message to a projection event. System/blank messages save
@@ -400,7 +497,7 @@ class ConversationStore: ObservableObject {
     func endThread() {
         guard let idx = threads.firstIndex(where: { $0.id == activeThreadId }) else { return }
         // Generate a title from first user message
-        if threads[idx].title == "New Conversation" {
+        if Self.hasPlaceholderTitle(threads[idx]) {
             if let firstUser = threads[idx].messages.first(where: { $0.role == "user" }) {
                 threads[idx].title = Self.generateTitle(from: firstUser.content)
             }
@@ -445,7 +542,7 @@ class ConversationStore: ObservableObject {
             return
         }
         let isOwn = threads[idx].jobTitle.map { $0 == existing } ?? isOwnTitle(existing)
-        guard existing == "New Conversation" || isOwn || isAutoTitle(existing, in: threads[idx])
+        guard Self.hasPlaceholderTitle(threads[idx]) || isOwn || isAutoTitle(existing, in: threads[idx])
         else { return }
         threads[idx].title = title
         threads[idx].jobTitle = title
@@ -464,7 +561,7 @@ class ConversationStore: ObservableObject {
     /// which never calls `endThread()` (the thread stays open as the user keeps chatting).
     func applyAutoTitleIfNeeded(_ threadId: String) {
         guard let idx = threads.firstIndex(where: { $0.id == threadId }),
-              threads[idx].title == "New Conversation",
+              Self.hasPlaceholderTitle(threads[idx]),
               let firstUser = threads[idx].messages.first(where: { $0.role == "user" }) else { return }
         threads[idx].title = Self.generateTitle(from: firstUser.content)
         save()
@@ -526,6 +623,9 @@ class ConversationStore: ObservableObject {
     /// messages the replay hands over in full; once the timeline has notes, it is what stands in
     /// for whatever the request budget leaves out, and the summary would describe the same span a
     /// second time. It still decodes, and `truncate` and erasure still clear it.
+    ///
+    /// An agent's message is left out (Plan OB): it is outside text, and a model has only the
+    /// wearer's and the assistant's roles to read it in.
     func replayMessages(for threadId: String) -> [(role: String, content: String)] {
         guard let thread = threads.first(where: { $0.id == threadId }) else { return [] }
         var result: [(role: String, content: String)] = []
@@ -533,7 +633,7 @@ class ConversationStore: ObservableObject {
             result.append((role: "user", content: "[Prior conversation context]\n\(summary)"))
         }
         // A reply that held something says so to the model, which otherwise sees only the words.
-        result.append(contentsOf: thread.messages.map {
+        result.append(contentsOf: thread.messages.filter { !$0.isFromAgent }.map {
             (role: $0.role, content: HeldActionNote.replayed($0.content, held: $0.held))
         })
         return result
@@ -575,6 +675,7 @@ class ConversationStore: ObservableObject {
     /// - Returns: how many threads were removed.
     @discardableResult
     func deleteAllThreads() -> Int {
+        owedAgentMessages = []
         let removed = threads.count
         guard removed > 0 else { return 0 }
         threads.removeAll()
@@ -591,12 +692,15 @@ class ConversationStore: ObservableObject {
     /// What was derived from the removed messages goes with them (Plan KK): every timeline entry
     /// whose span reaches a removed message, and the legacy `compressedSummary`, whose span was
     /// never recorded and so may summarise exactly the words the wearer just took back.
+    ///
+    /// An agent's message that came later stays: it was no part of what is being asked again.
     func truncate(from messageId: String, in threadId: String) {
         guard let tIdx = threads.firstIndex(where: { $0.id == threadId }),
               let mIdx = threads[tIdx].messages.firstIndex(where: { $0.id == messageId }) else { return }
         let messageIDs = threads[tIdx].messages.map(\.id)
-        let removedIDs = Array(messageIDs[mIdx...])
-        threads[tIdx].messages.removeSubrange(mIdx...)
+        let removedIDs = threads[tIdx].messages[mIdx...].filter { !$0.isFromAgent }.map(\.id)
+        let keptAgentMessages = threads[tIdx].messages[mIdx...].filter(\.isFromAgent)
+        threads[tIdx].messages.replaceSubrange(mIdx..., with: keptAgentMessages)
         if let timeline = threads[tIdx].timeline {
             let kept = TimelineInvalidation.afterRemoving(Set(removedIDs), from: messageIDs,
                                                           entries: timeline)
@@ -1149,6 +1253,7 @@ class ConversationStore: ObservableObject {
                                 detail: PrivacyToken(detail))
         recallCoordinator?.storeDidUnlock(threads: threads)
         save()
+        addOwedAgentMessages()
     }
 
     // MARK: - Persistence

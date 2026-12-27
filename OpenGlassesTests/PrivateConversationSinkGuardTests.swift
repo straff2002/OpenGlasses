@@ -6,8 +6,8 @@ import XCTest
 /// The behavioural tests ask "does each sink skip when it is asked?". This one asks the question
 /// they cannot: "is it asked everywhere?" It reads `OpenGlasses/Sources`, in the style of
 /// `OutboundFrameConsumerTests`, and fails when:
-/// - a conversation-store write (`startThread(`, `appendMessage(`, `continueRecentOrStartThread(`)
-///   sits outside the reach of the persistence helper (`persistsConversation`, or a turn's
+/// - a conversation-store write (`startThread(`, `appendMessage(`, `continueRecentOrStartThread(`,
+///   `addAgentMessage(`) sits outside the reach of the persistence helper (`persistsConversation`, or a turn's
 ///   `turnPersists`) and is not on the short, justified roster below;
 /// - a writer that consults the gate itself — the memory tags, the nudge, the memory loop, skill
 ///   evolution, the gateway's memory, the turn traces, the activity trail, the Photos sink, the
@@ -67,8 +67,9 @@ final class PrivateConversationSinkGuardTests: XCTestCase {
     /// The store writes that are not a turn's, each with why it may write while a private
     /// conversation is open, and how many there are — a new one in the same file still fails.
     private static let storeWriteRoster: [String: (count: Int, why: String)] = [
-        // The store itself: its continue-or-start helper starting a thread.
-        "ConversationStore.swift": (1, "the store's own internals"),
+        // The store itself: its continue-or-start helper starting a thread, and an agent's message
+        // starting one when none is open. The message's caller is checked here like any other write.
+        "ConversationStore.swift": (2, "the store's own internals"),
         // UI-test seeding, run only under the UI-test launch arguments.
         "UITestSupport.swift": (9, "UI-test fixtures, never a wearer's session"),
         // A manual selection made on the conversation page with no thread open: the wearer's act
@@ -83,13 +84,12 @@ final class PrivateConversationSinkGuardTests: XCTestCase {
     func testEveryConversationStoreWriteIsDecidedByThePersistenceHelper() throws {
         var unguarded: [String] = []
         var rostered: [String: Int] = [:]
-        let writes = ["startThread(", "appendMessage(", "continueRecentOrStartThread("]
+        let writes = ["startThread(", "appendMessage(", "continueRecentOrStartThread(", "addAgentMessage("]
         for file in try swiftFiles() where writes.contains(where: file.mentions) {
             let name = file.name
             let source = file.lines
             for (index, line) in source.enumerated() where !Self.isComment(line) && !line.contains("func ") {
-                guard ["startThread(", "appendMessage(", "continueRecentOrStartThread("]
-                    .contains(where: line.contains) else { continue }
+                guard writes.contains(where: line.contains) else { continue }
                 if Self.storeWriteRoster[name] != nil {
                     rostered[name, default: 0] += 1
                     continue

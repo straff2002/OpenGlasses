@@ -44,7 +44,8 @@ final class InsightsService: ObservableObject {
     /// Map conversation threads' messages to insight events (pure).
     static func buildEvents(from threads: [ConversationThread]) -> [InsightEvent] {
         threads.flatMap { thread in
-            thread.messages.map { msg in
+            // An agent's message is neither side of a conversation with the assistant.
+            thread.messages.filter { !$0.isFromAgent }.map { msg in
                 InsightEvent(timestamp: msg.timestamp, role: msg.role,
                              toolNames: msg.toolNames ?? [], text: msg.content)
             }

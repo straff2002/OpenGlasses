@@ -9,7 +9,11 @@ Not recorded: whether it was spoken or only shown, and whether the phone was loc
 sign-in tried, earlier the same day, did not finish.** A phone made a mailbox and the relay's page took its code, but nothing was listening where
 the page sent the agent back, so no agent was signed in. The phone could not tell and went on showing
 the used code, with no way to make another. **Fixed on the phone 2026-12-27, not yet run on one:** New
-code is offered under a showing code too (see "When a sign-in does not finish"). Before that: P1 app-side core built headless 2026-12-19, under
+code is offered under a showing code too (see "When a sign-in does not finish"). **The first message to
+arrive that day was cut to two words when it was spoken** (whether it is the one above is not
+recorded). It had waited until the app was opened, there being no push. The likely cause is changed in the code, a message cut short is now kept on the
+notification list, and a delivered message is shown in the conversation and in History, **none of it yet
+run on a phone** (see "The first message, cut to two words" and "In the conversation"). Before that: P1 app-side core built headless 2026-12-19, under
 `Services/AgentRelay/`: `AgentRelayLimits` (every number below in one place),
 `AgentRelayAddress` (make, strict restore, a fresh secret, the wearer's name, the secret redacted
 from every printout, the HKDF read key; changed by P2b), `AgentRelaySealing` (the phone's X25519 key, HPKE base mode opening,
@@ -35,8 +39,8 @@ signing in at one public address, approved with a code from the phone, and the s
 retired** (see "One public address, and a sign-in the phone approves"). **That is P2b, built headless
 2026-12-25 on the phone's side**: `AgentPairingCode`, `AgentSetupGuide`, the four calls of "The
 contract from P2b", the test relay playing the sign-in, the coordinator and the screens (the code with
-its time left, the guides, Sign in again). Its first run on a phone and against the live relay was the
-sign-in of 2026-12-27 above.
+its time left, the guides, Sign in again). Its first runs on a phone and against the live relay were
+the sign-ins of 2026-12-27 above.
 **P2 is built headless
 (2026-12-24), services and screens**: Settings › Agentic Features › Experimental › Connect your own
 agents (off until turned on), and below it Your agents and Agent activity. **It is
@@ -542,8 +546,13 @@ not); a redirect to the computer itself is taken on any port.
   twice in a minute by itself.
 - **When the app cannot speak** (in the background with no voice session) the glasses count as not
   worn: messages go to the list and asks become notifications. The same while the assistant is asleep.
-- **A live conversation is not a pause.** An agent's words are never put into one.
+- **A live conversation is not a pause.** An agent's words are never spoken into one, never interrupt
+  one, and are never sent to the model that is answering in it. Once delivered they are shown in the
+  conversation on screen, under the agent's name (see "In the conversation").
 - **A line that could not be said goes on the list** and is not tried again.
+- **Nor is a line that was cut short** *(added 2026-12-27)*. The whole message goes on the list, Agent
+  activity says it was cut short, and the agent hears `delivered`, as it does for any message put on the
+  list.
 - **The notification list** shows an agent's message as it came. The queue does not say it when the
   glasses reconnect, and no model summarises or rewrites it.
 - **Asking:** if another question is open, the ask is tried again 30 seconds later. The question reads
@@ -622,15 +631,78 @@ not); a redirect to the computer itself is taken on any port.
 - **The test relay can take a code without finishing** (`takeCodeWithoutFinishing`), so the tests play
   what the live relay did.
 
+*Added 2026-12-27, after the first message through the live relay:*
+
+- **Listed, not said again.** A line is also cut short when the wearer stops it or talks over it, and
+  saying it again would override them. If the audio was at fault, a second try could fail the same way.
+  The list keeps every word and cannot loop.
+- **The outcome word did not change.** Nothing was added to the contract, and nothing tells the agent
+  that the line was cut.
+
+### The first message, cut to two words
+
+One sentence of about 35 words, collected as the app came forward. "From" and the agent's name and the
+first word were not heard, two words were, and the rest was lost. The phone closed it as said. No device
+log was read, so what follows is read from the code.
+
+- **Most likely: the listener moved the audio session under the line.** An agent's line outside a
+  conversation takes the conversation session, which asks for the glasses' hands-free link. While that
+  link comes up the start of the line is lost. iOS can report the link as a new Bluetooth device, and
+  the wake-word listener read that as the glasses coming back: it stopped its engine and, half a second
+  later, put the session back to its idle shape while the line was still playing. A conversation was
+  already protected from this; a line spoken outside one was not. Half a second is about two words.
+- **The app coming forward does the same by another path.** It re-tunes the idle session and restarts
+  the listener, with no regard for a line being spoken, and a restart that fails re-tunes it again.
+- **Changed:** while a line is spoken outside a conversation, the listener leaves the session alone and
+  comes back when the line ends. This covers every such line, not only an agent's.
+- **An agent's line also waits until the audio has settled**, since a re-tune already under way when the
+  line starts would still land on it: 3 seconds after the app comes forward or the glasses connect, and
+  longer while the listener is starting or the route is changing, up to 10 seconds. The same for a spoken
+  question. What goes to the list does not wait. The delivery policy is unchanged.
+- **Not changed: the clipped start.** The link still takes a moment to come up.
+- **Another way it could have happened:** the app stops all speech when a Bluetooth output leaves the
+  route and none is left, and that check does not know the app's own route switches.
+- **Not known:** which of these it was; whether the sound came from the glasses or the phone; what Agent
+  activity recorded. If the session moved but the voice played on to its end unheard, the phone still
+  counts the line as said, and the list does not get it.
+- **What to capture on a phone:** open the app with a message waiting, the glasses worn and the app
+  closed for some minutes before. From the log, the speech line `playbackReported` (`completed`, or
+  `interrupted-` and the cause) and the wake-word audio lines around it: `routeChanged` with its reason,
+  `deviceReconnected`, `idlePlanSelected`, and the new `sessionLeftToSpokenLine`, which says the
+  listener waited.
+
+### In the conversation (added 2026-12-27)
+
+- **A message that was said or listed is also shown in the conversation on the main screen and in
+  History**, as the agent's words: "From Claude" above it, an outline of its own, the same said by
+  VoiceOver and written in a shared transcript. Links in it are not made tappable.
+- **It joins the open conversation, or opens one when there is none**, named after the agent until the
+  wearer says something in it. During a live session, whose words are not kept on the main screen, it is
+  in History.
+- **It is not the wearer's activity.** It does not keep a quiet conversation open, and asking a question
+  again does not remove it.
+- **It is left out of everything sent to a model:** the conversation's replay, its summaries and notes,
+  recall, the search and summary tools, and the hand-over to a live session. It is outside text, a model
+  reads a conversation only as the wearer's words or its own, and nothing the agent wrote should be able
+  to act as either. So the assistant cannot answer "what did Claude just say?".
+- **It is not in a job's transcript.**
+- **It follows the conversation settings:** nothing is stored with conversation history off, in Medical
+  Compliance, or while a private conversation is open. Delivered while the history is locked, it is
+  added when it unlocks.
+- **Deleting, exporting and retention treat it as any other message.** Erasing a person removes each
+  agent's message that names them, as it does in Agent activity.
+- **Not shown:** a message that was refused or ran out, one still waiting, and notes and reminders.
+
 ### Still open
 
 - *(Done 2026-12-26.)* The relay is live at `connector.avenkin.com` and `Config.agentRelayDefaultHost`
   is that host. The manifest declares purchase history (the proof), the route's `subscriptionProof`
   maps to it, and the in-app privacy text says what goes to the relay. `AgentRelayWiringTests` holds
   all three.
-- **The live relay, 2026-12-27:** a phone has made a mailbox on it and its page has taken a code. That
-  sign-in did not finish (see "When a sign-in does not finish"). A sign-in that finishes, and a message
-  through it, are not recorded here yet. New code under a showing code has not been run on a phone.
+- **The live relay, 2026-12-27:** a phone has made a mailbox on it. The first sign-in did not finish
+  (see "When a sign-in does not finish"); a later one did, and a message reached the phone, where it was
+  cut to two words. A message heard to its end is still to come. New code under a showing code is not
+  recorded as run on a phone.
 - **A wearer at their desk is told twice** (the P0 lesson). No rule has been chosen.
 - **Being listed where an agent keeps its connectors** (added 2026-12-25), so a wearer picks
   Avenkin from a list and pastes no address. One public address makes it possible; a secret

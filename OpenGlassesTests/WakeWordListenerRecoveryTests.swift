@@ -418,6 +418,44 @@ final class WakeWordListenerRecoveryTests: XCTestCase {
         XCTAssertFalse(restarted)
     }
 
+    /// The same for a line spoken outside a turn, an agent's message: the link it asked for is not
+    /// the glasses coming back. The listener is brought back when the line has ended.
+    func testTheGlassesMicArrivingUnderASpokenLineWaitsForTheLine() async throws {
+        let coordinator = AudioSessionCoordinator(session: QuietSession())
+        service.sessionCoordinator = { coordinator }
+        service.appInForeground = { true }
+        try await startHealthyListener()
+        // Down for a moment, still wanted: what the app finds as it comes forward.
+        service.pauseForAudioDisruption()
+        var speaking = true
+        service.assistantSpeechContext = { speaking ? .speaking(text: "From Claude: hello") : .silent }
+        await service.pauseOtherAudio()
+        var reconnected = 0
+        service.onBluetoothReconnected = { reconnected += 1 }
+        harness.calls.removeAll()
+
+        service.bluetoothMicReturned()
+
+        XCTAssertEqual(reconnected, 1)
+        let restarted = await poll(until: { self.harness.count(.startRecognition) > 0 }, timeout: 0.8)
+        XCTAssertFalse(restarted, "nothing moves under the line")
+
+        speaking = false
+        await service.resumeOtherAudio()
+        XCTAssertEqual(harness.count(.startRecognition), 1, "the listener comes back after it")
+        XCTAssertTrue(service.isListening)
+    }
+
+    private final class QuietSession: AudioSessionConforming, @unchecked Sendable {
+        var currentRoutePortTypes: [AVAudioSession.Port] = []
+        func setCategory(_ category: AVAudioSession.Category, mode: AVAudioSession.Mode,
+                         options: AVAudioSession.CategoryOptions) throws {}
+        func setActive(_ active: Bool, options: AVAudioSession.SetActiveOptions) throws {}
+        func overrideOutputAudioPort(_ port: AVAudioSession.PortOverride) throws {}
+        func setPreferredSampleRate(_ sampleRate: Double) throws {}
+        func setPreferredIOBufferDuration(_ duration: TimeInterval) throws {}
+    }
+
     func testAClaimOnAnEngineThatDiedIsNotATurnsCapture() async throws {
         try await startHealthyListener()
         try await service.ensureAudioEngineRunning()
