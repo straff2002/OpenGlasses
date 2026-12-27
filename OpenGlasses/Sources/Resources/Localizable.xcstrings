@@ -5275,13 +5275,13 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "“Novedades”: un vistazo ordenado de las notificaciones pendientes, en el HUD o en voz alta."
+            "value" : "“Qué hay de nuevo”: un vistazo ordenado de las notificaciones pendientes, en el HUD o en voz alta."
           }
         },
         "es-MX" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "“Novedades”: un vistazo ordenado de las notificaciones pendientes, en el HUD o en voz alta."
+            "value" : "“Qué hay de nuevo”: un vistazo ordenado de las notificaciones pendientes, en el HUD o en voz alta."
           }
         },
         "fr-CA" : {
@@ -5299,13 +5299,13 @@
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "“What's new” – बाक़ी सूचनाओं की एक झलक, सबसे अहम पहले, चश्मे के डिस्प्ले पर या बोलकर।"
+            "value" : "“क्या नया है” – बाक़ी सूचनाओं की एक झलक, सबसे अहम पहले, चश्मे के डिस्प्ले पर या बोलकर।"
           }
         },
         "hu" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "„Újdonságok” – egy pillantás a függőben lévő értesítésekre a HUD-on vagy beszédben."
+            "value" : "„Mi újság” – egy pillantás a függőben lévő értesítésekre a HUD-on vagy beszédben."
           }
         },
         "it" : {
@@ -5317,13 +5317,13 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "「新着情報」—HUDで未処理通知を一目で確認、または音声で確認。"
+            "value" : "「最新情報を教えて」—HUDで未処理通知を一目で確認、または音声で確認。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "\"새로운 기능\" — HUD에 보류 중인 알림이나 음성 알림을 한 눈에 볼 수 있습니다."
+            "value" : "“새 소식” — HUD에 보류 중인 알림이나 음성 알림을 한 눈에 볼 수 있습니다."
           }
         },
         "nl" : {
@@ -5335,7 +5335,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "“Novidades” — uma visão geral das notificações pendentes no HUD ou faladas."
+            "value" : "“O que há de novo” — uma visão geral das notificações pendentes no HUD ou faladas."
           }
         },
         "ru" : {
@@ -5359,13 +5359,13 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "“新消息”——HUD 上或语音上的待处理通知的排名一览。"
+            "value" : "“有什么新消息”——HUD 上或语音上的待处理通知的排名一览。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "「新訊息」－HUD 上或語音上的待處理通知的排名一覽。"
+            "value" : "「有什麼新消息」－HUD 上或語音上的待處理通知的排名一覽。"
           }
         }
       }
@@ -5387,13 +5387,13 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "“Novedades”: un vistazo ordenado de las notificaciones pendientes, en voz alta."
+            "value" : "“Qué hay de nuevo”: un vistazo ordenado de las notificaciones pendientes, en voz alta."
           }
         },
         "es-MX" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "“Novedades”: un vistazo ordenado de las notificaciones pendientes, en voz alta."
+            "value" : "“Qué hay de nuevo”: un vistazo ordenado de las notificaciones pendientes, en voz alta."
           }
         },
         "fr-CA" : {
@@ -5411,13 +5411,13 @@
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "“What's new” – बाक़ी सूचनाओं की एक झलक, सबसे अहम पहले, बोलकर।"
+            "value" : "“क्या नया है” – बाक़ी सूचनाओं की एक झलक, सबसे अहम पहले, बोलकर।"
           }
         },
         "hu" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "„Újdonságok” – egy pillantás a függőben lévő értesítésekre, felolvasva."
+            "value" : "„Mi újság” – egy pillantás a függőben lévő értesítésekre, felolvasva."
           }
         },
         "it" : {
@@ -5429,13 +5429,13 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "「新着情報」— 未処理の通知をランク付きで一度に読み上げます。"
+            "value" : "「最新情報を教えて」— 未処理の通知をランク付きで一度に読み上げます。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "“새로운 소식” — 대기 중인 알림을 순위대로 한 번에 음성으로 알려 줍니다."
+            "value" : "“새 소식” — 대기 중인 알림을 순위대로 한 번에 음성으로 알려 줍니다."
           }
         },
         "nl" : {
@@ -5447,7 +5447,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "“Novidades” — uma visão geral das notificações pendentes, falada."
+            "value" : "“O que há de novo” — uma visão geral das notificações pendentes, falada."
           }
         },
         "ru" : {
@@ -5471,13 +5471,13 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "“最新动态”——按优先级一次性朗读待处理的通知。"
+            "value" : "“有什么新消息”——按优先级一次性朗读待处理的通知。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "「最新動態」——依優先順序一次朗讀待處理的通知。"
+            "value" : "「有什麼新消息」——依優先順序一次朗讀待處理的通知。"
           }
         }
       }
@@ -202460,109 +202460,109 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "يتقدّم تلقائيًا بالاستماع إلى ما تقرأ. قل «faster» أو «slower» أو «pause» أو «next» أو «back»."
+            "value" : "يتقدّم تلقائيًا بالاستماع إلى ما تقرأ. قل «أسرع» أو «أبطأ» أو «إيقاف مؤقت» أو «التالي» أو «رجوع»."
           }
         },
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Posouvá se automaticky podle toho, co čtete. Řekněte „faster“/„slower“, „pause“, „next“/„back“."
+            "value" : "Posouvá se automaticky podle toho, co čtete. Řekněte „rychleji“/„pomaleji“, „pauza“, „další“/„zpět“."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Avanza solo escuchando lo que lees. Di \"faster\"/\"slower\", \"pause\", \"next\"/\"back\" (en inglés)."
+            "value" : "Avanza solo escuchando lo que lees. Di \"más rápido\"/\"más lento\", \"pausa\", \"siguiente\"/\"atrás\"."
           }
         },
         "es-MX" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Avanza solo escuchando lo que lees. Di \"faster\"/\"slower\", \"pause\", \"next\"/\"back\" (en inglés)."
+            "value" : "Avanza solo escuchando lo que lees. Di \"más rápido\"/\"más lento\", \"pausa\", \"siguiente\"/\"atrás\"."
           }
         },
         "fr-CA" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Avance automatiquement en écoutant votre lecture. Dites « faster » / « slower », « pause », « next » / « back » (en anglais)."
+            "value" : "Avance automatiquement en écoutant votre lecture. Dites « plus vite » / « moins vite », « pause », « suivant » / « retour »."
           }
         },
         "he" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "מתקדם אוטומטית לפי ההאזנה למה שאתה קורא. אפשר לומר ״faster״/״slower״, ״pause״, ״next״/״back״ (באנגלית)."
+            "value" : "מתקדם אוטומטית לפי ההאזנה למה שאתה קורא. אפשר לומר ״יותר מהר״/״יותר לאט״, ״השהה״, ״הבא״/״חזור״."
           }
         },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "आप जो पढ़ते हैं, उसे सुनकर अपने-आप आगे बढ़ता है। “faster”/“slower”, “pause”, “next”/“back” बोलें।"
+            "value" : "आप जो पढ़ते हैं, उसे सुनकर अपने-आप आगे बढ़ता है। “तेज़”/“धीरे”, “पॉज़”, “अगला”/“वापस” बोलें।"
           }
         },
         "hu" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Automatikusan lép tovább azzal, hogy hallgatja, amit felolvas. Mondja angolul: „faster”/„slower”, „pause”, „next”/„back”."
+            "value" : "Automatikusan lép tovább azzal, hogy hallgatja, amit felolvas. Mondja: „gyorsabban”/„lassabban”, „szünet”, „következő”/„vissza”."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Avanza da solo ascoltando ciò che leggi. Di' «faster»/«slower», «pause», «next»/«back» (in inglese)."
+            "value" : "Avanza da solo ascoltando ciò che leggi. Di' «più veloce»/«più lento», «pausa», «avanti»/«indietro»."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "読み上げを聞き取って自動で進みます。「faster」「slower」「pause」「next」「back」と言えます（英語で）。"
+            "value" : "読み上げを聞き取って自動で進みます。「もっと速く」「もっとゆっくり」「一時停止」「次へ」「戻る」と言えます。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "읽는 소리를 듣고 자동으로 넘어갑니다. 영어로 \"faster\"/\"slower\", \"pause\", \"next\"/\"back\"이라고 말해 보세요."
+            "value" : "읽는 소리를 듣고 자동으로 넘어갑니다. \"더 빨리\"/\"더 천천히\", \"일시 정지\", \"다음\"/\"이전\"이라고 말해 보세요."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Gaat automatisch verder door te luisteren naar wat u voorleest. Zeg (in het Engels) “faster”/“slower”, “pause”, “next”/“back”."
+            "value" : "Gaat automatisch verder door te luisteren naar wat u voorleest. Zeg “sneller”/“langzamer”, “pauze”, “volgende”/“terug”."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Avança sozinho ouvindo o que você lê. Diga, em inglês, \"faster\"/\"slower\", \"pause\", \"next\"/\"back\"."
+            "value" : "Avança sozinho ouvindo o que você lê. Diga \"mais rápido\"/\"mais devagar\", \"pausa\", \"próximo\"/\"voltar\"."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Листает сам, слушая, как вы читаете. Говорите по-английски «faster»/«slower», «pause», «next»/«back»."
+            "value" : "Листает сам, слушая, как вы читаете. Говорите «быстрее»/«медленнее», «пауза», «дальше»/«назад»."
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Гортає сам, слухаючи, як ви читаєте. Кажіть англійською «faster»/«slower», «pause», «next»/«back»."
+            "value" : "Гортає сам, слухаючи, як ви читаєте. Кажіть «швидше»/«повільніше», «пауза», «далі»/«назад»."
           }
         },
         "ur" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "آپ جو پڑھتے ہیں اسے سن کر خود آگے بڑھتا ہے۔ انگریزی میں “faster”/“slower”، “pause”، “next”/“back” کہیں۔"
+            "value" : "آپ جو پڑھتے ہیں اسے سن کر خود آگے بڑھتا ہے۔ “تیز”/“آہستہ”، “وقفہ”، “اگلا”/“واپس” کہیں۔"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "通过聆听你的朗读自动翻页。用英语说“faster”/“slower”、“pause”、“next”/“back”。"
+            "value" : "通过聆听你的朗读自动翻页。说“快一点”/“慢一点”、“暂停”、“下一个”/“返回”。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "依你朗讀的內容自動前進。可用英語說「faster」／「slower」、「pause」、「next」／「back」。"
+            "value" : "依你朗讀的內容自動前進。可說「快一點」／「慢一點」、「暫停」、「下一個」／「返回」。"
           }
         }
       }
@@ -281303,109 +281303,109 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "اختر لغتي المصدر والهدف ضمن الترجمة. اضغط على التسميات التوضيحية ضمن أزرار الشاشة الرئيسية، أو قل “start captions”، لعرض ما يقوله الأشخاص القريبون منك كنص. استخدم عنصر الإيقاف في الجلسة عند الانتهاء. فعّل الاحتفاظ بجلسات التسميات التوضيحية قبل أي جلسة تريد مراجعتها لاحقًا."
+            "value" : "اختر لغتي المصدر والهدف ضمن الترجمة. اضغط على التسميات التوضيحية ضمن أزرار الشاشة الرئيسية، أو قل “شغل التسميات التوضيحية”، لعرض ما يقوله الأشخاص القريبون منك كنص. استخدم عنصر الإيقاف في الجلسة عند الانتهاء. فعّل الاحتفاظ بجلسات التسميات التوضيحية قبل أي جلسة تريد مراجعتها لاحقًا."
           }
         },
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "V části „Překlad“ vyberte zdrojový a cílový jazyk. Chcete-li vidět text toho, co říkají lidé kolem vás, stiskněte „Titulky“ mezi tlačítky na obrazovce „Domů“ nebo řekněte „start captions“. Až skončíte, použijte ovládací prvek relace pro zastavení. Pokud si chcete relaci později projít, zapněte předem „Uchovávat relace titulků“."
+            "value" : "V části „Překlad“ vyberte zdrojový a cílový jazyk. Chcete-li vidět text toho, co říkají lidé kolem vás, stiskněte „Titulky“ mezi tlačítky na obrazovce „Domů“ nebo řekněte „zapni titulky“. Až skončíte, použijte ovládací prvek relace pro zastavení. Pokud si chcete relaci později projít, zapněte předem „Uchovávat relace titulků“."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Elige los idiomas de origen y de destino en Traducción. Pulsa Subtítulos en los botones de Inicio, o di “start captions”, para ver como texto lo que dicen las personas cercanas. Cuando termines, usa el control para detener la sesión. Activa Guardar sesiones de subtítulos antes de una sesión que quieras revisar después."
+            "value" : "Elige los idiomas de origen y de destino en Traducción. Pulsa Subtítulos en los botones de Inicio, o di “activa los subtítulos”, para ver como texto lo que dicen las personas cercanas. Cuando termines, usa el control para detener la sesión. Activa Guardar sesiones de subtítulos antes de una sesión que quieras revisar después."
           }
         },
         "es-MX" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Elige los idiomas de origen y de destino en Traducción. Presiona Subtítulos en los botones de Inicio, o di “start captions”, para ver como texto lo que dicen las personas cercanas. Cuando termines, usa el control para detener la sesión. Activa Guardar sesiones de subtítulos antes de una sesión que quieras revisar después."
+            "value" : "Elige los idiomas de origen y de destino en Traducción. Presiona Subtítulos en los botones de Inicio, o di “activa los subtítulos”, para ver como texto lo que dicen las personas cercanas. Cuando termines, usa el control para detener la sesión. Activa Guardar sesiones de subtítulos antes de una sesión que quieras revisar después."
           }
         },
         "fr-CA" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Choisissez les langues source et cible sous Traduction. Appuyez sur Sous-titres parmi les boutons de l’accueil, ou dites « start captions », pour lire ce que disent les personnes autour de vous. Utilisez la commande d’arrêt de la séance lorsque vous avez fini. Activez Conserver les séances de sous-titres avant une séance que vous voulez revoir plus tard."
+            "value" : "Choisissez les langues source et cible sous Traduction. Appuyez sur Sous-titres parmi les boutons de l’accueil, ou dites « active les sous-titres », pour lire ce que disent les personnes autour de vous. Utilisez la commande d’arrêt de la séance lorsque vous avez fini. Activez Conserver les séances de sous-titres avant une séance que vous voulez revoir plus tard."
           }
         },
         "he" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "בחר את שפות המקור והיעד תחת תרגום. לחץ על כתוביות בכפתורי הבית, או אמור ״start captions״, כדי לקבל בטקסט את מה שאנשים בסביבתך אומרים. בסיום, השתמש בפקד העצירה של הסשן. אם תרצה לעבור על סשן אחר כך, הפעל את ״שמור סשני כתוביות״ לפני שהוא מתחיל."
+            "value" : "בחר את שפות המקור והיעד תחת תרגום. לחץ על כתוביות בכפתורי הבית, או אמור ״הפעל כתוביות״, כדי לקבל בטקסט את מה שאנשים בסביבתך אומרים. בסיום, השתמש בפקד העצירה של הסשן. אם תרצה לעבור על סשן אחר כך, הפעל את ״שמור סשני כתוביות״ לפני שהוא מתחיל."
           }
         },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "“अनुवाद” के तहत मूल भाषा और अनुवाद की भाषा चुनें। आपके आसपास के लोग जो बोल रहे हैं उसका टेक्स्ट देखने के लिए “होम” के बटन में “कैप्शन” दबाएँ, या “start captions” बोलें। काम पूरा होने पर सत्र का रोकने वाला कंट्रोल इस्तेमाल करें। जिस सत्र को बाद में देखना हो, उससे पहले “कैप्शन सत्र सहेजकर रखें” चालू करें।"
+            "value" : "“अनुवाद” के तहत मूल भाषा और अनुवाद की भाषा चुनें। आपके आसपास के लोग जो बोल रहे हैं उसका टेक्स्ट देखने के लिए “होम” के बटन में “कैप्शन” दबाएँ, या “कैप्शन चालू करो” बोलें। काम पूरा होने पर सत्र का रोकने वाला कंट्रोल इस्तेमाल करें। जिस सत्र को बाद में देखना हो, उससे पहले “कैप्शन सत्र सहेजकर रखें” चालू करें।"
           }
         },
         "hu" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "A forrás- és célnyelvet a Fordítás alatt választhatja ki. Nyomja meg a Feliratok gombot a kezdőképernyőn, vagy mondja azt, hogy „start captions”, hogy szövegként lássa, amit a közelében lévők mondanak. Ha végzett, használja a munkamenet leállítási vezérlőjét. Ha egy munkamenetet később át szeretne nézni, előtte kapcsolja be a Feliratmunkamenetek megőrzése beállítást."
+            "value" : "A forrás- és célnyelvet a Fordítás alatt választhatja ki. Nyomja meg a Feliratok gombot a kezdőképernyőn, vagy mondja azt, hogy „kapcsold be a feliratokat”, hogy szövegként lássa, amit a közelében lévők mondanak. Ha végzett, használja a munkamenet leállítási vezérlőjét. Ha egy munkamenetet később át szeretne nézni, előtte kapcsolja be a Feliratmunkamenetek megőrzése beállítást."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Scegli le lingue di origine e di destinazione in Traduzione. Premi Sottotitoli tra i pulsanti della schermata Home, o di' “start captions”, per leggere ciò che dicono le persone vicino a te. Quando hai finito, usa il controllo di arresto della sessione. Attiva Conserva sessioni di sottotitoli prima di una sessione che vuoi rivedere in seguito."
+            "value" : "Scegli le lingue di origine e di destinazione in Traduzione. Premi Sottotitoli tra i pulsanti della schermata Home, o di' “attiva i sottotitoli”, per leggere ciò che dicono le persone vicino a te. Quando hai finito, usa il controllo di arresto della sessione. Attiva Conserva sessioni di sottotitoli prima di una sessione che vuoi rivedere in seguito."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "「翻訳」で元の言語と翻訳先の言語を選びます。ホームのボタンで「字幕」を押すか、「start captions」と言うと、近くの人が話していることをテキストで表示します。終わったらセッションの停止コントロールを使ってください。あとで見直したいセッションの前に「字幕セッションを保存」を有効にしてください。"
+            "value" : "「翻訳」で元の言語と翻訳先の言語を選びます。ホームのボタンで「字幕」を押すか、「字幕をオンにして」と言うと、近くの人が話していることをテキストで表示します。終わったらセッションの停止コントロールを使ってください。あとで見直したいセッションの前に「字幕セッションを保存」を有効にしてください。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "번역에서 원본 언어와 대상 언어를 선택하세요. 홈 버튼에서 캡션을 누르거나 “start captions”라고 말하면 주변 사람들이 하는 말이 텍스트로 표시됩니다. 다 끝나면 세션의 중지 컨트롤을 사용하세요. 나중에 다시 보고 싶은 세션이라면 시작 전에 '캡션 세션 보관'을 켜세요."
+            "value" : "번역에서 원본 언어와 대상 언어를 선택하세요. 홈 버튼에서 캡션을 누르거나 “자막 켜 줘”라고 말하면 주변 사람들이 하는 말이 텍스트로 표시됩니다. 다 끝나면 세션의 중지 컨트롤을 사용하세요. 나중에 다시 보고 싶은 세션이라면 시작 전에 '캡션 세션 보관'을 켜세요."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Kies de bron- en doeltaal onder Vertaling. Druk op Ondertiteling bij de knoppen op het beginscherm, of zeg ‘start captions’, om als tekst te zien wat mensen bij u in de buurt zeggen. Gebruik de stopknop van de sessie als u klaar bent. Zet Ondertitelingssessies bewaren aan vóór een sessie die u later wilt teruglezen."
+            "value" : "Kies de bron- en doeltaal onder Vertaling. Druk op Ondertiteling bij de knoppen op het beginscherm, of zeg ‘zet ondertiteling aan’, om als tekst te zien wat mensen bij u in de buurt zeggen. Gebruik de stopknop van de sessie als u klaar bent. Zet Ondertitelingssessies bewaren aan vóór een sessie die u later wilt teruglezen."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Escolha os idiomas de origem e de destino em Tradução. Pressione Legendas nos botões da tela inicial, ou diga “start captions”, para ver em texto o que as pessoas perto de você estão dizendo. Quando terminar, use o controle de parar da sessão. Ative Manter sessões de legendas antes de uma sessão que você queira revisar depois."
+            "value" : "Escolha os idiomas de origem e de destino em Tradução. Pressione Legendas nos botões da tela inicial, ou diga “ativa as legendas”, para ver em texto o que as pessoas perto de você estão dizendo. Quando terminar, use o controle de parar da sessão. Ative Manter sessões de legendas antes de uma sessão que você queira revisar depois."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Выберите исходный и целевой языки в разделе «Перевод». Нажмите «Субтитры» среди кнопок на главном экране или скажите «start captions», чтобы видеть текстом, что говорят люди рядом с вами. Когда закончите, используйте кнопку остановки сеанса. Включите «Сохранять сеансы субтитров» перед сеансом, который хотите просмотреть позже."
+            "value" : "Выберите исходный и целевой языки в разделе «Перевод». Нажмите «Субтитры» среди кнопок на главном экране или скажите «включи субтитры», чтобы видеть текстом, что говорят люди рядом с вами. Когда закончите, используйте кнопку остановки сеанса. Включите «Сохранять сеансы субтитров» перед сеансом, который хотите просмотреть позже."
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Виберіть вихідну й цільову мови в розділі «Переклад». Натисніть «Субтитри» серед кнопок на головному екрані або скажіть «start captions», щоб бачити текстом, що говорять люди поруч із вами. Коли закінчите, скористайтеся кнопкою зупинки сеансу. Увімкніть «Зберігати сеанси субтитрів» перед сеансом, який хочете переглянути пізніше."
+            "value" : "Виберіть вихідну й цільову мови в розділі «Переклад». Натисніть «Субтитри» серед кнопок на головному екрані або скажіть «увімкни субтитри», щоб бачити текстом, що говорять люди поруч із вами. Коли закінчите, скористайтеся кнопкою зупинки сеансу. Увімкніть «Зберігати сеанси субтитрів» перед сеансом, який хочете переглянути пізніше."
           }
         },
         "ur" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ترجمہ کے تحت ماخذ اور ہدف زبانیں منتخب کریں۔ ہوم بٹنوں میں کیپشنز دبائیں، یا “start captions” کہیں، تاکہ آپ کے قریب موجود لوگوں کی بات متن کی صورت میں نظر آئے۔ ختم کرنے پر سیشن کا روکنے والا کنٹرول استعمال کریں۔ جس سیشن کا بعد میں جائزہ لینا ہو اس سے پہلے کیپشن سیشنز محفوظ رکھیں فعال کریں۔"
+            "value" : "ترجمہ کے تحت ماخذ اور ہدف زبانیں منتخب کریں۔ ہوم بٹنوں میں کیپشنز دبائیں، یا “کیپشنز آن کریں” کہیں، تاکہ آپ کے قریب موجود لوگوں کی بات متن کی صورت میں نظر آئے۔ ختم کرنے پر سیشن کا روکنے والا کنٹرول استعمال کریں۔ جس سیشن کا بعد میں جائزہ لینا ہو اس سے پہلے کیپشن سیشنز محفوظ رکھیں فعال کریں۔"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "在“翻译”中选择源语言和目标语言。按主屏幕按钮中的“字幕”，或说“start captions”，即可以文字查看身边的人正在说的话。结束时请使用会话的停止控件。若想之后回看某个会话，请在开始前启用“保留字幕会话”。"
+            "value" : "在“翻译”中选择源语言和目标语言。按主屏幕按钮中的“字幕”，或说“打开字幕”，即可以文字查看身边的人正在说的话。结束时请使用会话的停止控件。若想之后回看某个会话，请在开始前启用“保留字幕会话”。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "在「翻譯」中選擇來源語言和目標語言。按主畫面按鈕中的「字幕」，或說「start captions」，即可以文字查看身邊的人正在說的話。結束時請使用工作階段的停止控制項。若想之後回顧某個工作階段，請在開始前啟用「保留字幕工作階段」。"
+            "value" : "在「翻譯」中選擇來源語言和目標語言。按主畫面按鈕中的「字幕」，或說「打開字幕」，即可以文字查看身邊的人正在說的話。結束時請使用工作階段的停止控制項。若想之後回顧某個工作階段，請在開始前啟用「保留字幕工作階段」。"
           }
         }
       }
@@ -499348,55 +499348,55 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "يُبقي كل صفحة ثابتة ويقلبها عندما تقرأ كلماتها الأخيرة. قل «next» أو «back» لتقلبها بنفسك، أو «pause». لا ينطبق التقدّم بالسطور أثناء قلب الصفحات كاملة."
+            "value" : "يُبقي كل صفحة ثابتة ويقلبها عندما تقرأ كلماتها الأخيرة. قل «التالي» أو «رجوع» لتقلبها بنفسك، أو «إيقاف مؤقت». لا ينطبق التقدّم بالسطور أثناء قلب الصفحات كاملة."
           }
         },
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Každou stránku drží na místě a otočí ji, když přečtete její poslední slova. Sami ji otočíte slovy „next“/„back“, pozastavíte slovem „pause“. Při otáčení celých stránek se předstih nepoužívá."
+            "value" : "Každou stránku drží na místě a otočí ji, když přečtete její poslední slova. Sami ji otočíte slovy „další“/„zpět“, pozastavíte slovem „pauza“. Při otáčení celých stránek se předstih nepoužívá."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mantiene cada página fija y la pasa cuando lees sus últimas palabras. Di “next”/“back” (en inglés) para pasarla tú, o “pause”. La anticipación no se aplica mientras las páginas pasan completas."
+            "value" : "Mantiene cada página fija y la pasa cuando lees sus últimas palabras. Di “siguiente”/“atrás” para pasarla tú, o “pausa”. La anticipación no se aplica mientras las páginas pasan completas."
           }
         },
         "es-MX" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mantiene cada página fija y la pasa cuando lees sus últimas palabras. Di “next”/“back” (en inglés) para pasarla tú, o “pause”. La anticipación no se aplica mientras las páginas pasan completas."
+            "value" : "Mantiene cada página fija y la pasa cuando lees sus últimas palabras. Di “siguiente”/“atrás” para pasarla tú, o “pausa”. La anticipación no se aplica mientras las páginas pasan completas."
           }
         },
         "fr-CA" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Garde chaque page immobile et la tourne lorsque vous en lisez les derniers mots. Dites « next »/« back » pour la tourner vous-même, ou « pause ». L’avance ne s’applique pas lorsque les pages tournent en entier."
+            "value" : "Garde chaque page immobile et la tourne lorsque vous en lisez les derniers mots. Dites « suivant »/« retour » pour la tourner vous-même, ou « pause ». L’avance ne s’applique pas lorsque les pages tournent en entier."
           }
         },
         "he" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "כל עמוד נשאר במקומו ומתחלף כשקוראים את המילים האחרונות שבו. אפשר לומר ״next״/״back״ כדי להחליף עמוד בעצמך, או ״pause״ (באנגלית). ההקדמה לא חלה כשמתחלפים עמודים שלמים."
+            "value" : "כל עמוד נשאר במקומו ומתחלף כשקוראים את המילים האחרונות שבו. אפשר לומר ״הבא״/״חזור״ כדי להחליף עמוד בעצמך, או ״השהה״. ההקדמה לא חלה כשמתחלפים עמודים שלמים."
           }
         },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "हर पेज को स्थिर रखता है और उसके आख़िरी शब्द पढ़े जाने पर पेज पलटता है। ख़ुद पलटने के लिए “next”/“back” बोलें, या “pause” बोलें। पूरे पेज पलटने पर “कितनी लाइन पहले” लागू नहीं होता।"
+            "value" : "हर पेज को स्थिर रखता है और उसके आख़िरी शब्द पढ़े जाने पर पेज पलटता है। ख़ुद पलटने के लिए “अगला”/“वापस” बोलें, या “पॉज़” बोलें। पूरे पेज पलटने पर “कितनी लाइन पहले” लागू नहीं होता।"
           }
         },
         "hu" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Minden oldalt egy helyben tart, és akkor lapoz, amikor felolvassa az utolsó szavait. Mondja, hogy „next”/„back”, ha saját maga lapozna, vagy „pause”. Az Előnézet nem érvényes, amíg egész oldalak lapozódnak."
+            "value" : "Minden oldalt egy helyben tart, és akkor lapoz, amikor felolvassa az utolsó szavait. Mondja, hogy „következő”/„vissza”, ha saját maga lapozna, vagy „szünet”. Az Előnézet nem érvényes, amíg egész oldalak lapozódnak."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tiene ferma ogni pagina e la gira quando leggi le sue ultime parole. Di’ «next»/«back» (in inglese) per girarla tu, oppure «pause». L’anticipo non si applica mentre le pagine girano intere."
+            "value" : "Tiene ferma ogni pagina e la gira quando leggi le sue ultime parole. Di’ «avanti»/«indietro» per girarla tu, oppure «pausa». L’anticipo non si applica mentre le pagine girano intere."
           }
         },
         "ja" : {
@@ -499414,43 +499414,43 @@
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Houdt elke pagina stil en slaat die om wanneer u de laatste woorden ervan leest. Zeg “next”/“back” om zelf om te slaan, of “pause”. Vooruit geldt niet zolang pagina's in hun geheel omslaan."
+            "value" : "Houdt elke pagina stil en slaat die om wanneer u de laatste woorden ervan leest. Zeg “volgende”/“terug” om zelf om te slaan, of “pauze”. Vooruit geldt niet zolang pagina's in hun geheel omslaan."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mantém cada página parada e a vira quando você lê as últimas palavras. Diga \"next\"/\"back\" (em inglês) para virá-la você mesmo, ou \"pause\". A antecedência não se aplica enquanto as páginas viram inteiras."
+            "value" : "Mantém cada página parada e a vira quando você lê as últimas palavras. Diga \"próximo\"/\"voltar\" para virá-la você mesmo, ou \"pausa\". A antecedência não se aplica enquanto as páginas viram inteiras."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Держит каждую страницу неподвижной и переворачивает её, когда вы дочитываете последние слова. Скажите «next»/«back», чтобы перевернуть её самостоятельно, или «pause». «Заранее» не действует, пока страницы переворачиваются целиком."
+            "value" : "Держит каждую страницу неподвижной и переворачивает её, когда вы дочитываете последние слова. Скажите «дальше»/«назад», чтобы перевернуть её самостоятельно, или «пауза». «Заранее» не действует, пока страницы переворачиваются целиком."
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Утримує кожну сторінку нерухомою й перегортає її, коли ви дочитуєте останні слова. Скажіть «next»/«back», щоб перегорнути самостійно, або «pause». «Випередження» не діє, поки сторінки перегортаються цілком."
+            "value" : "Утримує кожну сторінку нерухомою й перегортає її, коли ви дочитуєте останні слова. Скажіть «далі»/«назад», щоб перегорнути самостійно, або «пауза». «Випередження» не діє, поки сторінки перегортаються цілком."
           }
         },
         "ur" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ہر صفحے کو ساکن رکھتا ہے اور جب آپ اس کے آخری الفاظ پڑھ لیں تو اسے پلٹ دیتا ہے۔ خود پلٹنے کے لیے “next”/“back” کہیں، یا “pause”۔ جب پورے صفحات پلٹتے ہیں تو پیشگی لاگو نہیں ہوتی۔"
+            "value" : "ہر صفحے کو ساکن رکھتا ہے اور جب آپ اس کے آخری الفاظ پڑھ لیں تو اسے پلٹ دیتا ہے۔ خود پلٹنے کے لیے “اگلا”/“واپس” کہیں، یا “وقفہ”۔ جب پورے صفحات پلٹتے ہیں تو پیشگی لاگو نہیں ہوتی۔"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "让每页保持不动，在你读到最后几个字时翻页。用英语说“next”/“back”可自己翻页，或说“pause”暂停。整页翻动时，“提前”不适用。"
+            "value" : "让每页保持不动，在你读到最后几个字时翻页。说“下一个”/“返回”可自己翻页，或说“暂停”暂停。整页翻动时，“提前”不适用。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "讓每頁保持不動，在你讀到最後幾個字時翻頁。用英語說「next」/「back」可自己翻頁，或說「pause」暫停。整頁翻動時，「提前」不適用。"
+            "value" : "讓每頁保持不動，在你讀到最後幾個字時翻頁。說「下一個」/「返回」可自己翻頁，或說「暫停」暫停。整頁翻動時，「提前」不適用。"
           }
         }
       }
@@ -659990,109 +659990,109 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "لا تقدّم تلقائي — تحكّم فيه بقول «next»/«back» بالصوت أو عبر Neural Band."
+            "value" : "لا تقدّم تلقائي — تحكّم فيه بقول «التالي»/«رجوع» بالصوت أو عبر Neural Band."
           }
         },
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bez automatického posouvání – ovládá se hlasem slovy „next“/„back“ nebo náramkem Neural Band."
+            "value" : "Bez automatického posouvání – ovládá se hlasem slovy „další“/„zpět“ nebo náramkem Neural Band."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sin avance automático: contrólalo diciendo “next”/“back” (en inglés) o con el Neural Band."
+            "value" : "Sin avance automático: contrólalo diciendo “siguiente”/“atrás” o con el Neural Band."
           }
         },
         "es-MX" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sin avance automático: contrólalo diciendo “next”/“back” (en inglés) o con el Neural Band."
+            "value" : "Sin avance automático: contrólalo diciendo “siguiente”/“atrás” o con el Neural Band."
           }
         },
         "fr-CA" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pas d’avance automatique — pilotez-la avec « next » / « back » (en anglais) par la voix ou le Neural Band."
+            "value" : "Pas d’avance automatique — pilotez-la avec « suivant » / « retour » par la voix ou le Neural Band."
           }
         },
         "he" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ללא התקדמות אוטומטית — שולטים באמצעות ״next״/״back״ בקול (באנגלית) או עם Neural Band."
+            "value" : "ללא התקדמות אוטומטית — שולטים באמצעות ״הבא״/״חזור״ בקול או עם Neural Band."
           }
         },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "अपने-आप आगे नहीं बढ़ता – “next”/“back” बोलकर या Neural Band से चलाएँ।"
+            "value" : "अपने-आप आगे नहीं बढ़ता – “अगला”/“वापस” बोलकर या Neural Band से चलाएँ।"
           }
         },
         "hu" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nincs automatikus továbblépés — vezérelje az angol „next”/„back” hangparanccsal vagy a Neural Banddel."
+            "value" : "Nincs automatikus továbblépés — vezérelje a „következő”/„vissza” hangparanccsal vagy a Neural Banddel."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nessun avanzamento automatico: usalo con «next»/«back» (in inglese) a voce o con la Neural Band."
+            "value" : "Nessun avanzamento automatico: usalo con «avanti»/«indietro» a voce o con la Neural Band."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "自動では進みません。音声または Neural Band で「next」「back」（英語）で操作してください。"
+            "value" : "自動では進みません。音声で「次へ」「戻る」と言うか、Neural Band で操作してください。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "자동 넘김 없음 — 음성으로 영어로 \"next\"/\"back\"이라고 말하거나 Neural Band로 조작하세요."
+            "value" : "자동 넘김 없음 — 음성으로 \"다음\"/\"이전\"이라고 말하거나 Neural Band로 조작하세요."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Niet automatisch verder — bedien het met “next”/“back” (in het Engels) via spraak of de Neural Band."
+            "value" : "Niet automatisch verder — bedien het met “volgende”/“terug” via spraak of de Neural Band."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sem avanço automático — controle com \"next\"/\"back\" (em inglês) por voz ou pela Neural Band."
+            "value" : "Sem avanço automático — controle com \"próximo\"/\"voltar\" por voz ou pela Neural Band."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Без автопереключения — управляйте голосом командами «next»/«back» (по-английски) или с помощью Neural Band."
+            "value" : "Без автопереключения — управляйте голосом командами «дальше»/«назад» или с помощью Neural Band."
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Без автоперемикання — керуйте голосом командами «next»/«back» (англійською) або за допомогою Neural Band."
+            "value" : "Без автоперемикання — керуйте голосом командами «далі»/«назад» або за допомогою Neural Band."
           }
         },
         "ur" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "خودکار پیش قدمی نہیں — اسے آواز سے انگریزی میں “next”/“back” کہہ کر یا Neural Band سے چلائیں۔"
+            "value" : "خودکار پیش قدمی نہیں — اسے آواز سے “اگلا”/“واپس” کہہ کر یا Neural Band سے چلائیں۔"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "不自动翻页 — 通过语音说英语“next”/“back”，或使用 Neural Band 来操作。"
+            "value" : "不自动翻页 — 通过语音说“下一个”/“返回”，或使用 Neural Band 来操作。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "不會自動前進 — 請用語音說英語「next」／「back」，或使用 Neural Band 操作。"
+            "value" : "不會自動前進 — 請用語音說「下一個」／「返回」，或使用 Neural Band 操作。"
           }
         }
       }
@@ -660102,109 +660102,109 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "لا تقدّم تلقائي — تحكّم فيه بقول «next»/«back» بالصوت."
+            "value" : "لا تقدّم تلقائي — تحكّم فيه بقول «التالي»/«رجوع» بالصوت."
           }
         },
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bez automatického posouvání – ovládá se hlasem slovy „next“/„back“."
+            "value" : "Bez automatického posouvání – ovládá se hlasem slovy „další“/„zpět“."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sin avance automático: contrólalo diciendo “next”/“back” (en inglés)."
+            "value" : "Sin avance automático: contrólalo diciendo “siguiente”/“atrás”."
           }
         },
         "es-MX" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sin avance automático: contrólalo diciendo “next”/“back” (en inglés)."
+            "value" : "Sin avance automático: contrólalo diciendo “siguiente”/“atrás”."
           }
         },
         "fr-CA" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pas d’avance automatique — pilotez-la avec « next » / « back » (en anglais) par la voix."
+            "value" : "Pas d’avance automatique — pilotez-la avec « suivant » / « retour » par la voix."
           }
         },
         "he" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ללא התקדמות אוטומטית — שולטים באמצעות ״next״/״back״ בקול (באנגלית)."
+            "value" : "ללא התקדמות אוטומטית — שולטים באמצעות ״הבא״/״חזור״ בקול."
           }
         },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "अपने-आप आगे नहीं बढ़ता – “next”/“back” बोलकर चलाएँ।"
+            "value" : "अपने-आप आगे नहीं बढ़ता – “अगला”/“वापस” बोलकर चलाएँ।"
           }
         },
         "hu" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nincs automatikus továbblépés — vezérelje az angol „next”/„back” hangparanccsal."
+            "value" : "Nincs automatikus továbblépés — vezérelje a „következő”/„vissza” hangparanccsal."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nessun avanzamento automatico: usalo con «next»/«back» (in inglese) a voce."
+            "value" : "Nessun avanzamento automatico: usalo con «avanti»/«indietro» a voce."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "自動では進みません。音声で「next」「back」（英語）と言って操作してください。"
+            "value" : "自動では進みません。音声で「次へ」「戻る」と言って操作してください。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "자동 넘김 없음 — 음성으로 영어로 \"next\"/\"back\"이라고 말해 조작하세요."
+            "value" : "자동 넘김 없음 — 음성으로 \"다음\"/\"이전\"이라고 말해 조작하세요."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Niet automatisch verder — bedien het met “next”/“back” (in het Engels) via spraak."
+            "value" : "Niet automatisch verder — bedien het met “volgende”/“terug” via spraak."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sem avanço automático — controle com “next”/“back” (em inglês) por voz."
+            "value" : "Sem avanço automático — controle com “próximo”/“voltar” por voz."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Без автопереключения — управляйте голосом командами «next»/«back» (по-английски)."
+            "value" : "Без автопереключения — управляйте голосом командами «дальше»/«назад»."
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Без автоперемикання — керуйте голосом командами «next»/«back» (англійською)."
+            "value" : "Без автоперемикання — керуйте голосом командами «далі»/«назад»."
           }
         },
         "ur" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "خودکار پیش قدمی نہیں — اسے آواز سے انگریزی میں “next”/“back” کہہ کر چلائیں۔"
+            "value" : "خودکار پیش قدمی نہیں — اسے آواز سے “اگلا”/“واپس” کہہ کر چلائیں۔"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "不自动翻页 — 通过语音说英语“next”/“back”来操作。"
+            "value" : "不自动翻页 — 通过语音说“下一个”/“返回”来操作。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "不會自動前進 — 請用語音說英語「next」／「back」來操作。"
+            "value" : "不會自動前進 — 請用語音說「下一個」／「返回」來操作。"
           }
         }
       }
@@ -733341,7 +733341,7 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "عند التفعيل، يتوقف المساعد عن الكلام لحظة سماعك، فيمكنك المقاطعة دون انتظاره حتى ينتهي. أوقفه إذا كان يُقاطَع باستمرار بسبب أشخاص يتحدثون قربك أو لعودة صوته عبر الميكروفون. أثناء كلامه عبر مكبر صوت iPhone نفسه — أو عبر أي جهاز Bluetooth بينما تتحدث في ميكروفون iPhone — لا يقاطعه إلا «stop» أو عبارة التنبيه: إذ يسمع ميكروفون الهاتف الإجابة والغرفة بوضوح شديد فلا يميّزك. قول «stop» أو عبارة التنبيه يقاطعه في الحالتين."
+            "value" : "عند التفعيل، يتوقف المساعد عن الكلام لحظة سماعك، فيمكنك المقاطعة دون انتظاره حتى ينتهي. أوقفه إذا كان يُقاطَع باستمرار بسبب أشخاص يتحدثون قربك أو لعودة صوته عبر الميكروفون. أثناء كلامه عبر مكبر صوت iPhone نفسه — أو عبر أي جهاز Bluetooth بينما تتحدث في ميكروفون iPhone — لا يقاطعه إلا «توقف» أو عبارة التنبيه: إذ يسمع ميكروفون الهاتف الإجابة والغرفة بوضوح شديد فلا يميّزك. قول «توقف» أو عبارة التنبيه يقاطعه في الحالتين."
           }
         },
         "cs" : {
@@ -733353,13 +733353,13 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Activado, el asistente deja de hablar en cuanto te oye, para que puedas interrumpirlo sin esperar a que termine. Desactívalo si lo interrumpen constantemente personas que hablan cerca o su propia voz que regresa por el micrófono. Mientras habla por el altavoz del propio iPhone —o por cualquier dispositivo Bluetooth mientras tú hablas al micrófono del iPhone—, solo \"stop\" o la frase de activación lo interrumpen: el micrófono del móvil oye la respuesta, y también la habitación, con demasiada claridad para distinguirte. Decir \"stop\" o la frase de activación lo interrumpe en cualquier caso."
+            "value" : "Activado, el asistente deja de hablar en cuanto te oye, para que puedas interrumpirlo sin esperar a que termine. Desactívalo si lo interrumpen constantemente personas que hablan cerca o su propia voz que regresa por el micrófono. Mientras habla por el altavoz del propio iPhone —o por cualquier dispositivo Bluetooth mientras tú hablas al micrófono del iPhone—, solo \"detente\" o la frase de activación lo interrumpen: el micrófono del móvil oye la respuesta, y también la habitación, con demasiada claridad para distinguirte. Decir \"detente\" o la frase de activación lo interrumpe en cualquier caso."
           }
         },
         "es-MX" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Activado, el asistente deja de hablar en cuanto te oye, para que puedas interrumpirlo sin esperar a que termine. Desactívalo si lo interrumpen constantemente personas que hablan cerca o su propia voz que regresa por el micrófono. Mientras habla por el altavoz del propio iPhone —o por cualquier dispositivo Bluetooth mientras tú hablas al micrófono del iPhone—, solo \"stop\" o la frase de activación lo interrumpen: el micrófono del celular oye la respuesta, y también la habitación, con demasiada claridad para distinguirte. Decir \"stop\" o la frase de activación lo interrumpe en cualquier caso."
+            "value" : "Activado, el asistente deja de hablar en cuanto te oye, para que puedas interrumpirlo sin esperar a que termine. Desactívalo si lo interrumpen constantemente personas que hablan cerca o su propia voz que regresa por el micrófono. Mientras habla por el altavoz del propio iPhone —o por cualquier dispositivo Bluetooth mientras tú hablas al micrófono del iPhone—, solo \"detente\" o la frase de activación lo interrumpen: el micrófono del celular oye la respuesta, y también la habitación, con demasiada claridad para distinguirte. Decir \"detente\" o la frase de activación lo interrumpe en cualquier caso."
           }
         },
         "fr-CA" : {
@@ -733371,13 +733371,13 @@
         "he" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "כשהאפשרות פועלת, העוזר מפסיק לדבר ברגע שהוא שומע אותך, כך שאפשר להתפרץ בלי לחכות שיסיים. כבה אותה אם אנשים שמדברים בקרבת מקום, או הקול שלו עצמו שחוזר דרך המיקרופון, ממשיכים לקטוע אותו. בזמן שהוא מדבר דרך הרמקול של ה-iPhone — או דרך כל מכשיר Bluetooth בזמן שאתה מדבר למיקרופון של ה-iPhone — רק ״stop״ או ביטוי ההפעלה קוטעים אותו: המיקרופון של הטלפון שומע את התשובה ואת החדר בבהירות רבה מדי כדי להבדיל ביניכם. אמירת ״stop״, או ביטוי ההפעלה, קוטעת אותו בכל מקרה."
+            "value" : "כשהאפשרות פועלת, העוזר מפסיק לדבר ברגע שהוא שומע אותך, כך שאפשר להתפרץ בלי לחכות שיסיים. כבה אותה אם אנשים שמדברים בקרבת מקום, או הקול שלו עצמו שחוזר דרך המיקרופון, ממשיכים לקטוע אותו. בזמן שהוא מדבר דרך הרמקול של ה-iPhone — או דרך כל מכשיר Bluetooth בזמן שאתה מדבר למיקרופון של ה-iPhone — רק ״עצור״ או ביטוי ההפעלה קוטעים אותו: המיקרופון של הטלפון שומע את התשובה ואת החדר בבהירות רבה מדי כדי להבדיל ביניכם. אמירת ״עצור״, או ביטוי ההפעלה, קוטעת אותו בכל מקרה."
           }
         },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "चालू होने पर असिस्टेंट आपकी आवाज़ सुनते ही बोलना बंद कर देता है, ताकि उसके ख़त्म करने का इंतज़ार किए बिना आप बीच में बोल सकें। अगर आसपास की बातचीत से या माइक्रोफ़ोन में लौटती अपनी ही आवाज़ से वह बार-बार रुक जाए, तो इसे बंद कर दें। जब वह iPhone के अपने लाउडस्पीकर से बोल रहा हो – या किसी Bluetooth डिवाइस से, जबकि आप iPhone के माइक्रोफ़ोन में बोल रहे हों – तब सिर्फ़ “stop” या वेक फ़्रेज़ से ही वह रुकता है: फ़ोन के माइक्रोफ़ोन को जवाब और कमरे की आवाज़ इतनी साफ़ सुनाई देती है कि वह आपकी आवाज़ अलग नहीं पहचान सकता। “stop” या वेक फ़्रेज़ बोलने से वह दोनों ही स्थितियों में रुकता है।"
+            "value" : "चालू होने पर असिस्टेंट आपकी आवाज़ सुनते ही बोलना बंद कर देता है, ताकि उसके ख़त्म करने का इंतज़ार किए बिना आप बीच में बोल सकें। अगर आसपास की बातचीत से या माइक्रोफ़ोन में लौटती अपनी ही आवाज़ से वह बार-बार रुक जाए, तो इसे बंद कर दें। जब वह iPhone के अपने लाउडस्पीकर से बोल रहा हो – या किसी Bluetooth डिवाइस से, जबकि आप iPhone के माइक्रोफ़ोन में बोल रहे हों – तब सिर्फ़ “रुको” या वेक फ़्रेज़ से ही वह रुकता है: फ़ोन के माइक्रोफ़ोन को जवाब और कमरे की आवाज़ इतनी साफ़ सुनाई देती है कि वह आपकी आवाज़ अलग नहीं पहचान सकता। “रुको” या वेक फ़्रेज़ बोलने से वह दोनों ही स्थितियों में रुकता है।"
           }
         },
         "hu" : {
@@ -733395,13 +733395,13 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "オンにすると、アシスタントはあなたの声を聞いた瞬間に話すのをやめるため、終わるのを待たずに割り込めます。近くの人の話し声や、自分の声がマイクに戻ってきて何度も中断される場合はオフにしてください。iPhone本体のスピーカーで話している間、またはiPhoneのマイクに向かって話していてBluetooth機器から音が出ている間は、「stop」またはウェイクフレーズだけが割り込みとして働きます。iPhoneのマイクには返答と周囲の音がはっきり聞こえすぎて、あなたの声と区別できないためです。どちらの設定でも、「stop」またはウェイクフレーズで割り込めます。"
+            "value" : "オンにすると、アシスタントはあなたの声を聞いた瞬間に話すのをやめるため、終わるのを待たずに割り込めます。近くの人の話し声や、自分の声がマイクに戻ってきて何度も中断される場合はオフにしてください。iPhone本体のスピーカーで話している間、またはiPhoneのマイクに向かって話していてBluetooth機器から音が出ている間は、「ストップ」またはウェイクフレーズだけが割り込みとして働きます。iPhoneのマイクには返答と周囲の音がはっきり聞こえすぎて、あなたの声と区別できないためです。どちらの設定でも、「ストップ」またはウェイクフレーズで割り込めます。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "켜면 어시스턴트가 사용자의 목소리를 듣는 즉시 말을 멈추므로, 끝날 때까지 기다리지 않고 끼어들 수 있습니다. 주변 사람들의 말소리나 마이크로 되돌아오는 어시스턴트 자신의 목소리 때문에 계속 중단된다면 끄세요. iPhone 자체 스피커로 말하는 동안, 또는 iPhone 마이크에 대고 말하면서 Bluetooth 기기로 들을 때는 \"stop\" 또는 깨우기 문구만 어시스턴트를 중단시킵니다. iPhone 마이크가 답변과 주변 소리를 너무 또렷하게 들어 사용자의 목소리를 구분하지 못하기 때문입니다. \"stop\" 또는 깨우기 문구를 말하면 어느 경우든 중단됩니다."
+            "value" : "켜면 어시스턴트가 사용자의 목소리를 듣는 즉시 말을 멈추므로, 끝날 때까지 기다리지 않고 끼어들 수 있습니다. 주변 사람들의 말소리나 마이크로 되돌아오는 어시스턴트 자신의 목소리 때문에 계속 중단된다면 끄세요. iPhone 자체 스피커로 말하는 동안, 또는 iPhone 마이크에 대고 말하면서 Bluetooth 기기로 들을 때는 \"그만\" 또는 깨우기 문구만 어시스턴트를 중단시킵니다. iPhone 마이크가 답변과 주변 소리를 너무 또렷하게 들어 사용자의 목소리를 구분하지 못하기 때문입니다. \"그만\" 또는 깨우기 문구를 말하면 어느 경우든 중단됩니다."
           }
         },
         "nl" : {
@@ -733413,37 +733413,37 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ligado, o assistente para de falar no instante em que ouve você, e você pode interromper sem esperar que ele termine. Desligue se ele continuar sendo interrompido por pessoas falando por perto ou pela própria voz voltando pelo microfone. Enquanto ele fala pelo alto-falante do próprio iPhone — ou por qualquer dispositivo Bluetooth enquanto você fala no microfone do iPhone — só \"stop\" ou a frase de ativação o interrompem: o microfone do telefone ouve a resposta e o ambiente com clareza demais para distinguir você. Dizer \"stop\" ou a frase de ativação o interrompe de qualquer forma."
+            "value" : "Ligado, o assistente para de falar no instante em que ouve você, e você pode interromper sem esperar que ele termine. Desligue se ele continuar sendo interrompido por pessoas falando por perto ou pela própria voz voltando pelo microfone. Enquanto ele fala pelo alto-falante do próprio iPhone — ou por qualquer dispositivo Bluetooth enquanto você fala no microfone do iPhone — só \"pare\" ou a frase de ativação o interrompem: o microfone do telefone ouve a resposta e o ambiente com clareza demais para distinguir você. Dizer \"pare\" ou a frase de ativação o interrompe de qualquer forma."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Когда включено, ассистент замолкает, как только слышит вас, и вы можете вмешаться, не дожидаясь, пока он закончит. Выключите, если его постоянно прерывают люди рядом или его же голос, возвращающийся через микрофон. Пока он говорит через собственный динамик iPhone — или через любое устройство Bluetooth, когда вы говорите в микрофон iPhone, — прервать его могут только «stop» или слово активации: микрофон телефона слышит ответ и комнату слишком отчётливо, чтобы вас различить. Если сказать «stop» или слово активации, он прервётся в любом случае."
+            "value" : "Когда включено, ассистент замолкает, как только слышит вас, и вы можете вмешаться, не дожидаясь, пока он закончит. Выключите, если его постоянно прерывают люди рядом или его же голос, возвращающийся через микрофон. Пока он говорит через собственный динамик iPhone — или через любое устройство Bluetooth, когда вы говорите в микрофон iPhone, — прервать его могут только «стоп» или слово активации: микрофон телефона слышит ответ и комнату слишком отчётливо, чтобы вас различить. Если сказать «стоп» или слово активации, он прервётся в любом случае."
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Коли ввімкнено, асистент замовкає, щойно чує вас, тож ви можете втрутитися, не чекаючи, доки він закінчить. Вимкніть це, якщо його постійно перебивають люди, що розмовляють поруч, або його власний голос, який повертається через мікрофон. Поки він говорить через власний динамік iPhone — або через будь-що на Bluetooth, коли ви говорите в мікрофон iPhone, — перервати його можуть лише «stop» або фраза активації: мікрофон телефона чує відповідь і кімнату надто чітко, щоб розрізнити вас. Якщо сказати «stop» або фразу активації, він перерветься в будь-якому разі."
+            "value" : "Коли ввімкнено, асистент замовкає, щойно чує вас, тож ви можете втрутитися, не чекаючи, доки він закінчить. Вимкніть це, якщо його постійно перебивають люди, що розмовляють поруч, або його власний голос, який повертається через мікрофон. Поки він говорить через власний динамік iPhone — або через будь-що на Bluetooth, коли ви говорите в мікрофон iPhone, — перервати його можуть лише «стоп» або фраза активації: мікрофон телефона чує відповідь і кімнату надто чітко, щоб розрізнити вас. Якщо сказати «стоп» або фразу активації, він перерветься в будь-якому разі."
           }
         },
         "ur" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "آن ہونے پر، اسسٹنٹ آپ کی آواز سنتے ہی بولنا روک دیتا ہے، تاکہ آپ اس کے ختم ہونے کا انتظار کیے بغیر بیچ میں بول سکیں۔ اگر آس پاس بات کرنے والوں یا مائیکروفون کے ذریعے واپس آنے والی اس کی اپنی آواز سے بار بار مداخلت ہو تو اسے آف کر دیں۔ جب وہ iPhone کے اپنے لاؤڈ اسپیکر سے بول رہا ہو — یا Bluetooth پر کسی بھی چیز سے، جبکہ آپ iPhone کے مائیکروفون میں بول رہے ہوں — تو صرف “stop” یا ویک فریز اسے روکتے ہیں: فون کا مائیکروفون جواب اور کمرے کو اتنا صاف سنتا ہے کہ آپ کی آواز الگ پہچان نہیں پاتا۔ “stop” کہنا، یا ویک فریز، دونوں صورتوں میں اسے روک دیتا ہے۔"
+            "value" : "آن ہونے پر، اسسٹنٹ آپ کی آواز سنتے ہی بولنا روک دیتا ہے، تاکہ آپ اس کے ختم ہونے کا انتظار کیے بغیر بیچ میں بول سکیں۔ اگر آس پاس بات کرنے والوں یا مائیکروفون کے ذریعے واپس آنے والی اس کی اپنی آواز سے بار بار مداخلت ہو تو اسے آف کر دیں۔ جب وہ iPhone کے اپنے لاؤڈ اسپیکر سے بول رہا ہو — یا Bluetooth پر کسی بھی چیز سے، جبکہ آپ iPhone کے مائیکروفون میں بول رہے ہوں — تو صرف “رکو” یا ویک فریز اسے روکتے ہیں: فون کا مائیکروفون جواب اور کمرے کو اتنا صاف سنتا ہے کہ آپ کی آواز الگ پہچان نہیں پاتا۔ “رکو” کہنا، یا ویک فریز، دونوں صورتوں میں اسے روک دیتا ہے۔"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "开启后，助手一听到你说话就会停止讲话，这样你无需等它说完就能插话。如果它总是被附近的谈话声，或通过麦克风传回的自身声音打断，请将其关闭。当它通过 iPhone 自带的扬声器发声时，或你对着 iPhone 的麦克风说话、而它通过任何 Bluetooth 设备发声时，只有“stop”或唤醒短语能打断它：手机的麦克风把回答和房间里的声音听得太清楚，无法区分你的声音。无论如何，说“stop”或唤醒短语都能打断它。"
+            "value" : "开启后，助手一听到你说话就会停止讲话，这样你无需等它说完就能插话。如果它总是被附近的谈话声，或通过麦克风传回的自身声音打断，请将其关闭。当它通过 iPhone 自带的扬声器发声时，或你对着 iPhone 的麦克风说话、而它通过任何 Bluetooth 设备发声时，只有“停下”或唤醒短语能打断它：手机的麦克风把回答和房间里的声音听得太清楚，无法区分你的声音。无论如何，说“停下”或唤醒短语都能打断它。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "開啟時，助理一聽到你開口就會停止說話，讓你不必等它說完就能插話。若它一直被附近的人聲或自己從麥克風回傳的聲音打斷，請將它關閉。當它透過 iPhone 本身的揚聲器說話時，或你對著 iPhone 的麥克風說話、而它透過任何 Bluetooth 裝置說話時，只有「stop」或喚醒短語能打斷它：手機的麥克風把答案和周遭環境收得太清楚，無法分辨出你的聲音。無論哪種情況，說出「stop」或喚醒短語都能打斷它。"
+            "value" : "開啟時，助理一聽到你開口就會停止說話，讓你不必等它說完就能插話。若它一直被附近的人聲或自己從麥克風回傳的聲音打斷，請將它關閉。當它透過 iPhone 本身的揚聲器說話時，或你對著 iPhone 的麥克風說話、而它透過任何 Bluetooth 裝置說話時，只有「停下」或喚醒短語能打斷它：手機的麥克風把答案和周遭環境收得太清楚，無法分辨出你的聲音。無論哪種情況，說出「停下」或喚醒短語都能打斷它。"
           }
         }
       }
@@ -764951,109 +764951,109 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "أو قل «Start live hints»."
+            "value" : "أو قل «شغل التلميحات»."
           }
         },
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nebo řekněte „Start live hints“."
+            "value" : "Nebo řekněte „zapni živé nápovědy“."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "O di “Start live hints”."
+            "value" : "O di “activa las pistas”."
           }
         },
         "es-MX" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "O di “Start live hints”."
+            "value" : "O di “activa las pistas”."
           }
         },
         "fr-CA" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ou dites « Start live hints »."
+            "value" : "Ou dites « active les indices »."
           }
         },
         "he" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "או אמור ״Start live hints״."
+            "value" : "או אמור ״הפעל רמזים״."
           }
         },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "या “Start live hints” बोलें।"
+            "value" : "या “हिंट्स चालू करो” बोलें।"
           }
         },
         "hu" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Vagy mondja: „Start live hints”."
+            "value" : "Vagy mondja: „kapcsold be az élő tippeket”."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Oppure di’ «Start live hints»."
+            "value" : "Oppure di’ «attiva i suggerimenti»."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "または「Start live hints」と言ってください。"
+            "value" : "または「ヒントをオンにして」と言ってください。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "또는 “Start live hints”라고 말하세요."
+            "value" : "또는 “힌트 켜 줘”라고 말하세요."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Of zeg “Start live hints”."
+            "value" : "Of zeg “start live hints”."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ou diga “Start live hints”."
+            "value" : "Ou diga “liga as dicas”."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Или скажите «Start live hints»."
+            "value" : "Или скажите «включи подсказки»."
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Або скажіть «Start live hints»."
+            "value" : "Або скажіть «увімкни підказки»."
           }
         },
         "ur" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "یا “Start live hints” کہیں۔"
+            "value" : "یا “ہنٹس شروع کریں” کہیں۔"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "或者说“Start live hints”。"
+            "value" : "或者说“打开提示”。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "或者說「Start live hints」。"
+            "value" : "或者說「打開提示」。"
           }
         }
       }
@@ -882852,7 +882852,7 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "تُشغَّل الردود عبر وصلة مكالمة النظارات، لذا يمكنك المقاطعة دائمًا بالتحدث أو بقول توقف."
+            "value" : "تُشغَّل الردود عبر وصلة مكالمة النظارات، لذا يمكنك المقاطعة دائمًا بالتحدث أو بقول «توقف»."
           }
         },
         "cs" : {
@@ -882864,31 +882864,31 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Las respuestas se reproducen por el enlace de llamada de las gafas, así que siempre puedes interrumpir hablando o diciendo stop."
+            "value" : "Las respuestas se reproducen por el enlace de llamada de las gafas, así que siempre puedes interrumpir hablando o diciendo “detente”."
           }
         },
         "es-MX" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Las respuestas se reproducen por el enlace de llamada de los lentes, así que siempre puedes interrumpir hablando o diciendo stop."
+            "value" : "Las respuestas se reproducen por el enlace de llamada de los lentes, así que siempre puedes interrumpir hablando o diciendo “detente”."
           }
         },
         "fr-CA" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Les réponses passent par la liaison d’appel des lunettes; vous pouvez donc toujours les interrompre en parlant ou en disant stop."
+            "value" : "Les réponses passent par la liaison d’appel des lunettes; vous pouvez donc toujours les interrompre en parlant ou en disant « stop »."
           }
         },
         "he" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "התשובות מושמעות דרך חיבור השיחה של המשקפיים, כך שאפשר תמיד לקטוע בדיבור או באמירת ״stop״."
+            "value" : "התשובות מושמעות דרך חיבור השיחה של המשקפיים, כך שאפשר תמיד לקטוע בדיבור או באמירת ״עצור״."
           }
         },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "जवाब चश्मे के कॉल वाले कनेक्शन पर चलते हैं, इसलिए आप हमेशा बोलकर या “stop” कहकर उन्हें बीच में रोक सकते हैं।"
+            "value" : "जवाब चश्मे के कॉल वाले कनेक्शन पर चलते हैं, इसलिए आप हमेशा बोलकर या “रुको” कहकर उन्हें बीच में रोक सकते हैं।"
           }
         },
         "hu" : {
@@ -882900,7 +882900,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Le risposte vengono riprodotte sul collegamento di chiamata degli occhiali, così puoi sempre interromperle parlando o dicendo stop."
+            "value" : "Le risposte vengono riprodotte sul collegamento di chiamata degli occhiali, così puoi sempre interromperle parlando o dicendo «stop»."
           }
         },
         "ja" : {
@@ -882924,7 +882924,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "As respostas tocam pelo link de chamada dos óculos, então você pode sempre interromper falando ou dizendo pare."
+            "value" : "As respostas tocam pelo link de chamada dos óculos, então você pode sempre interromper falando ou dizendo “pare”."
           }
         },
         "ru" : {
@@ -882942,19 +882942,19 @@
         "ur" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "جوابات عینک کے کال لنک پر چلتے ہیں، اس لیے آپ بول کر یا “اسٹاپ” کہہ کر ہمیشہ روک سکتے ہیں۔"
+            "value" : "جوابات عینک کے کال لنک پر چلتے ہیں، اس لیے آپ بول کر یا “رکو” کہہ کر ہمیشہ روک سکتے ہیں۔"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "回复通过眼镜的通话链路播放，因此你随时可以通过说话或说“停止”来打断。"
+            "value" : "回复通过眼镜的通话链路播放，因此你随时可以通过说话或说“停下”来打断。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "回覆會透過眼鏡的通話連結播放，因此你隨時可以用說話或說「停止」來打斷。"
+            "value" : "回覆會透過眼鏡的通話連結播放，因此你隨時可以用說話或說「停下」來打斷。"
           }
         }
       }
@@ -922434,13 +922434,13 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Di “Alto” para interrumpir una respuesta hablada, o usa el control para detener en el móvil. Finaliza la conversación desde sus controles. Para dejar de escuchar la frase de activación, desactiva Escuchar la frase de activación."
+            "value" : "Di “Detente” para interrumpir una respuesta hablada, o usa el control para detener en el móvil. Finaliza la conversación desde sus controles. Para dejar de escuchar la frase de activación, desactiva Escuchar la frase de activación."
           }
         },
         "es-MX" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Di “Alto” para interrumpir una respuesta hablada, o usa el control para detener en el celular. Finaliza la conversación desde sus controles. Para dejar de escuchar la frase de activación, desactiva Escuchar la frase de activación."
+            "value" : "Di “Detente” para interrumpir una respuesta hablada, o usa el control para detener en el celular. Finaliza la conversación desde sus controles. Para dejar de escuchar la frase de activación, desactiva Escuchar la frase de activación."
           }
         },
         "fr-CA" : {
@@ -922452,13 +922452,13 @@
         "he" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "אמור ״stop״ כדי לקטוע תשובה מדוברת, או השתמש בפקד העצירה בטלפון. את השיחה מסיימים מהפקדים שלה. כדי לכבות את ההאזנה לביטוי ההפעלה, כבה את ״האזנה לביטוי ההפעלה״."
+            "value" : "אמור ״עצור״ כדי לקטוע תשובה מדוברת, או השתמש בפקד העצירה בטלפון. את השיחה מסיימים מהפקדים שלה. כדי לכבות את ההאזנה לביטוי ההפעלה, כבה את ״האזנה לביטוי ההפעלה״."
           }
         },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "बोला जा रहा जवाब बीच में रोकने के लिए “stop” बोलें या फ़ोन पर रोकने वाला बटन इस्तेमाल करें। बातचीत को उसके कंट्रोल से ख़त्म करें। वेक फ़्रेज़ सुनना बंद करने के लिए “वेक फ़्रेज़ सुनें” को बंद करें।"
+            "value" : "बोला जा रहा जवाब बीच में रोकने के लिए “रुको” बोलें या फ़ोन पर रोकने वाला बटन इस्तेमाल करें। बातचीत को उसके कंट्रोल से ख़त्म करें। वेक फ़्रेज़ सुनना बंद करने के लिए “वेक फ़्रेज़ सुनें” को बंद करें।"
           }
         },
         "hu" : {
@@ -922518,13 +922518,13 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "说“停止”可打断正在朗读的回复，或使用手机上的停止控件。通过对话控件结束对话。若要关闭唤醒短语监听，请关闭“监听唤醒短语”。"
+            "value" : "说“停下”可打断正在朗读的回复，或使用手机上的停止控件。通过对话控件结束对话。若要关闭唤醒短语监听，请关闭“监听唤醒短语”。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "說「停止」可打斷正在朗讀的回覆，或使用手機上的停止控制項。透過對話控制項結束對話。若要關閉喚醒短語聆聽，請關閉「聆聽喚醒短語」。"
+            "value" : "說「停下」可打斷正在朗讀的回覆，或使用手機上的停止控制項。透過對話控制項結束對話。若要關閉喚醒短語聆聽，請關閉「聆聽喚醒短語」。"
           }
         }
       }
@@ -922630,13 +922630,13 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "说“拍张照片”。几秒钟后照片应当来自眼镜。"
+            "value" : "说“拍张照”。几秒钟后照片应当来自眼镜。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "說「拍張照片」。幾秒鐘後照片應該會來自眼鏡。"
+            "value" : "說「拍張照」。幾秒鐘後照片應該會來自眼鏡。"
           }
         }
       }
@@ -922652,19 +922652,19 @@
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Řekněte „what's new“ (nebo v nabídce na displeji brýlí vyberte „Co je nového“) a dostanete jeden rychlý přehled čekajících oznámení z kalendáře, o poloze a od agentů, seřazený podle důležitosti – místo vyrušování po jednom."
+            "value" : "Řekněte „co je nového“ (nebo v nabídce na displeji brýlí vyberte „Co je nového“) a dostanete jeden rychlý přehled čekajících oznámení z kalendáře, o poloze a od agentů, seřazený podle důležitosti – místo vyrušování po jednom."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Di “novedades” (o elige Novedades en el menú del HUD) para ver de un vistazo, ordenadas, las notificaciones pendientes de calendario, ubicación y agente, en lugar de interrupciones una por una."
+            "value" : "Di “qué hay de nuevo” (o elige Novedades en el menú del HUD) para ver de un vistazo, ordenadas, las notificaciones pendientes de calendario, ubicación y agente, en lugar de interrupciones una por una."
           }
         },
         "es-MX" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Di “novedades” (o elige Novedades en el menú del HUD) para ver de un vistazo, ordenadas, las notificaciones pendientes de calendario, ubicación y agente, en lugar de interrupciones una por una."
+            "value" : "Di “qué hay de nuevo” (o elige Novedades en el menú del HUD) para ver de un vistazo, ordenadas, las notificaciones pendientes de calendario, ubicación y agente, en lugar de interrupciones una por una."
           }
         },
         "fr-CA" : {
@@ -922676,19 +922676,19 @@
         "he" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "אמור ״what's new״ (או בחר ״מה חדש״ בתפריט שבעדשה) כדי לקבל במבט אחד, לפי סדר חשיבות, את ההתראות הממתינות מלוח השנה, מהמיקום ומהסוכנים — במקום הפרעות אחת אחרי השנייה."
+            "value" : "אמור ״מה חדש״ (או בחר ״מה חדש״ בתפריט שבעדשה) כדי לקבל במבט אחד, לפי סדר חשיבות, את ההתראות הממתינות מלוח השנה, מהמיקום ומהסוכנים — במקום הפרעות אחת אחרי השנייה."
           }
         },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "“what's new” बोलें (या चश्मे के डिस्प्ले के मेनू में “नया क्या है” चुनें) और कैलेंडर, लोकेशन और एजेंट की बाक़ी सूचनाएँ अहमियत के क्रम में एक ही झलक में देखें – एक-एक करके बीच में टोके जाने के बजाय।"
+            "value" : "“क्या नया है” बोलें (या चश्मे के डिस्प्ले के मेनू में “नया क्या है” चुनें) और कैलेंडर, लोकेशन और एजेंट की बाक़ी सूचनाएँ अहमियत के क्रम में एक ही झलक में देखें – एक-एक करके बीच में टोके जाने के बजाय।"
           }
         },
         "hu" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mondja ki, hogy „mi az új” (vagy válassza az Újdonságok lehetőséget a HUD menüben), hogy egy pillantást vethessen a függőben lévő naptár-, hely- és ügynökértesítésekre – az egyes megszakítások helyett."
+            "value" : "Mondja ki, hogy „mi újság” (vagy válassza az Újdonságok lehetőséget a HUD menüben), hogy egy pillantást vethessen a függőben lévő naptár-, hely- és ügynökértesítésekre – az egyes megszakítások helyett."
           }
         },
         "it" : {
@@ -922700,25 +922700,25 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "『新着は？』と言う（またはHUDメニューで『新着』を選択）と、予定表、場所、エージェントの通知を一度にランク付きで確認できます — ひとつずつ中断される代わりに。"
+            "value" : "「最新情報を教えて」と言う（またはHUDメニューで『新着』を選択）と、予定表、場所、エージェントの通知を一度にランク付きで確認できます — ひとつずつ中断される代わりに。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "한 번에 하나씩 중단하는 대신 \"새로운 소식\"이라고 말하거나 HUD 메뉴에서 새로운 소식을 선택하여 대기 중인 캘린더, 위치 및 에이전트 알림을 한눈에 살펴보세요."
+            "value" : "한 번에 하나씩 중단하는 대신 “새 소식”이라고 말하거나 HUD 메뉴에서 새로운 소식을 선택하여 대기 중인 캘린더, 위치 및 에이전트 알림을 한눈에 살펴보세요."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Zeg “wat is nieuw” (of kies 'Wat is nieuw' in het HUD-menu) voor een overzicht van alle wachtende agenda-, locatie- en agentmeldingen — in plaats van onderbrekingen een voor een."
+            "value" : "Zeg “wat is er nieuw” (of kies 'Wat is nieuw' in het HUD-menu) voor een overzicht van alle wachtende agenda-, locatie- en agentmeldingen — in plaats van onderbrekingen een voor een."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Diga “novidades” (ou escolha Novidades no menu do HUD) para obter uma visão geral das notificações pendentes de calendário, local e agente, em vez de interrupções uma de cada vez."
+            "value" : "Diga “o que há de novo” (ou escolha Novidades no menu do HUD) para obter uma visão geral das notificações pendentes de calendário, local e agente, em vez de interrupções uma de cada vez."
           }
         },
         "ru" : {
@@ -922736,19 +922736,19 @@
         "ur" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "زیرِ التوا کیلنڈر، مقام اور ایجنٹ اطلاعات پر ایک درجہ بند نظر کے لیے “what's new” کہیں (یا HUD مینو میں What's new منتخب کریں) — ایک ایک کر کے مداخلتوں کے بجائے۔"
+            "value" : "زیرِ التوا کیلنڈر، مقام اور ایجنٹ اطلاعات پر ایک درجہ بند نظر کے لیے “کیا نیا ہے” کہیں (یا HUD مینو میں What's new منتخب کریں) — ایک ایک کر کے مداخلتوں کے بجائے۔"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "说“有什么新内容”（或在 HUD 菜单中选择“有什么新内容”）即可一次性查看待处理的日历、位置和代理通知，而无需逐一打扰。"
+            "value" : "说“有什么新消息”（或在 HUD 菜单中选择“最新动态”）即可一次性查看待处理的日历、位置和代理通知，而无需逐一打扰。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "說“有什麼新消息” （或在 HUD 菜單中選擇“有什麼新消息”）以獲取一次性排序的待辦日曆、位置和代理通知，而不是一次次打斷。"
+            "value" : "說“有什麼新消息” （或在 HUD 菜單中選擇“最新動態”）以獲取一次性排序的待辦日曆、位置和代理通知，而不是一次次打斷。"
           }
         }
       }
@@ -922764,19 +922764,19 @@
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Řekněte „what's new“ a dostanete jeden rychlý přehled čekajících oznámení z kalendáře, o poloze a od agentů, seřazený podle důležitosti – místo vyrušování po jednom."
+            "value" : "Řekněte „co je nového“ a dostanete jeden rychlý přehled čekajících oznámení z kalendáře, o poloze a od agentů, seřazený podle důležitosti – místo vyrušování po jednom."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Di “novedades” para ver de un vistazo, ordenadas, las notificaciones pendientes de calendario, ubicación y agente, en lugar de interrupciones una por una."
+            "value" : "Di “qué hay de nuevo” para ver de un vistazo, ordenadas, las notificaciones pendientes de calendario, ubicación y agente, en lugar de interrupciones una por una."
           }
         },
         "es-MX" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Di “novedades” para ver de un vistazo, ordenadas, las notificaciones pendientes de calendario, ubicación y agente, en lugar de interrupciones una por una."
+            "value" : "Di “qué hay de nuevo” para ver de un vistazo, ordenadas, las notificaciones pendientes de calendario, ubicación y agente, en lugar de interrupciones una por una."
           }
         },
         "fr-CA" : {
@@ -922788,19 +922788,19 @@
         "he" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "אמור ״what's new״ כדי לקבל במבט אחד, לפי סדר חשיבות, את ההתראות הממתינות מלוח השנה, מהמיקום ומהסוכנים — במקום הפרעות אחת אחרי השנייה."
+            "value" : "אמור ״מה חדש״ כדי לקבל במבט אחד, לפי סדר חשיבות, את ההתראות הממתינות מלוח השנה, מהמיקום ומהסוכנים — במקום הפרעות אחת אחרי השנייה."
           }
         },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "“what's new” बोलें और कैलेंडर, लोकेशन और एजेंट की बाक़ी सूचनाएँ अहमियत के क्रम में एक ही झलक में पाएँ – एक-एक करके बीच में टोके जाने के बजाय।"
+            "value" : "“क्या नया है” बोलें और कैलेंडर, लोकेशन और एजेंट की बाक़ी सूचनाएँ अहमियत के क्रम में एक ही झलक में पाएँ – एक-एक करके बीच में टोके जाने के बजाय।"
           }
         },
         "hu" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mondja ki, hogy „mi az új”, és egy pillantással áttekintheti a függőben lévő naptár-, hely- és ügynökértesítéseket rangsorolva – az egyenkénti megszakítások helyett."
+            "value" : "Mondja ki, hogy „mi újság”, és egy pillantással áttekintheti a függőben lévő naptár-, hely- és ügynökértesítéseket rangsorolva – az egyenkénti megszakítások helyett."
           }
         },
         "it" : {
@@ -922812,25 +922812,25 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "『新着は？』と言うと、予定表、場所、エージェントの保留中の通知を一度にランク付きで確認できます — ひとつずつ中断される代わりに。"
+            "value" : "「最新情報を教えて」と言うと、予定表、場所、エージェントの保留中の通知を一度にランク付きで確認できます — ひとつずつ中断される代わりに。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "한 번에 하나씩 중단하는 대신 “새로운 소식”이라고 말하여 대기 중인 캘린더, 위치 및 에이전트 알림을 한눈에 살펴보세요."
+            "value" : "한 번에 하나씩 중단하는 대신 “새 소식”이라고 말하여 대기 중인 캘린더, 위치 및 에이전트 알림을 한눈에 살펴보세요."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Zeg “wat is nieuw” voor een overzicht van alle wachtende agenda-, locatie- en agentmeldingen — in plaats van onderbrekingen een voor een."
+            "value" : "Zeg “wat is er nieuw” voor een overzicht van alle wachtende agenda-, locatie- en agentmeldingen — in plaats van onderbrekingen een voor een."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Diga “novidades” para obter uma visão geral das notificações pendentes de calendário, local e agente, em vez de interrupções uma de cada vez."
+            "value" : "Diga “o que há de novo” para obter uma visão geral das notificações pendentes de calendário, local e agente, em vez de interrupções uma de cada vez."
           }
         },
         "ru" : {
@@ -922848,13 +922848,13 @@
         "ur" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "زیرِ التوا کیلنڈر، مقام اور ایجنٹ اطلاعات پر ایک درجہ بند نظر کے لیے “what's new” کہیں — ایک ایک کر کے مداخلتوں کے بجائے۔"
+            "value" : "زیرِ التوا کیلنڈر، مقام اور ایجنٹ اطلاعات پر ایک درجہ بند نظر کے لیے “کیا نیا ہے” کہیں — ایک ایک کر کے مداخلتوں کے بجائے۔"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "说“有什么新内容”即可一次性按优先级查看待处理的日历、位置和代理通知，而无需逐一打扰。"
+            "value" : "说“有什么新消息”即可一次性按优先级查看待处理的日历、位置和代理通知，而无需逐一打扰。"
           }
         },
         "zh-Hant" : {
@@ -968197,109 +968197,109 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "يعرض ردود الذكاء الاصطناعي والتعليقات المباشرة والإشعارات والإرشاد خطوة بخطوة على الشاشة داخل العدسة، ويشغّل بطاقات مهام تفاعلية تُكملها بدون استخدام اليدين عبر Neural Band أو الصوت («next» و«done» و«skip» و«back»). ويمكن أيضًا أن تُفتح على العدسة صفحةُ الدليل التي تطلب رؤيتها، حيث يمكنك تكبيرها والتنقّل فيها. نظارات Ray-Ban Display فقط — لا تأثير على النظارات التي بلا شاشة مدمجة."
+            "value" : "يعرض ردود الذكاء الاصطناعي والتعليقات المباشرة والإشعارات والإرشاد خطوة بخطوة على الشاشة داخل العدسة، ويشغّل بطاقات مهام تفاعلية تُكملها بدون استخدام اليدين عبر Neural Band أو الصوت («التالي» و«تم» و«تخطي» و«رجوع»). ويمكن أيضًا أن تُفتح على العدسة صفحةُ الدليل التي تطلب رؤيتها، حيث يمكنك تكبيرها والتنقّل فيها. نظارات Ray-Ban Display فقط — لا تأثير على النظارات التي بلا شاشة مدمجة."
           }
         },
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Zobrazuje na displeji v brýlích odpovědi AI, živé titulky, oznámení a navigační pokyny a spouští interaktivní karty úkolů, které dokončíte bez použití rukou pomocí náramku Neural Band nebo hlasem („next“, „done“, „skip“, „back“). Na displeji se může otevřít i stránka příručky, o kterou požádáte, a můžete ji přibližovat a pohybovat se po ní. Jen pro brýle Ray-Ban Display – na brýle bez vestavěného displeje nemá vliv."
+            "value" : "Zobrazuje na displeji v brýlích odpovědi AI, živé titulky, oznámení a navigační pokyny a spouští interaktivní karty úkolů, které dokončíte bez použití rukou pomocí náramku Neural Band nebo hlasem („další“, „hotovo“, „přeskočit“, „zpět“). Na displeji se může otevřít i stránka příručky, o kterou požádáte, a můžete ji přibližovat a pohybovat se po ní. Jen pro brýle Ray-Ban Display – na brýle bez vestavěného displeje nemá vliv."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Muestra respuestas de la IA, subtítulos en vivo, notificaciones e indicaciones paso a paso en la pantalla de las gafas, y ejecuta tarjetas de tareas interactivas que completas manos libres con el Neural Band o la voz (“next”, “done”, “skip”, “back”, en inglés). Una página del manual que pidas ver también puede abrirse en las gafas, donde puedes acercarla y moverte por ella. Solo para gafas Ray-Ban Display: no tiene efecto en gafas sin pantalla integrada."
+            "value" : "Muestra respuestas de la IA, subtítulos en vivo, notificaciones e indicaciones paso a paso en la pantalla de las gafas, y ejecuta tarjetas de tareas interactivas que completas manos libres con el Neural Band o la voz (“siguiente”, “listo”, “omitir”, “atrás”). Una página del manual que pidas ver también puede abrirse en las gafas, donde puedes acercarla y moverte por ella. Solo para gafas Ray-Ban Display: no tiene efecto en gafas sin pantalla integrada."
           }
         },
         "es-MX" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Muestra respuestas de la IA, subtítulos en vivo, notificaciones e indicaciones paso a paso en la pantalla de los lentes, y ejecuta tarjetas de tareas interactivas que completas manos libres con el Neural Band o la voz (“next”, “done”, “skip”, “back”, en inglés). Una página del manual que pidas ver también puede abrirse en los lentes, donde puedes acercarla y moverte por ella. Solo para lentes Ray-Ban Display: no tiene efecto en lentes sin pantalla integrada."
+            "value" : "Muestra respuestas de la IA, subtítulos en vivo, notificaciones e indicaciones paso a paso en la pantalla de los lentes, y ejecuta tarjetas de tareas interactivas que completas manos libres con el Neural Band o la voz (“siguiente”, “listo”, “omitir”, “atrás”). Una página del manual que pidas ver también puede abrirse en los lentes, donde puedes acercarla y moverte por ella. Solo para lentes Ray-Ban Display: no tiene efecto en lentes sin pantalla integrada."
           }
         },
         "fr-CA" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Affiche les réponses de l’IA, les sous-titres en direct, les notifications et le guidage pas à pas sur l’affichage dans les verres, et exécute des cartes de tâches interactives que vous terminez mains libres avec le Neural Band ou la voix (« next », « done », « skip », « back », en anglais). Une page du manuel que vous demandez à voir peut aussi s’ouvrir dans les verres, où vous pouvez zoomer et vous y déplacer. Seulement pour les lunettes Ray-Ban Display — sans effet sur les lunettes sans affichage intégré."
+            "value" : "Affiche les réponses de l’IA, les sous-titres en direct, les notifications et le guidage pas à pas sur l’affichage dans les verres, et exécute des cartes de tâches interactives que vous terminez mains libres avec le Neural Band ou la voix (« suivant », « terminé », « passer », « retour »). Une page du manuel que vous demandez à voir peut aussi s’ouvrir dans les verres, où vous pouvez zoomer et vous y déplacer. Seulement pour les lunettes Ray-Ban Display — sans effet sur les lunettes sans affichage intégré."
           }
         },
         "he" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "מציג בתצוגה בעדשה תשובות של ה-AI, כתוביות חיות, התראות והנחיות ניווט צעד אחר צעד, ומפעיל כרטיסי משימה אינטראקטיביים שמשלימים ללא ידיים עם ה-Neural Band או בקול (״next״, ״done״, ״skip״, ״back״). גם עמוד מדריך שביקשת לראות יכול להיפתח בעדשה, ושם אפשר להתקרב ולנוע בתוכו. משקפי Ray-Ban Display בלבד — אין השפעה על משקפיים בלי תצוגה מובנית."
+            "value" : "מציג בתצוגה בעדשה תשובות של ה-AI, כתוביות חיות, התראות והנחיות ניווט צעד אחר צעד, ומפעיל כרטיסי משימה אינטראקטיביים שמשלימים ללא ידיים עם ה-Neural Band או בקול (״הבא״, ״בוצע״, ״דלג״, ״חזור״). גם עמוד מדריך שביקשת לראות יכול להיפתח בעדשה, ושם אפשר להתקרב ולנוע בתוכו. משקפי Ray-Ban Display בלבד — אין השפעה על משקפיים בלי תצוגה מובנית."
           }
         },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "AI के जवाब, लाइव कैप्शन, सूचनाएँ और मोड़-दर-मोड़ रास्ता चश्मे के डिस्प्ले पर दिखाता है, और ऐसे इंटरैक्टिव टास्क कार्ड चलाता है जिन्हें हाथ लगाए बिना Neural Band या आवाज़ (“next”, “done”, “skip”, “back”) से पूरा किया जाता है। मैनुअल का जो पेज आप देखना चाहें, वह भी चश्मे के डिस्प्ले पर खुल सकता है, जहाँ आप ज़ूम कर सकते हैं और पेज पर इधर-उधर जा सकते हैं। सिर्फ़ Ray-Ban Display चश्मे के लिए – जिस चश्मे में डिस्प्ले नहीं है, उस पर कोई असर नहीं।"
+            "value" : "AI के जवाब, लाइव कैप्शन, सूचनाएँ और मोड़-दर-मोड़ रास्ता चश्मे के डिस्प्ले पर दिखाता है, और ऐसे इंटरैक्टिव टास्क कार्ड चलाता है जिन्हें हाथ लगाए बिना Neural Band या आवाज़ (“अगला”, “हो गया”, “छोड़ दें”, “वापस”) से पूरा किया जाता है। मैनुअल का जो पेज आप देखना चाहें, वह भी चश्मे के डिस्प्ले पर खुल सकता है, जहाँ आप ज़ूम कर सकते हैं और पेज पर इधर-उधर जा सकते हैं। सिर्फ़ Ray-Ban Display चश्मे के लिए – जिस चश्मे में डिस्प्ले नहीं है, उस पर कोई असर नहीं।"
           }
         },
         "hu" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Az AI-válaszokat, élő feliratokat, értesítéseket és kanyarról kanyarra útmutatást a lencsén belüli kijelzőn mutatja, és interaktív feladatkártyákat futtat, amelyeket kéz nélkül teljesíthet a Neural Banddel vagy hanggal (angolul: „next”, „done”, „skip”, „back”). A kézikönyv kért oldala is megnyílhat a lencsén, ahol nagyíthatja, és mozoghat rajta. Csak Ray-Ban Display szemüvegekhez — a beépített kijelző nélküli szemüvegekre nincs hatása."
+            "value" : "Az AI-válaszokat, élő feliratokat, értesítéseket és kanyarról kanyarra útmutatást a lencsén belüli kijelzőn mutatja, és interaktív feladatkártyákat futtat, amelyeket kéz nélkül teljesíthet a Neural Banddel vagy hanggal („következő”, „kész”, „hagyd ki”, „vissza”). A kézikönyv kért oldala is megnyílhat a lencsén, ahol nagyíthatja, és mozoghat rajta. Csak Ray-Ban Display szemüvegekhez — a beépített kijelző nélküli szemüvegekre nincs hatása."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mostra le risposte dell'IA, i sottotitoli live, le notifiche e le indicazioni passo passo sul display nelle lenti, ed esegue schede di attività interattive che completi a mani libere con la Neural Band o con la voce («next», «done», «skip», «back», in inglese). Anche una pagina del manuale che chiedi di vedere può aprirsi sulle lenti, dove puoi ingrandirla e spostarti al suo interno. Solo per gli occhiali Ray-Ban Display: nessun effetto sugli occhiali senza display integrato."
+            "value" : "Mostra le risposte dell'IA, i sottotitoli live, le notifiche e le indicazioni passo passo sul display nelle lenti, ed esegue schede di attività interattive che completi a mani libere con la Neural Band o con la voce («avanti», «fatto», «salta», «indietro»). Anche una pagina del manuale che chiedi di vedere può aprirsi sulle lenti, dove puoi ingrandirla e spostarti al suo interno. Solo per gli occhiali Ray-Ban Display: nessun effetto sugli occhiali senza display integrato."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "AIの応答、ライブ字幕、通知、ターンバイターンの案内をレンズ内ディスプレイに表示し、Neural Bandまたは音声（英語で「next」「done」「skip」「back」）でハンズフリーに操作するインタラクティブなタスクカードを実行します。見たいと頼んだマニュアルのページもレンズに開くことができ、拡大したり、ページ内を移動したりできます。Ray-Ban Displayグラス専用です。ディスプレイを内蔵していないメガネには影響しません。"
+            "value" : "AIの応答、ライブ字幕、通知、ターンバイターンの案内をレンズ内ディスプレイに表示し、Neural Bandまたは音声（「次へ」「完了」「スキップ」「戻る」）でハンズフリーに操作するインタラクティブなタスクカードを実行します。見たいと頼んだマニュアルのページもレンズに開くことができ、拡大したり、ページ内を移動したりできます。Ray-Ban Displayグラス専用です。ディスプレイを内蔵していないメガネには影響しません。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "AI 응답, 실시간 자막, 알림, 턴 바이 턴 안내를 렌즈 내 디스플레이에 표시하고, Neural Band나 음성(영어로 \"next\", \"done\", \"skip\", \"back\")으로 핸즈프리로 완료하는 대화형 작업 카드를 실행합니다. 보고 싶다고 요청한 매뉴얼 페이지도 렌즈에 열 수 있으며, 확대하거나 페이지 안에서 이동할 수 있습니다. Ray-Ban Display 안경 전용이며, 내장 디스플레이가 없는 안경에는 영향이 없습니다."
+            "value" : "AI 응답, 실시간 자막, 알림, 턴 바이 턴 안내를 렌즈 내 디스플레이에 표시하고, Neural Band나 음성(\"다음\", \"완료\", \"건너뛰기\", \"이전\")으로 핸즈프리로 완료하는 대화형 작업 카드를 실행합니다. 보고 싶다고 요청한 매뉴얼 페이지도 렌즈에 열 수 있으며, 확대하거나 페이지 안에서 이동할 수 있습니다. Ray-Ban Display 안경 전용이며, 내장 디스플레이가 없는 안경에는 영향이 없습니다."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Toont AI-antwoorden, live ondertitels, meldingen en routebeschrijvingen op het display in de lens, en voert interactieve taakkaarten uit die u handsfree afrondt met de Neural Band of met spraak (in het Engels “next”, “done”, “skip”, “back”). Een handleidingpagina die u wilt zien, kan ook op de lens openen, waar u kunt inzoomen en over de pagina kunt bewegen. Alleen voor Ray-Ban Display-brillen — geen effect op brillen zonder ingebouwd display."
+            "value" : "Toont AI-antwoorden, live ondertitels, meldingen en routebeschrijvingen op het display in de lens, en voert interactieve taakkaarten uit die u handsfree afrondt met de Neural Band of met spraak (“volgende”, “klaar”, “overslaan”, “terug”). Een handleidingpagina die u wilt zien, kan ook op de lens openen, waar u kunt inzoomen en over de pagina kunt bewegen. Alleen voor Ray-Ban Display-brillen — geen effect op brillen zonder ingebouwd display."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mostra respostas da IA, legendas ao vivo, notificações e orientação passo a passo na tela da lente, e executa cartões de tarefas interativos que você conclui com as mãos livres pela Neural Band ou por voz (em inglês: \"next\", \"done\", \"skip\", \"back\"). Uma página do manual que você pedir para ver também pode abrir na lente, onde é possível ampliá-la e se mover por ela. Somente óculos Ray-Ban Display — sem efeito em óculos sem tela integrada."
+            "value" : "Mostra respostas da IA, legendas ao vivo, notificações e orientação passo a passo na tela da lente, e executa cartões de tarefas interativos que você conclui com as mãos livres pela Neural Band ou por voz (\"próximo\", \"pronto\", \"pular\", \"voltar\"). Uma página do manual que você pedir para ver também pode abrir na lente, onde é possível ampliá-la e se mover por ela. Somente óculos Ray-Ban Display — sem efeito em óculos sem tela integrada."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Показывает ответы ИИ, живые субтитры, уведомления и пошаговые подсказки маршрута на дисплее в линзах и запускает интерактивные карточки задач, которые вы выполняете без рук с помощью Neural Band или голоса (по-английски: «next», «done», «skip», «back»). Страница руководства, которую вы попросите показать, тоже может открыться в линзах — там её можно увеличить и перемещаться по ней. Только очки Ray-Ban Display — на очки без встроенного дисплея не влияет."
+            "value" : "Показывает ответы ИИ, живые субтитры, уведомления и пошаговые подсказки маршрута на дисплее в линзах и запускает интерактивные карточки задач, которые вы выполняете без рук с помощью Neural Band или голоса («дальше», «готово», «пропустить», «назад»). Страница руководства, которую вы попросите показать, тоже может открыться в линзах — там её можно увеличить и перемещаться по ней. Только очки Ray-Ban Display — на очки без встроенного дисплея не влияет."
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Показує відповіді ШІ, субтитри наживо, сповіщення й покрокові підказки маршруту на дисплеї в лінзі та запускає інтерактивні картки задач, які ви виконуєте без рук за допомогою Neural Band або голосу (англійською: «next», «done», «skip», «back»). Сторінка посібника, яку ви попросите показати, теж може відкритися на лінзі — там її можна збільшити й переміщатися нею. Лише для окулярів Ray-Ban Display — на окуляри без вбудованого дисплея не впливає."
+            "value" : "Показує відповіді ШІ, субтитри наживо, сповіщення й покрокові підказки маршруту на дисплеї в лінзі та запускає інтерактивні картки задач, які ви виконуєте без рук за допомогою Neural Band або голосу («далі», «готово», «пропустити», «назад»). Сторінка посібника, яку ви попросите показати, теж може відкритися на лінзі — там її можна збільшити й переміщатися нею. Лише для окулярів Ray-Ban Display — на окуляри без вбудованого дисплея не впливає."
           }
         },
         "ur" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "AI جوابات، لائیو کیپشنز، اطلاعات اور موڑ بہ موڑ رہنمائی کو لینز کے اندر ڈسپلے پر دکھاتا ہے، اور ایسے انٹرایکٹو ٹاسک کارڈز چلاتا ہے جنہیں آپ Neural Band یا آواز (انگریزی میں “next”، “done”، “skip”، “back”) سے ہاتھوں کے بغیر مکمل کرتے ہیں۔ جس مینوئل صفحے کو آپ دیکھنا چاہیں وہ بھی لینز پر کھل سکتا ہے، جہاں آپ زوم اِن کر کے اس میں اِدھر اُدھر جا سکتے ہیں۔ صرف Ray-Ban Display عینک کے لیے — بلٹ اِن ڈسپلے کے بغیر عینک پر کوئی اثر نہیں۔"
+            "value" : "AI جوابات، لائیو کیپشنز، اطلاعات اور موڑ بہ موڑ رہنمائی کو لینز کے اندر ڈسپلے پر دکھاتا ہے، اور ایسے انٹرایکٹو ٹاسک کارڈز چلاتا ہے جنہیں آپ Neural Band یا آواز (“اگلا”، “ہو گیا”، “چھوڑ دیں”، “واپس”) سے ہاتھوں کے بغیر مکمل کرتے ہیں۔ جس مینوئل صفحے کو آپ دیکھنا چاہیں وہ بھی لینز پر کھل سکتا ہے، جہاں آپ زوم اِن کر کے اس میں اِدھر اُدھر جا سکتے ہیں۔ صرف Ray-Ban Display عینک کے لیے — بلٹ اِن ڈسپلے کے بغیر عینک پر کوئی اثر نہیں۔"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "在镜内显示屏上显示 AI 回复、实时字幕、通知和逐向导航指引，并运行交互式任务卡片，你可以使用 Neural Band 或语音（用英语说“next”“done”“skip”“back”）免提完成。你要求查看的手册页面也可以在镜片上打开，你可以放大并在页面中移动。仅限 Ray-Ban Display 眼镜 — 对没有内置显示屏的眼镜无效。"
+            "value" : "在镜内显示屏上显示 AI 回复、实时字幕、通知和逐向导航指引，并运行交互式任务卡片，你可以使用 Neural Band 或语音（说“下一个”“完成”“跳过”“返回”）免提完成。你要求查看的手册页面也可以在镜片上打开，你可以放大并在页面中移动。仅限 Ray-Ban Display 眼镜 — 对没有内置显示屏的眼镜无效。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "在鏡片內顯示器上顯示 AI 回應、即時字幕、通知與逐向導航，並執行互動式任務卡片，讓你用 Neural Band 或語音（用英語說「next」、「done」、「skip」、「back」）免持完成。你要求查看的手冊頁面也可以在鏡片上開啟，你可以放大並在頁面中移動。僅限 Ray-Ban Display 眼鏡 — 對沒有內建顯示器的眼鏡無效。"
+            "value" : "在鏡片內顯示器上顯示 AI 回應、即時字幕、通知與逐向導航，並執行互動式任務卡片，讓你用 Neural Band 或語音（說「下一個」、「完成」、「跳過」、「返回」）免持完成。你要求查看的手冊頁面也可以在鏡片上開啟，你可以放大並在頁面中移動。僅限 Ray-Ban Display 眼鏡 — 對沒有內建顯示器的眼鏡無效。"
           }
         }
       }
@@ -968309,109 +968309,109 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "يعرض ردود الذكاء الاصطناعي والتعليقات المباشرة والإشعارات والإرشاد خطوة بخطوة على الشاشة داخل العدسة، ويشغّل بطاقات مهام تفاعلية تُكملها بدون استخدام اليدين عبر Neural Band أو الصوت («next» و«done» و«skip» و«back»). نظارات Ray-Ban Display فقط — لا تأثير على النظارات التي بلا شاشة مدمجة."
+            "value" : "يعرض ردود الذكاء الاصطناعي والتعليقات المباشرة والإشعارات والإرشاد خطوة بخطوة على الشاشة داخل العدسة، ويشغّل بطاقات مهام تفاعلية تُكملها بدون استخدام اليدين عبر Neural Band أو الصوت («التالي» و«تم» و«تخطي» و«رجوع»). نظارات Ray-Ban Display فقط — لا تأثير على النظارات التي بلا شاشة مدمجة."
           }
         },
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Zobrazuje na displeji v brýlích odpovědi AI, živé titulky, oznámení a navigační pokyny a spouští interaktivní karty úkolů, které dokončíte bez použití rukou pomocí náramku Neural Band nebo hlasem („next“, „done“, „skip“, „back“). Jen pro brýle Ray-Ban Display – na brýle bez vestavěného displeje nemá vliv."
+            "value" : "Zobrazuje na displeji v brýlích odpovědi AI, živé titulky, oznámení a navigační pokyny a spouští interaktivní karty úkolů, které dokončíte bez použití rukou pomocí náramku Neural Band nebo hlasem („další“, „hotovo“, „přeskočit“, „zpět“). Jen pro brýle Ray-Ban Display – na brýle bez vestavěného displeje nemá vliv."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Muestra respuestas de la IA, subtítulos en vivo, notificaciones e indicaciones paso a paso en la pantalla de las gafas, y ejecuta tarjetas de tareas interactivas que completas manos libres con el Neural Band o la voz (“next”, “done”, “skip”, “back”, en inglés). Solo para gafas Ray-Ban Display: no tiene efecto en gafas sin pantalla integrada."
+            "value" : "Muestra respuestas de la IA, subtítulos en vivo, notificaciones e indicaciones paso a paso en la pantalla de las gafas, y ejecuta tarjetas de tareas interactivas que completas manos libres con el Neural Band o la voz (“siguiente”, “listo”, “omitir”, “atrás”). Solo para gafas Ray-Ban Display: no tiene efecto en gafas sin pantalla integrada."
           }
         },
         "es-MX" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Muestra respuestas de la IA, subtítulos en vivo, notificaciones e indicaciones paso a paso en la pantalla de los lentes, y ejecuta tarjetas de tareas interactivas que completas manos libres con el Neural Band o la voz (“next”, “done”, “skip”, “back”, en inglés). Solo para lentes Ray-Ban Display: no tiene efecto en lentes sin pantalla integrada."
+            "value" : "Muestra respuestas de la IA, subtítulos en vivo, notificaciones e indicaciones paso a paso en la pantalla de los lentes, y ejecuta tarjetas de tareas interactivas que completas manos libres con el Neural Band o la voz (“siguiente”, “listo”, “omitir”, “atrás”). Solo para lentes Ray-Ban Display: no tiene efecto en lentes sin pantalla integrada."
           }
         },
         "fr-CA" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Affiche les réponses de l’IA, les sous-titres en direct, les notifications et le guidage pas à pas sur l’affichage dans les verres, et exécute des cartes de tâches interactives que vous terminez mains libres avec le Neural Band ou la voix (« next », « done », « skip », « back », en anglais). Seulement pour les lunettes Ray-Ban Display — sans effet sur les lunettes sans affichage intégré."
+            "value" : "Affiche les réponses de l’IA, les sous-titres en direct, les notifications et le guidage pas à pas sur l’affichage dans les verres, et exécute des cartes de tâches interactives que vous terminez mains libres avec le Neural Band ou la voix (« suivant », « terminé », « passer », « retour »). Seulement pour les lunettes Ray-Ban Display — sans effet sur les lunettes sans affichage intégré."
           }
         },
         "he" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "מציג בתצוגה שבעדשה תשובות של ה-AI, כתוביות חיות, התראות והנחיות פנייה אחר פנייה, ומריץ כרטיסי משימה אינטראקטיביים שמשלימים ללא ידיים עם Neural Band או בקול (״next״, ״done״, ״skip״, ״back״). רק למשקפי Ray-Ban Display — אין השפעה על משקפיים בלי תצוגה מובנית."
+            "value" : "מציג בתצוגה שבעדשה תשובות של ה-AI, כתוביות חיות, התראות והנחיות פנייה אחר פנייה, ומריץ כרטיסי משימה אינטראקטיביים שמשלימים ללא ידיים עם Neural Band או בקול (״הבא״, ״בוצע״, ״דלג״, ״חזור״). רק למשקפי Ray-Ban Display — אין השפעה על משקפיים בלי תצוגה מובנית."
           }
         },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "AI के जवाब, लाइव कैप्शन, सूचनाएँ और मोड़-दर-मोड़ रास्ता चश्मे के डिस्प्ले पर दिखाता है, और ऐसे इंटरैक्टिव टास्क कार्ड चलाता है जिन्हें आप Neural Band या आवाज़ (“next”, “done”, “skip”, “back”) से, हाथ लगाए बिना पूरा कर सकते हैं। सिर्फ़ Ray-Ban Display चश्मे के लिए – बिना बिल्ट-इन डिस्प्ले वाले चश्मे पर इसका कोई असर नहीं होता।"
+            "value" : "AI के जवाब, लाइव कैप्शन, सूचनाएँ और मोड़-दर-मोड़ रास्ता चश्मे के डिस्प्ले पर दिखाता है, और ऐसे इंटरैक्टिव टास्क कार्ड चलाता है जिन्हें आप Neural Band या आवाज़ (“अगला”, “हो गया”, “छोड़ दें”, “वापस”) से, हाथ लगाए बिना पूरा कर सकते हैं। सिर्फ़ Ray-Ban Display चश्मे के लिए – बिना बिल्ट-इन डिस्प्ले वाले चश्मे पर इसका कोई असर नहीं होता।"
           }
         },
         "hu" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Az AI-válaszokat, élő feliratokat, értesítéseket és kanyarról kanyarra útmutatást a lencsén belüli kijelzőn mutatja, és interaktív feladatkártyákat futtat, amelyeket kéz nélkül teljesíthet a Neural Banddel vagy hanggal (angolul: „next”, „done”, „skip”, „back”). Csak Ray-Ban Display szemüvegekhez — a beépített kijelző nélküli szemüvegekre nincs hatása."
+            "value" : "Az AI-válaszokat, élő feliratokat, értesítéseket és kanyarról kanyarra útmutatást a lencsén belüli kijelzőn mutatja, és interaktív feladatkártyákat futtat, amelyeket kéz nélkül teljesíthet a Neural Banddel vagy hanggal („következő”, „kész”, „hagyd ki”, „vissza”). Csak Ray-Ban Display szemüvegekhez — a beépített kijelző nélküli szemüvegekre nincs hatása."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mostra le risposte dell'IA, i sottotitoli live, le notifiche e le indicazioni passo passo sul display nelle lenti, ed esegue schede di attività interattive che completi a mani libere con la Neural Band o con la voce («next», «done», «skip», «back», in inglese). Solo per gli occhiali Ray-Ban Display: nessun effetto sugli occhiali senza display integrato."
+            "value" : "Mostra le risposte dell'IA, i sottotitoli live, le notifiche e le indicazioni passo passo sul display nelle lenti, ed esegue schede di attività interattive che completi a mani libere con la Neural Band o con la voce («avanti», «fatto», «salta», «indietro»). Solo per gli occhiali Ray-Ban Display: nessun effetto sugli occhiali senza display integrato."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "AIの応答、ライブ字幕、通知、ターンバイターンの案内をレンズ内ディスプレイに表示し、Neural Bandまたは音声（英語で「next」「done」「skip」「back」）でハンズフリーに操作するインタラクティブなタスクカードを実行します。Ray-Ban Displayグラス専用です。ディスプレイを内蔵していないメガネには影響しません。"
+            "value" : "AIの応答、ライブ字幕、通知、ターンバイターンの案内をレンズ内ディスプレイに表示し、Neural Bandまたは音声（「次へ」「完了」「スキップ」「戻る」）でハンズフリーに操作するインタラクティブなタスクカードを実行します。Ray-Ban Displayグラス専用です。ディスプレイを内蔵していないメガネには影響しません。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "AI 응답, 실시간 자막, 알림, 턴 바이 턴 안내를 렌즈 내 디스플레이에 표시하고, Neural Band나 음성(영어로 \"next\", \"done\", \"skip\", \"back\")으로 핸즈프리로 완료하는 대화형 작업 카드를 실행합니다. Ray-Ban Display 안경 전용이며, 내장 디스플레이가 없는 안경에는 영향이 없습니다."
+            "value" : "AI 응답, 실시간 자막, 알림, 턴 바이 턴 안내를 렌즈 내 디스플레이에 표시하고, Neural Band나 음성(\"다음\", \"완료\", \"건너뛰기\", \"이전\")으로 핸즈프리로 완료하는 대화형 작업 카드를 실행합니다. Ray-Ban Display 안경 전용이며, 내장 디스플레이가 없는 안경에는 영향이 없습니다."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Toont AI-antwoorden, live ondertitels, meldingen en routebeschrijvingen op het display in de lens, en voert interactieve taakkaarten uit die u handsfree afrondt met de Neural Band of met spraak (in het Engels “next”, “done”, “skip”, “back”). Alleen voor Ray-Ban Display-brillen — geen effect op brillen zonder ingebouwd display."
+            "value" : "Toont AI-antwoorden, live ondertitels, meldingen en routebeschrijvingen op het display in de lens, en voert interactieve taakkaarten uit die u handsfree afrondt met de Neural Band of met spraak (“volgende”, “klaar”, “overslaan”, “terug”). Alleen voor Ray-Ban Display-brillen — geen effect op brillen zonder ingebouwd display."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mostra respostas da IA, legendas ao vivo, notificações e orientação passo a passo na tela da lente, e executa cartões de tarefas interativos que você conclui com as mãos livres pela Neural Band ou por voz (em inglês: \"next\", \"done\", \"skip\", \"back\"). Somente óculos Ray-Ban Display — sem efeito em óculos sem tela integrada."
+            "value" : "Mostra respostas da IA, legendas ao vivo, notificações e orientação passo a passo na tela da lente, e executa cartões de tarefas interativos que você conclui com as mãos livres pela Neural Band ou por voz (\"próximo\", \"pronto\", \"pular\", \"voltar\"). Somente óculos Ray-Ban Display — sem efeito em óculos sem tela integrada."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Показывает ответы ИИ, живые субтитры, уведомления и пошаговые подсказки маршрута на дисплее в линзах и запускает интерактивные карточки задач, которые вы выполняете без рук с помощью Neural Band или голоса (по-английски: «next», «done», «skip», «back»). Только очки Ray-Ban Display — на очки без встроенного дисплея не влияет."
+            "value" : "Показывает ответы ИИ, живые субтитры, уведомления и пошаговые подсказки маршрута на дисплее в линзах и запускает интерактивные карточки задач, которые вы выполняете без рук с помощью Neural Band или голоса («дальше», «готово», «пропустить», «назад»). Только очки Ray-Ban Display — на очки без встроенного дисплея не влияет."
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Показує відповіді ШІ, субтитри наживо, сповіщення й покрокові підказки маршруту на дисплеї в лінзі та запускає інтерактивні картки задач, які ви виконуєте без рук за допомогою Neural Band або голосу (англійською: «next», «done», «skip», «back»). Лише для окулярів Ray-Ban Display — на окуляри без вбудованого дисплея не впливає."
+            "value" : "Показує відповіді ШІ, субтитри наживо, сповіщення й покрокові підказки маршруту на дисплеї в лінзі та запускає інтерактивні картки задач, які ви виконуєте без рук за допомогою Neural Band або голосу («далі», «готово», «пропустити», «назад»). Лише для окулярів Ray-Ban Display — на окуляри без вбудованого дисплея не впливає."
           }
         },
         "ur" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "AI جوابات، لائیو کیپشنز، اطلاعات اور موڑ بہ موڑ رہنمائی کو لینز کے اندر ڈسپلے پر دکھاتا ہے، اور ایسے انٹرایکٹو ٹاسک کارڈز چلاتا ہے جنہیں آپ Neural Band یا آواز (انگریزی میں “next”، “done”، “skip”، “back”) سے ہاتھوں کے بغیر مکمل کرتے ہیں۔ صرف Ray-Ban Display عینک کے لیے — بلٹ اِن ڈسپلے کے بغیر عینک پر کوئی اثر نہیں۔"
+            "value" : "AI جوابات، لائیو کیپشنز، اطلاعات اور موڑ بہ موڑ رہنمائی کو لینز کے اندر ڈسپلے پر دکھاتا ہے، اور ایسے انٹرایکٹو ٹاسک کارڈز چلاتا ہے جنہیں آپ Neural Band یا آواز (“اگلا”، “ہو گیا”، “چھوڑ دیں”، “واپس”) سے ہاتھوں کے بغیر مکمل کرتے ہیں۔ صرف Ray-Ban Display عینک کے لیے — بلٹ اِن ڈسپلے کے بغیر عینک پر کوئی اثر نہیں۔"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "在镜内显示屏上显示 AI 回复、实时字幕、通知和逐向导航指引，并运行交互式任务卡片，你可以使用 Neural Band 或语音（用英语说“next”“done”“skip”“back”）免提完成。仅限 Ray-Ban Display 眼镜 — 对没有内置显示屏的眼镜无效。"
+            "value" : "在镜内显示屏上显示 AI 回复、实时字幕、通知和逐向导航指引，并运行交互式任务卡片，你可以使用 Neural Band 或语音（说“下一个”“完成”“跳过”“返回”）免提完成。仅限 Ray-Ban Display 眼镜 — 对没有内置显示屏的眼镜无效。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "在鏡片內顯示器上顯示 AI 回應、即時字幕、通知與逐向導航，並執行互動式任務卡片，讓你用 Neural Band 或語音（用英語說「next」、「done」、「skip」、「back」）免持完成。僅限 Ray-Ban Display 眼鏡 — 對沒有內建顯示器的眼鏡無效。"
+            "value" : "在鏡片內顯示器上顯示 AI 回應、即時字幕、通知與逐向導航，並執行互動式任務卡片，讓你用 Neural Band 或語音（說「下一個」、「完成」、「跳過」、「返回」）免持完成。僅限 Ray-Ban Display 眼鏡 — 對沒有內建顯示器的眼鏡無效。"
           }
         }
       }
@@ -1004689,7 +1004689,7 @@
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Spusťte pracovní postup nebo řekněte „menu“ a ovládejte displej brýlí – tady se zrcadlí v reálném čase."
+            "value" : "Spusťte pracovní postup nebo řekněte „nabídka“ a ovládejte displej brýlí – tady se zrcadlí v reálném čase."
           }
         },
         "es" : {
@@ -1004713,19 +1004713,19 @@
         "he" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "התחל תהליך עבודה או אמור ״menu״ כדי להפעיל את התצוגה בעדשה. היא משתקפת כאן בזמן אמת."
+            "value" : "התחל תהליך עבודה או אמור ״תפריט״ כדי להפעיל את התצוגה בעדשה. היא משתקפת כאן בזמן אמת."
           }
         },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "चश्मे के डिस्प्ले पर कुछ दिखाने के लिए कोई वर्कफ़्लो शुरू करें या “menu” बोलें – वह यहाँ उसी समय दिखता है।"
+            "value" : "चश्मे के डिस्प्ले पर कुछ दिखाने के लिए कोई वर्कफ़्लो शुरू करें या “मेनू” बोलें – वह यहाँ उसी समय दिखता है।"
           }
         },
         "hu" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Indítson el egy munkafolyamatot, vagy mondjon „menu”-t a HUD működtetéséhez – itt valós időben tükröződik."
+            "value" : "Indítson el egy munkafolyamatot, vagy mondjon „menü”-t a HUD működtetéséhez – itt valós időben tükröződik."
           }
         },
         "it" : {
@@ -1004773,7 +1004773,7 @@
         "ur" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "کوئی ورک فلو شروع کریں یا HUD چلانے کے لیے “menu” کہیں — یہ یہاں فوری طور پر دکھائی دیتا ہے۔"
+            "value" : "کوئی ورک فلو شروع کریں یا HUD چلانے کے لیے “مینو” کہیں — یہ یہاں فوری طور پر دکھائی دیتا ہے۔"
           }
         },
         "zh-Hans" : {
@@ -1256170,109 +1256170,109 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "يُبقي خيار «حتى الإغلاق» الإجابة على العدسة إلى أن تضغط «إغلاق»، أو تقول «hide that»، أو تصل إجابة جديدة. تظل العدسة تخفت وتنام من تلقاء نفسها. أما «3 دقائق» فيزيلها بعد ثلاث دقائق دون أي ضغطة."
+            "value" : "يُبقي خيار «حتى الإغلاق» الإجابة على العدسة إلى أن تضغط «إغلاق»، أو تقول «أخف هذا»، أو تصل إجابة جديدة. تظل العدسة تخفت وتنام من تلقاء نفسها. أما «3 دقائق» فيزيلها بعد ثلاث دقائق دون أي ضغطة."
           }
         },
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "„Do zavření“ nechá odpověď na displeji brýlí, dokud nestisknete Zavřít, neřeknete „hide that“ nebo dokud nepřijde nová odpověď. Displej se přesto sám ztlumí a uspí. „3 minuty“ ji vymažou po třech minutách bez stisknutí."
+            "value" : "„Do zavření“ nechá odpověď na displeji brýlí, dokud nestisknete Zavřít, neřeknete „skryj to“ nebo dokud nepřijde nová odpověď. Displej se přesto sám ztlumí a uspí. „3 minuty“ ji vymažou po třech minutách bez stisknutí."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hasta cerrar mantiene una respuesta en la lente hasta que presiones Cerrar, digas “hide that” o llegue una nueva respuesta. La lente se atenúa y se apaga por sí sola de todos modos. 3 minutos la quita después de tres minutos sin presionar nada."
+            "value" : "Hasta cerrar mantiene una respuesta en la lente hasta que presiones Cerrar, digas “oculta eso” o llegue una nueva respuesta. La lente se atenúa y se apaga por sí sola de todos modos. 3 minutos la quita después de tres minutos sin presionar nada."
           }
         },
         "es-MX" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hasta cerrar mantiene una respuesta en el lente hasta que presiones Cerrar, digas “hide that” o llegue una nueva respuesta. El lente se atenúa y se apaga por sí solo de todos modos. 3 minutos la quita después de tres minutos sin presionar nada."
+            "value" : "Hasta cerrar mantiene una respuesta en el lente hasta que presiones Cerrar, digas “oculta eso” o llegue una nueva respuesta. El lente se atenúa y se apaga por sí solo de todos modos. 3 minutos la quita después de tres minutos sin presionar nada."
           }
         },
         "fr-CA" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Jusqu’à la fermeture garde une réponse sur le verre jusqu’à ce que vous appuyiez sur Fermer, disiez « hide that » ou qu’une nouvelle réponse arrive. Le verre s’assombrit et se met en veille de lui-même malgré tout. 3 minutes l’efface après trois minutes sans pression."
+            "value" : "Jusqu’à la fermeture garde une réponse sur le verre jusqu’à ce que vous appuyiez sur Fermer, disiez « cache ça » ou qu’une nouvelle réponse arrive. Le verre s’assombrit et se met en veille de lui-même malgré tout. 3 minutes l’efface après trois minutes sans pression."
           }
         },
         "he" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "״עד לסגירה״ משאיר תשובה בעדשה עד שתלחץ על ״סגור״, תאמר ״hide that״, או שתגיע תשובה חדשה. העדשה עדיין מתעמעמת ונכנסת לשינה מעצמה. ״3 דקות״ מנקה אותה אחרי שלוש דקות בלי לחיצה."
+            "value" : "״עד לסגירה״ משאיר תשובה בעדשה עד שתלחץ על ״סגור״, תאמר ״תסתיר את זה״, או שתגיע תשובה חדשה. העדשה עדיין מתעמעמת ונכנסת לשינה מעצמה. ״3 דקות״ מנקה אותה אחרי שלוש דקות בלי לחיצה."
           }
         },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "“बंद करने तक” जवाब को चश्मे के डिस्प्ले पर तब तक रखता है जब तक आप “बंद करें” न दबाएँ, “hide that” न बोलें या नया जवाब न आ जाए। डिस्प्ले फिर भी अपने आप धुँधला पड़कर सो जाता है। “3 मिनट” कुछ न दबाने पर तीन मिनट बाद उसे हटा देता है।"
+            "value" : "“बंद करने तक” जवाब को चश्मे के डिस्प्ले पर तब तक रखता है जब तक आप “बंद करें” न दबाएँ, “इसे छिपाओ” न बोलें या नया जवाब न आ जाए। डिस्प्ले फिर भी अपने आप धुँधला पड़कर सो जाता है। “3 मिनट” कुछ न दबाने पर तीन मिनट बाद उसे हटा देता है।"
           }
         },
         "hu" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "A Bezárásig beállítás a lencsén tartja a választ, amíg meg nem nyomja a Bezárás gombot, ki nem mondja, hogy „hide that”, vagy új válasz nem érkezik. A lencse ettől függetlenül magától elhalványul és alvó módba lép. A 3 perc beállítás három perc gombnyomás nélküli idő után eltünteti."
+            "value" : "A Bezárásig beállítás a lencsén tartja a választ, amíg meg nem nyomja a Bezárás gombot, ki nem mondja, hogy „rejtsd el”, vagy új válasz nem érkezik. A lencse ettől függetlenül magától elhalványul és alvó módba lép. A 3 perc beállítás három perc gombnyomás nélküli idő után eltünteti."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Fino alla chiusura mantiene una risposta sulla lente finché non premi Chiudi, dici «hide that» o arriva una nuova risposta. La lente si attenua e va in standby comunque da sola. 3 minuti la rimuove dopo tre minuti senza pressioni."
+            "value" : "Fino alla chiusura mantiene una risposta sulla lente finché non premi Chiudi, dici «nascondila» o arriva una nuova risposta. La lente si attenua e va in standby comunque da sola. 3 minuti la rimuove dopo tre minuti senza pressioni."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "「閉じるまで」では、「閉じる」を押すか、「hide that」と言うか、新しい回答が届くまで、回答がレンズに表示されたままになります。レンズはそれとは関係なく自動的に暗くなり、スリープします。「3分」では、3 分間何も押さないと消えます。"
+            "value" : "「閉じるまで」では、「閉じる」を押すか、「隠して」と言うか、新しい回答が届くまで、回答がレンズに表示されたままになります。レンズはそれとは関係なく自動的に暗くなり、スリープします。「3分」では、3 分間何も押さないと消えます。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "'닫을 때까지'는 '닫기'를 누르거나, 'hide that'이라고 말하거나, 새 답변이 올 때까지 답변을 렌즈에 계속 표시합니다. 렌즈는 그래도 스스로 어두워지고 절전 상태가 됩니다. '3분'은 3분 동안 아무것도 누르지 않으면 답변을 지웁니다."
+            "value" : "'닫을 때까지'는 '닫기'를 누르거나, '숨겨 줘'라고 말하거나, 새 답변이 올 때까지 답변을 렌즈에 계속 표시합니다. 렌즈는 그래도 스스로 어두워지고 절전 상태가 됩니다. '3분'은 3분 동안 아무것도 누르지 않으면 답변을 지웁니다."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tot sluiten houdt een antwoord op de lens totdat u op Sluiten drukt, “hide that” zegt of er een nieuw antwoord komt. De lens dimt en slaapt nog steeds vanzelf. 3 minuten wist het na drie minuten zonder druk op een knop."
+            "value" : "Tot sluiten houdt een antwoord op de lens totdat u op Sluiten drukt, “verberg dat” zegt of er een nieuw antwoord komt. De lens dimt en slaapt nog steeds vanzelf. 3 minuten wist het na drie minuten zonder druk op een knop."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Até fechar mantém uma resposta na lente até você pressionar Fechar, dizer “hide that” ou chegar uma nova resposta. A lente ainda escurece e entra em repouso sozinha. 3 minutos a remove depois de três minutos sem pressionar nada."
+            "value" : "Até fechar mantém uma resposta na lente até você pressionar Fechar, dizer “esconde isso” ou chegar uma nova resposta. A lente ainda escurece e entra em repouso sozinha. 3 minutos a remove depois de três minutos sem pressionar nada."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "«До закрытия» оставляет ответ на линзе, пока вы не нажмёте «Закрыть», не скажете «hide that» или не придёт новый ответ. Линза всё равно сама тускнеет и засыпает. «3 минуты» убирает ответ через три минуты без нажатий."
+            "value" : "«До закрытия» оставляет ответ на линзе, пока вы не нажмёте «Закрыть», не скажете «скрой это» или не придёт новый ответ. Линза всё равно сама тускнеет и засыпает. «3 минуты» убирает ответ через три минуты без нажатий."
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "«До закриття» залишає відповідь на лінзі, доки ви не натиснете «Закрити», не скажете «hide that» або не надійде нова відповідь. Лінза однаково сама тьмяніє й засинає. «3 хвилини» прибирає відповідь через три хвилини без натискань."
+            "value" : "«До закриття» залишає відповідь на лінзі, доки ви не натиснете «Закрити», не скажете «сховай це» або не надійде нова відповідь. Лінза однаково сама тьмяніє й засинає. «3 хвилини» прибирає відповідь через три хвилини без натискань."
           }
         },
         "ur" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "“بند کرنے تک” جواب کو لینز پر اس وقت تک رکھتا ہے جب تک آپ “بند کریں” نہ دبائیں، “hide that” نہ کہیں، یا کوئی نیا جواب نہ آ جائے۔ لینز پھر بھی خود بخود مدھم ہو کر سو جاتا ہے۔ “3 منٹ” کسی دباؤ کے بغیر تین منٹ گزرنے پر اسے ہٹا دیتا ہے۔"
+            "value" : "“بند کرنے تک” جواب کو لینز پر اس وقت تک رکھتا ہے جب تک آپ “بند کریں” نہ دبائیں، “اسے چھپاؤ” نہ کہیں، یا کوئی نیا جواب نہ آ جائے۔ لینز پھر بھی خود بخود مدھم ہو کر سو جاتا ہے۔ “3 منٹ” کسی دباؤ کے بغیر تین منٹ گزرنے پر اسے ہٹا دیتا ہے۔"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "“直到关闭”会让回答一直留在镜片上，直到你按下“关闭”、说出“hide that”或收到新的回答。镜片仍会自行变暗并进入休眠。“3 分钟”会在三分钟内没有按下任何按钮后清除回答。"
+            "value" : "“直到关闭”会让回答一直留在镜片上，直到你按下“关闭”、说出“隐藏”或收到新的回答。镜片仍会自行变暗并进入休眠。“3 分钟”会在三分钟内没有按下任何按钮后清除回答。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "「直到關閉」會讓回答一直留在鏡片上，直到你按下「關閉」、說出「hide that」或收到新的回答。鏡片仍會自行變暗並進入睡眠。「3 分鐘」會在三分鐘內沒有按下任何按鈕後清除回答。"
+            "value" : "「直到關閉」會讓回答一直留在鏡片上，直到你按下「關閉」、說出「隱藏」或收到新的回答。鏡片仍會自行變暗並進入睡眠。「3 分鐘」會在三分鐘內沒有按下任何按鈕後清除回答。"
           }
         }
       }
