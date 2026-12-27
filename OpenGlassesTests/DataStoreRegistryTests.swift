@@ -112,6 +112,9 @@ final class DataStoreRegistryTests: XCTestCase {
         "OpenGlasses/Sources/Services/ShortcutEntries/ShortcutEntryRecordStore.swift":
             "which of the app's own Shortcut entries the wearer added, and the version each last "
                 + "answered its check with: our own ids, a flag, a number and a date",
+        "OpenGlasses/Sources/Services/ShortcutEntries/ShortcutRelayRecord.swift":
+            "what is known about the app's own relay Shortcut: two version numbers, when it last asked "
+                + "for work and how many runs it missed. Never a Shortcut it ran, its input or its answer",
         "OpenGlasses/Sources/Services/Display/BandPractice.swift":
             "the last band check only: lessons passed, press counts, the milliseconds between "
                 + "presses, the display backend and when it ended. One value, replaced by every run, "

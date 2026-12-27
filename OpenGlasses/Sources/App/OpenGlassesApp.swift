@@ -3536,6 +3536,13 @@ class AppState: ObservableObject, AppStateProtocol {
         )
         nativeToolRouter = NativeToolRouter(registry: nativeToolRegistry, openClawBridge: openClawBridge)
 
+        // A ready-made Shortcut becomes a tool, or stops being one, as soon as its screen says so.
+        let registryForEntries = nativeToolRegistry
+        ShortcutEntryLibrary.shared.onChange = { [weak registryForEntries] in
+            guard let registryForEntries else { return }
+            ShortcutEntryLibrary.shared.registerTools(in: registryForEntries)
+        }
+
         // Skill packs (Plan BX): the store validates against the RAW native tool names — captured
         // before any pack merge, so a previously installed pack can't launder a name past the
         // validator for the next install.

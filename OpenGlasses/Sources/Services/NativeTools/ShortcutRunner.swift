@@ -12,19 +12,28 @@ import UIKit
 ///
 /// iOS opens Shortcuts for an app in the foreground only, and no public API runs a Shortcut from
 /// the background. So nothing is opened unless the app is active: the call says plainly that
-/// Shortcuts run only while Avenkin is open, rather than reporting a run that never started. A
-/// relay (`ShortcutRelay`), once there is one, runs a Shortcut without opening anything.
+/// Shortcuts run only while Avenkin is open, rather than reporting a run that never started. The
+/// relay Shortcut (`AutomationShortcutRelay`), for a wearer who has set it up, runs one without
+/// opening anything.
 @MainActor
 enum ShortcutRunner {
     /// How long a run waits for the Shortcut's callback.
     static let callbackTimeout: TimeInterval = 30
 
-    /// How long a run waits for the relay to hand its result back.
-    static let relayAnswerTimeout: TimeInterval = 10
+    /// How long a run waits for the relay to hand its result back. The relay cannot say that a
+    /// Shortcut failed: it stops there, so a failed run is only ever heard as silence.
+    static let relayAnswerTimeout: TimeInterval = 20
 
-    /// What runs a Shortcut without bringing Shortcuts to the front. Until one is built and set up,
+    /// What runs a Shortcut without bringing Shortcuts to the front. Until the wearer has set it up,
     /// every run opens Shortcuts.
-    static var relay: any ShortcutRelay = UnbuiltShortcutRelay()
+    static var relay: any ShortcutRelay = AutomationShortcutRelay.shared
+
+    /// The longest a run can take: the relay's turn to collect it, then the app switch, or the whole
+    /// of the relay's answer. A tool's own budget is a little over, so that what the runner says
+    /// wins over the router's timeout.
+    static var longestRun: TimeInterval {
+        max(AutomationShortcutRelay.collectTimeout + callbackTimeout, relayAnswerTimeout)
+    }
 
     /// What a call made while the app is not in front returns. Nothing was opened.
     static let notInForegroundMessage =
@@ -63,6 +72,14 @@ enum ShortcutRunner {
     static func noReplyMessage(shortcutName: String, after wait: TimeInterval? = nil) -> String {
         "Shortcut '\(shortcutName)' sent nothing back within \(Int(wait ?? callbackTimeout)) seconds. It may still be running. "
             + "Do not run it again by yourself, since that could do the same thing twice."
+    }
+
+    /// What a run the relay collected and never answered returns. Shortcuts tells the wearer why in a
+    /// notification of its own and tells the app nothing.
+    static func relayNoReplyMessage(shortcutName: String) -> String {
+        noReplyMessage(shortcutName: shortcutName, after: relayAnswerTimeout)
+            + " It may also have stopped on an error, or there may be no Shortcut with exactly that name. "
+            + "If so, Shortcuts may have sent the user a notification saying why."
     }
 
     /// What a cancelled run returns.
@@ -108,12 +125,9 @@ enum ShortcutRunner {
     /// The run goes to the relay once that is ready, whether or not the app is in front, and
     /// otherwise opens Shortcuts. What follows a silent relay is `ShortcutRunRouting.afterRelay`'s.
     /// - Parameters:
-    ///   - safeToRepeat: whether running it twice does no harm, which only a read can claim. A run
-    ///     the relay collected and never answered is not started again without it.
     ///   - isAppActive: whether the app is in front; tests pass their own, as they do for the rest.
     ///   - relay: nil is the app's own (`ShortcutRunner.relay`).
     static func runToEnding(shortcutName: String, input: String?, toolName: String,
-                            safeToRepeat: Bool = false,
                             isAppActive: @MainActor () -> Bool = ShortcutRunner.appIsActive,
                             relay: (any ShortcutRelay)? = nil,
                             appSwitch: AppSwitch = ShortcutRunner.runByAppSwitch)
@@ -132,14 +146,16 @@ enum ShortcutRunner {
 
         let answer = await relay.run(shortcutName: shortcutName, input: input, timeout: relayAnswerTimeout)
         if case .answered(let reply) = answer { return ended(reply, toolName: toolName) }
-        // Asked again: the app may have come to the front, or left it, during the wait.
-        switch ShortcutRunRouting.afterRelay(answer.result, safeToRepeat: safeToRepeat, appIsActive: isAppActive()) {
+        // Asked again: the app may have come to the front, or left it, during the wait. A call that
+        // was cancelled meanwhile opens nothing: nobody is waiting for it.
+        let mayOpenShortcuts = isAppActive() && !Task.isCancelled
+        switch ShortcutRunRouting.afterRelay(answer.result, appIsActive: mayOpenShortcuts) {
         case .fallBackToAppSwitch:
             return await appSwitch(shortcutName, input, toolName)
         case .notRun:
             return (relayNotTakenMessage, .notRun)
         case .outcomeUnknown, .useAnswer:
-            return (noReplyMessage(shortcutName: shortcutName, after: relayAnswerTimeout), .noReply)
+            return (relayNoReplyMessage(shortcutName: shortcutName), .noReply)
         }
     }
 
