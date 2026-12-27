@@ -119995,6 +119995,118 @@
         }
       }
     },
+    "A picture you send an agent has its faces blurred and goes sealed, with what you said about it. The relay keeps the last one for up to a day, and opens it only while that agent is asking to see it. The agent's own service then has it." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تُموَّه الوجوه في الصورة التي ترسلها إلى وكيل، وتُرسل مختومة مع ما قلته عنها. يحتفظ الوسيط بآخر صورة لمدة يوم كحد أقصى، ولا يفتحها إلا أثناء طلب ذلك الوكيل رؤيتها. وبعدها تصبح لدى خدمة الوكيل نفسه."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Na obrázku, který pošlete agentovi, se rozmažou obličeje a odešle se zapečetěný spolu s tím, co jste o něm řekli. Přenosový server uchovává poslední obrázek nejdéle jeden den a otevře ho, jen když si ho ten agent chce prohlédnout. Pak ho má i vlastní služba agenta."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En la imagen que envías a un agente se difuminan las caras, y va sellada junto con lo que dijiste sobre ella. El relé guarda la última durante un día como máximo y la abre solo mientras ese agente pide verla. Después la tiene el propio servicio del agente."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En la imagen que envías a un agente se difuminan las caras, y va sellada junto con lo que dijiste sobre ella. El relé guarda la última durante un día como máximo y la abre solo mientras ese agente pide verla. Después la tiene el propio servicio del agente."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les visages sont floutés dans l’image que vous envoyez à un agent, et elle part scellée, avec ce que vous en avez dit. Le relais garde la dernière pendant un jour au plus et ne l’ouvre que pendant que cet agent demande à la voir. Le service de l’agent l’a ensuite."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "בתמונה שאתה שולח לסוכן הפנים מטושטשות, והיא נשלחת מוצפנת יחד עם מה שאמרת עליה. הממסר שומר את התמונה האחרונה עד יום אחד, ופותח אותה רק בזמן שאותו סוכן מבקש לראות אותה. לאחר מכן היא נמצאת גם אצל השירות של הסוכן עצמו."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "आप एजेंट को जो तस्वीर भेजते हैं, उसमें चेहरे धुँधले कर दिए जाते हैं और वह सील होकर जाती है, साथ में वह भी जो आपने उसके बारे में कहा। रिले आख़िरी तस्वीर ज़्यादा से ज़्यादा एक दिन रखता है और उसे तभी खोलता है जब वह एजेंट उसे देखने का अनुरोध कर रहा हो। इसके बाद वह एजेंट की अपनी सेवा के पास होती है।"
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Az ügynöknek küldött képen az arcokat elmossuk, és a kép lepecsételve megy el azzal együtt, amit Ön mondott róla. A továbbító az utolsó képet legfeljebb egy napig őrzi meg, és csak addig nyitja ki, amíg az az ügynök meg akarja nézni. Ezután az ügynök saját szolgáltatásánál is ott van."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nell’immagine che invii a un agente i volti vengono sfocati, e parte sigillata insieme a ciò che hai detto. Il relay conserva l’ultima per un giorno al massimo e la apre solo mentre quell’agente chiede di vederla. Dopo, ce l’ha il servizio dell’agente stesso."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "エージェントに送る画像は、顔をぼかし、あなたがその画像について話した内容と一緒に封をして送られます。リレーは最後の1枚を最長1日保管し、そのエージェントが見ようとしている間だけ開きます。その後、画像はエージェント自身のサービスにも渡ります。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "에이전트에 보내는 사진은 얼굴을 흐리게 처리하고, 사진에 대해 말한 내용과 함께 봉인해 보냅니다. 릴레이는 마지막 사진을 최대 하루 동안 보관하며, 그 에이전트가 보려고 요청하는 동안에만 엽니다. 그 뒤에는 에이전트의 자체 서비스도 사진을 갖게 됩니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In een afbeelding die u naar een agent stuurt, worden gezichten vervaagd. Ze gaat verzegeld weg, samen met wat u erover hebt gezegd. De relay bewaart de laatste maximaal een dag en opent die alleen terwijl die agent erom vraagt. Daarna heeft de eigen dienst van de agent de afbeelding ook."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A imagem que você envia a um agente tem os rostos desfocados e vai lacrada, junto com o que você disse sobre ela. O relay guarda a última por no máximo um dia e só a abre enquanto esse agente pede para vê-la. Depois disso, o serviço do próprio agente fica com ela."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "На изображении, которое вы отправляете агенту, лица размываются, и оно уходит зашифрованным вместе с тем, что вы о нём сказали. Ретранслятор хранит последнее изображение не дольше суток и открывает его, только пока этот агент запрашивает просмотр. После этого оно есть и у сервиса самого агента."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "На зображенні, яке ви надсилаєте агентові, обличчя розмиваються, і воно йде зашифрованим разом із тим, що ви про нього сказали. Ретранслятор зберігає останнє зображення не довше доби й відкриває його, лише поки цей агент запитує перегляд. Після цього воно є й у сервісу самого агента."
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "آپ جو تصویر ایجنٹ کو بھیجتے ہیں، اس میں چہرے دھندلے کر دیے جاتے ہیں اور وہ مہر بند ہو کر جاتی ہے، ساتھ وہ بھی جو آپ نے اس کے بارے میں کہا۔ ریلے آخری تصویر زیادہ سے زیادہ ایک دن رکھتا ہے اور اسے صرف اس وقت کھولتا ہے جب وہ ایجنٹ اسے دیکھنے کی درخواست کر رہا ہو۔ اس کے بعد وہ ایجنٹ کی اپنی سروس کے پاس ہوتی ہے۔"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你发给代理的图片会模糊其中的人脸，并连同你对它说的话一起密封发送。中继最多保留最后一张一天，并且只在该代理请求查看时才打开。之后，代理自己的服务也会有这张图片。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你傳給代理的圖片會模糊其中的臉孔，並連同你對它說的話一起密封傳送。中繼最多保留最後一張一天，而且只在該代理要求查看時才開啟。之後，代理自己的服務也會有這張圖片。"
+          }
+        }
+      }
+    },
     "A plan for %lld days" : {
       "localizations" : {
         "ar" : {
@@ -137872,6 +137984,118 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "新增客戶備註"
+          }
+        }
+      }
+    },
+    "Add a computer" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "إضافة حاسوب"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Přidat počítač"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Añadir un ordenador"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Agregar una computadora"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ajouter un ordinateur"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "הוספת מחשב"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "कंप्यूटर जोड़ें"
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Számítógép hozzáadása"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aggiungi un computer"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "コンピュータを追加"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "컴퓨터 추가"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Een computer toevoegen"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Adicionar um computador"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Добавить компьютер"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Додати комп’ютер"
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "کمپیوٹر شامل کریں"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "添加电脑"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "新增電腦"
           }
         }
       }
@@ -217076,6 +217300,118 @@
         }
       }
     },
+    "avenkin-desk://…" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "avenkin-desk://…"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "avenkin-desk://…"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "avenkin-desk://…"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "avenkin-desk://…"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "avenkin-desk://…"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "avenkin-desk://…"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "avenkin-desk://…"
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "avenkin-desk://…"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "avenkin-desk://…"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "avenkin-desk://…"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "avenkin-desk://…"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "avenkin-desk://…"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "avenkin-desk://…"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "avenkin-desk://…"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "avenkin-desk://…"
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "avenkin-desk://…"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "avenkin-desk://…"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "avenkin-desk://…"
+          }
+        }
+      }
+    },
     "Avenkin: %@" : {
       "localizations" : {
         "ar" : {
@@ -273373,6 +273709,230 @@
         }
       }
     },
+    "Check the connection" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "التحقق من الاتصال"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zkontrolovat připojení"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Comprobar la conexión"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verificar la conexión"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vérifier la connexion"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "בדוק את החיבור"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "कनेक्शन जाँचें"
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kapcsolat ellenőrzése"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Controlla la connessione"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "接続を確認"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "연결 확인"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verbinding controleren"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verificar a conexão"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Проверить соединение"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Перевірити з’єднання"
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "کنکشن چیک کریں"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "检查连接"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "檢查連線"
+          }
+        }
+      }
+    },
+    "Check the connection to %@" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "التحقق من الاتصال بـ %@"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zkontrolovat připojení k počítači %@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Comprobar la conexión con %@"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verificar la conexión con %@"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vérifier la connexion à %@"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "בדוק את החיבור אל %@"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ से कनेक्शन जाँचें"
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kapcsolat ellenőrzése: %@"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Controlla la connessione a %@"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@との接続を確認"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ 연결 확인"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verbinding met %@ controleren"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verificar a conexão com %@"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Проверить соединение с %@"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Перевірити з’єднання з %@"
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ سے کنکشن چیک کریں"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "检查与%@的连接"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "檢查與%@的連線"
+          }
+        }
+      }
+    },
     "Check the date: “%@” was read as %@." : {
       "comment" : "Trip bookings, review: the document's date can be read as two days, or doesn't give its year. The first placeholder is the document's words (05/12/2026), the second the full date it was read as.",
       "localizations" : {
@@ -304094,6 +304654,118 @@
         }
       }
     },
+    "Computer Code" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "رمز الحاسوب"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kód počítače"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Código del ordenador"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Código de la computadora"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Code de l’ordinateur"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "קוד המחשב"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "कंप्यूटर का कोड"
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Számítógép kódja"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Codice del computer"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "コンピュータのコード"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "컴퓨터 코드"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Computercode"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Código do computador"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Код компьютера"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Код комп’ютера"
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "کمپیوٹر کا کوڈ"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "电脑代码"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "電腦代碼"
+          }
+        }
+      }
+    },
     "Concise" : {
       "localizations" : {
         "ar" : {
@@ -309967,6 +310639,118 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "「連接你自己的代理」（在「自主特徵」中）預設為關閉。在你開啟它並新增代理之前，不會向位於 connector.avenkin.com 的 Avenkin 中繼傳送任何內容。之後，這支手機會向中繼傳送：為該代理產生的 ID、金鑰和權杖，你的訂閱證明（App Store 簽署的訂閱紀錄，或你團隊的授權碼，其中包含你所屬組織的名稱），代理可以使用的工具，是否允許它得知為什麼聯絡不到你，以及用來讓代理登入的一次性代碼和機密值。檢查訊息時，如果聯絡不到你，它還會傳送一個固定詞語，並傳送哪些訊息已處理完畢、每則的結果如何；證明大約每週會重新傳送一次。它絕不會傳送你的對話、錄音錄影、照片、位置或你為代理取的名稱。中繼只在一次請求的時間內能看到代理的訊息，隨後會將其密封儲存，只有這支手機才能開啟。"
+          }
+        }
+      }
+    },
+    "Connect your own agents (in Agentic Features) is off by default, and nothing goes to Avenkin's relay at connector.avenkin.com until you turn it on and add an agent. Then this phone sends the relay an id, a key and a token made for that agent, proof of your subscription (the App Store's signed record of it, or your team's licence code, which names your organisation), the tools the agent may use, whether it may hear why you can't be reached, and a one-time code and a secret that sign the agent in. When it checks for messages it also sends one fixed word if you can't be reached, and which messages were finished with and how each went; the proof is sent again about once a week. When you send an agent a picture, faces in it are blurred and it goes sealed, with what you said about it. The relay keeps the last one for up to a day and opens it only while that agent is asking to see it. It never sends any other photo, your conversations, recordings, location or your name for the agent. A picture you send to a computer you paired is blurred the same way and goes straight to it over your own network, never through Avenkin. The relay sees an agent's message for the length of one request, then stores it sealed so that only this phone can open it." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "خيار «ربط وكلائك» (في «ميزات الوكيل») متوقف افتراضيًا، ولا يُرسل شيء إلى وسيط Avenkin على connector.avenkin.com إلى أن تشغّله وتضيف وكيلًا. عندئذٍ يرسل هذا الهاتف إلى الوسيط معرّفًا ومفتاحًا ورمزًا مميزًا أُنشئت لذلك الوكيل، وإثباتًا لاشتراكك (سجل App Store الموقّع الخاص به، أو رمز ترخيص فريقك الذي يذكر اسم منظمتك)، والأدوات التي يمكن للوكيل استخدامها، وما إذا كان يجوز له أن يعرف سبب تعذّر الوصول إليك، ورمزًا لمرة واحدة وسرًّا يسجّلان دخول الوكيل. وعندما يتحقق من الرسائل، يرسل أيضًا كلمة ثابتة واحدة إذا تعذّر الوصول إليك، والرسائل التي انتهى التعامل معها وما آلت إليه كل منها؛ ويُرسل الإثبات مجددًا مرة كل أسبوع تقريبًا. عندما ترسل صورة إلى وكيل، تُموَّه الوجوه فيها وتُرسل مختومة مع ما قلته عنها. يحتفظ الوسيط بآخر صورة لمدة يوم كحد أقصى، ولا يفتحها إلا أثناء طلب ذلك الوكيل رؤيتها. ولا يرسل هذا الهاتف أبدًا أي صورة أخرى أو محادثاتك أو تسجيلاتك أو موقعك أو الاسم الذي أعطيته للوكيل. أما الصورة التي ترسلها إلى حاسوب أقرنته فتُموَّه بالطريقة نفسها وتنتقل إليه مباشرة عبر شبكتك الخاصة، ولا تمر أبدًا عبر Avenkin. يرى الوسيط رسالة الوكيل طوال مدة طلب واحد، ثم يخزّنها مختومة بحيث لا يستطيع فتحها إلا هذا الهاتف."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Možnost Připojit vlastní agenty (v části Funkce agentů) je ve výchozím stavu vypnutá a na přenosový server aplikace Avenkin na adrese connector.avenkin.com nic nejde, dokud ji nezapnete a nepřidáte agenta. Potom tento telefon posílá přenosovému serveru ID, klíč a token vytvořené pro tohoto agenta, doklad o vašem předplatném (podepsaný záznam z App Storu, nebo kód vaší týmové licence, který uvádí název vaší organizace), nástroje, které agent smí používat, údaj, jestli se smí dozvědět, proč nejste k zastižení, a jednorázový kód a tajný klíč, kterými se agent přihlásí. Když telefon kontroluje zprávy, pošle také jedno pevně dané slovo, pokud nejste k zastižení, a údaj, které zprávy byly vyřízeny a jak každá dopadla; doklad o předplatném se posílá znovu asi jednou týdně. Když agentovi pošlete obrázek, rozmažou se na něm obličeje a odešle se zapečetěný spolu s tím, co jste o něm řekli. Přenosový server uchovává poslední obrázek nejdéle jeden den a otevře ho, jen když si ho ten agent chce prohlédnout. Telefon nikdy neposílá žádnou jinou fotku, vaše konverzace, nahrávky, polohu ani název, který jste agentovi dali. Obrázek, který pošlete do spárovaného počítače, se rozmaže stejným způsobem a jde do něj přímo přes vaši vlastní síť, nikdy přes Avenkin. Přenosový server vidí zprávu agenta po dobu jednoho požadavku a pak ji uloží zapečetěnou tak, že ji může otevřít jen tento telefon."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Conectar tus propios agentes (en Funciones de agente) está desactivado de forma predeterminada, y nada llega al relé de Avenkin en connector.avenkin.com hasta que lo actives y añadas un agente. Entonces este móvil envía al relé un identificador, una clave y un token creados para ese agente, un comprobante de tu suscripción (el registro firmado de la App Store, o el código de licencia de tu equipo, que nombra a tu organización), las herramientas que el agente puede usar, si puede saber por qué no se te puede contactar, y un código de un solo uso y un secreto que inician la sesión del agente. Cuando comprueba si hay mensajes, también envía una palabra fija si no se te puede contactar, y qué mensajes ya se atendieron y cómo terminó cada uno; el comprobante se vuelve a enviar más o menos una vez por semana. Cuando envías una imagen a un agente, se difuminan las caras que haya en ella y va sellada junto con lo que dijiste sobre ella. El relé guarda la última durante un día como máximo y la abre solo mientras ese agente pide verla. Este móvil nunca envía ninguna otra foto, tus conversaciones, grabaciones, ubicación ni el nombre que le das al agente. Una imagen que envías a un ordenador que has emparejado se difumina de la misma forma y va directamente a él por tu propia red, nunca a través de Avenkin. El relé ve el mensaje de un agente durante lo que dura una solicitud y después lo guarda sellado, de modo que solo este móvil puede abrirlo."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Conectar tus propios agentes (en Funciones de agente) está desactivado de forma predeterminada, y nada llega al relé de Avenkin en connector.avenkin.com hasta que lo actives y agregues un agente. Entonces este celular envía al relé un identificador, una clave y un token creados para ese agente, un comprobante de tu suscripción (el registro firmado de la App Store, o el código de licencia de tu equipo, que nombra a tu organización), las herramientas que el agente puede usar, si puede saber por qué no se te puede contactar, y un código de un solo uso y un secreto que inician la sesión del agente. Cuando verifica si hay mensajes, también envía una palabra fija si no se te puede contactar, y qué mensajes ya se atendieron y cómo terminó cada uno; el comprobante se vuelve a enviar más o menos una vez por semana. Cuando envías una imagen a un agente, se difuminan las caras que haya en ella y va sellada junto con lo que dijiste sobre ella. El relé guarda la última durante un día como máximo y la abre solo mientras ese agente pide verla. Este celular nunca envía ninguna otra foto, tus conversaciones, grabaciones, ubicación ni el nombre que le das al agente. Una imagen que envías a una computadora que emparejaste se difumina de la misma forma y va directamente a ella por tu propia red, nunca a través de Avenkin. El relé ve el mensaje de un agente durante lo que dura una solicitud y después lo guarda sellado, de modo que solo este celular puede abrirlo."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Connecter vos propres agents (dans Fonctionnalités agentiques) est désactivé par défaut, et rien n’est envoyé au relais d’Avenkin à connector.avenkin.com tant que vous ne l’activez pas et n’ajoutez pas un agent. Ensuite, ce téléphone envoie au relais un identifiant, une clé et un jeton créés pour cet agent, une preuve de votre abonnement (l’enregistrement signé par l’App Store, ou le code de licence de votre équipe, qui nomme votre organisation), les outils que l’agent peut utiliser, s’il peut savoir pourquoi vous n’êtes pas joignable, ainsi qu’un code unique et un secret qui connectent l’agent. Quand il vérifie les messages, il envoie aussi un seul mot prédéfini si vous n’êtes pas joignable, et indique quels messages ont été traités et le résultat de chacun; la preuve est renvoyée environ une fois par semaine. Quand vous envoyez une image à un agent, les visages y sont floutés et elle part scellée, avec ce que vous en avez dit. Le relais garde la dernière pendant un jour au plus et ne l’ouvre que pendant que cet agent demande à la voir. Ce téléphone n’envoie jamais d’autre photo, ni vos conversations, vos enregistrements, votre position ou le nom que vous donnez à l’agent. Une image que vous envoyez à un ordinateur que vous avez jumelé est floutée de la même façon et y va directement par votre propre réseau, jamais par Avenkin. Le relais voit le message d’un agent le temps d’une seule requête, puis le conserve scellé pour que seul ce téléphone puisse l’ouvrir."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "חיבור הסוכנים שלך (ביכולות סוכן) כבוי כברירת מחדל, ושום דבר לא נשלח לממסר של Avenkin בכתובת connector.avenkin.com עד שתפעיל אותו ותוסיף סוכן. אז הטלפון הזה שולח לממסר מזהה, מפתח ואסימון שנוצרו עבור אותו סוכן, הוכחה למינוי שלך (הרשומה החתומה שלו מ-App Store, או קוד הרישיון של הצוות שלך, שמציין את שם הארגון), את הכלים שהסוכן רשאי להשתמש בהם, אם מותר לו לשמוע למה אי אפשר להשיג אותך, וקוד חד-פעמי וסוד שמחברים את הסוכן. כשהוא בודק אם יש הודעות, הוא שולח גם מילה קבועה אחת אם אי אפשר להשיג אותך, ואילו הודעות טופלו ואיך הסתיימה כל אחת; ההוכחה נשלחת שוב בערך פעם בשבוע. כשאתה שולח תמונה לסוכן, הפנים שבה מטושטשות והיא נשלחת מוצפנת יחד עם מה שאמרת עליה. הממסר שומר את התמונה האחרונה עד יום אחד, ופותח אותה רק בזמן שאותו סוכן מבקש לראות אותה. הטלפון הזה אף פעם לא שולח שום תמונה אחרת, את השיחות, ההקלטות, המיקום או השם שנתת לסוכן. תמונה שאתה שולח למחשב שצימדת מטושטשת באותו אופן ועוברת אליו ישירות דרך הרשת שלך, אף פעם לא דרך Avenkin. הממסר רואה הודעה של סוכן למשך בקשה אחת, ואז שומר אותה מוצפנת כך שרק הטלפון הזה יכול לפתוח אותה."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“अपने एजेंट कनेक्ट करें” (“एजेंट वाले फ़ीचर” में) डिफ़ॉल्ट रूप से बंद है, और जब तक आप इसे चालू करके कोई एजेंट नहीं जोड़ते, connector.avenkin.com पर मौजूद Avenkin के रिले को कुछ नहीं जाता। उसके बाद यह फ़ोन रिले को ये चीज़ें भेजता है: उस एजेंट के लिए बनाई गई ID, कुंजी और टोकन, आपके सब्सक्रिप्शन का सबूत (App Store का हस्ताक्षर किया हुआ रिकॉर्ड, या आपकी टीम का लाइसेंस कोड, जिसमें आपके संगठन का नाम होता है), एजेंट कौन-से टूल इस्तेमाल कर सकता है, आपसे संपर्क न हो पाने की वजह उसे बताई जा सकती है या नहीं, और एजेंट को साइन इन कराने वाला एक बार का कोड और एक सीक्रेट। संदेशों की जाँच करते समय, अगर आपसे संपर्क न हो सकता हो तो यह एक तय शब्द भी भेजता है, और यह भी कि किन संदेशों का काम पूरा हुआ और हर एक का नतीजा क्या रहा; सबूत लगभग हफ़्ते में एक बार फिर भेजा जाता है। जब आप एजेंट को तस्वीर भेजते हैं, तो उसमें चेहरे धुँधले कर दिए जाते हैं और वह सील होकर जाती है, साथ में वह भी जो आपने उसके बारे में कहा। रिले आख़िरी तस्वीर ज़्यादा से ज़्यादा एक दिन रखता है और उसे तभी खोलता है जब वह एजेंट उसे देखने का अनुरोध कर रहा हो। यह फ़ोन कोई दूसरी फ़ोटो, आपकी बातचीत, रिकॉर्डिंग, लोकेशन या वह नाम कभी नहीं भेजता जो आपने एजेंट को दिया है। जो तस्वीर आप अपने जोड़े हुए कंप्यूटर को भेजते हैं, वह भी इसी तरह धुँधली की जाती है और आपके अपने नेटवर्क से सीधे उस पर जाती है, कभी Avenkin से होकर नहीं। रिले को एजेंट का संदेश सिर्फ़ एक अनुरोध जितनी देर दिखता है, फिर वह उसे सील करके रखता है ताकि सिर्फ़ यही फ़ोन उसे खोल सके।"
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A Saját ügynökök csatlakoztatása (az Ügynöki jellemzők között) alapértelmezés szerint ki van kapcsolva, és semmi sem kerül az Avenkin továbbítójához (connector.avenkin.com), amíg be nem kapcsolja, és hozzá nem ad egy ügynököt. Ezután ez a telefon a következőket küldi a továbbítónak: egy azonosítót, egy kulcsot és egy tokent, amelyek ahhoz az ügynökhöz készültek, az előfizetése igazolását (az App Store aláírt bejegyzését vagy a csapata licenckódját, amely megnevezi a szervezetét), az ügynök által használható eszközöket, azt, hogy megtudhatja-e, miért nem érhető el Ön, valamint egy egyszeri kódot és egy titkot, amelyekkel az ügynök bejelentkezik. Üzenetek ellenőrzésekor elküld egyetlen rögzített szót is, ha Ön nem érhető el, továbbá azt, hogy mely üzenetek lettek elintézve, és melyik milyen eredménnyel; az igazolást körülbelül hetente egyszer újra elküldi. Amikor képet küld egy ügynöknek, az arcokat elmossuk rajta, és a kép lepecsételve megy el azzal együtt, amit Ön mondott róla. A továbbító az utolsó képet legfeljebb egy napig őrzi meg, és csak addig nyitja ki, amíg az az ügynök meg akarja nézni. Ez a telefon soha nem küld el semmilyen más fényképet, sem a beszélgetéseit, a felvételeit, a helyzetét vagy azt a nevet, amelyet az ügynöknek adott. A párosított számítógépére küldött képen ugyanígy elmossuk az arcokat, és a kép közvetlenül oda megy a saját hálózatán, soha nem az Avenkinen keresztül. A továbbító csak egyetlen kérés idejére látja az ügynök üzenetét, utána lepecsételve tárolja, hogy csak ez a telefon nyithassa meg."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Connetti i tuoi agenti (in Caratteristiche agentiche) è disattivato per impostazione predefinita, e nulla viene inviato al relay di Avenkin su connector.avenkin.com finché non lo attivi e aggiungi un agente. Da quel momento questo telefono invia al relay un ID, una chiave e un token creati per quell’agente, la prova del tuo abbonamento (la registrazione firmata dall’App Store, oppure il codice di licenza del tuo team, che indica il nome della tua organizzazione), gli strumenti che l’agente può usare, se può sapere perché non sei raggiungibile, e un codice monouso e un segreto che fanno accedere l’agente. Quando controlla i messaggi invia anche una sola parola fissa se non sei raggiungibile, e quali messaggi sono stati gestiti e com’è andato ciascuno; la prova viene inviata di nuovo circa una volta alla settimana. Quando invii un’immagine a un agente, i volti vengono sfocati e parte sigillata insieme a ciò che hai detto. Il relay conserva l’ultima per un giorno al massimo e la apre solo mentre quell’agente chiede di vederla. Questo telefono non invia mai altre foto, le tue conversazioni, le registrazioni, la posizione o il nome che dai all’agente. Un’immagine che invii a un computer che hai abbinato viene sfocata allo stesso modo e va direttamente lì sulla tua rete, mai tramite Avenkin. Il relay vede il messaggio di un agente per la durata di una sola richiesta, poi lo conserva sigillato in modo che solo questo telefono possa aprirlo."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "「自分のエージェントを接続」（エージェント機能内）は初期設定ではオフです。オンにしてエージェントを追加するまで、connector.avenkin.com にあるAvenkinのリレーには何も送られません。追加すると、この電話は次のものをリレーに送ります。そのエージェント用に作られたID、キー、トークン。サブスクリプションの証明（App Storeの署名付き記録、または組織名が記載されたチームのライセンスコード）。エージェントが使えるツール。あなたに連絡できない理由をエージェントに伝えてよいかどうか。エージェントをサインインさせるワンタイムコードとシークレット。メッセージを確認するときは、あなたに連絡できない場合はその理由を示す決まった一語と、どのメッセージの処理が終わり、それぞれどうなったかも送ります。証明は約1週間に1回、再送されます。エージェントに画像を送るときは、写っている顔をぼかし、あなたがその画像について話した内容と一緒に封をして送ります。リレーは最後の1枚を最長1日保管し、そのエージェントが見ようとしている間だけ開きます。それ以外の写真、あなたの会話、録音・録画、位置情報、エージェントに付けた名前がこの電話から送られることはありません。ペアリングしたコンピュータに送る画像も同じように顔をぼかし、ご自身のネットワークを通って直接送られます。Avenkinを経由することはありません。リレーがエージェントのメッセージを見られるのは、1回のリクエストの間だけです。その後は、この電話だけが開けるように封をして保管します。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“내 에이전트 연결”(에이전트 기능에 있음)은 기본적으로 꺼져 있으며, 이 기능을 켜고 에이전트를 추가하기 전에는 connector.avenkin.com에 있는 Avenkin 릴레이로 아무것도 보내지 않습니다. 추가하면 이 휴대전화는 그 에이전트용으로 만든 ID, 키, 토큰, 구독 증명(App Store의 서명된 구독 기록 또는 조직 이름이 들어 있는 팀 라이선스 코드), 에이전트가 사용할 수 있는 도구, 연락할 수 없는 이유를 에이전트가 들어도 되는지 여부, 그리고 에이전트를 로그인시키는 일회용 코드와 비밀 값을 릴레이에 보냅니다. 메시지를 확인할 때는 연락할 수 없는 경우 정해진 단어 하나와, 어떤 메시지의 처리가 끝났고 각각 어떻게 되었는지도 보냅니다. 증명은 일주일에 한 번 정도 다시 보냅니다. 에이전트에 사진을 보낼 때는 사진 속 얼굴을 흐리게 처리하고, 사진에 대해 말한 내용과 함께 봉인해 보냅니다. 릴레이는 마지막 사진을 최대 하루 동안 보관하며, 그 에이전트가 보려고 요청하는 동안에만 엽니다. 이 휴대전화는 다른 사진, 대화, 녹음 및 녹화, 위치, 내가 에이전트에 지어 준 이름은 절대 보내지 않습니다. 페어링한 컴퓨터로 보내는 사진도 같은 방식으로 흐리게 처리되고 내 네트워크를 통해 컴퓨터로 바로 전송되며, Avenkin을 거치지 않습니다. 릴레이는 요청 한 번이 처리되는 동안에만 에이전트의 메시지를 볼 수 있고, 그 뒤에는 이 휴대전화만 열 수 있도록 봉인해 보관합니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uw eigen agenten verbinden (in Agentische functies) staat standaard uit, en er gaat niets naar de relay van Avenkin op connector.avenkin.com totdat u het aanzet en een agent toevoegt. Daarna stuurt deze telefoon de relay een ID, een sleutel en een token die voor die agent zijn gemaakt, een bewijs van uw abonnement (de ondertekende registratie ervan van de App Store, of de licentiecode van uw team, waarin uw organisatie wordt genoemd), de tools die de agent mag gebruiken, of hij mag horen waarom u niet bereikbaar bent, en een eenmalige code en een geheim waarmee de agent wordt aangemeld. Bij het controleren op berichten stuurt hij ook één vast woord als u niet bereikbaar bent, en welke berichten zijn afgehandeld en hoe dat bij elk bericht is gegaan; het bewijs wordt ongeveer één keer per week opnieuw gestuurd. Wanneer u een afbeelding naar een agent stuurt, worden gezichten daarin vervaagd en gaat ze verzegeld weg, samen met wat u erover hebt gezegd. De relay bewaart de laatste maximaal een dag en opent die alleen terwijl die agent erom vraagt. Deze telefoon stuurt nooit een andere foto, uw gesprekken, opnamen, locatie of uw naam voor de agent. Een afbeelding die u naar een gekoppelde computer stuurt, wordt op dezelfde manier vervaagd en gaat er rechtstreeks heen via uw eigen netwerk, nooit via Avenkin. De relay ziet het bericht van een agent zolang één verzoek duurt en bewaart het daarna verzegeld, zodat alleen deze telefoon het kan openen."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Conectar seus próprios agentes (em Recursos de agente) vem desativado por padrão, e nada vai para o relay do Avenkin em connector.avenkin.com até você ativar o recurso e adicionar um agente. A partir daí, este telefone envia ao relay um identificador, uma chave e um token criados para esse agente, um comprovante da sua assinatura (o registro assinado da App Store, ou o código de licença da sua equipe, que traz o nome da sua organização), as ferramentas que o agente pode usar, se ele pode saber por que não é possível falar com você, e um código de uso único e um segredo que fazem o login do agente. Quando verifica se há mensagens, ele também envia uma palavra fixa se não for possível falar com você, e quais mensagens já foram tratadas e como cada uma terminou; o comprovante é enviado novamente cerca de uma vez por semana. Quando você envia uma imagem a um agente, os rostos são desfocados e ela vai lacrada, junto com o que você disse sobre ela. O relay guarda a última por no máximo um dia e só a abre enquanto esse agente pede para vê-la. Este telefone nunca envia nenhuma outra foto, suas conversas, gravações, localização nem o nome que você dá ao agente. Uma imagem que você envia a um computador emparelhado é desfocada da mesma forma e vai direto para ele pela sua própria rede, nunca pelo Avenkin. O relay vê a mensagem de um agente durante uma única solicitação e depois a guarda lacrada, de modo que só este telefone pode abri-la."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "«Подключить своих агентов» (в разделе «Агентные функции») по умолчанию выключено, и ничего не отправляется ретранслятору Avenkin на connector.avenkin.com, пока вы не включите эту функцию и не добавите агента. После этого телефон отправляет ретранслятору идентификатор, ключ и токен, созданные для этого агента, подтверждение вашей подписки (подписанную запись App Store о ней или код лицензии вашей команды, в котором указана ваша организация), инструменты, которые агенту можно использовать, можно ли ему узнавать, почему вы недоступны, а также одноразовый код и секрет, с которыми агент выполняет вход. При проверке сообщений он также отправляет одно слово из готового набора, если вы недоступны, и какие сообщения обработаны и чем закончилось каждое; подтверждение отправляется снова примерно раз в неделю. Когда вы отправляете агенту изображение, лица на нём размываются, и оно уходит зашифрованным вместе с тем, что вы о нём сказали. Ретранслятор хранит последнее изображение не дольше суток и открывает его, только пока этот агент запрашивает просмотр. Этот телефон никогда не отправляет никакие другие фото, ваши разговоры, записи, геопозицию и имя, которое вы дали агенту. На изображении, которое вы отправляете на сопряжённый компьютер, лица размываются так же, и оно идёт прямо туда по вашей собственной сети, никогда не проходя через Avenkin. Ретранслятор видит сообщение агента, только пока выполняется один запрос, а затем хранит его зашифрованным так, что открыть его может только этот телефон."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "«Підключити власних агентів» (у розділі «Агентні функції») типово вимкнено, і нічого не надсилається ретранслятору Avenkin на connector.avenkin.com, доки ви не ввімкнете цю функцію й не додасте агента. Після цього телефон надсилає ретранслятору ідентифікатор, ключ і токен, створені для цього агента, підтвердження вашої підписки (підписаний запис App Store про неї або код ліцензії вашої команди, у якому вказано вашу організацію), інструменти, якими агентові можна користуватися, чи можна йому дізнаватися, чому ви недоступні, а також одноразовий код і секрет, з якими агент виконує вхід. Під час перевірки повідомлень він також надсилає одне слово з готового набору, якщо ви недоступні, і які повідомлення оброблено й чим завершилося кожне; підтвердження надсилається знову приблизно раз на тиждень. Коли ви надсилаєте агентові зображення, обличчя на ньому розмиваються, і воно йде зашифрованим разом із тим, що ви про нього сказали. Ретранслятор зберігає останнє зображення не довше доби й відкриває його, лише поки цей агент запитує перегляд. Цей телефон ніколи не надсилає жодних інших фото, ваші розмови, записи, геопозицію та ім’я, яке ви дали агентові. На зображенні, яке ви надсилаєте на сполучений комп’ютер, обличчя розмиваються так само, і воно йде прямо туди вашою власною мережею, ніколи не проходячи через Avenkin. Ретранслятор бачить повідомлення агента, лише поки виконується один запит, а потім зберігає його зашифрованим так, що відкрити його може лише цей телефон."
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“اپنے ایجنٹس منسلک کریں” (ایجنٹک فیچرز میں) ڈیفالٹ طور پر آف ہے، اور جب تک آپ اسے آن کر کے کوئی ایجنٹ شامل نہ کریں، connector.avenkin.com پر Avenkin کے ریلے کو کچھ نہیں بھیجا جاتا۔ اس کے بعد یہ فون ریلے کو یہ چیزیں بھیجتا ہے: اس ایجنٹ کے لیے بنائی گئی ایک شناخت، ایک کلید اور ایک ٹوکن، آپ کی سبسکرپشن کا ثبوت (App Store کا اس کا دستخط شدہ ریکارڈ، یا آپ کی ٹیم کا لائسنس کوڈ، جس میں آپ کی تنظیم کا نام ہوتا ہے)، وہ ٹولز جو ایجنٹ استعمال کر سکتا ہے، آیا اسے بتایا جا سکتا ہے کہ آپ تک رسائی کیوں نہیں ہو سکتی، اور ایک بار کا کوڈ اور ایک راز جو ایجنٹ کو سائن اِن کراتے ہیں۔ جب یہ پیغامات چیک کرتا ہے تو یہ بھی بھیجتا ہے: اگر آپ تک رسائی نہ ہو سکے تو ایک مقررہ لفظ، اور یہ کہ کن پیغامات کا کام مکمل ہوا اور ہر ایک کا کیا نتیجہ نکلا؛ ثبوت تقریباً ہفتے میں ایک بار دوبارہ بھیجا جاتا ہے۔ جب آپ ایجنٹ کو تصویر بھیجتے ہیں تو اس میں چہرے دھندلے کر دیے جاتے ہیں اور وہ مہر بند ہو کر جاتی ہے، ساتھ وہ بھی جو آپ نے اس کے بارے میں کہا۔ ریلے آخری تصویر زیادہ سے زیادہ ایک دن رکھتا ہے اور اسے صرف اس وقت کھولتا ہے جب وہ ایجنٹ اسے دیکھنے کی درخواست کر رہا ہو۔ یہ فون کوئی اور تصویر، آپ کی گفتگو، ریکارڈنگز، مقام یا ایجنٹ کو آپ کا دیا ہوا نام کبھی نہیں بھیجتا۔ جو تصویر آپ اپنے جوڑے ہوئے کمپیوٹر کو بھیجتے ہیں، وہ بھی اسی طرح دھندلی کی جاتی ہے اور آپ کے اپنے نیٹ ورک سے سیدھی اس پر جاتی ہے، کبھی Avenkin سے ہو کر نہیں۔ ریلے ایجنٹ کا پیغام صرف ایک درخواست کی مدت تک دیکھتا ہے، پھر اسے مہر بند کر کے محفوظ کرتا ہے تاکہ صرف یہی فون اسے کھول سکے۔"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“连接你自己的代理”（在“能动特征”中）默认关闭。在你开启它并添加代理之前，不会向位于 connector.avenkin.com 的 Avenkin 中继发送任何内容。之后，这部手机会向中继发送：为该代理生成的 ID、密钥和令牌，你的订阅证明（App Store 签名的订阅记录，或你团队的许可证代码，其中包含你所在组织的名称），代理可以使用的工具，是否允许它得知为什么联系不上你，以及用于让代理登录的一次性代码和机密值。检查消息时，如果联系不上你，它还会发送一个固定词语，并发送哪些消息已处理完毕、每条的结果如何；证明大约每周会重新发送一次。你向代理发送图片时，其中的人脸会被模糊，并连同你对它说的话一起密封发送。中继最多保留最后一张一天，并且只在该代理请求查看时才打开。这部手机绝不会发送任何其他照片、你的对话、录音录像、位置或你给代理起的名称。你发送到已配对电脑的图片会以同样方式模糊人脸，并通过你自己的网络直接送达，绝不经过 Avenkin。中继只在一次请求的时间内能看到代理的消息，随后会将其密封存储，只有这部手机才能打开。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "「連接你自己的代理」（在「自主特徵」中）預設為關閉。在你開啟它並新增代理之前，不會向位於 connector.avenkin.com 的 Avenkin 中繼傳送任何內容。之後，這支手機會向中繼傳送：為該代理產生的 ID、金鑰和權杖，你的訂閱證明（App Store 簽署的訂閱紀錄，或你團隊的授權碼，其中包含你所屬組織的名稱），代理可以使用的工具，是否允許它得知為什麼聯絡不到你，以及用來讓代理登入的一次性代碼和機密值。檢查訊息時，如果聯絡不到你，它還會傳送一個固定詞語，並傳送哪些訊息已處理完畢、每則的結果如何；證明大約每週會重新傳送一次。你傳送圖片給代理時，其中的臉孔會被模糊，並連同你對它說的話一起密封傳送。中繼最多保留最後一張一天，而且只在該代理要求查看時才開啟。這支手機絕不會傳送任何其他照片、你的對話、錄音錄影、位置或你為代理取的名稱。你傳送到已配對電腦的圖片會以同樣方式模糊臉孔，並透過你自己的網路直接送達，絕不經過 Avenkin。中繼只在一次請求的時間內能看到代理的訊息，隨後會將其密封儲存，只有這支手機才能開啟。"
           }
         }
       }
@@ -462267,6 +463051,118 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "將你希望我查看的內容置於畫面中，然後拍照。"
+          }
+        }
+      }
+    },
+    "Frame what you want to send, then take the photo." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ضع ما تريد إرساله داخل الإطار، ثم التقط الصورة."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dejte do záběru, co chcete poslat, a pak foťte."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Encuadra lo que quieras enviar y luego toma la foto."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Encuadra lo que quieras enviar y luego toma la foto."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cadrez ce que vous voulez envoyer, puis prenez la photo."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "מקם בתוך המסגרת את מה שברצונך לשלוח וצלם."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "जो भेजना है उसे फ़्रेम में लाएँ, फिर फ़ोटो लें।"
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keretezze be, amit el szeretne küldeni, majd készítse el a fényképet."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Inquadra ciò che vuoi inviare, quindi scatta la foto."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "送りたいものを枠に収めて、写真を撮ってください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "보내고 싶은 것을 프레임에 담은 다음 사진을 찍으세요."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Breng in beeld wat u wilt sturen en maak vervolgens de foto."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enquadre o que você quer enviar e depois tire a foto."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Поместите в кадр то, что хотите отправить, затем сделайте фото."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Помістіть у кадр те, що хочете надіслати, а потім зробіть фото."
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "جو بھیجنا ہے اسے فریم میں لائیں، پھر تصویر لیں۔"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "将你想发送的内容置于画面框内，然后拍照。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "將你想傳送的內容置於畫面中，然後拍照。"
           }
         }
       }
@@ -651430,6 +652326,118 @@
         }
       }
     },
+    "My computer" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "حاسوبي"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Můj počítač"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mi ordenador"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mi computadora"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mon ordinateur"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "המחשב שלי"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "मेरा कंप्यूटर"
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Saját számítógépem"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il mio computer"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "マイコンピュータ"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "나의 컴퓨터"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mijn computer"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Meu computador"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Мой компьютер"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Мій комп’ютер"
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "میرا کمپیوٹر"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "我的电脑"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "我的電腦"
+          }
+        }
+      }
+    },
     "My Day" : {
       "localizations" : {
         "ar" : {
@@ -671291,6 +672299,118 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@尚未就%2$@作出回覆"
+          }
+        }
+      }
+    },
+    "No answer. Check that Avenkin Desk is running, that both are on the same network, and that Avenkin may use the local network in iPhone Settings." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "لا يوجد رد. تأكد من أن Avenkin Desk قيد التشغيل، ومن أن الجهازين على الشبكة نفسها، ومن أن Avenkin مسموح له باستخدام الشبكة المحلية في إعدادات iPhone."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Žádná odpověď. Zkontrolujte, že je Avenkin Desk spuštěný, že jsou obě zařízení ve stejné síti a že Avenkin smí v Nastavení iPhonu používat místní síť."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sin respuesta. Comprueba que Avenkin Desk esté en marcha, que los dos estén en la misma red y que Avenkin pueda usar la red local en los Ajustes del iPhone."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sin respuesta. Verifica que Avenkin Desk esté en ejecución, que ambos estén en la misma red y que Avenkin pueda usar la red local en la Configuración del iPhone."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aucune réponse. Vérifiez qu’Avenkin Desk est en marche, que les deux appareils sont sur le même réseau et qu’Avenkin peut utiliser le réseau local dans les Réglages de l’iPhone."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "אין תשובה. בדוק ש-Avenkin Desk פועל, ששניהם באותה רשת, וש-Avenkin רשאי להשתמש ברשת המקומית בהגדרות ה-iPhone."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "कोई जवाब नहीं मिला। जाँचें कि Avenkin Desk चल रहा है, दोनों एक ही नेटवर्क पर हैं और iPhone की सेटिंग में Avenkin को स्थानीय नेटवर्क इस्तेमाल करने की अनुमति है।"
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nincs válasz. Ellenőrizze, hogy fut-e az Avenkin Desk, hogy mindkettő ugyanazon a hálózaton van-e, és hogy az Avenkin használhatja-e a helyi hálózatot az iPhone beállításaiban."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nessuna risposta. Verifica che Avenkin Desk sia in esecuzione, che entrambi siano sulla stessa rete e che Avenkin possa usare la rete locale nelle Impostazioni di iPhone."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "応答がありません。Avenkin Deskが実行中であること、両方が同じネットワークに接続していること、iPhoneの設定でAvenkinにローカルネットワークの使用が許可されていることを確認してください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "응답이 없습니다. Avenkin Desk가 실행 중인지, 둘 다 같은 네트워크에 있는지, iPhone 설정에서 Avenkin이 로컬 네트워크를 사용할 수 있는지 확인하세요."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Geen antwoord. Controleer of Avenkin Desk actief is, of beide op hetzelfde netwerk zitten en of Avenkin het lokale netwerk mag gebruiken in de Instellingen van de iPhone."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sem resposta. Verifique se o Avenkin Desk está em execução, se os dois estão na mesma rede e se o Avenkin pode usar a rede local nos Ajustes do iPhone."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Нет ответа. Убедитесь, что Avenkin Desk запущен, что оба устройства в одной сети и что в настройках iPhone приложению Avenkin разрешён доступ к локальной сети."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Немає відповіді. Перевірте, що Avenkin Desk запущено, що обидва пристрої в одній мережі й що в параметрах iPhone застосунку Avenkin дозволено доступ до локальної мережі."
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "کوئی جواب نہیں ملا۔ چیک کریں کہ Avenkin Desk چل رہا ہے، دونوں ایک ہی نیٹ ورک پر ہیں، اور iPhone کی ترتیبات میں Avenkin کو لوکل نیٹ ورک استعمال کرنے کی اجازت ہے۔"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "没有响应。请检查 Avenkin Desk 是否正在运行、两者是否在同一网络上，以及 iPhone 设置中是否允许 Avenkin 使用本地网络。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "沒有回應。請檢查 Avenkin Desk 是否正在執行、兩者是否在同一個網路上，以及 iPhone 設定中是否允許 Avenkin 使用區域網路。"
           }
         }
       }
@@ -741671,6 +742791,118 @@
         }
       }
     },
+    "On your Mac, Windows or Linux computer, run Avenkin Desk. It shows a code. The phone and the computer have to be on the same network." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "على حاسوبك الذي يعمل بنظام Mac أو Windows أو Linux، شغّل Avenkin Desk. سيعرض رمزًا. يجب أن يكون الهاتف والحاسوب على الشبكة نفسها."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Na počítači se systémem Mac, Windows nebo Linux spusťte Avenkin Desk. Zobrazí kód. Telefon a počítač musí být ve stejné síti."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En tu ordenador Mac, Windows o Linux, ejecuta Avenkin Desk. Muestra un código. El móvil y el ordenador tienen que estar en la misma red."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En tu computadora Mac, Windows o Linux, ejecuta Avenkin Desk. Muestra un código. El celular y la computadora tienen que estar en la misma red."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sur votre ordinateur Mac, Windows ou Linux, lancez Avenkin Desk. Il affiche un code. Le téléphone et l’ordinateur doivent être sur le même réseau."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "במחשב Mac, Windows או Linux שלך, הפעל את Avenkin Desk. הוא מציג קוד. הטלפון והמחשב צריכים להיות באותה רשת."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "अपने Mac, Windows या Linux कंप्यूटर पर Avenkin Desk चलाएँ। वह एक कोड दिखाता है। फ़ोन और कंप्यूटर एक ही नेटवर्क पर होने चाहिए।"
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mac, Windows vagy Linux rendszerű számítógépén futtassa az Avenkin Desk programot. Megjelenít egy kódot. A telefonnak és a számítógépnek ugyanazon a hálózaton kell lennie."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sul tuo computer Mac, Windows o Linux, avvia Avenkin Desk. Mostra un codice. Il telefono e il computer devono essere sulla stessa rete."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mac、Windows、LinuxのコンピュータでAvenkin Deskを実行してください。コードが表示されます。電話とコンピュータは同じネットワークに接続している必要があります。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mac, Windows 또는 Linux 컴퓨터에서 Avenkin Desk를 실행하세요. 코드가 표시됩니다. 휴대전화와 컴퓨터가 같은 네트워크에 있어야 합니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Start Avenkin Desk op uw Mac-, Windows- of Linux-computer. Het toont een code. De telefoon en de computer moeten op hetzelfde netwerk zitten."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No seu computador Mac, Windows ou Linux, execute o Avenkin Desk. Ele mostra um código. O telefone e o computador precisam estar na mesma rede."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "На компьютере с Mac, Windows или Linux запустите Avenkin Desk. Он покажет код. Телефон и компьютер должны быть в одной сети."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "На комп’ютері з Mac, Windows або Linux запустіть Avenkin Desk. Він покаже код. Телефон і комп’ютер мають бути в одній мережі."
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "اپنے Mac، Windows یا Linux کمپیوٹر پر Avenkin Desk چلائیں۔ وہ ایک کوڈ دکھاتا ہے۔ فون اور کمپیوٹر کا ایک ہی نیٹ ورک پر ہونا ضروری ہے۔"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在你的 Mac、Windows 或 Linux 电脑上运行 Avenkin Desk。它会显示一个代码。手机和电脑必须在同一网络上。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在你的 Mac、Windows 或 Linux 電腦上執行 Avenkin Desk。它會顯示一個代碼。手機和電腦必須在同一個網路上。"
+          }
+        }
+      }
+    },
     "On your phone when you unlock it" : {
       "comment" : "Glasses: a card's action will open on the phone once it is unlocked.",
       "localizations" : {
@@ -794275,6 +795507,118 @@
         }
       }
     },
+    "Paste the code" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "الصق الرمز"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vložte kód"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pega el código"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pega el código"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Collez le code"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "הדבק את הקוד"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "कोड पेस्ट करें"
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Illessze be a kódot"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Incolla il codice"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "コードを貼り付け"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "코드 붙여넣기"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Plak de code"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cole o código"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Вставьте код"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Вставте код"
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "کوڈ پیسٹ کریں"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "粘贴代码"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "貼上代碼"
+          }
+        }
+      }
+    },
     "Paste the full address, starting with https://." : {
       "localizations" : {
         "ar" : {
@@ -813630,6 +814974,118 @@
         }
       }
     },
+    "Pictures can no longer be sent to %@. The ones it already has stay there." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "لن يعود بالإمكان إرسال صور إلى %@. الصور الموجودة لديه تبقى هناك."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Do počítače %@ už nepůjde posílat obrázky. Ty, které už má, v něm zůstanou."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ya no se podrán enviar imágenes a %@. Las que ya tiene se quedan ahí."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ya no se podrán enviar imágenes a %@. Las que ya tiene se quedan ahí."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il ne sera plus possible d’envoyer des images à %@. Celles qu’il a déjà y restent."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "לא יהיה אפשר עוד לשלוח תמונות אל %@. התמונות שכבר נמצאות שם יישארו שם."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "अब %@ को तस्वीरें नहीं भेजी जा सकेंगी। जो तस्वीरें उसके पास पहले से हैं, वे वहीं रहेंगी।"
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Erre a számítógépre többé nem küldhetők képek: %@. A már ott lévő képek ott maradnak."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Non sarà più possibile inviare immagini a %@. Quelle che ha già restano lì."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@には今後画像を送れなくなります。すでに送った画像はそのまま残ります。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "더 이상 %@에 사진을 보낼 수 없습니다. 이미 보낸 사진은 그대로 남아 있습니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Er kunnen geen afbeeldingen meer naar %@ worden gestuurd. De afbeeldingen die er al staan, blijven daar."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Não será mais possível enviar imagens para %@. As que já estão lá continuam lá."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Отправлять изображения на %@ больше не получится. Те, что там уже есть, останутся."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Надсилати зображення на %@ більше не вийде. Ті, що там уже є, залишаться."
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "اب %@ کو تصاویر نہیں بھیجی جا سکیں گی۔ جو تصاویر اس کے پاس پہلے سے ہیں، وہ وہیں رہیں گی۔"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "将无法再向%@发送图片。它已有的图片会留在那里。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "將無法再傳送圖片給%@。它已有的圖片會留在那裡。"
+          }
+        }
+      }
+    },
     "Pictures shrunk by" : {
       "localizations" : {
         "ar" : {
@@ -821733,6 +823189,118 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "將相機對準辦公室螢幕上的代碼，或是你的組織發送的代碼。"
+          }
+        }
+      }
+    },
+    "Point the camera at the code on your computer's screen." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "وجّه الكاميرا إلى الرمز على شاشة حاسوبك."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Namiřte kameru na kód na obrazovce počítače."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apunta la cámara al código en la pantalla de tu ordenador."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apunta la cámara al código en la pantalla de tu computadora."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pointez la caméra vers le code à l’écran de votre ordinateur."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "כוון את המצלמה אל הקוד במסך המחשב שלך."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "कैमरे को अपने कंप्यूटर की स्क्रीन पर दिख रहे कोड की ओर रखें।"
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Irányítsa a kamerát a számítógépe képernyőjén lévő kódra."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Punta la fotocamera sul codice sullo schermo del computer."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "コンピュータの画面に表示されたコードにカメラを向けてください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "컴퓨터 화면에 표시된 코드에 카메라를 대세요."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Richt de camera op de code op het scherm van uw computer."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aponte a câmera para o código na tela do seu computador."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Наведите камеру на код на экране компьютера."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Наведіть камеру на код на екрані комп’ютера."
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "کیمرا اپنے کمپیوٹر کی اسکرین پر موجود کوڈ کی طرف کریں۔"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "将摄像头对准电脑屏幕上的代码。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "將相機對準電腦螢幕上的代碼。"
           }
         }
       }
@@ -885699,6 +887267,118 @@
         }
       }
     },
+    "Remove %@" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "إزالة %@"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Odebrat %@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quitar %@"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quitar %@"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Supprimer %@"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "הסר את %@"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ को हटाएँ"
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eltávolítás: %@"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rimuovi %@"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@を削除"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ 제거"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ verwijderen"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remover %@"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Удалить %@"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Вилучити %@"
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ کو ہٹائیں"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "移除%@"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "移除%@"
+          }
+        }
+      }
+    },
     "Remove %@?" : {
       "localizations" : {
         "ar" : {
@@ -890144,6 +891824,118 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "要移除此附加功能嗎？"
+          }
+        }
+      }
+    },
+    "Remove this computer?" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "هل تريد إزالة هذا الحاسوب؟"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Odebrat tento počítač?"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Quitar este ordenador?"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Quitar esta computadora?"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Supprimer cet ordinateur?"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "להסיר את המחשב הזה?"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "यह कंप्यूटर हटाएँ?"
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eltávolítja ezt a számítógépet?"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rimuovere questo computer?"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "このコンピュータを削除しますか？"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 컴퓨터를 제거할까요?"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deze computer verwijderen?"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remover este computador?"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Удалить этот компьютер?"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Вилучити цей комп’ютер?"
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "یہ کمپیوٹر ہٹائیں؟"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "要移除这台电脑吗？"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "要移除這部電腦嗎？"
           }
         }
       }
@@ -937423,6 +939215,118 @@
         }
       }
     },
+    "Say \"send this to\" and your computer's name. Avenkin takes a photo, blurs any faces in it, and asks you before it goes." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "قل «أرسل هذا إلى» ثم اسم حاسوبك. يلتقط Avenkin صورة، ويموّه أي وجوه فيها، ويسألك قبل إرسالها."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Řekněte „pošli tohle na“ a název svého počítače. Avenkin pořídí fotku, rozmaže na ní obličeje a před odesláním se vás zeptá."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Di “envía esto a” y el nombre de tu ordenador. Avenkin toma una foto, difumina las caras que haya y te pregunta antes de enviarla."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Di “envía esto a” y el nombre de tu computadora. Avenkin toma una foto, difumina las caras que haya y te pregunta antes de enviarla."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dites « envoie ça à » et le nom de votre ordinateur. Avenkin prend une photo, y floute les visages et vous demande avant de l’envoyer."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "אמור ״שלח את זה אל״ ואת שם המחשב שלך. Avenkin מצלם תמונה, מטשטש את הפנים שבה ושואל אותך לפני השליחה."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "कहें “इसे भेजो” और अपने कंप्यूटर का नाम बताएँ। Avenkin फ़ोटो लेता है, उसमें दिख रहे चेहरे धुँधले करता है और भेजने से पहले आपसे पूछता है।"
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mondja azt: „küldd el ezt ide”, majd a számítógépe nevét. Az Avenkin fényképet készít, elmossa rajta az arcokat, és küldés előtt megkérdezi Önt."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Di’ “invia questo a” e il nome del tuo computer. Avenkin scatta una foto, sfoca gli eventuali volti e ti chiede conferma prima di inviarla."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "「これを送って」とコンピュータの名前を話しかけてください。Avenkinが写真を撮り、写っている顔をぼかし、送る前に確認します。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“이거 보내 줘”라고 말하면서 컴퓨터 이름을 함께 말하세요. Avenkin이 사진을 찍고, 사진 속 얼굴을 흐리게 처리한 다음, 보내기 전에 확인합니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zeg “stuur dit naar” en de naam van uw computer. Avenkin maakt een foto, vervaagt eventuele gezichten en vraagt u om bevestiging voordat de foto wordt verstuurd."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diga “envie isto para” e o nome do seu computador. O Avenkin tira uma foto, desfoca os rostos que aparecerem e pergunta antes de enviar."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Скажите «отправь это на» и имя своего компьютера. Avenkin сделает фото, размоет на нём лица и спросит вас перед отправкой."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Скажіть «надішли це на» та назву свого комп’ютера. Avenkin зробить фото, розмиє на ньому обличчя й запитає вас перед надсиланням."
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "کہیں “یہ بھیجو” اور اپنے کمپیوٹر کا نام بتائیں۔ Avenkin تصویر لیتا ہے، اس میں موجود چہرے دھندلے کرتا ہے اور بھیجنے سے پہلے آپ سے پوچھتا ہے۔"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "说“把这个发给”，再说出你电脑的名称。Avenkin 会拍照，模糊其中的人脸，并在发送前询问你。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "說「把這個傳給」，再說出你電腦的名稱。Avenkin 會拍照，模糊其中的臉孔，並在傳送前詢問你。"
+          }
+        }
+      }
+    },
     "Say \"start [playbook name]\" to begin a guided workflow. Use steps, conditions, HTTP requests, and variables to build powerful SOPs." : {
       "comment" : "A description of the Playbooks settings screen.",
       "isCommentAutoGenerated" : true,
@@ -942813,6 +944717,118 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "掃描管理員卡。"
+          }
+        }
+      }
+    },
+    "Scan the code" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "مسح الرمز"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Naskenovat kód"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Escanear el código"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Escanear el código"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scanner le code"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "סרוק את הקוד"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "कोड स्कैन करें"
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kód beolvasása"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scansiona il codice"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "コードをスキャン"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "코드 스캔"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scan de code"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Escanear o código"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Отсканировать код"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Відсканувати код"
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "کوڈ اسکین کریں"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "扫描代码"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "掃描代碼"
           }
         }
       }
@@ -950968,6 +952984,119 @@
         }
       }
     },
+    "See pictures you send it" : {
+      "comment" : "What an agent may do.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "رؤية الصور التي ترسلها إليه"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prohlížet obrázky, které mu pošlete"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ver las imágenes que le envías"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ver las imágenes que le envías"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Voir les images que vous lui envoyez"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "לראות תמונות שאתה שולח לו"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "आपकी भेजी हुई तस्वीरें देखना"
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A neki küldött képek megtekintése"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vedere le immagini che gli invii"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "あなたが送った画像を見る"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "내가 보낸 사진 보기"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Afbeeldingen bekijken die u hem stuurt"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ver as imagens que você envia a ele"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Просматривать изображения, которые вы ему отправляете"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Переглядати зображення, які ви йому надсилаєте"
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "آپ کی بھیجی ہوئی تصاویر دیکھنا"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "查看你发给它的图片"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "查看你傳給它的圖片"
+          }
+        }
+      }
+    },
     "See the shape of the next seven days." : {
       "localizations" : {
         "ar" : {
@@ -953638,6 +955767,343 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "傳送工作報告"
+          }
+        }
+      }
+    },
+    "Send a Picture" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "إرسال صورة"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Odeslat obrázek"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enviar una imagen"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enviar una imagen"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Envoyer une image"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "שליחת תמונה"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "तस्वीर भेजें"
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kép küldése"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Invia un’immagine"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "画像を送信"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "사진 보내기"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Een afbeelding sturen"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enviar uma imagem"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Отправить изображение"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Надіслати зображення"
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تصویر بھیجیں"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "发送图片"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "傳送圖片"
+          }
+        }
+      }
+    },
+    "Send a picture with the note" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "إرسال صورة مع الملاحظة"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Odeslat obrázek s poznámkou"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enviar una imagen con la nota"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enviar una imagen con la nota"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Envoyer une image avec la note"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "שליחת תמונה עם ההערה"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "इस नोट के साथ तस्वीर भेजें:"
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kép küldése ezzel a megjegyzéssel:"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Inviare un’immagine con la nota"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "次のメモを付けて画像を送信："
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "다음 메모와 함께 사진 보내기:"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Een afbeelding sturen met de notitie"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enviar uma imagem com a nota"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Отправить изображение с заметкой"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Надіслати зображення з нотаткою"
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "اس نوٹ کے ساتھ تصویر بھیجیں:"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "发送图片并附上备注"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "傳送圖片並附上備註"
+          }
+        }
+      }
+    },
+    "send a picture, Mac, Windows, Linux, Avenkin Desk, Codex, Claude Code, pair computer" : {
+      "comment" : "Settings search keywords, comma-separated",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "إرسال صورة, Mac, Windows, Linux, Avenkin Desk, Codex, Claude Code, إقران حاسوب"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "odeslat obrázek, Mac, Windows, Linux, Avenkin Desk, Codex, Claude Code, spárovat počítač"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "enviar una imagen, foto, Mac, Windows, Linux, Avenkin Desk, Codex, Claude Code, emparejar ordenador"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "enviar una imagen, foto, Mac, Windows, Linux, Avenkin Desk, Codex, Claude Code, emparejar computadora"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "envoyer une image, photo, Mac, Windows, Linux, Avenkin Desk, Codex, Claude Code, jumeler un ordinateur"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "שליחת תמונה, Mac, Windows, Linux, Avenkin Desk, Codex, Claude Code, צימוד מחשב"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "तस्वीर भेजें, फ़ोटो भेजें, Mac, Windows, Linux, Avenkin Desk, Codex, Claude Code, कंप्यूटर जोड़ें"
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "kép küldése, fénykép, Mac, Windows, Linux, Avenkin Desk, Codex, Claude Code, számítógép párosítása"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "inviare un’immagine, foto, Mac, Windows, Linux, Avenkin Desk, Codex, Claude Code, abbinare computer"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "画像を送信, 写真を送る, Mac, Windows, Linux, Avenkin Desk, Codex, Claude Code, コンピュータをペアリング"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "사진 보내기, 이미지 보내기, Mac, Windows, Linux, Avenkin Desk, Codex, Claude Code, 컴퓨터 페어링"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "afbeelding sturen, foto sturen, Mac, Windows, Linux, Avenkin Desk, Codex, Claude Code, computer koppelen"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "enviar uma imagem, foto, Mac, Windows, Linux, Avenkin Desk, Codex, Claude Code, emparelhar computador"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "отправить изображение, фото, Mac, Windows, Linux, Avenkin Desk, Codex, Claude Code, сопряжение компьютера"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "надіслати зображення, фото, Mac, Windows, Linux, Avenkin Desk, Codex, Claude Code, сполучити комп’ютер"
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تصویر بھیجیں, Mac, Windows, Linux, Avenkin Desk, Codex, Claude Code, کمپیوٹر جوڑیں"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "发送图片, 照片, Mac, Windows, Linux, Avenkin Desk, Codex, Claude Code, 配对电脑"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "傳送圖片, 照片, Mac, Windows, Linux, Avenkin Desk, Codex, Claude Code, 配對電腦"
           }
         }
       }
@@ -1090332,6 +1092798,118 @@
         }
       }
     },
+    "That isn't a code from Avenkin Desk. On your computer, run avenkin-desk pair, then scan or paste the code it shows." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "هذا ليس رمزًا من Avenkin Desk. على حاسوبك، شغّل avenkin-desk pair، ثم امسح الرمز الذي يعرضه أو الصقه."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tohle není kód z Avenkin Desk. Na počítači spusťte avenkin-desk pair a pak naskenujte nebo vložte kód, který se zobrazí."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ese código no es de Avenkin Desk. En tu ordenador, ejecuta avenkin-desk pair y luego escanea o pega el código que muestra."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ese código no es de Avenkin Desk. En tu computadora, ejecuta avenkin-desk pair y luego escanea o pega el código que muestra."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ce n’est pas un code d’Avenkin Desk. Sur votre ordinateur, lancez avenkin-desk pair, puis scannez ou collez le code affiché."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "זה לא קוד של Avenkin Desk. במחשב שלך, הפעל avenkin-desk pair, ואז סרוק או הדבק את הקוד שמופיע."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "यह Avenkin Desk का कोड नहीं है। अपने कंप्यूटर पर avenkin-desk pair चलाएँ, फिर उसका दिखाया कोड स्कैन या पेस्ट करें।"
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ez nem az Avenkin Desk kódja. A számítógépén futtassa az avenkin-desk pair parancsot, majd olvassa be vagy illessze be a megjelenő kódot."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Questo non è un codice di Avenkin Desk. Sul computer esegui avenkin-desk pair, poi scansiona o incolla il codice che mostra."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "これはAvenkin Deskのコードではありません。コンピュータでavenkin-desk pairを実行し、表示されたコードをスキャンするか貼り付けてください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avenkin Desk의 코드가 아닙니다. 컴퓨터에서 avenkin-desk pair를 실행한 다음, 표시된 코드를 스캔하거나 붙여넣으세요."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dat is geen code van Avenkin Desk. Voer op uw computer avenkin-desk pair uit en scan of plak daarna de code die verschijnt."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esse não é um código do Avenkin Desk. No seu computador, execute avenkin-desk pair e depois escaneie ou cole o código que aparecer."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Это не код Avenkin Desk. На компьютере запустите avenkin-desk pair, затем отсканируйте или вставьте показанный код."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Це не код Avenkin Desk. На комп’ютері запустіть avenkin-desk pair, а потім відскануйте або вставте показаний код."
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "یہ Avenkin Desk کا کوڈ نہیں ہے۔ اپنے کمپیوٹر پر avenkin-desk pair چلائیں، پھر جو کوڈ وہ دکھائے اسے اسکین یا پیسٹ کریں۔"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "这不是 Avenkin Desk 的代码。请在电脑上运行 avenkin-desk pair，然后扫描或粘贴它显示的代码。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "這不是 Avenkin Desk 的代碼。請在電腦上執行 avenkin-desk pair，然後掃描或貼上它顯示的代碼。"
+          }
+        }
+      }
+    },
     "That isn't a Google Sheets link. Copy the link from the sheet's Share button." : {
       "comment" : "Supplier stock settings: why a pasted supplier was not saved.",
       "localizations" : {
@@ -1118054,6 +1120632,342 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "公司的授權已到期"
+          }
+        }
+      }
+    },
+    "The computer answered with an error. Update Avenkin Desk on it and try again." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ردّ الحاسوب بخطأ. حدّث Avenkin Desk عليه وحاول مرة أخرى."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Počítač odpověděl chybou. Aktualizujte na něm Avenkin Desk a zkuste to znovu."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El ordenador respondió con un error. Actualiza Avenkin Desk en él e inténtalo de nuevo."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La computadora respondió con un error. Actualiza Avenkin Desk en ella e intenta de nuevo."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L’ordinateur a répondu par une erreur. Mettez-y Avenkin Desk à jour et réessayez."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "המחשב ענה עם שגיאה. עדכן בו את Avenkin Desk ונסה שוב."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "कंप्यूटर ने जवाब में गड़बड़ी बताई। उस पर Avenkin Desk अपडेट करें और फिर कोशिश करें।"
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A számítógép hibával válaszolt. Frissítse rajta az Avenkin Desk programot, és próbálja újra."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il computer ha risposto con un errore. Aggiorna Avenkin Desk sul computer e riprova."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "コンピュータからエラーが返されました。コンピュータのAvenkin Deskをアップデートして、もう一度お試しください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "컴퓨터가 오류로 응답했습니다. 컴퓨터의 Avenkin Desk를 업데이트한 다음 다시 시도하세요."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De computer antwoordde met een fout. Werk Avenkin Desk daarop bij en probeer het opnieuw."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O computador respondeu com um erro. Atualize o Avenkin Desk nele e tente novamente."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Компьютер ответил ошибкой. Обновите на нём Avenkin Desk и попробуйте снова."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Комп’ютер відповів помилкою. Оновіть на ньому Avenkin Desk і спробуйте ще раз."
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "کمپیوٹر نے جواب میں خرابی بتائی۔ اس پر Avenkin Desk اپ ڈیٹ کریں اور دوبارہ کوشش کریں۔"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "电脑返回了错误。请更新电脑上的 Avenkin Desk，然后重试。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "電腦傳回錯誤。請更新電腦上的 Avenkin Desk，然後再試一次。"
+          }
+        }
+      }
+    },
+    "The computer couldn't be saved. Unlock the phone and try again." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تعذّر حفظ الحاسوب. افتح قفل الهاتف وحاول مرة أخرى."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Počítač se nepodařilo uložit. Odemkněte telefon a zkuste to znovu."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se pudo guardar el ordenador. Desbloquea el móvil e inténtalo de nuevo."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se pudo guardar la computadora. Desbloquea el celular e intenta de nuevo."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L’ordinateur n’a pas pu être enregistré. Déverrouillez le téléphone et réessayez."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "לא ניתן היה לשמור את המחשב. בטל את נעילת הטלפון ונסה שוב."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "कंप्यूटर सेव नहीं हो सका। फ़ोन अनलॉक करें और फिर कोशिश करें।"
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A számítógépet nem sikerült menteni. Oldja fel a telefont, és próbálja újra."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Non è stato possibile salvare il computer. Sblocca il telefono e riprova."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "コンピュータを保存できませんでした。電話のロックを解除してから、もう一度お試しください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "컴퓨터를 저장할 수 없습니다. 휴대전화 잠금을 해제한 다음 다시 시도하세요."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De computer kon niet worden bewaard. Ontgrendel de telefoon en probeer het opnieuw."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Não foi possível salvar o computador. Desbloqueie o telefone e tente novamente."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не удалось сохранить компьютер. Разблокируйте телефон и попробуйте снова."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не вдалося зберегти комп’ютер. Розблокуйте телефон і спробуйте ще раз."
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "کمپیوٹر محفوظ نہیں ہو سکا۔ فون ان لاک کریں اور دوبارہ کوشش کریں۔"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无法保存这台电脑。请解锁手机后重试。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "無法儲存這部電腦。請解鎖手機後再試一次。"
+          }
+        }
+      }
+    },
+    "The computer that answered doesn't know this phone. Run avenkin-desk pair on it and scan the new code." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "الحاسوب الذي ردّ لا يعرف هذا الهاتف. شغّل عليه avenkin-desk pair وامسح الرمز الجديد."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Počítač, který odpověděl, tento telefon nezná. Spusťte na něm avenkin-desk pair a naskenujte nový kód."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El ordenador que respondió no conoce este móvil. Ejecuta avenkin-desk pair en él y escanea el código nuevo."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La computadora que respondió no conoce este celular. Ejecuta avenkin-desk pair en ella y escanea el código nuevo."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L’ordinateur qui a répondu ne connaît pas ce téléphone. Lancez-y avenkin-desk pair et scannez le nouveau code."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "המחשב שענה לא מכיר את הטלפון הזה. הפעל בו avenkin-desk pair וסרוק את הקוד החדש."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "जिस कंप्यूटर ने जवाब दिया, वह इस फ़ोन को नहीं पहचानता। उस पर avenkin-desk pair चलाएँ और नया कोड स्कैन करें।"
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A válaszoló számítógép nem ismeri ezt a telefont. Futtassa rajta az avenkin-desk pair parancsot, és olvassa be az új kódot."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il computer che ha risposto non conosce questo telefono. Esegui avenkin-desk pair sul computer e scansiona il nuovo codice."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "応答したコンピュータはこの電話を認識していません。そのコンピュータでavenkin-desk pairを実行し、新しいコードをスキャンしてください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "응답한 컴퓨터가 이 휴대전화를 알지 못합니다. 그 컴퓨터에서 avenkin-desk pair를 실행하고 새 코드를 스캔하세요."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De computer die antwoordde, kent deze telefoon niet. Voer daarop avenkin-desk pair uit en scan de nieuwe code."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O computador que respondeu não conhece este telefone. Execute avenkin-desk pair nele e escaneie o novo código."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ответивший компьютер не знает этот телефон. Запустите на нём avenkin-desk pair и отсканируйте новый код."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Комп’ютер, який відповів, не знає цього телефона. Запустіть на ньому avenkin-desk pair і відскануйте новий код."
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "جس کمپیوٹر نے جواب دیا وہ اس فون کو نہیں پہچانتا۔ اس پر avenkin-desk pair چلائیں اور نیا کوڈ اسکین کریں۔"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "作出响应的电脑不认识这部手机。请在电脑上运行 avenkin-desk pair，然后扫描新代码。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "做出回應的電腦不認識這支手機。請在電腦上執行 avenkin-desk pair，然後掃描新代碼。"
           }
         }
       }
@@ -1155479,6 +1158393,118 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "開始對話的短語 — 選擇一個或輸入你自己的。短語（單詞）會精確匹配，所以選擇不常說的。按鈕說話模式會停止永遠聆聽的麥克風（因此不會干擾其他音訊）— 可透過動作按鈕、Siri、小工具或手錶隨需觸發。"
+          }
+        }
+      }
+    },
+    "The picture goes straight to your computer over your own network, encrypted, and never through Avenkin. Your computer keeps the last 20, for a day. An agent you ask to look at one, such as Codex or Claude Code, passes it to its own service." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تنتقل الصورة مباشرة إلى حاسوبك عبر شبكتك الخاصة، مشفّرة، ولا تمر أبدًا عبر Avenkin. يحتفظ حاسوبك بآخر 20 صورة لمدة يوم. وإذا طلبت من وكيل مثل Codex أو Claude Code أن ينظر إلى إحداها، فإنه يمررها إلى خدمته."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Obrázek jde přímo do vašeho počítače přes vaši vlastní síť, šifrovaně, a nikdy přes Avenkin. Počítač uchovává posledních 20 obrázků po dobu jednoho dne. Agent, kterého požádáte, aby se na některý podíval, třeba Codex nebo Claude Code, ho předá své vlastní službě."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La imagen va directamente a tu ordenador por tu propia red, cifrada, y nunca pasa por Avenkin. Tu ordenador guarda las últimas 20 durante un día. Si le pides a un agente como Codex o Claude Code que mire una, la pasa a su propio servicio."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La imagen va directamente a tu computadora por tu propia red, cifrada, y nunca pasa por Avenkin. Tu computadora guarda las últimas 20 durante un día. Si le pides a un agente como Codex o Claude Code que mire una, la pasa a su propio servicio."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L’image va directement à votre ordinateur par votre propre réseau, chiffrée, et ne passe jamais par Avenkin. Votre ordinateur garde les 20 dernières pendant un jour. Si vous demandez à un agent comme Codex ou Claude Code d’en regarder une, il la transmet à son propre service."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "התמונה עוברת ישירות למחשב שלך דרך הרשת שלך, מוצפנת, ואף פעם לא דרך Avenkin. המחשב שומר את 20 התמונות האחרונות למשך יום. סוכן שתבקש ממנו להסתכל על אחת מהן, כמו Codex או Claude Code, מעביר אותה לשירות שלו."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "तस्वीर आपके अपने नेटवर्क से, एन्क्रिप्ट होकर, सीधे आपके कंप्यूटर पर जाती है और कभी Avenkin से होकर नहीं जाती। आपका कंप्यूटर आख़िरी 20 तस्वीरें एक दिन तक रखता है। Codex या Claude Code जैसे जिस एजेंट से आप कोई तस्वीर देखने को कहते हैं, वह उसे अपनी सेवा को भेज देता है।"
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A kép közvetlenül a számítógépére megy a saját hálózatán, titkosítva, és soha nem az Avenkinen keresztül. A számítógépe az utolsó 20 képet őrzi meg egy napig. Ha megkér egy ügynököt, például a Codexet vagy a Claude Code-ot, hogy nézzen meg egyet, az továbbadja a saját szolgáltatásának."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L’immagine va direttamente al tuo computer sulla tua rete, crittografata, e non passa mai da Avenkin. Il computer conserva le ultime 20 per un giorno. Se chiedi a un agente come Codex o Claude Code di guardarne una, lui la passa al proprio servizio."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "画像は暗号化され、ご自身のネットワークを通ってコンピュータに直接送られます。Avenkinを経由することはありません。コンピュータは最新の20枚を1日保管します。CodexやClaude Codeなどのエージェントに画像を見るよう頼むと、そのエージェントは画像を自身のサービスに渡します。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "사진은 암호화되어 내 네트워크를 통해 컴퓨터로 바로 전송되며, Avenkin을 거치지 않습니다. 컴퓨터는 마지막 20장을 하루 동안 보관합니다. Codex나 Claude Code 같은 에이전트에게 사진을 봐 달라고 하면, 그 에이전트가 자체 서비스로 사진을 전달합니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De afbeelding gaat rechtstreeks naar uw computer via uw eigen netwerk, versleuteld, en nooit via Avenkin. Uw computer bewaart de laatste 20 een dag lang. Een agent die u naar een afbeelding laat kijken, zoals Codex of Claude Code, geeft die door aan zijn eigen dienst."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A imagem vai direto para o seu computador pela sua própria rede, criptografada, e nunca passa pelo Avenkin. Seu computador guarda as últimas 20 por um dia. Um agente a quem você pede para ver uma delas, como o Codex ou o Claude Code, repassa a imagem ao próprio serviço."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Изображение идёт прямо на ваш компьютер по вашей собственной сети, в зашифрованном виде, и никогда не проходит через Avenkin. Компьютер хранит последние 20 изображений в течение суток. Агент, которого вы попросите посмотреть одно из них, например Codex или Claude Code, передаст его своему сервису."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Зображення йде прямо на ваш комп’ютер вашою власною мережею, у зашифрованому вигляді, і ніколи не проходить через Avenkin. Комп’ютер зберігає останні 20 зображень протягом доби. Агент, якого ви попросите подивитися одне з них, наприклад Codex або Claude Code, передасть його своєму сервісу."
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تصویر آپ کے اپنے نیٹ ورک سے، انکرپٹ ہو کر، سیدھی آپ کے کمپیوٹر پر جاتی ہے اور کبھی Avenkin سے ہو کر نہیں جاتی۔ آپ کا کمپیوٹر آخری 20 تصاویر ایک دن تک رکھتا ہے۔ Codex یا Claude Code جیسے جس ایجنٹ سے آپ کوئی تصویر دیکھنے کو کہیں، وہ اسے اپنی سروس کو دے دیتا ہے۔"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "图片经加密后通过你自己的网络直接发送到你的电脑，绝不经过 Avenkin。你的电脑会将最近 20 张保留一天。如果你让 Codex 或 Claude Code 等代理查看其中一张，它会把图片传给自己的服务。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "圖片經加密後透過你自己的網路直接傳送到你的電腦，絕不經過 Avenkin。你的電腦會將最近 20 張保留一天。如果你請 Codex 或 Claude Code 等代理查看其中一張，它會把圖片傳給自己的服務。"
           }
         }
       }
@@ -1197633,6 +1200659,118 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "此代碼適用於其他產品。"
+          }
+        }
+      }
+    },
+    "This code is from a newer Avenkin Desk. Update Avenkin on this phone, then try again." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "هذا الرمز من إصدار أحدث من Avenkin Desk. حدّث Avenkin على هذا الهاتف، ثم حاول مرة أخرى."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tento kód je z novější verze Avenkin Desk. Aktualizujte Avenkin v tomto telefonu a zkuste to znovu."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este código es de una versión más reciente de Avenkin Desk. Actualiza Avenkin en este móvil e inténtalo de nuevo."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este código es de una versión más reciente de Avenkin Desk. Actualiza Avenkin en este celular e intenta de nuevo."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ce code vient d’une version plus récente d’Avenkin Desk. Mettez Avenkin à jour sur ce téléphone, puis réessayez."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "הקוד הזה הוא מגרסה חדשה יותר של Avenkin Desk. עדכן את Avenkin בטלפון הזה ונסה שוב."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "यह कोड Avenkin Desk के ज़्यादा नए संस्करण का है। इस फ़ोन पर Avenkin अपडेट करें, फिर कोशिश करें।"
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ez a kód az Avenkin Desk újabb verziójából származik. Frissítse az Avenkint ezen a telefonon, majd próbálja újra."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Questo codice viene da una versione più recente di Avenkin Desk. Aggiorna Avenkin su questo telefono, poi riprova."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "このコードは新しいバージョンのAvenkin Deskのものです。この電話のAvenkinをアップデートしてから、もう一度お試しください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 코드는 더 최신 버전의 Avenkin Desk에서 만든 것입니다. 이 휴대전화의 Avenkin을 업데이트한 다음 다시 시도하세요."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deze code komt van een nieuwere Avenkin Desk. Werk Avenkin op deze telefoon bij en probeer het opnieuw."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este código é de uma versão mais nova do Avenkin Desk. Atualize o Avenkin neste telefone e tente novamente."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Этот код создан более новой версией Avenkin Desk. Обновите Avenkin на этом телефоне и попробуйте снова."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Цей код створено новішою версією Avenkin Desk. Оновіть Avenkin на цьому телефоні й спробуйте ще раз."
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "یہ کوڈ Avenkin Desk کے نئے ورژن کا ہے۔ اس فون پر Avenkin اپ ڈیٹ کریں، پھر دوبارہ کوشش کریں۔"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此代码来自更新版本的 Avenkin Desk。请更新这部手机上的 Avenkin，然后重试。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此代碼來自較新版本的 Avenkin Desk。請更新這支手機上的 Avenkin，然後再試一次。"
           }
         }
       }
@@ -1244169,6 +1247307,118 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "為了讀取庫存，這支手機只使用：%@。"
+          }
+        }
+      }
+    },
+    "To send a picture, say \"send this to %@\". You're asked before each one. An agent that was already connected may have to reconnect before it can look." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "لإرسال صورة، قل «أرسل هذا إلى %@». يُطلب منك التأكيد قبل كل صورة. قد يحتاج وكيل كان متصلًا من قبل إلى إعادة الاتصال قبل أن يتمكن من رؤيتها."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Obrázek pošlete tak, že řeknete „pošli tohle na %@“. Před každým se vás aplikace zeptá. Agent, který už byl připojený, se možná bude muset připojit znovu, než se bude moct podívat."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Para enviar una imagen, di “envía esto a %@”. Se te pregunta antes de enviar cada una. Es posible que un agente que ya estaba conectado tenga que volver a conectarse antes de poder verla."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Para enviar una imagen, di “envía esto a %@”. Se te pregunta antes de enviar cada una. Es posible que un agente que ya estaba conectado tenga que volver a conectarse antes de poder verla."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pour envoyer une image, dites « envoie ça à %@ ». On vous demande avant chaque envoi. Un agent qui était déjà connecté devra peut-être se reconnecter avant de pouvoir la voir."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "כדי לשלוח תמונה, אמור ״שלח את זה אל %@״. לפני כל תמונה תתבקש לאשר. ייתכן שסוכן שכבר היה מחובר יצטרך להתחבר מחדש לפני שיוכל לראות אותה."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "तस्वीर भेजने के लिए कहें “इसे %@ को भेजो”। हर तस्वीर से पहले आपसे पूछा जाता है। जो एजेंट पहले से कनेक्ट था, उसे तस्वीर देख पाने से पहले शायद फिर से कनेक्ट करना पड़े।"
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kép küldéséhez mondja azt: „küldd el ezt ide: %@”. Minden kép előtt megkérdezzük. Előfordulhat, hogy egy már csatlakoztatott ügynöknek újra kell csatlakoznia, mielőtt meg tudja nézni."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Per inviare un’immagine, di’ “invia questo a %@”. Ti viene chiesto prima di ogni invio. Un agente già connesso potrebbe doversi riconnettere prima di poterla vedere."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "画像を送るには「これを%@に送って」と話しかけてください。送る前に毎回確認します。すでに接続していたエージェントは、画像を見られるようになる前に再接続が必要な場合があります。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "사진을 보내려면 “이거 %@에 보내 줘”라고 말하세요. 보내기 전에 매번 확인합니다. 이미 연결되어 있던 에이전트는 다시 연결해야 사진을 볼 수 있을 수도 있습니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zeg “stuur dit naar %@” om een afbeelding te sturen. Voor elke afbeelding wordt u om bevestiging gevraagd. Een agent die al verbonden was, moet misschien opnieuw verbinding maken voordat hij kan kijken."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Para enviar uma imagem, diga “envie isto para %@”. Você recebe uma pergunta antes de cada envio. Um agente que já estava conectado talvez precise se reconectar antes de poder ver a imagem."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Чтобы отправить изображение, скажите «отправь это на %@». Перед каждой отправкой вас спросят. Агенту, который уже был подключён, возможно, придётся подключиться заново, прежде чем он сможет посмотреть."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Щоб надіслати зображення, скажіть «надішли це на %@». Перед кожним надсиланням вас запитають. Агентові, який уже був підключений, можливо, доведеться підключитися знову, перш ніж він зможе подивитися."
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تصویر بھیجنے کے لیے کہیں “یہ %@ کو بھیجو”۔ ہر تصویر سے پہلے آپ سے پوچھا جاتا ہے۔ جو ایجنٹ پہلے سے منسلک تھا، اسے تصویر دیکھنے سے پہلے شاید دوبارہ منسلک ہونا پڑے۔"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "要发送图片，请说“把这个发给%@”。每次发送前都会询问你。之前已连接的代理可能需要重新连接才能查看。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "要傳送圖片，請說「把這個傳給%@」。每次傳送前都會詢問你。先前已連接的代理可能需要重新連接才能查看。"
           }
         }
       }
@@ -1325481,6 +1328731,118 @@
         }
       }
     },
+    "What is sent" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ما الذي يُرسل"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Co se odesílá"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lo que se envía"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lo que se envía"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ce qui est envoyé"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "מה נשלח"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "क्या भेजा जाता है"
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mi kerül elküldésre"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Che cosa viene inviato"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "送られるもの"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "보내는 것"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wat er wordt verstuurd"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O que é enviado"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Что отправляется"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Що надсилається"
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "کیا بھیجا جاتا ہے"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "发送的内容"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "傳送的內容"
+          }
+        }
+      }
+    },
     "What is this song?" : {
       "localizations" : {
         "ar" : {
@@ -1361965,6 +1365327,118 @@
         }
       }
     },
+    "You have ten computers. Remove one first." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "لديك عشرة حواسيب. أزل واحدًا أولًا."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Máte deset počítačů. Nejdřív některý odeberte."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tienes diez ordenadores. Quita uno primero."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tienes diez computadoras. Quita una primero."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vous avez dix ordinateurs. Supprimez-en un d’abord."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "יש לך עשרה מחשבים. יש להסיר קודם אחד."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "आपके पास दस कंप्यूटर हैं। पहले कोई एक हटाएँ।"
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tíz számítógépe van. Előbb távolítson el egyet."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hai dieci computer. Rimuovine prima uno."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "コンピュータが10台登録されています。先にどれかを削除してください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "컴퓨터가 열 대 있습니다. 먼저 하나를 제거하세요."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "U hebt tien computers. Verwijder er eerst een."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Você tem dez computadores. Remova um primeiro."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "У вас десять компьютеров. Сначала удалите один."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "У вас десять комп’ютерів. Спершу вилучіть один."
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "آپ کے پاس دس کمپیوٹر ہیں۔ پہلے ایک ہٹائیں۔"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你已有十台电脑。请先移除一台。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你已有十部電腦。請先移除一部。"
+          }
+        }
+      }
+    },
     "You often add a greeting. Start drafts with “Hi” and their name?" : {
       "comment" : "My Day: a suggested change to the wearer's writing style, learned from their edits.",
       "localizations" : {
@@ -1363777,6 +1367251,119 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "傳送任何內容之前，你都能看到完整報告。其中包含眼鏡的韌體、電量、最近幾次拍照嘗試和影格記錄，不含照片、音訊或藍牙位址。"
+          }
+        }
+      }
+    },
+    "You sent it a picture" : {
+      "comment" : "Agent activity: the wearer sent the agent a picture.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "أرسلت إليه صورة"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Poslali jste mu obrázek"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le enviaste una imagen"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le enviaste una imagen"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vous lui avez envoyé une image"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "שלחת לו תמונה"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "आपने उसे तस्वीर भेजी"
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Képet küldött neki"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gli hai inviato un’immagine"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "画像を送りました"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "에이전트에 사진을 보냈습니다"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "U hebt hem een afbeelding gestuurd"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Você enviou uma imagem a ele"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Вы отправили ему изображение"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ви надіслали йому зображення"
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "آپ نے اسے تصویر بھیجی"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你向它发送了一张图片"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你傳送了一張圖片給它"
           }
         }
       }
@@ -1371654,6 +1375241,118 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "你公司的保險庫「%@」尚未安裝到這支手機上。"
+          }
+        }
+      }
+    },
+    "Your computer" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "حاسوبك"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Váš počítač"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu ordenador"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu computadora"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Votre ordinateur"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "המחשב שלך"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "आपका कंप्यूटर"
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Az Ön számítógépe"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il tuo computer"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "あなたのコンピュータ"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "내 컴퓨터"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uw computer"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seu computador"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ваш компьютер"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ваш комп’ютер"
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "آپ کا کمپیوٹر"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你的电脑"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你的電腦"
           }
         }
       }
