@@ -149,8 +149,8 @@ final class SendPictureToolTests: XCTestCase {
     // MARK: - Asking first
 
     func testEveryPictureIsAskedAboutByNameFirst() {
-        XCTAssertTrue(ToolEffectClassifier.messagingTools.contains(SendPictureTool.toolName))
-        XCTAssertEqual(PromptInjectionPolicy.actionSummary(toolName: SendPictureTool.toolName,
+        XCTAssertTrue(ToolEffectClassifier.messagingTools.contains("send_picture"))
+        XCTAssertEqual(PromptInjectionPolicy.actionSummary(toolName: "send_picture",
                                                            args: ["to": "Claude", "note": "this error"]),
                        "Send a picture to Claude: “this error”")
     }

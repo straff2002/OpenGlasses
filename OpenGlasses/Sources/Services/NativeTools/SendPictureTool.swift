@@ -7,9 +7,7 @@ import Foundation
 /// (`ToolEffectClassifier.messagingTools`), and hears where it is going.
 @MainActor
 final class SendPictureTool: NativeTool, ConditionallyOfferedTool {
-    nonisolated static let toolName = "send_picture"
-
-    let name = SendPictureTool.toolName
+    let name = "send_picture"
     var description: String {
         let names = sender()?.destinations.map(\.name) ?? []
         return """
