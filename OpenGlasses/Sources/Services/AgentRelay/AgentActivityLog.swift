@@ -31,6 +31,8 @@ struct AgentActivityEntry: Codable, Equatable, Identifiable, Sendable {
         case said, listed, noteAdded = "note_added", reminderSet = "reminder_set", failed
         /// Stopped before its end, so the whole message was put on the notification list too.
         case cutShort = "cut_short"
+        /// The wearer sent the agent a picture. The picture itself is not kept.
+        case pictureSent = "picture_sent"
 
         var label: String {
             switch self {
@@ -39,6 +41,7 @@ struct AgentActivityEntry: Codable, Equatable, Identifiable, Sendable {
             case .listed: return String(localized: "Put on your notification list")
             case .noteAdded: return String(localized: "Note added")
             case .reminderSet: return String(localized: "Reminder set")
+            case .pictureSent: return String(localized: "You sent it a picture", comment: "Agent activity: the wearer sent the agent a picture.")
             case .failed: return String(localized: "Could not be done")
             }
         }
@@ -54,7 +57,7 @@ struct AgentActivityEntry: Codable, Equatable, Identifiable, Sendable {
     /// The grant that applied.
     let grant: AgentGrant.Level?
     let decision: Decision
-    /// What the agent sent. Kept on this phone only.
+    /// What the agent sent, or what the wearer said with a picture. Kept on this phone only.
     let input: String?
     let result: Result?
     let count: Int?

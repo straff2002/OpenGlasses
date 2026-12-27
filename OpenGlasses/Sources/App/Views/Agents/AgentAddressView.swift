@@ -110,6 +110,9 @@ struct AgentAddressView: View {
             Text("What it may do")
         } footer: {
             Text("Ask first: you say yes or no every time. Always: it goes ahead without asking. Never: the agent can't do it.")
+            if record.grant.level(for: .seePicture) != .never {
+                Text("To send a picture, say \"send this to \(record.name)\". You're asked before each one. An agent that was already connected may have to reconnect before it can look.")
+            }
         }
     }
 

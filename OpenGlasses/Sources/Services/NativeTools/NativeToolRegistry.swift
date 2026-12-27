@@ -203,6 +203,7 @@ final class NativeToolRegistry {
             if let memory = semanticMemory {
                 register(RememberSceneTool(cameraService: camera, memoryStore: memory))
             }
+            register(SendPictureTool(cameraService: camera, sender: { AppStateProvider.shared?.pictureSender }))
             // Plan CB: sharp-frame injection for live sessions. The injector resolves through
             // AppStateProvider at execution time — the session managers are per-session objects,
             // and capturing one here would go stale on the first teardown (see LookCloselyTool).

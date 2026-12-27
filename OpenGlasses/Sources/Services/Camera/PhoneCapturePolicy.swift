@@ -51,6 +51,7 @@ enum PhoneCapturePolicy {
         "look_closely": .askOnPhone,
         "smart_capture": .askOnPhone,
         "remember_scene": .askOnPhone,
+        "send_picture": .askOnPhone,
         "identify_medication": .askOnPhone,
         "identify_money": .askOnPhone,
         "identify_color": .askOnPhone,
@@ -99,6 +100,8 @@ enum PhoneCapturePolicy {
             return String(localized: "Frame the product or its barcode, then take the photo.")
         case "identify_medication":
             return String(localized: "Frame the medication label, then take the photo.")
+        case "send_picture":
+            return String(localized: "Frame what you want to send, then take the photo.")
         case "scan_badge":
             return String(localized: "Frame the badge, then take the photo.")
         case "parking":

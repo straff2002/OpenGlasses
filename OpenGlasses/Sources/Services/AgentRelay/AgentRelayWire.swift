@@ -2,12 +2,13 @@ import Foundation
 
 /// The phone's side of the relay contract (Plan OB, "The contract from P2b").
 ///
-/// Four calls, all JSON, all with `Authorization: Bearer <owner token>`:
+/// Five calls, JSON but for the picture's body, all with `Authorization: Bearer <owner token>`:
 ///
 /// ```
 /// PUT    https://<host>/phone/<mailbox id>/mailbox     make a mailbox
 /// POST   https://<host>/phone/<mailbox id>/check-in    check in
 /// POST   https://<host>/phone/<mailbox id>/sign-in     a new sign-in
+/// PUT    https://<host>/phone/<mailbox id>/picture     send a picture, already sealed
 /// DELETE https://<host>/phone/<mailbox id>/mailbox     delete the mailbox
 /// ```
 ///
@@ -101,6 +102,17 @@ enum AgentRelayWire {
     struct MakeResponse: Codable, Equatable, Sendable {
         var v = AgentRelayWire.version
         let standing: Standing
+    }
+
+    // MARK: - Send a picture
+
+    /// The request's body is the sealed box itself (`ReadKeyPurpose.picture`), not JSON.
+    struct PictureResponse: Codable, Equatable, Sendable {
+        var v = AgentRelayWire.version
+        let standing: Standing
+        /// False when nobody could see it: the mailbox is paused, or no agent is signed in.
+        let kept: Bool
+        var agent: Agent?
     }
 
     // MARK: - Check in
@@ -237,11 +249,11 @@ struct AgentRelayCredentials: Equatable, Sendable {
     }
 
     enum Call: String, CaseIterable, Sendable {
-        case make, checkIn, signIn, delete
+        case make, checkIn, signIn, picture, delete
 
         var method: String {
             switch self {
-            case .make: return "PUT"
+            case .make, .picture: return "PUT"
             case .checkIn, .signIn: return "POST"
             case .delete: return "DELETE"
             }
@@ -252,8 +264,11 @@ struct AgentRelayCredentials: Equatable, Sendable {
             case .make, .delete: return "mailbox"
             case .checkIn: return "check-in"
             case .signIn: return "sign-in"
+            case .picture: return "picture"
             }
         }
+
+        var contentType: String { self == .picture ? "application/octet-stream" : "application/json" }
     }
 
     /// The call's URL. Nothing in it is secret.

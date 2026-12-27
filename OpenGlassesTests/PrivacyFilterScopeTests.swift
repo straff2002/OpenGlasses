@@ -48,15 +48,18 @@ final class PrivacyFilterScopeTests: XCTestCase {
     }
 
     /// Plan HE, the blur pass. Where an organisation requires faces blurred before a recorded job
-    /// goes to its office, that is not the wearer's setting to turn off. Plan KM P1 adds the one
-    /// other: every photo in a handover to an expert is blurred. Exactly those two scopes are
+    /// goes to its office, that is not the wearer's setting to turn off. Plan KM P1 adds
+    /// every photo in a handover to an expert, and Plan OB a picture sent to an agent. Exactly those are
     /// blurred whatever the setting says, and with the setting off they still refuse a frame they
     /// cannot process rather than handing it back.
     func testOnlyTheRecordedJobsBlurPassIsBlurredWhateverTheSettingSays() {
-        XCTAssertEqual(PrivacyFilterScope.allCases.filter(\.isMandatory), [.officeRecordingBlur, .expertHandover])
+        XCTAssertEqual(PrivacyFilterScope.allCases.filter(\.isMandatory), [.officeRecordingBlur, .expertHandover, .agentPicture])
         XCTAssertTrue(PrivacyFilterScope.expertHandover.isFiltered)
         XCTAssertTrue(PrivacyFilterScope.expertHandover.leavesTheDevice)
         XCTAssertFalse(PrivacyFilterScope.expertHandover.usesOutboundRelay)
+        XCTAssertTrue(PrivacyFilterScope.agentPicture.isFiltered)
+        XCTAssertTrue(PrivacyFilterScope.agentPicture.leavesTheDevice)
+        XCTAssertFalse(PrivacyFilterScope.agentPicture.usesOutboundRelay)
         XCTAssertTrue(PrivacyFilterScope.officeRecordingBlur.isFiltered)
         XCTAssertTrue(PrivacyFilterScope.officeRecordingBlur.leavesTheDevice)
         XCTAssertFalse(PrivacyFilterScope.officeRecordingBlur.usesOutboundRelay)
@@ -79,6 +82,7 @@ final class PrivacyFilterScopeTests: XCTestCase {
         XCTAssertIdentical(filter.filtered(source, for: .directModelTurn), source)
         XCTAssertNil(filter.filteredOrUnavailable(source, for: .officeRecordingBlur))
         XCTAssertNil(filter.filteredOrUnavailable(source, for: .expertHandover))
+        XCTAssertNil(filter.filteredOrUnavailable(source, for: .agentPicture))
         XCTAssertNotIdentical(filter.filtered(source, for: .officeRecordingBlur), source,
                               "the nonoptional form hands back an opaque frame, never the source")
 

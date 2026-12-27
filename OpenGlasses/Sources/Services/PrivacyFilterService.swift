@@ -125,13 +125,19 @@ enum PrivacyFilterScope: String, CaseIterable {
     /// that every photo in it is blurred. A stored photo kept while the switch was off is blurred
     /// here; one the blur cannot process is left out and counted, never sent as it was.
     case expertHandover
+    /// A picture the wearer sends to an agent of their own (Plan OB, `send_picture`).
+    ///
+    /// **Filtered whatever the app-wide switch says** (`isMandatory`): it goes to a service the app
+    /// never sees, to be read by a model there, and the wearer is told faces in it are blurred.
+    case agentPicture
 
     /// Whether the bystander blur is applied to this consumer when the setting is on.
     var isFiltered: Bool {
         switch self {
         case .liveSession, .liveSessionVideo, .directModelTurn, .pinnedFrame, .agentAttachment,
              .recording, .broadcast, .expertStream, .visionAssessment, .assistiveGuidance,
-             .toolPhotoCapture, .photoLibrary, .remoteFrameRequest, .officeRecordingBlur, .expertHandover:
+             .toolPhotoCapture, .photoLibrary, .remoteFrameRequest, .officeRecordingBlur, .expertHandover,
+             .agentPicture:
             return true
         case .sceneNarration, .onDevicePreview, .onDeviceVision, .officeRecording:
             return false
@@ -143,8 +149,8 @@ enum PrivacyFilterScope: String, CaseIterable {
     /// The recorded job's blur pass: there the blur is an organisation's requirement, not a
     /// preference, and "the setting was off" must never be how an unblurred frame got into a
     /// bundle that says it is blurred. And a handover to an expert (Plan KM P1), whose every
-    /// photo the plan promises is blurred.
-    var isMandatory: Bool { self == .officeRecordingBlur || self == .expertHandover }
+    /// photo the plan promises is blurred. And a picture sent to the wearer's own agent.
+    var isMandatory: Bool { self == .officeRecordingBlur || self == .expertHandover || self == .agentPicture }
 
     /// Whether pixels under this scope leave the device at all. Every filtered scope is an egress
     /// — that is why it is filtered. Of the unfiltered ones, only `officeRecording` is: its one
@@ -155,7 +161,7 @@ enum PrivacyFilterScope: String, CaseIterable {
             return false
         case .liveSession, .liveSessionVideo, .directModelTurn, .pinnedFrame, .agentAttachment, .recording,
              .broadcast, .expertStream, .visionAssessment, .assistiveGuidance, .toolPhotoCapture, .photoLibrary,
-             .remoteFrameRequest, .officeRecording, .officeRecordingBlur, .expertHandover:
+             .remoteFrameRequest, .officeRecording, .officeRecordingBlur, .expertHandover, .agentPicture:
             return true
         }
     }
@@ -169,7 +175,7 @@ enum PrivacyFilterScope: String, CaseIterable {
         case .liveSession, .directModelTurn, .pinnedFrame, .agentAttachment,
              .sceneNarration, .onDevicePreview, .onDeviceVision, .visionAssessment,
              .assistiveGuidance, .toolPhotoCapture, .photoLibrary, .remoteFrameRequest,
-             .officeRecording, .officeRecordingBlur, .expertHandover: return false
+             .officeRecording, .officeRecordingBlur, .expertHandover, .agentPicture: return false
         }
     }
 }

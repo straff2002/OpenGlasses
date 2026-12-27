@@ -34,6 +34,7 @@ enum ToolPlainName {
         "send_message": "Send a message",
         "send_via": "Send a message",
         "phone_call": "Make a call",
+        "send_picture": "Send a picture",
         "smart_home": "Control the home",
         "home_assistant": "Control the home",
         "run_shortcut": "Run a Shortcut",

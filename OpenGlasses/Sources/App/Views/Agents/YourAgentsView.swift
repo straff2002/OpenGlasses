@@ -268,6 +268,7 @@ struct YourAgentsView: View {
             Text("This phone sends the relay an id, a key and a token made for each agent, proof of your subscription or team licence, the names of the tools the agent may use, one fixed word for why you can't be reached, and which messages were finished with and how each went.")
             Text("The relay sees an agent's message for the length of one request, then stores it sealed so that only this phone can open it. Your name for an agent is never sent.")
             Text("When you add an agent or sign one in again, this phone also sends the one-time code and a secret made for that agent. The relay sends back whether the agent has signed in and the name it calls itself.")
+            Text("A picture you send an agent has its faces blurred and goes sealed, with what you said about it. The relay keeps the last one for up to a day, and opens it only while that agent is asking to see it. The agent's own service then has it.")
         } header: {
             Text("What goes to the relay")
         }
