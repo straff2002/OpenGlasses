@@ -181,6 +181,19 @@ final class LensPhraseTests: XCTestCase {
         neither: ["تاروں پر زوم کرو", "اگلی بار ملیں گے", "دفتر واپس جاؤ",
                   "باہر والے یونٹ کی وائرنگ کا ڈایاگرام دکھاؤ", "آج مینو میں کیا ہے"])
 
+    private static let speechHi = LensSpeech(
+        language: "hi-IN",
+        page: ["ज़ूम इन करो प्लीज़": .zoomIn, "टेबल पर ज़ूम करो": .zoomIntoTable,
+               "ऊपर बाएँ कोने पर ज़ूम करें": .zoomInto(.topLeft), "दूसरा डायग्राम": .diagram(.second),
+               "नीचे वाला": .diagram(.bottom), "अगला पेज": .nextPage, "पंक्ति E7 दिखाओ": .showRow("e7")],
+        task: ["हो गया": .complete, "यह स्टेप छोड़ दो": .skip, "वापस जाओ": .back],
+        answer: ["अगला": .next, "इसे हटा दो": .close],
+        cards: ["अभी नहीं": .later, "मैसेज पढ़कर सुनाओ": .readIt],
+        prompter: ["और तेज़": .faster, "शुरू से": .restart, "रुको": .stop],
+        reopen: "जवाब दिखाओ", menu: "मेनू खोलो",
+        neither: ["तारों पर ज़ूम करो", "अगली बार मिलेंगे", "दफ़्तर वापस जाओ",
+                  "बाहर वाली यूनिट की वायरिंग का डायग्राम दिखाओ", "आज मेनू में क्या है"])
+
     private static let speechHe = LensSpeech(
         language: "he-IL",
         page: ["תגדיל בבקשה": .zoomIn, "תגדילי את הטבלה": .zoomIntoTable,
@@ -246,13 +259,13 @@ final class LensPhraseTests: XCTestCase {
 
     private static let speech = [
         speechNl, speechEs, speechPt, speechFr, speechIt, speechHu, speechCs, speechRu,
-        speechUk, speechAr, speechUr, speechHe, speechKo, speechJa, speechZhCn, speechZhTw,
+        speechUk, speechAr, speechUr, speechHi, speechHe, speechKo, speechJa, speechZhCn, speechZhTw,
     ]
 
     /// "zh-TW" and "zh-CN" are read from one row, in both scripts.
     func testEveryLanguageWithASheetIsHere() {
         XCTAssertEqual(Set(Self.speech.map { CommandPhrases.languageCode($0.language) }), Set(languages))
-        XCTAssertEqual(languages.count, 15)
+        XCTAssertEqual(languages.count, 16)
     }
 
     func testTheLensInEachLanguage() {

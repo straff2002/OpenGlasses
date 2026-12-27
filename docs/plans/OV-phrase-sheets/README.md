@@ -4,7 +4,7 @@ One file per row of the phrase table: what a speaker of that language says for e
 command, to start and stop a feature (captions, live hints, talk-through), and to what is on the lens.
 The app's rows are written from these files, so a correction is made here.
 `en.json` is the English the app listens for, copied from the code; thirteen were written from it on
-2026-12-24, Hebrew on 2026-12-26 and Czech on 2026-12-27. The plurals, contractions, "restart…" and "where is" in it were
+2026-12-24, Hebrew on 2026-12-26, Czech and Hindi on 2026-12-27. The plurals, contractions, "restart…" and "where is" in it were
 added on 2026-12-25, when phrases began to be matched as whole words, so that English still hears them.
 
 **No native speaker has read any of them.** Each file says so itself: `uncertain` lists the phrases
@@ -83,7 +83,7 @@ that opens another command's phrase, a narration stop inside a narration start, 
 a command, a `whole` word that is another command's, a short camera form over its own limit, a narration
 phrase inside a feature's or the lens's phrase, a lens word missing, a phrase shared by two lens commands
 that are listened for at once, a gap missing or out of place, a phrase that starts two modes, and
-text not written the way a recogniser writes it. All sixteen files pass. Its warnings (short phrases matched inside a sentence)
+text not written the way a recogniser writes it. All seventeen files pass. Its warnings (short phrases matched inside a sentence)
 are for the reader and fail nothing.
 
 | File | Phrases | Flagged uncertain |
@@ -99,6 +99,7 @@ are for the reader and fail nothing.
 | `uk` Ukrainian | 761 | 29 |
 | `ar` Arabic, standard with Gulf, Egyptian and Levantine forms | 803 | 43 |
 | `ur` Urdu | 695 | 42 |
+| `hi` Hindi, familiar and polite forms, in Devanagari | 905 | 46 |
 | `he` Hebrew, masculine and feminine forms | 864 | 46 |
 | `ko` Korean | 901 | 24 |
 | `ja` Japanese | 727 | 29 |

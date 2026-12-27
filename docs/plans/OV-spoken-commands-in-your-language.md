@@ -10,7 +10,7 @@ shipped modes start by a phrase in each language. P5 started 2026-12-27: caption
 in fourteen rows (748 phrases, PR 1625), live hints and talk-through answer in them too (1,578
 phrases, PR 1626), and so do the lens commands (4,425 phrases). That is all of P5 but "call me", which
 waits for [Plan NP](NP-what-avenkin-calls-you.md) P1 (below). Czech joined on 2026-12-27 as the
-fifteenth row, with all of these. **No native speaker has read any of it**,
+fifteenth row and Hindi as the sixteenth, both with all of these. **No native speaker has read any of it**,
 and it has not been tried on a phone or on glasses. Next are P3, and P4 as each reader comes. Revised 2026-12-24
 (owner): questions that need the camera join the first phase, and every catalog language is written at
 once instead of Dutch first. Decisions taken 2026-12-24, all as recommended.
@@ -122,7 +122,10 @@ is, instead of Dutch first.
   `nl-BE` with the Flemish forms where they differ, and the French and Portuguese rows hold the
   European forms beside the Canadian and Brazilian ones. Hebrew, the sixteenth catalog language,
   joined on 2026-12-26 with its own sheet (masculine and feminine forms) and is the fourteenth row.
-  Czech, the seventeenth, joined on 2026-12-27 the same way and is the fifteenth.
+  Czech, the seventeenth, joined on 2026-12-27 the same way and is the fifteenth. Hindi, the
+  eighteenth, joined the same day and is the sixteenth: it holds the familiar and polite forms, in
+  Devanagari, which is what `hi-IN` writes. iOS's two Hindi recognisers that write Latin letters
+  (`hi-Latn`, `hi-IN-translit`) hear the English phrases only.
 - **What is written.** Tier 1 and its matching rules: the question lead-ins, the words allowed after a
   goodbye, thanks to the assistant by name, and the sign-offs that are also ordinary words. Not a
   word-for-word translation: what a speaker of the language says to do the thing, and what a
