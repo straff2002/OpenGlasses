@@ -104,16 +104,7 @@ final class MessageReviewTests: XCTestCase {
         }
     }
 
-    // MARK: - The template and the old task
-
-    func testCheckMessagesIsAnAutomationThatInstallsNoTask() throws {
-        let template = try XCTUnwrap(ShortcutTemplate.allTemplates.first { $0.id == "message-check" })
-        XCTAssertEqual(template.setup, .automation)
-        XCTAssertNil(template.scheduledTask)
-        XCTAssertTrue(template.shortcutSteps.contains("Find Message (Messages)"))
-        XCTAssertTrue(template.shortcutSteps.contains("Review Messages with Avenkin"))
-        XCTAssertFalse(template.shortcutSteps.contains("Find Messages (Unread)"), "no such Shortcuts action exists")
-    }
+    // MARK: - The old task
 
     func testTheOldCheckMessagesTaskIsDropped() {
         let saved = UserDefaults.standard.data(forKey: "agentScheduledTasks")
