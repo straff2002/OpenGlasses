@@ -1,7 +1,7 @@
 # Plan OB: Your Own Agent Address (a small encrypted relay so a personal AI agent can reach the glasses)
 
 **Status:** 🚧 **2026-12-27: "Send this to Claude" is built: one blurred picture to an agent the wearer
-allowed (see "Pictures"). The relay's half is not deployed and nothing has run on a phone.** **2026-12-26: the relay is live at `connector.avenkin.com` and the app points at it by
+allowed (see "Pictures"). The relay's half is live since the same day; no picture has gone from a phone yet.** **2026-12-26: the relay is live at `connector.avenkin.com` and the app points at it by
 default.** The privacy manifest and the in-app privacy text say what goes there. Connect your own
 agents is still off until the wearer turns it on. **2026-12-27: it works from an agent to a phone.**
 Claude Code is signed in to the live relay, `mailbox_status` answers that its last message was
@@ -717,7 +717,9 @@ box as the body, at most 1,400,000 bytes. The answer is `{v, standing, kept, age
 `{jpeg, note, sent_at}`. The phone's limits (`AgentRelayLimits`) and the relay's change together.
 
 The phone's own Swift sealing a 700 KB picture and the relay's own code opening it is a test in the
-relay's repository. **Owed:** the relay's half deployed, then one picture from a phone and one from
+relay's repository. The relay's half was deployed on 2026-12-27; at the live address, a picture for an
+unknown mailbox, with no token, too large or not a sealed box is refused, and an agent signed in before
+it still works. **Owed:** one picture from a phone and one from
 glasses to Claude Code and to Codex. An agent that is already signed in has to reconnect before it
 sees the new tool.
 
