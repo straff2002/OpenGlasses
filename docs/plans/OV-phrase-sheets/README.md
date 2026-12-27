@@ -41,6 +41,8 @@ row and its sheet differ, and English, which is written by hand in `CommandPhras
 | `groups.captions…` | Captions on and off. |
 | `groups.hints…` | Live hints on, off, and the last one shown again. `hintsAbout` adds a word to listen for: its phrases hold a gap, "…", where the word is said. |
 | `groups.talkThrough…` | Talk-through on and off. `talkThroughJustGo` lets it take each step without asking, so its phrases say so and are never a bare "continue". |
+| `groups.stepNext`, `groups.stepRepeat` | A running procedure's next step, and the step said again. "Back" is the lens's word. "Done" is left out: it can be an answer. |
+| `groups.whatWasThat` | Asks for the reply a quiet turn did not say, in the half minute after it. |
 | `lens` | What is said to the lens, each word once (below). |
 | `modes` | What starts a shipped mode ("modo museu"), by the mode's id. Chinese keeps its own table in the app, which Cantonese hears too. |
 

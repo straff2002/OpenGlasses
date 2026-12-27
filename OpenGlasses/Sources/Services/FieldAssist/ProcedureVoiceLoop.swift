@@ -20,7 +20,8 @@ enum ProcedureVoiceIntent: Equatable {
 ///
 /// Order:
 /// 1. A read-back waiting: yes or no answers it; a new number on a number step replaces it.
-/// 2. Back, repeat and a plain "next" (`HUDVoiceCommand`'s words, plus "repeat").
+/// 2. Back, repeat and a plain "next" (`HUDVoiceCommand`'s words, plus "repeat"), in the recogniser's
+///    language or in English.
 /// 3. The step's answer, for kinds whose reading can't swallow a command — a number, a choice,
 ///    yes or no — so "done" on a yes/no step is its answer rather than "next"; then "done" and
 ///    "finished" as next.
@@ -37,13 +38,11 @@ enum ProcedureVoiceDecider {
     /// Said once where the locale has no on-device recognition: the phone screen is the way in.
     static let screenIsTheWayInLine = String(localized: "This phone can't recognise speech on the device in this language, so answer this procedure on the phone screen.")
 
-    static let repeatPhrases: Set<String> = [
-        "repeat", "repeat that", "repeat it", "repeat the step", "repeat step", "say again",
-        "say that again", "say it again", "again", "what was that", "read it again",
-    ]
-
+    /// `language` is the recogniser's: the step words are heard in it as well as in English. Yes and
+    /// no are read in English alone (`AnswerReader`), because they put a reading on the record.
     static func decide(_ utterance: String, on presentation: ProcedureStepPresentation,
-                       locale: Locale = .current) -> ProcedureVoiceIntent {
+                       locale: Locale = .current,
+                       language: String = SpeechLocaleResolver.current.identifier) -> ProcedureVoiceIntent {
         let text = utterance.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !text.isEmpty else { return .fallback }
         let answer = presentation.answer
@@ -59,8 +58,8 @@ enum ProcedureVoiceDecider {
 
         // "back", "repeat" and a plain "next" are always step words. "Done" and "finished" are
         // also a yes, so on a step that takes one they answer it.
-        let command = command(text)
-        if let command, command != .next || plainNextPhrases.contains(core(text)) { return command }
+        let command = command(text, language: language)
+        if let command, command != .next || isPlainNext(text, language: language) { return command }
 
         if let answer, readsFirst(answer.kind), case .accepted = AnswerReader.read(text, for: answer, locale: locale) {
             return .answer(text)
@@ -83,22 +82,22 @@ enum ProcedureVoiceDecider {
     }
 
     /// next / back / repeat, matched strictly as whole short utterances.
-    static func command(_ text: String) -> ProcedureVoiceIntent? {
-        // In English alone: an answer to a procedure is not a lens command, and its other words are
-        // English too.
-        switch HUDVoiceCommand.parse(text, language: "en") {
+    static func command(_ text: String, language: String = SpeechLocaleResolver.current.identifier,
+                        table: CommandPhrases = .shipped) -> ProcedureVoiceIntent? {
+        switch HUDVoiceCommand.parse(text, language: language, table: table) {
         case .complete?, .skip?: return .next
         case .back?: return .back
         case .briefing?, nil: break
         }
-        let phrase = core(text)
-        if repeatPhrases.contains(phrase) { return .repeatStep }
-        if plainNextPhrases.contains(phrase) { return .next }
+        if table.heard(.stepRepeat, language: language).contains(where: { $0.isOnly(text) }) { return .repeatStep }
+        if isPlainNext(text, language: language, table: table) { return .next }
         return nil
     }
 
     /// "Next" in words that are never an answer.
-    static let plainNextPhrases: Set<String> = ["next", "next step", "next one", "go on", "continue", "carry on"]
+    static func isPlainNext(_ text: String, language: String, table: CommandPhrases = .shipped) -> Bool {
+        table.heard(.stepNext, language: language).contains { $0.isOnly(text) }
+    }
 
     /// The utterance lowercased, without punctuation, a leading filler or a trailing "please".
     static func core(_ text: String) -> String {
@@ -290,7 +289,8 @@ final class ProcedureVoiceLoop {
             lastMove = nil
             return nil
         }
-        let intent = ProcedureVoiceDecider.decide(utterance, on: presentation, locale: locale)
+        let intent = ProcedureVoiceDecider.decide(utterance, on: presentation, locale: locale,
+                                                  language: locale.identifier)
         var line = carryOut(intent, on: presentation, locale: locale)
         if !supportsOnDeviceRecognition(), screenNoticeSaidFor != presentation.procedureId {
             screenNoticeSaidFor = presentation.procedureId

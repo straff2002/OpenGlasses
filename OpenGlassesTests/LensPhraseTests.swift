@@ -422,7 +422,8 @@ final class LensPhraseTests: XCTestCase {
     }
 
     /// Two commands may share a phrase only when they are never listened for at once. A phrase with a
-    /// gap is not the same as one without.
+    /// gap is not the same as one without. A procedure's step words and "what was that" are the lens's
+    /// own on purpose: they are read first only while a procedure runs or just after a quiet turn.
     func testNoTwoCommandsOfAViewShareAPhrase() {
         struct Said: Hashable { let units: [String]; let hasGap: Bool }
         for (language, row) in table.rows {
@@ -435,7 +436,7 @@ final class LensPhraseTests: XCTestCase {
                         if let view = group.view {
                             let other = commands[view, default: [:]].updateValue(group, forKey: said)
                             XCTAssertTrue(other == nil || other == group, "\(language): \(phrase), \(group.name) and \(other?.name ?? "")")
-                        } else if group.tier == .feature {
+                        } else if group.tier == .feature, ![.stepNext, .stepRepeat, .whatWasThat].contains(group) {
                             features[said] = group
                         }
                     }
@@ -464,11 +465,9 @@ final class LensPhraseTests: XCTestCase {
 
     // MARK: - Left in English
 
-    /// A procedure's spoken answers and the cards read aloud take English only (Plan OV, tier 3), so
-    /// a lens word in another language is not one of theirs.
+    /// The cards read aloud take English only (Plan OV, tier 3), so a lens word in another language is
+    /// not one of theirs. So do a procedure's yes and no (`ProcedureStepPhraseTests`).
     func testTheAnswersThatNeedConsentStayEnglish() {
-        XCTAssertEqual(ProcedureVoiceDecider.command("next step"), .next)
-        XCTAssertNil(ProcedureVoiceDecider.command("siguiente paso"))
         XCTAssertEqual(PreparedCardSpokenStack.Answer.parse("send it on my phone"), .yes)
         XCTAssertNil(PreparedCardSpokenStack.Answer.parse("envíalo desde mi teléfono"))
     }

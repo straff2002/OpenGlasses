@@ -32,6 +32,9 @@ enum KoreanPhrases {
             .talkThroughStart: talkThroughStart,
             .talkThroughStop: talkThroughStop,
             .talkThroughJustGo: talkThroughJustGo,
+            .stepNext: stepNext,
+            .stepRepeat: stepRepeat,
+            .whatWasThat: whatWasThat,
         ]).adding(CommandPhrases.lens(lens, articles: []))
 
     /// The lens's words. `CommandPhrases.lensRecipe` says which commands each is part of.
@@ -330,5 +333,25 @@ enum KoreanPhrases {
             "묻지 말고 넘어가", "묻지 말고 넘어가 줘", "묻지 말고 넘어가 주세요", "묻지 말고 다음으로 넘어가", "묻지 말고 계속해", "묻지 말고 계속해 줘",
             "묻지 말고 계속해 주세요", "묻지 않고 다음으로", "물어보지 말고 넘어가", "물어보지 말고 계속해", "물어보지 말고 계속해 줘", "매번 묻지 마",
             "매번 묻지 마세요", "매번 물어보지 마",
+        ])
+
+    private static let stepNext = PhraseSet(
+        phrases: [
+            "다음", "다음 거", "다음으로", "넘어가", "다음 단계", "다음 단계로", "계속", "계속해", "계속해 줘", "계속해줘", "계속해 주세요",
+            "계속해주세요", "계속 진행해", "계속 진행해 줘",
+        ])
+
+    private static let stepRepeat = PhraseSet(
+        phrases: [
+            "반복", "반복해", "반복해 줘", "반복해줘", "다시", "다시 한 번", "다시 한번", "한 번 더", "한번 더", "다시 듣기", "다시 읽어 줘",
+            "다시 읽어줘", "다시 읽어 주세요", "단계 반복", "다시 말해", "다시 말해 줘", "다시 말해줘", "다시 말해 주세요", "다시 말해주세요",
+            "한 번 더 말해 줘", "한 번 더 말해줘", "한번 더 말해 줘", "한번 더 말해줘", "방금 뭐였어",
+        ])
+
+    private static let whatWasThat = PhraseSet(
+        phrases: [
+            "방금 뭐였어", "방금 뭐였지", "방금 그거 뭐였어", "뭐였어", "뭐라고 했어", "뭐라고 했지", "방금 뭐라고 했어", "뭐 했어", "방금 뭐 했어",
+            "뭘 했어", "무슨 일이야", "무슨 일이 있었어", "말해 줘", "말해줘", "다시 말해", "다시 말해 줘", "다시 말해줘", "다시 말해 주세요",
+            "다시 말해주세요", "한 번 더 말해 줘", "한 번 더 말해줘", "한번 더 말해 줘", "한번 더 말해줘",
         ])
 }

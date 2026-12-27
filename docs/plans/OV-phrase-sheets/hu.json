@@ -534,6 +534,26 @@
     "menj tovább kérdezés nélkül", "menjen tovább kérdezés nélkül", "folytasd kérdezés nélkül",
     "folytassa kérdezés nélkül", "ne kérdezd meg minden alkalommal", "ne kérdezz rá mindig"
    ]
+  },
+  "stepNext": {
+   "phrases": [
+    "következő", "a következő", "tovább", "következő lépés", "a következő lépés", "jöhet a következő",
+    "folytasd", "folytassa", "folytatás", "mehetünk tovább", "menjünk tovább"
+   ]
+  },
+  "stepRepeat": {
+   "phrases": [
+    "ismételd", "ismételje", "ismétlés", "ismételd meg", "ismételje meg", "ismételd meg a lépést",
+    "ismételje meg a lépést", "újra", "megint", "még egyszer", "olvasd fel újra", "olvasd el újra",
+    "mondd újra", "mondd még egyszer", "mondd el újra", "mondd el még egyszer", "mi volt ez"
+   ]
+  },
+  "whatWasThat": {
+   "phrases": [
+    "mi volt ez", "mi volt az", "mit mondtál", "mit mondott", "mit csináltál", "mit csinált", "mi történt",
+    "mondd el", "mondja el", "mondd ki", "mondd újra", "mondd még egyszer", "mondd el újra",
+    "mondd el még egyszer", "ismételd meg"
+   ]
   }
  },
  "modes": {

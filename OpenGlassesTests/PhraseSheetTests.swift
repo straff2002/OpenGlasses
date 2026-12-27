@@ -35,6 +35,7 @@ final class PhraseSheetTests: XCTestCase {
         "hintsStart": .hintsStart, "hintsStop": .hintsStop, "hintsShow": .hintsShow, "hintsAbout": .hintsAbout,
         "talkThroughStart": .talkThroughStart, "talkThroughStop": .talkThroughStop,
         "talkThroughJustGo": .talkThroughJustGo,
+        "stepNext": .stepNext, "stepRepeat": .stepRepeat, "whatWasThat": .whatWasThat,
     ]
 
     /// The lens's groups by the name a sheet gives them: "page-zoom-in" is `pageZoomIn`.

@@ -447,6 +447,24 @@
    "phrases": ["just go", "just go ahead", "just keep going", "just move me on"],
    "wordsBefore": ["ok", "okay", "hey", "uh", "um", "now", "so"]
   },
+  "stepNext": {
+   "phrases": ["next", "next step", "next one", "go on", "continue", "carry on"],
+   "wordsBefore": ["ok", "okay", "hey", "please", "uh", "um", "now"]
+  },
+  "stepRepeat": {
+   "phrases": [
+    "repeat", "repeat that", "repeat it", "repeat the step", "repeat step", "say again", "say that again",
+    "say it again", "again", "what was that", "read it again"
+   ],
+   "wordsBefore": ["ok", "okay", "hey", "please", "uh", "um", "now"]
+  },
+  "whatWasThat": {
+   "phrases": [
+    "what was that", "what did you do", "what did you just do", "say it", "say that", "say that again",
+    "what happened", "what did you say", "repeat that"
+   ],
+   "wordsBefore": ["please"]
+  },
   "taskDone": {
    "phrases": [
     "done", "next", "complete", "completed", "finish", "finished", "next step", "mark done", "mark complete",

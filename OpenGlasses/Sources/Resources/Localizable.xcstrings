@@ -506912,109 +506912,109 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "يمكنني تلقي إجابة هذه الخطوة، أو «next» أو «back» أو «repeat»."
+            "value" : "يمكنني تلقي إجابة هذه الخطوة، أو «التالي» أو «رجوع» أو «كرر»."
           }
         },
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Můžete odpovědět na tento krok, nebo říct „next“, „back“ či „repeat“."
+            "value" : "Můžete odpovědět na tento krok, nebo říct „další“, „zpět“ či „zopakuj“."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Puedo tomar la respuesta a este paso, o “next”, “back” o “repeat”."
+            "value" : "Puedo tomar la respuesta a este paso, o “siguiente”, “atrás” o “repite”."
           }
         },
         "es-MX" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Puedo tomar la respuesta a este paso, o “next”, “back” o “repeat”."
+            "value" : "Puedo tomar la respuesta a este paso, o “siguiente”, “atrás” o “repite”."
           }
         },
         "fr-CA" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Je peux prendre la réponse à cette étape, ou « next », « back » ou « repeat »."
+            "value" : "Je peux prendre la réponse à cette étape, ou « suivant », « retour » ou « répète »."
           }
         },
         "he" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "אפשר לומר את התשובה לשלב הזה, או ״next״, ״back״ או ״repeat״."
+            "value" : "אפשר לומר את התשובה לשלב הזה, או ״הבא״, ״חזור״ או ״שוב״."
           }
         },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "इस चरण का जवाब दें, या “next”, “back” या “repeat” बोलें।"
+            "value" : "इस चरण का जवाब दें, या “अगला”, “वापस” या “दोहराओ” बोलें।"
           }
         },
         "hu" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Felvehetem a lépés válaszát, vagy mondja: „next”, „back” vagy „repeat”."
+            "value" : "Felvehetem a lépés válaszát, vagy mondja: „következő”, „vissza” vagy „ismétlés”."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Posso prendere la risposta a questo passo, oppure «next», «back» o «repeat»."
+            "value" : "Posso prendere la risposta a questo passo, oppure «avanti», «indietro» o «ripeti»."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "このステップの回答を受け付けます。または「next」「back」「repeat」と言ってください。"
+            "value" : "このステップの回答を受け付けます。または「次へ」「戻る」「もう一度」と言ってください。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "이 단계의 답변을 받을 수 있습니다. 또는 “next”, “back”, “repeat”라고 말하세요."
+            "value" : "이 단계의 답변을 받을 수 있습니다. 또는 “다음”, “이전”, “다시”라고 말하세요."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ik kan het antwoord op deze stap aannemen, of “next”, “back” of “repeat”."
+            "value" : "Ik kan het antwoord op deze stap aannemen, of “volgende”, “terug” of “herhaal”."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Posso receber a resposta deste passo, ou “next”, “back” ou “repeat”."
+            "value" : "Posso receber a resposta deste passo, ou “próximo”, “voltar” ou “repetir”."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Я могу принять ответ на этот шаг или команды «next», «back» и «repeat»."
+            "value" : "Я могу принять ответ на этот шаг или команды «дальше», «назад» и «повтори»."
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Я можу прийняти відповідь на цей крок або команди «next», «back» чи «repeat»."
+            "value" : "Я можу прийняти відповідь на цей крок або команди «далі», «назад» чи «повтори»."
           }
         },
         "ur" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "میں اس مرحلے کا جواب لے سکتا ہوں، یا “next”، “back” یا “repeat”۔"
+            "value" : "میں اس مرحلے کا جواب لے سکتا ہوں، یا “اگلا”، “واپس” یا “دہرائیں”۔"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "我可以接收此步骤的回答，或者说“next”“back”或“repeat”。"
+            "value" : "我可以接收此步骤的回答，或者说“下一步”“返回”或“重复”。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "我可以接收此步驟的回答，或者說「next」「back」或「repeat」。"
+            "value" : "我可以接收此步驟的回答，或者說「下一步」「返回」或「重複」。"
           }
         }
       }
@@ -701626,109 +701626,109 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "أُضيفت الملاحظة. قل «next» للمتابعة."
+            "value" : "أُضيفت الملاحظة. قل «التالي» للمتابعة."
           }
         },
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Poznámka přidána. Pokračujte slovem „next“."
+            "value" : "Poznámka přidána. Pokračujte slovem „další“."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nota añadida. Di “next” para continuar."
+            "value" : "Nota añadida. Di “siguiente” para continuar."
           }
         },
         "es-MX" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nota agregada. Di “next” para continuar."
+            "value" : "Nota agregada. Di “siguiente” para continuar."
           }
         },
         "fr-CA" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Note ajoutée. Dites « next » pour continuer."
+            "value" : "Note ajoutée. Dites « suivant » pour continuer."
           }
         },
         "he" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ההערה נוספה. אמור ״next״ כדי להמשיך."
+            "value" : "ההערה נוספה. אמור ״הבא״ כדי להמשיך."
           }
         },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "नोट जोड़ा गया। आगे बढ़ने के लिए “next” बोलें।"
+            "value" : "नोट जोड़ा गया। आगे बढ़ने के लिए “अगला” बोलें।"
           }
         },
         "hu" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Megjegyzés hozzáadva. A folytatáshoz mondja: „next”."
+            "value" : "Megjegyzés hozzáadva. A folytatáshoz mondja: „következő”."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nota aggiunta. Di’ «next» per proseguire."
+            "value" : "Nota aggiunta. Di’ «avanti» per proseguire."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "メモを追加しました。続けるには「next」と言ってください。"
+            "value" : "メモを追加しました。続けるには「次へ」と言ってください。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "메모를 추가했습니다. 계속하려면 “next”라고 말하세요."
+            "value" : "메모를 추가했습니다. 계속하려면 “다음”라고 말하세요."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Notitie toegevoegd. Zeg “next” om verder te gaan."
+            "value" : "Notitie toegevoegd. Zeg “volgende” om verder te gaan."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nota adicionada. Diga “next” para continuar."
+            "value" : "Nota adicionada. Diga “próximo” para continuar."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Заметка добавлена. Скажите «next», чтобы продолжить."
+            "value" : "Заметка добавлена. Скажите «дальше», чтобы продолжить."
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Нотатку додано. Скажіть «next», щоб продовжити."
+            "value" : "Нотатку додано. Скажіть «далі», щоб продовжити."
           }
         },
         "ur" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "نوٹ شامل ہو گیا۔ آگے بڑھنے کے لیے “next” کہیں۔"
+            "value" : "نوٹ شامل ہو گیا۔ آگے بڑھنے کے لیے “اگلا” کہیں۔"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "已添加说明。说“next”继续。"
+            "value" : "已添加说明。说“下一步”继续。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "已新增說明。說「next」繼續。"
+            "value" : "已新增說明。說「下一步」繼續。"
           }
         }
       }
@@ -855576,109 +855576,109 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "تم التسجيل: %@. قل «next» للمتابعة."
+            "value" : "تم التسجيل: %@. قل «التالي» للمتابعة."
           }
         },
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Zaznamenáno: %@. Pokračujte slovem „next“."
+            "value" : "Zaznamenáno: %@. Pokračujte slovem „další“."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Registrado: %@. Di “next” para continuar."
+            "value" : "Registrado: %@. Di “siguiente” para continuar."
           }
         },
         "es-MX" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Registrado: %@. Di “next” para continuar."
+            "value" : "Registrado: %@. Di “siguiente” para continuar."
           }
         },
         "fr-CA" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Enregistré : %@. Dites « next » pour continuer."
+            "value" : "Enregistré : %@. Dites « suivant » pour continuer."
           }
         },
         "he" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "נרשם: %@. אמור ״next״ כדי להמשיך."
+            "value" : "נרשם: %@. אמור ״הבא״ כדי להמשיך."
           }
         },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "दर्ज किया गया: %@। आगे बढ़ने के लिए “next” बोलें।"
+            "value" : "दर्ज किया गया: %@। आगे बढ़ने के लिए “अगला” बोलें।"
           }
         },
         "hu" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Rögzítve: %@. A folytatáshoz mondja: „next”."
+            "value" : "Rögzítve: %@. A folytatáshoz mondja: „következő”."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Registrato: %@. Di’ «next» per proseguire."
+            "value" : "Registrato: %@. Di’ «avanti» per proseguire."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "記録しました: %@。続けるには「next」と言ってください。"
+            "value" : "記録しました: %@。続けるには「次へ」と言ってください。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "기록됨: %@. 계속하려면 “next”라고 말하세요."
+            "value" : "기록됨: %@. 계속하려면 “다음”라고 말하세요."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Vastgelegd: %@. Zeg “next” om verder te gaan."
+            "value" : "Vastgelegd: %@. Zeg “volgende” om verder te gaan."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Registrado: %@. Diga “next” para continuar."
+            "value" : "Registrado: %@. Diga “próximo” para continuar."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Записано: %@. Скажите «next», чтобы продолжить."
+            "value" : "Записано: %@. Скажите «дальше», чтобы продолжить."
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Записано: %@. Скажіть «next», щоб продовжити."
+            "value" : "Записано: %@. Скажіть «далі», щоб продовжити."
           }
         },
         "ur" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ریکارڈ ہو گیا: %@۔ آگے بڑھنے کے لیے “next” کہیں۔"
+            "value" : "ریکارڈ ہو گیا: %@۔ آگے بڑھنے کے لیے “اگلا” کہیں۔"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "已记录：%@。说“next”继续。"
+            "value" : "已记录：%@。说“下一步”继续。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "已記錄：%@。說「next」繼續。"
+            "value" : "已記錄：%@。說「下一步」繼續。"
           }
         }
       }
@@ -1185044,109 +1185044,109 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "هذه هي الخطوة الأخيرة. قل «next» للإنهاء."
+            "value" : "هذه هي الخطوة الأخيرة. قل «التالي» للإنهاء."
           }
         },
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Toto je poslední krok. Dokončete ho slovem „next“."
+            "value" : "Toto je poslední krok. Dokončete ho slovem „další“."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Este es el último paso. Di “next” para terminar."
+            "value" : "Este es el último paso. Di “siguiente” para terminar."
           }
         },
         "es-MX" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Este es el último paso. Di “next” para terminar."
+            "value" : "Este es el último paso. Di “siguiente” para terminar."
           }
         },
         "fr-CA" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "C’est la dernière étape. Dites « next » pour terminer."
+            "value" : "C’est la dernière étape. Dites « suivant » pour terminer."
           }
         },
         "he" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "זה השלב האחרון. אמור ״next״ כדי לסיים."
+            "value" : "זה השלב האחרון. אמור ״הבא״ כדי לסיים."
           }
         },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "यह आख़िरी चरण है। पूरा करने के लिए “next” बोलें।"
+            "value" : "यह आख़िरी चरण है। पूरा करने के लिए “अगला” बोलें।"
           }
         },
         "hu" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ez az utolsó lépés. A befejezéshez mondja: „next”."
+            "value" : "Ez az utolsó lépés. A befejezéshez mondja: „következő”."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Questo è l’ultimo passo. Di’ «next» per finire."
+            "value" : "Questo è l’ultimo passo. Di’ «avanti» per finire."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "これが最後のステップです。終了するには「next」と言ってください。"
+            "value" : "これが最後のステップです。終了するには「次へ」と言ってください。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "마지막 단계입니다. 마치려면 “next”라고 말하세요."
+            "value" : "마지막 단계입니다. 마치려면 “다음”라고 말하세요."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dit is de laatste stap. Zeg “next” om af te ronden."
+            "value" : "Dit is de laatste stap. Zeg “volgende” om af te ronden."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Este é o último passo. Diga “next” para concluir."
+            "value" : "Este é o último passo. Diga “próximo” para concluir."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Это последний шаг. Скажите «next», чтобы завершить."
+            "value" : "Это последний шаг. Скажите «дальше», чтобы завершить."
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Це останній крок. Скажіть «next», щоб завершити."
+            "value" : "Це останній крок. Скажіть «далі», щоб завершити."
           }
         },
         "ur" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "یہ آخری مرحلہ ہے۔ ختم کرنے کے لیے “next” کہیں۔"
+            "value" : "یہ آخری مرحلہ ہے۔ ختم کرنے کے لیے “اگلا” کہیں۔"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "这是最后一步。说“next”完成。"
+            "value" : "这是最后一步。说“下一步”完成。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "這是最後一步。說「next」完成。"
+            "value" : "這是最後一步。說「下一步」完成。"
           }
         }
       }
@@ -1312637,7 +1312637,7 @@
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Když se něco, o co jste požádali, úplně dokončí, zazní místo oznámení krátký tón. Vše, co je hotové jen zčásti, a každá otázka se dál řekne nahlas. Odpověď se dál zobrazí na obrazovce, a když hned potom řeknete „what was that?“, přečte se nahlas. Se zapnutou funkcí VoiceOver a volbou „Říkat, co který zvuk znamená“ uslyšíte po tónu také „Hotovo“."
+            "value" : "Když se něco, o co jste požádali, úplně dokončí, zazní místo oznámení krátký tón. Vše, co je hotové jen zčásti, a každá otázka se dál řekne nahlas. Odpověď se dál zobrazí na obrazovce, a když hned potom řeknete „co to bylo?“, přečte se nahlas. Se zapnutou funkcí VoiceOver a volbou „Říkat, co který zvuk znamená“ uslyšíte po tónu také „Hotovo“."
           }
         },
         "es" : {
@@ -1312661,13 +1312661,13 @@
         "he" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "כשמשהו שביקשת בוצע במלואו, מושמע צליל קצר במקום להגיד זאת. כל דבר שבוצע רק בחלקו, וכל שאלה, עדיין נאמרים בקול. התשובה עדיין מוצגת על המסך, ואם תאמר ״what was that?״ מיד אחר כך היא תוקרא. כש-VoiceOver ו״אמור מה פירוש כל צליל״ פועלים, תשמע גם ״בוצע״ אחרי הצליל."
+            "value" : "כשמשהו שביקשת בוצע במלואו, מושמע צליל קצר במקום להגיד זאת. כל דבר שבוצע רק בחלקו, וכל שאלה, עדיין נאמרים בקול. התשובה עדיין מוצגת על המסך, ואם תאמר ״מה זה היה?״ מיד אחר כך היא תוקרא. כש-VoiceOver ו״אמור מה פירוש כל צליל״ פועלים, תשמע גם ״בוצע״ אחרי הצליל."
           }
         },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "जब आपका कहा हुआ कोई काम पूरी तरह हो जाए, तो बोलकर बताने के बजाय एक छोटी टोन बजाएँ। जो काम अधूरा हुआ हो, या कोई सवाल हो, वह फिर भी बोला जाता है। जवाब स्क्रीन पर भी दिखता है, और तुरंत बाद “what was that?” बोलने पर उसे पढ़कर सुनाया जाता है। VoiceOver और “हर ध्वनि का मतलब बोलकर बताएँ” चालू हों, तो टोन के बाद “हो गया” भी सुनाई देता है।"
+            "value" : "जब आपका कहा हुआ कोई काम पूरी तरह हो जाए, तो बोलकर बताने के बजाय एक छोटी टोन बजाएँ। जो काम अधूरा हुआ हो, या कोई सवाल हो, वह फिर भी बोला जाता है। जवाब स्क्रीन पर भी दिखता है, और तुरंत बाद “वह क्या था?” बोलने पर उसे पढ़कर सुनाया जाता है। VoiceOver और “हर ध्वनि का मतलब बोलकर बताएँ” चालू हों, तो टोन के बाद “हो गया” भी सुनाई देता है।"
           }
         },
         "hu" : {
@@ -1312727,13 +1312727,13 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "当你要求的事情已完全完成时，播放一段简短的提示音，而不是说出来。部分完成的事项或任何问题仍会说出来。回复仍会显示在屏幕上，紧接着用英语说“what was that?”即可朗读出来。开启 VoiceOver 和“朗读每个声音的含义”时，你还会在提示音之后听到“完成”。"
+            "value" : "当你要求的事情已完全完成时，播放一段简短的提示音，而不是说出来。部分完成的事项或任何问题仍会说出来。回复仍会显示在屏幕上，紧接着说“刚才是什么？”即可朗读出来。开启 VoiceOver 和“朗读每个声音的含义”时，你还会在提示音之后听到“完成”。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "當你要求的事情已完全完成時，播放一段簡短的提示音，而不是說出來。部分完成的事項或任何問題仍會說出來。回覆仍會顯示在螢幕上，緊接著用英語說「what was that?」即可朗讀出來。開啟 VoiceOver 和「朗讀每個聲音的意涵」時，你還會在提示音之後聽到「完成」。"
+            "value" : "當你要求的事情已完全完成時，播放一段簡短的提示音，而不是說出來。部分完成的事項或任何問題仍會說出來。回覆仍會顯示在螢幕上，緊接著說「剛才是什麼？」即可朗讀出來。開啟 VoiceOver 和「朗讀每個聲音的意涵」時，你還會在提示音之後聽到「完成」。"
           }
         }
       }

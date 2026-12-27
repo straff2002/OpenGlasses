@@ -39,6 +39,9 @@ enum HindiPhrases {
             .talkThroughStart: talkThroughStart,
             .talkThroughStop: talkThroughStop,
             .talkThroughJustGo: talkThroughJustGo,
+            .stepNext: stepNext,
+            .stepRepeat: stepRepeat,
+            .whatWasThat: whatWasThat,
         ]).adding(CommandPhrases.lens(lens, articles: []))
 
     /// The lens's words. `CommandPhrases.lensRecipe` says which commands each is part of.
@@ -433,5 +436,27 @@ enum HindiPhrases {
             "बिना पूछे आगे बढ़ो", "बिना पूछे आगे बढ़ें", "बिना पूछे आगे बढ़ते रहो", "बिना पूछे आगे चलो",
             "बिना पूछे चलते रहो", "बिना पूछे जारी रखो", "हर बार मत पूछो", "हर बार न पूछें",
             "हर बार मुझसे मत पूछो",
+        ])
+
+    private static let stepNext = PhraseSet(
+        phrases: [
+            "अगला", "अगली", "आगे", "आगे बढ़ो", "नेक्स्ट", "अगला चरण", "अगला कदम", "अगला स्टेप", "जारी रखो",
+            "जारी रखें", "आगे चलो", "आगे चलें", "आगे बढ़ें",
+        ])
+
+    private static let stepRepeat = PhraseSet(
+        phrases: [
+            "दोहराओ", "दोहराएँ", "दोहराइए", "फिर से", "दोबारा", "एक बार फिर", "एक बार और", "चरण दोहराओ",
+            "चरण दोहराएँ", "स्टेप दोहराओ", "फिर से पढ़ो", "दोबारा पढ़ो", "फिर से पढ़ें", "फिर से कहो",
+            "फिर से कहें", "दोबारा कहो", "दोबारा कहें", "फिर से बोलो", "दोबारा बोलो", "यह फिर से कहो",
+            "वह क्या था",
+        ])
+
+    private static let whatWasThat = PhraseSet(
+        phrases: [
+            "वह क्या था", "वो क्या था", "यह क्या था", "ये क्या था", "क्या था वह", "तुमने क्या कहा",
+            "आपने क्या कहा", "तुमने क्या किया", "आपने क्या किया", "क्या हुआ", "बताओ", "बताइए", "बताएँ",
+            "फिर से कहो", "फिर से कहें", "दोबारा कहो", "दोबारा कहें", "फिर से बोलो", "दोबारा बोलो",
+            "यह फिर से कहो",
         ])
 }

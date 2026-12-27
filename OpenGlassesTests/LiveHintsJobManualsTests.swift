@@ -409,7 +409,10 @@ final class LiveHintsJobManualsTests: XCTestCase {
     // MARK: - During a procedure: the procedure's voice keeps priority
 
     func testNoStepWordIsALiveHintsCommand() {
-        let stepWords = ProcedureVoiceDecider.repeatPhrases.union(ProcedureVoiceDecider.plainNextPhrases).union([
+        let english = CommandPhrases.shipped.rows["en"]?.groups ?? [:]
+        let words = [CommandPhrases.Group.stepNext, .stepRepeat].flatMap { english[$0]?.phrases ?? [] }
+        XCTAssertFalse(words.isEmpty)
+        let stepWords = Set(words).union([
             "done", "next", "complete", "completed", "finish", "finished", "next step", "mark done",
             "skip", "skip this", "skip step", "back", "go back", "previous", "previous step", "step back",
             "yes", "no", "stop", "show me", "show", "hint", "what's the hint",

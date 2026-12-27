@@ -600,6 +600,29 @@
     "continua senza chiedere", "continua senza chiedermelo", "prosegui senza chiedere",
     "non chiedermelo ogni volta", "non chiedere ogni volta"
    ]
+  },
+  "stepNext": {
+   "phrases": [
+    "avanti", "successivo", "successiva", "il prossimo", "la prossima", "prossimo", "prossimo passo",
+    "il prossimo passo", "prossimo passaggio", "passaggio successivo", "passo successivo", "continua",
+    "continui", "continuare", "vai avanti", "vada avanti", "prosegui"
+   ]
+  },
+  "stepRepeat": {
+   "phrases": [
+    "ripeti", "ripeta", "ripetere", "ripeti il passo", "ripeti il passaggio", "ripeta il passaggio",
+    "di nuovo", "ancora", "ancora una volta", "un'altra volta", "rileggilo", "rileggi il passaggio",
+    "ripetilo", "dillo di nuovo", "dillo ancora", "dimmelo di nuovo", "ripeti quello che hai detto",
+    "cos'era"
+   ]
+  },
+  "whatWasThat": {
+   "phrases": [
+    "cos'era", "cos'era quello", "che cos'era", "che cosa era", "cosa hai detto", "che hai detto",
+    "cos'hai detto", "cosa hai fatto", "cos'hai fatto", "che hai fatto", "cosa è successo",
+    "cos'è successo", "che è successo", "dillo", "dimmelo", "ripetilo", "dillo di nuovo", "dillo ancora",
+    "dimmelo di nuovo", "ripeti quello che hai detto"
+   ]
   }
  },
  "modes": {
@@ -676,6 +699,7 @@
   {"group": "captionsStop", "phrase": "basta sottotitoli", "why": "Natural, but as likely a complaint to someone else."},
   {"group": "hintsShow", "phrase": "riporta i suggerimenti", "why": "Written from \"bring the hints back\"; perhaps nobody says it."},
   {"group": "talkThroughStart", "phrase": "guidami", "why": "Also asks for directions; it only counts while a procedure is open."},
-  {"group": "lens.stopTeleprompter", "phrase": "ferma il gobbo", "why": "\"Gobbo\" is the trade word; \"teleprompter\" is listed beside it."}
+  {"group": "lens.stopTeleprompter", "phrase": "ferma il gobbo", "why": "\"Gobbo\" is the trade word; \"teleprompter\" is listed beside it."},
+  {"group": "stepRepeat", "phrase": "ancora", "why": "alone it can also be \"more\" or \"still\"."}
  ]
 }

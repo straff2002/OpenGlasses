@@ -37,6 +37,9 @@ enum PortuguesePhrases {
             .talkThroughStart: talkThroughStart,
             .talkThroughStop: talkThroughStop,
             .talkThroughJustGo: talkThroughJustGo,
+            .stepNext: stepNext,
+            .stepRepeat: stepRepeat,
+            .whatWasThat: whatWasThat,
         ]).adding(CommandPhrases.lens(lens, articles: ["o", "a", "os", "as"]))
 
     /// The lens's words. `CommandPhrases.lensRecipe` says which commands each is part of.
@@ -433,5 +436,28 @@ enum PortuguesePhrases {
             "continua sem perguntar", "continue sem perguntar", "segue sem perguntar",
             "siga sem perguntar", "vai sem perguntar", "não precisa perguntar toda vez",
             "não pergunta toda vez", "não pergunte toda vez",
+        ])
+
+    private static let stepNext = PhraseSet(
+        phrases: [
+            "próximo", "próxima", "o próximo", "a próxima", "seguinte", "avançar", "próximo passo",
+            "o próximo passo", "próxima etapa", "a próxima etapa", "passo seguinte", "continua",
+            "continue", "continuar", "segue", "siga", "pode continuar",
+        ])
+
+    private static let stepRepeat = PhraseSet(
+        phrases: [
+            "repete", "repita", "repetir", "repete o passo", "repita o passo", "repita a etapa",
+            "repetir o passo", "repetir a etapa", "de novo", "outra vez", "mais uma vez", "lê de novo",
+            "leia de novo", "repete isso", "repita isso", "fala de novo", "fale de novo", "diz de novo",
+            "diga de novo", "fala isso de novo", "o que foi isso",
+        ])
+
+    private static let whatWasThat = PhraseSet(
+        phrases: [
+            "o que foi isso", "o que foi isto", "o que você disse", "o que disseste", "o que você fez",
+            "o que fizeste", "o que você acabou de fazer", "o que aconteceu", "fala", "diz", "diga",
+            "repete isso", "repita isso", "fala de novo", "fale de novo", "diz de novo", "diga de novo",
+            "fala isso de novo",
         ])
 }

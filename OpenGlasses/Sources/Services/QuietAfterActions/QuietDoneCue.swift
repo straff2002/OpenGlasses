@@ -66,14 +66,10 @@ enum QuietDoneCue {
 }
 
 /// "What was that?" straight after a quiet turn (Plan LA §6, decision 7): for 30 seconds the
-/// reply that was not spoken can be heard by asking, without a model call. Pure.
+/// reply that was not spoken can be heard by asking, without a model call. Asked in the recogniser's
+/// language or in English (`CommandPhrases`). Pure.
 struct QuietReplayWindow: Equatable {
     static let seconds: TimeInterval = 30
-
-    static let phrases: [String] = [
-        "what was that", "what did you do", "what did you just do", "say it", "say that",
-        "say that again", "what happened", "what did you say", "repeat that",
-    ]
 
     private(set) var reply: String?
     private(set) var endedAt: Date?
@@ -91,20 +87,16 @@ struct QuietReplayWindow: Equatable {
     }
 
     /// The reply to speak when `utterance` asks for it inside the window, else nil.
-    func replay(for utterance: String, at time: Date) -> String? {
+    func replay(for utterance: String, at time: Date,
+                language: String = SpeechLocaleResolver.current.identifier) -> String? {
         guard let reply, let endedAt, time.timeIntervalSince(endedAt) <= Self.seconds,
-              time >= endedAt, Self.asksForReplay(utterance) else { return nil }
+              time >= endedAt, Self.asksForReplay(utterance, language: language) else { return nil }
         return reply
     }
 
-    static func asksForReplay(_ utterance: String) -> Bool {
-        let cleaned = utterance.lowercased()
-            .replacingOccurrences(of: "\u{2019}", with: "'")
-            .filter { $0.isLetter || $0 == " " || $0 == "'" }
-            .split(separator: " ").joined(separator: " ")
-        let withoutPlease = cleaned.replacingOccurrences(of: "please", with: "")
-            .split(separator: " ").joined(separator: " ")
-        return phrases.contains(withoutPlease) || phrases.contains(cleaned)
+    static func asksForReplay(_ utterance: String, language: String = SpeechLocaleResolver.current.identifier,
+                              table: CommandPhrases = .shipped) -> Bool {
+        table.heard(.whatWasThat, language: language).contains { $0.isOnly(utterance) }
     }
 }
 
