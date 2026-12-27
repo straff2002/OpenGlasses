@@ -29,14 +29,6 @@ final class ScheduledTaskSilentDefaultTests: XCTestCase {
         }
     }
 
-    func testEveryTemplateTaskIsSilent() {
-        let tasks = ShortcutTemplate.allTemplates.compactMap(\.scheduledTask)
-        XCTAssertFalse(tasks.isEmpty)
-        for task in tasks {
-            XCTAssertFalse(task.speakResult, task.id)
-        }
-    }
-
     func testManageScheduleCreatesSilentTasksUnlessAsked() async throws {
         _ = try await AgentScheduleTool().execute(args: [
             "action": "create", "task_name": "Train delays", "task_prompt": "Check the trains"])

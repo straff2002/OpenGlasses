@@ -8,14 +8,14 @@ final class ShortcutEntryLibraryTests: XCTestCase {
     private var ran: [String] = []
 
     private func library(effect: String = "readsPrivateText", inputs: [String] = [],
-                         ending: ShortcutRunner.Ending = .finished) -> ShortcutEntryLibrary {
+                         ending: ShortcutRunner.Ending = .finished, reason: String? = nil) -> ShortcutEntryLibrary {
         ShortcutEntryLibrary(
             manifest: ShortcutEntryFixtures.manifest(
                 ShortcutEntryFixtures.json(id: "example_read", effect: effect, inputs: inputs)),
             records: InMemoryShortcutEntryRecords(),
             run: { [weak self] name, input in
                 self?.ran.append("\(name)|\(input)")
-                return ending
+                return (ending, reason)
             })
     }
 
@@ -116,6 +116,30 @@ final class ShortcutEntryLibraryTests: XCTestCase {
             XCTAssertEqual(library.state(of: entry), state, "\(ending)")
             XCTAssertEqual(ran, ["Avenkin Example Read|{}"], "a real run, with nothing asked of it")
         }
+    }
+
+    /// Kept only while the entry is one whose first run failed, whichever way that run was started.
+    func testWhyAFirstRunFailedIsKeptUntilSomethingChanges() async throws {
+        let library = library(ending: .failed, reason: " No value\nwas found. ")
+        let entry = try XCTUnwrap(library.entries.first)
+        library.noteAddOpened(entry)
+        XCTAssertNil(library.reason(for: entry))
+        _ = await library.setUp(entry)
+        XCTAssertEqual(library.reason(for: entry), "No value was found.")
+
+        library.useAgain(entry)
+        XCTAssertNil(library.reason(for: entry))
+        library.noteRun(entry, ending: .failed, reason: "Asked by the assistant")
+        XCTAssertEqual(library.reason(for: entry), "Asked by the assistant")
+        library.noteRun(entry, ending: .failed)
+        XCTAssertNil(library.reason(for: entry), "an older run's reason is not this one's")
+
+        library.noteRun(entry, ending: .failed, reason: "Again")
+        library.noteAddOpened(entry)
+        XCTAssertNil(library.reason(for: entry))
+        library.noteRun(entry, ending: .finished)
+        library.noteRun(entry, ending: .failed, reason: "Later")
+        XCTAssertNil(library.reason(for: entry), "it has worked, so a later error is that run's own")
     }
 
     /// Nothing is changed or sent just to raise Shortcuts' questions, and a read that needs something

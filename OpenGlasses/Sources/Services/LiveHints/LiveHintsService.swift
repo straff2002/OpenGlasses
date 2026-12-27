@@ -655,7 +655,7 @@ final class LiveHintsService: ObservableObject {
     /// Keyword mode (§2, §5 step 4): the passage the keyword hits, as a fact card. No model.
     private func showKeyword(_ word: String, askedAt: Date) {
         let passages = carriers.documents.search(for: word, limit: HintLimits.passagesMax).passages
-        guard let card = PassageHint.pick(from: passages, for: word) else {
+        guard let card = PassageHint.pick(from: passages, for: word, isKeyword: true) else {
             PrivacyLog.speech(.liveHints, .hintSkipped, detail: PrivacyToken("keywordNoPassage"))
             return
         }
