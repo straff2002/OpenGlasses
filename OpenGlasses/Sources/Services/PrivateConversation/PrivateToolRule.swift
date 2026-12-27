@@ -117,8 +117,6 @@ enum PrivateToolRule {
         "play_podcast": .wearerDirected,
         "first_aid": .wearerDirected,
         "code_agent": .wearerDirected,
-        // Goes only to the agent the wearer named, after they say yes.
-        "send_picture": .wearerDirected,
         "openclaw_skills": .wearerDirected,
         // Field Assist job tools. A private conversation never starts during a job, so these only
         // matter if one is called anyway; they write the job's record, which the wearer opened.

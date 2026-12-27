@@ -76,6 +76,6 @@ final class AgentActivityLogTests: XCTestCase {
     func testStoredWords() {
         XCTAssertEqual(AgentActivityEntry.Decision.allCases.map(\.rawValue),
                        ["allowed", "asked_and_allowed", "refused", "expired", "unreadable", "dropped_over_limit"])
-        XCTAssertEqual(AgentActivityEntry.Result.allCases.map(\.rawValue), ["said", "listed", "note_added", "reminder_set", "failed", "cut_short"])
+        XCTAssertEqual(AgentActivityEntry.Result.allCases.map(\.rawValue), ["said", "listed", "note_added", "reminder_set", "failed", "cut_short", "picture_sent"])
     }
 }
