@@ -24,9 +24,7 @@ final class AllowanceExemptionTests: XCTestCase {
             (\.medicalActive, .paidTier),
             (\.organisationProfile, .paidTier),
             (\.purchasesUnread, .purchasesUnread),
-            (\.voiceOverRunning, .accessibility),
-            (\.accessibilityModeOn, .accessibility),
-            (\.assistiveModeActive, .accessibility),
+            (\.quickHelpTurn, .quickHelp),
             (\.firstAidTurn, .firstAid),
             (\.firstAidSessionActive, .firstAid),
         ]
@@ -52,18 +50,18 @@ final class AllowanceExemptionTests: XCTestCase {
         var inputs = AllowanceExemption.Inputs()
         inputs.standardActive = true
         inputs.fieldAssistGranted = true
-        inputs.voiceOverRunning = true
+        inputs.quickHelpTurn = true
         inputs.firstAidTurn = true
-        XCTAssertEqual(AllowanceExemption.reasons(inputs), [.paidTier, .accessibility, .firstAid, .unmeteredBuild])
+        XCTAssertEqual(AllowanceExemption.reasons(inputs), [.paidTier, .quickHelp, .firstAid, .unmeteredBuild])
         XCTAssertTrue(AllowanceExemption.isExempt(inputs))
     }
 
     func testMeteringATestBuildDoesNotUndoAnyOtherExemption() {
         var inputs = AllowanceExemption.Inputs()
         inputs.meterAsStoreBuild = true
-        inputs.accessibilityModeOn = true
-        XCTAssertEqual(AllowanceExemption.reasons(inputs), [.accessibility])
-        inputs.accessibilityModeOn = false
+        inputs.quickHelpTurn = true
+        XCTAssertEqual(AllowanceExemption.reasons(inputs), [.quickHelp])
+        inputs.quickHelpTurn = false
         inputs.firstAidSessionActive = true
         XCTAssertEqual(AllowanceExemption.reasons(inputs), [.firstAid])
     }

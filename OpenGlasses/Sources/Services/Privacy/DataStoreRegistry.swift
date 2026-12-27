@@ -1481,7 +1481,7 @@ enum SensitiveStore: String, CaseIterable {
                           location: "Documents/usage.sqlite")
 
         case .assistantTime:
-            // Plan NH §3: seconds of assistant time per local calendar day, for the 15-minute daily
+            // Plan NH §3: seconds of assistant time per local calendar day, for the 5-minute daily
             // allowance — day keys and whole seconds, nothing said and nobody named. The wearer's own
             // use, so a subject erasure has nothing to find. On the phone only: first-unlock (turns
             // are counted while the phone is locked), out of backup and never in iCloud, so it

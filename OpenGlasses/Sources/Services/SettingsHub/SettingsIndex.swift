@@ -63,7 +63,7 @@ enum SettingsIndexGate: Hashable, Sendable {
 enum SettingsScreenID: String, CaseIterable, Sendable {
     // AI & Personality
     case realtimeModels, personas, systemPrompt, smartRouting, visionImages, agenticFeatures
-    case yourAgents, agentActivity
+    case yourAgents, agentActivity, readyMadeShortcuts
     // Voice & Triggers
     case buttonsAndGestures, sounds
     // Everyday
@@ -97,7 +97,7 @@ enum SettingsScreenID: String, CaseIterable, Sendable {
         case .weatherData: return .appleIntegrations
         case .insights, .teleprompterOnPhone: return .hardwarePrivacy
         case .displayBackend, .templeTaps: return .glasses
-        case .yourAgents, .agentActivity: return .agenticFeatures
+        case .yourAgents, .agentActivity, .readyMadeShortcuts: return .agenticFeatures
         default: return nil
         }
     }
@@ -393,6 +393,11 @@ enum SettingsIndex {
                     String(localized: "tool definitions, context", comment: "Settings search keywords, comma-separated"),
                     in: .intelligence, gate: [.managed(.key(.organizationToolDefinitionsMode))]),
         ]
+        // Drawn by `ExperimentalOnly`, so found where that shows it.
+        let shortcuts = screen("ready-made-shortcuts", ShortcutEntryWording.screenTitle,
+                               String(localized: "Siri Shortcuts, add a Shortcut, Focus, Do Not Disturb, Low Power Mode", comment: "Settings search keywords, comma-separated"),
+                               in: .intelligence, opens: .screen(.readyMadeShortcuts),
+                               gate: agentic + [.agentMode, .experimental])
         let ownAgents = agentic + [.agentMode, .agentRelayPresent]
         let ownAgentScreens = [
             screen("your-agents", String(localized: "Your agents"),
@@ -404,7 +409,7 @@ enum SettingsIndex {
         ]
         return entries + experimental(.models, in: .intelligence)
             + experimental(.agentMode, in: .intelligence, on: .screen(.agenticFeatures), gate: ownAgents)
-            + ownAgentScreens
+            + [shortcuts] + ownAgentScreens
     }
 
     // MARK: Voice & Triggers

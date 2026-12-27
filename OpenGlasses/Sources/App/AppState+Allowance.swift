@@ -20,8 +20,6 @@ extension AppState {
             .map { _ in () }.eraseToAnyPublisher())
         allowance.refresh(whenever: NotificationCenter.default.publisher(for: UIApplication.willEnterForegroundNotification)
             .map { _ in () }.eraseToAnyPublisher())
-        allowance.refresh(whenever: NotificationCenter.default.publisher(for: UIAccessibility.voiceOverStatusDidChangeNotification)
-            .map { _ in () }.eraseToAnyPublisher())
         let speech = speechService
         allowance.observeSpeech(speech.$isSpeaking.eraseToAnyPublisher()) { [weak speech] in
             speech?.isSpeaking ?? false

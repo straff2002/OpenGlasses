@@ -1,8 +1,8 @@
 import Foundation
 
 /// The records kept between launches, as one value in the app's preferences. It holds only the
-/// app's own entry ids, a flag, a version number and a date: never what a Shortcut was given or
-/// handed back.
+/// app's own entry ids, a version number and whether a run finished: never what a Shortcut was given
+/// or handed back.
 final class ShortcutEntryRecordStore: ShortcutEntryRecordStoring {
     static let key = "shortcutEntryRecords"
 
@@ -10,7 +10,7 @@ final class ShortcutEntryRecordStore: ShortcutEntryRecordStoring {
 
     init(defaults: UserDefaults = .standard) { self.defaults = defaults }
 
-    /// A value that cannot be read counts as none: the wearer checks the entries again.
+    /// A value that cannot be read counts as none: the wearer adds the entries again.
     func records() -> [String: ShortcutEntryRecord] {
         guard let data = defaults.data(forKey: Self.key) else { return [:] }
         return (try? JSONDecoder().decode([String: ShortcutEntryRecord].self, from: data)) ?? [:]
