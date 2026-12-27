@@ -35,7 +35,8 @@ struct ConversationSummaryTool: NativeTool {
             return "No active conversation to summarize."
         }
 
-        let messages = thread.messages
+        // What this returns goes to the model, and an agent's message never does (Plan OB).
+        let messages = thread.messages.filter { !$0.isFromAgent }
         guard messages.count >= 2 else {
             return "The conversation is too short to summarize. Keep chatting and ask me to summarize later."
         }

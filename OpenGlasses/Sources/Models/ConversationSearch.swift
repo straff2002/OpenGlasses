@@ -39,7 +39,8 @@ enum ConversationSearch {
 
         // The message holding the most of the words, the newest of equals.
         var best: (message: ConversationMessage, count: Int)?
-        for message in thread.messages where message.role == "user" || message.role == "assistant" {
+        for message in thread.messages
+            where message.role == "user" || message.role == "assistant" || message.isFromAgent {
             let found = words.filter { contains($0, in: message.content) }
             guard !found.isEmpty else { continue }
             missing.subtract(found)

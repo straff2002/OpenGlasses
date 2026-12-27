@@ -1,7 +1,8 @@
 import SwiftUI
 
 /// A single chat bubble — user (trailing, accent tint) or assistant (leading, neutral),
-/// with markdown + code rendering via `MessageContentView`. Shared by the Chat tab thread
+/// with markdown + code rendering via `MessageContentView`. A message from one of the wearer's own
+/// agents is leading too, outlined and under the agent's name. Shared by the Chat tab thread
 /// view and any other conversation surface.
 struct MessageBubble: View {
     let message: ConversationMessage
@@ -27,6 +28,7 @@ struct MessageBubble: View {
     /// Who said it, what was said, and whether a photo went with it — one VoiceOver line.
     private var spokenLabel: String {
         let content = message.content
+        if message.isFromAgent { return "\(message.agentByline): \(content)" }
         let line: String
         switch (isUser, message.imageAttached) {
         case (true, false): line = String(localized: "You: \(content)")
@@ -41,7 +43,7 @@ struct MessageBubble: View {
     /// The sources this answer named. Machine-attached by the retriever and repeated by the model,
     /// so they point at real pages — which is what makes them safe to make tappable (Plan EK P3).
     private var citations: [Citation] {
-        isUser ? [] : CitationLineParser.parse(message.content)
+        message.role == "assistant" ? CitationLineParser.parse(message.content) : []
     }
     private var bubbleColor: Color {
         isUser ? accent.opacity(0.18) : OGTheme.card
@@ -76,10 +78,21 @@ struct MessageBubble: View {
                         .foregroundStyle(.secondary)
                 }
 
-                MessageContentView(text: message.content)
+                if message.isFromAgent {
+                    Text(verbatim: message.agentByline)
+                        .font(.caption.weight(.semibold))
+                        .foregroundStyle(.secondary)
+                }
+
+                content
                     .padding(.horizontal, 12)
                     .padding(.vertical, 9)
                     .background(bubbleColor, in: RoundedRectangle(cornerRadius: 16))
+                    .overlay {
+                        if message.isFromAgent {
+                            RoundedRectangle(cornerRadius: 16).strokeBorder(Color.secondary.opacity(0.5))
+                        }
+                    }
                     .contextMenu { contextActions }
 
                 CitationChipsView(citations: citations)
@@ -105,6 +118,18 @@ struct MessageBubble: View {
             if let reportAction {
                 Button(Self.reportLabel, action: reportAction)
             }
+        }
+    }
+
+    /// An agent's words are drawn as they came: no markdown, so a link cannot hide where it goes.
+    @ViewBuilder
+    private var content: some View {
+        if message.isFromAgent {
+            Text(verbatim: message.content)
+                .textSelection(.enabled)
+                .frame(maxWidth: .infinity, alignment: .leading)
+        } else {
+            MessageContentView(text: message.content)
         }
     }
 

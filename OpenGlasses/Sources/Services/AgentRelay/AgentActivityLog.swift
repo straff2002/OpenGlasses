@@ -29,10 +29,13 @@ struct AgentActivityEntry: Codable, Equatable, Identifiable, Sendable {
     /// What came of it.
     enum Result: String, Codable, CaseIterable, Sendable {
         case said, listed, noteAdded = "note_added", reminderSet = "reminder_set", failed
+        /// Stopped before its end, so the whole message was put on the notification list too.
+        case cutShort = "cut_short"
 
         var label: String {
             switch self {
             case .said: return String(localized: "Said")
+            case .cutShort: return String(localized: "Cut short, so put on your notification list")
             case .listed: return String(localized: "Put on your notification list")
             case .noteAdded: return String(localized: "Note added")
             case .reminderSet: return String(localized: "Reminder set")

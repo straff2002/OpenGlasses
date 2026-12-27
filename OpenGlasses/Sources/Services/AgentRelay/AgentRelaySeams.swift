@@ -38,6 +38,9 @@ protocol AgentRelayEnvironment: AnyObject {
     var inQuietHours: Bool { get }
     /// Someone is speaking, or the assistant is mid-turn.
     var conversationBusy: Bool { get }
+    /// The app has just come forward, or the glasses have just connected, and the microphone and the
+    /// audio route are still being set up (`AgentSpeechSettling`). A line started now can be cut off.
+    var audioSettling: Bool { get }
     var phoneLocked: Bool { get }
     var fieldAssistOn: Bool { get }
     func subscription() async -> AgentRelaySubscription
@@ -53,14 +56,56 @@ enum AgentVoiceAnswer: Equatable, Sendable {
     case withdrawn
 }
 
+/// How a line said in the wearer's ear ended.
+enum AgentSpokenResult: Equatable, Sendable {
+    /// Played to its end. Not proof that it was heard.
+    case said
+    /// Stopped before its end: by the wearer, another line, or the audio going away.
+    case cutShort
+    /// Never said, or the voice failed: muted, the route refused it, or no engine could speak it.
+    case notSaid
+
+    init(_ outcome: SpeechDeliveryOutcome) {
+        switch outcome {
+        case .completed: self = .said
+        case .interrupted: self = .cutShort
+        case .suppressed, .failed: self = .notSaid
+        }
+    }
+}
+
+/// Whether the audio is still being set up after the app came forward or the glasses connected. Pure.
+///
+/// Both start the wake word again, and that sets the audio session up for listening. A line that is
+/// already playing when it happens can lose its route and stop after a word or two.
+enum AgentSpeechSettling {
+    /// The same wait the notification queue makes after the glasses reconnect.
+    static let quietPeriod: TimeInterval = 3
+    /// Settling never holds a message longer than this, whatever the audio is doing.
+    static let longest: TimeInterval = 10
+
+    /// - Parameters:
+    ///   - since: when the app last came forward or the glasses last connected; nil if neither has.
+    ///   - audioChanging: the listener is starting, or the app is switching the audio route.
+    static func isSettling(since: Date?, audioChanging: Bool, now: Date) -> Bool {
+        guard let since else { return false }
+        let elapsed = now.timeIntervalSince(since)
+        guard elapsed >= 0, elapsed < longest else { return false }
+        return elapsed < quietPeriod || audioChanging
+    }
+}
+
 /// What the coordinator can make happen. The text in these is the agent's: said, shown or stored,
 /// never read as an instruction.
 @MainActor
 protocol AgentRelayActions: AnyObject {
-    /// Says a line in the wearer's ear. False when it was not said (muted, or the route refused it).
-    func say(_ line: String) async -> Bool
+    /// Says a line in the wearer's ear, and how that ended.
+    func say(_ line: String) async -> AgentSpokenResult
     /// Puts a line on the notification list, without saying it.
     func list(_ line: String) async
+    /// Adds a delivered message to the conversation on screen and to History, under the agent's name.
+    /// Shown only: it is never sent to a model.
+    func showInConversation(_ text: String, from addressName: String)
     /// Adds a note marked as from the agent.
     func addNote(_ text: String, from addressName: String) async -> Bool
     func setReminder(_ text: String, when: Date, from addressName: String) async -> Bool

@@ -189,6 +189,9 @@ final class SubjectErasureTests: XCTestCase {
                 coversThroughMessageID: said.id, writtenAt: Date(), tier: .cloud)
         }
 
+        // One of the wearer's agents sent a message naming them (Plan OB).
+        conversations.addAgentMessage("\(canary) moved the visit", from: "Claude", mode: "test")
+
         queue.enqueue(QueuedOp.make(kind: .logEntry, sessionId: "s1",
                                     json: ["note": "spoke to \(canary)"]))
 
@@ -269,6 +272,8 @@ final class SubjectErasureTests: XCTestCase {
             .joined(separator: ","))
         note("conversationTimeline", conversations.threads.flatMap { $0.timeline ?? [] }
             .map(\.text).joined(separator: ","))
+        note("agentMessages", conversations.threads.flatMap(\.messages).filter(\.isFromAgent)
+            .map(\.content).joined(separator: ","))
         note("documents", documents.passages(containingToken: canary, limit: 50)
             .map(\.text).joined(separator: ","))
         note("documents.query", documents.query(canary, limit: 5).map(\.text).joined(separator: ","))

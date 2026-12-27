@@ -245,7 +245,9 @@ private struct ThreadRow: View {
     private var displaySummary: String? {
         // Plan LQ §6: the conversation's note, when it has one, in place of the word-prefix summary.
         if let summary = thread.listSummary, !summary.isEmpty { return summary }
+        // A conversation only agents have written in shows the newest thing one said.
         return ConversationStore.generateSummary(from: thread.messages)
+            ?? (thread.messages.allSatisfy(\.isFromAgent) ? thread.messages.last?.content : nil)
     }
 
     var body: some View {

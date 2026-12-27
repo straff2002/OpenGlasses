@@ -861,7 +861,11 @@ final class SubjectErasureCoordinator {
             // receipt stays unsupported because the text it was made from is still there.
             // Plan LQ §8: the thread's note too — points naming them go, and a headline naming
             // them clears the note and marks it so it is not written back.
-            let notesReached = conversations.dropDigestPoints(naming: subject.searchToken) != nil
+            //
+            // Plan OB: an agent's message that names them goes whole. It is what an agent sent, not
+            // the wearer's own record, and Agent activity has just dropped the same text.
+            let agentsReached = conversations.dropAgentMessages(naming: subject.searchToken) != nil
+            let notesReached = conversations.dropDigestPoints(naming: subject.searchToken) != nil && agentsReached
             guard conversations.dropTimelineEntries(naming: subject.searchToken) != nil, notesReached else {
                 return .unsupported(.conversationThreads,
                                     "a thread is not about one subject; its matching turns are "
