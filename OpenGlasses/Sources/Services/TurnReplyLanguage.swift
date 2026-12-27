@@ -96,6 +96,7 @@ enum TurnReplyLanguage {
         "ar": "أجب باللغة العربية.",
         "ur": "اردو میں جواب دیں۔",
         "he": "יש לענות בעברית.",
+        "cs": "Odpovídej česky.",
     ]
 
     private static func isLogograph(_ scalar: Unicode.Scalar) -> Bool {

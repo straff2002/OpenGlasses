@@ -7,9 +7,10 @@ code (section 3) and the two questions P0 left settled (under *Phases*). P2 merg
 tier 1 is in the app for all fourteen rows, Hebrew included, written from
 [the sheets](OV-phrase-sheets/README.md) (4,169 phrases, 332 flagged doubtful by their writers), and
 shipped modes start by a phrase in each language. P5 started 2026-12-27: captions are turned on and off
-in all fourteen rows (748 phrases, PR 1625), live hints and talk-through answer in them too (1,578
+in fourteen rows (748 phrases, PR 1625), live hints and talk-through answer in them too (1,578
 phrases, PR 1626), and so do the lens commands (4,425 phrases). That is all of P5 but "call me", which
-waits for [Plan NP](NP-what-avenkin-calls-you.md) P1 (below). **No native speaker has read any of it**,
+waits for [Plan NP](NP-what-avenkin-calls-you.md) P1 (below). Czech joined on 2026-12-27 as the
+fifteenth row, with all of these. **No native speaker has read any of it**,
 and it has not been tried on a phone or on glasses. Next are P3, and P4 as each reader comes. Revised 2026-12-24
 (owner): questions that need the camera join the first phase, and every catalog language is written at
 once instead of Dutch first. Decisions taken 2026-12-24, all as recommended.
@@ -121,6 +122,7 @@ is, instead of Dutch first.
   `nl-BE` with the Flemish forms where they differ, and the French and Portuguese rows hold the
   European forms beside the Canadian and Brazilian ones. Hebrew, the sixteenth catalog language,
   joined on 2026-12-26 with its own sheet (masculine and feminine forms) and is the fourteenth row.
+  Czech, the seventeenth, joined on 2026-12-27 the same way and is the fifteenth.
 - **What is written.** Tier 1 and its matching rules: the question lead-ins, the words allowed after a
   goodbye, thanks to the assistant by name, and the sign-offs that are also ordinary words. Not a
   word-for-word translation: what a speaker of the language says to do the thing, and what a

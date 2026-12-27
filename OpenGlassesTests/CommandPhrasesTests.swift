@@ -147,7 +147,7 @@ final class CommandPhrasesTests: XCTestCase {
     func testNoLanguageLostASleepPhrase() {
         let counts: [String: [Int]] = [
             "en": [2, 2, 16], "es": [5, 3, 8], "fr": [5, 2, 8], "it": [4, 1, 8], "pt": [4, 2, 9],
-            "nl": [4, 2, 9], "de": [4, 2, 7], "pl": [2, 2, 7], "hu": [4, 3, 7], "ru": [4, 2, 10],
+            "nl": [4, 2, 9], "de": [4, 2, 7], "pl": [2, 2, 7], "cs": [5, 3, 12], "hu": [4, 3, 7], "ru": [4, 2, 10],
             "uk": [5, 2, 10], "ar": [5, 4, 8], "ur": [3, 4, 8], "he": [6, 6, 9], "ko": [6, 3, 7], "ja": [6, 3, 12],
             "zh": [9, 7, 17],
         ]
@@ -196,7 +196,7 @@ final class CommandPhrasesTests: XCTestCase {
     /// Nothing else in the table needs an exception.
     func testNoPhraseIsOrOpensAnotherCommandsPhrase() {
         let table = CommandPhrases.shipped
-        XCTAssertEqual(table.rows.count, 17)
+        XCTAssertEqual(table.rows.count, 18)
         let englishGroups = table.rows["en"]?.groups ?? [:]
         for (language, row) in table.rows {
             var said: [(command: String, phrase: String, units: [String])] = []

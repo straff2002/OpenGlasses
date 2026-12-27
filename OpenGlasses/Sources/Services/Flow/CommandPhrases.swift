@@ -294,6 +294,7 @@ struct CommandPhrases: Equatable, Sendable {
         "nl": dutch,
         "de": german,
         "pl": polish,
+        "cs": czech,
         "hu": hungarian,
         "ru": russian,
         "uk": ukrainian,
@@ -521,6 +522,14 @@ struct CommandPhrases: Equatable, Sendable {
             phrases: ["idź spać", "zaśnij"],
             around: ["proszę", "teraz", "dobrze", "dobra", "hej", "dziękuję", "dobranoc"]),
         .wakeUp: PhraseSet(phrases: ["obudź się", "wstawaj"]),
+    ])
+
+    private static let czech = CzechPhrases.row.adding([
+        .sleep: PhraseSet(
+            phrases: ["jdi spát", "běž spát", "jdi už spát", "usni", "spi"],
+            around: ["prosím", "teď", "už", "tak", "dobře", "ok", "okej", "hej", "děkuju", "děkuji", "díky",
+                     "dobrou noc"]),
+        .wakeUp: PhraseSet(phrases: ["probuď se", "vzbuď se", "vstávej"]),
     ])
 
     private static let hungarian = HungarianPhrases.row.adding([

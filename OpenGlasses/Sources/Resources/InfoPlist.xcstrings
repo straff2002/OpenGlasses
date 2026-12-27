@@ -11,6 +11,12 @@
             "value" : "يرنّ Avenkin المنبّهات التي تضبطها بصوتك، حتى عندما يكون الهاتف في الوضع الصامت."
           }
         },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avenkin spouští budíky, které nastavíte hlasem, i když má telefon vypnuté zvonění."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -117,6 +123,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "يشغّل Avenkin الموسيقى من مكتبتك أو من كتالوج Apple Music، ويضيف الموسيقى إلى مكتبتك عندما تطلب ذلك، ويتحكم في التشغيل بصوتك دون استخدام اليدين."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avenkin přehrává hudbu z vaší knihovny nebo z katalogu Apple Music, na požádání přidává hudbu do vaší knihovny a ovládá přehrávání hlasem, bez použití rukou."
           }
         },
         "en" : {
@@ -227,6 +239,12 @@
             "value" : "يستخدم Avenkin تقنية Bluetooth للاتصال بنظاراتك الذكية (Ray-Ban Meta أو EVEN Realities G2) وبخاتمك الذكي."
           }
         },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avenkin používá Bluetooth k připojení k vašim chytrým brýlím (Ray-Ban Meta nebo EVEN Realities G2) a k vašemu chytrému prstenu."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -333,6 +351,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "يستخدم Avenkin تقنية Bluetooth للاتصال بنظاراتك الذكية (Ray-Ban Meta أو EVEN Realities G2) وبخاتمك الذكي."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avenkin používá Bluetooth k připojení k vašim chytrým brýlím (Ray-Ban Meta nebo EVEN Realities G2) a k vašemu chytrému prstenu."
           }
         },
         "en" : {
@@ -443,6 +467,12 @@
             "value" : "يصل Avenkin إلى التقويم ليخبرك بالأحداث القادمة وينشئ أحداثًا جديدة دون استخدام اليدين."
           }
         },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avenkin přistupuje k vašemu kalendáři, aby vám řekl o nadcházejících událostech a vytvářel nové bez použití rukou."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -549,6 +579,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "يصل Avenkin إلى التقويم ليخبرك بالأحداث القادمة وينشئ أحداثًا جديدة دون استخدام اليدين."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avenkin přistupuje k vašemu kalendáři, aby vám řekl o nadcházejících událostech a vytvářel nové bez použití rukou."
           }
         },
         "en" : {
@@ -659,6 +695,12 @@
             "value" : "يستخدم Avenkin الكاميرا لمسح رموز الإعداد والتقاط الصور ومقاطع الفيديو ليحللها الذكاء الاصطناعي."
           }
         },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avenkin používá kameru ke skenování nastavovacích kódů a k pořizování fotek a videí, které analyzuje AI."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -765,6 +807,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "يبحث Avenkin في جهات الاتصال لتتمكن من إجراء المكالمات وإرسال الرسائل وتوجيه رسائل البريد الإلكتروني بالاسم، دون استخدام اليدين."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avenkin vyhledává kontakty, abyste mohli podle jména volat, posílat zprávy a adresovat e-maily, bez použití rukou."
           }
         },
         "en" : {
@@ -875,6 +923,12 @@
             "value" : "يستخدم Avenkin بصمة الوجه (Face ID) لفتح التطبيق عند تشغيل الوضع الطبي أو قفل الإعدادات، حتى لا يفتحه أحد غيرك."
           }
         },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avenkin používá Face ID k odemknutí aplikace, když je zapnutý Zdravotnický režim nebo zámek Nastavení, abyste ji mohli otevřít jen vy."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -981,6 +1035,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "يقرأ Avenkin معدل ضربات قلبك ومعدل ضربات القلب أثناء الراحة والنوم والخطوات والتمارين من Apple Health للإجابة عن أسئلة مثل «كيف كان نومي؟» ولإطلاعك على نشاطك البدني. لا تُرسَل هذه الأرقام إلى مزوّد الذكاء الاصطناعي الذي اخترته إلا إذا فعّلت «مشاركة بيانات الصحة مع الذكاء الاصطناعي» في الإعدادات؛ وإلا فإن Avenkin ينطقها لك بنفسه وتبقى على هاتفك."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avenkin čte z aplikace Zdraví váš srdeční tep, klidový srdeční tep, spánek, kroky a cvičení, aby odpovídal na otázky jako „jak se mi spalo?“ a informoval vás o vaší pohybové aktivitě. Vámi zvolenému poskytovateli AI se tyto hodnoty odesílají, jen pokud v Nastavení zapnete „Sdílet zdravotní údaje s AI“; jinak vám je Avenkin řekne sám a zůstanou ve vašem telefonu."
           }
         },
         "en" : {
@@ -1091,6 +1151,12 @@
             "value" : "يحفظ Avenkin في Apple Health بيانات التمارين من جلسات التدريب البدني، ومعدل ضربات القلب وأكسجين الدم والنوم والخطوات التي يقيسها خاتمك الذكي."
           }
         },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avenkin ukládá do aplikace Zdraví údaje o cvičení z lekcí s fitness koučem a také srdeční tep, saturaci krve kyslíkem, spánek a kroky, které naměří váš chytrý prsten."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -1197,6 +1263,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "يتحكم Avenkin في أجهزة منزلك الذكي بصوتك دون استخدام اليدين."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avenkin ovládá zařízení ve vaší chytré domácnosti hlasem, bez použití rukou."
           }
         },
         "en" : {
@@ -1307,6 +1379,12 @@
             "value" : "يستخدم Avenkin شبكتك المحلية للاتصال ببوابة الوكيل وخوادم الذكاء الاصطناعي وأدوات MCP الخاصة بك، وللعثور على خوادم الذكاء الاصطناعي المستضافة ذاتيًا (Ollama، LM Studio، vLLM، LocalAI) دون الحاجة إلى كتابة عنوان، ولبث الفيديو إلى خادم على شبكتك الخاصة. ويتصل أيضًا بـ Avenkin Office الخاص بشركتك إذا انضم هذا الهاتف إليه."
           }
         },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avenkin používá vaši místní síť k připojení k vaší vlastní bráně agentů, serverům AI a nástrojům MCP, k vyhledání vlastních serverů AI (Ollama, LM Studio, vLLM, LocalAI) bez zadávání adresy a ke streamování videa na server ve vaší síti. Připojuje se také k Avenkin Office vaší firmy, pokud se k němu tento telefon přidal."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -1413,6 +1491,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "يستخدم Avenkin موقعك في الخلفية لتنبيهك عند وصولك إلى مكان ضبطت له تذكيرًا بالموقع أو مغادرتك له."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avenkin používá vaši polohu na pozadí, aby vás upozornil, když dorazíte na místo, pro které jste nastavili připomínku podle polohy, nebo ho opustíte."
           }
         },
         "en" : {
@@ -1523,6 +1607,12 @@
             "value" : "يستخدم Avenkin موقعك لتقديم إجابات مناسبة للسياق بناءً على مكان وجودك."
           }
         },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avenkin používá vaši polohu, aby odpovědi odpovídaly tomu, kde právě jste."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -1629,6 +1719,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "يحتاج Avenkin إلى الوصول إلى الميكروفون للاستماع إلى كلمات التنبيه وتحويل أوامرك الصوتية إلى نص."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avenkin potřebuje přístup k mikrofonu, aby mohl naslouchat aktivačním slovům a přepisovat vaše hlasové příkazy."
           }
         },
         "en" : {
@@ -1739,6 +1835,12 @@
             "value" : "يقرأ Avenkin عدد خطواتك ومسافة المشي ليطلعك على نشاطك اليومي."
           }
         },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avenkin čte počet vašich kroků a vzdálenost chůze, aby informoval o denní aktivitě."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -1845,6 +1947,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "يحفظ Avenkin الصور ومقاطع الفيديو التي تلتقطها في مكتبة الصور."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avenkin ukládá fotky a videa, které pořídíte, do vaší knihovny fotek."
           }
         },
         "en" : {
@@ -1955,6 +2063,12 @@
             "value" : "يصل Avenkin إلى مكتبة الصور لتنظيم الصور التي تلتقطها في ألبوم مخصص."
           }
         },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avenkin přistupuje k vaší knihovně fotek, aby uspořádal pořízené fotky do samostatného alba."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -2061,6 +2175,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "ينشئ Avenkin التذكيرات ويديرها لتتمكن من ضبطها دون استخدام اليدين."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avenkin vytváří a spravuje připomínky, abyste je mohli nastavovat bez použití rukou."
           }
         },
         "en" : {
@@ -2171,6 +2291,12 @@
             "value" : "ينشئ Avenkin التذكيرات ويديرها لتتمكن من ضبطها دون استخدام اليدين."
           }
         },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avenkin vytváří a spravuje připomínky, abyste je mohli nastavovat bez použití rukou."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -2277,6 +2403,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "يستخدم Avenkin التعرّف على الكلام لاكتشاف كلمة التنبيه وتحويل أسئلتك الصوتية إلى نص لمساعد الذكاء الاصطناعي."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avenkin používá rozpoznávání řeči k zachycení aktivačního slova a k přepisu vašich hlasových otázek pro asistenta AI."
           }
         },
         "en" : {

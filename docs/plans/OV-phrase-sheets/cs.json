@@ -1,0 +1,465 @@
+{
+ "language": "cs",
+ "serves": ["cs-CZ"],
+ "isUnspaced": false,
+ "questionLeadIns": [
+  "jak mám", "jak můžu", "jak mohu", "jak můžeme", "jak se dá", "jak se dělá", "jak se řekne", "jak se říká", "jak to",
+  "jak udělám", "jak udělat", "jak vyfotím", "jak vyfotit", "jak ukončím", "jak ukončit", "jak bych", "jak nejlépe",
+  "jak správně", "jak říct", "jak řeknu", "jakým způsobem", "co se stane když", "co se stane kdyby", "co bude když",
+  "co když", "co znamená", "co dělá", "když řeknu", "proč", "k čemu je", "dá se", "je možné", "víš jak", "nevíš jak"
+ ],
+ "wordsBefore": [
+  "ok", "okej", "oukej", "dobře", "dobrá", "tak", "no", "hej", "jo", "ano", "teď", "nyní", "už", "prosím",
+  "prosím tě"
+ ],
+ "wordsAfter": ["prosím", "prosím tě", "teď", "hned", "už", "děkuju", "děkuji", "díky"],
+ "lens": {
+  "articles": [],
+  "next": ["další", "dál", "dále", "následující"],
+  "nextPage": ["další stránka", "další stránku", "na další stránku", "následující stránka", "následující stránku"],
+  "nextLine": ["další řádek", "následující řádek", "vpřed"],
+  "nextCard": ["další karta", "další kartu", "následující karta"],
+  "done": [
+   "hotovo", "hotové", "splněno", "je to hotové", "mám to", "dokončeno", "další krok", "následující krok",
+   "označ jako hotové"
+  ],
+  "skip": [
+   "přeskočit", "přeskoč", "přeskoč to", "přeskoč tenhle krok", "přeskoč tento krok", "přeskočit krok",
+   "vynech to"
+  ],
+  "back": ["zpět", "zpátky", "vrať se", "jdi zpět", "jdi zpátky", "předchozí"],
+  "previousPage": ["předchozí stránka", "předchozí stránku", "o stránku zpět"],
+  "previousLine": ["předchozí řádek", "o řádek zpět"],
+  "previousCard": ["předchozí karta", "předchozí kartu"],
+  "previousStep": ["předchozí krok", "o krok zpět", "krok zpět"],
+  "briefing": [
+   "co je nového", "je něco nového", "něco nového", "máš pro mě něco", "uveď mě do obrazu",
+   "co je připravené", "co je připraveno", "ukaž přehled", "ukaž souhrn"
+  ],
+  "close": ["zavři", "zavřít", "zavři to", "zavřete", "zavřete to"],
+  "hide": ["skryj to", "skrýt", "schovej to", "dej to pryč"],
+  "clear": ["vymaž", "vymazat", "vymaž to", "smaž to"],
+  "closePage": ["zavři stránku", "zavřít stránku"],
+  "exit": ["odejít", "odejdi", "ukončit", "ukonči", "zrušit", "zruš"],
+  "showAnswerAgain": [
+   "ukaž to znovu", "ukaž to ještě jednou", "ukaž znovu", "znovu to ukaž", "ukaž odpověď", "ukaž mi odpověď",
+   "zobraz odpověď", "ukaž odpověď znovu", "ukaž poslední odpověď", "zpět k odpovědi", "zpátky k odpovědi",
+   "vrať se k odpovědi", "ukaž rozhovor", "ukaž konverzaci"
+  ],
+  "earlierAnswer": [
+   "předchozí odpověď", "ukaž předchozí odpověď", "dřívější odpověď", "ukaž dřívější odpověď",
+   "odpověď předtím", "starší odpověď", "dříve"
+  ],
+  "latestAnswer": ["nejnovější", "nejnovější odpověď", "ukaž nejnovější odpověď", "zpět na nejnovější", "zpátky na nejnovější"],
+  "sayAgain": ["řekni to znovu", "řekni to ještě jednou", "zopakuj to", "zopakuj", "zopakujte to"],
+  "openMenu": [
+   "nabídka", "nabídku", "ukaž nabídku", "zobraz nabídku", "otevři nabídku", "otevřít nabídku", "ukaž menu",
+   "zobraz menu", "otevři menu", "otevřít menu"
+  ],
+  "showToday": ["ukaž můj den", "ukaž mi můj den", "zobraz můj den", "ukaž dnešek", "ukaž dnešní den"],
+  "stop": ["zastav", "zastavit", "dost", "stačí", "přestaň"],
+  "stopVideo": ["zastav video", "vypni video", "zastavit video", "ukonči video"],
+  "stopTeleprompter": [
+   "zastav teleprompter", "zavři teleprompter", "vypni teleprompter", "ukonči teleprompter",
+   "vypni čtecí zařízení"
+  ],
+  "dismiss": ["odmítnout", "odmítni", "odmítni to", "zahoď to", "není potřeba", "to nepotřebuju"],
+  "later": ["později", "teď ne", "až později", "připomeň to později", "připomeň mi to později"],
+  "notUseful": ["neužitečné", "to není užitečné", "není to užitečné", "to mi nepomohlo", "nepomohlo to", "k ničemu"],
+  "readMessage": ["přečti", "přečti to nahlas", "přečti zprávu", "přečti mi zprávu", "přečti mi tu zprávu", "přečtěte zprávu"],
+  "sendOnPhone": [
+   "pošli to z mého telefonu", "pošli to z telefonu", "pošlu to z telefonu", "dej to na můj telefon",
+   "dej mi to do telefonu"
+  ],
+  "pause": ["pauza", "pozastav", "pozastavit", "počkej", "počkej chvilku", "pozastav to"],
+  "resume": ["pokračuj", "pokračovat", "pokračujte", "pokračuj ve čtení"],
+  "restart": ["od začátku", "znovu od začátku", "začni znovu", "začni od začátku", "zpět na začátek", "na začátek"],
+  "faster": ["rychleji", "zrychli", "trochu rychleji"],
+  "slower": ["pomaleji", "zpomal", "trochu pomaleji", "příliš rychle", "moc rychle", "moc rychlé"],
+  "zoomIn": ["přibliž", "přiblížit", "přibliž to", "zvětši", "zvětšit", "zvětši to", "blíž", "blíže"],
+  "zoomOut": ["oddal", "oddálit", "oddal to", "zmenši", "zmenšit", "zmenši to"],
+  "wholePage": ["celá stránka", "celou stránku", "ukaž celou stránku", "zobraz celou stránku"],
+  "up": ["nahoru", "výš", "výše", "posuň nahoru"],
+  "down": ["dolů", "níž", "níže", "posuň dolů"],
+  "left": ["doleva", "vlevo", "víc doleva", "posuň doleva"],
+  "right": ["doprava", "vpravo", "víc doprava", "posuň doprava"],
+  "topLeft": ["vlevo nahoře", "nahoře vlevo", "levý horní roh", "horní levý roh"],
+  "topRight": ["vpravo nahoře", "nahoře vpravo", "pravý horní roh", "horní pravý roh"],
+  "bottomLeft": ["vlevo dole", "dole vlevo", "levý dolní roh", "dolní levý roh", "levý spodní roh"],
+  "bottomRight": ["vpravo dole", "dole vpravo", "pravý dolní roh", "dolní pravý roh", "pravý spodní roh"],
+  "nextDiagram": ["další schéma", "další diagram", "další nákres", "další výkres", "další obrázek", "jiné schéma"],
+  "showPage": ["ukaž stránku", "zobraz stránku", "stránka", "stránku", "ukaž obrázek", "obrázek"],
+  "readPage": ["čti", "číst", "přečti to", "přečti mi to", "ukaž text", "zobraz text", "text"],
+  "closeUp": ["detail", "ukaž detail", "zblízka", "ukaž to zblízka", "podívat se zblízka", "bližší pohled"],
+  "rightHalf": ["pravá polovina", "pravou polovinu", "ukaž pravou polovinu", "pravá půlka", "pravou půlku"],
+  "leftHalf": ["levá polovina", "levou polovinu", "ukaž levou polovinu", "levá půlka", "levou půlku"],
+  "goToBottom": ["úplně dolů", "až dolů", "na konec stránky", "jdi na konec stránky", "konec stránky", "spodek stránky"],
+  "rows": ["řádky", "ukaž řádky", "zobraz řádky", "přečti tabulku", "tabulka po řádcích"],
+  "showRow": ["ukaž řádek …", "zobraz řádek …", "ukaž mi řádek …", "ukaž …", "zobraz …"],
+  "zoomInto": ["přibliž …", "přibliž na …", "zvětši …", "blíž na …", "zaměř na …"],
+  "diagramAt": ["… schéma", "… diagram", "… nákres", "… výkres", "… obrázek", "ten …", "to …"],
+  "placeTable": ["tabulku"],
+  "placeDiagram": ["schéma", "diagram", "nákres", "výkres", "obrázek"],
+  "placeTop": ["horní část", "vršek", "nahoře", "nahoru"],
+  "placeLeft": ["levou část", "levou stranu", "vlevo"],
+  "placeMiddle": ["střed", "prostředek", "prostřední část", "uprostřed", "doprostřed"],
+  "placeRight": ["pravou část", "pravou stranu", "vpravo"],
+  "placeBottom": ["dolní část", "spodní část", "spodek", "dole"],
+  "positionTop": ["horní", "vrchní", "nahoře"],
+  "positionBottom": ["dolní", "spodní", "dole"],
+  "positionLeft": ["levý", "levé", "vlevo", "nalevo"],
+  "positionRight": ["pravý", "pravé", "vpravo", "napravo"],
+  "positionFirst": ["první"],
+  "positionSecond": ["druhý", "druhé"],
+  "positionThird": ["třetí"],
+  "positionLast": ["poslední"]
+ },
+ "groups": {
+  "stop": {
+   "phrases": [
+    "stop", "mlč", "mlčte", "zmlkni", "buď zticha", "buďte zticha", "buď ticho", "sklapni", "přestaň mluvit",
+    "přestaňte mluvit", "přestaň číst"
+   ],
+   "joinedEndings": [],
+   "whole": [
+    "přestaň", "přestaňte", "už přestaň", "přestaň už", "přestaň prosím", "prosím přestaň", "tak přestaň", "dost",
+    "už dost", "tak dost", "dost už", "stačí", "to stačí", "už stačí", "už to stačí", "to už stačí", "stačí děkuju",
+    "stačí díky", "stačilo", "ticho", "ticho prosím", "prosím ticho", "nemluv", "už nemluv", "už nečti", "nech toho",
+    "nechte toho", "nech to", "nech to být", "nech být", "zruš to", "zruš", "zrušit", "zapomeň", "nevadí", "to nevadí",
+    "nic", "už nic", "ale nic", "to nic", "zastav", "zastavit", "ukonči to", "konec"
+   ]
+  },
+  "interrupt": {
+   "phrases": ["stop", "stop stop"],
+   "whole": ["přestaň", "přestaňte", "dost", "ticho", "stačí", "mlč"]
+  },
+  "goodbye": {
+   "phrases": [
+    "na shledanou", "nashledanou", "na viděnou", "sbohem", "čau čau", "pá pá", "papá", "zatím ahoj", "zatím čau",
+    "měj se", "mějte se", "tak se měj", "měj se dobře", "mějte se dobře", "to je vše", "to je všechno", "to bude vše",
+    "to by bylo vše", "myslím že to je vše", "myslím že to je všechno", "pro dnešek vše", "pro dnešek všechno",
+    "pro dnešek končím", "skončil jsem", "skončila jsem", "ukonči rozhovor", "ukonči konverzaci", "ukončit rozhovor",
+    "konec rozhovoru", "konec konverzace", "musím jít", "musím už jít", "musím běžet", "musím končit", "musím letět",
+    "uvidíme se", "uvidíme se zítra", "uvidíme se příště", "promluvíme si později"
+   ],
+   "around": [
+    "děkuju", "děkuji", "díky", "dík", "ti", "vám", "moc", "mockrát", "velice", "prosím", "za pomoc", "za všechno",
+    "za vše", "moc jsi mi pomohl", "moc jsi mi pomohla", "tak", "a", "no", "jo", "ok", "okej", "teď", "zatím",
+    "prozatím", "pro teď", "pro dnešek", "ode mě", "hezky", "krásně", "pěkně", "ahoj", "čau", "pá", "na shledanou",
+    "nashledanou", "na viděnou", "sbohem", "měj se", "mějte se", "uvidíme se", "uvidíme se zítra", "uvidíme se příště",
+    "hezký den", "krásný den", "pěkný den", "hezký zbytek dne", "hezký večer", "dobrou noc", "dobrou"
+   ],
+   "thanks": [
+    "děkuju", "děkuji", "díky", "dík", "děkuju ti", "děkuji ti", "děkuju moc", "děkuji moc", "děkuju vám",
+    "děkuji vám", "díky moc", "moc děkuju", "moc děkuji", "moc díky", "mockrát děkuju", "mockrát děkuji"
+   ],
+   "ambiguous": [
+    "to je vše", "to je všechno", "to bude vše", "to by bylo vše", "skončil jsem", "skončila jsem", "musím jít",
+    "musím už jít", "musím běžet", "musím končit", "musím letět", "uvidíme se", "uvidíme se zítra",
+    "uvidíme se příště", "promluvíme si později"
+   ],
+   "questionWords": [
+    "jak", "kde", "kam", "kudy", "odkud", "kdy", "co", "čeho", "čemu", "čím", "proč", "kdo", "kolik", "kolikátého",
+    "který", "která", "které", "kterou", "kterého", "kterému", "kterém", "kterým", "kterých", "jaký", "jaká", "jaké",
+    "jakou", "jakého", "jakému", "jakém", "jakým", "jakých", "jestli", "zda", "že", "když", "než", "nakolik", "daleko"
+   ],
+   "whole": [
+    "zatím", "tak zatím", "pá", "tak pá", "tak ahoj", "tak čau", "dobrou noc", "dobrou", "hezký den", "hezký večer",
+    "končím", "končíme", "loučím se", "už půjdu", "už nic nepotřebuju", "už nic nepotřebuji", "nic dalšího"
+   ]
+  },
+  "photo": {
+   "phrases": [
+    "vyfoť to", "vyfoť", "vyfoťte", "vyfotografuj", "fotni", "udělej fotku", "udělej fotografii", "udělej foto",
+    "udělej snímek", "udělej mi fotku", "pořiď fotku", "pořiď snímek", "můžeš to vyfotit", "můžeš mě vyfotit",
+    "můžete to vyfotit", "mohl bys to vyfotit", "vyfotíš to", "můžeš udělat fotku"
+   ],
+   "whole": ["vyfotit", "vyfotit to", "udělat fotku", "udělat fotografii"],
+   "notBefore": ["obrazovky", "displeje"]
+  },
+  "newTopic": {
+   "phrases": [
+    "nové téma", "jiné téma", "změň téma", "změníme téma", "nový rozhovor", "nová konverzace", "novou konverzaci",
+    "nový chat", "začni znovu", "začni od začátku", "začněme znovu", "začneme znovu", "začít znovu", "vymaž rozhovor",
+    "vymaž konverzaci", "smaž konverzaci", "resetuj konverzaci", "zapomeň tenhle rozhovor", "zapomeň tuhle konverzaci",
+    "zapomeň na to", "zapomeň to"
+   ],
+   "around": [
+    "prosím", "teď", "tak", "dobře", "fajn", "ok", "okej", "a", "no", "jo", "hele", "pojďme", "na", "můžeme", "můžeš",
+    "chci", "chtěl bych", "chtěla bych", "začni", "začněme", "začneme", "začít", "úplně", "děkuju", "děkuji", "díky"
+   ]
+  },
+  "narrationStopNarrating": {
+   "phrases": [
+    "přestaň popisovat", "přestaňte popisovat", "přestaň to popisovat", "přestaň mi to popisovat", "nepopisuj",
+    "přestaň komentovat", "nekomentuj", "přestaň mi říkat co vidíš", "neříkej co vidíš", "neříkej mi co vidíš",
+    "ukonči popis", "ukonči popisování", "stop popisování"
+   ]
+  },
+  "narrationStop": {
+   "phrases": [
+    "přestaň sledovat", "přestaňte sledovat", "přestaň pozorovat", "přestaň se dívat", "přestaň se koukat",
+    "nesleduj okolí", "ukonči sledování", "vypni sledování", "vypni popis", "vypni popisování", "vypni komentář"
+   ],
+   "whole": ["nesleduj", "už nesleduj", "nedívej se", "už se nedívej", "nekoukej", "už nekoukej"]
+  },
+  "narrationStartNarrating": {
+   "phrases": [
+    "začni popisovat", "začněte popisovat", "začni mi popisovat", "popisuj co vidíš", "popisuj mi co vidíš",
+    "popisuj všechno co vidíš", "popisuj vše co vidíš", "popisuj co je", "popisuj mi co je", "popisuj okolí",
+    "popisuj cestu", "popisuj průběžně", "pokračuj v popisování", "říkej co vidíš", "říkej mi co vidíš",
+    "začni mi říkat co vidíš", "komentuj co vidíš", "komentuj okolí", "začni komentovat", "zapni popis",
+    "zapni popisování", "zapni komentář"
+   ],
+   "whole": ["popisuj", "popisuj dál", "popisuj mi to"]
+  },
+  "narrationStart": {
+   "phrases": [
+    "sleduj okolí", "sleduj co vidím", "sleduj co se děje", "začni sledovat okolí", "začni pozorovat okolí",
+    "hlídej okolí", "dávej pozor na okolí"
+   ],
+   "whole": [
+    "začni sledovat", "začni pozorovat", "začni se dívat", "sleduj dál", "dívej se dál", "zapni sledování",
+    "pokračuj ve sledování"
+   ]
+  },
+  "cameraQuestion": {
+   "phrases": [
+    "podívej se na to", "podívej se na tohle", "podívej se na ten", "podívej se na tu", "podívej se na tenhle",
+    "podívej se na tuhle", "podívejte se na to", "koukni na to", "koukni na tohle", "koukni na ten", "koukni na tu",
+    "mrkni na to", "mrkni na tohle", "podívej se sem", "podívej sem", "koukni sem", "co vidíš", "co vidíte",
+    "co tady vidíš", "co tam vidíš", "vidíš tohle", "vidíš tady", "vidíš tam", "vidíš nějaký", "vidíš nějakou",
+    "vidíš nějaké", "vidíš někde", "co vidím", "na co se dívám", "na co koukám", "co držím", "co to držím",
+    "co je tu vidět", "co je tam vidět", "co je tohle", "co je toto", "co je tohleto", "co je tamto", "co je to za",
+    "co to je za", "co jsou to za", "co to jsou za", "popiš to", "popiš mi to", "popiš co je", "popiš mi co je",
+    "popiš okolí", "popiš mi okolí", "popište to", "přede mnou", "kolem mě", "okolo mě", "nalevo ode mě",
+    "napravo ode mě", "přečti to", "přečti mi to", "přečti tohle", "přečti mi tohle", "přečti toto", "přečtěte to",
+    "můžeš to přečíst", "můžeš mi to přečíst", "přečti co je", "přečti mi co je", "přečti nápis", "přečti mi nápis",
+    "přečti mi ten nápis", "přečti ceduli", "přečti mi ceduli", "přečti mi tu ceduli", "přečti tu ceduli",
+    "přečti menu", "přečti mi menu", "přečti jídelní lístek", "přečti mi jídelní lístek", "přečti etiketu",
+    "přečti mi etiketu", "přečti text", "přečti mi text", "přečti mi ten text", "co je napsáno", "co je tam napsáno",
+    "co je tu napsáno", "co je tady napsáno", "co se tu píše", "co se tady píše", "co se tam píše", "co tam stojí",
+    "poznáš co to je", "rozpoznej to", "zjisti co to je", "od jaké značky", "od jaké je to značky", "kdo to namaloval",
+    "kdo namaloval ten", "kdo to vyrobil", "kdo je výrobce", "kde to jsem", "kde jsem teď", "kde se nacházím",
+    "kde to jsme", "kde jsme teď", "v jaké jsem ulici", "kterým směrem", "kudy mám jít", "kudy musím jít",
+    "kudy se dostanu", "jak se dostanu", "jak daleko", "jak je to daleko", "kde je tady", "kde jsou tady",
+    "kde jsou dveře", "kde je východ", "kde je vchod", "kolik to má kalorií", "kolik má to kalorií",
+    "kolik kalorií má tohle", "kolik je v tom kalorií", "jaké to má složení", "přečti složení", "přečti mi složení",
+    "co je v tom", "z čeho to je", "z čeho je to", "jaké jsou v tom ingredience", "obsahuje to", "kolik to stojí",
+    "kolik stojí tohle", "kolik stojí ten", "co to stojí", "za kolik je to", "přečti cenu", "přečti mi cenu",
+    "jaká je tu cena", "naskenuj to", "naskenuj kód", "naskenuj čárový kód", "naskenuj qr", "naskenuj ten qr",
+    "oskenuj to", "oskenuj kód", "načti kód", "načti qr", "přelož to", "přelož mi to", "přelož tohle", "přeložte to",
+    "přelož nápis", "přelož ceduli", "přelož tu ceduli", "přelož menu", "přelož ten text", "v jakém je to jazyce",
+    "v jakém jazyce je", "jakou to má barvu", "jakou barvu má", "jaké je to barvy", "jaká je to květina",
+    "jaká to je květina", "jaký je to strom", "jaký to je strom", "jaký je to pták", "jaký to je pták",
+    "jaké je to zvíře", "jaké to je zvíře", "jaká je to budova", "jaká to je budova", "jaká je to ulice",
+    "jaká to je ulice", "jaká je to značka", "jaká to je značka", "jaká je to barva", "jaká to je barva",
+    "jaký je to jazyk", "jaký to je jazyk"
+   ]
+  },
+  "cameraPointing": {
+   "phrases": [
+    "tady to", "tady ten", "tady ta", "tady tu", "tady tohle", "tadyto", "tadyhle", "tamhle", "támhle", "tamhleto",
+    "támhleto", "tamhleten", "tamhleta", "mám v ruce", "přímo tady"
+   ]
+  },
+  "cameraShort": {
+   "phrases": [
+    "co to je", "co je to", "co to jsou", "co jsou to", "co je tady", "co je tu", "co je tam", "co tam je", "co tu je",
+    "co tady je", "popiš", "popište", "naskenuj", "skenuj", "oskenuj"
+   ],
+   "whole": [
+    "co to je prosím", "prosím co to je", "a co to je", "a co je to", "co to tady je", "co to tam je", "víš co to je",
+    "nevíš co to je", "řekni mi co to je", "řekni co to je", "přečti", "přečti prosím", "čti", "podívej", "podívej se",
+    "koukni", "koukni se", "mrkni", "vidíš", "vidíš to", "kde jsem", "a kde jsem", "kde jsme", "tohle", "toto",
+    "tohleto", "a tohle", "a toto", "a tamto", "a tady"
+   ],
+   "longestUtterance": 3
+  },
+  "captionsStart": {
+   "phrases": [
+    "zapni titulky", "zapněte titulky", "zapnout titulky", "titulky zapni", "zapni živé titulky",
+    "zapněte živé titulky", "spusť titulky", "spusťte titulky", "spustit titulky", "spusť živé titulky",
+    "pusť titulky", "ukaž titulky", "ukažte titulky", "ukázat titulky", "zobraz titulky", "zobrazte titulky",
+    "zobrazit titulky", "zobraz živé titulky", "dej titulky", "dej tam titulky", "zapni titulkování"
+   ]
+  },
+  "captionsStop": {
+   "phrases": [
+    "vypni titulky", "vypněte titulky", "vypnout titulky", "titulky vypni", "vypni živé titulky",
+    "vypněte živé titulky", "zastav titulky", "zastavit titulky", "ukonči titulky", "ukončit titulky",
+    "skryj titulky", "skrýt titulky", "schovej titulky", "zruš titulky", "dej pryč titulky",
+    "dej titulky pryč", "neukazuj titulky", "už žádné titulky", "vypni titulkování"
+   ]
+  },
+  "hintsStart": {
+   "phrases": [
+    "zapni nápovědy", "zapněte nápovědy", "zapnout nápovědy", "nápovědy zapni", "spusť nápovědy",
+    "spusťte nápovědy", "spustit nápovědy", "zapni živé nápovědy", "zapněte živé nápovědy",
+    "zapnout živé nápovědy", "živé nápovědy zapni", "spusť živé nápovědy", "spusťte živé nápovědy",
+    "spustit živé nápovědy", "začni napovídat", "začni mi napovídat", "napovídej mi na téhle schůzce",
+    "napovídej mi na této schůzce", "napovídej mi na schůzce", "napovídej mi během schůzky"
+   ]
+  },
+  "hintsStop": {
+   "phrases": [
+    "vypni nápovědy", "vypněte nápovědy", "vypnout nápovědy", "nápovědy vypni", "zastav nápovědy",
+    "ukonči nápovědy", "ukončit nápovědy", "zruš nápovědy", "vypni živé nápovědy", "vypněte živé nápovědy",
+    "vypnout živé nápovědy", "živé nápovědy vypni", "zastav živé nápovědy", "ukonči živé nápovědy",
+    "ukončit živé nápovědy", "přestaň napovídat", "přestaň mi napovídat", "přestaňte napovídat",
+    "už nenapovídej", "už žádné nápovědy", "dost nápověd"
+   ]
+  },
+  "hintsShow": {
+   "phrases": [
+    "ukaž nápovědu", "ukaž mi nápovědu", "ukaž nápovědu znovu", "ukaž znovu nápovědu",
+    "ukaž nápovědu ještě jednou", "ukaž ještě jednou nápovědu", "zobraz nápovědu znovu",
+    "ukaž poslední nápovědu", "vrať nápovědu", "ukaž nápovědy", "ukaž mi nápovědy", "ukaž nápovědy znovu",
+    "ukaž znovu nápovědy", "zobraz nápovědy", "vrať nápovědy"
+   ]
+  },
+  "hintsAbout": {
+   "phrases": [
+    "sleduj slovo …", "sledujte slovo …", "hlídej slovo …", "hlídejte slovo …", "dávej pozor na slovo …",
+    "napovídej na slovo …", "napovídej mi na slovo …", "napovídej ke slovu …", "dávej nápovědy na slovo …",
+    "přidej klíčové slovo …", "přidejte klíčové slovo …"
+   ]
+  },
+  "talkThroughStart": {
+   "phrases": [
+    "proveď mě tím", "proveďte mě tím", "proveď mě postupem", "proveďte mě postupem",
+    "proveď mě krok za krokem", "proveďte mě krok za krokem", "proveď mě tím krok za krokem",
+    "proveď mě postupem krok za krokem", "proveď mě touhle prací", "proveď mě touto prací",
+    "veď mě krok za krokem", "veďte mě krok za krokem", "provázej mě", "provázej mě krok za krokem",
+    "zapni provádění", "spusť provádění", "začni provádění", "zapni provádění postupem",
+    "spusť provádění postupem"
+   ]
+  },
+  "talkThroughStop": {
+   "phrases": [
+    "přestaň mě provádět", "přestaňte mě provádět", "přestaň mě provádět postupem", "přestaň mě provázet",
+    "přestaňte mě provázet", "přestaň mě vést", "už mě neprováděj", "už mě neprovázej", "už mě neveď",
+    "vypni provádění", "vypněte provádění", "ukonči provádění", "zastav provádění",
+    "vypni provádění postupem", "ukonči provádění postupem"
+   ]
+  },
+  "talkThroughJustGo": {
+   "phrases": [
+    "pokračuj bez ptaní", "pokračujte bez ptaní", "postupuj bez ptaní", "postupuj dál bez ptaní",
+    "jdi dál bez ptaní", "přecházej dál bez ptaní", "pokračuj a neptej se", "jdi dál a neptej se",
+    "neptej se pokaždé", "neptejte se pokaždé", "pokaždé se neptej", "neptej se mě pokaždé"
+   ]
+  }
+ },
+ "modes": {
+  "mode-museum-guide": ["režim muzeum", "průvodce muzeem"],
+  "mode-reading-assistant": ["režim čtení", "asistent čtení"],
+  "mode-accessibility": ["režim přístupnosti", "asistent přístupnosti"],
+  "mode-travel-guide": ["režim cestování", "turistický průvodce"],
+  "mode-shopping-assistant": ["režim nakupování", "nákupní asistent"],
+  "mode-nature-guide": ["režim příroda", "průvodce přírodou"],
+  "mode-meeting-assistant": ["režim schůzka", "asistent pro schůzky"],
+  "mode-language-tutor": ["jazykový režim", "učitel jazyků"],
+  "mode-cooking-assistant": ["režim vaření", "kuchařský asistent"],
+  "mode-wine-sommelier": ["režim víno", "režim someliér"],
+  "mode-clinical-assistant": ["klinický režim", "klinický asistent"],
+  "mode-nutrition-analyzer": ["režim výživa", "analýza výživy"],
+  "mode-fitness-coach": ["režim fitness", "fitness trenér"],
+  "mode-golf-caddy": ["režim golf", "golfový režim"],
+  "mode-feynman": ["režim výzkum", "výzkumný režim"]
+ },
+ "notes": [
+  {"group": "all", "note": "Written by a machine on 2026-12-27, from the English and Ukrainian sheets. No native speaker has read it."},
+  {"group": "all", "phrase": "ty / vy", "note": "Informal ty forms throughout; the vy form (přestaňte, vyfoťte, přečtěte to) only where people use it with a device."},
+  {"group": "all", "phrase": "tohle / toto / tohleto, děkuju / děkuji, tamhle / támhle", "note": "Colloquial, bookish and spelling variants of the same words. A recogniser may write any of them, so they are listed where they matter. Endings such as 'jakej' and 'bejt' are left out: recognisers mostly write the standard form."},
+  {"group": "all", "phrase": "mi, to, se", "note": "Czech puts these small words second in the sentence, inside the command ('přestaň mi to popisovat'), so forms with and without them are listed one by one."},
+  {"group": "stop", "phrase": "přestaň", "note": "Only as everything said, with the usual 'prosím' and 'už' spelled out. 'Přestaň mi říkat pane' and the narration stops ('přestaň popisovat') open with it."},
+  {"group": "stop", "phrase": "dost, stačí, ticho, konec", "note": "Only as everything said. 'Dost' also means 'rather' ('dost prší', 'mám toho dost'), 'stačí' opens and closes requests ('stačí mi krátká odpověď', 'kolik to stačí'), and 'proč je tu takové ticho' and 'jaký měl ten film konec' end with the others."},
+  {"group": "stop", "phrase": "nech to, nech toho, nech být, zruš to", "note": "Only as everything said. 'Nech' opens many sentences ('nech to na zítra', 'nech toho psa'), and 'zruš tu schůzku' is a real request."},
+  {"group": "stop", "phrase": "to je jedno, je to jedno", "note": "LEFT OUT, though it is close to 'never mind'. It is the ordinary answer when the assistant asks which of two things the wearer wants."},
+  {"group": "stop", "phrase": "nic, už nic, ale nic", "note": "Only as everything said. What a Czech says after waking the assistant by mistake."},
+  {"group": "stop", "phrase": "potichu, tišeji, ztlum to", "note": "LEFT OUT. They ask for a lower volume."},
+  {"group": "stop", "phrase": "drž hubu, drž pusu", "note": "LEFT OUT as abuse."},
+  {"group": "stop", "phrase": "joinedEndings", "note": "Empty on purpose. Recognisers do not glue a word onto 'stop', and stopa, stopka and stopky (a stopwatch) are ordinary words."},
+  {"group": "stop", "phrase": "stop značka, stop stav", "note": "A sentence that opens or ends with them counts as stop. `questionOpenings` would not help: 'stop' is also an English phrase, and English is heard beside Czech."},
+  {"group": "interrupt", "phrase": "whole", "note": "Counts only when it is all that was heard, so it cannot fire on the assistant's own sentence. Without it 'přestaň' would do nothing while the assistant talks."},
+  {"group": "goodbye", "phrase": "ahoj, čau, nazdar", "note": "LEFT OUT bare: each is also a greeting. 'Čau čau', 'tak ahoj', 'tak čau' and 'zatím ahoj' are only partings."},
+  {"group": "goodbye", "phrase": "hotovo, mám hotovo, jsem hotový, jsem hotová", "note": "LEFT OUT. A wearer following a recipe or a procedure says them after each step."},
+  {"group": "goodbye", "phrase": "už jdu", "note": "LEFT OUT. It means 'I'm coming', said to somebody else in the room."},
+  {"group": "goodbye", "phrase": "ukonči hovor", "note": "LEFT OUT. It means hang up the phone call."},
+  {"group": "goodbye", "phrase": "around: dobře, super", "note": "LEFT OUT of the trailing words: 'to je všechno dobře' is a statement. 'Měj se dobře' is listed whole."},
+  {"group": "goodbye", "phrase": "around: dneska, zítra, později", "note": "LEFT OUT of the trailing words: 'k zubaři musím jít zítra' would end the conversation."},
+  {"group": "goodbye", "phrase": "že (question word)", "note": "Not a question, but it opens reported speech: 'napiš Petrovi že už musím jít' is a message. The sign-off 'myslím že to je vše' is listed on its own, so it still works."},
+  {"group": "goodbye", "phrase": "skončil jsem / skončila jsem", "note": "Both genders. In a longer sentence the words usually turn round ('kde jsem skončil', 'v práci jsem skončila'), which does not match."},
+  {"group": "goodbye", "phrase": "dobrou noc", "note": "Only as everything said, or after another goodbye, because it may also stand beside 'jdi spát'."},
+  {"group": "goodbye", "phrase": "thanks", "note": "The thanks are matched with the assistant's name as it is written. Czech puts a name in the vocative when speaking to someone ('díky Avenkine'), and that form is not matched until the app makes it from the name."},
+  {"group": "photo", "phrase": "vyfotit, udělat fotku", "note": "The infinitives count only as everything said: 'kde se dá vyfotit na pas' would fire the shutter. Inside a sentence they are listed after můžeš, můžete and mohl bys."},
+  {"group": "photo", "phrase": "sejmi, natoč, udělej obrázek", "note": "LEFT OUT. The first two mean take down and film, the third asks for a picture to be drawn."},
+  {"group": "photo", "phrase": "notBefore", "note": "'Udělej snímek obrazovky' asks for a screenshot."},
+  {"group": "newTopic", "phrase": "od začátku", "note": "LEFT OUT bare. After something was read aloud it means 'read it again from the start'."},
+  {"group": "newTopic", "phrase": "zapomeň", "note": "Bare it is under stop ('never mind'); with 'to' or 'na to' it clears the conversation, as 'forget that' does in English."},
+  {"group": "narrationStopNarrating", "phrase": "nepopisuj", "note": "'Nepopisuj co vidíš' must stop the description. The start phrase is not inside it, since words are matched whole, but without this it would be a camera question ('co vidíš')."},
+  {"group": "narrationStartNarrating", "phrase": "popiš co vidíš", "note": "Czech separates one description (perfective popiš, řekni) from a running one (imperfective popisuj, říkej). The perfective forms are in the camera groups, the imperfective ones here."},
+  {"group": "narrationStart", "phrase": "začni sledovat, zapni sledování", "note": "Only as everything said: 'začni sledovat můj balík' and 'zapni sledování polohy' are other requests. With 'okolí' they count anywhere."},
+  {"group": "narrationStart", "phrase": "dávej pozor, měj oči na stopkách", "note": "LEFT OUT. The first is an everyday warning, and nobody says the second to a device."},
+  {"group": "cameraQuestion", "phrase": "co to je, co je to", "note": "Bare only in cameraShort. In a longer sentence they ask for a definition: 'co je to inflace'."},
+  {"group": "cameraQuestion", "phrase": "co je to za, co to je za", "note": "Czech says both orders. Listed without a noun, so any object counts ('co je to za květinu', 'co to je za krabici'). Naming the objects one by one would fail a blind wearer on every one not named. The cost is a picture on 'co to je za nesmysl' and 'co je to za písničku'."},
+  {"group": "cameraQuestion", "phrase": "jaký je to, jaká je to, jaké je to", "note": "Not listed alone: 'jaké je to v Praze' and 'jaký je to rozdíl' are everyday questions. Common objects are listed in both orders."},
+  {"group": "cameraQuestion", "phrase": "podívej se na, koukni na, mrkni na", "note": "Listed only before a pointing word. 'Podívej se na počasí' and 'mrkni na kalendář' ask for something to be looked up."},
+  {"group": "cameraQuestion", "phrase": "kolik stojí, kolik kalorií, jaká je cena", "note": "Not listed alone: 'kolik stojí lístek do Brna' and 'kolik kalorií jsem dnes spálil' have nothing in view."},
+  {"group": "cameraQuestion", "phrase": "jakou to má cenu", "note": "LEFT OUT. It is the idiom for 'what is the point'."},
+  {"group": "cameraQuestion", "phrase": "ukaž mi", "note": "LEFT OUT. It asks to be shown something on a screen."},
+  {"group": "cameraQuestion", "phrase": "přečti mi", "note": "Not listed alone: 'přečti mi zprávy' means the news or messages. The things people hold up to be read are listed with it."},
+  {"group": "cameraQuestion", "phrase": "co se píše", "note": "LEFT OUT without tu, tady or tam: 'co se píše v novinách'."},
+  {"group": "cameraQuestion", "phrase": "co na to říkáš, jak to vidíš", "note": "LEFT OUT. They ask for an opinion."},
+  {"group": "cameraQuestion", "phrase": "kdo to je", "note": "LEFT OUT. It asks who a person is, and English has no such entry."},
+  {"group": "cameraPointing", "phrase": "to, tohle, tenhle", "note": "LEFT OUT as pointing words inside a sentence: 'to' is in nearly every one, and 'tohle nechápu' is about the talk. The forms with 'tady' and 'tamhle' point at a thing."},
+  {"group": "cameraShort", "phrase": "tohle, podívej, vidíš, přečti, kde jsem", "note": "Only as everything said. 'Tohle je super', 'podívej mám otázku', 'vidíš já to říkal', 'přečti mi zprávy' and 'kde jsem skončil' are all short enough to count otherwise."},
+  {"group": "cameraShort", "phrase": "přelož", "note": "LEFT OUT, because 'přelož dobrý den' has nothing in view."},
+  {"group": "captionsStart", "phrase": "titulky jsou zapnuté", "note": "Left out: it is what the app itself says once they are on."},
+  {"group": "hintsAbout", "phrase": "sleduj slovo …", "note": "The word is named after \"slovo\" so that it stays in its plain form: captions are searched for it exactly as said, and \"na záruku\" would only ever find \"záruku\"."},
+  {"group": "lens.stop", "phrase": "stop", "note": "Not listed: English is heard beside Czech, and Czech speakers say the same word."}
+ ],
+ "uncertain": [
+  {"group": "stop", "phrase": "sklapni", "why": "Rude, as 'shut up' is. 'Mlč' and 'zmlkni' do the same job; a reader may prefer to drop it."},
+  {"group": "stop", "phrase": "buď ticho", "why": "Common in speech, though 'buď zticha' is the careful form. 'Buď' also means 'either', so 'buď ticho nebo hudba' would stop."},
+  {"group": "stop", "phrase": "nevadí", "why": "Natural for 'never mind', but also an answer to the assistant ('vadí ti to?')."},
+  {"group": "stop", "phrase": "konec", "why": "It may be felt as a goodbye rather than a stop."},
+  {"group": "goodbye", "phrase": "papá", "why": "How a recogniser may write 'pá pá'; it may also write 'papa'."},
+  {"group": "goodbye", "phrase": "zatím", "why": "The usual short parting, and also 'for now', as an answer to the assistant."},
+  {"group": "goodbye", "phrase": "to je všechno", "why": "It may also close a plain remark: 'podle mě to je všechno'."},
+  {"group": "goodbye", "phrase": "musím letět", "why": "Casual 'I have to dash'. 'Do Londýna musím letět' ends with it."},
+  {"group": "goodbye", "phrase": "musím jít", "why": "'K doktorovi musím jít' ends with it and is a plain statement."},
+  {"group": "goodbye", "phrase": "uvidíme se zítra", "why": "Also a message in the making: 'napiš mámě uvidíme se zítra'."},
+  {"group": "photo", "phrase": "vyfotíš to", "why": "A question used as a request. It might also ask whether the assistant is going to."},
+  {"group": "photo", "phrase": "fotni", "why": "Colloquial; a recogniser may write 'fotny'."},
+  {"group": "photo", "phrase": "udělej foto", "why": "'Foto' is more a printed word; most people say 'fotku'."},
+  {"group": "newTopic", "phrase": "začni znovu", "why": "May also mean 'read or explain it again from the start'."},
+  {"group": "newTopic", "phrase": "novou konverzaci", "why": "The object form, for 'začni novou konverzaci' and 'chci novou konverzaci': the verbs are among the words around it."},
+  {"group": "newTopic", "phrase": "zapomeň na to", "why": "Closer to 'never mind' than to 'clear the conversation'; the English 'forget that' has the same doubt."},
+  {"group": "newTopic", "phrase": "resetuj konverzaci", "why": "Understood, but more a word of menus than of speech."},
+  {"group": "narrationStopNarrating", "phrase": "nepopisuj", "why": "'Nepopisuj to tak podrobně' asks for less, not for silence, and would stop the description."},
+  {"group": "narrationStop", "phrase": "vypni sledování", "why": "'Vypni sledování polohy' is about location."},
+  {"group": "narrationStop", "phrase": "přestaň se dívat", "why": "Can be said to somebody else: 'přestaň se dívat na televizi'."},
+  {"group": "narrationStartNarrating", "phrase": "popisuj průběžně", "why": "Correct and understood, but a little bookish; 'popisuj cestu' may be likelier."},
+  {"group": "narrationStart", "phrase": "hlídej okolí", "why": "Sounds like guarding rather than watching."},
+  {"group": "narrationStart", "phrase": "sleduj okolí", "why": "Correct and understood, but slightly formal. Speakers may have no fixed phrase for this feature."},
+  {"group": "cameraQuestion", "phrase": "co tam stojí", "why": "Means 'what does it say there', and also 'what is standing there' and 'what do things cost there'. The camera helps with each."},
+  {"group": "cameraQuestion", "phrase": "přečti to", "why": "May also ask for something already on the phone, such as the last message."},
+  {"group": "cameraQuestion", "phrase": "přelož to", "why": "Often means the sentence just spoken: 'přelož to do angličtiny'."},
+  {"group": "cameraQuestion", "phrase": "co je v tom", "why": "'Co je v tom za problém' is figurative."},
+  {"group": "cameraQuestion", "phrase": "kolik to stojí", "why": "May refer to something just talked about, such as a ticket."},
+  {"group": "cameraQuestion", "phrase": "naskenuj qr", "why": "'QR' may be written 'kvér', 'kúer' or 'q r'."},
+  {"group": "cameraQuestion", "phrase": "jakou barvu má", "why": "Also general knowledge: 'jakou barvu má česká vlajka'. English 'what color' has the same doubt."},
+  {"group": "cameraPointing", "phrase": "tady to", "why": "Also 'it is ... here': 'tady to znám', 'líbí se mi tady to město'. The cost is a picture nobody asked for."},
+  {"group": "cameraShort", "phrase": "popiš", "why": "'Popiš svůj den' is short enough to count."},
+  {"group": "captionsStop", "phrase": "zastav titulky", "why": "Close to the English; \"vypni\" is what people say."},
+  {"group": "hintsShow", "phrase": "ukaž nápovědu", "why": "\"Nápověda\" is also the usual word for help with an app, so this may be a request for help."},
+  {"group": "hintsStart", "phrase": "živé nápovědy", "why": "The app's own name for live hints, a translation; people may say only \"nápovědy\" or \"tipy\"."},
+  {"group": "hintsAbout", "phrase": "napovídej ke slovu …", "why": "Written to fit; \"sleduj slovo\" is safer."},
+  {"group": "talkThroughStart", "phrase": "zapni provádění", "why": "The app's own name shortened. On its own it can also mean \"execution\"."},
+  {"group": "lens.done", "phrase": "mám to", "why": "Also \"I have it\", said of a thing found."},
+  {"group": "lens.diagramAt", "phrase": "to …", "why": "Matches only with a position in the gap: \"to první\"."},
+  {"group": "lens.zoomInto", "phrase": "zaměř na …", "why": "Closer to \"focus on\"."}
+ ]
+}

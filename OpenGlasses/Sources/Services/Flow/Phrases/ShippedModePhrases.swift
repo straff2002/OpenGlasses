@@ -6,6 +6,7 @@
 enum ShippedModePhrases {
     static let byLanguage: [String: [String: [String]]] = [
         "ar": arabic,
+        "cs": czech,
         "es": spanish,
         "fr": french,
         "he": hebrew,
@@ -36,6 +37,24 @@ enum ShippedModePhrases {
         "mode-fitness-coach": ["وضع اللياقة", "مدرب اللياقة"],
         "mode-golf-caddy": ["وضع الغولف", "وضع الجولف"],
         "mode-feynman": ["وضع البحث", "وضع الباحث"],
+    ]
+
+    private static let czech: [String: [String]] = [
+        "mode-museum-guide": ["režim muzeum", "průvodce muzeem"],
+        "mode-reading-assistant": ["režim čtení", "asistent čtení"],
+        "mode-accessibility": ["režim přístupnosti", "asistent přístupnosti"],
+        "mode-travel-guide": ["režim cestování", "turistický průvodce"],
+        "mode-shopping-assistant": ["režim nakupování", "nákupní asistent"],
+        "mode-nature-guide": ["režim příroda", "průvodce přírodou"],
+        "mode-meeting-assistant": ["režim schůzka", "asistent pro schůzky"],
+        "mode-language-tutor": ["jazykový režim", "učitel jazyků"],
+        "mode-cooking-assistant": ["režim vaření", "kuchařský asistent"],
+        "mode-wine-sommelier": ["režim víno", "režim someliér"],
+        "mode-clinical-assistant": ["klinický režim", "klinický asistent"],
+        "mode-nutrition-analyzer": ["režim výživa", "analýza výživy"],
+        "mode-fitness-coach": ["režim fitness", "fitness trenér"],
+        "mode-golf-caddy": ["režim golf", "golfový režim"],
+        "mode-feynman": ["režim výzkum", "výzkumný režim"],
     ]
 
     private static let spanish: [String: [String]] = [

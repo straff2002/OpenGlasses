@@ -9,6 +9,12 @@
             "value" : "، البطارية %@"
           }
         },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : ", baterie %@"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -107,6 +113,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "، قيد الشحن"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : ", nabíjí se"
           }
         },
         "es" : {
@@ -216,6 +228,12 @@
             "value" : "زر سريع لتبديل الاستماع، واتصال نظاراتك وبطاريتها عند استخدامها."
           }
         },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rychlý přepínač naslouchání a připojení a baterie vašich brýlí, když je používáte."
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -316,6 +334,12 @@
             "value" : "مفتاح سريع لتشغيل الاستماع وإيقافه."
           }
         },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rychlý přepínač naslouchání."
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -414,6 +438,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "اسأل"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zeptat se"
           }
         },
         "de" : {
@@ -536,6 +566,12 @@
             "value" : "اسأل Avenkin"
           }
         },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zeptat se aplikace Avenkin"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -637,6 +673,12 @@
             "value" : "نائم"
           }
         },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Spím"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -732,6 +774,12 @@
     "Avenkin" : {
       "localizations" : {
         "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avenkin"
+          }
+        },
+        "cs" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Avenkin"
@@ -855,6 +903,12 @@
             "value" : "استماع Avenkin"
           }
         },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avenkin poslouchá"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -955,6 +1009,12 @@
             "value" : "الاتصال"
           }
         },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Připojit"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1053,6 +1113,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "متصل"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Připojeno"
           }
         },
         "de" : {
@@ -1173,6 +1239,12 @@
             "value" : "جارٍ الاتصال…"
           }
         },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Připojování…"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1271,6 +1343,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "وصف"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Popsat"
           }
         },
         "de" : {
@@ -1391,6 +1469,12 @@
             "value" : "تعطيل الاستماع"
           }
         },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vypnout naslouchání"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1489,6 +1573,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "غير متصل"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Odpojeno"
           }
         },
         "de" : {
@@ -1609,6 +1699,12 @@
             "value" : "إنهاء جلسة التلميحات المباشرة."
           }
         },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ukončí relaci živých nápověd."
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1707,6 +1803,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "نظارات"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Brýle"
           }
         },
         "es" : {
@@ -1809,6 +1911,12 @@
             "value" : "النظارات متصلة"
           }
         },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Brýle připojeny"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1907,6 +2015,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "جارٍ توصيل النظارات"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Brýle se připojují"
           }
         },
         "es" : {
@@ -2009,6 +2123,12 @@
             "value" : "آخر ظهور للنظارات متصلة في %@"
           }
         },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Brýle byly naposledy připojené v %@"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2107,6 +2227,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "النظارات غير متصلة"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Brýle nejsou připojené"
           }
         },
         "es" : {
@@ -2209,6 +2335,12 @@
             "value" : "النظارات متوقفة مؤقتًا"
           }
         },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Brýle jsou pozastavené"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2307,6 +2439,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "آخر ظهور متصلاً %@"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Naposledy připojeno: %@"
           }
         },
         "es" : {
@@ -2409,6 +2547,12 @@
             "value" : "الاستماع"
           }
         },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Poslouchat"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2509,6 +2653,12 @@
             "value" : "جارٍ الاستماع"
           }
         },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Poslouchám"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2607,6 +2757,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "جارٍ الاستماع…"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Poslouchám..."
           }
         },
         "de" : {
@@ -2728,6 +2884,12 @@
             "value" : "التلميحات المباشرة: جارٍ الاستماع"
           }
         },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Živé nápovědy: poslouchám"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2826,6 +2988,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "لم تُضَف نظارات"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Žádné přidané brýle"
           }
         },
         "es" : {
@@ -2930,6 +3098,12 @@
             "value" : "إيقاف"
           }
         },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vypnuto"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3028,6 +3202,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "تشغيل"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zapnuto"
           }
         },
         "es" : {
@@ -3132,6 +3312,12 @@
             "value" : "افتح Avenkin وابدأ بالاستماع فورًا، دون كلمة الاستيقاظ."
           }
         },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Otevře Avenkin a hned začne poslouchat, bez aktivačního slova."
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3232,6 +3418,12 @@
             "value" : "افتح Avenkin وشغّل الاستماع بكلمة التنبيه."
           }
         },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Otevře Avenkin a zapne naslouchání aktivačnímu slovu."
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3330,6 +3522,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "صورة"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fotka"
           }
         },
         "de" : {
@@ -3450,6 +3648,12 @@
             "value" : "تكرار"
           }
         },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zopakovat"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3548,6 +3752,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "تكرار التلميح"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zopakovat nápovědu"
           }
         },
         "es" : {
@@ -3650,6 +3860,12 @@
             "value" : "إعادة"
           }
         },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Přehrání"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3748,6 +3964,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "نطق آخر تلميح مباشر أو عرضه مرة أخرى."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Znovu řekne nebo zobrazí poslední živou nápovědu."
           }
         },
         "es" : {
@@ -3850,6 +4072,12 @@
             "value" : "ضبط حالة الاستماع"
           }
         },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nastavit stav poslouchání"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3948,6 +4176,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "تخطَّ"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Přeskočit"
           }
         },
         "es" : {
@@ -4050,6 +4284,12 @@
             "value" : "تخطي التلميح"
           }
         },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Přeskočit nápovědu"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4148,6 +4388,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "جارٍ التحدث…"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mluvím..."
           }
         },
         "de" : {
@@ -4268,6 +4514,12 @@
             "value" : "بدء الاستماع"
           }
         },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Začít poslouchat"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4386,6 +4638,12 @@
             "value" : "إيقاف"
           }
         },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zastavit"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4484,6 +4742,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "توقف عن الاستماع"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Přestat poslouchat"
           }
         },
         "es" : {
@@ -4586,6 +4850,12 @@
             "value" : "إيقاف التلميحات المباشرة"
           }
         },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zastavit živé nápovědy"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4686,6 +4956,12 @@
             "value" : "إيقاف نطق التلميح المباشر الحالي."
           }
         },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zastaví právě čtenou živou nápovědu."
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4784,6 +5060,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "أوقف اكتشاف كلمة التنبيه."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zastaví rozpoznávání aktivačního slova."
           }
         },
         "es" : {
@@ -4887,6 +5169,12 @@
             "value" : "أرشدك خطوة بخطوة في المهمة"
           }
         },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Provádím vás zakázkou"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4985,6 +5273,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "جارٍ التفكير…"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Přemýšlím..."
           }
         },
         "de" : {
@@ -5105,6 +5399,12 @@
             "value" : "تبديل الاستماع"
           }
         },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Přepnout poslouchání"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5203,6 +5503,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "شغّل الاستماع بكلمة التنبيه أو أوقفه."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zapne nebo vypne naslouchání aktivačnímu slovu."
           }
         },
         "es" : {
@@ -5305,6 +5611,12 @@
             "value" : "شغّل الاستماع بكلمة التنبيه أو أوقفه. يبقى Avenkin في الخلفية."
           }
         },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zapne nebo vypne naslouchání aktivačnímu slovu. Avenkin zůstane na pozadí."
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5403,6 +5715,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "شغّل الاستماع بكلمة التنبيه أو أوقفه. يؤدي تشغيله إلى فتح Avenkin."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zapne nebo vypne naslouchání aktivačnímu slovu. Při zapnutí se otevře Avenkin."
           }
         },
         "es" : {
