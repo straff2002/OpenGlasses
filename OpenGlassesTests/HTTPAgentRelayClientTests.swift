@@ -138,6 +138,19 @@ final class HTTPAgentRelayClientTests: XCTestCase {
         }
     }
 
+    func testAPictureGoesAsTheSealedBytesThemselves() async throws {
+        answer(200, #"{"v":1,"standing":"active","kept":true,"agent":{"signed_in":true}}"#)
+        let sealed = Data([1, 2, 3, 0xff])
+        let response = try await client().sendPicture(sealed, as: credentials)
+        XCTAssertTrue(response.kept)
+        XCTAssertEqual(response.standing, .active)
+        let seen = try XCTUnwrap(AgentRelayStubProtocol.seen.last)
+        XCTAssertEqual(seen.request.httpMethod, "PUT")
+        XCTAssertEqual(seen.request.url?.lastPathComponent, "picture")
+        XCTAssertEqual(seen.request.value(forHTTPHeaderField: "Content-Type"), "application/octet-stream")
+        XCTAssertEqual(seen.body, sealed)
+    }
+
     func testAMailboxThatIsNotThere() async throws {
         answer(404, "")
         let response = try await client().checkIn(checkIn, as: credentials)

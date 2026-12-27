@@ -279,6 +279,49 @@ final class AgentRelayCoordinator: ObservableObject {
         startFollowUp()
     }
 
+    // MARK: - Pictures
+
+    /// The agents a picture can be sent to now: signed in, and allowed to see pictures.
+    var pictureAgents: [AgentRelayRecord] {
+        guard availability.isAvailable else { return [] }
+        return records.filter { $0.signedIn && $0.standing == .active && maySeePictures($0) }
+    }
+
+    private func maySeePictures(_ record: AgentRelayRecord) -> Bool {
+        record.grant.level(for: .seePicture) != .never && (!record.isOnTestRelay || environment.testRelayOn)
+    }
+
+    /// Seals a picture for one agent and leaves it at the relay, in place of the last one.
+    func sendPicture(_ picture: OutgoingPicture, to id: UUID) async -> PictureSendResult {
+        publish()
+        guard availability.isAvailable, let record = store.record(id), maySeePictures(record) else { return .notAllowed }
+        guard let secrets = try? store.secrets(for: id, name: record.name),
+              let contents = try? picture.sealedContents(),
+              let sealed = try? AgentRelaySealing.seal(contents, readKey: secrets.address.readKey(), purpose: .picture),
+              sealed.count <= AgentRelayLimits.maxSealedPictureBytes else { return .refused }
+        let answer: AgentRelayWire.PictureResponse
+        do { answer = try await client(for: record.host).sendPicture(sealed, as: secrets.credentials) }
+        catch {
+            // What became of the mailbox is a check-in's to find out.
+            startFollowUp()
+            return (error as? AgentRelayClientError)?.isRefusal == true ? .refused : .unreachable
+        }
+        guard answer.kept else {
+            startFollowUp()
+            return answer.standing == .active ? .nobodyThere : .paused
+        }
+        // Taken away while it was on its way: the check-in's list of tools deletes it.
+        guard let current = store.record(id), maySeePictures(current) else {
+            startFollowUp()
+            return .notAllowed
+        }
+        activity.append(AgentActivityEntry(at: clock.now, addressID: id, addressName: current.name,
+                                           tool: AgentTool.seePicture.wireName, grant: current.grant.level(for: .seePicture),
+                                           decision: .allowed, input: picture.note.isEmpty ? nil : picture.note,
+                                           result: .pictureSent))
+        return .sent
+    }
+
     // MARK: - Being told things changed
 
     /// Something a decision rests on changed: a pause, the glasses, quiet hours, a mode or a setting.

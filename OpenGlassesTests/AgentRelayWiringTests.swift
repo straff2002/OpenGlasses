@@ -24,7 +24,7 @@ final class AgentRelayWiringTests: XCTestCase {
     /// The registry, the privacy manifest and the in-app privacy text say what goes to the relay for
     /// as long as a build has a host.
     func testABuildWithARelayHostDeclaresWhatItSends() throws {
-        XCTAssertEqual(NetworkRoute.agentRelay.dataClasses, [.credential, .deviceIdentifier, .subscriptionProof])
+        XCTAssertEqual(NetworkRoute.agentRelay.dataClasses, [.credential, .deviceIdentifier, .subscriptionProof, .frame, .promptText])
         XCTAssertEqual(NetworkDataClass.subscriptionProof.privacyManifestType, "NSPrivacyCollectedDataTypePurchaseHistory")
 
         let url = SourceTree.repoRoot.appendingPathComponent("OpenGlasses/Sources/Resources/PrivacyInfo.xcprivacy")
@@ -42,13 +42,15 @@ final class AgentRelayWiringTests: XCTestCase {
         for sentence in [
             "sends nothing to Avenkin's relay at \(Config.agentRelayDefaultHost) until you add an agent.",
             "proof of your subscription (the App Store's signed record of it, or your team's licence code, which names your organisation)",
-            "It never sends your conversations, recordings, photos, location or your name for the agent.",
+            "When you send an agent a picture, faces in it are blurred and it goes sealed, with what you said about it.",
+            "It never sends any other photo, your conversations, recordings, location or your name for the agent.",
             "The relay sees an agent's message for the length of one request, then stores it sealed so that only this phone can open it.",
         ] {
             XCTAssertTrue(settings.contains(sentence), "Settings, Privacy no longer says: \(sentence)")
         }
         let agents = try XCTUnwrap(SourceTree.appSource("App/Views/Agents/YourAgentsView.swift")).text
         XCTAssertTrue(agents.contains("What goes to the relay"))
+        XCTAssertTrue(agents.contains("A picture you send an agent has its faces blurred and goes sealed"))
         XCTAssertTrue(agents.contains("proof of your subscription or team licence"))
     }
 

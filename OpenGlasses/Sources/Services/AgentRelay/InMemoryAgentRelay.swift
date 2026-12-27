@@ -1,7 +1,7 @@
 import CryptoKit
 import Foundation
 
-/// A relay in this process's memory: the phone's four calls, the sign-in, and the agent's side of the
+/// A relay in this process's memory: the phone's five calls, the sign-in, and the agent's side of the
 /// same mailbox (Plan OB P2b).
 ///
 /// It is not a server. Nothing listens, nothing leaves the phone, and everything in it is gone when
@@ -15,6 +15,8 @@ actor InMemoryAgentRelay: AgentRelayClient {
     struct Reply: Equatable, Sendable {
         let text: String
         let isError: Bool
+        /// What `see_picture` showed.
+        var jpeg: Data?
 
         fileprivate static func said(_ text: String) -> Reply { Reply(text: text, isError: false) }
         fileprivate static func refused(_ text: String) -> Reply { Reply(text: text, isError: true) }
@@ -41,10 +43,14 @@ actor InMemoryAgentRelay: AgentRelayClient {
     private struct Mailbox {
         let ownerHash: Data
         var phoneKey: Data
-        /// Held until the sign-in finishes or the code runs out. Its secret goes no further here: no
-        /// agent on this relay reads anything back.
+        /// Held until the sign-in finishes or the code runs out.
         var pairing: AgentPairingCode?
+        /// The read secret that came with the pairing. The real relay puts it in the agent's token and
+        /// keeps nothing; here the agent and the relay are one process.
+        var readSecret: String
         var tokenHash: Data?
+        /// The last picture, still sealed.
+        var picture: (sealed: Data, at: Date)?
         /// What the agent registered as, uncleaned: the phone must not count on the relay for that.
         var agentName: String?
         var tools: [String]
@@ -59,6 +65,12 @@ actor InMemoryAgentRelay: AgentRelayClient {
         var outcomes: [String: AgentRelayWire.Outcome] = [:]
 
         var standing: AgentRelayWire.Standing { paused ? .paused : .active }
+
+        /// Without `see_picture` in the list, a picture sent before goes.
+        mutating func setTools(_ names: [String]) {
+            tools = names
+            if !names.contains(AgentTool.seePicture.wireName) { picture = nil }
+        }
     }
 
     private var mailboxes: [String: Mailbox] = [:]
@@ -83,7 +95,8 @@ actor InMemoryAgentRelay: AgentRelayClient {
         if var existing = mailboxes[credentials.mailboxID] {
             guard existing.ownerHash == owner else { throw AgentRelayClientError.mailboxExists }
             existing.phoneKey = key
-            existing.tools = request.tools
+            existing.setTools(request.tools)
+            existing.readSecret = request.pairing.secret
             existing.reasons = request.reasons
             existing.lastCheckIn = clock()
             existing.pairing = code
@@ -91,7 +104,7 @@ actor InMemoryAgentRelay: AgentRelayClient {
             return AgentRelayWire.MakeResponse(standing: existing.standing)
         }
         mailboxes[credentials.mailboxID] = Mailbox(
-            ownerHash: owner, phoneKey: key, pairing: code,
+            ownerHash: owner, phoneKey: key, pairing: code, readSecret: request.pairing.secret,
             tools: request.tools, reasons: request.reasons, lastCheckIn: clock())
         return AgentRelayWire.MakeResponse(standing: .active)
     }
@@ -104,8 +117,10 @@ actor InMemoryAgentRelay: AgentRelayClient {
             throw AgentRelayClientError.unauthorised
         }
         box.pairing = try pairingCode(from: request.pairing)
+        box.readSecret = request.pairing.secret
         box.tokenHash = nil
         box.agentName = nil
+        box.picture = nil
         mailboxes[credentials.mailboxID] = box
         return AgentRelayWire.SignInResponse(standing: box.standing)
     }
@@ -129,7 +144,7 @@ actor InMemoryAgentRelay: AgentRelayClient {
         guard box.ownerHash == Self.hash(credentials.ownerToken.secretText) else {
             throw AgentRelayClientError.unauthorised
         }
-        box.tools = request.tools
+        box.setTools(request.tools)
         box.reasons = request.reasons
         box.reachability = request.reachability
         box.lastCheckIn = clock()
@@ -154,6 +169,20 @@ actor InMemoryAgentRelay: AgentRelayClient {
         mailboxes[credentials.mailboxID] = nil
     }
 
+    func sendPicture(_ sealed: Data, as credentials: AgentRelayCredentials) async throws -> AgentRelayWire.PictureResponse {
+        if let failure { throw failure }
+        guard var box = mailboxes[credentials.mailboxID] else { throw AgentRelayClientError.gone }
+        guard box.ownerHash == Self.hash(credentials.ownerToken.secretText) else {
+            throw AgentRelayClientError.unauthorised
+        }
+        guard sealed.count <= AgentRelayLimits.maxSealedPictureBytes else { throw AgentRelayClientError.badRequest }
+        let kept = !box.paused && box.tokenHash != nil
+        if kept { box.picture = (sealed, clock()) }
+        mailboxes[credentials.mailboxID] = box
+        return AgentRelayWire.PictureResponse(standing: box.standing, kept: kept,
+                                              agent: .init(signedIn: box.tokenHash != nil, name: box.agentName))
+    }
+
     // MARK: - The sign-in page
 
     /// An agent registers and its sign-in page opens.
@@ -172,6 +201,7 @@ actor InMemoryAgentRelay: AgentRelayClient {
             mailboxes[id]?.pairing = nil
             mailboxes[id]?.tokenHash = Self.hash(token.text)
             mailboxes[id]?.agentName = visit.name
+            mailboxes[id]?.picture = nil
             pages[page.id] = nil
             return .signedIn(token)
         }
@@ -223,6 +253,7 @@ actor InMemoryAgentRelay: AgentRelayClient {
         guard box.tools.contains(tool) else { return .refused("This agent may not use \(tool).") }
         if tool == AgentTool.mailboxStatus.wireName { return .said(Self.status(of: box)) }
         guard !box.paused else { return .refused("This connection is paused.") }
+        if tool == AgentTool.seePicture.wireName { return picture(in: box, id: id, now: now) }
         let kind: AgentRelayMessage.Kind
         switch tool {
         case AgentTool.tellWearer.wireName: kind = .tell
@@ -250,6 +281,21 @@ actor InMemoryAgentRelay: AgentRelayClient {
         }
         box.lastMessageID = messageID
         return .said("Queued for the wearer's phone. Not yet heard.")
+    }
+
+    /// Opened with the agent's own secret, as the real relay does while the agent is asking.
+    private func picture(in box: Mailbox, id: String, now: Date) -> Reply {
+        guard let held = box.picture, now.timeIntervalSince(held.at) < AgentRelayLimits.pictureLifetime else {
+            return .refused("No picture is waiting.")
+        }
+        guard let address = try? AgentRelayAddress.restore(host: AgentRelayAvailability.testRelayHost, mailboxID: id,
+                                                           secret: box.readSecret, name: "agent"),
+              let opened = try? AgentRelaySealing.open(held.sealed, readKey: address.readKey(), purpose: .picture),
+              let contents = try? AgentRelayWire.decode([String: String].self, from: opened),
+              let jpeg = contents["jpeg"].flatMap({ Data(base64Encoded: $0) }) else {
+            return .refused("The picture could not be opened.")
+        }
+        return Reply(text: contents["note"] ?? "", isError: false, jpeg: jpeg)
     }
 
     // MARK: - Handles for tests

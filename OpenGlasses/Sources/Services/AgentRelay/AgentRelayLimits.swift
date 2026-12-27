@@ -28,6 +28,13 @@ enum AgentRelayLimits {
     /// The phone re-sends its subscription proof at check-in at least this often.
     static let proofResendInterval: TimeInterval = 7 * day
 
+    // MARK: Pictures
+
+    /// One sealed picture, in bytes. One waits per mailbox, and a newer one takes its place.
+    static let maxSealedPictureBytes = 1_400_000
+    /// How long the relay keeps it.
+    static let pictureLifetime: TimeInterval = 1 * day
+
     // MARK: Signing in (P2b)
 
     /// The one-time code's characters.

@@ -60,7 +60,7 @@ enum AgentRelayWording {
     // MARK: - Tools
 
     /// The tools with a picker. Shortcuts and what an agent may read are not offered yet.
-    static let settableTools: [AgentTool] = [.tellWearer, .addNote, .addReminder, .mailboxStatus]
+    static let settableTools: [AgentTool] = [.tellWearer, .addNote, .addReminder, .mailboxStatus, .seePicture]
 
     /// What the tool does, in the wearer's words. nil for one that isn't offered.
     static func words(for tool: AgentTool) -> String? { words(forWireName: tool.wireName) }
@@ -72,17 +72,22 @@ enum AgentRelayWording {
         case AgentTool.addReminder.wireName: return String(localized: "Set a reminder", comment: "What an agent may do.")
         case AgentTool.mailboxStatus.wireName:
             return String(localized: "Check whether you got its last message", comment: "What an agent may do.")
+        case AgentTool.seePicture.wireName:
+            return String(localized: "See pictures you send it", comment: "What an agent may do.")
         default: return nil
         }
     }
 
-    /// What the picker offers. The relay answers `mailbox_status` by itself, so there is no moment
-    /// at which the wearer could be asked, and Ask first is not offered for it.
+    /// The relay answers these by itself, so there is no moment at which the wearer could be asked.
+    /// A picture is there to be seen only because the wearer sent it.
+    private static func isAnsweredByTheRelay(_ tool: AgentTool) -> Bool { tool == .mailboxStatus || tool == .seePicture }
+
+    /// What the picker offers. Ask first is not offered for what the relay answers.
     static func levels(for tool: AgentTool) -> [AgentGrant.Level] {
-        tool == .mailboxStatus ? [.always, .never] : [.askFirst, .always, .never]
+        isAnsweredByTheRelay(tool) ? [.always, .never] : [.askFirst, .always, .never]
     }
 
-    /// The level the picker shows: for `mailbox_status`, asking first is the same as Always.
+    /// The level the picker shows: for what the relay answers, asking first is the same as Always.
     static func shownLevel(_ grant: AgentGrant, for tool: AgentTool) -> AgentGrant.Level {
         let level = grant.level(for: tool)
         return levels(for: tool).contains(level) ? level : .always
@@ -98,7 +103,7 @@ enum AgentRelayWording {
 
     /// Said under a tool set to Always that is still asked about once, because it was Never before.
     static func firstRunNote(_ grant: AgentGrant, for tool: AgentTool) -> String? {
-        guard tool != .mailboxStatus, grant.level(for: tool) == .always, !grant.hasRun(tool) else { return nil }
+        guard !isAnsweredByTheRelay(tool), grant.level(for: tool) == .always, !grant.hasRun(tool) else { return nil }
         return String(localized: "You'll be asked the first time.", comment: "Under a tool an agent may always use, until it has been used once.")
     }
 

@@ -63,7 +63,7 @@ enum SettingsIndexGate: Hashable, Sendable {
 enum SettingsScreenID: String, CaseIterable, Sendable {
     // AI & Personality
     case realtimeModels, personas, systemPrompt, smartRouting, visionImages, agenticFeatures
-    case yourAgents, agentActivity, readyMadeShortcuts
+    case yourAgents, agentActivity, yourComputer, readyMadeShortcuts
     // Voice & Triggers
     case buttonsAndGestures, sounds
     // Everyday
@@ -97,7 +97,7 @@ enum SettingsScreenID: String, CaseIterable, Sendable {
         case .weatherData: return .appleIntegrations
         case .insights, .teleprompterOnPhone: return .hardwarePrivacy
         case .displayBackend, .templeTaps: return .glasses
-        case .yourAgents, .agentActivity, .readyMadeShortcuts: return .agenticFeatures
+        case .yourAgents, .agentActivity, .yourComputer, .readyMadeShortcuts: return .agenticFeatures
         default: return nil
         }
     }
@@ -406,6 +406,9 @@ enum SettingsIndex {
             screen("agent-activity", String(localized: "Agent activity"),
                    String(localized: "what agents asked, agent history, agent log", comment: "Settings search keywords, comma-separated"),
                    in: .intelligence, opens: .screen(.agentActivity), gate: ownAgents + [.experimental, .ownAgentsOn]),
+            screen("your-computer", String(localized: "Your computer"),
+                   String(localized: "send a picture, Mac, Windows, Linux, Avenkin Desk, Codex, Claude Code, pair computer", comment: "Settings search keywords, comma-separated"),
+                   in: .intelligence, opens: .screen(.yourComputer), gate: ownAgents + [.experimental, .ownAgentsOn]),
         ]
         return entries + experimental(.models, in: .intelligence)
             + experimental(.agentMode, in: .intelligence, on: .screen(.agenticFeatures), gate: ownAgents)

@@ -279,6 +279,7 @@ enum ActivityTitler {
         ], reads: ["rewind", "status"]),
         "scan_document": .init("Tried to scan a document"),
         "smart_capture": .init("Tried to capture what you're looking at"),
+        "send_picture": .init("Tried to send a picture"),
         "remember_scene": .init("Tried to remember a scene"),
         "look_closely": .init("Tried to take a closer look with the camera"),
         "reading_assist": .init("Tried to read what's in front of you"),

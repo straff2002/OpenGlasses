@@ -95,6 +95,7 @@ final class AgentRelayCoordinatorTests: XCTestCase {
         var makes: [AgentRelayWire.MakeRequest] = []
         var checkIns: [AgentRelayWire.CheckInRequest] = []
         var signIns: [AgentRelayWire.SignInRequest] = []
+        var pictures: [Data] = []
         /// Runs once, between the relay's answer to a check-in and the phone reading it.
         var beforeNextAnswer: (@Sendable () async -> Void)?
         init(_ relay: InMemoryAgentRelay) { self.relay = relay }
@@ -114,6 +115,10 @@ final class AgentRelayCoordinatorTests: XCTestCase {
         func newSignIn(_ request: AgentRelayWire.SignInRequest, as credentials: AgentRelayCredentials) async throws -> AgentRelayWire.SignInResponse {
             signIns.append(request)
             return try await relay.newSignIn(request, as: credentials)
+        }
+        func sendPicture(_ sealed: Data, as credentials: AgentRelayCredentials) async throws -> AgentRelayWire.PictureResponse {
+            pictures.append(sealed)
+            return try await relay.sendPicture(sealed, as: credentials)
         }
         func deleteMailbox(as credentials: AgentRelayCredentials) async throws { try await relay.deleteMailbox(as: credentials) }
     }
@@ -1381,5 +1386,86 @@ final class AgentRelayCoordinatorTests: XCTestCase {
         await relay.failPhoneCalls(with: nil)
         await coordinator.checkInNow()
         XCTAssertEqual(actions.spoken, ["From Claude: Hello"])
+    }
+
+    // MARK: - Pictures
+
+    private func picture(_ note: String? = "the error on this screen") -> OutgoingPicture {
+        OutgoingPicture(jpeg: Data([0xff, 0xd8, 0xff, 1, 2, 3]), note: note, sentAt: time.now)
+    }
+
+    /// An agent that is signed in, and allowed to see pictures, with the phone knowing both.
+    private func seesPictures(_ name: String) async throws -> AgentRelayRecord {
+        let record = try await signedIn(name)
+        try coordinator.setLevel(.always, for: .seePicture, on: record.id)
+        await settle()
+        await coordinator.checkInNow()
+        return try self.record(record.id)
+    }
+
+    func testAnAgentGetsPicturesOnlyOnceItMaySeeThem() async throws {
+        let claude = try await signedIn("Claude")
+        await coordinator.checkInNow()
+        XCTAssertTrue(coordinator.pictureAgents.isEmpty)
+        let early = await coordinator.sendPicture(picture(), to: claude.id)
+        XCTAssertEqual(early, .notAllowed)
+        let sent = await recorder.pictures
+        XCTAssertTrue(sent.isEmpty)
+
+        try coordinator.setLevel(.always, for: .seePicture, on: claude.id)
+        await settle()
+        XCTAssertEqual(coordinator.pictureAgents.map(\.name), ["Claude"])
+    }
+
+    func testAPictureGoesSealedAndTheAgentSeesIt() async throws {
+        let claude = try await seesPictures("Claude")
+        let result = await coordinator.sendPicture(picture(), to: claude.id)
+        XCTAssertEqual(result, .sent)
+
+        let sealed = await recorder.pictures
+        XCTAssertEqual(sealed.count, 1)
+        XCTAssertNil(sealed[0].range(of: Data("error on this screen".utf8)), "the relay is handed a sealed box")
+
+        let token = try XCTUnwrap(tokens[claude.id])
+        let reply = await relay.call(as: token, tool: "see_picture", arguments: [:])
+        XCTAssertFalse(reply.isError)
+        XCTAssertEqual(reply.jpeg, Data([0xff, 0xd8, 0xff, 1, 2, 3]))
+        XCTAssertEqual(reply.text, "the error on this screen")
+
+        let entry = try XCTUnwrap(activity.entries.first { $0.result == .pictureSent })
+        XCTAssertEqual(entry.addressName, "Claude")
+        XCTAssertEqual(entry.input, "the error on this screen")
+    }
+
+    func testTurningItOffDeletesThePictureAtTheRelay() async throws {
+        let claude = try await seesPictures("Claude")
+        _ = await coordinator.sendPicture(picture(), to: claude.id)
+        try coordinator.setLevel(.never, for: .seePicture, on: claude.id)
+        await settle()
+        XCTAssertTrue(coordinator.pictureAgents.isEmpty)
+        try coordinator.setLevel(.always, for: .seePicture, on: claude.id)
+        await settle()
+        let token = try XCTUnwrap(tokens[claude.id])
+        let reply = await relay.call(as: token, tool: "see_picture", arguments: [:])
+        XCTAssertTrue(reply.isError)
+        XCTAssertNil(reply.jpeg)
+    }
+
+    func testAPictureIsGoneAfterADay() async throws {
+        let claude = try await seesPictures("Claude")
+        _ = await coordinator.sendPicture(picture(), to: claude.id)
+        time.advance(24 * 3600)
+        let token = try XCTUnwrap(tokens[claude.id])
+        let reply = await relay.call(as: token, tool: "see_picture", arguments: [:])
+        XCTAssertNil(reply.jpeg)
+    }
+
+    func testNothingIsSentWithAgentModeOff() async throws {
+        let claude = try await seesPictures("Claude")
+        environment.agentModeOn = false
+        let result = await coordinator.sendPicture(picture(), to: claude.id)
+        XCTAssertEqual(result, .notAllowed)
+        let sent = await recorder.pictures
+        XCTAssertTrue(sent.isEmpty)
     }
 }

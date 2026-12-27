@@ -90,6 +90,8 @@ enum PromptInjectionPolicy {
         case "send_via":
             let channel = str("channel") ?? "a messaging app"
             return "Send a \(channel) message\(to.map { " to \($0)" } ?? "")\(body.map { ": “\(preview($0))”" } ?? "")"
+        case "send_picture":
+            return "Send a picture\(to.map { " to \($0)" } ?? "")\(str("note").map { ": “\(preview($0))”" } ?? "")"
         case "phone_call":
             return "Call \(to ?? "a number")"
         case "escalate_to_expert" where str("action")?.lowercased() == "call":

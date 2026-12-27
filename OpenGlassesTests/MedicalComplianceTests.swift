@@ -83,7 +83,9 @@ final class MedicalComplianceTests: XCTestCase {
                                      // product_lookup: web_search's search, and a photo sent to read a label.
                                      "product_lookup",
                                      // price_watch: the same search, repeated for as long as a watch runs.
-                                     "price_watch"]
+                                     "price_watch",
+                                     // send_picture: a photo of a patient would leave for an outside agent.
+                                     "send_picture"]
         XCTAssertEqual(Config.hipaaDisabledTools, expected)
     }
 

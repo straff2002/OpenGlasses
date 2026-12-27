@@ -84,16 +84,16 @@ final class AgentRelayWireTests: XCTestCase {
         XCTAssertEqual(AgentRelayWire.Standing.allCases.map(\.rawValue), ["active", "paused", "gone"])
     }
 
-    func testTheFourCallsAndNothingSecretInTheirURLs() throws {
+    func testTheFiveCallsAndNothingSecretInTheirURLs() throws {
         let secret = AgentRelayBase64URL.encode(Data(0x20...0x3f))
         let address = try AgentRelayAddress.restore(host: "relay.example.test", mailboxID: "AQIDBAUGBwgJCgsMDQ4PEA",
                                                     secret: secret, name: "Claude")
         let credentials = AgentRelayCredentials(address: address, ownerToken: .make())
         let base = "https://relay.example.test/phone/AQIDBAUGBwgJCgsMDQ4PEA/"
-        XCTAssertEqual(AgentRelayCredentials.Call.allCases, [.make, .checkIn, .signIn, .delete])
-        XCTAssertEqual(AgentRelayCredentials.Call.allCases.map(\.method), ["PUT", "POST", "POST", "DELETE"])
+        XCTAssertEqual(AgentRelayCredentials.Call.allCases, [.make, .checkIn, .signIn, .picture, .delete])
+        XCTAssertEqual(AgentRelayCredentials.Call.allCases.map(\.method), ["PUT", "POST", "POST", "PUT", "DELETE"])
         XCTAssertEqual(AgentRelayCredentials.Call.allCases.map { credentials.url(for: $0)?.absoluteString },
-                       ["mailbox", "check-in", "sign-in", "mailbox"].map { base + $0 })
+                       ["mailbox", "check-in", "sign-in", "picture", "mailbox"].map { base + $0 })
         var dumped = ""
         dump(credentials, to: &dumped)
         XCTAssertFalse(dumped.contains(secret) || dumped.contains(credentials.ownerToken.secretText))

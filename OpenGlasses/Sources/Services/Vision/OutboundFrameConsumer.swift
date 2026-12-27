@@ -135,6 +135,8 @@ enum OutboundFrameConsumer: String, CaseIterable {
     case capturePhotoTool
     /// Explicit visual memory: filtered still to the selected model and on-device OCR.
     case rememberSceneTool
+    /// `send_picture`: a still the wearer sends to an agent or a computer of their own.
+    case sendPictureTool
     /// `photo_log` — attached to a Field Assist session log *and* sent to the model.
     case photoLogTool
     /// The money identifier, which sends the note itself to the model rather than OCR text.
@@ -363,6 +365,7 @@ enum OutboundFrameConsumer: String, CaseIterable {
         case .lookCloselyCapture: return "SharpStillCapture"
         case .capturePhotoTool: return "CapturePhotoTool"
         case .rememberSceneTool: return "RememberSceneTool"
+        case .sendPictureTool: return "SendPictureTool"
         case .photoLogTool: return "PhotoLogTool"
         case .moneyIdentifierTool: return "MoneyIdentifierTool"
         case .mcpFrameRequest: return "MCPGlassesServer"
@@ -416,6 +419,7 @@ enum OutboundFrameConsumer: String, CaseIterable {
         case .jobRecordingCapture, .jobRecordingOfficeSync: return .officeRecording
         case .jobRecordingBlurPass: return .officeRecordingBlur
         case .expertHandoverPhotos: return .expertHandover
+        case .sendPictureTool: return .agentPicture
         }
     }
 
@@ -438,7 +442,7 @@ enum OutboundFrameConsumer: String, CaseIterable {
         case .jobPhoneEvidence, .parkingPhonePhoto, .expertHandoverPhotos: return .heldImage
         case .structuredVisionAssessment, .safetyAssessment, .refrigerantGaugeReading, .productLookupRead,
              .assistiveGuidanceLoop,
-             .navigationAssist, .liveCoach, .capturePhotoTool, .rememberSceneTool, .photoLogTool, .moneyIdentifierTool,
+             .navigationAssist, .liveCoach, .capturePhotoTool, .rememberSceneTool, .sendPictureTool, .photoLogTool, .moneyIdentifierTool,
              .mcpFrameRequest, .studyScan, .teleprompterScan, .readingAccessibilityTool,
              .smartCaptureTool, .medicationIdentifierTool, .manualLookupTool, .equipmentLookupTool,
              .barcodeScannerTool, .qrContextTool, .colorIdentifierTool, .badgeScanTool,
@@ -461,7 +465,7 @@ enum OutboundFrameConsumer: String, CaseIterable {
         case .jobRecordingOfficeSync: return .organisationExit
         case .structuredVisionAssessment, .safetyAssessment, .refrigerantGaugeReading, .productLookupRead,
              .assistiveGuidanceLoop,
-             .navigationAssist, .liveCoach, .capturePhotoTool, .rememberSceneTool, .photoLogTool, .moneyIdentifierTool,
+             .navigationAssist, .liveCoach, .capturePhotoTool, .rememberSceneTool, .sendPictureTool, .photoLogTool, .moneyIdentifierTool,
              .mcpFrameRequest, .dwellCaptureSave, .lookCloselyCapture,
              .jobPhoneEvidence, .parkingSignCapture, .parkingPhonePhoto,
              .jobRecordingBlurPass, .expertHandoverPhotos: return .chokepoint

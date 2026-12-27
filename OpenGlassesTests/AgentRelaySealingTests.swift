@@ -235,7 +235,7 @@ final class AgentRelaySealingTests: XCTestCase {
 
     func testPurposeLabelsAreFixed() {
         XCTAssertEqual(AgentRelaySealing.ReadKeyPurpose.allCases.map(\.rawValue),
-                       ["shortcut-names", "shortcut-result", "snapshot"])
+                       ["shortcut-names", "shortcut-result", "snapshot", "picture"])
     }
 
     // MARK: - Helper

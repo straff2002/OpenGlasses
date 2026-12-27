@@ -1,6 +1,10 @@
 # Plan IC: Desk-Side Coding-Agent Bridge (the desk half of the agent harness)
 
-**Status:** 📝 Drafted 2026-10-10. Nothing built. P0 is the bridge's pure core with recorded hook
+**Status:** 🚧 **2026-12-27: pictures to the desk are built first** (see "Pictures to the desk"): a small
+program for macOS, Windows and Linux, `Tools/avenkin-desk`, and Settings › Agentic Features › Your
+computer on the phone. Tried end to end on a Mac, with the phone's own pairing and sending code against
+the real program; not yet from a phone, and not yet read by Codex or Claude Code. **The hook bridge below
+is still not built.** Drafted 2026-10-10. P0 is the bridge's pure core with recorded hook
 fixtures; P1 its server, pairing and the phone's preset; P2 a live run. The bridge is a separate
 program outside the iOS target.
 **Origin:** The [October 2026 ecosystem review](../ecosystem-review-2026-10.md) (section 2, glasses
@@ -52,6 +56,36 @@ certificate pinning for that preset's requests.
   narration (N) may rephrase it with the wearer's own model.
 - Remote control of the desk beyond the agent run: no shell, no file access, no screen.
 - A Windows build in the first cut.
+
+## Pictures to the desk (added 2026-12-27)
+
+"Send this to my computer" takes a photo, blurs every face in it, asks, and posts it straight to the
+wearer's computer over their own network. A coding agent they already use there looks at it when they
+ask. No relay, no account and no internet on the phone's side. The same tool, `send_picture`, also sends
+to an agent through the relay (Plan [OB](OB-your-own-agent-address.md), "Pictures"); the wearer picks by
+name.
+
+- **The program** listens on private and tailnet addresses only and answers only those, over HTTPS with
+  its own certificate. It keeps 20 pictures for a day in a folder only that account can read, and
+  serves two read-only MCP tools (`glasses_picture`, `list_glasses_pictures`) to an agent on the same
+  computer. It starts no agent and sends nothing out.
+- **Pairing** is a QR code or the same text pasted:
+  `avenkin-desk://pair?v=1&h=<address:port, up to 4>&f=<certificate SHA-256>&t=<key>&n=<name>`. The
+  phone refuses a code naming any address outside the private ranges. `pair --new` shuts out phones
+  paired before.
+- **Pinning.** The phone trusts that one certificate, by fingerprint, and nothing else, follows no
+  redirect, and never sends the key before the certificate has matched. The check has to be the
+  delegate's callback form: the `async` form is never called for a request made with `bytes(for:)`, which
+  the stubbed tests can't show and the run against the real program did.
+- **Retries** carry the same picture id, so an answer lost on the way does no harm.
+- **On the phone** the pairing is one device-only Keychain item (`pairedComputers`), the route is
+  `NetworkRoute.pairedComputer` (`localNetwork`, refused in local-only mode), and the feature sits behind
+  Agent Mode and "Connect your own agents", off in Medical Compliance. No subscription is needed.
+- The Non-goal "a Windows build in the first cut" is about the hook bridge. This program builds for
+  Windows; it has only been run on a Mac.
+
+**Owed:** a picture from a phone and from glasses; the iPhone's local-network question on first use; one
+run each with Codex and Claude Code; a run on Windows; a way to hand the program out without building it.
 
 ## Design
 
