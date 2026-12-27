@@ -83,7 +83,7 @@ that opens another command's phrase, a narration stop inside a narration start, 
 a command, a `whole` word that is another command's, a short camera form over its own limit, a narration
 phrase inside a feature's or the lens's phrase, a lens word missing, a phrase shared by two lens commands
 that are listened for at once, a gap missing or out of place, a phrase that starts two modes, and
-text not written the way a recogniser writes it. All fifteen files pass. Its warnings (short phrases matched inside a sentence)
+text not written the way a recogniser writes it. All sixteen files pass. Its warnings (short phrases matched inside a sentence)
 are for the reader and fail nothing.
 
 | File | Phrases | Flagged uncertain |
@@ -94,7 +94,7 @@ are for the reader and fail nothing.
 | `fr` French, Canadian first | 703 | 26 |
 | `it` Italian | 674 | 24 |
 | `hu` Hungarian | 648 | 31 |
-| `cs` Czech | 350 | 32 |
+| `cs` Czech | 852 | 40 |
 | `ru` Russian | 741 | 26 |
 | `uk` Ukrainian | 761 | 29 |
 | `ar` Arabic, standard with Gulf, Egyptian and Levantine forms | 803 | 43 |

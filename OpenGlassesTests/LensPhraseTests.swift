@@ -114,6 +114,19 @@ final class LensPhraseTests: XCTestCase {
         neither: ["nagyítsd a kábelezést", "a következő alkalommal találkozunk", "vissza az irodába",
                   "mutasd meg a kültéri egység kapcsolási rajzát", "mi van ma a menün"])
 
+    private static let speechCs = LensSpeech(
+        language: "cs-CZ",
+        page: ["Dobře, přibliž, prosím": .zoomIn, "přibliž tabulku": .zoomIntoTable,
+               "přibliž na levý horní roh": .zoomInto(.topLeft), "druhý nákres": .diagram(.second),
+               "ten dole": .diagram(.bottom), "další stránka": .nextPage, "ukaž řádek E7": .showRow("e7")],
+        task: ["Hotovo.": .complete, "přeskoč tenhle krok": .skip, "vrať se": .back],
+        answer: ["další": .next, "skryj to": .close],
+        cards: ["teď ne": .later, "přečti mi zprávu, prosím": .readIt],
+        prompter: ["rychleji": .faster, "od začátku": .restart, "zastav": .stop],
+        reopen: "ukaž to znovu", menu: "otevři nabídku",
+        neither: ["přibliž zapojení", "až se příště uvidíme", "vrať se do kanceláře",
+                  "ukaž mi schéma zapojení venkovní jednotky", "co je dnes na jídelním lístku"])
+
     private static let speechRu = LensSpeech(
         language: "ru-RU",
         page: ["Приблизь, пожалуйста": .zoomIn, "увеличь таблицу": .zoomIntoTable,
@@ -232,14 +245,14 @@ final class LensPhraseTests: XCTestCase {
         neither: ["放大接線部分看看", "下一次見面是什麼時候", "今天菜單上有什麼"])
 
     private static let speech = [
-        speechNl, speechEs, speechPt, speechFr, speechIt, speechHu, speechRu,
+        speechNl, speechEs, speechPt, speechFr, speechIt, speechHu, speechCs, speechRu,
         speechUk, speechAr, speechUr, speechHe, speechKo, speechJa, speechZhCn, speechZhTw,
     ]
 
     /// "zh-TW" and "zh-CN" are read from one row, in both scripts.
     func testEveryLanguageWithASheetIsHere() {
         XCTAssertEqual(Set(Self.speech.map { CommandPhrases.languageCode($0.language) }), Set(languages))
-        XCTAssertEqual(languages.count, 14)
+        XCTAssertEqual(languages.count, 15)
     }
 
     func testTheLensInEachLanguage() {
