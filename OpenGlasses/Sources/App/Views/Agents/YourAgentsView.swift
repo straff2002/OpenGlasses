@@ -20,11 +20,13 @@ extension AgentRelayPlacement {
 struct OwnAgentsRows: View {
     let feature: ExperimentalFeature
     @ObservedObject var relay: AgentRelayCoordinator
+    let wiring: AgentRelayWiring
     @State private var isOn: Bool
 
-    init(feature: ExperimentalFeature, relay: AgentRelayCoordinator) {
+    init(feature: ExperimentalFeature, relay: AgentRelayCoordinator, wiring: AgentRelayWiring) {
         self.feature = feature
         self.relay = relay
+        self.wiring = wiring
         _isOn = State(initialValue: ExperimentalFeaturePolicy.isOn(feature))
     }
 
@@ -47,6 +49,11 @@ struct OwnAgentsRows: View {
                 AgentActivityView(log: relay.activity)
             } label: {
                 Text("Agent activity")
+            }
+            NavigationLink {
+                YourComputerView(store: wiring.computers, client: wiring.computerClient)
+            } label: {
+                Text("Your computer")
             }
         }
     }

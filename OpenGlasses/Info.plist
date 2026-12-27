@@ -477,7 +477,7 @@
 	<key>NSHomeKitUsageDescription</key>
 	<string>Avenkin controls your smart home devices hands-free, by voice.</string>
 	<key>NSLocalNetworkUsageDescription</key>
-		<string>Avenkin uses your local network to connect to your own agent gateway, AI servers and MCP tools, to find self-hosted AI servers (Ollama, LM Studio, vLLM, LocalAI) without typing an address, and to stream video to a server on your own network. It also connects to your company's Avenkin Office, if this phone has joined one.</string>
+		<string>Avenkin uses your local network to connect to your own agent gateway, AI servers and MCP tools, to find self-hosted AI servers (Ollama, LM Studio, vLLM, LocalAI) without typing an address, to stream video to a server on your own network, and to send a picture you choose to your own computer. It also connects to your company's Avenkin Office, if this phone has joined one.</string>
 		<key>NSBonjourServices</key>
 		<array>
 			<string>_http._tcp</string>

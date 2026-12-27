@@ -12,7 +12,7 @@ extension AppState {
     /// What the Your agents screens read and call.
     var agentRelay: AgentRelayCoordinator { agentRelayWiring.coordinator }
 
-    /// Where `send_picture` finds the agents that may see one.
+    /// Where `send_picture` finds the agents and computers a picture can go to.
     var pictureSender: any PictureSending { agentRelayWiring.pictures }
 
     func startAgentRelay() { agentRelayWiring.start() }
@@ -41,6 +41,9 @@ final class AgentRelayWiring {
 
     let coordinator: AgentRelayCoordinator
     let pictures: PictureSender
+    /// The wearer's computers a picture can go to over their own network (Plan IC).
+    let computers = PairedComputerStore()
+    let computerClient: any ComputerClient = HTTPComputerClient()
 
     /// How often a background wake is asked for. iOS decides when one comes.
     static let backgroundInterval: TimeInterval = 30 * AgentRelayLimits.minute
@@ -56,7 +59,8 @@ final class AgentRelayWiring {
             store: AgentRelayStore(), activity: AgentActivityLog(), hosted: HTTPAgentRelayClient(),
             testRelay: InMemoryAgentRelay(), clock: LiveAgentRelayClock(), environment: environment,
             actions: LiveAgentRelayActions(app: appState))
-        pictures = PictureSender(relay: coordinator)
+        pictures = PictureSender(relay: coordinator, computers: computers, client: computerClient,
+                                 computersAllowed: { Config.agentModeEnabled && !Config.hipaaMode && Config.agentAddressesEnabled })
     }
 
     /// Starts listening for what changes a decision. Called once at launch.

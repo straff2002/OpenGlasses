@@ -183,7 +183,7 @@ final class EndpointPolicyTests: XCTestCase {
             .homeAssistantCommand, .homeAssistantEntityCache, .hermesBridgeSession, .hermesAgentAPI,
             .mcpHTTPTransport, .mcpSignIn, .mcpGlassesListener, .jobRecordingOfficeSync, .openAICompatibleRealtimeSession,
             .openClawGatewaySocket, .openClawBridgeRequest, .openClawEventStream, .gatewayConnectionTest,
-            .openClawSkillCatalog,
+            .openClawSkillCatalog, .pairedComputer,
         ])
         XCTAssertFalse(NetworkEndpointClass.loopback.permitsCleartextToTailnetName)
     }
