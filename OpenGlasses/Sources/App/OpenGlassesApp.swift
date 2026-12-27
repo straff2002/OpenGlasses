@@ -1439,6 +1439,11 @@ class AppState: ObservableObject, AppStateProtocol {
                 errorMessage = String(localized: "Pair your glasses first, in Settings › Devices & Privacy › Glasses.")
             }
             return
+        case .eyevue:
+            if !EyevueGlassesSession.shared.connectRemembered() {
+                errorMessage = String(localized: "Pair your glasses first, in Settings › Devices & Privacy › Glasses.")
+            }
+            return
         case .heyCyan:
             if !HeyCyanGlassesSession.shared.connectRemembered() {
                 errorMessage = String(localized: "Pair your glasses first, in Settings › Devices & Privacy › Glasses.")
@@ -3535,6 +3540,13 @@ class AppState: ObservableObject, AppStateProtocol {
             guidedJobFlow: guidedJobFlow
         )
         nativeToolRouter = NativeToolRouter(registry: nativeToolRegistry, openClawBridge: openClawBridge)
+
+        // A ready-made Shortcut becomes a tool, or stops being one, as soon as its screen says so.
+        let registryForEntries = nativeToolRegistry
+        ShortcutEntryLibrary.shared.onChange = { [weak registryForEntries] in
+            guard let registryForEntries else { return }
+            ShortcutEntryLibrary.shared.registerTools(in: registryForEntries)
+        }
 
         // Skill packs (Plan BX): the store validates against the RAW native tool names — captured
         // before any pack merge, so a previously installed pack can't launder a name past the
@@ -9740,7 +9752,9 @@ class AppState: ObservableObject, AppStateProtocol {
     func chooseGlassesFamily(_ family: GlassesFamily) {
         let leavingRokid = GlassesFamily.chosen == .rokid && family != .rokid
         let leavingEven = GlassesFamily.chosen == .even && family != .even
+        let leavingEyevue = GlassesFamily.chosen == .eyevue && family != .eyevue
         GlassesFamily.choose(family)
+        if leavingEyevue { EyevueGlassesSession.shared.disconnect() }
         if leavingRokid && Config.glassesDisplayChoice != .rokidRV101 {
             RokidSession.shared.disconnect()
         }

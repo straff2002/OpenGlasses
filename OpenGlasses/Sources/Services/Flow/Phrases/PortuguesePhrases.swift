@@ -1,6 +1,6 @@
 // Written from docs/plans/OV-phrase-sheets/pt.json by write-rows.py. Change the sheet, not this.
 
-/// What a Portuguese speaker says for the everyday commands (Plan OV P2).
+/// What a Portuguese speaker says for the everyday commands and the features (Plan OV).
 enum PortuguesePhrases {
     typealias PhraseSet = CommandPhrases.PhraseSet
 
@@ -11,6 +11,10 @@ enum PortuguesePhrases {
             "você sabe como", "sabe como", "sabes como", "qual é a melhor maneira de",
             "qual a melhor maneira de", "qual é a melhor forma de", "qual a melhor forma de",
         ],
+        wordsBefore: [
+            "ok", "okay", "tá", "tá bom", "bom", "então", "ei", "oi", "é", "sim", "agora", "por favor",
+        ],
+        wordsAfter: ["por favor", "por gentileza", "agora", "aí", "obrigado", "obrigada"],
         groups: [
             .stop: stop,
             .interrupt: interrupt,
@@ -24,7 +28,166 @@ enum PortuguesePhrases {
             .cameraQuestion: cameraQuestion,
             .cameraPointing: cameraPointing,
             .cameraShort: cameraShort,
-        ])
+            .captionsStart: captionsStart,
+            .captionsStop: captionsStop,
+            .hintsStart: hintsStart,
+            .hintsStop: hintsStop,
+            .hintsShow: hintsShow,
+            .hintsAbout: hintsAbout,
+            .talkThroughStart: talkThroughStart,
+            .talkThroughStop: talkThroughStop,
+            .talkThroughJustGo: talkThroughJustGo,
+        ]).adding(CommandPhrases.lens(lens, articles: ["o", "a", "os", "as"]))
+
+    /// The lens's words. `CommandPhrases.lensRecipe` says which commands each is part of.
+    private static let lens: [CommandPhrases.LensWord: [String]] = [
+        .next: ["próximo", "próxima", "o próximo", "a próxima", "seguinte", "avançar"],
+        .nextPage: ["próxima página", "a próxima página", "página seguinte"],
+        .nextLine: ["próxima linha", "linha seguinte", "avança"],
+        .nextCard: ["próximo cartão", "o próximo cartão", "cartão seguinte"],
+        .done: [
+            "pronto", "feito", "terminado", "concluído", "terminei", "próximo passo", "próxima etapa",
+            "marcar como feito",
+        ],
+        .skip: [
+            "pular", "pula", "pula isso", "pula essa etapa", "pule esta etapa", "pular etapa", "saltar",
+        ],
+        .back: ["voltar", "volta", "volte", "anterior"],
+        .previousPage: ["página anterior", "a página anterior"],
+        .previousLine: ["linha anterior"],
+        .previousCard: ["cartão anterior"],
+        .previousStep: ["passo anterior", "etapa anterior"],
+        .briefing: [
+            "o que há de novo", "o que tem de novo", "quais são as novidades", "alguma novidade",
+            "tem algo para mim", "me atualiza", "me atualize", "o que está pronto", "mostra meu resumo",
+        ],
+        .close: ["fechar", "fecha", "feche", "fecha isso", "feche isso"],
+        .hide: ["esconde isso", "esconda isso", "oculta isso", "oculte isso", "tira isso"],
+        .clear: ["limpar", "limpa isso"],
+        .closePage: ["fecha a página", "feche a página", "fechar a página"],
+        .exit: ["sair", "cancelar", "cancela"],
+        .showAnswerAgain: [
+            "mostra isso de novo", "mostre isso de novo", "me mostra isso de novo", "me mostra de novo",
+            "mostra de novo", "mostra a resposta", "mostre a resposta", "me mostra a resposta",
+            "mostra a última resposta", "mostre a última resposta", "volta para a resposta",
+            "volte para a resposta", "mostra a conversa", "mostre a conversa", "traz a resposta de volta",
+        ],
+        .earlierAnswer: [
+            "resposta anterior", "a resposta anterior", "mostra a resposta anterior",
+            "mostre a resposta anterior", "mais antiga", "a de antes",
+        ],
+        .latestAnswer: [
+            "mais recente", "a mais recente", "resposta mais recente", "a resposta mais recente",
+            "mostra a resposta mais recente", "volta para a mais recente",
+        ],
+        .sayAgain: [
+            "repete isso", "repita isso", "fala de novo", "fale de novo", "diz de novo", "diga de novo",
+            "fala isso de novo",
+        ],
+        .openMenu: [
+            "menu", "mostra o menu", "mostrar menu", "abre o menu", "abrir menu", "abra o menu",
+        ],
+        .showToday: [
+            "mostra meu dia", "mostre meu dia", "me mostra meu dia", "mostra o dia de hoje",
+            "mostre o dia de hoje",
+        ],
+        .stop: ["para", "pare", "parar", "stop"],
+        .stopVideo: ["para o vídeo", "pare o vídeo", "parar o vídeo"],
+        .stopTeleprompter: [
+            "para o teleprompter", "pare o teleprompter", "fecha o teleprompter", "parar o teleprompter",
+        ],
+        .dismiss: ["dispensar", "dispensa", "dispense", "descartar", "descarta isso"],
+        .later: [
+            "mais tarde", "depois", "agora não", "me lembra mais tarde", "me lembre depois",
+        ],
+        .notUseful: ["não é útil", "não ajuda", "isso não é útil", "isso não ajuda"],
+        .readMessage: [
+            "lê para mim", "leia para mim", "lê a mensagem", "leia a mensagem", "lê em voz alta",
+            "leia em voz alta",
+        ],
+        .sendOnPhone: [
+            "envia pelo meu celular", "envie pelo meu celular", "manda pelo meu celular",
+            "envia pelo celular", "coloca no meu celular", "envia pelo meu telemóvel",
+        ],
+        .pause: ["pausa", "pausar", "pause", "espera", "espere", "espera aí"],
+        .resume: ["continua", "continue", "continuar", "retomar", "segue"],
+        .restart: [
+            "do início", "do começo", "volta ao início", "volta ao começo", "começa de novo",
+            "comece de novo", "recomeçar",
+        ],
+        .faster: ["mais rápido", "vai mais rápido", "acelera", "acelere"],
+        .slower: ["mais devagar", "vai mais devagar", "mais lento", "rápido demais"],
+        .zoomIn: ["aproximar", "aproxima", "aproxime", "amplia", "ampliar", "mais perto"],
+        .zoomOut: ["afastar", "afasta", "afaste", "mais longe", "reduzir"],
+        .wholePage: [
+            "página inteira", "a página inteira", "toda a página", "mostra a página inteira",
+            "página toda",
+        ],
+        .up: ["para cima", "sobe", "suba", "acima"],
+        .down: ["para baixo", "desce", "desça", "abaixo"],
+        .left: ["esquerda", "para a esquerda", "à esquerda"],
+        .right: ["direita", "para a direita", "à direita"],
+        .topLeft: [
+            "em cima à esquerda", "canto superior esquerdo", "o canto superior esquerdo",
+            "superior esquerdo",
+        ],
+        .topRight: [
+            "em cima à direita", "canto superior direito", "o canto superior direito", "superior direito",
+        ],
+        .bottomLeft: [
+            "embaixo à esquerda", "canto inferior esquerdo", "o canto inferior esquerdo",
+            "inferior esquerdo",
+        ],
+        .bottomRight: [
+            "embaixo à direita", "canto inferior direito", "o canto inferior direito", "inferior direito",
+        ],
+        .nextDiagram: [
+            "próximo diagrama", "o próximo diagrama", "próxima figura", "a próxima figura",
+            "próximo desenho", "outro diagrama", "o outro diagrama",
+        ],
+        .showPage: [
+            "mostra a página", "mostre a página", "me mostra a página", "a página", "página",
+            "mostra a imagem", "imagem",
+        ],
+        .readPage: [
+            "ler", "lê", "leia", "lê isso", "leia isso", "lê o texto", "leia o texto", "mostra o texto",
+            "o texto", "texto",
+        ],
+        .closeUp: ["close up", "de perto", "ver de perto", "olha mais de perto"],
+        .rightHalf: ["metade direita", "a metade direita", "mostra a metade direita"],
+        .leftHalf: ["metade esquerda", "a metade esquerda", "mostra a metade esquerda"],
+        .goToBottom: [
+            "vai para o final", "vá para o final", "fim da página", "o fim da página", "final da página",
+            "vai para o fim da página", "vai até o final",
+        ],
+        .rows: [
+            "linhas", "as linhas", "mostra as linhas", "mostre as linhas", "lê a tabela", "leia a tabela",
+        ],
+        .showRow: ["mostra a linha …", "mostre a linha …", "mostra …", "mostre …"],
+        .zoomInto: [
+            "amplia …", "amplie …", "aproxima …", "aproxime …", "aproxima de …", "dá zoom em …",
+            "dá zoom no …", "dá zoom na …", "zoom no …", "zoom na …", "mais perto do …", "mais perto da …",
+        ],
+        .diagramAt: [
+            "o diagrama de …", "o desenho de …", "a figura de …", "o de …", "a de …", "… diagrama",
+            "… desenho", "… figura", "o diagrama da …", "o da …", "a da …",
+        ],
+        .placeTable: ["tabela"],
+        .placeDiagram: ["diagrama", "desenho", "figura", "esquema"],
+        .placeTop: ["em cima", "topo", "parte de cima", "parte superior"],
+        .placeLeft: ["esquerda", "lado esquerdo"],
+        .placeMiddle: ["meio", "centro"],
+        .placeRight: ["direita", "lado direito"],
+        .placeBottom: ["embaixo", "em baixo", "parte de baixo", "parte inferior"],
+        .positionTop: ["cima"],
+        .positionBottom: ["baixo"],
+        .positionLeft: ["esquerda"],
+        .positionRight: ["direita"],
+        .positionFirst: ["primeiro", "primeira"],
+        .positionSecond: ["segundo", "segunda"],
+        .positionThird: ["terceiro", "terceira"],
+        .positionLast: ["último", "última"],
+    ]
 
     private static let stop = PhraseSet(
         phrases: [
@@ -179,4 +342,96 @@ enum PortuguesePhrases {
             "veja", "descreve", "descreva",
         ],
         longestUtterance: 3)
+
+    private static let captionsStart = PhraseSet(
+        phrases: [
+            "ativa as legendas", "ative as legendas", "ativar as legendas", "liga as legendas",
+            "ligue as legendas", "ligar as legendas", "coloca as legendas", "coloque as legendas",
+            "colocar as legendas", "põe as legendas", "mostra as legendas", "mostre as legendas",
+            "mostrar as legendas", "ativa a legenda", "ative a legenda", "ativar a legenda",
+            "liga a legenda", "ligue a legenda", "ligar a legenda", "coloca a legenda",
+            "coloque a legenda", "colocar a legenda", "põe a legenda", "mostra a legenda",
+            "mostre a legenda", "mostrar a legenda", "ativar legendas", "ligar legendas",
+            "mostrar legendas", "bota a legenda", "bota as legendas", "inicia as legendas",
+            "inicie as legendas", "activa as legendas", "activar as legendas", "ativa as legendas ao vivo",
+            "ative as legendas ao vivo", "liga as legendas ao vivo", "mostra as legendas ao vivo",
+        ])
+
+    private static let captionsStop = PhraseSet(
+        phrases: [
+            "desativa as legendas", "desative as legendas", "desativar as legendas", "desliga as legendas",
+            "desligue as legendas", "desligar as legendas", "tira as legendas", "tire as legendas",
+            "tirar as legendas", "esconde as legendas", "esconda as legendas", "oculta as legendas",
+            "oculte as legendas", "desativa a legenda", "desative a legenda", "desativar a legenda",
+            "desliga a legenda", "desligue a legenda", "desligar a legenda", "tira a legenda",
+            "tire a legenda", "tirar a legenda", "esconde a legenda", "esconda a legenda",
+            "oculta a legenda", "oculte a legenda", "desativar legendas", "desligar legendas",
+            "ocultar legendas", "pare as legendas", "parar as legendas", "desactiva as legendas",
+            "desactivar as legendas", "desativa as legendas ao vivo", "desative as legendas ao vivo",
+            "desliga as legendas ao vivo",
+        ])
+
+    private static let hintsStart = PhraseSet(
+        phrases: [
+            "liga as dicas", "ligue as dicas", "ligar as dicas", "ativa as dicas", "ative as dicas",
+            "ativar dicas", "inicia as dicas", "inicie as dicas", "iniciar dicas", "começa as dicas",
+            "comece as dicas", "liga as dicas ao vivo", "ligue as dicas ao vivo", "ligar as dicas ao vivo",
+            "ativa as dicas ao vivo", "ative as dicas ao vivo", "ativar dicas ao vivo",
+            "inicia as dicas ao vivo", "inicie as dicas ao vivo", "iniciar dicas ao vivo",
+            "começa as dicas ao vivo", "comece as dicas ao vivo", "me dá dicas nesta reunião",
+            "me dê dicas nesta reunião", "me dá dicas nessa reunião", "me dá dicas durante a reunião",
+            "me dá dicas nesta conversa",
+        ])
+
+    private static let hintsStop = PhraseSet(
+        phrases: [
+            "desliga as dicas", "desligue as dicas", "desligar as dicas", "desativa as dicas",
+            "desative as dicas", "desativar dicas", "encerra as dicas", "encerre as dicas", "parar dicas",
+            "tira as dicas", "desliga as dicas ao vivo", "desligue as dicas ao vivo",
+            "desligar as dicas ao vivo", "desativa as dicas ao vivo", "desative as dicas ao vivo",
+            "desativar dicas ao vivo", "encerra as dicas ao vivo", "encerre as dicas ao vivo",
+            "parar dicas ao vivo", "tira as dicas ao vivo", "para com as dicas", "pare com as dicas",
+            "chega de dicas", "para de me dar dicas", "pare de me dar dicas", "para de dar dicas",
+        ])
+
+    private static let hintsShow = PhraseSet(
+        phrases: [
+            "mostra a dica", "mostre a dica", "me mostra a dica", "me mostre a dica",
+            "mostra a dica de novo", "mostre a dica de novo", "mostra a dica outra vez", "mostra as dicas",
+            "mostre as dicas", "me mostra as dicas", "me mostre as dicas", "mostra as dicas de novo",
+            "mostre as dicas de novo", "mostra as dicas outra vez", "mostrar dicas",
+            "traz as dicas de volta", "traga as dicas de volta",
+        ])
+
+    private static let hintsAbout = PhraseSet(
+        phrases: [
+            "me dá dicas sobre …", "me dê dicas sobre …", "dá dicas sobre …", "dê dicas sobre …",
+            "dá-me dicas sobre …", "me dá uma dica sobre …", "quero dicas sobre …",
+            "fica atento à palavra …", "fique atento à palavra …",
+        ],
+        articles: ["o", "a", "os", "as"])
+
+    private static let talkThroughStart = PhraseSet(
+        phrases: [
+            "me guia", "me guie", "me guia passo a passo", "me guie passo a passo",
+            "guia-me passo a passo", "me guia nisso", "me guie nisso", "me guia no serviço",
+            "me guie no serviço", "me guia no procedimento", "me guie no procedimento",
+            "me acompanha passo a passo", "me acompanhe passo a passo", "liga o guia por voz",
+            "ative o guia por voz", "iniciar guia por voz",
+        ])
+
+    private static let talkThroughStop = PhraseSet(
+        phrases: [
+            "para de me guiar", "pare de me guiar", "não me guia mais", "não me guie mais",
+            "não precisa mais me guiar", "desliga o guia por voz", "desligue o guia por voz",
+            "para o guia por voz", "pare o guia por voz", "parar o guia por voz",
+        ])
+
+    private static let talkThroughJustGo = PhraseSet(
+        phrases: [
+            "avança sem perguntar", "avance sem perguntar", "avançar sem perguntar",
+            "continua sem perguntar", "continue sem perguntar", "segue sem perguntar",
+            "siga sem perguntar", "vai sem perguntar", "não precisa perguntar toda vez",
+            "não pergunta toda vez", "não pergunte toda vez",
+        ])
 }

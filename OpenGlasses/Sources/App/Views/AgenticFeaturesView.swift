@@ -277,22 +277,29 @@ struct AgenticFeaturesView: View {
                     Text("These follow the OpenClaw agent convention. The soul defines who the agent is, skills define what it can do, and memory stores what it learns. The agent can update its own memory but never modify code — that requires a connected OpenClaw.")
                 }
 
-                // Shortcut templates
+                // Shortcuts the assistant can use. In the builds and for the people the unfinished
+                // features are for (`ShortcutEntryTool.isInBuild`), in a place of its own.
+                ExperimentalOnly {
+                    Section {
+                        ShortcutCatalogueLink()
+                    } footer: {
+                        Text("Shortcuts made for Avenkin. Add the ones you want, and the assistant can use them when you ask.")
+                    }
+                }
+
+                // Daily checks of mail and messages, which run in Shortcuts
                 Section {
                     NavigationLink {
-                        ShortcutTemplatesView()
-                            .environmentObject(appState)
+                        AutomationChecksView()
                     } label: {
-                        HStack {
-                            Label("Shortcut Templates", systemImage: "square.stack.3d.up")
-                            Spacer()
-                            Text("\(AgentScheduler.savedTasks().filter { $0.id.hasPrefix("shortcut-") }.count) installed")
-                                .font(.caption)
-                                .foregroundStyle(.secondary)
+                        Label {
+                            Text(verbatim: AutomationChecksView.screenTitle)
+                        } icon: {
+                            Image(systemName: "envelope.badge")
                         }
                     }
                 } footer: {
-                    Text("Pre-built templates for email, messages, health, smart home, and more. Preview each before installing.")
+                    Text("A daily look at what's unread. You hear only about what needs you.")
                 }
 
                 // Scheduled tasks

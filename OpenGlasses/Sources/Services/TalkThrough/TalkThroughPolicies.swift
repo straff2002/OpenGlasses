@@ -72,37 +72,29 @@ enum TalkThroughTapPolicy {
     }
 }
 
-/// The fixed phrases talk-through answers. Whole utterances only, a leading filler and a trailing
-/// "please" allowed, so "can you talk me through it in more detail" is a question for the
-/// assistant, not a command.
+/// The spoken phrases talk-through answers (`CommandPhrases`), in the recogniser's language or in
+/// English. Whole utterances only, bar the words the language allows around a command, so "can you
+/// talk me through it in more detail" is a question for the assistant, not a command.
 enum TalkThroughVoiceCommand: Equatable, Sendable {
     case start
     case stop
     /// "Just go": proposals become spoken advances for the rest of the job.
     case justGo
 
-    static let startPhrases: Set<String> = [
-        "talk me through it", "talk me through this", "talk me through the job",
-        "talk me through the procedure", "talk me through", "talk me through this job",
-    ]
-    static let stopPhrases: Set<String> = [
-        "stop talking me through", "stop talking me through it", "stop talking me through this",
-        "stop the talk through", "stop talk through", "stop talking me through the job",
-    ]
-    static let justGoPhrases: Set<String> = ["just go", "just go ahead", "just keep going", "just move me on"]
+    static func parse(_ text: String, language: String = SpeechLocaleResolver.current.identifier,
+                      table: CommandPhrases = .shipped) -> TalkThroughVoiceCommand? {
+        func isSaid(_ group: CommandPhrases.Group) -> Bool {
+            table.heard(group, language: language).contains { $0.isOnly(text) }
+        }
+        if isSaid(.talkThroughStart) { return .start }
+        if isSaid(.talkThroughStop) { return .stop }
+        return isSaid(.talkThroughJustGo) ? .justGo : nil
+    }
 
     private static let fillers: Set<String> = ["ok", "okay", "hey", "uh", "um", "now", "so"]
 
-    static func parse(_ text: String) -> TalkThroughVoiceCommand? {
-        let phrase = core(text)
-        if startPhrases.contains(phrase) { return .start }
-        if stopPhrases.contains(phrase) { return .stop }
-        if justGoPhrases.contains(phrase) { return .justGo }
-        return nil
-    }
-
-    /// Folded words, a leading filler and a trailing "please" dropped; "talk-through" reads as
-    /// two words.
+    /// An English reply's folded words, a leading filler and a trailing "please" dropped
+    /// (`TalkThroughReply`).
     static func core(_ text: String) -> String {
         var words = HintText.words(text.replacingOccurrences(of: "\u{2019}", with: "'"))
         words = Array(words.drop { fillers.contains($0) })

@@ -189,7 +189,8 @@ struct PreparedCardSpokenStack: Equatable {
             let core = PreparedCardSpokenStack.normalized(text)
             if stopWords.contains(core) { return .stop }
             if againWords.contains(core) { return .again }
-            if let command = PreparedCardVoiceCommand.parse(text) {
+            // In English alone, as its yes and no are: "send it on my phone" is a yes here.
+            if let command = PreparedCardVoiceCommand.parse(text, language: "en") {
                 switch command {
                 case .next, .nextCard: return .next
                 case .back: return .back

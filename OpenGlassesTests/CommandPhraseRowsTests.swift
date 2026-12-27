@@ -377,6 +377,20 @@ final class CommandPhraseRowsTests: XCTestCase {
             return VisionIntentDetector.classify(phrase, language: language) == .vision
                 && !parser.isStop(phrase) && !parser.isGoodbye(phrase) && !parser.isPhoto(phrase)
         case .sleep: return parser.isSleep(phrase)
+        case .captionsStart, .captionsStop:
+            return CaptionsVoiceCommand.parse(phrase, language: language) == (group == .captionsStart ? .start : .stop)
+                && narration == nil
+        case .hintsStart, .hintsStop, .hintsShow, .hintsAbout:
+            let commands: [Group: LiveHintsVoiceCommand] = [
+                .hintsStart: .start, .hintsStop: .stop, .hintsShow: .show, .hintsAbout: .addKeyword("Tecumseh"),
+            ]
+            let said = phrase.replacingOccurrences(of: "…", with: "Tecumseh")
+            return LiveHintsVoiceCommand.parse(said, language: language) == commands[group] && narration == nil
+        case .talkThroughStart, .talkThroughStop, .talkThroughJustGo:
+            let commands: [Group: TalkThroughVoiceCommand] = [
+                .talkThroughStart: .start, .talkThroughStop: .stop, .talkThroughJustGo: .justGo,
+            ]
+            return TalkThroughVoiceCommand.parse(phrase, language: language) == commands[group] && narration == nil
         default: return true
         }
     }
@@ -400,7 +414,7 @@ final class CommandPhraseRowsTests: XCTestCase {
     func testNothingThatNeedsConsentIsInAnUnreadLanguage() {
         for (language, row) in CommandPhrases.shipped.rows where language != "en" {
             XCTAssertNil(row.nativeReadOn, language)
-            for group in row.groups.keys { XCTAssertEqual(group.tier, .everyday, "\(language): \(group.name)") }
+            for group in row.groups.keys { XCTAssertNotEqual(group.tier, .consent, "\(language): \(group.name)") }
         }
     }
 
