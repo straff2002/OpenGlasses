@@ -4318,6 +4318,8 @@ class AppState: ObservableObject, AppStateProtocol {
 
         setupServiceCallbacks()
 
+        HomeDataAsk.noteLaunch(setupShowing: setupShowing)
+
         // Defer the SDK's Bluetooth prompt until the user is past onboarding.
         // startPermissionRequiringServices() itself observes + auto-connects — calling those
         // two here as well DOUBLED every glasses listener (device-traced: every registration/
@@ -4996,7 +4998,8 @@ class AppState: ObservableObject, AppStateProtocol {
             startModeSubstrateOnLaunch()
         }
         locationService.startTracking()
-        HomeKitTool.prepareShared()
+        // Never what asks: that waits for the first smart home request.
+        HomeKitTool.prepareSharedIfAsked()
     }
 
     /// What the current mode needs running when no live session is being started for it: the

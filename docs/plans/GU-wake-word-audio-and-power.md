@@ -447,6 +447,8 @@ once it was allowed, listened through the rest of setup (two TestFlight reports,
 `AppState.setupShowing` now draws setup and holds every automatic start: `voiceInputAvailable()`,
 `startWakeWordIfListeningEnabled` and the service's own restarts all read it. It is not
 `Config.isPastOnboarding`, which turns true as soon as a key is saved, halfway through.
+Home data waits too: leaving setup used to make iOS ask for it at once. `HomeDataAsk` now leaves the
+question to setup's own row or to the first smart home request.
 
 ## Risks
 
