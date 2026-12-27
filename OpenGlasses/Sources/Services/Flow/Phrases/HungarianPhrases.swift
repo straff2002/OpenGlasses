@@ -31,6 +31,13 @@ enum HungarianPhrases {
             .cameraShort: cameraShort,
             .captionsStart: captionsStart,
             .captionsStop: captionsStop,
+            .hintsStart: hintsStart,
+            .hintsStop: hintsStop,
+            .hintsShow: hintsShow,
+            .hintsAbout: hintsAbout,
+            .talkThroughStart: talkThroughStart,
+            .talkThroughStop: talkThroughStop,
+            .talkThroughJustGo: talkThroughJustGo,
         ])
 
     private static let stop = PhraseSet(
@@ -164,5 +171,65 @@ enum HungarianPhrases {
             "hagyd abba a feliratozást", "fejezd be a feliratozást", "rejtsd el a feliratokat",
             "rejtsd el a feliratot", "vedd le a feliratot", "kapcsold ki az élő feliratokat",
             "kapcsold ki az élő feliratot", "kapcsold ki az élő feliratozást",
+        ])
+
+    private static let hintsStart = PhraseSet(
+        phrases: [
+            "élő tippek be", "kapcsold be az élő tippeket", "kapcsold be a élő tippeket",
+            "kapcsolja be az élő tippeket", "kapcsolja be a élő tippeket", "indítsd el az élő tippeket",
+            "indítsd el a élő tippeket", "indítsa el az élő tippeket", "indítsa el a élő tippeket",
+            "élő tippek indítása", "tippek be", "kapcsold be az tippeket", "kapcsold be a tippeket",
+            "kapcsolja be az tippeket", "kapcsolja be a tippeket", "indítsd el az tippeket",
+            "indítsd el a tippeket", "indítsa el az tippeket", "indítsa el a tippeket", "tippek indítása",
+            "adj tippeket ezen a megbeszélésen", "adj tippeket a megbeszélésen",
+            "adj tippeket a beszélgetés közben",
+        ])
+
+    private static let hintsStop = PhraseSet(
+        phrases: [
+            "élő tippek ki", "kapcsold ki az élő tippeket", "kapcsold ki a élő tippeket",
+            "kapcsolja ki az élő tippeket", "kapcsolja ki a élő tippeket", "állítsd le az élő tippeket",
+            "állítsd le a élő tippeket", "állítsa le az élő tippeket", "állítsa le a élő tippeket",
+            "élő tippek leállítása", "tippek ki", "kapcsold ki az tippeket", "kapcsold ki a tippeket",
+            "kapcsolja ki az tippeket", "kapcsolja ki a tippeket", "állítsd le az tippeket",
+            "állítsd le a tippeket", "állítsa le az tippeket", "állítsa le a tippeket",
+            "tippek leállítása", "ne adj több tippet", "ne adjon több tippet", "elég a tippekből",
+        ])
+
+    private static let hintsShow = PhraseSet(
+        phrases: [
+            "mutasd a tippet", "mutasd a tippeket", "mutasd meg a tippet", "mutasd meg a tippeket",
+            "mutassa a tippet", "mutassa a tippeket", "mutasd újra a tippet", "mutasd újra a tippeket",
+            "mutasd meg újra a tippet", "mutasd meg még egyszer a tippet", "hozd vissza a tippeket",
+        ])
+
+    private static let hintsAbout = PhraseSet(
+        phrases: [
+            "figyelj erre a szóra …", "figyeld ezt a szót …", "figyelje ezt a szót …",
+            "figyelj a következő szóra …", "adj tippet erről …", "adj tippeket erről …",
+            "adjon tippeket erről …", "adj tippeket ehhez …",
+        ],
+        articles: ["a", "az"])
+
+    private static let talkThroughStart = PhraseSet(
+        phrases: [
+            "vezess végig", "vezess végig rajta", "vezess végig ezen", "vezess végig a munkán",
+            "vezess végig a folyamaton", "vezess végig lépésről lépésre", "vezessen végig",
+            "vezessen végig rajta", "vezessen végig lépésről lépésre", "kísérj végig rajta",
+            "végigvezetés indítása", "indítsd el a végigvezetést",
+        ])
+
+    private static let talkThroughStop = PhraseSet(
+        phrases: [
+            "ne vezess tovább", "ne vezessen tovább", "hagyd abba a végigvezetést",
+            "hagyja abba a végigvezetést", "állítsd le a végigvezetést", "állítsa le a végigvezetést",
+            "végigvezetés leállítása", "fejezd be a végigvezetést",
+        ])
+
+    private static let talkThroughJustGo = PhraseSet(
+        phrases: [
+            "lépj tovább kérdezés nélkül", "lépjen tovább kérdezés nélkül", "továbblépés kérdezés nélkül",
+            "menj tovább kérdezés nélkül", "menjen tovább kérdezés nélkül", "folytasd kérdezés nélkül",
+            "folytassa kérdezés nélkül", "ne kérdezd meg minden alkalommal", "ne kérdezz rá mindig",
         ])
 }

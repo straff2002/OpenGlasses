@@ -150,6 +150,60 @@
     "캡션 그만", "캡션 숨겨", "캡션 숨겨 줘", "캡션 숨겨줘", "캡션을 꺼 줘", "캡션을 꺼줘", "실시간 자막 꺼", "실시간 자막 꺼 줘", "실시간 자막 꺼줘",
     "실시간 자막 중지", "실시간 캡션 꺼 줘", "실시간 캡션 꺼줘"
    ]
+  },
+  "hintsStart": {
+   "phrases": [
+    "힌트 켜", "힌트 켜 줘", "힌트 켜줘", "힌트 켜 주세요", "힌트 켜주세요", "힌트 시작", "힌트 시작해", "힌트 시작해 줘", "힌트 시작해줘", "힌트 시작해 주세요",
+    "힌트 시작해주세요", "힌트 틀어 줘", "라이브 힌트 켜", "라이브 힌트 켜 줘", "라이브 힌트 켜줘", "라이브 힌트 켜 주세요", "라이브 힌트 켜주세요",
+    "라이브 힌트 시작", "라이브 힌트 시작해", "라이브 힌트 시작해 줘", "라이브 힌트 시작해줘", "라이브 힌트 시작해 주세요", "라이브 힌트 시작해주세요",
+    "라이브 힌트 틀어 줘", "실시간 힌트 켜", "실시간 힌트 켜 줘", "실시간 힌트 켜줘", "실시간 힌트 켜 주세요", "실시간 힌트 켜주세요", "실시간 힌트 시작",
+    "실시간 힌트 시작해", "실시간 힌트 시작해 줘", "실시간 힌트 시작해줘", "실시간 힌트 시작해 주세요", "실시간 힌트 시작해주세요", "실시간 힌트 틀어 줘",
+    "이 회의에서 힌트 줘", "이 회의에서 힌트 주세요", "회의하는 동안 힌트 줘", "회의하는 동안 힌트 주세요", "대화하는 동안 힌트 줘"
+   ]
+  },
+  "hintsStop": {
+   "phrases": [
+    "힌트 꺼", "힌트 꺼 줘", "힌트 꺼줘", "힌트 꺼 주세요", "힌트 꺼주세요", "힌트 중지", "힌트 중지해 줘", "힌트 중지해 주세요", "힌트 멈춰", "힌트 멈춰 줘",
+    "힌트 그만", "라이브 힌트 꺼", "라이브 힌트 꺼 줘", "라이브 힌트 꺼줘", "라이브 힌트 꺼 주세요", "라이브 힌트 꺼주세요", "라이브 힌트 중지",
+    "라이브 힌트 중지해 줘", "라이브 힌트 중지해 주세요", "라이브 힌트 멈춰", "라이브 힌트 멈춰 줘", "라이브 힌트 그만", "실시간 힌트 꺼", "실시간 힌트 꺼 줘",
+    "실시간 힌트 꺼줘", "실시간 힌트 꺼 주세요", "실시간 힌트 꺼주세요", "실시간 힌트 중지", "실시간 힌트 중지해 줘", "실시간 힌트 중지해 주세요", "실시간 힌트 멈춰",
+    "실시간 힌트 멈춰 줘", "실시간 힌트 그만", "힌트 그만 줘", "힌트 그만 주세요", "힌트 그만해"
+   ]
+  },
+  "hintsShow": {
+   "phrases": [
+    "힌트 보여 줘", "힌트 보여줘", "힌트 보여 주세요", "힌트 보여주세요", "힌트 다시 보여 줘", "힌트 다시 보여줘", "힌트 다시 보여 주세요", "힌트 다시 보여주세요",
+    "힌트를 보여 줘", "힌트를 보여줘", "힌트를 보여 주세요", "힌트를 보여주세요", "힌트를 다시 보여 줘", "힌트를 다시 보여줘", "힌트를 다시 보여 주세요",
+    "힌트를 다시 보여주세요"
+   ]
+  },
+  "hintsAbout": {
+   "phrases": [
+    "…에 대해 힌트 줘", "…에 대해서 힌트 줘", "…에 대한 힌트 줘", "…에 관해 힌트 줘", "…에 관한 힌트 줘", "…에 대해 힌트 주세요", "…에 대해서 힌트 주세요",
+    "…에 대한 힌트 주세요", "…에 관해 힌트 주세요", "…에 관한 힌트 주세요", "…에 대해 힌트를 줘", "…에 대해서 힌트를 줘", "…에 대한 힌트를 줘",
+    "…에 관해 힌트를 줘", "…에 관한 힌트를 줘", "…에 대해 힌트를 주세요", "…에 대해서 힌트를 주세요", "…에 대한 힌트를 주세요", "…에 관해 힌트를 주세요",
+    "…에 관한 힌트를 주세요"
+   ]
+  },
+  "talkThroughStart": {
+   "phrases": [
+    "단계별로 안내해 줘", "단계별로 안내해줘", "단계별로 안내해 주세요", "단계별로 안내해주세요", "단계별로 알려 줘", "단계별로 알려줘", "단계별로 알려 주세요",
+    "한 단계씩 안내해 줘", "한 단계씩 안내해줘", "한 단계씩 안내해 주세요", "한 단계씩 알려 줘", "한 단계씩 알려 주세요", "말하며 진행하기", "말하며 진행해 줘",
+    "이 작업 안내해 줘", "이 작업 안내해 주세요", "작업 안내 시작", "작업 안내 시작해 줘"
+   ]
+  },
+  "talkThroughStop": {
+   "phrases": [
+    "안내 그만", "안내 그만해", "안내 그만해 줘", "안내 그만해 주세요", "안내 멈춰", "안내 멈춰 줘", "안내 중지", "안내 중지해 줘", "안내 꺼 줘",
+    "작업 안내 꺼 줘", "작업 안내 중지", "말하며 진행하기 중지", "이제 안내 안 해도 돼", "안내 안 해도 돼"
+   ]
+  },
+  "talkThroughJustGo": {
+   "phrases": [
+    "묻지 말고 넘어가", "묻지 말고 넘어가 줘", "묻지 말고 넘어가 주세요", "묻지 말고 다음으로 넘어가", "묻지 말고 계속해", "묻지 말고 계속해 줘",
+    "묻지 말고 계속해 주세요", "묻지 않고 다음으로", "물어보지 말고 넘어가", "물어보지 말고 계속해", "물어보지 말고 계속해 줘", "매번 묻지 마", "매번 묻지 마세요",
+    "매번 물어보지 마"
+   ]
   }
  },
  "modes": {
@@ -190,7 +244,8 @@
   {"group": "cameraPointing", "phrase": "이게, 이거, 이건, 그거", "note": "Left out bare: everyday words, and 이거 sits inside the ending -이거든."},
   {"group": "cameraPointing", "phrase": "여기 이, 저기 저", "note": "Left out: they sit inside 여기 이상해 (it's strange here) and 저기 저는 (um, I)."},
   {"group": "captionsStart", "phrase": "자막, 캡션", "note": "\"캡션\" is what the app's own screens say; \"자막\" is the everyday word."},
-  {"group": "captionsStart", "phrase": "켜 줘, 켜줘", "note": "Both spacings are listed, because recognisers write either."}
+  {"group": "captionsStart", "phrase": "켜 줘, 켜줘", "note": "Both spacings are listed, because recognisers write either."},
+  {"group": "hintsAbout", "phrase": "…에 대해 힌트 줘", "note": "\"에\" is written against the word that is named, and comes off it."}
  ],
  "uncertain": [
   {"group": "stop", "phrase": "취소", "why": "People also say 알람 취소 or 예약 취소 as the whole request, which ends on it. English 'cancel' has the same problem at the start."},
@@ -211,6 +266,9 @@
   {"group": "cameraPointing", "phrase": "바로 여기, 바로 저기", "why": "Less common as an opening than the English 'right here'."},
   {"group": "cameraShort", "phrase": "설명해 줘", "why": "Also 'explain' about the last answer."},
   {"group": "captionsStart", "phrase": "캡션", "why": "Also a photo's caption, so 캡션 보여 줘 could ask for one."},
-  {"group": "captionsStop", "phrase": "자막 그만", "why": "Short; could be a remark."}
+  {"group": "captionsStop", "phrase": "자막 그만", "why": "Short; could be a remark."},
+  {"group": "talkThroughStart", "phrase": "단계별로 알려 줘", "why": "Also asks the assistant to explain anything; it only counts while a procedure is open."},
+  {"group": "talkThroughStart", "phrase": "말하며 진행하기", "why": "The name on the screen; perhaps nobody says it."},
+  {"group": "hintsStart", "phrase": "힌트 시작", "why": "Short for a command."}
  ]
 }

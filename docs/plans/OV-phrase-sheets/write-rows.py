@@ -20,7 +20,8 @@ NAMES = {
 }
 # The order PhraseSet declares them in, which is the order Swift wants them.
 FIELDS = ["phrases", "whole", "around", "joinedEndings", "thanks", "thanksMayFollowName", "ambiguous",
-          "questionWords", "questionOpenings", "notBefore", "lastWordMayGoOn", "longestUtterance"]
+          "questionWords", "questionOpenings", "notBefore", "lastWordMayGoOn", "longestUtterance",
+          "articles", "wordsBefore"]
 WIDTH = 108
 
 

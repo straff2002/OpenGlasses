@@ -557,6 +557,66 @@
     "desactiva los subtítulos en vivo", "desactivar subtítulos en vivo",
     "desactiva los subtítulos en directo", "desactivar subtítulos en directo"
    ]
+  },
+  "hintsStart": {
+   "phrases": [
+    "activa las pistas", "active las pistas", "activá las pistas", "activa pistas", "inicia las pistas",
+    "inicie las pistas", "iniciar pistas", "empieza las pistas", "pon las pistas", "enciende las pistas",
+    "prende las pistas", "activa las pistas en vivo", "active las pistas en vivo",
+    "activá las pistas en vivo", "activa pistas en vivo", "inicia las pistas en vivo",
+    "inicie las pistas en vivo", "iniciar pistas en vivo", "empieza las pistas en vivo",
+    "pon las pistas en vivo", "enciende las pistas en vivo", "prende las pistas en vivo",
+    "dame pistas en esta reunión", "dame pistas durante la reunión", "dame pistas en esta conversación"
+   ]
+  },
+  "hintsStop": {
+   "phrases": [
+    "desactiva las pistas", "desactive las pistas", "desactivá las pistas", "desactiva pistas",
+    "detén las pistas", "detenga las pistas", "detener pistas", "quita las pistas", "apaga las pistas",
+    "apague las pistas", "desactiva las pistas en vivo", "desactive las pistas en vivo",
+    "desactivá las pistas en vivo", "desactiva pistas en vivo", "detén las pistas en vivo",
+    "detenga las pistas en vivo", "detener pistas en vivo", "quita las pistas en vivo",
+    "apaga las pistas en vivo", "apague las pistas en vivo", "no más pistas", "deja de darme pistas",
+    "deja de dar pistas"
+   ]
+  },
+  "hintsShow": {
+   "phrases": [
+    "muestra la pista", "muéstrame la pista", "mostrame la pista", "enséñame la pista",
+    "muestra la pista otra vez", "muéstrame la pista otra vez", "muéstrame la pista de nuevo",
+    "muestra las pistas", "muéstrame las pistas", "mostrame las pistas", "enséñame las pistas",
+    "muestra las pistas otra vez", "muéstrame las pistas otra vez", "muéstrame las pistas de nuevo",
+    "muestra pistas", "vuelve a mostrar la pista", "vuelve a mostrar las pistas"
+   ]
+  },
+  "hintsAbout": {
+   "phrases": [
+    "dame pistas sobre …", "dame pistas de …", "dame pistas del …", "dame una pista sobre …",
+    "quiero pistas sobre …", "estate atento a la palabra …", "atento a la palabra …"
+   ],
+   "articles": ["el", "la", "los", "las"]
+  },
+  "talkThroughStart": {
+   "phrases": [
+    "guíame", "guíame paso a paso", "guíame con esto", "guíame en esto", "guíame en el trabajo",
+    "guíame en este trabajo", "guíame con el procedimiento", "guíame en el procedimiento",
+    "guiame paso a paso", "guíeme paso a paso", "guíeme", "llévame paso a paso", "acompáñame paso a paso",
+    "inicia la guía por voz", "activa la guía por voz"
+   ]
+  },
+  "talkThroughStop": {
+   "phrases": [
+    "deja de guiarme", "deje de guiarme", "dejá de guiarme", "no me guíes más", "ya no me guíes",
+    "para la guía por voz", "detén la guía por voz", "detén la guía", "desactiva la guía por voz",
+    "quita la guía por voz"
+   ]
+  },
+  "talkThroughJustGo": {
+   "phrases": [
+    "avanza sin preguntar", "avanza sin preguntarme", "avance sin preguntar", "avanzá sin preguntar",
+    "avanzar sin preguntar", "sigue sin preguntar", "sigue sin preguntarme", "siga sin preguntar",
+    "seguí sin preguntar", "continúa sin preguntar", "no me preguntes cada vez", "no preguntes cada vez"
+   ]
   }
  },
  "modes": {
@@ -868,6 +928,9 @@
    "why": "also \"qué dice Juan\", which is three words."
   },
   {"group": "captionsStart", "phrase": "prende los subtítulos", "why": "Latin American; in Spain \"prender\" is to set alight."},
-  {"group": "captionsStop", "phrase": "detén los subtítulos", "why": "Correct, but people more often say \"quita\"."}
+  {"group": "captionsStop", "phrase": "detén los subtítulos", "why": "Correct, but people more often say \"quita\"."},
+  {"group": "hintsAbout", "phrase": "dame pistas de …", "why": "Could be asking the assistant for clues in a game."},
+  {"group": "talkThroughStart", "phrase": "guíame", "why": "Also asks for directions; it only counts while a procedure is open."},
+  {"group": "hintsStart", "phrase": "dame pistas en esta reunión", "why": "Written from the English; a reader should say what people would say."}
  ]
 }

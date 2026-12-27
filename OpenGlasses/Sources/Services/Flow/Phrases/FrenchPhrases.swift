@@ -33,6 +33,13 @@ enum FrenchPhrases {
             .cameraShort: cameraShort,
             .captionsStart: captionsStart,
             .captionsStop: captionsStop,
+            .hintsStart: hintsStart,
+            .hintsStop: hintsStop,
+            .hintsShow: hintsShow,
+            .hintsAbout: hintsAbout,
+            .talkThroughStart: talkThroughStart,
+            .talkThroughStop: talkThroughStop,
+            .talkThroughJustGo: talkThroughJustGo,
         ])
 
     private static let stop = PhraseSet(
@@ -182,5 +189,77 @@ enum FrenchPhrases {
             "désactive le sous titrage", "désactiver le sous titrage", "arrête le sous titrage",
             "désactive les sous titres en direct", "désactiver les sous titres en direct",
             "arrête les sous titres en direct",
+        ])
+
+    private static let hintsStart = PhraseSet(
+        phrases: [
+            "active les indices", "activez les indices", "activer les indices", "démarre les indices",
+            "démarrez les indices", "démarrer les indices", "lance les indices", "lancez les indices",
+            "commence les indices", "mets les indices", "mettez les indices",
+            "active les indices en direct", "activez les indices en direct",
+            "activer les indices en direct", "démarre les indices en direct",
+            "démarrez les indices en direct", "démarrer les indices en direct",
+            "lance les indices en direct", "lancez les indices en direct",
+            "commence les indices en direct", "mets les indices en direct", "mettez les indices en direct",
+            "donne-moi des indices dans cette réunion", "donnez-moi des indices dans cette réunion",
+            "donne-moi des indices pendant la réunion", "donnez-moi des indices pendant la réunion",
+        ])
+
+    private static let hintsStop = PhraseSet(
+        phrases: [
+            "désactive les indices", "désactivez les indices", "désactiver les indices",
+            "arrête les indices", "arrêtez les indices", "arrêter les indices", "coupe les indices",
+            "coupez les indices", "enlève les indices", "enlevez les indices",
+            "désactive les indices en direct", "désactivez les indices en direct",
+            "désactiver les indices en direct", "arrête les indices en direct",
+            "arrêtez les indices en direct", "arrêter les indices en direct",
+            "coupe les indices en direct", "coupez les indices en direct", "enlève les indices en direct",
+            "enlevez les indices en direct", "arrête de me donner des indices",
+            "arrêtez de me donner des indices",
+        ])
+
+    private static let hintsShow = PhraseSet(
+        phrases: [
+            "montre l'indice", "montrez l'indice", "montre-moi l'indice", "montrez-moi l'indice",
+            "affiche l'indice", "affichez l'indice", "affiche l'indice encore",
+            "montre-moi encore l'indice", "montre les indices", "montrez les indices",
+            "montre-moi les indices", "montrez-moi les indices", "affiche les indices",
+            "affichez les indices", "affiche les indices encore", "montre-moi encore les indices",
+            "remontre l'indice", "remontre-moi l'indice", "ramène les indices",
+        ])
+
+    private static let hintsAbout = PhraseSet(
+        phrases: [
+            "donne-moi des indices sur …", "donnez-moi des indices sur …", "donne-moi des indices sur l'…",
+            "donnez-moi des indices sur l'…", "donne-moi un indice sur …", "donnez-moi un indice sur …",
+            "donne-moi un indice sur l'…", "donnez-moi un indice sur l'…", "surveille le mot …",
+            "surveillez le mot …",
+        ],
+        articles: ["le", "la", "les"])
+
+    private static let talkThroughStart = PhraseSet(
+        phrases: [
+            "guide-moi", "guidez-moi", "guide-moi étape par étape", "guidez-moi étape par étape",
+            "guide-moi pas à pas", "guidez-moi pas à pas", "guide-moi là-dedans",
+            "guide-moi dans la procédure", "guidez-moi dans la procédure", "guide-moi dans le travail",
+            "accompagne-moi étape par étape", "accompagnez-moi étape par étape",
+            "démarre l'accompagnement vocal", "active l'accompagnement vocal",
+            "activez l'accompagnement vocal",
+        ])
+
+    private static let talkThroughStop = PhraseSet(
+        phrases: [
+            "arrête de me guider", "arrêtez de me guider", "ne me guide plus", "ne me guidez plus",
+            "arrête l'accompagnement", "arrêtez l'accompagnement", "arrête l'accompagnement vocal",
+            "arrêtez l'accompagnement vocal", "désactive l'accompagnement vocal",
+            "désactivez l'accompagnement vocal",
+        ])
+
+    private static let talkThroughJustGo = PhraseSet(
+        phrases: [
+            "avance sans demander", "avancez sans demander", "avancer sans demander",
+            "avance sans me demander", "avancez sans me demander", "continue sans demander",
+            "continuez sans demander", "continue sans me demander", "continuez sans me demander",
+            "ne me demande pas à chaque fois", "ne me demandez pas à chaque fois",
         ])
 }

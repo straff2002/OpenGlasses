@@ -137,6 +137,52 @@
     "字幕を隠して", "キャプションオフ", "キャプションをオフにして", "キャプションを消して", "ライブ字幕オフ", "ライブ字幕をオフにして", "リアルタイム字幕をオフにして",
     "ライブキャプションをオフにして"
    ]
+  },
+  "hintsStart": {
+   "phrases": [
+    "ヒントをオン", "ヒントをオンにして", "ヒントオン", "ヒントをつけて", "ヒントを付けて", "ヒントを始めて", "ヒントを開始", "ヒントを開始して", "ヒント開始",
+    "ヒントをスタート", "ヒントをスタートして", "ヒントを出して", "ライブヒントをオン", "ライブヒントをオンにして", "ライブヒントオン", "ライブヒントをつけて", "ライブヒントを付けて",
+    "ライブヒントを始めて", "ライブヒントを開始", "ライブヒントを開始して", "ライブヒント開始", "ライブヒントをスタート", "ライブヒントをスタートして", "ライブヒントを出して",
+    "この会議でヒントを出して", "この会議でヒントをちょうだい", "会議中にヒントを出して", "会話中にヒントを出して"
+   ]
+  },
+  "hintsStop": {
+   "phrases": [
+    "ヒントをオフ", "ヒントをオフにして", "ヒントオフ", "ヒントを消して", "ヒントを止めて", "ヒントをとめて", "ヒントを停止", "ヒントを停止して", "ヒント停止", "ヒントを終了",
+    "ヒントを終了して", "ヒントをやめて", "ライブヒントをオフ", "ライブヒントをオフにして", "ライブヒントオフ", "ライブヒントを消して", "ライブヒントを止めて", "ライブヒントをとめて",
+    "ライブヒントを停止", "ライブヒントを停止して", "ライブヒント停止", "ライブヒントを終了", "ライブヒントを終了して", "ライブヒントをやめて", "ヒントはもういい",
+    "ヒントを出さないで", "ヒントを出すのをやめて"
+   ]
+  },
+  "hintsShow": {
+   "phrases": [
+    "ヒントを見せて", "ヒントを表示", "ヒントを表示して", "ヒントをもう一度見せて", "ヒントをもう一回見せて", "もう一度ヒントを見せて", "もう一回ヒントを見せて",
+    "ヒントをもう一度表示して", "もう一度ヒントを表示して", "さっきのヒントを見せて", "ヒントを戻して"
+   ]
+  },
+  "hintsAbout": {
+   "phrases": [
+    "…についてヒントを出して", "…についてのヒントを出して", "…に関するヒントを出して", "…についてヒントをちょうだい", "…についてのヒントをちょうだい", "…に関するヒントをちょうだい",
+    "…についてヒントを", "…についてのヒントを", "…に関するヒントを", "…という言葉に注意して", "…という言葉を聞いて"
+   ]
+  },
+  "talkThroughStart": {
+   "phrases": [
+    "順番に案内して", "一つずつ案内して", "ひとつずつ案内して", "一歩ずつ案内して", "手順を案内して", "手順を順番に案内して", "作業を案内して", "この作業を案内して",
+    "ステップごとに案内して", "トークスルーで進めて", "トークスルーを始めて", "トークスルーを開始", "トークスルーを開始して", "トークスルー開始"
+   ]
+  },
+  "talkThroughStop": {
+   "phrases": [
+    "案内をやめて", "案内を止めて", "案内を終了", "案内を終了して", "案内はもういい", "作業の案内をやめて", "手順の案内をやめて", "トークスルーを止めて", "トークスルーをやめて",
+    "トークスルーを停止", "トークスルーを停止して", "トークスルーを終了", "トークスルーを終了して", "トークスルー停止"
+   ]
+  },
+  "talkThroughJustGo": {
+   "phrases": [
+    "確認せずに進めて", "確認しないで進めて", "確認せずに次へ進んで", "確認しないで次へ進んで", "確認せずに次へ進む", "確認なしで進めて", "確認なしで次へ進んで", "聞かずに進めて",
+    "聞かないで進めて", "いちいち聞かないで", "いちいち確認しないで", "毎回確認しないで"
+   ]
   }
  },
  "modes": {
@@ -179,7 +225,8 @@
   {"group": "cameraShort", "phrase": "all", "note": "The three-word limit has no meaning without spaces. A count of spaces makes any sentence one word, and これ would then match nearly everything. It needs a limit in characters (about five) or the whole utterance."},
   {"group": "cameraShort", "phrase": "それ, あれ", "note": "Left out: それで, それは and あれ (huh) are common one-word replies."},
   {"group": "captionsStart", "phrase": "字幕をオンにしました", "note": "Not matched: it is what the app itself says once they are on, and the phrase has to be all that was said."},
-  {"group": "captionsStart", "phrase": "字幕をお願いします", "note": "字幕 alone is no command, so this is not heard."}
+  {"group": "captionsStart", "phrase": "字幕をお願いします", "note": "字幕 alone is no command, so this is not heard."},
+  {"group": "hintsAbout", "phrase": "…についてヒントを", "note": "The verb is left off here because \"ください\" and \"お願いします\" are in `wordsAfter`."}
  ],
  "uncertain": [
   {"group": "stop", "phrase": "ストップ", "why": "By character it also opens ストップウォッチ (stopwatch), so a request for a stopwatch would be swallowed. Kept because it is the commonest spoken stop; it needs an exception, or to count only as the whole utterance."},
@@ -204,6 +251,9 @@
   {"group": "cameraPointing", "phrase": "これについて, これのこと", "why": "May point at the last answer instead of a thing in view."},
   {"group": "cameraPointing", "phrase": "ここにある, そこにある, あそこの", "why": "Also used about places under discussion."},
   {"group": "captionsStart", "phrase": "字幕を始めて", "why": "Close to the English \"start captions\"; つけて or 出して is what people say."},
-  {"group": "captionsStop", "phrase": "字幕けして", "why": "A mishearing the recogniser may write for 消して."}
+  {"group": "captionsStop", "phrase": "字幕けして", "why": "A mishearing the recogniser may write for 消して."},
+  {"group": "hintsStart", "phrase": "ヒントを出して", "why": "Might be asking for one hint now, in a quiz."},
+  {"group": "hintsAbout", "phrase": "…という言葉を聞いて", "why": "\"Hear the word\" may be odd; \"注意して\" is safer."},
+  {"group": "talkThroughStart", "phrase": "手順を案内して", "why": "Also asks for directions to a method; it only counts while a procedure is open."}
  ]
 }

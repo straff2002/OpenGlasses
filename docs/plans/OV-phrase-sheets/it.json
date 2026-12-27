@@ -429,6 +429,66 @@
     "disattiva i sottotitoli in tempo reale", "togli i sottotitoli in tempo reale",
     "disattiva i sottotitoli dal vivo"
    ]
+  },
+  "hintsStart": {
+   "phrases": [
+    "attiva i suggerimenti", "attivare i suggerimenti", "avvia i suggerimenti", "avviare i suggerimenti",
+    "accendi i suggerimenti", "inizia i suggerimenti", "fai partire i suggerimenti", "metti i suggerimenti",
+    "attiva i suggerimenti dal vivo", "attivare i suggerimenti dal vivo", "avvia i suggerimenti dal vivo",
+    "avviare i suggerimenti dal vivo", "accendi i suggerimenti dal vivo", "inizia i suggerimenti dal vivo",
+    "fai partire i suggerimenti dal vivo", "metti i suggerimenti dal vivo", "attiva suggerimenti",
+    "dammi suggerimenti in questa riunione", "dammi suggerimenti durante la riunione",
+    "dammi suggerimenti in questa conversazione"
+   ]
+  },
+  "hintsStop": {
+   "phrases": [
+    "disattiva i suggerimenti", "disattivare i suggerimenti", "ferma i suggerimenti",
+    "interrompi i suggerimenti", "spegni i suggerimenti", "togli i suggerimenti", "basta con i suggerimenti",
+    "disattiva i suggerimenti dal vivo", "disattivare i suggerimenti dal vivo",
+    "ferma i suggerimenti dal vivo", "interrompi i suggerimenti dal vivo", "spegni i suggerimenti dal vivo",
+    "togli i suggerimenti dal vivo", "basta con i suggerimenti dal vivo", "basta suggerimenti",
+    "smetti di darmi suggerimenti", "smettila con i suggerimenti"
+   ]
+  },
+  "hintsShow": {
+   "phrases": [
+    "mostra il suggerimento", "mostrami il suggerimento", "fammi vedere il suggerimento",
+    "mostra di nuovo il suggerimento", "mostrami di nuovo il suggerimento", "fammi rivedere il suggerimento",
+    "mostra i suggerimenti", "mostrami i suggerimenti", "fammi vedere i suggerimenti",
+    "mostra di nuovo i suggerimenti", "mostrami di nuovo i suggerimenti", "fammi rivedere i suggerimenti",
+    "mostra suggerimenti", "riporta i suggerimenti"
+   ]
+  },
+  "hintsAbout": {
+   "phrases": [
+    "dammi suggerimenti su …", "dammi suggerimenti sul …", "dammi suggerimenti sulla …",
+    "dammi suggerimenti sui …", "dammi suggerimenti sulle …", "dammi suggerimenti sullo …",
+    "dammi suggerimenti sugli …", "dammi suggerimenti sull'…", "dammi un suggerimento su …",
+    "dammi un suggerimento sul …", "dammi un suggerimento sulla …", "dammi un suggerimento sull'…",
+    "fai attenzione alla parola …"
+   ],
+   "articles": ["il", "lo", "la", "i", "gli", "le"]
+  },
+  "talkThroughStart": {
+   "phrases": [
+    "guidami", "guidami passo passo", "guidami passo dopo passo", "guidami in questo", "guidami nel lavoro",
+    "guidami in questo lavoro", "guidami nella procedura", "guidami attraverso la procedura",
+    "accompagnami passo passo", "avvia la guida vocale", "attiva la guida vocale"
+   ]
+  },
+  "talkThroughStop": {
+   "phrases": [
+    "smetti di guidarmi", "smettila di guidarmi", "non guidarmi più", "ferma la guida vocale",
+    "interrompi la guida vocale", "disattiva la guida vocale", "spegni la guida vocale"
+   ]
+  },
+  "talkThroughJustGo": {
+   "phrases": [
+    "vai avanti senza chiedere", "vai avanti senza chiedermelo", "vai avanti senza chiedermi",
+    "continua senza chiedere", "continua senza chiedermelo", "prosegui senza chiedere",
+    "non chiedermelo ogni volta", "non chiedere ogni volta"
+   ]
   }
  },
  "modes": {
@@ -502,6 +562,8 @@
   {"group": "cameraShort", "phrase": "cos'è", "why": "A short general question also matches ('cos'è Python')."},
   {"group": "cameraShort", "phrase": "leggi", "why": "Also 'laws', and 'leggi i messaggi' matches."},
   {"group": "captionsStart", "phrase": "inizia i sottotitoli", "why": "Close to the English \"start captions\"; \"attiva\" or \"metti\" is what people say."},
-  {"group": "captionsStop", "phrase": "basta sottotitoli", "why": "Natural, but as likely a complaint to someone else."}
+  {"group": "captionsStop", "phrase": "basta sottotitoli", "why": "Natural, but as likely a complaint to someone else."},
+  {"group": "hintsShow", "phrase": "riporta i suggerimenti", "why": "Written from \"bring the hints back\"; perhaps nobody says it."},
+  {"group": "talkThroughStart", "phrase": "guidami", "why": "Also asks for directions; it only counts while a procedure is open."}
  ]
 }

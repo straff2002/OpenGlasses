@@ -29,6 +29,13 @@ enum DutchPhrases {
             .cameraShort: cameraShort,
             .captionsStart: captionsStart,
             .captionsStop: captionsStop,
+            .hintsStart: hintsStart,
+            .hintsStop: hintsStop,
+            .hintsShow: hintsShow,
+            .hintsAbout: hintsAbout,
+            .talkThroughStart: talkThroughStart,
+            .talkThroughStop: talkThroughStop,
+            .talkThroughJustGo: talkThroughJustGo,
         ])
 
     private static let stop = PhraseSet(
@@ -187,5 +194,63 @@ enum DutchPhrases {
             "verberg de ondertitels", "stop met ondertitelen", "live ondertiteling uit",
             "zet live ondertiteling uit", "zet de live ondertiteling uit", "stop live ondertiteling",
             "stop de live ondertiteling",
+        ])
+
+    private static let hintsStart = PhraseSet(
+        phrases: [
+            "hints aan", "zet hints aan", "zet de hints aan", "schakel de hints in", "start hints",
+            "start de hints", "begin met hints", "live hints aan", "zet live hints aan",
+            "zet de live hints aan", "schakel de live hints in", "start live hints", "start de live hints",
+            "begin met live hints", "geef me hints in deze vergadering",
+            "geef me hints tijdens deze vergadering", "geef me hints in dit gesprek",
+            "geef me hints tijdens dit gesprek",
+        ])
+
+    private static let hintsStop = PhraseSet(
+        phrases: [
+            "hints uit", "zet hints uit", "zet de hints uit", "schakel de hints uit", "stop hints",
+            "stop de hints", "stop met hints", "live hints uit", "zet live hints uit",
+            "zet de live hints uit", "schakel de live hints uit", "stop live hints", "stop de live hints",
+            "stop met live hints", "geen hints meer", "stop met hints geven",
+        ])
+
+    private static let hintsShow = PhraseSet(
+        phrases: [
+            "toon de hint", "laat de hint zien", "laat me de hint zien", "toon de hint opnieuw",
+            "laat de hint opnieuw zien", "laat de hint nog eens zien", "laat de hint weer zien",
+            "toon de hints", "laat de hints zien", "laat me de hints zien", "toon de hints opnieuw",
+            "laat de hints opnieuw zien", "laat de hints nog eens zien", "laat de hints weer zien",
+            "toon hints", "haal de hints terug",
+        ])
+
+    private static let hintsAbout = PhraseSet(
+        phrases: [
+            "geef me hints over …", "geef me een hint over …", "geef hints over …", "hint me over …",
+            "luister naar het woord …", "let op het woord …",
+        ],
+        articles: ["de", "het"])
+
+    private static let talkThroughStart = PhraseSet(
+        phrases: [
+            "begeleid me erdoorheen", "begeleid me hierdoorheen", "begeleid me stap voor stap",
+            "begeleid me door de klus", "begeleid me door deze klus", "begeleid me door de procedure",
+            "leid me erdoorheen", "leid me hierdoorheen", "loods me erdoorheen", "praat me erdoorheen",
+            "praat me hierdoorheen", "praat me door de klus", "praat me door de procedure",
+            "neem het stap voor stap met me door", "start de begeleiding",
+        ])
+
+    private static let talkThroughStop = PhraseSet(
+        phrases: [
+            "stop met begeleiden", "stop met mij begeleiden", "stop met me te begeleiden",
+            "stop de begeleiding", "begeleiding uit", "zet de begeleiding uit", "hou op met begeleiden",
+            "je hoeft me niet meer te begeleiden",
+        ])
+
+    private static let talkThroughJustGo = PhraseSet(
+        phrases: [
+            "ga door zonder te vragen", "ga verder zonder te vragen", "ga gewoon door zonder te vragen",
+            "ga gewoon verder zonder te vragen", "doorgaan zonder te vragen",
+            "je hoeft het niet steeds te vragen", "je hoeft niet steeds te vragen",
+            "vraag het niet elke keer",
         ])
 }

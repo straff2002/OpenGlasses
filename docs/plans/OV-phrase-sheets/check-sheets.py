@@ -25,6 +25,9 @@ COMMANDS = {
     "narrationStartNarrating": "narrationStartNarrating", "narrationStart": "narrationStart",
     "cameraQuestion": "camera", "cameraPointing": "camera", "cameraShort": "camera",
     "captionsStart": "captionsStart", "captionsStop": "captionsStop",
+    "hintsStart": "hintsStart", "hintsStop": "hintsStop", "hintsShow": "hintsShow", "hintsAbout": "hintsAbout",
+    "talkThroughStart": "talkThroughStart", "talkThroughStop": "talkThroughStop",
+    "talkThroughJustGo": "talkThroughJustGo",
 }
 # Matched as whole words, so "opens another command's phrase" is a real collision between them.
 WORD_MATCHED = ["stop", "interrupt", "goodbye", "photo", "newTopic"]
@@ -32,10 +35,14 @@ NARRATION_STOPS = ["narrationStopNarrating", "narrationStop"]
 NARRATION_STARTS = ["narrationStartNarrating", "narrationStart"]
 # A command only as everything that was said, bar `wordsBefore` and `wordsAfter`. Read after narration
 # and before every other command.
-ONLY_MATCHED = ["captionsStart", "captionsStop"]
+ONLY_MATCHED = ["captionsStart", "captionsStop", "hintsStart", "hintsStop", "hintsShow", "hintsAbout",
+                "talkThroughStart", "talkThroughStop", "talkThroughJustGo"]
+# Each of its phrases has one gap, written "…", for what the wearer names. No other group's has.
+WITH_GAP = ["hintsAbout"]
+GAP = "\u2026"
 CAMERA_INSIDE = ["cameraQuestion", "cameraPointing"]
 MAY_BE_EMPTY = {"joinedEndings", "ambiguous", "questionWords", "thanks", "around"}
-LISTS = MAY_BE_EMPTY | {"phrases", "whole", "questionOpenings", "notBefore"}
+LISTS = MAY_BE_EMPTY | {"phrases", "whole", "questionOpenings", "notBefore", "articles", "wordsBefore"}
 SCALARS = {"longestUtterance": int, "thanksMayFollowName": bool, "lastWordMayGoOn": bool}
 
 
@@ -108,6 +115,10 @@ def check(sheet, english, name):
                 seen.add(value)
                 if unspaced and " " in value:
                     warnings.append(f"{group}.{field}: space in {value!r} for a script without spaces")
+
+        for phrase in phrases:
+            if phrase.count(GAP) != (1 if group in WITH_GAP else 0):
+                errors.append(f"{group}: {phrase!r} has {phrase.count(GAP)} gaps")
 
     if groups.get("interrupt", {}).get("phrases"):
         first = groups["interrupt"]["phrases"][0]

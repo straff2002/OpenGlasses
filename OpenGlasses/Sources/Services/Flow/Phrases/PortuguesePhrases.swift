@@ -30,6 +30,13 @@ enum PortuguesePhrases {
             .cameraShort: cameraShort,
             .captionsStart: captionsStart,
             .captionsStop: captionsStop,
+            .hintsStart: hintsStart,
+            .hintsStop: hintsStop,
+            .hintsShow: hintsShow,
+            .hintsAbout: hintsAbout,
+            .talkThroughStart: talkThroughStart,
+            .talkThroughStop: talkThroughStop,
+            .talkThroughJustGo: talkThroughJustGo,
         ])
 
     private static let stop = PhraseSet(
@@ -212,5 +219,69 @@ enum PortuguesePhrases {
             "ocultar legendas", "pare as legendas", "parar as legendas", "desactiva as legendas",
             "desactivar as legendas", "desativa as legendas ao vivo", "desative as legendas ao vivo",
             "desliga as legendas ao vivo",
+        ])
+
+    private static let hintsStart = PhraseSet(
+        phrases: [
+            "liga as dicas", "ligue as dicas", "ligar as dicas", "ativa as dicas", "ative as dicas",
+            "ativar dicas", "inicia as dicas", "inicie as dicas", "iniciar dicas", "começa as dicas",
+            "comece as dicas", "liga as dicas ao vivo", "ligue as dicas ao vivo", "ligar as dicas ao vivo",
+            "ativa as dicas ao vivo", "ative as dicas ao vivo", "ativar dicas ao vivo",
+            "inicia as dicas ao vivo", "inicie as dicas ao vivo", "iniciar dicas ao vivo",
+            "começa as dicas ao vivo", "comece as dicas ao vivo", "me dá dicas nesta reunião",
+            "me dê dicas nesta reunião", "me dá dicas nessa reunião", "me dá dicas durante a reunião",
+            "me dá dicas nesta conversa",
+        ])
+
+    private static let hintsStop = PhraseSet(
+        phrases: [
+            "desliga as dicas", "desligue as dicas", "desligar as dicas", "desativa as dicas",
+            "desative as dicas", "desativar dicas", "encerra as dicas", "encerre as dicas", "parar dicas",
+            "tira as dicas", "desliga as dicas ao vivo", "desligue as dicas ao vivo",
+            "desligar as dicas ao vivo", "desativa as dicas ao vivo", "desative as dicas ao vivo",
+            "desativar dicas ao vivo", "encerra as dicas ao vivo", "encerre as dicas ao vivo",
+            "parar dicas ao vivo", "tira as dicas ao vivo", "para com as dicas", "pare com as dicas",
+            "chega de dicas", "para de me dar dicas", "pare de me dar dicas", "para de dar dicas",
+        ])
+
+    private static let hintsShow = PhraseSet(
+        phrases: [
+            "mostra a dica", "mostre a dica", "me mostra a dica", "me mostre a dica",
+            "mostra a dica de novo", "mostre a dica de novo", "mostra a dica outra vez", "mostra as dicas",
+            "mostre as dicas", "me mostra as dicas", "me mostre as dicas", "mostra as dicas de novo",
+            "mostre as dicas de novo", "mostra as dicas outra vez", "mostrar dicas",
+            "traz as dicas de volta", "traga as dicas de volta",
+        ])
+
+    private static let hintsAbout = PhraseSet(
+        phrases: [
+            "me dá dicas sobre …", "me dê dicas sobre …", "dá dicas sobre …", "dê dicas sobre …",
+            "dá-me dicas sobre …", "me dá uma dica sobre …", "quero dicas sobre …",
+            "fica atento à palavra …", "fique atento à palavra …",
+        ],
+        articles: ["o", "a", "os", "as"])
+
+    private static let talkThroughStart = PhraseSet(
+        phrases: [
+            "me guia", "me guie", "me guia passo a passo", "me guie passo a passo",
+            "guia-me passo a passo", "me guia nisso", "me guie nisso", "me guia no serviço",
+            "me guie no serviço", "me guia no procedimento", "me guie no procedimento",
+            "me acompanha passo a passo", "me acompanhe passo a passo", "liga o guia por voz",
+            "ative o guia por voz", "iniciar guia por voz",
+        ])
+
+    private static let talkThroughStop = PhraseSet(
+        phrases: [
+            "para de me guiar", "pare de me guiar", "não me guia mais", "não me guie mais",
+            "não precisa mais me guiar", "desliga o guia por voz", "desligue o guia por voz",
+            "para o guia por voz", "pare o guia por voz", "parar o guia por voz",
+        ])
+
+    private static let talkThroughJustGo = PhraseSet(
+        phrases: [
+            "avança sem perguntar", "avance sem perguntar", "avançar sem perguntar",
+            "continua sem perguntar", "continue sem perguntar", "segue sem perguntar",
+            "siga sem perguntar", "vai sem perguntar", "não precisa perguntar toda vez",
+            "não pergunta toda vez", "não pergunte toda vez",
         ])
 }
