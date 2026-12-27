@@ -9,7 +9,9 @@ import Foundation
 /// then the earlier sentence: the search ranks passages best first. A sentence that shares no
 /// content word with the query is no card at all.
 ///
-/// Words are compared folded, with a plural "s" ignored ("prices" matches "price").
+/// Words are compared folded, with a plural "s" ignored ("prices" matches "price"). A keyword is also
+/// looked for as `KeywordMatcher` hears it, so one that fires in a Japanese, Chinese or Korean
+/// sentence finds the sentence that says it in a document.
 struct PassageHint: Equatable, Sendable {
     let text: String
     let documentName: String
@@ -23,14 +25,17 @@ struct PassageHint: Equatable, Sendable {
     /// How the card names its source: the citation for a manual, else the document's name.
     var sourceName: String { citation ?? documentName }
 
-    static func pick(from passages: [HintPassage], for query: String) -> PassageHint? {
+    /// `isKeyword`: the query is one of the wearer's keywords, and a sentence that says it holds all
+    /// of it. In a language with spaces that is the score such a sentence has anyway.
+    static func pick(from passages: [HintPassage], for query: String, isKeyword: Bool = false) -> PassageHint? {
         let terms = Set(HintText.contentWords(query).subtracting(HintText.questionWords).map(stem))
         guard !terms.isEmpty else { return nil }
+        let keyword = KeywordMatcher(keywords: isKeyword ? [query] : [])
         var best: (score: Int, sentence: String, passage: HintPassage)?
         for passage in passages {
             for sentence in HintText.sentences(HintText.collapsingWhitespace(passage.text)) {
                 let words = Set(HintText.words(sentence).map(stem))
-                let score = terms.intersection(words).count
+                let score = keyword.isSaid(in: sentence) ? terms.count : terms.intersection(words).count
                 if score > (best?.score ?? 0) { best = (score, sentence, passage) }
             }
         }

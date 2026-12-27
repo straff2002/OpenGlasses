@@ -9,10 +9,11 @@ final class ShortcutCatalogueTests: XCTestCase {
     private typealias Fixtures = ShortcutEntryFixtures
     private let iOS26 = OperatingSystemVersion(majorVersion: 26, minorVersion: 0, patchVersion: 0)
 
-    private func library(_ entries: [String], ending: ShortcutRunner.Ending = .finished) -> ShortcutEntryLibrary {
+    private func library(_ entries: [String], ending: ShortcutRunner.Ending = .finished,
+                         reason: String? = nil) -> ShortcutEntryLibrary {
         ShortcutEntryLibrary(
             manifest: Data("{\"formatVersion\": 1, \"entries\": [\(entries.joined(separator: ", "))]}".utf8),
-            records: InMemoryShortcutEntryRecords(), run: { _, _ in ending })
+            records: InMemoryShortcutEntryRecords(), run: { _, _ in (ending, reason) })
     }
 
     private func model(_ library: ShortcutEntryLibrary) -> ShortcutCatalogueModel {
@@ -71,6 +72,18 @@ final class ShortcutCatalogueTests: XCTestCase {
         XCTAssertEqual(model.usableCount, 0)
         model.useAgain(entry)
         XCTAssertEqual(model.row(entry.id)?.state, .added)
+    }
+
+    func testAFailedSetUpShowsWhatShortcutsSaid() async throws {
+        let model = model(library([Fixtures.json(id: "example_read")], ending: .failed, reason: "No value was found."))
+        let entry = try XCTUnwrap(model.row("example_read")?.entry)
+        model.noteAddOpened(entry)
+        XCTAssertNil(model.row(entry.id)?.reason)
+        await model.setUp(entry)
+        XCTAssertEqual(model.row(entry.id)?.state, .didNotRun)
+        XCTAssertEqual(model.row(entry.id)?.reason, "No value was found.")
+        model.noteAddOpened(entry)
+        XCTAssertNil(model.row(entry.id)?.reason)
     }
 
     func testASetUpThatDidNotFinishSaysSoAndChangesNothing() async throws {

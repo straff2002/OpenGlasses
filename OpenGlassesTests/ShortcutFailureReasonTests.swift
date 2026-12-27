@@ -131,11 +131,24 @@ final class ShortcutFailureReasonTests: XCTestCase {
         check("e\u{301}e\u{301}e\u{301}", 2, "e\u{301}e\u{301}", cut: true)
     }
 
+    /// What the wearer's screen shows: one line, nothing hidden, and not endless.
+    func testTheReasonShownIsOneCleanShortLine() {
+        XCTAssertEqual(ShortcutReplyLimit.shownReason("Please choose a value for each parameter in this action."),
+                       "Please choose a value for each parameter in this action.")
+        XCTAssertEqual(ShortcutReplyLimit.shownReason("  In ‘’,\r\n\tno value\u{202E} was\u{200B} found. \n"),
+                       "In ‘’, no value was found.")
+        for nothing in [nil, "", " \n\t", "\u{200B}\u{202E}"] {
+            XCTAssertNil(ShortcutReplyLimit.shownReason(nothing))
+        }
+        let long = ShortcutReplyLimit.shownReason(String(repeating: "a", count: 5_000))
+        XCTAssertEqual(long, String(repeating: "a", count: ShortcutReplyLimit.failureReasonCharacters) + "…")
+    }
+
     // MARK: - What the router records
 
     private func thrownOutcome(_ ending: ShortcutRunner.Ending) -> ToolExecutionOutcome? {
         do {
-            let text = try ShortcutRunner.result(of: (reply: "words", ending: ending))
+            let text = try ShortcutRunner.result(of: .init(reply: "words", ending: ending))
             XCTFail("\(ending) returned \(text)")
         } catch let relayed as RelayedToolOutcome {
             return relayed.outcome
@@ -146,7 +159,7 @@ final class ShortcutFailureReasonTests: XCTestCase {
     }
 
     func testAFinishedRunReturnsItsOutput() throws {
-        XCTAssertEqual(try ShortcutRunner.result(of: (reply: "Milk", ending: .finished)), "Milk")
+        XCTAssertEqual(try ShortcutRunner.result(of: .init(reply: "Milk", ending: .finished)), "Milk")
     }
 
     func testARunThatDidNotFinishIsNeverCompleted() {

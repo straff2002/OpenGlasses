@@ -32,6 +32,8 @@ final class HeyCyanGlassesSession: ObservableObject {
     @Published private(set) var microphoneOpen = false
     @Published private(set) var microphonePackets = 0
     @Published private(set) var captureInProgress = false
+    /// The family the connected device belongs to instead, when it is one the app knows.
+    @Published private(set) var otherFamily: GlassesFamily?
     /// This iPhone's Bluetooth, as far as anything has asked.
     @Published private(set) var bluetooth = HeyCyanBluetoothState.unknown
 
@@ -193,6 +195,7 @@ final class HeyCyanGlassesSession: ObservableObject {
         lockSource = .notYet
         lockChecks = 0
         lockCheckPending = false
+        otherFamily = nil
         apply(session.handle(.connectRequested, at: clock()))
         assembler.reset()
         note("connecting to the chosen glasses")
@@ -352,6 +355,8 @@ final class HeyCyanGlassesSession: ObservableObject {
             apply(session.handle(.linkConnected, at: now))
         case .services(let uuids):
             note("services: " + uuids.joined(separator: ", "))
+            let family = GlassesServiceHint.family(for: uuids)
+            otherFamily = family == .heyCyan ? nil : family
         case .serialServiceMissing:
             note("no serial service: not this protocol family")
             apply(session.handle(.serialServiceMissing, at: now))
@@ -554,7 +559,7 @@ extension HeyCyanGlassesSession {
     var linkReading: HeyCyanLinkReading {
         HeyCyanLinkReading(hasChosenGlasses: Config.heyCyanPeripheralID != nil, phase: phase, lock: lock,
                            microphoneOpen: microphoneOpen, batteryLevel: battery.map { Int($0.level) },
-                           bluetooth: bluetooth)
+                           bluetooth: bluetooth, otherFamily: otherFamily)
     }
 
     /// Connect the remembered pair, once. Nothing when no pair has been chosen.

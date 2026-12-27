@@ -56,15 +56,34 @@ final class ShortcutEntryToolTests: XCTestCase {
     /// What the run seam was handed.
     private var handed: [ShortcutEntryTool.Request] = []
     private var noted: [ShortcutRunner.Ending] = []
+    private var reasons: [String?] = []
 
     private func tool(_ entry: ShortcutEntry, people: [String] = [], hasFinishedBefore: Bool = true,
-                      reply: String = "Done", ending: ShortcutRunner.Ending = .finished) -> ShortcutEntryTool {
+                      reply: String = "Done", ending: ShortcutRunner.Ending = .finished,
+                      reason: String? = nil) -> ShortcutEntryTool {
         ShortcutEntryTool(entry: entry, hasFinishedBefore: hasFinishedBefore,
-                          noteEnding: { [weak self] in self?.noted.append($0) },
+                          noteEnding: { [weak self] ending, reason in
+                              self?.noted.append(ending)
+                              self?.reasons.append(reason)
+                          },
                           people: People(names: people)) { [weak self] request in
             self?.handed.append(request)
-            return (reply, ending)
+            return ShortcutRunner.Run(reply: reply, ending: ending, reason: reason)
         }
+    }
+
+    /// The reason goes beside the reply for the wearer's screen. The assistant gets only the framed reply.
+    func testWhyARunFailedIsNotedAndNotAddedToWhatTheAssistantReads() async throws {
+        let tool = tool(try ShortcutEntryFixtures.entry(inputs: []), hasFinishedBefore: false,
+                        reply: "framed", ending: .failed, reason: "No note named Example")
+        do {
+            _ = try await tool.execute(args: [:])
+            XCTFail("a failed run returned")
+        } catch let relayed as RelayedToolOutcome {
+            XCTAssertFalse("\(relayed.outcome)".contains("No note named Example"))
+        }
+        XCTAssertEqual(noted, [.failed])
+        XCTAssertEqual(reasons, ["No note named Example"])
     }
 
     // MARK: - What it may do

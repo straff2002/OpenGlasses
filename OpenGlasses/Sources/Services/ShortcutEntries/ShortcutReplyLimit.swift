@@ -19,4 +19,14 @@ enum ShortcutReplyLimit {
         let kept = String(trimmed.prefix(max(0, limit)))
         return (kept, kept.count < trimmed.count)
     }
+
+    /// Why a run failed, for the wearer to read: on one line, without characters that draw nothing,
+    /// and cut to `failureReasonCharacters`. Nil when Shortcuts gave no reason.
+    static func shownReason(_ reason: String?) -> String? {
+        let words = HiddenCharacters.removed(from: reason ?? "")
+            .split { $0.isWhitespace || $0.unicodeScalars.allSatisfy { $0.properties.generalCategory == .control } }
+        let line = limited(words.joined(separator: " "), to: failureReasonCharacters)
+        guard !line.text.isEmpty else { return nil }
+        return line.cut ? line.text + "…" : line.text
+    }
 }

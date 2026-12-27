@@ -13,13 +13,11 @@ struct ScheduledTasksView: View {
 
     private enum TaskGroup: String, CaseIterable {
         case builtIn = "Built-in"
-        case shortcuts = "Shortcut Templates"
         case custom = "Custom"
 
         var title: LocalizedStringKey {
             switch self {
             case .builtIn: return "Built-in"
-            case .shortcuts: return "Shortcut Templates"
             case .custom: return "Custom"
             }
         }
@@ -44,7 +42,6 @@ struct ScheduledTasksView: View {
         if builtInIds.contains(task.id) { return .builtIn }
         // A goal's check-in is the app's own task, set from the goal — not a custom prompt.
         if task.goalCheckInID != nil { return .builtIn }
-        if task.id.hasPrefix("shortcut-") { return .shortcuts }
         return .custom
     }
 
