@@ -99,7 +99,7 @@ are for the reader and fail nothing.
 | `uk` Ukrainian | 761 | 29 |
 | `ar` Arabic, standard with Gulf, Egyptian and Levantine forms | 803 | 43 |
 | `ur` Urdu | 695 | 42 |
-| `hi` Hindi, familiar and polite forms, in Devanagari | 381 | 39 |
+| `hi` Hindi, familiar and polite forms, in Devanagari | 905 | 46 |
 | `he` Hebrew, masculine and feminine forms | 864 | 46 |
 | `ko` Korean | 901 | 24 |
 | `ja` Japanese | 727 | 29 |
