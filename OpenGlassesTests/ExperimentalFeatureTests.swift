@@ -37,10 +37,20 @@ final class ExperimentalFeatureTests: XCTestCase {
         }
     }
 
-    func testEverySwitchStartsOffAndGoesOffAgain() {
+    /// Which start on is the owner's choice (2026-12-27), so the list is written down. Untouched,
+    /// each reads as it starts; turned off, it stays off; and a build without them has none on.
+    func testTheOnesThatStartOnAreTheListedOnesAndEveryOneGoesOff() {
+        let startOn: Set<ExperimentalFeature> = [
+            .manualQueryVariants, .manualQueryRewrite, .ownCharacter, .openAIGPTLive,
+            .unaskedOnOpenAIRealtime, .unaskedOnGeminiLive, .ownAgents,
+        ]
+        XCTAssertEqual(Set(ExperimentalFeature.allCases.filter(\.startsOn)), startOn)
         for feature in switches {
-            XCTAssertFalse(ExperimentalFeaturePolicy.isOn(feature, included: true, defaults: defaults), feature.rawValue)
+            XCTAssertEqual(ExperimentalFeaturePolicy.isOn(feature, included: true, defaults: defaults),
+                           startOn.contains(feature), feature.rawValue)
+            XCTAssertFalse(ExperimentalFeaturePolicy.isOn(feature, included: false, defaults: defaults), feature.rawValue)
             ExperimentalFeaturePolicy.setOn(feature, true, defaults: defaults)
+            XCTAssertTrue(ExperimentalFeaturePolicy.isOn(feature, included: true, defaults: defaults), feature.rawValue)
             ExperimentalFeaturePolicy.setOn(feature, false, defaults: defaults)
             XCTAssertFalse(ExperimentalFeaturePolicy.isOn(feature, included: true, defaults: defaults), feature.rawValue)
         }
@@ -58,7 +68,7 @@ final class ExperimentalFeatureTests: XCTestCase {
             [Config.mediaTriggerEnabled, Config.standbyClaimMode == .pauseThenResume, Config.wakeSpeechGateEnabled,
              Config.acousticEndOfTurnEnabled, Config.dictationVoiceProcessingEnabled,
              Config.geminiLiveStartSensitivity == .low, Config.manualQueryVariantsEnabled,
-             Config.manualQueryRewriteEnabled, Config.manualRevisionsEnabled, Config.ownCharacterEnabled,
+             Config.manualQueryRewriteEnabled, Config.ownCharacterEnabled,
              GPTLiveConnection.isOffered, Config.watchRouteSwitches.isOn(.openAIRealtimeAsk),
              Config.watchRouteSwitches.isOn(.geminiProactiveVideo), Config.agentAddressesEnabled]
         }

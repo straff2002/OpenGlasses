@@ -255,8 +255,8 @@ final class PersonalManualLibrary: ObservableObject {
     }
 
     /// What My Manuals says beside a book, once per pair (Plan NY P4 item 7): another copy of the
-    /// same work is newer, or is the same manual. Keyed by the book's `Manual.id`. Empty with the
-    /// switch off, during a job, and when the books can't be managed here.
+    /// same work is newer, or is the same manual. Keyed by the book's `Manual.id`. Empty
+    /// during a job, and when the books can't be managed here.
     func copyNotices() -> [String: ManualCopyNotice] {
         guard Config.manualRevisionsEnabled, Self.canManage, FieldSessionService.shared.activeSession == nil else { return [:] }
         let own = manuals.filter { $0.captured == nil }.compactMap { manual in

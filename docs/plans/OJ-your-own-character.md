@@ -4,7 +4,7 @@
 `CharacterStore`, the Character screen and the session card. Not yet seen on a phone. P2 and P3 not
 started. All three decisions taken as recommended by the owner 2026-12-20 (see *Decisions taken*).
 It is an experimental feature (owner, 2026-12-20): Look & Feel › Experimental, with a switch that starts
-off, read through Plan [OI](OI-experimental-sections-and-the-meta-review-build.md)'s policy.
+on since 2026-12-27 (owner; nothing shows until a sticker is added), read through Plan [OI](OI-experimental-sections-and-the-meta-review-build.md)'s policy.
 **Track:** Personalisation. Every build, including the phone-only store build: it uses Apple's
 public text and photo APIs and nothing from Meta's SDK.
 **Comes from:** the owner, 2026-12-20. Drawn characters were tried and turned down as not detailed

@@ -17,7 +17,7 @@ minutes of conversation, so about 1.50 US dollars. Step 2 alone is about one cen
 yes or no answers and the exact words of a message the app showed are what help.
 
 **Where things are.** The switch: Settings › Assistant, at the bottom under **Experimental**,
-**OpenAI GPT-Live models**. The models: Settings › Assistant › **Live conversation** › **Realtime
+**OpenAI GPT-Live models**, on unless you turned it off. The models: Settings › Assistant › **Live conversation** › **Realtime
 Models**. The check and the last session's figures: Settings › Advanced & Support › **Advanced** ›
 **Developer** › **GPT-Live**. Simple Mode hides the Experimental sections, so turn it off first.
 

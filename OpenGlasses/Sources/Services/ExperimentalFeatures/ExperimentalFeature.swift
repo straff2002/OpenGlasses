@@ -24,7 +24,7 @@ enum ExperimentalArea: String, CaseIterable, Identifiable, Sendable {
 }
 
 /// Every unfinished feature: ours, and Meta's (which keep `DATExperimentalPolicy`, stricter).
-/// Off until somebody turns it on, except where Meta's own switch starts on.
+/// `startsOn` says which are on until somebody turns them off; Meta's say so in `DATExperimentalPolicy`.
 enum ExperimentalFeature: String, CaseIterable, Identifiable, Sendable {
     // Glasses
     case templeTaps, templePauseAfterTap
@@ -32,7 +32,7 @@ enum ExperimentalFeature: String, CaseIterable, Identifiable, Sendable {
     // Voice & Triggers
     case wakeSpeechGate, acousticEndOfTurn, dictationVoiceProcessing, geminiLessSensitiveStart
     // My Manuals
-    case manualQueryVariants, manualQueryRewrite, manualRevisions
+    case manualQueryVariants, manualQueryRewrite
     // Look & Feel
     case ownCharacter
     // AI Models
@@ -49,7 +49,7 @@ enum ExperimentalFeature: String, CaseIterable, Identifiable, Sendable {
             return .glasses
         case .wakeSpeechGate, .acousticEndOfTurn, .dictationVoiceProcessing, .geminiLessSensitiveStart:
             return .voice
-        case .manualQueryVariants, .manualQueryRewrite, .manualRevisions:
+        case .manualQueryVariants, .manualQueryRewrite:
             return .myManuals
         case .ownCharacter:
             return .lookAndFeel
@@ -98,7 +98,6 @@ enum ExperimentalFeature: String, CaseIterable, Identifiable, Sendable {
         case .geminiLessSensitiveStart: return .choice(key: "geminiLiveStartSensitivity", on: "low", off: "high")
         case .manualQueryVariants: return .flag(key: "manualQueryVariantsEnabled")
         case .manualQueryRewrite: return .flag(key: "manualQueryRewriteEnabled")
-        case .manualRevisions: return .flag(key: "manualRevisionsEnabled")
         case .ownCharacter: return .flag(key: "ownCharacterEnabled")
         case .openAIGPTLive: return .flag(key: "openAIGPTLiveEnabled")
         case .unaskedOnOpenAIRealtime: return .flag(key: "unaskedOnOpenAIRealtimeEnabled")
@@ -107,6 +106,20 @@ enum ExperimentalFeature: String, CaseIterable, Identifiable, Sendable {
         case .heyMeta, .lensPageSwipes, .lensTwistZoom, .lensArmPan, .captureButtonTalk, .fullSizePhotos,
              .localNetworkScan:
             return nil
+        }
+    }
+
+    /// Whether one of our switches is on before anyone touches it (owner, 2026-12-27). A choice
+    /// already saved on the phone wins either way. Meta's features have `defaultOn` of their own.
+    var startsOn: Bool {
+        switch self {
+        case .manualQueryVariants, .manualQueryRewrite, .ownCharacter, .openAIGPTLive,
+             .unaskedOnOpenAIRealtime, .unaskedOnGeminiLive, .ownAgents:
+            return true
+        case .templeTaps, .templePauseAfterTap, .wakeSpeechGate, .acousticEndOfTurn, .dictationVoiceProcessing,
+             .geminiLessSensitiveStart, .localNetworkScan, .heyMeta, .lensPageSwipes, .lensTwistZoom,
+             .lensArmPan, .captureButtonTalk, .fullSizePhotos:
+            return false
         }
     }
 
@@ -127,7 +140,6 @@ enum ExperimentalFeature: String, CaseIterable, Identifiable, Sendable {
         case .geminiLessSensitiveStart: return String(localized: "Less sensitive turn starts")
         case .manualQueryVariants: return String(localized: "Try other wordings")
         case .manualQueryRewrite: return String(localized: "Reword spoken questions")
-        case .manualRevisions: return String(localized: "Newest copy answers")
         case .ownCharacter: return String(localized: "Character")
         case .openAIGPTLive: return String(localized: "OpenAI GPT-Live models")
         case .localNetworkScan: return String(localized: "Scan local network")
@@ -154,8 +166,6 @@ enum ExperimentalFeature: String, CaseIterable, Identifiable, Sendable {
             return String(localized: "When a search of the manuals finds little, also searches shorter ways of asking the same question, made from your own words. What they find is still checked against what you asked, so a question the manuals can't answer is still turned down.")
         case .manualQueryRewrite:
             return String(localized: "With a cloud model, asks it for a short manual-style wording of each question before the manuals are searched, and searches that instead. Adds a model call to every question about the manuals.")
-        case .manualRevisions:
-            return String(localized: "Reads the revision printed on each manual. When two copies are the same manual, only the newest answers, or the one your company chose, and a citation names the revision. Also removes indexed text a vault no longer lists the next time its manuals are checked.")
         case .ownCharacter:
             return String(localized: "Your own sticker, such as a Memoji, in the session card, with one for each mood if you like.")
         case .openAIGPTLive:
@@ -190,7 +200,6 @@ enum ExperimentalFeature: String, CaseIterable, Identifiable, Sendable {
         case .geminiLessSensitiveStart: return "less-sensitive-turn-starts"
         case .manualQueryVariants: return "try-other-wordings"
         case .manualQueryRewrite: return "reword-spoken-questions"
-        case .manualRevisions: return "newest-copy-answers"
         case .ownCharacter: return "character"
         case .openAIGPTLive: return "openai-gpt-live-models"
         case .localNetworkScan: return "scan-local-network"

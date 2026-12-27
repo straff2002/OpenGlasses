@@ -139,16 +139,16 @@ final class ManualQueryRewriteTests: XCTestCase {
 
     // MARK: - The switch
 
-    func testTheSwitchIsOffByDefaultAndReadsItsKey() {
+    func testTheSwitchIsOnByDefaultAndReadsItsKey() {
         ExperimentalFeaturePolicy.includedForTesting = true
         defer { ExperimentalFeaturePolicy.includedForTesting = nil }
         let key = "manualQueryRewriteEnabled"
         let previous = UserDefaults.standard.object(forKey: key)
         defer { UserDefaults.standard.set(previous, forKey: key) }
         UserDefaults.standard.removeObject(forKey: key)
-        XCTAssertFalse(Config.manualQueryRewriteEnabled)
-        UserDefaults.standard.set(true, forKey: key)
         XCTAssertTrue(Config.manualQueryRewriteEnabled)
+        UserDefaults.standard.set(false, forKey: key)
+        XCTAssertFalse(Config.manualQueryRewriteEnabled)
     }
 
     // MARK: - The merge with the words
@@ -201,14 +201,14 @@ final class ManualQueryRewriteTests: XCTestCase {
         XCTAssertEqual(service.turnPassageLimit.clauseNumbered, service.passageLimit.clauseNumbered)
     }
 
-    func testTheMergeSwitchIsOffByDefaultAndReadsItsKey() {
+    func testTheMergeSwitchIsOnByDefaultAndReadsItsKey() {
         let key = "manualQueryRewriteMerge"
         let previous = UserDefaults.standard.object(forKey: key)
         defer { UserDefaults.standard.set(previous, forKey: key) }
         UserDefaults.standard.removeObject(forKey: key)
-        XCTAssertFalse(Config.manualQueryRewriteMerge)
-        UserDefaults.standard.set(true, forKey: key)
         XCTAssertTrue(Config.manualQueryRewriteMerge)
+        UserDefaults.standard.set(false, forKey: key)
+        XCTAssertFalse(Config.manualQueryRewriteMerge)
     }
 }
 

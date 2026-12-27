@@ -46,9 +46,9 @@
   cookie, account, seat or identifier of the phone, and nothing about the person,
   so nothing is collected; the service keeps only an anonymous count of fetches
   per card per day. The second is the relay the wearer's own AI agents reach this
-  phone through (Plan OB, connector.avenkin.com): off by default, in Agent Mode only,
+  phone through (Plan OB, connector.avenkin.com): in Agent Mode only (itself off by default),
   never under HIPAA mode, absent from the phone-only build, and nothing is sent until
-  the wearer turns it on and adds an agent. The phone then sends a random mailbox id,
+  the wearer adds an agent. The phone then sends a random mailbox id,
   a public key and an owner token made for that agent, proof of the subscription (the
   App Store's signed transaction, or a team's licence code, which names the
   organisation), the tools the agent may use, whether it may hear why the wearer
@@ -269,7 +269,7 @@
 		</dict>
 		<!-- Proof of the subscription, sent to the agent relay when the wearer adds an agent of their own
 		     and about once a week after: the App Store's signed transaction, or a team's licence code.
-		     Only while "Connect your own agents" is on (off by default). -->
+		     Only while "Connect your own agents" is on and an agent has been added. -->
 		<dict>
 			<key>NSPrivacyCollectedDataType</key>
 			<string>NSPrivacyCollectedDataTypePurchaseHistory</string>

@@ -366,11 +366,36 @@ final class MyManualsLibraryTests: XCTestCase {
         XCTAssertTrue(missing.contains("No other books were searched"), missing)
     }
 
+    /// Plan NY P4: of two editions of one book chosen for a chat, the newest answers, and the older
+    /// one when the words ask for it.
+    func testOfTwoEditionsTheNewestAnswersUnlessTheOlderIsAskedFor() async throws {
+        var ids: [String] = []
+        for (title, torque) in [("Garage handbook 2021", 30), ("Garage handbook 2024", 45)] {
+            let (folder, _) = try fixture(title: title, torque: torque)
+            let manifest = try install(folder)
+            _ = try await VaultImporter.syncDocuments(manifest: manifest, into: store, pictureReader: nil)
+            ids.append(manifest.id)
+        }
+        let library = PersonalManualLibrary.shared
+        let chosen = library.manuals.filter { ids.contains($0.manifest.id) }
+        let thread = conversations.startThread(mode: "direct")
+        XCTAssertTrue(conversations.setManualIDs(chosen.map(\.id), for: thread.id))
+        library.selectionDidChange()
+
+        let plain = library.lookup(["query": "sump plug torque"], documentStore: store)
+        XCTAssertTrue(plain.contains("45 Nm"), plain)
+        XCTAssertFalse(plain.contains("30 Nm"), plain)
+        let older = library.lookup(["query": "sump plug torque in the previous edition"], documentStore: store)
+        XCTAssertTrue(older.contains("30 Nm"), older)
+        XCTAssertFalse(older.contains("45 Nm"), older)
+    }
+
     /// My Manuals has no job to read the turn's kind from, so the words alone decide.
     func testManualFigureOpensNoPageOnAReadingUnlessItAnswersWhichManual() async throws {
         var ids: [String] = []
-        for title in ["Garage handbook 2021", "Garage handbook 2024"] {
-            let (folder, _) = try fixture(title: title)
+        // Two different books: of two editions of one, only the newest answers (Plan NY P4).
+        for (title, torque) in [("Garage handbook 2021", 30), ("Workshop handbook 2024", 45)] {
+            let (folder, _) = try fixture(title: title, torque: torque)
             let manifest = try install(folder)
             _ = try await VaultImporter.syncDocuments(manifest: manifest, into: store, pictureReader: nil)
             ids.append(manifest.id)

@@ -43,8 +43,9 @@ enum ExperimentalFeaturePolicy {
             return DATExperimentalPolicy.current(meta, defaults: defaults) == .runs
         }
         switch feature.storage {
-        case .flag(let key): return defaults.object(forKey: key) as? Bool ?? false
-        case .choice(let key, let on, _): return defaults.string(forKey: key) == on
+        case .flag(let key): return defaults.object(forKey: key) as? Bool ?? feature.startsOn
+        case .choice(let key, let on, let off):
+            return (defaults.string(forKey: key) ?? (feature.startsOn ? on : off)) == on
         case nil: return true
         }
     }

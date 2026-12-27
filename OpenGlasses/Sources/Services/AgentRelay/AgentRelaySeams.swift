@@ -29,7 +29,7 @@ protocol AgentRelayEnvironment: AnyObject {
     /// `Config.agentRelayHost`: the build's relay, unless a developer changed or cleared it.
     var relayHost: String { get }
     var testRelayOn: Bool { get }
-    /// `Config.agentAddressesEnabled`: off until the wearer turns it on.
+    /// `Config.agentAddressesEnabled`: on until the wearer turns it off.
     var switchedOn: Bool { get }
     /// nil: not connected, or not known.
     var glassesWorn: Bool? { get }

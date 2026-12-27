@@ -1,8 +1,8 @@
 # Plan OX — Full-Size Photos (the original file kept, and the glasses' whole camera in a flagged build)
 
 **Status:** 🚧 P0–P1 built 2026-12-25 (one branch, one PR). P0 is in every build. P1 is in flagged
-TestFlight builds only, and no CI build compiles its channel; P2, the device pass, is owed before
-its switch can be on by default. See *As built*.
+TestFlight builds only, and no CI build compiles its channel; P2, the device pass, is owed.
+**Its switch starts on since 2026-12-27** (owner), before that pass. See *As built*.
 **Track:** Glasses. P0 every build; P1 behind `AVENKIN_DAT_EXPERIMENTAL=1` (Plan
 [JV](JV-dat-experimental-testflight-lane.md)).
 **Comes from:** a beta tester, 2026-12-25: photos saved through Avenkin are lower quality than the
@@ -68,7 +68,7 @@ What its interface, Meta's skill notes and Meta's BirdSpotter sample say about i
    it fails later, the video frame from just before the shot stands in, because by then the wearer may
    be looking at something else. A slow one is waited for while it is still arriving: up to 12 s
    without movement and 45 s in all.
-6. **Off by default** (`DATExperimentalPolicy.Feature.fullSizePhotos`). How long a photo takes, and
+6. *(Replaced 2026-12-27: on by default.)* **Off by default** (`DATExperimentalPolicy.Feature.fullSizePhotos`). How long a photo takes, and
    whether the video always comes back, wait for the device pass.
 
 ## As built (2026-12-25)
@@ -106,7 +106,7 @@ The switch's name and its footnote were translated 2026-12-26.
 ## P2 — the device pass
 
 Build with `AVENKIN_DAT_EXPERIMENTAL=1 ./Scripts/generate-xcodeproj.sh`, run the tests, put it on a
-phone and switch on Glasses › Experimental › Full-size photos. Then:
+phone and check Glasses › Experimental › Full-size photos is on. Then:
 
 1. Take a photo from the preview. In Photos, swipe up on it: the size, and whether it is the right way
    up. (Meta's sample leaves open whether the orientation is in the file or beside it. If it is beside

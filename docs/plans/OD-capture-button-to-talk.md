@@ -1,6 +1,8 @@
 # Plan OD — The Capture Button to Talk (press to talk, double press to talk about what you see)
 
 **Status:** 🚧 P0–P2 built headless 2026-12-14 (one branch, one PR); P3 device pass owed. See *As built*.
+**On by default since 2026-12-27** (owner), before that pass; decision 2 is replaced. Everyone on a flagged
+build now has the glasses' session held open while connected, and a tap handled by *A tap on the touchpad*.
 **Track:** Glasses. Flagged TestFlight builds only (`AVENKIN_DAT_EXPERIMENTAL=1`, Plan
 [JV](JV-dat-experimental-testflight-lane.md)); the store build and the phone-only build have none of it.
 **Comes from:** the owner, 2026-12-14, after seeing another glasses app use the capture button this
@@ -42,7 +44,7 @@ is listening, when the request went (the thinking sound) and when it stopped lis
 1. **JV's rule changes for this one use.** The capture button may be asked for, in a flagged build, by
    one configuration only: `InputsConfiguration(sources: [.captureButton], consumeBack: false)`. The
    probe's configuration is unchanged; the action button and `consumeBack: true` stay never.
-2. **Off by default** (`DATExperimentalPolicy.Feature.captureButtonTalk`, `defaultOn: false`). Nobody
+2. *(Replaced 2026-12-27: on by default.)* **Off by default** (`DATExperimentalPolicy.Feature.captureButtonTalk`). Nobody
    knows yet whether Meta still takes its own photo on a press while an app listens; until the device
    pass says, the wearer opts in knowing it might.
 3. **Short press = Talk, double press = Talk about what I see, hold = nothing.** Short and double are

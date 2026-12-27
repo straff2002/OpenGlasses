@@ -144,16 +144,17 @@ final class SymptomClarifierTests: XCTestCase {
     // MARK: - The switch
 
     @MainActor
-    func testOffByDefaultAndOffChangesNothing() {
+    func testOnByDefaultAndOffChangesNothing() {
         let key = "manualSymptomClarify"
         let previous = UserDefaults.standard.object(forKey: key)
         defer { UserDefaults.standard.set(previous, forKey: key) }
         UserDefaults.standard.removeObject(forKey: key)
-        XCTAssertFalse(Config.manualSymptomClarify)
+        XCTAssertTrue(Config.manualSymptomClarify)
+        UserDefaults.standard.set(false, forKey: key)
         let service = FieldSessionService(sessionsRoot: FileManager.default.temporaryDirectory
             .appendingPathComponent("symptom-\(UUID().uuidString)", isDirectory: true))
         XCTAssertNil(service.symptomClarification(turn: "it isn't cooling at all"), "off: searched as before")
-        UserDefaults.standard.set(true, forKey: key)
+        UserDefaults.standard.removeObject(forKey: key)
         service.turnSourceID = "turn-1"
         XCTAssertNotNil(service.symptomClarification(turn: "it isn't cooling at all"))
         XCTAssertNotNil(service.symptomClarification(turn: "it isn't cooling at all"), "the same turn rebuilt asks again")

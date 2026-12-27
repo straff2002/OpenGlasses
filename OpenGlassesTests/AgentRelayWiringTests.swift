@@ -40,7 +40,7 @@ final class AgentRelayWiringTests: XCTestCase {
 
         let settings = try XCTUnwrap(SourceTree.appSource("App/Views/SettingsView.swift")).text
         for sentence in [
-            "nothing goes to Avenkin's relay at \(Config.agentRelayDefaultHost) until you turn it on and add an agent.",
+            "sends nothing to Avenkin's relay at \(Config.agentRelayDefaultHost) until you add an agent.",
             "proof of your subscription (the App Store's signed record of it, or your team's licence code, which names your organisation)",
             "When you send an agent a picture, faces in it are blurred and it goes sealed, with what you said about it.",
             "It never sends any other photo, your conversations, recordings, location or your name for the agent.",

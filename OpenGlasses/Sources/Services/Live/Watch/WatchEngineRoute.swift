@@ -1,7 +1,8 @@
 import Foundation
 
-/// A way to an unasked line that an engine has only once it has been run against its live
-/// service (Plan OR P2). Each is off until then, and switched on by itself.
+/// A way to an unasked line that an engine doesn't have by itself (Plan OR P2). Each has its own
+/// Experimental switch, which starts on since 2026-12-27 (owner), before either was run against its
+/// live service; `shipped` is for the ones that have passed.
 enum WatchEngineRoute: String, CaseIterable, Equatable {
     /// OpenAI Realtime: a text-only question kept out of the conversation, then the line said.
     case openAIRealtimeAsk

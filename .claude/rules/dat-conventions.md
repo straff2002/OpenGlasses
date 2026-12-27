@@ -33,11 +33,11 @@ an archive with `Scripts/check-archive-dat-experimental.sh` (`STORE-SAFE` / `TES
 NOT SUBMIT`) before uploading it.
 Inputs never asks for the capture button (Meta's camera), with one exception (Plan
 [OD](../../docs/plans/OD-capture-button-to-talk.md), owner 2026-12-14): `CaptureButtonConfiguration`,
-the capture button alone with `consumeBack: false`, for "Capture button to talk", off by default
-and last in line for the session's one Inputs capability; the action button and `consumeBack: true`
+the capture button alone with `consumeBack: false`, for "Capture button to talk", on by default
+since 2026-12-27 and last in line for the session's one Inputs capability; the action button and `consumeBack: true`
 stay never. `Camera.photo` is used for one thing (Plan
-[OX](../../docs/plans/OX-full-size-photos.md)): the wearer's own photos at full size, off by default,
-in `MetaFullSizePhotoChannel` alone. It cannot wake a camera that is off and is refused while video
+[OX](../../docs/plans/OX-full-size-photos.md)): the wearer's own photos at full size, on by default since
+2026-12-27, in `MetaFullSizePhotoChannel` alone. It cannot wake a camera that is off and is refused while video
 runs, so the stream wakes the camera, the still capture starts beside it, and the stream stops and
 reaches `stopped` before the shot. It has no state to read and its publishers replay nothing: listen
 before `start()`. The package stays pinned exact in `project.glasses-sdk.yml` so a

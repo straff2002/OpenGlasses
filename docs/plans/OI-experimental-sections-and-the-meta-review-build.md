@@ -56,9 +56,15 @@ shows).
 | Hear when I stop | Developer | Voice & Triggers › Experimental | Yes, switched off |
 | Voice processing on the phone mic | Developer | Voice & Triggers › Experimental | Yes, switched off |
 | Less sensitive turn starts (Gemini Live) | Developer | Voice & Triggers › Experimental | Yes, switched off |
-| Try other wordings, Reword spoken questions, Newest copy answers | Developer | My Manuals › Experimental | Yes, switched off |
+| Try other wordings, Reword spoken questions | Developer | My Manuals › Experimental | Yes, switched on |
 | Scan local network | Model form | Stays on the form, drawn only with the flag | Yes |
 | Run On-Device Model | Agentic Features | Stays, as an ordinary switch, on by default | Yes |
+
+**Which start on (owner, 2026-12-27).** `ExperimentalFeature.startsOn` is the list: Try other wordings, Reword
+spoken questions, Character, OpenAI GPT-Live models, the two Unasked descriptions and Connect your own
+agents; and in Meta's flagged lane, Capture button to talk and Full-size photos beside Hey Meta and the page
+swipes. A choice already saved wins. Newest copy answers left the list: it is on for everyone. So P3's review
+build has these on unless it is generated with `AVENKIN_EXPERIMENTAL=0` or they are turned off first.
 
 **Stays in Developer:** logs, probes, packet lists, the recogniser comparison, frame cadence, Meter as a
 store build, and the on-by-default switches (Check Blind Assistant answers, Field-mode tool profile,

@@ -5344,7 +5344,7 @@ struct Config {
     }
 
     /// Plan OB P2: the host the wearer's agents reach this phone through: our own relay. Nothing goes there
-    /// until the wearer turns on "Connect your own agents" and adds an agent. The privacy manifest and
+    /// until the wearer adds an agent ("Connect your own agents", which needs Agent Mode). The privacy manifest and
     /// the in-app privacy text say what does, and must keep saying it for as long as this has a value
     /// (`AgentRelayWiringTests`). With no host, "Your agents" is unavailable.
     static let agentRelayDefaultHost = "connector.avenkin.com"
@@ -5354,8 +5354,8 @@ struct Config {
     /// nothing outside the phone can reach.
     @UserDefaultsBacked("agentRelayUsesOnPhoneTest", default: false) static var agentRelayUsesOnPhoneTest: Bool
 
-    /// Plan OB P2: whether the wearer's own agents may be connected. Off by default; Agentic Features ›
-    /// Experimental. Off, nothing checks in and nothing is said (`AgentRelayAvailability.switchedOff`).
+    /// Plan OB P2: whether the wearer's own agents may be connected. On until turned off; Agentic Features ›
+    /// Experimental, which needs Agent Mode. With no agent added nothing is sent. Off, nothing checks in and nothing is said (`AgentRelayAvailability.switchedOff`).
     static var agentAddressesEnabled: Bool {
         get { ExperimentalFeaturePolicy.isOn(.ownAgents) }
         set { ExperimentalFeaturePolicy.setOn(.ownAgents, newValue) }
@@ -5620,16 +5620,15 @@ struct Config {
     /// on, the newest copy of a work answers (or the one a company pinned), a copy at the same
     /// revision or with the same text answers once, a `Source:` line names the revision, My
     /// Manuals says once when a book is older than (or the same as) another copy, and a vault's
-    /// sync forgets indexed manuals its ledger no longer lists. Off by default until its phone
-    /// run; My Manuals › Experimental. The revision is read and stored
-    /// at import either way, which changes nothing by itself.
-    static var manualRevisionsEnabled: Bool {
-        get { ExperimentalFeaturePolicy.isOn(.manualRevisions) }
-        set { ExperimentalFeaturePolicy.setOn(.manualRevisions, newValue) }
-    }
+    /// sync forgets indexed manuals its ledger no longer lists. On for everyone, in every build,
+    /// since 2026-12-27, after its phone run; there is no setting. A launch argument turns it off to
+    /// compare (`-manualNewestCopyAnswers '<false/>'`). The key is not the old switch's
+    /// (`manualRevisionsEnabled`): an "off" saved by that switch would have no way back on.
+    @UserDefaultsBacked("manualNewestCopyAnswers", default: true)
+    static var manualRevisionsEnabled: Bool
 
-    /// Plan OJ: the wearer's own character in the session card. Off by default; Look & Feel ›
-    /// Experimental. Screens set it through `CharacterStore.setOn(_:)`, so the card redraws.
+    /// Plan OJ: the wearer's own character in the session card. On until turned off, and nothing
+    /// shows until a sticker is added; Look & Feel › Experimental. Screens set it through `CharacterStore.setOn(_:)`, so the card redraws.
     static var ownCharacterEnabled: Bool {
         get { ExperimentalFeaturePolicy.isOn(.ownCharacter) }
         set { ExperimentalFeaturePolicy.setOn(.ownCharacter, newValue) }
@@ -5639,8 +5638,8 @@ struct Config {
     /// same question, made from the question's own words (`RetrievalQueryVariants`): its content
     /// words, a quoted span, the question without "what is" and the filler before it, each of its
     /// clauses. At most three, only when the question's own words were enough to answer, and every
-    /// passage is still judged on those words, so a refusal stays a refusal. Off by default until
-    /// it is measured and tried on a phone; My Manuals › Experimental.
+    /// passage is still judged on those words, so a refusal stays a refusal. On until turned
+    /// off; it changed nothing when measured. My Manuals › Experimental.
     static var manualQueryVariantsEnabled: Bool {
         get { ExperimentalFeaturePolicy.isOn(.manualQueryVariants) }
         set { ExperimentalFeaturePolicy.setOn(.manualQueryVariants, newValue) }
@@ -5652,7 +5651,7 @@ struct Config {
     /// said, the evidence gate judging passages against it too. Cloud models only, never a local
     /// or on-device one; under a 2.5 s limit, after which the words are searched as said. A turn
     /// naming a clause, table, page or code is never reworded. Adds a model call to every turn it
-    /// applies to. Off by default; My Manuals › Experimental.
+    /// applies to. On until turned off; My Manuals › Experimental.
     static var manualQueryRewriteEnabled: Bool {
         get { ExperimentalFeaturePolicy.isOn(.manualQueryRewrite) }
         set { ExperimentalFeaturePolicy.setOn(.manualQueryRewrite, newValue) }
@@ -5661,9 +5660,9 @@ struct Config {
     /// Plan NY P2: with a rewrite used, search the technician's words as well and merge the two
     /// by rank (`ManualLanguageSearch.merge`, the rewrite's first at equal rank), rather than
     /// searching the rewrite alone. On the phone the rewrite alone found 14 questions the words
-    /// missed and lost 5 they found. No setting in the app; a launch argument
-    /// (`-manualQueryRewriteMerge '<true/>'`). Off by default.
-    @UserDefaultsBacked("manualQueryRewriteMerge", default: false)
+    /// missed and lost 5 they found. No setting in the app; a launch argument turns it off
+    /// (`-manualQueryRewriteMerge '<false/>'`). On by default.
+    @UserDefaultsBacked("manualQueryRewriteMerge", default: true)
     static var manualQueryRewriteMerge: Bool
 
     /// Plan NY: six passages from a prose manual instead of four, for a turn whose model is a cloud
@@ -5687,8 +5686,8 @@ struct Config {
     /// question first, or offers the vault's procedure whose title matches, and the next turn is
     /// searched whatever it says. A known unit on the job is never a reason to ask. Everything on
     /// the phone, no model call. No setting in the app; a launch argument
-    /// (`-manualSymptomClarify '<true/>'`). Off by default.
-    @UserDefaultsBacked("manualSymptomClarify", default: false)
+    /// turns it off (`-manualSymptomClarify '<false/>'`). On by default.
+    @UserDefaultsBacked("manualSymptomClarify", default: true)
     static var manualSymptomClarify: Bool
 
     /// Plan NY P2: the developer's retrieval run on the phone (`RetrievalPhoneRun`). With it on, the

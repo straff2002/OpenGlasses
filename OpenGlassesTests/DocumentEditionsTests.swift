@@ -170,7 +170,8 @@ final class DocumentEditionsTests: XCTestCase {
         XCTAssertTrue(plain.contains("Source: Fixture Code 2024"), plain)
         XCTAssertFalse(plain.contains("Source: Fixture Code 2021"), "the older edition is not searched by default: \(plain)")
         XCTAssertFalse(plain.contains("(edition:"), "nothing to label when only the newest answers")
-        XCTAssertTrue(plain.contains("EDITIONS: these passages are from the newest edition"), plain)
+        XCTAssertTrue(plain.contains("EDITIONS: these passages are from the edition that answers by default. "
+                                     + "Fixture Code 2024 (2024) is the newest edition; Fixture Code 2021 (2021) is loaded as well"), plain)
 
         let older = try XCTUnwrap(service.manualPassagesContext(
             turn: "what did the 2021 code say for rule 99-200 receptacle sink clearance", store: vault))

@@ -2,8 +2,8 @@
 
 **Status:** 🚧 P0 to P3 built and merged 2026-12-24 (PR 1554), on the recommended answer to each of
 the ten decisions below; the owner asked for every piece to be in the build a tester gets. All of it
-sits behind "OpenAI GPT-Live models" under Experimental, off by default and absent from the store
-build. CI compiled it and passed the unit tests. Nothing has been run: not against OpenAI with a
+sits behind "OpenAI GPT-Live models" under Experimental, on by default since 2026-12-27 (owner, before any
+run; decision 7 is replaced) and absent from the store build. CI compiled it and passed the unit tests. Nothing has been run: not against OpenAI with a
 real key, not on glasses, not as a local build. The tester's steps are in
 [gpt-live-validation.md](../gpt-live-validation.md). The four watch presets are kept in this
 connection's own code for now and are treated as Blind Assistant (its prompt contract, its reply
@@ -212,7 +212,7 @@ are declared: no hosted tools, so no large events on the data channel.
 
 `ModelTransport.canUse` gives OpenAI the Live role for a Live session model as well as a realtime
 one, when the connection is offered. Offered means the switch **OpenAI GPT-Live models** in AI
-Models › Experimental is on (Plan OI: off by default, absent from the store build). `gpt-live-1`
+Models › Experimental is on (Plan OI: on until turned off, absent from the store build). `gpt-live-1`
 stays "Needs a connection the app doesn't have yet" (decision 8), as do `gpt-live-transcribe` and
 the translation models. A saved Live model gets the new protocol and the HTTPS endpoint, and reports
 vision from its id, so `gpt-live-1.1` never claims the camera.
@@ -334,7 +334,7 @@ Each is built on the recommended answer unless changed.
 6. **Standby.** Off at first (recommended). It would cut a quiet minute from 5 or 7 cents to 2, but
    the first answer after a pause can be about an old frame, which is the wrong failure for a blind
    wearer. Revisit for Silent once measured.
-7. **The gate.** An Experimental switch, off by default and absent from the store build
+7. *(Replaced 2026-12-27: on by default.)* **The gate.** An Experimental switch, off by default and absent from the store build
    (recommended), until the checks above pass.
 8. **Which ids.** `gpt-live-1.1` and later (recommended). `gpt-live-1` stays out of reach.
 9. **Where the watch presets show.** Only while the chosen live model takes video (recommended), so
