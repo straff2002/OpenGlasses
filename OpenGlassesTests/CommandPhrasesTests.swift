@@ -133,11 +133,19 @@ final class CommandPhrasesTests: XCTestCase {
                      "thanks", "thank you", "good night", "goodnight", "goodbye", "bye",
                      "that's all"]))
         XCTAssertEqual(AssistantSleepPhrases.set(forLanguage: "yue-HK"), AssistantSleepPhrases.PhraseSet(
-            sleep: ["去睡觉", "去睡覺", "睡觉", "睡覺", "去睡", "睡吧", "休眠", "进入休眠", "進入休眠"],
-            wake: ["醒醒", "醒一醒", "醒来", "醒來", "醒过来", "醒過來", "快醒醒"],
-            polite: ["好的", "好了", "好", "现在", "現在", "请", "請", "你", "可以", "快", "嗯",
-                     "吧", "了", "啦", "谢谢", "謝謝", "晚安"],
+            sleep: ["去瞓覺", "去瞓觉", "瞓覺", "瞓觉", "去瞓", "瞓啦", "休眠", "进入休眠", "進入休眠",
+                    "去睡觉", "去睡覺", "睡觉", "睡覺", "去睡", "睡吧"],
+            wake: ["醒啦", "醒喇", "醒返", "醒翻", "起身", "醒醒", "醒一醒", "醒来", "醒來", "醒过来", "醒過來",
+                   "快醒醒"],
+            polite: ["好嘅", "好的", "好了", "好", "而家", "现在", "現在", "唔該", "唔该", "请", "請", "你", "可以", "快", "快啲", "嗯",
+                     "吧", "了", "啦", "喇", "先", "多謝", "多谢", "谢谢", "謝謝", "早唞", "晚安"],
             unspaced: true))
+        // Cantonese keeps every phrase the Chinese row gave it before it had its own.
+        let mandarin = AssistantSleepPhrases.set(forLanguage: "zh-TW")
+        let cantonese = AssistantSleepPhrases.set(forLanguage: "zh-HK")
+        XCTAssertEqual(Set(mandarin?.sleep ?? ["-"]).subtracting(cantonese?.sleep ?? []), [])
+        XCTAssertEqual(Set(mandarin?.wake ?? ["-"]).subtracting(cantonese?.wake ?? []), [])
+        XCTAssertEqual(Set(mandarin?.polite ?? ["-"]).subtracting(cantonese?.polite ?? []), [])
         XCTAssertEqual(AssistantSleepPhrases.wakePhrases(forLanguage: "nl-NL"),
                        ["word wakker", "wakker worden", "wake up", "wakeup"])
         XCTAssertEqual(AssistantSleepPhrases.spokenWakePhrase(forLanguage: "nl-NL"), "word wakker")
@@ -149,11 +157,11 @@ final class CommandPhrasesTests: XCTestCase {
             "en": [2, 2, 16], "es": [5, 3, 8], "fr": [5, 2, 8], "it": [4, 1, 8], "pt": [4, 2, 9],
             "nl": [4, 2, 9], "de": [4, 2, 7], "pl": [2, 2, 7], "cs": [5, 3, 12], "hu": [4, 3, 7], "ru": [4, 2, 10],
             "uk": [5, 2, 10], "ar": [5, 4, 8], "ur": [3, 4, 8], "hi": [3, 6, 15], "he": [6, 6, 9], "ko": [6, 3, 7], "ja": [6, 3, 12],
-            "zh": [9, 7, 17],
+            "yue": [15, 12, 27], "zh": [9, 7, 17],
         ]
         XCTAssertEqual(AssistantSleepPhrases.sets.mapValues { [$0.sleep.count, $0.wake.count, $0.polite.count] },
                        counts)
-        XCTAssertEqual(Set(AssistantSleepPhrases.sets.filter { $0.value.unspaced }.keys), ["ja", "zh"])
+        XCTAssertEqual(Set(AssistantSleepPhrases.sets.filter { $0.value.unspaced }.keys), ["ja", "yue", "zh"])
     }
 
     // MARK: - Every row
@@ -196,7 +204,7 @@ final class CommandPhrasesTests: XCTestCase {
     /// Nothing else in the table needs an exception.
     func testNoPhraseIsOrOpensAnotherCommandsPhrase() {
         let table = CommandPhrases.shipped
-        XCTAssertEqual(table.rows.count, 19)
+        XCTAssertEqual(table.rows.count, 20)
         let englishGroups = table.rows["en"]?.groups ?? [:]
         for (language, row) in table.rows {
             var said: [(command: String, phrase: String, units: [String])] = []
@@ -257,7 +265,7 @@ final class CommandPhrasesTests: XCTestCase {
     }
 
     func testTheRowsAreKeyedByLanguageCode() {
-        for language in CommandPhrases.shipped.rows.keys {
+        for language in CommandPhrases.shipped.rows.keys where language != CommandPhrases.cantoneseRow {
             XCTAssertEqual(CommandPhrases.languageCode(language), language)
         }
         XCTAssertEqual(CommandPhrases.languageCode("zh_CN"), "zh")

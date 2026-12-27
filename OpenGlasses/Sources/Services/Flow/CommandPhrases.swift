@@ -244,6 +244,10 @@ struct CommandPhrases: Equatable, Sendable {
         return ["yue", "cmn", "wuu"].contains(code) ? "zh" : code
     }
 
+    /// The key of the Cantonese row. It is a row beside the Chinese one, not a language code:
+    /// `languageCode(_:)` stays "zh" for these recognisers, which is what replies and modes go by.
+    static let cantoneseRow = "yue"
+
     /// Whether a recogniser for this language writes Cantonese, which the Chinese row's Mandarin
     /// phrases rarely match: "yue-HK", "zh-HK", "zh-Hant-MO".
     static func writesCantonese(_ identifier: String) -> Bool {
@@ -254,10 +258,8 @@ struct CommandPhrases: Equatable, Sendable {
     /// The group in this language alone, or nil when there is no row for it or it is waiting for a
     /// native read.
     func own(_ group: Group, language identifier: String) -> Heard? {
-        let code = Self.languageCode(identifier)
-        // A Cantonese recogniser hears the English phrases alone, until there is a Cantonese row.
-        // Sleep and wake-up have always been served by the Chinese row there, and stay.
-        if Self.writesCantonese(identifier), group != .sleep, group != .wakeUp { return nil }
+        // A Cantonese recogniser has a row of its own and never hears the Mandarin one.
+        let code = Self.writesCantonese(identifier) ? Self.cantoneseRow : Self.languageCode(identifier)
         guard let row = rows[code], let set = row.groups[group] else { return nil }
         if group.tier == .consent, code != "en", row.nativeReadOn == nil { return nil }
         // "How do I say tot ziens" asks about the goodbye as much as "hoe zeg ik tot ziens" does.
@@ -304,6 +306,7 @@ struct CommandPhrases: Equatable, Sendable {
         "he": hebrew,
         "ko": korean,
         "ja": japanese,
+        "yue": cantonese,
         "zh": chinese,
     ])
 
@@ -598,6 +601,17 @@ struct CommandPhrases: Equatable, Sendable {
             around: ["ください", "下さい", "もう", "今", "ねえ", "ね", "よ", "いいよ", "じゃあ", "オッケー", "ありがとう",
                      "おやすみ"]),
         .wakeUp: PhraseSet(phrases: ["起きて", "おきて", "目を覚まして"]),
+    ])
+
+    /// The Mandarin phrases for sleep and waking were heard here before Cantonese had a row, and stay.
+    private static let cantonese = CantonesePhrases.row.adding([
+        .sleep: PhraseSet(
+            phrases: ["去瞓覺", "去瞓觉", "瞓覺", "瞓觉", "去瞓", "瞓啦", "休眠", "进入休眠", "進入休眠",
+                      "去睡觉", "去睡覺", "睡觉", "睡覺", "去睡", "睡吧"],
+            around: ["好嘅", "好的", "好了", "好", "而家", "现在", "現在", "唔該", "唔该", "请", "請", "你", "可以", "快", "快啲", "嗯",
+                     "吧", "了", "啦", "喇", "先", "多謝", "多谢", "谢谢", "謝謝", "早唞", "晚安"]),
+        .wakeUp: PhraseSet(phrases: ["醒啦", "醒喇", "醒返", "醒翻", "起身", "醒醒", "醒一醒", "醒来", "醒來", "醒过来", "醒過來",
+                                     "快醒醒"]),
     ])
 
     private static let chinese = ChinesePhrases.row.adding([

@@ -233,14 +233,27 @@ final class CommandPhraseRowsTests: XCTestCase {
             startsNarrating: ["開始描述"], stopsNarrating: ["停止描述"],
             looks: ["這是什麼？", "門上面寫了什麼", "這件衣服什麼顏色", "幫我讀一下"],
             notLooks: ["明天天氣怎麼樣", "七點叫我起床", "講個貓的笑話"]),
+        Speech(
+            language: "zh-HK",
+            stops: ["停低", "停", "停啦", "唔好講嘢啦", "收聲", "Juno，停", "算啦", "取消"],
+            notStops: ["停車場喺邊", "取消聽日嘅鬧鐘", "唔好講俾佢知", "安靜嘅餐廳"],
+            interrupts: ["停", "唔好講嘢", "唔係唔係停低"], notInterrupts: ["停車場喺邊", "取消聽日嘅鬧鐘"],
+            goodbyes: ["拜拜", "就咁先啦，唔該晒", "唔該晒 Juno", "我走先啦"], notGoodbyes: ["幾時我要走啦", "點樣講再見"],
+            photos: ["影張相", "幫我影張相吖", "影相"], notPhotos: ["點影張相", "呢度可唔可以影相", "尋日嗰張相"],
+            topics: ["新話題", "不如我哋開始新對話啦"], notTopics: ["寫一個科學嘅新話題"],
+            startsNarrating: ["開始描述", "將你見到嘅講出嚟"], stopsNarrating: ["停止描述", "唔好再旁述啦"],
+            looks: ["呢個係咩？", "道門上面寫住咩", "件衫係咩色", "讀俾我聽", "掃描呢個碼", "呢個"],
+            notLooks: ["聽日天氣點", "七點叫我起身", "講個貓嘅笑話"]),
     ]
 
     // MARK: - Each language
 
     func testEveryLanguageWithASheetIsHere() {
         let own = CommandPhrases.shipped.rows.filter { $0.key != "en" && $0.value.groups[.stop] != nil }.keys
-        XCTAssertEqual(Set(own), Set(Self.speech.map { CommandPhrases.languageCode($0.language) }))
-        XCTAssertEqual(own.count, 16)
+        XCTAssertEqual(Set(own), Set(Self.speech.map {
+            CommandPhrases.writesCantonese($0.language) ? CommandPhrases.cantoneseRow : CommandPhrases.languageCode($0.language)
+        }))
+        XCTAssertEqual(own.count, 17)
     }
 
     func testStop() {
@@ -407,16 +420,16 @@ final class CommandPhraseRowsTests: XCTestCase {
 
     // MARK: - Hong Kong Chinese
 
-    func testACantoneseRecogniserHearsEnglishAndTheSleepPhrasesOnly() {
-        for language in ["zh-HK", "yue-HK", "zh-Hant-MO"] {
+    func testEveryCantoneseRecogniserHasTheCantoneseRow() {
+        for language in ["zh-HK", "yue-HK", "zh-Hant-MO", "yue-CN"] {
             let parser = VoiceCommandParser(language: language).hearingSleep(language: language, names: [])
-            XCTAssertFalse(parser.isStop("停下"), language)
-            XCTAssertFalse(parser.isPhoto("拍張照"), language)
-            XCTAssertEqual(VisionIntentDetector.classify("這是什麼", language: language), .textOnly, language)
-            XCTAssertTrue(parser.isStop("stop"), language)
-            XCTAssertTrue(parser.isPhoto("take a photo"), language)
-            XCTAssertTrue(parser.isSleep("去睡覺"), language)
+            for text in ["停低", "唔好講嘢", "唔好讲嘢", "stop"] { XCTAssertTrue(parser.isStop(text), "\(language): \(text)") }
+            for text in ["影張相", "影张相", "take a photo"] { XCTAssertTrue(parser.isPhoto(text), "\(language): \(text)") }
+            for text in ["去瞓覺", "去睡覺", "唔該去瞓覺啦"] { XCTAssertTrue(parser.isSleep(text), "\(language): \(text)") }
+            XCTAssertEqual(VisionIntentDetector.classify("呢個係咩", language: language), .vision, language)
         }
+        // And a Mandarin one doesn't.
+        XCTAssertFalse(VoiceCommandParser(language: "zh-TW").isPhoto("影張相"))
     }
 
     // MARK: - The rules these languages added
