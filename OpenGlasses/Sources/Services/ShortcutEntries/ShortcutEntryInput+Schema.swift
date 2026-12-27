@@ -69,6 +69,10 @@ enum ShortcutEntryInputCoder {
                 shown.append(.named(input.name, value: ShortcutPersonResolver.shownName(for: resolution) ?? spoken))
                 if let note = ShortcutPersonResolver.note(for: resolution, spoken: spoken) { notes.append(note) }
             } else {
+                // A read can lose the end of a long search. Words to be written or sent can't.
+                if input.kind == .text, !entry.effect.isRead, (trimmedText(value)?.count ?? 0) > maxTextCharacters {
+                    return .answer("\(input.name) is longer than \(maxTextCharacters) characters, so nothing was done. Shorten it, or do it in parts.")
+                }
                 guard let plain = plainValue(value, for: input) else { return .answer(wrongKind(input)) }
                 object[input.name] = plain
                 shown.append(part(plain, of: input))
@@ -176,6 +180,19 @@ enum ShortcutEntryInputCoder {
 enum ShortcutEntryReply {
     static let nothingReturned = "The Shortcut finished and returned nothing."
 
+    /// The first line as it is, then the rest with the latest first. Each begins "yyyy-MM-dd HH:mm".
+    /// Messages does not hand them over in order, and the end of a long output is cut, so without
+    /// this the newest could be what is lost.
+    static func newestFirst(_ output: String) -> String {
+        // Only at "\n": the Shortcut has taken every other line break out of what people wrote.
+        let lines = output.replacingOccurrences(of: "\r\n", with: "\n").components(separatedBy: "\n")
+        let dated = lines.dropFirst().filter { !$0.isEmpty }.enumerated().sorted { first, second in
+            let (one, other) = (first.element.prefix(16), second.element.prefix(16))
+            return one == other ? first.offset < second.offset : one > other
+        }
+        return ([lines[0]] + dated.map(\.element)).joined(separator: "\n")
+    }
+
     /// The notes, one per line, then the output cut to the limit for an entry. The notes come first
     /// so that a long output cannot push them out.
     static func forModel(output: String, notes: [String]) -> String {
@@ -184,5 +201,17 @@ enum ShortcutEntryReply {
             ? nothingReturned
             : limited.text + (limited.cut ? ShortcutReplyLimit.cutNote : "")
         return (notes + [body]).joined(separator: "\n")
+    }
+}
+
+extension ShortcutEntry {
+    /// What Set Up hands the entry, or nil when it can't be set up: one that changes or sends is not
+    /// run just to be tried, nor is one that needs something said first.
+    var inputForSetUp: String? {
+        guard effect.isRead,
+              case .ready(let text, _, _) = ShortcutEntryInputCoder.prepare(args: setUpInput ?? [:], entry: self,
+                                                                            resolvePerson: { .unknown(spoken: $0) })
+        else { return nil }
+        return text
     }
 }
