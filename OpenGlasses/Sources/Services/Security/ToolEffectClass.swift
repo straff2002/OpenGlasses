@@ -143,7 +143,7 @@ enum ToolEffectClassifier {
     /// raised before any of that reaches the compose sheet.
     static let messagingTools: Set<String> = [
         "send_message", "send_via", "phone_call", "asian_messaging", "chinese_app",
-        "escalate_to_expert", "deliver_report", "parts_request",
+        "escalate_to_expert", "deliver_report", "parts_request", "send_picture",
     ]
 
     /// Tools whose whole purpose is to put data about a person somewhere outside the device.

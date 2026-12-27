@@ -6,6 +6,8 @@ enum AgentTool: Hashable, Sendable {
     case addNote
     case addReminder
     case mailboxStatus
+    /// The last picture the wearer sent it. Nothing takes one on the agent's word.
+    case seePicture
     /// P5: one of the wearer's Shortcuts, by name.
     case runShortcut(name: String)
     /// P5: how a Shortcut request went.
@@ -20,6 +22,7 @@ enum AgentTool: Hashable, Sendable {
         case .addNote: return "add_note"
         case .addReminder: return "add_reminder"
         case .mailboxStatus: return "mailbox_status"
+        case .seePicture: return "see_picture"
         case .runShortcut: return "run_shortcut"
         case .requestStatus: return "request_status"
         case .read(let category): return "read_\(category.rawValue)"
@@ -48,7 +51,7 @@ enum AgentReadCategory: String, CaseIterable, Codable, Sendable {
 /// have not had their first run yet. Value type, Codable (the phone keeps it per address in P2).
 ///
 /// - Defaults: `tell_wearer`, `add_note`, `mailbox_status` and `request_status` Always;
-///   `add_reminder` Ask first; read categories Never. A Shortcut is Never until the wearer adds it,
+///   `add_reminder` Ask first; `see_picture` and read categories Never. A Shortcut is Never until the wearer adds it,
 ///   and then Ask first.
 /// - **The first run of anything newly allowed is asked, even under Always.** "Newly allowed" is a
 ///   move from Never to Ask first or Always (adding a Shortcut is one). The tools allowed from the
@@ -89,7 +92,7 @@ struct AgentGrant: Codable, Equatable, Sendable {
         switch tool {
         case .tellWearer, .addNote, .mailboxStatus, .requestStatus: return .always
         case .addReminder: return .askFirst
-        case .runShortcut, .read: return .never
+        case .seePicture, .runShortcut, .read: return .never
         }
     }
 
@@ -166,7 +169,7 @@ struct AgentGrant: Codable, Equatable, Sendable {
     /// `run_shortcut` and `request_status` appear only while at least one Shortcut is not Never.
     func listedTools(fieldAssist: Bool) -> [String] {
         var names: [String] = []
-        for tool in [AgentTool.tellWearer, .addNote, .addReminder, .mailboxStatus] where level(for: tool) != .never {
+        for tool in [AgentTool.tellWearer, .addNote, .addReminder, .mailboxStatus, .seePicture] where level(for: tool) != .never {
             names.append(tool.wireName)
         }
         if !allowedShortcutNames.isEmpty {

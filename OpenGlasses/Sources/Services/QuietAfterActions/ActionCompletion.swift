@@ -77,7 +77,7 @@ enum QuietActionRoster {
 
     /// Never quiet, by decision, even if a later change gives them a report.
     static let neverQuiet: Set<String> = [
-        "send_message", "send_via", "phone_call", "first_aid", "emergency_info",
+        "send_message", "send_via", "send_picture", "phone_call", "first_aid", "emergency_info",
         "navigate", "get_directions", "execute",
     ]
 

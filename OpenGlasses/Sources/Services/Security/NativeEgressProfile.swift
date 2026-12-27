@@ -60,6 +60,9 @@ struct NativeEgressProfile: Equatable, Sendable {
     /// model-written, and is not screened here.
     static let productLookup = NativeEgressProfile(argumentKeys: ["product", "barcode"], route: .webSearch,
                                                    askVerb: String(localized: "Search the web for"))
+    /// `send_picture`: the note goes with the picture to the agent the wearer named.
+    static let pictureNote = NativeEgressProfile(argumentKeys: ["note"], route: .agentRelay,
+                                                 askVerb: String(localized: "Send a picture with the note"))
     /// `find_nearby`: the query goes to Apple Maps.
     static let findNearby = NativeEgressProfile(argumentKeys: ["query"], route: nil,
                                                 askVerb: String(localized: "Search Maps for"))

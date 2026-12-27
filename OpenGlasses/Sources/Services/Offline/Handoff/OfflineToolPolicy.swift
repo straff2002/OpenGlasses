@@ -164,6 +164,7 @@ enum OfflineToolPolicy {
         "openclaw_skills": .needsNetwork,
         "refrigerant_gauges": .needsNetwork, // reads the gauges with a cloud model
         "safety_assessment": .needsNetwork,
+        "send_picture": .needsNetwork,
         "send_via": .needsNetwork,
         "vehicle_status": .needsNetwork,
         "vision_assess": .needsNetwork,

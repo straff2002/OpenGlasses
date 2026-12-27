@@ -34,7 +34,7 @@ final class AgentRelayWordingTests: XCTestCase {
 
     func testEveryToolOfferedHasWordsAndTheOthersNone() {
         let words = Wording.settableTools.compactMap(Wording.words(for:))
-        XCTAssertEqual(Set(words).count, 4)
+        XCTAssertEqual(Set(words).count, 5)
         XCTAssertNil(Wording.words(for: .runShortcut(name: "Log water")))
         XCTAssertNil(Wording.words(for: .requestStatus))
         for category in AgentReadCategory.allCases { XCTAssertNil(Wording.words(for: .read(category))) }
@@ -45,6 +45,8 @@ final class AgentRelayWordingTests: XCTestCase {
             XCTAssertEqual(Wording.levels(for: tool), [.askFirst, .always, .never])
         }
         XCTAssertEqual(Wording.levels(for: .mailboxStatus), [.always, .never])
+        XCTAssertEqual(Wording.levels(for: .seePicture), [.always, .never])
+        XCTAssertEqual(Wording.shownLevel(.defaults, for: .seePicture), .never)
         var grant = AgentGrant.defaults
         XCTAssertEqual(Wording.shownLevel(grant, for: .addReminder), .askFirst)
         grant.set(.askFirst, for: .mailboxStatus)

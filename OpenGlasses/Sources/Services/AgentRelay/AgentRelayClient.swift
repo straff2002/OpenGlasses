@@ -1,6 +1,6 @@
 import Foundation
 
-/// The phone's four calls to the relay (Plan OB P2b).
+/// The phone's five calls to the relay (Plan OB P2b).
 protocol AgentRelayClient: Sendable {
     func makeMailbox(_ request: AgentRelayWire.MakeRequest,
                      as credentials: AgentRelayCredentials) async throws -> AgentRelayWire.MakeResponse
@@ -10,6 +10,8 @@ protocol AgentRelayClient: Sendable {
     /// throws `.gone`: there is nothing to sign in to.
     func newSignIn(_ request: AgentRelayWire.SignInRequest,
                    as credentials: AgentRelayCredentials) async throws -> AgentRelayWire.SignInResponse
+    /// Leaves a picture for the agent, in place of the last one. `sealed` is already sealed for it.
+    func sendPicture(_ sealed: Data, as credentials: AgentRelayCredentials) async throws -> AgentRelayWire.PictureResponse
     /// Deleting a mailbox that is already gone succeeds.
     func deleteMailbox(as credentials: AgentRelayCredentials) async throws
 }
@@ -104,7 +106,8 @@ struct HTTPAgentRelayClient: AgentRelayClient {
         configuration.requestCachePolicy = .reloadIgnoringLocalCacheData
         configuration.urlCredentialStorage = nil
         configuration.timeoutIntervalForRequest = requestTimeout
-        configuration.timeoutIntervalForResource = requestTimeout * 2
+        // Long enough for a picture to go up on a slow connection.
+        configuration.timeoutIntervalForResource = requestTimeout * 4
         configuration.waitsForConnectivity = false
         return configuration
     }
@@ -133,6 +136,10 @@ struct HTTPAgentRelayClient: AgentRelayClient {
                       from: await send(.signIn, body: try AgentRelayWire.encode(request), as: credentials))
     }
 
+    func sendPicture(_ sealed: Data, as credentials: AgentRelayCredentials) async throws -> AgentRelayWire.PictureResponse {
+        try Self.read(AgentRelayWire.PictureResponse.self, from: await send(.picture, body: sealed, as: credentials))
+    }
+
     func deleteMailbox(as credentials: AgentRelayCredentials) async throws {
         do { _ = try await send(.delete, body: nil, as: credentials) }
         catch AgentRelayClientError.gone { return }
@@ -153,7 +160,7 @@ struct HTTPAgentRelayClient: AgentRelayClient {
         request.setValue("application/json", forHTTPHeaderField: "Accept")
         if let body {
             request.httpBody = body
-            request.setValue("application/json", forHTTPHeaderField: "Content-Type")
+            request.setValue(call.contentType, forHTTPHeaderField: "Content-Type")
         }
         // The interceptor behind the network list sends a request on through a session of its own,
         // which follows redirects and keeps cookies. This one stays with its session, and `send`

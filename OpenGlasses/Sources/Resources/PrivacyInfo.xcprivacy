@@ -54,8 +54,11 @@
   organisation), the tools the agent may use, whether it may hear why the wearer
   can't be reached, a one-time code and a secret that sign the agent in, one fixed
   word when the wearer can't be reached, and which messages were finished with and
-  how each went; never a conversation, recording, photo, location or the wearer's
-  name for the agent. Declared below as PurchaseHistory and DeviceID. Every other transmission is user-directed app functionality sent under
+  how each went; and a picture the wearer chooses to send an agent, with faces blurred
+  and what they said about it, sealed, kept for up to a day and opened only while that
+  agent asks for it; never a conversation, recording, location, any other photo or the
+  wearer's name for the agent. Declared below as PurchaseHistory, DeviceID,
+  PhotosorVideos and OtherUserContent. Every other transmission is user-directed app functionality sent under
   the user's own API keys to third-party providers (Anthropic / OpenAI / Gemini / Groq / OpenRouter
   / etc. for LLM + vision, ElevenLabs / OpenAI / xAI / Gemini for TTS, Deepgram for diarized
   captions, Deepgram or OpenAI for dictation when the wearer chooses a cloud

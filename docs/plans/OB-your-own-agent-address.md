@@ -1,6 +1,7 @@
 # Plan OB: Your Own Agent Address (a small encrypted relay so a personal AI agent can reach the glasses)
 
-**Status:** 🚧 **2026-12-26: the relay is live at `connector.avenkin.com` and the app points at it by
+**Status:** 🚧 **2026-12-27: "Send this to Claude" is built: one blurred picture to an agent the wearer
+allowed (see "Pictures"). The relay's half is not deployed and nothing has run on a phone.** **2026-12-26: the relay is live at `connector.avenkin.com` and the app points at it by
 default.** The privacy manifest and the in-app privacy text say what goes there. Connect your own
 agents is still off until the wearer turns it on. **2026-12-27: it works from an agent to a phone.**
 Claude Code is signed in to the live relay, `mailbox_status` answers that its last message was
@@ -692,6 +693,36 @@ log was read, so what follows is read from the code.
 - **Deleting, exporting and retention treat it as any other message.** Erasing a person removes each
   agent's message that names them, as it does in Agent activity.
 - **Not shown:** a message that was refused or ran out, one still waiting, and notes and reminders.
+
+### Pictures (added 2026-12-27)
+
+"Send this to Claude" takes a photo, blurs every face in it, asks, and leaves it in that agent's
+mailbox. The agent looks with a new tool, `see_picture`. A picture is the first thing that travels
+from the wearer to an agent, so its rules are stricter than the ones for words coming in:
+
+- **Never without a grant.** "See pictures you send it" starts at Never for every agent, and is Always
+  or Never: there is no "ask me", because each picture is asked about when it is sent.
+- **Always blurred.** `PrivacyFilterScope.agentPicture` goes through `CameraService.filteredStill`. No
+  setting turns the blur off here, and a picture that can't be filtered is not sent.
+- **Re-encoded.** Longest side 1568 px, 700 KB at most, no metadata. The wearer's note is 500
+  characters at most.
+- **Sealed on the phone** to the mailbox's read key (ChaCha20-Poly1305, purpose `picture`), like a
+  message. The relay opens it only while the signed-in agent asks. One picture per mailbox: a new one
+  replaces it, and it is deleted after 24 hours or with the mailbox.
+- **Only when the wearer asks.** `send_picture` is a messaging tool: it is confirmed each time, never
+  runs quietly after an action, and is off in Medical Compliance and in vault-only jobs.
+
+The call is `PUT /phone/<mailbox id>/picture`: the owner token, `application/octet-stream`, the sealed
+box as the body, at most 1,400,000 bytes. The answer is `{v, standing, kept, agent}`. Inside the box is
+`{jpeg, note, sent_at}`. The phone's limits (`AgentRelayLimits`) and the relay's change together.
+
+The phone's own Swift sealing a 700 KB picture and the relay's own code opening it is a test in the
+relay's repository. **Owed:** the relay's half deployed, then one picture from a phone and one from
+glasses to Claude Code and to Codex. An agent that is already signed in has to reconnect before it
+sees the new tool.
+
+A picture straight to the wearer's own computer, with no relay, is Plan
+[IC](IC-desk-coding-agent-bridge.md).
 
 ### Still open
 

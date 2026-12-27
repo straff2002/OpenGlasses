@@ -3770,6 +3770,7 @@ struct Config {
         "price_watch",          // The same search again, twice a day, for as long as a watch runs
         "send_message",         // Block uncontrolled messaging of PHI
         "send_via",             // Block multi-channel messaging of PHI
+        "send_picture",         // A picture of a patient must not go to an outside agent
         "openclaw_skills",      // No gateway skill execution with PHI
         "reading_session",      // No passive camera OCR of documents — a "book" can be a chart
         "manual_capture",      // Paper manuals must not become clinical capture records.
@@ -6064,7 +6065,7 @@ struct Config {
     /// Tools that require an internet connection (excluding LLM which is always needed).
     static let internetRequiringTools: Set<String> = [
         "get_weather", "web_search", "get_news", "convert_currency", "product_lookup",
-        "identify_song", "translate", "define_word", "daily_briefing",
+        "identify_song", "send_picture", "translate", "define_word", "daily_briefing",
         "find_nearby", "get_directions", "openclaw_skills", "play_podcast"
     ]
 

@@ -12,6 +12,9 @@ extension AppState {
     /// What the Your agents screens read and call.
     var agentRelay: AgentRelayCoordinator { agentRelayWiring.coordinator }
 
+    /// Where `send_picture` finds the agents that may see one.
+    var pictureSender: any PictureSending { agentRelayWiring.pictures }
+
     func startAgentRelay() { agentRelayWiring.start() }
 
     /// Registered beside the notification delegate, so a press that launches the app finds it.
@@ -37,6 +40,7 @@ extension AppState {
 final class AgentRelayWiring {
 
     let coordinator: AgentRelayCoordinator
+    let pictures: PictureSender
 
     /// How often a background wake is asked for. iOS decides when one comes.
     static let backgroundInterval: TimeInterval = 30 * AgentRelayLimits.minute
@@ -52,6 +56,7 @@ final class AgentRelayWiring {
             store: AgentRelayStore(), activity: AgentActivityLog(), hosted: HTTPAgentRelayClient(),
             testRelay: InMemoryAgentRelay(), clock: LiveAgentRelayClock(), environment: environment,
             actions: LiveAgentRelayActions(app: appState))
+        pictures = PictureSender(relay: coordinator)
     }
 
     /// Starts listening for what changes a decision. Called once at launch.

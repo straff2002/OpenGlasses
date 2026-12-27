@@ -237,6 +237,7 @@ extension MemoryRewindTool {
 
 extension SendMessageTool { var executionSemantics: ToolExecutionSemantics { .external(.bestEffort) } }
 extension MultiChannelMessageTool { var executionSemantics: ToolExecutionSemantics { .external(.bestEffort) } }
+extension SendPictureTool { var executionSemantics: ToolExecutionSemantics { .external(.bestEffort, timeout: .seconds(75)) } }
 extension PhoneCallTool { var executionSemantics: ToolExecutionSemantics { .external(.bestEffort) } }
 // Waits up to `ShortcutRunner.longestRun` for the Shortcut's reply, so its own budget is a
 // little longer: the runner's honest "sent nothing back" then wins over the router's timeout.

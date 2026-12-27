@@ -52,6 +52,7 @@ struct ToolsSettingsView: View {
             "play_podcast": String(localized: "Podcasts"),
             "convert_currency": String(localized: "Currency Conversion"),
             "phone_call": String(localized: "Phone Call"),
+            "send_picture": String(localized: "Send a Picture"),
             "send_message": String(localized: "Send Message"),
             "copy_to_clipboard": String(localized: "Clipboard"),
             "flashlight": String(localized: "Flashlight"),

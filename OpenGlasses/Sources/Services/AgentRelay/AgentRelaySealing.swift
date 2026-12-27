@@ -23,7 +23,7 @@ import Foundation
 /// offset 33     n + 16    the ChaCha20-Poly1305 ciphertext of the n-byte message JSON, tag last
 /// ```
 ///
-/// **Wearer → agent** (P3 snapshots, P5 Shortcut names and results). Sealed with the address's read
+/// **Wearer → agent** (a picture; later P3 snapshots, P5 Shortcut names and results). Sealed with the address's read
 /// key (`AgentRelayAddress.readKey()`), ChaCha20-Poly1305, a random 12-byte nonce, and the purpose's
 /// label (`ReadKeyPurpose`) as additional authenticated data, so a Shortcut result cannot be passed off
 /// as the list of names:
@@ -121,6 +121,8 @@ enum AgentRelaySealing {
         case shortcutResult = "shortcut-result"
         /// A read-tool snapshot (P3).
         case snapshot = "snapshot"
+        /// A picture the wearer sent (`OutgoingPicture`).
+        case picture = "picture"
     }
 
     /// Seals for the agent's side with the address's read key. `nonce` is for test vectors only.
