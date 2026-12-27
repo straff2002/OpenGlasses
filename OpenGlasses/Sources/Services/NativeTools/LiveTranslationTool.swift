@@ -116,7 +116,7 @@ struct LiveTranslationTool: NativeTool {
             "ja": "Japanese", "zh": "Chinese", "ko": "Korean",
             "ar": "Arabic", "ru": "Russian", "hi": "Hindi", "he": "Hebrew",
             "nl": "Dutch", "sv": "Swedish", "da": "Danish",
-            "no": "Norwegian", "fi": "Finnish", "pl": "Polish",
+            "no": "Norwegian", "fi": "Finnish", "pl": "Polish", "cs": "Czech",
             "tr": "Turkish", "th": "Thai", "vi": "Vietnamese",
             "id": "Indonesian", "ms": "Malay", "tl": "Filipino",
         ]

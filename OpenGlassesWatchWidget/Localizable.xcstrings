@@ -9,6 +9,12 @@
             "value" : "Avenkin"
           }
         },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avenkin"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -40,6 +46,12 @@
           }
         },
         "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avenkin"
+          }
+        },
+        "hi" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Avenkin"
@@ -127,6 +139,12 @@
             "value" : "اضبط تعقيد الاستماع."
           }
         },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nastavte komplikaci pro poslouchání."
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -149,6 +167,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "הגדרת תוספת ההאזנה."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "सुनने वाला कॉम्प्लिकेशन कॉन्फ़िगर करें।"
           }
         },
         "hu" : {
@@ -227,6 +251,12 @@
             "value" : "اضبط تعقيد ملاحظة الصورة."
           }
         },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nastavte komplikaci pro poznámku s fotkou."
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -249,6 +279,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "הגדרת תוספת פתק התמונה."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "फ़ोटो नोट वाला कॉम्प्लिकेशन कॉन्फ़िगर करें।"
           }
         },
         "hu" : {
@@ -327,6 +363,12 @@
             "value" : "اضبط تعقيد النسخ الصوتي."
           }
         },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nastavte komplikaci pro přepis."
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -349,6 +391,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "הגדרת תוספת התמלול."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ट्रांसक्राइब करने वाला कॉम्प्लिकेशन कॉन्फ़िगर करें।"
           }
         },
         "hu" : {
@@ -427,6 +475,12 @@
             "value" : "الاستماع"
           }
         },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Poslouchat"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -449,6 +503,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "האזנה"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "सुनें"
           }
         },
         "hu" : {
@@ -527,6 +587,12 @@
             "value" : "إعدادات الاستماع"
           }
         },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nastavení poslouchání"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -549,6 +615,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "הגדרת האזנה"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "सुनने का कॉन्फ़िगरेशन"
           }
         },
         "hu" : {
@@ -627,6 +699,12 @@
             "value" : "جارٍ الاستماع"
           }
         },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Poslouchám"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -649,6 +727,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "מאזין"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "सुन रहा है"
           }
         },
         "hu" : {
@@ -727,6 +811,12 @@
             "value" : "لا رد من الذكاء الاصطناعي"
           }
         },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Žádná odpověď AI"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -749,6 +839,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "אין תשובה מה-AI"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "AI से कोई जवाब नहीं"
           }
         },
         "hu" : {
@@ -827,6 +923,12 @@
             "value" : "صورة"
           }
         },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fotka"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -861,6 +963,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "תמונה"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "फ़ोटो"
           }
         },
         "hu" : {
@@ -945,6 +1053,12 @@
             "value" : "ملاحظة صورة"
           }
         },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Poznámka s fotkou"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -967,6 +1081,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "פתק תמונה"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "फ़ोटो नोट"
           }
         },
         "hu" : {
@@ -1045,6 +1165,12 @@
             "value" : "إعدادات ملاحظة الصورة"
           }
         },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nastavení poznámky s fotkou"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1067,6 +1193,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "הגדרת פתק תמונה"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "फ़ोटो नोट का कॉन्फ़िगरेशन"
           }
         },
         "hu" : {
@@ -1145,6 +1277,12 @@
             "value" : "جار التسجيل"
           }
         },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nahrávání"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1167,6 +1305,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "הקלטה"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "रिकॉर्डिंग"
           }
         },
         "hu" : {
@@ -1245,6 +1389,12 @@
             "value" : "صامت · أُضيف إلى النص"
           }
         },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Potichu · přidáno do přepisu"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1267,6 +1417,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "בשקט · נוסף לתמלול"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "मौन · ट्रांसक्रिप्ट में जोड़ा गया"
           }
         },
         "hu" : {
@@ -1345,6 +1501,12 @@
             "value" : "التقط صورة بصمت وأضفها إلى نص الاجتماع."
           }
         },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Potichu pořídí fotku a přidá ji do přepisu schůzky."
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1367,6 +1529,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "צילום תמונה בשקט והוספתה לתמלול הפגישה."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "बिना आवाज़ के फ़ोटो लें और उसे मीटिंग के ट्रांसक्रिप्ट में जोड़ें।"
           }
         },
         "hu" : {
@@ -1445,6 +1613,12 @@
             "value" : "ابدأ/أوقف النسخ الصوتي دون رد من الذكاء الاصطناعي."
           }
         },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Spustí nebo zastaví přepis bez odpovědi AI."
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1467,6 +1641,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "התחלה/עצירה של תמלול בלי תשובת AI."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "AI के जवाब के बिना ट्रांसक्रिप्शन शुरू/बंद करें।"
           }
         },
         "hu" : {
@@ -1545,6 +1725,12 @@
             "value" : "انقر للإيقاف"
           }
         },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Klepnutím zastavíte"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1579,6 +1765,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "הקש לעצירה"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "रोकने के लिए टैप करें"
           }
         },
         "hu" : {
@@ -1663,6 +1855,12 @@
             "value" : "تبديل الاستماع"
           }
         },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Přepnout poslouchání"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1685,6 +1883,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "החלפת מצב האזנה"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "सुनना चालू/बंद करें"
           }
         },
         "hu" : {
@@ -1763,6 +1967,12 @@
             "value" : "بدّل الاستماع على نظاراتك."
           }
         },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zapne nebo vypne poslouchání v brýlích."
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1785,6 +1995,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "הפעלה או כיבוי של ההאזנה במשקפיים."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "अपने चश्मे पर सुनना चालू या बंद करें।"
           }
         },
         "hu" : {
@@ -1863,6 +2079,12 @@
             "value" : "تبديل النسخ الصوتي"
           }
         },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Přepnout přepis"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1885,6 +2107,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "החלפת מצב תמלול"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ट्रांसक्राइब करना चालू/बंद करें"
           }
         },
         "hu" : {
@@ -1963,6 +2191,12 @@
             "value" : "نسخ صوتي"
           }
         },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Přepisovat"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1985,6 +2219,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "תמלל"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ट्रांसक्राइब करें"
           }
         },
         "hu" : {
@@ -2063,6 +2303,12 @@
             "value" : "إعدادات النسخ الصوتي"
           }
         },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nastavení přepisu"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2085,6 +2331,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "הגדרת תמלול"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ट्रांसक्राइब करने का कॉन्फ़िगरेशन"
           }
         },
         "hu" : {

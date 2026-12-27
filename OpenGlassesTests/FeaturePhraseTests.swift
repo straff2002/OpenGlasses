@@ -89,6 +89,9 @@ final class FeaturePhraseTests: XCTestCase {
         Speech(language: "hu-HU", on: ["Kapcsold be a feliratokat!", "jó, kapcsold be a feliratot, kérlek"],
                off: ["kapcsold ki a feliratokat", "feliratok ki, kérlek"],
                neither: ["hogyan kapcsolom be a feliratokat", "mit ír a felirat", "felirat"]),
+        Speech(language: "cs-CZ", on: ["Zapni titulky.", "Dobře, ukaž titulky, prosím"],
+               off: ["vypni titulky", "tak skryj titulky, děkuju"],
+               neither: ["jak zapnu titulky", "najdi film s titulky", "titulky", "zapni titulky v televizi"]),
         Speech(language: "ru-RU", on: ["Включи субтитры", "Окей, покажи субтитры, пожалуйста"],
                off: ["выключи субтитры", "ну убери субтитры"],
                neither: ["как включить субтитры", "найди фильм с субтитрами"]),
@@ -101,6 +104,9 @@ final class FeaturePhraseTests: XCTestCase {
         Speech(language: "ur-PK", on: ["کیپشنز آن کرو", "ٹھیک ہے، سب ٹائٹلز لگا\u{0624} پلیز"],
                off: ["کیپشنز بند کریں", "اچھا کیپشنز بند کر دو"],
                neither: ["کیپشنز کیسے آن کروں", "اس تصویر کا کیپشن لکھو"]),
+        Speech(language: "hi-IN", on: ["कैप्शन ऑन करो", "ठीक है, सबटाइटल लगाओ प्लीज़"],
+               off: ["कैप्शन बंद करें", "अच्छा कैप्शन बंद कर दो"],
+               neither: ["कैप्शन कैसे ऑन करूँ", "इस तस्वीर का कैप्शन लिखो", "कैप्शन"]),
         Speech(language: "he-IL", on: ["תפעיל כתוביות", "טוב, תדליקי את הכתוביות בבקשה"],
                off: ["תכבה את הכתוביות", "אוקיי, תפסיקי את הכתוביות"],
                neither: ["איך מפעילים כתוביות", "תמצא סרט עם כתוביות"]),
@@ -114,12 +120,16 @@ final class FeaturePhraseTests: XCTestCase {
                neither: ["怎么打开字幕", "找一部有字幕的电影", "字幕已开启。", "字幕"]),
         Speech(language: "zh-TW", on: ["打開字幕", "請開啟字幕"], off: ["關掉字幕", "把字幕關掉，謝謝"],
                neither: ["怎麼打開字幕", "字幕已關閉。"]),
+        Speech(language: "zh-HK", on: ["開字幕", "唔該幫我開字幕吖", "好，顯示字幕，唔該"], off: ["熄咗字幕", "咁閂咗字幕啦"],
+               neither: ["點樣開字幕", "搵套有字幕嘅戲", "字幕開咗", "字幕"]),
     ]
 
     /// A row with a sheet has captions, and sentences here.
     func testEveryLanguageWithASheetIsHere() {
         let own = CommandPhrases.shipped.rows.filter { $0.key != "en" && $0.value.groups[.stop] != nil }
-        XCTAssertEqual(Set(own.keys), Set(Self.speech.map { CommandPhrases.languageCode($0.language) }))
+        XCTAssertEqual(Set(own.keys), Set(Self.speech.map {
+            CommandPhrases.writesCantonese($0.language) ? CommandPhrases.cantoneseRow : CommandPhrases.languageCode($0.language)
+        }))
         for (language, row) in own {
             for group in [Group.captionsStart, .captionsStop] {
                 XCTAssertFalse(row.groups[group]?.phrases.isEmpty ?? true, "\(language), \(group.name)")
@@ -245,6 +255,12 @@ final class FeaturePhraseTests: XCTestCase {
                    guide: "vezess végig rajta", stopGuiding: "hagyd abba a végigvezetést",
                    justGo: "lépj tovább kérdezés nélkül",
                    neither: ["hogyan kapcsolom be az élő tippeket", "folytasd", "tovább", "tippek"]),
+        HintSpeech(language: "cs-CZ", start: "Zapni živé nápovědy", stop: "tak vypni nápovědy, prosím",
+                   show: "ukaž nápovědu znovu",
+                   about: ["Sleduj slovo záruka, prosím": "záruka", "napovídej mi na slovo Tecumseh": "Tecumseh"],
+                   guide: "Dobře, proveď mě postupem krok za krokem", stopGuiding: "přestaň mě provádět",
+                   justGo: "pokračuj bez ptaní",
+                   neither: ["jak zapnu nápovědy", "sleduj slovo", "pokračuj", "další", "proveď mě městem"]),
         HintSpeech(language: "ru-RU", start: "Включи живые подсказки", stop: "ну хватит подсказок",
                    show: "покажи подсказку ещё раз",
                    about: ["Следи за словом гарантия, пожалуйста": "гарантия", "следи за словом Tecumseh": "Tecumseh"],
@@ -266,6 +282,13 @@ final class FeaturePhraseTests: XCTestCase {
                    guide: "قدم بہ قدم میری رہنمائی کریں", stopGuiding: "رہنمائی بند کر دو",
                    justGo: "پوچھے بغیر آگے بڑھو",
                    neither: ["ہنٹس کیسے آن کروں", "کے بارے میں ہنٹس دو", "آگے بڑھو", "اگلا"]),
+        HintSpeech(language: "hi-IN", start: "लाइव हिंट्स ऑन करो", stop: "संकेत बंद करें प्लीज़",
+                   show: "हिंट फिर से दिखाओ",
+                   about: ["मुझे वारंटी के बारे में हिंट्स दो": "वारंटी", "अच्छा, वारंटी के बारे में संकेत दें प्लीज़": "वारंटी",
+                           "Tecumseh के बारे में हिंट दो": "Tecumseh"],
+                   guide: "मुझे स्टेप बाय स्टेप गाइड करो", stopGuiding: "मार्गदर्शन बंद कर दो",
+                   justGo: "बिना पूछे आगे बढ़ो",
+                   neither: ["हिंट्स कैसे ऑन करूँ", "के बारे में हिंट्स दो", "आगे बढ़ो", "अगला"]),
         HintSpeech(language: "he-IL", start: "תפעיל רמזים בזמן אמת", stop: "טוב, תפסיקי את הרמזים",
                    show: "תראה לי שוב את הרמז",
                    about: ["תן לי רמזים על האחריות": "האחריות", "שימי לב למילה אחריות בבקשה": "אחריות"],
@@ -291,6 +314,10 @@ final class FeaturePhraseTests: XCTestCase {
                    about: ["給我關於保固的提示": "保固"],
                    guide: "帶我一步一步做", stopGuiding: "停止引導", justGo: "不用問直接繼續",
                    neither: ["怎麼打開提示", "繼續", "下一步"]),
+        HintSpeech(language: "zh-HK", start: "唔該開即時提示", stop: "熄咗提示啦", show: "再俾我睇一次提示",
+                   about: ["俾我關於保養期嘅提示": "保養期", "幫我留意關鍵字Tecumseh，唔該": "Tecumseh"],
+                   guide: "一步一步帶我做", stopGuiding: "唔使再帶我做喇", justGo: "唔使次次都問我",
+                   neither: ["點樣開提示", "俾我關於嘅提示", "繼續", "下一步", "提示"]),
     ]
 
     func testHintsAndTalkThroughInEachLanguage() {
@@ -390,11 +417,16 @@ final class FeaturePhraseTests: XCTestCase {
         XCTAssertTrue(app[after.upperBound...].contains("label: \"stop\""))
     }
 
-    func testACantoneseRecogniserHearsTheEnglishAlone() {
-        for language in ["zh-HK", "yue-HK", "zh-Hant-MO"] {
-            XCTAssertNil(captions("打開字幕", language), language)
-            XCTAssertEqual(captions("captions on", language), .start, language)
+    /// In either script, and never the Mandarin row's own words.
+    func testEveryCantoneseRecogniserHearsTheCantoneseRow() {
+        for language in ["zh-HK", "yue-HK", "zh-Hant-MO", "yue-CN"] {
+            for text in ["開字幕", "开字幕", "captions on"] {
+                XCTAssertEqual(captions(text, language), .start, "\(language): \(text)")
+            }
+            XCTAssertEqual(captions("熄咗字幕", language), .stop, language)
+            XCTAssertNil(captions("把字幕關掉", language), language)
         }
+        XCTAssertNil(captions("熄咗字幕", "zh-TW"))
     }
 
     // MARK: - The words around a command

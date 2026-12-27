@@ -39,6 +39,8 @@ enum QuickHelpTurnRecognizer {
         "qué es esto", "c'est quoi", "qu'est-ce que c'est", "cos'è questo", "che cos'è",
         "was ist das", "wat is dit", "wat is dat", "o que é isto", "o que é isso", "mi ez",
         "что это", "що це", "ما هذا", "یہ کیا ہے", "מה זה",
+        "co je to", "co to je", "co je tohle", "co je toto",
+        "यह क्या है", "ये क्या है", "वह क्या है", "वो क्या है",
     ]
 
     /// By language. The app's own languages, and German.
@@ -86,11 +88,26 @@ enum QuickHelpTurnRecognizer {
         "uk": ["що ти бачиш", "переді мною", "опиши це", "опиши що", "опиши кімнату", "навколо мене", "якого кольору", "який колір",
                "яка купюра", "яка це купюра", "де мої", "де мій", "де моя", "знайди мої", "знайди мій",
                "знайди мою", "прочитай це", "прочитай вголос", "що тут написано"],
+        "cs": ["co vidíš", "co vidíte", "přede mnou", "popiš tohle", "popiš toto", "popiš mi to", "popiš co", "popiš mi co",
+               "popiš místnost", "popiš okolí", "je kolem mě", "je okolo mě", "jakou barvu", "má barvu", "jaká barva", "jaké barvy",
+               "jaká je to barva", "jaká bankovka", "která bankovka", "jaká je to bankovka", "za bankovku", "kde je můj",
+               "kde je moje", "kde jsou moje", "kde jsou mé", "kde mám klíče", "kde mám telefon", "kde mám brýle",
+               "najdi můj", "najdi moje", "najdi mé", "najdi mi klíče", "přečti tohle", "přečti toto", "přečti to",
+               "přečti mi tohle", "přečti mi toto", "přečti mi to", "co je tu napsan", "co je tu napsán",
+               "co je tady napsan", "co je tady napsán", "co je tam napsan", "co je tam napsán", "co se tu píše",
+               "co se tady píše", "co se tam píše"],
         "ar": ["ماذا ترى", "أمامي", "صف لي", "صف هذا", "من حولي", "ما لون", "أي لون", "أي ورقة نقدية",
                "ما فئة", "أين مفاتيحي", "أين هاتفي", "ابحث عن مفاتيحي", "اقرأ هذا", "اقرأ لي هذا", "ماذا مكتوب"],
         "ur": ["کیا دیکھ", "میرے سامنے", "اسے بیان", "میرے ارد گرد", "کون سا رنگ", "کس رنگ",
                "کون سا نوٹ", "میری چابیاں کہاں", "میرا فون کہاں", "یہ پڑھ", "پڑھ کر سنا",
                "کیا لکھا"],
+        // Both spellings of the nasal sign: कहाँ and कहां.
+        "hi": ["क्या देख रहे", "क्या देख रही", "क्या दिख रहा", "क्या दिखाई दे रहा", "क्या दिखता है", "मेरे सामने", "मेरे आसपास",
+               "मेरे आस पास", "मेरे चारों ओर", "इसका वर्णन", "कमरे का वर्णन", "किस रंग", "कौन सा रंग", "कौनसा रंग", "क्या रंग",
+               "रंग क्या है", "कौन सा नोट", "कौनसा नोट", "कितने का नोट", "कितने रुपये का नोट", "चाबी कहाँ", "चाबी कहां",
+               "चाबियाँ कहाँ", "चाबियां कहां", "मेरा फ़ोन कहाँ", "मेरा फोन कहाँ", "मेरा फोन कहां", "मेरा चश्मा कहाँ",
+               "मेरा चश्मा कहां", "चाबी ढूँढ", "चाबी ढूंढ", "चाबी ढूँढो", "चाबी ढूंढो", "चाबियाँ ढूँढो", "चाबियां ढूंढो",
+               "इसे पढ़ो", "इसे पढ़ें", "इसे पढ़िए", "यह पढ़ो", "ये पढ़ो", "यह पढ़ें", "इसे पढ़कर", "यह पढ़कर", "ये पढ़कर", "क्या लिखा"],
         "he": ["מה אתה רואה", "מה את רואה", "לפניי", "מולי", "תאר לי", "תאר את", "תארי", "מסביבי", "סביבי",
                "איזה צבע", "באיזה צבע", "איזה שטר", "איפה המפתחות", "איפה הטלפון", "תקרא לי את זה",
                "תקריא את זה", "הקרא את זה", "מה כתוב"],
@@ -108,7 +125,7 @@ enum QuickHelpTurnRecognizer {
     private static func normalise(_ text: String) -> String {
         text.lowercased()
             .replacingOccurrences(of: "\u{2019}", with: "'")
-            .components(separatedBy: CharacterSet(charactersIn: "?!.,¿¡؟،。？！、，\""))
+            .components(separatedBy: CharacterSet(charactersIn: "?!.,¿¡؟،।。？！、，\""))
             .joined(separator: " ")
             .split(whereSeparator: \.isWhitespace)
             .joined(separator: " ")

@@ -35,6 +35,7 @@ final class PhraseSheetTests: XCTestCase {
         "hintsStart": .hintsStart, "hintsStop": .hintsStop, "hintsShow": .hintsShow, "hintsAbout": .hintsAbout,
         "talkThroughStart": .talkThroughStart, "talkThroughStop": .talkThroughStop,
         "talkThroughJustGo": .talkThroughJustGo,
+        "stepNext": .stepNext, "stepRepeat": .stepRepeat, "whatWasThat": .whatWasThat,
     ]
 
     /// The lens's groups by the name a sheet gives them: "page-zoom-in" is `pageZoomIn`.
@@ -65,7 +66,7 @@ final class PhraseSheetTests: XCTestCase {
     func testEveryRowIsItsSheet() throws {
         let sheets = try sheets()
         XCTAssertEqual(sheets.map(\.language),
-                       ["ar", "en", "es", "fr", "he", "hu", "it", "ja", "ko", "nl", "pt", "ru", "uk", "ur", "zh"])
+                       ["ar", "cs", "en", "es", "fr", "he", "hi", "hu", "it", "ja", "ko", "nl", "pt", "ru", "uk", "ur", "yue", "zh"])
         for sheet in sheets {
             let row = try XCTUnwrap(CommandPhrases.shipped.rows[sheet.language], sheet.language)
             XCTAssertEqual(row.isUnspaced, sheet.isUnspaced, sheet.language)

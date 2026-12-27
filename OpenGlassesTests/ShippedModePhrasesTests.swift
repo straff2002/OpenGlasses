@@ -7,9 +7,10 @@ final class ShippedModePhrasesTests: XCTestCase {
 
     private let modes = Config.builtInPersonaTemplates()
 
+    /// Chinese keeps its own table, which a Cantonese recogniser hears too.
     func testEveryLanguageHasPhrasesForEveryMode() {
         let withRows = CommandPhrases.shipped.rows.filter { $0.value.groups[.stop] != nil }.keys
-        XCTAssertEqual(Set(ShippedModePhrases.byLanguage.keys), Set(withRows).subtracting(["en", "zh"]))
+        XCTAssertEqual(Set(ShippedModePhrases.byLanguage.keys), Set(withRows).subtracting(["en", "zh", "yue"]))
         for (language, phrases) in ShippedModePhrases.byLanguage {
             XCTAssertEqual(Set(phrases.keys), Set(modes.map(\.id)), language)
             for (mode, said) in phrases { XCTAssertFalse(said.isEmpty, "\(language): \(mode)") }

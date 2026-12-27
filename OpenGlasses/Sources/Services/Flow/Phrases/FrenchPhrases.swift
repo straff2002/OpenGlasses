@@ -40,6 +40,9 @@ enum FrenchPhrases {
             .talkThroughStart: talkThroughStart,
             .talkThroughStop: talkThroughStop,
             .talkThroughJustGo: talkThroughJustGo,
+            .stepNext: stepNext,
+            .stepRepeat: stepRepeat,
+            .whatWasThat: whatWasThat,
         ]).adding(CommandPhrases.lens(lens, articles: ["le", "la", "les", "l'"]))
 
     /// The lens's words. `CommandPhrases.lensRecipe` says which commands each is part of.
@@ -418,5 +421,28 @@ enum FrenchPhrases {
             "avance sans me demander", "avancez sans me demander", "continue sans demander",
             "continuez sans demander", "continue sans me demander", "continuez sans me demander",
             "ne me demande pas à chaque fois", "ne me demandez pas à chaque fois",
+        ])
+
+    private static let stepNext = PhraseSet(
+        phrases: [
+            "suivant", "suivante", "le suivant", "la suivante", "étape suivante", "l'étape suivante",
+            "prochaine étape", "la prochaine étape", "continue", "continuez", "continuer", "on continue",
+            "poursuis", "poursuivez",
+        ])
+
+    private static let stepRepeat = PhraseSet(
+        phrases: [
+            "répète", "répétez", "répéter", "répète l'étape", "répétez l'étape", "répéter l'étape",
+            "encore", "encore une fois", "relis l'étape", "relisez l'étape", "relis-le", "relisez-le",
+            "redis-le", "redis ça", "redites-le", "dis-le encore", "répète ça", "répétez ça",
+            "c'était quoi",
+        ])
+
+    private static let whatWasThat = PhraseSet(
+        phrases: [
+            "c'était quoi", "c'était quoi ça", "qu'est-ce que c'était", "qu'est-ce que tu as dit",
+            "qu'est-ce que vous avez dit", "tu as dit quoi", "qu'est-ce que tu as fait",
+            "qu'est-ce que vous avez fait", "tu as fait quoi", "qu'est-ce qui s'est passé", "dis-le",
+            "dites-le", "redis-le", "redis ça", "redites-le", "dis-le encore", "répète ça", "répétez ça",
         ])
 }

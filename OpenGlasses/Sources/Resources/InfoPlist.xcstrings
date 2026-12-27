@@ -11,6 +11,12 @@
             "value" : "يرنّ Avenkin المنبّهات التي تضبطها بصوتك، حتى عندما يكون الهاتف في الوضع الصامت."
           }
         },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avenkin spouští budíky, které nastavíte hlasem, i když má telefon vypnuté zvonění."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -39,6 +45,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "השעונים המעוררים שהגדרת בקול ב-Avenkin יצלצלו גם כשהטלפון בשקט."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "आप जो अलार्म बोलकर सेट करते हैं, Avenkin उन्हें बजाता है, फ़ोन के साइलेंट होने पर भी।"
           }
         },
         "hu" : {
@@ -119,6 +131,12 @@
             "value" : "يشغّل Avenkin الموسيقى من مكتبتك أو من كتالوج Apple Music، ويضيف الموسيقى إلى مكتبتك عندما تطلب ذلك، ويتحكم في التشغيل بصوتك دون استخدام اليدين."
           }
         },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avenkin přehrává hudbu z vaší knihovny nebo z katalogu Apple Music, na požádání přidává hudbu do vaší knihovny a ovládá přehrávání hlasem, bez použití rukou."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -147,6 +165,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Avenkin מנגן מוזיקה מהספרייה שלך או מהקטלוג של Apple Music, מוסיף מוזיקה לספרייה כשאתה מבקש, ושולט בהשמעה ללא ידיים, בקול."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avenkin आपकी लाइब्रेरी या Apple Music के कैटलॉग से संगीत चलाता है, आपके कहने पर आपकी लाइब्रेरी में संगीत जोड़ता है, और हाथ लगाए बिना, आवाज़ से प्लेबैक कंट्रोल करता है।"
           }
         },
         "hu" : {
@@ -227,6 +251,12 @@
             "value" : "يستخدم Avenkin تقنية Bluetooth للاتصال بنظاراتك الذكية (Ray-Ban Meta أو EVEN Realities G2) وبخاتمك الذكي."
           }
         },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avenkin používá Bluetooth k připojení k vašim chytrým brýlím (Ray-Ban Meta nebo EVEN Realities G2) a k vašemu chytrému prstenu."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -255,6 +285,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Avenkin משתמש ב-Bluetooth כדי להתחבר למשקפיים החכמים שלך (Ray-Ban Meta או EVEN Realities G2) ולטבעת החכמה שלך."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avenkin आपके स्मार्ट चश्मे (Ray-Ban Meta या EVEN Realities G2) और आपकी स्मार्ट रिंग से कनेक्ट करने के लिए Bluetooth इस्तेमाल करता है।"
           }
         },
         "hu" : {
@@ -335,6 +371,12 @@
             "value" : "يستخدم Avenkin تقنية Bluetooth للاتصال بنظاراتك الذكية (Ray-Ban Meta أو EVEN Realities G2) وبخاتمك الذكي."
           }
         },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avenkin používá Bluetooth k připojení k vašim chytrým brýlím (Ray-Ban Meta nebo EVEN Realities G2) a k vašemu chytrému prstenu."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -363,6 +405,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Avenkin משתמש ב-Bluetooth כדי להתחבר למשקפיים החכמים שלך (Ray-Ban Meta או EVEN Realities G2) ולטבעת החכמה שלך."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avenkin आपके स्मार्ट चश्मे (Ray-Ban Meta या EVEN Realities G2) और आपकी स्मार्ट रिंग से कनेक्ट करने के लिए Bluetooth इस्तेमाल करता है।"
           }
         },
         "hu" : {
@@ -443,6 +491,12 @@
             "value" : "يصل Avenkin إلى التقويم ليخبرك بالأحداث القادمة وينشئ أحداثًا جديدة دون استخدام اليدين."
           }
         },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avenkin přistupuje k vašemu kalendáři, aby vám řekl o nadcházejících událostech a vytvářel nové bez použití rukou."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -471,6 +525,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Avenkin ניגש ללוח השנה שלך כדי לספר לך על אירועים קרובים וליצור אירועים חדשים ללא ידיים."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "आने वाले इवेंट बताने और हाथ लगाए बिना नए इवेंट बनाने के लिए Avenkin आपका कैलेंडर ऐक्सेस करता है।"
           }
         },
         "hu" : {
@@ -551,6 +611,12 @@
             "value" : "يصل Avenkin إلى التقويم ليخبرك بالأحداث القادمة وينشئ أحداثًا جديدة دون استخدام اليدين."
           }
         },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avenkin přistupuje k vašemu kalendáři, aby vám řekl o nadcházejících událostech a vytvářel nové bez použití rukou."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -579,6 +645,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Avenkin ניגש ללוח השנה שלך כדי לספר לך על אירועים קרובים וליצור אירועים חדשים ללא ידיים."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "आने वाले इवेंट बताने और हाथ लगाए बिना नए इवेंट बनाने के लिए Avenkin आपका कैलेंडर ऐक्सेस करता है।"
           }
         },
         "hu" : {
@@ -659,6 +731,12 @@
             "value" : "يستخدم Avenkin الكاميرا لمسح رموز الإعداد والتقاط الصور ومقاطع الفيديو ليحللها الذكاء الاصطناعي."
           }
         },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avenkin používá kameru ke skenování nastavovacích kódů a k pořizování fotek a videí, které analyzuje AI."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -687,6 +765,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Avenkin משתמש במצלמה כדי לסרוק קודי הגדרה ולצלם תמונות ווידאו שה-AI ינתח."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "सेटअप कोड स्कैन करने और AI के विश्लेषण के लिए फ़ोटो और वीडियो लेने के लिए Avenkin कैमरा इस्तेमाल करता है।"
           }
         },
         "hu" : {
@@ -767,6 +851,12 @@
             "value" : "يبحث Avenkin في جهات الاتصال لتتمكن من إجراء المكالمات وإرسال الرسائل وتوجيه رسائل البريد الإلكتروني بالاسم، دون استخدام اليدين."
           }
         },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avenkin vyhledává kontakty, abyste mohli podle jména volat, posílat zprávy a adresovat e-maily, bez použití rukou."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -795,6 +885,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Avenkin מחפש באנשי הקשר כדי שאפשר יהיה להתקשר, לשלוח הודעות ולכתוב אימייל לפי שם, ללא ידיים."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avenkin संपर्क खोजता है, ताकि आप हाथ लगाए बिना, नाम लेकर कॉल कर सकें, संदेश भेज सकें और ईमेल का पता भर सकें।"
           }
         },
         "hu" : {
@@ -875,6 +971,12 @@
             "value" : "يستخدم Avenkin بصمة الوجه (Face ID) لفتح التطبيق عند تشغيل الوضع الطبي أو قفل الإعدادات، حتى لا يفتحه أحد غيرك."
           }
         },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avenkin používá Face ID k odemknutí aplikace, když je zapnutý Zdravotnický režim nebo zámek Nastavení, abyste ji mohli otevřít jen vy."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -903,6 +1005,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Avenkin משתמש ב-Face ID לביטול נעילת האפליקציה כשהמצב הרפואי או נעילת ההגדרות פועלים, כך שרק אתה יכול לפתוח אותה."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "मेडिकल मोड या सेटिंग का लॉक चालू होने पर Avenkin ऐप को अनलॉक करने के लिए Face ID इस्तेमाल करता है, ताकि सिर्फ़ आप उसे खोल सकें।"
           }
         },
         "hu" : {
@@ -983,6 +1091,12 @@
             "value" : "يقرأ Avenkin معدل ضربات قلبك ومعدل ضربات القلب أثناء الراحة والنوم والخطوات والتمارين من Apple Health للإجابة عن أسئلة مثل «كيف كان نومي؟» ولإطلاعك على نشاطك البدني. لا تُرسَل هذه الأرقام إلى مزوّد الذكاء الاصطناعي الذي اخترته إلا إذا فعّلت «مشاركة بيانات الصحة مع الذكاء الاصطناعي» في الإعدادات؛ وإلا فإن Avenkin ينطقها لك بنفسه وتبقى على هاتفك."
           }
         },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avenkin čte z aplikace Zdraví váš srdeční tep, klidový srdeční tep, spánek, kroky a cvičení, aby odpovídal na otázky jako „jak se mi spalo?“ a informoval vás o vaší pohybové aktivitě. Vámi zvolenému poskytovateli AI se tyto hodnoty odesílají, jen pokud v Nastavení zapnete „Sdílet zdravotní údaje s AI“; jinak vám je Avenkin řekne sám a zůstanou ve vašem telefonu."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -1011,6 +1125,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Avenkin קורא מ-Apple Health את הדופק, הדופק במנוחה, השינה, הצעדים והאימונים שלך כדי לענות על שאלות כמו ״איך ישנתי?״ ולספר לך על הפעילות הגופנית שלך. רק אם תפעיל בהגדרות את ״שיתוף נתוני בריאות עם AI״, המספרים האלה יישלחו לספק ה-AI שבחרת; אחרת Avenkin מקריא לך אותם בעצמו והם נשארים בטלפון שלך."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“मुझे कैसी नींद आई?” जैसे सवालों के जवाब देने और आपकी फ़िटनेस ऐक्टिविटी बताने के लिए Avenkin सेहत ऐप से आपकी हृदय गति, विश्राम हृदय गति, नींद, क़दम और वर्कआउट पढ़ता है। ये आँकड़े आपके चुने हुए AI प्रोवाइडर को तभी भेजे जाते हैं, जब आप सेटिंग में “सेहत का डेटा AI के साथ शेयर करें” चालू करें; वरना Avenkin ख़ुद आपको बोलकर बताता है और ये आपके फ़ोन पर ही रहते हैं।"
           }
         },
         "hu" : {
@@ -1091,6 +1211,12 @@
             "value" : "يحفظ Avenkin في Apple Health بيانات التمارين من جلسات التدريب البدني، ومعدل ضربات القلب وأكسجين الدم والنوم والخطوات التي يقيسها خاتمك الذكي."
           }
         },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avenkin ukládá do aplikace Zdraví údaje o cvičení z lekcí s fitness koučem a také srdeční tep, saturaci krve kyslíkem, spánek a kroky, které naměří váš chytrý prsten."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -1119,6 +1245,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Avenkin שומר ב-Apple Health נתוני אימונים ממפגשי אימון כושר, וכן את הדופק, החמצן בדם, השינה והצעדים שהטבעת החכמה שלך מודדת."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avenkin फ़िटनेस कोचिंग सत्रों का वर्कआउट डेटा, और आपकी स्मार्ट रिंग से मापी गई हृदय गति, रक्त ऑक्सीजन, नींद और क़दम सेहत ऐप में सहेजता है।"
           }
         },
         "hu" : {
@@ -1199,6 +1331,12 @@
             "value" : "يتحكم Avenkin في أجهزة منزلك الذكي بصوتك دون استخدام اليدين."
           }
         },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avenkin ovládá zařízení ve vaší chytré domácnosti hlasem, bez použití rukou."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -1227,6 +1365,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Avenkin שולט במכשירי הבית החכם שלך ללא ידיים, בקול."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avenkin आपके स्मार्ट होम डिवाइस हाथ लगाए बिना, आवाज़ से कंट्रोल करता है।"
           }
         },
         "hu" : {
@@ -1307,6 +1451,12 @@
             "value" : "يستخدم Avenkin شبكتك المحلية للاتصال ببوابة الوكيل وخوادم الذكاء الاصطناعي وأدوات MCP الخاصة بك، وللعثور على خوادم الذكاء الاصطناعي المستضافة ذاتيًا (Ollama، LM Studio، vLLM، LocalAI) دون الحاجة إلى كتابة عنوان، ولبث الفيديو إلى خادم على شبكتك الخاصة. ويتصل أيضًا بـ Avenkin Office الخاص بشركتك إذا انضم هذا الهاتف إليه."
           }
         },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avenkin používá vaši místní síť k připojení k vaší vlastní bráně agentů, serverům AI a nástrojům MCP, k vyhledání vlastních serverů AI (Ollama, LM Studio, vLLM, LocalAI) bez zadávání adresy a ke streamování videa na server ve vaší síti. Připojuje se také k Avenkin Office vaší firmy, pokud se k němu tento telefon přidal."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -1335,6 +1485,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Avenkin משתמש ברשת המקומית שלך כדי להתחבר לשער הסוכנים, לשרתי ה-AI ולכלי ה-MCP שלך, למצוא שרתי AI באירוח עצמי (Ollama, LM Studio, vLLM, LocalAI) בלי להקליד כתובת, ולהזרים וידאו לשרת ברשת שלך. הוא גם מתחבר ל-Avenkin Office של החברה שלך, אם הטלפון הזה צורף אליו."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avenkin आपके स्थानीय नेटवर्क का इस्तेमाल आपके अपने एजेंट गेटवे, AI सर्वर और MCP टूल से कनेक्ट करने, पता टाइप किए बिना आपके ख़ुद चलाए जाने वाले AI सर्वर (Ollama, LM Studio, vLLM, LocalAI) ढूँढने, और आपके अपने नेटवर्क के सर्वर पर वीडियो स्ट्रीम करने के लिए करता है। अगर यह फ़ोन आपकी कंपनी के Avenkin Office से जुड़ा है, तो उससे भी कनेक्ट करता है।"
           }
         },
         "hu" : {
@@ -1415,6 +1571,12 @@
             "value" : "يستخدم Avenkin موقعك في الخلفية لتنبيهك عند وصولك إلى مكان ضبطت له تذكيرًا بالموقع أو مغادرتك له."
           }
         },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avenkin používá vaši polohu na pozadí, aby vás upozornil, když dorazíte na místo, pro které jste nastavili připomínku podle polohy, nebo ho opustíte."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -1443,6 +1605,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Avenkin משתמש במיקום שלך ברקע כדי להתריע כשאתה מגיע למקום שהגדרת לו תזכורת מיקום או עוזב אותו."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "जिस जगह के लिए आपने लोकेशन रिमाइंडर सेट किया है, वहाँ पहुँचने या वहाँ से निकलने पर आपको सूचना देने के लिए Avenkin बैकग्राउंड में आपकी लोकेशन इस्तेमाल करता है।"
           }
         },
         "hu" : {
@@ -1523,6 +1691,12 @@
             "value" : "يستخدم Avenkin موقعك لتقديم إجابات مناسبة للسياق بناءً على مكان وجودك."
           }
         },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avenkin používá vaši polohu, aby odpovědi odpovídaly tomu, kde právě jste."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -1551,6 +1725,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Avenkin משתמש במיקום שלך כדי לתת תשובות שמתאימות למקום שבו אתה נמצא."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "आप जहाँ हैं, उसके हिसाब से काम के जवाब देने के लिए Avenkin आपकी लोकेशन इस्तेमाल करता है।"
           }
         },
         "hu" : {
@@ -1631,6 +1811,12 @@
             "value" : "يحتاج Avenkin إلى الوصول إلى الميكروفون للاستماع إلى كلمات التنبيه وتحويل أوامرك الصوتية إلى نص."
           }
         },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avenkin potřebuje přístup k mikrofonu, aby mohl naslouchat aktivačním slovům a přepisovat vaše hlasové příkazy."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -1659,6 +1845,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Avenkin צריך גישה למיקרופון כדי להאזין למילות ההפעלה ולתמלל את הפקודות הקוליות שלך."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "वेक वर्ड सुनने और आपके वॉइस कमांड ट्रांसक्राइब करने के लिए Avenkin को माइक्रोफ़ोन का ऐक्सेस चाहिए।"
           }
         },
         "hu" : {
@@ -1739,6 +1931,12 @@
             "value" : "يقرأ Avenkin عدد خطواتك ومسافة المشي ليطلعك على نشاطك اليومي."
           }
         },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avenkin čte počet vašich kroků a vzdálenost chůze, aby informoval o denní aktivitě."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -1767,6 +1965,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Avenkin קורא את מספר הצעדים ואת מרחק ההליכה שלך כדי לדווח על הפעילות היומית."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "रोज़ की ऐक्टिविटी बताने के लिए Avenkin आपके क़दमों की गिनती और पैदल चली गई दूरी पढ़ता है।"
           }
         },
         "hu" : {
@@ -1847,6 +2051,12 @@
             "value" : "يحفظ Avenkin الصور ومقاطع الفيديو التي تلتقطها في مكتبة الصور."
           }
         },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avenkin ukládá fotky a videa, které pořídíte, do vaší knihovny fotek."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -1875,6 +2085,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Avenkin שומר את התמונות והסרטונים שצילמת בספריית התמונות שלך."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avenkin आपकी ली हुई फ़ोटो और वीडियो आपकी तस्वीर लाइब्रेरी में सहेजता है।"
           }
         },
         "hu" : {
@@ -1955,6 +2171,12 @@
             "value" : "يصل Avenkin إلى مكتبة الصور لتنظيم الصور التي تلتقطها في ألبوم مخصص."
           }
         },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avenkin přistupuje k vaší knihovně fotek, aby uspořádal pořízené fotky do samostatného alba."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -1983,6 +2205,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Avenkin ניגש לספריית התמונות שלך כדי לארגן את התמונות שצילמת באלבום ייעודי."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "आपकी ली हुई फ़ोटो को एक अलग ऐल्बम में रखने के लिए Avenkin आपकी तस्वीर लाइब्रेरी ऐक्सेस करता है।"
           }
         },
         "hu" : {
@@ -2063,6 +2291,12 @@
             "value" : "ينشئ Avenkin التذكيرات ويديرها لتتمكن من ضبطها دون استخدام اليدين."
           }
         },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avenkin vytváří a spravuje připomínky, abyste je mohli nastavovat bez použití rukou."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -2091,6 +2325,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Avenkin יוצר ומנהל תזכורות כדי שאפשר יהיה להגדיר אותן ללא ידיים."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avenkin रिमाइंडर बनाता और मैनेज करता है, ताकि आप उन्हें हाथ लगाए बिना सेट कर सकें।"
           }
         },
         "hu" : {
@@ -2171,6 +2411,12 @@
             "value" : "ينشئ Avenkin التذكيرات ويديرها لتتمكن من ضبطها دون استخدام اليدين."
           }
         },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avenkin vytváří a spravuje připomínky, abyste je mohli nastavovat bez použití rukou."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -2199,6 +2445,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Avenkin יוצר ומנהל תזכורות כדי שאפשר יהיה להגדיר אותן ללא ידיים."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avenkin रिमाइंडर बनाता और मैनेज करता है, ताकि आप उन्हें हाथ लगाए बिना सेट कर सकें।"
           }
         },
         "hu" : {
@@ -2279,6 +2531,12 @@
             "value" : "يستخدم Avenkin التعرّف على الكلام لاكتشاف كلمة التنبيه وتحويل أسئلتك الصوتية إلى نص لمساعد الذكاء الاصطناعي."
           }
         },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avenkin používá rozpoznávání řeči k zachycení aktivačního slova a k přepisu vašich hlasových otázek pro asistenta AI."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -2307,6 +2565,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Avenkin משתמש בזיהוי דיבור כדי לזהות את מילת ההפעלה ולתמלל את השאלות הקוליות שלך לעוזר ה-AI."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "वेक वर्ड पहचानने और AI असिस्टेंट के लिए आपके बोले हुए सवाल ट्रांसक्राइब करने के लिए Avenkin बोली पहचान इस्तेमाल करता है।"
           }
         },
         "hu" : {

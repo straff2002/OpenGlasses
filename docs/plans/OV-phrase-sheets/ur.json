@@ -625,6 +625,26 @@
     "پوچھے بغیر آگے بڑھو", "پوچھے بغیر آگے بڑھیں", "بغیر پوچھے آگے بڑھو", "بغیر پوچھے آگے بڑھیں",
     "پوچھے بغیر آگے چلو", "بغیر پوچھے آگے چلو", "بغیر پوچھے چلتے رہو", "ہر بار مت پوچھو", "ہر بار نہ پوچھیں"
    ]
+  },
+  "stepNext": {
+   "phrases": [
+    "اگلا", "اگلی", "آگے", "اگلا مرحلہ", "اگلا قدم", "جاری رکھو", "جاری رکھیں", "آگے چلو", "آگے چلیں",
+    "آگے بڑھو", "آگے بڑھیں"
+   ]
+  },
+  "stepRepeat": {
+   "phrases": [
+    "دہراؤ", "دہرائیں", "دوبارہ", "پھر سے", "ایک بار پھر", "یہ مرحلہ دہراؤ", "یہ مرحلہ دہرائیں",
+    "مرحلہ دہرائیں", "دوبارہ پڑھو", "دوبارہ پڑھیں", "دوبارہ کہو", "دوبارہ کہیں", "پھر سے کہو",
+    "یہ دوبارہ کہو", "پھر سے بولو", "وہ کیا تھا"
+   ]
+  },
+  "whatWasThat": {
+   "phrases": [
+    "وہ کیا تھا", "یہ کیا تھا", "کیا تھا وہ", "تم نے کیا کہا", "آپ نے کیا کہا", "تم نے کیا کیا",
+    "آپ نے کیا کیا", "کیا ہوا", "بتاؤ", "بتائیں", "دوبارہ کہو", "دوبارہ کہیں", "پھر سے کہو",
+    "یہ دوبارہ کہو", "پھر سے بولو"
+   ]
   }
  },
  "modes": {
@@ -960,6 +980,7 @@
   {"group": "talkThroughStart", "phrase": "مجھے قدم بہ قدم بتاؤ", "why": "Also asks the assistant to explain anything; it only counts while a procedure is open."},
   {"group": "hintsStop", "phrase": "اور ہنٹس نہیں", "why": "Written from \"no more hints\"; may not be said."},
   {"group": "lens.zoomIn", "phrase": "زوم ان", "why": "How a recogniser writes the English word was not tried."},
-  {"group": "lens.diagramAt", "phrase": "… والا", "why": "Matches only with a position in the gap."}
+  {"group": "lens.diagramAt", "phrase": "… والا", "why": "Matches only with a position in the gap."},
+  {"group": "whatWasThat", "phrase": "بتاؤ", "why": "bare \"tell me\"; as above, only straight after a quiet turn."}
  ]
 }

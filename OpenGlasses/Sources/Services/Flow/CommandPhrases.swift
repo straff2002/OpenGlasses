@@ -83,6 +83,14 @@ struct CommandPhrases: Equatable, Sendable {
         static let talkThroughStart = Group(name: "talk-through-start", tier: .feature)
         static let talkThroughStop = Group(name: "talk-through-stop", tier: .feature)
         static let talkThroughJustGo = Group(name: "talk-through-just-go", tier: .feature)
+
+        /// A running procedure's step words, with "back" the lens's (`taskBack`). They move between
+        /// steps and record nothing. "Done" is not here: on a step that asks yes or no it is an answer.
+        static let stepNext = Group(name: "step-next", tier: .feature)
+        static let stepRepeat = Group(name: "step-repeat", tier: .feature)
+        /// Asks for the reply a quiet turn did not say, in the half minute after it
+        /// (`QuietReplayWindow`).
+        static let whatWasThat = Group(name: "what-was-that", tier: .feature)
     }
 
     /// One language's phrases for one group, and the rules that tell the command from a sentence.
@@ -244,6 +252,10 @@ struct CommandPhrases: Equatable, Sendable {
         return ["yue", "cmn", "wuu"].contains(code) ? "zh" : code
     }
 
+    /// The key of the Cantonese row. It is a row beside the Chinese one, not a language code:
+    /// `languageCode(_:)` stays "zh" for these recognisers, which is what replies and modes go by.
+    static let cantoneseRow = "yue"
+
     /// Whether a recogniser for this language writes Cantonese, which the Chinese row's Mandarin
     /// phrases rarely match: "yue-HK", "zh-HK", "zh-Hant-MO".
     static func writesCantonese(_ identifier: String) -> Bool {
@@ -254,10 +266,8 @@ struct CommandPhrases: Equatable, Sendable {
     /// The group in this language alone, or nil when there is no row for it or it is waiting for a
     /// native read.
     func own(_ group: Group, language identifier: String) -> Heard? {
-        let code = Self.languageCode(identifier)
-        // A Cantonese recogniser hears the English phrases alone, until there is a Cantonese row.
-        // Sleep and wake-up have always been served by the Chinese row there, and stay.
-        if Self.writesCantonese(identifier), group != .sleep, group != .wakeUp { return nil }
+        // A Cantonese recogniser has a row of its own and never hears the Mandarin one.
+        let code = Self.writesCantonese(identifier) ? Self.cantoneseRow : Self.languageCode(identifier)
         guard let row = rows[code], let set = row.groups[group] else { return nil }
         if group.tier == .consent, code != "en", row.nativeReadOn == nil { return nil }
         // "How do I say tot ziens" asks about the goodbye as much as "hoe zeg ik tot ziens" does.
@@ -294,14 +304,17 @@ struct CommandPhrases: Equatable, Sendable {
         "nl": dutch,
         "de": german,
         "pl": polish,
+        "cs": czech,
         "hu": hungarian,
         "ru": russian,
         "uk": ukrainian,
         "ar": arabic,
         "ur": urdu,
+        "hi": hindi,
         "he": hebrew,
         "ko": korean,
         "ja": japanese,
+        "yue": cantonese,
         "zh": chinese,
     ])
 
@@ -417,10 +430,25 @@ struct CommandPhrases: Equatable, Sendable {
             .talkThroughJustGo: PhraseSet(
                 phrases: ["just go", "just go ahead", "just keep going", "just move me on"],
                 wordsBefore: englishTalkThroughBefore),
+            .stepNext: PhraseSet(
+                phrases: ["next", "next step", "next one", "go on", "continue", "carry on"],
+                wordsBefore: englishStepBefore),
+            .stepRepeat: PhraseSet(
+                phrases: ["repeat", "repeat that", "repeat it", "repeat the step", "repeat step",
+                          "say again", "say that again", "say it again", "again", "what was that",
+                          "read it again"],
+                wordsBefore: englishStepBefore),
+            .whatWasThat: PhraseSet(
+                phrases: ["what was that", "what did you do", "what did you just do", "say it", "say that",
+                          "say that again", "what happened", "what did you say", "repeat that"],
+                wordsBefore: ["please"]),
         ]).adding(englishLensGroups)
 
     /// Fewer than the row's: talk-through never allowed "yeah", "yep" or "please" there.
     private static let englishTalkThroughBefore = ["ok", "okay", "hey", "uh", "um", "now", "so"]
+
+    /// Never "yeah" or "yep": on a step that asks yes or no, "yeah, next" is a yes.
+    private static let englishStepBefore = ["ok", "okay", "hey", "please", "uh", "um", "now"]
 
     /// Phrases are matched as whole words, so the plurals are listed. So is "where is", which first
     /// counted because "here is" sits inside it, and is asked about what is in view.
@@ -523,6 +551,14 @@ struct CommandPhrases: Equatable, Sendable {
         .wakeUp: PhraseSet(phrases: ["obudź się", "wstawaj"]),
     ])
 
+    private static let czech = CzechPhrases.row.adding([
+        .sleep: PhraseSet(
+            phrases: ["jdi spát", "běž spát", "jdi už spát", "usni", "spi"],
+            around: ["prosím", "teď", "už", "tak", "dobře", "ok", "okej", "hej", "děkuju", "děkuji", "díky",
+                     "dobrou noc"]),
+        .wakeUp: PhraseSet(phrases: ["probuď se", "vzbuď se", "vstávej"]),
+    ])
+
     private static let hungarian = HungarianPhrases.row.adding([
         .sleep: PhraseSet(
             phrases: ["menj aludni", "aludj el", "aludj", "feküdj le aludni"],
@@ -560,6 +596,14 @@ struct CommandPhrases: Equatable, Sendable {
         .wakeUp: PhraseSet(phrases: ["جاگ جاؤ", "جاگو", "جاگ جائیں", "اٹھ جاؤ"]),
     ])
 
+    private static let hindi = HindiPhrases.row.adding([
+        .sleep: PhraseSet(
+            phrases: ["सो जाओ", "सो जाइए", "सो जाएँ"],
+            around: ["प्लीज़", "कृपया", "अब", "अभी", "तुम", "आप", "ठीक है", "ओके", "अच्छा", "चलो", "धन्यवाद", "शुक्रिया",
+                     "थैंक यू", "शुभ रात्रि", "गुड नाइट"]),
+        .wakeUp: PhraseSet(phrases: ["जाग जाओ", "जागो", "जाग जाइए", "जाग जाएँ", "उठ जाओ", "उठो"]),
+    ])
+
     private static let hebrew = HebrewPhrases.row.adding([
         .sleep: PhraseSet(
             phrases: ["לך לישון", "לכי לישון", "תלך לישון", "תלכי לישון", "תירדם", "תירדמי"],
@@ -580,6 +624,17 @@ struct CommandPhrases: Equatable, Sendable {
             around: ["ください", "下さい", "もう", "今", "ねえ", "ね", "よ", "いいよ", "じゃあ", "オッケー", "ありがとう",
                      "おやすみ"]),
         .wakeUp: PhraseSet(phrases: ["起きて", "おきて", "目を覚まして"]),
+    ])
+
+    /// The Mandarin phrases for sleep and waking were heard here before Cantonese had a row, and stay.
+    private static let cantonese = CantonesePhrases.row.adding([
+        .sleep: PhraseSet(
+            phrases: ["去瞓覺", "去瞓觉", "瞓覺", "瞓觉", "去瞓", "瞓啦", "休眠", "进入休眠", "進入休眠",
+                      "去睡觉", "去睡覺", "睡觉", "睡覺", "去睡", "睡吧"],
+            around: ["好嘅", "好的", "好了", "好", "而家", "现在", "現在", "唔該", "唔该", "请", "請", "你", "可以", "快", "快啲", "嗯",
+                     "吧", "了", "啦", "喇", "先", "多謝", "多谢", "谢谢", "謝謝", "早唞", "晚安"]),
+        .wakeUp: PhraseSet(phrases: ["醒啦", "醒喇", "醒返", "醒翻", "起身", "醒醒", "醒一醒", "醒来", "醒來", "醒过来", "醒過來",
+                                     "快醒醒"]),
     ])
 
     private static let chinese = ChinesePhrases.row.adding([

@@ -15,7 +15,9 @@ final class QuickHelpTurnRecognizerTests: XCTestCase {
     func testQuickHelpIsRecognisedInTheAppsLanguages() {
         for said in ["¿Qué ves?", "¿Qué dice esto?", "Que vois-tu ?", "Di che colore è?", "Was siehst du?",
                      "Wat zie je?", "Lees dit voor", "O que você vê?", "Mit látsz?", "Какого цвета это?",
-                     "Якого кольору це?", "ماذا ترى؟", "کیا لکھا ہے؟", "מה כתוב כאן?", "これは何色ですか？",
+                     "Якого кольору це?", "Co vidíš?", "Jakou to má barvu?",
+                     "Kde mám klíče?", "Přečti mi tohle.", "Co je tady napsáno?", "Co to je?", "ماذا ترى؟", "کیا لکھا ہے؟", "यहाँ क्या लिखा है।", "यह किस रंग का है?",
+                     "मेरी चाबी कहां है?", "यह क्या है।", "מה כתוב כאן?", "これは何色ですか？",
                      "이거 읽어 줘", "这是什么？", "這是什麼顏色？"] {
             XCTAssertTrue(QuickHelpTurnRecognizer.isQuickHelp(said), said)
         }
@@ -24,7 +26,9 @@ final class QuickHelpTurnRecognizerTests: XCTestCase {
     func testEverythingElseCounts() {
         for said in ["", "What's the weather tomorrow?", "What's this week's weather?", "Read my messages",
                      "Read my email", "Help me find a hotel in Rome", "Tell me a story", "Describe the French Revolution",
-                     "Plan my week", "Zoek een restaurant voor mij", "Прочитай мои сообщения", "帮我找一家餐厅",
+                     "Plan my week", "Zoek een restaurant voor mij", "Прочитай мои сообщения", "Přečti mi zprávy",
+                     "Najdi mi hotel v Římě", "Jaké bude zítra počasí?",
+                     "मेरे संदेश पढ़ो", "कल मौसम कैसा रहेगा?", "रोम में होटल ढूँढो", "帮我找一家餐厅",
                      "レストランを探して"] {
             XCTAssertFalse(QuickHelpTurnRecognizer.isQuickHelp(said), said)
         }

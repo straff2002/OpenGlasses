@@ -39,6 +39,9 @@ enum ArabicPhrases {
             .talkThroughStart: talkThroughStart,
             .talkThroughStop: talkThroughStop,
             .talkThroughJustGo: talkThroughJustGo,
+            .stepNext: stepNext,
+            .stepRepeat: stepRepeat,
+            .whatWasThat: whatWasThat,
         ]).adding(CommandPhrases.lens(lens, articles: []))
 
     /// The lens's words. `CommandPhrases.lensRecipe` says which commands each is part of.
@@ -361,5 +364,25 @@ enum ArabicPhrases {
             "انتقل دون سؤال", "انتقلي دون سؤال", "انتقل بدون سؤال", "انتقل دون أن تسأل",
             "الانتقال دون سؤال", "تابع دون سؤال", "تابعي دون سؤال", "تابع بدون سؤال", "كمل من غير ما تسأل",
             "كمل بدون ما تسأل", "لا تسألني كل مرة", "لا تسألني في كل مرة",
+        ])
+
+    private static let stepNext = PhraseSet(
+        phrases: [
+            "التالي", "التالية", "الذي بعده", "الخطوة التالية", "إلى الخطوة التالية", "تابع", "تابعي",
+            "استمر", "استمري", "واصل", "واصلي", "أكمل", "أكملي",
+        ])
+
+    private static let stepRepeat = PhraseSet(
+        phrases: [
+            "كرر", "كرري", "تكرار", "أعد", "أعيدي", "كرر الخطوة", "أعد الخطوة", "أعد الخطوة من جديد",
+            "مرة أخرى", "مرة ثانية", "من جديد", "اقرأها مرة أخرى", "اقرأ الخطوة مرة أخرى", "قلها مرة أخرى",
+            "قل ذلك مرة أخرى", "قولها مرة ثانية", "أعد ما قلته", "كرر ذلك", "ماذا كان ذلك",
+        ])
+
+    private static let whatWasThat = PhraseSet(
+        phrases: [
+            "ماذا كان ذلك", "ماذا كان هذا", "ما كان ذلك", "ماذا قلت", "ماذا فعلت", "ماذا فعلت الآن",
+            "ماذا حدث", "ماذا حصل", "ما الذي حدث", "قلها", "قوليها", "قل ذلك", "قلها مرة أخرى",
+            "قل ذلك مرة أخرى", "قولها مرة ثانية", "أعد ما قلته", "كرر ذلك",
         ])
 }

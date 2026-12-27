@@ -38,6 +38,9 @@ enum HungarianPhrases {
             .talkThroughStart: talkThroughStart,
             .talkThroughStop: talkThroughStop,
             .talkThroughJustGo: talkThroughJustGo,
+            .stepNext: stepNext,
+            .stepRepeat: stepRepeat,
+            .whatWasThat: whatWasThat,
         ]).adding(CommandPhrases.lens(lens, articles: ["a", "az"]))
 
     /// The lens's words. `CommandPhrases.lensRecipe` says which commands each is part of.
@@ -357,5 +360,25 @@ enum HungarianPhrases {
             "lépj tovább kérdezés nélkül", "lépjen tovább kérdezés nélkül", "továbblépés kérdezés nélkül",
             "menj tovább kérdezés nélkül", "menjen tovább kérdezés nélkül", "folytasd kérdezés nélkül",
             "folytassa kérdezés nélkül", "ne kérdezd meg minden alkalommal", "ne kérdezz rá mindig",
+        ])
+
+    private static let stepNext = PhraseSet(
+        phrases: [
+            "következő", "a következő", "tovább", "következő lépés", "a következő lépés",
+            "jöhet a következő", "folytasd", "folytassa", "folytatás", "mehetünk tovább", "menjünk tovább",
+        ])
+
+    private static let stepRepeat = PhraseSet(
+        phrases: [
+            "ismételd", "ismételje", "ismétlés", "ismételd meg", "ismételje meg", "ismételd meg a lépést",
+            "ismételje meg a lépést", "újra", "megint", "még egyszer", "olvasd fel újra", "olvasd el újra",
+            "mondd újra", "mondd még egyszer", "mondd el újra", "mondd el még egyszer", "mi volt ez",
+        ])
+
+    private static let whatWasThat = PhraseSet(
+        phrases: [
+            "mi volt ez", "mi volt az", "mit mondtál", "mit mondott", "mit csináltál", "mit csinált",
+            "mi történt", "mondd el", "mondja el", "mondd ki", "mondd újra", "mondd még egyszer",
+            "mondd el újra", "mondd el még egyszer", "ismételd meg",
         ])
 }

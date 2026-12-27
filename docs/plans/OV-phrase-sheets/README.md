@@ -4,7 +4,7 @@ One file per row of the phrase table: what a speaker of that language says for e
 command, to start and stop a feature (captions, live hints, talk-through), and to what is on the lens.
 The app's rows are written from these files, so a correction is made here.
 `en.json` is the English the app listens for, copied from the code; thirteen were written from it on
-2026-12-24 and Hebrew on 2026-12-26. The plurals, contractions, "restart…" and "where is" in it were
+2026-12-24, Hebrew on 2026-12-26, Czech, Hindi and Cantonese on 2026-12-27. The plurals, contractions, "restart…" and "where is" in it were
 added on 2026-12-25, when phrases began to be matched as whole words, so that English still hears them.
 
 **No native speaker has read any of them.** Each file says so itself: `uncertain` lists the phrases
@@ -41,8 +41,10 @@ row and its sheet differ, and English, which is written by hand in `CommandPhras
 | `groups.captions…` | Captions on and off. |
 | `groups.hints…` | Live hints on, off, and the last one shown again. `hintsAbout` adds a word to listen for: its phrases hold a gap, "…", where the word is said. |
 | `groups.talkThrough…` | Talk-through on and off. `talkThroughJustGo` lets it take each step without asking, so its phrases say so and are never a bare "continue". |
+| `groups.stepNext`, `groups.stepRepeat` | A running procedure's next step, and the step said again. "Back" is the lens's word. "Done" is left out: it can be an answer. |
+| `groups.whatWasThat` | Asks for the reply a quiet turn did not say, in the half minute after it. |
 | `lens` | What is said to the lens, each word once (below). |
-| `modes` | What starts a shipped mode ("modo museu"), by the mode's id. Chinese keeps its own table in the app. |
+| `modes` | What starts a shipped mode ("modo museu"), by the mode's id. Chinese keeps its own table in the app, which Cantonese hears too. |
 
 In a group, `phrases` are found inside what was said, as whole words. The rest are its rules:
 
@@ -83,7 +85,7 @@ that opens another command's phrase, a narration stop inside a narration start, 
 a command, a `whole` word that is another command's, a short camera form over its own limit, a narration
 phrase inside a feature's or the lens's phrase, a lens word missing, a phrase shared by two lens commands
 that are listened for at once, a gap missing or out of place, a phrase that starts two modes, and
-text not written the way a recogniser writes it. All fifteen files pass. Its warnings (short phrases matched inside a sentence)
+text not written the way a recogniser writes it. All eighteen files pass. Its warnings (short phrases matched inside a sentence)
 are for the reader and fail nothing.
 
 | File | Phrases | Flagged uncertain |
@@ -94,21 +96,24 @@ are for the reader and fail nothing.
 | `fr` French, Canadian first | 703 | 26 |
 | `it` Italian | 674 | 24 |
 | `hu` Hungarian | 648 | 31 |
+| `cs` Czech | 852 | 40 |
 | `ru` Russian | 741 | 26 |
 | `uk` Ukrainian | 761 | 29 |
 | `ar` Arabic, standard with Gulf, Egyptian and Levantine forms | 803 | 43 |
 | `ur` Urdu | 695 | 42 |
+| `hi` Hindi, familiar and polite forms, in Devanagari | 905 | 46 |
 | `he` Hebrew, masculine and feminine forms | 864 | 46 |
 | `ko` Korean | 901 | 24 |
 | `ja` Japanese | 727 | 29 |
 | `zh` Chinese, both scripts, mainland and Taiwan | 1072 | 28 |
+| `yue` Cantonese, both scripts | 1385 | 31 |
 
 ## What the sheets ask of the matching code
 
 Writing thirteen languages against rules made for English showed where the rules, not the phrases,
 are the limit. This is how matching stood before P1 changed it (2026-12-25). All eight are dealt with:
-1, 2, 5 and 6 in the matcher, 3, 4 and 7 by the rules above, and 8 by giving a Hong Kong Chinese
-recogniser English alone, bar sleep and wake-up.
+1, 2, 5 and 6 in the matcher, 3, 4 and 7 by the rules above, and 8 by a Cantonese row (2026-12-27;
+until then a Hong Kong recogniser heard English alone, bar sleep and wake-up).
 
 1. **Camera questions are matched inside words, on unprepared text.** `VisionIntentDetector` lowercases
    and looks for the phrase anywhere, so it keeps punctuation and matches inside longer words. A comma

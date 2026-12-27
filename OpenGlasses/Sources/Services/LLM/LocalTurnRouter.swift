@@ -365,14 +365,18 @@ enum LocalTurnRouter {
     /// `.procedureNext` or `.procedureRepeat` when the whole turn is a step word, else nil. Whole
     /// short utterances only, the way the no-model procedure voice matches them
     /// (`ProcedureVoiceDecider.command`), so "next" inside a sentence is never taken. A bare
-    /// "done" is not "next": on a step that asks yes or no it is the answer.
-    static func stepCommand(_ text: String) -> Kind? {
+    /// "done" is not "next": on a step that asks yes or no it is the answer. English has more ways
+    /// to say each here; every other language has the phrase table's (Plan OV).
+    static func stepCommand(_ text: String, language: String = SpeechLocaleResolver.current.identifier) -> Kind? {
         let words = normalised(text).split(separator: " ").map(String.init)
         var core = Array(words.drop(while: { leadingFiller.contains($0) }))
         while let last = core.last, trailingFiller.contains(last) { core.removeLast() }
         let phrase = core.joined(separator: " ")
         if nextPhrases.contains(phrase) { return .procedureNext }
         if repeatPhrases.contains(phrase) { return .procedureRepeat }
+        let table = CommandPhrases.shipped
+        if table.heard(.stepNext, language: language).contains(where: { $0.isOnly(text) }) { return .procedureNext }
+        if table.heard(.stepRepeat, language: language).contains(where: { $0.isOnly(text) }) { return .procedureRepeat }
         return nil
     }
 

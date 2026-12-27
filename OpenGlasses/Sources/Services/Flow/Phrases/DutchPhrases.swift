@@ -36,6 +36,9 @@ enum DutchPhrases {
             .talkThroughStart: talkThroughStart,
             .talkThroughStop: talkThroughStop,
             .talkThroughJustGo: talkThroughJustGo,
+            .stepNext: stepNext,
+            .stepRepeat: stepRepeat,
+            .whatWasThat: whatWasThat,
         ]).adding(CommandPhrases.lens(lens, articles: ["de", "het"]))
 
     /// The lens's words. `CommandPhrases.lensRecipe` says which commands each is part of.
@@ -382,5 +385,27 @@ enum DutchPhrases {
             "ga gewoon verder zonder te vragen", "doorgaan zonder te vragen",
             "je hoeft het niet steeds te vragen", "je hoeft niet steeds te vragen",
             "vraag het niet elke keer",
+        ])
+
+    private static let stepNext = PhraseSet(
+        phrases: [
+            "volgende", "de volgende", "verder", "volgende stap", "de volgende stap",
+            "naar de volgende stap", "ga verder", "ga door", "doorgaan", "verdergaan",
+        ])
+
+    private static let stepRepeat = PhraseSet(
+        phrases: [
+            "herhaal", "herhaal dat", "herhaal de stap", "herhaal deze stap", "stap herhalen", "opnieuw",
+            "nog een keer", "nog eens", "lees het nog eens", "lees de stap opnieuw",
+            "lees dat opnieuw voor", "zeg dat nog eens", "zeg dat opnieuw", "zeg het nog eens",
+            "zeg het opnieuw", "nog eens zeggen", "wat was dat",
+        ])
+
+    private static let whatWasThat = PhraseSet(
+        phrases: [
+            "wat was dat", "wat zei je", "wat zei je net", "wat heb je gedaan", "wat heb je net gedaan",
+            "wat deed je", "wat is er gebeurd", "wat gebeurde er", "zeg het", "zeg het maar",
+            "herhaal dat", "zeg dat nog eens", "zeg dat opnieuw", "zeg het nog eens", "zeg het opnieuw",
+            "nog eens zeggen",
         ])
 }

@@ -311,7 +311,8 @@ final class CommandPhraseGroupsTests: XCTestCase {
         for (one, other) in [("إلغاء", "الغاء"), ("أذهب", "اذهب"), ("آسف", "اسف"), ("محادثة", "محادثه"),
                              ("انسى", "انسي"), ("شُكْرًا", "شكرا"), ("всё", "все"), ("пошёл", "пошел"),
                              ("вс\u{0435}\u{0308}", "все"),
-                             ("שָׁלוֹם", "שלום"), ("צ\u{05F3}אט", "צ'אט")] {
+                             ("שָׁלוֹם", "שלום"), ("צ\u{05F3}אט", "צ'אט"),
+                             ("फ़ोटो", "फोटो"), ("ज\u{093C}रा", "जरा"), ("हाँ", "हां"), ("जाएँ", "जाएं")] {
             XCTAssertEqual(PhraseMatcher.tokenize(one), PhraseMatcher.tokenize(other), one)
         }
         // Accents that tell two words apart stay.
@@ -344,23 +345,21 @@ final class CommandPhraseGroupsTests: XCTestCase {
 
     // MARK: - Hong Kong Chinese
 
-    func testACantoneseRecogniserIsNotServedByTheMandarinRow() {
+    func testACantoneseRecogniserIsServedByItsOwnRowAndNeverTheMandarinOne() {
         let table = CommandPhrases(rows: [
             "en": CommandPhrases.shipped.rows["en"] ?? Row(groups: [:]),
-            "zh": Row(isUnspaced: true, groups: [.stop: PhraseSet(phrases: ["停下"]),
-                                                 .sleep: PhraseSet(phrases: ["去睡觉"]),
-                                                 .wakeUp: PhraseSet(phrases: ["醒醒"])]),
+            "yue": Row(isUnspaced: true, groups: [.stop: PhraseSet(phrases: ["收聲"])]),
+            "zh": Row(isUnspaced: true, groups: [.stop: PhraseSet(phrases: ["停下"])]),
         ])
         for language in ["zh-HK", "zh_HK", "zh-Hant-HK", "yue-HK", "yue", "zh-MO"] {
-            XCTAssertEqual(table.heard(.stop, language: language).map(\.language), ["en"], language)
+            XCTAssertEqual(table.heard(.stop, language: language).map(\.language), ["yue", "en"], language)
+            XCTAssertTrue(VoiceCommandParser(language: language, table: table).isStop("收聲"), language)
             XCTAssertFalse(VoiceCommandParser(language: language, table: table).isStop("停下"), language)
             XCTAssertTrue(VoiceCommandParser(language: language, table: table).isStop("stop"), language)
-            // Sleep and wake-up were already served by it there.
-            XCTAssertNotNil(table.own(.sleep, language: language), language)
-            XCTAssertNotNil(table.own(.wakeUp, language: language), language)
         }
         for language in ["zh-CN", "zh-TW", "zh-Hant-TW", "cmn-Hans-CN", "zh"] {
             XCTAssertEqual(table.heard(.stop, language: language).map(\.language), ["zh", "en"], language)
+            XCTAssertFalse(VoiceCommandParser(language: language, table: table).isStop("收聲"), language)
         }
     }
 

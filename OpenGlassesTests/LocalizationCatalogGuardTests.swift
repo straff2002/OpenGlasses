@@ -22,10 +22,12 @@ final class LocalizationCatalogGuardTests: XCTestCase {
     /// Read by `LensButtonRowLanguageTests` too (Plan MU P3).
     static let completeLanguages: [String: Set<String>] = [
         "ar": ["zero", "one", "two", "few", "many", "other"],
+        "cs": ["one", "few", "many", "other"],
         "es": ["one", "many", "other"],
         "es-MX": ["one", "many", "other"],
         "fr-CA": ["one", "many", "other"],
         "he": ["one", "two", "other"],
+        "hi": ["one", "other"],
         "hu": ["one", "other"],
         "it": ["one", "many", "other"],
         "ja": ["other"],
@@ -266,7 +268,7 @@ final class LocalizationCatalogGuardTests: XCTestCase {
 
     /// Languages written in Latin script, where a service name is kept exactly as written.
     /// Arabic, Japanese, Korean and the others may write a name in their own script.
-    static let latinScriptLanguages: Set<String> = ["es", "es-MX", "fr-CA", "hu", "it", "nl", "pt-BR"]
+    static let latinScriptLanguages: Set<String> = ["cs", "es", "es-MX", "fr-CA", "hu", "it", "nl", "pt-BR"]
 
     static func webAddresses(in text: String) -> [String] {
         let ns = text as NSString

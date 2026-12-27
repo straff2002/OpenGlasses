@@ -114,6 +114,19 @@ final class LensPhraseTests: XCTestCase {
         neither: ["nagyítsd a kábelezést", "a következő alkalommal találkozunk", "vissza az irodába",
                   "mutasd meg a kültéri egység kapcsolási rajzát", "mi van ma a menün"])
 
+    private static let speechCs = LensSpeech(
+        language: "cs-CZ",
+        page: ["Dobře, přibliž, prosím": .zoomIn, "přibliž tabulku": .zoomIntoTable,
+               "přibliž na levý horní roh": .zoomInto(.topLeft), "druhý nákres": .diagram(.second),
+               "ten dole": .diagram(.bottom), "další stránka": .nextPage, "ukaž řádek E7": .showRow("e7")],
+        task: ["Hotovo.": .complete, "přeskoč tenhle krok": .skip, "vrať se": .back],
+        answer: ["další": .next, "skryj to": .close],
+        cards: ["teď ne": .later, "přečti mi zprávu, prosím": .readIt],
+        prompter: ["rychleji": .faster, "od začátku": .restart, "zastav": .stop],
+        reopen: "ukaž to znovu", menu: "otevři nabídku",
+        neither: ["přibliž zapojení", "až se příště uvidíme", "vrať se do kanceláře",
+                  "ukaž mi schéma zapojení venkovní jednotky", "co je dnes na jídelním lístku"])
+
     private static let speechRu = LensSpeech(
         language: "ru-RU",
         page: ["Приблизь, пожалуйста": .zoomIn, "увеличь таблицу": .zoomIntoTable,
@@ -167,6 +180,19 @@ final class LensPhraseTests: XCTestCase {
         reopen: "جواب دکھاؤ", menu: "مینو کھولو",
         neither: ["تاروں پر زوم کرو", "اگلی بار ملیں گے", "دفتر واپس جاؤ",
                   "باہر والے یونٹ کی وائرنگ کا ڈایاگرام دکھاؤ", "آج مینو میں کیا ہے"])
+
+    private static let speechHi = LensSpeech(
+        language: "hi-IN",
+        page: ["ज़ूम इन करो प्लीज़": .zoomIn, "टेबल पर ज़ूम करो": .zoomIntoTable,
+               "ऊपर बाएँ कोने पर ज़ूम करें": .zoomInto(.topLeft), "दूसरा डायग्राम": .diagram(.second),
+               "नीचे वाला": .diagram(.bottom), "अगला पेज": .nextPage, "पंक्ति E7 दिखाओ": .showRow("e7")],
+        task: ["हो गया": .complete, "यह स्टेप छोड़ दो": .skip, "वापस जाओ": .back],
+        answer: ["अगला": .next, "इसे हटा दो": .close],
+        cards: ["अभी नहीं": .later, "मैसेज पढ़कर सुनाओ": .readIt],
+        prompter: ["और तेज़": .faster, "शुरू से": .restart, "रुको": .stop],
+        reopen: "जवाब दिखाओ", menu: "मेनू खोलो",
+        neither: ["तारों पर ज़ूम करो", "अगली बार मिलेंगे", "दफ़्तर वापस जाओ",
+                  "बाहर वाली यूनिट की वायरिंग का डायग्राम दिखाओ", "आज मेनू में क्या है"])
 
     private static let speechHe = LensSpeech(
         language: "he-IL",
@@ -231,15 +257,30 @@ final class LensPhraseTests: XCTestCase {
         reopen: "再給我看一次", menu: "打開選單",
         neither: ["放大接線部分看看", "下一次見面是什麼時候", "今天菜單上有什麼"])
 
+    private static let speechYue = LensSpeech(
+        language: "zh-HK",
+        page: ["唔該放大": .zoomIn, "放大個表": .zoomIntoTable, "將左上角放大": .zoomInto(.topLeft),
+               "第二幅圖": .diagram(.second), "最下面嗰幅": .diagram(.bottom), "下一頁": .nextPage,
+               "顯示E7嗰行": .showRow("e7")],
+        task: ["搞掂": .complete, "跳過呢步": .skip, "返去": .back],
+        answer: ["下一個": .next, "收埋佢": .close],
+        cards: ["遲啲先": .later, "將訊息讀俾我聽": .readIt],
+        prompter: ["快啲": .faster, "由頭開始": .restart, "停": .stop],
+        reopen: "再俾我睇一次", menu: "打開選單",
+        neither: ["放大接線嗰度睇吓", "下一次幾時見面", "返去公司",
+                  "俾我睇室外機嘅接線圖喺說明書邊一頁", "今日餐牌有咩食"])
+
     private static let speech = [
-        speechNl, speechEs, speechPt, speechFr, speechIt, speechHu, speechRu,
-        speechUk, speechAr, speechUr, speechHe, speechKo, speechJa, speechZhCn, speechZhTw,
+        speechNl, speechEs, speechPt, speechFr, speechIt, speechHu, speechCs, speechRu,
+        speechUk, speechAr, speechUr, speechHi, speechHe, speechKo, speechJa, speechZhCn, speechZhTw, speechYue,
     ]
 
     /// "zh-TW" and "zh-CN" are read from one row, in both scripts.
     func testEveryLanguageWithASheetIsHere() {
-        XCTAssertEqual(Set(Self.speech.map { CommandPhrases.languageCode($0.language) }), Set(languages))
-        XCTAssertEqual(languages.count, 14)
+        XCTAssertEqual(Set(Self.speech.map {
+            CommandPhrases.writesCantonese($0.language) ? CommandPhrases.cantoneseRow : CommandPhrases.languageCode($0.language)
+        }), Set(languages))
+        XCTAssertEqual(languages.count, 17)
     }
 
     func testTheLensInEachLanguage() {
@@ -284,7 +325,7 @@ final class LensPhraseTests: XCTestCase {
             XCTAssertTrue(HUDReopenCommand.matches("show that again", language: speech.language), speech.language)
         }
         for language in ["zh-HK", "yue-HK"] {
-            assertNothing("打開選單", language)
+            assertNothing("給我看我的一天", language)  // the Mandarin row's
             XCTAssertTrue(HUDLauncher.isOpenCommand("open the menu", language: language), language)
         }
     }
@@ -381,7 +422,8 @@ final class LensPhraseTests: XCTestCase {
     }
 
     /// Two commands may share a phrase only when they are never listened for at once. A phrase with a
-    /// gap is not the same as one without.
+    /// gap is not the same as one without. A procedure's step words and "what was that" are the lens's
+    /// own on purpose: they are read first only while a procedure runs or just after a quiet turn.
     func testNoTwoCommandsOfAViewShareAPhrase() {
         struct Said: Hashable { let units: [String]; let hasGap: Bool }
         for (language, row) in table.rows {
@@ -394,7 +436,7 @@ final class LensPhraseTests: XCTestCase {
                         if let view = group.view {
                             let other = commands[view, default: [:]].updateValue(group, forKey: said)
                             XCTAssertTrue(other == nil || other == group, "\(language): \(phrase), \(group.name) and \(other?.name ?? "")")
-                        } else if group.tier == .feature {
+                        } else if group.tier == .feature, ![.stepNext, .stepRepeat, .whatWasThat].contains(group) {
                             features[said] = group
                         }
                     }
@@ -423,11 +465,9 @@ final class LensPhraseTests: XCTestCase {
 
     // MARK: - Left in English
 
-    /// A procedure's spoken answers and the cards read aloud take English only (Plan OV, tier 3), so
-    /// a lens word in another language is not one of theirs.
+    /// The cards read aloud take English only (Plan OV, tier 3), so a lens word in another language is
+    /// not one of theirs. So do a procedure's yes and no (`ProcedureStepPhraseTests`).
     func testTheAnswersThatNeedConsentStayEnglish() {
-        XCTAssertEqual(ProcedureVoiceDecider.command("next step"), .next)
-        XCTAssertNil(ProcedureVoiceDecider.command("siguiente paso"))
         XCTAssertEqual(PreparedCardSpokenStack.Answer.parse("send it on my phone"), .yes)
         XCTAssertNil(PreparedCardSpokenStack.Answer.parse("envíalo desde mi teléfono"))
     }

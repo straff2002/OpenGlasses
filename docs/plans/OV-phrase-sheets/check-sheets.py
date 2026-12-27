@@ -34,6 +34,7 @@ COMMANDS = {
     "hintsStart": "hintsStart", "hintsStop": "hintsStop", "hintsShow": "hintsShow", "hintsAbout": "hintsAbout",
     "talkThroughStart": "talkThroughStart", "talkThroughStop": "talkThroughStop",
     "talkThroughJustGo": "talkThroughJustGo",
+    "stepNext": "stepNext", "stepRepeat": "sayAgain", "whatWasThat": "sayAgain",
 }
 # Matched as whole words, so "opens another command's phrase" is a real collision between them.
 WORD_MATCHED = ["stop", "interrupt", "goodbye", "photo", "newTopic"]
@@ -43,6 +44,11 @@ NARRATION_STARTS = ["narrationStartNarrating", "narrationStart"]
 # and before every other command.
 ONLY_MATCHED = ["captionsStart", "captionsStop", "hintsStart", "hintsStop", "hintsShow", "hintsAbout",
                 "talkThroughStart", "talkThroughStop", "talkThroughJustGo"]
+# A command only as everything that was said, and only while a procedure runs or just after a quiet turn,
+# so they share words with the lens on purpose.
+ONLY_THEN = ["stepNext", "stepRepeat", "whatWasThat"]
+# One request, for whatever was said last: the answer on the lens, the step, or the reply not spoken.
+SAY_AGAIN = {"readSayAgain", "stepRepeat", "whatWasThat"}
 # Each of its phrases has one gap, written "…", for what the wearer names. No other group's has.
 WITH_GAP = ["hintsAbout", "pageShowRow", "pageZoomInto", "pageDiagramAt"]
 GAP = "\u2026"
@@ -98,6 +104,8 @@ def check_lens(sheet, english, errors):
         for other, other_phrase, other_parts in said:
             # "Zoom in" and "zoom in on …" differ by the gap.
             if group >= other or parts != other_parts or (GAP in phrase) != (GAP in other_phrase):
+                continue
+            if {group, other} <= SAY_AGAIN:
                 continue
             views = {VIEW.get(group), VIEW.get(other)}
             # In one view; anywhere, which is beside every view but the names in a gap; or a feature's,
@@ -260,7 +268,7 @@ def check(sheet, english, name):
                     errors.append(f"{group} {phrase!r} is also a stop phrase")
 
     # Narration is read first, anywhere in what was said, so it would take a feature's command.
-    for group in ONLY_MATCHED + list(VIEW):
+    for group in ONLY_MATCHED + ONLY_THEN + list(VIEW):
         for phrase, text in joined(group):
             for other_group in NARRATION_STOPS + NARRATION_STARTS:
                 for other, other_text in joined(other_group):

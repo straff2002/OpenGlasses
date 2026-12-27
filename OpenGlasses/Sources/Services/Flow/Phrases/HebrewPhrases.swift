@@ -36,6 +36,9 @@ enum HebrewPhrases {
             .talkThroughStart: talkThroughStart,
             .talkThroughStop: talkThroughStop,
             .talkThroughJustGo: talkThroughJustGo,
+            .stepNext: stepNext,
+            .stepRepeat: stepRepeat,
+            .whatWasThat: whatWasThat,
         ]).adding(CommandPhrases.lens(lens, articles: []))
 
     /// The lens's words. `CommandPhrases.lensRecipe` says which commands each is part of.
@@ -377,5 +380,25 @@ enum HebrewPhrases {
             "תמשיך בלי לשאול", "תמשיכי בלי לשאול", "תעבור הלאה בלי לשאול", "תעברי הלאה בלי לשאול",
             "עבור הלאה בלי לשאול", "תתקדם בלי לשאול", "תתקדמי בלי לשאול", "אל תשאל כל פעם",
             "אל תשאלי כל פעם",
+        ])
+
+    private static let stepNext = PhraseSet(
+        phrases: [
+            "הבא", "הבאה", "קדימה", "השלב הבא", "לשלב הבא", "תמשיך", "תמשיכי", "המשך", "להמשיך", "ממשיכים",
+            "נמשיך",
+        ])
+
+    private static let stepRepeat = PhraseSet(
+        phrases: [
+            "שוב", "עוד פעם", "פעם נוספת", "תחזור על השלב", "תחזרי על השלב", "חזור על השלב",
+            "חזרה על השלב", "תקריא שוב", "תקריאי שוב", "תקרא שוב", "תקראי שוב", "תגיד את זה שוב",
+            "תגידי את זה שוב", "תגיד שוב", "תגידי שוב", "תחזור על זה", "תחזרי על זה", "מה זה היה",
+        ])
+
+    private static let whatWasThat = PhraseSet(
+        phrases: [
+            "מה זה היה", "מה היה זה", "מה אמרת", "מה עשית", "מה עשית עכשיו", "מה עשית הרגע", "מה קרה",
+            "תגיד את זה", "תגידי את זה", "תגיד את זה שוב", "תגידי את זה שוב", "תגיד שוב", "תגידי שוב",
+            "תחזור על זה", "תחזרי על זה",
         ])
 }

@@ -35,7 +35,8 @@ enum PhraseMatcher {
 
     /// One spelling for what recognisers write in several: the typographic apostrophes, the Arabic
     /// alef, ta marbuta and final ya forms, Arabic vowel marks, Hebrew vowel points and
-    /// geresh, Russian ё, and the invisible joiners inside Urdu words. Only letters whose two
+    /// geresh, Russian ё, the Hindi dot below a letter (फ़ोटो and फोटो) and its two nasal signs (हाँ and
+    /// हां), and the invisible joiners inside Urdu words. Only letters whose two
     /// spellings are the same word to a reader; other accents tell words apart ("para" and "pará")
     /// and stay.
     private static func folded(_ text: String) -> String {
@@ -52,6 +53,8 @@ enum PhraseMatcher {
             case 0x0640, 0x064B...0x0652, 0x0670: continue                   // tatweel, vowel marks
             case 0x0591...0x05BD, 0x05BF, 0x05C1, 0x05C2, 0x05C4, 0x05C5, 0x05C7: continue  // Hebrew points
             case 0x0451: scalars.append("\u{0435}")                          // ё → е
+            case 0x093C: continue                                            // nukta: ज़ → ज
+            case 0x0901: scalars.append("\u{0902}")                          // ँ → ं
             case 0x200C, 0x200D: continue                                    // joiners, in Urdu
             default: scalars.append(scalar)
             }

@@ -15,9 +15,9 @@ SHEETS = pathlib.Path(__file__).resolve().parent
 OUT = SHEETS.parents[2] / "OpenGlasses/Sources/Services/Flow/Phrases"
 
 NAMES = {
-    "ar": "Arabic", "es": "Spanish", "fr": "French", "he": "Hebrew", "hu": "Hungarian",
+    "ar": "Arabic", "cs": "Czech", "es": "Spanish", "fr": "French", "he": "Hebrew", "hi": "Hindi", "hu": "Hungarian",
     "it": "Italian", "ja": "Japanese", "ko": "Korean", "nl": "Dutch", "pt": "Portuguese",
-    "ru": "Russian", "uk": "Ukrainian", "ur": "Urdu", "zh": "Chinese",
+    "ru": "Russian", "uk": "Ukrainian", "ur": "Urdu", "yue": "Cantonese", "zh": "Chinese",
 }
 # The order PhraseSet declares them in, which is the order Swift wants them.
 FIELDS = ["phrases", "whole", "around", "joinedEndings", "thanks", "thanksMayFollowName", "ambiguous",

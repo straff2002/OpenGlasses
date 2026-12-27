@@ -37,7 +37,7 @@ final class LocalizationManager: ObservableObject {
     /// Bundled language codes — these ship with the app in Localizable.xcstrings.
     static let bundledLanguages: Set<String> = [
         "en", "fr", "fr-CA", "es", "es-MX", "de", "it", "hu", "ko", "ja", "ar", "pt-BR", "nl",
-        "pl", "ru", "zh-Hans", "zh-Hant", "uk", "ur", "he"
+        "pl", "ru", "zh-Hans", "zh-Hant", "uk", "ur", "he", "cs", "hi"
     ]
 
     /// Base URL for downloading translation JSON files from GitHub.
@@ -52,11 +52,9 @@ final class LocalizationManager: ObservableObject {
     /// All available downloadable languages with display metadata.
     private static let availableLanguages: [(code: String, name: String, nativeName: String, stringCount: Int)] = [
         ("ca", "Catalan", "Català", 28),
-        ("cs", "Czech", "Čeština", 137),
         ("da", "Danish", "Dansk", 34),
         ("el", "Greek", "Ελληνικά", 34),
         ("fi", "Finnish", "Suomi", 35),
-        ("hi", "Hindi", "हिन्दी", 58),
         ("hr", "Croatian", "Hrvatski", 28),
         ("id", "Indonesian", "Bahasa Indonesia", 28),
         ("ms", "Malay", "Bahasa Melayu", 28),
@@ -92,6 +90,8 @@ final class LocalizationManager: ObservableObject {
         ("uk", "Ukrainian", "Українська"),
         ("ur", "Urdu", "اردو"),
         ("he", "Hebrew", "עברית"),
+        ("cs", "Czech", "Čeština"),
+        ("hi", "Hindi", "हिन्दी"),
     ]
 
     // MARK: - Storage

@@ -7,10 +7,13 @@ code (section 3) and the two questions P0 left settled (under *Phases*). P2 merg
 tier 1 is in the app for all fourteen rows, Hebrew included, written from
 [the sheets](OV-phrase-sheets/README.md) (4,169 phrases, 332 flagged doubtful by their writers), and
 shipped modes start by a phrase in each language. P5 started 2026-12-27: captions are turned on and off
-in all fourteen rows (748 phrases, PR 1625), live hints and talk-through answer in them too (1,578
+in fourteen rows (748 phrases, PR 1625), live hints and talk-through answer in them too (1,578
 phrases, PR 1626), and so do the lens commands (4,425 phrases). That is all of P5 but "call me", which
-waits for [Plan NP](NP-what-avenkin-calls-you.md) P1 (below). **No native speaker has read any of it**,
-and it has not been tried on a phone or on glasses. Next are P3, and P4 as each reader comes. Revised 2026-12-24
+waits for [Plan NP](NP-what-avenkin-calls-you.md) P1 (below). Czech joined on 2026-12-27 as the
+fifteenth row and Hindi as the sixteenth, both with all of these. **No native speaker has read any of it**,
+and it has not been tried on a phone or on glasses. P3's help copy followed the same day: where a setting
+or a help page says what to say, all eighteen translations quote a phrase the app hears (below). Next are
+P3's spoken lines, and P4 as each reader comes. Revised 2026-12-24
 (owner): questions that need the camera join the first phase, and every catalog language is written at
 once instead of Dutch first. Decisions taken 2026-12-24, all as recommended.
 **Track:** Voice, every build.
@@ -106,8 +109,8 @@ read their group from the same table instead of holding a list.
 | Tier | Groups | Rule |
 |---|---|---|
 | 1. Everyday control | stop, goodbye, photo, questions that need the camera, new topic, narration start and stop, and Plan OU's live conversation phrases | Ship for a language when its phrases are written; English beside. A wrong match interrupts or ends something the wearer can start again. |
-| 2. Features | captions, live hints, talk-through, "call me", the lens commands | Same rule, after tier 1, a feature at a time. |
-| 3. Consent, money, privacy | approve or deny an action, spend-cap "continue", private conversation, send report, procedure answers | Only after a native speaker has read that language's phrases, as Plan LU decided. Until then English only, and the screen says which words to say. |
+| 2. Features | captions, live hints, talk-through, "call me", the lens commands, a procedure's step words (next, back, repeat) and "what was that" after a quiet turn | Same rule, after tier 1, a feature at a time. |
+| 3. Consent, money, privacy | approve or deny an action, spend-cap "continue", private conversation, send report, procedure answers (yes, no, a number) | Only after a native speaker has read that language's phrases, as Plan LU decided. Until then English only, and the screen says which words to say. |
 
 ### 3. Every catalog language at once
 
@@ -121,6 +124,10 @@ is, instead of Dutch first.
   `nl-BE` with the Flemish forms where they differ, and the French and Portuguese rows hold the
   European forms beside the Canadian and Brazilian ones. Hebrew, the sixteenth catalog language,
   joined on 2026-12-26 with its own sheet (masculine and feminine forms) and is the fourteenth row.
+  Czech, the seventeenth, joined on 2026-12-27 the same way and is the fifteenth. Hindi, the
+  eighteenth, joined the same day and is the sixteenth: it holds the familiar and polite forms, in
+  Devanagari, which is what `hi-IN` writes. iOS's two Hindi recognisers that write Latin letters
+  (`hi-Latn`, `hi-IN-translit`) hear the English phrases only.
 - **What is written.** Tier 1 and its matching rules: the question lead-ins, the words allowed after a
   goodbye, thanks to the assistant by name, and the sign-offs that are also ordinary words. Not a
   word-for-word translation: what a speaker of the language says to do the thing, and what a
@@ -137,8 +144,14 @@ is, instead of Dutch first.
 - **Unread, with English beside it** (decision 1). A row ships once it is written and checked. Tier 3
   still waits for its read.
 - The English-only spoken lines move into the catalog, and their files join the spoken-line guard.
-- Help and settings copy stop quoting a phrase inside a translated sentence. The sentence takes the
-  phrase as a value from the table, so Dutch help quotes the Dutch phrase.
+- Help and settings copy quotes the phrase of its own language. *Changed 2026-12-27:* the phrase stays
+  inside the translated sentence and a test holds it to the table, where the plan had the sentence take
+  it as a value. Most languages wrap it in grammar or their own quotation marks, and which phrase reads
+  best differs by sentence. `SpokenPhrasesInAppTextTests` fails when a translation quotes something its
+  recogniser does not hear, and when a new string quotes a command and is on neither of its lists.
+  Before it, 18 strings quoted the English word in most languages, or a phrase nothing listened for
+  (Spanish "Alto", Dutch "wat is nieuw"). It follows the app's language: someone who sets the recogniser
+  to another one reads the app language's phrase.
 - Shipped modes get wake phrases in each language the way they have Chinese ones.
 
 **Written 2026-12-24.** The thirteen sheets, the English they were written from and the checker are in
@@ -206,7 +219,9 @@ What P1 left for the rows, all taken up in P2 (below):
 - The short camera forms need their limit (`longestUtterance`): three words, five characters for
   Japanese, four for Chinese. One Japanese short form, "スキャンして", is six characters, so it needs a
   limit of six or a place among the questions. Japanese and Korean set `thanksMayFollowName`.
-- `zh-HK` hears English alone, bar sleep and wake-up, which the Chinese row already served there.
+- `zh-HK` heard English alone, bar sleep and wake-up, which the Chinese row already served there.
+  Since 2026-12-27 it has a Cantonese row (`yue`), the seventeenth, in both scripts, for every
+  Cantonese recogniser (`zh-HK`, `yue-*`, `zh-MO`). It keeps the Mandarin sleep and wake-up phrases.
 
 What P2 settled (2026-12-26):
 
@@ -276,7 +291,21 @@ What it settled for the lens commands (2026-12-27):
 - **English is unchanged but for three things:** "right-hand" and "right hand" are the same word, "the one
   at the the top" is forgiven its second "the", and a day's card takes one "please" after it, not several.
 - **Left in English, tier 3:** a procedure's spoken answers and the replies to cards read aloud. Both used
-  the lens's parsers and now ask them for English.
+  the lens's parsers and now ask them for English. *Changed the same day for a procedure's step words, below.*
+
+What it settled for a procedure's step words and "what was that" (2026-12-27, owner):
+
+- **Next, back and repeat are heard in every row, before a native read.** They move between steps and
+  say a step again. None of them records anything, and a wrong match is undone by saying the other one.
+- **An answer is still English: yes, no and spoken number words.** A yes puts a reading on the record, so
+  it stays tier 3 and waits for the read. Digits are read as they always were.
+- **"Done" is not in the step words.** On a step that asks yes or no it is the answer in English, so it is
+  read after the answers, as before.
+- **"What was that" is heard in every row** in the half minute after a quiet turn, and as all that was
+  said. That is why some languages can list a bare "say it" there.
+- **"Say that again" belongs to three listeners on purpose** (the answer on the lens, the step, the reply
+  that was not said), because it asks each for the same thing.
+- The five strings that quote these words quote the ones their language hears, held by the same test.
 
 **"Call me" has nothing to translate yet.** `CallMeRequest` finds the request, but its only reader is
 the memory nudge, which looks for English sentences alone, so a phrase in another language would
@@ -293,7 +322,7 @@ decision.
 - A language with no row for a group matches what it matches today.
 - Tier 3 matches nothing in a language whose read is not recorded.
 - The spoken-line guard lists the narration, done-cue, consent, procedure and spend-cap files.
-- No catalog string holds a command phrase inside a sentence: phrases reach copy as values.
+- Every command a catalog string quotes is one its language's recogniser hears.
 - Dutch cases for stop inside a question ("kun je stoppen met…") and a sign-off at the end of a
   sentence.
 - A question that needs the camera brings it in each language, and a sample of ordinary sentences
@@ -318,7 +347,8 @@ one feature and say the phrase it quotes.
    They are half of all the phrases and serve the fewest people. *Changed 2026-12-27 (owner): still last,
    but in all fourteen languages.*
 4. **Field Assist phrases stay out of this plan** until a partner works in another language. Procedure
-   answers are tier 3 by nature.
+   answers are tier 3 by nature. *Changed 2026-12-27 (owner): a procedure's step words are in, as tier 2.
+   Its answers still wait.*
 
 5. **Every catalog language is written at once, by translation agents, not Dutch first** (owner,
    2026-12-24). It follows from decision 1: tier 1 ships unread with English beside it, so nothing is

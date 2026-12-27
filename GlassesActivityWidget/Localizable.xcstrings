@@ -9,6 +9,12 @@
             "value" : "، البطارية %@"
           }
         },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : ", baterie %@"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -31,6 +37,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : ", סוללה %@"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : ", बैटरी %@"
           }
         },
         "hu" : {
@@ -109,6 +121,12 @@
             "value" : "، قيد الشحن"
           }
         },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : ", nabíjí se"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -131,6 +149,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : ", בטעינה"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : ", चार्ज हो रहा है"
           }
         },
         "hu" : {
@@ -216,6 +240,12 @@
             "value" : "زر سريع لتبديل الاستماع، واتصال نظاراتك وبطاريتها عند استخدامها."
           }
         },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rychlý přepínač naslouchání a připojení a baterie vašich brýlí, když je používáte."
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -238,6 +268,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "מתג האזנה מהיר, וגם החיבור והסוללה של המשקפיים כשמשתמשים בהם."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "सुनना झटपट चालू या बंद करने का स्विच, और चश्मा इस्तेमाल करने पर उसका कनेक्शन और बैटरी।"
           }
         },
         "hu" : {
@@ -316,6 +352,12 @@
             "value" : "مفتاح سريع لتشغيل الاستماع وإيقافه."
           }
         },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rychlý přepínač naslouchání."
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -338,6 +380,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "מתג האזנה מהיר."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "सुनना झटपट चालू या बंद करने का स्विच।"
           }
         },
         "hu" : {
@@ -416,6 +464,12 @@
             "value" : "اسأل"
           }
         },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zeptat se"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -450,6 +504,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "שאל"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "पूछें"
           }
         },
         "hu" : {
@@ -536,6 +596,12 @@
             "value" : "اسأل Avenkin"
           }
         },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zeptat se aplikace Avenkin"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -558,6 +624,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "שאל את Avenkin"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avenkin से पूछें"
           }
         },
         "hu" : {
@@ -637,6 +709,12 @@
             "value" : "نائم"
           }
         },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Spím"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -659,6 +737,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "במצב שינה"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "सो रहा है"
           }
         },
         "hu" : {
@@ -737,6 +821,12 @@
             "value" : "Avenkin"
           }
         },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avenkin"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -768,6 +858,12 @@
           }
         },
         "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avenkin"
+          }
+        },
+        "hi" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Avenkin"
@@ -855,6 +951,12 @@
             "value" : "استماع Avenkin"
           }
         },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avenkin poslouchá"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -877,6 +979,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Avenkin מאזין"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avenkin सुन रहा है"
           }
         },
         "hu" : {
@@ -955,6 +1063,12 @@
             "value" : "الاتصال"
           }
         },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Připojit"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -977,6 +1091,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "התחבר"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "कनेक्ट करें"
           }
         },
         "hu" : {
@@ -1055,6 +1175,12 @@
             "value" : "متصل"
           }
         },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Připojeno"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1089,6 +1215,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "מחובר"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "कनेक्टेड"
           }
         },
         "hu" : {
@@ -1173,6 +1305,12 @@
             "value" : "جارٍ الاتصال…"
           }
         },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Připojování…"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1195,6 +1333,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "מתחבר…"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "कनेक्ट किया जा रहा है…"
           }
         },
         "hu" : {
@@ -1273,6 +1417,12 @@
             "value" : "وصف"
           }
         },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Popsat"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1307,6 +1457,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "תאר"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "वर्णन करें"
           }
         },
         "hu" : {
@@ -1391,6 +1547,12 @@
             "value" : "تعطيل الاستماع"
           }
         },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vypnout naslouchání"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1413,6 +1575,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "השבת האזנה"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "सुनना बंद करें"
           }
         },
         "hu" : {
@@ -1491,6 +1659,12 @@
             "value" : "غير متصل"
           }
         },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Odpojeno"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1525,6 +1699,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "מנותק"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "डिस्कनेक्टेड"
           }
         },
         "hu" : {
@@ -1609,6 +1789,12 @@
             "value" : "إنهاء جلسة التلميحات المباشرة."
           }
         },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ukončí relaci živých nápověd."
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1631,6 +1817,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "סיום סשן הרמזים בזמן אמת."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "लाइव संकेत का सत्र ख़त्म करें।"
           }
         },
         "hu" : {
@@ -1709,6 +1901,12 @@
             "value" : "نظارات"
           }
         },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Brýle"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1731,6 +1929,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "משקפיים"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "चश्मा"
           }
         },
         "hu" : {
@@ -1809,6 +2013,12 @@
             "value" : "النظارات متصلة"
           }
         },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Brýle připojeny"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1831,6 +2041,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "המשקפיים התחברו"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "चश्मा कनेक्ट हो गया"
           }
         },
         "hu" : {
@@ -1909,6 +2125,12 @@
             "value" : "جارٍ توصيل النظارات"
           }
         },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Brýle se připojují"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1931,6 +2153,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "המשקפיים מתחברים"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "चश्मा कनेक्ट हो रहा है"
           }
         },
         "hu" : {
@@ -2009,6 +2237,12 @@
             "value" : "آخر ظهور للنظارات متصلة في %@"
           }
         },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Brýle byly naposledy připojené v %@"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2031,6 +2265,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "המשקפיים נראו מחוברים לאחרונה ב-%@"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "चश्मा आख़िरी बार %@ पर कनेक्टेड दिखा"
           }
         },
         "hu" : {
@@ -2109,6 +2349,12 @@
             "value" : "النظارات غير متصلة"
           }
         },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Brýle nejsou připojené"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2131,6 +2377,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "המשקפיים לא מחוברים"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "चश्मा कनेक्टेड नहीं है"
           }
         },
         "hu" : {
@@ -2209,6 +2461,12 @@
             "value" : "النظارات متوقفة مؤقتًا"
           }
         },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Brýle jsou pozastavené"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2231,6 +2489,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "המשקפיים מושהים"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "चश्मा पॉज़ है"
           }
         },
         "hu" : {
@@ -2309,6 +2573,12 @@
             "value" : "آخر ظهور متصلاً %@"
           }
         },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Naposledy připojeno: %@"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2331,6 +2601,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "נראו מחוברים לאחרונה %@"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "आख़िरी बार कनेक्टेड दिखा: %@"
           }
         },
         "hu" : {
@@ -2409,6 +2685,12 @@
             "value" : "الاستماع"
           }
         },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Poslouchat"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2431,6 +2713,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "האזנה"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "सुनें"
           }
         },
         "hu" : {
@@ -2509,6 +2797,12 @@
             "value" : "جارٍ الاستماع"
           }
         },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Poslouchám"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2531,6 +2825,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "מאזין"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "सुन रहा है"
           }
         },
         "hu" : {
@@ -2609,6 +2909,12 @@
             "value" : "جارٍ الاستماع…"
           }
         },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Poslouchám..."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2643,6 +2949,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "מאזין..."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "सुन रहा है..."
           }
         },
         "hu" : {
@@ -2728,6 +3040,12 @@
             "value" : "التلميحات المباشرة: جارٍ الاستماع"
           }
         },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Živé nápovědy: poslouchám"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2750,6 +3068,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "רמזים בזמן אמת: מאזין"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "लाइव संकेत: सुन रहा है"
           }
         },
         "hu" : {
@@ -2828,6 +3152,12 @@
             "value" : "لم تُضَف نظارات"
           }
         },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Žádné přidané brýle"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2850,6 +3180,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "לא נוספו משקפיים"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "कोई चश्मा नहीं जोड़ा गया"
           }
         },
         "hu" : {
@@ -2930,6 +3266,12 @@
             "value" : "إيقاف"
           }
         },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vypnuto"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2952,6 +3294,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "כבוי"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "बंद"
           }
         },
         "hu" : {
@@ -3030,6 +3378,12 @@
             "value" : "تشغيل"
           }
         },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zapnuto"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3052,6 +3406,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "פועל"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "चालू"
           }
         },
         "hu" : {
@@ -3132,6 +3492,12 @@
             "value" : "افتح Avenkin وابدأ بالاستماع فورًا، دون كلمة الاستيقاظ."
           }
         },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Otevře Avenkin a hned začne poslouchat, bez aktivačního slova."
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3154,6 +3520,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "פתיחת Avenkin והתחלת האזנה מיד, בלי מילת ההפעלה."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avenkin खोलें और वेक वर्ड के बिना तुरंत सुनना शुरू करें।"
           }
         },
         "hu" : {
@@ -3232,6 +3604,12 @@
             "value" : "افتح Avenkin وشغّل الاستماع بكلمة التنبيه."
           }
         },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Otevře Avenkin a zapne naslouchání aktivačnímu slovu."
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3254,6 +3632,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "פתיחת Avenkin והפעלת ההאזנה למילת ההפעלה."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avenkin खोलें और वेक वर्ड के लिए सुनना चालू करें।"
           }
         },
         "hu" : {
@@ -3332,6 +3716,12 @@
             "value" : "صورة"
           }
         },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fotka"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3366,6 +3756,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "תמונה"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "फ़ोटो"
           }
         },
         "hu" : {
@@ -3450,6 +3846,12 @@
             "value" : "تكرار"
           }
         },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zopakovat"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3472,6 +3874,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "שוב"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "दोहराएँ"
           }
         },
         "hu" : {
@@ -3550,6 +3958,12 @@
             "value" : "تكرار التلميح"
           }
         },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zopakovat nápovědu"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3572,6 +3986,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "חזור על הרמז"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "संकेत दोहराएँ"
           }
         },
         "hu" : {
@@ -3650,6 +4070,12 @@
             "value" : "إعادة"
           }
         },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Přehrání"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3672,6 +4098,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "הילוך חוזר"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "रीप्ले"
           }
         },
         "hu" : {
@@ -3750,6 +4182,12 @@
             "value" : "نطق آخر تلميح مباشر أو عرضه مرة أخرى."
           }
         },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Znovu řekne nebo zobrazí poslední živou nápovědu."
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3772,6 +4210,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "השמעה או הצגה חוזרת של הרמז האחרון."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "पिछला लाइव संकेत फिर से सुनाएँ या दिखाएँ।"
           }
         },
         "hu" : {
@@ -3850,6 +4294,12 @@
             "value" : "ضبط حالة الاستماع"
           }
         },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nastavit stav poslouchání"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3872,6 +4322,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "הגדרת מצב האזנה"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "सुनने की स्थिति सेट करें"
           }
         },
         "hu" : {
@@ -3950,6 +4406,12 @@
             "value" : "تخطَّ"
           }
         },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Přeskočit"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3972,6 +4434,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "דלג"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "स्किप करें"
           }
         },
         "hu" : {
@@ -4050,6 +4518,12 @@
             "value" : "تخطي التلميح"
           }
         },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Přeskočit nápovědu"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4072,6 +4546,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "דלג על הרמז"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "संकेत स्किप करें"
           }
         },
         "hu" : {
@@ -4150,6 +4630,12 @@
             "value" : "جارٍ التحدث…"
           }
         },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mluvím..."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4184,6 +4670,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "מדבר..."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "बोल रहा है..."
           }
         },
         "hu" : {
@@ -4268,6 +4760,12 @@
             "value" : "بدء الاستماع"
           }
         },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Začít poslouchat"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4302,6 +4800,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "התחל להאזין"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "सुनना शुरू करें"
           }
         },
         "hu" : {
@@ -4386,6 +4890,12 @@
             "value" : "إيقاف"
           }
         },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zastavit"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4408,6 +4918,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "עצור"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "रोकें"
           }
         },
         "hu" : {
@@ -4486,6 +5002,12 @@
             "value" : "توقف عن الاستماع"
           }
         },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Přestat poslouchat"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4508,6 +5030,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "הפסק להאזין"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "सुनना बंद करें"
           }
         },
         "hu" : {
@@ -4586,6 +5114,12 @@
             "value" : "إيقاف التلميحات المباشرة"
           }
         },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zastavit živé nápovědy"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4608,6 +5142,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "עצור רמזים בזמן אמת"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "लाइव संकेत रोकें"
           }
         },
         "hu" : {
@@ -4686,6 +5226,12 @@
             "value" : "إيقاف نطق التلميح المباشر الحالي."
           }
         },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zastaví právě čtenou živou nápovědu."
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4708,6 +5254,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "עצירת הרמז שנאמר כעת."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "बोला जा रहा लाइव संकेत रोकें।"
           }
         },
         "hu" : {
@@ -4786,6 +5338,12 @@
             "value" : "أوقف اكتشاف كلمة التنبيه."
           }
         },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zastaví rozpoznávání aktivačního slova."
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4808,6 +5366,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "עצירת זיהוי מילת ההפעלה."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "वेक वर्ड की पहचान रोकें।"
           }
         },
         "hu" : {
@@ -4887,6 +5451,12 @@
             "value" : "أرشدك خطوة بخطوة في المهمة"
           }
         },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Provádím vás zakázkou"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4909,6 +5479,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "מלווה אותך בקריאת השירות"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "जॉब में बोलकर मार्गदर्शन जारी"
           }
         },
         "hu" : {
@@ -4987,6 +5563,12 @@
             "value" : "جارٍ التفكير…"
           }
         },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Přemýšlím..."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5021,6 +5603,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "חושב..."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "सोच रहा है..."
           }
         },
         "hu" : {
@@ -5105,6 +5693,12 @@
             "value" : "تبديل الاستماع"
           }
         },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Přepnout poslouchání"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5127,6 +5721,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "הפעלה וכיבוי של האזנה"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "सुनना चालू/बंद करें"
           }
         },
         "hu" : {
@@ -5205,6 +5805,12 @@
             "value" : "شغّل الاستماع بكلمة التنبيه أو أوقفه."
           }
         },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zapne nebo vypne naslouchání aktivačnímu slovu."
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5227,6 +5833,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "הפעלה או כיבוי של ההאזנה למילת ההפעלה."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "वेक वर्ड के लिए सुनना चालू या बंद करें।"
           }
         },
         "hu" : {
@@ -5305,6 +5917,12 @@
             "value" : "شغّل الاستماع بكلمة التنبيه أو أوقفه. يبقى Avenkin في الخلفية."
           }
         },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zapne nebo vypne naslouchání aktivačnímu slovu. Avenkin zůstane na pozadí."
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5327,6 +5945,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "הפעלה או כיבוי של ההאזנה למילת ההפעלה. Avenkin נשאר ברקע."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "वेक वर्ड के लिए सुनना चालू या बंद करें। Avenkin बैकग्राउंड में रहता है।"
           }
         },
         "hu" : {
@@ -5405,6 +6029,12 @@
             "value" : "شغّل الاستماع بكلمة التنبيه أو أوقفه. يؤدي تشغيله إلى فتح Avenkin."
           }
         },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zapne nebo vypne naslouchání aktivačnímu slovu. Při zapnutí se otevře Avenkin."
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5427,6 +6057,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "הפעלה או כיבוי של ההאזנה למילת ההפעלה. ההפעלה פותחת את Avenkin."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "वेक वर्ड के लिए सुनना चालू या बंद करें। चालू करने पर Avenkin खुलता है।"
           }
         },
         "hu" : {

@@ -128,6 +128,19 @@ final class CommandPhraseRowsTests: XCTestCase {
             looks: ["що це таке?", "Скажи, що написано на дверях", "якого кольору светр", "прочитай це", "он там стоїть", "проскануй код"],
             notLooks: ["яка завтра погода", "постав будильник на сьому", "розкажи анекдот про котів"]),
         Speech(
+            language: "cs-CZ",
+            stops: ["stop", "Přestaň!", "Juno, dost", "mlč", "to stačí", "zruš to"],
+            notStops: ["dost bylo teplo celý den", "zruš schůzku v pátek", "stačí mi dva rohlíky", "proč je tu takové ticho"],
+            interrupts: ["stop", "ne ne stop"], notInterrupts: ["dost bylo teplo", "stopky na telefonu"],
+            goodbyes: ["na shledanou", "to je všechno, děkuju", "díky, Juno", "tak ahoj"],
+            notGoodbyes: ["kdy musím jít", "jak se řekne na shledanou"],
+            photos: ["vyfoť to", "udělej fotku domu"], notPhotos: ["jak udělat fotku", "ta fotka ze včerejška"],
+            topics: ["nové téma", "tak začněme znovu"], notTopics: ["napiš něco na nové téma z fyziky"],
+            startsNarrating: ["popisuj, co vidíš"], stopsNarrating: ["přestaň popisovat", "nepopisuj co vidíš"],
+            looks: ["co to je?", "Přečti mi, co je napsáno na dveřích", "jakou barvu má ten svetr", "přečti to",
+                    "co je to za strom", "naskenuj kód"],
+            notLooks: ["jaké bude zítra počasí", "nastav budík na sedm", "řekni mi vtip o kočkách"]),
+        Speech(
             language: "ar-SA",
             stops: ["توقف", "بس", "خلاص", "اسكت", "إلغاء"],
             notStops: ["بس أريد أسأل عن الطقس", "متى توقف المطر", "خلاص الدرس بعد ساعة"],
@@ -149,6 +162,17 @@ final class CommandPhraseRowsTests: XCTestCase {
             startsNarrating: ["منظر بیان کرو", "بیان کرنا شروع کرو"], stopsNarrating: ["بیان کرنا بند کرو"],
             looks: ["یہ کیا ہے؟", "دروازے پر کیا لکھا ہے", "اس کا کون سا رنگ ہے", "یہ پڑھو", "اسکین کرو", "یہ"],
             notLooks: ["کل موسم کیسا ہوگا", "سات بجے کا الارم لگاؤ", "بلیوں کا ایک لطیفہ سناؤ"]),
+        Speech(
+            language: "hi-IN",
+            stops: ["रुको", "रुक जाओ", "बस", "चुप हो जाओ", "Juno, बस", "बंद करो", "रहने दो"],
+            notStops: ["सबसे नज़दीकी बस स्टॉप", "बस कितने बजे आएगी", "लाइट बंद करो", "अलार्म रद्द करो"],
+            interrupts: ["रुको", "नहीं नहीं रुको"], notInterrupts: ["बस कितने बजे आएगी", "लाइट बंद करो"],
+            goodbyes: ["अलविदा", "बस इतना ही, बहुत धन्यवाद", "धन्यवाद Juno"], notGoodbyes: ["मुझे कब जाना है", "अलविदा कैसे कहते हैं"],
+            photos: ["फ़ोटो लो", "फोटो खींचो", "घर की एक फ़ोटो लो"], notPhotos: ["फ़ोटो कैसे लूँ", "कल की फ़ोटो"],
+            topics: ["नया विषय", "चलो नई बातचीत शुरू करते हैं"], notTopics: ["विज्ञान के नए विषय पर लिखो"],
+            startsNarrating: ["वर्णन करना शुरू करो", "जो दिखे वो बताओ"], stopsNarrating: ["वर्णन करना बंद करो"],
+            looks: ["यह क्या है?", "दरवाज़े पर क्या लिखा है", "इस शर्ट का कौन सा रंग है", "इसे पढ़ो", "कोड स्कैन करो", "यह"],
+            notLooks: ["कल मौसम कैसा रहेगा", "सात बजे का अलार्म लगाओ", "बिल्लियों पर एक चुटकुला सुनाओ"]),
         Speech(
             language: "he-IL",
             stops: ["תפסיק", "די", "מספיק", "Juno, די", "שקט", "לא משנה"],
@@ -209,14 +233,27 @@ final class CommandPhraseRowsTests: XCTestCase {
             startsNarrating: ["開始描述"], stopsNarrating: ["停止描述"],
             looks: ["這是什麼？", "門上面寫了什麼", "這件衣服什麼顏色", "幫我讀一下"],
             notLooks: ["明天天氣怎麼樣", "七點叫我起床", "講個貓的笑話"]),
+        Speech(
+            language: "zh-HK",
+            stops: ["停低", "停", "停啦", "唔好講嘢啦", "收聲", "Juno，停", "算啦", "取消"],
+            notStops: ["停車場喺邊", "取消聽日嘅鬧鐘", "唔好講俾佢知", "安靜嘅餐廳"],
+            interrupts: ["停", "唔好講嘢", "唔係唔係停低"], notInterrupts: ["停車場喺邊", "取消聽日嘅鬧鐘"],
+            goodbyes: ["拜拜", "就咁先啦，唔該晒", "唔該晒 Juno", "我走先啦"], notGoodbyes: ["幾時我要走啦", "點樣講再見"],
+            photos: ["影張相", "幫我影張相吖", "影相"], notPhotos: ["點影張相", "呢度可唔可以影相", "尋日嗰張相"],
+            topics: ["新話題", "不如我哋開始新對話啦"], notTopics: ["寫一個科學嘅新話題"],
+            startsNarrating: ["開始描述", "將你見到嘅講出嚟"], stopsNarrating: ["停止描述", "唔好再旁述啦"],
+            looks: ["呢個係咩？", "道門上面寫住咩", "件衫係咩色", "讀俾我聽", "掃描呢個碼", "呢個"],
+            notLooks: ["聽日天氣點", "七點叫我起身", "講個貓嘅笑話"]),
     ]
 
     // MARK: - Each language
 
     func testEveryLanguageWithASheetIsHere() {
         let own = CommandPhrases.shipped.rows.filter { $0.key != "en" && $0.value.groups[.stop] != nil }.keys
-        XCTAssertEqual(Set(own), Set(Self.speech.map { CommandPhrases.languageCode($0.language) }))
-        XCTAssertEqual(own.count, 14)
+        XCTAssertEqual(Set(own), Set(Self.speech.map {
+            CommandPhrases.writesCantonese($0.language) ? CommandPhrases.cantoneseRow : CommandPhrases.languageCode($0.language)
+        }))
+        XCTAssertEqual(own.count, 17)
     }
 
     func testStop() {
@@ -354,6 +391,10 @@ final class CommandPhraseRowsTests: XCTestCase {
                 .talkThroughStart: .start, .talkThroughStop: .stop, .talkThroughJustGo: .justGo,
             ]
             return TalkThroughVoiceCommand.parse(phrase, language: language) == commands[group] && narration == nil
+        case .stepNext: return ProcedureVoiceDecider.command(phrase, language: language) == .next && narration == nil
+        case .stepRepeat:
+            return ProcedureVoiceDecider.command(phrase, language: language) == .repeatStep && narration == nil
+        case .whatWasThat: return QuietReplayWindow.asksForReplay(phrase, language: language) && narration == nil
         default: return true
         }
     }
@@ -383,16 +424,16 @@ final class CommandPhraseRowsTests: XCTestCase {
 
     // MARK: - Hong Kong Chinese
 
-    func testACantoneseRecogniserHearsEnglishAndTheSleepPhrasesOnly() {
-        for language in ["zh-HK", "yue-HK", "zh-Hant-MO"] {
+    func testEveryCantoneseRecogniserHasTheCantoneseRow() {
+        for language in ["zh-HK", "yue-HK", "zh-Hant-MO", "yue-CN"] {
             let parser = VoiceCommandParser(language: language).hearingSleep(language: language, names: [])
-            XCTAssertFalse(parser.isStop("停下"), language)
-            XCTAssertFalse(parser.isPhoto("拍張照"), language)
-            XCTAssertEqual(VisionIntentDetector.classify("這是什麼", language: language), .textOnly, language)
-            XCTAssertTrue(parser.isStop("stop"), language)
-            XCTAssertTrue(parser.isPhoto("take a photo"), language)
-            XCTAssertTrue(parser.isSleep("去睡覺"), language)
+            for text in ["停低", "唔好講嘢", "唔好讲嘢", "stop"] { XCTAssertTrue(parser.isStop(text), "\(language): \(text)") }
+            for text in ["影張相", "影张相", "take a photo"] { XCTAssertTrue(parser.isPhoto(text), "\(language): \(text)") }
+            for text in ["去瞓覺", "去睡覺", "唔該去瞓覺啦"] { XCTAssertTrue(parser.isSleep(text), "\(language): \(text)") }
+            XCTAssertEqual(VisionIntentDetector.classify("呢個係咩", language: language), .vision, language)
         }
+        // And a Mandarin one doesn't.
+        XCTAssertFalse(VoiceCommandParser(language: "zh-TW").isPhoto("影張相"))
     }
 
     // MARK: - The rules these languages added
