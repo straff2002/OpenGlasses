@@ -255,9 +255,9 @@ What it settled for live hints and talk-through (2026-12-27):
   bare "continue" or "go on" for it, which are step words. English keeps the four phrases it had.
 - **English is unchanged**, down to the "yeah" and "please" talk-through never allowed before a command.
 - A yes or no to a step talk-through proposes is still English: those are procedure answers, tier 3.
-- **Not fixed here:** a live hints keyword is matched as a whole word between spaces, so in Japanese and
-  Chinese one is added and then never found inside a sentence, and in Korean only where no particle
-  follows it. It is the same for a keyword typed on the phone.
+- **A keyword is found in Japanese, Chinese and Korean too.** It used to be matched only as a whole word
+  between spaces, so one added by voice was never heard inside a sentence. Fixed on its own, for typed
+  keywords as well (PR 1627, merged 2026-12-27).
 
 **"Call me" has nothing to translate yet.** `CallMeRequest` finds the request, but its only reader is
 the memory nudge, which looks for English sentences alone, so a phrase in another language would

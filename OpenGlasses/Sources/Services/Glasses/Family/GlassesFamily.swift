@@ -4,7 +4,8 @@ import Foundation
 ///
 /// A family is a way of connecting and a set of abilities, not a model: "Meta" is every pair that
 /// reaches the app through Meta AI and its SDK; "HeyCyan" is every pair that speaks the HeyCyan
-/// Bluetooth protocol and is connected by this app itself; "Rokid" is the Rokid Glasses (RV101),
+/// Bluetooth protocol and is connected by this app itself; "EYEVUE" is the same for another maker's
+/// protocol (Plan OZ); "Rokid" is the Rokid Glasses (RV101),
 /// which uses the optional Hi Rokid integration; "Even" is the Even G2, a display with no camera and
 /// no speaker, connected by this app itself; "voice only" is every pair that is a Bluetooth headset to this iPhone and nothing
 /// more to us, which is what Google's eyewear and Ray-Ban Meta Audio are today (Plan MF P0). Another
@@ -26,6 +27,7 @@ import Foundation
 enum GlassesFamily: String, CaseIterable, Sendable, Identifiable {
     case meta
     case heyCyan
+    case eyevue
     case rokid
     case even
     case voiceOnly
@@ -36,6 +38,7 @@ enum GlassesFamily: String, CaseIterable, Sendable, Identifiable {
         switch choice {
         case .metaRayBan: self = .meta
         case .heyCyan: self = .heyCyan
+        case .eyevue: self = .eyevue
         case .rokidRV101: self = .rokid
         case .evenG2: self = .even
         case .voiceOnly: self = .voiceOnly
@@ -47,6 +50,7 @@ enum GlassesFamily: String, CaseIterable, Sendable, Identifiable {
         switch self {
         case .meta: return .metaRayBan
         case .heyCyan: return .heyCyan
+        case .eyevue: return .eyevue
         case .rokid: return .rokidRV101
         case .even: return .evenG2
         case .voiceOnly: return .voiceOnly
@@ -110,7 +114,7 @@ struct GlassesFamilyDescriptor: Equatable, Sendable {
     /// permission, Meta's link. False means none of those may run on this family's behalf.
     let usesMetaSDK: Bool
     /// Whether a link that drops comes back without a press. Meta's SDK and iOS keep at it for good. The
-    /// links this app makes itself (HeyCyan, Even G2) are tried five times while the app is open
+    /// links this app makes itself (HeyCyan, EYEVUE, Even G2) are tried five times while the app is open
     /// (`LinkReconnectDelays`), and then wait for Connect.
     let reconnectsByItself: Bool
     /// Whether we have run this family on glasses ourselves. A record for us: the screens offer
@@ -131,6 +135,14 @@ struct GlassesFamilyDescriptor: Equatable, Sendable {
                 family: .heyCyan,
                 capabilities: CameraCapabilities(liveFrames: false, stillCapture: true, stillLatency: .seconds,
                                                  concurrentWithMic: false, hardwareEvents: true),
+                connection: .bluetoothFromThisApp, lens: .none,
+                setupSteps: [.closeTheirOwnApp, .pairAudioInBluetoothSettings, .scanAndConnect, .testPhoto],
+                usesMetaSDK: false, reconnectsByItself: true, testedByUs: false)
+        case .eyevue:
+            return GlassesFamilyDescriptor(
+                family: .eyevue,
+                capabilities: CameraCapabilities(liveFrames: false, stillCapture: true, stillLatency: .seconds,
+                                                 concurrentWithMic: false, hardwareEvents: false),
                 connection: .bluetoothFromThisApp, lens: .none,
                 setupSteps: [.closeTheirOwnApp, .pairAudioInBluetoothSettings, .scanAndConnect, .testPhoto],
                 usesMetaSDK: false, reconnectsByItself: true, testedByUs: false)
@@ -235,11 +247,27 @@ extension GlassesFamily {
 // The phone-only binary must not carry the glasses' product names (check-phone-only-artifact).
 #if !AVENKIN_PHONE_ONLY
 extension GlassesFamily {
-    /// The name in the choice, as the wearer knows the glasses.
-    var displayName: String {
+    /// Glasses this app connects by their maker's own protocol or app, marked "(Beta)" wherever they are
+    /// chosen (owner decision, 2026-12-26). Not "experimental": that word is for features under test.
+    var isBeta: Bool {
+        switch self {
+        case .heyCyan, .eyevue, .rokid, .even: return true
+        case .meta, .voiceOnly: return false
+        }
+    }
+
+    /// A name with the mark. One phrase, so each language places it once.
+    static func beta(_ name: String) -> String { String(localized: "\(name) (Beta)") }
+
+    /// The name in the choice and on the glasses' own section.
+    var displayName: String { isBeta ? Self.beta(plainName) : plainName }
+
+    /// The name as the wearer knows the glasses, for use inside a sentence.
+    var plainName: String {
         switch self {
         case .meta: return String(localized: "Meta glasses")
         case .heyCyan: return String(localized: "HeyCyan glasses")
+        case .eyevue: return String(localized: "EYEVUE glasses")
         case .rokid: return String(localized: "Rokid glasses")
         case .even: return String(localized: "Even G2 glasses")
         case .voiceOnly: return String(localized: "Other Bluetooth glasses")
@@ -253,6 +281,8 @@ extension GlassesFamily {
             return String(localized: "Linked through the Meta AI app.")
         case .heyCyan:
             return String(localized: "Glasses that work with the HeyCyan app.")
+        case .eyevue:
+            return String(localized: "Glasses that work with the EYEVUE app.")
         case .rokid:
             if RokidSession.included { return String(localized: "Authorise through Hi Rokid.") }
             return String(localized: "Rokid Glasses, with the in-lens display. They can't be connected from this app.")

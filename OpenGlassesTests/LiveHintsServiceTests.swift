@@ -354,6 +354,18 @@ final class LiveHintsServiceTests: XCTestCase {
         XCTAssertEqual(service.latency.count, 1)
     }
 
+    func testAKeywordInAnUnspacedSentencePutsItsPassageUp() async {
+        documents.passages = [HintPassage(documentId: "ja", documentName: "保証書", chunkIndex: 0,
+                                          text: "営業時間は9時からです。保証期間は2年です。")]
+        let service = makeService()
+        service.start(.init(mode: .keyword, keywords: ["保証"]))
+        captions.say("この製品の保証はどうなっていますか")
+        await service.waitUntilIdle()
+        XCTAssertEqual(lens.presented.map(\.keyword), ["保証"])
+        XCTAssertEqual(lens.presented.map(\.line), ["保証期間は2年です。"])
+        XCTAssertTrue(model.calls.isEmpty)
+    }
+
     func testOneHintInFlightAndANewerQuestionReplacesTheWaitingOne() async {
         model.replyDelay = 0.5
         let service = makeService()

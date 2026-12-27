@@ -187,6 +187,12 @@ struct ShortcutCatalogueEntryView: View {
                     Text("That didn't finish. Tap Set Up, answer what Shortcuts asks, and wait until Avenkin is back.")
                         .foregroundStyle(OGTheme.warnLabel)
                 }
+                if let reason = row.reason {
+                    Text("Shortcuts said: “\(reason)”",
+                         comment: "Why a ready-made Shortcut failed. “Shortcuts” is Apple's app; the text in quotes is its own error message.")
+                        .foregroundStyle(OGTheme.warnLabel)
+                        .textSelection(.enabled)
+                }
                 Text(verbatim: ShortcutEntryWording.stateHelp(row.state, shortcutName: row.entry.shortcutName,
                                                               canSetUp: canSetUp))
                 ForEach(Array(ShortcutEntryWording.allowAdvice(row.state, canSetUp: canSetUp).enumerated()),

@@ -460,7 +460,11 @@ What this costs:
 - The app knows which version it handed over, not which one is there. If the wearer keeps an old copy, the
   new one gets another name and the old one goes on running. The screen says to delete the old one first.
 - A first run that fails for another reason, such as a refused permission, reads as "Didn't run" too.
-  Shortcuts gives its reason in the phone's language, so the app does not try to tell them apart.
+  Shortcuts gives its reason in the phone's language, so the app does not try to tell them apart. The
+  entry's screen shows that reason in Shortcuts' own words (2026-12-27, after "Didn't run" said nothing
+  useful on the owner's phone), whether Set Up or the assistant started the run. It is one line of at most
+  300 characters, held until the app closes and never logged or saved, because Shortcuts may quote what the
+  Shortcut was reading. When the first run timed out there is no reason to show.
 
 What Shortcuts sends back when it has no Shortcut of the name, an error or nothing, has not been seen on
 a phone. If it is nothing, the entry stays ready and the assistant says no answer came.
@@ -834,6 +838,27 @@ Not built, from "Further entries worth having":
 
 For the phone, first: Read Messages with a known sender, an unknown one and a group, beside the Messages app;
 whether what the wearer sent comes back; Find Mail for one person; then one entry from each other group.
+
+**Daily checks in place of the Shortcut templates (2026-12-27).** Agentic Features had a second Shortcuts
+screen, Shortcut Templates: eight entries, each with steps for the wearer to build a Shortcut themself. Six
+(Daily Agenda, Focus Session, Health Summary, Home Status, News Briefing, Commute Check) also added a
+scheduled task, which runs only while Avenkin is open. They are gone (owner, 2026-12-27). My Day, the focus
+timer, the health summary, smart home, news and directions do most of that without a Shortcut. What has no
+exact match: active calories and exercise minutes in the health summary, open doors and windows in HomeKit,
+and a commute compared with the usual one. A task somebody already added stays in Scheduled Tasks, under Custom.
+
+Check Email and Check Messages stay, because nothing else looks without being asked. They are now two
+ready-made Shortcuts on a screen called Email and Message Checks, in every build. `Scripts/make-shortcut-checks.py`
+makes them. Each finds what is unread from the last day, 25 at most, and hands the start of each to
+`ReviewEmailIntent` or `ReviewMessagesIntent`. Junk, unknown senders and what looks like a sign-in code are left
+out before Avenkin sees them, and with nothing left Avenkin is not called. What the phone doesn't clearly call
+read counts as unread.
+
+The daily time is inside the file as a `WFTimeOfDayTrigger`, at 8:00 until the wearer changes it. On a Mac,
+Shortcuts' own code reads it as that time, switched off, run without asking and without a notice. The repeat is
+left out: Shortcuts takes that as every day, and its stored form holds the maker's calendar and region. Still
+to see on a phone: that the time survives import as the relay's trigger does, that the check runs locked, and
+that the review's notification arrives. Before iOS 27 the screen says to make the automation by hand.
 
 **P3: outside agents.** With Plan OB P5: catalogue entries on an address's list, their
 descriptions in `list_shortcuts`, and the defaults in "What it may do".
