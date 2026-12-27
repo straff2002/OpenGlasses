@@ -1,6 +1,11 @@
 # Plan NY — Find the right passage more often, and never an old one
 
-**Status:** 🚧 P0 done 2026-12-07 (survey, baseline, the superseded-edition count in the eval; no
+**Status:** 🚧 **2026-12-27, owner: "turn on all". Now on by default:** newest copy answers (P4), for
+everyone, in every build, with no switch; the model-written rewrite, merged with the words (P2), and the
+deterministic variants (P2), both still switches in My Manuals › Experimental; and the symptom question
+(P6), which has no switch in the app and has **not** been tried on a phone. Still off: six prose
+passages and the spared unnumbered manuals. "Off by default" below is how each was built.
+P0 done 2026-12-07 (survey, baseline, the superseded-edition count in the eval; no
 behaviour change). P4 built 2026-12-07 behind `Config.manualRevisionsEnabled` (off by default),
 measured on the two-edition questions (superseded passages sent 63 of 125 → 0 of 122); on a phone 2026-12-17 it did nothing (61 of 125 either way), because a fresh import read a manual with no page breaks as one page; fixed the same day, and on the phone a fresh import then sent 0 of 122. P2's deterministic variants built 2026-12-08 behind
 `Config.manualQueryVariantsEnabled` (off by default) and measured: no change on any key, so not shipped; the model-written rewrite built 2026-12-08 behind
@@ -502,7 +507,8 @@ The gate gives back every out-of-scope refusal the ungated merge cost. On the ph
 words as said (28), the gated merge gained 10 and lost 2; the rewrite in place gained 11 and lost
 6. The ungated merge's extra two on the phone (38) came from answering questions the rewrite
 refused, which is the same behaviour that cost the out-of-scope refusals. The switch is still off
-by default: the gated merge is the version to turn on with the rewrite, an owner decision.
+by default: the gated merge is the version to turn on with the rewrite, an owner decision. (Both on
+since 2026-12-27.)
 
 **What the 24 phone misses are (2026-12-08).** Each miss of the gated run was read against its
 manual, by hand, and counted only:
@@ -771,6 +777,15 @@ revision date. Recommended: the newest, with the company able to pin one.
 
 **Done when:** the supersession metric is zero with the two copies in different vaults, and the
 parser and key have headless tests.
+
+#### On for everyone (2026-12-27)
+
+The owner turned it on after the phone run. It left the Experimental list and the app has no switch for
+it, so it is in the phone-only build too. `Config.manualRevisionsEnabled` stays as the one reader, kept
+under a new key (`manualNewestCopyAnswers`), because an "off" saved by the old switch would have no way
+back on; `-manualNewestCopyAnswers '<false/>'` turns it off for one launch, to compare. An installed
+custom vault is only read again when it is imported again. The three strings of the old switch go at the
+next catalog sync.
 
 #### What shipped in P4 (2026-12-07)
 
@@ -1098,7 +1113,8 @@ as a pass, and no question in the other keys is wrongly sent to a clarifying que
   is running. The block it returns stands in for the passages and tells the model to ask one short
   question, in the conversation's language, and to name no cause or check yet. No model call, no
   network, no new screen text. Live hints are unchanged.
-- Behind `Config.manualSymptomClarify`, off by default (launch argument `-manualSymptomClarify`).
+- Behind `Config.manualSymptomClarify`, on by default since 2026-12-27 (`-manualSymptomClarify '<false/>'`
+  turns it off for one launch). Owed: a phone run.
 
 **Measured (2026-12-09, Mac runner, search-trained model, `RETRIEVAL_EVAL_SYMPTOM_ASK=1`).** No key
 file for Plan KG's 12 symptom questions was found, so a local key of 12 symptom questions was

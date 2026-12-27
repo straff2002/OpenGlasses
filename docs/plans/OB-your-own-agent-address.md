@@ -2,7 +2,7 @@
 
 **Status:** 🚧 **2026-12-26: the relay is live at `connector.avenkin.com` and the app points at it by
 default.** The privacy manifest and the in-app privacy text say what goes there. Connect your own
-agents is still off until the wearer turns it on. **2026-12-27: it works from an agent to a phone.**
+agents starts on since 2026-12-27 (owner), still under Agent Mode; nothing is sent until an agent is added. **2026-12-27: it works from an agent to a phone.**
 Claude Code is signed in to the live relay, `mailbox_status` answers that its last message was
 delivered with none waiting, and the owner saw a message from Claude's desktop app arrive on the phone.
 Not recorded: whether it was spoken or only shown, and whether the phone was locked. **The first
@@ -570,8 +570,8 @@ not); a redirect to the computer itself is taken on any port.
   notes as untrusted text.
 - *(Replaced by P2b.)* Relay calls are left out of the app's own network list, because the path holds
   the secret.
-- **One switch in front of it all**, Connect your own agents, off until turned on and kept with the
-  other unfinished features. Off is one more reason to be unavailable: nothing is fetched, said or
+- **One switch in front of it all**, Connect your own agents, on until turned off since 2026-12-27 (before
+  that, off until turned on) and kept with the other unfinished features. Off is one more reason to be unavailable: nothing is fetched, said or
   deleted. The relay goes on taking messages for an address meanwhile, under its own limits, and
   deletes the mailbox after 60 days without a check-in.
 - **The rows are drawn only with Agent Mode on and a relay.** In Medical Compliance they stay, and the

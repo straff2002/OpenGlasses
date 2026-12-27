@@ -3,9 +3,9 @@
 **Status:** 🚧 P0 (PR 1550), P1 (PRs 1557 and 1603) and the code of P2 (PR 1616) built 2026-12-24
 to 2026-12-26 and merged, on the recommended answer to each decision below. P2 adds the two ways another engine
 comes to say a line nobody asked for: a silent question on OpenAI Realtime, and proactive video on
-the two Gemini Live families that have it. Each is its own switch under Experimental, off, and
-each has a check in the Developer panel that runs it against the live service on the owner's key.
-Neither check has been run. What a wearer gets with both switches off, which is every phone today:
+the two Gemini Live families that have it. Each is its own switch under Experimental, **on by default since
+2026-12-27** (owner), and each has a check in the Developer panel that runs it against the live service on the owner's key.
+Neither check has been run. What a wearer gets with both switches off, which is every phone before then:
 on GPT-Live all four modes under Plan OQ's own prompt, on OpenAI Realtime, Gemini Live and Qwen
 Omni Silent alone, on a model that can't see none. This plan's driver does not steer GPT-Live yet.
 A Release build is owed. Nothing has been run against a live model or tried on glasses.
@@ -415,7 +415,7 @@ PR 1616, merged 2026-12-26.
 The two ways an engine other than GPT-Live comes to say a line nobody asked for. Both are written
 from the services' documentation as read on 2026-12-26, and neither has been run.
 
-- **Two switches, both off.** `WatchEngineRoute` names the two routes. Each is a switch under
+- **Two switches, both off when built and on by default since 2026-12-27.** `WatchEngineRoute` names the two routes. Each is a switch under
   Experimental in AI Models: "Unasked descriptions on OpenAI Realtime" and "Unasked descriptions
   on Gemini Live". They exist only in a build that has the experimental features.
   `WatchEngineRoute.shipped` is the list every phone has, and it is empty. A route joins it in a
