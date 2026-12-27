@@ -56,6 +56,7 @@ final class TechnicalReportGuardTests: XCTestCase {
         "var motionProbe = MotionProbeLedger.Record()",
         "var captureButton = CaptureButtonLedger.Record()",
         "var heyCyan: HeyCyanReportRecord?",
+        "var eyevue: EyevueReportRecord?",
         "var even: EvenReportRecord?",
         "var audioGlasses: AudioGlassesReportRecord?",
         "case connected(battery: Int?, hasDisplay: Bool)",

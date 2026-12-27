@@ -88,7 +88,7 @@ struct HeyCyanGlassesSection: View {
 
     var body: some View {
         Section {
-            LabeledContent("HeyCyan glasses") {
+            LabeledContent(GlassesFamily.heyCyan.displayName) {
                 Text(row.status)
                     .foregroundStyle(row.tone == .warn ? OGTheme.warnLabel : Color.secondary)
             }
@@ -150,9 +150,6 @@ struct VoiceOnlyGlassesSection: View {
     @AppStorage("voiceOnlyGlassesName") private var chosenName: String?
 
     private var row: GlassesFamilyStatus.Row { GlassesFamilyStatus.voiceOnlyRow(presence) }
-    private var candidates: [String] {
-        AudioGlassesPresence.candidates(ports: bluetoothAudio.ports, chosenName: chosenName)
-    }
 
     var body: some View {
         Section {
@@ -177,6 +174,21 @@ struct VoiceOnlyGlassesSection: View {
         }
         .onAppear { bluetoothAudio.refresh() }
 
+        GlassesAudioDeviceSection(bluetoothAudio: bluetoothAudio, chosenName: $chosenName)
+    }
+}
+
+/// "Which of these are your glasses?": the Bluetooth audio devices in view, one of which is the wearer's
+/// pair. For glasses whose name doesn't say so. Draws nothing with nothing to pick from.
+struct GlassesAudioDeviceSection: View {
+    @ObservedObject var bluetoothAudio: BluetoothAudioPortMonitor
+    @Binding var chosenName: String?
+
+    private var candidates: [String] {
+        AudioGlassesPresence.candidates(ports: bluetoothAudio.ports, chosenName: chosenName)
+    }
+
+    var body: some View {
         if !candidates.isEmpty {
             Section {
                 ForEach(candidates, id: \.self) { name in
@@ -349,7 +361,7 @@ struct HeyCyanPairingView: View {
             }
             LabeledContent("Lock") { Text(HeyCyanPhaseWords.lock(session.lock)) }
             if flow.stage == .notThisFamily {
-                Text(GlassesFamilyStatus.notThisFamilyDetail)
+                Text(GlassesFamilyStatus.notThisFamilyDetail(chosen: .heyCyan, found: session.otherFamily))
                     .foregroundStyle(OGTheme.warnLabel)
             }
             if flow.canReconnect {
@@ -535,8 +547,8 @@ struct HeyCyanTryListView: View {
 // MARK: - Onboarding
 
 /// Onboarding's "Which glasses do you have?" (Plan OC P1), shown once the wearer taps Add smart
-/// glasses. Meta keeps the existing camera and Meta AI rows (drawn by the onboarding page); HeyCyan
-/// and Even G2 offer their pairing flows; Rokid explains companion authorisation; voice-only
+/// glasses. Meta keeps the existing camera and Meta AI rows (drawn by the onboarding page); HeyCyan,
+/// EYEVUE and Even G2 offer their pairing flows; Rokid explains companion authorisation; voice-only
 /// glasses are paired in iOS, so it says where; "not sure yet" records nothing.
 struct OnboardingGlassesFamilyRows: View {
     enum Answer: Hashable {
@@ -549,6 +561,7 @@ struct OnboardingGlassesFamilyRows: View {
     let choose: (GlassesFamily) -> Void
     @State private var showsPairing = false
     @State private var showsEvenPairing = false
+    @State private var showsEyevuePairing = false
 
     var body: some View {
         Picker("Which glasses do you have?", selection: $answer) {
@@ -577,6 +590,27 @@ struct OnboardingGlassesFamilyRows: View {
                         .toolbar {
                             ToolbarItem(placement: .confirmationAction) {
                                 Button("Done") { showsPairing = false }
+                            }
+                        }
+                }
+            }
+        }
+        if case .family(.eyevue)? = answer {
+            Text(GlassesFamily.eyevue.descriptor.abilityLines.joined(separator: " "))
+                .font(.footnote)
+                .foregroundStyle(.secondary)
+                .fixedSize(horizontal: false, vertical: true)
+            Button {
+                showsEyevuePairing = true
+            } label: {
+                Label("Pair your glasses", systemImage: "antenna.radiowaves.left.and.right")
+            }
+            .sheet(isPresented: $showsEyevuePairing) {
+                NavigationStack {
+                    EyevuePairingView()
+                        .toolbar {
+                            ToolbarItem(placement: .confirmationAction) {
+                                Button("Done") { showsEyevuePairing = false }
                             }
                         }
                 }
