@@ -23,7 +23,8 @@ struct MainView: View {
     /// Every tab's bottom strip (Plan KY): what each tab reports, and the strip's taps for the tab
     /// that answers them.
     @StateObject private var tabStrip = TabStripModel()
-    @State private var showOnboarding = Config.needsOnboarding
+    /// Setup is on screen. Held by `AppState`, which keeps the microphone shut for as long as it is.
+    private var showOnboarding: Bool { appState.setupShowing }
     /// The manual page last opened in place on the Voice tab. It stays there — rather than turning
     /// into a sheet over whatever tab the wearer moves to next — until it is closed or replaced.
     @State private var inlineManualID: String?
@@ -165,7 +166,7 @@ struct MainView: View {
             .accessibilityHidden(showOnboarding || coveredByLaunchScreen)
 
             if showOnboarding {
-                OnboardingView(isVisible: $showOnboarding, coveredByLaunchScreen: coveredByLaunchScreen)
+                OnboardingView(isVisible: $appState.setupShowing, coveredByLaunchScreen: coveredByLaunchScreen)
                     .accessibilityHidden(coveredByLaunchScreen)
                     .transition(.opacity)
                     .zIndex(1)

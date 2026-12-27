@@ -110,6 +110,54 @@ final class WakeAutoRestartPolicyTests: XCTestCase {
     }
 }
 
+/// Two TestFlight reports (build 858): the microphone in use on the first two setup pages. The launch
+/// start waited for setup to end; the foreground restart did not.
+final class SetupHoldsTheMicrophoneTests: XCTestCase {
+
+    private static func source(_ path: String) throws -> String {
+        let root = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
+        return try String(contentsOf: root.appendingPathComponent("OpenGlasses/Sources/" + path), encoding: .utf8)
+    }
+
+    /// The text from `start` to the next line that closes a member of a type.
+    private static func member(_ start: String, in source: String) throws -> String {
+        let from = try XCTUnwrap(source.range(of: start), "\(start) not found")
+        let end = try XCTUnwrap(source.range(of: "\n    }\n", range: from.upperBound..<source.endIndex))
+        return String(source[from.lowerBound..<end.upperBound])
+    }
+
+    func testSetupKeepsVoiceOffTheMicrophoneWhateverTheGlassesSay() {
+        XCTAssertFalse(WakeAutoRestartPolicy.voiceInputAvailable(setupShowing: true, glassesAllowIt: true))
+        XCTAssertFalse(WakeAutoRestartPolicy.voiceInputAvailable(setupShowing: true, glassesAllowIt: false))
+    }
+
+    func testAfterSetupTheGlassesDecide() {
+        XCTAssertTrue(WakeAutoRestartPolicy.voiceInputAvailable(setupShowing: false, glassesAllowIt: true))
+        XCTAssertFalse(WakeAutoRestartPolicy.voiceInputAvailable(setupShowing: false, glassesAllowIt: false))
+    }
+
+    /// One truth: if setup were drawn from anything else, it could close and leave the microphone
+    /// shut for good, or stay up with the microphone open.
+    func testSetupIsDrawnFromTheFlagThatHoldsTheMicrophone() throws {
+        let main = try Self.source("App/Views/MainView.swift")
+        XCTAssertTrue(main.contains("private var showOnboarding: Bool { appState.setupShowing }"))
+        XCTAssertTrue(main.contains("OnboardingView(isVisible: $appState.setupShowing,"))
+    }
+
+    /// Every way the app opens the wake-word listener by itself reads the flag: the foreground, a
+    /// reconnect, unmute and the end of a turn through `voiceInputAvailable()`; launch, a mode switch
+    /// and a settings change through `startWakeWordIfListeningEnabled`; and the service's own restarts.
+    func testEveryAutomaticStartReadsTheFlag() throws {
+        let app = try Self.source("App/OpenGlassesApp.swift")
+        for start in ["func voiceInputAvailable() -> Bool",
+                      "func startWakeWordIfListeningEnabled(_ source: PrivacyToken) async"] {
+            XCTAssertTrue(try Self.member(start, in: app).contains("setupShowing"), start)
+        }
+        let restart = try XCTUnwrap(app.range(of: "wakeWordService.shouldAutoRestart = {"))
+        XCTAssertTrue(app[restart.upperBound...].prefix(120).contains("setupShowing"))
+    }
+}
+
 /// The end-of-turn re-arm, and the reason a field build (407) only ever heard one wake word per
 /// launch: `returnToWakeWord()` skipped on a cached `isConnected` that had latched false, logged a
 /// line and returned, and nothing was left watching for the condition to clear.

@@ -1627,6 +1627,12 @@ class AppState: ObservableObject, AppStateProtocol {
     }
     @Published var carPlayConnected: Bool = false
     @Published var listeningEnabled: Bool = Config.listeningEnabled
+    /// Setup is on screen. `MainView` draws setup from this, and nothing opens the microphone on its
+    /// own while it is true: the page that explains the microphone comes before iOS's question and
+    /// before any listening.
+    ///
+    /// Not `Config.isPastOnboarding`: that turns true as soon as a key is saved, halfway through.
+    @Published var setupShowing: Bool = Config.needsOnboarding
     /// Told to go to sleep and not yet woken (Plan ON). Written by `AppState+AssistantSleep`.
     @Published var assistantAsleep: Bool = AppState.savedAssistantAsleep()
     /// The next hand-back to the wake word plays no end-of-conversation tone: the yawn was it.
@@ -5878,7 +5884,10 @@ class AppState: ObservableObject, AppStateProtocol {
         // A wake word must not be heard while the master toggle is off. The service restarts
         // itself on route changes and after interruptions, so it needs the toggle too — the
         // AppState-side callers already check it (issue 427 follow-up).
-        wakeWordService.shouldAutoRestart = { Config.listeningEnabled }
+        // Nor while setup is on screen.
+        wakeWordService.shouldAutoRestart = { [weak self] in
+            Config.listeningEnabled && !(self?.setupShowing ?? false)
+        }
         // Nor after the wearer's Disconnect: a Bluetooth route flip can bring the service's own
         // restart round while the glasses' link never dropped, so it asks about the stand-down too.
         wakeWordService.glassesStoodDown = { [weak self] in self?.glassesStoodDown ?? false }
@@ -11422,6 +11431,10 @@ class AppState: ObservableObject, AppStateProtocol {
             PrivacyLog.wakeWord(.listenerSkippedDisabled, reason: source)
             return
         }
+        guard !setupShowing else {
+            PrivacyLog.wakeWord(.listenerPausedDeliberately, reason: PrivacyToken("setup"))
+            return
+        }
         do {
             try await wakeWordService.startListening()
         } catch {
@@ -12201,8 +12214,13 @@ class AppState: ObservableObject, AppStateProtocol {
     /// added) is not a reason to keep it shut. The one glasses-shaped reason is the wearer's own
     /// Disconnect: stood down, nothing re-opens a mic — not even with a Bluetooth route present —
     /// until they connect again or the glasses go away (`GlassesUse.voiceInputAvailable`).
+    ///
+    /// And not during setup. Coming to the front ran the foreground restart with setup on screen, so
+    /// iOS asked for the microphone over the first page, and once allowed the app listened all the
+    /// way through setup (two TestFlight reports, build 858).
     func voiceInputAvailable() -> Bool {
-        glassesUse.voiceInputAvailable
+        WakeAutoRestartPolicy.voiceInputAvailable(setupShowing: setupShowing,
+                                                  glassesAllowIt: glassesUse.voiceInputAvailable)
     }
 
     /// Open the wake-word listener, reporting failure the way the wearer can act on.

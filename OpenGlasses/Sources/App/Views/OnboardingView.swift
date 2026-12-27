@@ -477,7 +477,7 @@ struct OnboardingView: View {
                     OGDivider()
                     OGRow(
                         "Microphone access",
-                        icon: "mic.badge.xmark",
+                        icon: "mic.fill",
                         subtitle: "Voice input is processed on-device for wake word detection and sent to your provider for transcription.",
                         showsChevron: false
                     )
@@ -611,8 +611,14 @@ struct OnboardingView: View {
             } else {
                 fullProviderPage
             }
-            Button("Help choosing an AI") { showingHelp = true }
-                .padding(.vertical, 8)
+            Button {
+                showingHelp = true
+            } label: {
+                Text("Help choosing an AI")
+                    .font(.subheadline)
+                    .foregroundStyle(OGTheme.tintedAccentLabel(accent))
+                    .frame(minHeight: rowMinHeight)
+            }
         }
         .sheet(isPresented: $showingHelp) { AppHelpSheet(startingTopic: AppHelp.topic("models")) }
     }

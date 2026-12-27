@@ -441,6 +441,13 @@ Deviations and decisions made while building:
    while locked. **Device-pending:** lock the phone with the glasses as the idle mic, take the glasses out of
    range for two minutes, bring them back, and say the wake phrase without touching the phone.
 
+**Addendum 2026-12-27: not during setup.** The launch start waited for setup to end, but the
+foreground restart did not, so a first run was asked for the microphone over the welcome page and,
+once it was allowed, listened through the rest of setup (two TestFlight reports, build 858).
+`AppState.setupShowing` now draws setup and holds every automatic start: `voiceInputAvailable()`,
+`startWakeWordIfListeningEnabled` and the service's own restarts all read it. It is not
+`Config.isPastOnboarding`, which turns true as soon as a key is saved, halfway through.
+
 ## Risks
 
 - **Pocket recall** may be poor enough that iPhone is the wrong default for some wearers — the
