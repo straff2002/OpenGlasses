@@ -61,7 +61,8 @@ final class PairedComputerTests: XCTestCase {
         for host in ["10.0.0.1:1", "172.16.0.1:80", "172.31.255.1:8791", "192.168.0.1:8791", "100.64.0.1:8791", "100.127.0.1:65535"] {
             XCTAssertTrue(PairedComputer.isOwnNetwork(host), host)
         }
-        for host in ["127.0.0.1:8791", "169.254.1.1:8791", "172.32.0.1:80", "100.128.0.1:80", "192.169.0.1:80", "10.0.0.1:0", "10.0.0.1:65536", "[fd00::1]:80"] {
+        for host in ["127.0.0.1:8791", "169.254.1.1:8791", "172.32.0.1:80", "100.128.0.1:80", "192.169.0.1:80", "10.0.0.1:0", "10.0.0.1:65536", "[fd00::1]:80",
+                     "box.tailnet.ts.net:8791"] {
             XCTAssertFalse(PairedComputer.isOwnNetwork(host), host)
         }
     }

@@ -120,40 +120,42 @@ struct HTTPComputerClient: ComputerClient {
     }
 }
 
-/// Trusts one certificate, by fingerprint, and follows no redirect: the key must not follow one.
-private final class CertificatePin: NSObject, URLSessionTaskDelegate, @unchecked Sendable {
-    private let computer: PairedComputer
-    private let lock = NSLock()
-    private var refused = false
+extension HTTPComputerClient {
+    /// Trusts one certificate, by fingerprint, and follows no redirect: the key must not follow one.
+    private final class CertificatePin: NSObject, URLSessionTaskDelegate, @unchecked Sendable {
+        private let computer: PairedComputer
+        private let lock = NSLock()
+        private var refused = false
 
-    init(_ computer: PairedComputer) { self.computer = computer }
+        init(_ computer: PairedComputer) { self.computer = computer }
 
-    var refusedCertificate: Bool { lock.withLock { refused } }
+        var refusedCertificate: Bool { lock.withLock { refused } }
 
-    // Asked for the connection or for the request, depending on how the request was made. Both answer
-    // the same, and as callbacks: the `async` form was never asked for a request made with `bytes(for:)`.
-    func urlSession(_ session: URLSession, didReceive challenge: URLAuthenticationChallenge,
-                    completionHandler: @escaping (URLSession.AuthChallengeDisposition, URLCredential?) -> Void) {
-        answer(challenge, completionHandler)
-    }
-
-    func urlSession(_ session: URLSession, task: URLSessionTask, didReceive challenge: URLAuthenticationChallenge,
-                    completionHandler: @escaping (URLSession.AuthChallengeDisposition, URLCredential?) -> Void) {
-        answer(challenge, completionHandler)
-    }
-
-    private func answer(_ challenge: URLAuthenticationChallenge,
-                        _ reply: (URLSession.AuthChallengeDisposition, URLCredential?) -> Void) {
-        guard challenge.protectionSpace.authenticationMethod == NSURLAuthenticationMethodServerTrust,
-              let trust = challenge.protectionSpace.serverTrust,
-              let chain = SecTrustCopyCertificateChain(trust) as? [SecCertificate], let certificate = chain.first,
-              computer.shows(certificate: SecCertificateCopyData(certificate) as Data) else {
-            lock.withLock { refused = true }
-            return reply(.cancelAuthenticationChallenge, nil)
+        // Asked for the connection or for the request, depending on how the request was made. Both answer
+        // the same, and as callbacks: the `async` form was never asked for a request made with `bytes(for:)`.
+        func urlSession(_ session: URLSession, didReceive challenge: URLAuthenticationChallenge,
+                        completionHandler: @escaping (URLSession.AuthChallengeDisposition, URLCredential?) -> Void) {
+            answer(challenge, completionHandler)
         }
-        reply(.useCredential, URLCredential(trust: trust))
-    }
 
-    func urlSession(_ session: URLSession, task: URLSessionTask, willPerformHTTPRedirection response: HTTPURLResponse,
-                    newRequest request: URLRequest) async -> URLRequest? { nil }
+        func urlSession(_ session: URLSession, task: URLSessionTask, didReceive challenge: URLAuthenticationChallenge,
+                        completionHandler: @escaping (URLSession.AuthChallengeDisposition, URLCredential?) -> Void) {
+            answer(challenge, completionHandler)
+        }
+
+        private func answer(_ challenge: URLAuthenticationChallenge,
+                            _ reply: (URLSession.AuthChallengeDisposition, URLCredential?) -> Void) {
+            guard challenge.protectionSpace.authenticationMethod == NSURLAuthenticationMethodServerTrust,
+                  let trust = challenge.protectionSpace.serverTrust,
+                  let chain = SecTrustCopyCertificateChain(trust) as? [SecCertificate], let certificate = chain.first,
+                  computer.shows(certificate: SecCertificateCopyData(certificate) as Data) else {
+                lock.withLock { refused = true }
+                return reply(.cancelAuthenticationChallenge, nil)
+            }
+            reply(.useCredential, URLCredential(trust: trust))
+        }
+
+        func urlSession(_ session: URLSession, task: URLSessionTask, willPerformHTTPRedirection response: HTTPURLResponse,
+                        newRequest request: URLRequest) async -> URLRequest? { nil }
+    }
 }

@@ -1448,115 +1448,115 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "يستخدم Avenkin شبكتك المحلية للاتصال ببوابة الوكيل وخوادم الذكاء الاصطناعي وأدوات MCP الخاصة بك، وللعثور على خوادم الذكاء الاصطناعي المستضافة ذاتيًا (Ollama، LM Studio، vLLM، LocalAI) دون الحاجة إلى كتابة عنوان، ولبث الفيديو إلى خادم على شبكتك الخاصة. ويتصل أيضًا بـ Avenkin Office الخاص بشركتك إذا انضم هذا الهاتف إليه."
+            "value" : "يستخدم Avenkin شبكتك المحلية للاتصال ببوابة الوكيل وخوادم الذكاء الاصطناعي وأدوات MCP الخاصة بك، وللعثور على خوادم الذكاء الاصطناعي المستضافة ذاتيًا (Ollama، LM Studio، vLLM، LocalAI) دون الحاجة إلى كتابة عنوان، ولبث الفيديو إلى خادم على شبكتك الخاصة، ولإرسال صورة تختارها إلى حاسوبك. ويتصل أيضًا بـ Avenkin Office الخاص بشركتك إذا انضم هذا الهاتف إليه."
           }
         },
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Avenkin používá vaši místní síť k připojení k vaší vlastní bráně agentů, serverům AI a nástrojům MCP, k vyhledání vlastních serverů AI (Ollama, LM Studio, vLLM, LocalAI) bez zadávání adresy a ke streamování videa na server ve vaší síti. Připojuje se také k Avenkin Office vaší firmy, pokud se k němu tento telefon přidal."
+            "value" : "Avenkin používá vaši místní síť k připojení k vaší vlastní bráně agentů, serverům AI a nástrojům MCP, k vyhledání vlastních serverů AI (Ollama, LM Studio, vLLM, LocalAI) bez zadávání adresy, ke streamování videa na server ve vaší síti a k odeslání vámi vybraného obrázku do vašeho počítače. Připojuje se také k Avenkin Office vaší firmy, pokud se k němu tento telefon přidal."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "new",
-            "value" : "Avenkin uses your local network to connect to your own agent gateway, AI servers and MCP tools, to find self-hosted AI servers (Ollama, LM Studio, vLLM, LocalAI) without typing an address, and to stream video to a server on your own network. It also connects to your company's Avenkin Office, if this phone has joined one."
+            "value" : "Avenkin uses your local network to connect to your own agent gateway, AI servers and MCP tools, to find self-hosted AI servers (Ollama, LM Studio, vLLM, LocalAI) without typing an address, to stream video to a server on your own network, and to send a picture you choose to your own computer. It also connects to your company's Avenkin Office, if this phone has joined one."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Avenkin usa tu red local para conectarse a tu propio gateway de agentes, tus servidores de IA y tus herramientas MCP, para encontrar servidores de IA autoalojados (Ollama, LM Studio, vLLM, LocalAI) sin que tengas que escribir una dirección, y para transmitir vídeo a un servidor en tu propia red. También se conecta con el Avenkin Office de tu empresa, si este teléfono se ha unido a uno."
+            "value" : "Avenkin usa tu red local para conectarse a tu propio gateway de agentes, tus servidores de IA y tus herramientas MCP, para encontrar servidores de IA autoalojados (Ollama, LM Studio, vLLM, LocalAI) sin que tengas que escribir una dirección, para transmitir vídeo a un servidor en tu propia red y para enviar a tu propio ordenador una imagen que tú elijas. También se conecta con el Avenkin Office de tu empresa, si este teléfono se ha unido a uno."
           }
         },
         "es-MX" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Avenkin usa tu red local para conectarse a tu propio gateway de agentes, tus servidores de IA y tus herramientas MCP, para encontrar servidores de IA autoalojados (Ollama, LM Studio, vLLM, LocalAI) sin que tengas que escribir una dirección, y para transmitir video a un servidor en tu propia red. También se conecta con el Avenkin Office de tu empresa, si este teléfono se ha unido a uno."
+            "value" : "Avenkin usa tu red local para conectarse a tu propio gateway de agentes, tus servidores de IA y tus herramientas MCP, para encontrar servidores de IA autoalojados (Ollama, LM Studio, vLLM, LocalAI) sin que tengas que escribir una dirección, para transmitir video a un servidor en tu propia red y para enviar a tu propia computadora una imagen que tú elijas. También se conecta con el Avenkin Office de tu empresa, si este teléfono se ha unido a uno."
           }
         },
         "fr-CA" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Avenkin utilise votre réseau local pour se connecter à votre propre passerelle d'agent, à vos serveurs d'IA et à vos outils MCP, pour trouver des serveurs d'IA auto-hébergés (Ollama, LM Studio, vLLM, LocalAI) sans que vous ayez à saisir d'adresse, et pour diffuser de la vidéo vers un serveur de votre propre réseau. Il se connecte aussi à l'Avenkin Office de votre entreprise, si ce téléphone s'y est joint."
+            "value" : "Avenkin utilise votre réseau local pour se connecter à votre propre passerelle d'agent, à vos serveurs d'IA et à vos outils MCP, pour trouver des serveurs d'IA auto-hébergés (Ollama, LM Studio, vLLM, LocalAI) sans que vous ayez à saisir d'adresse, pour diffuser de la vidéo vers un serveur de votre propre réseau, et pour envoyer une image de votre choix à votre propre ordinateur. Il se connecte aussi à l'Avenkin Office de votre entreprise, si ce téléphone s'y est joint."
           }
         },
         "he" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Avenkin משתמש ברשת המקומית שלך כדי להתחבר לשער הסוכנים, לשרתי ה-AI ולכלי ה-MCP שלך, למצוא שרתי AI באירוח עצמי (Ollama, LM Studio, vLLM, LocalAI) בלי להקליד כתובת, ולהזרים וידאו לשרת ברשת שלך. הוא גם מתחבר ל-Avenkin Office של החברה שלך, אם הטלפון הזה צורף אליו."
+            "value" : "Avenkin משתמש ברשת המקומית שלך כדי להתחבר לשער הסוכנים, לשרתי ה-AI ולכלי ה-MCP שלך, למצוא שרתי AI באירוח עצמי (Ollama, LM Studio, vLLM, LocalAI) בלי להקליד כתובת, להזרים וידאו לשרת ברשת שלך ולשלוח תמונה שבחרת למחשב שלך. הוא גם מתחבר ל-Avenkin Office של החברה שלך, אם הטלפון הזה צורף אליו."
           }
         },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Avenkin आपके स्थानीय नेटवर्क का इस्तेमाल आपके अपने एजेंट गेटवे, AI सर्वर और MCP टूल से कनेक्ट करने, पता टाइप किए बिना आपके ख़ुद चलाए जाने वाले AI सर्वर (Ollama, LM Studio, vLLM, LocalAI) ढूँढने, और आपके अपने नेटवर्क के सर्वर पर वीडियो स्ट्रीम करने के लिए करता है। अगर यह फ़ोन आपकी कंपनी के Avenkin Office से जुड़ा है, तो उससे भी कनेक्ट करता है।"
+            "value" : "Avenkin आपके स्थानीय नेटवर्क का इस्तेमाल आपके अपने एजेंट गेटवे, AI सर्वर और MCP टूल से कनेक्ट करने, पता टाइप किए बिना आपके ख़ुद चलाए जाने वाले AI सर्वर (Ollama, LM Studio, vLLM, LocalAI) ढूँढने, आपके अपने नेटवर्क के सर्वर पर वीडियो स्ट्रीम करने, और आपकी चुनी हुई तस्वीर आपके अपने कंप्यूटर पर भेजने के लिए करता है। अगर यह फ़ोन आपकी कंपनी के Avenkin Office से जुड़ा है, तो उससे भी कनेक्ट करता है।"
           }
         },
         "hu" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Az Avenkin a helyi hálózatot használja, hogy csatlakozzon a saját ügynökátjárójához, AI-szervereihez és MCP-eszközeihez, hogy cím beírása nélkül megtalálja a saját üzemeltetésű AI-szervereket (Ollama, LM Studio, vLLM, LocalAI), és hogy videót streameljen a saját hálózatán lévő szerverre. A vállalata Avenkin Office rendszeréhez is csatlakozik, ha a telefon belépett ilyenbe."
+            "value" : "Az Avenkin a helyi hálózatot használja, hogy csatlakozzon a saját ügynökátjárójához, AI-szervereihez és MCP-eszközeihez, hogy cím beírása nélkül megtalálja a saját üzemeltetésű AI-szervereket (Ollama, LM Studio, vLLM, LocalAI), hogy videót streameljen a saját hálózatán lévő szerverre, és hogy az Ön által kiválasztott képet elküldje a saját számítógépére. A vállalata Avenkin Office rendszeréhez is csatlakozik, ha a telefon belépett ilyenbe."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Avenkin usa la rete locale per connettersi al tuo gateway per agenti, ai tuoi server AI e ai tuoi strumenti MCP, per trovare server AI self-hosted (Ollama, LM Studio, vLLM, LocalAI) senza dover digitare un indirizzo e per trasmettere video in streaming a un server sulla tua rete. Si connette anche all'Avenkin Office della tua azienda, se questo telefono vi ha aderito."
+            "value" : "Avenkin usa la rete locale per connettersi al tuo gateway per agenti, ai tuoi server AI e ai tuoi strumenti MCP, per trovare server AI self-hosted (Ollama, LM Studio, vLLM, LocalAI) senza dover digitare un indirizzo, per trasmettere video in streaming a un server sulla tua rete e per inviare un'immagine scelta da te al tuo computer. Si connette anche all'Avenkin Office della tua azienda, se questo telefono vi ha aderito."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Avenkinは、ご自身のエージェントゲートウェイ、AIサーバ、MCPツールに接続したり、アドレスを入力せずにセルフホスト型AIサーバ（Ollama、LM Studio、vLLM、LocalAI）を見つけたり、ご自身のネットワーク上のサーバにビデオをストリーミングしたりするために、ローカルネットワークを使用します。このiPhoneが会社のAvenkin Officeに参加している場合は、そのOfficeにも接続します。"
+            "value" : "Avenkinは、ご自身のエージェントゲートウェイ、AIサーバ、MCPツールに接続したり、アドレスを入力せずにセルフホスト型AIサーバ（Ollama、LM Studio、vLLM、LocalAI）を見つけたり、ご自身のネットワーク上のサーバにビデオをストリーミングしたり、選んだ画像をご自身のコンピュータに送信したりするために、ローカルネットワークを使用します。このiPhoneが会社のAvenkin Officeに参加している場合は、そのOfficeにも接続します。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Avenkin은 사용자의 에이전트 게이트웨이, AI 서버 및 MCP 도구에 연결하고, 주소를 입력하지 않고도 자체 호스팅 AI 서버(Ollama, LM Studio, vLLM, LocalAI)를 찾고, 사용자 네트워크의 서버로 동영상을 스트리밍하기 위해 로컬 네트워크를 사용합니다. 이 휴대폰이 회사의 Avenkin Office에 참여한 경우 해당 Office에도 연결합니다."
+            "value" : "Avenkin은 사용자의 에이전트 게이트웨이, AI 서버 및 MCP 도구에 연결하고, 주소를 입력하지 않고도 자체 호스팅 AI 서버(Ollama, LM Studio, vLLM, LocalAI)를 찾고, 사용자 네트워크의 서버로 동영상을 스트리밍하고, 사용자가 선택한 사진을 사용자의 컴퓨터로 보내기 위해 로컬 네트워크를 사용합니다. 이 휴대폰이 회사의 Avenkin Office에 참여한 경우 해당 Office에도 연결합니다."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Avenkin gebruikt uw lokale netwerk om verbinding te maken met uw eigen agent-gateway, AI-servers en MCP-tools, om zelfgehoste AI-servers (Ollama, LM Studio, vLLM, LocalAI) te vinden zonder dat u een adres hoeft in te typen, en om video te streamen naar een server op uw eigen netwerk. Het maakt ook verbinding met de Avenkin Office van uw bedrijf, als deze telefoon daaraan is toegevoegd."
+            "value" : "Avenkin gebruikt uw lokale netwerk om verbinding te maken met uw eigen agent-gateway, AI-servers en MCP-tools, om zelfgehoste AI-servers (Ollama, LM Studio, vLLM, LocalAI) te vinden zonder dat u een adres hoeft in te typen, om video te streamen naar een server op uw eigen netwerk, en om een foto die u kiest naar uw eigen computer te sturen. Het maakt ook verbinding met de Avenkin Office van uw bedrijf, als deze telefoon daaraan is toegevoegd."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "O Avenkin usa sua rede local para se conectar ao seu próprio gateway de agentes, aos seus servidores de IA e às suas ferramentas MCP, para encontrar servidores de IA auto-hospedados (Ollama, LM Studio, vLLM, LocalAI) sem que você precise digitar um endereço e para transmitir vídeo para um servidor na sua própria rede. Ele também se conecta ao Avenkin Office da sua empresa, se este telefone tiver ingressado em um."
+            "value" : "O Avenkin usa sua rede local para se conectar ao seu próprio gateway de agentes, aos seus servidores de IA e às suas ferramentas MCP, para encontrar servidores de IA auto-hospedados (Ollama, LM Studio, vLLM, LocalAI) sem que você precise digitar um endereço, para transmitir vídeo para um servidor na sua própria rede e para enviar uma imagem que você escolher para o seu próprio computador. Ele também se conecta ao Avenkin Office da sua empresa, se este telefone tiver ingressado em um."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Avenkin использует локальную сеть, чтобы подключаться к вашему шлюзу агентов, серверам ИИ и инструментам MCP, находить ваши собственные серверы ИИ (Ollama, LM Studio, vLLM, LocalAI) без ввода адреса и транслировать видео на сервер в вашей сети. Он также подключается к Avenkin Office вашей компании, если этот телефон присоединён к нему."
+            "value" : "Avenkin использует локальную сеть, чтобы подключаться к вашему шлюзу агентов, серверам ИИ и инструментам MCP, находить ваши собственные серверы ИИ (Ollama, LM Studio, vLLM, LocalAI) без ввода адреса, транслировать видео на сервер в вашей сети и отправлять выбранное вами изображение на ваш компьютер. Он также подключается к Avenkin Office вашей компании, если этот телефон присоединён к нему."
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Avenkin використовує вашу локальну мережу, щоб підключатися до вашого власного шлюзу агентів, серверів ШІ та інструментів MCP, знаходити ваші власні сервери ШІ (Ollama, LM Studio, vLLM, LocalAI) без введення адреси й транслювати відео на сервер у вашій мережі. Він також підключається до Avenkin Office вашої компанії, якщо цей телефон приєднано до нього."
+            "value" : "Avenkin використовує вашу локальну мережу, щоб підключатися до вашого власного шлюзу агентів, серверів ШІ та інструментів MCP, знаходити ваші власні сервери ШІ (Ollama, LM Studio, vLLM, LocalAI) без введення адреси, транслювати відео на сервер у вашій мережі та надсилати вибране вами зображення на ваш комп’ютер. Він також підключається до Avenkin Office вашої компанії, якщо цей телефон приєднано до нього."
           }
         },
         "ur" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Avenkin آپ کا مقامی نیٹ ورک استعمال کرتا ہے تاکہ آپ کے اپنے ایجنٹ گیٹ وے، AI سرورز اور MCP ٹولز سے جڑ سکے، ایڈریس لکھے بغیر سیلف ہوسٹڈ AI سرورز (Ollama، LM Studio، vLLM، LocalAI) تلاش کرے، اور آپ کے اپنے نیٹ ورک کے کسی سرور پر ویڈیو اسٹریم کرے۔ اگر یہ فون آپ کی کمپنی کے Avenkin Office میں شامل ہے تو یہ اس سے بھی جڑتا ہے۔"
+            "value" : "Avenkin آپ کا مقامی نیٹ ورک استعمال کرتا ہے تاکہ آپ کے اپنے ایجنٹ گیٹ وے، AI سرورز اور MCP ٹولز سے جڑ سکے، ایڈریس لکھے بغیر سیلف ہوسٹڈ AI سرورز (Ollama، LM Studio، vLLM، LocalAI) تلاش کرے، آپ کے اپنے نیٹ ورک کے کسی سرور پر ویڈیو اسٹریم کرے، اور آپ کی منتخب کی ہوئی تصویر آپ کے اپنے کمپیوٹر پر بھیجے۔ اگر یہ فون آپ کی کمپنی کے Avenkin Office میں شامل ہے تو یہ اس سے بھی جڑتا ہے۔"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Avenkin 使用你的本地网络连接你自己的智能体网关、AI 服务器和 MCP 工具，查找自托管的 AI 服务器（Ollama、LM Studio、vLLM、LocalAI），无需输入地址，还可将视频流式传输到你自己网络上的服务器。如果这部手机已加入公司的 Avenkin Office，它也会连接到该系统。"
+            "value" : "Avenkin 使用你的本地网络连接你自己的智能体网关、AI 服务器和 MCP 工具，查找自托管的 AI 服务器（Ollama、LM Studio、vLLM、LocalAI），无需输入地址，还可将视频流式传输到你自己网络上的服务器，并将你选择的图片发送到你自己的电脑。如果这部手机已加入公司的 Avenkin Office，它也会连接到该系统。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Avenkin 使用你的區域網路連線到你自己的代理程式閘道、AI 伺服器和 MCP 工具，尋找自行架設的 AI 伺服器（Ollama、LM Studio、vLLM、LocalAI），不必輸入位址，還能將影片串流到你自己網路上的伺服器。如果這支手機已加入公司的 Avenkin Office，它也會連線到該系統。"
+            "value" : "Avenkin 使用你的區域網路連線到你自己的代理程式閘道、AI 伺服器和 MCP 工具，尋找自行架設的 AI 伺服器（Ollama、LM Studio、vLLM、LocalAI），不必輸入位址，還能將影片串流到你自己網路上的伺服器，並將你選擇的圖片傳送到你自己的電腦。如果這支手機已加入公司的 Avenkin Office，它也會連線到該系統。"
           }
         }
       }
