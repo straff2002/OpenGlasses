@@ -1,6 +1,6 @@
 // Written from docs/plans/OV-phrase-sheets/nl.json by write-rows.py. Change the sheet, not this.
 
-/// What a Dutch speaker says for the everyday commands (Plan OV P2).
+/// What a Dutch speaker says for the everyday commands and the features (Plan OV).
 enum DutchPhrases {
     typealias PhraseSet = CommandPhrases.PhraseSet
 
@@ -9,6 +9,11 @@ enum DutchPhrases {
             "hoe", "waarom", "wat gebeurt er als", "wat gebeurt er wanneer", "wat doet", "wat betekent",
             "is het mogelijk om", "weet je hoe", "weet jij hoe", "weet u hoe", "wat is de beste manier om",
         ],
+        wordsBefore: [
+            "oké", "ok", "oke", "hé", "hey", "hoi", "ja", "nou", "dus", "nu", "eh", "uh", "alsjeblieft",
+            "alstublieft",
+        ],
+        wordsAfter: ["alsjeblieft", "alstublieft", "graag", "nu", "maar"],
         groups: [
             .stop: stop,
             .interrupt: interrupt,
@@ -22,7 +27,146 @@ enum DutchPhrases {
             .cameraQuestion: cameraQuestion,
             .cameraPointing: cameraPointing,
             .cameraShort: cameraShort,
-        ])
+            .captionsStart: captionsStart,
+            .captionsStop: captionsStop,
+            .hintsStart: hintsStart,
+            .hintsStop: hintsStop,
+            .hintsShow: hintsShow,
+            .hintsAbout: hintsAbout,
+            .talkThroughStart: talkThroughStart,
+            .talkThroughStop: talkThroughStop,
+            .talkThroughJustGo: talkThroughJustGo,
+        ]).adding(CommandPhrases.lens(lens, articles: ["de", "het"]))
+
+    /// The lens's words. `CommandPhrases.lensRecipe` says which commands each is part of.
+    private static let lens: [CommandPhrases.LensWord: [String]] = [
+        .next: ["volgende", "de volgende", "verder"],
+        .nextPage: ["volgende pagina", "de volgende pagina"],
+        .nextLine: ["volgende regel", "regel verder"],
+        .nextCard: ["volgende kaart", "de volgende kaart"],
+        .done: [
+            "klaar", "gedaan", "afgerond", "dat is klaar", "dit is klaar", "volgende stap",
+            "markeer als klaar",
+        ],
+        .skip: [
+            "overslaan", "sla over", "sla dit over", "sla deze stap over", "stap overslaan",
+        ],
+        .back: ["terug", "ga terug", "vorige"],
+        .previousPage: ["vorige pagina"],
+        .previousLine: ["vorige regel", "regel terug"],
+        .previousCard: ["vorige kaart"],
+        .previousStep: ["vorige stap", "stap terug"],
+        .briefing: [
+            "wat is er nieuw", "is er iets nieuws", "is er nog iets nieuws", "praat me bij",
+            "heb je iets voor mij", "wat staat er klaar", "toon mijn overzicht",
+        ],
+        .close: ["sluiten", "sluit", "sluit dat", "sluit dit"],
+        .hide: [
+            "verberg dat", "verberg dit", "haal dat weg", "haal het weg", "doe dat weg",
+        ],
+        .clear: ["wissen", "wis dat"],
+        .closePage: ["sluit de pagina", "pagina sluiten"],
+        .exit: ["afsluiten", "annuleren", "annuleer"],
+        .showAnswerAgain: [
+            "laat dat nog eens zien", "laat dat opnieuw zien", "laat het nog eens zien",
+            "laat het opnieuw zien", "toon dat opnieuw", "toon dat nog eens", "toon het antwoord",
+            "toon het laatste antwoord", "laat het antwoord zien", "laat het antwoord nog eens zien",
+            "terug naar het antwoord", "toon het gesprek", "laat het gesprek zien",
+            "haal het antwoord terug",
+        ],
+        .earlierAnswer: [
+            "eerder", "eerder antwoord", "vorig antwoord", "het vorige antwoord",
+            "toon het vorige antwoord", "laat het vorige antwoord zien", "het antwoord daarvoor",
+        ],
+        .latestAnswer: [
+            "nieuwste", "het nieuwste", "nieuwste antwoord", "het nieuwste antwoord",
+            "toon het nieuwste antwoord", "terug naar het nieuwste",
+        ],
+        .sayAgain: [
+            "zeg dat nog eens", "zeg dat opnieuw", "zeg het nog eens", "zeg het opnieuw",
+            "nog eens zeggen",
+        ],
+        .openMenu: ["menu", "toon menu", "toon het menu", "open menu", "open het menu"],
+        .showToday: ["toon mijn dag", "laat mijn dag zien", "toon vandaag", "laat vandaag zien"],
+        .stop: ["stop", "stoppen"],
+        .stopVideo: ["stop de video", "stop video", "stop het filmpje"],
+        .stopTeleprompter: [
+            "stop de autocue", "stop autocue", "sluit de autocue", "stop de teleprompter",
+            "sluit de teleprompter",
+        ],
+        .dismiss: ["negeren", "negeer dat", "negeer dit", "weg ermee"],
+        .later: ["later", "niet nu", "herinner me later", "straks"],
+        .notUseful: [
+            "niet nuttig", "dat is niet nuttig", "niet handig", "daar heb ik niets aan",
+        ],
+        .readMessage: ["lees voor", "lees het voor", "lees het bericht voor", "lees dat voor"],
+        .sendOnPhone: [
+            "verstuur het op mijn telefoon", "verstuur het op de telefoon", "zet het op mijn telefoon",
+            "stuur het via mijn telefoon",
+        ],
+        .pause: ["pauze", "pauzeer", "pauzeren", "wacht", "wacht even"],
+        .resume: ["hervat", "hervatten", "ga door", "doorgaan", "ga verder"],
+        .restart: [
+            "opnieuw beginnen", "begin opnieuw", "vanaf het begin", "terug naar het begin",
+            "terug naar boven",
+        ],
+        .faster: ["sneller", "ga sneller", "iets sneller"],
+        .slower: ["langzamer", "ga langzamer", "trager", "te snel", "iets langzamer"],
+        .zoomIn: ["inzoomen", "zoom in", "dichterbij", "vergroot"],
+        .zoomOut: ["uitzoomen", "zoom uit", "verder weg", "verklein"],
+        .wholePage: ["hele pagina", "de hele pagina", "toon de hele pagina", "volledige pagina"],
+        .up: ["omhoog", "naar boven", "ga omhoog"],
+        .down: ["omlaag", "naar beneden", "ga omlaag"],
+        .left: ["links", "naar links", "ga naar links"],
+        .right: ["rechts", "naar rechts", "ga naar rechts"],
+        .topLeft: ["linksboven", "links boven", "linkerbovenhoek", "de linkerbovenhoek"],
+        .topRight: ["rechtsboven", "rechts boven", "rechterbovenhoek", "de rechterbovenhoek"],
+        .bottomLeft: ["linksonder", "links onder", "linkeronderhoek", "de linkeronderhoek"],
+        .bottomRight: ["rechtsonder", "rechts onder", "rechteronderhoek", "de rechteronderhoek"],
+        .nextDiagram: [
+            "volgende tekening", "de volgende tekening", "volgend schema", "het volgende schema",
+            "volgende figuur", "andere tekening", "het andere schema",
+        ],
+        .showPage: [
+            "toon de pagina", "laat de pagina zien", "de pagina", "pagina", "toon de afbeelding",
+            "laat de afbeelding zien",
+        ],
+        .readPage: [
+            "lees", "lees het", "lees de tekst", "toon de tekst", "laat de tekst zien", "de tekst",
+            "tekst",
+        ],
+        .closeUp: ["close-up", "van dichtbij", "beter bekijken", "van dichterbij bekijken"],
+        .rightHalf: ["rechterhelft", "de rechterhelft", "toon de rechterhelft", "rechter helft"],
+        .leftHalf: ["linkerhelft", "de linkerhelft", "toon de linkerhelft", "linker helft"],
+        .goToBottom: [
+            "helemaal naar beneden", "naar de onderkant", "ga naar de onderkant",
+            "onderkant van de pagina", "naar het einde van de pagina", "onderaan de pagina",
+        ],
+        .rows: [
+            "rijen", "de rijen", "toon de rijen", "laat de rijen zien", "lees de tabel",
+        ],
+        .showRow: ["toon rij …", "toon …", "laat rij … zien", "laat … zien"],
+        .zoomInto: ["zoom in op …", "inzoomen op …", "vergroot …", "dichterbij …"],
+        .diagramAt: [
+            "de … tekening", "… tekening", "het … schema", "… schema", "de … figuur", "… figuur",
+            "de … afbeelding",
+        ],
+        .placeTable: ["tabel"],
+        .placeDiagram: ["tekening", "schema", "diagram", "figuur", "afbeelding"],
+        .placeTop: ["boven", "bovenkant", "midden boven"],
+        .placeLeft: ["links", "linkerkant"],
+        .placeMiddle: ["midden", "het midden"],
+        .placeRight: ["rechts", "rechterkant"],
+        .placeBottom: ["onder", "onderkant", "midden onder"],
+        .positionTop: ["bovenste"],
+        .positionBottom: ["onderste"],
+        .positionLeft: ["linker", "linkse"],
+        .positionRight: ["rechter", "rechtse"],
+        .positionFirst: ["eerste", "1e"],
+        .positionSecond: ["tweede", "2e"],
+        .positionThird: ["derde", "3e"],
+        .positionLast: ["laatste"],
+    ]
 
     private static let stop = PhraseSet(
         phrases: [
@@ -156,4 +300,87 @@ enum DutchPhrases {
         ],
         whole: ["dat", "en dat"],
         longestUtterance: 3)
+
+    private static let captionsStart = PhraseSet(
+        phrases: [
+            "ondertiteling aan", "zet ondertiteling aan", "zet de ondertiteling aan",
+            "doe de ondertiteling aan", "schakel de ondertiteling in", "start ondertiteling",
+            "start de ondertiteling", "toon ondertiteling", "toon de ondertiteling",
+            "laat de ondertiteling zien", "ondertitels aan", "zet ondertitels aan",
+            "zet de ondertitels aan", "doe de ondertitels aan", "schakel de ondertitels in",
+            "start ondertitels", "start de ondertitels", "toon ondertitels", "toon de ondertitels",
+            "laat de ondertitels zien", "begin met ondertitelen", "live ondertiteling aan",
+            "zet live ondertiteling aan", "zet de live ondertiteling aan", "start live ondertiteling",
+            "start de live ondertiteling",
+        ])
+
+    private static let captionsStop = PhraseSet(
+        phrases: [
+            "ondertiteling uit", "zet ondertiteling uit", "zet de ondertiteling uit",
+            "doe de ondertiteling uit", "schakel de ondertiteling uit", "stop ondertiteling",
+            "stop de ondertiteling", "verberg ondertiteling", "verberg de ondertiteling",
+            "ondertitels uit", "zet ondertitels uit", "zet de ondertitels uit", "doe de ondertitels uit",
+            "schakel de ondertitels uit", "stop ondertitels", "stop de ondertitels", "verberg ondertitels",
+            "verberg de ondertitels", "stop met ondertitelen", "live ondertiteling uit",
+            "zet live ondertiteling uit", "zet de live ondertiteling uit", "stop live ondertiteling",
+            "stop de live ondertiteling",
+        ])
+
+    private static let hintsStart = PhraseSet(
+        phrases: [
+            "hints aan", "zet hints aan", "zet de hints aan", "schakel de hints in", "start hints",
+            "start de hints", "begin met hints", "live hints aan", "zet live hints aan",
+            "zet de live hints aan", "schakel de live hints in", "start live hints", "start de live hints",
+            "begin met live hints", "geef me hints in deze vergadering",
+            "geef me hints tijdens deze vergadering", "geef me hints in dit gesprek",
+            "geef me hints tijdens dit gesprek",
+        ])
+
+    private static let hintsStop = PhraseSet(
+        phrases: [
+            "hints uit", "zet hints uit", "zet de hints uit", "schakel de hints uit", "stop hints",
+            "stop de hints", "stop met hints", "live hints uit", "zet live hints uit",
+            "zet de live hints uit", "schakel de live hints uit", "stop live hints", "stop de live hints",
+            "stop met live hints", "geen hints meer", "stop met hints geven",
+        ])
+
+    private static let hintsShow = PhraseSet(
+        phrases: [
+            "toon de hint", "laat de hint zien", "laat me de hint zien", "toon de hint opnieuw",
+            "laat de hint opnieuw zien", "laat de hint nog eens zien", "laat de hint weer zien",
+            "toon de hints", "laat de hints zien", "laat me de hints zien", "toon de hints opnieuw",
+            "laat de hints opnieuw zien", "laat de hints nog eens zien", "laat de hints weer zien",
+            "toon hints", "haal de hints terug",
+        ])
+
+    private static let hintsAbout = PhraseSet(
+        phrases: [
+            "geef me hints over …", "geef me een hint over …", "geef hints over …", "hint me over …",
+            "luister naar het woord …", "let op het woord …",
+        ],
+        articles: ["de", "het"])
+
+    private static let talkThroughStart = PhraseSet(
+        phrases: [
+            "begeleid me erdoorheen", "begeleid me hierdoorheen", "begeleid me stap voor stap",
+            "begeleid me door de klus", "begeleid me door deze klus", "begeleid me door de procedure",
+            "leid me erdoorheen", "leid me hierdoorheen", "loods me erdoorheen", "praat me erdoorheen",
+            "praat me hierdoorheen", "praat me door de klus", "praat me door de procedure",
+            "neem het stap voor stap met me door", "start de begeleiding",
+        ])
+
+    private static let talkThroughStop = PhraseSet(
+        phrases: [
+            "stop met begeleiden", "stop met mij begeleiden", "stop met me te begeleiden",
+            "stop de begeleiding", "begeleiding uit", "zet de begeleiding uit", "hou op met begeleiden",
+            "je hoeft me niet meer te begeleiden",
+        ])
+
+    private static let talkThroughJustGo = PhraseSet(
+        phrases: [
+            "ga door zonder te vragen", "ga verder zonder te vragen", "ga gewoon door zonder te vragen",
+            "ga gewoon verder zonder te vragen", "doorgaan zonder te vragen",
+            "je hoeft het niet steeds te vragen", "je hoeft niet steeds te vragen",
+            "vraag het niet elke keer",
+        ])
 }

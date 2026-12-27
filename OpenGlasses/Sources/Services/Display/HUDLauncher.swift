@@ -100,14 +100,16 @@ final class HUDLauncher {
     var hasContent: Bool { today?() != nil || !rootBranches().isEmpty }
 
     /// Recognise the spoken phrase that opens the launcher.
-    static func isOpenCommand(_ text: String) -> Bool {
-        ["menu", "show menu", "open menu", "open the menu", "hud menu"].contains(normalize(text))
+    static func isOpenCommand(_ text: String, language: String = SpeechLocaleResolver.current.identifier,
+                              table: CommandPhrases = .shipped) -> Bool {
+        table.heard(.menuOpen, language: language).contains { $0.isOnly(text) }
     }
 
     /// Plan LC §4: the spoken phrase that asks for the Today glance on the lens. Whole-phrase only,
     /// so "what's on my day tomorrow" still reaches the assistant.
-    static func isTodayCommand(_ text: String) -> Bool {
-        ["show my day", "show me my day", "show today", "show me today"].contains(normalize(text))
+    static func isTodayCommand(_ text: String, language: String = SpeechLocaleResolver.current.identifier,
+                               table: CommandPhrases = .shipped) -> Bool {
+        table.heard(.showToday, language: language).contains { $0.isOnly(text) }
     }
 
     /// Voice navigation within an open menu (Plan Y): match a spoken phrase to a visible
@@ -120,8 +122,11 @@ final class HUDLauncher {
         let phrase = Self.normalize(text)
         guard !phrase.isEmpty else { return false }
 
-        if ["back", "go back"].contains(phrase) { router.pop(); return true }
-        if ["close", "exit", "dismiss", "cancel"].contains(phrase) { router.dismiss(); return true }
+        switch HUDMenuVoiceCommand.parse(text) {
+        case .back?: router.pop(); return true
+        case .close?: router.dismiss(); return true
+        case nil: break
+        }
 
         // Exact label match wins (the "✓ " active-persona marker normalises away).
         if let item = screen.items.first(where: { Self.normalize($0.label) == phrase }) {
@@ -388,4 +393,18 @@ final class HUDLauncher {
             onBack: { [weak self] in self?.router.pop() }
         )
     }
+}
+
+/// The menu's own words, listened for only while it is up, ahead of its items' labels.
+enum HUDMenuVoiceCommand: Equatable {
+    case back, close
+
+    static func parse(_ text: String, language: String = SpeechLocaleResolver.current.identifier,
+                      table: CommandPhrases = .shipped) -> HUDMenuVoiceCommand? {
+        table.only(commands, in: text, language: language)
+    }
+
+    private static let commands: CommandPhrases.Commands<HUDMenuVoiceCommand> = [
+        (.menuBack, .back), (.menuClose, .close),
+    ]
 }

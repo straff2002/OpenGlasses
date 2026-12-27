@@ -7,7 +7,7 @@ import Foundation
 /// other language, each phrase under its own language's rules, so a row never changes what the
 /// English phrases match. A language with no row for a group hears the English phrases alone.
 ///
-/// The everyday commands of every language but English are written from the sheets in
+/// The commands of every language but English are written from the sheets in
 /// `docs/plans/OV-phrase-sheets` (`Phrases/`), where a native reader corrects them.
 struct CommandPhrases: Equatable, Sendable {
 
@@ -26,6 +26,9 @@ struct CommandPhrases: Equatable, Sendable {
     struct Group: Hashable, Sendable {
         let name: String
         let tier: Tier
+        /// The view on the lens that has to be up for it, or nil for a command that is not the lens's
+        /// (`CommandPhrases+Lens`).
+        var view: LensView?
 
         /// A finished turn that tells the assistant to stop.
         static let stop = Group(name: "stop", tier: .everyday)
@@ -61,6 +64,25 @@ struct CommandPhrases: Equatable, Sendable {
         /// the wearer. It is what they tell the assistant to do, never "wake me": "wake me up at
         /// seven" is a request for an alarm, so 叫醒我, "despiértame" and "разбуди меня" stay out.
         static let wakeUp = Group(name: "wake-up", tier: .everyday)
+
+        /// Captions on and off. Everything that was said, bar the words the row lets stand before and
+        /// after it (`Heard.isOnly`): "how do I turn on captions" is a question. Read before `stop`,
+        /// which "stop captions" opens with.
+        static let captionsStart = Group(name: "captions-start", tier: .feature)
+        static let captionsStop = Group(name: "captions-stop", tier: .feature)
+
+        /// Live hints on, off, and the last one shown again. Everything that was said, as captions are.
+        static let hintsStart = Group(name: "hints-start", tier: .feature)
+        static let hintsStop = Group(name: "hints-stop", tier: .feature)
+        static let hintsShow = Group(name: "hints-show", tier: .feature)
+        /// "Hint me about …": each phrase has a gap for the word to listen for (`Heard.named(in:)`).
+        static let hintsAbout = Group(name: "hints-about", tier: .feature)
+
+        /// Talk-through on a procedure. The last takes each step without asking, so it says so in
+        /// words that are never a step's own: not "continue", "next" or "go on".
+        static let talkThroughStart = Group(name: "talk-through-start", tier: .feature)
+        static let talkThroughStop = Group(name: "talk-through-stop", tier: .feature)
+        static let talkThroughJustGo = Group(name: "talk-through-just-go", tier: .feature)
     }
 
     /// One language's phrases for one group, and the rules that tell the command from a sentence.
@@ -101,6 +123,13 @@ struct CommandPhrases: Equatable, Sendable {
         /// or in characters where words are not spaced. Three English words are about five
         /// characters of Japanese and four of Chinese.
         var longestUtterance: Int?
+        /// For a phrase with a gap: articles that come off the front of what is named in it, "the
+        /// warranty" being listened for as "warranty".
+        var articles: [String] = []
+        /// Instead of the row's own `wordsBefore`, for a command that allows fewer.
+        var wordsBefore: [String]?
+        /// The same for `wordsAfter`.
+        var wordsAfter: [String]?
     }
 
     /// One language.
@@ -116,11 +145,17 @@ struct CommandPhrases: Equatable, Sendable {
         /// the list narrow for the same reason: a lead-in that is only sometimes a question
         /// ("can i") costs a working command when it guesses wrong.
         var questionLeadIns: [String] = []
+        /// Words that may come before a feature's command, any number of them, where the command has
+        /// to be all that was said: "okay, please", "so".
+        var wordsBefore: [String] = []
+        /// What may come after it, one of them: "please".
+        var wordsAfter: [String] = []
         let groups: [Group: PhraseSet]
 
         /// The same row with more groups, for the ones a sheet does not hold.
         func adding(_ more: [Group: PhraseSet]) -> Row {
             Row(isUnspaced: isUnspaced, nativeReadOn: nativeReadOn, questionLeadIns: questionLeadIns,
+                wordsBefore: wordsBefore, wordsAfter: wordsAfter,
                 groups: groups.merging(more) { _, new in new })
         }
     }
@@ -131,6 +166,8 @@ struct CommandPhrases: Equatable, Sendable {
         let set: PhraseSet
         let questionLeadIns: [String]
         let isUnspaced: Bool
+        let wordsBefore: [String]
+        let wordsAfter: [String]
 
         /// Whether one of the phrases is somewhere in `text`, as whole words. For the groups that
         /// any words may surround.
@@ -165,6 +202,36 @@ struct CommandPhrases: Equatable, Sendable {
                                               of: around, unspaced: isUnspaced)
             }
         }
+
+        /// Whether `text` is one of the phrases, once, with nothing before it but `wordsBefore` and
+        /// nothing after it but one of `wordsAfter`. For the features' commands: "okay, captions on
+        /// please" is one, "captions on the telly" isn't.
+        func isOnly(_ text: String) -> Bool {
+            let said = PhraseMatcher.units(text, unspaced: isUnspaced)
+            let before = set.wordsBefore ?? wordsBefore
+            let after = [[]] + (set.wordsAfter ?? wordsAfter).map { PhraseMatcher.units($0, unspaced: isUnspaced) }
+            return set.phrases.contains { phrase in
+                PhraseMatcher.ranges(of: phrase, in: said, unspaced: isUnspaced).contains { found in
+                    after.contains(Array(said[found.upperBound...]))
+                        && PhraseMatcher.consists(Array(said[..<found.lowerBound]), of: before,
+                                                  unspaced: isUnspaced)
+                }
+            }
+        }
+
+        /// What was said in the gap of one of the phrases, as it was written: "R-410A" of "okay, hint
+        /// me about R-410A please". Nil when that is not all that was said.
+        func named(in text: String) -> String? {
+            PhraseGap.filling(of: set.phrases, in: text, before: set.wordsBefore ?? wordsBefore,
+                              after: set.wordsAfter ?? wordsAfter, articles: set.articles, unspaced: isUnspaced)
+        }
+
+        /// Everything the gap could hold, the shortest first, for a command that knows what it is
+        /// looking for: "the bottom" and "bottom" of "the one at the bottom".
+        func names(in text: String) -> [String] {
+            PhraseGap.fillings(of: set.phrases, in: text, before: set.wordsBefore ?? wordsBefore,
+                               after: set.wordsAfter ?? wordsAfter, articles: set.articles, unspaced: isUnspaced)
+        }
     }
 
     let rows: [String: Row]
@@ -197,7 +264,7 @@ struct CommandPhrases: Equatable, Sendable {
         // Never the other way round: another language's lead-ins leave the English phrases alone.
         let english = code == "en" ? [] : rows["en"]?.questionLeadIns ?? []
         return Heard(language: code, set: set, questionLeadIns: row.questionLeadIns + english,
-                     isUnspaced: row.isUnspaced)
+                     isUnspaced: row.isUnspaced, wordsBefore: row.wordsBefore, wordsAfter: row.wordsAfter)
     }
 
     /// Everything that counts as the command for a recogniser of this language: its own phrases,
@@ -205,6 +272,15 @@ struct CommandPhrases: Equatable, Sendable {
     func heard(_ group: Group, language identifier: String) -> [Heard] {
         let languages = Self.languageCode(identifier) == "en" ? ["en"] : [identifier, "en"]
         return languages.compactMap { own(group, language: $0) }
+    }
+
+    /// The groups a parser listens for, each with what it means there.
+    typealias Commands<Command> = [(group: Group, command: Command)]
+
+    /// The first of `commands` that is all that was said.
+    func only<Command>(_ commands: Commands<Command>, in text: String,
+                       language identifier: String) -> Command? {
+        commands.first { heard($0.group, language: identifier).contains { $0.isOnly(text) } }?.command
     }
 
     // MARK: - The table
@@ -237,6 +313,8 @@ struct CommandPhrases: Equatable, Sendable {
             "is it possible to", "do you know how to", "what's the best way to",
             "what is the best way to", "how did you", "how does it",
         ],
+        wordsBefore: ["ok", "okay", "hey", "please", "uh", "um", "yeah", "yep", "now", "so"],
+        wordsAfter: ["please"],
         groups: [
             .stop: PhraseSet(
                 phrases: ["stop", "nevermind", "never mind", "cancel", "shut up", "be quiet",
@@ -306,7 +384,44 @@ struct CommandPhrases: Equatable, Sendable {
                          "thanks", "thank you", "good night", "goodnight", "goodbye", "bye",
                          "that's all"]),
             .wakeUp: PhraseSet(phrases: ["wake up", "wakeup"]),
-        ])
+            .captionsStart: PhraseSet(
+                phrases: ["start captions", "start the captions", "start live captions",
+                          "turn on captions", "turn captions on", "turn on the captions",
+                          "turn on live captions", "captions on", "show captions"]),
+            .captionsStop: PhraseSet(
+                phrases: ["stop captions", "stop the captions", "stop live captions",
+                          "turn off captions", "turn captions off", "turn off the captions",
+                          "turn off live captions", "captions off", "hide captions"]),
+            .hintsStart: PhraseSet(
+                phrases: ["start live hints", "start hints", "start the hints", "turn on live hints",
+                          "turn live hints on", "live hints on", "hint me in this meeting",
+                          "start hinting"]),
+            .hintsStop: PhraseSet(
+                phrases: ["stop hints", "stop live hints", "stop the hints", "turn off live hints",
+                          "turn live hints off", "live hints off", "end live hints", "stop hinting"]),
+            .hintsShow: PhraseSet(
+                phrases: ["show hints", "show the hints", "show hints again", "show the hint",
+                          "show me the hint", "show the hint again", "show me the hints",
+                          "bring the hints back"]),
+            .hintsAbout: PhraseSet(
+                phrases: ["hint me about …", "give me hints about …", "hint me on …"],
+                articles: ["the"]),
+            .talkThroughStart: PhraseSet(
+                phrases: ["talk me through it", "talk me through this", "talk me through the job",
+                          "talk me through the procedure", "talk me through", "talk me through this job"],
+                wordsBefore: englishTalkThroughBefore),
+            .talkThroughStop: PhraseSet(
+                phrases: ["stop talking me through", "stop talking me through it",
+                          "stop talking me through this", "stop the talk through", "stop talk through",
+                          "stop talking me through the job"],
+                wordsBefore: englishTalkThroughBefore),
+            .talkThroughJustGo: PhraseSet(
+                phrases: ["just go", "just go ahead", "just keep going", "just move me on"],
+                wordsBefore: englishTalkThroughBefore),
+        ]).adding(englishLensGroups)
+
+    /// Fewer than the row's: talk-through never allowed "yeah", "yep" or "please" there.
+    private static let englishTalkThroughBefore = ["ok", "okay", "hey", "uh", "um", "now", "so"]
 
     /// Phrases are matched as whole words, so the plurals are listed. So is "where is", which first
     /// counted because "here is" sits inside it, and is asked about what is in view.

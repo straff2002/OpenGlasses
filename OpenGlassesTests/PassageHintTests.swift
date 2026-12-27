@@ -46,6 +46,37 @@ final class PassageHintTests: XCTestCase {
         XCTAssertNil(PassageHint.pick(from: passages, for: "what is it"), "a query of stop words matches nothing")
     }
 
+    // MARK: - A keyword where spaces don't set the word off
+
+    private func card(_ keyword: String, in text: String) -> String? {
+        PassageHint.pick(from: [passage(text, name: "D", id: "d", chunk: 0)], for: keyword, isKeyword: true)?.text
+    }
+
+    func testAKeywordFindsItsSentenceInJapaneseAndChinese() {
+        XCTAssertEqual(card("保証", in: "営業時間は9時からです。保証期間は2年です。返品は30日以内です。"), "保証期間は2年です。")
+        XCTAssertEqual(card("保修", in: "我们九点开门。保修期是两年。"), "保修期是两年。", "simplified")
+        XCTAssertEqual(card("保固", in: "我們九點開門。保固期是兩年。"), "保固期是兩年。", "traditional")
+        XCTAssertEqual(card("R-410A", in: "点検は年1回です。冷媒はR-410Aを使います。"), "冷媒はR-410Aを使います。")
+        XCTAssertNil(card("カート", in: "カートリッジは半年ごとに交換します。"), "cart is not in cartridge on the card either")
+    }
+
+    func testAKeywordFindsItsSentenceInKorean() {
+        XCTAssertEqual(card("보증", in: "영업은 9시에 시작합니다. 보증은 2년입니다."), "보증은 2년입니다.")
+        XCTAssertNil(card("보증", in: "보증금은 없습니다."), "a deposit is another word")
+    }
+
+    func testAnEnglishKeywordPicksWhatItAlwaysDid() {
+        let texts = ["Prices change in March. The price list is on page 4.", "The cartridge is new. Put it in the cart.",
+                     "All prices include tax. The price is fixed.", "The list has a price. The price list is long."]
+        for text in texts {
+            for keyword in ["price list", "price", "cart", "warranty", "it"] {
+                XCTAssertEqual(card(keyword, in: text),
+                               PassageHint.pick(from: [passage(text, name: "D", id: "d", chunk: 0)], for: keyword)?.text,
+                               "\(keyword): \(text)")
+            }
+        }
+    }
+
     func testALongSentenceIsTrimmedToTheCardAtAWord() {
         let long = "The warranty covers the compressor, the fan motor, the control board, the expansion valve and the reversing valve for five years from installation."
         let hint = PassageHint.pick(from: [passage(long, name: "W", id: "w", chunk: 0)], for: "warranty")

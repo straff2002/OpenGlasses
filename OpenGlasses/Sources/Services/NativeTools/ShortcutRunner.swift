@@ -115,9 +115,18 @@ enum ShortcutRunner {
         case noReply
     }
 
+    /// What a run came to.
+    struct Run: Equatable {
+        /// What it handed back, or the app's words for why there is nothing. A model may read it.
+        var reply: String
+        var ending: Ending
+        /// Why it failed, as Shortcuts put it, unframed: for the wearer's screen only, and only through
+        /// `ShortcutReplyLimit.shownReason`. Never for a model, a log or a file.
+        var reason: String?
+    }
+
     /// Opens Shortcuts to run one Shortcut and waits for its callback.
-    typealias AppSwitch = @MainActor (_ shortcutName: String, _ input: String?, _ toolName: String) async
-        -> (reply: String, ending: Ending)
+    typealias AppSwitch = @MainActor (_ shortcutName: String, _ input: String?, _ toolName: String) async -> Run
 
     /// Run `shortcutName` and say how it ended, with its output or the app's words for why there is
     /// none. `result(of:)` turns that into what a tool returns or throws.
@@ -131,13 +140,13 @@ enum ShortcutRunner {
                             isAppActive: @MainActor () -> Bool = ShortcutRunner.appIsActive,
                             relay: (any ShortcutRelay)? = nil,
                             appSwitch: AppSwitch = ShortcutRunner.runByAppSwitch)
-        async -> (reply: String, ending: Ending) {
+        async -> Run {
         let relay = relay ?? Self.relay
         switch ShortcutRunRouting.route(relay: relay.standing, appIsActive: isAppActive()) {
         case .unavailable:
             // A fixed tool label: a custom tool's name is the wearer's own words.
             PrivacyLog.toolRun(.failed, tool: "run_shortcut", detail: PrivacyToken("notInForeground"))
-            return (notInForegroundMessage, .notRun)
+            return Run(reply: notInForegroundMessage, ending: .notRun)
         case .appSwitch:
             return await appSwitch(shortcutName, input, toolName)
         case .relay:
@@ -153,41 +162,41 @@ enum ShortcutRunner {
         case .fallBackToAppSwitch:
             return await appSwitch(shortcutName, input, toolName)
         case .notRun:
-            return (relayNotTakenMessage, .notRun)
+            return Run(reply: relayNotTakenMessage, ending: .notRun)
         case .outcomeUnknown, .useAnswer:
-            return (relayNoReplyMessage(shortcutName: shortcutName), .noReply)
+            return Run(reply: relayNoReplyMessage(shortcutName: shortcutName), ending: .noReply)
         }
     }
 
     private static func runByAppSwitch(shortcutName: String, input: String?, toolName: String)
-        async -> (reply: String, ending: Ending) {
+        async -> Run {
         let callbackToken = ShortcutCallbackManager.makeCallbackToken()
         guard let url = runURL(shortcutName: shortcutName, input: input, callbackToken: callbackToken) else {
-            return ("Couldn't build a link for Shortcut '\(shortcutName)'.", .notRun)
+            return Run(reply: "Couldn't build a link for Shortcut '\(shortcutName)'.", ending: .notRun)
         }
         guard UIApplication.shared.canOpenURL(url) else {
-            return ("The Shortcuts app isn't available, so Shortcut '\(shortcutName)' was not run.", .notRun)
+            return Run(reply: "The Shortcuts app isn't available, so Shortcut '\(shortcutName)' was not run.", ending: .notRun)
         }
 
         ShortcutCallbackManager.shared.setPending(toolName: toolName, callbackToken: callbackToken)
         let opened = await UIApplication.shared.open(url)
         guard opened else {
             ShortcutCallbackManager.shared.cancelPending(callbackToken: callbackToken)
-            return ("Shortcuts didn't open, so Shortcut '\(shortcutName)' was not run.", .notRun)
+            return Run(reply: "Shortcuts didn't open, so Shortcut '\(shortcutName)' was not run.", ending: .notRun)
         }
         guard let reply = await ShortcutCallbackManager.shared.waitForReply(timeout: callbackTimeout) else {
-            return (noReplyMessage(shortcutName: shortcutName), .noReply)
+            return Run(reply: noReplyMessage(shortcutName: shortcutName), ending: .noReply)
         }
         return ended(reply, toolName: toolName)
     }
 
     /// A reply as a run's ending, with the app's own words for one that did not finish.
-    private static func ended(_ reply: ShortcutCallbackManager.Reply, toolName: String)
-        -> (reply: String, ending: Ending) {
+    private static func ended(_ reply: ShortcutCallbackManager.Reply, toolName: String) -> Run {
         switch reply.ending {
-        case .finished: return (reply.text, .finished)
-        case .cancelled: return (cancelledMessage, .cancelled)
-        case .failed(let reason): return (failureMessage(reason: reason, toolName: toolName), .failed)
+        case .finished: return Run(reply: reply.text, ending: .finished)
+        case .cancelled: return Run(reply: cancelledMessage, ending: .cancelled)
+        case .failed(let reason):
+            return Run(reply: failureMessage(reason: reason, toolName: toolName), ending: .failed, reason: reason)
         }
     }
 
@@ -195,7 +204,7 @@ enum ShortcutRunner {
     /// outcome the router is to record for one that did not. A returned string always counts as a
     /// completed call, so a run that failed, was cancelled, never started or was never heard from
     /// must not come back as one.
-    static func result(of run: (reply: String, ending: Ending)) throws -> String {
+    static func result(of run: Run) throws -> String {
         switch run.ending {
         case .finished:
             return run.reply

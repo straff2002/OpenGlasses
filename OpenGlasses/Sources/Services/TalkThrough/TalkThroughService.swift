@@ -378,7 +378,7 @@ final class TalkThroughService: ObservableObject {
         }
 
         // 3. The session's own words, said without the wake word.
-        switch TalkThroughVoiceCommand.parse(text) {
+        switch TalkThroughVoiceCommand.parse(text, language: carriers.captions.languageCode) {
         case .justGo?:
             turnOnJustGo()
             return

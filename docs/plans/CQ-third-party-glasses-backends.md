@@ -440,7 +440,7 @@ with no licence on the description (wire facts only, per the licensing rider): s
 with replies `AC 55`; the microphone arrives as 16 kHz mono Opus in 40-byte frames **over BLE**; a
 photo over BLE is a 320×180 JPEG; full resolution needs the glasses' own Wi-Fi. Under the tier model
 that is audio plus a thumbnail camera, and notably a glasses microphone that does not depend on HFP.
-Not scheduled. It is recorded because "one platform, many badges" in the device landscape below is
+Scheduled 2026-12-26 as [Plan OZ](OZ-eyevue-glasses.md); not scheduled when this was written. It is recorded because "one platform, many badges" in the device landscape below is
 now two platforms, and `MicRoutePolicy.glassesNameMarkers` has no marker for it (add one only with
 an observed route name and the false-positive corpus).
 

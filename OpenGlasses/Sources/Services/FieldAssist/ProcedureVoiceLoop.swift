@@ -84,7 +84,9 @@ enum ProcedureVoiceDecider {
 
     /// next / back / repeat, matched strictly as whole short utterances.
     static func command(_ text: String) -> ProcedureVoiceIntent? {
-        switch HUDVoiceCommand.parse(text) {
+        // In English alone: an answer to a procedure is not a lens command, and its other words are
+        // English too.
+        switch HUDVoiceCommand.parse(text, language: "en") {
         case .complete?, .skip?: return .next
         case .back?: return .back
         case .briefing?, nil: break

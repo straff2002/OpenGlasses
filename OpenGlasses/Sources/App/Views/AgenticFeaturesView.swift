@@ -287,22 +287,19 @@ struct AgenticFeaturesView: View {
                     }
                 }
 
-                // Shortcut templates
+                // Daily checks of mail and messages, which run in Shortcuts
                 Section {
                     NavigationLink {
-                        ShortcutTemplatesView()
-                            .environmentObject(appState)
+                        AutomationChecksView()
                     } label: {
-                        HStack {
-                            Label("Shortcut Templates", systemImage: "square.stack.3d.up")
-                            Spacer()
-                            Text("\(AgentScheduler.savedTasks().filter { $0.id.hasPrefix("shortcut-") }.count) installed")
-                                .font(.caption)
-                                .foregroundStyle(.secondary)
+                        Label {
+                            Text(verbatim: AutomationChecksView.screenTitle)
+                        } icon: {
+                            Image(systemName: "envelope.badge")
                         }
                     }
                 } footer: {
-                    Text("Pre-built templates for email, messages, health, smart home, and more. Preview each before installing.")
+                    Text("A daily look at what's unread. You hear only about what needs you.")
                 }
 
                 // Scheduled tasks
