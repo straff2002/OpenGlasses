@@ -1,0 +1,126 @@
+import SwiftUI
+
+/// Settings › Agentic Features › Your computer: pairing with `avenkin-desk`, so a picture can go
+/// straight to a computer on the wearer's own network (Plan IC).
+struct YourComputerView: View {
+    @ObservedObject var store: PairedComputerStore
+    let client: any ComputerClient
+
+    @State private var scanning = false
+    @State private var typing = false
+    @State private var typed = ""
+    @State private var problem: String?
+    @State private var checking: UUID?
+    @State private var outcome: (id: UUID, reached: Bool, words: String)?
+    @State private var removing: PairedComputer?
+
+    var body: some View {
+        List {
+            if !store.computers.isEmpty { computers }
+            add
+            Section {
+                Text("Say \"send this to\" and your computer's name. Avenkin takes a photo, blurs any faces in it, and asks you before it goes.")
+                Text("The picture goes straight to your computer over your own network, encrypted, and never through Avenkin. Your computer keeps the last 20, for a day. An agent you ask to look at one, such as Codex or Claude Code, passes it to its own service.")
+            } header: {
+                Text("What is sent")
+            }
+        }
+        .navigationTitle("Your computer")
+        .ogFormStyle()
+        .onAppear { store.load() }
+        .sheet(isPresented: $scanning) {
+            OrgCodeScannerView(title: "Computer Code",
+                               prompt: "Point the camera at the code on your computer's screen.") { pair($0) }
+        }
+        .alert("Paste the code", isPresented: $typing) {
+            TextField("avenkin-desk://…", text: $typed)
+                .textInputAutocapitalization(.never)
+                .autocorrectionDisabled()
+            Button("Add") { pair(typed); typed = "" }
+            Button("Cancel", role: .cancel) { typed = "" }
+        }
+        .confirmationDialog("Remove this computer?", isPresented: Binding(get: { removing != nil }, set: { if !$0 { removing = nil } }),
+                            titleVisibility: .visible, presenting: removing) { computer in
+            Button("Remove", role: .destructive) { remove(computer) }
+        } message: { computer in
+            Text("Pictures can no longer be sent to \(computer.name). The ones it already has stay there.")
+        }
+    }
+
+    private var computers: some View {
+        Section {
+            ForEach(store.computers) { computer in
+                VStack(alignment: .leading, spacing: 6) {
+                    Text(verbatim: computer.name)
+                    if checking == computer.id {
+                        Text("Checking…").font(.footnote).foregroundStyle(.secondary)
+                    } else if let outcome, outcome.id == computer.id {
+                        OGStatusLabel(outcome.words, kind: outcome.reached ? .ok : .error)
+                    }
+                }
+                .swipeActions {
+                    Button("Remove", role: .destructive) { removing = computer }
+                }
+                Button("Check the connection") { Task { await check(computer) } }
+                    .disabled(checking != nil)
+                    .accessibilityLabel(Text("Check the connection to \(computer.name)"))
+                Button("Remove", role: .destructive) { removing = computer }
+                    .accessibilityLabel(Text("Remove \(computer.name)"))
+            }
+        } header: {
+            Text("Paired")
+        }
+    }
+
+    private var add: some View {
+        Section {
+            Button("Scan the code") { problem = nil; scanning = true }
+            Button("Paste the code") { problem = nil; typing = true }
+            if let problem { OGStatusLabel(problem, kind: .error) }
+        } header: {
+            Text("Add a computer")
+        } footer: {
+            Text("On your Mac, Windows or Linux computer, run Avenkin Desk. It shows a code. The phone and the computer have to be on the same network.")
+        }
+    }
+
+    private func pair(_ code: String) {
+        do {
+            let computer = try PairedComputer.read(code: code)
+            try store.add(computer)
+            Task { await check(computer) }
+        } catch {
+            problem = error.localizedDescription
+            AccessibilityNotification.Announcement(error.localizedDescription).post()
+        }
+    }
+
+    private func remove(_ computer: PairedComputer) {
+        do { try store.remove(computer.id) } catch { problem = error.localizedDescription }
+    }
+
+    private func check(_ computer: PairedComputer) async {
+        checking = computer.id
+        defer { checking = nil }
+        let words: String, reached: Bool
+        do {
+            store.answered(computer.id, at: try await client.hello(computer))
+            (words, reached) = (String(localized: "Connected"), true)
+        } catch {
+            (words, reached) = (Self.words(for: error), false)
+        }
+        outcome = (computer.id, reached, words)
+        AccessibilityNotification.Announcement(words).post()
+    }
+
+    static func words(for error: Error) -> String {
+        switch error as? ComputerClientError {
+        case .pairAgain:
+            return String(localized: "The computer that answered doesn't know this phone. Run avenkin-desk pair on it and scan the new code.")
+        case .refused:
+            return String(localized: "The computer answered with an error. Update Avenkin Desk on it and try again.")
+        default:
+            return String(localized: "No answer. Check that Avenkin Desk is running, that both are on the same network, and that Avenkin may use the local network in iPhone Settings.")
+        }
+    }
+}

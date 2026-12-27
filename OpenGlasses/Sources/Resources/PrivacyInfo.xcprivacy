@@ -57,7 +57,9 @@
   how each went; and a picture the wearer chooses to send an agent, with faces blurred
   and what they said about it, sealed, kept for up to a day and opened only while that
   agent asks for it; never a conversation, recording, location, any other photo or the
-  wearer's name for the agent. Declared below as PurchaseHistory, DeviceID,
+  wearer's name for the agent. A picture sent to a computer the wearer paired is
+  blurred the same way and goes straight to it over their own network (Plan IC),
+  never through us. Declared below as PurchaseHistory, DeviceID,
   PhotosorVideos and OtherUserContent. Every other transmission is user-directed app functionality sent under
   the user's own API keys to third-party providers (Anthropic / OpenAI / Gemini / Groq / OpenRouter
   / etc. for LLM + vision, ElevenLabs / OpenAI / xAI / Gemini for TTS, Deepgram for diarized

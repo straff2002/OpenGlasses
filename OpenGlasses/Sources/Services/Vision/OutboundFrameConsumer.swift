@@ -135,7 +135,7 @@ enum OutboundFrameConsumer: String, CaseIterable {
     case capturePhotoTool
     /// Explicit visual memory: filtered still to the selected model and on-device OCR.
     case rememberSceneTool
-    /// `send_picture`: a still the wearer sends to an agent of their own.
+    /// `send_picture`: a still the wearer sends to an agent or a computer of their own.
     case sendPictureTool
     /// `photo_log` — attached to a Field Assist session log *and* sent to the model.
     case photoLogTool

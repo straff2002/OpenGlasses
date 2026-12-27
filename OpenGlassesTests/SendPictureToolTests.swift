@@ -82,8 +82,8 @@ final class SendPictureToolTests: XCTestCase {
     }
 
     func testAFailedSendIsNeverCalledSent() {
-        for result in [PictureSendResult.notAllowed, .nobodyThere, .paused, .unreachable, .refused] {
-            let reply = SendPictureTool.reply(result, name: "Claude")
+        for result in [PictureSendResult.notAllowed, .nobodyThere, .paused, .unreachable, .refused, .pairAgain] {
+            let reply = SendPictureTool.reply(result, to: PictureDestination(kind: .agent(UUID()), name: "Claude"))
             XCTAssertFalse(reply.contains("was sent to"), reply)
         }
     }

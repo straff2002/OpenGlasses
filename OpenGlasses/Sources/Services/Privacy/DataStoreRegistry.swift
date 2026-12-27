@@ -182,6 +182,8 @@ enum SensitiveStore: String, CaseIterable {
     case agentAddressSecrets
     /// What each agent address asked for (Plan OB P2).
     case agentActivityLog
+    /// The wearer's paired computers (Plan IC): one device-only Keychain item.
+    case pairedComputers
     case spotlightIndex
 
     // Skills
@@ -1624,6 +1626,17 @@ enum SensitiveStore: String, CaseIterable {
                           deleteSubject: .notSubjectLinked, owner: "AgentRelayStore",
                           ownerPaths: ["OpenGlasses/Sources/Services/AgentRelay/AgentRelayStore.swift"],
                           location: "Keychain agentRelay.address.<id>: mailbox id, read secret, private key and owner token")
+
+        case .pairedComputers:
+            // Each computer's name, its addresses on the wearer's own network, its certificate's
+            // fingerprint and the key it asks for. The key works like a password, so none of it
+            // reaches a backup or a log.
+            return Record(store: self, dataClass: .credential, subjectLinkage: .wearer,
+                          protection: .keychainAfterFirstUnlockThisDeviceOnly, backupExcluded: true,
+                          retention: .none, deleteAll: .api("PairedComputerStore.deleteAll()"),
+                          deleteSubject: .notSubjectLinked, owner: "PairedComputerStore",
+                          ownerPaths: ["OpenGlasses/Sources/Services/SendPicture/PairedComputerStore.swift"],
+                          location: "Keychain pairedComputers.v1: name, addresses, certificate fingerprint and key")
 
         case .agentActivityLog:
             // Every call from every agent of the wearer's (Plan OB P2): the agent's name, the tool, how it was

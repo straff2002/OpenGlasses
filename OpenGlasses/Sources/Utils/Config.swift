@@ -6065,7 +6065,7 @@ struct Config {
     /// Tools that require an internet connection (excluding LLM which is always needed).
     static let internetRequiringTools: Set<String> = [
         "get_weather", "web_search", "get_news", "convert_currency", "product_lookup",
-        "identify_song", "send_picture", "translate", "define_word", "daily_briefing",
+        "identify_song", "translate", "define_word", "daily_briefing",
         "find_nearby", "get_directions", "openclaw_skills", "play_podcast"
     ]
 

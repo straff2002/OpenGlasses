@@ -125,7 +125,8 @@ enum PrivacyFilterScope: String, CaseIterable {
     /// that every photo in it is blurred. A stored photo kept while the switch was off is blurred
     /// here; one the blur cannot process is left out and counted, never sent as it was.
     case expertHandover
-    /// A picture the wearer sends to an agent of their own (Plan OB, `send_picture`).
+    /// A picture the wearer sends to an agent of their own (Plan OB, `send_picture`), or to their own
+    /// computer for an agent there to look at (Plan IC).
     ///
     /// **Filtered whatever the app-wide switch says** (`isMandatory`): it goes to a service the app
     /// never sees, to be read by a model there, and the wearer is told faces in it are blurred.

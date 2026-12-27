@@ -1,0 +1,63 @@
+name: Avenkin Desk
+
+# The computer half of sending a picture (`Tools/avenkin-desk`, Plan IC). A separate Go program: no
+# other workflow builds or tests it.
+
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - 'Tools/avenkin-desk/**'
+      - '.github/workflows/avenkin-desk.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'Tools/avenkin-desk/**'
+      - '.github/workflows/avenkin-desk.yml'
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      # The same toolchain and digest as contracts-transport.yml. Bump them together.
+      GO_VERSION: '1.27.1'
+      GO_SHA256: '63d339f0da5ab53635a56f2490a7984dfe12dfcff22ad749f63edaf590168445'
+    defaults:
+      run:
+        working-directory: Tools/avenkin-desk
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 1
+
+      - name: Install Go (pinned, checksum-verified)
+        run: |
+          set -euo pipefail
+          archive="go${GO_VERSION}.linux-amd64.tar.gz"
+          curl -fsSL -o "$RUNNER_TEMP/$archive" "https://go.dev/dl/$archive"
+          echo "${GO_SHA256}  $RUNNER_TEMP/$archive" | sha256sum -c -
+          tar -C "$RUNNER_TEMP" -xzf "$RUNNER_TEMP/$archive"
+          echo "$RUNNER_TEMP/go/bin" >> "$GITHUB_PATH"
+
+      - name: go vet for macOS, Windows and Linux
+        run: |
+          set -euo pipefail
+          for system in darwin windows linux; do GOOS=$system go vet ./...; done
+
+      - name: go test -race
+        run: go test -race ./...
+
+      - name: Build for macOS, Windows and Linux
+        run: |
+          set -euo pipefail
+          for target in darwin/arm64 darwin/amd64 windows/amd64 linux/amd64 linux/arm64; do
+            GOOS=${target%/*} GOARCH=${target#*/} CGO_ENABLED=0 go build -trimpath -o /dev/null .
+          done

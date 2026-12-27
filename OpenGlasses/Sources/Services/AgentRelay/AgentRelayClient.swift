@@ -228,7 +228,7 @@ struct HTTPAgentRelayClient: AgentRelayClient {
 
     /// Host, path, method and size: the body and the headers are never handed over.
     @MainActor
-    private static func list(_ request: URLRequest, at date: Date) -> UUID {
+    static func list(_ request: URLRequest, at date: Date) -> UUID {
         let host = request.url?.host ?? ""
         let entry = NetworkEntry(timestamp: date, method: request.httpMethod ?? "", host: host,
                                  path: request.url?.path ?? "", requestSize: request.httpBody?.count ?? 0,
@@ -239,7 +239,7 @@ struct HTTPAgentRelayClient: AgentRelayClient {
 
     /// `status` nil: no answer came.
     @MainActor
-    private static func finish(_ id: UUID, since started: Date, bytes: Int?, status: Int?) {
+    static func finish(_ id: UUID, since started: Date, bytes: Int?, status: Int?) {
         NetworkMonitorService.shared.updateEntry(id: id, responseSize: bytes ?? 0, statusCode: status ?? 0,
                                                  duration: Date().timeIntervalSince(started))
     }

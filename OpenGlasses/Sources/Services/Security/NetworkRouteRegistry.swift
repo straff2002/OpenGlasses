@@ -276,6 +276,8 @@ enum NetworkRoute: String, CaseIterable, Sendable {
     /// Plan OB P2: the wearer's agent mailboxes on the relay. Makes one, checks in (which brings back
     /// sealed messages), leaves a sealed picture and deletes one. Opened only while "Connect your own agents" is on.
     case agentRelay
+    /// Plan IC: a picture straight to a paired computer of the wearer's, over their own network.
+    case pairedComputer
 
     // MARK: Account linking
     case chatGPTOAuthToken
@@ -346,6 +348,7 @@ extension NetworkRoute {
         case .supplierSheetAPI: return "Read a supplier's stock list, by part, branch and quantity, from the Google Sheet the supplier shares with its service account, through the Sheets API with a read-only token: the sheet's id and the token are sent to Google and nothing else; no prompt text, person or job. Each branch address the company's profile gives is placed once with Apple's geocoder (only the address is sent), and the technician's location orders the answer on the phone and is never sent."
         case .supplierSheetToken: return "Ask the vendor's licence service, signed by this phone's seat, for an hour-long read-only token for a supplier's stock sheet: the seat's lease and the supplier's id, and nothing else."
         case .supplierCard: return "Fetch a supplier's signed stock-list card from the vendor's licence service, by the card's id from the supplier's code the person scanned or the link they opened, when it is added and about once a day after: one GET with no cookie, account, seat or identifier of this phone, and nothing about the person. The service keeps only an anonymous count of fetches per card per day."
+        case .pairedComputer: return "Send a picture the wearer chose, with faces blurred and what they said about it, to a computer they paired on their own network, and ask that computer whether it is there."
         case .agentRelay: return "Make, check in with, renew the sign-in of and delete the mailboxes the wearer's own agents write to: an id, a public key and an owner token made for the mailbox, the one-time code an agent signs in with and a secret made for the mailbox (when an agent is added or signed in again), proof of a subscription (the App Store's signed transaction, or a team's licence code), the names of the tools the agent may use, whether it may hear why the wearer can't be reached, a fixed word for why the wearer can't be reached, and the ids of messages finished with and how each went. The answer says whether the agent signed in and the name it registered under. And a picture the wearer sends an agent, with faces blurred and what they said about it, sealed so that it opens only while that agent asks for it. Never the wearer's name for an agent, and nothing else they said, saw or wrote."
         case .offlineEndpointSync: return "Flush queued offline records to the configured sync endpoint."
         case .twitchChatSocket: return "Read and post broadcast chat messages."
@@ -447,6 +450,7 @@ extension NetworkRoute {
         case .licenceSeatLease: return [.deviceIdentifier]
         // The technician's own words about a machine, and the seat that signs them.
         case .teamLearningPortal: return [.transcript, .deviceIdentifier]
+        case .pairedComputer: return [.frame, .promptText, .credential]
         case .agentRelay: return [.credential, .deviceIdentifier, .subscriptionProof, .frame, .promptText]
         case .offlineEndpointSync:
             return [.transcript, .healthFact, .credential]
@@ -497,7 +501,7 @@ extension NetworkRoute {
             return .publicWeb
         case .homeAssistantCommand, .homeAssistantEntityCache, .hermesBridgeSession, .hermesAgentAPI,
              .mcpHTTPTransport, .mcpSignIn, .mcpGlassesListener, .jobRecordingOfficeSync,
-             .openAICompatibleRealtimeSession:
+             .openAICompatibleRealtimeSession, .pairedComputer:
             // The explicit compatible-server setting supports both LAN servers and TLS gateways.
             return .localNetwork
         case .loopbackOAuthCallback, .simulatedDisplayTestServer:
@@ -627,6 +631,7 @@ extension NetworkRoute {
         case .supplierCard: return []
         case .licenceSeatLease: return ["DeviceSeatHTTPClient"]
         case .teamLearningPortal: return []
+        case .pairedComputer: return ["HTTPComputerClient"]
         case .agentRelay: return ["HTTPAgentRelayClient"]
         case .offlineEndpointSync: return ["EndpointSyncSink"]
         case .webRTCBrowserStreaming: return ["WebRTCStreamingService"]
