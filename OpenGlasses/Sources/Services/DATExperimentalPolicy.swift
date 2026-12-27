@@ -40,14 +40,15 @@ enum DATExperimentalPolicy {
         /// the phrase. Page swipes do: the band is listened to only while a page view is on the lens,
         /// and only left and right are acted on. The wrist gestures do not (Plan NB decisions 2
         /// and 7): which way is clockwise, and whether a held pinch lasts, wait for the device pass.
-        /// The capture button does not (Plan OD decision 2): whether Meta still takes its own photo
-        /// on a press while the app listens waits for the device pass, so the wearer opts in.
-        /// Full-size photos do not: how long one takes, and whether live video always comes back
-        /// after it, wait for the device pass.
+        /// The capture button and full-size photos do (owner, 2026-12-27), before their device
+        /// passes. Not yet known on glasses: whether Meta still takes its own photo on a press while
+        /// the app listens, how long a full-size photo takes, and whether live video always comes
+        /// back after it. While the capture button is listened to, Avenkin plays or
+        /// pauses music for a tap itself, and only in the players it can control.
         var defaultOn: Bool {
             switch self {
-            case .voiceInvocation, .lensPageSwipes: return true
-            case .lensTwistZoom, .lensArmPan, .captureButtonTalk, .fullSizePhotos: return false
+            case .voiceInvocation, .lensPageSwipes, .captureButtonTalk, .fullSizePhotos: return true
+            case .lensTwistZoom, .lensArmPan: return false
             }
         }
     }

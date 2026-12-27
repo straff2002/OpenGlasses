@@ -10,7 +10,7 @@ import Foundation
 /// (video) and is only counted. Modelled on `LensBandNavService`:
 ///
 /// - **Only while it can matter.** The channel is opened when a pair's link is connected, the
-///   wearer's switch lets the feature run (`DATExperimentalPolicy`, off by default) and nobody
+///   wearer's switch lets the feature run (`DATExperimentalPolicy`, on until turned off) and nobody
 ///   ahead of it wants Inputs, and closed as soon as any of those stops holding.
 /// - **Last in line for the session's one Inputs capability** (decision 6): a probe run, then the
 ///   page view's band channel, then this. Before either adds Inputs, this hands it back (`yield`)

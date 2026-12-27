@@ -51,7 +51,7 @@ enum GPTLiveModel {
 
 /// Whether a wearer can choose the GPT-Live connection.
 enum GPTLiveConnection {
-    /// The Experimental switch: off until the wearer turns it on, and always off in a build without
+    /// The Experimental switch: on until the wearer turns it off, and always off in a build without
     /// our unfinished features.
     static var isOffered: Bool { ExperimentalFeaturePolicy.isOn(.openAIGPTLive) }
 

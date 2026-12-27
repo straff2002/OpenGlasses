@@ -2,7 +2,7 @@ import XCTest
 @testable import OpenGlasses
 
 /// Old and duplicate manuals in a real vault (Plan NY P4 items 2, 5, 6 and 8), with
-/// `Config.manualRevisionsEnabled` on unless a test says otherwise: the revision read at import and
+/// `Config.manualRevisionsEnabled` as it starts, on, unless a test says otherwise: the revision read at import and
 /// backfilled, the newest of two same-titled copies answering, its `Source:` line naming the
 /// revision, a citation opening the copy it names, and rows the ledger does not list forgotten at
 /// sync. Synthetic text files only.
@@ -10,7 +10,7 @@ import XCTest
 final class ManualRevisionVaultTests: XCTestCase {
 
     private static let vaultId = "ny_p4_revisions"
-    private static let flagKey = "manualRevisionsEnabled"
+    private static let flagKey = "manualNewestCopyAnswers"
 
     private var tempRoot: URL!
     private var previousEntitlement: FieldAssistEntitlementProvider!
@@ -21,8 +21,7 @@ final class ManualRevisionVaultTests: XCTestCase {
             .appendingPathComponent("ManualRevisionVaultTests-\(UUID().uuidString)", isDirectory: true)
         try? FileManager.default.createDirectory(at: tempRoot, withIntermediateDirectories: true)
         UserDefaults.standard.set(true, forKey: "fieldAssistEnabled")
-        UserDefaults.standard.set(true, forKey: Self.flagKey)
-        ExperimentalFeaturePolicy.includedForTesting = true
+        UserDefaults.standard.removeObject(forKey: Self.flagKey)
         previousEntitlement = EntitlementTestScope.grant()
         VaultRegistry.shared.resetCache()
     }
@@ -34,9 +33,26 @@ final class ManualRevisionVaultTests: XCTestCase {
         try? FileManager.default.removeItem(at: tempRoot)
         UserDefaults.standard.removeObject(forKey: "fieldAssistEnabled")
         UserDefaults.standard.removeObject(forKey: Self.flagKey)
-        ExperimentalFeaturePolicy.includedForTesting = nil
         EntitlementTestScope.restore(previousEntitlement)
         super.tearDown()
+    }
+
+    // MARK: - On for everyone
+
+    /// Since 2026-12-27 it is part of the app: in every build, whatever its old switch had saved.
+    func testItIsOnInEveryBuildWhateverTheOldSwitchSaved() {
+        let old = "manualRevisionsEnabled"
+        let saved = UserDefaults.standard.object(forKey: old)
+        defer {
+            UserDefaults.standard.set(saved, forKey: old)
+            ExperimentalFeaturePolicy.includedForTesting = nil
+        }
+        UserDefaults.standard.set(false, forKey: old)
+        for included in [true, false] {
+            ExperimentalFeaturePolicy.includedForTesting = included
+            XCTAssertTrue(Config.manualRevisionsEnabled)
+        }
+        XCTAssertFalse(ExperimentalFeature.allCases.contains { $0.storage?.key == old || $0.storage?.key == Self.flagKey })
     }
 
     // MARK: - Fixtures

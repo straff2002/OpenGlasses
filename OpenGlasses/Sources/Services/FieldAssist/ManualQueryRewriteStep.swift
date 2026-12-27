@@ -34,7 +34,7 @@ struct ManualQueryRewriteNote: Equatable, Codable {
 /// `FieldSessionService` for that turn's passage block (Plan NY P2).
 ///
 /// **It runs only when all of these hold**, and otherwise does nothing and holds nothing:
-/// - `Config.manualQueryRewriteEnabled` (off by default);
+/// - `Config.manualQueryRewriteEnabled` (on until turned off);
 /// - the turn is the wearer's, not a scheduled run's (`LLMService.OffConversationScope`);
 /// - the turn's model is a cloud model, and `completeStateless` would send to exactly that model
 ///   (`LLMService.statelessModel()`: the active model through the medical routing rule, so a

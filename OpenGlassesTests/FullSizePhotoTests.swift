@@ -324,7 +324,7 @@ final class FullSizePhotoRoutingTests: XCTestCase {
     }
 
     #if !AVENKIN_PHONE_ONLY
-    /// Nothing puts the shutter in place but the experimental lane, and the wearer's switch starts off.
+    /// Nothing puts the shutter in place but the experimental lane, and only while the wearer's switch is on.
     func testTheMetaCameraOffersItOnlyWhereTheLaneAndTheSwitchDo() {
         let backend = MetaCameraBackend()
         XCTAssertEqual(MetaCameraBackend.fullSizeShutter != nil, DATExperimentalPolicy.isCompiledIn)

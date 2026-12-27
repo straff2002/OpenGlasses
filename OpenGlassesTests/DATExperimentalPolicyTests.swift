@@ -75,26 +75,25 @@ final class DATExperimentalPolicyTests: XCTestCase {
         XCTAssertNotEqual(Policy.twistReversedKey, Policy.Feature.lensTwistZoom.defaultsKey)
     }
 
-    /// Plan OD decision 2: the capture button starts off — whether Meta still takes its own photo
-    /// on a press waits for the device pass — and remembers the wearer's choice.
-    func testTheCaptureButtonSwitchStartsOffAndRemembersTheWearersChoice() {
+    /// Plan OD: the capture button starts on (owner, 2026-12-27) and remembers the wearer's choice.
+    func testTheCaptureButtonSwitchStartsOnAndRemembersTheWearersChoice() {
         let defaults = defaults()
-        XCTAssertFalse(Policy.Feature.captureButtonTalk.defaultOn)
-        XCTAssertFalse(Policy.isSwitchOn(.captureButtonTalk, defaults: defaults))
-        XCTAssertEqual(Policy.Feature.captureButtonTalk.defaultsKey, "datExperimental.captureButtonTalk")
-        Policy.setSwitch(.captureButtonTalk, on: true, defaults: defaults)
+        XCTAssertTrue(Policy.Feature.captureButtonTalk.defaultOn)
         XCTAssertTrue(Policy.isSwitchOn(.captureButtonTalk, defaults: defaults))
+        XCTAssertEqual(Policy.Feature.captureButtonTalk.defaultsKey, "datExperimental.captureButtonTalk")
+        Policy.setSwitch(.captureButtonTalk, on: false, defaults: defaults)
+        XCTAssertFalse(Policy.isSwitchOn(.captureButtonTalk, defaults: defaults))
         XCTAssertTrue(Policy.isSwitchOn(.voiceInvocation, defaults: defaults), "each feature has its own switch")
         XCTAssertFalse(Policy.isSwitchOn(.lensArmPan, defaults: defaults))
     }
 
-    /// Plan OX: full-size photos start off until they have been taken on real glasses.
-    func testTheFullSizePhotosSwitchStartsOffAndRemembersTheWearersChoice() {
+    /// Plan OX: full-size photos start on (owner, 2026-12-27) and remember the wearer's choice.
+    func testTheFullSizePhotosSwitchStartsOnAndRemembersTheWearersChoice() {
         let defaults = defaults()
-        XCTAssertFalse(Policy.isSwitchOn(.fullSizePhotos, defaults: defaults))
-        Policy.setSwitch(.fullSizePhotos, on: true, defaults: defaults)
         XCTAssertTrue(Policy.isSwitchOn(.fullSizePhotos, defaults: defaults))
-        XCTAssertFalse(Policy.isSwitchOn(.captureButtonTalk, defaults: defaults), "each feature has its own switch")
+        Policy.setSwitch(.fullSizePhotos, on: false, defaults: defaults)
+        XCTAssertFalse(Policy.isSwitchOn(.fullSizePhotos, defaults: defaults))
+        XCTAssertTrue(Policy.isSwitchOn(.captureButtonTalk, defaults: defaults), "each feature has its own switch")
     }
 
     func testTheReportLineForAnUnflaggedBuild() {
@@ -106,7 +105,7 @@ final class DATExperimentalPolicyTests: XCTestCase {
     func testTheReportLineForAFlaggedBuildNamesEachFeaturesVerdict() {
         XCTAssertEqual(Policy.reportLine(flagged: true, stamped: true, channel: .testFlight, glassesSupported: true,
                                          switches: [.voiceInvocation: true]),
-                       "Experimental glasses features: in this build (TestFlight only) · voiceInvocation runs, lensPageSwipes runs, lensTwistZoom switchedOff, lensArmPan switchedOff, captureButtonTalk switchedOff, fullSizePhotos switchedOff")
+                       "Experimental glasses features: in this build (TestFlight only) · voiceInvocation runs, lensPageSwipes runs, lensTwistZoom switchedOff, lensArmPan switchedOff, captureButtonTalk runs, fullSizePhotos runs")
         XCTAssertEqual(Policy.reportLine(flagged: true, stamped: true, channel: .testFlight, glassesSupported: true,
                                          switches: [.voiceInvocation: false, .lensPageSwipes: false,
                                                     .lensTwistZoom: true, .lensArmPan: true, .captureButtonTalk: true,
