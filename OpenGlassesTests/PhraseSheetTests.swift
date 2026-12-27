@@ -14,11 +14,15 @@ final class PhraseSheetTests: XCTestCase {
             var whole, around, joinedEndings, thanks, ambiguous, questionWords, questionOpenings, notBefore: [String]?
             var thanksMayFollowName, lastWordMayGoOn: Bool?
             var longestUtterance: Int?
+            var articles, wordsBefore, wordsAfter: [String]?
         }
         let language: String
         let isUnspaced: Bool
         let questionLeadIns: [String]
+        let wordsBefore, wordsAfter: [String]
         let groups: [String: Phrases]
+        /// What is said to the lens, each word once. English has its own list for each command instead.
+        var lens: [String: [String]]?
         var modes: [String: [String]]?
     }
 
@@ -27,7 +31,28 @@ final class PhraseSheetTests: XCTestCase {
         "narrationStopNarrating": .narrationStopNarrating, "narrationStop": .narrationStop,
         "narrationStartNarrating": .narrationStartNarrating, "narrationStart": .narrationStart,
         "cameraQuestion": .cameraQuestion, "cameraPointing": .cameraPointing, "cameraShort": .cameraShort,
+        "captionsStart": .captionsStart, "captionsStop": .captionsStop,
+        "hintsStart": .hintsStart, "hintsStop": .hintsStop, "hintsShow": .hintsShow, "hintsAbout": .hintsAbout,
+        "talkThroughStart": .talkThroughStart, "talkThroughStop": .talkThroughStop,
+        "talkThroughJustGo": .talkThroughJustGo,
     ]
+
+    /// The lens's groups by the name a sheet gives them: "page-zoom-in" is `pageZoomIn`.
+    private static let lensGroups = Dictionary(uniqueKeysWithValues: CommandPhrases.lensRecipe.keys.map { group in
+        let parts = group.name.split(separator: "-").map(String.init)
+        return (parts[0] + parts.dropFirst().map(\.capitalized).joined(), group)
+    })
+
+    private struct LensCommands: Decodable {
+        let words: [String: String]
+        let optional, takesArticles: [String]
+        let views: [String: [String: [String]]]
+    }
+
+    private func lensCommands() throws -> LensCommands {
+        let file = SourceTree.repoRoot.appendingPathComponent("docs/plans/OV-phrase-sheets/lens/commands.json")
+        return try JSONDecoder().decode(LensCommands.self, from: Data(contentsOf: file))
+    }
 
     private func sheets() throws -> [Sheet] {
         let folder = SourceTree.repoRoot.appendingPathComponent("docs/plans/OV-phrase-sheets")
@@ -45,10 +70,14 @@ final class PhraseSheetTests: XCTestCase {
             let row = try XCTUnwrap(CommandPhrases.shipped.rows[sheet.language], sheet.language)
             XCTAssertEqual(row.isUnspaced, sheet.isUnspaced, sheet.language)
             XCTAssertEqual(row.questionLeadIns, sheet.questionLeadIns, sheet.language)
-            XCTAssertEqual(Set(sheet.groups.keys), Set(Self.groups.keys), sheet.language)
+            XCTAssertEqual(row.wordsBefore, sheet.wordsBefore, sheet.language)
+            XCTAssertEqual(row.wordsAfter, sheet.wordsAfter, sheet.language)
+            let named = sheet.lens == nil ? Self.groups.merging(Self.lensGroups) { own, _ in own } : Self.groups
+            XCTAssertEqual(Set(sheet.groups.keys), Set(named.keys), sheet.language)
+            XCTAssertEqual(sheet.lens == nil, sheet.language == "en", sheet.language)
             for (name, written) in sheet.groups {
                 let place = "\(sheet.language), \(name)"
-                let set = try XCTUnwrap(row.groups[XCTUnwrap(Self.groups[name], place)], place)
+                let set = try XCTUnwrap(row.groups[XCTUnwrap(named[name], place)], place)
                 XCTAssertEqual(set.phrases, written.phrases, place)
                 XCTAssertEqual(set.whole, written.whole ?? [], place)
                 XCTAssertEqual(set.around, written.around ?? [], place)
@@ -61,6 +90,37 @@ final class PhraseSheetTests: XCTestCase {
                 XCTAssertEqual(set.notBefore, written.notBefore ?? [], place)
                 XCTAssertEqual(set.lastWordMayGoOn, written.lastWordMayGoOn ?? false, place)
                 XCTAssertEqual(set.longestUtterance, written.longestUtterance, place)
+                XCTAssertEqual(set.articles, written.articles ?? [], place)
+                XCTAssertEqual(set.wordsBefore, written.wordsBefore, place)
+                XCTAssertEqual(set.wordsAfter, written.wordsAfter, place)
+            }
+        }
+    }
+
+    /// Which words each lens command is made of is written twice, here and in `lensRecipe`.
+    func testTheLensRecipeIsTheSheets() throws {
+        let written = try lensCommands()
+        XCTAssertEqual(Set(written.words.keys), Set(CommandPhrases.LensWord.allCases.map(\.rawValue)))
+        let commands = written.views.flatMap { view, commands in commands.map { (view: view, name: $0.key, words: $0.value) } }
+        XCTAssertEqual(commands.count, CommandPhrases.lensRecipe.count)
+        for command in commands {
+            let group = try XCTUnwrap(Self.lensGroups[command.name], command.name)
+            XCTAssertEqual(group.view?.rawValue, command.view, command.name)
+            XCTAssertEqual(CommandPhrases.lensRecipe[group]?.map(\.rawValue), command.words, command.name)
+        }
+    }
+
+    func testEveryRowSaysToTheLensWhatItsSheetDoes() throws {
+        let written = try lensCommands()
+        for sheet in try sheets() {
+            guard let lens = sheet.lens else { continue }
+            let row = try XCTUnwrap(CommandPhrases.shipped.rows[sheet.language], sheet.language)
+            XCTAssertEqual(Set(written.words.keys).subtracting(lens.keys).subtracting(written.optional), [], sheet.language)
+            for (name, words) in written.views.values.joined() {
+                let place = "\(sheet.language), \(name)"
+                let set = try XCTUnwrap(row.groups[XCTUnwrap(Self.lensGroups[name], place)], place)
+                XCTAssertEqual(set.phrases, words.flatMap { lens[$0] ?? [] }, place)
+                XCTAssertEqual(set.articles, written.takesArticles.contains(name) ? lens["articles"] ?? [] : [], place)
             }
         }
     }

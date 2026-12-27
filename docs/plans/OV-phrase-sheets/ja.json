@@ -5,6 +5,87 @@
  "questionLeadIns": [
   "どうやって", "どうやったら", "どうすれば", "どうしたら", "どうして", "どのように", "なぜ", "なんで", "何で", "どんな方法で"
  ],
+ "wordsBefore": ["オッケー", "ok", "はい", "じゃあ", "では", "ねえ", "えっと", "あの", "さあ", "今", "今すぐ", "すみません"],
+ "wordsAfter": ["ください", "下さい", "お願い", "お願いします", "ね", "よ", "くれる", "くれますか", "ちょうだい"],
+ "lens": {
+  "articles": [],
+  "next": ["次", "次へ", "次に進んで", "次に進む"],
+  "nextPage": ["次のページ", "次のページへ"],
+  "nextLine": ["次の行", "次の行へ"],
+  "nextCard": ["次のカード", "次のカードへ"],
+  "done": ["完了", "終わった", "終わりました", "できた", "できました", "次のステップ", "次の手順", "完了にして"],
+  "skip": ["スキップ", "スキップして", "飛ばして", "これを飛ばして", "この手順を飛ばして", "このステップを飛ばして"],
+  "back": ["戻る", "戻って", "前に戻って", "ひとつ戻って", "一つ前"],
+  "previousPage": ["前のページ", "前のページへ"],
+  "previousLine": ["前の行", "前の行へ"],
+  "previousCard": ["前のカード", "前のカードへ"],
+  "previousStep": ["前のステップ", "前の手順"],
+  "briefing": ["何か新しいことある", "新しい情報は", "何か新しい情報ある", "何か届いてる", "最新情報を教えて", "何が準備できてる", "ブリーフィング", "ブリーフィングを見せて"],
+  "close": ["閉じて", "閉じる", "それを閉じて", "これを閉じて"],
+  "hide": ["それを隠して", "隠して", "それを消して", "消して", "しまって"],
+  "clear": ["クリア", "クリアして"],
+  "closePage": ["ページを閉じて", "ページを閉じる"],
+  "exit": ["終了", "終了して", "キャンセル"],
+  "showAnswerAgain": [
+   "それをもう一度見せて", "もう一度見せて", "もう一回見せて", "答えを見せて", "答えをもう一度見せて", "回答を見せて", "回答をもう一度見せて", "最後の答えを見せて",
+   "最後の回答を見せて", "答えに戻って", "回答に戻って", "会話を見せて", "会話を表示して"
+  ],
+  "earlierAnswer": ["前の答え", "前の回答", "前の答えを見せて", "前の回答を見せて", "ひとつ前の答え", "ひとつ前の回答"],
+  "latestAnswer": ["最新", "最新の答え", "最新の回答", "最新の答えを見せて", "最新の回答を見せて", "最新に戻って"],
+  "sayAgain": ["もう一度言って", "もう一回言って", "それをもう一度言って", "今のをもう一度"],
+  "openMenu": ["メニュー", "メニューを見せて", "メニューを開いて", "メニューを表示して", "メニューを表示"],
+  "showToday": ["今日の予定を画面に出して", "私の一日を見せて", "今日の画面を見せて", "今日を見せて"],
+  "stop": ["止めて", "とめて", "ストップ", "停止", "止まって"],
+  "stopVideo": ["動画を止めて", "動画を停止", "ビデオを止めて", "動画を停止して"],
+  "stopTeleprompter": ["プロンプターを止めて", "プロンプターを閉じて", "プロンプターを終了して", "テレプロンプターを止めて", "テレプロンプターを閉じて"],
+  "dismiss": ["却下", "却下して", "無視して", "いらない"],
+  "later": ["あとで", "後で", "今はいい", "あとで教えて", "後で教えて"],
+  "notUseful": ["役に立たない", "役に立たなかった", "参考にならない"],
+  "readMessage": ["読み上げて", "読んで聞かせて", "メッセージを読んで", "メッセージを読み上げて"],
+  "sendOnPhone": ["スマホから送って", "スマホで送る", "携帯から送って", "スマホに移して"],
+  "pause": ["一時停止", "一時停止して", "待って", "ちょっと待って"],
+  "resume": ["再開", "再開して", "続けて", "続き"],
+  "restart": ["最初から", "最初に戻って", "初めから", "最初からやり直して"],
+  "faster": ["もっと速く", "速く", "もっと早く", "スピードを上げて"],
+  "slower": ["もっとゆっくり", "ゆっくり", "遅くして", "速すぎる"],
+  "zoomIn": ["拡大", "拡大して", "ズームイン", "もっと近く", "大きくして"],
+  "zoomOut": ["縮小", "縮小して", "ズームアウト", "もっと遠く", "小さくして"],
+  "wholePage": ["ページ全体", "ページ全体を見せて", "全体を見せて", "全体表示"],
+  "up": ["上", "上へ", "上に", "上に動かして"],
+  "down": ["下", "下へ", "下に", "下に動かして"],
+  "left": ["左", "左へ", "左に", "左に動かして"],
+  "right": ["右", "右へ", "右に", "右に動かして"],
+  "topLeft": ["左上", "左上の角", "左の上"],
+  "topRight": ["右上", "右上の角", "右の上"],
+  "bottomLeft": ["左下", "左下の角", "左の下"],
+  "bottomRight": ["右下", "右下の角", "右の下"],
+  "nextDiagram": ["次の図", "次の図面", "別の図", "他の図", "もう一つの図"],
+  "showPage": ["ページを見せて", "ページを表示して", "ページ", "画像を見せて", "画像"],
+  "readPage": ["読んで", "読む", "それを読んで", "テキストを見せて", "テキスト", "文章を見せて"],
+  "closeUp": ["クローズアップ", "アップにして", "近くで見せて", "詳しく見せて"],
+  "rightHalf": ["右半分", "右半分を見せて"],
+  "leftHalf": ["左半分", "左半分を見せて"],
+  "goToBottom": ["一番下", "一番下へ", "一番下に行って", "ページの一番下", "ページの一番下へ"],
+  "rows": ["行を見せて", "行で見せて", "行を表示して", "表を読んで"],
+  "showRow": ["…の行を見せて", "…行を見せて", "…を見せて", "…を表示して"],
+  "zoomInto": ["…を拡大", "…を拡大して", "…にズーム", "…にズームして", "…を大きくして", "…を大きく見せて"],
+  "diagramAt": ["…の図", "…の図面", "…のやつ", "…のイラスト", "…にある図"],
+  "placeTable": ["表"],
+  "placeDiagram": ["図", "図面", "イラスト"],
+  "placeTop": ["上", "上の方", "上の部分"],
+  "placeLeft": ["左", "左側"],
+  "placeMiddle": ["真ん中", "中央", "中心"],
+  "placeRight": ["右", "右側"],
+  "placeBottom": ["下", "下の方", "下の部分"],
+  "positionTop": ["上", "上側", "一番上"],
+  "positionBottom": ["下", "下側", "一番下"],
+  "positionLeft": ["左", "左側"],
+  "positionRight": ["右", "右側"],
+  "positionFirst": ["最初", "一番目", "1番目", "一つ目", "1つ目"],
+  "positionSecond": ["二番目", "2番目", "二つ目", "2つ目"],
+  "positionThird": ["三番目", "3番目", "三つ目", "3つ目"],
+  "positionLast": ["最後"]
+ },
  "groups": {
   "stop": {
    "phrases": [
@@ -120,6 +201,67 @@
   "cameraShort": {
    "phrases": ["これ", "これは", "これ何", "読んで", "スキャン", "見て", "見てみて", "説明して"],
    "longestUtterance": 5
+  },
+  "captionsStart": {
+   "phrases": [
+    "字幕オン", "字幕をオン", "字幕をオンに", "字幕をオンにして", "字幕つけて", "字幕をつけて", "字幕付けて", "字幕を付けて", "字幕出して", "字幕を出して", "字幕表示",
+    "字幕を表示", "字幕を表示して", "字幕を見せて", "字幕を始めて", "字幕開始", "字幕を開始", "字幕を開始して", "字幕をスタート", "キャプションオン",
+    "キャプションをオンにして", "キャプションをつけて", "ライブ字幕オン", "ライブ字幕をオンにして", "リアルタイム字幕をオンにして", "ライブキャプションをオンにして"
+   ]
+  },
+  "captionsStop": {
+   "phrases": [
+    "字幕オフ", "字幕をオフ", "字幕をオフに", "字幕をオフにして", "字幕消して", "字幕を消して", "字幕けして", "字幕を止めて", "字幕をとめて", "字幕止めて", "字幕をやめて",
+    "字幕やめて", "字幕停止", "字幕を停止", "字幕を停止して", "字幕終了", "字幕を終了", "字幕を終了して", "字幕非表示", "字幕を非表示", "字幕を非表示にして",
+    "字幕を隠して", "キャプションオフ", "キャプションをオフにして", "キャプションを消して", "ライブ字幕オフ", "ライブ字幕をオフにして", "リアルタイム字幕をオフにして",
+    "ライブキャプションをオフにして"
+   ]
+  },
+  "hintsStart": {
+   "phrases": [
+    "ヒントをオン", "ヒントをオンにして", "ヒントオン", "ヒントをつけて", "ヒントを付けて", "ヒントを始めて", "ヒントを開始", "ヒントを開始して", "ヒント開始",
+    "ヒントをスタート", "ヒントをスタートして", "ヒントを出して", "ライブヒントをオン", "ライブヒントをオンにして", "ライブヒントオン", "ライブヒントをつけて", "ライブヒントを付けて",
+    "ライブヒントを始めて", "ライブヒントを開始", "ライブヒントを開始して", "ライブヒント開始", "ライブヒントをスタート", "ライブヒントをスタートして", "ライブヒントを出して",
+    "この会議でヒントを出して", "この会議でヒントをちょうだい", "会議中にヒントを出して", "会話中にヒントを出して"
+   ]
+  },
+  "hintsStop": {
+   "phrases": [
+    "ヒントをオフ", "ヒントをオフにして", "ヒントオフ", "ヒントを消して", "ヒントを止めて", "ヒントをとめて", "ヒントを停止", "ヒントを停止して", "ヒント停止", "ヒントを終了",
+    "ヒントを終了して", "ヒントをやめて", "ライブヒントをオフ", "ライブヒントをオフにして", "ライブヒントオフ", "ライブヒントを消して", "ライブヒントを止めて", "ライブヒントをとめて",
+    "ライブヒントを停止", "ライブヒントを停止して", "ライブヒント停止", "ライブヒントを終了", "ライブヒントを終了して", "ライブヒントをやめて", "ヒントはもういい",
+    "ヒントを出さないで", "ヒントを出すのをやめて"
+   ]
+  },
+  "hintsShow": {
+   "phrases": [
+    "ヒントを見せて", "ヒントを表示", "ヒントを表示して", "ヒントをもう一度見せて", "ヒントをもう一回見せて", "もう一度ヒントを見せて", "もう一回ヒントを見せて",
+    "ヒントをもう一度表示して", "もう一度ヒントを表示して", "さっきのヒントを見せて", "ヒントを戻して"
+   ]
+  },
+  "hintsAbout": {
+   "phrases": [
+    "…についてヒントを出して", "…についてのヒントを出して", "…に関するヒントを出して", "…についてヒントをちょうだい", "…についてのヒントをちょうだい", "…に関するヒントをちょうだい",
+    "…についてヒントを", "…についてのヒントを", "…に関するヒントを", "…という言葉に注意して", "…という言葉を聞いて"
+   ]
+  },
+  "talkThroughStart": {
+   "phrases": [
+    "順番に案内して", "一つずつ案内して", "ひとつずつ案内して", "一歩ずつ案内して", "手順を案内して", "手順を順番に案内して", "作業を案内して", "この作業を案内して",
+    "ステップごとに案内して", "トークスルーで進めて", "トークスルーを始めて", "トークスルーを開始", "トークスルーを開始して", "トークスルー開始"
+   ]
+  },
+  "talkThroughStop": {
+   "phrases": [
+    "案内をやめて", "案内を止めて", "案内を終了", "案内を終了して", "案内はもういい", "作業の案内をやめて", "手順の案内をやめて", "トークスルーを止めて", "トークスルーをやめて",
+    "トークスルーを停止", "トークスルーを停止して", "トークスルーを終了", "トークスルーを終了して", "トークスルー停止"
+   ]
+  },
+  "talkThroughJustGo": {
+   "phrases": [
+    "確認せずに進めて", "確認しないで進めて", "確認せずに次へ進んで", "確認しないで次へ進んで", "確認せずに次へ進む", "確認なしで進めて", "確認なしで次へ進んで", "聞かずに進めて",
+    "聞かないで進めて", "いちいち聞かないで", "いちいち確認しないで", "毎回確認しないで"
+   ]
   }
  },
  "modes": {
@@ -160,7 +302,10 @@
   {"group": "cameraPointing", "phrase": "これは, それは, これ, それ, あれ", "note": "Left out: they open a large share of ordinary sentences, and それは and あれ are also fillers."},
   {"group": "cameraPointing", "phrase": "over here", "note": "こっち is left out: also 'my side' or 'as for me'."},
   {"group": "cameraShort", "phrase": "all", "note": "The three-word limit has no meaning without spaces. A count of spaces makes any sentence one word, and これ would then match nearly everything. It needs a limit in characters (about five) or the whole utterance."},
-  {"group": "cameraShort", "phrase": "それ, あれ", "note": "Left out: それで, それは and あれ (huh) are common one-word replies."}
+  {"group": "cameraShort", "phrase": "それ, あれ", "note": "Left out: それで, それは and あれ (huh) are common one-word replies."},
+  {"group": "captionsStart", "phrase": "字幕をオンにしました", "note": "Not matched: it is what the app itself says once they are on, and the phrase has to be all that was said."},
+  {"group": "captionsStart", "phrase": "字幕をお願いします", "note": "字幕 alone is no command, so this is not heard."},
+  {"group": "hintsAbout", "phrase": "…についてヒントを", "note": "The verb is left off here because \"ください\" and \"お願いします\" are in `wordsAfter`."}
  ],
  "uncertain": [
   {"group": "stop", "phrase": "ストップ", "why": "By character it also opens ストップウォッチ (stopwatch), so a request for a stopwatch would be swallowed. Kept because it is the commonest spoken stop; it needs an exception, or to count only as the whole utterance."},
@@ -183,6 +328,14 @@
   {"group": "cameraQuestion", "phrase": "これを識別", "why": "Close to the English 'identify this'; people more often say これは何."},
   {"group": "cameraQuestion", "phrase": "どんな種類, 何が入って", "why": "Also asked about things not in view."},
   {"group": "cameraPointing", "phrase": "これについて, これのこと", "why": "May point at the last answer instead of a thing in view."},
-  {"group": "cameraPointing", "phrase": "ここにある, そこにある, あそこの", "why": "Also used about places under discussion."}
+  {"group": "cameraPointing", "phrase": "ここにある, そこにある, あそこの", "why": "Also used about places under discussion."},
+  {"group": "captionsStart", "phrase": "字幕を始めて", "why": "Close to the English \"start captions\"; つけて or 出して is what people say."},
+  {"group": "captionsStop", "phrase": "字幕けして", "why": "A mishearing the recogniser may write for 消して."},
+  {"group": "hintsStart", "phrase": "ヒントを出して", "why": "Might be asking for one hint now, in a quiz."},
+  {"group": "hintsAbout", "phrase": "…という言葉を聞いて", "why": "\"Hear the word\" may be odd; \"注意して\" is safer."},
+  {"group": "talkThroughStart", "phrase": "手順を案内して", "why": "Also asks for directions to a method; it only counts while a procedure is open."},
+  {"group": "lens.back", "phrase": "一つ前", "why": "May not be said on its own."},
+  {"group": "lens.showToday", "phrase": "私の一日を見せて", "why": "Written from the English; may be unnatural."},
+  {"group": "lens.close", "phrase": "閉じて", "why": "消して is under \"hide\"."}
  ]
 }

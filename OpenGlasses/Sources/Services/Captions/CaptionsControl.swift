@@ -74,31 +74,19 @@ enum CaptionsControlPolicy {
     }
 }
 
-/// The spoken phrases for captions. Whole utterances only, as live hints' are, so "how do I turn on
-/// captions" is a question for the assistant.
+/// The spoken phrases for captions (`CommandPhrases`), in the recogniser's language or in English.
+/// Whole utterances only, as live hints' are, so "how do I turn on captions" is a question for the
+/// assistant.
 enum CaptionsVoiceCommand: Equatable, Sendable {
     case start, stop
 
-    static let startPhrases: Set<String> = [
-        "start captions", "start the captions", "start live captions", "turn on captions",
-        "turn captions on", "turn on the captions", "turn on live captions", "captions on", "show captions",
-    ]
-    static let stopPhrases: Set<String> = [
-        "stop captions", "stop the captions", "stop live captions", "turn off captions",
-        "turn captions off", "turn off the captions", "turn off live captions", "captions off", "hide captions",
-    ]
-    private static let fillers: Set<String> = ["ok", "okay", "hey", "please", "uh", "um", "yeah", "yep", "now", "so"]
-
-    static func parse(_ text: String) -> CaptionsVoiceCommand? {
-        var words = text.lowercased()
-            .components(separatedBy: CharacterSet.letters.inverted)
-            .filter { !$0.isEmpty }
-        words = Array(words.drop { fillers.contains($0) })
-        if words.last == "please" { words.removeLast() }
-        let phrase = words.joined(separator: " ")
-        if startPhrases.contains(phrase) { return .start }
-        if stopPhrases.contains(phrase) { return .stop }
-        return nil
+    static func parse(_ text: String, language: String = SpeechLocaleResolver.current.identifier,
+                      table: CommandPhrases = .shipped) -> CaptionsVoiceCommand? {
+        func isSaid(_ group: CommandPhrases.Group) -> Bool {
+            table.heard(group, language: language).contains { $0.isOnly(text) }
+        }
+        if isSaid(.captionsStart) { return .start }
+        return isSaid(.captionsStop) ? .stop : nil
     }
 }
 

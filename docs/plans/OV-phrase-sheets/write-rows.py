@@ -5,7 +5,8 @@
 
 A native reader's correction goes into the sheet; this carries it into Swift. It writes one file per
 language under Sources/Services/Flow/Phrases, and ShippedModePhrases.swift for the phrases that start
-a shipped mode. `PhraseSheetTests` fails when a row and its sheet differ. English is written by hand.
+a shipped mode. `PhraseSheetTests` fails when a row and its sheet differ. English is written by hand,
+and so is which lens command each word is part of (`CommandPhrases.lensRecipe`, lens/commands.json here).
 """
 import json
 import pathlib
@@ -20,7 +21,8 @@ NAMES = {
 }
 # The order PhraseSet declares them in, which is the order Swift wants them.
 FIELDS = ["phrases", "whole", "around", "joinedEndings", "thanks", "thanksMayFollowName", "ambiguous",
-          "questionWords", "questionOpenings", "notBefore", "lastWordMayGoOn", "longestUtterance"]
+          "questionWords", "questionOpenings", "notBefore", "lastWordMayGoOn", "longestUtterance",
+          "articles", "wordsBefore"]
 WIDTH = 108
 
 
@@ -66,7 +68,7 @@ def row(code, name, sheet):
     lines = [
         f"// Written from docs/plans/OV-phrase-sheets/{code}.json by write-rows.py. Change the sheet, not this.",
         "",
-        f"/// What a {name} speaker says for the everyday commands (Plan OV P2).",
+        f"/// What a {name} speaker says for the everyday commands and the features (Plan OV).",
         f"enum {name}Phrases {{",
         "    typealias PhraseSet = CommandPhrases.PhraseSet",
         "",
@@ -74,9 +76,15 @@ def row(code, name, sheet):
     ]
     if sheet["isUnspaced"]:
         lines.append("        isUnspaced: true,")
-    lines += [f"        questionLeadIns: {array(sheet['questionLeadIns'], 8)},", "        groups: ["]
+    lines += [f"        {key}: {array(sheet[key], 8)},"
+              for key in ("questionLeadIns", "wordsBefore", "wordsAfter")] + ["        groups: ["]
     lines += [f"            .{group}: {group}," for group in sheet["groups"]]
-    lines += ["        ])", ""]
+    lens = sheet["lens"]
+    lines += [f"        ]).adding(CommandPhrases.lens(lens, articles: {array(lens['articles'], 8)}))", "",
+              "    /// The lens's words. `CommandPhrases.lensRecipe` says which commands each is part of.",
+              "    private static let lens: [CommandPhrases.LensWord: [String]] = ["]
+    lines += [f"        .{word}: {array(phrases, 8)}," for word, phrases in lens.items() if word != "articles"]
+    lines += ["    ]", ""]
     for group, body in sheet["groups"].items():
         lines += [f"    private static let {group} = {phrase_set(body)}", ""]
     lines[-1] = "}"

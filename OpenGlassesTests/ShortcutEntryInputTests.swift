@@ -101,6 +101,19 @@ final class ShortcutEntryInputTests: XCTestCase {
                        text(#"{"words":""# + String(repeating: "a", count: 500) + #""}"#))
     }
 
+    /// Cutting what will be written or sent would change what the wearer said.
+    func testTextToWriteOrSendIsRefusedRatherThanCut() throws {
+        for effect in ["changes", "sends"] {
+            let entry = try ShortcutEntryFixtures.entry(effect: effect, inputs: [ShortcutEntryFixtures.textInput])
+            XCTAssertEqual(encode(["words": String(repeating: "a", count: 500)], entry),
+                           text(#"{"words":""# + String(repeating: "a", count: 500) + #""}"#), effect)
+            guard case .refused(let message) = encode(["words": String(repeating: "a", count: 501)], entry) else {
+                XCTFail(effect); continue
+            }
+            XCTAssertTrue(message.contains("nothing was done"), message)
+        }
+    }
+
     func testANumberMayBeWrittenAsText() throws {
         let count = entry(input("count", .number))
         for args: [String: Any] in [["count": 3], ["count": 3.0], ["count": " 3 "], ["count": "3.0"],
@@ -221,5 +234,25 @@ final class ShortcutEntryInputTests: XCTestCase {
                        "One.\n" + String(repeating: "a", count: limit) + ShortcutReplyLimit.cutNote)
         XCTAssertEqual(ShortcutEntryReply.forModel(output: String(repeating: "a", count: limit), notes: []),
                        String(repeating: "a", count: limit))
+    }
+
+    func testDatedLinesArePutNewestFirstUnderTheirHeader() {
+        let output = """
+        From the last 2 days.
+        2026-01-02 09:00 | A | one
+        2026-01-03 08:00 | B | two
+        2026-01-02 09:00 | C | three
+
+        2026-01-03 18:30 | D | four
+        """
+        XCTAssertEqual(ShortcutEntryReply.newestFirst(output), """
+        From the last 2 days.
+        2026-01-03 18:30 | D | four
+        2026-01-03 08:00 | B | two
+        2026-01-02 09:00 | A | one
+        2026-01-02 09:00 | C | three
+        """)
+        XCTAssertEqual(ShortcutEntryReply.newestFirst("No message fits."), "No message fits.")
+        XCTAssertEqual(ShortcutEntryReply.newestFirst(""), "")
     }
 }

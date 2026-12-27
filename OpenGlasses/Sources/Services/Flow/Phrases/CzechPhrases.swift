@@ -1,6 +1,6 @@
 // Written from docs/plans/OV-phrase-sheets/cs.json by write-rows.py. Change the sheet, not this.
 
-/// What a Czech speaker says for the everyday commands (Plan OV P2).
+/// What a Czech speaker says for the everyday commands and the features (Plan OV).
 enum CzechPhrases {
     typealias PhraseSet = CommandPhrases.PhraseSet
 
@@ -13,6 +13,11 @@ enum CzechPhrases {
             "co když", "co znamená", "co dělá", "když řeknu", "proč", "k čemu je", "dá se", "je možné",
             "víš jak", "nevíš jak",
         ],
+        wordsBefore: [
+            "ok", "okej", "oukej", "dobře", "dobrá", "tak", "no", "hej", "jo", "ano", "teď", "nyní", "už",
+            "prosím", "prosím tě",
+        ],
+        wordsAfter: ["prosím", "prosím tě", "teď", "hned", "už", "děkuju", "děkuji", "díky"],
         groups: [
             .stop: stop,
             .interrupt: interrupt,
@@ -26,7 +31,174 @@ enum CzechPhrases {
             .cameraQuestion: cameraQuestion,
             .cameraPointing: cameraPointing,
             .cameraShort: cameraShort,
-        ])
+            .captionsStart: captionsStart,
+            .captionsStop: captionsStop,
+            .hintsStart: hintsStart,
+            .hintsStop: hintsStop,
+            .hintsShow: hintsShow,
+            .hintsAbout: hintsAbout,
+            .talkThroughStart: talkThroughStart,
+            .talkThroughStop: talkThroughStop,
+            .talkThroughJustGo: talkThroughJustGo,
+        ]).adding(CommandPhrases.lens(lens, articles: []))
+
+    /// The lens's words. `CommandPhrases.lensRecipe` says which commands each is part of.
+    private static let lens: [CommandPhrases.LensWord: [String]] = [
+        .next: ["další", "dál", "dále", "následující"],
+        .nextPage: [
+            "další stránka", "další stránku", "na další stránku", "následující stránka",
+            "následující stránku",
+        ],
+        .nextLine: ["další řádek", "následující řádek", "vpřed"],
+        .nextCard: ["další karta", "další kartu", "následující karta"],
+        .done: [
+            "hotovo", "hotové", "splněno", "je to hotové", "mám to", "dokončeno", "další krok",
+            "následující krok", "označ jako hotové",
+        ],
+        .skip: [
+            "přeskočit", "přeskoč", "přeskoč to", "přeskoč tenhle krok", "přeskoč tento krok",
+            "přeskočit krok", "vynech to",
+        ],
+        .back: ["zpět", "zpátky", "vrať se", "jdi zpět", "jdi zpátky", "předchozí"],
+        .previousPage: ["předchozí stránka", "předchozí stránku", "o stránku zpět"],
+        .previousLine: ["předchozí řádek", "o řádek zpět"],
+        .previousCard: ["předchozí karta", "předchozí kartu"],
+        .previousStep: ["předchozí krok", "o krok zpět", "krok zpět"],
+        .briefing: [
+            "co je nového", "je něco nového", "něco nového", "máš pro mě něco", "uveď mě do obrazu",
+            "co je připravené", "co je připraveno", "ukaž přehled", "ukaž souhrn",
+        ],
+        .close: ["zavři", "zavřít", "zavři to", "zavřete", "zavřete to"],
+        .hide: ["skryj to", "skrýt", "schovej to", "dej to pryč"],
+        .clear: ["vymaž", "vymazat", "vymaž to", "smaž to"],
+        .closePage: ["zavři stránku", "zavřít stránku"],
+        .exit: ["odejít", "odejdi", "ukončit", "ukonči", "zrušit", "zruš"],
+        .showAnswerAgain: [
+            "ukaž to znovu", "ukaž to ještě jednou", "ukaž znovu", "znovu to ukaž", "ukaž odpověď",
+            "ukaž mi odpověď", "zobraz odpověď", "ukaž odpověď znovu", "ukaž poslední odpověď",
+            "zpět k odpovědi", "zpátky k odpovědi", "vrať se k odpovědi", "ukaž rozhovor",
+            "ukaž konverzaci",
+        ],
+        .earlierAnswer: [
+            "předchozí odpověď", "ukaž předchozí odpověď", "dřívější odpověď", "ukaž dřívější odpověď",
+            "odpověď předtím", "starší odpověď", "dříve",
+        ],
+        .latestAnswer: [
+            "nejnovější", "nejnovější odpověď", "ukaž nejnovější odpověď", "zpět na nejnovější",
+            "zpátky na nejnovější",
+        ],
+        .sayAgain: [
+            "řekni to znovu", "řekni to ještě jednou", "zopakuj to", "zopakuj", "zopakujte to",
+        ],
+        .openMenu: [
+            "nabídka", "nabídku", "ukaž nabídku", "zobraz nabídku", "otevři nabídku", "otevřít nabídku",
+            "ukaž menu", "zobraz menu", "otevři menu", "otevřít menu",
+        ],
+        .showToday: [
+            "ukaž můj den", "ukaž mi můj den", "zobraz můj den", "ukaž dnešek", "ukaž dnešní den",
+        ],
+        .stop: ["zastav", "zastavit", "dost", "stačí", "přestaň"],
+        .stopVideo: ["zastav video", "vypni video", "zastavit video", "ukonči video"],
+        .stopTeleprompter: [
+            "zastav teleprompter", "zavři teleprompter", "vypni teleprompter", "ukonči teleprompter",
+            "vypni čtecí zařízení",
+        ],
+        .dismiss: [
+            "odmítnout", "odmítni", "odmítni to", "zahoď to", "není potřeba", "to nepotřebuju",
+        ],
+        .later: [
+            "později", "teď ne", "až později", "připomeň to později", "připomeň mi to později",
+        ],
+        .notUseful: [
+            "neužitečné", "to není užitečné", "není to užitečné", "to mi nepomohlo", "nepomohlo to",
+            "k ničemu",
+        ],
+        .readMessage: [
+            "přečti", "přečti to nahlas", "přečti zprávu", "přečti mi zprávu", "přečti mi tu zprávu",
+            "přečtěte zprávu",
+        ],
+        .sendOnPhone: [
+            "pošli to z mého telefonu", "pošli to z telefonu", "pošlu to z telefonu",
+            "dej to na můj telefon", "dej mi to do telefonu",
+        ],
+        .pause: [
+            "pauza", "pozastav", "pozastavit", "počkej", "počkej chvilku", "pozastav to",
+        ],
+        .resume: ["pokračuj", "pokračovat", "pokračujte", "pokračuj ve čtení"],
+        .restart: [
+            "od začátku", "znovu od začátku", "začni znovu", "začni od začátku", "zpět na začátek",
+            "na začátek",
+        ],
+        .faster: ["rychleji", "zrychli", "trochu rychleji"],
+        .slower: [
+            "pomaleji", "zpomal", "trochu pomaleji", "příliš rychle", "moc rychle", "moc rychlé",
+        ],
+        .zoomIn: [
+            "přibliž", "přiblížit", "přibliž to", "zvětši", "zvětšit", "zvětši to", "blíž", "blíže",
+        ],
+        .zoomOut: ["oddal", "oddálit", "oddal to", "zmenši", "zmenšit", "zmenši to"],
+        .wholePage: [
+            "celá stránka", "celou stránku", "ukaž celou stránku", "zobraz celou stránku",
+        ],
+        .up: ["nahoru", "výš", "výše", "posuň nahoru"],
+        .down: ["dolů", "níž", "níže", "posuň dolů"],
+        .left: ["doleva", "vlevo", "víc doleva", "posuň doleva"],
+        .right: ["doprava", "vpravo", "víc doprava", "posuň doprava"],
+        .topLeft: ["vlevo nahoře", "nahoře vlevo", "levý horní roh", "horní levý roh"],
+        .topRight: ["vpravo nahoře", "nahoře vpravo", "pravý horní roh", "horní pravý roh"],
+        .bottomLeft: [
+            "vlevo dole", "dole vlevo", "levý dolní roh", "dolní levý roh", "levý spodní roh",
+        ],
+        .bottomRight: [
+            "vpravo dole", "dole vpravo", "pravý dolní roh", "dolní pravý roh", "pravý spodní roh",
+        ],
+        .nextDiagram: [
+            "další schéma", "další diagram", "další nákres", "další výkres", "další obrázek",
+            "jiné schéma",
+        ],
+        .showPage: [
+            "ukaž stránku", "zobraz stránku", "stránka", "stránku", "ukaž obrázek", "obrázek",
+        ],
+        .readPage: [
+            "čti", "číst", "přečti to", "přečti mi to", "ukaž text", "zobraz text", "text",
+        ],
+        .closeUp: [
+            "detail", "ukaž detail", "zblízka", "ukaž to zblízka", "podívat se zblízka", "bližší pohled",
+        ],
+        .rightHalf: [
+            "pravá polovina", "pravou polovinu", "ukaž pravou polovinu", "pravá půlka", "pravou půlku",
+        ],
+        .leftHalf: [
+            "levá polovina", "levou polovinu", "ukaž levou polovinu", "levá půlka", "levou půlku",
+        ],
+        .goToBottom: [
+            "úplně dolů", "až dolů", "na konec stránky", "jdi na konec stránky", "konec stránky",
+            "spodek stránky",
+        ],
+        .rows: [
+            "řádky", "ukaž řádky", "zobraz řádky", "přečti tabulku", "tabulka po řádcích",
+        ],
+        .showRow: ["ukaž řádek …", "zobraz řádek …", "ukaž mi řádek …", "ukaž …", "zobraz …"],
+        .zoomInto: ["přibliž …", "přibliž na …", "zvětši …", "blíž na …", "zaměř na …"],
+        .diagramAt: [
+            "… schéma", "… diagram", "… nákres", "… výkres", "… obrázek", "ten …", "to …",
+        ],
+        .placeTable: ["tabulku"],
+        .placeDiagram: ["schéma", "diagram", "nákres", "výkres", "obrázek"],
+        .placeTop: ["horní část", "vršek", "nahoře", "nahoru"],
+        .placeLeft: ["levou část", "levou stranu", "vlevo"],
+        .placeMiddle: ["střed", "prostředek", "prostřední část", "uprostřed", "doprostřed"],
+        .placeRight: ["pravou část", "pravou stranu", "vpravo"],
+        .placeBottom: ["dolní část", "spodní část", "spodek", "dole"],
+        .positionTop: ["horní", "vrchní", "nahoře"],
+        .positionBottom: ["dolní", "spodní", "dole"],
+        .positionLeft: ["levý", "levé", "vlevo", "nalevo"],
+        .positionRight: ["pravý", "pravé", "vpravo", "napravo"],
+        .positionFirst: ["první"],
+        .positionSecond: ["druhý", "druhé"],
+        .positionThird: ["třetí"],
+        .positionLast: ["poslední"],
+    ]
 
     private static let stop = PhraseSet(
         phrases: [
@@ -211,4 +383,83 @@ enum CzechPhrases {
             "a tohle", "a toto", "a tamto", "a tady",
         ],
         longestUtterance: 3)
+
+    private static let captionsStart = PhraseSet(
+        phrases: [
+            "zapni titulky", "zapněte titulky", "zapnout titulky", "titulky zapni", "zapni živé titulky",
+            "zapněte živé titulky", "spusť titulky", "spusťte titulky", "spustit titulky",
+            "spusť živé titulky", "pusť titulky", "ukaž titulky", "ukažte titulky", "ukázat titulky",
+            "zobraz titulky", "zobrazte titulky", "zobrazit titulky", "zobraz živé titulky", "dej titulky",
+            "dej tam titulky", "zapni titulkování",
+        ])
+
+    private static let captionsStop = PhraseSet(
+        phrases: [
+            "vypni titulky", "vypněte titulky", "vypnout titulky", "titulky vypni", "vypni živé titulky",
+            "vypněte živé titulky", "zastav titulky", "zastavit titulky", "ukonči titulky",
+            "ukončit titulky", "skryj titulky", "skrýt titulky", "schovej titulky", "zruš titulky",
+            "dej pryč titulky", "dej titulky pryč", "neukazuj titulky", "už žádné titulky",
+            "vypni titulkování",
+        ])
+
+    private static let hintsStart = PhraseSet(
+        phrases: [
+            "zapni nápovědy", "zapněte nápovědy", "zapnout nápovědy", "nápovědy zapni", "spusť nápovědy",
+            "spusťte nápovědy", "spustit nápovědy", "zapni živé nápovědy", "zapněte živé nápovědy",
+            "zapnout živé nápovědy", "živé nápovědy zapni", "spusť živé nápovědy", "spusťte živé nápovědy",
+            "spustit živé nápovědy", "začni napovídat", "začni mi napovídat",
+            "napovídej mi na téhle schůzce", "napovídej mi na této schůzce", "napovídej mi na schůzce",
+            "napovídej mi během schůzky",
+        ])
+
+    private static let hintsStop = PhraseSet(
+        phrases: [
+            "vypni nápovědy", "vypněte nápovědy", "vypnout nápovědy", "nápovědy vypni", "zastav nápovědy",
+            "ukonči nápovědy", "ukončit nápovědy", "zruš nápovědy", "vypni živé nápovědy",
+            "vypněte živé nápovědy", "vypnout živé nápovědy", "živé nápovědy vypni",
+            "zastav živé nápovědy", "ukonči živé nápovědy", "ukončit živé nápovědy", "přestaň napovídat",
+            "přestaň mi napovídat", "přestaňte napovídat", "už nenapovídej", "už žádné nápovědy",
+            "dost nápověd",
+        ])
+
+    private static let hintsShow = PhraseSet(
+        phrases: [
+            "ukaž nápovědu", "ukaž mi nápovědu", "ukaž nápovědu znovu", "ukaž znovu nápovědu",
+            "ukaž nápovědu ještě jednou", "ukaž ještě jednou nápovědu", "zobraz nápovědu znovu",
+            "ukaž poslední nápovědu", "vrať nápovědu", "ukaž nápovědy", "ukaž mi nápovědy",
+            "ukaž nápovědy znovu", "ukaž znovu nápovědy", "zobraz nápovědy", "vrať nápovědy",
+        ])
+
+    private static let hintsAbout = PhraseSet(
+        phrases: [
+            "sleduj slovo …", "sledujte slovo …", "hlídej slovo …", "hlídejte slovo …",
+            "dávej pozor na slovo …", "napovídej na slovo …", "napovídej mi na slovo …",
+            "napovídej ke slovu …", "dávej nápovědy na slovo …", "přidej klíčové slovo …",
+            "přidejte klíčové slovo …",
+        ])
+
+    private static let talkThroughStart = PhraseSet(
+        phrases: [
+            "proveď mě tím", "proveďte mě tím", "proveď mě postupem", "proveďte mě postupem",
+            "proveď mě krok za krokem", "proveďte mě krok za krokem", "proveď mě tím krok za krokem",
+            "proveď mě postupem krok za krokem", "proveď mě touhle prací", "proveď mě touto prací",
+            "veď mě krok za krokem", "veďte mě krok za krokem", "provázej mě",
+            "provázej mě krok za krokem", "zapni provádění", "spusť provádění", "začni provádění",
+            "zapni provádění postupem", "spusť provádění postupem",
+        ])
+
+    private static let talkThroughStop = PhraseSet(
+        phrases: [
+            "přestaň mě provádět", "přestaňte mě provádět", "přestaň mě provádět postupem",
+            "přestaň mě provázet", "přestaňte mě provázet", "přestaň mě vést", "už mě neprováděj",
+            "už mě neprovázej", "už mě neveď", "vypni provádění", "vypněte provádění", "ukonči provádění",
+            "zastav provádění", "vypni provádění postupem", "ukonči provádění postupem",
+        ])
+
+    private static let talkThroughJustGo = PhraseSet(
+        phrases: [
+            "pokračuj bez ptaní", "pokračujte bez ptaní", "postupuj bez ptaní", "postupuj dál bez ptaní",
+            "jdi dál bez ptaní", "přecházej dál bez ptaní", "pokračuj a neptej se", "jdi dál a neptej se",
+            "neptej se pokaždé", "neptejte se pokaždé", "pokaždé se neptej", "neptej se mě pokaždé",
+        ])
 }

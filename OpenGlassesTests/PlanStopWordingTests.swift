@@ -122,23 +122,6 @@ final class PlanStopWordingTests: XCTestCase {
         XCTAssertFalse(LLMService.mayPlan(agentMode: true, hasNativeTools: true, hasImage: true,
                                           offlineHandoff: false, scheduledRun: false))
     }
-
-    // MARK: - Shortcut templates
-
-    func testTemplatesInstallSwitchedOff() {
-        XCTAssertFalse(ShortcutTemplate.allTemplates.isEmpty)
-        for template in ShortcutTemplate.allTemplates {
-            guard let task = template.scheduledTask else {
-                // An automation template adds no task; its automation is built in Shortcuts.
-                XCTAssertEqual(template.setup, .automation, "\(template.id) installs nothing")
-                continue
-            }
-            XCTAssertFalse(task.enabled, "\(template.id) must wait for its Shortcut to exist")
-            XCTAssertEqual(task.id, template.taskId)
-            XCTAssertEqual(task.prompt, template.taskPrompt)
-            XCTAssertEqual(task.intervalMinutes, template.intervalMinutes)
-        }
-    }
 }
 
 /// A router that answers each tool from a script, and completes anything unscripted.

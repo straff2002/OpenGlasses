@@ -153,9 +153,20 @@ extension Config {
         set { UserDefaults.standard.set(newValue, forKey: "voiceOnlyGlassesName") }
     }
 
-    /// The picked pair, while voice-only glasses are the ones chosen. The microphone route reads
-    /// this, so a pair whose name doesn't say "glasses" is still the glasses' mic.
+    /// The Bluetooth audio name of the wearer's EYEVUE glasses (Plan OZ): the name they were paired by,
+    /// or the device the wearer picked where iOS calls them something else. Kept as the name above is.
+    static var eyevueGlassesName: String? {
+        get { UserDefaults.standard.string(forKey: "eyevueGlassesName") }
+        set { UserDefaults.standard.set(newValue, forKey: "eyevueGlassesName") }
+    }
+
+    /// The picked pair's audio name, for the chosen glasses whose name doesn't say "glasses". The
+    /// microphone route reads this, so such a pair is still the glasses' mic.
     static var chosenGlassesPortName: String? {
-        GlassesFamily.chosen == .voiceOnly ? voiceOnlyGlassesName : nil
+        switch GlassesFamily.chosen {
+        case .voiceOnly: return voiceOnlyGlassesName
+        case .eyevue: return eyevueGlassesName
+        case .meta, .heyCyan, .rokid, .even: return nil
+        }
     }
 }

@@ -222,6 +222,15 @@ final class HintTriggerTests: XCTestCase {
         XCTAssertEqual(HintTrigger.evaluate(caption("Send the price list.", speaker: 1), context: context),
                        .none(reason: .noKeyword), "no keywords, nothing to match")
     }
+
+    func testKeywordModeFiresInsideASentenceWithoutSpaces() {
+        var keywords = KeywordMatcher(keywords: ["保証", "보증"])
+        let context = HintTrigger.Context(mode: .keyword, now: t0)
+        XCTAssertEqual(HintTrigger.evaluate(caption("保証期間はどうですか"), context: context, keywords: &keywords),
+                       .keyword(word: "保証"))
+        XCTAssertEqual(HintTrigger.evaluate(caption("보증은 어떻게 되나요?"), context: context, keywords: &keywords),
+                       .keyword(word: "보증"))
+    }
 }
 
 /// Plan MO §4, "one in flight": a new question replaces a waiting one.

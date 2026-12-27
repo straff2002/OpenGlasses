@@ -256,14 +256,16 @@ final class LensReadingViewTests: XCTestCase {
     }
 
     func testTheReadingWordsBelongToNoOtherLensCommand() {
-        for phrase in HUDReadingCommand.phrases.keys {
+        let english = CommandPhrases.shipped.rows["en"]?.groups ?? [:]
+        let reading: [CommandPhrases.Group] = [.readEarlier, .readLatest, .readSayAgain]
+        for phrase in reading.flatMap({ english[$0]?.phrases ?? [] }) {
             XCTAssertFalse(HUDReopenCommand.matches(phrase), "\(phrase) brings the answer back")
             XCTAssertNil(HUDPageCommand.parse(phrase), "\(phrase) belongs to the page view")
             XCTAssertNil(HUDAnswerVoiceCommand.parse(phrase), "\(phrase) is a paging word")
             XCTAssertNil(HUDVoiceCommand.parse(phrase), "\(phrase) is a task word")
             XCTAssertFalse(HUDLauncher.isOpenCommand(phrase), "\(phrase) opens the launcher")
         }
-        for phrase in HUDReopenCommand.phrases {
+        for phrase in english[.showAnswerAgain]?.phrases ?? [] {
             XCTAssertNil(HUDReadingCommand.parse(phrase), "\(phrase) is the reopen word")
         }
     }

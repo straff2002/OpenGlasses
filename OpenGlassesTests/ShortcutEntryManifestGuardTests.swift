@@ -1,7 +1,7 @@
 import XCTest
 @testable import OpenGlasses
 
-/// Every entry the app ships has a description, an effect it may carry and a version.
+/// Every entry the app ships has a description, an effect it may carry and a version that is a date.
 final class ShortcutEntryManifestGuardTests: XCTestCase {
 
     /// The entries as written, before the reader leaves any out, so this check stands on its own.
@@ -12,7 +12,7 @@ final class ShortcutEntryManifestGuardTests: XCTestCase {
             var found: [String] = []
             if entry.description.allSatisfy(\.isWhitespace) { found.append("\(entry.id): no description") }
             if !entry.effect.isCarried { found.append("\(entry.id): effect not carried") }
-            if entry.version < 1 { found.append("\(entry.id): no version") }
+            if !ShortcutEntryVersion.isDate(entry.version) { found.append("\(entry.id): version is not a date") }
             return found
         }
     }
@@ -25,9 +25,18 @@ final class ShortcutEntryManifestGuardTests: XCTestCase {
         XCTAssertEqual(try complaints(about: data), [])
     }
 
+    func testAVersionIsARealDayAndReadsAsOne() {
+        for version in [20261226, 20280229, 20260101] { XCTAssertTrue(ShortcutEntryVersion.isDate(version), "\(version)") }
+        for version in [0, 1, 3, -20261226, 20261232, 20261300, 20270229, 2026122, 202612260] {
+            XCTAssertFalse(ShortcutEntryVersion.isDate(version), "\(version)")
+        }
+        XCTAssertEqual(ShortcutEntryVersion.text(20261226), "2026.12.26")
+        XCTAssertEqual(ShortcutEntryVersion.text(20260105), "2026.01.05")
+    }
+
     func testTheGuardCatchesEachFault() throws {
         func entry(_ id: String, description: String = "Example.", effect: String = "changes",
-                   version: Int = 1) -> String {
+                   version: Int = 20260101) -> String {
             """
             {"id": "\(id)", "shortcutName": "Avenkin \(id)", "title": "Example", "description": "\(description)",
              "group": "switches", "inputs": [], "effect": "\(effect)", "touches": "Example.",
@@ -35,12 +44,12 @@ final class ShortcutEntryManifestGuardTests: XCTestCase {
             """
         }
         let entries = [entry("example_blank", description: ""), entry("example_deletes", effect: "deletes"),
-                       entry("example_version", version: 0), entry("example_fine")]
+                       entry("example_version", version: 3), entry("example_fine")]
         let data = Data("{\"formatVersion\": 1, \"entries\": [\(entries.joined(separator: ","))]}".utf8)
 
         XCTAssertEqual(try complaints(about: data), ["example_blank: no description",
                                                      "example_deletes: effect not carried",
-                                                     "example_version: no version"])
+                                                     "example_version: version is not a date"])
         let loaded = ShortcutEntryManifestReader.read(data)
         XCTAssertEqual(loaded.entries.map(\.id), ["example_fine"])
         XCTAssertEqual(loaded.problems.map(\.kind), [.emptyDescription, .deletes, .badVersion])
