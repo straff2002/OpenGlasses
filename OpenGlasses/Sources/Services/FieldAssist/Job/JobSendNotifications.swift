@@ -151,6 +151,8 @@ final class JobSendNotificationRouter: NSObject, UNUserNotificationCenterDelegat
         if identifier.hasPrefix(BookingReminderSchedule.identifierPrefix) { return [.banner, .list, .sound] }
         // Held while away: the wearer may be looking at the app when "back" fires. Silent.
         if identifier == HeldRecommendationNotification.identifier { return [.banner, .list] }
+        // Delivered, so that the wearer's automation sees it, but with nothing over the open app.
+        if identifier.hasPrefix(ShortcutRelayNotification.identifierPrefix) { return [.list] }
         return []
     }
 

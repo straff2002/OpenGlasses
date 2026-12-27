@@ -238,11 +238,11 @@ extension MemoryRewindTool {
 extension SendMessageTool { var executionSemantics: ToolExecutionSemantics { .external(.bestEffort) } }
 extension MultiChannelMessageTool { var executionSemantics: ToolExecutionSemantics { .external(.bestEffort) } }
 extension PhoneCallTool { var executionSemantics: ToolExecutionSemantics { .external(.bestEffort) } }
-// Waits up to `ShortcutRunner.callbackTimeout` for the Shortcut's reply, so its own budget is a
+// Waits up to `ShortcutRunner.longestRun` for the Shortcut's reply, so its own budget is a
 // little longer: the runner's honest "sent nothing back" then wins over the router's timeout.
 extension SiriShortcutsTool {
     var executionSemantics: ToolExecutionSemantics {
-        .external(.bestEffort, timeout: .seconds(ShortcutRunner.callbackTimeout + 5))
+        .external(.bestEffort, timeout: .seconds(ShortcutRunner.longestRun + 5))
     }
 }
 extension EscalateToExpertTool { var executionSemantics: ToolExecutionSemantics { .external(.bestEffort) } }
@@ -371,6 +371,13 @@ extension LookCloselyTool {
 /// A user-authored HTTP call. Its target, method, and body are configuration, so there is nothing
 /// here to inspect and no honest classification but the worst case. This is the intended answer for
 /// this type, not outstanding debt — the migration test lists it as such.
+///
+/// One that runs a Shortcut waits as `run_shortcut` does; everything else about it is the worst case too.
 extension CustomToolWrapper {
-    var executionSemantics: ToolExecutionSemantics { .conservativeDefault }
+    var executionSemantics: ToolExecutionSemantics {
+        let worst = ToolExecutionSemantics.conservativeDefault
+        guard definition.actionType == .shortcut else { return worst }
+        return ToolExecutionSemantics(effect: worst.effect, cancellation: worst.cancellation,
+                                      idempotency: worst.idempotency, timeout: .seconds(ShortcutRunner.longestRun + 5))
+    }
 }
