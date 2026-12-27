@@ -104,7 +104,7 @@ are for the reader and fail nothing.
 | `ko` Korean | 901 | 24 |
 | `ja` Japanese | 727 | 29 |
 | `zh` Chinese, both scripts, mainland and Taiwan | 1072 | 28 |
-| `yue` Cantonese, both scripts | 593 | 24 |
+| `yue` Cantonese, both scripts | 1385 | 31 |
 
 ## What the sheets ask of the matching code
 

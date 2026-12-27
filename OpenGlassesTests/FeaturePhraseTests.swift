@@ -120,12 +120,16 @@ final class FeaturePhraseTests: XCTestCase {
                neither: ["怎么打开字幕", "找一部有字幕的电影", "字幕已开启。", "字幕"]),
         Speech(language: "zh-TW", on: ["打開字幕", "請開啟字幕"], off: ["關掉字幕", "把字幕關掉，謝謝"],
                neither: ["怎麼打開字幕", "字幕已關閉。"]),
+        Speech(language: "zh-HK", on: ["開字幕", "唔該幫我開字幕吖", "好，顯示字幕，唔該"], off: ["熄咗字幕", "咁閂咗字幕啦"],
+               neither: ["點樣開字幕", "搵套有字幕嘅戲", "字幕開咗", "字幕"]),
     ]
 
     /// A row with a sheet has captions, and sentences here.
     func testEveryLanguageWithASheetIsHere() {
         let own = CommandPhrases.shipped.rows.filter { $0.key != "en" && $0.value.groups[.stop] != nil }
-        XCTAssertEqual(Set(own.keys), Set(Self.speech.map { CommandPhrases.languageCode($0.language) }))
+        XCTAssertEqual(Set(own.keys), Set(Self.speech.map {
+            CommandPhrases.writesCantonese($0.language) ? CommandPhrases.cantoneseRow : CommandPhrases.languageCode($0.language)
+        }))
         for (language, row) in own {
             for group in [Group.captionsStart, .captionsStop] {
                 XCTAssertFalse(row.groups[group]?.phrases.isEmpty ?? true, "\(language), \(group.name)")
@@ -310,6 +314,10 @@ final class FeaturePhraseTests: XCTestCase {
                    about: ["給我關於保固的提示": "保固"],
                    guide: "帶我一步一步做", stopGuiding: "停止引導", justGo: "不用問直接繼續",
                    neither: ["怎麼打開提示", "繼續", "下一步"]),
+        HintSpeech(language: "zh-HK", start: "唔該開即時提示", stop: "熄咗提示啦", show: "再俾我睇一次提示",
+                   about: ["俾我關於保養期嘅提示": "保養期", "幫我留意關鍵字Tecumseh，唔該": "Tecumseh"],
+                   guide: "一步一步帶我做", stopGuiding: "唔使再帶我做喇", justGo: "唔使次次都問我",
+                   neither: ["點樣開提示", "俾我關於嘅提示", "繼續", "下一步", "提示"]),
     ]
 
     func testHintsAndTalkThroughInEachLanguage() {
@@ -409,11 +417,16 @@ final class FeaturePhraseTests: XCTestCase {
         XCTAssertTrue(app[after.upperBound...].contains("label: \"stop\""))
     }
 
-    func testACantoneseRecogniserHearsTheEnglishAlone() {
-        for language in ["zh-HK", "yue-HK", "zh-Hant-MO"] {
-            XCTAssertNil(captions("打開字幕", language), language)
-            XCTAssertEqual(captions("captions on", language), .start, language)
+    /// In either script, and never the Mandarin row's own words.
+    func testEveryCantoneseRecogniserHearsTheCantoneseRow() {
+        for language in ["zh-HK", "yue-HK", "zh-Hant-MO", "yue-CN"] {
+            for text in ["開字幕", "开字幕", "captions on"] {
+                XCTAssertEqual(captions(text, language), .start, "\(language): \(text)")
+            }
+            XCTAssertEqual(captions("熄咗字幕", language), .stop, language)
+            XCTAssertNil(captions("把字幕關掉", language), language)
         }
+        XCTAssertNil(captions("熄咗字幕", "zh-TW"))
     }
 
     // MARK: - The words around a command

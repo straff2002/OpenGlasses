@@ -257,15 +257,30 @@ final class LensPhraseTests: XCTestCase {
         reopen: "再給我看一次", menu: "打開選單",
         neither: ["放大接線部分看看", "下一次見面是什麼時候", "今天菜單上有什麼"])
 
+    private static let speechYue = LensSpeech(
+        language: "zh-HK",
+        page: ["唔該放大": .zoomIn, "放大個表": .zoomIntoTable, "將左上角放大": .zoomInto(.topLeft),
+               "第二幅圖": .diagram(.second), "最下面嗰幅": .diagram(.bottom), "下一頁": .nextPage,
+               "顯示E7嗰行": .showRow("e7")],
+        task: ["搞掂": .complete, "跳過呢步": .skip, "返去": .back],
+        answer: ["下一個": .next, "收埋佢": .close],
+        cards: ["遲啲先": .later, "將訊息讀俾我聽": .readIt],
+        prompter: ["快啲": .faster, "由頭開始": .restart, "停": .stop],
+        reopen: "再俾我睇一次", menu: "打開選單",
+        neither: ["放大接線嗰度睇吓", "下一次幾時見面", "返去公司",
+                  "俾我睇室外機嘅接線圖喺說明書邊一頁", "今日餐牌有咩食"])
+
     private static let speech = [
         speechNl, speechEs, speechPt, speechFr, speechIt, speechHu, speechCs, speechRu,
-        speechUk, speechAr, speechUr, speechHi, speechHe, speechKo, speechJa, speechZhCn, speechZhTw,
+        speechUk, speechAr, speechUr, speechHi, speechHe, speechKo, speechJa, speechZhCn, speechZhTw, speechYue,
     ]
 
     /// "zh-TW" and "zh-CN" are read from one row, in both scripts.
     func testEveryLanguageWithASheetIsHere() {
-        XCTAssertEqual(Set(Self.speech.map { CommandPhrases.languageCode($0.language) }), Set(languages))
-        XCTAssertEqual(languages.count, 16)
+        XCTAssertEqual(Set(Self.speech.map {
+            CommandPhrases.writesCantonese($0.language) ? CommandPhrases.cantoneseRow : CommandPhrases.languageCode($0.language)
+        }), Set(languages))
+        XCTAssertEqual(languages.count, 17)
     }
 
     func testTheLensInEachLanguage() {
@@ -310,7 +325,7 @@ final class LensPhraseTests: XCTestCase {
             XCTAssertTrue(HUDReopenCommand.matches("show that again", language: speech.language), speech.language)
         }
         for language in ["zh-HK", "yue-HK"] {
-            assertNothing("打開選單", language)
+            assertNothing("給我看我的一天", language)  // the Mandarin row's
             XCTAssertTrue(HUDLauncher.isOpenCommand("open the menu", language: language), language)
         }
     }
