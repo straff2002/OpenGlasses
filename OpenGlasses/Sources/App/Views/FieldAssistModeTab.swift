@@ -119,6 +119,7 @@ private struct FieldAssistModeTabContent: View {
             jobSection
             vaultSection
             scenariosSection
+            practiceSection
             manualsSection
             settingsSection
             // Plan NV: tours are usable here even where the other modes are hidden.
@@ -310,6 +311,26 @@ private struct FieldAssistModeTabContent: View {
                     vaultId: current.id, vaultName: current.name, vaultUnlocked: unlocked, openJob: openJob)
                     .message(proc.title, vaultName: current.name))
             }
+        }
+    }
+
+    // MARK: - Practice
+
+    /// Plan NT P2: the app's own walkthrough, then the vault's procedures that end in a question.
+    private var practiceSection: some View {
+        Section {
+            ForEach([PracticeWalkthrough.readingALabel] + procedures.filter { $0.askableCheck != nil }) { proc in
+                NavigationLink {
+                    PracticeView(procedure: proc, hudRouter: appState.hudRouter)
+                } label: {
+                    Text(proc.title)
+                        .frame(minHeight: OGMetrics.minTouchTarget, alignment: .leading)
+                }
+            }
+        } header: {
+            Text("Practice")
+        } footer: {
+            Text("Walk through the steps, then answer one question. Practice stays out of your jobs.")
         }
     }
 

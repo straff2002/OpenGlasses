@@ -1,6 +1,6 @@
 # Plan NT — Hands-Free Field Assist Reliability and Practice
 
-**Status** 🚧 Drafted 2026-12-04. P0 merged 2026-12-13. P1 and P2 not started.
+**Status** 🚧 Drafted 2026-12-04. P0 merged 2026-12-13. P2 built 2026-12-28, paired Display check owed. P1 not started.
 
 **P0 as built.** `OpenGlassesTests/HandsFreeReplay/` replays the scenario below on one injected
 clock. Camera freshness runs through the real `CameraService` over the test camera backend
@@ -95,6 +95,20 @@ Represent the question and correct answer through the existing procedure answer 
 where possible. Keep progress and outcome in the practice run. Reuse the same choice semantics
 planned for apprentice practice if that work is available by implementation time. The app grades
 the answer against the authored choice and leaves any formal sign-off to the existing human process.
+
+**As built (2026-12-28).** A procedure may carry an optional `knowledge_check`: a question, two to
+four options in the `choice` answer's own shape, the right one's id, an explanation, and optionally
+a hint and the step to revisit. `PracticeRun` (pure) walks the steps and grades against the authored
+id; `PracticeSession` puts it on the existing task card, so the lens buttons and spoken words are the
+procedure's own; `PracticeView` is the phone page (Modes tab, Practice). The app brings one
+walkthrough, an invented pump's label, and a vault's procedures that end in a question are listed
+under it.
+
+One change from the text above: practice does not go through `ProcedureRunner`. The runner logs every
+step to the job and opens a task on it, so a practice run holds no session, logger or task, and
+nothing can reach the record. It follows that in practice a step's typed answer is not asked for and
+branch rules do not run; the learner picks the route by its `condition`. A run is not kept when its
+page closes. Practice leaves the lens alone while a job's procedure or a playbook has it.
 
 **Acceptance** A wrong answer keeps the practice open and offers feedback. A correct answer marks
 the practice complete once. Verify phone and lens input, back and retry, and the text fallback on a
