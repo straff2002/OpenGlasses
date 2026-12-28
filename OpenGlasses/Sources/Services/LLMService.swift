@@ -1491,13 +1491,18 @@ class LLMService: ObservableObject {
         // (live-traced: described a cup that was never photographed). Refuse instead.
         // Demotion-aware when the service is in hand: a Gemma whose VLM load fell back to the
         // text factory would silently drop the image despite its architectural vision claim.
+        // A chosen GGUF model answers for itself: `modelConfig.model` never names one (Plan PG P3).
+        let ggufSeesPhotos = isOnDevice && imageData != nil && provider != .appleOnDevice
+            ? chosenGGUFModelSeesPhotos(for: modelConfig) : nil
         if isOnDevice, imageData != nil,
            provider == .appleOnDevice
-               || !(localLLMService?.isVisionUsable(modelId: modelConfig.model)
+               || !(ggufSeesPhotos
+                    ?? localLLMService?.isVisionUsable(modelId: modelConfig.model)
                     ?? LocalLLMService.isVisionCapable(modelId: modelConfig.model)) {
             // Don't recommend the very model being refused: a demoted Gemma is architecturally
             // vision-capable but this build's vision weights wouldn't load on this device.
-            if provider != .appleOnDevice, LocalLLMService.isVisionCapable(modelId: modelConfig.model) {
+            if provider != .appleOnDevice, ggufSeesPhotos == nil,
+               LocalLLMService.isVisionCapable(modelId: modelConfig.model) {
                 return LocalLLMService.visionWeightsUnavailableMessage
             }
             return "I can't look at photos with the current on-device model. Switch to a vision-capable local model like SmolVLM2, or a cloud model, and try again."
@@ -6588,6 +6593,14 @@ class LLMService: ObservableObject {
             throw LLMError.invalidConfiguration(String(localized: "The local model you chose isn't on this phone. Choose or download one in Local Models."))
         }
         return id
+    }
+
+    /// Whether the GGUF model a turn on `config` runs has its vision file on the phone; nil when the
+    /// turn runs an MLX model (or none), which answers by its own checkpoint.
+    private func chosenGGUFModelSeesPhotos(for config: ModelConfig) -> Bool? {
+        guard let id = try? localModelID(for: config) else { return nil }
+        let installation = localTurnOverridesForTesting?.installation ?? LocalModelSelection.installation(for: id)
+        return installation.runtime == .llamaCpp ? LocalModelUse.seesPhotos(installation) : nil
     }
 
     // Unlike the cloud providers, the on-device path is deliberately NOT on the shared `runToolLoop`

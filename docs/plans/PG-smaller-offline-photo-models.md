@@ -1,7 +1,8 @@
 # Plan PG — Smaller Offline Photo Models (two quantized models that see photos, and a test that asks about sixty in a row)
 
-**Status:** 🚧 P0 + P1 built 2026-12-29 (one PR), headless. Neither model has been run by us yet: the
-phone run (P2) decides whether they replace the older ones.
+**Status:** 🚧 P0 + P1 built 2026-12-29 (one PR), headless; P3 built 2026-12-29 (second PR), headless.
+Neither model has been run by us yet, on either engine: the phone run (P2) decides whether they replace
+the older ones, and P4 measures a photo with the phone locked.
 **Related:** Plan [FC](FC-local-model-remediation.md) (measured sizes), Plan
 [MQ](MQ-local-model-tool-harness-and-qualification.md) (badges need a phone run; the qualification app),
 Plan [DH](DH-local-gemma-keyless-tier.md) (the default offline model), Plan
@@ -39,11 +40,37 @@ Both are Apache 2.0. Sizes were read from the host on 2026-12-29 (`VerifiedSnaps
 
 ## GGUF
 
-The GGUF engine we ship reads text only: it is built without llama.cpp's picture library, and the
-backend refuses a photo. Both models are published as GGUF with a separate vision file (Qwen 3.5 0.8B
+Until P3 the GGUF engine read text only: it was built without llama.cpp's picture library, and the
+backend refused a photo. Both models are published as GGUF with a separate vision file (Qwen 3.5 0.8B
 0.56 + 0.12 GB; Bonsai 2 4B 1.21 + 0.37 GB, in the one format that upstream llama.cpp runs, from
 b11556). It is worth doing for one reason MLX can't match: GGUF can run on the CPU, so a photo could
-be answered with the phone locked. It is a piece of work of its own (P3).
+be answered with the phone locked.
+
+### P3 as built
+
+- **The engine.** The framework gains the picture part of llama.cpp's `tools/mtmd`, from the same pinned
+  revision, as a source list of our own (`Vendor/LlamaCpp/vision/`), the way `common/chat` was added. No
+  audio, video or picture-file decoder is compiled, and no upstream file is changed. It knows four kinds
+  of vision file, those of Qwen 3.5, Bonsai 2 and Gemma 4; any other is refused before it is opened. The
+  build checks that it links and still has no network symbols.
+- **The files.** A catalogue entry lists its vision file with role `projector`. Five do: Gemma 4 E2B and
+  E4B, Qwen 3.5 4B, and two new ones, Qwen 3.5 0.8B (Q4_0) and Bonsai 2 4B (Q2_0). Revisions, sizes and
+  SHA-256 digests were read from the host on 2026-12-29. A new download brings both files. Someone who
+  already has the weights gets an "Add photos" button that fetches only the vision file; the weights are
+  neither downloaded again nor moved. Deleting the model deletes both.
+- **A photo turn.** The vision file is loaded when a photo comes and given back before the reply is
+  written, so a text turn costs nothing more than before. The app decodes the photo (upright, at most
+  1,536 pixels on its long side), and the engine shrinks it to at most 512 tokens. Free memory is checked
+  first: the engine's own measure of the vision file, plus 256 MB. If the photo and a long conversation
+  don't fit together, the turn goes again with the question and a short prompt, as on MLX. Every
+  failure ends the turn with a message, and the next turn works.
+- **Who sees photos.** A GGUF model does when its vision file is on the phone, whole. Without it the app
+  declines as before. An imported GGUF model is still text only. No entry wears a photo badge.
+- **On the CPU.** `LocalLoadConfiguration.cpuOnly` keeps the weights, the cache and the vision file off the
+  GPU, and only such a load may run in the background. **Nothing in the app asks for it yet**: photos
+  with the phone locked wait for P4's numbers. The qualification app does, with
+  `--gguf <id> --photo-turns <n> --cpu`.
+- **Tool turns** carry no photo, as on MLX.
 
 ## Phases
 
@@ -52,5 +79,8 @@ be answered with the phone locked. It is a piece of work of its own (P3).
 - **P2** On a phone: 60 photo turns each for both new models and for SmolVLM2 500M; no crash, memory
   flat, time to a first word, and the count score. Then real photos: a label, a shelf, a street.
   Decide: replace the SmolVLM2 pair, or not. If MLX crashes, a limit or a newer pin comes first.
-- **P3** Photos on the GGUF engine: build the picture library into the framework, fetch the vision file
-  beside the weights, measure a photo turn on the CPU with the phone locked.
+- **P3** ✅ Photos on the GGUF engine: the picture library in the framework, the vision file beside the
+  weights, photo turns on the GPU or the CPU, both in the qualification app. Tests. Not run on a phone.
+- **P4** On a phone: photo turns with each of the five GGUF entries (they answer, the count score, memory
+  given back after each), then `--cpu` with the phone locked, for time and heat. Decide whether the app
+  answers photos with the phone locked, and with which model.

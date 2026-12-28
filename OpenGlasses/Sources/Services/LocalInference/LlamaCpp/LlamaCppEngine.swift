@@ -52,6 +52,7 @@ final class LlamaCppEngine: LlamaEngine, @unchecked Sendable {
         native.load_mode = options.useMemoryMapping ? OGLlamaLoadModeMmap : OGLlamaLoadModeNone
         native.vocab_only = options.vocabularyOnly
         native.check_tensors = options.checkTensors
+        native.cpu_only = options.cpuOnly
 
         var handle: OpaquePointer?
         let status = path.withCString { cPath in
@@ -388,6 +389,116 @@ final class LlamaCppEngine: LlamaEngine, @unchecked Sendable {
 
     func clearGrammar(_ sampler: LlamaSamplerHandle) {
         og_llama_sampler_clear_grammar(self.sampler(sampler))
+    }
+
+    // MARK: - Pictures (Plan PG P3)
+
+    private func vision(_ handle: LlamaVisionHandle) -> OpaquePointer? {
+        OpaquePointer(bitPattern: handle.bits)
+    }
+
+    private func visionPrompt(_ handle: LlamaVisionPromptHandle) -> OpaquePointer? {
+        OpaquePointer(bitPattern: handle.bits)
+    }
+
+    private static func withNative<T>(_ options: LlamaVisionOptions,
+                                      _ body: (UnsafePointer<OGLlamaVisionOptions>) -> T) -> T {
+        options.marker.withCString { marker in
+            var native = OGLlamaVisionOptions(use_gpu: options.useGPU,
+                                              n_threads: 0,
+                                              max_picture_tokens: Int32(clamping: options.maxPictureTokens),
+                                              marker: marker)
+            return withUnsafePointer(to: &native) { body($0) }
+        }
+    }
+
+    /// The projector type a vision file names, from its header alone.
+    static func visionProjectorType(atPath path: String) -> String? {
+        path.withCString { cPath in
+            fetchString { buffer, capacity in og_llama_vision_projector_type(cPath, buffer, capacity) }
+        }
+    }
+
+    static func supportsProjector(_ type: String) -> Bool {
+        type.withCString { og_llama_vision_supports_projector($0) }
+    }
+
+    func visionMemoryBytes(atPath path: String, options: LlamaVisionOptions) -> Int64 {
+        path.withCString { cPath in
+            Self.withNative(options) { og_llama_vision_memory_bytes(cPath, $0) }
+        }
+    }
+
+    func loadVision(atPath path: String, context: LlamaContextHandle,
+                    options: LlamaVisionOptions) throws -> LlamaVisionHandle {
+        var handle: OpaquePointer?
+        let status = path.withCString { cPath in
+            Self.withNative(options) { og_llama_vision_load(cPath, self.context(context), $0, &handle) }
+        }
+        guard status == OGLlamaStatusOK, let handle else { throw Self.error(status) }
+        return LlamaVisionHandle(bits: UInt(bitPattern: handle))
+    }
+
+    func freeVision(_ vision: LlamaVisionHandle) {
+        og_llama_vision_free(self.vision(vision))
+    }
+
+    func createVisionPrompt(_ vision: LlamaVisionHandle, text: String, addSpecial: Bool,
+                            pictures: [LlamaPicture]) throws -> LlamaVisionPromptHandle {
+        // The library copies each picture during the call, so the bytes only have to outlive it.
+        var native: [OGLlamaPicture] = []
+        var owned: [UnsafeMutablePointer<UInt8>] = []
+        defer { owned.forEach { $0.deallocate() } }
+        for picture in pictures {
+            guard picture.isWhole else { throw LlamaEngineError.invalidArgument }
+            let bytes = UnsafeMutablePointer<UInt8>.allocate(capacity: picture.rgb.count)
+            picture.rgb.copyBytes(to: bytes, count: picture.rgb.count)
+            owned.append(bytes)
+            native.append(OGLlamaPicture(width: UInt32(picture.width), height: UInt32(picture.height), rgb: bytes))
+        }
+        var handle: OpaquePointer?
+        let utf8 = Array(text.utf8)
+        let status = utf8.withUnsafeBytes { raw in
+            native.withUnsafeBufferPointer { views in
+                og_llama_vision_prompt_create(self.vision(vision),
+                                              raw.bindMemory(to: CChar.self).baseAddress, Int32(clamping: utf8.count),
+                                              addSpecial, views.baseAddress, Int32(clamping: views.count), &handle)
+            }
+        }
+        guard status == OGLlamaStatusOK, let handle else { throw Self.error(status) }
+        return LlamaVisionPromptHandle(bits: UInt(bitPattern: handle))
+    }
+
+    func visionPromptChunks(_ prompt: LlamaVisionPromptHandle) -> [LlamaVisionChunk] {
+        let handle = visionPrompt(prompt)
+        return (0..<max(0, og_llama_vision_prompt_chunk_count(handle))).map { index in
+            let count = og_llama_vision_prompt_chunk_token_count(handle, index)
+            if og_llama_vision_prompt_chunk_is_picture(handle, index) {
+                return .picture(index: Int(index), tokens: Int(count),
+                                positions: Int(og_llama_vision_prompt_chunk_position_count(handle, index)))
+            }
+            var tokens = [LlamaToken](repeating: 0, count: Int(max(0, count)))
+            let written = tokens.withUnsafeMutableBufferPointer { buffer in
+                og_llama_vision_prompt_chunk_tokens(handle, index, buffer.baseAddress, Int32(clamping: buffer.count))
+            }
+            return .text(Array(tokens.prefix(Int(max(0, written)))))
+        }
+    }
+
+    func freeVisionPrompt(_ prompt: LlamaVisionPromptHandle) {
+        og_llama_vision_prompt_free(visionPrompt(prompt))
+    }
+
+    func encodePicture(_ vision: LlamaVisionHandle, prompt: LlamaVisionPromptHandle, index: Int) throws {
+        let status = og_llama_vision_encode(self.vision(vision), visionPrompt(prompt), Int32(clamping: index))
+        guard status == OGLlamaStatusOK else { throw Self.error(status) }
+    }
+
+    func decodePicture(_ vision: LlamaVisionHandle, prompt: LlamaVisionPromptHandle, index: Int,
+                       position: Int) throws {
+        let status = og_llama_vision_decode(self.vision(vision), visionPrompt(prompt),
+                                            Int32(clamping: index), Int32(clamping: position))
+        guard status == OGLlamaStatusOK else { throw Self.error(status) }
     }
 
     private static func error(_ status: OGLlamaStatus) -> LlamaEngineError {

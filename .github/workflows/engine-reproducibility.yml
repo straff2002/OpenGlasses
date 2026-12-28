@@ -26,6 +26,7 @@ on:
       - 'Vendor/LlamaCpp/SHA256SUMS'
       - 'Vendor/LlamaCpp/BUILD-INFO'
       - 'Vendor/LlamaCpp/chat/CMakeLists.txt'
+      - 'Vendor/LlamaCpp/vision/**'
       - 'Scripts/build-llamacpp-framework.sh'
       - 'Scripts/fetch-llamacpp-framework.sh'
       - '.github/workflows/engine-reproducibility.yml'

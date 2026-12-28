@@ -1,7 +1,8 @@
 //
 //  LlamaCppHandles.h
-//  The boxes behind the C ABI's opaque handles, shared by the wrapper's two implementation files
-//  (LlamaCppWrapper.mm, and the chat bridge LlamaCppChat.mm, Plan MQ P2). Private to the package:
+//  The boxes behind the C ABI's opaque handles, shared by the wrapper's implementation files
+//  (LlamaCppWrapper.mm, the chat bridge LlamaCppChat.mm, Plan MQ P2, and the photo bridge
+//  LlamaCppVision.mm, Plan PG P3). Private to the package:
 //  it is not under include/, so neither Swift nor the app ever sees a llama.cpp type.
 //
 #ifndef LLAMA_CPP_HANDLES_H
@@ -11,8 +12,14 @@
 
 #include <atomic>
 
+/// The engine's log callback: silent unless a developer turned logging on. The picture library has
+/// a logger of its own, which is given this one too.
+void og_llama_engine_log(ggml_log_level level, const char *text, void *user_data);
+
 struct OGLlamaModel {
     llama_model *model = nullptr;
+    /// Loaded with no GPU device; every context made from it keeps off the GPU too.
+    bool cpu_only = false;
 };
 
 struct OGLlamaContext {

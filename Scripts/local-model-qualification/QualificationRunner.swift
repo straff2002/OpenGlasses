@@ -56,6 +56,12 @@ final class QualificationRunner: ObservableObject {
         var repliesFile: String?
         /// Plan PG: how many photo turns to run in a row, instead of the corpus.
         var photoTurns: Int?
+        /// Plan PG P3: load the GGUF model with nothing on the GPU, so photo turns carry on with the
+        /// phone locked. Only for `--gguf` with `--photo-turns`.
+        var cpu = false
+
+        /// A run that is allowed to go on in the background.
+        var runsInBackground: Bool { cpu && ggufModelID != nil && photoTurns != nil }
 
         static func parse(_ arguments: [String]) -> Options {
             var options = Options()
@@ -82,6 +88,7 @@ final class QualificationRunner: ObservableObject {
                 case "--transcripts": options.transcripts = true
                 case "--original-tool-guide": options.originalToolGuide = true
                 case "--photo-turns": if let v = value().flatMap(Int.init), v > 0 { options.photoTurns = v }
+                case "--cpu": options.cpu = true
                 case "--replies": if let v = value() { options.repliesFile = v }
                 case "--tool-temperature": if let v = value().flatMap(Float.init), v >= 0 { options.toolTemperature = v }
                 case "--categories":
@@ -171,7 +178,8 @@ final class QualificationRunner: ObservableObject {
     /// The app is leaving the foreground: stop generating now (Metal is forbidden in the
     /// background) and keep what finished. A relaunch carries on.
     func resignActive() {
-        guard let runTask else { return }
+        // Nothing of a CPU run is on the GPU, and going on with the phone locked is what it measures.
+        guard let runTask, !options.runsInBackground else { return }
         runTask.cancel()
         if var record, !record.finished {
             record.stopReason = "resignedActive"
@@ -431,16 +439,33 @@ final class QualificationRunner: ObservableObject {
     /// `--photo-turns`: one line is written before each turn and one after it, so when the process
     /// dies the last line says which turn it was. A Metal failure can't be caught, only counted.
     private func runPhotoTurns(_ turns: Int) async {
-        let log = PhotoTurnLog(modelID: options.modelID)
+        let entry = ggufEntry
+        if options.ggufModelID != nil, entry == nil {
+            status = "Stopped: that GGUF model isn't in the catalog."
+            return
+        }
+        let log = PhotoTurnLog(modelID: entry?.id.rawValue ?? options.modelID, cpu: entry != nil && options.cpu)
         total = turns
         completed = 0
         passed = 0
-        guard LocalLLMService.isVisionCapable(modelId: options.modelID) else {
-            status = "Stopped: this model doesn't see photos."
+        let keepAlive = options.runsInBackground ? BackgroundKeepAlive() : nil
+        defer { keepAlive?.stop() }
+        do {
+            try keepAlive?.start()
+            if let entry { try await prepareGGUF(entry) } else { try await prepareModel() }
+        } catch {
+            status = "Stopped: loadFailed-\(String(describing: type(of: error)))"
             return
         }
-        do { try await prepareModel() } catch {
-            status = "Stopped: loadFailed-\(String(describing: type(of: error)))"
+        let seesPhotos: Bool
+        if entry != nil {
+            seesPhotos = await gguf.loadedModel?.supportsVision == true
+        } else {
+            seesPhotos = LocalLLMService.isVisionCapable(modelId: options.modelID)
+        }
+        guard seesPhotos else {
+            status = entry == nil ? "Stopped: this model doesn't see photos."
+                : "Stopped: the model's vision file isn't in Documents/gguf, or isn't whole."
             return
         }
         for turn in 1...turns {
@@ -449,15 +474,23 @@ final class QualificationRunner: ObservableObject {
             let picture = PhotoTurnPicture(turn: turn)
             log.started(turn)
             let begun = Date()
+            let question = "How many red circles are there? Answer with the number."
+            let system = "You answer questions about the photo in one short sentence."
             do {
-                let reply = try await service.generate(
-                    userMessage: "How many red circles are there? Answer with the number.",
-                    systemPrompt: "You answer questions about the photo in one short sentence.",
-                    imageData: picture.jpeg())
+                let reply: String
+                var stats: LocalGenerationStats?
+                if let entry {
+                    (reply, stats) = try await ggufPhotoReply(entry, system: system, question: question,
+                                                              photo: picture.jpeg())
+                } else {
+                    reply = try await service.generate(userMessage: question, systemPrompt: system,
+                                                       imageData: picture.jpeg())
+                }
                 guard !Task.isCancelled else { return }
                 let right = picture.isAnswered(by: reply)
                 if right { passed += 1 }
-                log.finished(turn, seconds: Date().timeIntervalSince(begun), characters: reply.count, right: right)
+                log.finished(turn, seconds: Date().timeIntervalSince(begun), characters: reply.count, right: right,
+                             stats: stats)
             } catch {
                 guard !Task.isCancelled else { return }
                 log.failed(turn, seconds: Date().timeIntervalSince(begun), error: error)
@@ -465,6 +498,26 @@ final class QualificationRunner: ObservableObject {
             completed = turn
         }
         status = "Finished: \(turns) photo turns without a crash, \(passed) counted right. See Documents/photo-turns.jsonl."
+    }
+
+    /// One photo turn on the GGUF backend, as `sendLocal` asks for it.
+    private func ggufPhotoReply(_ entry: LocalModelCatalog.GGUFEntry, system: String, question: String,
+                                photo: Data) async throws -> (String, LocalGenerationStats?) {
+        let stream = gguf.generateEvents(LocalGenerationRequest(
+            messages: [.system(system), .user(question)],
+            images: [LocalImageInput(data: photo)],
+            maxOutputTokens: LocalModelBudget.generationReserve(for: entry.id.rawValue),
+            sampling: LocalModelSampling.configuration(for: entry.id.rawValue, toolTurn: false)))
+        var reply = ""
+        var stats: LocalGenerationStats?
+        for try await event in stream {
+            switch event {
+            case .text(let chunk): reply += chunk
+            case .stats(let report): stats = report
+            case .toolCall, .toolFit: break
+            }
+        }
+        return (reply, stats)
     }
 
     // MARK: - The model
@@ -515,9 +568,11 @@ final class QualificationRunner: ObservableObject {
         status = "Loading the model"
         let loadStarted = Date()
         // `--gguf-batch` sets both batches; without it the load is the app's own.
+        let cpuOnly = options.runsInBackground
         let configuration = options.ggufBatch.map {
-            LocalLoadConfiguration(contextLength: entry.descriptor.contextLength, batchSize: $0, physicalBatchSize: $0)
-        } ?? LocalLoadConfiguration(contextLength: entry.descriptor.contextLength)
+            LocalLoadConfiguration(contextLength: entry.descriptor.contextLength, batchSize: $0, physicalBatchSize: $0,
+                                   cpuOnly: cpuOnly)
+        } ?? LocalLoadConfiguration(contextLength: entry.descriptor.contextLength, cpuOnly: cpuOnly)
         _ = try await gguf.load(installation, configuration: configuration)
         record?.timing.loadSeconds = Date().timeIntervalSince(loadStarted)
         record?.memory.footprintAfterLoadBytes = MemoryHeadroom.appFootprintBytes()

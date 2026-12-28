@@ -47,6 +47,9 @@ struct LocalModelFitReport: Equatable, Sendable {
         /// files may still be installed — freeing memory or closing other work can change the
         /// verdict, and refusing the download would be refusing on a reading taken minutes early.
         case unlikelyToLoad(neededBytes: Int64, availableBytes: Int64)
+        /// The model loads, but there would not be room for its vision file beside it when a photo
+        /// comes (Plan PG P3).
+        case photosUnlikelyToFit(neededBytes: Int64, availableBytes: Int64)
         /// It loads, but with little to spare.
         case tightMemoryHeadroom(spareBytes: Int64)
         /// The requested context will be clamped at load time.
@@ -88,11 +91,15 @@ struct LocalModelFitReport: Equatable, Sendable {
         let availableProcessBytes: Int64
         /// Licence revision the user has accepted for this model, if any.
         let acceptedLicenseRevision: String?
+        /// The files to fetch, when that is not the whole model: its vision file alone (Plan PG P3).
+        let filesToFetch: [LocalModelFile]?
 
         init(descriptor: LocalModelDescriptor,
              availableStorageBytes: Int64?,
              availableProcessBytes: Int64,
-             acceptedLicenseRevision: String? = nil) {
+             acceptedLicenseRevision: String? = nil,
+             filesToFetch: [LocalModelFile]? = nil) {
+            self.filesToFetch = filesToFetch
             self.descriptor = descriptor
             self.availableStorageBytes = availableStorageBytes
             self.availableProcessBytes = availableProcessBytes
@@ -105,14 +112,15 @@ struct LocalModelFitReport: Equatable, Sendable {
         var blockers: [Blocker] = []
         var warnings: [Warning] = []
 
-        if descriptor.files.isEmpty { blockers.append(.noFiles) }
+        let files = inputs.filesToFetch ?? descriptor.files
+        if files.isEmpty { blockers.append(.noFiles) }
         if !descriptor.isRevisionPinned { blockers.append(.unresolvedRevision) }
-        for file in descriptor.files {
+        for file in files {
             if file.byteCount <= 0 { blockers.append(.unknownFileSize(relativePath: file.relativePath)) }
             if !file.hasVerifiedDigest { blockers.append(.missingDigest(relativePath: file.relativePath)) }
         }
 
-        let downloadBytes = descriptor.files.reduce(Int64(0)) { $0 + max(0, $1.byteCount) }
+        let downloadBytes = files.reduce(Int64(0)) { $0 + max(0, $1.byteCount) }
         let needed = downloadBytes + storageMarginBytes
         switch inputs.availableStorageBytes {
         case .none:
@@ -163,6 +171,17 @@ struct LocalModelFitReport: Equatable, Sendable {
             warnings.append(.contextWillBeClamped(toTokens: tokens))
         case .refuse(.insufficientHeadroom(let neededBytes, let availableBytes)):
             warnings.append(.unlikelyToLoad(neededBytes: neededBytes, availableBytes: availableBytes))
+        }
+
+        // The vision file is loaded beside the model when a photo comes, so the photo turn needs room
+        // for both. Said only when the model itself fits: otherwise the warning above covers it.
+        if let vision = descriptor.visionFile, inputs.availableProcessBytes > 0 {
+            let photoBytes = residentBytes
+                + LlamaCppLocalInferenceBackend.photoBytes(measured: 0, fileBytes: vision.byteCount)
+            if case .refuse = admission {} else if photoBytes > inputs.availableProcessBytes {
+                warnings.append(.photosUnlikelyToFit(neededBytes: photoBytes,
+                                                     availableBytes: inputs.availableProcessBytes))
+            }
         }
 
         // Always stated for the second runtime, never inferred away by a successful-looking plan:
@@ -216,6 +235,8 @@ extension LocalModelFitReport.Warning {
             return String(localized: "This model may install and still not run: on-device models must use a supported architecture and chat template, which is only known once it loads.")
         case .unlikelyToLoad:
             return String(localized: "This device probably can't hold this model in memory right now. The files will install, but loading may fail until more memory is free.")
+        case .photosUnlikelyToFit:
+            return String(localized: "This model fits, but there probably isn't enough free memory right now for it to look at a photo.")
         case .tightMemoryHeadroom:
             return String(localized: "This model fits, but with little memory to spare. Expect slower answers and warmth.")
         case .contextWillBeClamped(let tokens):
