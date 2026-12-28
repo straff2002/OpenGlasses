@@ -192,4 +192,68 @@ final class ManualContextBudgetTests: XCTestCase {
         XCTAssertTrue(fullPrompt.contains(reference))
         XCTAssertFalse(fullPrompt.contains("selected sections"))
     }
+
+    // MARK: - Saved readings (Plan PD P0)
+
+    func testAReadingFromAPhotoReachesTheModelAndRecall() throws {
+        try service.startSession(vaultId: "refrigeration", assetId: nil)
+        XCTAssertFalse(try XCTUnwrap(service.continuityContext()).contains("SAVED READINGS"),
+                       "a job with no readings renders as before")
+        _ = try XCTUnwrap(service.recordInstrumentReading(
+            quantity: "suction pressure", value: "118", unit: "psig", method: SpokenReading.instrumentReadingMethod,
+            photoId: "p.jpg", refrigerant: "R-410A", refrigerantSource: "nameplate"))
+        let expected = "suction pressure 118 psig (R-410A); read from a photo"
+        XCTAssertTrue(try XCTUnwrap(service.continuityContext()).contains(expected))
+        XCTAssertTrue(try XCTUnwrap(service.promptContext()).contains(expected), "the cloud and live prompt")
+        XCTAssertTrue(service.recallContinuity(query: "suction").contains(expected))
+
+        let restored = FieldSessionService(sessionsRoot: root)
+        XCTAssertTrue(try XCTUnwrap(restored.continuityContext()).contains(expected))
+    }
+
+    func testOnlyTheCorrectedValueIsCurrentAndRecallKeepsBoth() throws {
+        try service.startSession(vaultId: "refrigeration", assetId: nil)
+        let first = try XCTUnwrap(service.recordReading(quantity: "supply air", value: "140", unit: "°F"))
+        _ = try service.correctReading(quantity: "supply air", value: "135", unit: nil).get()
+        let context = try XCTUnwrap(service.continuityContext())
+        XCTAssertTrue(context.contains("supply air 135 °F"))
+        XCTAssertTrue(context.contains("corrected"))
+        XCTAssertFalse(context.contains("supply air 140 °F"), "a corrected value never looks current")
+
+        let recalled = service.recallContinuity(query: nil)
+        let old = try XCTUnwrap(recalled.range(of: "supply air 140 °F"))
+        let new = try XCTUnwrap(recalled.range(of: "supply air 135 °F"))
+        XCTAssertLessThan(old.lowerBound, new.lowerBound)
+        XCTAssertTrue(recalled.contains("replacing reading \(first.id)"))
+    }
+
+    func testReadingsStayWithTheirUnit() throws {
+        try service.startSession(vaultId: "refrigeration", assetId: nil)
+        service.setEquipment(equipment("MODEL070"))
+        _ = service.recordReading(quantity: "supply air", value: "140", unit: "°F")
+        XCTAssertTrue(try XCTUnwrap(service.continuityContext()).contains("supply air 140 °F"))
+        service.setEquipment(equipment("MODEL090"))
+        XCTAssertFalse(try XCTUnwrap(service.continuityContext()).contains("supply air 140 °F"))
+        XCTAssertFalse(service.recallContinuity(query: nil).contains("supply air 140 °F"))
+    }
+
+    func testManyReadingsAreBoundedNewestKept() throws {
+        var session = try service.startSession(vaultId: "refrigeration", assetId: nil)
+        session.spokenReadings = (0..<200).map {
+            SpokenReading(quantity: "point \($0)", value: "\($0)", unit: "V", unitScope: session.continuityScope)
+        }
+        let lines = FieldSessionContextSnapshot.readingLines(session: session)
+        XCTAssertLessThanOrEqual(lines.dropFirst().reduce(0) { $0 + $1.count + 1 },
+                                 FieldSessionContextSnapshot.readingsCharacterLimit)
+        XCTAssertTrue(try XCTUnwrap(lines.last).contains("point 199 199 V"))
+        XCTAssertFalse(lines.contains { $0.contains("point 0 0 V") })
+        XCTAssertTrue(lines[0].contains("older not listed"))
+    }
+
+    func testARuleChainIsRecalledButNotListedAsAReading() throws {
+        try service.startSession(vaultId: "refrigeration", assetId: nil)
+        _ = try XCTUnwrap(service.recordChainReading(chain: "wire size", readBack: "Step 1: 40 A"))
+        XCTAssertFalse(try XCTUnwrap(service.continuityContext()).contains("SAVED READINGS"))
+        XCTAssertTrue(service.recallContinuity(query: "wire size").contains("Step 1: 40 A"))
+    }
 }
