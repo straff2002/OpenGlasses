@@ -5996,6 +5996,10 @@ struct Config {
         UserDefaults.standard.set(level.rawValue, forKey: "agentChattiness")
     }
 
+    /// Speaker Mode: agents may speak through the phone's own speaker. Off, a message that would come
+    /// out there is a notification (`AgentSpeechRoute`).
+    @UserDefaultsBacked("agentSpeakerModeEnabled", default: false) static var agentSpeakerModeEnabled: Bool
+
     /// Whether the agent has completed its initial onboarding questions.
     @UserDefaultsBacked("agentOnboardingComplete", default: false) static var agentOnboardingComplete: Bool
 

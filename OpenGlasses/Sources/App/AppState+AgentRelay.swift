@@ -204,6 +204,8 @@ final class LiveAgentRelayEnvironment: AgentRelayEnvironment {
     var phoneLocked: Bool { !UIApplication.shared.isProtectedDataAvailable }
     var glassesWorn: Bool? { app?.glassesService.isWorn }
 
+    var routeAllowsSpeech: Bool { AgentSpeechRoute.maySpeakNow }
+
     var inQuietHours: Bool {
         MyDayDeliveryPolicy.isQuiet(at: Date(), calendar: .autoupdatingCurrent, settings: MyDayDeliverySettings.current)
     }
@@ -272,6 +274,10 @@ final class LiveAgentRelayActions: AgentRelayActions {
 
     func list(_ line: String) async {
         app?.agentNotificationQueue.list(message: line, source: Self.listSource)
+    }
+
+    func postMessage(_ text: String, from addressName: String) {
+        AgentMessageNotification.postToCenter(AgentMessageNotification.request(from: addressName, message: text))
     }
 
     func showInConversation(_ text: String, from addressName: String) {

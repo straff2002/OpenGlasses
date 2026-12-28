@@ -11687,6 +11687,10 @@ class AppState: ObservableObject, AppStateProtocol {
                 self?.ambientCaptions.stop()
             },
             speak: { [weak self] text in
+                guard AgentSpeechRoute.maySpeakNow else {
+                    AgentMessageNotification.postToCenter(AgentMessageNotification.request(from: nil, message: text))
+                    return
+                }
                 await self?.speechService.speak(text, source: .agent)
             },
             displayShow: { [weak self] text, icon in

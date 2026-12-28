@@ -74,9 +74,9 @@ enum JobSendNotifications {
 /// Routes a tap on the staged-send notification to the Job tab.
 ///
 /// Deliberately minimal. A tap is routed by `didReceive`. With the app open, `willPresent` shows
-/// three kinds of notification and no other: an update from the office, which only ever arrives
+/// four kinds of notification and no other: an update from the office, which only ever arrives
 /// while the app is open, because that is when the phone talks to the office; a trip reminder
-/// (`BookingReminderScheduler`); and, silently, the actions held while the wearer was away
+/// (`BookingReminderScheduler`); an agent's message (`AgentMessageNotification`); and, silently, the actions held while the wearer was away
 /// (`HeldRecommendationNotification`). For everything
 /// else — timers, alarms, geofences, the digest, the staged-send line — it answers what the
 /// system does when a delegate does not answer at all, so their behaviour is what it was.
@@ -149,6 +149,8 @@ final class JobSendNotificationRouter: NSObject, UNUserNotificationCenterDelegat
         if JobUpdateNotifications.isUpdate(identifier: identifier) { return [.banner, .list, .sound] }
         // A trip reminder is said only through glasses or a headset, so the open app shows it too.
         if identifier.hasPrefix(BookingReminderSchedule.identifierPrefix) { return [.banner, .list, .sound] }
+        // Kept off the phone's speaker, so the open app shows it: the phone may be in a pocket.
+        if identifier.hasPrefix(AgentMessageNotification.identifierPrefix) { return [.banner, .list, .sound] }
         // Held while away: the wearer may be looking at the app when "back" fires. Silent.
         if identifier == HeldRecommendationNotification.identifier { return [.banner, .list] }
         // Delivered, so that the wearer's automation sees it, but with nothing over the open app.

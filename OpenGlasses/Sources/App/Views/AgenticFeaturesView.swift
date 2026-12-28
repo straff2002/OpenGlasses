@@ -209,6 +209,14 @@ struct AgenticFeaturesView: View {
                             Label(level.displayName, systemImage: level.icon).tag(level)
                         }
                     }
+                    InfoToggle(
+                        title: "Speaker Mode",
+                        isOn: Binding(
+                            get: { Config.agentSpeakerModeEnabled },
+                            set: { Config.agentSpeakerModeEnabled = $0 }
+                        ),
+                        info: "Lets agents speak through your phone's own speaker. When off, a message that would play there arrives as a notification instead. Agents still speak through your glasses or headphones, and answers to what you ask are always spoken."
+                    )
                 } header: {
                     Text("Behavior")
                 } footer: {
