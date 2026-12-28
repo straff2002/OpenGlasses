@@ -115,8 +115,8 @@ final class SceneNarrationService: ObservableObject {
     /// anything usable, which the loop treats as "nothing to say", not as an error worth speaking.
     var describeFrame: ((Data) async -> String?)?
 
-    /// Put an utterance on the floor.
-    var speakUtterance: ((String) async -> Void)?
+    /// Put an utterance on the floor, and report how it ended. Only `.completed` counts as said.
+    var speakUtterance: ((String) async -> SpeechDeliveryOutcome)?
 
     /// Whether TTS currently owns the floor.
     var isTTSBusy: () -> Bool = { false }
@@ -184,6 +184,9 @@ final class SceneNarrationService: ObservableObject {
     private var replyCheckCorrected = false
     /// An utterance is being handed to TTS. Distinct from `isTTSBusy`, which reports the engine.
     private var emitting = false
+    /// The line being said now, nil between lines. Stands in for the spoken baseline until the line
+    /// has finished, so a rephrase generated while it plays isn't queued behind it.
+    private var saying: String?
 
     /// Whether narration currently holds a camera claim. Tracked here as well as in
     /// `CameraStreamClaims` so the decision to claim or release can be made synchronously, before
@@ -459,6 +462,7 @@ final class SceneNarrationService: ObservableObject {
     private func teardown() {
         replyCheckCorrected = false
         invalidateTimer()
+        saying = nil
         gate.reset()
         frameGate.reset()
         arbiter.reset()
@@ -564,11 +568,13 @@ final class SceneNarrationService: ObservableObject {
         // move the spoken baseline against something nobody heard, and the first description after
         // "start narrating" would then be suppressed as a rephrase of a silence.
         var willSpeak = false
-        if speaking, case .speak = gate.evaluateSpeech(description) {
+        if speaking, case .speak = gate.evaluateSpeech(description,
+                                                       pending: arbiter.queue.last?.payload ?? saying) {
             willSpeak = true
         }
 
-        context.record(description, at: now, spoken: willSpeak)
+        // Not spoken yet, whatever the gate said: `pumpSpeech` marks it once it has played.
+        context.record(description, at: now, spoken: false)
         latestDescription = description
         describedCount += 1
 
@@ -586,9 +592,25 @@ final class SceneNarrationService: ObservableObject {
         }
 
         emitting = true
-        defer { emitting = false }
+        saying = pending.payload
+        defer {
+            emitting = false
+            saying = nil
+        }
+        let outcome = await speakUtterance(pending.payload)
+
+        // Only a line that played to its end counts as said. One that was cut off, withheld or
+        // failed leaves the baseline alone, so the scene's next description is still announced.
+        // `saying` is cleared by `teardown`: a line that outlives its session must not become the
+        // next session's baseline.
+        guard saying != nil else { return }
+        guard outcome.isCompleted else {
+            arbiter.noteUnsaid(dedupKey: pending.dedupKey)
+            return
+        }
         spokenCount += 1
-        await speakUtterance(pending.payload)
+        gate.noteSpoken(pending.payload)
+        context.markSpoken(pending.payload)
     }
 
     // MARK: - Diagnostics

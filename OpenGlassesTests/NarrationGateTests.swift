@@ -84,12 +84,15 @@ final class NarrationGateTests: XCTestCase {
     func testFirstDescriptionAlwaysSpeaks() {
         var gate = NarrationGate()
         XCTAssertEqual(gate.evaluateSpeech(deskFamily[0]), .speak)
+        XCTAssertEqual(gate.spokenCount, 0, "Permission to speak is not speech")
+        gate.noteSpoken(deskFamily[0])
         XCTAssertEqual(gate.spokenCount, 1)
     }
 
     func testEveryRephrasingOfASpokenSceneIsSuppressed() {
         var gate = NarrationGate()
         XCTAssertTrue(gate.evaluateSpeech(deskFamily[0]).isSpeak)
+        gate.noteSpoken(deskFamily[0])
         for rephrase in deskFamily.dropFirst() {
             XCTAssertFalse(gate.evaluateSpeech(rephrase).isSpeak,
                            "Spoke a rephrase: \(rephrase)")
@@ -101,9 +104,11 @@ final class NarrationGateTests: XCTestCase {
     func testGenuineSceneChangesSurviveTheGate() {
         var gate = NarrationGate()
         XCTAssertTrue(gate.evaluateSpeech(deskFamily[0]).isSpeak)
+        gate.noteSpoken(deskFamily[0])
         for change in sceneChanges {
             XCTAssertTrue(gate.evaluateSpeech(change).isSpeak,
                           "Suppressed a real change: \(change)")
+            gate.noteSpoken(change)
         }
         XCTAssertEqual(gate.spokenCount, sceneChanges.count + 1)
     }
@@ -122,12 +127,38 @@ final class NarrationGateTests: XCTestCase {
 
         var gate = NarrationGate()
         XCTAssertTrue(gate.evaluateSpeech(a).isSpeak)
+        gate.noteSpoken(a)
         let spokenBaseline = gate.lastSpokenContentWords
         XCTAssertFalse(gate.evaluateSpeech(b).isSpeak)
         XCTAssertEqual(gate.lastSpokenContentWords, spokenBaseline,
                        "A silent rephrase moved the baseline.")
         XCTAssertFalse(gate.evaluateSpeech(c).isSpeak,
                        "Compared against the last generated description instead of the last spoken one.")
+    }
+
+    /// A line can be allowed and still never play: the queue is flushed when the wearer asks a
+    /// question. The scene must then still be announced.
+    func testAnAllowedLineThatWasNeverSaidDoesNotSuppressTheNextOne() {
+        var gate = NarrationGate()
+        XCTAssertTrue(gate.evaluateSpeech(deskFamily[0]).isSpeak)
+        XCTAssertTrue(gate.lastSpokenContentWords.isEmpty, "Nothing has been said yet")
+        XCTAssertTrue(gate.evaluateSpeech(deskFamily[1]).isSpeak)
+        XCTAssertEqual(gate.suppressedRephraseCount, 0)
+    }
+
+    /// While a line waits or plays, a rephrase of it is still chatter.
+    func testRephraseOfAPendingLineIsSuppressed() {
+        var gate = NarrationGate()
+        XCTAssertFalse(gate.evaluateSpeech(deskFamily[1], pending: deskFamily[0]).isSpeak)
+        XCTAssertTrue(gate.lastSpokenContentWords.isEmpty, "Comparing with a pending line must not record it")
+    }
+
+    /// The newest pending line replaces the baseline: said desk, corridor waiting, back at the desk.
+    func testAPendingLineStandsInForTheSpokenBaseline() {
+        var gate = NarrationGate()
+        gate.noteSpoken(deskFamily[0])
+        XCTAssertTrue(gate.evaluateSpeech(deskFamily[1], pending: sceneChanges[0]).isSpeak)
+        XCTAssertFalse(gate.evaluateSpeech(deskFamily[1]).isSpeak)
     }
 
     func testEmptyOrContentlessDescriptionIsNotSpoken() {
@@ -203,7 +234,7 @@ final class NarrationGateTests: XCTestCase {
         var gate = NarrationGate()
         gate.noteSceneChange(at: 0)
         _ = gate.evaluateGeneration(at: 2)
-        _ = gate.evaluateSpeech(deskFamily[0])
+        gate.noteSpoken(deskFamily[0])
         gate.reset()
         XCTAssertEqual(gate.evaluateGeneration(at: 3), .idle)
         XCTAssertEqual(gate.spokenCount, 0)

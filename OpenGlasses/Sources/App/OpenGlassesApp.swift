@@ -7581,8 +7581,10 @@ class AppState: ObservableObject, AppStateProtocol {
         // owns the ear; captions own the lens. This is *not* an answer to the plan's open question
         // about narration on the lens — it removes an accidental yes so the question stays open,
         // and whenever it is answered it inherits the same precedence.
+        // Reported, not just spoken: narration counts a line as said only once it has played.
         narration.speakUtterance = { [weak self] text in
-            await self?.speechService.speak(text, source: .narration, mirrorToHUD: false)
+            guard let self else { return .failed(reason: "app not ready") }
+            return await self.speechService.speakReporting(text, source: .narration, mirrorToHUD: false)
         }
         narration.isTTSBusy = { [weak self] in self?.speechService.isSpeaking ?? false }
 
