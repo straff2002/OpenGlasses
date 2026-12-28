@@ -172,8 +172,23 @@ composer.
   before the removal, which used to be sent as a sign-in, is never sent: the turn ends saying to
   create a key, and the model's settings show the same notice. `RetiredClaudeSignInCleanupTests`
   fails if the client id, the sign-in pages or the token's beta header come back.
-- The same question is open for the ChatGPT and xAI account sign-ins: nobody has yet read either
-  provider's terms for a third-party app.
+- **ChatGPT account sign-in: allowed by OpenAI, but not the way the app does it (terms read
+  2026-12-29).** `ChatGPTOAuth` signs in with Codex's client id. OpenAI's
+  [app-server page](https://learn.chatgpt.com/docs/app-server) says that sign-in was never permitted
+  for commercial or hosted services; only local or open-source apps already built on it may carry on.
+  The permitted route is [Sign in with ChatGPT](https://developers.openai.com/siwc/request-client-id)
+  with a client id of our own. For commercial apps it is open to selected partners, through an
+  interest form. Its [terms](https://openai.com/policies/sign-in-with-chatgpt-terms) also want people
+  to be able to use their ChatGPT plan without paying us for it, which has to be read against our
+  paid tiers.
+- **xAI account sign-in: no permission found, and no refusal (2026-12-29).** `XAIOAuth` uses the
+  public client id of xAI's own command-line tool. xAI invites subscribers to use their plan in
+  several named third-party tools and keeps its own sign-in registration for selected partners. Its
+  terms were not found to say anything about another app using that client id. xAI's pages refuse
+  automated reading, so a person should read them before anything rests on this.
+- **Owner's position, 2026-12-29:** the key-only rule is for Claude. ChatGPT and Grok sign-ins stay
+  where the provider allows them. **Next, owner:** send OpenAI's interest form, ask xAI in writing, and
+  decide whether both sign-ins stay in the store build meanwhile. Nothing in the app changed.
 - Google sign-in connects a service; it is not an app account, so the Sign in with Apple rule does
   not apply. Check that signing out of Google deletes its tokens from the Keychain.
 
