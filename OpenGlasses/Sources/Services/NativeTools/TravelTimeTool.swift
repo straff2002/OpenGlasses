@@ -89,23 +89,14 @@ struct TravelTimeTool: NativeTool {
         trip.destination = place
         trip.transportType = mode.mapKitType
         guard let seconds = try? await seams.travelTime(trip), seconds.isFinite, seconds >= 0 else {
-            return "Maps has no \(Self.englishName(mode).lowercased()) time to \(asked) from here."
+            return "Maps has no \(mode.rawValue) time to \(asked) from here."
         }
         let arrival = seams.clock(seams.now().addingTimeInterval(seconds))
-        return "\(Self.englishName(mode)) to \(Self.placeName(asked: asked, place: place)) takes about "
+        return "\(mode.rawValue.capitalized) to \(Self.placeName(asked: asked, place: place)) takes about "
             + "\(Self.duration(seconds)), arriving around \(arrival) if they leave now."
     }
 
     // MARK: - Words (pure)
-
-    /// The reply is English for the model to relay; `displayName` is the translated settings label.
-    static func englishName(_ mode: MyDayTransportMode) -> String {
-        switch mode {
-        case .walking: "Walking"
-        case .driving: "Driving"
-        case .transit: "Transit"
-        }
-    }
 
     static func address(_ stored: String) -> String? {
         let trimmed = stored.trimmingCharacters(in: .whitespacesAndNewlines)

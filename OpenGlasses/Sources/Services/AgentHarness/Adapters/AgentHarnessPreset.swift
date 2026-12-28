@@ -46,12 +46,34 @@ enum AgentHarnessPreset {
         return config
     }
 
+    /// `avenkin-desk` on a paired computer. The host is a stand-in: `PairedComputerAgents` sends each
+    /// request to wherever the computer answers, with its own key and certificate.
+    static func pairedComputer(name: String) -> CustomHarnessConfig {
+        let root = "https://paired-computer.invalid/v1/runs"
+        var config = CustomHarnessConfig()
+        config.name = name
+        config.startURL = root
+        config.statusURLTemplate = root + "/{id}"
+        config.cancelURLTemplate = root + "/{id}/cancel"
+        config.inputURLTemplate = root + "/{id}/answer"
+        config.imageField = "image"
+        config.finalTextPath = "result.summary"
+        config.errorPath = "result.error"
+        config.questionIDPath = "question.id"
+        config.questionRevisionPath = "question.revision"
+        config.questionKindPath = "question.kind"
+        config.questionPromptPath = "question.prompt"
+        config.questionDetailPath = "question.detail"
+        config.questionNeedsScreenPath = "question.needsScreen"
+        return config
+    }
+
     /// The config for a preset kind, or `nil` for kinds that aren't preset-backed.
     static func config(for kind: AgentHarnessKind, token: String, baseURL: String?) -> CustomHarnessConfig? {
         switch kind {
         case .codexCloud:   return codexCloud(token: token, baseURL: baseURL)
         case .claudeRemote: return claudeRemote(token: token, baseURL: baseURL)
-        case .openclaw, .custom: return nil
+        case .openclaw, .custom, .computer: return nil
         }
     }
 

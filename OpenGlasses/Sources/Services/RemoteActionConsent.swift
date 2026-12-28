@@ -32,6 +32,11 @@ struct RemoteActionConsentRequest: Equatable {
     /// one instead?"), said in place of the attributed "… wants: …. Approve?" line. The card still
     /// carries the source and `summary`.
     var spokenOverride: String? = nil
+    /// All of what is being approved, shown on the phone's card.
+    var detail: String? = nil
+    /// The words said don't cover everything, so only a tap on the phone's card approves it.
+    /// Declining is possible anywhere.
+    var onPhoneOnly = false
 
     /// Source-attributed line for the card + audit: "The gateway wants: take a photo".
     var attributedSummary: String { "\(source.line) wants: \(summary)" }

@@ -116,6 +116,8 @@ enum AgentHarnessError: LocalizedError, Equatable {
     /// A job is still running (Plan LP §3). `dispatch` refuses rather than silently replace it;
     /// replacing one is the wearer's decision, made at `startOrSteer`.
     case runInFlight
+    /// The question was answered somewhere else first, or has expired. Sending again can't help.
+    case questionSettled
 
     var errorDescription: String? {
         switch self {
@@ -137,6 +139,8 @@ enum AgentHarnessError: LocalizedError, Equatable {
             case .approve: return String(localized: "This agent has no way to relay an approval.")
             case .deny:    return String(localized: "This agent has no way to relay a decline.")
             }
+        case .questionSettled:
+            return "That was already answered, or has expired."
         case .uncertainDelivery:
             return String(localized: "I couldn't tell whether the agent received your answer.")
         case .ackUnsupported:

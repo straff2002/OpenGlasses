@@ -21,6 +21,9 @@ import Foundation
 /// heard question the way the answer card does (`HUDAnswerCardBuilder.questionLine`), so the lens
 /// reads the same from the moment the wearer stops to the answer's first page. Every button's id ends
 /// in `.stop`, so `HUDExit` counts it as each card's way out.
+///
+/// Either card can carry the wearer's own sticker over its heading (Plan OJ). It is decoration: the
+/// heading, the words and the button are the same with it and without.
 enum HUDTurnStateBuilder {
 
     /// Stable item ids, so a band press routes back by id.
@@ -44,21 +47,23 @@ enum HUDTurnStateBuilder {
     /// The Listening card. `partial` is the recogniser's current transcript (nil or empty before
     /// the first word), cut to its last `maxChars` characters.
     static func listening(partial: String?, maxChars: Int = HUDTextShaper.maxBodyLength,
-                          onStop: @escaping () -> Void) -> HUDScreen {
+                          picture: HUDPicture? = nil, onStop: @escaping () -> Void) -> HUDScreen {
         var lines: [HUDLine] = []
         if let partial {
             let heard = tail(partial, max: maxChars)
             if !heard.isEmpty { lines.append(HUDLine(heard, emphasis: .primary)) }
         }
-        return HUDScreen(title: listeningTitle, lines: lines, items: [stopItem(onStop)],
-                         focusItemID: ItemID.stop)
+        var screen = HUDScreen(title: listeningTitle, lines: lines, items: [stopItem(onStop)],
+                               focusItemID: ItemID.stop)
+        screen.picture = picture
+        return screen
     }
 
     /// The Thinking card. `question` is what was heard; `lineChars` is one display line, so the
     /// question line never wraps (the answer card's rule). `confirming` is the card after one press
     /// of Cancel: the same card, its button asking for a second press.
     static func thinking(question: String?, lineChars: Int, confirming: Bool = false,
-                         onCancel: @escaping () -> Void) -> HUDScreen {
+                         picture: HUDPicture? = nil, onCancel: @escaping () -> Void) -> HUDScreen {
         var lines: [HUDLine] = []
         if let line = HUDAnswerCardBuilder.questionLine(for: question, maxChars: lineChars) {
             lines.append(HUDLine(line, emphasis: .meta))
@@ -69,7 +74,9 @@ enum HUDTurnStateBuilder {
                                     comment: "Glasses: the Thinking card's button after one press; a second press drops the question."),
                       style: .secondary, action: onCancel)
             : HUDItem(id: ItemID.cancel, label: String(localized: "Cancel"), style: .secondary, action: onCancel)
-        return HUDScreen(title: thinkingTitle, lines: lines, items: [item], focusItemID: item.id)
+        var screen = HUDScreen(title: thinkingTitle, lines: lines, items: [item], focusItemID: item.id)
+        screen.picture = picture
+        return screen
     }
 
     private static func stopItem(_ onStop: @escaping () -> Void) -> HUDItem {

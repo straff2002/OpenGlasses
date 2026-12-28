@@ -36,6 +36,34 @@ enum AgentSummarizer {
         }
     }
 
+    /// What a session on the wearer's computer answered: its own words, whole, since it was asked a
+    /// question rather than given a job to report on (Plan IC).
+    static func answer(_ result: AgentRunResult, status: AgentRunStatus,
+                       cancellation: CancellationOrigin) -> String {
+        switch status {
+        case .completed: return result.finalText ?? "Your computer finished without an answer."
+        case .failed: return result.error ?? "Your computer couldn't answer that."
+        default: return summarize(result, status: status, cancellation: cancellation)
+        }
+    }
+
+    /// A prompt from the wearer's computer, as it is said when it arrives.
+    static func computerAsks(_ question: AgentQuestion) -> String {
+        "Your computer asks: \(sentence(question.prompt)) "
+            + (question.needsScreen ? "Say deny, or say approve and check it on your phone." : "Say approve or deny.")
+    }
+
+    /// The same prompt, as the question the wearer's yes or no answers.
+    static func computerConsent(_ question: AgentQuestion) -> String {
+        "Your computer asks: \(sentence(question.prompt)) "
+            + (question.needsScreen ? "Read it on your phone and approve it there, or say no." : "Approve?")
+    }
+
+    private static func sentence(_ text: String) -> String {
+        guard let last = text.last, !".?!".contains(last) else { return text }
+        return text + "."
+    }
+
     /// A run that stopped at the far end. Never "Done." — it did not finish.
     static func cancelledLine(_ result: AgentRunResult) -> String {
         let clauses = changeClauses(result)

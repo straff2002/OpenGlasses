@@ -109,7 +109,7 @@ The assistant can call enabled tools as part of a conversation. Services and per
 | Find your way | Directions, nearby places, saved locations |
 | Stay connected | Contact lookup, calls, message and email workflows |
 | Control your environment | Music, HomeKit, Home Assistant |
-| Find information | Web search, weather, news, calculations, unit conversion |
+| Find information | Web search, weather, news, calculations, unit conversion, whether something fits a space |
 | Extend the assistant | Siri Shortcuts, custom tools, MCP servers, OpenClaw |
 
 ### Connect your services

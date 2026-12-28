@@ -62,6 +62,12 @@ final class HUDRouter: ObservableObject {
         display.endInteractive()
     }
 
+    /// Stop `source`'s card, and leave the glasses alone when another task has taken them since.
+    func stopTask(ifDriving source: HUDTaskSource) {
+        guard taskSource === source else { return }
+        stopTask()
+    }
+
     /// Drop the active task's source/subscription without touching the HUD. Used both by
     /// `stopTask` and by `refresh` when a workflow finishes underneath an open menu.
     private func clearTaskState() {

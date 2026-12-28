@@ -12,7 +12,8 @@ extension Procedure {
     /// This procedure with another step list, and everything else as it is.
     func with(steps: [Step]) -> Procedure {
         Procedure(id: id, title: title, version: version, vault: vault, description: description,
-                  safetyNotes: safetyNotes, entryStep: entryStep, steps: steps, runs: runs, coaching: coaching)
+                  safetyNotes: safetyNotes, entryStep: entryStep, steps: steps, runs: runs,
+                  knowledgeCheck: knowledgeCheck, coaching: coaching)
     }
 
     /// This procedure with `step` in place of the step of the same id.

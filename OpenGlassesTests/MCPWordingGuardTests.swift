@@ -211,10 +211,11 @@ final class MCPWordingGuardTests: XCTestCase {
     func testCatalogueKeepsItsShape() throws {
         let catalogue = try loadCatalogue()
         XCTAssertEqual(Set(catalogue.keys), ["servers", "version"])
-        XCTAssertEqual(catalogue["version"] as? Int, 1)
+        XCTAssertEqual(catalogue["version"] as? Int, 2)
 
         let serverKeys: Set<String> = ["id", "label", "transport", "url_template", "auth", "fields",
-                                       "scopes", "icon", "notes", "requires_agent_mode"]
+                                       "scopes", "icon", "notes", "requires_agent_mode",
+                                       "sign_in_hosts", "client_id"]
         let authKeys: Set<String> = ["kind", "hint", "header"]
         let servers = try servers(in: catalogue)
         XCTAssertFalse(servers.isEmpty)

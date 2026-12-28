@@ -242,8 +242,8 @@ enum ToolExposureCore {
         "capture_photo", "look_closely",
         // Hands-free from here on: asked for in many ways, none of them naming a tool (Plan OU).
         "live_conversation",
-        // Arithmetic and units.
-        "calculate", "convert_units", "translate",
+        // Arithmetic, units and sizes.
+        "calculate", "convert_units", "size_check", "translate",
         // The loop's own controls.
         "new_topic", "yield_to_human",
         // Named by the prompt's mandatory routing rule (`SystemPromptBuilder.routingRules`).

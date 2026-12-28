@@ -171,7 +171,19 @@ final class AgentSessionService: ObservableObject {
     func setRegistry(_ registry: AgentHarnessRegistry) { self.registry = registry }
 
     /// The harness a dispatch would use right now (registry default wins).
-    var activeHarness: AgentHarness? { registry?.active ?? harness }
+    var activeHarness: AgentHarness? {
+        if Config.defaultAgentHarness == .computer, case .one(let computer)? = computers?.find(nil) { return computer }
+        return registry?.active ?? harness
+    }
+
+    /// The wearer's paired computers, each a backend of its own (Plan IC).
+    var computers: PairedComputerAgents?
+
+    /// Whether a backend can be switched to.
+    func isReady(_ kind: AgentHarnessKind) -> Bool {
+        if kind == .computer { return computers?.isReady == true }
+        return registry?.harness(for: kind)?.isConfigured == true
+    }
 
     // MARK: - Dispatch
 
@@ -185,7 +197,8 @@ final class AgentSessionService: ObservableObject {
     @discardableResult
     func dispatch(prompt: String,
                   project: String?,
-                  explicitAttach: Bool? = nil) async -> Result<AgentRun, AgentHarnessError> {
+                  explicitAttach: Bool? = nil,
+                  on target: AgentHarness? = nil) async -> Result<AgentRun, AgentHarnessError> {
         // BK P0: dispatching a remote agent run is an autonomous action — gate it at the service
         // layer, not only at the tool layer (`AgentControlTool`). Latent today (its only caller is
         // tool-gated), but this is the gate-at-the-service-layer lesson the phase codifies.
@@ -194,7 +207,7 @@ final class AgentSessionService: ObservableObject {
         // wearer's call, asked at `startOrSteer`; a caller that reaches `dispatch` directly with
         // one in flight is refused rather than allowed to cancel it out from under them.
         guard runPhase == .idle else { return .failure(.runInFlight) }
-        guard let harness = activeHarness else { return .failure(.notConfigured(Config.defaultAgentHarness)) }
+        guard let harness = target ?? activeHarness else { return .failure(.notConfigured(Config.defaultAgentHarness)) }
         guard harness.isConfigured else { return .failure(.notConfigured(harness.kind)) }
 
         // Plan CN: decide whether the wearer's view rides along, and tell the agent what it is
@@ -273,12 +286,12 @@ final class AgentSessionService: ObservableObject {
     /// where the harness can take one, otherwise the wearer is asked whether to stop it and start
     /// this one. A stop is a recorded cancellation, never a silent replacement.
     func startOrSteer(prompt: String, project: String?,
-                      explicitAttach: Bool? = nil) async -> StartOutcome {
+                      explicitAttach: Bool? = nil, on target: AgentHarness? = nil) async -> StartOutcome {
         let route = AgentFollowUpRouting.route(phase: runPhase,
                                                support: runHarness?.followUpSupport ?? .unknown)
         switch route {
         case .startFresh:
-            return Self.outcome(await dispatch(prompt: prompt, project: project, explicitAttach: explicitAttach))
+            return Self.outcome(await dispatch(prompt: prompt, project: project, explicitAttach: explicitAttach, on: target))
         case .steer:
             if let harness = runHarness, let run = activeRun {
                 do {
@@ -289,14 +302,14 @@ final class AgentSessionService: ObservableObject {
                     // The channel said yes and then failed: fall back to asking, never to replacing.
                 }
             }
-            return await askToReplace(prompt: prompt, project: project, explicitAttach: explicitAttach)
+            return await askToReplace(prompt: prompt, project: project, explicitAttach: explicitAttach, on: target)
         case .askToReplace:
-            return await askToReplace(prompt: prompt, project: project, explicitAttach: explicitAttach)
+            return await askToReplace(prompt: prompt, project: project, explicitAttach: explicitAttach, on: target)
         }
     }
 
     private func askToReplace(prompt: String, project: String?,
-                              explicitAttach: Bool?) async -> StartOutcome {
+                              explicitAttach: Bool?, on target: AgentHarness?) async -> StartOutcome {
         guard let requestUserConsent else { return .couldNotAsk }
         let request = RemoteActionConsentRequest(source: .codingAgent,
                                                  summary: AgentFollowUpRouting.replaceSummary,
@@ -322,7 +335,7 @@ final class AgentSessionService: ObservableObject {
             // The stop's own record finishes before the new job's dispatch clears the slate.
             await awaitDelivery()
         }
-        return Self.outcome(await dispatch(prompt: prompt, project: project, explicitAttach: explicitAttach))
+        return Self.outcome(await dispatch(prompt: prompt, project: project, explicitAttach: explicitAttach, on: target))
     }
 
     private static func outcome(_ result: Result<AgentRun, AgentHarnessError>) -> StartOutcome {
@@ -415,7 +428,8 @@ final class AgentSessionService: ObservableObject {
             // question on changed terms, and is said as before.
             let isRevision = previousID == question.id
             switch isRevision ? .announce : blockers.note(.question, text: question.prompt) {
-            case .announce: emit(AgentSummarizer.cap(question.prompt))
+            case .announce:
+                emit(isFromComputer ? AgentSummarizer.computerAsks(question) : AgentSummarizer.cap(question.prompt))
             case .quiet: break
             case .askToStop: askToStop(.question, text: question.prompt)
             }
@@ -453,6 +467,8 @@ final class AgentSessionService: ObservableObject {
             await self.cancel()
         }
     }
+
+    private var isFromComputer: Bool { activeRun?.harness == .computer }
 
     private func resetQuestionState() {
         pendingQuestion = nil
@@ -497,7 +513,9 @@ final class AgentSessionService: ObservableObject {
                              count: deliveredFingerprints.count - 1)
             return
         }
-        let summary = AgentSummarizer.summarize(result, status: status, cancellation: cancellation)
+        let summary = isFromComputer
+            ? AgentSummarizer.answer(result, status: status, cancellation: cancellation)
+            : AgentSummarizer.summarize(result, status: status, cancellation: cancellation)
         lastSummary = summary
         let revision = deliveredFingerprints.count
         deliveredFingerprints.append(fingerprint)
@@ -750,7 +768,10 @@ final class AgentSessionService: ObservableObject {
         guard let requestUserConsent else {
             return "Approval needs the on-screen confirm prompt, which isn't available right now — nothing was approved."
         }
-        let request = RemoteActionConsentRequest(source: .codingAgent, summary: question.actionSummary)
+        let request = RemoteActionConsentRequest(
+            source: .codingAgent, summary: question.actionSummary,
+            spokenOverride: isFromComputer ? AgentSummarizer.computerConsent(question) : nil,
+            detail: question.detail, onPhoneOnly: question.needsScreen)
         switch await requestUserConsent(request) {
         case .approved:
             return await answer(.approve, to: question)
@@ -905,7 +926,8 @@ final class AgentSessionService: ObservableObject {
         case .approve:
             activeRun?.status = .running
             declineAwaitingEndpoint = false
-            line = "Okay, proceeding."
+            // It may have been answered at the computer a moment before, and the first answer counts.
+            line = isFromComputer ? "Sent to your computer." : "Okay, proceeding."
         case .text:
             activeRun?.status = .running
             declineAwaitingEndpoint = false
@@ -940,6 +962,12 @@ final class AgentSessionService: ObservableObject {
                 // endpoint last said it was.
                 line = "This agent has no way to relay a decline, so I couldn't tell it to stop."
             }
+        case .questionSettled:
+            lastReplyOutcome = .stale
+            pendingQuestion = nil
+            pendingReply = nil
+            activeRun?.status = .running
+            line = "That was already answered, or has expired, so your answer wasn't used."
         case .http(let code):
             lastReplyOutcome = .failed
             line = "The agent endpoint refused your answer (HTTP \(code)) — say retry to try again."
