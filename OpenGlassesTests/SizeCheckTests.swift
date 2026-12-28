@@ -3,6 +3,7 @@ import XCTest
 
 /// Plan PD P1: a length is exact and never guesses a unit; the size check never says "it fits" with
 /// a side missing; the tool says the app's own words.
+@MainActor
 final class SizeCheckTests: XCTestCase {
 
     private func length(_ text: String, file: StaticString = #filePath, line: UInt = #line) throws -> Length {
