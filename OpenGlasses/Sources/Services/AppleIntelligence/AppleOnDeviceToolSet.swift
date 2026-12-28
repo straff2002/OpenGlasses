@@ -46,6 +46,8 @@ enum AppleOnDeviceToolSet {
         "set_alarm", "calculate", "flashlight", "brightness", "music_control", "step_count",
         "health_summary", "device_info", "activity",
         "remember_scene", "memory_search",
+        // Last of these: a big definition, moved up when the turn asks if something fits.
+        "size_check",
     ]
 
     /// Last, because it needs the network and its answer is the longest: a real search call,

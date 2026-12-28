@@ -34,6 +34,7 @@ enum OfflineToolPolicy {
         "capture_flow": .local,
         "contextual_note": .local,
         "convert_units": .local,
+        "size_check": .local,
         "copy_to_clipboard": .local,
         "define_word": .local,
         "device_info": .local,

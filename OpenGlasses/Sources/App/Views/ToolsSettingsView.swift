@@ -34,6 +34,7 @@ struct ToolsSettingsView: View {
             "daily_briefing": String(localized: "Daily Briefing"),
             "calculate": String(localized: "Calculator"),
             "convert_units": String(localized: "Unit Conversion"),
+            "size_check": String(localized: "Size Check"),
             "set_timer": String(localized: "Timer"),
             "pomodoro": String(localized: "Pomodoro Timer"),
             "save_note": String(localized: "Save Note"),

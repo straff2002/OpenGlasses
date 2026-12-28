@@ -85,6 +85,7 @@ enum LocalNativeToolPolicy {
         "calendar": ["calendar", "meeting", "appointment", "schedule"],
         "reminder": ["remind", "reminder"],
         "calculate": ["calculate", "plus", "minus", "times", "divided", "percent"],
+        "size_check": ["fit", "fits"],
         "where_am_i": ["where"],
         "music_control": ["music", "song", "play", "pause", "skip"],
         "flashlight": ["flashlight", "torch"],

@@ -11,7 +11,7 @@ import Foundation
 enum ExactToolReply {
 
     /// The tools whose replies can be said as they are.
-    static let tools: Set<String> = ["table_lookup", "reading", "show_source"]
+    static let tools: Set<String> = ["table_lookup", "reading", "show_source", "size_check"]
 
     /// A reply, with its safety notes still apart from its words. The loop is handed its text.
     struct Reply: Equatable {

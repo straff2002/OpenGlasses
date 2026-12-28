@@ -55,6 +55,9 @@ enum SystemPromptBuilder {
             }
             rules.append(rule)
         }
+        if toolNames.contains("size_check") {
+            rules.append("- Whether something fits a space, or a floor's area, goes through size_check. Give its answer with its figures unchanged.")
+        }
         if toolNames.contains("health_check") {
             rules.append("""
             - Health safety is NOT answerable from your own knowledge: for ANY question about whether a \
