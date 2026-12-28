@@ -7961,7 +7961,7 @@ class AppState: ObservableObject, AppStateProtocol {
         do {
             // Plan LU decision 3: the wearer's own shot, filed in Photos even while private.
             let photoData = try await CaptureLibraryScope.$explicitPhoto.withValue(true) {
-                try await cameraService.capturePhoto()
+                try await cameraService.captureShapedPhoto().chosen
             }
             // Restore audio for wake word if in direct mode (camera reconfigured audio for Bluetooth)
             if currentMode == .direct {
@@ -8001,7 +8001,7 @@ class AppState: ObservableObject, AppStateProtocol {
 
             // Plan LU decision 3: an explicit photo, filed as the wearer asked even while private.
             let photoData = try await CaptureLibraryScope.$explicitPhoto.withValue(true) {
-                try await cameraService.capturePhoto()
+                try await cameraService.captureShapedPhoto().chosen
             }
 
             if currentMode == .direct {
@@ -9417,6 +9417,9 @@ class AppState: ObservableObject, AppStateProtocol {
                 // still went with them.
                 let prompt = talksAboutView ? TalkAboutViewTurn.prompt(for: query) : query
                 var stillTaken = true
+                // Plan PI: "take a landscape photo". Otherwise the Photo Shape setting decides.
+                let landscapeAsked = !talksAboutView && self.voiceCommandParser.isLandscapePhoto(text)
+                var savedAsLandscape = false
 
                 // The conversation this answer will belong to. A reset advances the generation,
                 // so an answer that arrives after one is stale and must reach neither the
@@ -9440,9 +9443,14 @@ class AppState: ObservableObject, AppStateProtocol {
                                 photoData = try await self.talkAboutViewStill()
                             } else if self.cameraService.hasPhotoLink {
                                 // Plan OX: "take a picture" is the wearer's own photo, so it may be full size.
-                                photoData = try await WearersPhotoScope.$isActive.withValue(true) {
-                                    try await self.cameraService.capturePhoto()
+                                let photo = try await WearersPhotoScope.$isActive.withValue(true) {
+                                    try await PhotoShapeScope.$asked.withValue(landscapeAsked ? .landscape : nil) {
+                                        try await self.cameraService.captureShapedPhoto()
+                                    }
                                 }
+                                // Avenkin looks at the whole photo, whatever shape is saved.
+                                photoData = photo.original
+                                savedAsLandscape = landscapeAsked && photo.landscape != nil
                             } else {
                                 let sessions = FieldSessionService.shared
                                 let jobID = sessions.activeSession?.id
@@ -9475,7 +9483,7 @@ class AppState: ObservableObject, AppStateProtocol {
 
                             return try await PhotoLogTool.$existingVoicePhoto.withValue(photoFilingLine) {
                                 try await self.llmService.sendMessageCascading(
-                                    prompt,
+                                    PhotoShapePolicy.prompt(prompt, savedAsLandscape: savedAsLandscape),
                                     locationContext: self.locationService.locationContext,
                                     imageData: photoData,
                                     memoryContext: self.memoryContextForPrompt(query: prompt),

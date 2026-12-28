@@ -18,6 +18,7 @@ enum JapanesePhrases {
             .interrupt: interrupt,
             .goodbye: goodbye,
             .photo: photo,
+            .photoLandscape: photoLandscape,
             .newTopic: newTopic,
             .narrationStopNarrating: narrationStopNarrating,
             .narrationStop: narrationStop,
@@ -155,10 +156,13 @@ enum JapanesePhrases {
         phrases: [
             "写真を撮って", "写真撮って", "写真を撮ってください", "写真撮ってください", "写真とって", "写真を一枚撮って", "写真を1枚撮って", "写真一枚撮って",
             "写真1枚撮って", "写真をお願い", "写真お願い", "撮影してください", "シャッターを切って", "シャッター切って", "写真を撮っていただけ", "写真撮っていただけ",
-            "写真を撮ってもらえ", "写真撮ってもらえ",
+            "写真を撮ってもらえ", "写真撮ってもらえ", "写真を横向きで撮って", "写真を横長で撮って", "写真を横向きに撮って", "横向きの写真を撮って", "横長の写真を撮って",
         ],
         whole: ["撮影して"],
         notBefore: ["い", "も", "は", "る", "た", "き", "ない", "なか", "から", "くれた", "くれて"])
+
+    private static let photoLandscape = PhraseSet(
+        phrases: ["横向きで", "横向きに撮", "横長で", "横向きの写真", "横長の写真"])
 
     private static let newTopic = PhraseSet(
         phrases: [

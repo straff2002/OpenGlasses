@@ -20,6 +20,7 @@ enum UrduPhrases {
             .interrupt: interrupt,
             .goodbye: goodbye,
             .photo: photo,
+            .photoLandscape: photoLandscape,
             .newTopic: newTopic,
             .narrationStopNarrating: narrationStopNarrating,
             .narrationStop: narrationStop,
@@ -186,6 +187,12 @@ enum UrduPhrases {
             "تصویر کھینچیں", "تصویر کھینچ لو", "تصویر کھینچ دو", "فوٹو لو", "فوٹو لیں", "فوٹو لے لو",
             "فوٹو لے لیں", "فوٹو کھینچو", "فوٹو کھینچیں", "فوٹو کھینچ لو", "پکچر لو", "تصویر لے سکتے ہیں",
             "تصویر لے سکتے ہو",
+        ])
+
+    private static let photoLandscape = PhraseSet(
+        phrases: [
+            "لینڈ اسکیپ تصویر", "لینڈ اسکیپ فوٹو", "لینڈ اسکیپ میں", "لینڈ اسکیپ موڈ", "لینڈاسکیپ تصویر",
+            "لینڈاسکیپ فوٹو", "لینڈاسکیپ میں", "لینڈاسکیپ موڈ", "افقی تصویر",
         ])
 
     private static let newTopic = PhraseSet(

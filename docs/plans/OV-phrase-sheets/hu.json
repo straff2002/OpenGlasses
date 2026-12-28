@@ -233,27 +233,16 @@
   },
   "photo": {
    "phrases": [
-    "készíts fotót",
-    "készíts egy fotót",
-    "készíts képet",
-    "készíts egy képet",
-    "készítsen egy fotót",
-    "készítsen egy képet",
-    "készítenél egy fotót",
-    "készítenél egy képet",
-    "készíteni egy fotót",
-    "készíteni egy képet",
-    "csinálj egy fotót",
-    "csinálj egy képet",
-    "csinálj képet",
-    "csinálnál egy képet",
-    "csinálni egy képet",
-    "lőj egy képet",
-    "fotózd le",
-    "fényképezd le",
-    "lefotózni",
-    "lefotóznád"
+    "készíts fotót", "készíts egy fotót", "készíts képet", "készíts egy képet", "készítsen egy fotót",
+    "készítsen egy képet", "készítenél egy fotót", "készítenél egy képet", "készíteni egy fotót",
+    "készíteni egy képet", "csinálj egy fotót", "csinálj egy képet", "csinálj képet", "csinálnál egy képet",
+    "csinálni egy képet", "lőj egy képet", "fotózd le", "fényképezd le", "lefotózni", "lefotóznád",
+    "készíts egy fekvő képet", "készíts egy fekvő fotót", "készíts fekvő képet", "csinálj egy fekvő képet",
+    "csinálj egy fekvő fotót"
    ]
+  },
+  "photoLandscape": {
+   "phrases": ["fekvő képet", "fekvő fotót", "fekvő módban", "fekvő formátumban", "fekvő tájolással"]
   },
   "newTopic": {
    "phrases": [
@@ -574,6 +563,7 @@
   "mode-feynman": ["kutatás mód", "kutató mód"]
  },
  "notes": [
+  {"group": "photoLandscape", "note": "2026-12-29: added in the words of the glasses' new landscape photo. A photo command that also holds one of these is a landscape photo. They are never a command alone, and the word for scenery is left out by itself, so that a photo of the landscape stays an ordinary photo."},
   {"group": "all", "note": "2026-12-26, when these phrases went into the app: `whole` lists the words that count only as everything that was said, `longestUtterance`, `questionOpenings` and `notBefore` are matching rules, `newTopic.around` is the words allowed beside a new topic, and `modes` is what starts a shipped mode. The same machine wrote them. Where a note below says a phrase is left out and it is now listed, whole-word matching or `whole` is what made it safe."},
   {"group": "all", "phrase": "írd le mit látsz", "note": "Written Hungarian puts a comma inside many of these ('írd le, mit látsz', 'mi történik, ha'). A recogniser that punctuates will write it, so punctuation has to go before the substring groups are compared."},
   {"group": "stop", "phrase": "hagyd abba", "note": "Opens the narration forms 'hagyd abba a leírást', '... a narrációt' and '... a figyelést', as English 'stop' opens 'stop narrating'. They are what people say, so they are kept; test narration before stop, or drop them: the 'fejezd be' forms have no overlap."},

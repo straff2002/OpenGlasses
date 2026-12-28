@@ -19,6 +19,7 @@ enum ChinesePhrases {
             .interrupt: interrupt,
             .goodbye: goodbye,
             .photo: photo,
+            .photoLandscape: photoLandscape,
             .newTopic: newTopic,
             .narrationStopNarrating: narrationStopNarrating,
             .narrationStop: narrationStop,
@@ -174,9 +175,13 @@ enum ChinesePhrases {
     private static let photo = PhraseSet(
         phrases: [
             "拍张照", "拍張照", "拍一张照", "拍一張照", "拍个照", "拍個照", "拍一张", "拍一張", "照张相", "照張相", "照个相", "照個相", "帮我拍照",
-            "幫我拍照", "请拍照", "請拍照", "现在拍照", "現在拍照", "把这个拍下来", "把這個拍下來",
+            "幫我拍照", "请拍照", "請拍照", "现在拍照", "現在拍照", "把这个拍下来", "把這個拍下來", "横着拍一张", "橫著拍一張", "拍张横版照片", "拍張橫版照片",
+            "拍一张横的", "拍一張橫的",
         ],
         whole: ["拍照"])
+
+    private static let photoLandscape = PhraseSet(
+        phrases: ["横着拍", "橫著拍", "横版", "橫版", "横向", "橫向", "一张横的", "一張橫的"])
 
     private static let newTopic = PhraseSet(
         phrases: [

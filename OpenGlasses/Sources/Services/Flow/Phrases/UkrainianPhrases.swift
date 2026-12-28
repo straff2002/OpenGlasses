@@ -21,6 +21,7 @@ enum UkrainianPhrases {
             .interrupt: interrupt,
             .goodbye: goodbye,
             .photo: photo,
+            .photoLandscape: photoLandscape,
             .newTopic: newTopic,
             .narrationStopNarrating: narrationStopNarrating,
             .narrationStop: narrationStop,
@@ -223,8 +224,15 @@ enum UkrainianPhrases {
             "зроби фото", "зроби фотографію", "зроби світлину", "зроби знімок", "зроби фотку",
             "сфотографуй", "сфоткай", "зробіть фото", "сфотографуйте", "можеш зробити фото",
             "можеш сфотографувати", "можете зробити фото", "давай зробимо фото",
+            "зроби горизонтальне фото", "зроби горизонтальний знімок", "зробіть горизонтальне фото",
         ],
         whole: ["зробити фото"])
+
+    private static let photoLandscape = PhraseSet(
+        phrases: [
+            "горизонтальне фото", "горизонтальний знімок", "горизонтально", "в альбомній орієнтації",
+            "в горизонтальній орієнтації", "у горизонтальній орієнтації",
+        ])
 
     private static let newTopic = PhraseSet(
         phrases: [

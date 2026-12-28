@@ -22,6 +22,7 @@ enum HindiPhrases {
             .interrupt: interrupt,
             .goodbye: goodbye,
             .photo: photo,
+            .photoLandscape: photoLandscape,
             .newTopic: newTopic,
             .narrationStopNarrating: narrationStopNarrating,
             .narrationStop: narrationStop,
@@ -262,6 +263,12 @@ enum HindiPhrases {
             "फ़ोटो ले सकते हैं", "फ़ोटो खींच सकते हो", "फ़ोटो खींच सकते हैं",
         ],
         whole: ["फ़ोटो खींचना", "फ़ोटो लेना", "क्लिक करो"])
+
+    private static let photoLandscape = PhraseSet(
+        phrases: [
+            "लैंडस्केप फ़ोटो", "लैंडस्केप तस्वीर", "लैंडस्केप में", "लैंडस्केप मोड", "आड़ी फ़ोटो",
+            "आड़ी तस्वीर",
+        ])
 
     private static let newTopic = PhraseSet(
         phrases: [

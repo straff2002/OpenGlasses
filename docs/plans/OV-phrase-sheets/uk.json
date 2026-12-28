@@ -161,12 +161,19 @@
   },
   "photo": {
    "phrases": [
-    "зроби фото", "зроби фотографію", "зроби світлину", "зроби знімок", "зроби фотку", "сфотографуй", "сфоткай",
-    "зробіть фото", "сфотографуйте",
-    "можеш зробити фото", "можеш сфотографувати", "можете зробити фото", "давай зробимо фото"
+    "зроби фото", "зроби фотографію", "зроби світлину", "зроби знімок", "зроби фотку", "сфотографуй",
+    "сфоткай", "зробіть фото", "сфотографуйте", "можеш зробити фото", "можеш сфотографувати",
+    "можете зробити фото", "давай зробимо фото", "зроби горизонтальне фото", "зроби горизонтальний знімок",
+    "зробіть горизонтальне фото"
    ],
    "whole": [
     "зробити фото"
+   ]
+  },
+  "photoLandscape": {
+   "phrases": [
+    "горизонтальне фото", "горизонтальний знімок", "горизонтально", "в альбомній орієнтації",
+    "в горизонтальній орієнтації", "у горизонтальній орієнтації"
    ]
   },
   "newTopic": {
@@ -373,6 +380,7 @@
   "mode-feynman": ["режим дослідження", "режим дослідника"]
  },
  "notes": [
+  {"group": "photoLandscape", "note": "2026-12-29: added in the words of the glasses' new landscape photo. A photo command that also holds one of these is a landscape photo. They are never a command alone, and the word for scenery is left out by itself, so that a photo of the landscape stays an ordinary photo."},
   {"group": "all", "note": "2026-12-26, when these phrases went into the app: `whole` lists the words that count only as everything that was said, `longestUtterance`, `questionOpenings` and `notBefore` are matching rules, `newTopic.around` is the words allowed beside a new topic, and `modes` is what starts a shipped mode. The same machine wrote them. Where a note below says a phrase is left out and it is now listed, whole-word matching or `whole` is what made it safe."},
   {"group": "all", "phrase": "ти / ви", "note": "Informal ти forms throughout; the ви form (зробіть, замовкніть, прочитайте) only where people use it with a device."},
   {"group": "all", "phrase": "-ся / -сь, йти / іти, у / в, увімкни / ввімкни", "note": "Ukrainian alternates these freely and a recogniser may write either, so both are listed where they matter. They are spelling and euphony variants, not regional ones."},

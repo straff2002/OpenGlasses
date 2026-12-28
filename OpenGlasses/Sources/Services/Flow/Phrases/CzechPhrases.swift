@@ -23,6 +23,7 @@ enum CzechPhrases {
             .interrupt: interrupt,
             .goodbye: goodbye,
             .photo: photo,
+            .photoLandscape: photoLandscape,
             .newTopic: newTopic,
             .narrationStopNarrating: narrationStopNarrating,
             .narrationStop: narrationStop,
@@ -272,6 +273,9 @@ enum CzechPhrases {
         ],
         whole: ["vyfotit", "vyfotit to", "udělat fotku", "udělat fotografii"],
         notBefore: ["obrazovky", "displeje"])
+
+    private static let photoLandscape = PhraseSet(
+        phrases: ["na šířku", "v orientaci na šířku"])
 
     private static let newTopic = PhraseSet(
         phrases: [

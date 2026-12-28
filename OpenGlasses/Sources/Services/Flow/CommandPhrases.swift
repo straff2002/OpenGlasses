@@ -37,6 +37,10 @@ struct CommandPhrases: Equatable, Sendable {
         static let interrupt = Group(name: "interrupt", tier: .everyday)
         static let goodbye = Group(name: "goodbye", tier: .everyday)
         static let photo = Group(name: "photo", tier: .everyday)
+        /// Words anywhere in a photo command that ask for a landscape one: "take a photo in
+        /// landscape". Never a command by themselves, and never the bare word where it also means
+        /// scenery: "take a photo of the landscape".
+        static let photoLandscape = Group(name: "photo-landscape", tier: .everyday)
         /// Start the conversation afresh. The whole command, once the words around it are taken off:
         /// inside a longer sentence "new topic" is content, and the reset cannot be undone.
         static let newTopic = Group(name: "new-topic", tier: .everyday)
@@ -352,7 +356,11 @@ struct CommandPhrases: Equatable, Sendable {
                                 "does", "did", "should", "must"]),
             .photo: PhraseSet(
                 phrases: ["take a picture", "take a photo", "take photo", "take picture",
-                          "capture photo", "snap a photo", "snap a picture", "take a snap"]),
+                          "capture photo", "snap a photo", "snap a picture", "take a snap",
+                          "take a landscape photo", "take a landscape picture",
+                          "take landscape photo", "snap a landscape photo"]),
+            .photoLandscape: PhraseSet(
+                phrases: ["landscape photo", "landscape picture", "in landscape", "landscape mode"]),
             .newTopic: PhraseSet(
                 phrases: ["new topic", "new conversation", "start over", "start fresh",
                           "start again", "clear the conversation", "clear conversation",

@@ -23,6 +23,7 @@ enum CantonesePhrases {
             .interrupt: interrupt,
             .goodbye: goodbye,
             .photo: photo,
+            .photoLandscape: photoLandscape,
             .newTopic: newTopic,
             .narrationStopNarrating: narrationStopNarrating,
             .narrationStop: narrationStop,
@@ -224,9 +225,12 @@ enum CantonesePhrases {
         phrases: [
             "影張相", "影张相", "影幅相", "影一張相", "影一张相", "影一幅相", "影返張相", "影返张相", "影番張相", "影番张相", "影個相", "影个相",
             "幫我影相", "帮我影相", "幫我影張", "帮我影张", "同我影相", "影低佢", "影低呢", "即刻影相", "而家影相", "拍張照", "拍张照", "拍張相",
-            "拍张相", "拍低呢",
+            "拍张相", "拍低呢", "打橫影", "打横影", "影張橫相", "影张横相", "影張打橫嘅", "影张打横嘅",
         ],
         whole: ["影相", "影啦", "拍照"])
+
+    private static let photoLandscape = PhraseSet(
+        phrases: ["打橫影", "打横影", "影張橫相", "影张横相", "影張打橫嘅", "影张打横嘅", "橫向", "横向"])
 
     private static let newTopic = PhraseSet(
         phrases: [

@@ -21,6 +21,7 @@ enum HungarianPhrases {
             .interrupt: interrupt,
             .goodbye: goodbye,
             .photo: photo,
+            .photoLandscape: photoLandscape,
             .newTopic: newTopic,
             .narrationStopNarrating: narrationStopNarrating,
             .narrationStop: narrationStop,
@@ -205,7 +206,14 @@ enum HungarianPhrases {
             "készítsen egy fotót", "készítsen egy képet", "készítenél egy fotót", "készítenél egy képet",
             "készíteni egy fotót", "készíteni egy képet", "csinálj egy fotót", "csinálj egy képet",
             "csinálj képet", "csinálnál egy képet", "csinálni egy képet", "lőj egy képet", "fotózd le",
-            "fényképezd le", "lefotózni", "lefotóznád",
+            "fényképezd le", "lefotózni", "lefotóznád", "készíts egy fekvő képet",
+            "készíts egy fekvő fotót", "készíts fekvő képet", "csinálj egy fekvő képet",
+            "csinálj egy fekvő fotót",
+        ])
+
+    private static let photoLandscape = PhraseSet(
+        phrases: [
+            "fekvő képet", "fekvő fotót", "fekvő módban", "fekvő formátumban", "fekvő tájolással",
         ])
 
     private static let newTopic = PhraseSet(
