@@ -14,6 +14,7 @@ final class ProcedureStepPhraseTests: XCTestCase {
     private let said: [(language: String, next: String, back: String, again: String, whatWasThat: String)] = [
         ("ar-SA", "التالي", "رجوع", "كرر", "ماذا كان ذلك؟"),
         ("cs-CZ", "Další.", "zpět", "zopakuj", "Co to bylo?"),
+        ("de-DE", "Gut, mach weiter", "zurück", "noch mal", "Was war das?"),
         ("es-MX", "Siguiente", "atrás", "repite", "¿Qué fue eso?"),
         ("fr-CA", "Suivant", "retour", "répète", "C’était quoi ?"),
         ("he-IL", "הבא", "חזור", "שוב", "מה זה היה?"),
@@ -23,6 +24,7 @@ final class ProcedureStepPhraseTests: XCTestCase {
         ("ja-JP", "次へ", "戻る", "もう一度", "今のは何？"),
         ("ko-KR", "다음", "이전", "다시", "방금 뭐였어?"),
         ("nl-NL", "Oké, volgende stap", "terug", "herhaal", "Wat was dat?"),
+        ("pl-PL", "Okej, następny krok, proszę", "wróć", "powtórz", "Co to było?"),
         ("pt-BR", "Próximo", "voltar", "repetir", "O que foi isso?"),
         ("ru-RU", "Дальше", "назад", "повтори", "Что это было?"),
         ("uk-UA", "Далі", "назад", "повтори", "Що це було?"),
@@ -54,15 +56,22 @@ final class ProcedureStepPhraseTests: XCTestCase {
     func testAStepWordInsideASentenceIsNoCommand() {
         for (text, language) in [("de volgende meting is vier", "nl-NL"), ("el siguiente filtro está sucio", "es-ES"),
                                  ("следующий фильтр грязный", "ru-RU"), ("次のフィルターが汚れています", "ja-JP"),
-                                 ("下一步我要检查过滤器", "zh-CN"), ("다음 필터가 더러워요", "ko-KR")] {
+                                 ("下一步我要检查过滤器", "zh-CN"),
+                                 ("Der nächste Filter ist schmutzig", "de-DE"),
+                                 ("następny filtr jest brudny", "pl-PL"), ("다음 필터가 더러워요", "ko-KR")] {
             XCTAssertNil(command(text, language), "\(language): \(text)")
         }
     }
 
     /// "Yeah, next" on a step that asks yes or no is its answer, so "yeah" is no word before "next".
-    func testEnglishYeahNextIsNotAPlainNext() {
+    /// Nor is "ja" or "tak".
+    func testYeahNextIsNotAPlainNext() {
         XCTAssertFalse(ProcedureVoiceDecider.isPlainNext("yeah, next", language: "en"))
         XCTAssertTrue(ProcedureVoiceDecider.isPlainNext("okay, next please", language: "en"))
+        XCTAssertFalse(ProcedureVoiceDecider.isPlainNext("Ja, weiter", language: "de-DE"))
+        XCTAssertTrue(ProcedureVoiceDecider.isPlainNext("Okay, weiter", language: "de-DE"))
+        XCTAssertFalse(ProcedureVoiceDecider.isPlainNext("tak, dalej", language: "pl-PL"))
+        XCTAssertTrue(ProcedureVoiceDecider.isPlainNext("dobra, dalej", language: "pl-PL"))
     }
 
     // MARK: - Yes and no

@@ -117,7 +117,7 @@ struct AdvancedQuickActionsView: View {
                                     .frame(width: 28)
                                 VStack(alignment: .leading, spacing: 2) {
                                     HStack(spacing: 6) {
-                                        Text(action.label)
+                                        Text(action.displayName)
                                             .foregroundStyle(Color(.label))
                                             .lineLimit(1)
                                         Text(action.type.displayName)
@@ -141,7 +141,7 @@ struct AdvancedQuickActionsView: View {
                         }
                         .buttonStyle(.plain)
                         .accessibilityElement(children: .combine)
-                        .accessibilityLabel("\(action.label), \(action.type.displayName)")
+                        .accessibilityLabel("\(action.displayName), \(action.type.displayName)")
                         .accessibilityHint(action.id == QuickAction.myManuals.id ? "Built-in manual picker" : "Double-tap to edit")
                         .disabled(action.id == QuickAction.myManuals.id)
                         // The app's own actions come back on the next read, so they are not
@@ -185,7 +185,7 @@ struct AdvancedQuickActionsView: View {
                                     .foregroundStyle(.secondary)
                                     .frame(width: 28)
                                 VStack(alignment: .leading, spacing: 2) {
-                                    Text(template.label)
+                                    Text(template.displayName)
                                         .foregroundStyle(Color(.label))
                                     Text(actionSummary(template))
                                         .font(.caption)
@@ -200,7 +200,7 @@ struct AdvancedQuickActionsView: View {
                             }
                         }
                         .buttonStyle(.plain)
-                        .accessibilityLabel("\(template.label). \(actionSummary(template))")
+                        .accessibilityLabel("\(template.displayName). \(actionSummary(template))")
                         .accessibilityHint("Double-tap to preview")
                     }
                 } header: {
@@ -274,7 +274,7 @@ struct QuickActionTemplatePreview: View {
                         Text(template.type.displayName)
                             .foregroundStyle(.secondary)
                     } label: {
-                        Label(template.label, systemImage: template.icon)
+                        Label(template.displayName, systemImage: template.icon)
                             .font(.body.weight(.medium))
                     }
                 }
@@ -845,7 +845,7 @@ struct QuickActionEditorView: View {
             if type == .homeAssistant { loadHAEntities() }
             return
         }
-        label = a.label
+        label = a.displayName
         icon = a.icon
         type = a.type
         includePhoto = (a.type == .photoThenPrompt || a.type == .photo)
@@ -862,9 +862,10 @@ struct QuickActionEditorView: View {
     }
 
     private func save() {
+        let typed = label.trimmingCharacters(in: .whitespaces)
         var qa = QuickAction(
             id: action?.id ?? UUID().uuidString,
-            label: label.trimmingCharacters(in: .whitespaces),
+            label: action?.storedLabel(typed: typed) ?? typed,
             icon: icon,
             type: type
         )

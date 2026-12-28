@@ -67,6 +67,9 @@ struct NativeEgressProfile: Equatable, Sendable {
     /// `find_nearby`: the query goes to Apple Maps.
     static let findNearby = NativeEgressProfile(argumentKeys: ["query"], route: nil,
                                                 askVerb: String(localized: "Search Maps for"))
+    /// `travel_time`: the destination goes to Apple Maps.
+    static let travelTime = NativeEgressProfile(argumentKeys: ["destination"], route: nil,
+                                                askVerb: String(localized: "Search Maps for"))
     /// `get_news`: the topic goes to the news search.
     static let news = NativeEgressProfile(argumentKeys: ["topic"], route: .newsHeadlines,
                                           askVerb: String(localized: "Look up news about"))

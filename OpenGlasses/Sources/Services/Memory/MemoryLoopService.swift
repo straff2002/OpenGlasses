@@ -124,7 +124,7 @@ final class MemoryLoopService: ObservableObject {
             if agentMode {
                 actions.append(.saveFact(nudge.payload))
             } else if nudgesEnabled, present, canNudge() {
-                actions.append(.nudgeFact("I can remember that — just say \u{201C}remember it.\u{201D}"))
+                actions.append(.nudgeFact(String(localized: "I can remember that — just say \u{201C}remember it.\u{201D}", comment: "Spoken. The quoted words are what to say to the assistant, in any language.")))
                 markNudged()
             }
         }
@@ -136,7 +136,7 @@ final class MemoryLoopService: ObservableObject {
             if agentMode {
                 actions.append(.saveSkill(trigger: trigger, instruction: instruction))
             } else if nudgesEnabled, present, canNudge() {
-                actions.append(.nudgeSkill("You've done that a few times — say \u{201C}save that as a skill\u{201D} and I'll learn it."))
+                actions.append(.nudgeSkill(String(localized: "You've done that a few times — say \u{201C}save that as a skill\u{201D} and I'll learn it.", comment: "Spoken. The quoted words are what to say to the assistant, in any language.")))
                 markNudged()
             }
         }

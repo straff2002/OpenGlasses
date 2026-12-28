@@ -1,5 +1,5 @@
 {
-  "version": 1,
+  "version": 2,
   "servers": [
     {
       "id": "home_assistant",
@@ -39,13 +39,14 @@
       "transport": "http",
       "url_template": "https://mcp.notion.com/mcp",
       "auth": {
-        "kind": "bearer",
-        "hint": "Paste a Notion MCP token. A workspace owner on a Business or Enterprise plan makes one with New MCP token in Notion's Developer portal. Avenkin sends it as a Bearer header."
+        "kind": "oauth",
+        "hint": "You sign in on Notion's own page, in the system sign-in sheet. Avenkin cannot see what you type there."
       },
+      "sign_in_hosts": ["mcp.notion.com"],
       "fields": [],
       "scopes": ["Read pages", "Create pages", "Search workspace"],
       "icon": "doc.text.fill",
-      "notes": "Notion's hosted MCP server. Avenkin connects to it with an MCP token and in no other way. Notion issues those tokens to workspace owners on Business and Enterprise plans."
+      "notes": "Notion's hosted MCP server. The assistant can use what you give Avenkin access to when you sign in. If you have a Notion MCP token, you can use that instead: add https://mcp.notion.com/mcp with ＋ on the MCP Servers screen and paste the token there."
     },
     {
       "id": "github",

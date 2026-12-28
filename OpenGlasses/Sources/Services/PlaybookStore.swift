@@ -349,7 +349,15 @@ class PlaybookStore: ObservableObject {
     }
 
     func playbook(byName name: String) -> Playbook? {
-        playbooks.first { $0.name.localizedCaseInsensitiveContains(name) }
+        Self.match(name, in: playbooks)
+    }
+
+    /// A shipped playbook answers to the name on screen, in the app's language, and to its English one.
+    static func match(_ name: String, in playbooks: [Playbook],
+                      shown: (Playbook) -> String = { $0.displayName }) -> Playbook? {
+        playbooks.first {
+            $0.name.localizedCaseInsensitiveContains(name) || shown($0).localizedCaseInsensitiveContains(name)
+        }
     }
 
     // MARK: - Meeting Agendas

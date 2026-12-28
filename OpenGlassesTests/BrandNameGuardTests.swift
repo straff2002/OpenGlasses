@@ -251,7 +251,7 @@ final class BrandNameGuardTests: XCTestCase {
             Allowed(path: onboarding, snippet: "Text(\"Add smart glasses\")", reason: deviceStep),
             Allowed(path: onboarding, snippet: "Text(\"Meta glasses, HeyCyan glasses (Beta), or any pair that connects like a headset\")", reason: deviceStep),
             Allowed(path: onboarding, snippet: "steps for connecting glasses.", reason: deviceStep),
-            Allowed(path: "OpenGlasses/Sources/App/Views/SettingsView.swift", snippet: "?? \"Meta Glasses\"",
+            Allowed(path: "OpenGlasses/Sources/App/Views/SettingsView.swift", snippet: "?? String(localized: \"Meta Glasses\"",
                     reason: "The hub's device card once glasses are added: it names the glasses in "
                         + "use. A phone-only hub shows This iPhone instead."),
             Allowed(path: "OpenGlasses/Sources/App/Views/SettingsView.swift",

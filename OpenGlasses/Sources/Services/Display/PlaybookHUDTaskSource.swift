@@ -22,7 +22,7 @@ final class PlaybookHUDTaskSource: HUDTaskSource {
     private var session: PlaybookSession? { store.activeSession }
     private var playbook: Playbook? { session.flatMap { store.playbook(byId: $0.playbookId) } }
 
-    var title: String { playbook?.name ?? String(localized: "Workflow") }
+    var title: String { playbook?.displayName ?? String(localized: "Workflow") }
 
     var current: HUDStep? { step(at: session?.currentStepIndex, instruction: true) }
 
@@ -31,11 +31,11 @@ final class PlaybookHUDTaskSource: HUDTaskSource {
     private func step(at index: Int?, instruction: Bool) -> HUDStep? {
         guard let index, let pb = playbook, index >= 0, index < pb.steps.count else { return nil }
         let step = pb.steps[index]
-        let detail = step.detail.trimmingCharacters(in: .whitespacesAndNewlines)
+        let detail = pb.displayDetail(of: step).trimmingCharacters(in: .whitespacesAndNewlines)
         return HUDStep(
             index: index,
             total: pb.steps.count,
-            title: step.title,
+            title: pb.displayTitle(of: step),
             instruction: (instruction && !detail.isEmpty) ? detail : nil,
             safetyNote: nil,          // Playbooks have no safety notes (that's Field Assist)
             icon: .none

@@ -365,13 +365,13 @@ enum NavigationError: LocalizedError, Equatable {
     var errorDescription: String? {
         switch self {
         case .noLocation:
-            return "I couldn't get your location — check location permissions."
+            return String(localized: "I couldn't get your location — check location permissions.")
         case .oldLocation(let reason):
             return reason
         case .noMatch(let query):
-            return "I couldn't find \(query) nearby."
+            return String(localized: "I couldn't find \(query) nearby.", comment: "The value is a place the person asked for.")
         case .noRoute:
-            return "No walking route found."
+            return String(localized: "No walking route found.")
         }
     }
 }

@@ -1911,6 +1911,18 @@ class TextToSpeechService: NSObject, ObservableObject, AVSpeechSynthesizerDelega
         )
     }
 
+    /// The voice for a line in the app's own language, spoken without the network. Nil when none is
+    /// installed (`TTSVoiceResolver.appLineVoice`).
+    static func appLineVoice() -> AVSpeechSynthesisVoice? {
+        let appLanguage = Bundle.main.preferredLocalizations.first ?? "en"
+        if appLanguage.hasPrefix("en") { return AVSpeechSynthesisVoice(language: "en-US") }
+        let allVoices = AVSpeechSynthesisVoice.speechVoices()
+        let chosen = TTSVoiceResolver.appLineVoice(
+            appLanguage: appLanguage, preferredLanguages: Locale.preferredLanguages,
+            voices: allVoices.map(voiceDescriptor))
+        return chosen.flatMap { voice in allVoices.first { $0.identifier == voice.identifier } }
+    }
+
     private static func voiceDescriptor(_ voice: AVSpeechSynthesisVoice) -> TTSVoiceResolver.Voice {
         .init(identifier: voice.identifier, language: voice.language,
               quality: voice.quality.rawValue, name: voice.name)
@@ -2264,10 +2276,10 @@ enum TTSError: LocalizedError {
 
     var errorDescription: String? {
         switch self {
-        case .invalidURL: return "Invalid cloud voice URL"
-        case .apiError(let code): return "Cloud voice API error: \(code)"
-        case .audioPlaybackFailed: return "Audio playback failed"
-        case .languageNotSpoken: return "The voice does not speak this language"
+        case .invalidURL: return String(localized: "Invalid cloud voice URL")
+        case .apiError(let code): return String(localized: "Cloud voice API error: \(code)", comment: "The value is an HTTP status number.")
+        case .audioPlaybackFailed: return String(localized: "Audio playback failed")
+        case .languageNotSpoken: return String(localized: "The voice does not speak this language")
         }
     }
 }

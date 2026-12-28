@@ -717,9 +717,12 @@ struct MCPServerConfig: Codable, Identifiable, Equatable {
     /// Wire transport this server speaks (Plan V). Default `.http`: the only one the app connects
     /// with, and the behaviour every pre-Plan-V server had implicitly.
     var transport: MCPTransportKind = .http
-    /// How this server authenticates (Plan V). Metadata for the catalogue/editor + future OAuth;
-    /// the actual credential still travels in `headers`. Default `.bearer`.
+    /// How this server authenticates (Plan V), for the catalogue and the editor. A pasted credential
+    /// travels in `headers`; a sign-in's tokens are never in here (`MCPTokenStore`). Default `.bearer`.
     var authKind: MCPAuthKind = .bearer
+    /// The catalogue entry this server was installed from (Plan OY P3); nil when it was added by hand.
+    /// It proves nothing by itself: see `MCPCatalog.signInEntry(for:)`.
+    var catalogueID: String?
 
     static func == (lhs: MCPServerConfig, rhs: MCPServerConfig) -> Bool {
         lhs.id == rhs.id
@@ -728,7 +731,7 @@ struct MCPServerConfig: Codable, Identifiable, Equatable {
 
 extension MCPServerConfig {
     private enum CodingKeys: String, CodingKey {
-        case id, label, url, headers, enabled, policy, transport, authKind
+        case id, label, url, headers, enabled, policy, transport, authKind, catalogueID
     }
 
     /// Backward-compatible decoder: servers persisted before Plan R/V have no `policy`, `transport`,
@@ -744,6 +747,7 @@ extension MCPServerConfig {
         policy    = try c.decodeIfPresent(EgressPolicy.self, forKey: .policy) ?? .redact
         transport = try c.decodeIfPresent(MCPTransportKind.self, forKey: .transport) ?? .http
         authKind  = try c.decodeIfPresent(MCPAuthKind.self, forKey: .authKind) ?? .bearer
+        catalogueID = try c.decodeIfPresent(String.self, forKey: .catalogueID)
     }
 }
 

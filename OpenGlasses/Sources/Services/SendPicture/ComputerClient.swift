@@ -7,6 +7,36 @@ protocol ComputerClient: Sendable {
     func hello(_ computer: PairedComputer) async throws -> String
     /// Returns the address that answered.
     func send(_ picture: OutgoingPicture, to computer: PairedComputer) async throws -> String
+    /// One call to the question endpoints, with whatever status it answered.
+    func call(_ call: ComputerCall, on computer: PairedComputer) async throws -> ComputerAnswer
+}
+
+/// A request to a paired computer's program. `key` makes a repeat of it the same request.
+struct ComputerCall: Equatable, Sendable {
+    let method: String
+    let path: String
+    var body: Data?
+    var key: String?
+}
+
+struct ComputerAnswer: Equatable, Sendable {
+    /// The address that answered.
+    let host: String
+    let status: Int
+    let body: Data
+}
+
+private struct OpenSessions: Decodable { let sessions: [String] }
+
+extension ComputerClient {
+    func call(_ call: ComputerCall, on computer: PairedComputer) async throws -> ComputerAnswer { throw ComputerClientError.refused }
+
+    /// The Claude Code sessions open there. Nil when its program is too old to say.
+    func sessions(on computer: PairedComputer) async throws -> [String]? {
+        let answer = try await call(ComputerCall(method: "GET", path: "/v1/sessions"), on: computer)
+        guard answer.status == 200, let listing = try? JSONDecoder().decode(OpenSessions.self, from: answer.body) else { return nil }
+        return listing.sessions.prefix(16).compactMap { AgentRelayAddress.claimedName($0) }
+    }
 }
 
 enum ComputerClientError: Error, Equatable, Sendable {
@@ -22,7 +52,7 @@ enum ComputerClientError: Error, Equatable, Sendable {
 /// trusted by the fingerprint in the pairing code and by nothing else. No cookies, cache or redirects,
 /// and nothing is logged: each call goes on the app's own network list by host, path, size and status.
 struct HTTPComputerClient: ComputerClient {
-    static let maximumReplyBytes = 16 * 1024
+    static let maximumReplyBytes = 128 * 1024
     static let requestTimeout: TimeInterval = 6
 
     private let configuration: URLSessionConfiguration
@@ -55,28 +85,34 @@ struct HTTPComputerClient: ComputerClient {
     /// Tries each address in turn. An address that answers wrongly is passed over too: on another
     /// network the same number can be someone else's machine.
     private func reach(_ computer: PairedComputer, method: String, path: String, body: Data?) async throws -> String {
+        let answer = try await call(ComputerCall(method: method, path: path, body: body), on: computer)
+        guard answer.status == 200 else { throw ComputerClientError.refused }
+        return answer.host
+    }
+
+    func call(_ call: ComputerCall, on computer: PairedComputer) async throws -> ComputerAnswer {
         try MedicalEgressGuard.check(.pairedComputer)
         var worst = ComputerClientError.unreachable
         for host in computer.hosts where PairedComputer.isOwnNetwork(host) {
             do {
-                try await call(host, computer, method: method, path: path, body: body)
-                return host
-            } catch ComputerClientError.refused {
-                throw ComputerClientError.refused
+                return try await exchange(call, with: host, of: computer)
             } catch let error as ComputerClientError {
+                if error == .refused { throw error }
                 if error == .pairAgain { worst = .pairAgain }
             }
         }
         throw worst
     }
 
-    static func urlRequest(_ host: String, _ computer: PairedComputer, method: String, path: String, body: Data?) throws -> URLRequest {
+    static func urlRequest(_ host: String, _ computer: PairedComputer, method: String, path: String, body: Data?,
+                           key: String? = nil) throws -> URLRequest {
         let url = try EndpointPolicy.require("https://" + host + path, for: .pairedComputer)
         var request = URLRequest(url: url, cachePolicy: .reloadIgnoringLocalCacheData, timeoutInterval: requestTimeout)
         request.httpMethod = method
         request.httpShouldHandleCookies = false
         request.setValue("Bearer " + computer.key, forHTTPHeaderField: "Authorization")
         request.setValue("application/json", forHTTPHeaderField: "Accept")
+        if let key { request.setValue(key, forHTTPHeaderField: "Idempotency-Key") }
         if let body {
             request.httpBody = body
             request.setValue("application/json", forHTTPHeaderField: "Content-Type")
@@ -88,9 +124,9 @@ struct HTTPComputerClient: ComputerClient {
         return marked as URLRequest
     }
 
-    private func call(_ host: String, _ computer: PairedComputer, method: String, path: String, body: Data?) async throws {
+    private func exchange(_ call: ComputerCall, with host: String, of computer: PairedComputer) async throws -> ComputerAnswer {
         let request: URLRequest
-        do { request = try Self.urlRequest(host, computer, method: method, path: path, body: body) }
+        do { request = try Self.urlRequest(host, computer, method: call.method, path: call.path, body: call.body, key: call.key) }
         catch { throw ComputerClientError.unreachable }
         let pin = CertificatePin(computer)
         let session = URLSession(configuration: configuration, delegate: pin, delegateQueue: nil)
@@ -99,17 +135,18 @@ struct HTTPComputerClient: ComputerClient {
         let listed = await HTTPAgentRelayClient.list(request, at: started)
         do {
             let (bytes, response) = try await session.bytes(for: request)
-            var size = 0
-            for try await _ in bytes {
-                size += 1
-                if size > Self.maximumReplyBytes { bytes.task.cancel(); break }
+            var received = Data()
+            for try await byte in bytes {
+                received.append(byte)
+                if received.count > Self.maximumReplyBytes { bytes.task.cancel(); break }
             }
             let status = (response as? HTTPURLResponse)?.statusCode ?? 0
-            await HTTPAgentRelayClient.finish(listed, since: started, bytes: size, status: status)
+            await HTTPAgentRelayClient.finish(listed, since: started, bytes: received.count, status: status)
             switch status {
-            case 200: return
             case 401: throw ComputerClientError.pairAgain
-            default: throw ComputerClientError.refused
+            // An answer cut short can't be read, and a redirect isn't followed.
+            case _ where received.count > Self.maximumReplyBytes: throw ComputerClientError.refused
+            default: return ComputerAnswer(host: host, status: status, body: received)
             }
         } catch let error as ComputerClientError {
             throw error

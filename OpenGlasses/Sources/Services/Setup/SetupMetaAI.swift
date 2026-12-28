@@ -4,7 +4,7 @@ import Foundation
 /// What setup's Meta AI step says: before Meta AI opens, when it worked, and when it didn't.
 enum SetupMetaAI {
     /// The row's title. In English, because it is also the catalog key the row is translated from.
-    static let rowTitle = "Meta AI Integration"
+    static var rowTitle: String { String(localized: "Meta AI Integration", comment: "Title of a setup row; Meta AI is an app's name.") }
 
     /// The row's button, as VoiceOver names it.
     static var buttonLabel: String { SetupPermission.grantLabel(for: rowTitle) }

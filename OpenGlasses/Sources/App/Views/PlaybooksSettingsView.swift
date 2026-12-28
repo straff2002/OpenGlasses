@@ -16,7 +16,7 @@ struct PlaybooksSettingsView: View {
                         Image(systemName: pb.icon)
                             .foregroundStyle(OGTheme.okLabel)
                         VStack(alignment: .leading, spacing: 2) {
-                            Text(pb.name)
+                            Text(pb.displayName)
                                 .font(.headline)
                             Text("Step \(session.currentStepIndex + 1) of \(pb.steps.count)")
                                 .font(.caption)
@@ -34,7 +34,7 @@ struct PlaybooksSettingsView: View {
                                 .font(.footnote)
                                 .frame(width: 16)
                             VStack(alignment: .leading, spacing: 1) {
-                                Text(step.title)
+                                Text(pb.displayTitle(of: step))
                                     .font(.subheadline)
                                     .foregroundStyle(offset == session.currentStepIndex ? .primary : .secondary)
                                 if let result = step.stepResult, !result.isEmpty {
@@ -101,7 +101,7 @@ struct PlaybooksSettingsView: View {
                                 .font(.title3)
                                 .frame(width: 28)
                             VStack(alignment: .leading, spacing: 2) {
-                                Text(playbook.name)
+                                Text(playbook.displayName)
                                 HStack(spacing: 8) {
                                     Text("\(playbook.steps.count) steps")
                                         .font(.caption)
@@ -451,7 +451,7 @@ struct StepEditorSheet: View {
                             Image(systemName: action.icon)
                                 .frame(width: 24)
                                 .foregroundStyle(.secondary)
-                            Text(action.label)
+                            Text(action.displayName)
                             Spacer()
                             if step.quickActionId == action.id {
                                 Image(systemName: "checkmark")

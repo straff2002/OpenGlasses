@@ -112,7 +112,7 @@ struct OAuthTokenEndpointError: LocalizedError, Equatable {
         self.init(status: status, code: OAuthErrorCode.parse(body))
     }
 
-    var errorDescription: String? { "Token endpoint returned HTTP \(status)" }
+    var errorDescription: String? { String(localized: "Token endpoint returned HTTP \(status)", comment: "Signing in to a service failed. The value is an HTTP status number.") }
 
     /// The log line's summary: the status's category and the code, both from fixed vocabularies.
     var summary: SafeErrorSummary {

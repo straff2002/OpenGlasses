@@ -7,6 +7,7 @@ enum AgentHarnessKind: String, CaseIterable, Codable, Identifiable {
     case codexCloud     // OpenAI Codex cloud agent — adapter pending trigger verification
     case claudeRemote   // Claude Code via routines/web — adapter pending verification
     case custom         // user-supplied URL + token + field mapping
+    case computer       // a Claude Code session open on the wearer's paired computer (Plan IC)
 
     var id: String { rawValue }
 
@@ -16,6 +17,7 @@ enum AgentHarnessKind: String, CaseIterable, Codable, Identifiable {
         case .codexCloud:   return "OpenAI Codex (cloud)"
         case .claudeRemote: return "Claude Code (remote)"
         case .custom:       return "Custom endpoint"
+        case .computer:     return "Your computer"
         }
     }
 
