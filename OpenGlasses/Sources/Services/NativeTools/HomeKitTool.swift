@@ -33,13 +33,20 @@ final class HomeKitTool: NativeTool, @unchecked Sendable {
         // This should be called from main thread via prepareShared()
         let manager = HomeKitManager()
         _shared = manager
+        HomeDataAsk.markAsked()
         return manager
     }
 
-    /// Call from AppState init on the main thread to avoid lazy init issues.
+    /// Creates the manager on the main thread. Creating it is what makes iOS ask for Home data.
     @MainActor
     static func prepareShared() {
         _ = shared
+    }
+
+    /// At launch: load the homes ahead of the first request, only when iOS has already asked.
+    @MainActor
+    static func prepareSharedIfAsked() {
+        if HomeDataAsk.hasAsked() { prepareShared() }
     }
 
     /// How many Apple Home homes the shared manager has seen, without creating it or asking for
@@ -69,6 +76,22 @@ final class HomeKitTool: NativeTool, @unchecked Sendable {
         }
         guard let action = args["action"] as? String else {
             return "No action specified. Use 'on', 'off', 'toggle', 'set', 'brightness', 'temperature', 'lock', 'unlock', 'scene', 'list', or 'list_scenes'."
+        }
+
+        // The first request for something in the home is what brings iOS's question up.
+        let step = await MainActor.run {
+            HomeDataAsk.step(asked: HomeDataAsk.hasAsked(),
+                             appInFront: PermissionMoment.phoneInFront)
+        }
+        switch step {
+        case .proceed:
+            break
+        case .needsPhone:
+            return HomeDataAsk.needsPhoneLine
+        case .ask:
+            if await Self.requestAuthorization(givingUpAfter: HomeDataAsk.answerLimit).isEmpty {
+                return HomeDataAsk.unansweredLine
+            }
         }
 
         // Ensure HomeKit is initialized on main thread

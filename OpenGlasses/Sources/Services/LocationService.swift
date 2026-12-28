@@ -112,7 +112,33 @@ class LocationService: NSObject, ObservableObject {
         lastKnownFix(now: now).flatMap { LocationFreshness.isFresh($0, within: limit, now: now) ? $0 : nil }
     }
 
-    /// Request location permissions and start updates
+    /// At launch and when setup ends: follow the location only if iOS has already been answered.
+    func startTrackingIfAnswered() {
+        if authorizationStatus != .notDetermined { startTracking() }
+    }
+
+    /// Asks for location if nobody has been asked and the app is in front, and waits for the answer.
+    /// Only for something the wearer just asked for, opened or switched on. True when it asked.
+    @discardableResult
+    func askIfNeeded(givingUpAfter limit: TimeInterval = LocationAsk.answerLimit) async -> Bool {
+        guard LocationAsk.shouldAsk(status: authorizationStatus, phoneInFront: PermissionMoment.phoneInFront) else { return false }
+        _ = await requestAuthorization(givingUpAfter: limit)
+        return true
+    }
+
+    /// `awaitFix` for something the wearer asked for, so it may be what brings iOS's question up.
+    func fixForRequest(timeout: TimeInterval = 2, answerLimit: TimeInterval = LocationAsk.answerLimit) async -> CLLocation? {
+        if let fix = recentFix() { return fix }
+        let asked = await askIfNeeded(givingUpAfter: answerLimit)
+        return await awaitFix(timeout: asked ? LocationAsk.firstFixLimit : timeout)
+    }
+
+    /// What to say when there is no location: that iOS has yet to be answered, when that is why.
+    func missingLine(_ otherwise: String) -> String {
+        authorizationStatus == .notDetermined ? LocationAsk.needsPermissionLine : otherwise
+    }
+
+    /// Request location permissions and start updates. This asks if nobody has been asked.
     func startTracking() {
         let status = locationManager.authorizationStatus
         switch status {

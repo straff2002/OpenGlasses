@@ -142,7 +142,7 @@ struct GolfModeTool: NativeTool {
         }
 
         ActivityToolReporting.title("Didn't mark a golf shot")
-        let currentLocation = await locationService.awaitFix(timeout: 2.0)
+        let currentLocation = await locationService.fixForRequest()
         if let currentLocation, let refusal = LocationFreshness.refusalForHere(currentLocation) {
             return "I couldn't mark that shot. \(refusal)"
         }

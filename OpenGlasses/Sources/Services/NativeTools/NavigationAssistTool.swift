@@ -37,14 +37,17 @@ final class NavigationAssistTool: NativeTool {
             let wasActive = service.isActive
             guard service.start() else { return "Could not start Navigation Assist." }
             if !wasActive { ActivityToolReporting.title("Started walking guidance for you") }
-            return "Navigation Assist on. I'll call out hazards and landmarks as you walk. This is an aid, not a replacement for your cane or guide dog. Say 'stop' to end."
+            return "Navigation Assist on. I'll call out hazards and landmarks as you walk, and tell you if I can't. The camera can take a few seconds to start. This is an aid, not a replacement for your cane or guide dog. Say 'stop' to end."
         case "stop":
             ActivityToolReporting.title(service.isActive ? "Stopped walking guidance" : "Didn't stop walking guidance")
             service.stop()
             return "Navigation Assist off."
         case "status":
             ActivityToolReporting.noRow()
-            return service.isActive ? "Navigation Assist is running." : "Navigation Assist is off."
+            guard service.isActive else { return "Navigation Assist is off." }
+            return service.watch.isDown
+                ? "Navigation Assist is on, but it can't warn about hazards right now: the camera or the AI isn't working."
+                : "Navigation Assist is running."
         default:
             return "Unknown action '\(action)'. Use 'start', 'stop', or 'status'."
         }

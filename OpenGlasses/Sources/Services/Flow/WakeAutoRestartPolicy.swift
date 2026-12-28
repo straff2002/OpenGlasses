@@ -13,11 +13,16 @@ import Foundation
 /// lives, so a new auto-start path either uses it or is visibly not using it.
 enum WakeAutoRestartPolicy {
 
+    /// Whether voice may open a microphone on its own. Never during setup, whatever the glasses say.
+    static func voiceInputAvailable(setupShowing: Bool, glassesAllowIt: Bool) -> Bool {
+        !setupShowing && glassesAllowIt
+    }
+
     /// - Parameters:
     ///   - listeningEnabled: the user's master toggle. Off ⇒ never.
     ///   - silentMode: push-to-talk. Suppresses the always-on listener.
-    ///   - voiceInputAvailable: false only while the wearer has disconnected the app from their
-    ///     glasses (`GlassesUse.voiceInputAvailable`). Phone-first: glasses being away does not
+    ///   - voiceInputAvailable: false only during setup, and while the wearer has disconnected the
+    ///     app from their glasses (`GlassesUse.voiceInputAvailable`). Phone-first: glasses being away does not
     ///     close it — the phone's mic is a good device, and the master toggle is the wearer's say.
     ///   - micMuted: explicit mute.
     ///   - alreadyListening: nothing to restart.

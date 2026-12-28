@@ -283,6 +283,12 @@ struct MyDaySourceSelection: Equatable, Sendable {
         )
     }
 
+    /// Whether what is included needs to know where the wearer is. Travel from a saved address
+    /// doesn't.
+    func readsLocation(travelOrigin: MyDayTravelOrigin) -> Bool {
+        weather || (travel && travelOrigin == .currentLocation)
+    }
+
     static let all = Self(
         calendar: true,
         reminders: true,

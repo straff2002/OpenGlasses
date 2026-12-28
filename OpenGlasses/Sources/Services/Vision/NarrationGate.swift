@@ -51,6 +51,8 @@ struct NarrationGateRules: Equatable {
 ///    so continuous motion still gets described).
 /// 3. **Word-overlap similarity against the last _spoken_ description** — not the last *generated*
 ///    one. A silent rephrase must not reset the comparison, or the next rephrase gets spoken.
+///    A line that newly names a person, a hazard or something in the way is said whatever it
+///    scores (`NarrationMustSay`): one added thing hardly moves an overlap score.
 ///
 /// Pure value type: time is injected via `now`, no clock inside, so every branch is deterministic
 /// and headless-testable — the same shape as `FrameGate`, which it partners.
@@ -88,9 +90,11 @@ struct NarrationGate {
     /// The most recent scene change — dwell measures from here.
     private var lastSceneChangeAt: TimeInterval?
     private var lastInferenceAt: TimeInterval?
-    /// Content words of the last description actually **spoken**. Suppressed rephrases deliberately
-    /// leave this untouched.
+    /// Content words of the last description actually **spoken**. Moved only by `noteSpoken`, so
+    /// neither a suppressed rephrase nor a line that was dropped before it played touches it.
     private var lastSpokenWords: Set<String> = []
+    /// People, hazards and things in the way the wearer has heard about in this scene.
+    private var heardConcerns = HeardConcerns()
 
     private(set) var spokenCount: Int = 0
     private(set) var suppressedRephraseCount: Int = 0
@@ -143,31 +147,46 @@ struct NarrationGate {
 
     // MARK: - Speech
 
-    /// Decide whether a generated description is worth saying. State moves **only** on `.speak` —
-    /// a suppressed rephrase leaves the spoken baseline where it was, which is the point:
-    /// comparing against the last *generated* description lets a silent rephrase reset the
-    /// comparison and the next rephrase through.
+    /// Decide whether a generated description is worth saying. This never moves the spoken
+    /// baseline: `.speak` is permission, not proof. The line still has to get through the arbiter's
+    /// queue and out of a speaker, and one that is dropped on the way was never heard — counting it
+    /// here would suppress the scene's next description as a repeat of a silence. The caller
+    /// reports a line that was really said with `noteSpoken`.
+    ///
+    /// `pending` is the newest line accepted but not yet finished (queued, or being said now). It
+    /// stands in for the baseline while it lasts, so a rephrase doesn't queue up behind the line it
+    /// repeats; if that line is then dropped, the baseline is still the last thing really heard.
     ///
     /// No `now` here, deliberately. The two time-based rules are on the generation side, and "this
     /// was said recently enough not to repeat" is the shared `AmbientSpeechArbiter`'s dedup window
     /// — putting a second copy of it here is precisely what the extraction was avoiding.
-    mutating func evaluateSpeech(_ description: String) -> SpeakDecision {
+    mutating func evaluateSpeech(_ description: String, pending: String? = nil) -> SpeakDecision {
         let words = Self.contentWords(description)
         guard !words.isEmpty else { return .empty }
 
-        guard !lastSpokenWords.isEmpty else {
-            recordSpoken(words)
-            return .speak
-        }
+        heardConcerns.noteDescribed(description)
+        let baseline = pending.map(Self.contentWords) ?? lastSpokenWords
+        guard !baseline.isEmpty else { return .speak }
 
-        let score = Self.similarity(words, lastSpokenWords, minComparableWords: rules.minComparableWords)
+        // Ahead of the repeat rule. A pending line counts as heard here too, as it does below.
+        let heard = heardConcerns.concerns.union(pending.map(NarrationMustSay.concerns) ?? [])
+        if NarrationMustSay.addsConcern(description, to: heard) { return .speak }
+
+        let score = Self.similarity(words, baseline, minComparableWords: rules.minComparableWords)
         if score >= rules.sameSceneSimilarity {
             suppressedRephraseCount += 1
             return .rephrase(similarity: score)
         }
-
-        recordSpoken(words)
         return .speak
+    }
+
+    /// Record that a description was said to its end. The only thing that moves the baseline.
+    mutating func noteSpoken(_ description: String) {
+        let words = Self.contentWords(description)
+        guard !words.isEmpty else { return }
+        heardConcerns.noteHeard(description, sameScene: isRephrase(words, of: lastSpokenWords))
+        lastSpokenWords = words
+        spokenCount += 1
     }
 
     /// Clear all state (e.g. when the narration session restarts).
@@ -176,13 +195,13 @@ struct NarrationGate {
         lastSceneChangeAt = nil
         lastInferenceAt = nil
         lastSpokenWords = []
+        heardConcerns = HeardConcerns()
         spokenCount = 0
         suppressedRephraseCount = 0
     }
 
-    private mutating func recordSpoken(_ words: Set<String>) {
-        lastSpokenWords = words
-        spokenCount += 1
+    private func isRephrase(_ words: Set<String>, of baseline: Set<String>) -> Bool {
+        Self.similarity(words, baseline, minComparableWords: rules.minComparableWords) >= rules.sameSceneSimilarity
     }
 
     // MARK: - Similarity (internal for tests)

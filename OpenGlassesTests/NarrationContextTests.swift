@@ -68,6 +68,20 @@ final class NarrationContextTests: XCTestCase {
         XCTAssertEqual(context.observations.map(\.wasSpoken), [true, false])
     }
 
+    func testMarkSpokenMarksOnlyTheNewestMatch() {
+        var context = NarrationContext()
+        let kitchen = "A kitchen with a table and two chairs."
+        context.record(kitchen, at: 0, spoken: false)
+        context.record("A stairwell going down with a handrail on the left.", at: 10, spoken: false)
+        context.record(kitchen, at: 20, spoken: false)
+
+        context.markSpoken("  \(kitchen) ")
+        XCTAssertEqual(context.observations.map(\.wasSpoken), [false, false, true])
+
+        context.markSpoken("A doorway that was never held.")
+        XCTAssertEqual(context.observations.map(\.wasSpoken), [false, false, true])
+    }
+
     // MARK: - Bounds
 
     /// Six genuinely different places, not six rephrasings — a template with a counter in it shares

@@ -34,6 +34,10 @@ final class SceneNarrationServiceTests: XCTestCase {
         private var descriptionIndex = 0
         var spoken: [String] = []
         var ttsBusy = false
+        /// How the next lines end. `spoken` records every line handed to TTS, whatever its end.
+        var speechOutcome: SpeechDeliveryOutcome = .completed
+        /// Runs while a line is "playing", so a test can act mid-utterance.
+        var whileSpeaking: (() async -> Void)?
         var describeCallCount = 0
         /// Spoken system notices (Plan CV P3) — halt explanations and refusals, kept apart from
         /// `spoken` because they travel a different path and must not be arbitrated.
@@ -116,7 +120,15 @@ final class SceneNarrationServiceTests: XCTestCase {
             rig?.describeCallCount += 1
             return rig?.nextDescription()
         }
-        service.speakUtterance = { [weak rig] text in rig?.spoken.append(text) }
+        service.speakUtterance = { [weak rig] text in
+            guard let rig else { return .failed(reason: "no rig") }
+            rig.spoken.append(text)
+            if let action = rig.whileSpeaking {
+                rig.whileSpeaking = nil
+                await action()
+            }
+            return rig.speechOutcome
+        }
         service.isTTSBusy = { [weak rig] in rig?.ttsBusy ?? false }
         service.speakNotice = { [weak rig] text in rig?.notices.append(text) }
         service.cameraAvailability = { [weak rig] in rig?.cameraVerdict ?? .available }
@@ -289,6 +301,29 @@ final class SceneNarrationServiceTests: XCTestCase {
         XCTAssertEqual(rig.spoken.count, 1, "…but saying it again is chatter")
     }
 
+    /// A person who walks into a room already described is said, and once (Plan PA P1).
+    func testAPersonArrivingInADescribedSceneIsSaidOnce() async {
+        let rig = makeRig(descriptions: [
+            "A kitchen with a table and two chairs.",
+            "A kitchen with a table and a person by the sink.",
+            "A person is by the sink in a kitchen with a table.",
+        ])
+        rig.service.startNarrating()
+
+        await tick(rig, to: 0)
+        await tick(rig, to: 2)
+        rig.sceneHash = 0xFFFF_FFFF_FFFF_FFFF
+        await tick(rig, to: 20)
+        await tick(rig, to: 22)
+        rig.sceneHash = 0
+        await tick(rig, to: 40)
+        await tick(rig, to: 42)
+
+        XCTAssertEqual(rig.service.describedCount, 3)
+        XCTAssertEqual(rig.spoken, ["A kitchen with a table and two chairs.",
+                                    "A kitchen with a table and a person by the sink."])
+    }
+
     // MARK: - The speech gate must not be scored while nobody is listening
 
     /// The subtle one. If the loop scored `evaluateSpeech` during silent watching, the spoken
@@ -312,6 +347,137 @@ final class SceneNarrationServiceTests: XCTestCase {
         await tick(rig, to: 22)
 
         XCTAssertEqual(rig.spoken.count, 1, "The wearer has heard nothing yet — this must be said")
+    }
+
+    // MARK: - Only a line that was said counts as spoken
+
+    private static let desk = "A man is sitting at a desk in front of a computer."
+    private static let deskAgain = "A person sitting at a desk working on a computer."
+
+    /// The wearer asks a question while a description waits its turn. The queue is flushed, so they
+    /// never heard about the scene, and its next description must be said, not taken for a repeat.
+    func testASceneWhoseLineWasFlushedIsStillAnnounced() async {
+        let rig = makeRig(descriptions: [Self.desk, Self.deskAgain])
+        rig.service.startNarrating()
+        rig.ttsBusy = true
+        await tick(rig, to: 0)
+        await tick(rig, to: 2)
+        XCTAssertEqual(rig.service.describedCount, 1)
+        XCTAssertTrue(rig.spoken.isEmpty)
+
+        rig.service.noteInterruption(.userTurn, active: true)
+        rig.service.noteInterruption(.userTurn, active: false)
+        rig.ttsBusy = false
+        rig.sceneHash = 0xFFFF_FFFF_FFFF_FFFF
+        await tick(rig, to: 20)
+        await tick(rig, to: 22)
+
+        XCTAssertEqual(rig.spoken, [Self.deskAgain])
+        XCTAssertEqual(rig.service.spokenCount, 1)
+        XCTAssertEqual(rig.service.context.observations.map(\.wasSpoken), [false],
+                       "The held description is the one that was flushed")
+    }
+
+    /// Cut off, withheld and failed lines were not heard to the end either.
+    func testALineThatDidNotPlayToItsEndDoesNotCountAsSpoken() async {
+        let endings: [SpeechDeliveryOutcome] = [
+            .interrupted(by: .bargeIn), .suppressed(reason: .muted), .failed(reason: "test"),
+        ]
+        for ending in endings {
+            let rig = makeRig(descriptions: [Self.desk, Self.deskAgain])
+            rig.service.startNarrating()
+            rig.speechOutcome = ending
+            await tick(rig, to: 0)
+            await tick(rig, to: 2)
+            XCTAssertEqual(rig.spoken, [Self.desk], ending.token)
+            XCTAssertEqual(rig.service.spokenCount, 0, ending.token)
+            XCTAssertEqual(rig.service.context.latest?.wasSpoken, false, ending.token)
+
+            rig.speechOutcome = .completed
+            rig.sceneHash = 0xFFFF_FFFF_FFFF_FFFF
+            await tick(rig, to: 20)
+            await tick(rig, to: 22)
+            XCTAssertEqual(rig.spoken, [Self.desk, Self.deskAgain], ending.token)
+            XCTAssertEqual(rig.service.spokenCount, 1, ending.token)
+        }
+    }
+
+    /// The model often says the same thing word for word. After a cut-off that is not "already
+    /// said" to the arbiter's dedup window either.
+    func testIdenticalWordsAreSaidAgainAfterACutOff() async {
+        let rig = makeRig(descriptions: [Self.desk])
+        rig.service.startNarrating()
+        rig.speechOutcome = .interrupted(by: .newUtterance)
+        await tick(rig, to: 0)
+        await tick(rig, to: 2)
+
+        rig.speechOutcome = .completed
+        rig.sceneHash = 0xFFFF_FFFF_FFFF_FFFF
+        await tick(rig, to: 20)
+        await tick(rig, to: 22)
+        XCTAssertEqual(rig.spoken, [Self.desk, Self.desk])
+        XCTAssertEqual(rig.service.spokenCount, 1)
+    }
+
+    func testALineThatPlayedIsMarkedSpokenInTheContext() async {
+        let rig = makeRig()
+        rig.service.startNarrating()
+        await tick(rig, to: 0)
+        await tick(rig, to: 2)
+        XCTAssertEqual(rig.service.context.latest?.wasSpoken, true)
+    }
+
+    /// Recording at the end leaves a gap while the line waits. A rephrase in it is still chatter.
+    func testRephraseOfAWaitingLineIsNotQueuedBehindIt() async {
+        let rig = makeRig(descriptions: [Self.desk, Self.deskAgain])
+        rig.service.startNarrating()
+        rig.ttsBusy = true
+        await tick(rig, to: 0)
+        await tick(rig, to: 2)
+        rig.sceneHash = 0xFFFF_FFFF_FFFF_FFFF
+        await tick(rig, to: 20)
+        await tick(rig, to: 22)
+        XCTAssertEqual(rig.service.describedCount, 2)
+
+        rig.ttsBusy = false
+        await tick(rig, to: 23)
+        await tick(rig, to: 24)
+        XCTAssertEqual(rig.spoken, [Self.desk])
+    }
+
+    /// The same gap while the line is playing.
+    func testRephraseGeneratedWhileALineIsPlayingIsNotSaidAfterIt() async {
+        let rig = makeRig(descriptions: [Self.desk, Self.deskAgain])
+        rig.service.startNarrating()
+        rig.whileSpeaking = { [weak self, weak rig] in
+            guard let self, let rig else { return }
+            rig.sceneHash = 0xFFFF_FFFF_FFFF_FFFF
+            await self.tick(rig, to: 20)
+            await self.tick(rig, to: 22)
+        }
+        await tick(rig, to: 0)
+        await tick(rig, to: 2)
+        XCTAssertEqual(rig.service.describedCount, 2, "It was described while the first line played")
+
+        await tick(rig, to: 23)
+        XCTAssertEqual(rig.spoken, [Self.desk])
+    }
+
+    /// A line still playing when the session ends must not silence the next session's first look.
+    func testALineOutlivingItsSessionDoesNotBecomeTheNextBaseline() async {
+        let rig = makeRig(descriptions: [Self.desk, Self.deskAgain])
+        rig.service.startNarrating()
+        rig.whileSpeaking = { [weak rig] in
+            rig?.service.stop()
+            rig?.service.startNarrating()
+        }
+        await tick(rig, to: 0)
+        await tick(rig, to: 2)
+        XCTAssertEqual(rig.service.spokenCount, 0)
+
+        await tick(rig, to: 20)
+        await tick(rig, to: 22)
+        XCTAssertEqual(rig.spoken, [Self.desk, Self.deskAgain])
     }
 
     // MARK: - Duty-cycle floor

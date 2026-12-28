@@ -83,7 +83,7 @@ final class FirstAidAssistService: ObservableObject {
     /// Find the nearest defibrillator and speak the distance; offers a walking route in Maps.
     @discardableResult
     func findNearestAED() async -> String {
-        guard let coordinate = location?.currentLocation?.coordinate else {
+        guard let coordinate = await location?.fixForRequest()?.coordinate else {
             announce(text: String(localized: "I can't get your location right now."))
             return "Location unavailable."
         }

@@ -28,7 +28,15 @@ struct MyDayView: View {
                 await appState.waitingOnYou.refresh()
             }
             .task {
-                if case .idle = service.state { _ = await service.refresh() }
+                // Opening the page is what needs a location, for its weather and travel times.
+                var needsRefresh = false
+                if case .idle = service.state { needsRefresh = true }
+                if MyDaySourceSelection.current.readsLocation(travelOrigin: Config.myDayTravelOrigin),
+                   await appState.locationService.askIfNeeded() {
+                    _ = await appState.locationService.awaitFix(timeout: LocationAsk.firstFixLimit)
+                    needsRefresh = true
+                }
+                if needsRefresh { _ = await service.refresh() }
                 // Plan LE P1: the Evening Check-in's list, read fresh each time the page opens.
                 await appState.waitingOnYou.refresh()
             }

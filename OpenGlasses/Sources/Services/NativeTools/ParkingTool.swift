@@ -74,7 +74,7 @@ final class ParkingTool: NativeTool {
     /// `AppStateProvider` at execution time, the way `navigate` and `pin_frame` resolve theirs.
     convenience init(locationService: LocationService) {
         self.init(seams: Seams(
-            currentLocation: { [weak locationService] in await locationService?.awaitFix(timeout: 3) },
+            currentLocation: { [weak locationService] in await locationService?.fixForRequest(timeout: 3) },
             photoFlow: { AppStateProvider.shared?.parkingPhotoFlow },
             startDirections: { coordinate, label in
                 guard let appState = AppStateProvider.shared else { throw NavigationError.noRoute }
