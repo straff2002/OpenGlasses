@@ -39,7 +39,8 @@ final class MCPCatalogTests: XCTestCase {
           "label": "Notion",
           "transport": "http",
           "url_template": "https://mcp.notion.com/mcp",
-          "auth": { "kind": "oauth", "hint": "Sign in with Notion" }
+          "auth": { "kind": "oauth", "hint": "Sign in with Notion" },
+          "sign_in_hosts": ["mcp.notion.com"]
         },
         {
           "id": "broken",
@@ -176,11 +177,127 @@ final class MCPCatalogTests: XCTestCase {
         XCTAssertEqual(config.transport, .sse)
     }
 
-    func testInstallOAuthLeavesHeadersEmpty() throws {
+    func testAnEntryThatSignsInPutsNoTokenInItsHeaders() throws {
         let notion = try entry("notion")
-        let config = try XCTUnwrap(notion.makeServerConfig())
-        XCTAssertTrue(config.headers.isEmpty)        // OAuth automation deferred — no token prefilled
-        XCTAssertEqual(config.authKind, .oauth)
+        XCTAssertTrue(notion.signsIn)
+        for token in [nil, "typed"] {
+            let config = try XCTUnwrap(notion.makeServerConfig(token: token))
+            XCTAssertTrue(config.headers.isEmpty)
+            XCTAssertEqual(config.authKind, .oauth)
+            XCTAssertEqual(config.catalogueID, "notion")
+        }
+    }
+
+    // MARK: - Entries that sign in (Plan OY P3)
+
+    /// One entry that signs in, with some of it replaced; nil takes a key out.
+    private func signInEntry(_ changes: [String: Any?] = [:], version: Int = 2) throws -> (catalog: MCPCatalog, rejected: [String]) {
+        var server: [String: Any] = [
+            "id": "notes", "label": "Notes", "transport": "http", "url_template": "https://mcp.example.com/mcp",
+            "auth": ["kind": "oauth"], "sign_in_hosts": ["login.example.com"],
+        ]
+        for (key, value) in changes { server[key] = value }
+        return try MCPCatalog.loadStrict(from: JSONSerialization.data(withJSONObject: ["version": version, "servers": [server]]))
+    }
+
+    func testVersionTwoCarriesTheSignInHostsAndClientID() throws {
+        let plain = try XCTUnwrap(signInEntry().catalog.entries.first)
+        XCTAssertEqual(plain.signInHosts, ["login.example.com"])
+        XCTAssertNil(plain.clientID)
+        let named = try XCTUnwrap(signInEntry(["client_id": "avenkin-1"]).catalog.entries.first)
+        XCTAssertEqual(named.clientID, "avenkin-1")
+    }
+
+    func testAVersionOneFileStillLoads() throws {
+        let json = Data("""
+        { "version": 1, "servers": [
+            { "id": "old", "label": "Old", "transport": "http",
+              "url_template": "https://mcp.example.com/mcp", "auth": {"kind":"bearer"} }
+        ]}
+        """.utf8)
+        let (catalog, rejected) = try MCPCatalog.loadStrict(from: json)
+        XCTAssertEqual(rejected, [])
+        XCTAssertEqual(catalog.version, 1)
+        XCTAssertEqual(catalog.entries.first?.signInHosts, [])
+        XCTAssertEqual(catalog.entries.first?.signsIn, false)
+    }
+
+    func testAnEntryThatSignsInWithoutItsHostsIsRejected() throws {
+        for version in [1, 2] {
+            for hosts in [nil, [String]()] as [[String]?] {
+                let (catalog, rejected) = try signInEntry(["sign_in_hosts": hosts], version: version)
+                XCTAssertTrue(catalog.entries.isEmpty)
+                XCTAssertEqual(rejected, ["notes: an entry that signs in requires sign_in_hosts"])
+            }
+        }
+    }
+
+    /// A host that is not spelt as the app reads one would never match, and one on a private
+    /// network has no place in a file that ships to everyone.
+    func testASignInHostMustBeAPlainPublicName() throws {
+        for host in ["", "Login.Example.com", "https://login.example.com", "login.example.com/path",
+                     "login.example.com:8443", "login.example.com.", "192.168.1.4", "localhost"] {
+            let (catalog, rejected) = try signInEntry(["sign_in_hosts": ["login.example.com", host]])
+            XCTAssertTrue(catalog.entries.isEmpty, host)
+            XCTAssertTrue(rejected.first?.contains("public host name") ?? false, "\(host): \(rejected)")
+        }
+    }
+
+    func testAnEntryThatSignsInHasOneSecureAddress() throws {
+        let field = ["key": "host", "label": "Host"]
+        for changes: [String: Any?] in [
+            ["url_template": "http://mcp.example.com/mcp"],
+            ["url_template": "https://{host}/mcp", "fields": [field]],
+        ] {
+            let (catalog, rejected) = try signInEntry(changes)
+            XCTAssertTrue(catalog.entries.isEmpty)
+            XCTAssertTrue(rejected.first?.contains("one fixed https address") ?? false, "\(rejected)")
+        }
+    }
+
+    /// The hosts stand in for the confirmation, so they hold only for the entry's own server.
+    func testAnEntrysHostsHoldOnlyForItsOwnServer() throws {
+        let catalog = try loadSample()
+        let installed = try XCTUnwrap(entry("notion").makeServerConfig())
+        XCTAssertEqual(catalog.signInEntry(for: installed)?.id, "notion")
+
+        var moved = installed
+        moved.url = "https://mcp.example.com/mcp"
+        XCTAssertNil(catalog.signInEntry(for: moved))
+
+        var byHand = installed
+        byHand.catalogueID = nil
+        XCTAssertNil(catalog.signInEntry(for: byHand), "the same address, but the wearer added it")
+
+        var other = installed
+        other.catalogueID = "custom"
+        XCTAssertNil(catalog.signInEntry(for: other), "that entry does not sign in")
+    }
+
+    func testWhereAServerCameFromIsSavedWithIt() throws {
+        let installed = try XCTUnwrap(entry("notion").makeServerConfig())
+        let back = try JSONDecoder().decode(MCPServerConfig.self, from: JSONEncoder().encode(installed))
+        XCTAssertEqual(back.catalogueID, "notion")
+
+        let old = Data(#"{"id":"s","label":"Old","url":"https://mcp.notion.com/mcp"}"#.utf8)
+        XCTAssertNil(try JSONDecoder().decode(MCPServerConfig.self, from: old).catalogueID)
+    }
+
+    func testBundledNotionSignsInAtItsOwnHostOnly() throws {
+        let entries = try bundledCatalogue().entries
+        XCTAssertEqual(entries.filter(\.signsIn).map(\.id), ["notion"])
+        let notion = try XCTUnwrap(entries.first { $0.id == "notion" })
+        XCTAssertEqual(notion.urlTemplate, "https://mcp.notion.com/mcp")
+        XCTAssertEqual(notion.signInHosts, ["mcp.notion.com"])
+        XCTAssertFalse(notion.auth.kind.takesPastedToken)
+    }
+
+    /// The screen shows a token field for the kinds that take one, and no other.
+    func testTheInstallScreenAsksForATokenOnlyWhereOneIsSent() throws {
+        let screen = SourceTree.appSourcesRoot.appendingPathComponent("App/Views/MCPCatalogView.swift")
+        let source = try String(contentsOf: screen, encoding: .utf8)
+        XCTAssertTrue(source.contains("if entry.auth.kind.takesPastedToken {"))
+        XCTAssertEqual(source.components(separatedBy: "SecretInputField(").count, 2)
     }
 
     func testInstallReturnsNilWhenURLUnresolvable() throws {
@@ -222,11 +339,7 @@ final class MCPCatalogTests: XCTestCase {
     }
 
     func testATokenTypedOnTheInstallScreenIsAlwaysSent() throws {
-        for entry in try bundledCatalogue().entries where entry.auth.kind != .none {
-            // For `.oauth`, `makeServerConfig` drops the token, while the install screen still
-            // shows a token field.
-            XCTAssertNotEqual(entry.auth.kind, .oauth, "\(entry.id) would drop the token typed for it")
-
+        for entry in try bundledCatalogue().entries where entry.auth.kind.takesPastedToken {
             let values = Dictionary(uniqueKeysWithValues: entry.fields.map { ($0.key, "x") })
             let config = try XCTUnwrap(entry.makeServerConfig(values: values, token: "t"), entry.id)
             let expected = entry.auth.kind == .header
@@ -257,7 +370,7 @@ final class MCPCatalogTests: XCTestCase {
         let url = SourceTree.appSourcesRoot.appendingPathComponent("Resources/mcp-catalog.json")
         let (catalog, rejected) = try MCPCatalog.loadStrict(from: Data(contentsOf: url))
         XCTAssertEqual(rejected, [])
-        XCTAssertEqual(catalog.version, 1)
+        XCTAssertEqual(catalog.version, 2)
         XCTAssertEqual(catalog.entries.map(\.id),
                        ["home_assistant", "slack", "notion", "github", "graph_memory"])
     }
