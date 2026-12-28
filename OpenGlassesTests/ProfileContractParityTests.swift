@@ -116,10 +116,11 @@ final class ProfileContractParityTests: XCTestCase {
         XCTAssertEqual(ProfileContract.nextGeneration(after: 12), 13)
     }
 
-    func testAssistantChoicesAreSignInOrOnDeviceAndOnlyWithoutAPinnedModel() throws {
+    func testAssistantChoicesAreOpenAIOrOnDeviceAndOnlyWithoutAPinnedModel() throws {
         XCTAssertEqual(ProfileContract.knownAssistantChoices,
                        Set(ManagedOnboardingPlan.knownChoices(Array(ProfileContract.knownAssistantChoices)) ?? []))
-        for choice in ProfileContract.knownAssistantChoices {
+        // OpenAI is the one that asks for a key, which the company gives the person.
+        for choice in ProfileContract.knownAssistantChoices where choice != "openai" {
             let provider = try XCTUnwrap(LLMProvider(rawValue: choice))
             XCTAssertFalse(provider.requiresAPIKey, "\(choice) would ask a person for a key")
         }

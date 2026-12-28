@@ -186,9 +186,15 @@ composer.
   several named third-party tools and keeps its own sign-in registration for selected partners. Its
   terms were not found to say anything about another app using that client id. xAI's pages refuse
   automated reading, so a person should read them before anything rests on this.
-- **Owner's position, 2026-12-29:** the key-only rule is for Claude. ChatGPT and Grok sign-ins stay
-  where the provider allows them. **Next, owner:** send OpenAI's interest form, ask xAI in writing, and
-  decide whether both sign-ins stay in the store build meanwhile. Nothing in the app changed.
+- **Owner's decision, 2026-12-29: ChatGPT sign-in stays on personal phones, and not on a phone a company
+  manages.** It is offered openly, as before, with OpenAI's position above known; the owner accepts that
+  OpenAI may object or switch it off, and it comes out if they do (`ChatGPTOAuth.isOffered` is the one
+  switch). While a company profile is in force, no screen offers the sign-in and no turn uses one; a
+  sign-in made before is kept, unused, until the company leaves the phone.
+- **Companies reach ChatGPT with an OpenAI API key.** Pin an OpenAI model and seal the key to every phone,
+  or let people choose: `openai` joins `aiChoices` and asks for the key. `chatgpt` in `aiChoices` is
+  retired: older profiles that name it still verify, and phones do not show it. Grok's sign-in is unchanged.
+- **Next, owner:** send OpenAI's interest form for a client id of our own, and ask xAI in writing.
 - Google sign-in connects a service; it is not an app account, so the Sign in with Apple rule does
   not apply. Check that signing out of Google deletes its tokens from the Keychain.
 

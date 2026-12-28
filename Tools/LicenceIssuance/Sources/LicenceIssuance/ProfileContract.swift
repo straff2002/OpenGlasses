@@ -301,9 +301,15 @@ public enum ProfileContract {
     public static let administratorEditableFields: Set<String> = ["aiModel", "aiChoices", "lockdown.open", "lockdown.lock",
                                                                   "suppliers.defaultBranch"]
 
-    /// What a person may pick when the profile pins no model: their own ChatGPT sign-in, or a model that runs
-    /// on the phone. `LLMProvider` raw values; never a provider that needs a key typed.
-    public static let knownAssistantChoices: Set<String> = ["chatgpt", "local", "appleOnDevice"]
+    /// What a person may pick when the profile pins no model: OpenAI, with an API key the company gives them, or
+    /// a model that runs on the phone. `LLMProvider` raw values.
+    ///
+    /// `chatgpt`, a person's own ChatGPT sign-in, is known so that a profile naming it can still be re-signed. A
+    /// phone from 2026-12-29 on does not offer it, and it is not for a new choice (`retiredAssistantChoices`).
+    public static let knownAssistantChoices: Set<String> = ["openai", "chatgpt", "local", "appleOnDevice"]
+
+    /// Known, and no longer offered to an administrator who has not already picked it.
+    public static let retiredAssistantChoices: Set<String> = ["chatgpt"]
 
     /// The generation a re-sign of `previous` carries: one more, never reused. A profile from before ND
     /// (no generation) re-signs as 1.

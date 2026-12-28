@@ -726,7 +726,8 @@ struct AIPersonalitySettingsScreen: View {
         case .chatgpt:
             return chatgptConnected
                 ? ModelAuthBadge(label: String(localized: "ChatGPT account connected"), isReady: true)
-                : ModelAuthBadge(label: String(localized: "Not signed in"), isReady: false)
+                : ModelAuthBadge(label: ChatGPTOAuth.isOffered ? String(localized: "Not signed in")
+                                     : String(localized: "Not available on a company phone"), isReady: false)
         case .geminiVertex:
             return googleConnected
                 ? ModelAuthBadge(label: String(localized: "Google account connected"), isReady: true)

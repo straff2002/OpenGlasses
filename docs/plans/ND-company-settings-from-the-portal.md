@@ -226,8 +226,9 @@ edition uses glasses → the pages in order) replaces `OrgFirstRun`'s page arith
 1. **Welcome**, with *Set up with my company* (the key or the code), then the enrolment review. On a phone the
    MDM enrolled, the review is skipped (the device is the company's).
 2. **Assistant**, only when the company did not pin a model. The profile's new **`aiChoices`** lists what a
-   person may pick: `chatgpt` (sign in with their own ChatGPT account) and `local` (the on-device model,
-   downloaded now). The portal sets both for a new company. Absent, the page is today's full provider list, so
+   person may pick: `openai` (with an API key the company gives them) and `local` (the on-device model,
+   downloaded now). Until 2026-12-29 this was `chatgpt`, a person's own sign-in, now for personal phones
+   only (Plan [MH](MH-app-store-compliance-gaps.md) P3). The portal sets both for a new company. Absent, the page is today's full provider list, so
    existing profiles change nothing ([decision 8](#decisions-for-greig)). A pinned key provider with the key
    sealed in the profile ([decision 9](#decisions-for-greig)) asks nothing.
 3. **Permissions**, as today: only the person can grant them, and no MDM can grant camera or microphone access
