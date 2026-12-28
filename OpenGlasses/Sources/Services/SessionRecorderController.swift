@@ -114,7 +114,9 @@ final class SessionRecorderController: ObservableObject {
     private func releaseEngine() {
         // Another recording began while this one was finishing: the engine is its now.
         guard !audioRecorder.isRecording else { return }
-        if startedEngineForRecording, !wakeWordService.isListening {
+        if wakeWordService.turnUsesEngine {
+            // Stopped by voice: the turn that asked is on this engine, and its end releases it.
+        } else if startedEngineForRecording, !wakeWordService.isListening {
             wakeWordService.stopListening()
         } else {
             // Captions may have opened the engine and finished while the recording still needed it.

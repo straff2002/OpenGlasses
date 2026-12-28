@@ -1543,6 +1543,11 @@ class WakeWordService: NSObject, ObservableObject {
         handOffInProgress || (deliberatePause == .sharedEngine && graphSnapshot().engineRunning)
     }
 
+    /// A turn is under way on the shared engine, whichever way it began: with the wake word on, the
+    /// listener stood down for it; with it off, the turn still holds other audio or a microphone.
+    /// The end of the turn releases the engine, so nothing else may stop it before then.
+    var turnUsesEngine: Bool { turnOwnsCapture || pauseHoldCount > 0 || turnMicRoute != nil }
+
     /// Start the shared engine for an explicit audio-buffer consumer even when always-on wake-word
     /// listening is disabled. Unlike `startListening()`, this only needs microphone permission and
     /// does not create a Speech recognition task.

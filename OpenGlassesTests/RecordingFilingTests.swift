@@ -88,6 +88,20 @@ final class RecordingFilingTests: XCTestCase {
         XCTAssertEqual(store.sessions.count, 1)
     }
 
+    /// "Stop recording" is said in a turn that is using the same engine. Stopping the listener there
+    /// would close the microphone on the rest of the conversation.
+    func testStoppedByVoiceItLeavesTheMicrophoneToTheTurn() async throws {
+        wakeWord.graphSnapshotOverride = {
+            ListenerGraphSnapshot(engineRunning: true, tapInstalled: true, recognition: .none)
+        }
+        try await controller.start()
+        wakeWord.pauseRecognitionForSharedEngine()
+        XCTAssertTrue(wakeWord.turnUsesEngine)
+        _ = try await AudioRecordingTool(audioRecorder: recorder).execute(args: ["action": "stop"])
+        XCTAssertEqual(store.sessions.count, 1)
+        XCTAssertEqual(wakeWord.deliberatePause, .sharedEngine, "the turn keeps its claim")
+    }
+
     /// What the remote agent's stop and stop-all call.
     func testAStopStraightOnTheRecorderListsItOnce() async throws {
         try recorder.startRecording()
