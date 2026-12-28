@@ -1867,6 +1867,8 @@ class AppState: ObservableObject, AppStateProtocol {
     /// Listening → Thinking on the lens for a turn the wearer started (Plan LC §4), until the
     /// answer card replaces it.
     lazy var hudTurnState = HUDTurnState(display: glassesDisplay)
+    /// Plan OJ P2: which of the wearer's stickers the lens shows.
+    private lazy var characterOnLens = CharacterOnLens()
     /// The band check (Plan KP §5): Practise the band, on the lens and the phone page.
     lazy var bandPractice = BandPracticeSession(display: glassesDisplay)
     /// Plan MU §0: the lens fit check (Display & HUD and the Developer panel).
@@ -10113,6 +10115,14 @@ class AppState: ObservableObject, AppStateProtocol {
         cancellables.append(partials)
         hudTurnState.onStopListening = { [weak self] in self?.endListeningSession() }
         hudTurnState.onCancelTurn = { [weak self] in self?.cancelCurrentResponse(source: .lens) }
+        // Plan OJ P2: the wearer's sticker over both cards. As the turn arrow, it stays off a lens
+        // that draws no pictures, and off for a while after a slow or failed picture.
+        hudTurnState.sticker = { [weak self] mood in
+            guard let self, Config.characterOnLensEnabled, self.glassesDisplay.wantsGuidancePictures else { return nil }
+            return self.characterOnLens.still(for: mood, fieldAssistOn: Config.fieldAssistActive,
+                                              jobOpen: FieldSessionService.shared.activeSession != nil,
+                                              medical: Config.hipaaMode)
+        }
     }
 
     /// Plan GE: close a phone turn that needed no model — a deterministic tool answer or the hold
