@@ -221,6 +221,26 @@ class RealtimeSessionManager: ObservableObject {
     /// not captured by the microphone and sent to the model as speech.
     var onWillConnect: (() async -> Void)?
 
+    /// A start was asked for and nothing has been opened yet: whoever has the microphone gives it up
+    /// here (Plan OU). Called for every start, whatever asked, before any audio is taken.
+    var onWillStart: (() async -> Void)?
+    /// A start is over and there is no session: refused, failed (`errorMessage` says why, and `saidAlready`
+    /// whether that was heard), or stopped on the way up.
+    var onStartEndedWithoutSession: ((_ saidAlready: Bool) -> Void)?
+    /// A session is going down. Called once for each that was up, before anything is torn down, so what
+    /// is told about it is settled first.
+    var onWillEnd: ((LiveSessionEndReason) -> Void)?
+    /// That session is down and has given the microphone back.
+    var onDidEnd: (() -> Void)?
+    /// Starts being carried out. A start that was stopped is still one until its last `await` returns,
+    /// and may still be opening the audio session it is about to give back.
+    private var startsInFlight = 0
+    var isStarting: Bool { startsInFlight > 0 }
+    /// Why the start under way did not come up has been said aloud.
+    private var failureSaid = false
+    /// This session's own lines are being said by the phone's voice.
+    var isSayingLocalCue: Bool { localCueSynth.isSpeaking }
+
     /// Give back the camera this session started. Plan EW: the session takes a stream claim
     /// rather than starting the camera outright, so ending — or failing to start — releases
     /// exactly the stream it opened and leaves alone one the wearer opened themselves.
@@ -326,6 +346,18 @@ class RealtimeSessionManager: ObservableObject {
 
     func startSession() async {
         guard !isActive else { return }
+        startsInFlight += 1
+        failureSaid = false
+        await onWillStart?()
+        // Another start may have come up while the microphone was being handed over.
+        if !isActive { await openSession() }
+        startsInFlight -= 1
+        if !isActive, startsInFlight == 0 { onStartEndedWithoutSession?(failureSaid) }
+    }
+
+    private func openSession() async {
+        // An earlier session's error is not this start's.
+        errorMessage = nil
 
         let mode = legacyMode ?? Config.appMode
         guard let model = Config.realtimeModel(for: mode) else {
@@ -337,6 +369,7 @@ class RealtimeSessionManager: ObservableObject {
         // Plan NH: with today's allowance used, the session does not open; the line is said.
         if let line = allowance?.liveConnectRefusal() {
             errorMessage = line
+            failureSaid = true
             speakLocalCue(line)
             return
         }
@@ -346,6 +379,7 @@ class RealtimeSessionManager: ObservableObject {
             Config.interpreterGateInputs(pair: interpreter, usesGeminiLive: model.profile == .geminiLiveV1)) {
             PrivacyLog.realtimeSession(logProvider, .interpreterRefused, detail: PrivacyToken(refusal.rawValue))
             errorMessage = refusal.spokenReason
+            failureSaid = true
             speakLocalCue(refusal.spokenReason)
             return
         }
@@ -681,7 +715,8 @@ class RealtimeSessionManager: ObservableObject {
                     // Report the loss before the teardown: after `stopSession()` there is no
                     // session left for the cue to be about.
                     let claimed = self.onLifecycle?(.connectionLost) ?? false
-                    self.stopSession()
+                    self.stopSession(reason: .connectionLost)
+                    self.failureSaid = true
                     self.errorMessage = String(localized: "Connection lost: \(reason ?? String(localized: "Unknown error"))")
                     // Voice-first: the phone may be pocketed, so a visual banner isn't enough (Plan BD).
                     if !claimed { self.speakLocalCue("Voice session disconnected.") }
@@ -696,7 +731,8 @@ class RealtimeSessionManager: ObservableObject {
                 guard self.isActive, self.sessionIdentity == identity else { return }
                 guard self.isActive else { return }
                 let claimed = self.onLifecycle?(.reconnectExhausted) ?? false
-                self.stopSession()
+                self.stopSession(reason: .connectionLost)
+                self.failureSaid = true
                 self.errorMessage = String(localized: "Voice session lost — couldn't reconnect.")
                 if !claimed { self.speakLocalCue("Voice session lost. I couldn't reconnect.") }
             }
@@ -879,7 +915,7 @@ class RealtimeSessionManager: ObservableObject {
             // `if isActive { stopSession() }` call site in the app skip the real teardown — so
             // the tool router, the frame timer, the microphone lease and the camera stayed held.
             let message = String(localized: "Audio setup failed: \(error.localizedDescription)")
-            stopSession()
+            stopSession(reason: .startFailed)
             errorMessage = message
             return
         }
@@ -903,7 +939,7 @@ class RealtimeSessionManager: ObservableObject {
             let msg = model.profile == .geminiLiveV1
                 ? GeminiLiveFailureCopy.message(errorStateMessage: errorStateMessage, lastCloseReason: providerSession.lastCloseReason)
                 : (errorStateMessage ?? String(localized: "Failed to connect to the realtime service."))
-            stopSession()   // Plan EW — the same teardown a finished session gets
+            stopSession(reason: .startFailed)   // Plan EW — the same teardown a finished session gets
             errorMessage = msg
             NoticeCenter.shared.post(msg, severity: .error, source: .liveSession)
             return
@@ -914,7 +950,7 @@ class RealtimeSessionManager: ObservableObject {
             if let live = providerSession.live { live.startAudio() } else { try audioManager.startCapture() }
         } catch {
             let message = String(localized: "Mic capture failed: \(error.localizedDescription)")
-            stopSession()   // Plan EW — the same teardown a finished session gets
+            stopSession(reason: .startFailed)   // Plan EW — the same teardown a finished session gets
             errorMessage = message
             return
         }
@@ -1087,6 +1123,9 @@ class RealtimeSessionManager: ObservableObject {
         noteSleepIfAsked(wearer: userTranscript, modelReplied: false)
         let sleeps = sleepAsked
         sleepAsked = false
+        let wasActive = isActive
+        let ended: LiveSessionEndReason = sleeps ? .askedToSleep : voiceEnd.isPending ? .saidGoodbye : reason
+        if wasActive { onWillEnd?(ended) }
         completeTranscripts = CompleteTranscriptPairing()
         turnResetGeneration = nil
         idleClock.stop()
@@ -1141,7 +1180,7 @@ class RealtimeSessionManager: ObservableObject {
         submittedFrameCount = 0
         droppedNotActive = 0
         droppedNotReady = 0
-        endReason = voiceEnd.isPending ? .saidGoodbye : reason
+        endReason = ended
         voiceEnd = LiveVoiceEndTracker()
         turnHadReply = false
         idleWarningInTurn = false
@@ -1159,6 +1198,7 @@ class RealtimeSessionManager: ObservableObject {
         if hadCameraClaim, let stopCamera = onRequestStopCamera {
             Task { await stopCamera() }
         }
+        if wasActive { onDidEnd?() }
         if wasInterpreting { onInterpreterEnded?() }
         if sleeps { onAskedToSleep?() }
     }
@@ -1431,7 +1471,8 @@ class RealtimeSessionManager: ObservableObject {
         if isOpenAIShape {
             declarations = builtInToolDeclarations()
         } else {
-            declarations = ToolDeclarations.allDeclarations(registry: nativeToolRouter?.registry, includeOpenClaw: includeOpenClaw)
+            declarations = LiveConversationTool.removed(from: ToolDeclarations.allDeclarations(
+                registry: nativeToolRouter?.registry, includeOpenClaw: includeOpenClaw))
         }
         if canHandleToolCalls { declarations.append(LiveVoiceEndPolicy.declaration) }
         declarations += watchToolDeclarations
@@ -1445,7 +1486,8 @@ class RealtimeSessionManager: ObservableObject {
     /// (`OpenAIShapeLiveTools`); every other one gets the registry's.
     private func builtInToolDeclarations() -> [[String: Any]] {
         guard isOpenAIShape else {
-            return ToolDeclarations.nativeToolDeclarations(registry: nativeToolRouter?.registry)
+            return LiveConversationTool.removed(
+                from: ToolDeclarations.nativeToolDeclarations(registry: nativeToolRouter?.registry))
         }
         return OpenAIShapeLiveTools.declarations(registry: nativeToolRouter?.registry, takesCamera: startsCamera,
                                                  suspended: toolCallRouter?.suspendedToolNames ?? [])

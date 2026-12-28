@@ -1001,8 +1001,8 @@ struct OpenGlassesApp: App {
                         }
                     }
                 }
-                // Only restart wake word listener in Direct Mode
-                if appState.currentMode == .direct {
+                // In the live modes too, while no conversation has the microphone (Plan OU).
+                if !appState.liveHoldsMicrophone {
                     Task {
                         // Phone-first: only a registration visibly in flight holds this back
                         // (route churn destabilises it). No glasses is not a reason to skip.
@@ -1134,6 +1134,8 @@ class AppState: ObservableObject, AppStateProtocol {
                         self.addDebugEvent("Glasses audio hand-off skipped: a turn is in progress")
                         return
                     }
+                    // Nor under a live conversation, whose audio it is. Its end re-arms the listener.
+                    guard !self.liveHoldsMicrophone else { return }
                     await self.wakeWordService.reconfigureAudioSessionIfNeeded()
                     // Through the same gate every automatic restart uses: the master toggle,
                     // push-to-talk, a stand-down, the mute.
@@ -1517,8 +1519,10 @@ class AppState: ObservableObject, AppStateProtocol {
         glassesIdle = false
 
         // Stop realtime streaming sessions (they need the BT audio link)
+        liveByVoice.releasingGlasses = true
         if geminiLiveSession.isActive { geminiLiveSession.stopSession() }
         if openAIRealtimeSession.isActive { openAIRealtimeSession.stopSession() }
+        liveByVoice.releasingGlasses = false
         releaseFramePin(trigger: .sessionStop)   // Plan CE
 
         // Stop camera streaming and TTS (no speakers to output to)
@@ -3363,6 +3367,8 @@ class AppState: ObservableObject, AppStateProtocol {
     /// begins once the launch decision has been made.
     private(set) var launchActivationDecided = false
 
+    let liveByVoice = LiveByVoiceState()
+
     lazy var liveActivator: LiveSessionActivator = LiveSessionActivator(
         owner: self,
         speak: { [weak self] line in
@@ -4072,6 +4078,10 @@ class AppState: ObservableObject, AppStateProtocol {
             self?.startInterpreter(otherLanguage: language) ?? "The interpreter isn't available."
         }
         nativeToolRegistry.register(translationTool)
+
+        nativeToolRegistry.register(LiveConversationTool(start: { [weak self] mode in
+            self?.startLiveByTool(modeID: mode) ?? "Live conversations aren't available."
+        }))
 
         // Teleprompter tool (Phase 2): registered after the lazy service is available. The
         // document store enables prompting from a saved knowledge-base doc (Document-RAG source),
@@ -4825,6 +4835,12 @@ class AppState: ObservableObject, AppStateProtocol {
     /// and the Plan CF redial when there was a call to redial.
     func performModeSwitch(to mode: AppMode) async {
         guard mode != currentMode else { return }
+        liveByVoice.modeSwitches += 1
+        // The end of the switch is where the listener comes back, whichever mode it is.
+        defer {
+            liveByVoice.modeSwitches -= 1
+            if !liveHoldsMicrophone { restoreListenerAfterLive() }
+        }
         let oldMode = currentMode
         currentMode = mode
         Config.setAppMode(mode)
@@ -4878,7 +4894,11 @@ class AppState: ObservableObject, AppStateProtocol {
             case .startSubstrate(let target):
                 switch target {
                 case .direct:
-                    await startWakeWordIfListeningEnabled(PrivacyToken("modeSwitch"))
+                    // A line about the conversation that just ended comes first, and then the
+                    // listener (`restoreListenerAfterLive`).
+                    if liveByVoice.cue == nil {
+                        await startWakeWordIfListeningEnabled(PrivacyToken("modeSwitch"))
+                    }
                 case .geminiLive, .openaiRealtime, .openaiCompatibleRealtime:
                     // Nothing to start here for audio: a live session keeps running when the
                     // app is backgrounded on the `audio` background mode alone. The session
@@ -5002,7 +5022,7 @@ class AppState: ObservableObject, AppStateProtocol {
                 switch outcome {
                 case .started, .alreadyActive:
                     break
-                case .skipped, .cancelled:
+                case .failed, .skipped, .cancelled:
                     self.startModeSubstrateOnLaunch()
                 }
             }
@@ -5016,13 +5036,11 @@ class AppState: ObservableObject, AppStateProtocol {
     }
 
     /// What the current mode needs running when no live session is being started for it: the
-    /// wake-word listener in Direct mode. A realtime mode needs nothing until a session starts —
+    /// wake-word listener, which in a live mode starts the conversation (Plan OU). Nothing else —
     /// the session claims the glasses camera itself (`LiveSessionCameraPolicy`), so launching
     /// into a live mode no longer turns the capture LED on with nobody talking to it.
     private func startModeSubstrateOnLaunch() {
-        if currentMode == .direct {
-            autoStartListening()
-        }
+        autoStartListening()
     }
 
     // MARK: - Dictation in a noisy room (Plan JM P0)
@@ -5958,6 +5976,11 @@ class AppState: ObservableObject, AppStateProtocol {
                     PrivacyLog.app(.alreadyProcessing, detail: PrivacyToken("assistiveMode"))
                     return
                 }
+                // Plan OU: with a live mode selected, the phrase starts a live conversation.
+                if self.currentMode.isRealtime {
+                    await self.startLiveByWakePhrase()
+                    return
+                }
                 // Route to the persona that owns this wake phrase
                 if let persona = Config.persona(forPhrase: matchedPhrase) {
                     self.applyPersonaRouting(persona)
@@ -6054,6 +6077,7 @@ class AppState: ObservableObject, AppStateProtocol {
         if Config.mediaTriggerEnabled { mediaTrigger.start() }
 
         wakeWordService.assistantAsleep = { [weak self] in self?.assistantAsleep ?? false }
+        configureLiveHandover()
 
         wakeWordService.onStopCommand = { [weak self] in
             Task { @MainActor in
@@ -6579,6 +6603,7 @@ class AppState: ObservableObject, AppStateProtocol {
     /// (`TurnCancelCue`), so a stray press is never a silent no-answer.
     func cancelCurrentResponse(source: TurnCancelSource) {
         PrivacyLog.app(.responseCancelled, detail: PrivacyToken(source.rawValue))
+        cancelLiveStartAfterTurn()
         let saysCancelled = TurnCancelCue.speaksCancelled(source: source, wasProcessing: isProcessing)
         spokenTurnGate.invalidate()
         bargeInReplacementTask?.cancel()
@@ -6608,6 +6633,7 @@ class AppState: ObservableObject, AppStateProtocol {
     /// cancelling a response, plus the recorder, which otherwise only stops on silence.
     func hangUpConversation(source: TurnCancelSource) async {
         PrivacyLog.app(.responseCancelled, detail: PrivacyToken(source.rawValue))
+        cancelLiveStartAfterTurn()
         spokenTurnGate.invalidate()
         bargeInReplacementTask?.cancel()
         bargeInReplacementTask = nil
@@ -8492,7 +8518,9 @@ class AppState: ObservableObject, AppStateProtocol {
                     || self.openAIRealtimeSession.isModelSpeaking,
                 thinkingSoundPlaying: self.speechService.isPlayingThinkingSound,
                 blindAssistantCuesActive: Self.blindAssistantCuesActive,
-                glassesLossCuePlayed: self.glassesLinkCues.appOwnsLossCue)
+                glassesLossCuePlayed: self.glassesLinkCues.appOwnsLossCue,
+                liveStartCueOwned: self.liveByVoice.startTeller != .screenReader,
+                liveEndCueOwned: self.liveByVoice.endTeller != .screenReader)
         })
         sessionAnnouncer = announcer
 
@@ -8603,6 +8631,7 @@ class AppState: ObservableObject, AppStateProtocol {
         geminiLiveSession.onLifecycle = { [weak self] signal in
             if case .reconnectExhausted = signal, self?.handOffLostLiveSession(.geminiLive) == true { return true }
             let claimed = lifecycle.handle(signal)
+            if case .sessionStarted = signal { self?.tellLiveStarted(claimed: claimed) }
             if !claimed, let self { self.announceMissingPictures(signal, in: self.geminiLiveSession) }
             return claimed
         }
@@ -8610,6 +8639,7 @@ class AppState: ObservableObject, AppStateProtocol {
             if case .reconnectExhausted = signal, let self,
                self.handOffLostLiveSession(self.openAIRealtimeSession.sessionMode) { return true }
             let claimed = lifecycle.handle(signal)
+            if case .sessionStarted = signal { self?.tellLiveStarted(claimed: claimed) }
             if !claimed, let self { self.announceMissingPictures(signal, in: self.openAIRealtimeSession) }
             return claimed
         }
@@ -9104,6 +9134,11 @@ class AppState: ObservableObject, AppStateProtocol {
         // Barge-in owns the next input. The cancelled task still restores its resources, but
         // must not start dictation or replay held speech while its replacement is waiting.
         guard !spokenTurnGate.isReplacing else { return }
+        // Plan OU: the assistant said it is starting a live conversation. This is where it does.
+        if liveStartAwaitsTurnEnd {
+            await closeTurnForLive()
+            return
+        }
         // Plan FO P1: the turn is over, so this is the moment the app's own question goes out —
         // after whatever was being said, and before the microphone re-arms, so the next thing
         // heard is the answer. Speaks only when something is genuinely due, and the ask budget
@@ -9222,6 +9257,17 @@ class AppState: ObservableObject, AppStateProtocol {
                 guard let self, await self.handleCaptionsVoiceCommand(text) else { return false }
                 PrivacyLog.app(.voiceCommandHandled, detail: PrivacyToken("captions"))
                 await self.resumeListeningOrReturnToWakeWord()
+                return true
+            },
+            // "Start a live conversation", "start reading assistant" (Plan OU). Whole utterances only.
+            // Once one is starting, the turn is closed and nothing listens for a follow-up.
+            VoiceCommandHandler(label: "live-start") { [weak self] text in
+                guard let self, let command = LiveStartVoiceCommand.parse(text) else { return false }
+                PrivacyLog.app(.voiceCommandHandled, detail: PrivacyToken("liveStart"))
+                self.hudTurnState.end()
+                if await !self.startLiveByPhrase(command) {
+                    await self.resumeListeningOrReturnToWakeWord()
+                }
                 return true
             },
             // Teleprompter (Phase 2): while a session is running it owns the display, so
@@ -11419,9 +11465,10 @@ class AppState: ObservableObject, AppStateProtocol {
         }
     }
 
-    /// Restart the wake-word listener after settings changes that affect it (Direct mode only).
-    func restartWakeWordIfDirect() {
-        guard currentMode == .direct else { return }
+    /// Restart the wake-word listener after settings changes that affect it. Not under a live
+    /// conversation, which has the microphone; its end re-arms the listener.
+    func restartWakeWordIfIdle() {
+        guard !liveHoldsMicrophone else { return }
         // Not under a conversation: closing a settings screen would stop the engine it is being
         // dictated on. Its end re-arms the listener, which reads the settings afresh.
         guard !inConversation else { return }
@@ -12256,7 +12303,7 @@ class AppState: ObservableObject, AppStateProtocol {
     /// the app into the background, build 581) is recorded but shows no instruction — the
     /// foreground re-arm is what fixes it. Either way the failure is cleared by the next listener
     /// that starts (`noteWakeListenerRunning`).
-    private func armWakeWord() async {
+    func armWakeWord() async {
         do {
             try await wakeWordService.startListening()
         } catch {

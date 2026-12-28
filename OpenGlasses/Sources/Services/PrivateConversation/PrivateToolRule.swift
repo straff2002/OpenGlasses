@@ -100,6 +100,7 @@ enum PrivateToolRule {
         "identify_money": .wearerDirected,
         "live_coach": .wearerDirected,
         "live_translate": .wearerDirected,
+        "live_conversation": .wearerDirected,
         "teleprompter": .wearerDirected,
         "audio_recording": .wearerDirected,
         "video_recording": .wearerDirected,

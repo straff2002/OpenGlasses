@@ -19,34 +19,25 @@ extension AppState {
     }
 
     /// How to wake the assistant from here.
-    enum WakingInstruction: Equatable {
-        /// Say this.
-        case say(String)
-        /// Nothing listens for a wake phrase in a live mode, so only pressing something works.
-        case press
+    struct WakingInstruction: Equatable {
+        /// What to say. The listener runs in every mode while no live conversation does.
+        let words: String
 
-        static func current(mode: AppMode) -> WakingInstruction {
-            guard mode == .direct else { return .press }
+        static func current() -> WakingInstruction {
             let phrase = Config.wakePhraseDisplayName
             guard let wakeUp = AssistantSleepPhrases.spokenWakePhrase(
-                forLanguage: SpeechLocaleResolver.current.identifier) else { return .say(phrase) }
-            return .say("\(phrase), \(wakeUp)")
+                forLanguage: SpeechLocaleResolver.current.identifier) else { return .init(words: phrase) }
+            return .init(words: "\(phrase), \(wakeUp)")
         }
 
         /// The line on screen.
         var caption: String {
-            switch self {
-            case .say(let words): return String(localized: "Say “\(words)” or tap the mic.")
-            case .press: return String(localized: "Tap the mic to wake it.")
-            }
+            String(localized: "Say “\(words)” or tap the mic.")
         }
 
         /// The line said aloud.
         var spoken: String {
-            switch self {
-            case .say(let words): return String(localized: "Say “\(words)” when you need me.")
-            case .press: return String(localized: "Tap the mic when you need me.")
-            }
+            String(localized: "Say “\(words)” when you need me.")
         }
     }
 
@@ -110,9 +101,15 @@ extension AppState {
             try? await Task.sleep(nanoseconds: 300_000_000)
             await speechService.playSleepCue()
             await explainWakingIfDue()
+            // Now that the wake phrase has been said, listen for it.
+            restoreListenerAfterLive()
         case .settings, .siri:
-            if currentMode.isRealtime, isSessionActive(currentMode) {
+            let endsLive = currentMode.isRealtime && isSessionActive(currentMode)
+            if endsLive {
+                // The yawn is this ending's sound.
+                liveByVoice.fallingAsleep = true
                 stopLiveSession(currentMode, source: source == .siri ? .siriShortcut : .appUI)
+                liveByVoice.fallingAsleep = false
             }
             if inConversation || isProcessing || speechService.isSpeaking {
                 skipNextDisconnectTone = true
@@ -123,6 +120,7 @@ extension AppState {
             // No spoken line: the listener is already open and would hear the wake phrase in it.
             // The screen or Siri has the words.
             await speechService.playSleepCue()
+            if endsLive { restoreListenerAfterLive() }
             if source == .settings {
                 UIAccessibility.post(notification: .announcement, argument: Self.asleepSpokenStatus)
             }
@@ -138,6 +136,6 @@ extension AppState {
               AssistantSleepPolicy.explainsWaking(sleepsBefore: store.timesExplained, always: always)
         else { return }
         store.timesExplained += 1
-        await speechService.speak(WakingInstruction.current(mode: currentMode).spoken, source: .acknowledgement)
+        await speechService.speak(WakingInstruction.current().spoken, source: .acknowledgement)
     }
 }

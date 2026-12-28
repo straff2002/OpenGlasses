@@ -411,7 +411,8 @@ final class FeaturePhraseTests: XCTestCase {
         XCTAssertLessThan(first.lowerBound, second.lowerBound)
         let before = try XCTUnwrap(app.range(of: "private func preLLMHandlers()"))
         let after = try XCTUnwrap(app.range(of: "private func postStoreHandlers("))
-        for call in ["handleCaptionsVoiceCommand(text)", "handleLiveHintsVoiceCommand(text)", "handleTalkThroughVoice(text)"] {
+        for call in ["handleCaptionsVoiceCommand(text)", "handleLiveHintsVoiceCommand(text)", "handleTalkThroughVoice(text)",
+                     "LiveStartVoiceCommand.parse(text)"] {
             XCTAssertTrue(app[before.upperBound..<after.lowerBound].contains(call), call)
         }
         XCTAssertTrue(app[after.upperBound...].contains("label: \"stop\""))

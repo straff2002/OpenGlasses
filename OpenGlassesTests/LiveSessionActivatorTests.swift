@@ -26,6 +26,12 @@ final class LiveSessionActivatorTests: XCTestCase {
         /// Same, for `startSession`.
         var startGate: CheckedContinuation<Void, Never>?
         var holdStart = false
+        /// The start comes back with no session, as a refused one does.
+        var failsToStart = false
+        weak var activator: LiveSessionActivator?
+        /// What the activator said it was doing, read where the real owner asks: in the start and the stop.
+        var sources: [LiveActivationSource?] = []
+        var stops: [LiveSessionActivator.Stopping?] = []
 
         func isSessionActive(_ mode: AppMode) -> Bool { activeSessions.contains(mode) }
 
@@ -48,11 +54,13 @@ final class LiveSessionActivatorTests: XCTestCase {
             if holdStart {
                 await withCheckedContinuation { self.startGate = $0 }
             }
-            activeSessions.insert(mode)
+            sources.append(activator?.startSource)
+            if !failsToStart { activeSessions.insert(mode) }
         }
 
         func stopSession(_ mode: AppMode) {
             calls.append("stop(\(mode.rawValue))")
+            stops.append(activator?.stopping)
             activeSessions.remove(mode)
         }
 
@@ -104,6 +112,32 @@ final class LiveSessionActivatorTests: XCTestCase {
 
         XCTAssertEqual(outcome, .started)
         XCTAssertEqual(owner.calls, ["switch(geminiLive)", "start(geminiLive)"])
+    }
+
+    // MARK: - How it went (Plan OU)
+
+    func testAStartThatLeavesNoSessionIsAFailure() async {
+        let owner = FakeOwner(), recorder = Recorder()
+        let activator = makeActivator(owner, recorder)
+        owner.failsToStart = true
+        let failed = await activator.activate(.init(mode: .geminiLive, source: .wakeWord))
+        XCTAssertEqual(failed, .failed)
+        owner.failsToStart = false
+        let started = await activator.activate(.init(mode: .geminiLive, source: .wakeWord))
+        XCTAssertEqual(started, .started, "a failure latches nothing")
+    }
+
+    func testTheOwnerCanTellWhoAskedAndWhyItStops() async {
+        let owner = FakeOwner(), recorder = Recorder()
+        let activator = makeActivator(owner, recorder)
+        owner.activator = activator
+        _ = await activator.activate(.init(mode: .geminiLive, source: .wakeWord))
+        _ = await activator.activate(.init(mode: .geminiLive, source: .siriShortcut, restartIfActive: true))
+        activator.stop(.geminiLive, source: .templeTap)
+        XCTAssertEqual(owner.sources, [.wakeWord, .siriShortcut])
+        XCTAssertEqual(owner.stops, [.restart, .wearer(.templeTap)])
+        XCTAssertNil(activator.startSource)
+        XCTAssertNil(activator.stopping)
     }
 
     // MARK: - Who began it (Plan HX follow-up)

@@ -240,6 +240,8 @@ enum ToolExposureCore {
         "phone_call", "send_message", "lookup_contact",
         // Seeing.
         "capture_photo", "look_closely",
+        // Hands-free from here on: asked for in many ways, none of them naming a tool (Plan OU).
+        "live_conversation",
         // Arithmetic and units.
         "calculate", "convert_units", "translate",
         // The loop's own controls.

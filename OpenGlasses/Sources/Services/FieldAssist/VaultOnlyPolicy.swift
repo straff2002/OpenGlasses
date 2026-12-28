@@ -62,6 +62,8 @@ enum VaultOnlyPolicy {
         // Everyday tools no job is offered, kept out if the field profile is switched off:
         // the brain and a briefing reach outside the vault, and the rest are not the job's.
         "brain", "daily_briefing", "play_podcast", "translate", "health_check",
+        // Not the job's, and the answers of a live conversation are not held to its vault.
+        "live_conversation",
     ]
 
     /// Whether a job is sealed: one is open, and its vault said so when it started or says so now.
