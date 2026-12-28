@@ -5797,6 +5797,18 @@ class AppState: ObservableObject, AppStateProtocol {
             await self?.motionProvider.samples(from: start, to: end) ?? []
         }
         parkingCapture.attach(carPlay: $carPlayConnected, locations: locationService.$currentLocation)
+
+        // Car reminders (Plan PC): spoken like a place alert, and the car's screen is one of the two
+        // things that report the car.
+        CarReminderService.shared.speak = { [weak self] message in
+            guard let self else { return }
+            self.glassesDisplay.showNotification(title: String(localized: "Car Reminder"), body: message)
+            Task { await self.speechService.speak(message, source: .alert, urgency: .medium, mirrorToHUD: false) }
+        }
+        cancellables.append($carPlayConnected
+            .removeDuplicates()
+            .dropFirst()   // the initial `false` is not getting out
+            .sink { CarReminderService.shared.carPlay(connected: $0) })
         motionProvider.onSample = { [weak self] sample in self?.parkingCapture.motion(sample) }
         NotificationCenter.default.addObserver(
             forName: UIApplication.didBecomeActiveNotification, object: nil, queue: .main

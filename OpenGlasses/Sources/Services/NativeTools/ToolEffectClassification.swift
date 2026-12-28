@@ -111,6 +111,7 @@ extension AgentScheduleTool { var executionSemantics: ToolExecutionSemantics { .
 extension DocumentRAGTool { var executionSemantics: ToolExecutionSemantics { .local() } }
 extension SaveLocationTool { var executionSemantics: ToolExecutionSemantics { .local() } }
 extension GeofenceTool { var executionSemantics: ToolExecutionSemantics { .local() } }
+extension CarReminderTool { var executionSemantics: ToolExecutionSemantics { .local() } }
 extension TourTool { var executionSemantics: ToolExecutionSemantics { .local() } }
 extension CalendarTool { var executionSemantics: ToolExecutionSemantics { .local() } }
 extension AppleRemindersTool { var executionSemantics: ToolExecutionSemantics { .local() } }
