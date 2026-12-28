@@ -22,6 +22,8 @@ import UIKit
 ///     --cap <seconds>      the longest one wait lasts (default 1200)
 ///     --allow-battery      measure off the charger (an attended run; Low Power Mode still waits)
 ///     --cancel-probes <n>  cancel-latency probes after the cases (default 6; 0 for none)
+///     --photo-turns <n>    instead of the corpus: load a model that sees photos and ask about <n>
+///                          pictures in a row, to find a crash that needs many (Plan PG)
 ///     --fresh              start a new record instead of carrying on the one in Documents
 ///
 /// Counts and hashes only reach the record and the screen.
@@ -52,6 +54,8 @@ final class QualificationRunner: ObservableObject {
         /// `{id, system, user}` in this JSON file in Documents, and append the texts to
         /// Documents/replies-out.jsonl. For reading what the model says, not grading it.
         var repliesFile: String?
+        /// Plan PG: how many photo turns to run in a row, instead of the corpus.
+        var photoTurns: Int?
 
         static func parse(_ arguments: [String]) -> Options {
             var options = Options()
@@ -77,6 +81,7 @@ final class QualificationRunner: ObservableObject {
                 case "--fresh": options.fresh = true
                 case "--transcripts": options.transcripts = true
                 case "--original-tool-guide": options.originalToolGuide = true
+                case "--photo-turns": if let v = value().flatMap(Int.init), v > 0 { options.photoTurns = v }
                 case "--replies": if let v = value() { options.repliesFile = v }
                 case "--tool-temperature": if let v = value().flatMap(Float.init), v >= 0 { options.toolTemperature = v }
                 case "--categories":
@@ -186,6 +191,7 @@ final class QualificationRunner: ObservableObject {
     // MARK: - The run
 
     private func run() async {
+        if let turns = options.photoTurns { return await runPhotoTurns(turns) }
         guard let corpusURL = Bundle.main.url(forResource: "local-tool-corpus.v2", withExtension: "jsonl"),
               let corpusText = try? String(contentsOf: corpusURL, encoding: .utf8) else {
             status = "The corpus is missing from the app bundle."
@@ -418,6 +424,47 @@ final class QualificationRunner: ObservableObject {
             }
         }
         status = "Finished: \(completed) replies in Documents/replies-out.jsonl."
+    }
+
+    // MARK: - Photo turns only
+
+    /// `--photo-turns`: one line is written before each turn and one after it, so when the process
+    /// dies the last line says which turn it was. A Metal failure can't be caught, only counted.
+    private func runPhotoTurns(_ turns: Int) async {
+        let log = PhotoTurnLog(modelID: options.modelID)
+        total = turns
+        completed = 0
+        passed = 0
+        guard LocalLLMService.isVisionCapable(modelId: options.modelID) else {
+            status = "Stopped: this model doesn't see photos."
+            return
+        }
+        do { try await prepareModel() } catch {
+            status = "Stopped: loadFailed-\(String(describing: type(of: error)))"
+            return
+        }
+        for turn in 1...turns {
+            guard !Task.isCancelled else { return }
+            status = "Photo \(turn) of \(turns)"
+            let picture = PhotoTurnPicture(turn: turn)
+            log.started(turn)
+            let begun = Date()
+            do {
+                let reply = try await service.generate(
+                    userMessage: "How many red circles are there? Answer with the number.",
+                    systemPrompt: "You answer questions about the photo in one short sentence.",
+                    imageData: picture.jpeg())
+                guard !Task.isCancelled else { return }
+                let right = picture.isAnswered(by: reply)
+                if right { passed += 1 }
+                log.finished(turn, seconds: Date().timeIntervalSince(begun), characters: reply.count, right: right)
+            } catch {
+                guard !Task.isCancelled else { return }
+                log.failed(turn, seconds: Date().timeIntervalSince(begun), error: error)
+            }
+            completed = turn
+        }
+        status = "Finished: \(turns) photo turns without a crash, \(passed) counted right. See Documents/photo-turns.jsonl."
     }
 
     // MARK: - The model

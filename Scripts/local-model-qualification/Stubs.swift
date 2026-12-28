@@ -14,7 +14,8 @@ import Foundation
 //   benchmark adapts it. Every event is dropped here; the record this app writes is its log.
 // - `TurnRecorder`: the per-turn diagnostics timeline the support report reads. This app keeps its
 //   own measurements from `LocalGenerationStats` instead.
-// - `Config.compactVisionTurnPrompt`: read only on a photo turn, which this app never sends.
+// - `Config.compactVisionTurnPrompt`: read only on a Gemma photo turn (`--photo-turns`), where the
+//   short prompt it is given needs no compacting.
 // - `Config.ggufModelsEnabled`: on, as the flag-on build has it (Plan MQ P2).
 // - `LocalModelRepository`: only where an installation's files live, which a GGUF run passes in
 //   (`QualificationRunner.ggufDirectory`); the downloader is the app's, and not here.
