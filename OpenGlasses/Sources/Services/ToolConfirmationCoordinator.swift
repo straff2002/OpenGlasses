@@ -64,12 +64,19 @@ struct PendingToolConfirmation: Identifiable {
     let reply: ConfirmationReplyKind
     /// The plain-language card to show instead of the summary line, when the action has one.
     let card: ApprovalCard?
+    /// All of what is being approved, under the summary.
+    let detail: String?
+    /// Only a tap on the phone's card approves this one. A no is taken anywhere.
+    let onPhoneOnly: Bool
     fileprivate let continuation: CheckedContinuation<ConfirmationAnswer, Never>
 
     fileprivate init(toolName: String, summary: String, source: RemoteActionSource,
                      reply: ConfirmationReplyKind = .approval, card: ApprovalCard? = nil,
+                     detail: String? = nil, onPhoneOnly: Bool = false,
                      continuation: CheckedContinuation<ConfirmationAnswer, Never>) {
         self.card = card
+        self.detail = detail
+        self.onPhoneOnly = onPhoneOnly
         self.toolName = toolName
         self.summary = summary
         self.source = source
@@ -136,9 +143,10 @@ final class ToolConfirmationCoordinator: ObservableObject {
     /// has dealt with the first one. `source` attributes the ask on the card and in the spoken
     /// prompt (BN P1).
     func requestConfirmation(toolName: String, summary: String, source: RemoteActionSource = .assistant,
-                             spokenPrompt: String? = nil) async -> ConfirmationOutcome {
+                             spokenPrompt: String? = nil, detail: String? = nil,
+                             onPhoneOnly: Bool = false) async -> ConfirmationOutcome {
         switch await ask(toolName: toolName, summary: summary, source: source, reply: .approval,
-                         spokenPrompt: spokenPrompt) {
+                         spokenPrompt: spokenPrompt, detail: detail, onPhoneOnly: onPhoneOnly) {
         case .busy: return .busy
         case .answered(.approved): return .approved
         case .answered(.denied), .answered(.text), .answered(.alternative): return .declined
@@ -173,13 +181,15 @@ final class ToolConfirmationCoordinator: ObservableObject {
     /// The card still shows the source and `summary`.
     private func ask(toolName: String, summary: String, source: RemoteActionSource,
                      reply: ConfirmationReplyKind, spokenPrompt: String? = nil,
-                     card: ApprovalCard? = nil) async -> AskResult {
+                     card: ApprovalCard? = nil, detail: String? = nil,
+                     onPhoneOnly: Bool = false) async -> AskResult {
         // Never stack prompts, and never report this as the wearer's no: they were not asked.
         if pending != nil { return .busy }
         onSpeakPrompt?(spokenPrompt ?? card?.spoken ?? RemoteActionConsentRequest(source: source, summary: summary).spokenPrompt)
         let answer = await withCheckedContinuation { (continuation: CheckedContinuation<ConfirmationAnswer, Never>) in
             pending = PendingToolConfirmation(toolName: toolName, summary: summary, source: source,
-                                              reply: reply, card: card, continuation: continuation)
+                                              reply: reply, card: card, detail: detail,
+                                              onPhoneOnly: onPhoneOnly, continuation: continuation)
         }
         return .answered(answer)
     }
@@ -291,6 +301,8 @@ final class ToolConfirmationCoordinator: ObservableObject {
         p.continuation.resume(returning: .text(text))
     }
 
+    static let phoneOnlyLine = "That one has more to it than I can read out. Check it on your phone and tap Approve there, or say no."
+
     /// Voice half of the shared consent surface (BN P1): interpret a wearer utterance as an
     /// answer to the pending prompt. Returns `true` when the utterance was consumed (the prompt
     /// resolved); `false` leaves the prompt pending and the utterance for the normal turn
@@ -300,6 +312,10 @@ final class ToolConfirmationCoordinator: ObservableObject {
         // Only an approve/deny prompt: "yes" is not an answer to "which files should I change?".
         guard let pending, !pending.reply.isText,
               let approved = RemoteActionVoiceConsent.interpret(text) else { return false }
+        if approved, pending.onPhoneOnly {
+            onSpeakPrompt?(Self.phoneOnlyLine)
+            return true
+        }
         resolve(approved)
         return true
     }

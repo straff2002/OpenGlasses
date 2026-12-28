@@ -24,6 +24,13 @@ struct YourComputerView: View {
             } header: {
                 Text("What is sent")
             }
+            Section {
+                Text("Open Claude Code on your computer with avenkin-desk claude, in your project's folder. Then say \"ask my computer\" and your question. The answer is read out.")
+                Text("When Claude Code needs permission, you hear what it wants to do and can say approve or deny. Anything too long to read out is shown here to approve.")
+                Text("Your question goes straight to your computer, and Claude Code passes it to its own service.")
+            } header: {
+                Text("Ask Claude Code")
+            }
         }
         .navigationTitle("Your computer")
         .ogFormStyle()
@@ -105,7 +112,11 @@ struct YourComputerView: View {
         let words: String, reached: Bool
         do {
             store.answered(computer.id, at: try await client.hello(computer))
-            (words, reached) = (String(localized: "Connected"), true)
+            let open = (try? await client.sessions(on: computer)) ?? nil
+            words = open.map { $0.isEmpty ? String(localized: "Connected. No Claude Code session is open.")
+                : String(localized: "Connected. Claude Code is open in \($0.formatted(.list(type: .and))).",
+                         comment: "The names are the folders the sessions are open in.") } ?? String(localized: "Connected")
+            reached = true
         } catch {
             (words, reached) = (Self.words(for: error), false)
         }
