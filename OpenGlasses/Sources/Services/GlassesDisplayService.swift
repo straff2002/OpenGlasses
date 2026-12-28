@@ -811,10 +811,8 @@ final class GlassesDisplayService: ObservableObject {
     private func recordSend(_ kind: HUDSendRecord.Kind?, started: ContinuousClock.Instant,
                             outcome: HUDSendRecord.Outcome) {
         guard let kind else { return }
-        if outcome == .sent {
-            consecutiveSendTimeouts = 0
-            if kind != .clear { openPolicy.reset() }
-        }
+        if outcome == .sent { consecutiveSendTimeouts = 0 }
+        if outcome == .sent, kind != .clear { openPolicy.reset() }
         sendPacer.sent(endingAt: Date(), hadPicture: kind == .picture || kind == .video)
         lastSend = HUDSendRecord(kind: kind, milliseconds: Self.milliseconds(since: started), outcome: outcome)
         if outcome != .sent {
