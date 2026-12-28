@@ -19,7 +19,7 @@ with spoken cue, arrival announcement, ETA/remaining in tool status. Surfaces: `
 tool (start/stop/status), `NavigationSettingsView` (units override, voice cues, recents),
 launcher "Navigate" branch over recent destinations. Power gate (BV): reserve = no continuous
 countdown, cues only. Deferred/device-pending: real-walk GPS + reroute tuning, backgrounded
-guidance, heading "face this way" cue, App Intent entry (the AppShortcut string-parameter
+guidance, heading "face this way" cue (now Plan [PB](PB-direction-sounds-on-a-walk.md)), App Intent entry (the AppShortcut string-parameter
 metadata constraint makes it a deliberate, separately-validated change), next-turn arrow
 bitmap. Offline routing remains out of scope (MapKit needs network — stated in settings copy).
 

@@ -6,6 +6,7 @@ struct NavigationSettingsView: View {
     @ObservedObject var glassesDisplay: GlassesDisplayService
     @State private var units = Config.navigationUnits
     @State private var voiceCues = Config.navigationVoiceCues
+    @State private var directionSounds = Config.navigationDirectionSounds
 
     private var turnSurfaces: WalkingTurnSurfaces {
         #if AVENKIN_PHONE_ONLY
@@ -33,6 +34,15 @@ struct NavigationSettingsView: View {
                     }
             } footer: {
                 Text(turnSurfaces.footer)
+            }
+
+            Section {
+                Toggle("Direction Sounds", isOn: $directionSounds)
+                    .onChange(of: directionSounds) { _, newValue in
+                        Config.navigationDirectionSounds = newValue
+                    }
+            } footer: {
+                Text("As you walk a route, a short sound shows which way it goes. One note: straight on. Two falling notes: left. Two rising notes: right. Three low notes: behind you. It follows the way you\u{2019}re walking, not the way you\u{2019}re facing. No sound means it can\u{2019}t tell, for example when you stand still. It doesn\u{2019}t know about traffic, crossings or anything in your way.")
             }
 
             Section {
