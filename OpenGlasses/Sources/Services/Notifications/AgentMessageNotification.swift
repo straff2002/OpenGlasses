@@ -24,10 +24,10 @@ enum AgentSpeechRoute {
     /// Say it, or post it when saying it would come out of the phone. One or the other, never both.
     @MainActor
     static func say(orPost request: @autoclosure () -> UNNotificationRequest, maySpeak: Bool = maySpeakNow,
-                    speak: () async -> Void,
+                    aloud: () async -> Void,
                     post: (UNNotificationRequest) -> Void = { AgentMessageNotification.postToCenter($0) }) async {
         guard maySpeak else { return post(request()) }
-        await speak()
+        await aloud()
     }
 }
 

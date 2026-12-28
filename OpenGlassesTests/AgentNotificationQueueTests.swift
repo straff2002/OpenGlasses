@@ -176,7 +176,7 @@ final class AgentNotificationQueueTests: XCTestCase {
             var posted: [String] = []
             await AgentSpeechRoute.say(
                 orPost: AgentMessageNotification.request(id: "memory", from: "Memory", message: "m"),
-                maySpeak: maySpeak, speak: { said += 1 }, post: { posted.append($0.content.body) })
+                maySpeak: maySpeak, aloud: { said += 1 }, post: { posted.append($0.content.body) })
             XCTAssertEqual(said, maySpeak ? 1 : 0)
             XCTAssertEqual(posted, maySpeak ? [] : ["m"])
         }

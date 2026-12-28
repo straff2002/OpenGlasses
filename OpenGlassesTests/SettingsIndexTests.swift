@@ -282,7 +282,7 @@ final class SettingsIndexTests: XCTestCase {
         "connect-your-own-agents", "ready-made-shortcuts", "your-agents", "agent-activity", "your-computer",
         "category-voice", "assistant-name",
         "listen-for-wake-phrase", "go-to-sleep", "wake-phrase", "push-to-talk", "siri-questions", "quiet-after-actions",
-        "sounds", "thinking-sound", "connecting-cue", "pause-before-answering", "interrupt-when-you-speak", "one-question-at-a-time",
+        "sounds", "thinking-sound", "connecting-cue", "pause-before-answering", "speaker-mode", "interrupt-when-you-speak", "one-question-at-a-time",
         "check-before-sending", "ignore-nearby-chatter", "hands-free-triggers", "buttons-and-gestures",
         "controller-keeps-screen-on",
         "speech-gate", "hear-when-i-stop", "dictation-voice-processing", "less-sensitive-turn-starts",
