@@ -59,6 +59,8 @@ struct RecordedSession: Codable, Identifiable, Equatable, Sendable {
 @MainActor
 final class RecordedSessionStore: ObservableObject {
     @Published private(set) var sessions: [RecordedSession] = []
+    /// Told of every recording saved or removed, as it happens. Recall keeps up through it.
+    var onChange: ((RecordedSessionChange) -> Void)?
 
     static let storageFileName = "recorded_sessions.json"
     static let recordingsDirectoryName = "Recordings"
@@ -142,8 +144,10 @@ final class RecordedSessionStore: ObservableObject {
         guard listOnDisk == .unread else { return true }
         guard let earlier = readList() else { return listOnDisk != .unread }
         let known = Set(sessions.map(\.id))
-        sessions.append(contentsOf: earlier.filter { !known.contains($0.id) })
+        let missing = earlier.filter { !known.contains($0.id) }
+        sessions.append(contentsOf: missing)
         sortNewestFirst()
+        missing.forEach { onChange?(.saved($0)) }
         return true
     }
 
@@ -178,6 +182,7 @@ final class RecordedSessionStore: ObservableObject {
         sessions.append(contentsOf: recovered)
         sortNewestFirst()
         persist()
+        recovered.forEach { onChange?(.saved($0)) }
         PrivacyLog.store(.recordedSessions, .recovered, count: recovered.count)
         return recovered.count
     }
@@ -194,13 +199,16 @@ final class RecordedSessionStore: ObservableObject {
         sessions.append(normalized)
         sortNewestFirst()
         persist()
+        onChange?(.saved(normalized))
     }
 
     func update(_ session: RecordedSession) {
         guard let index = sessions.firstIndex(where: { $0.id == session.id }) else { return }
-        sessions[index] = Self.normalized(session)
+        let normalized = Self.normalized(session)
+        sessions[index] = normalized
         sortNewestFirst()
         persist()
+        onChange?(.saved(normalized))
     }
 
     /// Remove every recorded session and the audio each one names. What a coordinated erasure
@@ -217,6 +225,7 @@ final class RecordedSessionStore: ObservableObject {
     func delete(_ session: RecordedSession) {
         let storedSession = sessions.first(where: { $0.id == session.id }) ?? session
         sessions.removeAll { $0.id == session.id }
+        onChange?(.removed(session.id))
 
         let fileName = Self.bareFileName(storedSession.audioFileName)
         if !fileName.isEmpty {
@@ -231,6 +240,11 @@ final class RecordedSessionStore: ObservableObject {
         }
 
         persist()
+    }
+
+    /// What a recording is called, or nil when there is no such recording.
+    func title(of id: UUID) -> String? {
+        sessions.first { $0.id == id }?.title
     }
 
     /// Rebuilds the audio location from this launch's Documents container. Only the bare

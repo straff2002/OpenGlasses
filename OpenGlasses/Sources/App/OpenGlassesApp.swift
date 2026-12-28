@@ -4610,6 +4610,10 @@ class AppState: ObservableObject, AppStateProtocol {
         // DK — remove the former durable plaintext index, then build a disposable recall projection
         // only while the authoritative conversation store is unlocked.
         conversationStore.recallCoordinator = conversationRecallCoordinator
+        // Plan PH P2: what the recordings say is found the same way, and only while it is unlocked.
+        conversationRecallCoordinator.recordings = { [weak self] in self?.recordedSessionStore.sessions ?? [] }
+        recordedSessionStore.onChange = { [weak self] in self?.conversationRecallCoordinator.apply($0) }
+        RecallService.shared.recordingTitle = { [weak self] in self?.recordedSessionStore.title(of: $0) }
         conversationRecallCoordinator.start(
             threads: conversationStore.threads,
             isLocked: conversationStore.isLocked,
@@ -4638,10 +4642,11 @@ class AppState: ObservableObject, AppStateProtocol {
             completeNote: { record, notes in MeetingSummaryTool.completeSavedNote(record, with: notes) }))
 
         RecallService.shared.configure(coordinator: conversationRecallCoordinator) { [weak self] question, hits in
-            guard let self else { return RecallService.fallbackSummary(hits) }
-            let prompt = RecallService.summarizationPrompt(question: question, hits: hits)
+            let recordingTitle = RecallService.shared.recordingTitle
+            guard let self else { return RecallService.fallbackSummary(hits, recordingTitle: recordingTitle) }
+            let prompt = RecallService.summarizationPrompt(question: question, hits: hits, recordingTitle: recordingTitle)
             return (try? await self.llmService.completeStateless(prompt.user, system: prompt.system))
-                ?? RecallService.fallbackSummary(hits)
+                ?? RecallService.fallbackSummary(hits, recordingTitle: recordingTitle)
         }
 
         // Memory & Recall Phase 3 — the self-improving loop: nudge (or, in Agent Mode, silently
@@ -7277,7 +7282,9 @@ class AppState: ObservableObject, AppStateProtocol {
     /// so a message bubble stays ignorant of vaults.
     var citationOpener: CitationOpener {
         CitationOpener(canOpen: { [weak self] in self?.canOpenCitation($0) ?? false },
-                       open: { [weak self] in self?.openCitation($0) })
+                       open: { [weak self] in self?.openCitation($0) },
+                       recordingTitle: { [weak self] in self?.recordedSessionStore.title(of: $0) },
+                       openRecording: { [weak self] in self?.openRecording($0.recording, at: $0.time) })
     }
 
     /// Whether this vault can put the page behind a citation on screen. Deliberately cheap — it is
@@ -10683,6 +10690,7 @@ class AppState: ObservableObject, AppStateProtocol {
         // active one; this applies the chosen route's side effects.
         didNarrateModelSwitchThisTurn = false   // BK P2c: fresh per-turn narration budget
         _ = nativeToolRouter.takeTurnToolNames()  // a cancelled or failed prior turn's tools are not this turn's
+        _ = RecallService.shared.takeReplyRecordings()
         // The turn's model is borrowed and handed back in `finish`. Nothing is stored, so the
         // wearer's choice survives a turn that never gets there.
         var turnModelBorrow: BorrowedModels.Token?
@@ -10983,6 +10991,7 @@ class AppState: ObservableObject, AppStateProtocol {
                             searchSuggestions: attachments.suggestions,
                             endedQuietly: quietEnding.verdict?.isQuiet == true,
                             heldActions: heldActions,
+                            recordingCitations: RecallService.shared.takeReplyRecordings(),
                             toThread: turnThreadId)
                     }
 
@@ -11240,6 +11249,7 @@ class AppState: ObservableObject, AppStateProtocol {
         isProcessing = true
         didNarrateModelSwitchThisTurn = false   // BK P2c: fresh per-turn narration budget
         _ = nativeToolRouter.takeTurnToolNames()  // a cancelled or failed prior turn's tools are not this turn's
+        _ = RecallService.shared.takeReplyRecordings()
         speechService.startThinkingSound()
 
         // Live-stream the reply into the Chat thread (where the provider supports it). A private
@@ -11343,6 +11353,7 @@ class AppState: ObservableObject, AppStateProtocol {
                             webSources: attachments.sources,
                             searchSuggestions: attachments.suggestions,
                             heldActions: heldActions,
+                            recordingCitations: RecallService.shared.takeReplyRecordings(),
                             toThread: turnThreadId)
                     }
 

@@ -5,8 +5,9 @@ import Foundation
 /// Phase 2 maps `ConversationMessage` → `IndexedTurn`.
 struct IndexedTurn: Equatable, Sendable {
     let id: String          // stable per message (ConversationMessage.id)
+    /// The conversation it is in; for a recording's row, `RecordingRecallRows.ownerID(of:)`.
     let threadID: String
-    let role: String        // "user" / "assistant" / "system"
+    let role: String        // "user" / "assistant" / "system" / "note" / "recording"
     let text: String
     let timestamp: Date
 }
@@ -14,6 +15,7 @@ struct IndexedTurn: Equatable, Sendable {
 /// A search hit from the conversation index: the matched turn plus an FTS snippet and rank.
 struct RecallHit: Equatable, Sendable {
     let id: String
+    /// Not always a conversation: check `recording` before opening it as one.
     let threadID: String
     let role: String
     let text: String
