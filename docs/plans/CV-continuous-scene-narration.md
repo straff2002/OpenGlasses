@@ -554,6 +554,25 @@ as a rephrase: a wearer could stand in front of a door and never be told about i
 Not changed: a dropped line is not described again by itself. The scene's next description is said,
 and that still needs the view to change.
 
+### Correction 2026-12-28: a new person or hazard is not a repeat
+
+The repeat rule compares words, and a line that adds one thing to a scene already described shares
+nearly all of them. "A kitchen with a table and a person by the sink" scored 0.50 against the same
+kitchen with nobody in it, and "a wet floor" added to a corridor scored 1.00. Neither was said.
+
+- `NarrationMustSay` reads a description for people, hazards and things in the wearer's way.
+  `evaluateSpeech` says a line that names one the wearer hasn't heard about in this scene, whatever
+  it scores. Several people after one counts as new; one after several doesn't.
+- Each is said once while it stays true. `HeardConcerns` forgets a person, an animal or a vehicle
+  after one description without it, and anything that stays put after two, so its return is said.
+- Only a line that has played counts as heard, as above.
+- `NarrationContext` holds such a line too, instead of dropping it as a rephrase.
+
+Limits. The words are English, like the gate's own lists, so in another language the repeat rule still
+decides alone. A door or a glass table doesn't count: most rooms have one, and the model names it on
+and off. The arbiter still drops a line with exactly the same words within 45 seconds. And it can
+only find what the model wrote: this is not a hazard detector.
+
 ### P4 — Device measurement (deferred)
 
 Gates the thresholds and the defaults, and needs hardware plus a real environment:

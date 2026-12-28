@@ -51,6 +51,8 @@ struct NarrationGateRules: Equatable {
 ///    so continuous motion still gets described).
 /// 3. **Word-overlap similarity against the last _spoken_ description** — not the last *generated*
 ///    one. A silent rephrase must not reset the comparison, or the next rephrase gets spoken.
+///    A line that newly names a person, a hazard or something in the way is said whatever it
+///    scores (`NarrationMustSay`): one added thing hardly moves an overlap score.
 ///
 /// Pure value type: time is injected via `now`, no clock inside, so every branch is deterministic
 /// and headless-testable — the same shape as `FrameGate`, which it partners.
@@ -91,6 +93,8 @@ struct NarrationGate {
     /// Content words of the last description actually **spoken**. Moved only by `noteSpoken`, so
     /// neither a suppressed rephrase nor a line that was dropped before it played touches it.
     private var lastSpokenWords: Set<String> = []
+    /// People, hazards and things in the way the wearer has heard about in this scene.
+    private var heardConcerns = HeardConcerns()
 
     private(set) var spokenCount: Int = 0
     private(set) var suppressedRephraseCount: Int = 0
@@ -160,8 +164,13 @@ struct NarrationGate {
         let words = Self.contentWords(description)
         guard !words.isEmpty else { return .empty }
 
+        heardConcerns.noteDescribed(description)
         let baseline = pending.map(Self.contentWords) ?? lastSpokenWords
         guard !baseline.isEmpty else { return .speak }
+
+        // Ahead of the repeat rule. A pending line counts as heard here too, as it does below.
+        let heard = heardConcerns.concerns.union(pending.map(NarrationMustSay.concerns) ?? [])
+        if NarrationMustSay.addsConcern(description, to: heard) { return .speak }
 
         let score = Self.similarity(words, baseline, minComparableWords: rules.minComparableWords)
         if score >= rules.sameSceneSimilarity {
@@ -175,6 +184,7 @@ struct NarrationGate {
     mutating func noteSpoken(_ description: String) {
         let words = Self.contentWords(description)
         guard !words.isEmpty else { return }
+        heardConcerns.noteHeard(description, sameScene: isRephrase(words, of: lastSpokenWords))
         lastSpokenWords = words
         spokenCount += 1
     }
@@ -185,8 +195,13 @@ struct NarrationGate {
         lastSceneChangeAt = nil
         lastInferenceAt = nil
         lastSpokenWords = []
+        heardConcerns = HeardConcerns()
         spokenCount = 0
         suppressedRephraseCount = 0
+    }
+
+    private func isRephrase(_ words: Set<String>, of baseline: Set<String>) -> Bool {
+        Self.similarity(words, baseline, minComparableWords: rules.minComparableWords) >= rules.sameSceneSimilarity
     }
 
     // MARK: - Similarity (internal for tests)
