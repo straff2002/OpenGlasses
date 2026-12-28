@@ -1,8 +1,9 @@
 # Plan OJ — Your Own Character (a Memoji or sticker for each mood)
 
 **Status:** 🚧 P0 and P1 written 2026-12-20: `CharacterMood`, `CharacterMotion`, `CharacterStickerImage` and
-`CharacterStore`, the Character screen and the session card. Not yet seen on a phone. P2 and P3 not
-started. All three decisions taken as recommended by the owner 2026-12-20 (see *Decisions taken*).
+`CharacterStore`, the Character screen and the session card. Not yet seen on a phone. The glasses display's
+part of P2 written 2026-12-28 (`CharacterOnLens`), not yet seen on glasses. The rest of P2 (Lock Screen,
+Dynamic Island, watch) and P3 not started. All three decisions taken as recommended by the owner 2026-12-20 (see *Decisions taken*).
 It is an experimental feature (owner, 2026-12-20): Look & Feel › Experimental, with a switch that starts
 on since 2026-12-27 (owner; nothing shows until a sticker is added), read through Plan [OI](OI-experimental-sections-and-the-meta-review-build.md)'s policy.
 **Track:** Personalisation. Every build, including the phone-only store build: it uses Apple's
@@ -135,6 +136,16 @@ mid-sentence. The next time, it is one the mood didn't show last. Up to eight pe
   watch shows its symbols.
 - **Lens:** Plan LC's measurements apply; dark hair and outlines drop out, so a light edge is needed.
   Unchecked on real glasses.
+  - **As built (2026-12-28).** `CharacterOnLens` picks the sticker by the session card's rules and
+    `CharacterLensStill` draws it 144 px tall at the left of a black (clear) strip, with a 4 px light edge. A
+    photo is round. It is chosen once as each card goes up and kept for every redraw of that card.
+  - **The switch** is **Show on Glasses Display** on the Character screen, off by default, and listed only
+    while the glasses display is on. It needs the character switched on too.
+  - **The cost:** a frame with a picture waits a second before the next (`HUDSendPacer.pictureGap`, 0.4 s
+    for text), so the live words follow about once a second. After a slow or failed picture the sticker
+    stays off for 30 s, as the turn arrow does.
+  - **Owed on glasses:** whether the edge reads against a real background, the size, and whether the
+    slower words bother the wearer.
 
 ### 5. Keeping the pictures
 
@@ -173,6 +184,8 @@ P0 and P1 can be one PR. P2 and P3 are one each.
 - Reduce Motion gives Still for every choice; every movement stays finite and inside its tile.
 - A bad, huge or animated file is refused without losing the sticker already there.
 - Remove character leaves no file in the app or the shared group.
+- On the lens: a black sticker still has a light edge, any shape stays inside the strip, the sticker stays
+  the same for a whole card, and the fullest Listening card fits.
 - With no stickers, the session card and the Live Activity match today's.
 - The Character screen passes the accessibility audit at the largest text sizes.
 
