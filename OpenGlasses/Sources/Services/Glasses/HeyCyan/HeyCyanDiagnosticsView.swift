@@ -252,7 +252,7 @@ enum HeyCyanPhaseWords {
     static func lock(_ lock: HeyCyanLockState) -> String {
         switch lock {
         case .unknown: return String(localized: "Not known yet")
-        case .open: return String(localized: "Open")
+        case .open: return String(localized: "Open (not locked)", defaultValue: "Open", comment: "The state of the glasses' lock, next to Locked. The English is only the word Open.")
         case .locked: return String(localized: "Locked")
         }
     }

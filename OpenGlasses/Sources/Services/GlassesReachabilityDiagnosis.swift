@@ -111,7 +111,7 @@ enum GlassesReachabilityDiagnosis: Equatable, Sendable, CaseIterable {
     /// wording the card maps to its own headline.
     func statusLine(deviceName: String?, appName: String = RegistrationFlow.appName) -> String {
         switch self {
-        case .notAdded: return "Not connected"
+        case .notAdded: return GlassesConnectionService.restingStatus
         #if AVENKIN_PHONE_ONLY
         case .awaitingApproval, .permissionNeeded, .noDeviceSeen:
             return GlassesSupportPolicy.unavailableReason(appName: appName)
@@ -119,12 +119,14 @@ enum GlassesReachabilityDiagnosis: Equatable, Sendable, CaseIterable {
         case .awaitingApproval:
             return RegistrationFlow.status(stateRaw: RegistrationFlow.registeredStateRawValue - 1,
                                            appName: appName)
-        case .permissionNeeded: return "Allow camera access in Meta AI"
-        case .noDeviceSeen: return "Waiting for Meta AI to show your glasses…"
+        case .permissionNeeded: return String(localized: "Allow camera access in Meta AI")
+        case .noDeviceSeen: return String(localized: "Waiting for Meta AI to show your glasses…")
         #endif
-        case .linkDown: return "Glasses out of reach"
-        case .linkComingUp: return "Connecting…"
-        case .connected: return "Connected to \(deviceName ?? "glasses")"
+        case .linkDown: return String(localized: "Glasses out of reach")
+        case .linkComingUp: return String(localized: "Connecting…")
+        case .connected:
+            guard let deviceName else { return String(localized: "Connected to glasses") }
+            return String(localized: "Connected to \(deviceName)")
         }
     }
 }

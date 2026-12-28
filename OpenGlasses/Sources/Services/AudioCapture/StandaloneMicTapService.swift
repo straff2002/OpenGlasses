@@ -18,11 +18,11 @@ enum StandaloneMicTapError: LocalizedError {
     var errorDescription: String? {
         switch self {
         case .microphonePermissionDenied:
-            return "Microphone permission denied"
+            return String(localized: "Microphone permission denied")
         case .invalidInputFormat(let sampleRate, let channels):
-            return "Audio input format invalid (\(Int(sampleRate))Hz, \(channels)ch)"
+            return String(localized: "Audio input format invalid (\(Int(sampleRate))Hz, \(Int(channels))ch)", comment: "A microphone problem. The sample rate, then the number of channels.")
         case .engineDidNotStart:
-            return "Capture audio engine did not start"
+            return String(localized: "Capture audio engine did not start")
         }
     }
 }

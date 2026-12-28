@@ -39,7 +39,7 @@ struct HomeActionDraft: Equatable {
         guard SpeedDialEditor.isEditable(action) else { return nil }
         self.init(
             id: action.id,
-            name: action.label,
+            name: action.displayName,
             icon: action.icon,
             kind: action.type == .photoThenPrompt ? .photoPrompt : .prompt,
             prompt: action.promptText ?? "")
@@ -127,8 +127,10 @@ enum SpeedDialEditor {
 
         // Names are spoken now, not just drawn: two tiles called the same thing are two entities
         // Siri cannot tell apart. Checked against the shipped tiles as well as the speed dial.
-        let taken: [String] = HomeGridAction.builtIns.map(\.label)
-            + actions.filter { $0.id != draft.id }.map(\.label)
+        // Both the name shown and the English one stored count, so no two tiles share either.
+        let others = actions.filter { $0.id != draft.id }
+        let taken: [String] = HomeGridAction.builtIns.flatMap { [$0.displayName, $0.label] }
+            + others.flatMap { [$0.displayName, $0.label] }
         if let collision = taken.first(where: { $0.lowercased() == name.lowercased() }) {
             return .duplicateName(collision)
         }
@@ -153,9 +155,10 @@ enum SpeedDialEditor {
 
     /// The list to persist after saving `draft`: an edit in place, or an append.
     static func applying(_ draft: HomeActionDraft, to actions: [QuickAction]) -> [QuickAction] {
-        let saved = quickAction(from: draft)
+        var saved = quickAction(from: draft)
         var next = persistable(actions)
         if let index = next.firstIndex(where: { $0.id == saved.id }) {
+            saved.label = next[index].storedLabel(typed: saved.label)
             next[index] = saved
         } else {
             next.append(saved)

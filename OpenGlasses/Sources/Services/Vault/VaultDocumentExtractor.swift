@@ -87,11 +87,11 @@ enum VaultDocumentExtractor {
 
         var errorDescription: String? {
             switch self {
-            case .unsupportedFormat(let f): return "\(f): unsupported format (use PDF, EPUB, Markdown, or text)."
-            case .unreadable(let f): return "\(f): could not be opened."
-            case .noTextLayer(let f): return "\(f): this PDF has no text layer (a scanned image) and no recogniser is available."
-            case .empty(let f): return "\(f): contains no text."
-            case .pagesUnread(let f): return "\(f): its pages couldn't be read. Try again; closing the app and opening it again first may help."
+            case .unsupportedFormat(let f): return String(localized: "\(f): unsupported format (use PDF, EPUB, Markdown, or text).", comment: "The value is a file's name.")
+            case .unreadable(let f): return String(localized: "\(f): could not be opened.", comment: "The value is a file's name.")
+            case .noTextLayer(let f): return String(localized: "\(f): this PDF has no text layer (a scanned image) and no recogniser is available.", comment: "The value is a file's name.")
+            case .empty(let f): return String(localized: "\(f): contains no text.", comment: "The value is a file's name.")
+            case .pagesUnread(let f): return String(localized: "\(f): its pages couldn't be read. Try again; closing the app and opening it again first may help.", comment: "The value is a file's name.")
             }
         }
     }

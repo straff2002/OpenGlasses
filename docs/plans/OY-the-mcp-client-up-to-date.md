@@ -18,7 +18,7 @@ that were left out. **P2a, the core of the sign-in, merged the same day
 states, Sign out, and the site's two files; nobody has signed in to a real server with it, and the
 sheet has not been seen on a phone (see "As built: P2b" under P2). **P4 merged the same day ([#1595](https://github.com/straff2002/OpenGlasses/pull/1595))**:
 answers read as they arrive, an older server's own requests answered, and the old event stream type
-out of the editor; the run against real servers is owed (see "As built" under P4). P3 and P5 are not built. The 13 strings the first four pull requests (P0, P1, P2a, P4) added to the MCP screens and errors are translated in all 15 languages ([#1597](https://github.com/straff2002/OpenGlasses/pull/1597), not yet read by a native speaker). The 78 strings that came after them (#1601, #1607, #1614) are translated in all 16 languages, Hebrew now among them, since 2026-12-27, also not yet read by a native speaker. All nine decisions were taken by the owner on 2026-12-26, as recommended (see
+out of the editor; the run against real servers is owed (see "As built" under P4). **P3, the one-tap catalogue, is written (2026-12-28)**: Notion's entry is Install and sign in, held to Notion's own host. **It was switched without the check this plan asked for first: nobody has signed in to Notion, or to any real server, with Avenkin** (the owner has no Notion account to try, and chose to go on while the app is on TestFlight; see "As built" under P3). P5 is not built. The 13 strings the first four pull requests (P0, P1, P2a, P4) added to the MCP screens and errors are translated in all 15 languages ([#1597](https://github.com/straff2002/OpenGlasses/pull/1597), not yet read by a native speaker). The 78 strings that came after them (#1601, #1607, #1614) are translated in all 16 languages, Hebrew now among them, since 2026-12-27, also not yet read by a native speaker. All nine decisions were taken by the owner on 2026-12-26, as recommended (see
 "Decisions"). "What exists" below describes the code as it was read on `main` @ `041bb6d3e`,
 before that pull request. The specification was read on the web the same day;
 what could not be confirmed is listed under "Could not confirm".
@@ -586,6 +586,8 @@ a `client_id` for a server that has no other way. A version 1 reader ignores bot
 
 **An entry is switched to "Install and sign in" only after that server has been seen to sign in
 and list its tools from a phone.** Until then it keeps the wording that is true: a pasted token.
+*Set aside for Notion by the owner, 2026-12-28: switched untested, while the app is on TestFlight.
+The rule stands for any other entry, and the check on Notion is still owed.*
 
 **Wording rule for every hint and note:** it says what the wearer does and what Avenkin does,
 today. No "coming", "soon", "deferred", "not yet", "for now". A guard test holds the rule.
@@ -1051,6 +1053,35 @@ support report's line, the hosts and client id of an entry).
 `sign_in_hosts` is rejected; metadata naming a host outside the pinned list is refused; the guard
 test from P0 still passes; `makeServerConfig` puts no token in `headers` for a sign-in entry.
 **Needs a phone:** install to first tool call for each switched entry, counted in taps.
+
+#### As built (2026-12-28)
+
+Written. **No sign-in to a real server has ever been made with Avenkin, Notion's included.** The owner
+has no Notion account to try it with, and decided on 2026-12-28 to go on as if it works, since the app is
+on TestFlight. What was read that day is Notion's public sign-in metadata: every address in it is on
+`mcp.notion.com`, it takes S256, and it takes a client metadata document. That shows the entry's one host
+is the right one. It does not show that Notion accepts Avenkin.
+
+- `mcp-catalog.json` is version 2. Notion has `"kind": "oauth"` and `sign_in_hosts`. No entry needs a
+  `client_id`; the loader and the sign-in take one.
+- An entry that signs in is rejected without its hosts, with a host that is not a plain public name, or
+  with an address that is not one fixed `https` address, whichever version the file says it is.
+- **Install and sign in** adds the server and starts the sign-in with the same tap
+  (`MCPSignInModel.install`), then goes back to the list, where the server's row says how it goes. There
+  is no confirmation: the entry's hosts take its place, and any other host stops the sign-in before a page
+  opens.
+- A server at the same address is signed in to, and switched on, instead of being added a second time. Two
+  servers with one name would offer the assistant every tool twice.
+- A saved server says which entry it came from (`catalogueID`). That counts only while its address is
+  exactly the entry's (`MCPCatalog.signInEntry(for:)`). A server whose address was edited gets the
+  confirmation again, and so does one added by hand at an entry's address (decision 8).
+- `isAutomated` is gone, since it would have been true for everything and nothing read it.
+  `takesPastedToken` decides whether the install screen has a token field.
+- Notion's note says how to use a Notion MCP token instead, by adding the server by hand. That is the way
+  round if the sign-in does not work.
+
+**Owed:** the "Needs a phone" run; the return to the list as the system sheet opens; the screens at the
+largest text size and with VoiceOver; the new strings in every language.
 
 ### P4 — Answers that arrive as a stream
 

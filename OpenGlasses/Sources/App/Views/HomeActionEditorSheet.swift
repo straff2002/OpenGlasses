@@ -95,7 +95,7 @@ struct HomeActionEditorSheet: View {
                 if let existing, onDelete != nil {
                     Section {
                         Button("Delete Action", role: .destructive) { showDeleteConfirm = true }
-                            .accessibilityHint("Removes \(existing.label) from your speed dial everywhere.")
+                            .accessibilityHint("Removes \(existing.displayName) from your speed dial everywhere.")
                     }
                 }
             }
@@ -124,7 +124,7 @@ struct HomeActionEditorSheet: View {
     }
 
     private var deleteMessage: String {
-        let name = existing?.label ?? String(localized: "This action")
+        let name = existing?.displayName ?? String(localized: "This action")
         #if AVENKIN_PHONE_ONLY
         var lines = [String(localized: "\"\(name)\" is removed from the grid, the widget and the watch.")]
         #else

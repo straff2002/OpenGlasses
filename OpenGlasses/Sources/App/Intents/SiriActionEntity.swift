@@ -41,12 +41,12 @@ enum SiriActionCatalogProvider {
             .map { CaptureFlowLibrary(store: $0).all.map { (id: $0.id, title: $0.title) } } ?? []
         let procedures = FieldSessionService.shared.availableProcedureDefinitions()
             .map { (id: $0.id, title: $0.title) }
-        let playbooks = (AppStateProvider.shared?.playbookStore.reusablePlaybooks ?? [])
-            .map { (id: $0.id, name: $0.name) }
+        let reusable = AppStateProvider.shared?.playbookStore.reusablePlaybooks ?? []
         let harvested = CapabilityHarvester.harvest(
             flows: flows,
             procedures: procedures,
-            playbooks: playbooks,
+            playbooks: reusable.map { (id: $0.id, name: $0.displayName) },
+            storedPlaybookNames: Dictionary(reusable.map { ($0.id, $0.name) }, uniquingKeysWith: { first, _ in first }),
             customTools: Config.customTools,
             // The whole grid, not the arranged subset: a tile taken off the bar is still the
             // wearer's action, and a hardware button bound to it keeps working.

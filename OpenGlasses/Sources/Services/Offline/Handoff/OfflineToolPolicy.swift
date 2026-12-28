@@ -34,6 +34,7 @@ enum OfflineToolPolicy {
         "capture_flow": .local,
         "contextual_note": .local,
         "convert_units": .local,
+        "size_check": .local,
         "copy_to_clipboard": .local,
         "define_word": .local,
         "device_info": .local,
@@ -149,6 +150,7 @@ enum OfflineToolPolicy {
         "deliver_report": .needsNetwork,
         "escalate_to_expert": .needsNetwork,
         "find_nearby": .needsNetwork,
+        "travel_time": .needsNetwork,
         "get_directions": .needsNetwork,
         "get_news": .needsNetwork,
         "play_podcast": .needsNetwork,    // the directory lookup; Podcasts itself may have downloads

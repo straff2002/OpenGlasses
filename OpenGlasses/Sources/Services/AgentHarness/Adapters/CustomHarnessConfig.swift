@@ -85,6 +85,10 @@ struct CustomHarnessConfig: Codable, Equatable {
     /// Which kind of answer is wanted. Anything unmapped or unrecognised is read as an
     /// **approval** — the shape that goes through the consent prompt (see `AgentQuestion.kind`).
     var questionKindPath: String = ""
+    /// Everything about what is being approved, shown on the phone (Plan IC).
+    var questionDetailPath: String = ""
+    /// Whether approving takes the phone's screen. Mapped but unreadable counts as yes.
+    var questionNeedsScreenPath: String = ""
 
     // MARK: - Delivery acknowledgement (Plan FE P4)
 
@@ -164,6 +168,8 @@ extension CustomHarnessConfig {
         questionIDPath = string(.questionIDPath, questionIDPath)
         questionRevisionPath = string(.questionRevisionPath, questionRevisionPath)
         questionKindPath = string(.questionKindPath, questionKindPath)
+        questionDetailPath = string(.questionDetailPath, questionDetailPath)
+        questionNeedsScreenPath = string(.questionNeedsScreenPath, questionNeedsScreenPath)
         // Plan FE P4. Same rule again: added after configs were saved, so it decodes to its
         // default rather than failing the whole config (and taking the token with it).
         ackURLTemplate = string(.ackURLTemplate, ackURLTemplate)

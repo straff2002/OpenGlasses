@@ -109,7 +109,7 @@ struct NoManualEvidence: Sendable {
     }
 
     /// The app's own arithmetic.
-    static let calculators: Set<String> = ["calculate", "convert_units", "domain_calc", "network_calc"]
+    static let calculators: Set<String> = ["calculate", "convert_units", "domain_calc", "network_calc", "size_check"]
 
     /// The tools whose results may carry a figure: those, a gauge the app reads, the van's stock
     /// (a size is part of a part's name) and the weather. Never a search, a model, or a tool that

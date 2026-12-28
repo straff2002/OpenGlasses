@@ -240,8 +240,8 @@ enum ToolExposureCore {
         "phone_call", "send_message", "lookup_contact",
         // Seeing.
         "capture_photo", "look_closely",
-        // Arithmetic and units.
-        "calculate", "convert_units", "translate",
+        // Arithmetic, units and sizes.
+        "calculate", "convert_units", "size_check", "translate",
         // The loop's own controls.
         "new_topic", "yield_to_human",
         // Named by the prompt's mandatory routing rule (`SystemPromptBuilder.routingRules`).

@@ -61,6 +61,8 @@ struct WristVector: Equatable {
     var z: Double
 
     static let forearm = WristVector(x: 0, y: 1, z: 0)
+    /// Across the forearm (band-local +X): level when the twist is 0.
+    static let across = WristVector(x: 1, y: 0, z: 0)
     static let up = WristVector(x: 0, y: 0, z: 1)
 
     var length: Double { (x * x + y * y + z * z).squareRoot() }
@@ -96,12 +98,19 @@ enum WristTwist {
     /// Below this a sample's orientation is not used (`confidence`).
     static let minimumConfidence = 0.35
 
-    /// The signed twist about the forearm axis (band-local +Y), in radians, from a unit quaternion:
-    /// the twist part of a swing–twist split, `2·atan2(q·axis, w)`, wrapped to [−π, π). No Euler
-    /// angles.
+    /// The signed twist about the forearm axis (band-local +Y), in radians, in [−π, π), measured
+    /// against gravity: how far the direction across the forearm has turned about it from level.
+    ///
+    /// Not the twist part of a swing–twist split (`2·atan2(q·axis, w)`): that is measured from the
+    /// world frame's own axes, so with the forearm raised, swinging the arm sideways reads as a
+    /// twist though the wrist never turned (8° for a 30° swing at 30° up), and can zoom by itself.
+    /// Level is the same wherever the arm points. Straight up or down there is no level
+    /// (`confidence`); the result is then 0.
     static func angle(of q: WristQuaternion) -> Double {
-        let unit = q.normalized
-        return wrap(2 * atan2(unit.y, unit.w))
+        let forearm = forearm(of: q)
+        let level = forearm.cross(.up).normalized
+        let across = q.rotate(.across).normalized
+        return wrap(atan2(level.cross(across).dot(forearm), level.dot(across)))
     }
 
     /// An angle in [−π, π): +179° to −179° is a 2° step.

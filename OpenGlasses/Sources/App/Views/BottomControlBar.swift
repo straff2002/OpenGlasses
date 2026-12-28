@@ -698,7 +698,7 @@ struct BottomControlBar: View {
             }
 
         case .type:
-            BarButton(icon: "keyboard", label: String(localized: "Type")) {
+            BarButton(icon: "keyboard", label: DockItem.type.displayName) {
                 showChatInput?.wrappedValue = true
             }
 
@@ -1410,7 +1410,7 @@ private struct RecordingQuickActionTile: View {
     var body: some View {
         BarButton(
             icon: controller.isRecording ? "stop.circle.fill" : action.icon,
-            label: controller.isRecording ? audioRecorder.formattedDuration : action.label,
+            label: controller.isRecording ? audioRecorder.formattedDuration : action.displayName,
             isActive: controller.isRecording,
             tint: .red
         ) {

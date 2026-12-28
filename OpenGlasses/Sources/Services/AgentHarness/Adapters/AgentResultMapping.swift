@@ -74,6 +74,8 @@ enum AgentResultMapping {
         var revision: Int?
         var kind: String?
         var prompt: String?
+        var detail: String?
+        var needsScreen = false
 
         /// True when the endpoint named the question itself, so the identity is the endpoint's
         /// rather than one derived from arrival order.
@@ -88,7 +90,26 @@ enum AgentResultMapping {
             kind: sanitized(JSONPath.string(at: config.questionKindPath, in: json),
                             limit: maxStatusLabelLength),
             prompt: sanitized(JSONPath.string(at: config.questionPromptPath, in: json),
-                              limit: maxPromptLength))
+                              limit: maxPromptLength),
+            detail: block(JSONPath.string(at: config.questionDetailPath, in: json)),
+            needsScreen: !config.questionNeedsScreenPath.isEmpty
+                && JSONPath.bool(at: config.questionNeedsScreenPath, in: json) != false)
+    }
+
+    /// Longer than the computer's program sends, so nothing it sends is cut here.
+    static let maxDetailLength = 8_000
+
+    /// Text shown with its lines kept. Control and invisible characters go, as in `sanitized`.
+    static func block(_ raw: String?) -> String? {
+        guard let raw else { return nil }
+        var out = String.UnicodeScalarView()
+        for scalar in raw.unicodeScalars.prefix(maxDetailLength)
+        where scalar == "\n" || scalar == "\t" || !CharacterSet.controlCharacters.contains(scalar) {
+            out.append(scalar)
+        }
+        var text = String(out).trimmingCharacters(in: .whitespacesAndNewlines)
+        if raw.unicodeScalars.count > maxDetailLength { text += "\n…" }
+        return text.isEmpty ? nil : text
     }
 
     /// A revision number, or `nil`. A revision we cannot read is no revision at all — inventing one

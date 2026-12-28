@@ -38,8 +38,15 @@ struct AgentQuestion: Identifiable, Equatable {
     let prompt: String
     /// The run this question belongs to. A reply naming another run is not this question's answer.
     let runID: String
+    /// All of what is being approved, for the phone's card. Nil when the endpoint sends none.
+    let detail: String?
+    /// The prompt doesn't say all of it, so a spoken or on-lens yes isn't enough (Plan IC).
+    let needsScreen: Bool
 
-    init(id: ID, revision: Int = 0, kind: Kind, prompt: String, runID: String) {
+    init(id: ID, revision: Int = 0, kind: Kind, prompt: String, runID: String,
+         detail: String? = nil, needsScreen: Bool = false) {
+        self.detail = detail
+        self.needsScreen = needsScreen
         self.id = id
         self.revision = revision
         self.kind = kind

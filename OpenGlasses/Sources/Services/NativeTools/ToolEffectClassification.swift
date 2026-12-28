@@ -27,6 +27,7 @@ extension WeatherTool { var executionSemantics: ToolExecutionSemantics { .read()
 extension DateTimeTool { var executionSemantics: ToolExecutionSemantics { .read(.notCancellable) } }
 extension CalculatorTool { var executionSemantics: ToolExecutionSemantics { .read(.notCancellable) } }
 extension UnitConversionTool { var executionSemantics: ToolExecutionSemantics { .read(.notCancellable) } }
+extension SizeCheckTool { var executionSemantics: ToolExecutionSemantics { .read(.notCancellable) } }
 extension CurrencyTool { var executionSemantics: ToolExecutionSemantics { .read() } }
 extension NewsTool { var executionSemantics: ToolExecutionSemantics { .read() } }
 extension WebSearchTool { var executionSemantics: ToolExecutionSemantics { .read() } }
@@ -36,6 +37,7 @@ extension TranslateSignMenuTool { var executionSemantics: ToolExecutionSemantics
 extension AskLocalPhraseTool { var executionSemantics: ToolExecutionSemantics { .read() } }
 extension WhereAmITool { var executionSemantics: ToolExecutionSemantics { .read() } }
 extension LocationSearchTool { var executionSemantics: ToolExecutionSemantics { .read() } }
+extension TravelTimeTool { var executionSemantics: ToolExecutionSemantics { .read() } }
 extension EmergencyInfoTool { var executionSemantics: ToolExecutionSemantics { .read() } }
 extension AircraftOverheadTool { var executionSemantics: ToolExecutionSemantics { .read() } }
 extension VehicleTool { var executionSemantics: ToolExecutionSemantics { .read() } }

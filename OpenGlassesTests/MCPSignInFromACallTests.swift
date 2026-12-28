@@ -168,6 +168,15 @@ final class MCPSignInRouteGuardTests: XCTestCase {
         XCTAssertEqual(files(with: ".signIn(to:"), [Self.model, Self.views])
     }
 
+    /// Installing an entry can start a sign-in too, so it is held to the same screen.
+    func testOnlyTheScreenInstallsWithASignIn() {
+        XCTAssertEqual(files(with: "signIns.install("), [Self.list])
+        let opens = SourceTree.appSources().filter {
+            $0.path.hasPrefix("Services/MCP") && $0.codeWithoutCommentsOrStrings.contains("func install(")
+        }
+        XCTAssertEqual(opens.map(\.path), [Self.model])
+    }
+
     /// Over the whole app, which includes the client, the transport and the tool router.
     func testNothingElseKnowsTheWayToTheSheet() {
         XCTAssertEqual(files(with: "MCPSignInModel"), [Self.model, Self.list, Self.views])

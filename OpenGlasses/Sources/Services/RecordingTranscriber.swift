@@ -191,11 +191,11 @@ private enum RecordingTranscriberError: LocalizedError {
     var errorDescription: String? {
         switch self {
         case .invalidAudioFormat:
-            return "The recording has an invalid audio format."
+            return String(localized: "The recording has an invalid audio format.")
         case .couldNotAllocateBuffer:
-            return "The recording could not be decoded."
+            return String(localized: "The recording could not be decoded.")
         case .unsupportedPCMFormat:
-            return "The recording's decoded PCM format is unsupported."
+            return String(localized: "The recording's decoded PCM format is unsupported.")
         }
     }
 }

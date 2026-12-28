@@ -5,6 +5,8 @@ import SwiftUI
 /// on the safe `.redact` egress policy — the same config a manual add produces, so it flows through
 /// the exact discovery → Plan R screen → router path. Convenience over the existing primitive.
 struct MCPCatalogView: View {
+    @Environment(\.dismiss) private var dismiss
+
     /// Called with the built config when the user installs an entry.
     let onInstall: (MCPServerConfig) -> Void
 
@@ -24,7 +26,11 @@ struct MCPCatalogView: View {
                             // hidden row cannot say.
                             let gated = entry.requiresAgentMode && !agentModeOn
                             NavigationLink {
-                                MCPCatalogInstallView(entry: entry, onInstall: onInstall)
+                                MCPCatalogInstallView(entry: entry) { server in
+                                    onInstall(server)
+                                    // Back to the list of servers, whose row says how the sign-in goes.
+                                    if entry.signsIn { dismiss() }
+                                }
                             } label: {
                                 entryRow(entry, gated: gated)
                             }
@@ -71,8 +77,8 @@ struct MCPCatalogView: View {
     }
 }
 
-/// Install screen for a single catalogue entry: collects the entry's `fields` and (for bearer) a
-/// token, then builds the safe-default `MCPServerConfig` and hands it back to the caller.
+/// Install screen for a single catalogue entry: collects the entry's `fields` and, unless the entry
+/// signs in, a token, then builds the safe-default `MCPServerConfig` and hands it back to the caller.
 struct MCPCatalogInstallView: View {
     @Environment(\.dismiss) private var dismiss
 
@@ -125,12 +131,11 @@ struct MCPCatalogInstallView: View {
                 }
             }
 
-            if entry.auth.kind != .none {
+            if entry.auth.kind.takesPastedToken {
                 Section {
                     SecretInputField(placeholder: entry.auth.kind == .header ? String(localized: "API key") : String(localized: "Token"), text: $token)
                 } header: {
                     switch entry.auth.kind {
-                    case .oauth:  Text("Access token (paste)")
                     case .header: Text("\(entry.auth.header) value")
                     default:      Text("Bearer token")
                     }
@@ -142,6 +147,14 @@ struct MCPCatalogInstallView: View {
                     } else {
                         Text("Pasted as an Authorization: Bearer header.")
                     }
+                }
+            }
+
+            if entry.signsIn, !entry.auth.hint.isEmpty {
+                Section("Sign in") {
+                    Text(entry.auth.hint)
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
                 }
             }
 
@@ -165,9 +178,14 @@ struct MCPCatalogInstallView: View {
                 Button {
                     guard let config = entry.makeServerConfig(values: values, token: token) else { return }
                     onInstall(config)
-                    dismiss()
+                    // For an entry that signs in, the catalogue goes too, and takes this with it.
+                    if !entry.signsIn { dismiss() }
                 } label: {
-                    Label("Install \(entry.label)", systemImage: "square.and.arrow.down")
+                    if entry.signsIn {
+                        Label("Install and sign in", systemImage: "square.and.arrow.down")
+                    } else {
+                        Label("Install \(entry.label)", systemImage: "square.and.arrow.down")
+                    }
                 }
                 .disabled(!canInstall)
             } footer: {

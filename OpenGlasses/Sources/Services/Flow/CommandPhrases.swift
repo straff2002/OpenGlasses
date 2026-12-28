@@ -537,18 +537,23 @@ struct CommandPhrases: Equatable, Sendable {
         .wakeUp: PhraseSet(phrases: ["word wakker", "wakker worden"]),
     ])
 
-    private static let german = Row(groups: [
+    private static let german = GermanPhrases.row.adding([
         .sleep: PhraseSet(
-            phrases: ["geh schlafen", "geh jetzt schlafen", "schlaf ein", "geh ins bett"],
-            around: ["bitte", "jetzt", "gut", "nun", "danke", "gute nacht", "hallo"]),
-        .wakeUp: PhraseSet(phrases: ["wach auf", "aufwachen"]),
+            phrases: ["geh schlafen", "geh jetzt schlafen", "schlaf ein", "geh ins bett",
+                      "geh wieder schlafen", "geh bitte schlafen", "geh jetzt ins bett",
+                      "leg dich schlafen", "leg dich hin", "schlafen gehen", "schlaf weiter"],
+            around: ["bitte", "jetzt", "gut", "nun", "danke", "gute nacht", "hallo", "okay", "ok",
+                     "also", "dann", "so", "mal", "ja", "tschüss", "vielen dank"]),
+        .wakeUp: PhraseSet(phrases: ["wach auf", "aufwachen", "wach wieder auf", "wach bitte auf",
+                                    "werd wach", "steh auf"]),
     ])
 
-    private static let polish = Row(groups: [
+    private static let polish = PolishPhrases.row.adding([
         .sleep: PhraseSet(
-            phrases: ["idź spać", "zaśnij"],
-            around: ["proszę", "teraz", "dobrze", "dobra", "hej", "dziękuję", "dobranoc"]),
-        .wakeUp: PhraseSet(phrases: ["obudź się", "wstawaj"]),
+            phrases: ["idź spać", "zaśnij", "idź już spać", "kładź się spać", "śpij", "uśnij"],
+            around: ["proszę", "teraz", "dobrze", "dobra", "hej", "dziękuję", "dobranoc", "już",
+                     "ok", "okej", "no", "to", "a", "dzięki"]),
+        .wakeUp: PhraseSet(phrases: ["obudź się", "wstawaj", "zbudź się", "wstań", "ocknij się"]),
     ])
 
     private static let czech = CzechPhrases.row.adding([

@@ -507,7 +507,7 @@ class TranscriptionService: ObservableObject {
 
         recognitionRequest = SFSpeechAudioBufferRecognitionRequest()
         guard let recognitionRequest = recognitionRequest else {
-            throw TranscriptionError.setupFailed("Could not create recognition request")
+            throw TranscriptionError.setupFailed(String(localized: "Could not create recognition request"))
         }
         recognitionRequest.shouldReportPartialResults = true
         // Plan LU decision 4: a private conversation's question stays on the phone where the
@@ -636,7 +636,7 @@ class TranscriptionService: ObservableObject {
                                                channel: PrivacyLog.SpeechChannel) throws {
         if let refusal = AudioFormatFactory.inputTapRefusal(tap: format, hardware: hardware) {
             PrivacyLog.speech(channel, .engineFailed, detail: PrivacyToken(refusal.token))
-            throw TranscriptionError.setupFailed("Microphone unavailable")
+            throw TranscriptionError.setupFailed(String(localized: "Microphone unavailable"))
         }
     }
 
@@ -741,7 +741,7 @@ class TranscriptionService: ObservableObject {
         service.onTranscript = { [weak self] text in self?.handleCloudTranscript(text) }
         service.onStopped = { [weak self] reason in self?.handleCloudStreamStopped(reason) }
         guard service.start(vocabulary: turnVocabulary) else {
-            throw TranscriptionError.setupFailed("Cloud dictation unavailable")
+            throw TranscriptionError.setupFailed(String(localized: "Cloud dictation unavailable"))
         }
         if !turnVocabulary.isEmpty {
             PrivacyLog.speech(.cloudDictation, .vocabularyApplied, count: turnVocabulary.count)
@@ -1033,8 +1033,8 @@ enum TranscriptionError: LocalizedError {
 
     var errorDescription: String? {
         switch self {
-        case .setupFailed(let msg): return "Setup failed: \(msg)"
-        case .permissionDenied: return "Speech recognition permission denied"
+        case .setupFailed(let msg): return String(localized: "Setup failed: \(msg)", comment: "Speech recognition could not start. The value says why.")
+        case .permissionDenied: return String(localized: "Speech recognition permission denied")
         }
     }
 }

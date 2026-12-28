@@ -30,6 +30,12 @@
             "value" : "%@ na iPhonu"
           }
         },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ auf dem iPhone"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -40,6 +46,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ en el iPhone"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ sur l’iPhone"
           }
         },
         "fr-CA" : {
@@ -88,6 +100,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ op iPhone"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ na iPhonie"
           }
         },
         "pt-BR" : {
@@ -142,6 +160,12 @@
             "value" : "před %lld min"
           }
         },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "vor %lld min"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -152,6 +176,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Hace %lld min"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "il y a %lld min"
           }
         },
         "fr-CA" : {
@@ -200,6 +230,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%lld min geleden"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld min temu"
           }
         },
         "pt-BR" : {
@@ -254,6 +290,12 @@
             "value" : "%lld min na kole"
           }
         },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld min mit dem Rad"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -264,6 +306,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%lld min en bici"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld min à vélo"
           }
         },
         "fr-CA" : {
@@ -312,6 +360,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%lld min fietsen"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld min rowerem"
           }
         },
         "pt-BR" : {
@@ -366,6 +420,12 @@
             "value" : "%lld min autem"
           }
         },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld min mit dem Auto"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -376,6 +436,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%lld min en auto"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld min en voiture"
           }
         },
         "fr-CA" : {
@@ -424,6 +490,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%lld min rijden"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld min autem"
           }
         },
         "pt-BR" : {
@@ -478,6 +550,12 @@
             "value" : "%lld min pěšky"
           }
         },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld min zu Fuß"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -488,6 +566,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%lld min a pie"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld min à pied"
           }
         },
         "fr-CA" : {
@@ -536,6 +620,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%lld min lopen"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld min pieszo"
           }
         },
         "pt-BR" : {
@@ -590,6 +680,12 @@
             "value" : "Další na iPhonu: %lld"
           }
         },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld weitere auf deinem iPhone"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -600,6 +696,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%lld más en tu iPhone"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Autres sur votre iPhone : %lld"
           }
         },
         "fr-CA" : {
@@ -648,6 +750,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Nog %lld op uw iPhone"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Więcej na iPhonie: %lld"
           }
         },
         "pt-BR" : {
@@ -702,6 +810,12 @@
             "value" : "Další dnešní položky na iPhonu: %lld."
           }
         },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Heute noch %lld weitere auf deinem iPhone."
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -712,6 +826,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%lld más hoy en tu iPhone."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Autres aujourd’hui sur votre iPhone : %lld."
           }
         },
         "fr-CA" : {
@@ -760,6 +880,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Vandaag nog %lld op uw iPhone."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Więcej na dziś na iPhonie: %lld."
           }
         },
         "pt-BR" : {
@@ -818,6 +944,12 @@
             "value" : "Celý den"
           }
         },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ganztägig"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -828,6 +960,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Todo el día"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Toute la journée"
           }
         },
         "fr-CA" : {
@@ -876,6 +1014,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Hele dag"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cały dzień"
           }
         },
         "pt-BR" : {
@@ -930,6 +1074,12 @@
             "value" : "stav k %@"
           }
         },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stand: %@"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -940,6 +1090,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "a las %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "mis à jour à %@"
           }
         },
         "fr-CA" : {
@@ -988,6 +1144,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "bijgewerkt %@"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "stan na: %@"
           }
         },
         "pt-BR" : {
@@ -1044,6 +1206,12 @@
             "value" : "Zeptat se aplikace Avenkin"
           }
         },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avenkin fragen"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1054,6 +1222,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Preguntar a Avenkin"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Demander à Avenkin"
           }
         },
         "fr-CA" : {
@@ -1102,6 +1276,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Vraag het aan Avenkin"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zapytaj aplikację Avenkin"
           }
         },
         "pt-BR" : {
@@ -1157,6 +1337,12 @@
             "value" : "Spím"
           }
         },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schläft"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1167,6 +1353,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Dormido"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En veille"
           }
         },
         "fr-CA" : {
@@ -1215,6 +1407,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Slaapt"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Śpię"
           }
         },
         "pt-BR" : {
@@ -1399,6 +1597,12 @@
             "value" : "Avenkin nemůže číst váš kalendář. Povolte přístup na iPhonu."
           }
         },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avenkin kann deinen Kalender nicht lesen. Erlaube den Zugriff auf deinem iPhone."
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1409,6 +1613,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Avenkin no puede leer tu calendario. Permite el acceso en tu iPhone."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avenkin ne peut pas lire votre calendrier. Autorisez l’accès sur votre iPhone."
           }
         },
         "fr-CA" : {
@@ -1457,6 +1667,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Avenkin kan uw agenda niet lezen. Geef toegang op uw iPhone."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avenkin nie może odczytać twojego kalendarza. Pozwól na dostęp na iPhonie."
           }
         },
         "pt-BR" : {
@@ -1511,6 +1727,12 @@
             "value" : "Avenkin: %@"
           }
         },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avenkin: %@"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1521,6 +1743,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Avenkin: %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avenkin : %@"
           }
         },
         "fr-CA" : {
@@ -1566,6 +1794,12 @@
           }
         },
         "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avenkin: %@"
+          }
+        },
+        "pl" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Avenkin: %@"
@@ -1623,6 +1857,12 @@
             "value" : "Baterie %lld procent"
           }
         },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Batterie %lld Prozent"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1633,6 +1873,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Batería al %lld por ciento"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Batterie : %lld pour cent"
           }
         },
         "fr-CA" : {
@@ -1681,6 +1927,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Batterij %lld procent"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bateria: %lld procent"
           }
         },
         "pt-BR" : {
@@ -1735,6 +1987,12 @@
             "value" : "Kalendář"
           }
         },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kalender"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1745,6 +2003,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Calendario"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Calendrier"
           }
         },
         "fr-CA" : {
@@ -1793,6 +2057,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Kalender"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kalendarz"
           }
         },
         "pt-BR" : {
@@ -1847,6 +2117,12 @@
             "value" : "Kalendář je v části Můj den na vašem iPhonu vypnutý."
           }
         },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der Kalender ist in „Mein Tag“ auf deinem iPhone ausgeschaltet."
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1857,6 +2133,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "El calendario está desactivado en Mi día en tu iPhone."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le calendrier est désactivé dans Ma journée sur votre iPhone."
           }
         },
         "fr-CA" : {
@@ -1905,6 +2187,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Agenda staat uit in Mijn dag op uw iPhone."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kalendarz jest wyłączony w sekcji Mój dzień na iPhonie."
           }
         },
         "pt-BR" : {
@@ -1959,6 +2247,12 @@
             "value" : "Připojit"
           }
         },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verbinden"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1969,6 +2263,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Conectar"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Connexion"
           }
         },
         "fr-CA" : {
@@ -2017,6 +2317,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Verbinden"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Połącz"
           }
         },
         "pt-BR" : {
@@ -2071,6 +2377,12 @@
             "value" : "Diktovat"
           }
         },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diktieren"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2081,6 +2393,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Dictar"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dicter"
           }
         },
         "fr-CA" : {
@@ -2129,6 +2447,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Dicteren"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dyktuj"
           }
         },
         "pt-BR" : {
@@ -2183,6 +2507,12 @@
             "value" : "Trasa byla spuštěna na vašem iPhonu."
           }
         },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Route auf deinem iPhone gestartet."
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2193,6 +2523,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Indicaciones iniciadas en tu iPhone."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Itinéraire lancé sur votre iPhone."
           }
         },
         "fr-CA" : {
@@ -2241,6 +2577,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Route gestart op uw iPhone."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trasę uruchomiono na iPhonie."
           }
         },
         "pt-BR" : {
@@ -2297,6 +2639,12 @@
             "value" : "Zavřít"
           }
         },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schließen"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2307,6 +2655,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Descartar"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ignorer"
           }
         },
         "fr-CA" : {
@@ -2355,6 +2709,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Negeren"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zamknij"
           }
         },
         "pt-BR" : {
@@ -2409,6 +2769,12 @@
             "value" : "Ukončit"
           }
         },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Beenden"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2419,6 +2785,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Terminar"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Terminer"
           }
         },
         "fr-CA" : {
@@ -2467,6 +2839,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Beëindig"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zakończ"
           }
         },
         "pt-BR" : {
@@ -2521,6 +2899,12 @@
             "value" : "Ukončit soukromou"
           }
         },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Privat beenden"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2531,6 +2915,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Terminar privada"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quitter le mode privé"
           }
         },
         "fr-CA" : {
@@ -2579,6 +2969,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Privé beëindigen"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zakończ prywatną"
           }
         },
         "pt-BR" : {
@@ -2634,6 +3030,12 @@
             "value" : "Ukončit soukromou konverzaci"
           }
         },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Privates Gespräch beenden"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2644,6 +3046,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Terminar la conversación privada"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Terminer la conversation privée"
           }
         },
         "fr-CA" : {
@@ -2692,6 +3100,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Beëindig privégesprek"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zakończ rozmowę prywatną"
           }
         },
         "pt-BR" : {
@@ -2876,6 +3290,12 @@
             "value" : "Když je zapnutý režim Zdravotnické předpisy, názvy a místa událostí jsou skryté."
           }
         },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Namen und Orte von Ereignissen werden ausgeblendet, solange „Medizinischer Datenschutz“ aktiviert ist."
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2886,6 +3306,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Los nombres y lugares de los eventos se ocultan mientras Cumplimiento médico está activado."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les noms et lieux des événements sont masqués tant que Conformité médicale est activée."
           }
         },
         "fr-CA" : {
@@ -2934,6 +3360,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Namen en locaties van afspraken zijn verborgen zolang Medische naleving aan staat."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nazwy i miejsca wydarzeń są ukryte, gdy włączony jest tryb Przepisy medyczne."
           }
         },
         "pt-BR" : {
@@ -3118,6 +3550,12 @@
             "value" : "Jít"
           }
         },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Los"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3128,6 +3566,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ir"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Y aller"
           }
         },
         "fr-CA" : {
@@ -3176,6 +3620,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Start"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Idź"
           }
         },
         "pt-BR" : {
@@ -3230,6 +3680,12 @@
             "value" : "Max %1$@  Min %2$@"
           }
         },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "H %1$@  T %2$@"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -3246,6 +3702,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Máx. %1$@  Mín. %2$@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Max %1$@  Min %2$@"
           }
         },
         "fr-CA" : {
@@ -3294,6 +3756,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "H %1$@  L %2$@"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Maks. %1$@  Min. %2$@"
           }
         },
         "pt-BR" : {
@@ -3348,6 +3816,12 @@
             "value" : "vzdušnou čarou"
           }
         },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Luftlinie"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3358,6 +3832,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "en línea recta"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "à vol d’oiseau"
           }
         },
         "fr-CA" : {
@@ -3406,6 +3886,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "hemelsbreed"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "w linii prostej"
           }
         },
         "pt-BR" : {
@@ -3590,6 +4076,12 @@
             "value" : "iPhone není dostupný"
           }
         },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iPhone nicht erreichbar"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3600,6 +4092,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "iPhone no disponible"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iPhone injoignable"
           }
         },
         "fr-CA" : {
@@ -3648,6 +4146,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "iPhone niet bereikbaar"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iPhone nieosiągalny"
           }
         },
         "pt-BR" : {
@@ -3702,6 +4206,12 @@
             "value" : "Ponechat na hlavní obrazovce"
           }
         },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Auf der Hauptseite behalten"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3712,6 +4222,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Mantener en la pantalla principal"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Garder à l’écran principal"
           }
         },
         "fr-CA" : {
@@ -3760,6 +4276,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Op hoofdscherm houden"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zostaw na ekranie głównym"
           }
         },
         "pt-BR" : {
@@ -3814,6 +4336,12 @@
             "value" : "Později"
           }
         },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Später"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3824,6 +4352,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Después"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Plus tard"
           }
         },
         "fr-CA" : {
@@ -3872,6 +4406,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Later"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Później"
           }
         },
         "pt-BR" : {
@@ -3926,6 +4466,12 @@
             "value" : "Právní informace"
           }
         },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rechtliche Angaben"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3936,6 +4482,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Atribución legal"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mentions légales"
           }
         },
         "fr-CA" : {
@@ -3984,6 +4536,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Juridische attributie"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Informacje prawne o źródłach"
           }
         },
         "pt-BR" : {
@@ -4038,6 +4596,12 @@
             "value" : "Seznam"
           }
         },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Liste"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4048,6 +4612,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Lista"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Liste"
           }
         },
         "fr-CA" : {
@@ -4096,6 +4666,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Lijst"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lista"
           }
         },
         "pt-BR" : {
@@ -4150,6 +4726,12 @@
             "value" : "Poslouchat"
           }
         },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zuhören"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4160,6 +4742,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Escuchar"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Écouter"
           }
         },
         "fr-CA" : {
@@ -4208,6 +4796,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Luisteren"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Słuchaj"
           }
         },
         "pt-BR" : {
@@ -4262,6 +4856,12 @@
             "value" : "Poslouchám"
           }
         },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ich höre zu"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4272,6 +4872,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Escuchando"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Écoute"
           }
         },
         "fr-CA" : {
@@ -4320,6 +4926,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Aan het luisteren"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Słucham"
           }
         },
         "pt-BR" : {
@@ -4374,6 +4986,12 @@
             "value" : "Když je ve zdravotnickém režimu zapnuté „Pouze místní LLM“, mapy jsou vypnuté."
           }
         },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Karten sind aus, solange im Modus „Medizinischer Datenschutz“ die Option „Nur lokales LLM“ aktiviert ist."
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4384,6 +5002,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Los mapas están desactivados mientras Solo local médico está activado."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les cartes sont désactivées tant que le mode local uniquement (médical) est activé."
           }
         },
         "fr-CA" : {
@@ -4432,6 +5056,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Kaarten staan uit zolang Medisch alleen-lokaal aan staat."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mapy są wyłączone, gdy w trybie Przepisy medyczne włączono „Tylko lokalny model LLM”."
           }
         },
         "pt-BR" : {
@@ -4486,6 +5116,12 @@
             "value" : "Více"
           }
         },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mehr"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4496,6 +5132,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Más"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Plus"
           }
         },
         "fr-CA" : {
@@ -4544,6 +5186,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Meer"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Więcej"
           }
         },
         "pt-BR" : {
@@ -4600,6 +5248,12 @@
             "value" : "Další"
           }
         },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Weiter"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4610,6 +5264,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Siguiente"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Suivant"
           }
         },
         "fr-CA" : {
@@ -4658,6 +5318,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Volgende"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dalej"
           }
         },
         "pt-BR" : {
@@ -4712,6 +5378,12 @@
             "value" : "Nedostupné"
           }
         },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nicht erreichbar"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4722,6 +5394,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "No accesible"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Injoignable"
           }
         },
         "fr-CA" : {
@@ -4770,6 +5448,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Niet bereikbaar"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nieosiągalny"
           }
         },
         "pt-BR" : {
@@ -4824,6 +5508,12 @@
             "value" : "Dnes už v kalendáři nic dalšího nemáte."
           }
         },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Heute steht nichts mehr in deinem Kalender."
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4834,6 +5524,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "No hay nada más en tu calendario hoy."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rien d’autre dans votre calendrier aujourd’hui."
           }
         },
         "fr-CA" : {
@@ -4882,6 +5578,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Verder niets in uw agenda vandaag."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dzisiaj w kalendarzu nie ma już nic więcej."
           }
         },
         "pt-BR" : {
@@ -4936,6 +5638,12 @@
             "value" : "Teď"
           }
         },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jetzt"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4946,6 +5654,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ahora"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Maintenant"
           }
         },
         "fr-CA" : {
@@ -4994,6 +5708,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Nu"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Teraz"
           }
         },
         "pt-BR" : {
@@ -5048,6 +5768,12 @@
             "value" : "Právě hraje"
           }
         },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jetzt läuft"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5058,6 +5784,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ahora suena"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "À l’écoute"
           }
         },
         "fr-CA" : {
@@ -5106,6 +5838,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Now Playing"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Odtwarzane"
           }
         },
         "pt-BR" : {
@@ -5160,6 +5898,12 @@
             "value" : "Právě hraje, kalendář, počasí"
           }
         },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jetzt läuft, Kalender, Wetter"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5170,6 +5914,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ahora suena, calendario, clima"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "À l’écoute, calendrier, météo"
           }
         },
         "fr-CA" : {
@@ -5218,6 +5968,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Now Playing, agenda, weer"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Odtwarzane, kalendarz, pogoda"
           }
         },
         "pt-BR" : {
@@ -5272,6 +6028,12 @@
             "value" : "Právě se zobrazuje"
           }
         },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wird jetzt angezeigt"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5282,6 +6044,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Mostrando ahora"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En cours d’affichage"
           }
         },
         "fr-CA" : {
@@ -5330,6 +6098,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Nu getoond"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Teraz wyświetlane"
           }
         },
         "pt-BR" : {
@@ -5384,6 +6158,12 @@
             "value" : "Teď: %@"
           }
         },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jetzt: %@"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5394,6 +6174,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ahora: %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Maintenant : %1$@"
           }
         },
         "fr-CA" : {
@@ -5442,6 +6228,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Nu: %1$@"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Teraz: %@"
           }
         },
         "pt-BR" : {
@@ -5496,6 +6288,12 @@
             "value" : "Tohle uvidíte, když na iPhonu otevřete Avenkin."
           }
         },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Öffne Avenkin auf deinem iPhone, um dies zu sehen."
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5506,6 +6304,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Abre Avenkin en tu iPhone para ver esto."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ouvrez Avenkin sur votre iPhone pour voir ceci."
           }
         },
         "fr-CA" : {
@@ -5554,6 +6358,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Open Avenkin op uw iPhone om dit te bekijken."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aby to zobaczyć, otwórz aplikację Avenkin na iPhonie."
           }
         },
         "pt-BR" : {
@@ -5608,6 +6418,12 @@
             "value" : "Dnešek aktualizujete otevřením aplikace Avenkin na iPhonu."
           }
         },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Öffne Avenkin auf deinem iPhone, um den heutigen Tag zu aktualisieren."
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5618,6 +6434,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Abre Avenkin en tu iPhone para actualizar hoy."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ouvrez Avenkin sur votre iPhone pour mettre à jour la journée."
           }
         },
         "fr-CA" : {
@@ -5666,6 +6488,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Open Avenkin op uw iPhone om vandaag bij te werken."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aby uaktualnić dane na dzisiaj, otwórz aplikację Avenkin na iPhonie."
           }
         },
         "pt-BR" : {
@@ -5720,6 +6548,12 @@
             "value" : "Otevřete Avenkin na iPhonu a pak to zkuste znovu."
           }
         },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Öffne Avenkin auf deinem iPhone und versuche es dann erneut."
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5730,6 +6564,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Abre Avenkin en tu iPhone y vuelve a intentarlo."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ouvrez Avenkin sur votre iPhone, puis réessayez."
           }
         },
         "fr-CA" : {
@@ -5778,6 +6618,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Open Avenkin op uw iPhone en probeer het opnieuw."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Otwórz aplikację Avenkin na iPhonie, a potem spróbuj ponownie."
           }
         },
         "pt-BR" : {
@@ -5853,7 +6699,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Personnages"
+            "value" : "Personas"
           }
         },
         "fr-CA" : {
@@ -6093,6 +6939,12 @@
             "value" : "Soukromé"
           }
         },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Privat"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6103,6 +6955,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Privada"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Privée"
           }
         },
         "fr-CA" : {
@@ -6151,6 +7009,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Privé"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prywatna"
           }
         },
         "pt-BR" : {
@@ -6206,6 +7070,12 @@
             "value" : "Soukromá konverzace. Nic z ní se neuchovává."
           }
         },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Privates Gespräch. Nichts davon wird aufbewahrt."
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6216,6 +7086,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Conversación privada. No se guarda nada de ella."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Conversation privée. Rien n’en est conservé."
           }
         },
         "fr-CA" : {
@@ -6264,6 +7140,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Privégesprek. Er wordt niets van bewaard."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rozmowa prywatna. Nic z niej nie zostaje zachowane."
           }
         },
         "pt-BR" : {
@@ -6318,6 +7200,12 @@
             "value" : "Rychlé akce"
           }
         },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schnellaktionen"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6328,6 +7216,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Acciones rápidas"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Actions rapides"
           }
         },
         "fr-CA" : {
@@ -6376,6 +7270,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Snelle Acties"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Szybkie czynności"
           }
         },
         "pt-BR" : {
@@ -6430,6 +7330,12 @@
             "value" : "Přečtěte si zprávu na iPhonu."
           }
         },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lies die Nachricht auf deinem iPhone."
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6440,6 +7346,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Lee el mensaje en tu iPhone."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lisez le message sur votre iPhone."
           }
         },
         "fr-CA" : {
@@ -6488,6 +7400,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Lees het bericht op uw iPhone."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Przeczytaj wiadomość na iPhonie."
           }
         },
         "pt-BR" : {
@@ -6542,6 +7460,12 @@
             "value" : "Připraveno"
           }
         },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bereit"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6552,6 +7476,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Listo"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prêt"
           }
         },
         "fr-CA" : {
@@ -6600,6 +7530,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Klaar"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gotowe"
           }
         },
         "pt-BR" : {
@@ -6656,6 +7592,12 @@
             "value" : "Nedávné"
           }
         },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kürzlich"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6666,6 +7608,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Recientes"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Récent"
           }
         },
         "fr-CA" : {
@@ -6714,6 +7662,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Recent"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ostatnie"
           }
         },
         "pt-BR" : {
@@ -6768,6 +7722,12 @@
             "value" : "Nahrát video"
           }
         },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Video aufnehmen"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6778,6 +7738,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Grabar video"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enregistrer une vidéo"
           }
         },
         "fr-CA" : {
@@ -6826,6 +7792,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Video opnemen"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nagraj wideo"
           }
         },
         "pt-BR" : {
@@ -6880,6 +7852,12 @@
             "value" : "Nahrávání"
           }
         },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aufnahme"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6890,6 +7868,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Grabación"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enregistrement"
           }
         },
         "fr-CA" : {
@@ -6938,6 +7922,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Opnemen"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nagrywanie"
           }
         },
         "pt-BR" : {
@@ -6992,6 +7982,12 @@
             "value" : "Nahrávání videa"
           }
         },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Video wird aufgenommen"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -7002,6 +7998,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Grabando video"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enregistrement vidéo"
           }
         },
         "fr-CA" : {
@@ -7050,6 +8052,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Video opnemen"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nagrywanie wideo"
           }
         },
         "pt-BR" : {
@@ -7104,6 +8112,12 @@
             "value" : "Odebrat z hlavní obrazovky"
           }
         },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Von der Hauptseite entfernen"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -7114,6 +8128,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Quitar de la pantalla principal"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Retirer de l’écran principal"
           }
         },
         "fr-CA" : {
@@ -7162,6 +8182,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Van hoofdscherm verwijderen"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usuń z ekranu głównego"
           }
         },
         "pt-BR" : {
@@ -7346,6 +8372,12 @@
             "value" : "Běží na vašem iPhonu."
           }
         },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Läuft auf deinem iPhone."
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -7356,6 +8388,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Se ejecuta en tu iPhone."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "S’exécute sur votre iPhone."
           }
         },
         "fr-CA" : {
@@ -7404,6 +8442,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Wordt uitgevoerd op uw iPhone."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Działa na iPhonie."
           }
         },
         "pt-BR" : {
@@ -7458,6 +8502,12 @@
             "value" : "Uloží fotku z vašich brýlí."
           }
         },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sichert ein Foto von deiner Brille."
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -7468,6 +8518,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Guarda una foto de tus lentes."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enregistre une photo prise par vos lunettes."
           }
         },
         "fr-CA" : {
@@ -7516,6 +8572,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Bewaart een foto van uw bril."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zachowuje zdjęcie z okularów."
           }
         },
         "pt-BR" : {
@@ -7570,6 +8632,12 @@
             "value" : "Uspat"
           }
         },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schlafen"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -7582,10 +8650,16 @@
             "value" : "Suspender"
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sommeil"
+          }
+        },
         "fr-CA" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Veille"
+            "value" : "Sommeil"
           }
         },
         "he" : {
@@ -7628,6 +8702,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Slaap"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uśpij"
           }
         },
         "pt-BR" : {
@@ -7683,6 +8763,12 @@
             "value" : "Zahájit soukromou konverzaci"
           }
         },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Privates Gespräch starten"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -7693,6 +8779,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Iniciar una conversación privada"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Démarrer une conversation privée"
           }
         },
         "fr-CA" : {
@@ -7741,6 +8833,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Start een privégesprek"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rozpocznij rozmowę prywatną"
           }
         },
         "pt-BR" : {
@@ -7795,6 +8893,12 @@
             "value" : "Spustí na vašem iPhonu navigaci pro chůzi."
           }
         },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Startet eine Fußgängerroute auf deinem iPhone."
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -7805,6 +8909,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Inicia las indicaciones a pie en tu iPhone."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lance l’itinéraire à pied sur votre iPhone."
           }
         },
         "fr-CA" : {
@@ -7853,6 +8963,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Start een looproute op uw iPhone."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uruchamia na iPhonie trasę pieszą."
           }
         },
         "pt-BR" : {
@@ -7907,6 +9023,12 @@
             "value" : "Přestat poslouchat"
           }
         },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zuhören beenden"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -7917,6 +9039,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Dejar de escuchar"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Arrêter l’écoute"
           }
         },
         "fr-CA" : {
@@ -7965,6 +9093,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Stoppen met luisteren"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Przestań słuchać"
           }
         },
         "pt-BR" : {
@@ -8019,6 +9153,12 @@
             "value" : "Zastavit přepis"
           }
         },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Transkription stoppen"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -8029,6 +9169,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Detener la transcripción"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Arrêter la transcription"
           }
         },
         "fr-CA" : {
@@ -8077,6 +9223,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Transcriptie stoppen"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zatrzymaj transkrypcję"
           }
         },
         "pt-BR" : {
@@ -8131,6 +9283,12 @@
             "value" : "Zastavit video"
           }
         },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Video stoppen"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -8141,6 +9299,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Detener video"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Arrêter la vidéo"
           }
         },
         "fr-CA" : {
@@ -8189,6 +9353,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Video stoppen"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zatrzymaj wideo"
           }
         },
         "pt-BR" : {
@@ -8243,6 +9413,12 @@
             "value" : "Vyfotit"
           }
         },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Foto aufnehmen"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -8253,6 +9429,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tomar una foto"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prendre une photo"
           }
         },
         "fr-CA" : {
@@ -8301,6 +9483,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Foto maken"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zrób zdjęcie"
           }
         },
         "pt-BR" : {
@@ -8355,6 +9543,12 @@
             "value" : "Vyfotí snímek brýlemi a pak se na něj zeptá."
           }
         },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nimmt ein Foto mit deiner Brille auf und stellt dann eine Frage dazu."
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -8365,6 +9559,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Toma una foto con tus lentes y luego pregunta sobre ella."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prend une photo avec vos lunettes, puis pose une question à son sujet."
           }
         },
         "fr-CA" : {
@@ -8413,6 +9613,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Maakt een foto met uw bril en stelt er daarna een vraag over."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Robi zdjęcie okularami, a potem o nie pyta."
           }
         },
         "pt-BR" : {
@@ -8467,6 +9673,12 @@
             "value" : "Klepnutím na špendlík ponecháte položku i na hlavní obrazovce."
           }
         },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tippe auf die Stecknadel, um ein Objekt auch auf der Hauptseite zu behalten."
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -8477,6 +9689,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Toca el pin para mantener un elemento también en la pantalla principal."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Touchez l’épingle pour garder aussi un élément à l’écran principal."
           }
         },
         "fr-CA" : {
@@ -8525,6 +9743,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tik op de punaise om een onderdeel ook op het hoofdscherm te houden."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stuknij w pinezkę, aby zostawić element także na ekranie głównym."
           }
         },
         "pt-BR" : {
@@ -8579,6 +9803,12 @@
             "value" : "Nepovedlo se to."
           }
         },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das hat nicht geklappt."
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -8589,6 +9819,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Eso no funcionó."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ça n’a pas fonctionné."
           }
         },
         "fr-CA" : {
@@ -8637,6 +9873,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Dat werkte niet."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nie udało się."
           }
         },
         "pt-BR" : {
@@ -8691,6 +9933,12 @@
             "value" : "Dnes"
           }
         },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Heute"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -8701,6 +9949,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Hoy"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aujourd’hui"
           }
         },
         "fr-CA" : {
@@ -8749,6 +10003,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Vandaag"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dzisiaj"
           }
         },
         "pt-BR" : {
@@ -8803,6 +10063,12 @@
             "value" : "Dnešek na hodinkách je vypnutý. Zapněte ho v aplikaci Avenkin na iPhonu v části Apple Watch."
           }
         },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "„Heute auf deiner Watch“ ist aus. Aktiviere es in Avenkin auf deinem iPhone unter „Apple Watch“."
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -8813,6 +10079,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Hoy en tu reloj está desactivado. Actívalo en Avenkin en tu iPhone, en Apple Watch."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aujourd’hui sur votre montre est désactivé. Activez-le dans Avenkin sur votre iPhone, sous Apple Watch."
           }
         },
         "fr-CA" : {
@@ -8861,6 +10133,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Vandaag op uw horloge staat uit. Zet het aan in Avenkin op uw iPhone, onder Apple Watch."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Opcja Dzisiaj na zegarku jest wyłączona. Włącz ją w aplikacji Avenkin na iPhonie, w sekcji Apple Watch."
           }
         },
         "pt-BR" : {
@@ -8915,6 +10193,12 @@
             "value" : "Přepisovat"
           }
         },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Transkribieren"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -8925,6 +10209,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Transcribir"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Transcrire"
           }
         },
         "fr-CA" : {
@@ -8973,6 +10263,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Transcriberen"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Transkrybuj"
           }
         },
         "pt-BR" : {
@@ -9027,6 +10323,12 @@
             "value" : "Dnešek aktualizujete odemknutím iPhonu."
           }
         },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Entsperre dein iPhone, um den heutigen Tag zu aktualisieren."
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -9037,6 +10339,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Desbloquea tu iPhone para actualizar hoy."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Déverrouillez votre iPhone pour mettre à jour la journée."
           }
         },
         "fr-CA" : {
@@ -9085,6 +10393,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ontgrendel uw iPhone om vandaag bij te werken."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aby uaktualnić dane na dzisiaj, odblokuj iPhone’a."
           }
         },
         "pt-BR" : {
@@ -9139,6 +10453,12 @@
             "value" : "Aktualizováno: %@"
           }
         },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aktualisiert: %@"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -9149,6 +10469,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Actualizado %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mise à jour : %@"
           }
         },
         "fr-CA" : {
@@ -9197,6 +10523,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Bijgewerkt %@"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uaktualniono: %@"
           }
         },
         "pt-BR" : {
@@ -9251,6 +10583,12 @@
             "value" : "Video"
           }
         },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Video"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -9261,6 +10599,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Video"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vidéo"
           }
         },
         "fr-CA" : {
@@ -9309,6 +10653,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Video"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wideo"
           }
         },
         "pt-BR" : {
@@ -9363,6 +10713,12 @@
             "value" : "Počasí"
           }
         },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wetter"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -9373,6 +10729,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Clima"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Météo"
           }
         },
         "fr-CA" : {
@@ -9421,6 +10783,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Weer"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pogoda"
           }
         },
         "pt-BR" : {
@@ -9475,6 +10843,12 @@
             "value" : "Zdroje dat o počasí jsou uvedené tam a v části Můj den v aplikaci Avenkin na iPhonu."
           }
         },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Quellen der Wetterdaten sind dort und unter „Mein Tag“ in Avenkin auf deinem iPhone aufgeführt."
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -9485,6 +10859,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Las fuentes de datos del clima aparecen ahí y en Mi día, en Avenkin en tu iPhone."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les sources des données météo sont indiquées là et sous Ma journée dans Avenkin sur votre iPhone."
           }
         },
         "fr-CA" : {
@@ -9533,6 +10913,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "De bronnen van de weergegevens staan daar en onder Mijn dag in Avenkin op uw iPhone."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Źródła danych o pogodzie są podane tam oraz w sekcji Mój dzień w aplikacji Avenkin na iPhonie."
           }
         },
         "pt-BR" : {
@@ -9587,6 +10973,12 @@
             "value" : "Počasí je v části Můj den na vašem iPhonu vypnuté."
           }
         },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das Wetter ist in „Mein Tag“ auf deinem iPhone ausgeschaltet."
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -9597,6 +10989,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "El clima está desactivado en Mi día en tu iPhone."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La météo est désactivée dans Ma journée sur votre iPhone."
           }
         },
         "fr-CA" : {
@@ -9645,6 +11043,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Weer staat uit in Mijn dag op uw iPhone."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pogoda jest wyłączona w sekcji Mój dzień na iPhonie."
           }
         },
         "pt-BR" : {
@@ -9699,6 +11103,12 @@
             "value" : "Když je ve zdravotnickém režimu zapnuté „Pouze místní LLM“, počasí je vypnuté."
           }
         },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das Wetter ist aus, solange im Modus „Medizinischer Datenschutz“ die Option „Nur lokales LLM“ aktiviert ist."
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -9709,6 +11119,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "El clima está desactivado mientras Solo local médico está activado."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La météo est désactivée tant que le mode local uniquement (médical) est activé."
           }
         },
         "fr-CA" : {
@@ -9757,6 +11173,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Weer staat uit zolang Medisch alleen-lokaal aan staat."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pogoda jest wyłączona, gdy w trybie Przepisy medyczne włączono „Tylko lokalny model LLM”."
           }
         },
         "pt-BR" : {
@@ -9811,6 +11233,12 @@
             "value" : "Počasí teď není k dispozici."
           }
         },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das Wetter ist gerade nicht verfügbar."
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -9821,6 +11249,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "El clima no está disponible en este momento."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La météo n’est pas disponible pour le moment."
           }
         },
         "fr-CA" : {
@@ -9869,6 +11303,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Het weer is nu niet beschikbaar."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pogoda jest teraz niedostępna."
           }
         },
         "pt-BR" : {
@@ -9923,6 +11363,12 @@
             "value" : "Počasí potřebuje vaši polohu z iPhonu."
           }
         },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Für das Wetter wird dein Standort auf deinem iPhone benötigt."
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -9933,6 +11379,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "El clima necesita tu ubicación en tu iPhone."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La météo a besoin de votre position sur votre iPhone."
           }
         },
         "fr-CA" : {
@@ -9981,6 +11433,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Voor het weer is uw locatie op uw iPhone nodig."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pogoda wymaga dostępu do położenia na iPhonie."
           }
         },
         "pt-BR" : {
@@ -10035,6 +11493,12 @@
             "value" : "Kde jste"
           }
         },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wo du bist"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -10045,6 +11509,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Dónde estás"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Où vous êtes"
           }
         },
         "fr-CA" : {
@@ -10093,6 +11563,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Waar u bent"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gdzie jesteś"
           }
         },
         "pt-BR" : {
@@ -10147,6 +11623,12 @@
             "value" : "Váš kalendář se nepodařilo přečíst."
           }
         },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dein Kalender konnte nicht gelesen werden."
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -10157,6 +11639,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "No se pudo leer tu calendario."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Votre calendrier n’a pas pu être lu."
           }
         },
         "fr-CA" : {
@@ -10205,6 +11693,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Uw agenda kon niet worden gelezen."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nie udało się odczytać kalendarza."
           }
         },
         "pt-BR" : {
