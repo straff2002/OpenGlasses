@@ -21,7 +21,9 @@ enum AppleFileTranscriber {
             return nil
         }
 
-        let transcriber = SpeechAnalyzerCaptionEngine.makeTranscriber(locale: supported)
+        // Not the captions' transcriber, which gives up accuracy for speed: nobody is waiting on a line.
+        let transcriber = SpeechTranscriber(locale: supported, transcriptionOptions: [], reportingOptions: [],
+                                            attributeOptions: [])
         let analyzer = SpeechAnalyzer(modules: [transcriber])
         return try await withTaskCancellationHandler {
             // Read from the start: the results are a stream, and it ends when the analyzer finishes.
