@@ -20,14 +20,32 @@ final class NavigationAssistService: ObservableObject {
 
     /// The still source, typed as the privacy chokepoint (W04.1).
     weak var camera: (any FilteredStillProviding)?
-    private weak var llm: LLMService?
-    private weak var tts: TextToSpeechService?
+
+    /// Ask the model about one frame. Nil, or a nil answer, means it did not answer.
+    var askModel: ((Data) async -> String?)?
+    /// Say a line and report how playback ended. `onDevice` keeps it off the cloud voice.
+    var say: ((_ text: String, _ urgency: TextToSpeechService.SpeechUrgency, _ onDevice: Bool) async -> SpeechDeliveryOutcome)?
+    var isSpeaking: () -> Bool = { false }
+
+    /// Take a claim on the camera stream, starting it if nothing else has. Returns whether frames
+    /// can be expected. Unwired (nil) means somebody else is responsible for the camera.
+    var claimCamera: (() async -> Bool)?
+    /// Give the claim back. Stops the stream only if this claim started it and nothing else wants it.
+    var releaseCamera: (() async -> Void)?
 
     /// Set by AppState — mirrors guidance to the in-lens HUD (no-op without a display).
     weak var glassesDisplay: GlassesDisplayService?
 
     private var timer: Timer?
     private var analyzing = false
+    private var announcing = false
+
+    /// Tells the wearer when the loop can no longer warn them.
+    private(set) var watch = HazardAlertWatch()
+    private var repeats = HazardRepeatRule()
+
+    private var holdsCameraClaim = false
+    private(set) var isStartingCamera = false
 
     /// Injected monotonic clock, seconds. Frame age is measured on it, so tests drive time directly.
     var clock: () -> TimeInterval = { CACurrentMediaTime() }
@@ -44,11 +62,20 @@ final class NavigationAssistService: ObservableObject {
 
     func configure(camera: any FilteredStillProviding, llm: LLMService, tts: TextToSpeechService) {
         self.camera = camera
-        self.llm = llm
-        self.tts = tts
+        askModel = { [weak llm] data in
+            await llm?.analyzeFrame(systemPrompt: Self.systemPrompt,
+                                    userText: "What hazards or landmarks should I know about right now?",
+                                    imageData: data, maxTokens: 80)
+        }
+        say = { [weak tts] text, urgency, onDevice in
+            guard let tts else { return .failed(reason: "no voice") }
+            return await tts.speakReporting(text, source: .navigation, urgency: urgency,
+                                            mirrorToHUD: false, onDeviceOnly: onDevice)
+        }
+        isSpeaking = { [weak tts] in tts?.isSpeaking ?? false }
     }
 
-    var isConfigured: Bool { camera != nil && llm != nil && tts != nil }
+    var isConfigured: Bool { camera != nil && askModel != nil && say != nil }
 
     /// The mobility prompt, plus the shared blind-assistance contract's environment fragments.
     ///
@@ -82,6 +109,9 @@ final class NavigationAssistService: ObservableObject {
         lastAdvice = nil
         staleAdviceDrops = 0
         replyCheckCorrected = false
+        watch = HazardAlertWatch()
+        repeats = HazardRepeatRule()
+        takeCamera()
         timer = Timer.scheduledTimer(withTimeInterval: interval, repeats: true) { [weak self] _ in
             Task { @MainActor in await self?.tick() }
         }
@@ -95,42 +125,117 @@ final class NavigationAssistService: ObservableObject {
         timer?.invalidate()
         timer = nil
         glassesDisplay?.clear()
+        giveBackCamera()
         PrivacyLog.vision(.navigationAssist, .stopped)
+    }
+
+    /// The loop reads frames the camera is already delivering, so it has to make sure something is
+    /// delivering them: on its own it would otherwise watch nothing and say nothing.
+    private func takeCamera() {
+        guard let claimCamera else { return }
+        holdsCameraClaim = true
+        // A claim already in flight, from a start the wearer stopped and restarted, lands for us.
+        guard !isStartingCamera else { return }
+        isStartingCamera = true
+        Task { [weak self] in
+            let started = await claimCamera()
+            guard let self else { return }
+            self.isStartingCamera = false
+            if !started {
+                self.holdsCameraClaim = false
+                self.watch.noteMiss(.cameraFailed)
+                PrivacyLog.vision(.navigationAssist, .cameraClaimFailed)
+            } else if !self.holdsCameraClaim {
+                // Stopped while the camera was still starting: the release waited for this.
+                await self.releaseCamera?()
+            }
+        }
+    }
+
+    private func giveBackCamera() {
+        guard holdsCameraClaim else { return }
+        holdsCameraClaim = false
+        guard !isStartingCamera, let releaseCamera else { return }
+        Task { await releaseCamera() }
     }
 
     // MARK: - Loop
 
-    private func tick() async {
-        guard isActive, !analyzing, let camera, let llm, let tts else { return }
-        if tts.isSpeaking { return }
+    /// One pass of the loop. Internal so tests drive it without a timer.
+    func tick() async {
+        guard isActive, let camera, let askModel else { return }
+        let speaking = isSpeaking()
+        // Counted on every tick, including while an answer is pending: a model that hangs is the
+        // silence this exists to break.
+        watch.advance(to: clock(), counting: !speaking && !isStartingCamera)
+        if speaking || announcing || isStartingCamera { return }
+        if let notice = watch.due {
+            await announce(notice)
+            return
+        }
+        guard !analyzing else { return }
 
         analyzing = true
         defer { analyzing = false }
 
         // Stamped before the still is fetched, so the age includes filtering as well as the model.
         let capturedAt = clock()
-        guard let data = await usableFrameData(camera) else { return }
-
-        guard let advice = await freshAdvice(capturedAt: capturedAt, analyze: {
-            await llm.analyzeFrame(systemPrompt: Self.systemPrompt,
-                                   userText: "What hazards or landmarks should I know about right now?",
-                                   imageData: data, maxTokens: 80)
-        }) else { return }
+        guard let data = await usableFrameData(camera) else {
+            watch.noteMiss(.noView)
+            return
+        }
+        guard let advice = await freshAdvice(capturedAt: capturedAt, analyze: { await askModel(data) }) else {
+            watch.noteMiss(.noAnswer)
+            return
+        }
         guard isActive else { return }
 
-        // Skip "view unclear" low-priority noise and near-duplicates of the last spoken advice.
-        if advice.advice.lowercased().contains("view unclear") && advice.urgency == .low { return }
-        if let last = lastAdvice, Self.isSimilar(advice.advice, last.advice) { return }
+        // "View unclear" is not worth saying once, but a run of them is a loop that cannot see.
+        if advice.advice.lowercased().contains("view unclear") && advice.urgency == .low {
+            watch.noteMiss(.noView)
+            return
+        }
+        watch.noteAnswer()
+        await deliver(advice)
+    }
 
+    /// Say a callout unless it repeats the last one, and remember it only once it has been said.
+    func deliver(_ advice: AssistiveAdvice) async {
+        guard let say, !repeats.isRepeat(advice, now: clock()) else { return }
         lastAdvice = advice
         // Plan NA: checked before the HUD and the voice. A low-urgency callout that says the way
         // is clear is dropped — this loop's silence already means nothing was observed.
-        guard let spoken = screenedForSpeech(advice) else { return }
+        guard let spoken = screenedForSpeech(advice) else {
+            repeats.forget()
+            return
+        }
         // Mirror to the HUD with an urgency-appropriate icon; suppress the plain TTS
         // mirror so this richer rendering is what stays on screen.
         let hudIcon: GlassesDisplayService.HUDIcon = advice.urgency == .high ? .hazard : .navigation
         glassesDisplay?.showNavigation(spoken, icon: hudIcon)
-        await tts.speak(spoken, source: .navigation, urgency: advice.urgency.speechUrgency, mirrorToHUD: false)
+        let outcome = await say(spoken, advice.urgency.speechUrgency, false)
+        if outcome.isCompleted { repeats.noteSaid(advice, now: clock()) }
+    }
+
+    /// Tell the wearer alerts have stopped or are back. Said with the phone's own voice: a dropped
+    /// connection is the likeliest cause, and a cloud voice would fail with it.
+    private func announce(_ notice: HazardAlertWatch.Notice) async {
+        guard let say else { return }
+        announcing = true
+        defer { announcing = false }
+        let line = notice.line
+        glassesDisplay?.showNavigation(line, icon: notice == .resumed ? .navigation : .hazard)
+        let outcome = await say(line, notice == .resumed ? .medium : .high, true)
+        guard isActive else { return }
+        watch.noteSaid(notice, completed: outcome.isCompleted)
+        switch notice {
+        case .resumed:
+            PrivacyLog.vision(.navigationAssist, .resumed)
+        case .stopped(let reason):
+            PrivacyLog.vision(.navigationAssist, .halted, reason: PrivacyToken(reason.rawValue))
+            // The line says alerts are off, so they are, once it has been heard to the end.
+            if reason == .cameraFailed, outcome.isCompleted { stop() }
+        }
     }
 
     /// Plan NA §4: what of this callout is shown and said once the reply check has read it — nil
@@ -198,7 +303,7 @@ final class NavigationAssistService: ObservableObject {
     }
 
     /// Token-overlap similarity to suppress repeating the same callout.
-    static func isSimilar(_ a: String, _ b: String, threshold: Double = 0.6) -> Bool {
+    nonisolated static func isSimilar(_ a: String, _ b: String, threshold: Double = 0.6) -> Bool {
         let setA = Set(a.lowercased().split(whereSeparator: { !$0.isLetter && !$0.isNumber }))
         let setB = Set(b.lowercased().split(whereSeparator: { !$0.isLetter && !$0.isNumber }))
         guard !setA.isEmpty, !setB.isEmpty else { return a == b }

@@ -53,6 +53,8 @@ struct CameraStreamClaims: Equatable {
         /// passed (`SmartCameraStreamHold`), so one vision question no longer leaves the glasses
         /// camera streaming for good.
         static let smartCamera = Owner("smartCamera")
+        /// Plan J: walking guidance, which watches for hazards for as long as it runs.
+        static let walkingGuidance = Owner("walkingGuidance")
     }
 
     /// What the service should do about a `claim`.

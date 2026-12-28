@@ -42,6 +42,26 @@
 3. Dedup + urgency wiring.
 4. Tool/toggle + prompts + disclaimer copy.
 
+## Correction 2026-12-28 — silence has to mean something
+
+A wearer who cannot see took this loop's silence as "nothing spotted". Four faults made it mean
+less than that, all found by reading the code:
+
+- **It never turned the camera on.** The loop reads frames the camera is already delivering, and
+  nothing asked for them, so with no other feature streaming it watched nothing. Starting guidance
+  now claims the stream (`CameraStreamClaims.Owner.walkingGuidance`) and stopping gives it back.
+- **It went quiet when it stopped working.** A failed, late or unusable answer, a dark view and a
+  missing picture all sounded like "nothing spotted". `HazardAlertWatch` says so after 10 s, in the
+  phone's own voice (the connection is the likeliest cause), repeats it each minute, and says when
+  alerts are back. The lines never say or imply the way is clear.
+- **A warning counted as given before it was said.** One that was cut off suppressed the next.
+  `HazardRepeatRule` remembers a callout only once it has played to its end.
+- **A callout was a repeat for ever.** The same words are now said again when they are more urgent,
+  or after 45 s, when they may be about another step.
+
+Owed on glasses: a walk with the phone's connection switched off part-way (the stop line within
+about 10 s, and the return line after), a cold start with the camera off, and a dark street.
+
 ## Open questions
 
 - On-device hazard pre-detection (Vision rectangle/horizon, depth on LiDAR devices) before the LLM call, to cut latency/cost and improve drop-off detection?

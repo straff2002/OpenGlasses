@@ -4455,6 +4455,16 @@ class AppState: ObservableObject, AppStateProtocol {
         // Configure Navigation Assist (Plan J) similarly.
         NavigationAssistService.shared.configure(camera: cameraService, llm: llmService, tts: speechService)
         NavigationAssistService.shared.glassesDisplay = glassesDisplay
+        NavigationAssistService.shared.claimCamera = { [weak self] in
+            guard let self else { return false }
+            do {
+                try await self.cameraService.claimStream(for: .walkingGuidance)
+                return true
+            } catch { return false }
+        }
+        NavigationAssistService.shared.releaseCamera = { [weak self] in
+            await self?.cameraService.releaseStream(for: .walkingGuidance)
+        }
 
         // First-Aid / Emergency Assist (Additional Capabilities) — spoken protocol coach + CPR metronome.
         FirstAidAssistService.shared.configure(tts: speechService, glassesDisplay: glassesDisplay, location: locationService)
