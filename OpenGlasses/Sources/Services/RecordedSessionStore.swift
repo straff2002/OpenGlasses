@@ -19,6 +19,11 @@ struct RecordedSession: Codable, Identifiable, Equatable, Sendable {
     var transcript: String
     var state: TranscriptionState
     var failureReason: String?
+    /// The transcript with the time of each line. Nil for one made before lines were kept, until it
+    /// is transcribed again.
+    var lines: [RecordedLine]? = nil
+    /// Nil for one made before the source was kept, which can only have been the microphone.
+    var source: RecordingSource? = nil
 
     /// What a recording is called until it has a better name.
     static func defaultTitle(at date: Date) -> String {
@@ -33,12 +38,15 @@ struct RecordedSession: Codable, Identifiable, Equatable, Sendable {
     func applyingTranscription(
         _ postHocTranscript: String,
         state newState: TranscriptionState,
-        failureReason newFailureReason: String? = nil
+        failureReason newFailureReason: String? = nil,
+        lines newLines: [RecordedLine]? = nil
     ) -> RecordedSession {
         var updated = self
         let cleanedTranscript = postHocTranscript.trimmingCharacters(in: .whitespacesAndNewlines)
         if !cleanedTranscript.isEmpty {
             updated.transcript = cleanedTranscript
+            // Lines kept from an earlier transcript don't belong to this one.
+            updated.lines = newLines?.isEmpty == false ? newLines : nil
         }
         updated.state = newState
         updated.failureReason = newFailureReason
@@ -164,7 +172,7 @@ final class RecordedSessionStore: ObservableObject {
                   (values.fileSize ?? 0) > AudioRecordingService.emptyCaptureByteCeiling else { return nil }
             return RecordedSession(id: UUID(), title: RecordedSession.defaultTitle(at: startedAt),
                                    startedAt: startedAt, duration: duration(url), audioFileName: name,
-                                   transcript: "", state: .pending, failureReason: nil)
+                                   transcript: "", state: .pending, failureReason: nil, source: .microphone)
         }
         guard !recovered.isEmpty else { return 0 }
         sessions.append(contentsOf: recovered)

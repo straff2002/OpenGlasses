@@ -1,7 +1,8 @@
 import AVFoundation
 import SwiftUI
+import UniformTypeIdentifiers
 
-/// Preserved meeting recordings: list, playback, transcript, and the record/stop control.
+/// Every audio recording: the list, its search, import, and the record/stop control.
 struct RecordingsView: View {
     @ObservedObject var store: RecordedSessionStore
     @ObservedObject var controller: SessionRecorderController
@@ -10,6 +11,21 @@ struct RecordingsView: View {
     /// Plan GB P4 (decision 4): the glasses videos filed in the app's Recordings folder. Listed here
     /// rather than exposing Documents to the Files app, which would expose transcripts too.
     @State private var videos: [RecordedVideo] = []
+    @State private var query = ""
+    /// The last finished search, or nil when nothing is being searched for.
+    @State private var hits: [RecordingSearch.Hit]?
+    @State private var picksFile = false
+    @State private var isImporting = false
+    @State private var importError: String?
+
+    /// What a search is of. The recordings count only while there is one: a transcript landing then
+    /// can add a match.
+    private struct SearchKey: Equatable {
+        let query: String
+        let sessions: [RecordedSession]
+    }
+
+    private var searchKey: SearchKey { SearchKey(query: query, sessions: query.isEmpty ? [] : store.sessions) }
 
     var body: some View {
         Group {
@@ -17,40 +33,10 @@ struct RecordingsView: View {
                 ContentUnavailableView(
                     "No recordings yet",
                     systemImage: "waveform",
-                    description: Text("Tap the record button to capture a meeting. Recordings and their transcripts appear here.")
+                    description: Text("Tap the record button to record a meeting, or import an audio file. Recordings and their transcripts appear here.")
                 )
             } else {
-                List {
-                    // One snapshot for the rows and the swipe (see `ListDeletion`).
-                    let sessions = store.sessions
-                    if !sessions.isEmpty {
-                        Section {
-                            ForEach(sessions) { session in
-                                NavigationLink {
-                                    RecordedSessionDetailView(
-                                        session: session,
-                                        store: store,
-                                        controller: controller
-                                    )
-                                } label: {
-                                    RecordedSessionRow(session: session)
-                                }
-                            }
-                            .onDelete { offsets in deleteSessions(at: offsets, in: sessions) }
-                        }
-                    }
-                    if !videos.isEmpty {
-                        Section("Videos") {
-                            ForEach(videos) { video in
-                                NavigationLink {
-                                    RecordedVideoDetailView(video: video)
-                                } label: {
-                                    RecordedVideoRow(video: video)
-                                }
-                            }
-                        }
-                    }
-                }
+                list
             }
         }
         .onAppear {
@@ -63,8 +49,25 @@ struct RecordingsView: View {
         .ogFormStyle()
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
+                importButton
+            }
+            ToolbarItem(placement: .topBarTrailing) {
                 recordButton
             }
+        }
+        .fileImporter(isPresented: $picksFile, allowedContentTypes: [.audio]) { result in
+            switch result {
+            case .success(let url): importFile(url)
+            case .failure: importError = String(localized: "That file couldn't be opened.")
+            }
+        }
+        .alert("Not added to Recordings", isPresented: Binding(
+            get: { importError != nil },
+            set: { if !$0 { importError = nil } }
+        )) {
+            Button("OK", role: .cancel) {}
+        } message: {
+            Text(importError ?? "")
         }
         .alert("Recording failed", isPresented: Binding(
             get: { recordingError != nil },
@@ -74,6 +77,97 @@ struct RecordingsView: View {
         } message: {
             Text(recordingError ?? "")
         }
+    }
+
+    private var hitsBySession: [UUID: RecordingSearch.Hit]? {
+        guard let hits else { return nil }
+        return Dictionary(hits.map { ($0.sessionID, $0) }, uniquingKeysWith: { first, _ in first })
+    }
+
+    private var list: some View {
+        List {
+            SearchHelpLine("Search titles and transcripts", query: query)
+            let found = hitsBySession
+            let words = ConversationSearch.words(in: query)
+            // One snapshot for the rows and the swipe (see `ListDeletion`).
+            let sessions = store.sessions.filter { found == nil || found?[$0.id] != nil }
+            if !sessions.isEmpty {
+                Section {
+                    ForEach(sessions) { session in
+                        NavigationLink {
+                            RecordedSessionDetailView(
+                                session: session,
+                                store: store,
+                                controller: controller,
+                                openAt: found?[session.id]?.line?.start
+                            )
+                        } label: {
+                            RecordedSessionRow(session: session, excerpt: found?[session.id]?.excerpt,
+                                               words: words)
+                        }
+                    }
+                    .onDelete { offsets in deleteSessions(at: offsets, in: sessions) }
+                }
+            }
+            // A video has no transcript here to search.
+            if !videos.isEmpty, hits == nil {
+                Section("Videos") {
+                    ForEach(videos) { video in
+                        NavigationLink {
+                            RecordedVideoDetailView(video: video)
+                        } label: {
+                            RecordedVideoRow(video: video)
+                        }
+                    }
+                }
+            }
+        }
+        .overlay {
+            if hits?.isEmpty == true { ContentUnavailableView.search(text: query) }
+        }
+        .searchable(text: $query)
+        .task(id: searchKey) { await search() }
+    }
+
+    private func search() async {
+        let typed = query
+        guard !ConversationSearch.words(in: typed).isEmpty else {
+            hits = nil
+            return
+        }
+        // Wait for a pause in the typing; the next key cancels this.
+        try? await Task.sleep(for: .milliseconds(150))
+        guard !Task.isCancelled else { return }
+        let found = await RecordingSearch.hits(for: typed, in: store.sessions)
+        guard !Task.isCancelled else { return }
+        hits = found
+    }
+
+    private func importFile(_ url: URL) {
+        isImporting = true
+        Task {
+            defer { isImporting = false }
+            do {
+                try await controller.importRecording(from: url)
+            } catch {
+                importError = error.localizedDescription
+            }
+        }
+    }
+
+    private var importButton: some View {
+        Button {
+            picksFile = true
+        } label: {
+            if isImporting {
+                ProgressView()
+            } else {
+                Image(systemName: "square.and.arrow.down")
+            }
+        }
+        .disabled(isImporting)
+        .accessibilityLabel("Import an audio file")
+        .accessibilityValue(isImporting ? Text("Importing") : Text(verbatim: ""))
     }
 
     private var recordButton: some View {
@@ -134,8 +228,33 @@ struct RecordingsSheet: View {
     }
 }
 
+/// Shows a recording opened from outside this screen: a file just brought in, or the place an answer
+/// came from.
+struct RecordingSheetHost: ViewModifier {
+    @ObservedObject var appState: AppState
+
+    func body(content: Content) -> some View {
+        content.sheet(item: $appState.recordingRequest) { request in
+            NavigationStack {
+                if let session = appState.recordedSessionStore.sessions.first(where: { $0.id == request.sessionID }) {
+                    RecordedSessionDetailView(session: session, store: appState.recordedSessionStore,
+                                              controller: appState.sessionRecorder, openAt: request.time)
+                        .toolbar {
+                            ToolbarItem(placement: .confirmationAction) {
+                                Button("Done") { appState.recordingRequest = nil }
+                            }
+                        }
+                }
+            }
+        }
+    }
+}
+
 private struct RecordedSessionRow: View {
     let session: RecordedSession
+    /// The words around a search's match, and the words searched for.
+    var excerpt: String?
+    var words: [String] = []
 
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
@@ -150,28 +269,40 @@ private struct RecordedSessionRow: View {
             }
             .font(.caption)
             .foregroundStyle(.secondary)
+
+            if let excerpt {
+                Text(ConversationSearch.emphasized(excerpt, words: words))
+                    .font(.subheadline)
+                    .foregroundStyle(.secondary)
+                    .lineLimit(3)
+            }
         }
         .padding(.vertical, 2)
     }
 }
 
-private struct RecordedSessionDetailView: View {
+/// One recording: play it, read it, and play it from any line.
+struct RecordedSessionDetailView: View {
     @ObservedObject private var store: RecordedSessionStore
     private let controller: SessionRecorderController
     private let initialSession: RecordedSession
+    /// Where in the recording to open: the line a search found, or an answer came from.
+    private let openAt: TimeInterval?
     @StateObject private var playback: RecordingPlaybackController
     @ScaledMetric(relativeTo: .body) private var tapTarget: CGFloat = 44
 
     init(
         session: RecordedSession,
         store: RecordedSessionStore,
-        controller: SessionRecorderController
+        controller: SessionRecorderController,
+        openAt: TimeInterval? = nil
     ) {
+        self.openAt = openAt
         self.initialSession = session
         self.store = store
         self.controller = controller
         _playback = StateObject(
-            wrappedValue: RecordingPlaybackController(audioURL: store.audioURL(for: session))
+            wrappedValue: RecordingPlaybackController(audioURL: store.audioURL(for: session), startAt: openAt ?? 0)
         )
     }
 
@@ -181,7 +312,28 @@ private struct RecordedSessionDetailView: View {
 
     private var canTranscribe: Bool { session.state != .transcribing }
 
+    private struct NumberedLine: Identifiable {
+        let id: Int
+        let line: RecordedLine
+    }
+
+    private var numberedLines: [NumberedLine] {
+        (session.lines ?? []).enumerated().map { NumberedLine(id: $0.offset, line: $0.element) }
+    }
+
     var body: some View {
+        ScrollViewReader { proxy in
+            details
+                .task {
+                    guard let openAt, let line = RecordedLine.index(at: openAt, in: session.lines ?? []) else { return }
+                    // The rows have to be laid out before one can be scrolled to.
+                    try? await Task.sleep(for: .milliseconds(100))
+                    proxy.scrollTo(line, anchor: .center)
+                }
+        }
+    }
+
+    private var details: some View {
         List {
             Section("Recording") {
                 LabeledContent("Date") {
@@ -240,8 +392,22 @@ private struct RecordedSessionDetailView: View {
                     Text("No transcript available.")
                         .foregroundStyle(.secondary)
                 } else {
-                    Text(session.transcript)
-                        .textSelection(.enabled)
+                    let lines = numberedLines
+                    if lines.isEmpty {
+                        Text(session.transcript)
+                            .textSelection(.enabled)
+                    } else {
+                        let current = playback.elapsed > 0
+                            ? RecordedLine.index(at: playback.elapsed, in: session.lines ?? []) : nil
+                        ForEach(lines) { numbered in
+                            RecordedLineRow(line: numbered.line, isCurrent: numbered.id == current) {
+                                playback.play(from: numbered.line.start)
+                            }
+                        }
+                    }
+                    ShareLink(item: session.transcript) {
+                        Label("Share Transcript", systemImage: "square.and.arrow.up")
+                    }
                 }
 
                 if canTranscribe {
@@ -265,6 +431,44 @@ private struct RecordedSessionDetailView: View {
         .onDisappear {
             playback.pause()
         }
+    }
+}
+
+/// A line of the transcript. Tapping it plays the recording from there.
+private struct RecordedLineRow: View {
+    let line: RecordedLine
+    /// The line at the playback position.
+    let isCurrent: Bool
+    let play: () -> Void
+
+    @Environment(\.appAccent) private var accent
+
+    var body: some View {
+        Button(action: play) {
+            VStack(alignment: .leading, spacing: 2) {
+                Text(RecordingTimeFormatter.string(for: line))
+                    .font(.caption.monospacedDigit().weight(isCurrent ? .bold : .regular))
+                    .foregroundStyle(isCurrent ? accent : .secondary)
+                Text(line.labelledText)
+                    .foregroundStyle(.primary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            .frame(maxWidth: .infinity, minHeight: OGMetrics.minTouchTarget, alignment: .leading)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .contextMenu {
+            Button {
+                UIPasteboard.general.string = line.labelledText
+            } label: {
+                Label("Copy", systemImage: "doc.on.doc")
+            }
+        }
+        // What was said first, then when: the time is the lesser part of it.
+        .accessibilityLabel(line.labelledText)
+        .accessibilityValue(RecordingTimeFormatter.spoken(for: line))
+        .accessibilityHint("Plays the recording from here.")
+        .accessibilityAddTraits(isCurrent ? .isSelected : [])
     }
 }
 
@@ -323,23 +527,6 @@ private extension TranscriptionState {
     }
 }
 
-private enum RecordingTimeFormatter {
-    static func string(from interval: TimeInterval) -> String {
-        let totalSeconds = max(0, Int(interval.rounded()))
-        let hours = totalSeconds / 3_600
-        let minutes = (totalSeconds % 3_600) / 60
-        let seconds = totalSeconds % 60
-        if hours > 0 {
-            return String(format: "%d:%02d:%02d", hours, minutes, seconds)
-        }
-        return String(format: "%d:%02d", minutes, seconds)
-    }
-
-    static func playbackTime(elapsed: TimeInterval, duration: TimeInterval) -> String {
-        "\(string(from: elapsed)) / \(string(from: duration))"
-    }
-}
-
 @MainActor
 private final class RecordingPlaybackController: NSObject, ObservableObject, AVAudioPlayerDelegate {
     @Published private(set) var isPlaying = false
@@ -350,7 +537,7 @@ private final class RecordingPlaybackController: NSObject, ObservableObject, AVA
     private var player: AVAudioPlayer?
     private var progressTimer: Timer?
 
-    init(audioURL: URL) {
+    init(audioURL: URL, startAt: TimeInterval = 0) {
         super.init()
         do {
             let player = try AVAudioPlayer(contentsOf: audioURL)
@@ -358,6 +545,7 @@ private final class RecordingPlaybackController: NSObject, ObservableObject, AVA
             self.duration = player.duration
             player.delegate = self
             player.prepareToPlay()
+            seek(to: startAt)
         } catch {
             failureReason = String(localized: "The audio file could not be opened: \(error.localizedDescription)")
         }
@@ -375,6 +563,18 @@ private final class RecordingPlaybackController: NSObject, ObservableObject, AVA
         player?.pause()
         isPlaying = false
         stopProgressTimer()
+        updateElapsed()
+    }
+
+    func play(from time: TimeInterval) {
+        seek(to: time)
+        play()
+    }
+
+    /// Move to `time`, short of the very end: playing from the end starts again from the beginning.
+    private func seek(to time: TimeInterval) {
+        guard let player else { return }
+        player.currentTime = min(max(0, time), max(0, player.duration - 0.1))
         updateElapsed()
     }
 

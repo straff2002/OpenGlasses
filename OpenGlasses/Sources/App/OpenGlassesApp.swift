@@ -619,6 +619,11 @@ struct OpenGlassesApp: App {
                         Task { @MainActor in appState.bookingFiles.open(url) }
                         return
                     }
+                    // An audio file shared to the app: added to Recordings (Plan PH P1).
+                    if RecordingImporter.isAudioFile(url) {
+                        Task { @MainActor in await appState.openAudioFile(url) }
+                        return
+                    }
                     // An `.ogcase` (Plan KM P1–P3). A job handover sent to this phone's owner as
                     // an expert opens in Assisting mode — read-only, kept apart, needing no Field
                     // Assist. An expert's time reply or coaching steps go to the job that sent the
@@ -7240,6 +7245,33 @@ class AppState: ObservableObject, AppStateProtocol {
     }
 
     @Published var vaultFileRequest: VaultFileRequest?
+
+    /// A recording to show, and the time in it to show it at.
+    struct RecordingRequest: Identifiable, Equatable {
+        let sessionID: UUID
+        var time: TimeInterval? = nil
+        var id: String { "\(sessionID.uuidString)@\(time ?? -1)" }
+    }
+
+    /// The recording open over whichever tab is showing (`RecordingSheetHost`).
+    @Published var recordingRequest: RecordingRequest?
+
+    /// Open a recording at a time in it. Does nothing when it has been deleted.
+    func openRecording(_ sessionID: UUID, at time: TimeInterval? = nil) {
+        guard recordedSessionStore.sessions.contains(where: { $0.id == sessionID }) else { return }
+        recordingRequest = RecordingRequest(sessionID: sessionID, time: time)
+    }
+
+    /// An audio file shared to the app or opened in it: added to Recordings and shown there, or the
+    /// reason it couldn't be.
+    func openAudioFile(_ url: URL) async {
+        defer { OpenedFileCopy.discard(url) }
+        do {
+            openRecording(try await sessionRecorder.importRecording(from: url).id)
+        } catch {
+            NoticeCenter.shared.post(error.localizedDescription, severity: .advisory, source: .app)
+        }
+    }
 
     /// How the chat surfaces open a citation. Handed down the view tree rather than reached for,
     /// so a message bubble stays ignorant of vaults.

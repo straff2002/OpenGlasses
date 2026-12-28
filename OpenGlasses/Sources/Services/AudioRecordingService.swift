@@ -267,7 +267,7 @@ class AudioRecordingService: ObservableObject {
     /// Move a finished recording from temporary storage into `recordingsDirectory` and, in
     /// compliance mode, protect it there. Returns where the recording ended up: the destination, or
     /// `src` when the move failed. Protection never decides whether the recording is kept.
-    static func fileRecording(_ src: URL, into recordingsDirectory: URL, complianceMode: Bool,
+    nonisolated static func fileRecording(_ src: URL, into recordingsDirectory: URL, complianceMode: Bool,
                               fileManager: FileManager = .default) -> URL {
         try? fileManager.createDirectory(at: recordingsDirectory, withIntermediateDirectories: true)
         // The folder carries the class too, so anything created in it later inherits it.

@@ -82,10 +82,33 @@ final class SessionRecorderController: ObservableObject {
             audioFileName: finished.fileName,
             transcript: finished.liveTranscript,
             state: .pending,
-            failureReason: nil
+            failureReason: nil,
+            source: .microphone
         )
         store.add(session)
         beginTranscription(for: session)
+    }
+
+    /// Copy an audio file into Recordings, list it and transcribe it. Throws a
+    /// `RecordingImporter.Refusal` to show when it can't be; the original is never changed.
+    @discardableResult
+    func importRecording(from url: URL) async throws -> RecordedSession {
+        let imported = try await RecordingImporter.copy(url, into: store.recordingsDirectoryURL,
+                                                        complianceMode: Config.hipaaMode)
+        let session = RecordedSession(
+            id: UUID(),
+            title: imported.title,
+            startedAt: imported.startedAt,
+            duration: imported.duration,
+            audioFileName: imported.fileName,
+            transcript: "",
+            state: .pending,
+            failureReason: nil,
+            source: .imported
+        )
+        store.add(session)
+        beginTranscription(for: session)
+        return session
     }
 
     private func releaseEngine() {
@@ -130,8 +153,8 @@ final class SessionRecorderController: ObservableObject {
             let current = self.store.sessions.first(where: { $0.id == inProgress.id }) ?? inProgress
             let completed: RecordedSession
             switch outcome {
-            case .success(let transcript):
-                completed = current.applyingTranscription(transcript, state: .done)
+            case .success(let transcript, let lines):
+                completed = current.applyingTranscription(transcript, state: .done, lines: lines)
             case .failure(let reason):
                 completed = current.applyingTranscription(
                     "",
