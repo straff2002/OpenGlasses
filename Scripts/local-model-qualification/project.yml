@@ -61,6 +61,13 @@ targets:
       - path: ../../OpenGlasses/Sources/Resources/Electrical/conductors.json
         buildPhase: resources
       - ../../OpenGlasses/Sources/Services/LLM/LocalTurnRouter.swift
+      # The spoken step words the router reads, in every language, and the language it reads them in.
+      - ../../OpenGlasses/Sources/Services/Flow/CommandPhrases.swift
+      - ../../OpenGlasses/Sources/Services/Flow/CommandPhrases+Lens.swift
+      - ../../OpenGlasses/Sources/Services/Flow/PhraseMatcher.swift
+      - ../../OpenGlasses/Sources/Services/Flow/PhraseGap.swift
+      - ../../OpenGlasses/Sources/Services/Flow/Phrases
+      - ../../OpenGlasses/Sources/Utils/SpeechLocaleResolver.swift
       - ../../OpenGlasses/Sources/Services/LLM/LocalToolFit.swift
       - ../../OpenGlasses/Sources/Services/LLM/LocalNativeToolPolicy.swift
       - ../../OpenGlasses/Sources/Services/LLM/FieldAssistLocalToolSet.swift

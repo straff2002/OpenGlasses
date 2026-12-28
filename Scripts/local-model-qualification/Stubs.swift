@@ -46,8 +46,15 @@ enum Config {
     static func compactVisionTurnPrompt(from systemPrompt: String) -> String { systemPrompt }
     /// GGUF on: this app stands in for the flag-on build (a GGUF run, Plan MQ P2).
     static var ggufModelsEnabled: Bool { true }
+    /// Fixed, so a run reads the fixture's English the same on any phone.
+    static var speechRecognitionLocale: String { "en-US" }
     /// Set from the fixture at launch.
     nonisolated(unsafe) static var assistantName = "Avenkin"
+}
+
+/// The phrase table names it for "new topic", which no scenario here says. Only the step words are read.
+enum ConversationClassifier {
+    static let fillerWords: Set<String> = []
 }
 
 struct PrivacyToken {
