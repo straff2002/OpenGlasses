@@ -52,7 +52,7 @@ be answered with the phone locked.
   revision, as a source list of our own (`Vendor/LlamaCpp/vision/`), the way `common/chat` was added. No
   audio, video or picture-file decoder is compiled, and no upstream file is changed. It knows four kinds
   of vision file, those of Qwen 3.5, Bonsai 2 and Gemma 4; any other is refused before it is opened. The
-  build checks that it links and still has no network symbols.
+  build checks that it links and still has no network symbols. It adds 0.59 MB to the app.
 - **The files.** A catalogue entry lists its vision file with role `projector`. Five do: Gemma 4 E2B and
   E4B, Qwen 3.5 4B, and two new ones, Qwen 3.5 0.8B (Q4_0) and Bonsai 2 4B (Q2_0). Revisions, sizes and
   SHA-256 digests were read from the host on 2026-12-29. A new download brings both files. Someone who

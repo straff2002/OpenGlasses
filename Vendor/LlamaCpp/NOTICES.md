@@ -81,7 +81,10 @@ family is refused before it is opened. No file of upstream's is changed. Its hea
 `Headers/llama-vision/` for the wrapper (`Sources/LlamaCppWrapper/LlamaCppVision.mm`); Swift sees only
 the wrapper's C functions.
 
-Size: see BUILD-INFO and the plan.
+Size, device slice (`ios-arm64/libllama.a`), both recorded on the CI runner: 21,623,504 bytes without
+it, 22,970,320 with it (1.35 MB more); the simulator slice goes from 43,207,560 to 45,850,232. Linked and
+dead-stripped with the wrapper, the arm64 library grows from 11,114,528 to 11,707,672 bytes stripped:
+0.59 MB more in the app.
 
 ## Telemetry posture
 
