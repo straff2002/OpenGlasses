@@ -51,6 +51,19 @@ final class HUDPictureTests: XCTestCase {
         XCTAssertNil(MetaDisplayBackend.pictureBytes(in: plain))
     }
 
+    /// Plan OJ P2: the wearer's sticker is drawn before the heading.
+    func testAPictureOverTheTitleIsDrawnFirst() {
+        var over = HUDScreen(title: "Listening", lines: [HUDLine("words")])
+        over.picture = HUDPicture(image: LensPageFixtures.picture(16), pixelSize: CGSize(width: 16, height: 16),
+                                  contentKey: "a", placement: .aboveTitle)
+        let tree = MetaDisplayBackend().makeScreenView(over)
+        XCTAssertTrue(tree.children.first is MWDATDisplay.Image)
+        XCTAssertEqual(tree.children.filter { $0 is MWDATDisplay.Image }.count, 1)
+        var led = over
+        led.picture?.placement = .aboveLines
+        XCTAssertNotEqual(over.renderKey, led.renderKey)
+    }
+
     func testTheButtonsStillRouteBackWithAPictureOnTheScreen() {
         let backend = MetaDisplayBackend()
         var selected: [String] = []

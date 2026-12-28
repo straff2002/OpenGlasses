@@ -5,7 +5,7 @@
 question, hears the answer, and approves or denies what it asks to do. **P1 (the computer) and
 P2 (the phone) are built**; nothing has been asked from a real phone yet, and P0's remaining checks and
 P3 need a person at a desk.
-**2026-12-28: messages from the desk, the phone's half, is built** (P5, below); not yet run from a phone.
+**2026-12-29: messages from the desk are built** (P5: `avenkin-desk tell`); not yet run from a phone.
 **2026-12-27: pictures to the desk are built** (see "Pictures to the desk"): a small program for macOS,
 Windows and Linux, `Tools/avenkin-desk`, and Settings › Agentic Features › Your computer on the phone.
 Tried end to end on a Mac, with the phone's own pairing and sending code against the real program; not
@@ -218,19 +218,25 @@ against a stand-in built from the documentation.
   tailnet; once on Windows.
 - **P4 (later, not decided): prompts from desk work.** Hearing about a prompt when no question is open
   needs a switch the wearer turns on when they leave, and the phone listening for as long as it is on.
-- **P5: messages from the desk, the phone's half. Built 2026-12-28.** What `avenkin-desk tell` leaves is
-  collected and said.
-  - **When it asks:** every 30 seconds while the app is in front or listening, on the wearer's own network;
-    up to 5 minutes apart for a computer that doesn't answer or is too old to. Nothing with no computer
-    paired, with the switch on Your computer off, or in Medical Compliance.
+- **P5: messages from the desk. Computer's half built 2026-12-28, phone's half 2026-12-29.**
+  `avenkin-desk tell "The build finished"`, from a person, a script or an automation, is said by Avenkin.
+  - The program holds up to 20 messages of 300 characters for a day, in memory only and never printed.
+    The oldest makes room.
+  - `GET /v1/messages` gives `{id, text, ageSeconds}`, oldest first; `POST /v1/messages/received` with
+    `ids` drops them. A program too old answers 404.
+  - **When the phone asks:** every 30 seconds while the app is in front or listening, on the wearer's own
+    network; up to 5 minutes apart for a computer that doesn't answer or is too old to. Nothing with no
+    computer paired, with the switch on Your computer off, or in Medical Compliance.
   - **When it says one:** by the rules for an agent's message (Plan [OB](OB-your-own-agent-address.md)),
-    read in one place for both (`AgentRelayEnvironment.delivery`). An agent's words and a computer's
+    read in one place for both (`AgentRelayEnvironment.delivery`): in a pause, under the computer's name;
+    listed and shown instead in quiet hours or with the glasses off. An agent's words and a computer's
     never talk over each other. From ten minutes old it says its age.
-  - **Nothing is written down on the phone.** The computer keeps a message until it is told that it was said
-    or listed, so closing the app loses none. An id it couldn't be told about is remembered beside the
+  - **Nothing is written down on the phone.** The phone confirms once a message was said or listed, not
+    when it arrives, so closing the app loses none. An id it couldn't confirm is remembered beside the
     pairing, so nothing is said twice after a relaunch.
-  - The words are said, listed and shown, and never acted on.
+  - The words are someone else's text: they are said, listed and shown, and never acted on.
   - The phone's network list shows only the latest check, or the checks would push everything else out.
+  - Not immediate with the phone locked and Avenkin not listening. The relay (Plan OB) is the way for that.
   - **Owed:** a run from a phone and glasses.
 
 ## Decisions

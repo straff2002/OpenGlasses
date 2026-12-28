@@ -23,6 +23,9 @@ struct Procedure: Codable, Equatable, Identifiable {
     /// so a value this build does not know is the validator's issue rather than a decoding failure
     /// that would drop the procedure. Optional; absent is left out when encoding.
     let runs: String?
+    /// Plan NT P2: the question a practice run ends with. A run on a job never asks it. Optional;
+    /// absent is left out when encoding.
+    let knowledgeCheck: KnowledgeCheck?
     /// Set only on an expert's coaching steps walked on a job (Plan KM P3): who wrote them, so
     /// the runner and the tool put them in front of the model **as written** and credited.
     /// **Never read from a file** — it is not one of the coding keys — so a vault's procedure can't
@@ -40,6 +43,7 @@ struct Procedure: Codable, Equatable, Identifiable {
         case id, title, version, vault, description, steps, runs
         case safetyNotes = "safety_notes"
         case entryStep = "entry_step"
+        case knowledgeCheck = "knowledge_check"
     }
 
     init(
@@ -52,6 +56,7 @@ struct Procedure: Codable, Equatable, Identifiable {
         entryStep: String? = nil,
         steps: [Step],
         runs: String? = nil,
+        knowledgeCheck: KnowledgeCheck? = nil,
         coaching: Coaching? = nil
     ) {
         self.id = id
@@ -63,6 +68,7 @@ struct Procedure: Codable, Equatable, Identifiable {
         self.entryStep = entryStep
         self.steps = steps
         self.runs = runs
+        self.knowledgeCheck = knowledgeCheck
         self.coaching = coaching
     }
 

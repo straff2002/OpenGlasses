@@ -468,6 +468,56 @@ final class LensReadyTests: XCTestCase {
         XCTAssertEqual(display.heldScreenRenderKey, answer.renderKey)
     }
 
+    /// Plan OJ P2: the wearer's sticker is asked for once a card, so it never changes while the card
+    /// is up, and the card is otherwise the one without it.
+    func testAStickerStaysTheSameForTheWholeCard() {
+        let (display, _) = makeDisplay()
+        let (turn, clock, timers) = makeTurn(display)
+        var asked: [CharacterMood] = []
+        turn.sticker = { mood in
+            asked.append(mood)
+            return HUDPicture(image: UIImage(), pixelSize: CharacterLensStill.canvas, contentKey: "s\(asked.count)",
+                              placement: .aboveTitle)
+        }
+        turn.beginListening()
+        clock.now += 1
+        turn.partial("what size")
+        XCTAssertEqual(turn.screenOnLens?.picture?.contentKey, "s1")
+        XCTAssertEqual(turn.screenOnLens?.lines.map(\.text), ["what size"])
+        turn.heard("what size breaker")
+        turn.thinking(question: "what size breaker")
+        XCTAssertEqual(turn.screenOnLens?.picture?.contentKey, "s2")
+        clock.now += HUDTurnState.pressGrace + 1
+        turn.screenOnLens?.items.first?.action()
+        XCTAssertTrue(turn.cancelArmed)
+        XCTAssertEqual(turn.screenOnLens?.picture?.contentKey, "s2", "the same one while Cancel asks again")
+        XCTAssertEqual(asked, [.listening, .thinking])
+        turn.end()
+        turn.sticker = { _ in nil }
+        turn.beginListening()
+        XCTAssertNotNil(turn.screenOnLens)
+        XCTAssertNil(turn.screenOnLens?.picture)
+        _ = timers
+    }
+
+    func testAStickerIsNotChosenForACardTheLensCannotTake() {
+        let (display, _) = makeDisplay()
+        let (turn, _, _) = makeTurn(display)
+        var asked = 0
+        turn.sticker = { _ in asked += 1; return nil }
+        display.present(screen: taskCard("Torque the bolts"), onSelect: { _ in })
+        turn.beginListening()
+        XCTAssertEqual(asked, 0)
+    }
+
+    /// The longest live transcript, its heading, the sticker and the button all fit the lens.
+    func testTheFullestListeningCardWithAStickerFitsTheLens() {
+        let still = HUDPicture(image: UIImage(), pixelSize: CharacterLensStill.canvas, contentKey: "s", placement: .aboveTitle)
+        let words = String(repeating: "breaker ", count: 40)
+        let card = HUDTurnStateBuilder.listening(partial: words, picture: still, onStop: {})
+        XCTAssertTrue(HUDAnswerThumbnail.fits(card, picture: still))
+    }
+
     func testNeverOverATaskCardOrAPageView() {
         let (display, frames) = makeDisplay()
         let (turn, _, _) = makeTurn(display)

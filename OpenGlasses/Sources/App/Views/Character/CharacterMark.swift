@@ -21,7 +21,27 @@ enum CharacterPictures {
         return picture
     }
 
-    static func forget() { cache.removeAllObjects() }
+    /// The same sticker drawn for the glasses display, or nil when its file can't be read.
+    static func lensPicture(_ sticker: CharacterSticker, in store: CharacterStore) -> HUDPicture? {
+        let key = store.pictureURL(sticker).path as NSString
+        let drawn: UIImage
+        if let kept = lensCache.object(forKey: key) {
+            drawn = kept
+        } else {
+            guard let full = picture(sticker, in: store),
+                  let made = CharacterLensStill.draw(full, seeThrough: sticker.seeThrough) else { return nil }
+            lensCache.setObject(made, forKey: key)
+            drawn = made
+        }
+        return CharacterLensStill.picture(drawn, of: sticker)
+    }
+
+    private static let lensCache = NSCache<NSString, UIImage>()
+
+    static func forget() {
+        cache.removeAllObjects()
+        lensCache.removeAllObjects()
+    }
 }
 
 /// One sticker, still.

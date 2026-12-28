@@ -5638,6 +5638,10 @@ struct Config {
         set { ExperimentalFeaturePolicy.setOn(.ownCharacter, newValue) }
     }
 
+    /// Plan OJ P2: the wearer's sticker over Listening and Thinking on the glasses display. Off until
+    /// turned on in Look & Feel › Experimental › Character, and only while the character itself shows.
+    @UserDefaultsBacked("characterOnLensEnabled", default: false) static var characterOnLensEnabled: Bool
+
     /// Plan NY P2: when a manual search finds little, it also searches shorter ways of asking the
     /// same question, made from the question's own words (`RetrievalQueryVariants`): its content
     /// words, a quoted span, the question without "what is" and the filler before it, each of its
