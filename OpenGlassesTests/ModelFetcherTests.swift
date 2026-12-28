@@ -113,6 +113,29 @@ final class ModelFetcherTests: XCTestCase {
         XCTAssertEqual(models.filter(\.isDefault).map(\.id), ["gpt-first"])
     }
 
+    /// A real account's three models (2026-12-29), the reserve one ranked first.
+    func testTheReserveModelIsOfferedAfterTheRegularOnesAndIsNotTheDefault() {
+        func models(_ reserve: String) -> [ModelFetcher.RemoteModel] {
+            ModelFetcher.parseChatGPTModels(Data("""
+            {"models":[
+              {"slug":"gpt-reserve","visibility":"list",\(reserve)},
+              {"slug":"gpt-5.6-luna","visibility":"list","priority":11},
+              {"slug":"codex-auto-review","visibility":"hide","priority":43}
+            ]}
+            """.utf8))
+        }
+        for reserve in [#""priority":1"#, #""priority":1,"is_default":true"#] {
+            XCTAssertEqual(models(reserve).map(\.id), ["gpt-5.6-luna", "gpt-reserve"])
+            XCTAssertEqual(models(reserve).filter(\.isDefault).map(\.id), ["gpt-5.6-luna"])
+        }
+    }
+
+    func testTheReserveModelIsTheDefaultWhenItIsTheOnlyOne() {
+        let models = ModelFetcher.parseChatGPTModels(
+            Data(#"{"models":[{"slug":"gpt-reserve","visibility":"list","priority":1}]}"#.utf8))
+        XCTAssertEqual(models.filter(\.isDefault).map(\.id), ["gpt-reserve"])
+    }
+
     func testAnUnrankedCatalogKeepsItsOrderAndNamesNoDefault() {
         let models = ModelFetcher.parseChatGPTModels(Data(#"{"models":[{"slug":"gpt-b"},{"slug":"gpt-a"}]}"#.utf8))
         XCTAssertEqual(models.map(\.id), ["gpt-b", "gpt-a"])

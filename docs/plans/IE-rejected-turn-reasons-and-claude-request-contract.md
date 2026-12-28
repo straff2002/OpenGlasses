@@ -139,6 +139,7 @@ Deterministic, headless.
   that the model was replaced, the saved setting stays, and the trace keeps the refused attempt.
   The catalog's `visibility` and `priority` are now read too: internal models such as Codex Auto
   Review are not offered, and with no model marked default the first by priority is it.
+  `gpt-reserve` is offered but ranked after every regular model (owner, 2026-12-29).
   *Added 2026-10-29:* `requestOverTokenRateLimit`, for a request larger than the account's
   tokens-per-minute allowance (a 413 with code `rate_limit_exceeded` or type `tokens`, Groq's
   shape). Waiting does not help, so it is not read as a busy service; it ends the candidate, and

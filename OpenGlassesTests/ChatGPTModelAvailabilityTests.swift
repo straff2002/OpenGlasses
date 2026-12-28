@@ -246,6 +246,25 @@ final class ChatGPTModelAvailabilityTests: XCTestCase {
         XCTAssertEqual(ChatGPTModelAvailability.decide(model: "codex-auto-review", catalog: offered), .send)
     }
 
+    /// `gpt-reserve` first in the account's list, `gpt-5.6-sol` saved: Luna answers, whether the
+    /// saved model is missing from the list or refused. The reserve model is the last one left.
+    func testTheReserveModelIsOnlyTheLastResort() throws {
+        let body = Data(#"""
+        {"models":[
+          {"slug":"gpt-reserve","visibility":"list"},
+          {"slug":"gpt-5.6-luna","visibility":"list"},
+          {"slug":"codex-auto-review","visibility":"hide"}
+        ]}
+        """#.utf8)
+        let offered = try XCTUnwrap(ChatGPTModelAvailability.Catalog(data: body))
+        XCTAssertEqual(ChatGPTModelAvailability.decide(model: "gpt-5.6-sol", catalog: offered),
+                       .substitute("gpt-5.6-luna"))
+        XCTAssertEqual(ChatGPTModelAvailability.replacement(forRefused: "gpt-5.6-sol", catalog: offered,
+                                                            needsImages: false), "gpt-5.6-luna")
+        XCTAssertEqual(ChatGPTModelAvailability.replacement(forRefused: "gpt-5.6-luna", catalog: offered,
+                                                            needsImages: false), "gpt-reserve")
+    }
+
     func testWithImagesOnlyAModelThatTakesThemReplacesIt() {
         let offered = ChatGPTModelAvailability.Catalog(ids: ["gpt-a", "gpt-text", "gpt-sees"],
                                                        pickable: ["gpt-a", "gpt-text", "gpt-sees"],
