@@ -141,9 +141,10 @@ struct QuickActionTool: NativeTool {
     static func match(_ name: String, in actions: [QuickAction],
                       shown: (QuickAction) -> String = { $0.displayName }) -> QuickAction? {
         let said = name.lowercased()
-        let names = { (action: QuickAction) in [action.label.lowercased(), shown(action).lowercased()] }
-        return actions.first { names($0).contains(said) }
-            ?? actions.first { names($0).contains { $0.contains(said) || said.contains($0) } }
+        let named = actions.map { (action: $0, names: [$0.label.lowercased(), shown($0).lowercased()]) }
+        let whole = named.first { $0.names.contains(said) }
+        let part = named.first { $0.names.contains { $0.contains(said) || said.contains($0) } }
+        return (whole ?? part)?.action
     }
 
     private func executeQuickAction(_ action: QuickAction) async -> String {
