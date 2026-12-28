@@ -25,6 +25,9 @@ enum ProcedureAnswerValidator {
         if let runs = procedure.runs, runs != Procedure.runsWithoutAssistantValue {
             result.issues.append("runs is '\(runs)'; the only value it takes is \"\(Procedure.runsWithoutAssistantValue)\"")
         }
+        if let check = procedure.knowledgeCheck {
+            result.issues.append(contentsOf: check.issues(stepIds: Set(procedure.steps.map(\.id))))
+        }
         var stepOfAnswer: [String: String] = [:]
         for step in procedure.steps {
             guard let answer = step.answer else { continue }
