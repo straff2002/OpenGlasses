@@ -89,10 +89,10 @@ struct TravelTimeTool: NativeTool {
         trip.destination = place
         trip.transportType = mode.mapKitType
         guard let seconds = try? await seams.travelTime(trip), seconds.isFinite, seconds >= 0 else {
-            return "Maps has no \(mode.spokenName.lowercased()) time to \(asked) from here."
+            return "Maps has no \(mode.rawValue) time to \(asked) from here."
         }
         let arrival = seams.clock(seams.now().addingTimeInterval(seconds))
-        return "\(mode.spokenName) to \(Self.placeName(asked: asked, place: place)) takes about "
+        return "\(mode.rawValue.capitalized) to \(Self.placeName(asked: asked, place: place)) takes about "
             + "\(Self.duration(seconds)), arriving around \(arrival) if they leave now."
     }
 
