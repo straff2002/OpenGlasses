@@ -114,6 +114,7 @@ final class NativeToolRegistry {
         register(DeviceInfoTool())
         register(PomodoroTool())
         register(LocationSearchTool(locationService: locationService))
+        register(TravelTimeTool(locationService: locationService))
         register(WordDefinitionTool())
         register(SendMessageTool())
         register(SaveLocationTool(locationService: locationService))

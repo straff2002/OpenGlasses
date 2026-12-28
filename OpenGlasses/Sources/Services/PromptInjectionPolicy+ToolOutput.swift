@@ -20,7 +20,7 @@ extension PromptInjectionPolicy {
         // Ambient audio — other people's speech, fully attacker-controllable
         "memory_rewind", "meeting_summary", "summarize_conversation",
         // Places / external data feeds
-        "find_nearby", "aircraft_overhead", "identify_song",
+        "find_nearby", "travel_time", "aircraft_overhead", "identify_song",
         // User document knowledge bases (files may contain injected text)
         "document_knowledge", "notes_vault", "health_vault",
         // Remote coding agents: a run's summary, status line and closing words are written by an

@@ -429,7 +429,7 @@ final class MapKitTravelTimeDaySource: TravelTimeDaySource {
     }
 }
 
-private extension MyDayTransportMode {
+extension MyDayTransportMode {
     var mapKitType: MKDirectionsTransportType {
         switch self {
         case .walking: .walking
