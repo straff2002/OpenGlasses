@@ -1264,6 +1264,15 @@ class TextToSpeechService: NSObject, ObservableObject, AVSpeechSynthesizerDelega
         }
     }
 
+    /// Which way a walking route goes (Plan PB).
+    func playDirectionSound(_ sound: DirectionSound) {
+        do {
+            tones.play(try makeTone(DirectionSoundWave.wav(sound), 0.7))
+        } catch {
+            PrivacyLog.tts(.toneFailed, detail: PrivacyToken("direction"), error: SafeErrorSummary(error))
+        }
+    }
+
     /// Generate a short WAV tone in memory
     private static func generateToneData(frequency: Double, duration: Double, sampleRate: Double, peakVolume: Double = 0.8) throws -> Data {
         let numSamples = Int(sampleRate * duration)

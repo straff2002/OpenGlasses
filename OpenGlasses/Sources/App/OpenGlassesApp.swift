@@ -5775,6 +5775,13 @@ class AppState: ObservableObject, AppStateProtocol {
         walkingRoute.speak = { [weak self] text, urgency in
             Task { await self?.speechService.speak(text, source: .navigation, urgency: urgency, mirrorToHUD: false) }
         }
+        // Direction sounds (Plan PB) stay out of the way of anything said or heard.
+        walkingRoute.directionSounds.canPlay = { [weak self] in
+            guard let self else { return false }
+            return !self.speechService.isSpeaking && !self.isListening && !self.isProcessing
+                && !self.geminiLiveSession.isActive && !self.openAIRealtimeSession.isActive
+        }
+        walkingRoute.directionSounds.play = { [weak self] in self?.speechService.playDirectionSound($0) }
         hudLauncher.recentDestinations = { Config.recentDestinations }
 
         // Parking memory (Plan GH): sign photos pass the blur before OCR reads or the store keeps
