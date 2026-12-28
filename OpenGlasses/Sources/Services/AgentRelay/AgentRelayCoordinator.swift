@@ -605,12 +605,11 @@ final class AgentRelayCoordinator: ObservableObject {
     }
 
     private func tell(_ key: Key, _ item: Held, record: AgentRelayRecord, decision: AgentActivityEntry.Decision) async {
-        let context = AgentRelayDeliveryPolicy.Context(
-            messageID: key.message, urgency: item.message.urgency, createdAt: item.message.createdAt,
-            receivedAt: item.receivedAt, glassesWorn: wornAndAudible, inQuietHours: environment.inQuietHours,
-            conversationBusy: busy, deliveredIDs: Set(record.finished.map(\.id)), now: clock.now)
+        let delivery = environment.delivery(
+            of: key.message, urgency: item.message.urgency, createdAt: item.message.createdAt,
+            receivedAt: item.receivedAt, busy: busy, deliveredIDs: Set(record.finished.map(\.id)), now: clock.now)
         let line = item.message.spokenLine(from: record.name)
-        switch AgentRelayDeliveryPolicy.decide(context) {
+        switch delivery {
         case .waitForPause:
             return
         case .drop(.duplicate):

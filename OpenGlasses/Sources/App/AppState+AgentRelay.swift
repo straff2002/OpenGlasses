@@ -44,6 +44,8 @@ final class AgentRelayWiring {
     /// The wearer's computers a picture can go to over their own network (Plan IC).
     let computers = PairedComputerStore()
     let computerClient: any ComputerClient = HTTPComputerClient()
+    /// What is left for the wearer on those computers.
+    let computerMessages: ComputerMessages
 
     /// How often a background wake is asked for. iOS decides when one comes.
     static let backgroundInterval: TimeInterval = 30 * AgentRelayLimits.minute
@@ -57,19 +59,26 @@ final class AgentRelayWiring {
 
     init(appState: AppState) {
         app = appState
-        environment = LiveAgentRelayEnvironment(app: appState)
+        let environment = LiveAgentRelayEnvironment(app: appState)
+        self.environment = environment
+        let actions = LiveAgentRelayActions(app: appState, environment: environment)
         coordinator = AgentRelayCoordinator(
             store: AgentRelayStore(), activity: AgentActivityLog(), hosted: HTTPAgentRelayClient(),
             testRelay: InMemoryAgentRelay(), clock: LiveAgentRelayClock(), environment: environment,
-            actions: LiveAgentRelayActions(app: appState))
+            actions: actions)
         pictures = PictureSender(relay: coordinator, computers: computers, client: computerClient,
                                  computersAllowed: { Self.computersAllowed })
+        computerMessages = ComputerMessages(
+            store: computers, client: computerClient, environment: environment, actions: actions,
+            isOn: { Self.computersAllowed && Config.computerMessagesEnabled },
+            mayFetch: { UIApplication.shared.applicationState == .active || environment.voiceSessionRunning })
     }
 
     /// Starts listening for what changes a decision. Called once at launch.
     func start() {
         guard let app, watches.isEmpty else { return }
         let coordinator = coordinator
+        let computerMessages = computerMessages
 
         // Before the signals below, so the decision they lead to already knows the audio is settling.
         environment.audioWillChange()
@@ -93,7 +102,10 @@ final class AgentRelayWiring {
         ]
         Publishers.MergeMany(signals)
             .debounce(for: .milliseconds(300), scheduler: DispatchQueue.main)
-            .sink { _ in Task { await coordinator.environmentChanged() } }
+            .sink { _ in
+                Task { await coordinator.environmentChanged() }
+                Task { await computerMessages.deliver() }
+            }
             .store(in: &watches)
 
         // Agent Mode, Medical Compliance, the host and the test relay are all settings.
@@ -119,7 +131,14 @@ final class AgentRelayWiring {
                     // Even when no check-in was due: the app may speak again.
                     await coordinator.environmentChanged()
                 }
+                computerMessages.startOver()
+                Task { await computerMessages.check() }
             }
+            .store(in: &watches)
+
+        Timer.publish(every: ComputerMessages.interval, tolerance: 5, on: .main, in: .common)
+            .autoconnect()
+            .sink { _ in Task { await computerMessages.check() } }
             .store(in: &watches)
 
         Timer.publish(every: AgentRelayCoordinator.sessionCheckInInterval, tolerance: 30, on: .main, in: .common)
@@ -187,6 +206,8 @@ final class LiveAgentRelayClock: AgentRelayClock {
 final class LiveAgentRelayEnvironment: AgentRelayEnvironment {
     private weak var app: AppState?
     private var audioChangedAt: Date?
+    /// An agent's or a computer's words are being said or asked: the other one waits for them.
+    fileprivate(set) var agentLineOpen = false
 
     init(app: AppState) { self.app = app }
 
@@ -232,7 +253,7 @@ final class LiveAgentRelayEnvironment: AgentRelayEnvironment {
     /// A live conversation is one long turn: an agent's words are not put into it.
     var conversationBusy: Bool {
         guard let app else { return true }
-        return app.isProcessing || app.isListening || app.inConversation || app.speechService.isSpeaking
+        return agentLineOpen || app.isProcessing || app.isListening || app.inConversation || app.speechService.isSpeaking
             || app.geminiLiveSession.isActive || app.openAIRealtimeSession.isActive
             || app.toolConfirmationCoordinator.pending != nil
     }
@@ -261,15 +282,21 @@ final class LiveAgentRelayActions: AgentRelayActions {
     static let confirmationName = "agent_address"
 
     private weak var app: AppState?
+    private let environment: LiveAgentRelayEnvironment
     private var asking: String?
     private var withdrew = false
     /// The microphone was opened for the answer, so it is this that closes it.
     private var openedMicrophone = false
 
-    init(app: AppState) { self.app = app }
+    init(app: AppState, environment: LiveAgentRelayEnvironment) {
+        self.app = app
+        self.environment = environment
+    }
 
     func say(_ line: String) async -> AgentSpokenResult {
         guard let app else { return .notSaid }
+        environment.agentLineOpen = true
+        defer { environment.agentLineOpen = false }
         return AgentSpokenResult(await app.speechService.speakReporting(line, source: .agent))
     }
 
@@ -310,6 +337,8 @@ final class LiveAgentRelayActions: AgentRelayActions {
     /// Through the same card, prompt and spoken yes or no as every other remote action.
     func askByVoice(_ ask: AgentRelayAsk) async -> AgentVoiceAnswer {
         guard let app, app.toolConfirmationCoordinator.pending == nil else { return .notAsked }
+        environment.agentLineOpen = true
+        defer { environment.agentLineOpen = false }
         asking = ask.id
         withdrew = false
         openedMicrophone = false

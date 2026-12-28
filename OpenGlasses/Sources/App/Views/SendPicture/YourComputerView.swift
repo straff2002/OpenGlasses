@@ -13,6 +13,7 @@ struct YourComputerView: View {
     @State private var checking: UUID?
     @State private var outcome: (id: UUID, reached: Bool, words: String)?
     @State private var removing: PairedComputer?
+    @State private var saysMessages = Config.computerMessagesEnabled
 
     var body: some View {
         List {
@@ -30,6 +31,14 @@ struct YourComputerView: View {
                 Text("Your question goes straight to your computer, and Claude Code passes it to its own service.")
             } header: {
                 Text("Ask Claude Code")
+            }
+            Section {
+                Toggle("Say messages from your computer", isOn: $saysMessages)
+                    .onChange(of: saysMessages) { _, on in Config.computerMessagesEnabled = on }
+            } header: {
+                Text("Messages")
+            } footer: {
+                Text("On your computer, run avenkin-desk tell and the words you want to hear, such as avenkin-desk tell \"The build finished\". Avenkin collects messages while it's open or listening, on the same network. In quiet hours, or with your glasses off, a message is shown in the conversation instead of said.")
             }
         }
         .navigationTitle("Your computer")

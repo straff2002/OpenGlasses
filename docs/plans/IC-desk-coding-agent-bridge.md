@@ -5,6 +5,7 @@
 question, hears the answer, and approves or denies what it asks to do. **P1 (the computer) and
 P2 (the phone) are built**; nothing has been asked from a real phone yet, and P0's remaining checks and
 P3 need a person at a desk.
+**2026-12-28: messages from the desk, the phone's half, is built** (P5, below); not yet run from a phone.
 **2026-12-27: pictures to the desk are built** (see "Pictures to the desk"): a small program for macOS,
 Windows and Linux, `Tools/avenkin-desk`, and Settings › Agentic Features › Your computer on the phone.
 Tried end to end on a Mac, with the phone's own pairing and sending code against the real program; not
@@ -217,6 +218,20 @@ against a stand-in built from the documentation.
   tailnet; once on Windows.
 - **P4 (later, not decided): prompts from desk work.** Hearing about a prompt when no question is open
   needs a switch the wearer turns on when they leave, and the phone listening for as long as it is on.
+- **P5: messages from the desk, the phone's half. Built 2026-12-28.** What `avenkin-desk tell` leaves is
+  collected and said.
+  - **When it asks:** every 30 seconds while the app is in front or listening, on the wearer's own network;
+    up to 5 minutes apart for a computer that doesn't answer or is too old to. Nothing with no computer
+    paired, with the switch on Your computer off, or in Medical Compliance.
+  - **When it says one:** by the rules for an agent's message (Plan [OB](OB-your-own-agent-address.md)),
+    read in one place for both (`AgentRelayEnvironment.delivery`). An agent's words and a computer's
+    never talk over each other. From ten minutes old it says its age.
+  - **Nothing is written down on the phone.** The computer keeps a message until it is told that it was said
+    or listed, so closing the app loses none. An id it couldn't be told about is remembered beside the
+    pairing, so nothing is said twice after a relaunch.
+  - The words are said, listed and shown, and never acted on.
+  - The phone's network list shows only the latest check, or the checks would push everything else out.
+  - **Owed:** a run from a phone and glasses.
 
 ## Decisions
 

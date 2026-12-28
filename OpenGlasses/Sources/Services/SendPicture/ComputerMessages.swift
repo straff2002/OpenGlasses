@@ -1,0 +1,199 @@
+import Foundation
+
+/// A message left with `avenkin-desk tell` on a paired computer (Plan IC P5).
+struct ComputerMessage: Equatable, Sendable {
+    let id: String
+    let text: String
+    /// Worked out from its age: the two clocks may differ.
+    let createdAt: Date
+
+    /// The program's own limits (`Tools/avenkin-desk/messages.go`), held here too.
+    static let maxCharacters = 300
+    static let maxWaiting = 20
+    static let lifetime: TimeInterval = 24 * 60 * 60
+    /// From this age on, a message says how old it is.
+    static let oldAfter: TimeInterval = 10 * 60
+
+    private struct Listing: Decodable {
+        struct Entry: Decodable { let id: String, text: String, ageSeconds: Double }
+        let messages: [Entry]
+    }
+
+    /// Nil when it isn't the program's list. A message with no words or no usable id is left out.
+    static func read(_ body: Data, now: Date) -> [ComputerMessage]? {
+        guard let listing = try? JSONDecoder().decode(Listing.self, from: body) else { return nil }
+        return listing.messages.prefix(maxWaiting).compactMap { entry in
+            let text = String(AgentRelayMessage.normalised(entry.text).prefix(maxCharacters))
+            guard !text.isEmpty, (1...64).contains(entry.id.count),
+                  entry.id.allSatisfy({ $0.isASCII && ($0.isLetter || $0.isNumber) }) else { return nil }
+            let age = min(max(0, entry.ageSeconds), lifetime)
+            return ComputerMessage(id: entry.id, text: text, createdAt: now.addingTimeInterval(-age))
+        }
+    }
+
+    /// "From Studio Mac: The build finished", or "From Studio Mac, 2 hours ago: The build finished".
+    func line(from computer: String, now: Date) -> String {
+        guard now.timeIntervalSince(createdAt) >= Self.oldAfter else {
+            return String(localized: "From \(computer): \(text)", comment: "Read aloud. A computer's name, then the message left on it.")
+        }
+        let formatter = RelativeDateTimeFormatter()
+        formatter.unitsStyle = .full
+        let age = formatter.localizedString(for: createdAt, relativeTo: now)
+        return String(localized: "From \(computer), \(age): \(text)",
+                      comment: "Read aloud. A computer's name, how long ago such as '2 hours ago', then the message left on it.")
+    }
+}
+
+/// Collects the messages waiting on the wearer's paired computers and says them under the rules an
+/// agent's message follows (`AgentRelayDeliveryPolicy`).
+///
+/// The words are someone else's: said, listed and shown, and never read as an instruction. They are
+/// held in memory only, and the computer keeps each until it is told the message was said or listed, so
+/// closing the app loses none.
+@MainActor
+final class ComputerMessages {
+    static let interval: TimeInterval = 30
+    /// How far apart the questions to a computer that doesn't answer, or is too old to, become.
+    static let longestInterval: TimeInterval = 5 * 60
+
+    private struct Held {
+        let message: ComputerMessage
+        let computer: UUID
+        let receivedAt: Date
+    }
+
+    private struct Turn {
+        var next: Date
+        var failures = 0
+    }
+
+    private let store: PairedComputerStore
+    private let client: any ComputerClient
+    private let environment: any AgentRelayEnvironment
+    private let actions: any AgentRelayActions
+    private let isOn: () -> Bool
+    private let mayFetch: () -> Bool
+    private let now: () -> Date
+
+    private var held: [Held] = []
+    private var turns: [UUID: Turn] = [:]
+    /// Said or listed since launch, so an answer that was already on its way repeats nothing.
+    private var done: [UUID: [String]] = [:]
+    private var isAsking = false
+    private var isDelivering = false
+    private var deliverAgain = false
+
+    /// - Parameters:
+    ///   - isOn: the switch, and what paired computers need.
+    ///   - mayFetch: the app is in front or listening.
+    init(store: PairedComputerStore, client: any ComputerClient, environment: any AgentRelayEnvironment,
+         actions: any AgentRelayActions, isOn: @escaping () -> Bool, mayFetch: @escaping () -> Bool,
+         now: @escaping () -> Date = Date.init) {
+        self.store = store
+        self.client = client
+        self.environment = environment
+        self.actions = actions
+        self.isOn = isOn
+        self.mayFetch = mayFetch
+        self.now = now
+    }
+
+    /// The app came forward, perhaps on another network: computers that didn't answer are asked again.
+    func startOver() { turns = [:] }
+
+    /// Asks each computer whose turn it is, then says what can be said.
+    func check() async {
+        if isOn(), mayFetch(), !isAsking {
+            isAsking = true
+            store.load()
+            for computer in store.computers where (turns[computer.id]?.next ?? .distantPast) <= now() {
+                await ask(computer)
+            }
+            isAsking = false
+        }
+        await deliver()
+    }
+
+    private func ask(_ computer: PairedComputer) async {
+        guard let answer = try? await client.call(ComputerCall(method: "GET", path: "/v1/messages", isRoutine: true), on: computer),
+              answer.status == 200, let messages = ComputerMessage.read(answer.body, now: now()) else {
+            let failures = (turns[computer.id]?.failures ?? 0) + 1
+            let wait = min(Self.interval * pow(2, Double(min(failures, 10))), Self.longestInterval)
+            turns[computer.id] = Turn(next: now().addingTimeInterval(wait), failures: failures)
+            return
+        }
+        // A little early, so a timer that fires a moment before its time doesn't skip a turn.
+        turns[computer.id] = Turn(next: now().addingTimeInterval(Self.interval - 5))
+        // Removed or switched off while it was answering.
+        guard isOn(), let current = store.computer(computer.id) else { return }
+        store.answered(computer.id, at: answer.host)
+
+        let finished = Set(done[computer.id] ?? []).union(current.unconfirmedMessages ?? [])
+        let offered = messages.map(\.id)
+        for message in messages where !finished.contains(message.id)
+            && !held.contains(where: { $0.computer == computer.id && $0.message.id == message.id }) {
+            held.append(Held(message: message, computer: computer.id, receivedAt: now()))
+        }
+        // The computer still has these: an earlier word that they were done with never arrived.
+        await confirm(offered.filter(finished.contains), on: current)
+    }
+
+    /// Tells the computer it can let these go. What it couldn't be told is remembered past a relaunch.
+    private func confirm(_ ids: [String], on computer: PairedComputer) async {
+        var unconfirmed = ids
+        if !ids.isEmpty, let body = try? JSONEncoder().encode(["ids": ids]) {
+            let call = ComputerCall(method: "POST", path: "/v1/messages/received", body: body)
+            if let answer = try? await client.call(call, on: computer), answer.status == 200 { unconfirmed = [] }
+        }
+        store.setUnconfirmed(unconfirmed, on: computer.id)
+    }
+
+    /// Decides about everything in hand, oldest first. Also called when something a decision rests on
+    /// changed: a pause, the glasses, quiet hours.
+    func deliver() async {
+        guard !isDelivering else { deliverAgain = true; return }
+        isDelivering = true
+        defer { isDelivering = false }
+        repeat {
+            deliverAgain = false
+            for item in held.sorted(by: { $0.message.createdAt < $1.message.createdAt }) {
+                guard isOn() else { held = []; return }
+                guard let computer = store.computer(item.computer) else { letGo(item); continue }
+                await deliver(item, from: computer)
+            }
+        } while deliverAgain
+    }
+
+    private func deliver(_ item: Held, from computer: PairedComputer) async {
+        let message = item.message
+        let decision = environment.delivery(
+            of: message.id, urgency: .soon, createdAt: message.createdAt, receivedAt: item.receivedAt,
+            busy: environment.conversationBusy, deliveredIDs: Set(done[computer.id] ?? []), now: now())
+        let line = message.line(from: computer.name, now: now())
+        switch decision {
+        case .waitForPause:
+            return
+        case .drop:
+            letGo(item)
+            return
+        case .speakNow:
+            guard !environment.audioSettling else { return }
+            let spoken = await actions.say(line)
+            // Removed or switched off while it was being said.
+            guard isOn(), store.computer(computer.id) != nil else { return letGo(item) }
+            // Not said, or not to its end: it goes on the list, whole, and is not said again.
+            if spoken != .said { await actions.list(line) }
+        case .notificationList:
+            await actions.list(line)
+        }
+        letGo(item)
+        done[computer.id] = Array(((done[computer.id] ?? []) + [message.id]).suffix(ComputerMessage.maxWaiting * 5))
+        actions.showInConversation(message.text, from: computer.name)
+        let earlier = store.computer(computer.id)?.unconfirmedMessages ?? []
+        await confirm(earlier.filter { $0 != message.id } + [message.id], on: computer)
+    }
+
+    private func letGo(_ item: Held) {
+        held.removeAll { $0.computer == item.computer && $0.message.id == item.message.id }
+    }
+}
