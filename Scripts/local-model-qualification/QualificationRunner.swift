@@ -475,6 +475,8 @@ final class QualificationRunner: ObservableObject {
         if !service.isModelDownloaded(id) {
             status = "Downloading the model"
             try await service.downloadModel(id)
+            // The download lets the screen lock again when it ends, and the run is not over.
+            UIApplication.shared.isIdleTimerDisabled = true
         }
         record?.model.downloadedRevision = DeviceFacts.downloadedRevision(modelID: id)
         // Readings with nothing resident: the fit the plan's rule would make for this model.

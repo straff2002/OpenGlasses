@@ -43,6 +43,7 @@ targets:
       - ../../OpenGlassesTests/RetrievalEval/EvalIntervals.swift
       # The production local path.
       - ../../OpenGlasses/Sources/Services/LocalLLMService.swift
+      - ../../OpenGlasses/Sources/Services/ScreenAwakeHolds.swift
       - ../../OpenGlasses/Sources/Services/LocalModelBudget.swift
       - ../../OpenGlasses/Sources/Services/MemoryHeadroom.swift
       - ../../OpenGlasses/Sources/Services/LocalMemoryBudget.swift
