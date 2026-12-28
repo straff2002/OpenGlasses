@@ -201,7 +201,7 @@ class WebRTCStreamingService: ObservableObject {
                 viewerCount = max(0, viewerCount - 1)
                 PrivacyLog.stream(.viewerBroadcast, .viewerLeft, count: viewerCount)
             case "error":
-                errorMessage = json["message"] as? String ?? "Unknown error"
+                errorMessage = json["message"] as? String ?? String(localized: "Unknown error")
             default:
                 break
             }

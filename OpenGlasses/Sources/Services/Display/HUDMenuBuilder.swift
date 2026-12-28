@@ -24,7 +24,7 @@ enum HUDMenuBuilder {
                              onMore: ((Int) -> Void)? = nil,
                              onBack: @escaping () -> Void) -> HUDScreen {
         let leaves = actions.map { action in
-            HUDItem(id: "qa:\(action.id)", label: action.label, icon: icon(for: action.type), style: .primary) {
+            HUDItem(id: "qa:\(action.id)", label: action.displayName, icon: icon(for: action.type), style: .primary) {
                 onRun(action)
             }
         }
@@ -40,7 +40,7 @@ enum HUDMenuBuilder {
                           onMore: ((Int) -> Void)? = nil,
                           onBack: @escaping () -> Void) -> HUDScreen {
         let leaves = playbooks.map { playbook in
-            HUDItem(id: "pb:\(playbook.id)", label: playbook.name, icon: .reminder, style: .primary) {
+            HUDItem(id: "pb:\(playbook.id)", label: playbook.displayName, icon: .reminder, style: .primary) {
                 onStart(playbook.id)
             }
         }

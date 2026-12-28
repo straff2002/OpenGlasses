@@ -29,6 +29,22 @@ enum TTSVoiceResolver {
         }.sorted(by: qualityOrder)
     }
 
+    // MARK: - A voice for the app's own words
+
+    /// The installed voice for a line the app says in `appLanguage`, the language its screens are
+    /// in: a region the user has among their device languages first, then quality. Nil when no
+    /// voice speaks that language, so the caller can say the English words instead. English keeps
+    /// the en-US voice it always had. Pure.
+    static func appLineVoice(appLanguage: String, preferredLanguages: [String], voices: [Voice]) -> Voice? {
+        let candidates = voices.filter { matchesLanguage($0.language, appLanguage) }
+        let regions = canonical(appLanguage).hasPrefix("en") ? ["en-US"] : preferredLanguages
+        for region in regions {
+            let exact = candidates.filter { canonical($0.language) == canonical(region) }
+            if let best = exact.sorted(by: qualityOrder).first { return best }
+        }
+        return candidates.sorted(by: qualityOrder).first
+    }
+
     // MARK: - A voice for the reply's language
 
     /// The language a reply was detected as, and how sure the detection was (0…1).

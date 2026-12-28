@@ -262,7 +262,7 @@ class WatchConnectivityManager: NSObject, ObservableObject {
         let quickActions: [[String: String]] = Config.quickActions.prefix(4).map { action in
             [
                 "id": action.id,
-                "label": action.label,
+                "label": action.displayName,
                 "icon": action.icon,
                 "type": action.type.rawValue
             ]

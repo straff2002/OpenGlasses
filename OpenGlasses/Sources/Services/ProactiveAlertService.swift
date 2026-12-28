@@ -185,13 +185,8 @@ final class ProactiveAlertService: ObservableObject {
                 alertedEventIds.insert(imminentKey)
                 imminentEventIDs.insert(event.id)
                 let title = event.title
-                var alert = "\(title) is starting now"
-                if let location = event.location, !location.isEmpty {
-                    alert += " at \(location)"
-                }
-                alert += "."
                 deliverAlert(
-                    alert,
+                    Self.startingLine(title: title, minutes: nil, location: event.location),
                     urgency: .high,
                     stableID: imminentKey,
                     eventDate: event.startDate
@@ -217,13 +212,8 @@ final class ProactiveAlertService: ObservableObject {
                    !alertedEventIds.contains(earlyKey) {
                     alertedEventIds.insert(earlyKey)
                     let title = event.title
-                    var alert = "Heads up: \(title) starts in \(minutesUntil) minute\(minutesUntil == 1 ? "" : "s")"
-                    if let location = event.location, !location.isEmpty {
-                        alert += " at \(location)"
-                    }
-                    alert += "."
                     deliverAlert(
-                        alert,
+                        Self.startingLine(title: title, minutes: minutesUntil, location: event.location),
                         urgency: .medium,
                         stableID: earlyKey,
                         eventDate: event.startDate
@@ -250,6 +240,26 @@ final class ProactiveAlertService: ObservableObject {
         if alertedEventIds.count > 100 {
             alertedEventIds = Set(Array(alertedEventIds).suffix(50))
         }
+    }
+
+    /// The alert for an event about to start: now when `minutes` is nil. Whole sentences, because
+    /// a language may put the place or the time elsewhere.
+    static func startingLine(title: String, minutes: Int?, location: String?) -> String {
+        let place = location.flatMap { $0.isEmpty ? nil : $0 }
+        guard let minutes else {
+            guard let place else {
+                return String(localized: "\(title) is starting now.", comment: "Spoken and as a notification. The value is a calendar event.")
+            }
+            return String(localized: "\(title) is starting now at \(place).", comment: "Spoken and as a notification. A calendar event, then where it is.")
+        }
+        guard let place else {
+            return minutes == 1
+                ? String(localized: "Heads up: \(title) starts in 1 minute.", comment: "Spoken and as a notification. The value is a calendar event.")
+                : String(localized: "Heads up: \(title) starts in \(minutes) minutes.", comment: "Spoken and as a notification. A calendar event, then a number.")
+        }
+        return minutes == 1
+            ? String(localized: "Heads up: \(title) starts in 1 minute at \(place).", comment: "Spoken and as a notification. A calendar event, then where it is.")
+            : String(localized: "Heads up: \(title) starts in \(minutes) minutes at \(place).", comment: "Spoken and as a notification. A calendar event, a number, then where it is.")
     }
 
     private func deliverAlert(

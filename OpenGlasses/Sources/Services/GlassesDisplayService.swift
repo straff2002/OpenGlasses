@@ -1416,14 +1416,14 @@ enum GlassesDisplayError: LocalizedError {
     var errorDescription: String? {
         switch self {
         #if AVENKIN_PHONE_ONLY
-        case .noDisplay: return "No display is available"
+        case .noDisplay: return String(localized: "No display is available")
         #else
-        case .noDisplay: return "Connected glasses have no in-lens display"
+        case .noDisplay: return String(localized: "Connected glasses have no in-lens display")
         #endif
-        case .sessionUnavailable: return "Display session unavailable"
-        case .displayInUse: return "Another app is using the display"
-        case .sendTimedOut: return "The display did not answer in time"
-        case .displayDidNotStart: return "The display did not start"
+        case .sessionUnavailable: return String(localized: "Display session unavailable")
+        case .displayInUse: return String(localized: "Another app is using the display")
+        case .sendTimedOut: return String(localized: "The display did not answer in time")
+        case .displayDidNotStart: return String(localized: "The display did not start")
         }
     }
 }

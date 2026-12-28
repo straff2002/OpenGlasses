@@ -263,7 +263,7 @@ final class LocalLLMService: ObservableObject {
                 }
             } else {
                 guard let repoID = Repo.ID(rawValue: modelId) else {
-                    throw LocalLLMError.generationFailed("Invalid model id: \(modelId)")
+                    throw LocalLLMError.generationFailed(String(localized: "Invalid model id: \(modelId)", comment: "The value is a model's ID."))
                 }
                 _ = try await self.hub.downloadSnapshot(of: repoID) { @MainActor _ in
                     // Single-writer rule: the byte poller owns the fraction where there is one,
@@ -377,7 +377,7 @@ final class LocalLLMService: ObservableObject {
             if generation == preparationGeneration, preparation.isLoadActive {
                 preparation = isPreparationCancelled(generation)
                     ? .cancelled
-                    : .failed(reason: "The model couldn't be prepared.")
+                    : .failed(reason: String(localized: "The model couldn't be prepared."))
             }
         }
         unloadModel()
@@ -469,7 +469,7 @@ final class LocalLLMService: ObservableObject {
             throw error
         }
         guard let container = prepared else {
-            let failure = LocalLLMError.generationFailed("The model couldn't be prepared.")
+            let failure = LocalLLMError.generationFailed(String(localized: "The model couldn't be prepared."))
             setPreparation(.failed(reason: Self.preparationFailureReason(failure)),
                            generation: generation)
             throw failure
@@ -1041,7 +1041,7 @@ final class LocalLLMService: ObservableObject {
                     }
                 } else if let imageData {
                     guard let ciImage = CIImage(data: imageData) else {
-                        throw LocalLLMError.generationFailed("Couldn't decode the photo.")
+                        throw LocalLLMError.generationFailed(String(localized: "Couldn't decode the photo."))
                     }
                     chat.append(.user(userMessage, images: [.ciImage(ciImage)]))
                     // Bounded, not squashed. There was no cap here at all, on the reasoning that
@@ -1216,7 +1216,7 @@ final class LocalLLMService: ObservableObject {
             stillPrefilling: { report.firstTokenAt == nil }
         ) { try await container.perform { context -> String in
             guard let ciImage = CIImage(data: imageData) else {
-                throw LocalLLMError.generationFailed("Couldn't decode the photo.")
+                throw LocalLLMError.generationFailed(String(localized: "Couldn't decode the photo."))
             }
             var chat: [Chat.Message] = [.system(systemPrompt)]
             for turn in history.suffix(4) {
@@ -1505,22 +1505,22 @@ enum LocalLLMError: LocalizedError {
     var errorDescription: String? {
         switch self {
         case .modelNotLoaded:
-            return "No local model is loaded. In Settings → Assistant → AI Models, edit or add a Local (On-Device MLX) model, then open Download & Manage Models."
+            return String(localized: "No local model is loaded. In Settings → Assistant → AI Models, edit or add a Local (On-Device MLX) model, then open Download & Manage Models.")
         case .generationFailed(let reason):
-            return "Local model generation failed: \(reason)"
+            return String(localized: "Local model generation failed: \(reason)", comment: "The value is what went wrong.")
         case .backgrounded:
-            return "On-device models can't run while the app is in the background. Switch to a cloud model for background tasks."
+            return String(localized: "On-device models can't run while the app is in the background. Switch to a cloud model for background tasks.")
         case .insufficientMemory(let needed, let available):
             let gb = { (bytes: Int64) in String(format: "%.1f", Double(bytes) / 1_073_741_824) }
-            return "Not enough memory to load the on-device model — it needs about \(gb(needed)) GB but only \(gb(available)) GB is available. Free up about \(gb(needed - available)) GB by closing other apps, or switch to a cloud model."
+            return String(localized: "Not enough memory to load the on-device model — it needs about \(gb(needed)) GB but only \(gb(available)) GB is available. Free up about \(gb(needed - available)) GB by closing other apps, or switch to a cloud model.")
         case .insufficientMemoryForPhoto:
-            return "There isn't enough memory to look at a photo with the on-device model right now. Ask me without the picture, or switch to a cloud model."
+            return String(localized: "There isn't enough memory to look at a photo with the on-device model right now. Ask me without the picture, or switch to a cloud model.")
         case .promptTooLong(let tokens, let limit):
-            return "Prompt is too long for the on-device model (\(tokens) tokens; limit \(limit)). Switch to a cloud model for this request."
+            return String(localized: "Prompt is too long for the on-device model (\(tokens) tokens; limit \(limit)). Switch to a cloud model for this request.", comment: "Two counts of tokens.")
         case .alreadyGenerating:
-            return "The on-device model is already generating a response. Wait for it to finish."
+            return String(localized: "The on-device model is already generating a response. Wait for it to finish.")
         case .alreadyDownloading:
-            return "A model download is already in progress. Cancel it first, or wait for it to finish."
+            return String(localized: "A model download is already in progress. Cancel it first, or wait for it to finish.")
         }
     }
 }

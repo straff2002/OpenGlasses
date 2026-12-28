@@ -35,10 +35,10 @@ struct QuickActionsOverlay: View {
                         Button {
                             executeAction(action)
                         } label: {
-                            OverlayButtonLabel(icon: action.icon, label: action.label)
+                            OverlayButtonLabel(icon: action.icon, label: action.displayName)
                         }
                         .buttonStyle(.plain)
-                        .accessibilityLabel(action.label)
+                        .accessibilityLabel(action.displayName)
                         .accessibilityHint("Double-tap to execute")
                     }
                 }
@@ -97,7 +97,7 @@ private struct RecordingOverlayButton: View {
         Button(action: execute) {
             OverlayButtonLabel(
                 icon: controller.isRecording ? "stop.circle.fill" : action.icon,
-                label: controller.isRecording ? String(localized: "Recording") : action.label,
+                label: controller.isRecording ? String(localized: "Recording") : action.displayName,
                 iconColor: controller.isRecording ? OGTheme.mediaErrorLabel : OGTheme.onMedia
             )
         }

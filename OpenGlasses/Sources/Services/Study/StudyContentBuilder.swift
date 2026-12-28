@@ -113,7 +113,7 @@ enum StudyContentBuilder {
 
         let s = dto.summary
         let summary = StudySummary(
-            title: s?.title?.trimmingCharacters(in: .whitespacesAndNewlines).nonEmpty ?? "Study deck",
+            title: s?.title?.trimmingCharacters(in: .whitespacesAndNewlines).nonEmpty ?? String(localized: "Study deck", comment: "The title of a set of flashcards that has none of its own."),
             overview: s?.overview?.trimmingCharacters(in: .whitespacesAndNewlines) ?? "",
             keyPoints: (s?.keyPoints ?? []).map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }.filter { !$0.isEmpty },
             docType: s?.docType?.nonEmpty)

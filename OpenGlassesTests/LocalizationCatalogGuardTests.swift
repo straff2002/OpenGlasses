@@ -14,8 +14,8 @@ import XCTest
 /// names the missing keys. Specifier parity is not relaxed, because a wrong specifier is never
 /// acceptable.
 ///
-/// Partial languages (the early 178-key slice) are not held to this yet; each joins
-/// `completeLanguages` as its catalog is filled.
+/// Every bundled language is held to this. A new one joins `completeLanguages` when its catalog is
+/// filled, not before: a phone set to a thinly filled language shows mostly English.
 final class LocalizationCatalogGuardTests: XCTestCase {
 
     /// Languages whose catalog is filled end to end, with the plural categories each requires.
@@ -23,8 +23,10 @@ final class LocalizationCatalogGuardTests: XCTestCase {
     static let completeLanguages: [String: Set<String>] = [
         "ar": ["zero", "one", "two", "few", "many", "other"],
         "cs": ["one", "few", "many", "other"],
+        "de": ["one", "other"],
         "es": ["one", "many", "other"],
         "es-MX": ["one", "many", "other"],
+        "fr": ["one", "many", "other"],
         "fr-CA": ["one", "many", "other"],
         "he": ["one", "two", "other"],
         "hi": ["one", "other"],
@@ -33,6 +35,7 @@ final class LocalizationCatalogGuardTests: XCTestCase {
         "ja": ["other"],
         "ko": ["other"],
         "nl": ["one", "other"],
+        "pl": ["one", "few", "many", "other"],
         "pt-BR": ["one", "many", "other"],
         "ru": ["one", "few", "many", "other"],
         "uk": ["one", "few", "many", "other"],
@@ -268,7 +271,7 @@ final class LocalizationCatalogGuardTests: XCTestCase {
 
     /// Languages written in Latin script, where a service name is kept exactly as written.
     /// Arabic, Japanese, Korean and the others may write a name in their own script.
-    static let latinScriptLanguages: Set<String> = ["cs", "es", "es-MX", "fr-CA", "hu", "it", "nl", "pt-BR"]
+    static let latinScriptLanguages: Set<String> = ["cs", "de", "es", "es-MX", "fr", "fr-CA", "hu", "it", "nl", "pl", "pt-BR"]
 
     static func webAddresses(in text: String) -> [String] {
         let ns = text as NSString
@@ -342,6 +345,9 @@ final class LocalizationCatalogGuardTests: XCTestCase {
             XCTAssertTrue(LocalizationManager.bundledLanguageInfo.contains { $0.code == language },
                           "\(language) has no display name in the Languages screen")
         }
+        // And the other way round: the app must not call a thinly filled language built in.
+        XCTAssertEqual(LocalizationManager.bundledLanguages.subtracting(Self.completeLanguages.keys), ["en"],
+                       "a bundled language whose catalog is not complete")
         let downloadable = Set(LocalizationManager.shared.downloadableLanguages.map(\.code))
         XCTAssertTrue(downloadable.isDisjoint(with: LocalizationManager.bundledLanguages),
                       "Bundled languages must not also be offered as downloads")

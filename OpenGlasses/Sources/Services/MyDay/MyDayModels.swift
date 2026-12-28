@@ -29,12 +29,12 @@ enum MyDaySource: String, CaseIterable, Equatable, Sendable {
 
     var displayName: String {
         switch self {
-        case .calendar: "Calendar"
-        case .digest: "Actionable Updates"
-        case .reminders: "Reminders"
-        case .travel: "Travel Time"
-        case .weather: "Weather"
-        case .goals: "Goals"
+        case .calendar: String(localized: "Calendar")
+        case .digest: String(localized: "Actionable Updates", comment: "My Day: where a row comes from. News that needs something done.")
+        case .reminders: String(localized: "Reminders")
+        case .travel: String(localized: "Travel Time", comment: "My Day: where a row comes from.")
+        case .weather: String(localized: "Weather")
+        case .goals: String(localized: "Goals")
         }
     }
 }
@@ -215,16 +215,6 @@ enum MyDayTransportMode: String, CaseIterable, Codable, Equatable, Sendable {
         case .walking: String(localized: "Walking")
         case .driving: String(localized: "Driving")
         case .transit: String(localized: "Transit")
-        }
-    }
-
-    /// English name for the composed, spoken My Day lines; `displayName` is the localized
-    /// settings label.
-    var spokenName: String {
-        switch self {
-        case .walking: "Walking"
-        case .driving: "Driving"
-        case .transit: "Transit"
         }
     }
 }

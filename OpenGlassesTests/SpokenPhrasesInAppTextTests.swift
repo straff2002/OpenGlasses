@@ -45,9 +45,9 @@ final class SpokenPhrasesInAppTextTests: XCTestCase {
 
     /// Every language the app's text is complete in, and the recogniser that goes with it.
     private let languages = [
-        "ar": "ar-SA", "cs": "cs-CZ", "es": "es-ES", "es-MX": "es-MX", "fr-CA": "fr-CA", "he": "he-IL",
-        "hi": "hi-IN", "hu": "hu-HU", "it": "it-IT", "ja": "ja-JP", "ko": "ko-KR", "nl": "nl-NL",
-        "pt-BR": "pt-BR", "ru": "ru-RU", "uk": "uk-UA", "ur": "ur-PK", "zh-Hans": "zh-CN", "zh-Hant": "zh-TW",
+        "ar": "ar-SA", "cs": "cs-CZ", "de": "de-DE", "es": "es-ES", "es-MX": "es-MX", "fr": "fr-FR", "fr-CA": "fr-CA",
+        "he": "he-IL", "hi": "hi-IN", "hu": "hu-HU", "it": "it-IT", "ja": "ja-JP", "ko": "ko-KR", "nl": "nl-NL",
+        "pl": "pl-PL", "pt-BR": "pt-BR", "ru": "ru-RU", "uk": "uk-UA", "ur": "ur-PK", "zh-Hans": "zh-CN", "zh-Hant": "zh-TW",
     ]
 
     private func catalog() throws -> [String: [String: String]] {

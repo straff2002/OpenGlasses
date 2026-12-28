@@ -67,7 +67,7 @@ struct LLMImageSettingsView: View {
 
             if preset != .custom {
                 Section {
-                    LabeledContent("Long edge", value: "\(Int(activeLimits.maxLongEdge)) px")
+                    LabeledContent("Long edge", value: String(localized: "\(Int(activeLimits.maxLongEdge)) px"))
                     LabeledContent("Size cap", value: formattedBytes(activeLimits.maxBytes))
                 } header: {
                     Text("Active Limits")

@@ -14,6 +14,8 @@ final class QuickHelpTurnRecognizerTests: XCTestCase {
 
     func testQuickHelpIsRecognisedInTheAppsLanguages() {
         for said in ["¿Qué ves?", "¿Qué dice esto?", "Que vois-tu ?", "Di che colore è?", "Was siehst du?",
+                     "Welche Farbe hat das?", "Wo sind meine Schlüssel?", "Lies mir das bitte vor", "Was steht hier?", "Was ist das?",
+                     "Co widzisz?", "Jakiego to jest koloru?", "Gdzie mam klucze?", "Przeczytaj mi to.", "Co tu jest napisane?", "Co to jest?",
                      "Wat zie je?", "Lees dit voor", "O que você vê?", "Mit látsz?", "Какого цвета это?",
                      "Якого кольору це?", "Co vidíš?", "Jakou to má barvu?",
                      "Kde mám klíče?", "Přečti mi tohle.", "Co je tady napsáno?", "Co to je?", "ماذا ترى؟", "کیا لکھا ہے؟", "यहाँ क्या लिखा है।", "यह किस रंग का है?",
@@ -27,6 +29,8 @@ final class QuickHelpTurnRecognizerTests: XCTestCase {
         for said in ["", "What's the weather tomorrow?", "What's this week's weather?", "Read my messages",
                      "Read my email", "Help me find a hotel in Rome", "Tell me a story", "Describe the French Revolution",
                      "Plan my week", "Zoek een restaurant voor mij", "Прочитай мои сообщения", "Přečti mi zprávy",
+                     "Lies meine Nachrichten vor", "Such mir ein Hotel in Rom", "Wie wird morgen das Wetter?",
+                     "Przeczytaj moje wiadomości", "Znajdź mi hotel w Rzymie", "Jaka będzie jutro pogoda?",
                      "Najdi mi hotel v Římě", "Jaké bude zítra počasí?",
                      "मेरे संदेश पढ़ो", "कल मौसम कैसा रहेगा?", "रोम में होटल ढूँढो", "帮我找一家餐厅",
                      "レストランを探して"] {

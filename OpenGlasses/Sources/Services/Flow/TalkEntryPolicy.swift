@@ -31,8 +31,8 @@ enum TalkEntryPolicy {
         let action: Action
     }
 
-    static let tapAndTalk = "Tap & Talk"
-    static let resumeAndTalk = "Resume & Talk"
+    static var tapAndTalk: String { String(localized: "Tap & Talk", comment: "The big button on Home: tap, then speak.") }
+    static var resumeAndTalk: String { String(localized: "Resume & Talk", comment: "The big button on Home: brings the glasses back, then listens.") }
 
     /// The same bound `captureAndAnalyzePhoto` gives a link that is coming up.
     static let linkWaitSeconds: Double = 5
@@ -61,8 +61,9 @@ enum SessionCardGlassesHeadline {
                          link: GlassesConnectionPhase,
                          connectionStatus: String) -> String? {
         guard GlassesSupportPolicy.isSupported, connectAttemptInFlight, !link.isConnected else { return nil }
-        if link.isConnecting { return "Connecting…" }
-        return connectionStatus == GlassesConnectionService.restingStatus ? "Glasses Not Connected" : connectionStatus
+        if link.isConnecting { return String(localized: "Connecting…") }
+        return connectionStatus == GlassesConnectionService.restingStatus
+            ? String(localized: "Glasses Not Connected") : connectionStatus
     }
 }
 
@@ -84,9 +85,9 @@ enum SessionCardGlassesHeadline {
 enum SessionCardWakeWordNotice {
     /// The chip's word — the state. It is tinted like the card's other tappable text, and the
     /// VoiceOver hint names what the tap does.
-    static let text = "Wake word off"
-    static let accessibilityLabel = "Wake word off"
-    static let accessibilityHint = "Turns listening for the wake phrase back on."
+    static var text: String { String(localized: "Wake word off", comment: "A small label on the Home card: the app is not listening for its wake phrase.") }
+    static var accessibilityLabel: String { text }
+    static var accessibilityHint: String { String(localized: "Turns listening for the wake phrase back on.") }
 
     static func shows(listeningEnabled: Bool, pushToTalk: Bool) -> Bool {
         !listeningEnabled && !pushToTalk
@@ -273,23 +274,23 @@ enum SessionCardGlassesPill {
 
         if link.isConnected {
             if stoodDown {
-                return Presentation(word: "Glasses paused", tint: .quiet, showsLiveDot: false,
+                return Presentation(word: String(localized: "Glasses paused"), tint: .quiet, showsLiveDot: false,
                                     action: .resume,
-                                    accessibilityHint: "Double-tap to resume the glasses.")
+                                    accessibilityHint: String(localized: "Double-tap to resume the glasses."))
             }
-            return Presentation(word: "Glasses attached", tint: .ok, showsLiveDot: true,
+            return Presentation(word: String(localized: "Glasses attached"), tint: .ok, showsLiveDot: true,
                                 action: .disconnect,
-                                accessibilityHint: "Double-tap to disconnect the glasses.")
+                                accessibilityHint: String(localized: "Double-tap to disconnect the glasses."))
         }
         if link.isConnecting {
-            return Presentation(word: "Connecting…", tint: .warn, showsLiveDot: false,
+            return Presentation(word: String(localized: "Connecting…"), tint: .warn, showsLiveDot: false,
                                 action: .none,
-                                accessibilityHint: "Glasses are linking up.")
+                                accessibilityHint: String(localized: "Glasses are linking up."))
         }
         // `.addedDisconnected`: added, just not reachable.
-        return Presentation(word: "Glasses away", tint: .quiet, showsLiveDot: false,
+        return Presentation(word: String(localized: "Glasses away"), tint: .quiet, showsLiveDot: false,
                             action: .hint,
-                            accessibilityHint: "Double-tap for help reconnecting the glasses.")
+                            accessibilityHint: String(localized: "Double-tap for help reconnecting the glasses."))
     }
 
     /// The hint shown on a tap while the glasses are away — a plain, immediate notice (`NoticeCenter`,
@@ -302,20 +303,19 @@ enum SessionCardGlassesPill {
         #if AVENKIN_PHONE_ONLY
         return GlassesSupportPolicy.unavailableReason()
         #else
-        let glassesSettings = "Settings › Devices & Privacy › Glasses"
         switch diagnosis {
         case .notAdded:
-            return "Glasses aren't connected — connect them to Meta AI in \(glassesSettings)."
+            return String(localized: "Glasses aren't connected — connect them to Meta AI in Settings › Devices & Privacy › Glasses.")
         case .awaitingApproval:
-            return "Approve Avenkin in the Meta AI app, or connect again in \(glassesSettings)."
+            return String(localized: "Approve Avenkin in the Meta AI app, or connect again in Settings › Devices & Privacy › Glasses.")
         case .permissionNeeded:
-            return "Glasses need camera access in Meta AI — allow it in \(glassesSettings)."
+            return String(localized: "Glasses need camera access in Meta AI — allow it in Settings › Devices & Privacy › Glasses.")
         case .noDeviceSeen:
-            return "Meta AI isn't showing Avenkin your glasses yet — see \(glassesSettings)."
+            return String(localized: "Meta AI isn't showing Avenkin your glasses yet — see Settings › Devices & Privacy › Glasses.")
         case .linkDown, .linkComingUp, .connected:
             // A link coming up or up never reaches the hint (the pill says so itself); worded
             // as out of reach in case a caller asks a moment late.
-            return "Glasses are out of reach — put them on, or see \(glassesSettings)."
+            return String(localized: "Glasses are out of reach — put them on, or see Settings › Devices & Privacy › Glasses.")
         }
         #endif
     }
@@ -433,13 +433,13 @@ enum SessionCardJobPill {
             // Amber, not grey: grey says "not right now, and nothing is wrong", which is how a
             // paused job went unnoticed. A paused job is a quiet condition worth a glance — the
             // tier `SessionCardTint.warn` already names — not a failure.
-            return Presentation(word: "Job paused", systemImage: "pause.circle", tint: .warn,
+            return Presentation(word: String(localized: "Job paused"), systemImage: "pause.circle", tint: .warn,
                                 action: .openJob,
-                                accessibilityHint: "Double-tap to open the job, where you can resume or end it.")
+                                accessibilityHint: String(localized: "Double-tap to open the job, where you can resume or end it."))
         }
-        return Presentation(word: "Job running", systemImage: "checklist", tint: .ok,
+        return Presentation(word: String(localized: "Job running"), systemImage: "checklist", tint: .ok,
                             action: .openJob,
-                            accessibilityHint: "Double-tap to open the job, where you can pause or end it.")
+                            accessibilityHint: String(localized: "Double-tap to open the job, where you can pause or end it."))
     }
 
     /// The same, read straight off the field service's open session.

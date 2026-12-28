@@ -520,7 +520,7 @@ final class LensReadAtWorkTests: XCTestCase {
     }
 }
 
-/// Plan MU P3: every lens button row fits the 576 px column in each of the 18 complete catalog
+/// Plan MU P3: every lens button row fits the 576 px column in each of the 21 complete catalog
 /// languages (`LocalizationCatalogGuardTests.completeLanguages`), the languages with the longest
 /// labels first. The rows are the builders' own, before the budget, relabelled from
 /// `Localizable.xcstrings` (a label the catalog doesn't translate yet stays English, as the app
@@ -615,8 +615,8 @@ final class LensButtonRowLanguageTests: XCTestCase {
         ]
     }
 
-    func testThereAreEighteenCompleteLanguages() {
-        XCTAssertEqual(LocalizationCatalogGuardTests.completeLanguages.count, 18)
+    func testThereAreTwentyOneCompleteLanguages() {
+        XCTAssertEqual(LocalizationCatalogGuardTests.completeLanguages.count, 21)
     }
 
     func testEveryLensButtonRowFitsInEveryCompleteLanguageLongestFirst() throws {
