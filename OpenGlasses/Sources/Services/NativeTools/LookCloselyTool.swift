@@ -300,10 +300,27 @@ final class LookCloselyTool: NativeTool {
         // Ordering is the contract: the image must be in the model's view before the function
         // result telling it to read that image.
         injector.injectSharpImage(jpegData: jpeg)
+        countNumbers(in: jpeg)
         ActivityToolReporting.title("Took a closer look with the camera")
         PrivacyLog.vision(.lookClosely, .frameInjected, kilobytes: report.jpegByteCount / 1024,
                           detail: PrivacyToken(report.quality.rawValue))
         return LookCloselyPolicy.sharpFrameInstruction
+    }
+
+    /// Read the same photo on the phone, beside the model, so the numbers in its answer can be
+    /// compared and counted (Plan NA). Not awaited: the answer never waits for it, and a sentence
+    /// said before it finishes is simply not counted. One photo at a time: another taken meanwhile
+    /// is not read. The text stays in memory for the turn.
+    @MainActor
+    private func countNumbers(in jpeg: Data) {
+        guard Config.blindReplyCheckEnabled else { return }
+        let board = ReadingEvidenceBoard.shared
+        guard let turn = board.beginCloseUpCount() else { return }
+        Task { @MainActor [recognizeText] in
+            let text = ReadingCaptureOutcome.confidentText(from: await recognizeText(jpeg))
+            BlindReplyCheckRecorder.recordCloseUpPhoto(read: text != nil)
+            board.finishCloseUpCount(text, turn: turn)
+        }
     }
 
     // MARK: - Timeout
