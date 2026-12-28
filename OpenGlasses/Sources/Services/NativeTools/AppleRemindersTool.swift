@@ -5,7 +5,7 @@ import Foundation
 /// when multiple reminders match instead of silently completing the first substring.
 final class AppleRemindersTool: NativeTool, @unchecked Sendable {
     let name = "reminder"
-    let description = "Create, list, or complete Apple Reminders. Creation accepts an absolute ISO-8601 due_at value; completion can target an exact reminder ID or an unambiguous title."
+    let description = "Create, list, or complete Apple Reminders. Creation accepts an absolute ISO-8601 due_at value; completion can target an exact reminder ID or an unambiguous title. For 'when I get in or out of the car', use car_reminder instead."
     let parametersSchema: [String: Any] = [
         "type": "object",
         "properties": [

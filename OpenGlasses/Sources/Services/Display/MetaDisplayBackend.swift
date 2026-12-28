@@ -474,7 +474,8 @@ final class MetaDisplayBackend: GlassesDisplayBackend {
         // per image pixel and the lines, the picture and the button row all fit on the lens.
         let picture = screen.picture.map { Self.lensImage($0, factor: factor) }
         // Plan LC §6: a turn arrow leads its guidance line; everything else draws under the lines.
-        let pictureLeads = screen.picture?.placement == .aboveLines
+        // Plan OJ: the wearer's sticker stands over the title.
+        let placement = screen.picture?.placement ?? .belowLines
         // Under a button row, room for the focused button's glow (`LensPageFrame`): with the 12 px
         // margin the glow reached past the lens, and the lens scrolled every frame up by 20 px.
         let bottomPadding = LensPageFrame.bottomPadding(hasButtons: !buttonModels.isEmpty && screen.trailingFlow.isEmpty)
@@ -494,10 +495,13 @@ final class MetaDisplayBackend: GlassesDisplayBackend {
             alignment: .start,
             padding: EdgeInsets(top: 12, bottom: bottomPadding, leading: 12, trailing: 12)
         ) {
+            if placement == .aboveTitle, let picture {
+                picture
+            }
             if let headingText {
                 Text(headingText, style: .heading, color: .primary)
             }
-            if pictureLeads, let picture {
+            if placement == .aboveLines, let picture {
                 picture
             }
             for line in lineModels {
@@ -513,7 +517,7 @@ final class MetaDisplayBackend: GlassesDisplayBackend {
             for component in flowComponents {
                 component
             }
-            if !pictureLeads, let picture {
+            if placement == .belowLines, let picture {
                 picture
             }
             // DAT 0.9.0 `ButtonGroup`: the sanctioned container for button rows (bare

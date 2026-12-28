@@ -109,10 +109,12 @@ struct HUDPicture {
     let contentKey: String
 
     /// Where the backend draws it: under the screen's lines (a page crop, a vision thumbnail) or,
-    /// Plan LC §6, above them (the turn arrow, which leads its guidance line).
+    /// Plan LC §6, above them (the turn arrow, which leads its guidance line), or, Plan OJ, above
+    /// the title too (the wearer's sticker over Listening and Thinking).
     enum Placement: Equatable {
         case belowLines
         case aboveLines
+        case aboveTitle
     }
     var placement: Placement = .belowLines
 
@@ -273,7 +275,11 @@ struct HUDScreen {
         var key = "\(head)|\(body)|\(acts)"
         if let picture {
             key += "|pic:\(picture.contentKey)"
-            if picture.placement == .aboveLines { key += "^" }
+            switch picture.placement {
+            case .belowLines: break
+            case .aboveLines: key += "^"
+            case .aboveTitle: key += "^^"
+            }
         }
         if let focusItemID { key += "|focus:\(focusItemID)" }
         if !flow.isEmpty { key += "|flow:" + flow.map(\.renderKey).joined(separator: "¦") }

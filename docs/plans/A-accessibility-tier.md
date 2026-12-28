@@ -47,6 +47,14 @@ Three composable features, all free.
 3. Response streams into TextToSpeechService
 4. Reading level + language defaults come from `ReadingProfile`
 
+**Tilted photos (2026-12-28).** `OCRService` levels a photo before its text is used. Lines are ordered by
+their height on the picture, so a couple of degrees of tilt mixed a table's rows. `TextTilt` reads the tilt
+from the lines the first reading found; at 1° or more the picture is turned and read once more, and the
+second reading is kept unless it has clearly less text. The first is then put in order along its own lines
+instead. A photo's stored orientation is followed too, so a library photo kept on its side is read the way it
+is shown. Every reader that goes through `OCRService` gets this, and `scan_document` now does. Scanned
+manual pages read layout first (Plan [MA](MA-reading-manuals-better.md)) and badges are unchanged.
+
 ---
 
 ## A2. Urgency-graded TTS — universal, not gated

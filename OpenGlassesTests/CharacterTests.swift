@@ -286,6 +286,94 @@ final class CharacterStoreTests: XCTestCase {
         XCTAssertFalse(store.isOn, "a build without the experiments never shows it")
     }
 
+    // MARK: - On the glasses display
+
+    /// Every pixel of a lens still, as RGBA.
+    private func pixels(_ image: UIImage) throws -> (at: (Int, Int) -> [UInt8], width: Int, height: Int) {
+        let cg = try XCTUnwrap(image.cgImage)
+        let width = cg.width, height = cg.height
+        var bytes = [UInt8](repeating: 0, count: width * height * 4)
+        try bytes.withUnsafeMutableBytes { buffer in
+            let context = try XCTUnwrap(CGContext(data: buffer.baseAddress, width: width, height: height, bitsPerComponent: 8,
+                                                  bytesPerRow: width * 4, space: CGColorSpaceCreateDeviceRGB(),
+                                                  bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue))
+            context.draw(cg, in: CGRect(x: 0, y: 0, width: width, height: height))
+        }
+        return ({ x, y in Array(bytes[(y * width + x) * 4..<(y * width + x) * 4 + 4]) }, width, height)
+    }
+
+    /// A black sticker is clear on the lens, so what the wearer sees is the light edge round it.
+    func testTheLensStillGivesADarkStickerALightEdgeAndLeavesTheRestClear() throws {
+        let format = UIGraphicsImageRendererFormat()
+        format.scale = 1
+        format.opaque = false
+        let dark = UIGraphicsImageRenderer(size: CGSize(width: 320, height: 320), format: format).image { context in
+            UIColor.black.setFill()
+            context.cgContext.fillEllipse(in: CGRect(x: 0, y: 0, width: 320, height: 320))
+        }
+        let still = try pixels(try XCTUnwrap(CharacterLensStill.draw(dark, seeThrough: true)))
+        XCTAssertEqual(CGSize(width: still.width, height: still.height), CharacterLensStill.canvas)
+        let frame = try XCTUnwrap(CharacterLensStill.frame(for: dark.size, seeThrough: true))
+        let middle = Int(frame.midY)
+        XCTAssertLessThan(still.at(Int(frame.midX), middle)[0], 20, "the sticker itself is as dark as it was")
+        XCTAssertGreaterThan(still.at(Int(frame.maxX) + 1, middle)[0], 200, "a light edge outside it")
+        XCTAssertLessThan(still.at(still.width - 5, middle)[0], 5, "the rest of the strip is clear")
+        XCTAssertLessThan(still.at(1, 1)[0], 5, "a see-through corner stays clear")
+    }
+
+    func testTheLensStillShowsAPhotoRoundAndRefusesAnEmptyPicture() throws {
+        let photo = try XCTUnwrap(UIImage(data: try Self.picture(64, opaque: true)))
+        let still = try pixels(try XCTUnwrap(CharacterLensStill.draw(photo, seeThrough: false)))
+        let frame = try XCTUnwrap(CharacterLensStill.frame(for: photo.size, seeThrough: false))
+        XCTAssertEqual(frame.width, frame.height)
+        XCTAssertLessThan(still.at(Int(frame.minX) + 2, Int(frame.minY) + 2)[1], 5, "its corner is cut off")
+        XCTAssertGreaterThan(still.at(Int(frame.midX), Int(frame.midY))[0], 100)
+        XCTAssertNil(CharacterLensStill.draw(UIImage(), seeThrough: true))
+    }
+
+    func testAnyShapeOfStickerStaysInsideTheStrip() throws {
+        for size in [CGSize(width: 320, height: 320), CGSize(width: 1024, height: 40), CGSize(width: 40, height: 1024)] {
+            let frame = try XCTUnwrap(CharacterLensStill.frame(for: size, seeThrough: true))
+            XCTAssertTrue(CGRect(origin: .zero, size: CharacterLensStill.canvas).contains(frame), "\(size)")
+        }
+    }
+
+    func testTheLensShowsTheMoodsStickerAndHidesItAtWork() async throws {
+        let saved = Config.ownCharacterEnabled
+        ExperimentalFeaturePolicy.includedForTesting = true
+        defer { Config.ownCharacterEnabled = saved; ExperimentalFeaturePolicy.includedForTesting = nil }
+        let store = CharacterStore(directory: folder)
+        let lens = CharacterOnLens(store: store, pick: { _ in 0 })
+        store.setOn(true)
+        XCTAssertNil(lens.still(for: .listening, fieldAssistOn: false, jobOpen: false, medical: false), "no sticker yet")
+
+        _ = await store.add(try Self.picture(32), to: .ready)
+        _ = await store.add(try Self.picture(32), to: .thinking)
+        _ = await store.add(try Self.picture(32), to: .thinking)
+        func key(_ mood: CharacterMood) -> String? {
+            lens.still(for: mood, fieldAssistOn: false, jobOpen: false, medical: false)?.contentKey
+        }
+        let ready = try XCTUnwrap(store.character.choice(for: .ready).stickers.first)
+        let thinking = store.character.choice(for: .thinking).stickers
+        XCTAssertEqual(key(.listening), CharacterLensStill.contentKey(ready), "Ready's, with none of its own")
+        XCTAssertEqual(key(.thinking), CharacterLensStill.contentKey(thinking[0]))
+        XCTAssertEqual(key(.thinking), CharacterLensStill.contentKey(thinking[1]), "not the same one twice running")
+
+        XCTAssertNil(lens.still(for: .listening, fieldAssistOn: true, jobOpen: false, medical: false))
+        XCTAssertNil(lens.still(for: .listening, fieldAssistOn: false, jobOpen: true, medical: false))
+        XCTAssertNil(lens.still(for: .listening, fieldAssistOn: false, jobOpen: false, medical: true))
+        store.setOn(false)
+        XCTAssertNil(key(.listening))
+    }
+
+    func testTheLensSwitchStartsOff() {
+        let key = "characterOnLensEnabled"
+        let saved = UserDefaults.standard.object(forKey: key)
+        defer { UserDefaults.standard.set(saved, forKey: key) }
+        UserDefaults.standard.removeObject(forKey: key)
+        XCTAssertFalse(Config.characterOnLensEnabled)
+    }
+
     func testRemovingTheCharacterLeavesNothing() async throws {
         let store = CharacterStore(directory: folder)
         _ = await store.add(try Self.picture(32), to: .ready)
