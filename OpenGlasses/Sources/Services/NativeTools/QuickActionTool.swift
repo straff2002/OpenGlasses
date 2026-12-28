@@ -84,7 +84,8 @@ struct QuickActionTool: NativeTool {
                 case .toggleRecording:
                     detail += " Start/stop meeting recording"
                 }
-                lines.append("- **\(qa.label)**: \(detail)")
+                let shown = qa.displayName == qa.label ? "" : " (shown as “\(qa.displayName)”)"
+                lines.append("- **\(qa.label)**\(shown): \(detail)")
             }
             sections.append(lines.joined(separator: "\n"))
         }
@@ -126,21 +127,23 @@ struct QuickActionTool: NativeTool {
     // MARK: - Run
 
     private func runAction(named name: String) async -> String {
-        let lowerName = name.lowercased()
-
-        // Try Quick Actions first (match by label, case-insensitive)
-        let actions = Config.quickActions
-        if let match = actions.first(where: { $0.label.lowercased() == lowerName }) {
-            return await executeQuickAction(match)
-        }
-
-        // Fuzzy match on Quick Actions
-        if let match = actions.first(where: { $0.label.lowercased().contains(lowerName) || lowerName.contains($0.label.lowercased()) }) {
+        // Try Quick Actions first
+        if let match = Self.match(name, in: Config.quickActions) {
             return await executeQuickAction(match)
         }
 
         // Try as a Siri Shortcut name
         return await runShortcut(named: name)
+    }
+
+    /// The action somebody means by `name`: the whole name before a part of one, ignoring case. A
+    /// shipped action answers to the name on its tile, in the app's language, and to its English one.
+    static func match(_ name: String, in actions: [QuickAction],
+                      shown: (QuickAction) -> String = { $0.displayName }) -> QuickAction? {
+        let said = name.lowercased()
+        let names = { (action: QuickAction) in [action.label.lowercased(), shown(action).lowercased()] }
+        return actions.first { names($0).contains(said) }
+            ?? actions.first { names($0).contains { $0.contains(said) || said.contains($0) } }
     }
 
     private func executeQuickAction(_ action: QuickAction) async -> String {

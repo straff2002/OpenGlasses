@@ -225,6 +225,43 @@ final class ShippedNamesTests: XCTestCase {
         XCTAssertEqual(Config.savedPersonas.dropFirst().map(\.name), Config.builtInPersonaTemplates().map(\.name))
     }
 
+    // MARK: - Both names work by voice
+
+    /// Somebody says the name on the tile, or the English one they already used.
+    func testAShippedTileIsFoundByEitherName() {
+        let actions = [
+            QuickAction(id: "describe", label: "Describe", icon: "eye", type: .prompt, promptText: "a"),
+            QuickAction(id: "mine", label: "Describe the garden", icon: "leaf", type: .prompt, promptText: "b"),
+        ]
+        let shown = { (action: QuickAction) in action.id == "describe" ? "Beschreiben" : action.label }
+        XCTAssertEqual(QuickActionTool.match("beschreiben", in: actions, shown: shown)?.id, "describe")
+        XCTAssertEqual(QuickActionTool.match("Describe", in: actions, shown: shown)?.id, "describe")
+        XCTAssertEqual(QuickActionTool.match("describe the garden", in: actions, shown: shown)?.id, "mine",
+                       "a whole name wins over part of another")
+        XCTAssertNil(QuickActionTool.match("lights", in: actions, shown: shown))
+    }
+
+    @MainActor
+    func testAShippedPlaybookIsFoundByEitherName() {
+        let playbooks = [Playbook(id: "site-visit", name: "Site Visit")]
+        let shown = { (_: Playbook) in "Vor-Ort-Termin" }
+        XCTAssertEqual(PlaybookStore.match("vor-ort", in: playbooks, shown: shown)?.id, "site-visit")
+        XCTAssertEqual(PlaybookStore.match("site visit", in: playbooks, shown: shown)?.id, "site-visit")
+        XCTAssertNil(PlaybookStore.match("recipe", in: playbooks, shown: shown))
+    }
+
+    func testSiriStillKnowsTheEnglishNameOfATranslatedPlaybook() {
+        let harvested = CapabilityHarvester.harvest(
+            playbooks: [(id: "site-visit", name: "Vor-Ort-Termin"), (id: "mine", name: "Closing up")],
+            storedPlaybookNames: ["site-visit": "Site Visit", "mine": "Closing up"])
+        var config = SiriExposureConfig()
+        config.enabledCapabilityIds = Set(harvested.map(\.id))
+        let catalog = SiriActionCatalog(config: config, harvested: harvested)
+        XCTAssertEqual(catalog.entries(matching: "site visit").map(\.displayName), ["Vor-Ort-Termin"])
+        XCTAssertEqual(catalog.entries(matching: "vor-ort").map(\.displayName), ["Vor-Ort-Termin"])
+        XCTAssertEqual(catalog.entry(id: "capability:playbook:mine")?.synonyms, [])
+    }
+
     // MARK: - No screen goes back to the stored name
 
     /// `persona.name`, `template.name` and a prompt's `.name` are the stored names. A screen, a

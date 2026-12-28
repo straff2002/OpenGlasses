@@ -106,6 +106,8 @@ struct HarvestedCapability: Identifiable, Equatable {
     let kind: SiriCapabilityKind
     let capabilityId: String
     let title: String
+    /// The stored name, for something shipped whose `title` is translated. It still works by voice.
+    var storedName: String? = nil
 
     /// Stable key, also used in `SiriExposureConfig.enabledCapabilityIds`.
     var id: String { SiriExposureConfig.capabilityKey(kind: kind, id: capabilityId) }
@@ -118,17 +120,22 @@ enum CapabilityHarvester {
         flows: [(id: String, title: String)] = [],
         procedures: [(id: String, title: String)] = [],
         playbooks: [(id: String, name: String)] = [],
+        storedPlaybookNames: [String: String] = [:],
         customTools: [CustomToolDefinition] = [],
         gridEntries: [HomeGridEntry] = []
     ) -> [HarvestedCapability] {
         var out: [HarvestedCapability] = []
         out += flows.map { .init(kind: .captureFlow, capabilityId: $0.id, title: $0.title) }
         out += procedures.map { .init(kind: .procedure, capabilityId: $0.id, title: $0.title) }
-        out += playbooks.map { .init(kind: .playbook, capabilityId: $0.id, title: $0.name) }
+        out += playbooks.map {
+            .init(kind: .playbook, capabilityId: $0.id, title: $0.name, storedName: storedPlaybookNames[$0.id])
+        }
         out += customTools.map { .init(kind: .customTool, capabilityId: $0.name, title: $0.name) }
         // The grid's tiles, by the id the grid itself uses. A tile's label is the name the wearer
         // already reads on it, so the spoken name and the drawn one cannot drift apart.
-        out += gridEntries.map { .init(kind: .gridAction, capabilityId: $0.id, title: $0.label) }
+        out += gridEntries.map {
+            .init(kind: .gridAction, capabilityId: $0.id, title: $0.label, storedName: $0.storedLabel)
+        }
         // Each capability once. Custom tools are keyed by name (the name is what runs), and two
         // can share one; a grid tile id can repeat across built-ins and quick actions. These are
         // rows in the Siri & Shortcuts `List`, keyed by id — a repeated id asserts there.
@@ -200,7 +207,8 @@ struct SiriActionCatalog {
             out.append(Entry(
                 id: "capability:\(capability.id)",
                 displayName: capability.title,
-                synonyms: [],
+                // As with the built-ins: the English name still works.
+                synonyms: [capability.storedName].compactMap { $0 }.filter { $0 != capability.title },
                 binding: binding,
                 source: .harvested,
                 isEnabled: config.enabledCapabilityIds.contains(capability.id)
