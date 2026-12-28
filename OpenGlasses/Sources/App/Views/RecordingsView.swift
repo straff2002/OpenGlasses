@@ -53,7 +53,11 @@ struct RecordingsView: View {
                 }
             }
         }
-        .onAppear { videos = RecordedVideo.list(in: RecordingFiler.defaultRecordingsDirectory) }
+        .onAppear {
+            videos = RecordedVideo.list(in: RecordingFiler.defaultRecordingsDirectory)
+            // Done at launch too, but the list can't be read then if the phone was locked.
+            store.addUnlistedRecordings()
+        }
         .navigationTitle("Recordings")
         .navigationBarTitleDisplayMode(.inline)
         .ogFormStyle()
@@ -175,13 +179,7 @@ private struct RecordedSessionDetailView: View {
         store.sessions.first(where: { $0.id == initialSession.id }) ?? initialSession
     }
 
-    private var canTranscribeAgain: Bool {
-        guard session.state != .transcribing else { return false }
-        let transcriptIsEmpty = session.transcript
-            .trimmingCharacters(in: .whitespacesAndNewlines)
-            .isEmpty
-        return session.state == .failed || session.state == .unavailable || transcriptIsEmpty
-    }
+    private var canTranscribe: Bool { session.state != .transcribing }
 
     var body: some View {
         List {
@@ -246,11 +244,15 @@ private struct RecordedSessionDetailView: View {
                         .textSelection(.enabled)
                 }
 
-                if canTranscribeAgain {
+                if canTranscribe {
                     Button {
                         controller.transcribeAgain(session)
                     } label: {
-                        Label("Transcribe Again", systemImage: "arrow.clockwise")
+                        if session.state == .pending {
+                            Label("Transcribe", systemImage: "text.bubble")
+                        } else {
+                            Label("Transcribe Again", systemImage: "arrow.clockwise")
+                        }
                     }
                 }
             } header: {
@@ -290,7 +292,7 @@ private struct TranscriptionStateBadge: View {
 private extension TranscriptionState {
     var displayName: String {
         switch self {
-        case .pending: return String(localized: "Pending")
+        case .pending: return String(localized: "Not transcribed")
         case .transcribing: return String(localized: "Transcribing")
         case .done: return String(localized: "Done")
         case .failed: return String(localized: "Failed")

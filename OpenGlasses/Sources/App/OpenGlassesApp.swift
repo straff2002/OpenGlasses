@@ -1668,7 +1668,7 @@ class AppState: ObservableObject, AppStateProtocol {
         wakeTap: wakeWordService,
         standalone: StandaloneMicTapService()
     )
-    /// Lazy: depends on the services above; first touched from the Recordings UI.
+    /// Lazy: depends on the services above. Made at launch, where `audioRecorder` is wired.
     lazy var sessionRecorder = SessionRecorderController(
         audioRecorder: audioRecorder,
         wakeWordService: wakeWordService,
@@ -3893,6 +3893,10 @@ class AppState: ObservableObject, AppStateProtocol {
             // Off-turn for the same reason as `videoRecorder.llmClosure` above.
             return try await TurnRecorder.offTurn { try await self.llmService.sendMessage(prompt) }
         }
+        // Made now, not when a screen first needs it: it lists every recording that stops, and one
+        // can be started and stopped by voice before any screen is shown.
+        _ = sessionRecorder
+        recordedSessionStore.addUnlistedRecordings()
         medicalExportService.hipaaService = hipaaService
 
         // W03.3: retention now runs whatever the mode, because a clinic that turned compliance

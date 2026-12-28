@@ -1,3 +1,4 @@
+import AVFoundation
 import Combine
 import Foundation
 
@@ -18,6 +19,14 @@ struct RecordedSession: Codable, Identifiable, Equatable, Sendable {
     var transcript: String
     var state: TranscriptionState
     var failureReason: String?
+
+    /// What a recording is called until it has a better name.
+    static func defaultTitle(at date: Date) -> String {
+        let formatter = DateFormatter()
+        formatter.dateStyle = .short
+        formatter.timeStyle = .short
+        return "Recording — \(formatter.string(from: date))"
+    }
 
     /// Applies a post-recording result without letting an empty recognizer result erase
     /// useful live captions collected while the recording was in progress.
@@ -51,6 +60,17 @@ final class RecordedSessionStore: ObservableObject {
     /// Whether Medical Compliance mode is on at the moment of a write. A seam for tests.
     private let complianceMode: () -> Bool
 
+    private enum ListOnDisk {
+        /// Read, or there was none yet.
+        case read
+        /// There, but it couldn't be opened: in Medical Compliance mode it can't be while the phone
+        /// is locked. Nothing is written over it until it has been read.
+        case unread
+        /// Opened, but it isn't a list this build understands.
+        case damaged
+    }
+    private var listOnDisk: ListOnDisk = .read
+
     /// Where the production store keeps its list: `Documents/recorded_sessions.json`.
     static var defaultStorageURL: URL {
         FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0]
@@ -75,18 +95,89 @@ final class RecordedSessionStore: ObservableObject {
     }
 
     func load() {
-        do {
-            let data = try Data(contentsOf: storageURL)
-            // Each recording once: `add` replaces by id, but a file written before that (or merged
-            // by hand) may repeat one, and the recordings `List` is keyed by id.
-            var seen = Set<UUID>()
-            sessions = try JSONDecoder().decode([RecordedSession].self, from: data)
-                .filter { seen.insert($0.id).inserted }
-                .map(Self.normalized)
-            sortNewestFirst()
-        } catch {
-            sessions = []
+        sessions = readList() ?? []
+        sortNewestFirst()
+    }
+
+    /// The list as it is on disk, or nil when there is none to be had; `listOnDisk` says why.
+    private func readList() -> [RecordedSession]? {
+        guard fileManager.fileExists(atPath: storageURL.path) else {
+            listOnDisk = .read
+            return []
         }
+        guard let data = try? Data(contentsOf: storageURL) else {
+            listOnDisk = .unread
+            return nil
+        }
+        guard let decoded = try? JSONDecoder().decode([RecordedSession].self, from: data) else {
+            listOnDisk = .damaged
+            return nil
+        }
+        listOnDisk = .read
+        // Each recording once: `add` replaces by id, but a file written before that (or merged
+        // by hand) may repeat one, and the recordings `List` is keyed by id.
+        var seen = Set<UUID>()
+        return decoded
+            .filter { seen.insert($0.id).inserted }
+            .map { session in
+                var session = Self.normalized(session)
+                // Nothing is transcribing it any more: the app ended while it was. Left as it was,
+                // it could never be transcribed again.
+                if session.state == .transcribing { session.state = .pending }
+                return session
+            }
+    }
+
+    /// Read a list that couldn't be opened at launch, keeping what was added since. False while it
+    /// still can't be.
+    private func catchUpWithDisk() -> Bool {
+        guard listOnDisk == .unread else { return true }
+        guard let earlier = readList() else { return listOnDisk != .unread }
+        let known = Set(sessions.map(\.id))
+        sessions.append(contentsOf: earlier.filter { !known.contains($0.id) })
+        sortNewestFirst()
+        return true
+    }
+
+    /// Add each recording in Recordings that no entry names, left untranscribed until asked. Before
+    /// every stop came through one place, a recording stopped by voice was saved and never listed.
+    ///
+    /// Only files named as `AudioRecordingService` names them, dated from the name. One with no
+    /// audio in it is left out, as a new one would be. Safe to run any number of times.
+    @discardableResult
+    func addUnlistedRecordings(
+        duration: (URL) -> TimeInterval = RecordedSessionStore.audioDuration(of:)
+    ) -> Int {
+        // Without the list there is no telling which files it names.
+        guard catchUpWithDisk(), listOnDisk == .read else { return 0 }
+        let keys: Set<URLResourceKey> = [.fileSizeKey, .isRegularFileKey]
+        guard let files = try? fileManager.contentsOfDirectory(
+            at: recordingsDirectoryURL, includingPropertiesForKeys: Array(keys),
+            options: [.skipsHiddenFiles]) else { return 0 }
+
+        let named = Set(sessions.map(\.audioFileName))
+        let recovered = files.compactMap { url -> RecordedSession? in
+            let name = url.lastPathComponent
+            guard !named.contains(name),
+                  let startedAt = AudioRecordingService.recordingDate(fromFileName: name),
+                  let values = try? url.resourceValues(forKeys: keys), values.isRegularFile == true,
+                  (values.fileSize ?? 0) > AudioRecordingService.emptyCaptureByteCeiling else { return nil }
+            return RecordedSession(id: UUID(), title: RecordedSession.defaultTitle(at: startedAt),
+                                   startedAt: startedAt, duration: duration(url), audioFileName: name,
+                                   transcript: "", state: .pending, failureReason: nil)
+        }
+        guard !recovered.isEmpty else { return 0 }
+        sessions.append(contentsOf: recovered)
+        sortNewestFirst()
+        persist()
+        PrivacyLog.store(.recordedSessions, .recovered, count: recovered.count)
+        return recovered.count
+    }
+
+    /// How long an audio file plays, or 0 when it can't be read.
+    nonisolated static func audioDuration(of url: URL) -> TimeInterval {
+        guard let file = try? AVAudioFile(forReading: url), file.processingFormat.sampleRate > 0 else { return 0 }
+        return Double(file.length) / file.processingFormat.sampleRate
     }
 
     func add(_ session: RecordedSession) {
@@ -109,6 +200,7 @@ final class RecordedSessionStore: ObservableObject {
     /// something this store can honestly offer, and the whole-store delete is.
     @discardableResult
     func deleteAll() -> Int {
+        _ = catchUpWithDisk()
         let doomed = sessions
         doomed.forEach { delete($0) }
         return doomed.count
@@ -160,6 +252,12 @@ final class RecordedSessionStore: ObservableObject {
     }
 
     private func persist() {
+        guard catchUpWithDisk() else {
+            // Kept in memory. The audio is on disk, so a recording added now is found again at the
+            // next launch if the app ends first.
+            PrivacyLog.store(.recordedSessions, .saveSkipped)
+            return
+        }
         do {
             try fileManager.createDirectory(at: documentsDirectory, withIntermediateDirectories: true)
             let data = try JSONEncoder().encode(sessions)
@@ -175,6 +273,7 @@ final class RecordedSessionStore: ObservableObject {
             // An atomic write replaces the file, so the backup exclusion is set again every time.
             ComplianceFileProtection.protect(storageURL, as: .recordingArtefact,
                                              complianceMode: inCompliance, fileManager: fileManager)
+            listOnDisk = .read
         } catch {
             PrivacyLog.store(.recordedSessions, .saveFailed, error: SafeErrorSummary(error))
         }

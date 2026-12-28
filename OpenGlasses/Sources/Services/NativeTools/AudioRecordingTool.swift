@@ -6,7 +6,8 @@ struct AudioRecordingTool: NativeTool {
     let name = "audio_recording"
     let description = """
         Start or stop audio-only recording from the \(GlassesSupportPolicy.toolMicrophoneSource) microphone. \
-        Saves an .m4a file to Documents/Recordings with live transcription running alongside. \
+        The recording and its transcript are listed in Recordings in the app; live transcription \
+        runs alongside. \
         The meeting assistant summarises the transcript and suggests questions every 60 seconds \
         via lock screen notifications. \
         While recording, saying 'take a picture' captures a photo whose description is added \
@@ -29,6 +30,7 @@ struct AudioRecordingTool: NativeTool {
         "required": ["action"]
     ]
 
+    /// Stopping through the recorder is what lists the recording (`AudioRecordingService.onStopped`).
     weak var audioRecorder: AudioRecordingService?
 
     func execute(args: [String: Any]) async throws -> String {
@@ -66,13 +68,13 @@ struct AudioRecordingTool: NativeTool {
                 return "No audio recording in progress."
             }
             let duration = await MainActor.run { recorder.formattedDuration }
-            let url = await recorder.stopRecording()
+            let saved = await recorder.stopRecording() != nil
             let transcript = await MainActor.run { recorder.recordingTranscript }
 
             var response: String
-            if let url {
+            if saved {
                 ActivityToolReporting.title("Stopped recording audio")
-                response = "Recording stopped (\(duration)). Audio saved to \(url.lastPathComponent)."
+                response = "Recording stopped (\(duration)). It's in Recordings."
             } else {
                 ActivityToolReporting.title("Stopped recording audio, but it wasn't saved")
                 response = "Recording stopped (\(duration)) but the file could not be saved."
