@@ -334,6 +334,19 @@
     "переходь не питаючи"
    ]
   },
+  "liveStart": {
+   "phrases": [
+    "почни живу розмову", "почніть живу розмову", "розпочни живу розмову", "розпочніть живу розмову",
+    "запусти живу розмову", "запустіть живу розмову", "почни розмову наживо", "почніть розмову наживо",
+    "розпочни розмову наживо", "розпочніть розмову наживо"
+   ]
+  },
+  "liveStartMode": {
+   "phrases": [
+    "запусти …", "запустіть …", "запусти режим …", "запустіть режим …", "увімкни режим …",
+    "ввімкни режим …", "увімкніть режим …"
+   ]
+  },
   "stepNext": {
    "phrases": [
     "далі", "наступний", "наступна", "наступне", "наступний крок", "до наступного кроку", "продовжуй",
@@ -354,6 +367,20 @@
     "скажи це ще раз", "повтори це", "скажи знову"
    ]
   }
+ },
+ "liveModes": {
+  "standard": ["стандартний"],
+  "museum": ["музейний гід", "музейного гіда"],
+  "accessibility": ["асистент для незрячих", "асистента для незрячих"],
+  "reading": ["асистент читання", "асистента читання"],
+  "translator": ["перекладач наживо", "перекладача наживо"],
+  "interpreter": ["усний перекладач", "усного перекладача"],
+  "tutor": ["мовний репетитор", "мовного репетитора"],
+  "golf": ["гольф-кеді"],
+  "observation": ["спостереження"],
+  "audioDescription": ["аудіодескрипція", "аудіодескрипцію"],
+  "findSomething": ["пошук предмета"],
+  "silent": ["мовчазний"]
  },
  "modes": {
   "mode-museum-guide": ["режим музею", "музейний гід"],
@@ -411,7 +438,8 @@
   {"group": "cameraShort", "phrase": "це", "note": "Bare 'це' is LEFT OUT: it is the first word of the goodbye 'це все' and of short remarks such as 'це правда'."},
   {"group": "cameraShort", "phrase": "переклади", "note": "LEFT OUT, because 'переклади hello' is a translation request with nothing in view."},
   {"group": "captionsStart", "phrase": "субтитри увімкнено", "note": "Left out: it is what the app itself says once they are on."},
-  {"group": "hintsAbout", "phrase": "стеж за словом …", "note": "The word is named after \"слово\" so that it stays in its plain form: captions are searched for it exactly as said, and \"про гарантію\" would only ever find \"гарантію\". \"Підкажи про …\" is left out for that, and because it is how anyone asks a question."}
+  {"group": "hintsAbout", "phrase": "стеж за словом …", "note": "The word is named after \"слово\" so that it stays in its plain form: captions are searched for it exactly as said, and \"про гарантію\" would only ever find \"гарантію\". \"Підкажи про …\" is left out for that, and because it is how anyone asks a question."},
+  {"group": "liveStart", "note": "2026-12-28: `liveStart`, `liveStartMode` and `liveModes` start a live conversation, the second in the live mode named in its gap. The names are the app's own for each live mode in this language, with the forms a speaker would use after the verb. Written by a machine; no native speaker has read them."}
  ],
  "uncertain": [
   {"group": "stop", "phrase": "заткнися", "why": "Rude, as 'shut up' is, and close to the Russian 'заткнись'. 'Замовкни' does the same job; a reviewer may prefer to drop it."},
@@ -442,6 +470,7 @@
   {"group": "talkThroughStart", "phrase": "веди мене", "why": "Also asks for directions; it only counts while a procedure is open."},
   {"group": "hintsAbout", "phrase": "підказуй на слово …", "why": "Written to fit; \"стеж за словом\" is safer."},
   {"group": "lens.zoomIn", "phrase": "більше", "why": "Also plain \"more\"; it only counts with a page on the lens."},
-  {"group": "lens.sendOnPhone", "phrase": "надішли з мого телефона", "why": "Both genitives, телефона and телефону, are listed."}
+  {"group": "lens.sendOnPhone", "phrase": "надішли з мого телефона", "why": "Both genitives, телефона and телефону, are listed."},
+  {"group": "liveStart", "phrase": "почни живу розмову", "why": "\"Жива розмова\" is also a lively talk, or one face to face."}
  ]
 }

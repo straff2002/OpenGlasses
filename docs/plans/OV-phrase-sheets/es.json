@@ -738,6 +738,24 @@
     "seguí sin preguntar", "continúa sin preguntar", "no me preguntes cada vez", "no preguntes cada vez"
    ]
   },
+  "liveStart": {
+   "phrases": [
+    "inicia una conversación en vivo", "inicie una conversación en vivo",
+    "iniciar una conversación en vivo", "inicia conversación en vivo",
+    "inicia la conversación en vivo", "empieza una conversación en vivo",
+    "empezá una conversación en vivo", "empiece una conversación en vivo",
+    "comienza una conversación en vivo", "inicia una conversación en directo",
+    "empieza una conversación en directo", "inicia una sesión en vivo", "empieza una sesión en vivo",
+    "inicia una sesión en directo"
+   ]
+  },
+  "liveStartMode": {
+   "phrases": [
+    "inicia …", "inicie …", "empieza …", "empezá …", "empiece …", "inicia el modo …",
+    "inicie el modo …", "empieza el modo …", "inicia modo …"
+   ],
+   "articles": ["el", "la", "un", "una"]
+  },
   "stepNext": {
    "phrases": [
     "siguiente", "el siguiente", "la siguiente", "próximo", "siguiente paso", "el siguiente paso",
@@ -760,6 +778,20 @@
     "dilo otra vez", "dilo de nuevo", "dímelo otra vez", "vuelve a decirlo", "repite eso"
    ]
   }
+ },
+ "liveModes": {
+  "standard": ["estándar"],
+  "museum": ["guía de museo", "guía del museo"],
+  "accessibility": ["asistente para personas ciegas", "asistente para ciegos"],
+  "reading": ["asistente de lectura"],
+  "translator": ["traductor en vivo", "traductor en directo"],
+  "interpreter": ["intérprete"],
+  "tutor": ["tutor de idiomas"],
+  "golf": ["caddie de golf", "caddy de golf"],
+  "observation": ["observación"],
+  "audioDescription": ["audiodescripción", "audio descripción"],
+  "findSomething": ["encontrar algo", "buscar algo"],
+  "silent": ["silencioso"]
  },
  "modes": {
   "mode-museum-guide": ["modo museo", "guía de museo"],
@@ -966,7 +998,8 @@
    "note": "LEFT OUT: it sits in \"verdad\" and \"verano\"."
   },
   {"group": "captionsStop", "phrase": "para los subtítulos", "note": "Left out: it is also \"for the subtitles\", the end of a sentence cut short."},
-  {"group": "captionsStart", "phrase": "subtítulos activados", "note": "Left out: it is what the app itself says once they are on."}
+  {"group": "captionsStart", "phrase": "subtítulos activados", "note": "Left out: it is what the app itself says once they are on."},
+  {"group": "liveStart", "note": "2026-12-28: `liveStart`, `liveStartMode` and `liveModes` start a live conversation, the second in the live mode named in its gap. The names are the app's own for each live mode in this language, with the forms a speaker would use after the verb. Written by a machine; no native speaker has read them."}
  ],
  "uncertain": [
   {
@@ -1076,6 +1109,7 @@
   {"group": "hintsStart", "phrase": "dame pistas en esta reunión", "why": "Written from the English; a reader should say what people would say."},
   {"group": "lens.previousStep", "phrase": "un paso atrás", "why": "May sound literal."},
   {"group": "lens.stopTeleprompter", "phrase": "para el teleprónter", "why": "Both spellings are listed; which one a recogniser writes was not tried."},
-  {"group": "stepNext", "phrase": "sigue / siga", "why": "also \"it continues\"; only as all that was said."}
+  {"group": "stepNext", "phrase": "sigue / siga", "why": "also \"it continues\"; only as all that was said."},
+  {"group": "liveStart", "phrase": "inicia una sesión en vivo", "why": "Also what one says of a broadcast; it only counts as everything that was said."}
  ]
 }
