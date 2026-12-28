@@ -293,7 +293,7 @@ final class SettingsIndexTests: XCTestCase {
         "ai-messaging", "music-podcasts", "home-assistant", "translation", "health", "ai-health-vault",
         "health-summaries", "first-aid", "share-health", "private-conversations", "category-my-manuals",
         "try-other-wordings", "reword-spoken-questions",
-        "category-devices", "glasses", "wake-listen-mic", "reply-audio", "sleep-when-quiet",
+        "category-devices", "glasses", "wake-listen-mic", "listen-when-glasses-connect", "reply-audio", "sleep-when-quiet",
         "update-glasses-app", "update-glasses-firmware", "instant-replay", "display-backend",
         "temple-taps", "pause-after-a-tap", "hey-meta-open-avenkin", "swipe-manual-pages", "twist-to-zoom",
         "move-arm-to-pan", "capture-button-to-talk", "full-size-photos",
