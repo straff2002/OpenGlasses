@@ -140,6 +140,12 @@ struct AmbientSpeechArbiter<Payload: Equatable>: Equatable {
         return item
     }
 
+    /// An utterance handed out by `next` was not said to its end (cut off, withheld, failed), so
+    /// identical text is not "already spoken". Its rate-cap slot stays spent: the ear was used.
+    mutating func noteUnsaid(dedupKey: String) {
+        recentlySpoken.removeAll { $0.key.caseInsensitiveCompare(dedupKey) == .orderedSame }
+    }
+
     /// Drop all pending state (call when the consuming session ends).
     mutating func reset() {
         queue.removeAll()

@@ -25,7 +25,8 @@ struct NarrationContext: Equatable {
         let at: TimeInterval
         /// Whether this one was actually said out loud. Kept because the two halves of the feature
         /// are separable: everything here is grounding, only some of it was narration.
-        let wasSpoken: Bool
+        /// Set by `markSpoken` once the line has played, not when it is accepted for speech.
+        var wasSpoken: Bool
     }
 
     /// Why a description did or didn't join the context.
@@ -85,6 +86,15 @@ struct NarrationContext: Equatable {
         observations.append(Observation(description: trimmed, at: now, wasSpoken: spoken))
         prune(at: now)
         return .recorded
+    }
+
+    /// Record that a held description was said to its end. Newest match only: the same words from
+    /// an earlier visit are a different observation. Nothing to do when the description was never
+    /// held (redundant) or has since been pruned.
+    mutating func markSpoken(_ description: String) {
+        let trimmed = description.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard let index = observations.lastIndex(where: { $0.description == trimmed }) else { return }
+        observations[index].wasSpoken = true
     }
 
     /// Drop what is too old or beyond the count cap. Called on every record, and worth calling

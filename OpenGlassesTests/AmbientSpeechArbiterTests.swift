@@ -105,6 +105,19 @@ final class AmbientSpeechArbiterTests: XCTestCase {
 
     // MARK: - The second consumer
 
+    /// An utterance that was cut off or withheld was not said, so the same words are not a repeat.
+    /// Its rate slot stays spent.
+    func testUnsaidUtteranceIsNotHeldAgainstTheSameWords() {
+        var a = AmbientSpeechArbiter<String>(rules: AmbientSpeechRules(rateCapPerMinute: 1))
+        a.enqueue("a hallway", dedupKey: "a hallway", at: 0)
+        XCTAssertNotNil(a.next(at: 0, ttsBusy: false, suppressed: false))
+        XCTAssertEqual(a.enqueue("a hallway", dedupKey: "a hallway", at: 1), .alreadySpoken)
+
+        a.noteUnsaid(dedupKey: "A Hallway")
+        XCTAssertEqual(a.enqueue("a hallway", dedupKey: "a hallway", at: 2), .queued)
+        XCTAssertNil(a.next(at: 3, ttsBusy: false, suppressed: false), "The rate cap still counts it")
+    }
+
     /// The extraction is only worth anything if the second consumer actually fits it. Narration's
     /// payload is a description, its dedup key is the description, and nothing is priority —
     /// no chat-shaped assumptions leaked into the arbiter.
