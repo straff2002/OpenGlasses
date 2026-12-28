@@ -21,6 +21,7 @@ final class MCPSignInModel: ObservableObject {
     @Published var pending: Pending?
 
     private let client: MCPClient
+    private let catalogue: MCPCatalog?
     private let ending: MCPSignOut
     private let now: @MainActor () -> Date
     private var coordinator: MCPSignInCoordinator!
@@ -41,11 +42,13 @@ final class MCPSignInModel: ObservableObject {
 
     /// The store, the network and the renewals are those of `signOut`, so signing in and signing out
     /// cannot differ in them. `ask` and `makeSecrets` are a test's.
-    init(client: MCPClient, signOut: MCPSignOut = MCPSignOut(), sheet: (any MCPSignInPresenting)? = nil,
+    init(client: MCPClient, catalogue: MCPCatalog? = .bundled(), signOut: MCPSignOut = MCPSignOut(),
+         sheet: (any MCPSignInPresenting)? = nil,
          ask: (@MainActor (MCPServerConfig) async throws -> MCPAuthChallenge)? = nil,
          makeSecrets: (@MainActor () -> MCPAuthSecrets)? = nil,
          now: @escaping @MainActor () -> Date = { Date() }) {
         self.client = client
+        self.catalogue = catalogue
         ending = signOut
         self.now = now
         let sheet: any MCPSignInPresenting = sheet ?? SystemMCPSignInSheet()
@@ -100,6 +103,26 @@ final class MCPSignInModel: ObservableObject {
 
     // MARK: - Signing in
 
+    /// The wearer's tap on an entry's Install. Adds the server and, where the entry signs in, starts
+    /// the sign-in with the same tap. A server already kept at that address is signed in to instead
+    /// of being added a second time: two with one name would offer the assistant each tool twice.
+    @discardableResult
+    func install(_ server: MCPServerConfig) -> Task<Void, Never>? {
+        guard catalogue?.signInEntry(for: server) != nil else {
+            client.addServer(server)
+            return nil
+        }
+        guard var kept = client.servers.first(where: { $0.url == server.url }) else {
+            client.addServer(server)
+            return signIn(to: server)
+        }
+        kept.enabled = true
+        kept.authKind = server.authKind
+        kept.catalogueID = server.catalogueID
+        client.updateServer(kept)
+        return signIn(to: kept)
+    }
+
     /// The wearer's tap. The task ends when the sign-in has, and the server's tools have been read.
     @discardableResult
     func signIn(to server: MCPServerConfig) -> Task<Void, Never>? {
@@ -126,10 +149,15 @@ final class MCPSignInModel: ObservableObject {
         signingIn = server.id
         refresh()
 
+        // An entry's own hosts take the place of the confirmation; anything else asks first.
+        let entry = catalogue?.signInEntry(for: server)
+        let origin = entry.map { MCPSignInOrigin.catalogue(signInHosts: Set($0.signInHosts)) } ?? .addedByWearer
+        let supplied = entry?.clientID.map { MCPSuppliedClientID(clientID: $0) }
+
         // Not held by the task: a screen that has gone cannot ask, and its question is then a refusal.
         return Task { [weak self, coordinator = coordinator!, client] in
             do {
-                try await coordinator.signIn(to: server, origin: .addedByWearer, scope: scope)
+                try await coordinator.signIn(to: server, origin: origin, supplied: supplied, scope: scope)
             } catch {
                 self?.ended(server, with: error, earlier: earlier)
                 return

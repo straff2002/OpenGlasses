@@ -125,7 +125,7 @@ private struct MCPServersList: View {
             Section {
                 NavigationLink {
                     MCPCatalogView { newServer in
-                        mcpClient.addServer(newServer)
+                        signIns.install(newServer)
                     }
                 } label: {
                     Label("Browse catalogue", systemImage: "square.grid.2x2")
@@ -310,7 +310,7 @@ struct MCPServerEditorView: View {
                     Text("Authentication (Optional)")
                 } footer: {
                     if authKind == .oauth {
-                        Text("This server uses OAuth. Paste an access token here as a Bearer value.")
+                        Text("You sign in to this server on the MCP Servers screen. Leave this empty unless you have a token for it.")
                     } else {
                         Text("Most MCP servers require a Bearer token or API key in the Authorization header.")
                     }
@@ -338,7 +338,8 @@ struct MCPServerEditorView: View {
                             enabled: (isEditing ? existing?.enabled : nil) ?? true,
                             policy: (isEditing ? existing?.policy : nil) ?? .redact,   // safe default (Plan R)
                             transport: transport,
-                            authKind: authKind
+                            authKind: authKind,
+                            catalogueID: isEditing ? existing?.catalogueID : nil
                         )
                         onSave(server)
                         dismiss()
