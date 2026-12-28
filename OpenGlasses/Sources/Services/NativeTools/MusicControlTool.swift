@@ -264,6 +264,8 @@ struct MusicControlEnvironment {
     /// Hands Spotify's search page to the system as a universal link only; false when the Spotify
     /// app is not installed to claim it.
     var openSpotifySearch: @MainActor (URL) async -> Bool = { _ in false }
+    /// Whether the Spotify app is on this phone: Siri is only worth suggesting when it is.
+    var spotifyInstalled: @MainActor () -> Bool = { false }
 
     static func live() -> MusicControlEnvironment {
         let library = MediaPlayerLibrary()
@@ -307,6 +309,9 @@ struct MusicControlEnvironment {
                         continuation.resume(returning: $0)
                     }
                 }
+            },
+            spotifyInstalled: {
+                URL(string: "spotify://").map { UIApplication.shared.canOpenURL($0) } ?? false
             })
     }
 
@@ -379,6 +384,7 @@ struct MusicControlEnvironment {
                     opened.handedToApp = true
                     return (opened, .spotifySearch)
                 }
+                if spotifyInstalled() { return (.unsupported(MusicPhraser.askSiriForSpotify), .none) }
             }
             return (.unsupported(line), .none)
         case .askSpeaker(let speakers):
