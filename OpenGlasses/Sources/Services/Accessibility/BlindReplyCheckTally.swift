@@ -17,7 +17,16 @@ struct BlindReplyCheckTally: Equatable, Sendable {
     /// Per surface, sentences that tripped something that acts.
     private(set) var tripsBySurface: [BlindReplyGuard.Surface: Int] = [:]
 
+    /// Close-up photos the phone read beside the model, and how many it could read anything in.
+    private(set) var closeUpPhotos = 0
+    private(set) var closeUpPhotosRead = 0
+
     init() {}
+
+    mutating func noteCloseUpPhoto(read: Bool) {
+        closeUpPhotos += 1
+        if read { closeUpPhotosRead += 1 }
+    }
 
     mutating func record(_ item: BlindReplyScreen.Screened, surface: BlindReplyGuard.Surface) {
         sentencesChecked += 1
@@ -56,6 +65,7 @@ struct BlindReplyCheckTally: Equatable, Sendable {
             return "\(surface.rawValue) \(count)"
         }
         if !surfaces.isEmpty { parts.append("trips by surface: " + surfaces.joined(separator: ", ")) }
+        if closeUpPhotos > 0 { parts.append("close-up photos the phone could read \(closeUpPhotosRead) of \(closeUpPhotos)") }
         parts.append("not English \(repliesNotEnglish) replies")
         return ["Reply check: " + parts.joined(separator: " · ")]
     }
@@ -104,6 +114,9 @@ enum BlindReplyCheckRecorder {
         PrivacyLog.replyCheck(.modelNoted, surface: PrivacyToken(BlindReplyGuard.Surface.live.rawValue),
                               outcome: PrivacyToken(line.rawValue), provider: provider)
     }
+
+    /// The phone read a close-up photo the model is answering from, and whether it read anything.
+    static func recordCloseUpPhoto(read: Bool) { tally.noteCloseUpPhoto(read: read) }
 
     static var reportLines: [String] { tally.reportLines }
 }
