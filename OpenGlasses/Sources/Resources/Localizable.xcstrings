@@ -229779,6 +229779,137 @@
         }
       }
     },
+    "As you walk a route, a short sound shows which way it goes. One note: straight on. Two falling notes: left. Two rising notes: right. Three low notes: behind you. It follows the way you’re walking, not the way you’re facing. No sound means it can’t tell, for example when you stand still. It doesn’t know about traffic, crossings or anything in your way." : {
+      "comment" : "Under the Direction Sounds switch. For someone who may not see the street: left and right must not be swapped.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "أثناء سيرك على مسار، يوضح صوت قصير اتجاهه. نغمة واحدة: إلى الأمام مباشرة. نغمتان هابطتان: يسارًا. نغمتان صاعدتان: يمينًا. ثلاث نغمات منخفضة: خلفك. يعتمد ذلك على الاتجاه الذي تسير فيه، لا الاتجاه الذي تنظر إليه. عدم صدور صوت يعني أنه لا يمكن تحديد الاتجاه، مثلًا عندما تقف في مكانك. لا تعرف هذه الأصوات شيئًا عن حركة المرور أو معابر المشاة أو أي عائق في طريقك."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Když jdete po trase, krátký zvuk ukazuje, kudy vede. Jeden tón: rovně. Dva klesající tóny: vlevo. Dva stoupající tóny: vpravo. Tři hluboké tóny: za vámi. Řídí se směrem, kterým jdete, ne tím, kam se díváte. Když se nic neozve, směr nelze určit, třeba když stojíte na místě. Zvuky nevědí nic o provozu, přechodech ani o překážkách v cestě."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Während du einer Route zu Fuß folgst, zeigt ein kurzer Ton, wo es langgeht. Ein Ton: geradeaus. Zwei fallende Töne: links. Zwei steigende Töne: rechts. Drei tiefe Töne: hinter dir. Maßgeblich ist, wohin du gehst, nicht, wohin du schaust. Kein Ton bedeutet, dass die Richtung nicht erkennbar ist, zum Beispiel wenn du stehst. Die Töne wissen nichts über Verkehr, Übergänge oder Hindernisse auf deinem Weg."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mientras sigues una ruta a pie, un sonido breve indica por dónde va. Una nota: recto. Dos notas descendentes: izquierda. Dos notas ascendentes: derecha. Tres notas graves: detrás de ti. Se guía por la dirección en la que caminas, no por hacia dónde miras. Si no suena nada, es que no puede saberlo, por ejemplo cuando estás parado. No sabe nada del tráfico, de los cruces ni de lo que haya en tu camino."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mientras sigues una ruta a pie, un sonido breve indica por dónde va. Una nota: recto. Dos notas descendentes: izquierda. Dos notas ascendentes: derecha. Tres notas graves: detrás de ti. Se guía por la dirección en la que caminas, no por hacia dónde miras. Si no suena nada, es que no puede saberlo, por ejemplo cuando estás parado. No sabe nada del tráfico, de los cruces ni de lo que haya en tu camino."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quand vous suivez un itinéraire à pied, un son court indique par où il passe. Une note : tout droit. Deux notes descendantes : à gauche. Deux notes montantes : à droite. Trois notes graves : derrière vous. Le son se base sur la direction dans laquelle vous marchez, pas sur celle où vous regardez. L’absence de son signifie que la direction ne peut pas être déterminée, par exemple quand vous êtes à l’arrêt. Ces sons ne tiennent pas compte de la circulation, des passages piétons ni des obstacles sur votre chemin."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quand vous suivez un itinéraire à pied, un son court indique par où il passe. Une note : tout droit. Deux notes descendantes : à gauche. Deux notes montantes : à droite. Trois notes graves : derrière vous. Le son se base sur la direction dans laquelle vous marchez, pas sur celle où vous regardez. L’absence de son signifie que la direction ne peut pas être déterminée, par exemple quand vous êtes à l’arrêt. Ces sons ne tiennent pas compte de la circulation, des passages piétons ni des obstacles sur votre chemin."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "בזמן הליכה במסלול, צליל קצר מראה לאן הוא ממשיך. צליל אחד: ישר. שני צלילים יורדים: שמאלה. שני צלילים עולים: ימינה. שלושה צלילים נמוכים: מאחוריך. זה נקבע לפי הכיוון שבו הולכים, לא לפי הכיוון שאליו מסתכלים. אם אין צליל, אי אפשר לדעת את הכיוון, למשל כשעומדים במקום. הצלילים לא יודעים דבר על תנועת כלי רכב, על מעברי חצייה או על מכשולים בדרך."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "जब आप किसी रास्ते पर चलते हैं, तो एक छोटी ध्वनि बताती है कि रास्ता किधर जाता है। एक सुर: सीधे। दो उतरते सुर: बाएँ। दो चढ़ते सुर: दाएँ। तीन नीचे सुर: आपके पीछे। यह इस पर निर्भर है कि आप किस ओर चल रहे हैं, इस पर नहीं कि आप किस ओर देख रहे हैं। कोई ध्वनि न आने का मतलब है कि दिशा पता नहीं चल रही, जैसे जब आप खड़े हों। इसे ट्रैफ़िक, सड़क पार करने की जगहों या आपके रास्ते में आने वाली किसी चीज़ का पता नहीं होता।"
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Amikor gyalog követ egy útvonalat, egy rövid hang jelzi, merre vezet. Egy hang: egyenesen. Két ereszkedő hang: balra. Két emelkedő hang: jobbra. Három mély hang: Ön mögött. Azt veszi alapul, amerre halad, nem azt, amerre néz. Ha nincs hang, az irány nem állapítható meg, például amikor egy helyben áll. A hangok nem jelzik a forgalmat, az átkelőhelyeket és az útjában lévő akadályokat."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mentre segui un percorso a piedi, un breve suono indica da che parte va. Una nota: dritto. Due note discendenti: a sinistra. Due note ascendenti: a destra. Tre note basse: dietro di te. Si basa sulla direzione in cui cammini, non su quella in cui guardi. Se non senti alcun suono, la direzione non può essere determinata, per esempio quando sei fermo. Non sa nulla del traffico, degli attraversamenti o di eventuali ostacoli sul tuo cammino."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "徒歩ルートを進んでいるとき、短い音でルートの向きを知らせます。1音: まっすぐ。下がる2音: 左。上がる2音: 右。低い3音: 後ろ。顔の向きではなく、歩いている方向を基準にします。音が鳴らないときは、立ち止まっている場合など、方向を判断できないことを示します。車の通行、横断歩道、行く手にある障害物については分かりません。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "경로를 따라 걷는 동안 짧은 소리로 경로의 방향을 알려 줍니다. 한 음: 직진. 내려가는 두 음: 왼쪽. 올라가는 두 음: 오른쪽. 낮은 세 음: 뒤쪽. 바라보는 방향이 아니라 걷고 있는 방향을 기준으로 합니다. 소리가 나지 않으면 가만히 서 있을 때처럼 방향을 알 수 없다는 뜻입니다. 차량 통행, 횡단보도, 앞에 있는 장애물은 알지 못합니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Terwijl u een route loopt, geeft een kort geluid aan welke kant die op gaat. Eén toon: rechtdoor. Twee dalende tonen: links. Twee stijgende tonen: rechts. Drie lage tonen: achter u. Het gaat uit van de richting waarin u loopt, niet van de richting waarin u kijkt. Geen geluid betekent dat de richting niet te bepalen is, bijvoorbeeld als u stilstaat. De geluiden weten niets van verkeer, oversteekplaatsen of obstakels op uw weg."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gdy idziesz trasą, krótki dźwięk pokazuje, dokąd ona prowadzi. Jeden dźwięk: prosto. Dwa opadające dźwięki: w lewo. Dwa wznoszące się dźwięki: w prawo. Trzy niskie dźwięki: za tobą. Liczy się kierunek, w którym idziesz, a nie ten, w którym patrzysz. Brak dźwięku oznacza, że nie da się ustalić kierunku, na przykład gdy stoisz w miejscu. Dźwięki nie informują o ruchu ulicznym, przejściach ani o przeszkodach na twojej drodze."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enquanto você segue uma rota a pé, um som curto mostra para onde ela vai. Uma nota: em frente. Duas notas descendentes: esquerda. Duas notas ascendentes: direita. Três notas graves: atrás de você. Ele se baseia na direção em que você anda, não na direção em que você olha. Sem som significa que não dá para saber a direção, por exemplo quando você está parado. Ele não sabe nada sobre trânsito, travessias nem obstáculos no seu caminho."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Когда вы идёте по маршруту, короткий звук показывает, куда он ведёт. Одна нота: прямо. Две нисходящие ноты: налево. Две восходящие ноты: направо. Три низкие ноты: позади вас. Учитывается направление, в котором вы идёте, а не то, куда вы смотрите. Если звука нет, определить направление не удаётся, например когда вы стоите на месте. Звуки ничего не сообщают о транспорте, переходах и препятствиях на вашем пути."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Коли ви йдете маршрутом, короткий звук показує, куди він веде. Одна нота: прямо. Дві низхідні ноти: ліворуч. Дві висхідні ноти: праворуч. Три низькі ноти: позаду вас. Враховується напрямок, у якому ви йдете, а не те, куди ви дивитеся. Якщо звуку немає, визначити напрямок не вдається, наприклад коли ви стоїте на місці. Звуки нічого не повідомляють про транспорт, переходи чи перешкоди на вашому шляху."
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "جب آپ کسی راستے پر چلتے ہیں تو ایک مختصر آواز بتاتی ہے کہ راستہ کس طرف جاتا ہے۔ ایک سُر: سیدھا۔ دو اترتے سُر: بائیں۔ دو چڑھتے سُر: دائیں۔ تین نیچے سُر: آپ کے پیچھے۔ یہ اس سمت پر چلتی ہے جس طرف آپ چل رہے ہیں، نہ کہ جس طرف آپ دیکھ رہے ہیں۔ کوئی آواز نہ آنے کا مطلب ہے کہ سمت معلوم نہیں ہو رہی، مثلاً جب آپ کھڑے ہوں۔ اسے ٹریفک، سڑک پار کرنے کی جگہوں یا آپ کے راستے میں آنے والی کسی چیز کا علم نہیں ہوتا۔"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "沿路线步行时，会有短促的声音提示路线的方向。一个音：直行。两个下降的音：向左。两个上升的音：向右。三个低音：在你身后。它依据的是你行走的方向，而不是你面朝的方向。没有声音表示无法判断方向，例如你站着不动时。它不了解车流、路口或你前方的任何障碍物。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "沿路線步行時，會有短促的聲音提示路線的方向。一個音：直行。兩個下降的音：向左。兩個上升的音：向右。三個低音：在你身後。它依據的是你行走的方向，而不是你面朝的方向。沒有聲音表示無法判斷方向，例如你站著不動時。它不了解車流、路口或你前方的任何障礙物。"
+          }
+        }
+      }
+    },
     "Ask" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -435528,6 +435659,137 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "直接 REST API 控制 — 可與 HomeKit 一起使用或取代 HomeKit。在 HA → 個人檔案 → 安全性 → 長期存取權杖中生成權杖。"
+          }
+        }
+      }
+    },
+    "Direction Sounds" : {
+      "comment" : "A switch in Navigation settings: short sounds that show which way a walking route goes.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "أصوات الاتجاه"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zvuky směru"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Richtungstöne"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sonidos de dirección"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sonidos de dirección"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sons de direction"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sons de direction"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "צלילי כיוון"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "दिशा की ध्वनियाँ"
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Irányhangok"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Suoni di direzione"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "方向の音"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "방향 소리"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Richtingsgeluiden"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dźwięki kierunku"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sons de direção"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Звуки направления"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Звуки напрямку"
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "سمت کی آوازیں"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "方向提示音"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "方向提示音"
           }
         }
       }
