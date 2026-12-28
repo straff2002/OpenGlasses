@@ -1,8 +1,8 @@
 # Plan PG — Smaller Offline Photo Models (two quantized models that see photos, and a test that asks about sixty in a row)
 
 **Status:** 🚧 P0 + P1 built 2026-12-29 (one PR), headless; P3 built 2026-12-29 (second PR), headless.
-Neither model has been run by us yet, on either engine: the phone run (P2) decides whether they replace
-the older ones, and P4 measures a photo with the phone locked.
+Qwen 3.5 0.8B has run on a phone on the GGUF engine, with the phone locked too (P4, started 2026-12-29).
+The MLX runs (P2), which decide whether the new models replace the older ones, are still owed.
 **Related:** Plan [FC](FC-local-model-remediation.md) (measured sizes), Plan
 [MQ](MQ-local-model-tool-harness-and-qualification.md) (badges need a phone run; the qualification app),
 Plan [DH](DH-local-gemma-keyless-tier.md) (the default offline model), Plan
@@ -80,7 +80,30 @@ be answered with the phone locked.
   flat, time to a first word, and the count score. Then real photos: a label, a shelf, a street.
   Decide: replace the SmolVLM2 pair, or not. If MLX crashes, a limit or a newer pin comes first.
 - **P3** ✅ Photos on the GGUF engine: the picture library in the framework, the vision file beside the
-  weights, photo turns on the GPU or the CPU, both in the qualification app. Tests. Not run on a phone.
-- **P4** On a phone: photo turns with each of the five GGUF entries (they answer, the count score, memory
+  weights, photo turns on the GPU or the CPU, both in the qualification app. Tests.
+- **P4** 🚧 On a phone: photo turns with each of the five GGUF entries (they answer, the count score, memory
   given back after each), then `--cpu` with the phone locked, for time and heat. Decide whether the app
   answers photos with the phone locked, and with which model.
+  Qwen 3.5 0.8B is done (below); the other four are owed, and so are real photos and answers longer
+  than a number.
+
+### P4, first run: Qwen 3.5 0.8B (2026-12-29)
+
+iPhone Air, on a charger, the qualification app built from `3949df3d8`. Drawn pictures, one to five red
+circles, each answered with a number (one token).
+
+| Run | Right | Seconds a photo, median (slowest) | Peak memory |
+|---|---|---|---|
+| GPU, app open | 60 of 60 | 0.8 (1.2) | 290 MB |
+| CPU, app open | 10 of 10 | 7.7 (8.1) | 286 MB |
+| CPU, phone locked | 59 of 59 | 6.8 (14.5) | 284 MB |
+
+- No crash and no failed turn; memory did not grow over 60 photos. It is the app's footprint, which does
+  not show the weights, since they are read from the file.
+- On the CPU nearly all the time goes on the photo: encoding it (4.7 s of the 6.8 s, median, locked) and
+  then reading it. A photo took 482 to 496 tokens, so a lower limit on them is the first thing to try
+  for speed.
+- The phone reached the `serious` thermal state late in the GPU run and stayed there through both CPU
+  runs, about ten minutes, without reaching `critical`. A cool phone may be quicker.
+- **Not shown:** how fast it writes a sentence on the CPU, how well it answers about a real photo, what
+  it costs on battery, or whether it holds beside the app's own listening and speech.
