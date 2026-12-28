@@ -60,6 +60,13 @@ on the glasses sent 4:3 landscape stills; a photo that is wide already is left a
 **Not covered:** a live conversation (Gemini Live, Realtime, GPT-Live). There the model takes the photo
 with a tool, and the setting and the words do nothing.
 
+## Checked on a simulator (2026-12-29)
+
+A small app with this cutter and the same Photos calls, on iOS 26.5, with a plain 3024 × 4032 picture:
+Photos took the edit and held one item, shown at 3024 × 2268 with the 3024 × 4032 original under it, and
+reverting gave 3024 × 4032 again. It also saves with permission only to add photos. The app's own save,
+a real photo and the Revert button in Photos are for the device pass.
+
 ## P1 — the device pass
 
 1. Set Photo Shape to Landscape and take a photo with the Photo button. In Photos: landscape, right way
