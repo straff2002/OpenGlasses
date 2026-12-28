@@ -101,8 +101,7 @@ final class ReadingCompanionService: ObservableObject {
     func configure(camera: CameraService, study: StudyService, documents: DocumentStore? = nil) {
         self.camera = camera
         self.ocr = { image in
-            guard let cg = image.cgImage else { return "" }
-            return await OCRService().recognizeText(in: cg).text
+            await OCRService().recognizeText(in: image).text
         }
         self.loadReferenceText = { [weak documents] documentId in
             documents?.fullText(documentId: documentId)

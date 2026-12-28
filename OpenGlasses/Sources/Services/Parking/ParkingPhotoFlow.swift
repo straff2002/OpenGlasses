@@ -36,8 +36,7 @@ final class ParkingPhotoFlow {
         var filter: () -> (any StillImageFiltering)? = { nil }
         /// On-device OCR: lines in reading order.
         var recognize: (UIImage) async -> [String] = { image in
-            guard let cgImage = image.cgImage else { return [] }
-            return await OCRService().recognizeText(in: cgImage).blocks.map(\.text)
+            await OCRService().recognizeText(in: image).blocks.map(\.text)
         }
         var storageQuality: CGFloat = 0.8
     }
