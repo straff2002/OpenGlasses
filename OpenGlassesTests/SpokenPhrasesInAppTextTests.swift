@@ -36,6 +36,7 @@ final class SpokenPhrasesInAppTextTests: XCTestCase {
     /// the listener the phrase table serves.
     private let notCommands: [(start: String, why: String)] = [
         ("Answers are POSTed here", "\"text\" is a value in a web request"),
+        ("Arguments must be a valid JSON object", "\"start\" is a value in a typed example"),
         ("It can hear that it's your quiet hours", "\"not now\" is what an agent is told"),
         ("Goals stay on this iPhone", "asked of the assistant, in any words"),
         ("Where “play”, “pause” and “skip” go", "asked of the assistant, in any words"),
