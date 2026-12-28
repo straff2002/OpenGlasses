@@ -98,6 +98,8 @@ enum ActivityTitler {
             "note": "Tried to save a note about where you are",
             "remember": "Tried to save a note about where you are",
             "delete": "Tried to delete a note about a place",
+            "undo": "Tried to bring back a note about a place",
+            "restore": "Tried to bring back a note about a place",
         ], reads: ["search", "find", "list", "recent"]),
         "project_note": .init("Tried to save a project note", actions: [
             "clear": "Tried to clear your project notes",

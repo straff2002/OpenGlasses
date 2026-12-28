@@ -3698,6 +3698,16 @@ class AppState: ObservableObject, AppStateProtocol {
         }
         nativeToolRegistry.register(myMemory)
 
+        // A contextual note is deleted only after the wearer is asked, in the note's own words.
+        if var noteTool = nativeToolRegistry.tool(named: "contextual_note") as? ContextualNoteTool {
+            noteTool.confirm = { [weak self] summary in
+                guard let self else { return .declined }
+                return await self.toolConfirmationCoordinator.requestConfirmation(toolName: "contextual_note",
+                                                                                 summary: summary)
+            }
+            nativeToolRegistry.register(noteTool)
+        }
+
         // Wire agent document store into the doc editing tool
         if var docTool = nativeToolRegistry.tool(named: "edit_agent_docs") as? AgentDocumentTool {
             docTool.agentDocs = agentDocs
@@ -3910,6 +3920,8 @@ class AppState: ObservableObject, AppStateProtocol {
         // Plan IM decision 2: experience-recording audio goes 30 days after it was recorded, on the
         // scheduler's cadence as well as at launch and when the recorder opens.
         retentionSources.experienceRecordings = ExperienceRecordingStore.shared
+        // Contextual notes the wearer deleted, once they can no longer be brought back.
+        retentionSources.contextualNotes = ContextualNoteStore.shared
         let scheduler = RetentionScheduler(
             targets: RetentionScheduler.targets(sources: retentionSources),
             audit: hipaaService)

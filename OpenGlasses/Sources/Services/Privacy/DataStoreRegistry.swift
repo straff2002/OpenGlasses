@@ -452,12 +452,12 @@ enum SensitiveStore: String, CaseIterable {
 
         case .contextualNotes:
             return Record(store: self, dataClass: .personalMemory, subjectLinkage: .wearer,
-                          protection: .platformDefault, backupExcluded: false, retention: .none,
-                          deleteAll: .unavailable("the wearer's own notes, removed by query"),
+                          protection: .platformDefault, backupExcluded: false, retention: .policy("none; 7 days once deleted"),
+                          deleteAll: .unavailable("the wearer's own notes, removed one at a time"),
                           deleteSubject: .api("ContextualNoteStore.deleteMatching(_:)"),
                           owner: "ContextualNoteStore",
                           ownerPaths: ["OpenGlasses/Sources/Services/NativeTools/ContextualNoteTool.swift"],
-                          location: "preferences key `contextualNotes`")
+                          location: "preferences keys `contextualNotes` and `contextualNotesDeleted`")
 
         case .objectMemory:
             return Record(store: self, dataClass: .personalMemory, subjectLinkage: .wearer,
