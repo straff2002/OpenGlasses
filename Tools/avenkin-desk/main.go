@@ -1,5 +1,6 @@
 // avenkin-desk receives pictures the Avenkin app sends to this computer, lets a coding agent the
-// person already uses look at them, and passes the phone's questions to an open Claude Code session.
+// person already uses look at them, passes the phone's questions to an open Claude Code session, and
+// holds short messages for the phone.
 package main
 
 import (
@@ -26,6 +27,7 @@ const usage = `avenkin-desk receives pictures and questions from the Avenkin app
   avenkin-desk              receive from the phone (leave it running)
   avenkin-desk claude       open Claude Code here, so the phone can ask it questions;
                             anything after "claude" goes to Claude Code
+  avenkin-desk tell "..."   leave a short message for the phone to say; also reads a pipe
   avenkin-desk pair         show the code to scan in Avenkin
   avenkin-desk pair --new   make a new code; a phone paired before stops working
   avenkin-desk agents       how to let Codex or Claude Code see the pictures
@@ -53,6 +55,13 @@ func run(args []string, in io.Reader, out io.Writer) error {
 			return err
 		}
 		return openClaude(store, args, out)
+	}
+	if command == "tell" && !(len(args) == 1 && (args[0] == "-h" || args[0] == "--help")) {
+		store, err := openStore(os.Getenv("AVENKIN_DESK_DIR"))
+		if err != nil {
+			return err
+		}
+		return tell(store, args, in, out)
 	}
 	flags := flag.NewFlagSet("avenkin-desk", flag.ContinueOnError)
 	flags.SetOutput(io.Discard)

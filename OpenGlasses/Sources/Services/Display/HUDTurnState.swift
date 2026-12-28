@@ -76,6 +76,10 @@ final class HUDTurnState {
     /// Thinking's Cancel, confirmed: cancel the turn.
     var onCancelTurn: (() -> Void)?
 
+    /// The wearer's own sticker for a mood, small enough for the lens, or nil for none (Plan OJ).
+    /// Asked once as each card goes up, so the sticker never changes while a card is showing.
+    var sticker: ((CharacterMood) -> HUDPicture?)?
+
     // MARK: State
 
     private(set) var phase: Phase = .idle
@@ -93,6 +97,8 @@ final class HUDTurnState {
     private(set) var screenOnLens: HUDScreen?
     /// The question the Thinking card shows, kept to redraw it armed and back.
     private var thinkingQuestion: String?
+    /// The sticker over the card that is up, kept for every redraw of it.
+    private var shownSticker: HUDPicture?
     /// When the Thinking card was last drawn or changed: the start of `pressGrace`.
     private var thinkingChangedAt: Date?
     /// Thinking's Cancel was pressed once and waits for the second press.
@@ -110,8 +116,12 @@ final class HUDTurnState {
     /// lens can take it.
     func beginListening() {
         reset()
+        if display.acceptsTurnState { shownSticker = sticker?(.listening) }
         let screen = listeningScreen(partial: nil)
-        guard display.presentTurnState(screen, wearerStarted: true, onSelect: selectionHandler) else { return }
+        guard display.presentTurnState(screen, wearerStarted: true, onSelect: selectionHandler) else {
+            shownSticker = nil
+            return
+        }
         phase = .listening
         screenOnLens = screen
         throttle.sent(at: now())
@@ -151,6 +161,7 @@ final class HUDTurnState {
         guard phase == .listening, stillOnLens() else { return }
         let heard = question ?? (latestPartial.isEmpty ? nil : latestPartial)
         thinkingQuestion = heard
+        shownSticker = sticker?(.thinking)
         guard drawThinking(confirming: false) else {
             reset()
             return
@@ -231,6 +242,7 @@ final class HUDTurnState {
         lifetimeGeneration += 1
         screenOnLens = nil
         thinkingQuestion = nil
+        shownSticker = nil
         thinkingChangedAt = nil
         cancelArmed = false
         cancelGeneration += 1
@@ -240,7 +252,7 @@ final class HUDTurnState {
     @discardableResult
     private func drawThinking(confirming: Bool) -> Bool {
         let screen = HUDTurnStateBuilder.thinking(question: thinkingQuestion, lineChars: geometry().maxChars,
-                                                  confirming: confirming,
+                                                  confirming: confirming, picture: shownSticker,
                                                   onCancel: { [weak self] in self?.pressCancel() })
         guard display.presentTurnState(screen, wearerStarted: false, onSelect: selectionHandler) else {
             return false
@@ -253,7 +265,8 @@ final class HUDTurnState {
     }
 
     private func listeningScreen(partial: String?) -> HUDScreen {
-        HUDTurnStateBuilder.listening(partial: partial, onStop: { [weak self] in self?.press() })
+        HUDTurnStateBuilder.listening(partial: partial, picture: shownSticker,
+                                      onStop: { [weak self] in self?.press() })
     }
 
     /// Listening's Stop, from the band, against the card as last drawn.

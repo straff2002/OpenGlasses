@@ -76,6 +76,7 @@ final class NativeToolRegistry {
         // by default and the tool reports that honestly rather than being invisible.
         register(ScanAssistTool())
         register(UnitConversionTool())
+        register(SizeCheckTool())  // Plan PD P1: free, with no job
         register(TimerTool())
         register(SaveNoteTool())
         register(ListNotesTool())
@@ -158,6 +159,7 @@ final class NativeToolRegistry {
 
         // Tier 2 tools
         register(GeofenceTool(locationService: locationService))
+        register(CarReminderTool())
         register(MultiChannelMessageTool())
         if let captions = ambientCaptionService {
             register(MeetingSummaryTool(captionService: captions))

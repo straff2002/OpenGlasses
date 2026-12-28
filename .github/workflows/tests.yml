@@ -128,6 +128,12 @@ jobs:
       # Plan NY P5: the publish-time diagram description step's pure parts (no model is called).
       - name: Diagram description step
         run: python3 -B -m unittest discover -s Scripts/tests -p test_describe_diagram_pages.py -v
+      # A signed Shortcut can't be read in a diff: each must hold the steps its script makes now.
+      - name: Ready-made Shortcuts match the scripts that make them
+        timeout-minutes: 3
+        run: |
+          python3 -B -m unittest discover -s Scripts/tests -p test_check_shortcut_files.py -v
+          python3 -B Scripts/check-shortcut-files.py
 
   test:
     runs-on: macos-26

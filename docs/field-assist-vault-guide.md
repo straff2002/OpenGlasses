@@ -432,6 +432,21 @@ A rule can read this step's answer or any earlier step's on the path taken, so "
 
 **Writing the rules on the phone.** On a vault of your own, *Build this vault* lists its procedures and whether each runs with no assistant. Open one to add or change a step's answer and the rule on each route. The importer's checks, the gaps and overlaps, and the step that stops the procedure running with no assistant show beside the step as you edit. *Copy prompt* gives you a prompt for your own AI that turns each route's words into a rule (and proposes an answer for a step that has none). Paste its reply back, and each suggested rule appears beside its sentence, to accept or reject one at a time. A suggestion the app can't use, such as a rule on only some of a step's routes, or one that reads an answer no step records, is listed with the reason. Nothing changes in the vault until you save, and a procedure the importer would refuse doesn't save. An export carries the saved procedure.
 
+**A question for practice.** A procedure can end with one multiple-choice question, asked only when someone practises it (Modes tab › Practice). A run on a job never asks it, and nothing done in practice goes into a job. Add it beside `steps`:
+
+```json
+"knowledge_check": {
+  "question": "The label says 230 V, 50 Hz, 6.2 A. What is the rated current?",
+  "options": [ { "id": "voltage", "label": "230 V" }, { "id": "current", "label": "6.2 A" } ],
+  "answer": "current",
+  "explanation": "A stands for amps, the unit of current.",
+  "hint": "Look at the letter after the number.",
+  "revisit_step": "read_ratings"
+}
+```
+
+Give two to four options with short labels, because each is a button on the lens. The app compares the choice with `answer`; no assistant judges it. After a wrong choice it shows `hint` and offers the question again or the step named in `revisit_step` (both optional). The importer refuses a question with no text or explanation, an `answer` that isn't one of the options, or a `revisit_step` that doesn't exist. An older app ignores the question. In practice, a step's typed answer isn't asked for and its rules don't run: the learner picks the route by its `condition`.
+
 **Older apps.** An app older than build 738 ignores `answer`, `when` and `runs`, and its assistant chooses from `condition` as before. A pack whose procedures use them should set `minAppBuild` to at least 738 in `pack.json`; the importer warns when it doesn't. A folder copied by hand still runs on an older app the old way.
 
 The worked example in [`examples/vaults/bottling-line-check`](../examples/vaults/bottling-line-check/README.md) is a complete start-of-shift check that runs with no assistant: numbers with a readable range and a spec, a critical limit with its corrective note, a rule that reads two answers, a choice with synonyms, a yes or no, photos and a code.

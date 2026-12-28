@@ -75,6 +75,7 @@ enum AppleEverydayAction {
         ("health_summary", regex(#"\bheart ?rate\b|\bsleep\b|\bslept\b|\bhealth\b"#)),
         ("where_am_i", regex(#"\bwhere am i\b|\bmy location\b|\bwhat(?:'s| is) (?:this|my) address\b|\bwhat street\b"#)),
         ("get_weather", regex(#"\bweather\b|\brain(?:ing|y)?\b|\bumbrella\b|\bforecast\b|\bsunny\b|\bwindy?\b|\bjacket\b|\bcold out\b|\bhot out\b"#)),
+        ("size_check", regex(#"\bfits?\b.*\b(?:in|into|through|under|between|space|gap)\b|\bfloor area\b"#)),
         ("calculate", regex(#"\bcalculate\b|\bpercent\b|\d\s*%|\d\s*(?:x|×|\*|/|\+|times|divided by|plus|minus)\s*\d"#)),
         ("web_search", regex(#"\bnews\b|\bheadlines?\b|\bprices?\b|\bhow much (?:is|are|does)\b|\bopen (?:now|today|until|on)\b|"#
                              + #"\bopening hours\b|\bclose[sd]? (?:at|today)\b|\bwho won\b|\bscores?\b|\blatest\b|\bsearch\b|\blook (?:it )?up\b|\bgoogle\b"#)),

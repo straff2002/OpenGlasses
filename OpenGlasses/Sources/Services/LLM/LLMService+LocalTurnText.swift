@@ -164,6 +164,10 @@ extension LLMService {
         Available: \(toolNames.joined(separator: ", "))
         Only use a tool if the user explicitly asks for that action. Otherwise just answer directly.
         """
+        if toolNames.contains("size_check") {
+            block += "\nsize_check arguments, for \"will it fit\": {\"space_width\": \"900 mm\", \"item_width\": \"895 mm\"}, "
+                + "and the same with _depth and _height. Only sizes the user gave."
+        }
         if toolNames.contains("where_am_i") {
             block += "\nIf you need the user's location and it isn't given above, call where_am_i — never say you lack location access and never ask the user where they are."
         }

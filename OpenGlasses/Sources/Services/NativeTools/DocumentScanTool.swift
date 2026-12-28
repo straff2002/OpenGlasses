@@ -58,7 +58,8 @@ final class DocumentScanTool: NativeTool, @unchecked Sendable {
         }
 
         // Perform OCR
-        let extractedText = await performOCR(on: finalCGImage)
+        let extractedText = await performOCR(on: UIImage(cgImage: finalCGImage, scale: 1,
+                                                           orientation: uiImage.imageOrientation))
 
         if extractedText.isEmpty {
             return "No text detected in the image. Try holding the document closer or in better lighting."
@@ -98,61 +99,12 @@ final class DocumentScanTool: NativeTool, @unchecked Sendable {
 
     // MARK: - OCR
 
-    private func performOCR(on cgImage: CGImage) async -> String {
-        await withCheckedContinuation { continuation in
-            let handler = VNImageRequestHandler(cgImage: cgImage, orientation: .up, options: [:])
-
-            let request = VNRecognizeTextRequest { request, error in
-                if let error {
-                    PrivacyLog.vision(.documentScan, .recognitionFailed,
-                                      error: SafeErrorSummary(error))
-                    continuation.resume(returning: "")
-                    return
-                }
-
-                guard let observations = request.results as? [VNRecognizedTextObservation] else {
-                    continuation.resume(returning: "")
-                    return
-                }
-
-                // Filter by confidence and sort in reading order (top-to-bottom, left-to-right)
-                var blocks: [(text: String, y: CGFloat, x: CGFloat)] = []
-                for observation in observations {
-                    guard let candidate = observation.topCandidates(1).first,
-                          candidate.confidence >= 0.3 else { continue }
-                    let box = observation.boundingBox
-                    blocks.append((
-                        text: candidate.string,
-                        y: box.origin.y + box.height,
-                        x: box.origin.x
-                    ))
-                }
-
-                // Sort: higher y first (Vision origin is bottom-left), then left-to-right
-                blocks.sort { a, b in
-                    if abs(a.y - b.y) < 0.02 {
-                        return a.x < b.x
-                    }
-                    return a.y > b.y
-                }
-
-                let fullText = blocks.map(\.text).joined(separator: "\n")
-                PrivacyLog.vision(.documentScan, .textRecognized,
-                                  count: blocks.count, characters: fullText.count)
-                continuation.resume(returning: fullText)
-            }
-
-            request.recognitionLevel = .accurate
-            request.usesLanguageCorrection = true
-
-            do {
-                try handler.perform([request])
-            } catch {
-                PrivacyLog.vision(.documentScan, .recognitionFailed,
-                                  error: SafeErrorSummary(error))
-                continuation.resume(returning: "")
-            }
-        }
+    /// The app's one text reader, which levels a tilted photo first.
+    private func performOCR(on image: UIImage) async -> String {
+        let result = await OCRService().recognizeText(in: image)
+        PrivacyLog.vision(.documentScan, .textRecognized,
+                          count: result.blocks.count, characters: result.text.count)
+        return result.text
     }
 
     // MARK: - Document Boundary Detection

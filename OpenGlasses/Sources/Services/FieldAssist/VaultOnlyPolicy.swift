@@ -37,7 +37,7 @@ enum VaultOnlyPolicy {
     /// The phone's own tools. None of them answers a technical question: the time, a timer, where
     /// the next job is, the wearer's own notes and memories, a call to a person.
     nonisolated static let keptPhoneTools: Set<String> = [
-        "convert_units", "calculate", "reminder", "set_timer", "set_alarm", "calendar",
+        "convert_units", "calculate", "size_check", "reminder", "set_timer", "set_alarm", "calendar",
         "save_note", "list_notes", "session_search", "summarize_conversation", "new_topic", "yield_to_human",
         "remember_scene", "memory_search", "my_memory", "activity",
         "get_datetime", "get_weather", "where_am_i", "navigate", "get_directions", "find_nearby",

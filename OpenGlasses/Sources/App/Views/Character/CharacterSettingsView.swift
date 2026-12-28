@@ -7,6 +7,7 @@ struct CharacterSettingsView: View {
     @ObservedObject private var store = CharacterStore.shared
     @State private var previewed: CharacterMood = .ready
     @State private var confirmsRemoval = false
+    @State private var onLens = Config.characterOnLensEnabled
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     private var character: CharacterProfile { store.character }
@@ -19,6 +20,7 @@ struct CharacterSettingsView: View {
                 moods
                 if !character.offered.isEmpty { addMood }
                 movement
+                if Config.glassesDisplayEnabled { lens }
             }
             if !character.isEmpty { removal }
         }
@@ -93,6 +95,17 @@ struct CharacterSettingsView: View {
         }
     }
 
+    /// Only with the glasses display switched on: there is nothing to choose without one.
+    private var lens: some View {
+        Section {
+            Toggle("Show on Glasses Display", isOn: $onLens)
+                .accessibilityIdentifier("character-on-lens")
+                .onChange(of: onLens) { _, on in Config.characterOnLensEnabled = on }
+        } footer: {
+            Text("A small, still picture above Listening and Thinking. While it shows, your words appear on the display about once a second.")
+        }
+    }
+
     private var removal: some View {
         Section {
             Button("Remove Character", role: .destructive) { confirmsRemoval = true }
@@ -105,7 +118,11 @@ struct CharacterSettingsView: View {
                     Text("Every sticker and choice on this screen is deleted from Avenkin. Your Memoji and photos are not touched.")
                 }
         } footer: {
-            Text("Your stickers stay on this phone and in its backup. They are never sent to an AI model.")
+            if Config.glassesDisplayEnabled, onLens {
+                Text("Your stickers stay on this phone and in its backup, apart from the small picture sent to your glasses. They are never sent to an AI model.")
+            } else {
+                Text("Your stickers stay on this phone and in its backup. They are never sent to an AI model.")
+            }
         }
     }
 }
