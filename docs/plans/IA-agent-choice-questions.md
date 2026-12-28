@@ -133,9 +133,9 @@ enum AgentChoiceParser {
   while a choice prompt is pending, Agent Mode gate. **Tests:** `RemoteActionConsentTests` for the
   routing (a pending choice consumes "the second one"; with Agent Mode off nothing is shown);
   `HUDInteractionTests` for the numbered rows; a copy test that no string carries plan letters.
-- **P2 (with IC P1):** a live run against the desk bridge: a coding agent's real multiple-choice
-  question answered by voice from the glasses, and an old-build phone's `approve` refused by the
-  bridge.
+- **P2:** a live run against an endpoint that asks choice questions: a coding agent's real
+  multiple-choice question answered by voice from the glasses, and an old-build phone's `approve`
+  refused. Plan IC is a candidate if its P0 finds that Claude Code relays them.
 
 **Gates:** full suite and Release build green, `SWIFT_EMIT_LOC_STRINGS=NO`; index row and this
 Status line updated in each PR.
@@ -156,5 +156,6 @@ Status line updated in each PR.
   1 core shipped" and lags, the code at `Services/AgentHarness/Adapters/AgentHarnessPreset.swift`
   and commit `fc73476d` agree with the index).
 - **FE** (✅): question identity, typed replies, the reply transport.
-- **IC**: the desk bridge that asks choice questions; IC P1 depends on this plan's P0 contract.
+- **IC**: redesigned 2026-12-28 around Claude Code's channels. Its P0 checks whether multiple-choice
+  questions are relayed at all; IC no longer waits on this plan.
 - **X** and **AH**: the HUD card and the Even numbered list.
