@@ -4,12 +4,12 @@
 (owner, same day). A wearer asks a Claude Code session that is already open on their computer a
 question, hears the answer, and approves or denies what it asks to do. **P1 (the computer) is built**;
 P2 (the phone) is being built; P0's remaining checks and P3 need a person at a desk.
-**2026-12-28: messages from the desk, the computer's half, is built** (P5): `avenkin-desk tell`; the
-phone's half waits for P2.
 **2026-12-27: pictures to the desk are built** (see "Pictures to the desk"): a small program for macOS,
 Windows and Linux, `Tools/avenkin-desk`, and Settings › Agentic Features › Your computer on the phone.
 Tried end to end on a Mac, with the phone's own pairing and sending code against the real program; not
 yet from a phone. Drafted 2026-10-10.
+**2026-12-28: messages from the desk, the computer's half, is built** (P5): `avenkin-desk tell`; the
+phone's half waits for P2.
 **Origin:** The [October 2026 ecosystem review](../ecosystem-review-2026-10.md) (section 2, glasses
 as a voice front end for desk coding agents; section 4 row "Desk-side coding-agent bridge").
 **Gate:** Agent Mode and "Connect your own agents", as for pictures; off in Medical Compliance.
