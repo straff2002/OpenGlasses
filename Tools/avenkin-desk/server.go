@@ -23,6 +23,7 @@ const maxBodyBytes = maxPictureBytes*4/3 + 8<<10
 type receiver struct {
 	store    *Store
 	name     string
+	hub      *hub
 	received func(Picture)
 	// token is read for each request, so `pair --new` takes effect at once.
 	token func() (string, error)
@@ -32,6 +33,9 @@ func (r *receiver) handler() http.Handler {
 	mux := http.NewServeMux()
 	mux.HandleFunc("GET /v1/hello", r.hello)
 	mux.HandleFunc("POST /v1/pictures", r.picture)
+	if r.hub != nil {
+		r.routes(mux)
+	}
 	return r.guard(mux)
 }
 
@@ -67,14 +71,7 @@ func (r *receiver) picture(w http.ResponseWriter, req *http.Request) {
 		Note string `json:"note"`
 		JPEG []byte `json:"jpeg"`
 	}
-	err := json.NewDecoder(http.MaxBytesReader(w, req.Body, maxBodyBytes)).Decode(&body)
-	var tooLarge *http.MaxBytesError
-	switch {
-	case errors.As(err, &tooLarge):
-		refuse(w, http.StatusRequestEntityTooLarge, "too_large")
-		return
-	case err != nil:
-		refuse(w, http.StatusBadRequest, "bad_request")
+	if !read(w, req, maxBodyBytes, &body) {
 		return
 	}
 	p, fresh, err := r.store.Add(body.ID, body.Note, body.JPEG)
@@ -92,7 +89,9 @@ func (r *receiver) picture(w http.ResponseWriter, req *http.Request) {
 	answer(w, http.StatusOK, map[string]any{"ok": true, "id": p.ID})
 }
 
-func answer(w http.ResponseWriter, status int, body map[string]any) {
+func answer(w http.ResponseWriter, status int, body map[string]any) { send(w, status, body) }
+
+func send(w http.ResponseWriter, status int, body any) {
 	w.Header().Set("Content-Type", "application/json")
 	w.Header().Set("Cache-Control", "no-store")
 	w.WriteHeader(status)
