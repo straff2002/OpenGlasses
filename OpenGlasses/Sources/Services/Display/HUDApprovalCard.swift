@@ -8,8 +8,8 @@ import Foundation
 /// next frame could replace. Now, while the HUD is on and a display can show it
 /// (`GlassesDisplayService.acceptsApprovalCard`), an approve/deny ask is a held card built by
 /// `HUDApprovalCardBuilder`: the action as the heading, who asks, one preview line, and **Approve**
-/// · **Deny** · **Details** (when there is more), opening on Deny when the app could not undo it. A text-reply ask (Plan FE P1)
-/// is not approve/deny, so it keeps the old line, as does any ask the lens cannot hold (the HUD off,
+/// · **Deny** · **Details** (when there is more), opening on Deny when the app could not undo it.
+/// A text-reply ask (Plan FE P1) is not approve/deny, so it keeps the old line, as does any ask the lens cannot hold (the HUD off,
 /// another app has the Display, the wearer dismissed the lens).
 ///
 /// **How it is answered.** By the band (Approve / Deny on the card), by voice (the coordinator's
