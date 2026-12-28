@@ -264,7 +264,7 @@ final class VaultReindexSchedulingTests: XCTestCase {
         await addVault("held", on: .smarter, to: store)
         phone.afterSleep = { [phone] _ in
             // As the app's own does while the test's run is under way.
-            Task.detached { PrivacyLog.store(.ragDocuments, .modelUnavailable, detail: PrivacyToken("contextual.load_failed")) }
+            Task.detached { _ = PrivacyLog.store(.ragDocuments, .modelUnavailable, detail: PrivacyToken("contextual.load_failed")) }
             if phone!.retries.count == 2 { phone!.ready.insert(.smarter) }
         }
         await start(store, vaults: ["held"]).value
