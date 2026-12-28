@@ -146,7 +146,8 @@ enum ActivityFeed {
             + (goalStep.map { [ActivityRef.goal($0.goalID.uuidString.lowercased())] } ?? [])
         let goalID = goalStep?.goalID
         let stepID = goalStep?.stepID
-        let use = useOfTool(tool)
+        let isShortcut = PromptInjectionPolicy.readsAsShortcutEntry(tool)
+        let named = readableName(tool)
 
         switch gate {
         case .ran(let approvalSummary):
@@ -171,21 +172,30 @@ enum ActivityFeed {
 
         case .declined:
             return ActivityEntry(id: id, at: at, kind: .refused,
-                                 title: "Didn't \(use): you said no", tool: tool,
+                                 title: isShortcut
+                                    ? String(localized: "Didn't run a Shortcut: you said no", comment: "Activity screen. Shortcut is Apple's Shortcuts app.")
+                                    : String(localized: "Didn't use the \(named) tool: you said no", comment: "Activity screen. The value is a tool's name, such as send message."),
+                                 tool: tool,
                                  goalID: goalID, stepID: stepID,
                                  authorisation: .refused(reason: RefusalCode.declined), origin: origin,
                                  outcome: .failed, refs: linkRefs)
 
         case .refused(let code):
             return ActivityEntry(id: id, at: at, kind: .refused,
-                                 title: "Didn't \(use): it wasn't allowed", tool: tool,
+                                 title: isShortcut
+                                    ? String(localized: "Didn't run a Shortcut: it wasn't allowed", comment: "Activity screen. Shortcut is Apple's Shortcuts app.")
+                                    : String(localized: "Didn't use the \(named) tool: it wasn't allowed", comment: "Activity screen. The value is a tool's name, such as send message."),
+                                 tool: tool,
                                  goalID: goalID, stepID: stepID,
                                  authorisation: .refused(reason: code), origin: origin,
                                  outcome: .failed, refs: linkRefs)
 
         case .held:
             return ActivityEntry(id: id, at: at, kind: .held,
-                                 title: "Your OK to \(use)", tool: tool,
+                                 title: isShortcut
+                                    ? String(localized: "Your OK to run a Shortcut", comment: "Activity screen: waiting for the person's approval. Shortcut is Apple's Shortcuts app.")
+                                    : String(localized: "Your OK to use the \(named) tool", comment: "Activity screen: waiting for the person's approval. The value is a tool's name, such as send message."),
+                                 tool: tool,
                                  goalID: goalID, stepID: stepID,
                                  authorisation: .heldForYou, origin: origin,
                                  outcome: .waitingOnYou, refs: linkRefs, holdKey: holdKey)
@@ -211,7 +221,9 @@ enum ActivityFeed {
             outcome = .failed
         }
         return ActivityEntry(id: id, at: at, kind: .scheduledRun,
-                             title: name.isEmpty ? "Ran a scheduled task" : "Ran \(name)",
+                             title: name.isEmpty
+                                ? String(localized: "Ran a scheduled task", comment: "Activity screen: something the assistant did.")
+                                : String(localized: "Ran \(name)", comment: "Activity screen: something the assistant did. The value is a scheduled task's name."),
                              detail: detail, authorisation: .scheduled, origin: .scheduled,
                              outcome: outcome)
     }
@@ -219,8 +231,9 @@ enum ActivityFeed {
     /// One goal check-in (Plan IW P2). The title is a fixed sentence and the goal travels as a
     /// link — never its title, which is the wearer's words; the Activity screen looks it up.
     static func goalCheckIn(goalID: UUID, spoken: Bool, id: UUID = UUID(), at: Date) -> ActivityEntry {
-        ActivityEntry(id: id, at: at, kind: .scheduledRun, title: "Checked in on a goal",
-                      detail: spoken ? "Said it out loud" : "Left it in your digest",
+        ActivityEntry(id: id, at: at, kind: .scheduledRun, title: String(localized: "Checked in on a goal", comment: "Activity screen: something the assistant did."),
+                      detail: spoken ? String(localized: "Said it out loud", comment: "Activity screen: how the assistant passed on a goal's check-in.")
+                          : String(localized: "Left it in your digest", comment: "Activity screen: how the assistant passed on a goal's check-in."),
                       goalID: goalID, authorisation: .scheduled, origin: .scheduled, outcome: .done,
                       refs: [.goal(goalID.uuidString.lowercased())])
     }
@@ -228,7 +241,7 @@ enum ActivityFeed {
     /// Something spoken to the wearer straight away, which therefore never reached the digest.
     static func toldYou(message: String, source: String, id: UUID = UUID(), at: Date) -> ActivityEntry {
         let origin = notificationOrigin(source)
-        return ActivityEntry(id: id, at: at, kind: .toldYou, title: "Passed on an update",
+        return ActivityEntry(id: id, at: at, kind: .toldYou, title: String(localized: "Passed on an update", comment: "Activity screen: something the assistant did."),
                              detail: lead(of: message),
                              authorisation: origin == .scheduled ? .scheduled : .asked,
                              origin: origin, outcome: .done)
@@ -270,18 +283,12 @@ enum ActivityFeed {
         return .agent
     }
 
-    /// "use the send message tool", or "run a Shortcut" for a ready-made one, whose tool name would
-    /// mean nothing to the wearer.
-    static func useOfTool(_ tool: String) -> String {
-        PromptInjectionPolicy.readsAsShortcutEntry(tool) ? "run a Shortcut" : "use the \(readableName(tool)) tool"
-    }
-
     /// "send message" for `send_message` — a name a sentence can carry.
     static func readableName(_ tool: String) -> String {
         let words = tool.replacingOccurrences(of: "__", with: " ")
             .replacingOccurrences(of: "_", with: " ")
             .trimmingCharacters(in: .whitespaces)
-        return words.isEmpty ? "unnamed" : words
+        return words.isEmpty ? String(localized: "unnamed", comment: "Stands for the name of a tool that has none, inside a sentence.") : words
     }
 
     /// The first 200 characters of a result, on one line.

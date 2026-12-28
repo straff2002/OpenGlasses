@@ -39,8 +39,7 @@ final class MCPTransportTests: XCTestCase {
     func testTransportKindAndAuthKindLivenessFlags() {
         XCTAssertTrue(MCPTransportKind.http.isLive)
         XCTAssertFalse(MCPTransportKind.sse.isLive)
-        XCTAssertTrue(MCPAuthKind.bearer.isAutomated)
-        XCTAssertFalse(MCPAuthKind.oauth.isAutomated)
+        XCTAssertEqual(MCPAuthKind.allCases.filter(\.takesPastedToken), [.bearer, .header])
     }
 
     // MARK: - Transport factory selection

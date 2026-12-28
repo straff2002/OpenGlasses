@@ -19,7 +19,7 @@ enum HUDHomeFavouritesBuilder {
     }
 
     static var title: String {
-        String(localized: "Home", comment: "Glasses: heading of the Home Assistant favourites list, and its launcher item.")
+        String(localized: "Home (smart home)", defaultValue: "Home", comment: "Lights and locks at home: Apple's Home app and Home Assistant. The English is only the word Home.")
     }
 
     /// The favourites among `actions`: Home Assistant quick actions that name a service.
@@ -39,7 +39,7 @@ enum HUDHomeFavouritesBuilder {
         let start = page * pageSize
         let slice = actions.isEmpty ? [] : Array(actions[start..<min(start + pageSize, actions.count)])
         var items = slice.map { action in
-            HUDItem(id: ItemID.action(action.id), label: action.label, style: .primary) { onRun(action) }
+            HUDItem(id: ItemID.action(action.id), label: action.displayName, style: .primary) { onRun(action) }
         }
         if page + 1 < pages {
             items.append(HUDItem(id: ItemID.more, label: String(localized: "More…", comment: "Glasses: the next page of a list."),

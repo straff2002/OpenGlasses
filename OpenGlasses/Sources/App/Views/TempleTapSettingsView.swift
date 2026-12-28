@@ -156,7 +156,7 @@ enum TempleActionPicker {
         switch action {
         case .quickAction(let id):
             if let saved = quickActions.first(where: { $0.id == id }) {
-                return String(localized: "Quick Action: \(saved.label)")
+                return String(localized: "Quick Action: \(saved.displayName)")
             }
             return String(localized: "Quick Action (removed)")
         case .askAgent where !agentModeEnabled:

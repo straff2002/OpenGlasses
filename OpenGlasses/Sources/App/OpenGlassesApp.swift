@@ -4389,6 +4389,10 @@ class AppState: ObservableObject, AppStateProtocol {
         AgentSessionService.shared.configure(registry: makeAgentRegistry(), speak: { [weak self] line in
             Task { @MainActor in await self?.speechService.speak(line, source: .progress) }
         })
+        // Plan IC: a Claude Code session open on a computer the wearer paired.
+        AgentSessionService.shared.computers = PairedComputerAgents(
+            store: { [weak self] in self?.agentRelayWiring.computers },
+            client: HTTPComputerClient(), allowed: { AgentRelayWiring.computersAllowed })
         // Plan FE P4: the final result summary goes through the *reporting* speaker, so the
         // session learns whether playback completed, was talked over, or never happened — the
         // thing a fire-and-forget `Task { speak(line) }` could never tell it. Progress narration
@@ -4406,7 +4410,7 @@ class AppState: ObservableObject, AppStateProtocol {
             guard let self else { return .declined }
             return await self.toolConfirmationCoordinator.requestConfirmation(
                 toolName: "code_agent", summary: request.summary, source: request.source,
-                spokenPrompt: request.spokenOverride)
+                spokenPrompt: request.spokenOverride, detail: request.detail, onPhoneOnly: request.onPhoneOnly)
         }
         // Plan FE P1: the free-text half of the same boundary — the card shows the answer, the
         // wearer can edit it, and only what they confirm is forwarded to the agent.

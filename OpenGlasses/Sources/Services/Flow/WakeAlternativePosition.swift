@@ -90,12 +90,13 @@ enum WakeAlternativePosition {
         let common: Set<String> = ["hey", "ok", "okay", "hi"]
         let language = code.map { String($0.prefix { $0 != "-" && $0 != "_" }).lowercased() }
         switch language {
-        case "de": return common.union(["hallo"])
+        case "de": return common.union(["hallo", "servus", "moin", "grüezi", "he", "hej", "ey"])
         case "fr": return common.union(["salut", "hé"])
         case "es": return common.union(["oye", "hola"])
         case "it": return common.union(["ehi", "ciao"])
         case "pt": return common.union(["oi", "olá", "ei"])
         case "nl": return common.union(["hoi", "hé"])
+        case "pl": return common.union(["cześć", "hej", "halo", "ej", "witaj", "siema"])
         case "cs": return common.union(["ahoj", "hej", "čau"])
         case "hi": return common.union(["हे", "हाय", "हेलो", "नमस्ते", "सुनो", "अरे", "ओके"])
         case "he": return common.union(["היי", "הי", "שלום"])

@@ -48,6 +48,9 @@ final class AgentRelayWiring {
     /// How often a background wake is asked for. iOS decides when one comes.
     static let backgroundInterval: TimeInterval = 30 * AgentRelayLimits.minute
 
+    /// Agent Mode and "Connect your own agents" on, and not Medical Compliance.
+    static var computersAllowed: Bool { Config.agentModeEnabled && !Config.hipaaMode && Config.agentAddressesEnabled }
+
     private weak var app: AppState?
     private let environment: LiveAgentRelayEnvironment
     private var watches = Set<AnyCancellable>()
@@ -60,7 +63,7 @@ final class AgentRelayWiring {
             testRelay: InMemoryAgentRelay(), clock: LiveAgentRelayClock(), environment: environment,
             actions: LiveAgentRelayActions(app: appState))
         pictures = PictureSender(relay: coordinator, computers: computers, client: computerClient,
-                                 computersAllowed: { Config.agentModeEnabled && !Config.hipaaMode && Config.agentAddressesEnabled })
+                                 computersAllowed: { Self.computersAllowed })
     }
 
     /// Starts listening for what changes a decision. Called once at launch.

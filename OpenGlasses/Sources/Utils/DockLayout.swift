@@ -26,7 +26,7 @@ enum DockItem: String, CaseIterable, Identifiable {
         case .model: return String(localized: "Model Picker")
         case .camera: return String(localized: "Camera")
         case .preview: return String(localized: "Preview")
-        case .type: return String(localized: "Type")
+        case .type: return String(localized: "Type (on the keyboard)", defaultValue: "Type", comment: "A button: write to the assistant with the keyboard (a verb). The English is only the word Type. Keep it short.")
         case .captions: return String(localized: "Captions")
         case .micMode: return String(localized: "Wake Word / Push-Talk")
         case .speakerMode: return String(localized: "Speaker Mode")

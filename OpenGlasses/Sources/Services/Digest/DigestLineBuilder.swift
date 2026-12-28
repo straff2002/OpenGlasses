@@ -15,7 +15,7 @@ enum DigestLineBuilder {
     static func fallbackLine(for item: DigestItem, now: Date) -> String {
         var body = item.title.trimmingCharacters(in: .whitespacesAndNewlines)
         if let event = item.eventDate {
-            body += " \(relativePhrase(from: now, to: event))"
+            body = String(localized: "\(body) \(relativePhrase(from: now, to: event))", comment: "A notification's line: what it is, then when, such as in 8 min.")
         }
         return clampLength("[\(item.source.displayTag)] \(body)")
     }
@@ -23,12 +23,12 @@ enum DigestLineBuilder {
     /// "in 8 min" / "now" / "in 2 h" / "started" — deterministic, tested at boundaries.
     static func relativePhrase(from now: Date, to event: Date) -> String {
         let seconds = event.timeIntervalSince(now)
-        if seconds < -60 { return "(started)" }
-        if seconds < 90 { return "now" }
+        if seconds < -60 { return String(localized: "(started)", comment: "After an event's name: it has already begun.") }
+        if seconds < 90 { return String(localized: "now", comment: "After an event's name: it is starting.") }
         let minutes = Int((seconds / 60).rounded())
-        if minutes < 60 { return "in \(minutes) min" }
+        if minutes < 60 { return String(localized: "in \(minutes) min", comment: "After an event's name: how long until it starts.") }
         let hours = Int((Double(minutes) / 60).rounded())
-        return "in \(hours) h"
+        return String(localized: "in \(hours) h", comment: "After an event's name: how many hours until it starts.")
     }
 
     // MARK: - Rewrite prompt

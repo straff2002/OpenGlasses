@@ -13,71 +13,75 @@ import Foundation
 /// `BuiltinActionRunner`.
 struct BuiltinSiriAction: Identifiable, Equatable {
     let id: String
-    let displayName: String
+    /// The English name; it also puts the name in the string catalog.
+    let name: LocalizedStringResource
     let synonyms: [String]
+
+    /// The name to show, and what Siri matches, in the app's language.
+    var displayName: String { String(localized: name) }
 
     /// Curation rule (plan BQ): only actions Siri/system apps can't already do — glasses
     /// hardware, or OpenGlasses' own data.
     private static let candidates: [BuiltinSiriAction] = [
-        .init(id: "take_photo", displayName: "Take and Describe Photo",
+        .init(id: "take_photo", name: "Take and Describe Photo",
               synonyms: ["describe photo", "what do you see"]),
-        .init(id: "capture_photo", displayName: "Capture Photo",
+        .init(id: "capture_photo", name: "Capture Photo",
               synonyms: ["snap a photo", "silent photo"]),
-        .init(id: "record_video", displayName: "Record Video",
+        .init(id: "record_video", name: "Record Video",
               synonyms: ["start recording", "stop recording"]),
-        .init(id: "describe_scene", displayName: "Describe Scene",
+        .init(id: "describe_scene", name: "Describe Scene",
               synonyms: ["describe what you see"]),
-        .init(id: "read_text", displayName: "Read Text",
+        .init(id: "read_text", name: "Read Text",
               synonyms: ["read this", "read aloud"]),
-        .init(id: "translate_text", displayName: "Translate Text",
+        .init(id: "translate_text", name: "Translate Text",
               synonyms: ["translate this"]),
-        .init(id: "analyze_food", displayName: "Analyze Food",
+        .init(id: "analyze_food", name: "Analyze Food",
               synonyms: ["is this healthy", "food check"]),
-        .init(id: "identify_object", displayName: "Identify Object",
+        .init(id: "identify_object", name: "Identify Object",
               synonyms: ["what is this"]),
-        .init(id: "describe_environment", displayName: "Describe Environment",
+        .init(id: "describe_environment", name: "Describe Environment",
               synonyms: ["what's around me", "surroundings"]),
-        .init(id: "connect_glasses", displayName: "Connect Glasses",
+        .init(id: "connect_glasses", name: "Connect Glasses",
               synonyms: ["connect"]),
-        .init(id: "disconnect_glasses", displayName: "Disconnect Glasses",
+        .init(id: "disconnect_glasses", name: "Disconnect Glasses",
               synonyms: ["disconnect"]),
-        .init(id: "toggle_glasses", displayName: "Toggle Glasses Connection",
+        .init(id: "toggle_glasses", name: "Toggle Glasses Connection",
               synonyms: []),
-        .init(id: "listening_on", displayName: "Start Listening",
+        .init(id: "listening_on", name: "Start Listening",
               synonyms: ["wake word on"]),
-        .init(id: "listening_off", displayName: "Stop Listening",
+        .init(id: "listening_off", name: "Stop Listening",
               synonyms: ["wake word off"]),
-        .init(id: "assistant_sleep", displayName: "Go to Sleep",
+        .init(id: "assistant_sleep", name: "Go to Sleep",
               synonyms: ["sleep"]),
-        .init(id: "assistant_wake", displayName: "Wake Up",
+        .init(id: "assistant_wake", name: "Wake Up",
               synonyms: ["wake"]),
-        .init(id: "gemini_live_toggle", displayName: "Toggle Live Session",
+        .init(id: "gemini_live_toggle", name: "Toggle Live Session",
               synonyms: ["live mode"]),
-        .init(id: "live_mode_standard", displayName: "Live Standard Mode",
+        .init(id: "live_mode_standard", name: "Live Standard Mode",
               synonyms: []),
-        .init(id: "live_mode_museum", displayName: "Museum Guide Mode",
+        .init(id: "live_mode_museum", name: "Museum Guide Mode",
               synonyms: ["museum mode", "docent"]),
-        .init(id: "live_mode_accessibility", displayName: "Blind Assistant Mode",
+        .init(id: "live_mode_accessibility", name: "Blind Assistant Mode",
               synonyms: ["accessibility mode"]),
-        .init(id: "live_mode_reading", displayName: "Reading Assistant Mode",
+        .init(id: "live_mode_reading", name: "Reading Assistant Mode",
               synonyms: []),
-        .init(id: "live_mode_translator", displayName: "Live Translator Mode",
+        .init(id: "live_mode_translator", name: "Live Translator Mode",
               synonyms: ["translator mode"]),
-        .init(id: "live_mode_tutor", displayName: "Language Tutor Mode",
+        .init(id: "live_mode_tutor", name: "Language Tutor Mode",
               synonyms: []),
-        .init(id: "memory_rewind", displayName: "Memory Rewind",
+        .init(id: "memory_rewind", name: "Memory Rewind",
               synonyms: ["what did I miss", "what did they just say"]),
-        .init(id: "daily_briefing", displayName: "Daily Briefing",
+        .init(id: "daily_briefing", name: "Daily Briefing",
               synonyms: ["brief me", "morning briefing"]),
-        .init(id: "teleprompter_start", displayName: "Start Teleprompter",
+        .init(id: "teleprompter_start", name: "Start Teleprompter",
               synonyms: []),
-        .init(id: "teleprompter_stop", displayName: "Stop Teleprompter",
+        .init(id: "teleprompter_stop", name: "Stop Teleprompter",
               synonyms: []),
-        .init(id: "meeting_summary", displayName: "Meeting Summary",
+        .init(id: "meeting_summary", name: "Meeting Summary",
               synonyms: ["summarize the meeting", "summarize this conversation"]),
-        .init(id: "save_location", displayName: "Save This Location",
+        .init(id: "save_location", name: "Save This Location",
               synonyms: ["remember this spot"]),
-        .init(id: "broadcast_toggle", displayName: "Toggle Broadcast",
+        .init(id: "broadcast_toggle", name: "Toggle Broadcast",
               synonyms: ["start broadcasting", "stop broadcasting", "go live"]),
     ]
 
@@ -102,6 +106,8 @@ struct HarvestedCapability: Identifiable, Equatable {
     let kind: SiriCapabilityKind
     let capabilityId: String
     let title: String
+    /// The stored name, for something shipped whose `title` is translated. It still works by voice.
+    var storedName: String? = nil
 
     /// Stable key, also used in `SiriExposureConfig.enabledCapabilityIds`.
     var id: String { SiriExposureConfig.capabilityKey(kind: kind, id: capabilityId) }
@@ -114,17 +120,22 @@ enum CapabilityHarvester {
         flows: [(id: String, title: String)] = [],
         procedures: [(id: String, title: String)] = [],
         playbooks: [(id: String, name: String)] = [],
+        storedPlaybookNames: [String: String] = [:],
         customTools: [CustomToolDefinition] = [],
         gridEntries: [HomeGridEntry] = []
     ) -> [HarvestedCapability] {
         var out: [HarvestedCapability] = []
         out += flows.map { .init(kind: .captureFlow, capabilityId: $0.id, title: $0.title) }
         out += procedures.map { .init(kind: .procedure, capabilityId: $0.id, title: $0.title) }
-        out += playbooks.map { .init(kind: .playbook, capabilityId: $0.id, title: $0.name) }
+        out += playbooks.map {
+            .init(kind: .playbook, capabilityId: $0.id, title: $0.name, storedName: storedPlaybookNames[$0.id])
+        }
         out += customTools.map { .init(kind: .customTool, capabilityId: $0.name, title: $0.name) }
         // The grid's tiles, by the id the grid itself uses. A tile's label is the name the wearer
         // already reads on it, so the spoken name and the drawn one cannot drift apart.
-        out += gridEntries.map { .init(kind: .gridAction, capabilityId: $0.id, title: $0.label) }
+        out += gridEntries.map {
+            .init(kind: .gridAction, capabilityId: $0.id, title: $0.label, storedName: $0.storedLabel)
+        }
         // Each capability once. Custom tools are keyed by name (the name is what runs), and two
         // can share one; a grid tile id can repeat across built-ins and quick actions. These are
         // rows in the Siri & Shortcuts `List`, keyed by id — a repeated id asserts there.
@@ -181,7 +192,9 @@ struct SiriActionCatalog {
             out.append(Entry(
                 id: "builtin:\(builtin.id)",
                 displayName: builtin.displayName,
-                synonyms: builtin.synonyms,
+                // The English name still works when the app is in another language.
+                synonyms: builtin.displayName == builtin.name.key
+                    ? builtin.synonyms : builtin.synonyms + [builtin.name.key],
                 binding: .builtin(id: builtin.id),
                 source: .builtin,
                 isEnabled: !config.disabledBuiltinActions.contains(builtin.id)
@@ -194,7 +207,8 @@ struct SiriActionCatalog {
             out.append(Entry(
                 id: "capability:\(capability.id)",
                 displayName: capability.title,
-                synonyms: [],
+                // As with the built-ins: the English name still works.
+                synonyms: [capability.storedName].compactMap { $0 }.filter { $0 != capability.title },
                 binding: binding,
                 source: .harvested,
                 isEnabled: config.enabledCapabilityIds.contains(capability.id)

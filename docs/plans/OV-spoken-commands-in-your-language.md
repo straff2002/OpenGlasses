@@ -10,8 +10,9 @@ shipped modes start by a phrase in each language. P5 started 2026-12-27: caption
 in fourteen rows (748 phrases, PR 1625), live hints and talk-through answer in them too (1,578
 phrases, PR 1626), and so do the lens commands (4,425 phrases). That is all of P5 but "call me", which
 waits for [Plan NP](NP-what-avenkin-calls-you.md) P1 (below). Czech joined on 2026-12-27 as the
-fifteenth row and Hindi as the sixteenth, both with all of these. **No native speaker has read any of it**,
-and it has not been tried on a phone or on glasses. P3's help copy followed the same day: where a setting
+fifteenth row and Hindi as the sixteenth, both with all of these, and German and Polish on 2026-12-28 as the
+eighteenth and nineteenth, after Cantonese. **No native speaker has read any of it**,
+and it has not been tried on a phone or on glasses. P3's help copy followed on 2026-12-27: where a setting
 or a help page says what to say, all eighteen translations quote a phrase the app hears (below). Next are
 P3's spoken lines, and P4 as each reader comes. Revised 2026-12-24
 (owner): questions that need the camera join the first phase, and every catalog language is written at
@@ -127,7 +128,9 @@ is, instead of Dutch first.
   Czech, the seventeenth, joined on 2026-12-27 the same way and is the fifteenth. Hindi, the
   eighteenth, joined the same day and is the sixteenth: it holds the familiar and polite forms, in
   Devanagari, which is what `hi-IN` writes. iOS's two Hindi recognisers that write Latin letters
-  (`hi-Latn`, `hi-IN-translit`) hear the English phrases only.
+  (`hi-Latn`, `hi-IN-translit`) hear the English phrases only. German and Polish joined on
+  2026-12-28 with their own sheets and are the eighteenth and nineteenth rows (Cantonese is the
+  seventeenth, below). The German row holds Austrian and Swiss forms. No native speaker has read either.
 - **What is written.** Tier 1 and its matching rules: the question lead-ins, the words allowed after a
   goodbye, thanks to the assistant by name, and the sign-offs that are also ordinary words. Not a
   word-for-word translation: what a speaker of the language says to do the thing, and what a
@@ -256,7 +259,7 @@ What P5 settled for captions (2026-12-27), which the next features take up:
   "plus de sous-titres" is both "more" and "no more". In Arabic the everyday word for subtitles,
   "الترجمة", is also "translation", which the app does too: only the written term and the borrowed
   "الكابشن" are listed, and a reader should say what people would say.
-- German and Polish have no sheet, so captions there stay English.
+- German and Polish had no sheet, so captions there stayed English until 2026-12-28, when both got one.
 
 What it settled for live hints and talk-through (2026-12-27):
 

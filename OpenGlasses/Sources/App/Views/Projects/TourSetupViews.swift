@@ -215,7 +215,7 @@ struct TourStopEditor: View {
                     }
                 }
             }
-            .navigationTitle(index.map { tour.stops[$0].title } ?? String(localized: "Stop"))
+            .navigationTitle(index.map { tour.stops[$0].title } ?? TourStopWords.unnamed)
             .navigationBarTitleDisplayMode(.inline)
             .ogFormStyle()
             .toolbar {
@@ -666,10 +666,17 @@ struct SignedStopView: View {
                     }
                 }
             }
-            .navigationTitle(plan.stops.first { $0.id == stopId }?.title ?? String(localized: "Stop"))
+            .navigationTitle(plan.stops.first { $0.id == stopId }?.title ?? TourStopWords.unnamed)
             .navigationBarTitleDisplayMode(.inline)
             .ogFormStyle()
             .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Done") { dismiss() } } }
         }
+    }
+}
+
+/// "Stop" is also the word on every button that ends something, so the place has a key of its own.
+private enum TourStopWords {
+    static var unnamed: String {
+        String(localized: "Stop (on a tour)", defaultValue: "Stop", comment: "A place on a tour, shown when it has no name (a noun). The English is only the word Stop.")
     }
 }

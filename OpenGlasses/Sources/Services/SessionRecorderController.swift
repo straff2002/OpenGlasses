@@ -7,7 +7,7 @@ enum SessionRecorderError: LocalizedError {
     var errorDescription: String? {
         switch self {
         case .alreadyRecording:
-            return "Another recording is already in progress."
+            return String(localized: "Another recording is already in progress.")
         }
     }
 }

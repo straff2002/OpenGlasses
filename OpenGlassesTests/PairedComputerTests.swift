@@ -136,6 +136,15 @@ final class PairedComputerTests: XCTestCase {
         XCTAssertEqual(body, ["id": picture.id.uuidString.lowercased(), "note": "the error", "jpeg": "/9j/"])
     }
 
+    func testAQuestionsAnswerComesBackWithItsStatus() async throws {
+        AgentRelayStubProtocol.answer(.response(status: 409, headers: [:], body: Data(#"{"error":"busy"}"#.utf8)))
+        let call = ComputerCall(method: "POST", path: "/v1/runs", body: Data("{}".utf8), key: "a-key-of-its-own")
+        let answer = try await client().call(call, on: computer())
+        XCTAssertEqual(answer.status, 409)
+        XCTAssertEqual(answer.body, Data(#"{"error":"busy"}"#.utf8))
+        XCTAssertEqual(AgentRelayStubProtocol.seen.first?.request.value(forHTTPHeaderField: "Idempotency-Key"), "a-key-of-its-own")
+    }
+
     func testWhatTheComputerAnswersIsSaidPlainly() async {
         for (status, expected) in [(401, ComputerClientError.pairAgain), (400, .refused), (500, .refused), (302, .refused)] {
             reply(status)

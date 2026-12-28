@@ -171,7 +171,7 @@ final class GeofenceTool: NativeTool, @unchecked Sendable {
 
         let radius = min(max(args["radius"] as? Double ?? 100, 10), 500)
         let trigger = (args["trigger"] as? String)?.lowercased() ?? "enter"
-        let message = args["message"] as? String ?? "You've \(trigger == "exit" ? "left" : "arrived at") \(name)."
+        let message = args["message"] as? String ?? Self.defaultMessage(name: name, arriving: trigger != "exit")
 
         let reminder = GeofenceReminder(
             id: UUID().uuidString,
@@ -305,13 +305,20 @@ final class GeofenceTool: NativeTool, @unchecked Sendable {
         }
     }
 
+    /// What a place alert says when the wearer gave it no words of its own.
+    private static func defaultMessage(name: String, arriving: Bool) -> String {
+        arriving
+            ? String(localized: "You've arrived at \(name).", comment: "A place alert, spoken and as a notification. The value is the place's name.")
+            : String(localized: "You've left \(name).", comment: "A place alert, spoken and as a notification. The value is the place's name.")
+    }
+
     /// Called by LocationService delegate when a region event fires
     func handleRegionEvent(region: CLRegion, didEnter: Bool) {
         let reminders = loadReminders()
         guard let reminder = reminders.first(where: { $0.id == region.identifier }) else { return }
 
-        let action = didEnter ? "arrived at" : "left"
-        let message = reminder.message.isEmpty ? "You've \(action) \(reminder.name)." : reminder.message
+        let message = reminder.message.isEmpty
+            ? Self.defaultMessage(name: reminder.name, arriving: didEnter) : reminder.message
 
         PrivacyLog.location(didEnter ? .geofenceEntered : .geofenceExited)
         onAlert?(message, .medium)

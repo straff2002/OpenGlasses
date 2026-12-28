@@ -175,7 +175,7 @@ struct SupplierCardReviewSections: View {
                     .accessibilityIdentifier("supplierCard.branch")
                 }
             } header: {
-                Text("Branches")
+                Text(String(localized: "Branches (of a supplier)", defaultValue: "Branches", comment: "A supplier's shops. The English is only the word Branches."))
             } footer: {
                 Text("Answers name only the branches you keep on. Where this phone knows where you are, the nearest are listed first.")
             }

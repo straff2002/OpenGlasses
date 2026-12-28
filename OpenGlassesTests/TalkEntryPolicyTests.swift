@@ -421,4 +421,18 @@ final class TalkEntryPolicyTests: XCTestCase {
         XCTAssertTrue(SessionCardMicMutedNotice.accessibilityHint.localizedCaseInsensitiveContains("back on"))
         XCTAssertFalse(SessionCardMicMutedNotice.text.localizedCaseInsensitiveContains("tap"))
     }
+
+    /// Three messages tell the wearer to tap the button, so they must use the name on it.
+    func testMessagesNameTheButtonAsItIsShown() throws {
+        let messages = ["Not listening — tap Tap & Talk", "Microphone stopped — tap Tap & Talk to try again"]
+        for language in Bundle.main.localizations where language != "Base" {
+            let path = try XCTUnwrap(Bundle.main.path(forResource: language, ofType: "lproj"), language)
+            let strings = try XCTUnwrap(Bundle(path: path), language)
+            let button = strings.localizedString(forKey: "Tap & Talk", value: "Tap & Talk", table: nil)
+            for message in messages {
+                let shown = strings.localizedString(forKey: message, value: message, table: nil)
+                XCTAssertTrue(shown.contains(button), "\(language): “\(shown)” doesn't name “\(button)”")
+            }
+        }
+    }
 }
