@@ -66,7 +66,8 @@ final class ShippedModePhrasesTests: XCTestCase {
         let museum = try XCTUnwrap(modes.first { $0.id == "mode-museum-guide" })
         XCTAssertEqual(museum.listedAlternatives(languageCode: "pt", script: .simplified),
                        ["modo museu", "guia do museu", "hey museum guide", "museum mode"])
-        XCTAssertEqual(museum.listedAlternatives(languageCode: "de", script: .simplified),
+        // A language with no phrases of its own.
+        XCTAssertEqual(museum.listedAlternatives(languageCode: "sv", script: .simplified),
                        ["hey museum guide", "museum mode"])
     }
 }

@@ -154,12 +154,29 @@ enum MyDayLeaveByAlertPolicy {
         }
         let minutes = max(1, Int((estimate.travelDuration / 60).rounded()))
         let occurrence = Int(estimate.eventStart.timeIntervalSince1970)
-        let mode = estimate.mode.spokenName.lowercased()
+        let title = estimate.eventTitle
+        let destination = estimate.destination
+        // A whole sentence for each way of travelling: an inserted "walking" cannot be translated.
+        let message: String
+        switch estimate.mode {
+        case .walking:
+            message = minutes == 1
+                ? String(localized: "Leave now for \(title). Allow about 1 minute walking to \(destination).", comment: "Spoken. The event, then the place.")
+                : String(localized: "Leave now for \(title). Allow about \(minutes) minutes walking to \(destination).", comment: "Spoken. The event, the travel time, then the place.")
+        case .driving:
+            message = minutes == 1
+                ? String(localized: "Leave now for \(title). Allow about 1 minute driving to \(destination).", comment: "Spoken. The event, then the place.")
+                : String(localized: "Leave now for \(title). Allow about \(minutes) minutes driving to \(destination).", comment: "Spoken. The event, the travel time, then the place.")
+        case .transit:
+            message = minutes == 1
+                ? String(localized: "Leave now for \(title). Allow about 1 minute transit to \(destination).", comment: "Spoken. The event, then the place. By public transport.")
+                : String(localized: "Leave now for \(title). Allow about \(minutes) minutes transit to \(destination).", comment: "Spoken. The event, the travel time, then the place. By public transport.")
+        }
         return .init(
             id: "leave-by:\(estimate.eventID):\(occurrence)",
             eventID: estimate.eventID,
             eventStart: estimate.eventStart,
-            message: "Leave now for \(estimate.eventTitle). Allow about \(minutes) minutes \(mode) to \(estimate.destination)."
+            message: message
         )
     }
 }
@@ -429,7 +446,7 @@ final class MapKitTravelTimeDaySource: TravelTimeDaySource {
     }
 }
 
-private extension MyDayTransportMode {
+extension MyDayTransportMode {
     var mapKitType: MKDirectionsTransportType {
         switch self {
         case .walking: .walking

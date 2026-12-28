@@ -1,6 +1,7 @@
 # Plan NB — Twist to Zoom, Swipe to Pan (the Neural Band moves a manual page on the lens the way Meta's own Gallery and Maps do)
 
-**Status:** 🚧 P0–P2 built 2026-11-24 (headless: unflagged and flagged suites green, Release built);
+**Status:** 🚧 P0–P2 built 2026-11-24 (headless: unflagged and flagged suites green, Release built),
+the twist measured against gravity since 2026-12-28 (§2);
 P3 (the device pass on a Ray-Ban Display with a Neural Band) owed. Twist to zoom and pinch-and-move
 to pan are each their own switch, both off by default until the device pass settles the twist's sign
 and whether a held pinch lasts. Everything
@@ -64,8 +65,13 @@ pages"), whose caption says so.
 `Services/Display/LensPage/LensTwist.swift`:
 
 - **`WristTwist.angle(of:)`** — the signed twist about the forearm axis (band-local +Y), in radians,
-  from a unit quaternion `(x, y, z, w)`: `2·atan2(q·axis, w)`, wrapped to [−π, π). `WristTwist.wrap`
-  does the wrapping, so +179° to −179° is a 2° step. No Euler angles.
+  from a unit quaternion, measured against gravity: how far the direction across the forearm (band-local
+  +X) has turned about it from level, in [−π, π). `WristTwist.wrap` makes +179° to −179° a 2° step. No
+  Euler angles. *Changed 2026-12-28:* it was the twist part of a swing–twist split, `2·atan2(q·axis, w)`,
+  which is measured from the world frame's own axes. With the forearm raised, moving the arm then read as
+  a twist (8° for a 30° sideways swing at 30° up, and more the further the arm pointed from the frame's
+  zero heading), so moving the arm during a pinch could zoom with the wrist still. Worked out and tested
+  headless; how it feels is for P3.
 - **`WristTwist.confidence(of:)`** — how far gravity can resolve the twist: 1 with the forearm level,
   falling to 0 as it points straight up or down (|forearm·up| in the world frame, up = +Z). Below 0.35
   a sample is not used.

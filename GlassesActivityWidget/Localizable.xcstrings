@@ -15,6 +15,12 @@
             "value" : ", baterie %@"
           }
         },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : ", Batterie %@"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -25,6 +31,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : ", batería %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : ", batterie %@"
           }
         },
         "fr-CA" : {
@@ -73,6 +85,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : ", batterij %@"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : ", bateria %@"
           }
         },
         "pt-BR" : {
@@ -127,6 +145,12 @@
             "value" : ", nabíjí se"
           }
         },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : ", wird geladen"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -137,6 +161,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : ", cargando"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : ", en charge"
           }
         },
         "fr-CA" : {
@@ -185,6 +215,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : ", wordt opgeladen"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : ", ładowanie"
           }
         },
         "pt-BR" : {
@@ -246,6 +282,12 @@
             "value" : "Rychlý přepínač naslouchání a připojení a baterie vašich brýlí, když je používáte."
           }
         },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ein schneller Schalter zum Zuhören sowie Verbindung und Batterie deiner Brille, wenn du sie verwendest."
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -256,6 +298,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Un interruptor rápido de Escuchar, y la conexión y la batería de tus lentes cuando los usas."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un bouton d’écoute rapide, ainsi que la connexion et la batterie de vos lunettes lorsque vous les utilisez."
           }
         },
         "fr-CA" : {
@@ -304,6 +352,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Een snelle Luisteren-schakelaar, plus de verbinding en batterij van je bril als je die gebruikt."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Szybki przełącznik słuchania oraz połączenie i bateria okularów, gdy ich używasz."
           }
         },
         "pt-BR" : {
@@ -358,6 +412,12 @@
             "value" : "Rychlý přepínač naslouchání."
           }
         },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ein schneller Schalter zum Zuhören."
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -368,6 +428,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Un interruptor rápido de Escuchar."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un bouton Écouter rapide."
           }
         },
         "fr-CA" : {
@@ -416,6 +482,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Een snelle knop voor Luisteren."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Szybki przełącznik słuchania."
           }
         },
         "pt-BR" : {
@@ -602,6 +674,12 @@
             "value" : "Zeptat se aplikace Avenkin"
           }
         },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avenkin fragen"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -612,6 +690,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Preguntar a Avenkin"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Demander à Avenkin"
           }
         },
         "fr-CA" : {
@@ -660,6 +744,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Vraag het aan Avenkin"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zapytaj aplikację Avenkin"
           }
         },
         "pt-BR" : {
@@ -715,6 +805,12 @@
             "value" : "Spím"
           }
         },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schläft"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -725,6 +821,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Dormido"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En veille"
           }
         },
         "fr-CA" : {
@@ -773,6 +875,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Slaapt"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Śpię"
           }
         },
         "pt-BR" : {
@@ -957,6 +1065,12 @@
             "value" : "Avenkin poslouchá"
           }
         },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avenkin hört zu"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -967,6 +1081,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Escucha de Avenkin"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avenkin à l’écoute"
           }
         },
         "fr-CA" : {
@@ -1015,6 +1135,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Avenkin luistert"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avenkin słucha"
           }
         },
         "pt-BR" : {
@@ -1069,6 +1195,12 @@
             "value" : "Připojit"
           }
         },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verbinden"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1079,6 +1211,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Conectar"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Connexion"
           }
         },
         "fr-CA" : {
@@ -1127,6 +1265,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Verbinden"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Połącz"
           }
         },
         "pt-BR" : {
@@ -1311,6 +1455,12 @@
             "value" : "Připojování…"
           }
         },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verbinden …"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1321,6 +1471,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Conectando…"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Connexion…"
           }
         },
         "fr-CA" : {
@@ -1369,6 +1525,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Verbinden…"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Łączę się…"
           }
         },
         "pt-BR" : {
@@ -1553,6 +1715,12 @@
             "value" : "Vypnout naslouchání"
           }
         },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zuhören deaktivieren"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1563,6 +1731,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Desactivar la escucha"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Désactiver l’écoute"
           }
         },
         "fr-CA" : {
@@ -1611,6 +1785,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Schakel luisteren uit"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wyłącz słuchanie"
           }
         },
         "pt-BR" : {
@@ -1795,6 +1975,12 @@
             "value" : "Ukončí relaci živých nápověd."
           }
         },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sitzung mit Live-Hinweisen beenden."
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1805,6 +1991,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Termina la sesión de pistas en vivo."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mettre fin à la session d’indices en direct."
           }
         },
         "fr-CA" : {
@@ -1853,6 +2045,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Beëindig de sessie met live hints."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zakończ sesję podpowiedzi na żywo."
           }
         },
         "pt-BR" : {
@@ -1907,6 +2105,12 @@
             "value" : "Brýle"
           }
         },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Brille"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1917,6 +2121,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Lentes"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lunettes"
           }
         },
         "fr-CA" : {
@@ -1965,6 +2175,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Bril"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Okulary"
           }
         },
         "pt-BR" : {
@@ -2019,6 +2235,12 @@
             "value" : "Brýle připojeny"
           }
         },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Brille verbunden"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2029,6 +2251,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Lentes conectados"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lunettes connectées"
           }
         },
         "fr-CA" : {
@@ -2077,6 +2305,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Bril verbonden"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Okulary połączone"
           }
         },
         "pt-BR" : {
@@ -2131,6 +2365,12 @@
             "value" : "Brýle se připojují"
           }
         },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Brille wird verbunden"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2141,6 +2381,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Conectando los lentes"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Connexion des lunettes"
           }
         },
         "fr-CA" : {
@@ -2189,6 +2435,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Bril maakt verbinding"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Okulary się łączą"
           }
         },
         "pt-BR" : {
@@ -2243,6 +2495,12 @@
             "value" : "Brýle byly naposledy připojené v %@"
           }
         },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Brille zuletzt verbunden um %@"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2253,6 +2511,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Los lentes se vieron conectados por última vez a las %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lunettes connectées pour la dernière fois à %@"
           }
         },
         "fr-CA" : {
@@ -2301,6 +2565,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Bril voor het laatst verbonden gezien om %@"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Okulary ostatnio połączone: %@"
           }
         },
         "pt-BR" : {
@@ -2355,6 +2625,12 @@
             "value" : "Brýle nejsou připojené"
           }
         },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Brille nicht verbunden"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2365,6 +2641,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Lentes no conectados"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lunettes non connectées"
           }
         },
         "fr-CA" : {
@@ -2413,6 +2695,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Bril niet verbonden"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Okulary nie są połączone"
           }
         },
         "pt-BR" : {
@@ -2467,6 +2755,12 @@
             "value" : "Brýle jsou pozastavené"
           }
         },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Brille pausiert"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2477,6 +2771,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Lentes en pausa"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lunettes en pause"
           }
         },
         "fr-CA" : {
@@ -2525,6 +2825,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Bril gepauzeerd"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Okulary wstrzymane"
           }
         },
         "pt-BR" : {
@@ -2579,6 +2885,12 @@
             "value" : "Naposledy připojeno: %@"
           }
         },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zuletzt verbunden: %@"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2589,6 +2901,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Visto conectado por última vez %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dernière connexion : %@"
           }
         },
         "fr-CA" : {
@@ -2637,6 +2955,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Voor het laatst verbonden gezien %@"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ostatnio połączone: %@"
           }
         },
         "pt-BR" : {
@@ -2691,6 +3015,12 @@
             "value" : "Poslouchat"
           }
         },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zuhören"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2701,6 +3031,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Escuchar"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Écouter"
           }
         },
         "fr-CA" : {
@@ -2749,6 +3085,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Luisteren"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Słuchaj"
           }
         },
         "pt-BR" : {
@@ -2803,6 +3145,12 @@
             "value" : "Poslouchám"
           }
         },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ich höre zu"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2813,6 +3161,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Escuchando"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Écoute"
           }
         },
         "fr-CA" : {
@@ -2861,6 +3215,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Aan het luisteren"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Słucham"
           }
         },
         "pt-BR" : {
@@ -2918,7 +3278,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Zuhören…"
+            "value" : "Ich höre zu ..."
           }
         },
         "es" : {
@@ -2990,7 +3350,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Słucham…"
+            "value" : "Słucham..."
           }
         },
         "pt-BR" : {
@@ -3046,6 +3406,12 @@
             "value" : "Živé nápovědy: poslouchám"
           }
         },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Live-Hinweise: Ich höre zu"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3056,6 +3422,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Pistas en vivo: escuchando"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Indices en direct : à l’écoute"
           }
         },
         "fr-CA" : {
@@ -3104,6 +3476,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Live hints: luistert"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Podpowiedzi na żywo: słucham"
           }
         },
         "pt-BR" : {
@@ -3158,6 +3536,12 @@
             "value" : "Žádné přidané brýle"
           }
         },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keine Brille hinzugefügt"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3168,6 +3552,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "No se agregaron lentes"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aucunes lunettes ajoutées"
           }
         },
         "fr-CA" : {
@@ -3216,6 +3606,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Geen bril toegevoegd"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nie dodano okularów"
           }
         },
         "pt-BR" : {
@@ -3272,6 +3668,12 @@
             "value" : "Vypnuto"
           }
         },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aus"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3282,6 +3684,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Desactivado"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Désactivé"
           }
         },
         "fr-CA" : {
@@ -3330,6 +3738,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Uit"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wyłączone"
           }
         },
         "pt-BR" : {
@@ -3384,6 +3798,12 @@
             "value" : "Zapnuto"
           }
         },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ein"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3394,6 +3814,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Activado"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Activé"
           }
         },
         "fr-CA" : {
@@ -3442,6 +3868,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Aan"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Włączone"
           }
         },
         "pt-BR" : {
@@ -3498,6 +3930,12 @@
             "value" : "Otevře Avenkin a hned začne poslouchat, bez aktivačního slova."
           }
         },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avenkin öffnen und sofort zuhören, ohne Aktivierungswort."
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3508,6 +3946,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Abre Avenkin y empieza a escuchar de inmediato, sin la palabra de activación."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ouvrir Avenkin et commencer à écouter immédiatement, sans le mot d’activation."
           }
         },
         "fr-CA" : {
@@ -3556,6 +4000,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Open Avenkin en begin meteen met luisteren, zonder het wake-word."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Otwórz aplikację Avenkin i od razu zacznij mówić, bez słowa aktywującego."
           }
         },
         "pt-BR" : {
@@ -3610,6 +4060,12 @@
             "value" : "Otevře Avenkin a zapne naslouchání aktivačnímu slovu."
           }
         },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avenkin öffnen und das Hören auf das Aktivierungswort einschalten."
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3620,6 +4076,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Abre Avenkin y activa la escucha de la palabra de activación."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ouvrez Avenkin et activez l’écoute du mot d’activation."
           }
         },
         "fr-CA" : {
@@ -3668,6 +4130,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Open Avenkin en zet luisteren naar het wake-woord aan."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Otwórz aplikację Avenkin i włącz nasłuchiwanie słowa aktywującego."
           }
         },
         "pt-BR" : {
@@ -3852,6 +4320,12 @@
             "value" : "Zopakovat"
           }
         },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wiederholen"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3862,6 +4336,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Repetir"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Répéter"
           }
         },
         "fr-CA" : {
@@ -3910,6 +4390,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Herhaal"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Powtórz"
           }
         },
         "pt-BR" : {
@@ -3964,6 +4450,12 @@
             "value" : "Zopakovat nápovědu"
           }
         },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hinweis wiederholen"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3974,6 +4466,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Repetir pista"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Répéter l’indice"
           }
         },
         "fr-CA" : {
@@ -4022,6 +4520,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Hint herhalen"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Powtórz podpowiedź"
           }
         },
         "pt-BR" : {
@@ -4076,6 +4580,12 @@
             "value" : "Přehrání"
           }
         },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wiederholung"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4086,6 +4596,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Repetición"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reprise"
           }
         },
         "fr-CA" : {
@@ -4134,6 +4650,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Herhaling"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Powtórka"
           }
         },
         "pt-BR" : {
@@ -4188,6 +4710,12 @@
             "value" : "Znovu řekne nebo zobrazí poslední živou nápovědu."
           }
         },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Den letzten Live-Hinweis noch einmal sagen oder anzeigen."
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4198,6 +4726,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Vuelve a decir o mostrar la última pista en vivo."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Redire ou réafficher le dernier indice en direct."
           }
         },
         "fr-CA" : {
@@ -4246,6 +4780,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Spreek de laatste live hint opnieuw uit of toon hem opnieuw."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Powiedz lub pokaż ponownie ostatnią podpowiedź na żywo."
           }
         },
         "pt-BR" : {
@@ -4300,6 +4840,12 @@
             "value" : "Nastavit stav poslouchání"
           }
         },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zuhörstatus festlegen"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4310,6 +4856,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Establecer estado de escucha"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Définir l’état d’écoute"
           }
         },
         "fr-CA" : {
@@ -4358,6 +4910,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Luisterstatus instellen"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ustaw stan słuchania"
           }
         },
         "pt-BR" : {
@@ -4412,6 +4970,12 @@
             "value" : "Přeskočit"
           }
         },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Überspringen"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4422,6 +4986,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Omitir"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Passer"
           }
         },
         "fr-CA" : {
@@ -4470,6 +5040,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Overslaan"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pomiń"
           }
         },
         "pt-BR" : {
@@ -4524,6 +5100,12 @@
             "value" : "Přeskočit nápovědu"
           }
         },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hinweis überspringen"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4534,6 +5116,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Omitir pista"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Passer l’indice"
           }
         },
         "fr-CA" : {
@@ -4582,6 +5170,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Hint overslaan"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pomiń podpowiedź"
           }
         },
         "pt-BR" : {
@@ -4639,7 +5233,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Spricht…"
+            "value" : "Ich spreche ..."
           }
         },
         "es" : {
@@ -4711,7 +5305,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mówię…"
+            "value" : "Mówię..."
           }
         },
         "pt-BR" : {
@@ -4787,7 +5381,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Commencer l'écoute"
+            "value" : "Commencer l’écoute"
           }
         },
         "fr-CA" : {
@@ -4896,6 +5490,12 @@
             "value" : "Zastavit"
           }
         },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stoppen"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4906,6 +5506,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Detener"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Arrêter"
           }
         },
         "fr-CA" : {
@@ -4954,6 +5560,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Stop"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zatrzymaj"
           }
         },
         "pt-BR" : {
@@ -5008,6 +5620,12 @@
             "value" : "Přestat poslouchat"
           }
         },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zuhören beenden"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5018,6 +5636,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Dejar de escuchar"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Arrêter l’écoute"
           }
         },
         "fr-CA" : {
@@ -5066,6 +5690,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Stop met luisteren"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Przestań słuchać"
           }
         },
         "pt-BR" : {
@@ -5120,6 +5750,12 @@
             "value" : "Zastavit živé nápovědy"
           }
         },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Live-Hinweise stoppen"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5130,6 +5766,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Detener pistas en vivo"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Arrêter les indices en direct"
           }
         },
         "fr-CA" : {
@@ -5178,6 +5820,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Live hints stoppen"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zatrzymaj podpowiedzi na żywo"
           }
         },
         "pt-BR" : {
@@ -5232,6 +5880,12 @@
             "value" : "Zastaví právě čtenou živou nápovědu."
           }
         },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vorlesen des Live-Hinweises stoppen."
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5242,6 +5896,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Detiene la pista en vivo que se está diciendo."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Arrêter l’indice en direct en cours de lecture."
           }
         },
         "fr-CA" : {
@@ -5290,6 +5950,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Stop de live hint die nu wordt uitgesproken."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zatrzymaj wypowiadaną podpowiedź na żywo."
           }
         },
         "pt-BR" : {
@@ -5344,6 +6010,12 @@
             "value" : "Zastaví rozpoznávání aktivačního slova."
           }
         },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aktivierungswort-Erkennung stoppen."
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5354,6 +6026,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Detiene la detección de la palabra de activación."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Arrêtez la détection du mot d’activation."
           }
         },
         "fr-CA" : {
@@ -5402,6 +6080,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Stop de detectie van het wake-woord."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zatrzymaj wykrywanie słowa aktywującego."
           }
         },
         "pt-BR" : {
@@ -5457,6 +6141,12 @@
             "value" : "Provádím vás zakázkou"
           }
         },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Leitet dich durch den Auftrag"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5467,6 +6157,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Guiándote en el trabajo"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Je vous guide dans cette intervention"
           }
         },
         "fr-CA" : {
@@ -5515,6 +6211,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ik begeleid u door de klus"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prowadzę cię przez zlecenie"
           }
         },
         "pt-BR" : {
@@ -5572,7 +6274,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Denke nach…"
+            "value" : "Ich denke nach ..."
           }
         },
         "es" : {
@@ -5644,7 +6346,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Myślę…"
+            "value" : "Myślę..."
           }
         },
         "pt-BR" : {
@@ -5699,6 +6401,12 @@
             "value" : "Přepnout poslouchání"
           }
         },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zuhören umschalten"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5709,6 +6417,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Activar o desactivar la escucha"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Activer/désactiver l’écoute"
           }
         },
         "fr-CA" : {
@@ -5757,6 +6471,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Luisteren in-/uitschakelen"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Przełącz słuchanie"
           }
         },
         "pt-BR" : {
@@ -5811,6 +6531,12 @@
             "value" : "Zapne nebo vypne naslouchání aktivačnímu slovu."
           }
         },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hören auf das Aktivierungswort ein- oder ausschalten."
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5821,6 +6547,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Activa o desactiva la escucha de la palabra de activación."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Activez ou désactivez l’écoute du mot d’activation."
           }
         },
         "fr-CA" : {
@@ -5869,6 +6601,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Schakel luisteren naar het wake-woord in of uit."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Włącz lub wyłącz nasłuchiwanie słowa aktywującego."
           }
         },
         "pt-BR" : {
@@ -5923,6 +6661,12 @@
             "value" : "Zapne nebo vypne naslouchání aktivačnímu slovu. Avenkin zůstane na pozadí."
           }
         },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hören auf das Aktivierungswort ein- oder ausschalten. Avenkin bleibt im Hintergrund."
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5933,6 +6677,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Activa o desactiva la escucha de la palabra de activación. Avenkin se queda en segundo plano."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Activez ou désactivez l’écoute du mot d’activation. Avenkin reste en arrière-plan."
           }
         },
         "fr-CA" : {
@@ -5981,6 +6731,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Zet luisteren naar het wake-woord aan of uit. Avenkin blijft op de achtergrond."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Włącz lub wyłącz nasłuchiwanie słowa aktywującego. Avenkin pozostaje w tle."
           }
         },
         "pt-BR" : {
@@ -6035,6 +6791,12 @@
             "value" : "Zapne nebo vypne naslouchání aktivačnímu slovu. Při zapnutí se otevře Avenkin."
           }
         },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hören auf das Aktivierungswort ein- oder ausschalten. Beim Einschalten wird Avenkin geöffnet."
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6045,6 +6807,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Activa o desactiva la escucha de la palabra de activación. Al activarla, se abre Avenkin."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Activez ou désactivez l’écoute du mot d’activation. L’activer ouvre Avenkin."
           }
         },
         "fr-CA" : {
@@ -6093,6 +6861,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Zet luisteren naar het wake-woord aan of uit. Aanzetten opent Avenkin."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Włącz lub wyłącz nasłuchiwanie słowa aktywującego. Włączenie otwiera aplikację Avenkin."
           }
         },
         "pt-BR" : {

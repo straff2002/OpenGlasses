@@ -275,7 +275,7 @@ struct RingSettingsView: View {
         switch action {
         case .quickAction(let id):
             if let saved = quickActions.first(where: { $0.id == id }) {
-                base = String(localized: "Quick Action: \(saved.label)")
+                base = String(localized: "Quick Action: \(saved.displayName)")
             } else {
                 base = String(localized: "Quick Action (removed)")
             }

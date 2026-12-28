@@ -154,11 +154,15 @@ struct MyDayComposer: Sendable {
 
         let detail: String
         if event.isAllDay {
-            detail = "All day" + locationSuffix(event.location)
+            detail = place(event).map { String(localized: "All day at \($0)", comment: "My Day: an event. The value is a place.") }
+                ?? String(localized: "All day")
         } else if isInProgress {
-            detail = "In progress until \(formatTime(event.endDate))" + locationSuffix(event.location)
+            let end = formatTime(event.endDate)
+            detail = place(event).map { String(localized: "In progress until \(end) at \($0)", comment: "My Day: an event. A time, then a place.") }
+                ?? String(localized: "In progress until \(end)", comment: "My Day: an event. The value is a time.")
         } else {
-            detail = formatTime(event.startDate) + locationSuffix(event.location)
+            let start = formatTime(event.startDate)
+            detail = place(event).map { String(localized: "\(start) at \($0)", comment: "My Day: an event. A time, then a place.") } ?? start
         }
 
         return RankedItem(
@@ -184,7 +188,7 @@ struct MyDayComposer: Sendable {
                 id: .init(source: .calendar, rawValue: "tomorrow:\(event.id)"),
                 kind: .event,
                 title: event.title,
-                detail: "Tomorrow, \(event.isAllDay ? "all day" : formatTime(event.startDate))" + locationSuffix(event.location),
+                detail: tomorrowDetail(event),
                 dueAt: event.startDate,
                 urgency: .upcoming,
                 actions: [.open]
@@ -192,18 +196,35 @@ struct MyDayComposer: Sendable {
         )
     }
 
+    private func tomorrowDetail(_ event: MyDayCalendarEvent) -> String {
+        if event.isAllDay {
+            return place(event).map { String(localized: "Tomorrow, all day at \($0)", comment: "My Day: an event. The value is a place.") }
+                ?? String(localized: "Tomorrow, all day")
+        }
+        let start = formatTime(event.startDate)
+        return place(event).map { String(localized: "Tomorrow, \(start) at \($0)", comment: "My Day: an event. A time, then a place.") }
+            ?? String(localized: "Tomorrow, \(start)", comment: "My Day: an event. The value is a time.")
+    }
+
+    private func preparationDetail(_ event: MyDayCalendarEvent) -> String {
+        if event.isAllDay {
+            return place(event).map { String(localized: "Tomorrow, all day at \($0). Check what you need before then.", comment: "My Day: get ready for an event. The value is a place.") }
+                ?? String(localized: "Tomorrow, all day. Check what you need before then.")
+        }
+        let start = formatTime(event.startDate)
+        return place(event).map { String(localized: "Tomorrow at \(start) at \($0). Check what you need before then.", comment: "My Day: get ready for an event. A time, then a place.") }
+            ?? String(localized: "Tomorrow at \(start). Check what you need before then.", comment: "My Day: get ready for an event. The value is a time.")
+    }
+
     private func preparationItem(_ event: MyDayCalendarEvent) -> RankedItem {
-        let timing = event.isAllDay
-            ? "Tomorrow, all day"
-            : "Tomorrow at \(formatTime(event.startDate))"
-        return RankedItem(
+        RankedItem(
             rank: 5,
             secondaryRank: 1,
             item: MyDayItem(
                 id: .init(source: .calendar, rawValue: "prepare:\(event.id)"),
                 kind: .preparation,
-                title: "Prepare for \(event.title)",
-                detail: timing + locationSuffix(event.location) + ". Check what you need before then.",
+                title: String(localized: "Prepare for \(event.title)", comment: "My Day: get ready for an event tomorrow. The value is its title."),
+                detail: preparationDetail(event),
                 dueAt: event.startDate,
                 urgency: .upcoming,
                 actions: [.open]
@@ -238,9 +259,9 @@ struct MyDayComposer: Sendable {
 
         let timing: String
         if isOverdue {
-            timing = "Overdue"
+            timing = String(localized: "Overdue")
         } else {
-            timing = reminder.hasTime ? "Due \(formatTime(dueDate))" : "Due today"
+            timing = reminder.hasTime ? String(localized: "Due \(formatTime(dueDate))") : String(localized: "Due today")
         }
         // The list is the answer to "which part of my life is this?", which a bare title cannot
         // give when the day's reminders arrive from every list at once.
@@ -276,14 +297,12 @@ struct MyDayComposer: Sendable {
         }
 
         let title = secondsUntilLeave <= 0
-            ? "Leave now for \(estimate.eventTitle)"
-            : "Leave by \(formatTime(estimate.leaveAt)) for \(estimate.eventTitle)"
+            ? String(localized: "Leave now for \(estimate.eventTitle)", comment: "My Day: time to go. The value is an event.")
+            : String(localized: "Leave by \(formatTime(estimate.leaveAt)) for \(estimate.eventTitle)", comment: "My Day. A time, then an event.")
         let routeMinutes = max(1, Int((estimate.travelDuration / 60).rounded()))
         let bufferMinutes = max(0, Int((estimate.bufferDuration / 60).rounded()))
-        var detail = "\(routeMinutes) min \(estimate.mode.spokenName.lowercased()) to \(estimate.destination)"
-        if bufferMinutes > 0 {
-            detail += " + \(bufferMinutes) min buffer"
-        }
+        let detail = travelDetail(estimate.mode, to: estimate.destination,
+                                  routeMinutes: routeMinutes, bufferMinutes: bufferMinutes)
 
         return RankedItem(
             rank: 1,
@@ -299,13 +318,36 @@ struct MyDayComposer: Sendable {
         )
     }
 
+    /// A whole line for each way of travelling: an inserted "walking" cannot be translated.
+    private func travelDetail(_ mode: MyDayTransportMode, to destination: String,
+                              routeMinutes: Int, bufferMinutes: Int) -> String {
+        guard bufferMinutes > 0 else {
+            switch mode {
+            case .walking:
+                return String(localized: "\(routeMinutes) min walking to \(destination)", comment: "My Day. Minutes, then a place.")
+            case .driving:
+                return String(localized: "\(routeMinutes) min driving to \(destination)", comment: "My Day. Minutes, then a place.")
+            case .transit:
+                return String(localized: "\(routeMinutes) min transit to \(destination)", comment: "My Day. Minutes by public transport, then a place.")
+            }
+        }
+        switch mode {
+        case .walking:
+            return String(localized: "\(routeMinutes) min walking to \(destination) + \(bufferMinutes) min buffer", comment: "My Day. Minutes, a place, then spare minutes.")
+        case .driving:
+            return String(localized: "\(routeMinutes) min driving to \(destination) + \(bufferMinutes) min buffer", comment: "My Day. Minutes, a place, then spare minutes.")
+        case .transit:
+            return String(localized: "\(routeMinutes) min transit to \(destination) + \(bufferMinutes) min buffer", comment: "My Day. Minutes by public transport, a place, then spare minutes.")
+        }
+    }
+
     private func weatherItem(_ weather: MyDayWeather) -> RankedItem {
         RankedItem(
             rank: weather.isDecisionRelevant ? 3 : 7,
             item: MyDayItem(
                 id: .init(source: .weather, rawValue: "current"),
                 kind: .weather,
-                title: "Weather",
+                title: String(localized: "Weather"),
                 detail: weather.summary,
                 dueAt: nil,
                 urgency: weather.isDecisionRelevant ? .important : .routine,
@@ -353,11 +395,11 @@ struct MyDayComposer: Sendable {
         let isDueToday = !isOverdue && step.dueAt < startOfTomorrow
         let timing: String
         if isOverdue {
-            timing = "Overdue"
+            timing = String(localized: "Overdue")
         } else if isDueToday {
-            timing = "Due today"
+            timing = String(localized: "Due today")
         } else {
-            timing = "Due tomorrow"
+            timing = String(localized: "Due tomorrow")
         }
         return RankedItem(
             rank: isOverdue || isDueToday ? 2 : 3,
@@ -397,26 +439,33 @@ struct MyDayComposer: Sendable {
             if firstTomorrow.isAllDay {
                 // No "all day" here: an event named "X's birthday" already is, and the absence
                 // of a time says the rest. The card's detail row still carries the qualifier.
-                parts.append("tomorrow includes \(firstTomorrow.title)")
+                parts.append(String(localized: "tomorrow includes \(firstTomorrow.title)", comment: "One clause of the day's summary, spoken; its first letter is made a capital. An event."))
             } else {
-                parts.append("tomorrow starts with \(firstTomorrow.title) at \(formatTime(firstTomorrow.startDate))")
+                parts.append(String(localized: "tomorrow starts with \(firstTomorrow.title) at \(formatTime(firstTomorrow.startDate))", comment: "One clause of the day's summary, spoken; its first letter is made a capital. An event, then a time."))
             }
         } else if todayCommitments > 0 {
-            parts.append("\(todayCommitments) commitment\(todayCommitments == 1 ? "" : "s") today")
+            parts.append(todayCommitments == 1
+                ? String(localized: "1 commitment today", comment: "One clause of the day's summary, spoken. Events in the calendar.")
+                : String(localized: "\(todayCommitments) commitments today", comment: "One clause of the day's summary, spoken. Events in the calendar."))
         }
         if overdueReminders > 0 {
-            parts.append("\(overdueReminders) overdue reminder\(overdueReminders == 1 ? "" : "s")")
+            parts.append(overdueReminders == 1
+                ? String(localized: "1 overdue reminder", comment: "One clause of the day's summary, spoken.")
+                : String(localized: "\(overdueReminders) overdue reminders", comment: "One clause of the day's summary, spoken."))
         }
         if let travel, items.contains(where: { $0.kind == .leaveBy }) {
-            parts.append("leave by \(formatTime(travel.leaveAt)) for \(travel.eventTitle)")
+            parts.append(String(localized: "leave by \(formatTime(travel.leaveAt)) for \(travel.eventTitle)", comment: "One clause of the day's summary, spoken; its first letter is made a capital. A time, then an event."))
         }
         if parts.isEmpty {
             if period == .evening {
-                return items.isEmpty ? "Your evening is clear." : "Here is what matters before tomorrow."
+                return items.isEmpty ? String(localized: "Your evening is clear.")
+                    : String(localized: "Here is what matters before tomorrow.")
             }
-            return items.isEmpty ? "Your day is clear." : "Here is what matters today."
+            return items.isEmpty ? String(localized: "Your day is clear.")
+                : String(localized: "Here is what matters today.")
         }
-        return Self.sentenceCased(parts.joined(separator: "; ")) + "."
+        let clauses = parts.dropFirst().reduce(parts[0]) { String(localized: "\($0); \($1)") }
+        return String(localized: "\(Self.sentenceCased(clauses)).", comment: "Only the full stop that ends a sentence.")
     }
 
     /// Capitalize only the leading character — the parts are written mid-sentence ("tomorrow
@@ -436,11 +485,11 @@ struct MyDayComposer: Sendable {
         return formatter.string(from: date)
     }
 
-    private func locationSuffix(_ location: String?) -> String {
-        guard let location, !location.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
-            return ""
-        }
-        return " at \(location)"
+    /// Where the event is, or nil when it says nothing.
+    private func place(_ event: MyDayCalendarEvent) -> String? {
+        guard let location = event.location,
+              !location.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { return nil }
+        return location
     }
 
     private struct RankedItem {
@@ -491,15 +540,18 @@ struct MyDaySpokenFormatter: Sendable {
 
         let unavailable = snapshot.sourceStates.filter { $0.availability != .available }
         if !unavailable.isEmpty {
-            let names = unavailable.map { $0.source.displayName }.joined(separator: " and ")
-            candidates.append("\(names) \(unavailable.count == 1 ? "is" : "are") unavailable.")
+            let names = unavailable.map { $0.source.displayName }
+            let list = names.dropFirst().reduce(names[0]) { String(localized: "\($0) and \($1)") }
+            candidates.append(names.count == 1
+                ? String(localized: "\(list) is unavailable.", comment: "Spoken. One source of the day's list, such as Calendar.")
+                : String(localized: "\(list) are unavailable.", comment: "Spoken. Two or more sources of the day's list, such as Calendar and Weather."))
         }
 
         candidates.append(contentsOf: snapshot.items.map { item in
             if let detail = item.detail, !detail.isEmpty {
-                return "\(item.title): \(detail)."
+                return String(localized: "\(item.title): \(detail).", comment: "Spoken: a row of the day's list, then its details.")
             }
-            return "\(item.title)."
+            return String(localized: "\(item.title).", comment: "Only the full stop that ends a sentence.")
         })
 
         var result = ""

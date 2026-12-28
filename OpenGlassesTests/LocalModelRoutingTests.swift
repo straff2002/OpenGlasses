@@ -39,7 +39,7 @@ final class LocalModelRoutingTests: XCTestCase {
 
     func testPromptTooLongErrorIsDescriptive() {
         let msg = LocalLLMError.promptTooLong(tokens: 9000, limit: 4096).errorDescription ?? ""
-        XCTAssertTrue(msg.contains("9000") && msg.contains("4096"))
+        XCTAssertTrue(msg.contains(9000.formatted()) && msg.contains(4096.formatted()))
         XCTAssertTrue(msg.lowercased().contains("cloud"), "tell the user the actionable fallback")
     }
 }

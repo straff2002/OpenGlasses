@@ -58,10 +58,10 @@ final class ProcedureRunner {
 
         var errorDescription: String? {
             switch self {
-            case .emptyProcedure: return "Procedure has no steps."
-            case .unknownStep(let id): return "Procedure step '\(id)' not found."
-            case .noNextStep: return "This step has no next step. Resolve a branch or complete the procedure."
-            case .atStart: return "Already at the first step."
+            case .emptyProcedure: return String(localized: "Procedure has no steps.")
+            case .unknownStep(let id): return String(localized: "Procedure step '\(id)' not found.", comment: "The value is a step's ID.")
+            case .noNextStep: return String(localized: "This step has no next step. Resolve a branch or complete the procedure.")
+            case .atStart: return String(localized: "Already at the first step.")
             case .awaitingConfirmation(let instruction):
                 return "This is the final step and it needs the technician's confirmation: \(instruction) "
                     + "\(VerificationRequirement.notYetVerified)"
@@ -69,11 +69,11 @@ final class ProcedureRunner {
                  .ruleDecides(let line), .noRuleMatched(let line):
                 return line
             case .overrideNeedsReason:
-                return "An override needs the technician's reason, in their words."
+                return String(localized: "An override needs the technician's reason, in their words.")
             case .notRuleDecided:
                 return "This step's route isn't decided by a rule; choose a branch with 'next' instead."
             case .unknownBranch(let id):
-                return "This step has no branch '\(id)'."
+                return String(localized: "This step has no branch '\(id)'.", comment: "The value is a branch's ID.")
             }
         }
     }

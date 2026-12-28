@@ -106,6 +106,18 @@ final class TTSVoiceResolverTests: XCTestCase {
         XCTAssertNil(TTSVoiceResolver.qualityAdvice(savedIdentifier: "gone", preferredLanguages: ["ko-KR"],
                                                     voices: voices))
     }
+
+    /// The app's own lines are said by a voice for the language its screens are in, or by none.
+    func testTheAppsOwnLinesTakeAVoiceInItsLanguage() {
+        let voices = [voice("us", "en-US"), voice("gb", "en-GB", 3), voice("es", "es-ES", 3), voice("mx", "es-MX")]
+        func pick(_ app: String, _ preferred: [String]) -> String? {
+            TTSVoiceResolver.appLineVoice(appLanguage: app, preferredLanguages: preferred, voices: voices)?.identifier
+        }
+        XCTAssertEqual(pick("es", ["es-MX"]), "mx", "a device language's region first")
+        XCTAssertEqual(pick("es", ["en-GB"]), "es", "then quality")
+        XCTAssertEqual(pick("en", ["en-GB"]), "us", "English keeps the voice it always had")
+        XCTAssertNil(pick("pl", ["pl-PL"]))
+    }
 }
 
 /// Plan LO — the iOS voice reads a reply in its own language: an installed voice for a reply

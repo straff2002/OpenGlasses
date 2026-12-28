@@ -23,9 +23,9 @@ enum GlassesSupportPolicy {
 
     static func unavailableReason(appName: String = RegistrationFlow.appName) -> String {
         #if AVENKIN_PHONE_ONLY
-        return "That isn't available in this version of \(appName)."
+        return String(localized: "That isn't available in this version of \(appName).")
         #else
-        return "Smart glasses aren't supported in this version of \(appName)."
+        return String(localized: "Smart glasses aren't supported in this version of \(appName).")
         #endif
     }
 

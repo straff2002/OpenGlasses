@@ -57,24 +57,24 @@ enum WorkizFailure: Error, LocalizedError, Equatable {
     case reportTooLarge, disabled, noteUncertain, notFound, clientMissing
     var errorDescription: String? {
         switch self {
-        case .badKey: return "Workiz didn't accept the key — it may have been replaced. Paste the new key in Settings."
+        case .badKey: return String(localized: "Workiz didn't accept the key — it may have been replaced. Paste the new key in Settings.")
         case .permission(let resource):
             let scope = ["Users", "Custom fields"].contains(resource) ? "Read" : "Read & Write"
-            return "The Workiz key can't access \(resource). Ask the owner to give it \(resource): \(scope)."
-        case .rateLimited: return "Workiz is limiting requests. The report will wait and try again."
-        case .unavailable: return "Workiz is unavailable. The report will wait and try again."
-        case .offline: return "No connection to Workiz. Your saved jobs and reports are still on this phone."
-        case .notFound: return "That job is no longer in Workiz."
-        case .malformed: return "Workiz returned a response this phone couldn't read."
-        case .pageBudget: return "Workiz returned more pages than this phone can safely load. Narrow the account's job list and refresh."
-        case .reportFieldMissing(let name): return "Workiz has no job field called \u{201C}\(name)\u{201D}. Ask the owner to add a Large Text field with that name on jobs, or change the field name in Settings."
-        case .reportFieldWrongKind(let name, let kind): return "The Workiz field \u{201C}\(name)\u{201D} is \(kind), not a Large Text field on jobs. Ask the owner to add a Large Text job field with that name."
-        case .reportFieldDuplicate(let name): return "Workiz has more than one field called \u{201C}\(name)\u{201D}. Ask the owner to leave one Large Text job field with that name."
-        case .reportFieldNotText(let name): return "This job's \u{201C}\(name)\u{201D} field holds something other than text, so Field Assist left it alone. Ask the owner to clear it."
-        case .reportTooLarge: return "The Workiz report field is too large to update safely. Ask the owner to review it."
-        case .disabled: return "The Workiz connection is off."
-        case .clientMissing: return "The report is in Workiz, but this job has no client for the optional note."
-        case .noteUncertain: return "The report is in Workiz. A client note may already have been posted; check Workiz before sending another."
+            return String(localized: "The Workiz key can't access \(resource). Ask the owner to give it \(resource): \(scope).", comment: "Workiz is a job-management service. What the key opens, twice, then the access: Workiz's own English names, such as Jobs and Read & Write.")
+        case .rateLimited: return String(localized: "Workiz is limiting requests. The report will wait and try again.")
+        case .unavailable: return String(localized: "Workiz is unavailable. The report will wait and try again.")
+        case .offline: return String(localized: "No connection to Workiz. Your saved jobs and reports are still on this phone.")
+        case .notFound: return String(localized: "That job is no longer in Workiz.")
+        case .malformed: return String(localized: "Workiz returned a response this phone couldn't read.")
+        case .pageBudget: return String(localized: "Workiz returned more pages than this phone can safely load. Narrow the account's job list and refresh.")
+        case .reportFieldMissing(let name): return String(localized: "Workiz has no job field called \u{201C}\(name)\u{201D}. Ask the owner to add a Large Text field with that name on jobs, or change the field name in Settings.", comment: "Workiz is a job-management service. The value is a field's name. Large Text is Workiz's own name for a kind of field.")
+        case .reportFieldWrongKind(let name, let kind): return String(localized: "The Workiz field \u{201C}\(name)\u{201D} is \(kind), not a Large Text field on jobs. Ask the owner to add a Large Text job field with that name.", comment: "Workiz is a job-management service. The field's name, then what it is, such as a Text field. Large Text is Workiz's own name for a kind of field.")
+        case .reportFieldDuplicate(let name): return String(localized: "Workiz has more than one field called \u{201C}\(name)\u{201D}. Ask the owner to leave one Large Text job field with that name.", comment: "Workiz is a job-management service. The value is a field's name. Large Text is Workiz's own name for a kind of field.")
+        case .reportFieldNotText(let name): return String(localized: "This job's \u{201C}\(name)\u{201D} field holds something other than text, so Field Assist left it alone. Ask the owner to clear it.", comment: "Workiz is a job-management service. The value is a field's name.")
+        case .reportTooLarge: return String(localized: "The Workiz report field is too large to update safely. Ask the owner to review it.")
+        case .disabled: return String(localized: "The Workiz connection is off.")
+        case .clientMissing: return String(localized: "The report is in Workiz, but this job has no client for the optional note.")
+        case .noteUncertain: return String(localized: "The report is in Workiz. A client note may already have been posted; check Workiz before sending another.")
         }
     }
     static func status(_ status: Int, resource: String) -> WorkizFailure? {

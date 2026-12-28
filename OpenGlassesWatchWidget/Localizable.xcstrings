@@ -145,6 +145,12 @@
             "value" : "Nastavte komplikaci pro poslouchání."
           }
         },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zuhören-Komplikation konfigurieren."
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -155,6 +161,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Configura la complicación de Escuchar."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Configurez la complication Écouter."
           }
         },
         "fr-CA" : {
@@ -203,6 +215,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Configureer de luistercomplicatie."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Skonfiguruj komplikację słuchania."
           }
         },
         "pt-BR" : {
@@ -257,6 +275,12 @@
             "value" : "Nastavte komplikaci pro poznámku s fotkou."
           }
         },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fotonotiz-Komplikation konfigurieren."
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -267,6 +291,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Configura la complicación de Nota con foto."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Configurez la complication Note photo."
           }
         },
         "fr-CA" : {
@@ -315,6 +345,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Configureer de fotonotitiecomplicatie."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Skonfiguruj komplikację notatki ze zdjęciem."
           }
         },
         "pt-BR" : {
@@ -369,6 +405,12 @@
             "value" : "Nastavte komplikaci pro přepis."
           }
         },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Transkriptions-Komplikation konfigurieren."
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -379,6 +421,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Configura la complicación de Transcribir."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Configurez la complication Transcrire."
           }
         },
         "fr-CA" : {
@@ -427,6 +475,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Configureer de transcriptiecomplicatie."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Skonfiguruj komplikację transkrypcji."
           }
         },
         "pt-BR" : {
@@ -481,6 +535,12 @@
             "value" : "Poslouchat"
           }
         },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zuhören"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -491,6 +551,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Escuchar"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Écouter"
           }
         },
         "fr-CA" : {
@@ -539,6 +605,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Luisteren"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Słuchaj"
           }
         },
         "pt-BR" : {
@@ -593,6 +665,12 @@
             "value" : "Nastavení poslouchání"
           }
         },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Konfiguration für Zuhören"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -603,6 +681,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Configuración de Escuchar"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Configuration d’Écouter"
           }
         },
         "fr-CA" : {
@@ -651,6 +735,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Configuratie luisteren"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Konfiguracja słuchania"
           }
         },
         "pt-BR" : {
@@ -705,6 +795,12 @@
             "value" : "Poslouchám"
           }
         },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ich höre zu"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -715,6 +811,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Escuchando"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Écoute"
           }
         },
         "fr-CA" : {
@@ -763,6 +865,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Aan het luisteren"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Słucham"
           }
         },
         "pt-BR" : {
@@ -817,6 +925,12 @@
             "value" : "Žádná odpověď AI"
           }
         },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keine KI-Antwort"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -827,6 +941,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Sin respuesta de IA"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aucune réponse de l’IA"
           }
         },
         "fr-CA" : {
@@ -875,6 +995,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Geen AI-antwoord"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Brak odpowiedzi AI"
           }
         },
         "pt-BR" : {
@@ -1059,6 +1185,12 @@
             "value" : "Poznámka s fotkou"
           }
         },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fotonotiz"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1069,6 +1201,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Nota con foto"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Note photo"
           }
         },
         "fr-CA" : {
@@ -1117,6 +1255,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Fotonotitie"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Notatka ze zdjęciem"
           }
         },
         "pt-BR" : {
@@ -1171,6 +1315,12 @@
             "value" : "Nastavení poznámky s fotkou"
           }
         },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Konfiguration für Fotonotiz"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1181,6 +1331,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Configuración de Nota con foto"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Configuration de Note photo"
           }
         },
         "fr-CA" : {
@@ -1229,6 +1385,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Configuratie fotonotitie"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Konfiguracja notatki ze zdjęciem"
           }
         },
         "pt-BR" : {
@@ -1283,6 +1445,12 @@
             "value" : "Nahrávání"
           }
         },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aufnahme"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1293,6 +1461,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Grabación"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enregistrement"
           }
         },
         "fr-CA" : {
@@ -1341,6 +1515,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Opnemen"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nagrywanie"
           }
         },
         "pt-BR" : {
@@ -1395,6 +1575,12 @@
             "value" : "Potichu · přidáno do přepisu"
           }
         },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stumm · zum Transkript hinzugefügt"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1405,6 +1591,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Silencioso · agregado a la transcripción"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Silencieux · ajouté à la transcription"
           }
         },
         "fr-CA" : {
@@ -1453,6 +1645,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Stil · toegevoegd aan transcriptie"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Po cichu · dodano do transkrypcji"
           }
         },
         "pt-BR" : {
@@ -1507,6 +1705,12 @@
             "value" : "Potichu pořídí fotku a přidá ji do přepisu schůzky."
           }
         },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lautlos ein Foto aufnehmen und zum Transkript der Besprechung hinzufügen."
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1517,6 +1721,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Captura una foto en silencio y la agrega a la transcripción de la reunión."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Capturez une photo en silence et ajoutez-la à la transcription de la réunion."
           }
         },
         "fr-CA" : {
@@ -1565,6 +1775,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Maak stil een foto en voeg die toe aan de vergadertranscriptie."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Po cichu zrób zdjęcie i dodaj je do transkrypcji spotkania."
           }
         },
         "pt-BR" : {
@@ -1619,6 +1835,12 @@
             "value" : "Spustí nebo zastaví přepis bez odpovědi AI."
           }
         },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Transkription ohne KI-Antwort starten/stoppen."
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1629,6 +1851,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Inicia o detiene la transcripción sin respuesta de IA."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Démarrez ou arrêtez la transcription sans réponse de l’IA."
           }
         },
         "fr-CA" : {
@@ -1677,6 +1905,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Start/stop transcriptie zonder AI-antwoord."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rozpocznij/zatrzymaj transkrypcję bez odpowiedzi AI."
           }
         },
         "pt-BR" : {
@@ -1734,7 +1968,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tippen zum Stoppen"
+            "value" : "Zum Stoppen tippen"
           }
         },
         "es" : {
@@ -1806,7 +2040,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dotknij, aby zatrzymać"
+            "value" : "Stuknij, aby zatrzymać"
           }
         },
         "pt-BR" : {
@@ -1861,6 +2095,12 @@
             "value" : "Přepnout poslouchání"
           }
         },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zuhören umschalten"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1871,6 +2111,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Activar o desactivar Escuchar"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Activer/désactiver Écouter"
           }
         },
         "fr-CA" : {
@@ -1919,6 +2165,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Luisteren in-/uitschakelen"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Przełącz słuchanie"
           }
         },
         "pt-BR" : {
@@ -1973,6 +2225,12 @@
             "value" : "Zapne nebo vypne poslouchání v brýlích."
           }
         },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zuhören über deine Brille ein- oder ausschalten."
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1983,6 +2241,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Activa o desactiva la escucha en tus lentes."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Activez ou désactivez l’écoute sur vos lunettes."
           }
         },
         "fr-CA" : {
@@ -2031,6 +2295,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Schakel het luisteren op je bril in of uit."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Przełącz słuchanie w okularach."
           }
         },
         "pt-BR" : {
@@ -2085,6 +2355,12 @@
             "value" : "Přepnout přepis"
           }
         },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Transkribieren umschalten"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2095,6 +2371,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Activar o desactivar Transcribir"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Activer/désactiver Transcrire"
           }
         },
         "fr-CA" : {
@@ -2143,6 +2425,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Transcriberen in-/uitschakelen"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Przełącz transkrypcję"
           }
         },
         "pt-BR" : {
@@ -2197,6 +2485,12 @@
             "value" : "Přepisovat"
           }
         },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Transkribieren"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2207,6 +2501,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Transcribir"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Transcrire"
           }
         },
         "fr-CA" : {
@@ -2255,6 +2555,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Transcriberen"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Transkrybuj"
           }
         },
         "pt-BR" : {
@@ -2309,6 +2615,12 @@
             "value" : "Nastavení přepisu"
           }
         },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Konfiguration für Transkribieren"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2319,6 +2631,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Configuración de Transcribir"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Configuration de Transcrire"
           }
         },
         "fr-CA" : {
@@ -2367,6 +2685,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Configuratie transcriberen"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Konfiguracja transkrypcji"
           }
         },
         "pt-BR" : {

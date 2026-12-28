@@ -278,7 +278,7 @@ class AgentScheduler: ObservableObject {
     /// What the wearer is told after repeated failures: which task, and that it keeps trying.
     /// The task's name is theirs; it is said to them, never logged.
     static func warning(for task: ScheduledTask) -> String {
-        String(localized: "Your scheduled task \u{201C}\(task.name)\u{201D} hasn't been able to run for a while. I'll keep trying; Scheduled Tasks shows why.")
+        String(localized: "Your scheduled task \u{201C}\(task.displayName)\u{201D} hasn't been able to run for a while. I'll keep trying; Scheduled Tasks shows why.")
     }
 
     /// The task's execution state, for Scheduled Tasks.
@@ -456,7 +456,7 @@ class AgentScheduler: ObservableObject {
     /// result nobody heard is exactly the one the trail has to show.
     static func recordRun(of task: ScheduledTask, result: ScheduledRunResult,
                           recorder: ActivityRecording?, at now: Date) {
-        recorder?.record(ActivityFeed.scheduledRun(taskName: task.name, result: result, at: now))
+        recorder?.record(ActivityFeed.scheduledRun(taskName: task.displayName, result: result, at: now))
     }
 
     /// Why a task pinned to a persona or a model cannot run, or nil when it can. A pin to
@@ -510,7 +510,7 @@ class AgentScheduler: ObservableObject {
             await executeAgentPrompt(task.prompt, speakResult: task.speakResult, scheduled: true,
                                      inForeground: inForeground,
                                      personaId: task.personaId, personaName: personaName,
-                                     silentResultTask: (id: task.id, name: task.name))
+                                     silentResultTask: (id: task.id, name: task.displayName))
         }
         if let result = run.result {
             Self.recordRun(of: task, result: result, recorder: activityRecorder, at: Date())

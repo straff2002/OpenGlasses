@@ -65,6 +65,6 @@ final class AgentHarnessPresetTests: XCTestCase {
     func testDefaultBackendPickerCoversAllKinds() {
         // The Settings picker enumerates AgentHarnessKind.allCases — guard the count so a new
         // kind can't silently drop out of the UI.
-        XCTAssertEqual(Set(AgentHarnessKind.allCases), [.openclaw, .codexCloud, .claudeRemote, .custom])
+        XCTAssertEqual(Set(AgentHarnessKind.allCases), [.openclaw, .codexCloud, .claudeRemote, .custom, .computer])
     }
 }

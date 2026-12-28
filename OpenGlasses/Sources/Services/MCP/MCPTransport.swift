@@ -49,13 +49,13 @@ enum MCPAuthKind: String, Codable, CaseIterable, Identifiable {
         switch self {
         case .none:   return String(localized: "None")
         case .bearer: return String(localized: "Bearer token")
-        case .oauth:  return "OAuth"
+        case .oauth:  return String(localized: "Sign in", comment: "Button that starts signing in to a tool server, and the title of the screen that asks first.")
         case .header: return String(localized: "API-key header")
         }
     }
 
-    /// Whether sign-in is fully automated today. OAuth automation is deferred, so `oauth` is `false`.
-    var isAutomated: Bool { self != .oauth }
+    /// Whether the wearer pastes a token or key. With `oauth` they sign in on the server's own page.
+    var takesPastedToken: Bool { self == .bearer || self == .header }
 }
 
 /// Abstracts the network shape of a single MCP JSON-RPC round-trip, so `MCPClient.discoverTools` /

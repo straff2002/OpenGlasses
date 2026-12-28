@@ -82,7 +82,7 @@ extension AgentHarness {
     var followUpSupport: AgentFollowUpSupport { .unknown }
 
     func sendFollowUp(_ run: AgentRun, text: String) async throws {
-        throw AgentHarnessError.unsupported("Follow-up messages")
+        throw AgentHarnessError.unsupported(String(localized: "Follow-up messages", comment: "The subject of a sentence: \u{201C}… isn't supported by this harness yet.\u{201D}"))
     }
 
     /// Plan CN default: an adapter with no image channel simply ignores the attachment rather than
@@ -116,35 +116,39 @@ enum AgentHarnessError: LocalizedError, Equatable {
     /// A job is still running (Plan LP §3). `dispatch` refuses rather than silently replace it;
     /// replacing one is the wearer's decision, made at `startOrSteer`.
     case runInFlight
+    /// The question was answered somewhere else first, or has expired. Sending again can't help.
+    case questionSettled
 
     var errorDescription: String? {
         switch self {
         case .notConfigured(let kind):
-            return "\(kind.displayName) isn't configured yet."
+            return String(localized: "\(kind.displayName) isn't configured yet.", comment: "The value is an agent service, such as Codex.")
         case .transport(let message):
             return message
         case .http(let code):
-            return "The agent endpoint returned HTTP \(code)."
+            return String(localized: "The agent endpoint returned HTTP \(code).", comment: "The value is an HTTP status number.")
         case .unknownStatus(let raw):
             return raw.isEmpty
-                ? "The agent endpoint didn't report a status I recognise."
-                : "The agent endpoint reported a status I don't recognise: \(raw)."
+                ? String(localized: "The agent endpoint didn't report a status I recognise.")
+                : String(localized: "The agent endpoint reported a status I don't recognise: \(raw).", comment: "The value is the server's own word.")
         case .unsupported(let what):
-            return "\(what) isn't supported by this harness yet."
+            return String(localized: "\(what) isn't supported by this harness yet.", comment: "The value is what was asked for, such as Cancel. A harness runs a coding agent.")
         case .replyUnsupported(let body):
             switch body {
-            case .text:    return "This agent can't take a typed answer."
-            case .approve: return "This agent has no way to relay an approval."
-            case .deny:    return "This agent has no way to relay a decline."
+            case .text:    return String(localized: "This agent can't take a typed answer.")
+            case .approve: return String(localized: "This agent has no way to relay an approval.")
+            case .deny:    return String(localized: "This agent has no way to relay a decline.")
             }
+        case .questionSettled:
+            return "That was already answered, or has expired."
         case .uncertainDelivery:
-            return "I couldn't tell whether the agent received your answer."
+            return String(localized: "I couldn't tell whether the agent received your answer.")
         case .ackUnsupported:
-            return "This agent has no way to be told a result was read out."
+            return String(localized: "This agent has no way to be told a result was read out.")
         case .agentModeOff:
-            return "Agent Mode is off; remote agent dispatch is disabled."
+            return String(localized: "Agent Mode is off; remote agent dispatch is disabled.")
         case .runInFlight:
-            return "A job is already running."
+            return String(localized: "A job is already running.")
         }
     }
 }

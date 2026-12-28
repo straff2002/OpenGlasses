@@ -75,6 +75,20 @@ struct RemoteActionConsentView: View {
                 .font(.body)
                 .fixedSize(horizontal: false, vertical: true)
 
+            if let detail = pending.detail {
+                ScrollView {
+                    Text(verbatim: detail)
+                        .font(.footnote.monospaced())
+                        .textSelection(.enabled)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .padding(8)
+                }
+                .frame(maxHeight: 220)
+                .fixedSize(horizontal: false, vertical: true)
+                .background(RoundedRectangle(cornerRadius: 8, style: .continuous).fill(.quaternary.opacity(0.5)))
+                .accessibilityIdentifier("approval.detail")
+            }
+
             if case .text(let prefill) = pending.reply {
                 // The touch alternative for a free-text question: the wearer can send what was
                 // heard, edit it first, or not send at all — without voice recognition working.
@@ -123,9 +137,15 @@ struct RemoteActionConsentView: View {
                     .buttonStyle(.ogProminent)
                 }
 
-                Text("Say \"yes\" or \"no\", or tap.")
-                    .font(.caption2)
-                    .foregroundStyle(.tertiary)
+                Group {
+                    if pending.onPhoneOnly {
+                        Text("Read it all, then tap. You can also say \"no\".")
+                    } else {
+                        Text("Say \"yes\" or \"no\", or tap.")
+                    }
+                }
+                .font(.caption2)
+                .foregroundStyle(.tertiary)
             }
         }
         .padding(16)

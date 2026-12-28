@@ -40,6 +40,37 @@ final class LensTwistTests: XCTestCase {
         XCTAssertEqual(WristTwist.angle(of: swing * twist(25)), deg(25), accuracy: 1e-9)
     }
 
+    /// The arm points anywhere usable and the wrist does not turn: no twist, from any heading.
+    func testMovingTheArmWithTheWristStillIsNoTwist() {
+        for held in [-60.0, 0, 35] {
+            for yaw in [-170.0, -90, -40, 0, 20, 30, 60, 90, 180] {
+                for pitch in [-35.0, -20, 0, 20, 35] {
+                    let q = arm(yaw: yaw, pitch: pitch, twist: held)
+                    XCTAssertGreaterThanOrEqual(WristTwist.confidence(of: q), WristTwist.minimumConfidence)
+                    XCTAssertEqual(WristTwist.angle(of: q), deg(held), accuracy: 1e-9, "yaw \(yaw)° pitch \(pitch)°")
+                }
+            }
+        }
+    }
+
+    /// The frame's own zero heading is arbitrary, so the same gesture reads the same in any.
+    func testASweepOfARaisedArmSendsNoRungAndATwistDuringItStillDoes() {
+        func rungs(twisting: Bool) -> [TwistRung] {
+            var tracker = TwistTracker()
+            var detent = TwistZoomDetent(direction: .clockwiseZoomsIn)
+            var sent: [TwistRung] = []
+            for i in 0...40 {
+                let step = Double(i)
+                // Two arm movements that used to read as more than 20° of twist between them.
+                let q = arm(yaw: 40 + step * 1.5, pitch: 35 - step * 1.5, twist: twisting ? step * 1.25 : 0)
+                if let angle = tracker.add(sample(Int64(i) * 33, q)) { sent += detent.update(angle: angle) }
+            }
+            return sent
+        }
+        XCTAssertEqual(rungs(twisting: false), [])
+        XCTAssertEqual(rungs(twisting: true), [.zoomIn, .zoomIn])
+    }
+
     func testTheNegatedQuaternionIsTheSameTwist() {
         let q = twist(60)
         let negated = WristQuaternion(x: -q.x, y: -q.y, z: -q.z, w: -q.w)

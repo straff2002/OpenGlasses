@@ -5676,16 +5676,16 @@ enum FieldSessionError: LocalizedError {
 
     var errorDescription: String? {
         switch self {
-        case .alreadyActive: return "A Field Assist session is already active. End it before starting another."
-        case .noActiveSession: return "No active Field Assist session."
-        case .unknownVault(let id): return "Unknown vault: \(id)"
-        case .vaultLocked(let id): return "The '\(id)' vault is locked. Unlock the corresponding pack to use it."
+        case .alreadyActive: return String(localized: "A Field Assist session is already active. End it before starting another.")
+        case .noActiveSession: return String(localized: "No active Field Assist session.")
+        case .unknownVault(let id): return String(localized: "Unknown vault: \(id)", comment: "The value is a vault's ID.")
+        case .vaultLocked(let id): return String(localized: "The '\(id)' vault is locked. Unlock the corresponding pack to use it.", comment: "The value is a vault's ID.")
         case .vaultNotOffered(let name): return String(localized: "New jobs on this phone can't use \(name).")
-        case .procedureAlreadyRunning: return "A procedure is already running. Complete it before starting another."
-        case .noProcedureRunning: return "No procedure is currently running. Start one first."
-        case .unknownProcedure(let id): return "Unknown procedure: \(id)"
-        case .unknownTask(let id): return "No task with id \(id) on this job."
-        case .taskNeedsTitle: return "A task needs a title — say what is to be done."
+        case .procedureAlreadyRunning: return String(localized: "A procedure is already running. Complete it before starting another.")
+        case .noProcedureRunning: return String(localized: "No procedure is currently running. Start one first.")
+        case .unknownProcedure(let id): return String(localized: "Unknown procedure: \(id)", comment: "The value is a procedure's ID.")
+        case .unknownTask(let id): return String(localized: "No task with id \(id) on this job.", comment: "The value is a task's ID.")
+        case .taskNeedsTitle: return String(localized: "A task needs a title — say what is to be done.")
         case .taskAlreadyClosed(let title, let status):
             return "'\(title)' is already \(status.replacingOccurrences(of: "_", with: " "))."
         case .recommendationNeedsCitation:
@@ -5695,7 +5695,7 @@ enum FieldSessionError: LocalizedError {
         case .jobCloseHeld(let question): return question
         case .coachingInMedicalMode: return CoachingReplyMatch.Refusal.medicalMode.message
         case .coachingNotAsWritten:
-            return "Those coaching steps can't be walked: they no longer match what the expert sent."
+            return String(localized: "Those coaching steps can't be walked: they no longer match what the expert sent.")
         }
     }
 }
