@@ -1,5 +1,5 @@
-// avenkin-desk receives pictures the Avenkin app sends to this computer, and lets a coding agent
-// the person already uses look at them.
+// avenkin-desk receives pictures the Avenkin app sends to this computer, lets a coding agent the
+// person already uses look at them, and passes the phone's questions to an open Claude Code session.
 package main
 
 import (
@@ -13,6 +13,7 @@ import (
 	"strconv"
 	"strings"
 	"syscall"
+	"time"
 
 	"rsc.io/qr"
 )
@@ -20,9 +21,11 @@ import (
 // Set by the release build.
 var programVersion = "dev"
 
-const usage = `avenkin-desk receives pictures from the Avenkin app on your phone.
+const usage = `avenkin-desk receives pictures and questions from the Avenkin app on your phone.
 
-  avenkin-desk              receive pictures (leave it running)
+  avenkin-desk              receive from the phone (leave it running)
+  avenkin-desk claude       open Claude Code here, so the phone can ask it questions;
+                            anything after "claude" goes to Claude Code
   avenkin-desk pair         show the code to scan in Avenkin
   avenkin-desk pair --new   make a new code; a phone paired before stops working
   avenkin-desk agents       how to let Codex or Claude Code see the pictures
@@ -44,10 +47,18 @@ func run(args []string, in io.Reader, out io.Writer) error {
 	if len(args) > 0 && !strings.HasPrefix(args[0], "-") {
 		command, args = args[0], args[1:]
 	}
+	if command == "claude" {
+		store, err := openStore(os.Getenv("AVENKIN_DESK_DIR"))
+		if err != nil {
+			return err
+		}
+		return openClaude(store, args, out)
+	}
 	flags := flag.NewFlagSet("avenkin-desk", flag.ContinueOnError)
 	flags.SetOutput(io.Discard)
 	port := flags.Int("port", 0, "")
 	fresh := flags.Bool("new", false, "")
+	folder := flags.String("folder", "", "")
 	if err := flags.Parse(args); err != nil || flags.NArg() > 0 || *port < 0 || *port > 65535 {
 		fmt.Fprint(out, usage)
 		if err == flag.ErrHelp {
@@ -79,6 +90,8 @@ func run(args []string, in io.Reader, out io.Writer) error {
 		return showCode(store, *port, out)
 	case "mcp":
 		return serveMCP(store, in, out)
+	case "channel":
+		return serveChannel(store, *folder, in, out)
 	case "agents":
 		return showAgents(out)
 	case "clear":
@@ -133,7 +146,14 @@ func receive(store *Store, port int, out io.Writer) error {
 	}
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
-	r := &receiver{store: store, name: computerName(), token: store.Token, received: func(p Picture) {
+	link, err := store.openLink()
+	if err != nil {
+		return err
+	}
+	defer link.Close()
+	hub := newHub(time.Now)
+	go hub.serveLink(link)
+	r := &receiver{store: store, hub: hub, name: computerName(), token: store.Token, received: func(p Picture) {
 		fmt.Fprintf(out, "%s  A picture arrived.\n", p.Received.Local().Format("15:04:05"))
 	}}
 	return r.serve(ctx, cert, port, ownAddresses, func(hosts []string) {
@@ -141,7 +161,7 @@ func receive(store *Store, port int, out io.Writer) error {
 			fmt.Fprintln(out, "No home network or Tailscale address yet. Waiting for one.")
 			return
 		}
-		fmt.Fprintf(out, "Ready for pictures at %s. Leave this open; press Ctrl-C to stop.\n", strings.Join(hosts, " and "))
+		fmt.Fprintf(out, "Ready at %s. Leave this open; press Ctrl-C to stop.\n", strings.Join(hosts, " and "))
 	})
 }
 
@@ -168,7 +188,8 @@ func showCode(store *Store, port int, out io.Writer) error {
 	}
 	fmt.Fprintf(out, "%s\nIn Avenkin, open Settings, Agentic Features, Your computer, and scan this.\n"+
 		"Or paste this into the same screen:\n%s\n"+
-		"Anyone with this code can send pictures to this computer, so don't share it.\n\n", drawing, code)
+		"Anyone with this code can send pictures to this computer and give work to a Claude Code\n"+
+		"session opened with avenkin-desk claude, so don't share it.\n\n", drawing, code)
 	return nil
 }
 
@@ -214,6 +235,11 @@ pictures you sent, and nothing else.
 Then send a picture from Avenkin and ask the agent about it, for example
 "look at the picture from my glasses and tell me what this error means".
 The picture then goes to that agent's own service, like anything else you give it.
+
+To ask Claude Code questions from the phone, and approve what it asks to do, open it
+in your project's folder with:
+
+  "%[1]s" claude
 `, path)
 	return nil
 }

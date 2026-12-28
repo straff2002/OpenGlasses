@@ -1,7 +1,8 @@
 # Avenkin Desk
 
 Receives pictures the Avenkin app sends to this computer over your own network, and lets a coding
-agent you already use (Codex, Claude Code, or anything else that runs MCP tools) look at them.
+agent you already use (Codex, Claude Code, or anything else that runs MCP tools) look at them. It also
+passes questions from the phone to a Claude Code session you have open, and its answers back.
 macOS, Windows and Linux. Plan [IC](../../docs/plans/IC-desk-coding-agent-bridge.md).
 
 ## Build
@@ -26,12 +27,38 @@ GOOS=windows GOARCH=amd64 go build -o avenkin-desk.exe .
 3. Run `avenkin-desk agents` and run the line it prints for your agent, once.
 4. Say "send this to my computer" to Avenkin, then ask the agent about the picture from your glasses.
 
+## Ask Claude Code from the phone
+
+With `avenkin-desk` running, open Claude Code in your project's folder with:
+
+```bash
+avenkin-desk claude
+```
+
+Anything after `claude` goes to Claude Code. The phone can then ask that session a question, hear the
+answer, and approve or deny what it asks to do while it works on it. The session's name is its folder's;
+with several open, say which.
+
+- It uses Claude Code's [channels](https://code.claude.com/docs/en/channels-reference), a research
+  preview. Claude Code warns about development channels at each start, and only you can accept that. A
+  Team or Enterprise organisation has to turn channels on. They don't work through Bedrock, Google
+  Cloud or Microsoft Foundry.
+- It is set up for that session only; nothing is saved in Claude Code's settings. Two tools are allowed
+  ahead: the one that sends your answer, and the one that shows a picture you sent.
+- A prompt can be answered on the phone or in the terminal; the first answer counts. The phone's approval
+  covers that one call.
+- A question can lead the session to change things, under the permissions you set there.
+- Cancelling denies a waiting prompt and tells Claude to stop. It can't interrupt a tool already running.
+
 ## What it does and doesn't do
 
 - Listens only on private addresses (home network, Tailscale) and answers only those.
 - HTTPS with its own certificate; the phone trusts that one certificate, from the code.
 - Keeps the last 20 pictures, for a day, in a folder only your account can read. `avenkin-desk clear`
   deletes them.
-- The agent gets two tools that read pictures. It can't reach the phone or the glasses.
-- Starts no agent and sends nothing anywhere itself. An agent that looks at a picture passes it to
+- The agent gets two tools that read pictures. It can't reach the phone or the glasses, except to answer
+  a question the phone asked.
+- Questions and answers are kept in memory only, for an hour, and never printed. Claude Code keeps its own
+  record of the session.
+- The phone can't start an agent, and this program sends nothing anywhere itself. An agent that looks at a picture passes it to
   its own service.
