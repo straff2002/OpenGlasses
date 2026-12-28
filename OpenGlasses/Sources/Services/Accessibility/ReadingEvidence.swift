@@ -70,6 +70,11 @@ final class ReadingEvidenceBoard {
     /// Which turn the slot belongs to. A reading that finishes after its turn is over must not be
     /// compared with the next answer.
     private(set) var turn = 0
+    /// Whether the phone is reading a close-up now. One at a time: Vision holds a thread of the
+    /// shared pool for as long as it reads, so several at once can leave none for anything else.
+    private(set) var isReadingCloseUp = false
+    /// Set when a newer close-up arrives during a reading: the answer is about the newer photo.
+    private var closeUpIsOutdated = false
 
     init() {}
 
@@ -79,10 +84,26 @@ final class ReadingEvidenceBoard {
         current = ReadingEvidence(text: text, source: source)
     }
 
-    /// The phone finished reading a close-up the model is answering from. Dropped when its turn has
-    /// ended, or when the turn already has a reading that a reply can be held to.
-    func publishCloseUpCount(_ text: String, turn: Int) {
-        guard turn == self.turn, current?.source.canWithhold != true else { return }
+    /// A close-up went to the model. Returns the turn to finish the phone's reading with, or nil
+    /// when another is still being read: this photo is then not read or counted. Either way an
+    /// older photo's reading is dropped, so its numbers are not compared with this photo's answer.
+    func beginCloseUpCount() -> Int? {
+        if current?.source == .closeUpCount { current = nil }
+        guard !isReadingCloseUp else {
+            closeUpIsOutdated = true
+            return nil
+        }
+        isReadingCloseUp = true
+        closeUpIsOutdated = false
+        return turn
+    }
+
+    /// The phone finished reading the close-up `beginCloseUpCount` let through; nil when it could
+    /// read nothing. Dropped when its turn has ended, when a newer close-up has arrived, or when
+    /// the turn already has a reading that a reply can be held to.
+    func finishCloseUpCount(_ text: String?, turn: Int) {
+        isReadingCloseUp = false
+        guard let text, !closeUpIsOutdated, turn == self.turn, current?.source.canWithhold != true else { return }
         current = ReadingEvidence(text: text, source: .closeUpCount)
     }
 

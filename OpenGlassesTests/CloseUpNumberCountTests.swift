@@ -62,18 +62,45 @@ final class CloseUpNumberCountTests: XCTestCase {
 @MainActor
 final class CloseUpNumberBoardTests: XCTestCase {
 
-    func testAReadingThatFinishesAfterItsTurnIsDropped() {
+    func testAReadingThatFinishesAfterItsTurnIsDropped() throws {
         let board = ReadingEvidenceBoard()
-        let turn = board.turn
+        let turn = try XCTUnwrap(board.beginCloseUpCount())
         board.clear()
-        board.publishCloseUpCount("200 mg", turn: turn)
+        board.finishCloseUpCount("200 mg", turn: turn)
         XCTAssertNil(board.current)
+        XCTAssertNotNil(board.beginCloseUpCount(), "a dropped reading must still free the slot")
     }
 
-    func testItNeverReplacesAReadingAReplyCanBeHeldTo() {
+    /// A turn ending does not let a second reading start beside one still running.
+    func testOnlyOneCloseUpIsReadAtATime() throws {
+        let board = ReadingEvidenceBoard()
+        let turn = try XCTUnwrap(board.beginCloseUpCount())
+        XCTAssertNil(board.beginCloseUpCount())
+        board.clear()
+        XCTAssertNil(board.beginCloseUpCount())
+        board.finishCloseUpCount(nil, turn: turn)
+        XCTAssertNotNil(board.beginCloseUpCount(), "a reading that found nothing must free the slot")
+    }
+
+    /// The answer is about the newer photo, so the older one's numbers must not be counted for it.
+    func testAnOlderPhotosReadingIsNotComparedWithANewerPhotosAnswer() throws {
+        let board = ReadingEvidenceBoard()
+        let first = try XCTUnwrap(board.beginCloseUpCount())
+        XCTAssertNil(board.beginCloseUpCount())
+        board.finishCloseUpCount("200 mg", turn: first)
+        XCTAssertNil(board.current, "a newer photo arrived while this one was being read")
+
+        let third = try XCTUnwrap(board.beginCloseUpCount())
+        board.finishCloseUpCount("300 mg", turn: third)
+        XCTAssertEqual(board.current?.contains(300), true)
+        XCTAssertNotNil(board.beginCloseUpCount())
+        XCTAssertNil(board.current, "a newer photo arrived after this one was read")
+    }
+
+    func testItNeverReplacesAReadingAReplyCanBeHeldTo() throws {
         let board = ReadingEvidenceBoard()
         board.publish("200 mg", source: .readingTool)
-        board.publishCloseUpCount("400 mg", turn: board.turn)
+        board.finishCloseUpCount("400 mg", turn: try XCTUnwrap(board.beginCloseUpCount()))
         XCTAssertEqual(board.current?.source, .readingTool)
         board.publish("500 mg", source: .lookClosely)
         XCTAssertEqual(board.current?.source, .lookClosely)
@@ -81,26 +108,76 @@ final class CloseUpNumberBoardTests: XCTestCase {
 
     /// The photo goes to the model without waiting for the phone, whose reading arrives after.
     func testAUsablePhotoIsReadBesideTheModel() async throws {
+        await waitForEarlierReading()
         ReadingEvidenceBoard.shared.clear()
         defer { ReadingEvidenceBoard.shared.clear() }
-        let injector = LookCloselyToolTests.FakeInjector(recorder: .init())
-        let tool = LookCloselyTool(
-            captureSharpStill: { identity in
-                .captured(jpeg: Data(count: 1024),
-                          report: LookCloselyToolTests.usableReport(bytes: 1024, identity: identity))
-            },
-            injectorProvider: { injector }, cameraSession: { 0 }, posture: { .normal },
-            recognizeText: { _ in
-                OCRService.Result(text: "Ibuprofen 200 mg",
-                                  blocks: [.init(text: "Ibuprofen 200 mg", confidence: 0.9, boundingBox: .zero)])
-            },
-            manualPageContext: { .init() }, utterance: { nil })
-        let reply = try await tool.execute(args: ["reason": "read this box"])
+        let reply = try await tool { _ in Self.reading }.execute(args: ["reason": "read this box"])
         XCTAssertEqual(reply, LookCloselyPolicy.sharpFrameInstruction)
         for _ in 0..<200 where ReadingEvidenceBoard.shared.current == nil {
             try await Task.sleep(nanoseconds: 5_000_000)
         }
         XCTAssertEqual(ReadingEvidenceBoard.shared.current?.source, .closeUpCount)
         XCTAssertEqual(ReadingEvidenceBoard.shared.current?.contains(200), true)
+    }
+
+    /// Photos taken back to back all reach the model, and the phone reads one of them at a time.
+    func testPhotosTakenBackToBackAreNotReadTogether() async throws {
+        await waitForEarlierReading()
+        ReadingEvidenceBoard.shared.clear()
+        defer { ReadingEvidenceBoard.shared.clear() }
+        let gate = ReadingGate()
+        for _ in 0..<5 {
+            let reply = try await tool { _ in await gate.read() }.execute(args: ["reason": "read this box"])
+            XCTAssertEqual(reply, LookCloselyPolicy.sharpFrameInstruction)
+        }
+        for _ in 0..<200 where await gate.started == 0 { try await Task.sleep(nanoseconds: 5_000_000) }
+        // Time for a second reading to start, were it allowed to.
+        try await Task.sleep(nanoseconds: 50_000_000)
+        let started = await gate.started
+        XCTAssertEqual(started, 1)
+        await gate.open()
+        await waitForEarlierReading()
+        XCTAssertFalse(ReadingEvidenceBoard.shared.isReadingCloseUp)
+        XCTAssertNil(ReadingEvidenceBoard.shared.current, "the photo that was read is not the latest")
+    }
+
+    private nonisolated static let reading = OCRService.Result(
+        text: "Ibuprofen 200 mg", blocks: [.init(text: "Ibuprofen 200 mg", confidence: 0.9, boundingBox: .zero)])
+
+    /// The board is shared, so a reading another test started may still be running.
+    private func waitForEarlierReading() async {
+        for _ in 0..<2_000 where ReadingEvidenceBoard.shared.isReadingCloseUp {
+            try? await Task.sleep(nanoseconds: 5_000_000)
+        }
+    }
+
+    private func tool(reading: @escaping (Data) async -> OCRService.Result) -> LookCloselyTool {
+        let injector = LookCloselyToolTests.FakeInjector(recorder: .init())
+        return LookCloselyTool(
+            captureSharpStill: { identity in
+                .captured(jpeg: Data(count: 1024),
+                          report: LookCloselyToolTests.usableReport(bytes: 1024, identity: identity))
+            },
+            injectorProvider: { injector }, cameraSession: { 0 }, posture: { .normal },
+            recognizeText: reading, manualPageContext: { .init() }, utterance: { nil })
+    }
+
+    /// Holds every reading until it is opened, and counts how many began.
+    private actor ReadingGate {
+        private(set) var started = 0
+        private var isOpen = false
+        private var waiting: [CheckedContinuation<Void, Never>] = []
+
+        func read() async -> OCRService.Result {
+            started += 1
+            if !isOpen { await withCheckedContinuation { waiting.append($0) } }
+            return CloseUpNumberBoardTests.reading
+        }
+
+        func open() {
+            isOpen = true
+            waiting.forEach { $0.resume() }
+            waiting = []
+        }
     }
 }

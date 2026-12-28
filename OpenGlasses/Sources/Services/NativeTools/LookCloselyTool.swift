@@ -309,16 +309,17 @@ final class LookCloselyTool: NativeTool {
 
     /// Read the same photo on the phone, beside the model, so the numbers in its answer can be
     /// compared and counted (Plan NA). Not awaited: the answer never waits for it, and a sentence
-    /// said before it finishes is simply not counted. The text stays in memory for the turn.
+    /// said before it finishes is simply not counted. One photo at a time: another taken meanwhile
+    /// is not read. The text stays in memory for the turn.
     @MainActor
     private func countNumbers(in jpeg: Data) {
         guard Config.blindReplyCheckEnabled else { return }
         let board = ReadingEvidenceBoard.shared
-        let turn = board.turn
+        guard let turn = board.beginCloseUpCount() else { return }
         Task { @MainActor [recognizeText] in
             let text = ReadingCaptureOutcome.confidentText(from: await recognizeText(jpeg))
             BlindReplyCheckRecorder.recordCloseUpPhoto(read: text != nil)
-            if let text { board.publishCloseUpCount(text, turn: turn) }
+            board.finishCloseUpCount(text, turn: turn)
         }
     }
 
