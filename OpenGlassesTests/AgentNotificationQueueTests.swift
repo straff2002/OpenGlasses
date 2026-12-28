@@ -160,11 +160,37 @@ final class AgentNotificationQueueTests: XCTestCase {
 
     /// A reminder that isn't said has only its notification, so the open app shows it.
     func testARemindersNotificationShowsWithTheAppOpenOnlyWhenItIsNotSaid() {
-        for id in [ProactiveAlertService.notificationPrefix + "a", GeofenceTool.notificationPrefix + "a"] {
+        for id in [ProactiveAlertService.notificationPrefix + "a", GeofenceTool.notificationPrefix + "a",
+                   MyDayScheduledDeliveryService.notificationPrefix + "morning-2026-12-28",
+                   CheckInNotificationPolicy.identifier(dayKey: "2026-12-28", minutes: 1260)] {
             XCTAssertEqual(JobSendNotificationRouter.presentation(identifier: id, remindersAreSaid: false),
                            [.banner, .list, .sound], id)
             XCTAssertEqual(JobSendNotificationRouter.presentation(identifier: id, remindersAreSaid: true), [], id)
         }
+    }
+
+    /// Memory suggestions and price drops: said or posted, never both and never neither.
+    func testSomethingUnpromptedIsSaidOrPosted() async {
+        for maySpeak in [true, false] {
+            var said = 0
+            var posted: [String] = []
+            await AgentSpeechRoute.say(
+                orPost: AgentMessageNotification.request(id: "memory", from: "Memory", message: "m"),
+                maySpeak: maySpeak, speak: { said += 1 }, post: { posted.append($0.content.body) })
+            XCTAssertEqual(said, maySpeak ? 1 : 0)
+            XCTAssertEqual(posted, maySpeak ? [] : ["m"])
+        }
+    }
+
+    /// One silent notification for a whole stream's chat: the same identifier, so each line
+    /// replaces the last, and nothing drawn over the open app.
+    func testStreamChatIsOneSilentNotification() {
+        let first = StreamChatNotification.request(line: "Sam says: hi")
+        let second = StreamChatNotification.request(line: "Ana says: hello")
+        XCTAssertEqual(first.identifier, second.identifier)
+        XCTAssertNil(second.content.sound)
+        XCTAssertEqual(second.content.interruptionLevel, .passive)
+        XCTAssertEqual(JobSendNotificationRouter.presentation(identifier: second.identifier), [.list])
     }
 
     // MARK: - List only (Plan OB P2)

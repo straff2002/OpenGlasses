@@ -4638,7 +4638,12 @@ class AppState: ObservableObject, AppStateProtocol {
         // Memory & Recall Phase 3 — the self-improving loop: nudge (or, in Agent Mode, silently
         // save) durable facts + repeated multi-step requests. Presence-aware; off by default.
         MemoryLoopService.shared.configure(presence: presenceMonitor) { [weak self] message in
-            Task { @MainActor in await self?.speechService.speak(message, source: .alert) }
+            Task { @MainActor in
+                await AgentSpeechRoute.say(orPost: AgentMessageNotification.request(
+                    id: "memory", from: String(localized: "Memory"), message: message)) {
+                    await self?.speechService.speak(message, source: .alert)
+                }
+            }
         }
         // A silently saved fact belongs to the conversation it was said in: that is what lets the
         // brain tell "heard twice in two conversations" from "restated in one breath".
@@ -8307,6 +8312,11 @@ class AppState: ObservableObject, AppStateProtocol {
             // Low urgency; the built-in HUD mirror doubles as the plan's ambient chat line.
             await self?.speechService.speak(item.text, source: .alert, urgency: .low)
         }
+        chatReadback.showSilently = { [weak self] item in
+            self?.glassesDisplay.showNotification(title: nil, body: item.text, icon: .info, duration: 8)
+            AgentMessageNotification.postToCenter(StreamChatNotification.request(line: item.text))
+        }
+        chatReadback.clearSilent = { StreamChatNotification.clear() }
         chatReadback.start(channel: channel, rules: Config.broadcastChatRules)
     }
 
@@ -8782,7 +8792,12 @@ class AppState: ObservableObject, AppStateProtocol {
         let busy = isProcessing || isListening || speechService.isSpeaking
         guard presenceMonitor.mode != .away, !quiet, !busy, !assistantAsleep else { return }
         let line = notice.text
-        Task { [speechService] in await speechService.speak(line, source: .alert, mirrorToHUD: false) }
+        Task { [speechService] in
+            await AgentSpeechRoute.say(orPost: AgentMessageNotification.request(
+                id: id, from: String(localized: "The price dropped"), message: line)) {
+                await speechService.speak(line, source: .alert, mirrorToHUD: false)
+            }
+        }
     }
 
     /// Wire `PowerPolicyService.shared`'s signal sources to the live device signals and drive its

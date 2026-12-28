@@ -5996,8 +5996,8 @@ struct Config {
         UserDefaults.standard.set(level.rawValue, forKey: "agentChattiness")
     }
 
-    /// Speaker Mode: agents and reminders may speak through the phone's own speaker. Off, one that would come
-    /// out there is a notification (`AgentSpeechRoute`).
+    /// Speaker Mode: what the app says unprompted may come out of the phone's own speaker. Off, it is a
+    /// notification there (`AgentSpeechRoute`).
     @UserDefaultsBacked("agentSpeakerModeEnabled", default: false) static var agentSpeakerModeEnabled: Bool
 
     /// Whether the agent has completed its initial onboarding questions.

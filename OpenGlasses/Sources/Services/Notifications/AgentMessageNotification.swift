@@ -2,7 +2,9 @@ import AVFoundation
 import Foundation
 import UserNotifications
 
-/// Whether an agent, or a calendar, place or trip reminder, may be heard now, given where the sound would come out.
+/// Whether something said unprompted may be heard now, given where the sound would come out: an agent,
+/// a calendar, place or trip reminder, the My Day briefing, the digest, a memory suggestion, a price
+/// drop or a stream's chat.
 ///
 /// These speak unprompted, and the glasses being connected says nothing about the audio: with no
 /// Bluetooth or wired output, their words come out of the phone, often in a pocket. There they are a
@@ -18,9 +20,19 @@ enum AgentSpeechRoute {
         maySpeak(outputs: AVAudioSession.sharedInstance().currentRoute.outputs.map(\.portType),
                  speakerMode: Config.agentSpeakerModeEnabled)
     }
+
+    /// Say it, or post it when saying it would come out of the phone. One or the other, never both.
+    @MainActor
+    static func say(orPost request: @autoclosure () -> UNNotificationRequest, maySpeak: Bool = maySpeakNow,
+                    speak: () async -> Void,
+                    post: (UNNotificationRequest) -> Void = { AgentMessageNotification.postToCenter($0) }) async {
+        guard maySpeak else { return post(request()) }
+        await speak()
+    }
 }
 
-/// An agent's message as a notification, when it would otherwise be said through the phone's speaker.
+/// An agent's message, or something else said unprompted, as a notification when it would otherwise be
+/// said through the phone's speaker.
 enum AgentMessageNotification {
     static let identifierPrefix = "avenkin.agent-message."
     static let threadIdentifier = "avenkin.agent-message"
@@ -43,5 +55,27 @@ enum AgentMessageNotification {
                 PrivacyLog.agent(.notifications, .taskFailed, reason: logReason, error: SafeErrorSummary(error))
             }
         }
+    }
+}
+
+/// A stream's chat while it can't be read aloud: one notification that holds the latest line. Each
+/// line replaces the one before it without a sound or lighting the screen, so a busy chat is neither
+/// a buzzing pocket nor a full list. Taken away when the stream ends.
+enum StreamChatNotification {
+    static let identifier = "avenkin.stream-chat"
+
+    static func request(line: String) -> UNNotificationRequest {
+        let content = UNMutableNotificationContent()
+        content.title = String(localized: "Stream chat")
+        content.body = line
+        content.interruptionLevel = .passive
+        content.threadIdentifier = identifier
+        return UNNotificationRequest(identifier: identifier, content: content, trigger: nil)
+    }
+
+    static func clear() {
+        let center = UNUserNotificationCenter.current()
+        center.removePendingNotificationRequests(withIdentifiers: [identifier])
+        center.removeDeliveredNotifications(withIdentifiers: [identifier])
     }
 }

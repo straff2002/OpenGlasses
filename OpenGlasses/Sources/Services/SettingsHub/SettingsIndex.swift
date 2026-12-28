@@ -452,7 +452,7 @@ enum SettingsIndex {
                     String(localized: "pause, cut off, dictation, wait, silence", comment: "Settings search keywords, comma-separated"),
                     in: .voice),
             setting("speaker-mode", String(localized: "Speaker Mode"),
-                    String(localized: "phone speaker, agent speaks, reminders, aloud, notification", comment: "Settings search keywords, comma-separated"),
+                    String(localized: "phone speaker, agent speaks, reminders, briefing, digest, price drop, stream chat, aloud, notification", comment: "Settings search keywords, comma-separated"),
                     in: .voice),
             setting("interrupt-when-you-speak", String(localized: "Interrupt When You Speak"),
                     String(localized: "barge in, interrupt, stop talking", comment: "Settings search keywords, comma-separated"),

@@ -155,6 +155,11 @@ final class JobSendNotificationRouter: NSObject, UNUserNotificationCenterDelegat
         // A calendar or place reminder kept off the phone's speaker has only its notification.
         if !remindersAreSaid, identifier.hasPrefix(ProactiveAlertService.notificationPrefix)
             || identifier.hasPrefix(GeofenceTool.notificationPrefix) { return [.banner, .list, .sound] }
+        // So has a My Day briefing or check-in.
+        if !remindersAreSaid, identifier.hasPrefix(MyDayScheduledDeliveryService.notificationPrefix)
+            || CheckInNotificationPolicy.isCheckIn(identifier: identifier) { return [.banner, .list, .sound] }
+        // A stream's latest chat line: there to read, with nothing over the open app.
+        if identifier == StreamChatNotification.identifier { return [.list] }
         // Held while away: the wearer may be looking at the app when "back" fires. Silent.
         if identifier == HeldRecommendationNotification.identifier { return [.banner, .list] }
         // Delivered, so that the wearer's automation sees it, but with nothing over the open app.
