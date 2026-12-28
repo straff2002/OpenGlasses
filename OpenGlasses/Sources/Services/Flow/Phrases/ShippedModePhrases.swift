@@ -7,6 +7,7 @@ enum ShippedModePhrases {
     static let byLanguage: [String: [String: [String]]] = [
         "ar": arabic,
         "cs": czech,
+        "de": german,
         "es": spanish,
         "fr": french,
         "he": hebrew,
@@ -16,6 +17,7 @@ enum ShippedModePhrases {
         "ja": japanese,
         "ko": korean,
         "nl": dutch,
+        "pl": polish,
         "pt": portuguese,
         "ru": russian,
         "uk": ukrainian,
@@ -56,6 +58,26 @@ enum ShippedModePhrases {
         "mode-fitness-coach": ["režim fitness", "fitness trenér"],
         "mode-golf-caddy": ["režim golf", "golfový režim"],
         "mode-feynman": ["režim výzkum", "výzkumný režim"],
+    ]
+
+    private static let german: [String: [String]] = [
+        "mode-museum-guide": ["museumsmodus", "modus museumsführer", "starte den museumsführer"],
+        "mode-reading-assistant": ["lesemodus", "leseassistent"],
+        "mode-accessibility": [
+            "barrierefreiheitsmodus", "modus barrierefreiheit", "modus bedienungshilfen",
+        ],
+        "mode-travel-guide": ["reisemodus", "modus reiseführer", "starte den reiseführer"],
+        "mode-shopping-assistant": ["einkaufsmodus", "einkaufsassistent"],
+        "mode-nature-guide": ["naturmodus", "modus naturführer", "starte den naturführer"],
+        "mode-meeting-assistant": ["besprechungsmodus", "besprechungsassistent", "meetingmodus"],
+        "mode-language-tutor": ["sprachtrainer", "modus sprachtrainer"],
+        "mode-cooking-assistant": ["kochmodus", "kochassistent"],
+        "mode-wine-sommelier": ["weinmodus", "weinsommelier"],
+        "mode-clinical-assistant": ["klinikmodus", "klinischer assistent"],
+        "mode-nutrition-analyzer": ["ernährungsmodus", "ernährungsanalyse"],
+        "mode-fitness-coach": ["fitnessmodus", "modus fitnesscoach", "modus fitnesstrainer"],
+        "mode-golf-caddy": ["golfmodus", "golf caddie", "golf caddy"],
+        "mode-feynman": ["recherchemodus", "modus recherche", "forschungsmodus"],
     ]
 
     private static let spanish: [String: [String]] = [
@@ -218,6 +240,24 @@ enum ShippedModePhrases {
         "mode-fitness-coach": ["fitnessmodus", "fitness modus"],
         "mode-golf-caddy": ["golfmodus", "golf modus"],
         "mode-feynman": ["onderzoeksmodus", "onderzoeker modus"],
+    ]
+
+    private static let polish: [String: [String]] = [
+        "mode-museum-guide": ["tryb muzeum", "przewodnik po muzeum"],
+        "mode-reading-assistant": ["tryb czytania", "asystent czytania"],
+        "mode-accessibility": ["tryb dostępności", "asystent dostępności"],
+        "mode-travel-guide": ["tryb podróży", "przewodnik turystyczny"],
+        "mode-shopping-assistant": ["tryb zakupów", "asystent zakupów"],
+        "mode-nature-guide": ["tryb przyrody", "przewodnik po przyrodzie"],
+        "mode-meeting-assistant": ["tryb spotkania", "asystent spotkań"],
+        "mode-language-tutor": ["tryb językowy", "nauczyciel języków"],
+        "mode-cooking-assistant": ["tryb gotowania", "asystent gotowania"],
+        "mode-wine-sommelier": ["tryb sommeliera", "tryb sommelier", "tryb wino"],
+        "mode-clinical-assistant": ["tryb kliniczny", "asystent kliniczny"],
+        "mode-nutrition-analyzer": ["tryb żywienia", "analiza żywienia"],
+        "mode-fitness-coach": ["tryb treningu", "trener fitness"],
+        "mode-golf-caddy": ["tryb golfowy", "tryb golf", "caddie golfowy"],
+        "mode-feynman": ["tryb badawczy", "tryb badacza"],
     ]
 
     private static let portuguese: [String: [String]] = [
