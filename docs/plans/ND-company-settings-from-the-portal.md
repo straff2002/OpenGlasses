@@ -351,7 +351,8 @@ generation, and the P0 contract is what the service builds against.
    depend on the signer's clock.
 8. **Assistant choice on a managed phone.** *Recommended:* the new `aiChoices`, set to ChatGPT and the on-device
    model for every new company. Absent means today's full list, so no existing profile changes. Other providers
-   stay reachable in an administrator session.
+   stay reachable in an administrator session. *Changed 2026-12-29:* OpenAI by API key takes the place of ChatGPT
+   here; the ChatGPT sign-in is for personal phones only.
 9. **The company's AI key in the profile.** *Recommended:* yes, as the company's choice: a pinned key provider's
    key travels sealed under the company secret, as the Workiz key already does. The review says the company
    supplies the key, and the person types nothing. Without it, every phone on a pinned key provider still needs
@@ -403,7 +404,7 @@ generation, and the P0 contract is what the service builds against.
   `administratorEditableFields` (`aiModel`, `aiChoices`, `lockdown.open`, `lockdown.lock`) and
   `checkAdministratorEdit(from:to:)`, which names the first vendor-only field or key an edit changes.
 - `profileGeneration` and `aiChoices` on `Input` and `Document`, omitted when nil; `nextGeneration(after:)`;
-  `checkAIChoices` (non-empty, no repeats, only `chatgpt`, `local`, `appleOnDevice`, never beside `aiModel`).
+  `checkAIChoices` (non-empty, no repeats, only `openai`, `local`, `appleOnDevice` and the retired `chatgpt`, never beside `aiModel`).
 - [`Contracts/company-settings.md`](../../Contracts/company-settings.md) for the service, linked from the
   contracts README.
 
@@ -446,7 +447,7 @@ moment *Set up with my company* puts a profile in force.
 *Choose your assistant — Your company offers these.*, listing only `ManagedOnboardingPlan.offered`: the
 on-device model only where it can be downloaded, Apple Intelligence only where it runs. Nothing this phone can
 offer falls back to the full list rather than a page with nothing to pick. The connect page that follows is
-the existing one (ChatGPT sign-in, or the model download).
+the existing one (the OpenAI key, or the model download).
 
 **The language line** (decision 10): `OnboardingLanguage.line` names the app's language in itself (*English*,
 *Deutsch*) and says *like your phone* only when the app speaks the phone's first language. **Change** opens the
