@@ -45,6 +45,7 @@ struct ToolsSettingsView: View {
             "translate": String(localized: "Translation"),
             "define_word": String(localized: "Dictionary"),
             "find_nearby": String(localized: "Nearby Places"),
+            "travel_time": String(localized: "Travel Time"),
             "open_app": String(localized: "Open App"),
             "get_directions": String(localized: "Directions"),
             "identify_song": String(localized: "Song Recognition"),

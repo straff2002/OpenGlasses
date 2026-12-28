@@ -59,12 +59,19 @@ struct MCPCatalogEntry: Decodable, Identifiable, Equatable {
     /// gate at all before, and the entries that shipped without one keep the default — a row
     /// opts *in* to the gate, so nothing changes for a server that never asked for it.
     var requiresAgentMode: Bool = false
+    /// The only hosts this entry's sign-in may use (Plan OY P3). What the server says about signing
+    /// in is refused if it names another, which is why an install needs no confirmation.
+    var signInHosts: [String] = []
+    /// The app's client id at a sign-in server that takes no other way of naming it.
+    var clientID: String?
 
     enum CodingKeys: String, CodingKey {
         case id, label, transport
         case urlTemplate = "url_template"
         case auth, fields, scopes, icon, notes
         case requiresAgentMode = "requires_agent_mode"
+        case signInHosts = "sign_in_hosts"
+        case clientID = "client_id"
     }
 
     // `id`/`label`/`urlTemplate` decode leniently (default ""), so a present-but-empty value is
@@ -82,10 +89,15 @@ struct MCPCatalogEntry: Decodable, Identifiable, Equatable {
         icon        = try c.decodeIfPresent(String.self, forKey: .icon) ?? "puzzlepiece.extension"
         notes       = try c.decodeIfPresent(String.self, forKey: .notes) ?? ""
         requiresAgentMode = try c.decodeIfPresent(Bool.self, forKey: .requiresAgentMode) ?? false
+        signInHosts = try c.decodeIfPresent([String].self, forKey: .signInHosts) ?? []
+        clientID    = try c.decodeIfPresent(String.self, forKey: .clientID)
     }
 }
 
 extension MCPCatalogEntry {
+    /// Whether the wearer signs in on the server's own page, rather than pasting a token.
+    var signsIn: Bool { auth.kind == .oauth }
+
     /// Placeholder keys referenced by `urlTemplate`, e.g. `http://{host}:8123/sse` → `["host"]`.
     var placeholderKeys: [String] {
         Self.placeholderRegex
@@ -114,8 +126,8 @@ extension MCPCatalogEntry {
     /// Plan R outbound screen, and — being an ordinary config — its tools are scanned by
     /// `ToolDefinitionScanner` at discovery. For `bearer`, `token` is prefilled as an `Authorization`
     /// header; for `header`, `token` is sent verbatim under the entry's custom header name (BM P6);
-    /// `oauth`/`none` leave `headers` empty (OAuth automation is deferred — the user pastes a token
-    /// in the editor). Returns `nil` if the URL can't be resolved from `values`.
+    /// `oauth`/`none` leave `headers` empty: a sign-in's token is kept in the Keychain and never in a
+    /// server's settings. Returns `nil` if the URL can't be resolved from `values`.
     func makeServerConfig(values: [String: String] = [:], token: String? = nil) -> MCPServerConfig? {
         guard let url = resolvedURL(from: values) else { return nil }
 
@@ -139,7 +151,8 @@ extension MCPCatalogEntry {
             enabled: true,
             policy: .redact,        // SAFE DEFAULT — one-tap convenience never outruns the Plan R screen.
             transport: transport,
-            authKind: auth.kind
+            authKind: auth.kind,
+            catalogueID: id
         )
     }
 
@@ -158,6 +171,22 @@ extension MCPCatalogEntry {
         let fieldKeys = Set(fields.map(\.key))
         for key in placeholderKeys where !fieldKeys.contains(key) {
             return "url_template references {\(key)} with no matching field"
+        }
+        return signsIn ? signInError : nil
+    }
+
+    private var signInError: String? {
+        // A field in the address would let whoever fills it choose the server that gets the token.
+        guard placeholderKeys.isEmpty, (try? MCPAuthAddress.secure(urlTemplate)) != nil else {
+            return "an entry that signs in requires one fixed https address"
+        }
+        if signInHosts.isEmpty { return "an entry that signs in requires sign_in_hosts" }
+        for host in signInHosts {
+            // As the app reads a host from an address, or it would never match one.
+            guard let url = URL(string: "https://" + host), MCPAuthAddress.asciiHost(of: url) == host,
+                  !MCPAuthAddress.isPrivate(host) else {
+                return "sign_in_hosts holds something other than a public host name"
+            }
         }
         return nil
     }
@@ -195,6 +224,14 @@ struct MCPCatalog: Equatable {
             }
         }
         return (MCPCatalog(version: raw.version, entries: valid), rejected)
+    }
+
+    /// The entry whose sign-in hosts hold for `server`: the one it was installed from, while its
+    /// address is still that entry's. A server whose address was changed, or that only says it came
+    /// from here, gets nil and is treated as one the wearer added.
+    func signInEntry(for server: MCPServerConfig) -> MCPCatalogEntry? {
+        guard let id = server.catalogueID else { return nil }
+        return entries.first { $0.id == id && $0.signsIn && $0.urlTemplate == server.url }
     }
 
     /// Load the catalogue shipped in the app bundle. Returns `nil` if the resource is absent or

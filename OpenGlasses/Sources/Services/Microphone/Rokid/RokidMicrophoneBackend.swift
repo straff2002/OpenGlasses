@@ -92,11 +92,11 @@ enum RokidMicrophoneError: Error, Equatable, LocalizedError {
     var errorDescription: String? {
         switch self {
         case .notPaired:
-            return "No Rokid Glasses are paired."
+            return String(localized: "No Rokid Glasses are paired.")
         case .notConnected:
-            return "Not connected to Rokid Glasses."
+            return String(localized: "Not connected to Rokid Glasses.")
         case .streamUnavailable:
-            return "Rokid's microphone stream can't be used from this app — the Bluetooth headset route still works."
+            return String(localized: "Rokid's microphone stream can't be used from this app — the Bluetooth headset route still works.")
         }
     }
 }

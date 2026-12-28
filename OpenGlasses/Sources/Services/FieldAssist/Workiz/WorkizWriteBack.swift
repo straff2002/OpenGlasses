@@ -40,7 +40,13 @@ enum WorkizWriteBack {
         let matches = named.filter { $0.type == "Large Text" && $0.entityType == "JOB" }
         if matches.count == 1, let field = matches.first { return field }
         if matches.count > 1 { throw WorkizFailure.reportFieldDuplicate(name) }
-        let kind = first.entityType == "JOB" ? "a \(first.type) field" : "a \(first.type) field on \(first.entityType.lowercased())s"
+        let kind: String
+        if first.entityType == "JOB" {
+            kind = String(localized: "a \(first.type) field", comment: "Inside a sentence: what a Workiz field is. The value is Workiz's own name for its kind, such as Text.")
+        } else {
+            let records = first.entityType.lowercased() + "s"
+            kind = String(localized: "a \(first.type) field on \(records)", comment: "Inside a sentence: what a Workiz field is. Workiz's own name for its kind, such as Text, then what it is on, in English, such as clients.")
+        }
         throw WorkizFailure.reportFieldWrongKind(name: name, kind: kind)
     }
     static func isMarker(_ line: String) -> Bool {

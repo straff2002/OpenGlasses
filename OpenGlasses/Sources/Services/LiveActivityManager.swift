@@ -9,7 +9,7 @@ class LiveActivityManager {
     /// Build quick action buttons from user's configured quick actions (top 4).
     private func quickActionButtons() -> [GlassesActivityAttributes.ContentState.QuickActionButton] {
         Array(Config.quickActions.prefix(4).map {
-            GlassesActivityAttributes.ContentState.QuickActionButton(id: $0.id, label: $0.label, icon: $0.icon)
+            GlassesActivityAttributes.ContentState.QuickActionButton(id: $0.id, label: $0.displayName, icon: $0.icon)
         })
     }
 

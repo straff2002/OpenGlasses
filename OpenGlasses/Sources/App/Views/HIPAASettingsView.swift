@@ -17,6 +17,15 @@ enum MedicalFramework: String, CaseIterable, Identifiable {
 
     var id: String { rawValue }
 
+    /// The name to show. An act's official name stays in English; the raw value is the id.
+    var displayName: String {
+        switch self {
+        case .gdprHealth: return String(localized: "GDPR (Health Data)")
+        case .canadianHealthActs: return String(localized: "Canadian health acts")
+        case .hipaa, .hitech, .australianPrivacy, .myHealthRecords, .nzHIPC, .pipeda, .ukDPA: return rawValue
+        }
+    }
+
     var flag: String {
         switch self {
         case .hipaa, .hitech: return "🇺🇸"
@@ -360,7 +369,7 @@ struct HIPAASettingsView: View {
                         } label: {
                             HStack {
                                 Text(framework.flag)
-                                Text(framework.rawValue)
+                                Text(framework.displayName)
                                 Spacer()
                                 Text(framework.region)
                                     .font(.caption)

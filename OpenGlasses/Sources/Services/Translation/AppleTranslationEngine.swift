@@ -10,7 +10,7 @@ enum TranslationEngineError: LocalizedError {
     var errorDescription: String? {
         switch self {
         case .timeout:
-            return "On-device translation didn't respond (the language pair may need downloading)."
+            return String(localized: "On-device translation didn't respond (the language pair may need downloading).")
         }
     }
 }

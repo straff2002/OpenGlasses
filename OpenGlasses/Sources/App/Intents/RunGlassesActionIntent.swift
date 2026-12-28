@@ -130,7 +130,7 @@ enum SiriActionDispatcher {
         let answer = appState.lastResponse.trimmingCharacters(in: .whitespacesAndNewlines)
         if case .quickAction(let action) = entry,
            action.type != .prompt, action.type != .photoThenPrompt {
-            return String(localized: "\(action.label) done.")
+            return String(localized: "\(action.displayName) done.")
         }
         return answer.isEmpty ? String(localized: "\(entry.label) done.") : answer
     }

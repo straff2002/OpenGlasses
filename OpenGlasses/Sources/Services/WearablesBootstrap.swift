@@ -110,7 +110,8 @@ enum WearablesBootstrap {
             #if AVENKIN_PHONE_ONLY
             return reason ?? GlassesSupportPolicy.unavailableReason()
             #else
-            return "Meta SDK not registered\(reason.map { " — \($0)" } ?? "")"
+            guard let reason else { return String(localized: "Meta SDK not registered") }
+            return String(localized: "Meta SDK not registered — \(reason)", comment: "The value says why.")
             #endif
         }
     }

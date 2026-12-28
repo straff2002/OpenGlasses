@@ -114,6 +114,32 @@ final class LensPhraseTests: XCTestCase {
         neither: ["nagyítsd a kábelezést", "a következő alkalommal találkozunk", "vissza az irodába",
                   "mutasd meg a kültéri egység kapcsolási rajzát", "mi van ma a menün"])
 
+    private static let speechDe = LensSpeech(
+        language: "de-DE",
+        page: ["Okay, zoom rein, bitte": .zoomIn, "zoom auf die Tabelle": .zoomIntoTable,
+               "zoom auf die linke obere Ecke": .zoomInto(.topLeft), "das zweite Diagramm": .diagram(.second),
+               "das unten": .diagram(.bottom), "nächste Seite": .nextPage, "zeig Zeile E7": .showRow("e7")],
+        task: ["Fertig.": .complete, "überspring den Schritt": .skip, "zurück": .back],
+        answer: ["weiter": .next, "blende das aus": .close],
+        cards: ["nicht jetzt": .later, "lies mir die Nachricht vor, bitte": .readIt],
+        prompter: ["schneller": .faster, "von vorne": .restart, "halt an": .stop],
+        reopen: "zeig das noch mal", menu: "öffne das Menü",
+        neither: ["zoom auf die Verkabelung", "wann sehen wir uns das nächste Mal", "zurück ins Büro",
+                  "zeig mir den Schaltplan vom Außengerät", "was steht heute auf der Speisekarte"])
+
+    private static let speechPl = LensSpeech(
+        language: "pl-PL",
+        page: ["Dobra, przybliż, proszę": .zoomIn, "przybliż tabelę": .zoomIntoTable,
+               "powiększ lewy górny róg": .zoomInto(.topLeft), "drugi rysunek": .diagram(.second),
+               "ten na dole": .diagram(.bottom), "następna strona": .nextPage, "pokaż wiersz E7": .showRow("e7")],
+        task: ["Gotowe.": .complete, "pomiń ten krok": .skip, "wróć": .back],
+        answer: ["dalej": .next, "schowaj to": .close],
+        cards: ["nie teraz": .later, "przeczytaj mi wiadomość, proszę": .readIt],
+        prompter: ["szybciej": .faster, "od początku": .restart, "zatrzymaj": .stop],
+        reopen: "pokaż to jeszcze raz", menu: "otwórz menu",
+        neither: ["przybliż okablowanie", "kiedy następny raz się widzimy", "wróć do biura",
+                  "pokaż mi schemat okablowania jednostki zewnętrznej", "co jest dziś w menu"])
+
     private static let speechCs = LensSpeech(
         language: "cs-CZ",
         page: ["Dobře, přibliž, prosím": .zoomIn, "přibliž tabulku": .zoomIntoTable,
@@ -271,8 +297,8 @@ final class LensPhraseTests: XCTestCase {
                   "俾我睇室外機嘅接線圖喺說明書邊一頁", "今日餐牌有咩食"])
 
     private static let speech = [
-        speechNl, speechEs, speechPt, speechFr, speechIt, speechHu, speechCs, speechRu,
-        speechUk, speechAr, speechUr, speechHi, speechHe, speechKo, speechJa, speechZhCn, speechZhTw, speechYue,
+        speechNl, speechEs, speechPt, speechFr, speechIt, speechHu, speechDe, speechPl, speechCs,
+        speechRu, speechUk, speechAr, speechUr, speechHi, speechHe, speechKo, speechJa, speechZhCn, speechZhTw, speechYue,
     ]
 
     /// "zh-TW" and "zh-CN" are read from one row, in both scripts.
@@ -280,7 +306,7 @@ final class LensPhraseTests: XCTestCase {
         XCTAssertEqual(Set(Self.speech.map {
             CommandPhrases.writesCantonese($0.language) ? CommandPhrases.cantoneseRow : CommandPhrases.languageCode($0.language)
         }), Set(languages))
-        XCTAssertEqual(languages.count, 17)
+        XCTAssertEqual(languages.count, 19)
     }
 
     func testTheLensInEachLanguage() {

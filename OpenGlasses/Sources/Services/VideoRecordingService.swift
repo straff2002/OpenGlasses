@@ -115,7 +115,7 @@ class VideoRecordingService: ObservableObject {
     /// writer that never started took frames until stop and then failed).
     struct WriterStartError: LocalizedError {
         var errorDescription: String? {
-            "The recording couldn't be started — the video encoder didn't start."
+            String(localized: "The recording couldn't be started — the video encoder didn't start.")
         }
     }
 
@@ -232,7 +232,7 @@ class VideoRecordingService: ObservableObject {
     /// Thrown when there isn't enough disk left to record safely.
     struct InsufficientStorageError: LocalizedError {
         var errorDescription: String? {
-            "Not enough storage to record — free up some space and try again."
+            String(localized: "Not enough storage to record — free up some space and try again.")
         }
     }
 

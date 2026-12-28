@@ -778,7 +778,7 @@ class CarPlaySceneDelegate: UIResponder, CPTemplateApplicationSceneDelegate {
             let items: [CPListItem] = playbooks.map { playbook in
                 let isActive = activeId == playbook.id
                 let item = CPListItem(
-                    text: playbook.name,
+                    text: playbook.displayName,
                     detailText: isActive ? String(localized: "In Progress") : String(localized: "\(playbook.steps.count) steps"),
                     image: UIImage(systemName: playbook.icon)
                 )

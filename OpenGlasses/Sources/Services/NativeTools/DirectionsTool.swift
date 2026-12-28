@@ -13,7 +13,7 @@ struct DirectionsTool: NativeTool {
     /// Hands the route to Maps, and says whether it opened. A seam for tests.
     var open: @MainActor (MapsHandoff) async -> Bool = { await MapsLauncher.openReporting($0) }
 
-    let description = "Get directions to a destination. Opens the user's chosen maps app (Apple Maps, Google Maps or Waze) with turn-by-turn navigation; a named app overrides the setting for this request. For \"take me there\" about the next Field Assist job, pass next_job instead of a destination."
+    let description = "Get directions to a destination. Opens the user's chosen maps app (Apple Maps, Google Maps or Waze) with turn-by-turn navigation; a named app overrides the setting for this request. For \"take me there\" about the next Field Assist job, pass next_job instead of a destination. To only say how long it takes, use travel_time."
     let parametersSchema: [String: Any] = [
         "type": "object",
         "properties": [

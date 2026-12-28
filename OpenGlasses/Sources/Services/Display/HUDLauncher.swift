@@ -325,7 +325,7 @@ final class HUDLauncher {
 
     private func runHome(_ action: QuickAction) {
         guard let runHomeFavourite else { return }
-        let label = action.label
+        let label = action.displayName
         Task { @MainActor [weak self] in
             let outcome = await runHomeFavourite(action)
             self?.flashLine?(HUDHomeFavouritesBuilder.line(for: outcome, label: label))

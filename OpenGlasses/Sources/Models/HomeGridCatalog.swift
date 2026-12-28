@@ -134,10 +134,19 @@ enum HomeGridEntry: Identifiable, Equatable {
         }
     }
 
-    var label: String {
+    /// The name the tile is stored under: English for a shipped one.
+    var storedLabel: String {
         switch self {
         case .builtIn(let action): return action.label
         case .quickAction(let action): return action.label
+        }
+    }
+
+    /// What the tile says, in the app's language.
+    var label: String {
+        switch self {
+        case .builtIn(let action): return action.displayName
+        case .quickAction(let action): return action.displayName
         }
     }
 

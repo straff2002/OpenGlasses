@@ -123,8 +123,8 @@ final class ActivityTitlerTests: XCTestCase {
                            "Tried to run a Shortcut")
         }
         XCTAssertEqual(ActivityTitler.templates["run_shortcut"]?.title, "Tried to run a Shortcut")
-        XCTAssertEqual(ActivityFeed.useOfTool("shortcut_send_message"), "run a Shortcut")
-        XCTAssertEqual(ActivityFeed.useOfTool("send_message"), "use the send message tool")
+        XCTAssertEqual(heldTitle("shortcut_send_message"), "Your OK to run a Shortcut")
+        XCTAssertEqual(heldTitle("send_message"), "Your OK to use the send message tool")
         // A server's tool keeps its own name, whatever the server is called.
         XCTAssertEqual(ActivityTitler.title(tool: "shortcut_box__send", actionKey: nil, effectClass: .unknown)?.title,
                        "Used the shortcut box send tool")
@@ -133,6 +133,13 @@ final class ActivityTitlerTests: XCTestCase {
     }
 
     // MARK: - Helpers
+
+    private func heldTitle(_ tool: String) -> String? {
+        ActivityFeed.toolCall(tool: tool, actionKey: nil, effectClass: .messaging, gate: .held,
+                              outcome: .rejected(reason: "held"), invocationOrigin: .user,
+                              scheduledTask: nil, plannedStep: nil, operationID: "op", jobThreadID: nil,
+                              at: Date(timeIntervalSince1970: 0))?.title
+    }
 
     /// The widest registry this process can build headlessly — the same population the effect-class
     /// gate covers.

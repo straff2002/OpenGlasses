@@ -66,7 +66,7 @@ struct JobListView: View {
                     Section {
                         ForEach(list.scheduled) { row($0) }
                     } header: {
-                        Text("Scheduled")
+                        Text(String(localized: "Scheduled (jobs)", defaultValue: "Scheduled", comment: "A heading over a list of jobs. The English is only the word Scheduled."))
                     }
                 }
                 if !list.recent.isEmpty {

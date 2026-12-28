@@ -67,9 +67,9 @@ final class MCPSignInModelTests: XCTestCase {
         super.tearDown()
     }
 
-    private func makeModel(store other: MCPTokenStore? = nil) -> MCPSignInModel {
+    private func makeModel(store other: MCPTokenStore? = nil, catalogue: MCPCatalog? = nil) -> MCPSignInModel {
         let model = MCPSignInModel(
-            client: client, signOut: MCPSignOut(store: other ?? store, network: party, flights: SingleFlightRefresher()),
+            client: client, catalogue: catalogue, signOut: MCPSignOut(store: other ?? store, network: party, flights: SingleFlightRefresher()),
             sheet: page, ask: { _ in MCPAuthChallenge() }, makeSecrets: { F.secrets }, now: { F.start })
         model.screenAppeared()
         return model
@@ -276,6 +276,134 @@ final class MCPSignInModelTests: XCTestCase {
         XCTAssertEqual(model.row(for: F.server()).state, .signInAgain(.refused))
         client.servers = []
         XCTAssertEqual(model.row(for: F.server()), .empty)
+    }
+
+    // MARK: - From the catalogue
+
+    private func makeCatalogue(hosts: [String] = ["login.example.test"], clientID: String? = nil) throws -> MCPCatalog {
+        var entry: [String: Any] = ["id": "notes", "label": "Notes", "transport": "http", "url_template": F.serverURL,
+                                    "auth": ["kind": "oauth"], "sign_in_hosts": hosts]
+        entry["client_id"] = clientID
+        let made = try MCPCatalog.loadStrict(from: JSONSerialization.data(withJSONObject: ["version": 2, "servers": [entry]]))
+        XCTAssertEqual(made.rejected, [])
+        return made.catalog
+    }
+
+    private func install(_ catalogue: MCPCatalog, _ model: MCPSignInModel) async throws -> MCPServerConfig {
+        let server = try XCTUnwrap(catalogue.entries.first?.makeServerConfig())
+        await model.install(server)?.value
+        return server
+    }
+
+    func testOneTapInstallsAndSignsIn() async throws {
+        client.servers = []
+        let catalogue = try makeCatalogue()
+        let model = makeModel(catalogue: catalogue)
+        let server = try await install(catalogue, model)
+        XCTAssertEqual(client.servers.map(\.id), [server.id])
+        XCTAssertNil(model.pending, "its hosts are pinned, so nothing is asked")
+        XCTAssertEqual(page.opened.count, 1)
+        XCTAssertEqual(model.row(for: server).state.label, "Signed in")
+        XCTAssertEqual(store.record(for: server)?.accessToken, F.access)
+        XCTAssertEqual(client.server(id: server.id)?.headers, [:], "the token is not in the server's settings")
+        XCTAssertEqual(lists.asked, ["tools/list"])
+    }
+
+    func testAnEntryThatPointsElsewhereOpensNothing() async throws {
+        client.servers = []
+        let catalogue = try makeCatalogue(hosts: ["mcp.example.test"])
+        let model = makeModel(catalogue: catalogue)
+        let server = try await install(catalogue, model)
+        XCTAssertTrue(page.opened.isEmpty)
+        XCTAssertNil(model.pending)
+        XCTAssertTrue(party.calls(to: F.register).isEmpty)
+        XCTAssertNil(store.record(for: server))
+        XCTAssertEqual(model.row(for: server).line, "This server pointed somewhere unexpected to sign in, so Avenkin stopped.")
+        XCTAssertEqual(model.row(for: server).state.button, "Sign in", "the server stays, to try again")
+    }
+
+    /// One address in the metadata on a host the entry does not list is enough to stop.
+    func testATokenAddressOffTheListOpensNothing() async throws {
+        client.servers = []
+        party.answer(F.metadataAddress, .json(F.metadata(["token_endpoint": "https://elsewhere.example.test/exchange"])))
+        let catalogue = try makeCatalogue()
+        let model = makeModel(catalogue: catalogue)
+        let server = try await install(catalogue, model)
+        XCTAssertTrue(page.opened.isEmpty)
+        XCTAssertEqual(model.row(for: server).line, "This server pointed somewhere unexpected to sign in, so Avenkin stopped.")
+    }
+
+    func testAClosedPageLeavesTheServerWithAButtonThatAsksNothing() async throws {
+        client.servers = []
+        let working = page.answer
+        page.answer = { _ in throw URLError(.cancelled) }
+        let catalogue = try makeCatalogue()
+        let model = makeModel(catalogue: catalogue)
+        let server = try await install(catalogue, model)
+        XCTAssertEqual(model.row(for: server).line, "The sign-in page closed before the sign-in finished.")
+
+        page.answer = working
+        await model.signIn(to: try XCTUnwrap(client.server(id: server.id)))?.value
+        XCTAssertNil(model.pending)
+        XCTAssertEqual(model.row(for: server).state.label, "Signed in")
+    }
+
+    func testAnEntrysClientIDIsUsedInsteadOfRegistering() async throws {
+        client.servers = []
+        let catalogue = try makeCatalogue(clientID: "avenkin-1")
+        let model = makeModel(catalogue: catalogue)
+        let server = try await install(catalogue, model)
+        XCTAssertEqual(store.record(for: server)?.clientID, "avenkin-1")
+        XCTAssertTrue(party.calls(to: F.register).isEmpty)
+    }
+
+    /// The same address, typed by the wearer: the confirmation comes first, as for any server they add.
+    func testAServerAddedByHandAtAnEntrysAddressStillAsks() async throws {
+        let model = makeModel(catalogue: try makeCatalogue())
+        try await signIn(model, agreeing: false)
+        XCTAssertTrue(page.opened.isEmpty)
+    }
+
+    /// A server that was installed, then pointed at another address in the editor.
+    func testAnInstalledServerMovedElsewhereAsksAgain() async throws {
+        var moved = F.server()
+        moved.catalogueID = "notes"
+        client.servers = [moved]
+        let elsewhere = try MCPCatalog.load(from: Data("""
+        { "version": 2, "servers": [ { "id": "notes", "label": "Notes", "transport": "http",
+          "url_template": "https://mcp.example.test/other", "auth": {"kind":"oauth"},
+          "sign_in_hosts": ["login.example.test"] } ] }
+        """.utf8))
+        XCTAssertEqual(elsewhere.entries.count, 1)
+        let model = makeModel(catalogue: elsewhere)
+        let task = try XCTUnwrap(model.signIn(to: moved))
+        let asked = try await question(model)
+        model.confirmationClosed(asked.id)
+        await task.value
+        XCTAssertTrue(page.opened.isEmpty)
+    }
+
+    func testInstallingWhatIsAlreadyThereSignsInToThatServer() async throws {
+        var kept = F.server(headers: ["Authorization": "Bearer pasted"])
+        kept.enabled = false
+        client.servers = [kept]
+        let catalogue = try makeCatalogue()
+        let model = makeModel(catalogue: catalogue)
+        _ = try await install(catalogue, model)
+        XCTAssertEqual(client.servers.map(\.id), [kept.id], "not a second one with the same name")
+        let now = try XCTUnwrap(client.server(id: kept.id))
+        XCTAssertTrue(now.enabled)
+        XCTAssertEqual(now.catalogueID, "notes")
+        XCTAssertEqual(now.policy, kept.policy, "the wearer's own choice stays")
+        XCTAssertNotNil(store.record(for: now))
+    }
+
+    func testInstallingAnEntryThatTakesATokenOnlyAddsIt() throws {
+        client.servers = []
+        let model = makeModel(catalogue: try makeCatalogue())
+        XCTAssertNil(model.install(F.server("pasted", headers: ["Authorization": "Bearer t"])))
+        XCTAssertEqual(client.servers.map(\.id), ["pasted"])
+        XCTAssertEqual(model.row(for: F.server("pasted")), .empty)
     }
 
     // MARK: - Signing out
