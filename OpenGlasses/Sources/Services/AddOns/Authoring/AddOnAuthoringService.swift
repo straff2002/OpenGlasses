@@ -50,7 +50,7 @@ final class AddOnAuthoringService: ObservableObject {
         var nativeToolNames: @MainActor () -> Set<String> = { [] }
         /// What the wearer has told the assistant, so a sample value never carries it.
         var wearerFacts: @MainActor () -> [String] = { [] }
-        var runContext: @MainActor (RecipeAddOnManifest.Permissions) -> RecipeRunContext
+        var runContext: @MainActor (RecipeAddOnManifest.Permissions) async -> RecipeRunContext
         var matcher: AddOnAuthoringPreflight.Matcher = AddOnAuthoringPreflight.lexicalMatch
     }
 
@@ -270,9 +270,10 @@ final class AddOnAuthoringService: ObservableObject {
 
             await deps.announce(String(localized: "Testing it now."))
             let runner = RecipeRunner(transport: deps.transport, clock: deps.clock)
+            let runContext = await deps.runContext(prepared.manifest.permissions)
             let trace = await runner.dryRun(prepared.manifest, skill: current.sample.skill,
                                             arguments: current.sample.arguments,
-                                            context: deps.runContext(prepared.manifest.permissions),
+                                            context: runContext,
                                             wearerFacts: deps.wearerFacts())
             guard isLive(sessionID, in: .testing), apply(.testFinished, sessionID) else { return conclude(sessionID) }
 

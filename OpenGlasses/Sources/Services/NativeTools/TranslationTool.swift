@@ -133,7 +133,7 @@ final class AskLocalPhraseTool: NativeTool, @unchecked Sendable {
     }
 
     private func currentCountryCode() async -> String? {
-        guard let location = await MainActor.run(body: { locationService.currentLocation }) else { return nil }
+        guard let location = await locationService.fixForRequest() else { return nil }
         return await GeocodingHelper.countryCode(for: location)
     }
 

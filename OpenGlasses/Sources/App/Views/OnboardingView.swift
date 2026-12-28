@@ -327,8 +327,7 @@ struct OnboardingView: View {
 
     /// The title block every page opens with — the VoiceOver landing point.
     ///
-    /// A page whose body is a `List` puts this in the list's `.safeAreaBar(edge: .top)`, not above
-    /// it in the stack: the rows then scroll under the title behind the soft scroll-edge effect.
+    /// A page whose body is a `List` pins this with `setupPageTitle`, not above it in the stack.
     /// Stacked above, the list's top edge cut a half-scrolled section header in two right under
     /// the subtitle, which read as garbled text (TestFlight screenshot, build 846).
     private func pageTitle(_ title: LocalizedStringKey, _ subtitle: LocalizedStringKey? = nil, page index: OnboardingFlow.Page) -> some View {
@@ -477,7 +476,7 @@ struct OnboardingView: View {
                     OGDivider()
                     OGRow(
                         "Microphone access",
-                        icon: "mic.badge.xmark",
+                        icon: "mic.fill",
                         subtitle: "Voice input is processed on-device for wake word detection and sent to your provider for transcription.",
                         showsChevron: false
                     )
@@ -611,8 +610,14 @@ struct OnboardingView: View {
             } else {
                 fullProviderPage
             }
-            Button("Help choosing an AI") { showingHelp = true }
-                .padding(.vertical, 8)
+            Button {
+                showingHelp = true
+            } label: {
+                Text("Help choosing an AI")
+                    .font(.subheadline)
+                    .foregroundStyle(OGTheme.tintedAccentLabel(accent))
+                    .frame(minHeight: rowMinHeight)
+            }
         }
         .sheet(isPresented: $showingHelp) { AppHelpSheet(startingTopic: AppHelp.topic("models")) }
     }
@@ -645,7 +650,7 @@ struct OnboardingView: View {
                 }
             }
             .listStyle(.insetGrouped)
-            .safeAreaBar(edge: .top) {
+            .setupPageTitle {
                 pageTitle("Choose your assistant", "Your company offers these.", page: .provider)
             }
             .ogFormStyle()
@@ -763,7 +768,7 @@ struct OnboardingView: View {
                 }
             }
             .listStyle(.insetGrouped)
-            .safeAreaBar(edge: .top) {
+            .setupPageTitle {
                 pageTitle("Choose your AI", "Pick a provider. You can add more later in Settings.", page: .provider)
             }
             .ogFormStyle()
@@ -829,7 +834,7 @@ struct OnboardingView: View {
                 }
             }
             .listStyle(.insetGrouped)
-            .safeAreaBar(edge: .top) {
+            .setupPageTitle {
                 pageTitle(keyPageTitle(provider), keyPageSubtitle(provider, name: selectedTemplate?.name), page: .accessKey)
             }
             .ogFormStyle()
@@ -1383,7 +1388,7 @@ struct OnboardingView: View {
                 }
             }
             .listStyle(.insetGrouped)
-            .safeAreaBar(edge: .top) {
+            .setupPageTitle {
                 pageTitle(
                     "Enhance your experience",
                     "Optional — add these later in Settings if you prefer.",
@@ -1478,7 +1483,7 @@ struct OnboardingView: View {
                 }
             }
             .listStyle(.insetGrouped)
-            .safeAreaBar(edge: .top) {
+            .setupPageTitle {
                 pageTitle("Permissions", "Avenkin needs a few permissions to work.", page: .permissions)
             }
             .ogFormStyle()
@@ -1725,7 +1730,7 @@ struct OnboardingView: View {
                 #endif
             }
             .listStyle(.insetGrouped)
-            .safeAreaBar(edge: .top) {
+            .setupPageTitle {
                 pageTitle(
                     "Add a device",
                     GlassesSupportPolicy.isSupported
@@ -1938,7 +1943,7 @@ struct OnboardingView: View {
                 }
             }
             .listStyle(.insetGrouped)
-            .safeAreaBar(edge: .top) {
+            .setupPageTitle {
                 pageTitle(
                     "Name Your Assistant",
                     "What would you like to call your assistant?",
@@ -1988,7 +1993,7 @@ struct OnboardingView: View {
                 }
             }
             .listStyle(.insetGrouped)
-            .safeAreaBar(edge: .top) {
+            .setupPageTitle {
                 pageTitle("Language", page: .language)
             }
             .ogFormStyle()
@@ -2468,5 +2473,29 @@ struct OnboardingView: View {
             }
         }
         return String(localized: "Get a key at \(host)")
+    }
+}
+
+private extension View {
+    /// Pins a setup page's title over its list: the page's own colour behind it, and a short fade
+    /// under it where the rows go out of sight.
+    ///
+    /// Not `safeAreaBar`. iOS 27 draws that with a hard edge, a lighter strip across the screen that
+    /// starts under the page dots (TestFlight screenshot, build 858), and its soft style leaves the
+    /// rows readable through the title.
+    func setupPageTitle(@ViewBuilder _ title: () -> some View) -> some View {
+        let fade: CGFloat = 14
+        return safeAreaInset(edge: .top, spacing: 0) {
+            title()
+                .background(OGTheme.canvas)
+                .overlay(alignment: .bottom) {
+                    LinearGradient(colors: [OGTheme.canvas, OGTheme.canvas.opacity(0)],
+                                   startPoint: .top, endPoint: .bottom)
+                        .frame(height: fade)
+                        .offset(y: fade)
+                        .allowsHitTesting(false)
+                        .accessibilityHidden(true)
+                }
+        }
     }
 }

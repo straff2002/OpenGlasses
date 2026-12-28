@@ -54,7 +54,10 @@ enum ScenarioEnvironment {
         } ?? false
         context.hasUsableModel = canAnswer
             && (isOnline || onDevice || OfflineHandoffAvailability.current().hasAnyModel)
+        // Not asked yet counts as available: trying the scenario is what asks, and a wearer with a
+        // home set up is not told to go and set one up.
         context.homeControlAvailable = !Config.homeAssistantURL.isEmpty || HomeKitTool.knownHomeCount > 0
+            || !HomeDataAsk.hasAsked()
         context.myManualsPermitted = PersonalManualLibrary.permitted
         context.myManualsHaveContent = PersonalManualLibrary.permitted
             && !PersonalManualLibrary.shared.manuals.isEmpty

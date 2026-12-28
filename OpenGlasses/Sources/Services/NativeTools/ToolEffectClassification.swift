@@ -283,8 +283,9 @@ extension AsianMessagingTool {
 
 // MARK: Physical actuation
 
+// The first request waits for iOS's Home data question (`HomeDataAsk.answerLimit`), then for the homes.
 extension HomeKitTool {
-    var executionSemantics: ToolExecutionSemantics { .actuation(idempotency: .intrinsic) }
+    var executionSemantics: ToolExecutionSemantics { .actuation(idempotency: .intrinsic, timeout: .seconds(45)) }
 }
 extension HomeAssistantTool {
     var executionSemantics: ToolExecutionSemantics { .actuation(.cooperative) }

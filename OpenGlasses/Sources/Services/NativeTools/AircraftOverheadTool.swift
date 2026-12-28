@@ -30,8 +30,8 @@ final class AircraftOverheadTool: NativeTool {
 
     func execute(args: [String: Any]) async throws -> String {
         guard MedicalEgressGuard.allows(.aircraftOverhead) else { return MedicalEgressRefusal.userMessage }
-        guard let location = await locationService.awaitFix(timeout: 2.0) else {
-            return "I don't have your location yet. Make sure location access is enabled and try again."
+        guard let location = await locationService.fixForRequest() else {
+            return await locationService.missingLine("I don't have your location yet. Make sure location access is enabled and try again.")
         }
         let radiusMiles = min(max((args["radius_miles"] as? Int) ?? 25, 1), 200)
         let radiusNM = Int((Double(radiusMiles) / 1.15078).rounded()) // miles → nautical miles
