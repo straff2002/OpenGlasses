@@ -230,6 +230,22 @@ final class ChatGPTModelAvailabilityTests: XCTestCase {
         XCTAssertNil(ChatGPTModelAvailability.replacement(forRefused: "gpt-a", catalog: nil, needsImages: false))
     }
 
+    /// A small account's catalog: a model that reviews code is listed to the client but hidden from
+    /// people, and must never answer a question. A saved hidden model is still sent as saved.
+    func testAnInternalModelNeverReplacesTheRefusedOne() throws {
+        let body = Data(#"""
+        {"models":[
+          {"slug":"codex-auto-review","visibility":"hide","priority":43},
+          {"slug":"gpt-small","visibility":"list","priority":11}
+        ]}
+        """#.utf8)
+        let offered = try XCTUnwrap(ChatGPTModelAvailability.Catalog(data: body))
+        XCTAssertEqual(offered.defaultID, "gpt-small")
+        XCTAssertNil(ChatGPTModelAvailability.replacement(forRefused: "gpt-small", catalog: offered, needsImages: false))
+        XCTAssertEqual(ChatGPTModelAvailability.decide(model: "gpt-gone", catalog: offered), .substitute("gpt-small"))
+        XCTAssertEqual(ChatGPTModelAvailability.decide(model: "codex-auto-review", catalog: offered), .send)
+    }
+
     func testWithImagesOnlyAModelThatTakesThemReplacesIt() {
         let offered = ChatGPTModelAvailability.Catalog(ids: ["gpt-a", "gpt-text", "gpt-sees"],
                                                        pickable: ["gpt-a", "gpt-text", "gpt-sees"],

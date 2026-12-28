@@ -137,6 +137,8 @@ Deterministic, headless.
   turn on another model the account offers: the catalog's default, or its first pickable model.
   With a photo in the conversation only a model that takes images is used. The reply says once
   that the model was replaced, the saved setting stays, and the trace keeps the refused attempt.
+  The catalog's `visibility` and `priority` are now read too: internal models such as Codex Auto
+  Review are not offered, and with no model marked default the first by priority is it.
   *Added 2026-10-29:* `requestOverTokenRateLimit`, for a request larger than the account's
   tokens-per-minute allowance (a 413 with code `rate_limit_exceeded` or type `tokens`, Groq's
   shape). Waiting does not help, so it is not read as a busy service; it ends the candidate, and
