@@ -84,7 +84,7 @@ struct CustomAgentHarness: AgentHarness {
 
     func poll(_ run: AgentRun) async throws -> Poll {
         guard let request = config.statusRequest(runID: run.id) else {
-            throw AgentHarnessError.unsupported("Status polling")
+            throw AgentHarnessError.unsupported(String(localized: "Status polling", comment: "The subject of a sentence: \u{201C}… isn't supported by this harness yet.\u{201D}"))
         }
         let json = try await sendJSON(request)
         let raw = JSONPath.string(at: config.statusPath, in: json)
@@ -107,7 +107,7 @@ struct CustomAgentHarness: AgentHarness {
 
     func cancel(_ run: AgentRun) async throws {
         guard let request = config.cancelRequest(runID: run.id) else {
-            throw AgentHarnessError.unsupported("Cancel")
+            throw AgentHarnessError.unsupported(String(localized: "Cancel"))
         }
         _ = try await sendJSON(request)
     }

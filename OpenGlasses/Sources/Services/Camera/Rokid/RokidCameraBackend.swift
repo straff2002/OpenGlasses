@@ -48,5 +48,5 @@ final class RokidCameraBackend: GlassesCameraBackend {
 
 enum RokidCameraError: LocalizedError {
     case liveFramesUnavailable
-    var errorDescription: String? { "Rokid glasses do not stream live frames to the app." }
+    var errorDescription: String? { String(localized: "Rokid glasses do not stream live frames to the app.") }
 }

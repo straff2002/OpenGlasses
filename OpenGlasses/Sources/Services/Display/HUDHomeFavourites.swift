@@ -39,7 +39,7 @@ enum HUDHomeFavouritesBuilder {
         let start = page * pageSize
         let slice = actions.isEmpty ? [] : Array(actions[start..<min(start + pageSize, actions.count)])
         var items = slice.map { action in
-            HUDItem(id: ItemID.action(action.id), label: action.label, style: .primary) { onRun(action) }
+            HUDItem(id: ItemID.action(action.id), label: action.displayName, style: .primary) { onRun(action) }
         }
         if page + 1 < pages {
             items.append(HUDItem(id: ItemID.more, label: String(localized: "More…", comment: "Glasses: the next page of a list."),

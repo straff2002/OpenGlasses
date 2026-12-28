@@ -42,7 +42,7 @@ enum SiriActionCatalogProvider {
         let procedures = FieldSessionService.shared.availableProcedureDefinitions()
             .map { (id: $0.id, title: $0.title) }
         let playbooks = (AppStateProvider.shared?.playbookStore.reusablePlaybooks ?? [])
-            .map { (id: $0.id, name: $0.name) }
+            .map { (id: $0.id, name: $0.displayName) }
         let harvested = CapabilityHarvester.harvest(
             flows: flows,
             procedures: procedures,

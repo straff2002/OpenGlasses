@@ -1410,7 +1410,7 @@ private struct RecordingQuickActionTile: View {
     var body: some View {
         BarButton(
             icon: controller.isRecording ? "stop.circle.fill" : action.icon,
-            label: controller.isRecording ? audioRecorder.formattedDuration : action.label,
+            label: controller.isRecording ? audioRecorder.formattedDuration : action.displayName,
             isActive: controller.isRecording,
             tint: .red
         ) {

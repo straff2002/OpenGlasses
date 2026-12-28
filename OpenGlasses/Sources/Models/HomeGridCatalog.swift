@@ -134,10 +134,11 @@ enum HomeGridEntry: Identifiable, Equatable {
         }
     }
 
+    /// What the tile says, in the app's language.
     var label: String {
         switch self {
-        case .builtIn(let action): return action.label
-        case .quickAction(let action): return action.label
+        case .builtIn(let action): return action.displayName
+        case .quickAction(let action): return action.displayName
         }
     }
 

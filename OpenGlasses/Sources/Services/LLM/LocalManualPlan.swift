@@ -47,7 +47,7 @@ enum LocalManualPlan: Equatable {
                                                    vocabulary: book.vocabulary)
         switch offered {
         case .needsModel:
-            return .say(.init("That depends on the model. Tell me which unit you're working on, then ask me again."))
+            return .say(.init(String(localized: "That depends on the model. Tell me which unit you're working on, then ask me again.", comment: "Spoken. The model of a machine, such as a boiler.")))
         case .sources(let sources):
             guard !sources.isEmpty else {
                 return .say(.init(LocalManualReader.declined(nearest: nil, vocabulary: book.vocabulary)))

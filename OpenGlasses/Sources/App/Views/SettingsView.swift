@@ -128,7 +128,7 @@ struct SettingsView: View {
                 EmptyView()
                 #else
                 OGHeroDeviceCard(
-                    title: appState.glassesService.deviceName ?? "Meta Glasses",
+                    title: appState.glassesService.deviceName ?? String(localized: "Meta Glasses", comment: "Settings: the glasses' name while they have not given one. Meta is a brand."),
                     status: glassesStatus,
                     dot: appState.isConnected ? OGTheme.ok
                         : (appState.glassesPhase.isConnecting ? OGTheme.warn : Color.secondary),

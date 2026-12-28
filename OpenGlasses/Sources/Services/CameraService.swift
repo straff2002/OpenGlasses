@@ -857,18 +857,18 @@ enum CameraError: LocalizedError {
 
     var errorDescription: String? {
         switch self {
-        case .permissionDenied: return "Camera permission denied"
+        case .permissionDenied: return String(localized: "Camera permission denied")
         case .permissionNotRequested: return CameraPermissionRequestPolicy.notice
-        case .captureFailed: return "Failed to capture photo"
-        case .timeout: return "Photo capture timed out"
-        case .notConnected: return "Glasses not connected"
+        case .captureFailed: return String(localized: "Failed to capture photo")
+        case .timeout: return String(localized: "Photo capture timed out")
+        case .notConnected: return String(localized: "Glasses not connected")
         #if AVENKIN_PHONE_ONLY
         case .sdkNotRegistered: return GlassesSupportPolicy.unavailableReason()
         #else
-        case .sdkNotRegistered: return "Meta SDK not registered — open Meta app first"
+        case .sdkNotRegistered: return String(localized: "Meta SDK not registered — open Meta app first")
         #endif
-        case .streamNotReady: return "Camera stream not ready — try again"
-        case .sessionBusy: return "The glasses are still releasing a previous camera session — try again in about a minute"
+        case .streamNotReady: return String(localized: "Camera stream not ready — try again")
+        case .sessionBusy: return String(localized: "The glasses are still releasing a previous camera session — try again in about a minute")
         case .sessionUnavailable(let reason): return reason.notice
         case .incompatible(let message): return message
         case .unsupported(let message): return message

@@ -28,6 +28,7 @@ struct ScheduledTasksView: View {
         let q = searchText.lowercased()
         return tasks.filter {
             $0.name.lowercased().contains(q) ||
+            $0.displayName.lowercased().contains(q) ||
             $0.prompt.lowercased().contains(q) ||
             ($0.createdBy?.lowercased().contains(q) ?? false)
         }
@@ -108,7 +109,7 @@ struct ScheduledTasksView: View {
             GoalPage(goalID: goalID)
         } label: {
             VStack(alignment: .leading, spacing: 2) {
-                Text(verbatim: goal?.title ?? task.name)
+                Text(verbatim: goal?.title ?? String(localized: "Goal check-in", comment: "Scheduled Tasks: a goal's check-in."))
                     .font(.body)
                     .foregroundStyle(Color(.label))
                     .fixedSize(horizontal: false, vertical: true)
@@ -158,12 +159,12 @@ struct ScheduledTasksView: View {
             HStack(spacing: 10) {
                 // Named so VoiceOver doesn't reach an unnamed switch;
                 // `.labelsHidden()` only hides it visually.
-                Toggle(task.name, isOn: bindEnabled(for: task.id))
+                Toggle(task.displayName, isOn: bindEnabled(for: task.id))
                     .labelsHidden()
                     .tint(accent)
 
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(task.name)
+                    Text(task.displayName)
                         .font(.body)
                         .foregroundStyle(Color(.label))
                         .lineLimit(1)
@@ -364,7 +365,7 @@ struct ScheduledTaskDetailView: View {
             }
         }
         .onAppear {
-            name = task.name
+            name = task.displayName
             prompt = task.prompt
             intervalMinutes = task.intervalMinutes
             speakResult = task.speakResult
@@ -434,7 +435,7 @@ struct ScheduledTaskDetailView: View {
 
     private func saveChanges() {
         var updated = task
-        updated.name = name.trimmingCharacters(in: .whitespaces)
+        updated.rename(to: name)
         updated.prompt = prompt.trimmingCharacters(in: .whitespaces)
         updated.intervalMinutes = intervalMinutes
         updated.speakResult = speakResult

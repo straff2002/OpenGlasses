@@ -23,7 +23,7 @@ class GlassesConnectionService: ObservableObject {
     @Published var connectionStatus: String = GlassesConnectionService.restingStatus
     /// `connectionStatus` before anything has happened. Readers compare against it, so it is
     /// one constant rather than the same literal in several places.
-    nonisolated static let restingStatus = "Not connected"
+    nonisolated static var restingStatus: String { String(localized: "Not connected") }
     @Published private(set) var deviceName: String?
     /// The active device's battery, only while the link is up (`liveBatteryLevel`): a pair in its
     /// case shows no battery rather than a stale one.
@@ -103,7 +103,7 @@ class GlassesConnectionService: ObservableObject {
             #if AVENKIN_PHONE_ONLY
             connectionStatus = GlassesSupportPolicy.unavailableReason()
             #else
-            connectionStatus = "Meta SDK unavailable"
+            connectionStatus = String(localized: "Meta SDK unavailable")
             #endif
             return
         }
@@ -379,9 +379,9 @@ enum GlassesError: LocalizedError {
 
     var errorDescription: String? {
         switch self {
-        case .connectionFailed(let msg): return "Connection failed: \(msg)"
-        case .notConnected: return "Glasses not connected"
-        case .streamingFailed(let msg): return "Streaming failed: \(msg)"
+        case .connectionFailed(let msg): return String(localized: "Connection failed: \(msg)", comment: "The value is what went wrong, in the glasses' own words.")
+        case .notConnected: return String(localized: "Glasses not connected")
+        case .streamingFailed(let msg): return String(localized: "Streaming failed: \(msg)", comment: "The value is what went wrong, in the glasses' own words.")
         }
     }
 }

@@ -46,6 +46,60 @@ final class ShippedNamesTests: XCTestCase {
         }
     }
 
+    func testEveryHomeActionHasItsNameInTheTable() {
+        for action in HomeGridAction.builtIns {
+            XCTAssertEqual(ShippedNames.homeActions[action.id].map(ShippedNames.english), action.label,
+                           "\(action.label) is missing from ShippedNames.homeActions, or was renamed in one place only")
+        }
+        XCTAssertEqual(ShippedNames.homeActions.count, HomeGridAction.builtIns.count)
+    }
+
+    /// Every quick action the app ships: the first speed dial, travel, recording, My Manuals, Field
+    /// Assist, each trade's tiles, and the ready-made ones to add.
+    @MainActor
+    private var shippedQuickActions: [QuickAction] {
+        var actions: [QuickAction] = QuickAction.defaults
+        actions += QuickAction.travelTemplates
+        actions += [QuickAction.recordMeeting, QuickAction.myManuals]
+        actions += QuickAction.fieldAssistActions
+        for trade in FieldTrade.allCases { actions += QuickAction.tradeActions(for: trade) }
+        actions += AdvancedQuickActionsView.templates
+        return actions
+    }
+
+    @MainActor
+    func testEveryShippedQuickActionHasItsNameInTheTable() {
+        let actions = shippedQuickActions
+        for action in actions {
+            XCTAssertEqual(ShippedNames.quickActions[action.id].map(ShippedNames.english), action.label,
+                           "\(action.label) is missing from ShippedNames.quickActions, or was renamed in one place only")
+        }
+        XCTAssertEqual(Set(ShippedNames.quickActions.keys), Set(actions.map(\.id)))
+    }
+
+    @MainActor
+    func testEveryShippedScheduledTaskHasItsNameInTheTable() {
+        let tasks = AgentScheduler.ScheduledTask.defaults
+        for task in tasks {
+            XCTAssertEqual(ShippedNames.scheduledTasks[task.id]?.key, task.name,
+                           "\(task.name) is missing from ShippedNames.scheduledTasks, or was renamed in one place only")
+        }
+        XCTAssertEqual(ShippedNames.scheduledTasks.count, tasks.count)
+    }
+
+    @MainActor
+    func testEveryShippedPlaybooksWordsAreInTheTable() {
+        let playbooks = PlaybookStore.defaults
+        for playbook in playbooks {
+            var texts: Set<String> = [playbook.name]
+            for step in playbook.steps { texts.formUnion([step.title, step.detail]) }
+            texts.remove("")
+            XCTAssertEqual(Set((ShippedNames.playbooks[playbook.id] ?? []).map(\.key)), texts,
+                           "\(playbook.name) and ShippedNames.playbooks differ")
+        }
+        XCTAssertEqual(Set(ShippedNames.playbooks.keys), Set(playbooks.map(\.id)))
+    }
+
     /// The catalog holds every shipped name, translated, in every complete language.
     func testEveryShippedNameIsTranslatedInEveryCompleteLanguage() throws {
         let file = Self.repo.appendingPathComponent("OpenGlasses/Sources/Resources/Localizable.xcstrings")
@@ -53,6 +107,9 @@ final class ShippedNamesTests: XCTestCase {
         let entries = try XCTUnwrap(root["strings"] as? [String: [String: Any]])
         let names = Set(ShippedNames.modes.values.map(\.key)).union(ShippedNames.presets.values.map(\.key))
             .union(ShippedNames.modeSummaries.values.map(\.key))
+            .union(ShippedNames.homeActions.values.map(\.key)).union(ShippedNames.quickActions.values.map(\.key))
+            .union(ShippedNames.scheduledTasks.values.map(\.key))
+            .union(ShippedNames.playbooks.values.flatMap { $0 }.map(\.key))
         for name in names.sorted() {
             let localizations = entries[name]?["localizations"] as? [String: [String: Any]] ?? [:]
             for language in LocalizationCatalogGuardTests.completeLanguages.keys.sorted() {
@@ -112,7 +169,42 @@ final class ShippedNamesTests: XCTestCase {
         XCTAssertEqual(ShippedNames.preset(edited, bundle: chinese), "Concise")
     }
 
+    @MainActor
+    func testTilesTasksAndPlaybooksSomebodyRenamedAreShownAsTyped() throws {
+        let chinese = try strings("zh-Hant")
+        XCTAssertEqual(ShippedNames.homeAction(id: "weather", label: "Rain?", bundle: chinese), "Rain?")
+        XCTAssertEqual(ShippedNames.quickAction(id: "describe", label: "Look", bundle: chinese), "Look")
+        XCTAssertEqual(ShippedNames.quickAction(id: UUID().uuidString, label: "Describe", bundle: chinese), "Describe")
+        XCTAssertEqual(ShippedNames.scheduledTask(id: "calendar-check", name: "Diary", bundle: chinese), "Diary")
+        XCTAssertEqual(ShippedNames.playbookText(id: "site-visit", text: "Say hello", bundle: chinese), "Say hello")
+        XCTAssertEqual(ShippedNames.playbookText(id: "mine", text: "Site Visit", bundle: chinese), "Site Visit")
+    }
+
+    /// The recording tile has a catalog key of its own; the key itself is never shown.
+    func testTheRecordingTileNeverShowsItsKey() throws {
+        for language in ["zh-Hant", "de", "fr"] {
+            let shown = ShippedNames.quickAction(id: "record-meeting", label: "Record", bundle: try strings(language))
+            XCTAssertNotEqual(shown, "Record (a meeting)", language)
+        }
+        XCTAssertEqual(QuickAction.recordMeeting.displayName, "Record")
+    }
+
     // MARK: - Storage
+
+    /// The editors start from the shown name, so saving one untouched is not a rename.
+    @MainActor
+    func testSavingAnUnchangedTileOrTaskKeepsTheStoredName() throws {
+        let tile = QuickAction.recordMeeting
+        XCTAssertEqual(tile.storedLabel(typed: tile.displayName), "Record")
+        XCTAssertEqual(tile.storedLabel(typed: "Tape"), "Tape")
+        var task = try XCTUnwrap(AgentScheduler.ScheduledTask.defaults.first)
+        let stored = task.name
+        task.rename(to: " \(task.displayName) ")
+        XCTAssertEqual(task.name, stored)
+        task.rename(to: " Diary ")
+        XCTAssertEqual(task.name, "Diary")
+        XCTAssertEqual(task.displayName, "Diary")
+    }
 
     /// Opening a mode's settings and saving them without touching the name is not a rename.
     func testSavingAnUnchangedNameKeepsTheStoredOne() {
