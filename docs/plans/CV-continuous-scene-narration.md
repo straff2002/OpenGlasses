@@ -244,7 +244,9 @@ question, because the question was written from the plan rather than from the wi
   beside `FrameGate` because it is its partner. Two decision points: `evaluateGeneration(at:)`
   applies the duty-cycle floor and then dwell, and consumes the pending scene change so a static
   scene is described once rather than on every tick; `evaluateSpeech(_:)` scores word overlap
-  against the last *spoken* description and moves that baseline **only** when it says speak.
+  against the last *spoken* description and never moves that baseline itself; `noteSpoken(_:)` does,
+  once the line has played (corrected 2026-12-28, see
+  [below](#correction-2026-12-28-a-line-counts-as-spoken-only-once-it-is-said)).
   - Similarity is the overlap coefficient over content words — stop-worded (including the
     boilerplate a VLM wraps everything in: *"the image shows…"*), generic person references folded
     to one token, crudely de-pluralised — with the denominator floored so a terse description can't
@@ -532,6 +534,25 @@ One thing folded in on the way past: the spoken commands called the policy direc
 `"start narrating"` bypassed the device-tier gate that the Settings switch applies. They now route
 through the same entry points, since those gates belong to *starting narration* rather than to one
 surface that starts it.
+
+### Correction 2026-12-28: a line counts as spoken only once it is said
+
+P1's gate moved the spoken baseline when it *allowed* a description. The line then waited in the
+arbiter's queue, where a question from the wearer, captions starting or the two-slot cap could drop
+it. The baseline kept a line nobody had heard, so the next description of that scene was suppressed
+as a rephrase: a wearer could stand in front of a door and never be told about it.
+
+- `SceneNarrationService.speakUtterance` now returns a `SpeechDeliveryOutcome`, and only `.completed`
+  counts. `noteSpoken` moves the baseline, `NarrationContext.markSpoken` sets `wasSpoken`, and the
+  spoken count goes up, all at that point.
+- A line that was cut off, withheld or failed changes none of them, and
+  `AmbientSpeechArbiter.noteUnsaid` takes it out of the "already spoken" window, so the same words can be said again.
+- Until a line has finished, the newest queued or playing line stands in for the baseline, so a
+  rephrase isn't queued behind the line it repeats.
+- A line still playing when the session ends does not become the next session's baseline.
+
+Not changed: a dropped line is not described again by itself. The scene's next description is said,
+and that still needs the view to change.
 
 ### P4 — Device measurement (deferred)
 
