@@ -1,6 +1,7 @@
 # Plan PA — Known Places and a Quiet Tap (narration that doesn't repeat a room, and a tap that stops it)
 
-**Status:** 📝 Drafted 2026-12-28. Nothing built. Nine decisions open.
+**Status:** 📝 Drafted 2026-12-28. P1 built the same day, not merged
+([#1647](https://github.com/straff2002/OpenGlasses/pull/1647)). Eight decisions open.
 **Track:** Accessibility. **Free, never an IAP**, like Plans [A](A-accessibility-tier.md) and
 [CV](CV-continuous-scene-narration.md).
 **Extends:** Plan CV (continuous scene narration).
@@ -259,7 +260,10 @@ risk is a pause that wasn't the wearer's (decision 3).
   box doesn't become part of a room after one visit; tap × what was asked for × activity; every tone
   sequence is different.
 
-**P1 — People and hazards past the repeat rule.** Wires `NarrationMustSay` ahead of `NarrationGate`'s
+**P1 — People and hazards past the repeat rule. Built 2026-12-28
+([#1647](https://github.com/straff2002/OpenGlasses/pull/1647)).** It adds the part of `NarrationMustSay`
+it needs: people, hazards and in the way, in English. Statements, open or closed, and signs stay in P0.
+Wires `NarrationMustSay` ahead of `NarrationGate`'s
 repeat rule. No known places yet. Small, and useful alone.
 
 **P2 — The quiet tap.** The wiring, the pickers, cutting off the current line, resuming with a full
@@ -282,7 +286,7 @@ and private conversation rules, erasure. Needs its own bench run, over days and 
 
 ## Decisions for the owner
 
-1. **Ship P1 first and alone?** It fixes a gap that exists now. *Recommended: yes, right after #1643.*
+1. **Ship P1 first and alone?** It fixes a gap that exists now. **Decided 2026-12-28: yes.**
 2. **What marks a known place with nothing new:** a tone (recommended), a few words such as "Kitchen,
    as before", or silence? Silence is quietest, and leaves a wrong match unnoticed.
 3. **Read a one-tap pause as "quiet"?** *Recommended: yes, once the glasses check confirms what one
