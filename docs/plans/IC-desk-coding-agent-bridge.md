@@ -2,8 +2,9 @@
 
 **Status:** 🚧 **2026-12-28: redesigned around Claude Code's channels; the hook bridge is dropped**
 (owner, same day). A wearer asks a Claude Code session that is already open on their computer a
-question, hears the answer, and approves or denies what it asks to do. **P1 (the computer) is built**;
-P2 (the phone) is being built; P0's remaining checks and P3 need a person at a desk.
+question, hears the answer, and approves or denies what it asks to do. **P1 (the computer) and
+P2 (the phone) are built**; nothing has been asked from a real phone yet, and P0's remaining checks and
+P3 need a person at a desk.
 **2026-12-27: pictures to the desk are built** (see "Pictures to the desk"): a small program for macOS,
 Windows and Linux, `Tools/avenkin-desk`, and Settings › Agentic Features › Your computer on the phone.
 Tried end to end on a Mac, with the phone's own pairing and sending code against the real program; not
@@ -179,8 +180,15 @@ many can be open.
 
 - A paired computer becomes an agent harness, `Your computer`, reusing the custom adapter's poll loop
   with a pinned transport (`CustomAgentHarness` takes the transport; `HTTPComputerClient` owns the pin).
-- `code_agent` gains nothing new to learn: "ask my computer…" starts a run there. Saying the computer's
-  name picks it for that question without changing the default agent.
+- "Ask my computer…" starts a run there (`code_agent` with `computer`). Saying the computer's name picks
+  it for that question without changing the default agent; with several and no name, it asks which.
+- The answer is read out as Claude wrote it, up to 600 characters; the program asks Claude for a shorter
+  one rather than let it be cut.
+- A prompt is said when it arrives ("Your computer asks: Run this command: go test. Say approve or
+  deny."). "Approve" raises the consent prompt, and the yes to that is what is sent. With `needsScreen`,
+  neither a spoken yes nor the lens approves: only a tap on the phone's card, which shows everything.
+- Every request looks the computer up again, so removing it, turning the feature off or Medical
+  Compliance stops a run that is already being followed.
 - Pictures follow the harness rule already in place: blurred, and only when the question is about
   something in view.
 - Settings › Your computer gets a "Claude Code" section: the line to run, what it can do, and whether a
@@ -202,7 +210,7 @@ against a stand-in built from the documentation.
   does. Results go in section 6.
 - **P1: the computer. Built 2026-12-28.** The `channel` command, the socket, the run endpoints, approvals, tests with a
   stand-in for Claude Code.
-- **P2: the phone.** The harness, its transport, choosing a computer, the approval wording, the settings
+- **P2: the phone. Built 2026-12-28.** The harness, its transport, choosing a computer, the approval wording, the settings
   section, tests.
 - **P3 (owed): a person at a desk.** From a phone and glasses: a question, one with a picture, an approval
   by voice, a long command that needs the screen, a terminal answer first, a cancel; at home and over a
@@ -216,7 +224,9 @@ against a stand-in built from the documentation.
 2. **Starting a session from the glasses:** no.
 3. **Idle detection at the desk:** dropped. The terminal prompt stays open beside the phone's, so there is
    nothing to route.
-4. **Choice questions** (Plan [IA](IA-agent-choice-questions.md)) wait for P0's finding. If Claude Code
+4. **Two steps to approve** ("approve", then "yes"): kept, because a prompt that arrives by itself would
+   otherwise turn any "yes" said nearby into an approval. Worth a second look after P3.
+5. **Choice questions** (Plan [IA](IA-agent-choice-questions.md)) wait for P0's finding. If Claude Code
    doesn't relay them, the program can offer Claude a tool for asking one.
 
 ## Dependencies

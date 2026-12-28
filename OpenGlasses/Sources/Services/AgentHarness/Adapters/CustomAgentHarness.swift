@@ -13,6 +13,9 @@ struct CustomAgentHarness: AgentHarness {
     let config: CustomHarnessConfig
     var session: URLSession = .shared
     var processingConsent: CloudProcessingConsent?
+    /// Sends a request some other way and hands back the answer's body, or throws. The paired computer
+    /// uses it for its own certificate, key and addresses; it applies its own route rules.
+    var transport: ((URLRequest) async throws -> Data)?
     /// Bounded retry/backoff + unknown-status tolerance for `events(for:)` (Plan FE P0).
     var policy: AgentPollingPolicy = .default
     /// Injected so tests drive the poll loop without waiting out a single real tick.
@@ -222,7 +225,9 @@ struct CustomAgentHarness: AgentHarness {
                                 revision: payload.revision ?? 0,
                                 kind: AgentQuestion.kind(fromLabel: payload.kind, prompt: prompt),
                                 prompt: prompt,
-                                runID: run.id)
+                                runID: run.id,
+                                detail: payload.detail,
+                                needsScreen: payload.needsScreen)
                             // One yield per identity: polling the same question every four seconds
                             // is not the agent asking again.
                             if announced != question.identity {
@@ -275,7 +280,7 @@ struct CustomAgentHarness: AgentHarness {
         case .unsupported:
             return .noStatusEndpoint       // no status URL template — polling can never work
         case .notConfigured, .transport, .unknownStatus, .agentModeOff,
-             .replyUnsupported, .uncertainDelivery, .ackUnsupported, .runInFlight:
+             .replyUnsupported, .uncertainDelivery, .ackUnsupported, .runInFlight, .questionSettled:
             return nil                      // transient until the bounded retries run out
         }
     }
@@ -283,6 +288,10 @@ struct CustomAgentHarness: AgentHarness {
     // MARK: - HTTP
 
     private func sendJSON(_ request: URLRequest) async throws -> [String: Any] {
+        if let transport {
+            let data = try await transport(request)
+            return (try? JSONSerialization.jsonObject(with: data) as? [String: Any]) ?? [:]
+        }
         // The start/status URLs come from a user-supplied harness config, so they get the same
         // scheme, credential and cleartext rules as any other endpoint.
         try MedicalEgressGuard.check(.customAgentHarness)
