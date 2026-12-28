@@ -301,6 +301,29 @@ final class SceneNarrationServiceTests: XCTestCase {
         XCTAssertEqual(rig.spoken.count, 1, "…but saying it again is chatter")
     }
 
+    /// A person who walks into a room already described is said, and once (Plan PA P1).
+    func testAPersonArrivingInADescribedSceneIsSaidOnce() async {
+        let rig = makeRig(descriptions: [
+            "A kitchen with a table and two chairs.",
+            "A kitchen with a table and a person by the sink.",
+            "A person is by the sink in a kitchen with a table.",
+        ])
+        rig.service.startNarrating()
+
+        await tick(rig, to: 0)
+        await tick(rig, to: 2)
+        rig.sceneHash = 0xFFFF_FFFF_FFFF_FFFF
+        await tick(rig, to: 20)
+        await tick(rig, to: 22)
+        rig.sceneHash = 0
+        await tick(rig, to: 40)
+        await tick(rig, to: 42)
+
+        XCTAssertEqual(rig.service.describedCount, 3)
+        XCTAssertEqual(rig.spoken, ["A kitchen with a table and two chairs.",
+                                    "A kitchen with a table and a person by the sink."])
+    }
+
     // MARK: - The speech gate must not be scored while nobody is listening
 
     /// The subtle one. If the loop scored `evaluateSpeech` during silent watching, the spoken

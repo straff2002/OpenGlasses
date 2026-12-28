@@ -77,7 +77,10 @@ struct NarrationContext: Equatable {
 
         if let latest = observations.last {
             let score = NarrationGate.similarity(words, NarrationGate.contentWords(latest.description))
-            if score >= redundantAbove {
+            // A person or a hazard the held line doesn't name is new grounding, however alike the
+            // two read, and `markSpoken` can only find a line that is held.
+            let heldConcerns = NarrationMustSay.concerns(in: latest.description)
+            if score >= redundantAbove, !NarrationMustSay.addsConcern(description, to: heldConcerns) {
                 return .redundant(similarity: score)
             }
         }
