@@ -16,7 +16,9 @@ struct AgentControlTool: NativeTool {
     agent asked a question that wants words rather than permission ("only change the tests"); "retry" \
     if an answer did not reach the agent; "replay" to hear the last result again when it was cut \
     off, could not be read out at the time, or you just want it repeated. Confirming and answering both raise the user's own \
-    on-screen/spoken prompt — this tool can ask, never decide. Only available when Agent Mode \
+    on-screen/spoken prompt — this tool can ask, never decide. To ask the Claude Code session that is \
+    open on the user's own computer ("ask my computer whether the tests pass"), use "start" with \
+    "computer" and the question as "prompt". Only available when Agent Mode \
     is enabled in Settings. The result is spoken; the agent narrates progress and a final summary.
     """
 
@@ -37,6 +39,12 @@ struct AgentControlTool: NativeTool {
                 "project": [
                     "type": "string",
                     "description": "Optional project/repo the agent should act on.",
+                ],
+                "computer": [
+                    "type": "string",
+                    "description": "For action=start: the user's own computer to ask, by the name they "
+                        + "said, or 'computer' if they gave none. There, project is the open "
+                        + "session's folder name; leave it out unless they named one.",
                 ],
                 "text": [
                     "type": "string",
@@ -81,12 +89,27 @@ struct AgentControlTool: NativeTool {
                 return "What should the agent do? Give me a task to start."
             }
             let project = (args["project"] as? String)?.trimmingCharacters(in: .whitespacesAndNewlines)
+            var target: AgentHarness?
+            if let named = (args["computer"] as? String)?.trimmingCharacters(in: .whitespacesAndNewlines), !named.isEmpty {
+                switch session.computers?.find(named) ?? .none {
+                case .one(let computer): target = computer
+                case .ask(let names): return "Which computer? \(names.joined(separator: ", "))."
+                case .none:
+                    return "There's no paired computer by that name. Computers are added in Settings, Agentic Features, Your computer."
+                }
+            } else if Config.defaultAgentHarness == .computer, case .ask(let names)? = session.computers?.find(nil) {
+                return "Which computer? \(names.joined(separator: ", "))."
+            }
             // Plan LP §3: while a job runs, a new start is a follow-up to it or a question —
             // never a silent replacement.
             switch await session.startOrSteer(prompt: prompt,
                                               project: project?.isEmpty == false ? project : nil,
-                                              explicitAttach: args["attach"] as? Bool) {
+                                              explicitAttach: args["attach"] as? Bool, on: target) {
             case .started(let run):
+                if run.harness == .computer {
+                    ActivityToolReporting.title("Asked Claude Code on your computer")
+                    return "Asked. The answer will be read out when it comes."
+                }
                 ActivityToolReporting.title("Started a coding-agent run")
                 return "Started the agent on \(run.project ?? "your task"). I'll let you know when it's done."
             case .steered:
@@ -148,7 +171,8 @@ struct AgentControlTool: NativeTool {
                 let options = AgentHarnessKind.allCases.map(\.displayName).joined(separator: ", ")
                 return "Which agent backend? Options: \(options)."
             }
-            guard session.registry?.harness(for: kind)?.isConfigured == true else {
+            guard session.isReady(kind) else {
+                if kind == .computer { return "No computer is paired. Add one in Settings, Agentic Features, Your computer." }
                 return "\(kind.displayName) isn't configured. Set it up in Settings → Assistant → Agentic Features → Remote Agents."
             }
             Config.setDefaultAgentHarness(kind)

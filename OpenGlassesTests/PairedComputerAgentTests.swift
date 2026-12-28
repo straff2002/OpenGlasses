@@ -1,0 +1,215 @@
+import XCTest
+@testable import OpenGlasses
+
+/// Asking the Claude Code session open on a paired computer, and approving what it asks to do (Plan IC).
+/// The answers here are the ones `Tools/avenkin-desk` gives (`runs.go`, `hub.go`).
+@MainActor
+final class PairedComputerAgentTests: XCTestCase {
+
+    private final class Desk: ComputerClient, @unchecked Sendable {
+        var calls: [(call: ComputerCall, computer: UUID)] = []
+        var answers: [(Int, String)] = []
+        var failure: ComputerClientError?
+
+        func hello(_ computer: PairedComputer) async throws -> String { computer.hosts[0] }
+        func send(_ picture: OutgoingPicture, to computer: PairedComputer) async throws -> String { computer.hosts[0] }
+        func call(_ call: ComputerCall, on computer: PairedComputer) async throws -> ComputerAnswer {
+            calls.append((call, computer.id))
+            if let failure { throw failure }
+            let (status, body) = answers.count > 1 ? answers.removeFirst() : answers[0]
+            return ComputerAnswer(host: computer.hosts[0], status: status, body: Data(body.utf8))
+        }
+    }
+
+    private let desk = Desk()
+    private var allowed = true
+    private var savedMode = false
+    private lazy var store = PairedComputerStore(backing: .init(read: { nil }, write: { _ in }, delete: {}))
+    private lazy var agents = PairedComputerAgents(store: { [weak self] in self?.store }, client: desk,
+                                                   allowed: { [weak self] in self?.allowed == true })
+
+    override func setUp() async throws {
+        savedMode = Config.agentModeEnabled
+        Config.setAgentModeEnabled(true)
+        try pair("Studio Mac", "192.168.1.20:8791")
+    }
+
+    override func tearDown() async throws { Config.setAgentModeEnabled(savedMode) }
+
+    private func pair(_ name: String, _ host: String) throws {
+        try store.add(PairedComputer(id: UUID(), name: name, hosts: [host], fingerprint: name, key: "k"))
+    }
+
+    private func harness(_ name: String? = nil) throws -> CustomAgentHarness {
+        var found: AgentHarness?
+        if case .one(let computer) = agents.find(name) { found = computer }
+        return try XCTUnwrap(found as? CustomAgentHarness)
+    }
+
+    private func asking(needsScreen: Bool?) -> String {
+        let flag = needsScreen.map { ",\"needsScreen\":\($0)" } ?? ""
+        return """
+        {"id":"r1","status":"awaiting_input","session":"app","question":{"id":"abcde","revision":0,"kind":"approval",
+        "prompt":"Run this command: go test","detail":"Run this command:\\ngo test\\u202e\\n\\nThe agent says: tidy"\(flag)}}
+        """
+    }
+
+    // MARK: - Finding it
+
+    func testTheComputerIsTheOneNamed() throws {
+        XCTAssertEqual(try harness("computer").displayName, "Studio Mac")
+        XCTAssertEqual(try harness().kind, .computer)
+        try pair("Laptop", "10.0.0.2:8791")
+        XCTAssertEqual(try harness("my laptop").displayName, "Laptop")
+        guard case .ask(let names) = agents.find(nil) else { return XCTFail("guessed between two") }
+        XCTAssertEqual(Set(names), ["Studio Mac", "Laptop"])
+        guard case .none = agents.find("Fridge") else { return XCTFail("a name nobody has") }
+        allowed = false
+        XCTAssertFalse(agents.isReady)
+        guard case .none = agents.find("Laptop") else { return XCTFail("switched off") }
+    }
+
+    // MARK: - Asking
+
+    func testAQuestionIsSentOnceWithItsOwnKeyAndTheAnswerIsReadWhole() async throws {
+        let harness = try harness()
+        desk.answers = [(200, #"{"id":"r1","status":"running","session":"app"}"#)]
+        let run = try await harness.start(prompt: "Do the tests pass?", project: "app")
+        XCTAssertEqual(run.id, "r1")
+        let start = try XCTUnwrap(desk.calls.first?.call)
+        XCTAssertEqual([start.method, start.path], ["POST", "/v1/runs"])
+        XCTAssertNotNil(start.key.flatMap(UUID.init(uuidString:)))
+        let body = try JSONSerialization.jsonObject(with: XCTUnwrap(start.body)) as? [String: String]
+        XCTAssertEqual(body, ["prompt": "Do the tests pass?", "project": "app"])
+
+        let words = "All 412 pass. " + String(repeating: "Good. ", count: 60)
+        desk.answers = [(200, "{\"id\":\"r1\",\"status\":\"completed\",\"result\":{\"summary\":\"\(words)\"}}")]
+        let poll = try await harness.poll(run)
+        XCTAssertEqual(desk.calls.last?.call, ComputerCall(method: "GET", path: "/v1/runs/r1"))
+        XCTAssertEqual(AgentSummarizer.answer(poll.result, status: .completed, cancellation: .remote),
+                       words.trimmingCharacters(in: .whitespaces))
+    }
+
+    func testWhyItCouldNotBeAskedIsSaid() async throws {
+        let harness = try harness()
+        for (status, body, expected) in [
+            (409, #"{"ok":false,"error":"no_session"}"#, "No Claude Code session is open on Studio Mac"),
+            (409, #"{"ok":false,"error":"which_session","sessions":["api","site"]}"#, "api, site"),
+            (409, #"{"ok":false,"error":"busy"}"#, "still working"),
+            (404, "404 page not found", "too old"),
+        ] {
+            desk.answers = [(status, body)]
+            do {
+                _ = try await harness.start(prompt: "hi", project: nil)
+                XCTFail(body)
+            } catch { XCTAssertTrue(error.localizedDescription.contains(expected), error.localizedDescription) }
+        }
+        desk.failure = .unreachable
+        do {
+            _ = try await harness.start(prompt: "hi", project: nil)
+            XCTFail("nobody answered")
+        } catch { XCTAssertTrue(error.localizedDescription.contains("didn't answer")) }
+    }
+
+    func testARemovedComputerOrASwitchTurnedOffIsAskedNothing() async throws {
+        let harness = try harness()
+        allowed = false
+        do {
+            _ = try await harness.start(prompt: "hi", project: nil)
+            XCTFail("sent while off")
+        } catch { XCTAssertEqual(error as? AgentHarnessError, .notConfigured(.computer)) }
+        XCTAssertTrue(desk.calls.isEmpty)
+    }
+
+    // MARK: - Approving
+
+    func testAPromptCarriesAllOfItAndAnUnreadableFlagNeedsTheScreen() async throws {
+        let harness = try harness()
+        let run = AgentRun(id: "r1", harness: .computer, prompt: "", project: nil, startedAt: Date())
+        for (flag, expected) in [(false, false), (true, true), (nil, true)] as [(Bool?, Bool)] {
+            desk.answers = [(200, asking(needsScreen: flag))]
+            let question = try await harness.poll(run).question
+            XCTAssertEqual(question.id, "abcde")
+            XCTAssertEqual(question.detail, "Run this command:\ngo test\n\nThe agent says: tidy")
+            XCTAssertEqual(question.needsScreen, expected)
+        }
+        // Every other endpoint is as it was.
+        let other = AgentResultMapping.question(from: ["question": ["detail": "x"]], config: CustomHarnessConfig())
+        XCTAssertEqual(other, AgentResultMapping.QuestionPayload())
+    }
+
+    private func session(asking question: AgentQuestion) throws -> AgentSessionService {
+        let service = AgentSessionService()
+        service.configure(harness: try harness(), speak: { _ in })
+        service.handle(.started(AgentRun(id: "r1", harness: .computer, prompt: "", project: nil, startedAt: Date())))
+        service.handle(.awaitingInput(question))
+        return service
+    }
+
+    private func question(needsScreen: Bool = false) -> AgentQuestion {
+        AgentQuestion(id: "abcde", kind: .approval(actionSummary: "Run this command: go test"),
+                      prompt: "Run this command: go test", runID: "r1", detail: "Run this command:\ngo test",
+                      needsScreen: needsScreen)
+    }
+
+    func testTheWearersYesGoesToThatPromptAndIsCalledSent() async throws {
+        let service = try session(asking: question())
+        var asked: RemoteActionConsentRequest?
+        service.requestUserConsent = { asked = $0; return .approved }
+        desk.answers = [(200, #"{"ok":true}"#)]
+        let line = await service.confirmPendingActionViaUserPrompt()
+        XCTAssertEqual(line, "Sent to your computer.")
+        XCTAssertEqual(asked?.detail, "Run this command:\ngo test")
+        XCTAssertEqual(asked?.onPhoneOnly, false)
+        XCTAssertEqual(asked?.spokenPrompt, "Your computer asks: Run this command: go test. Approve?")
+        let sent = try XCTUnwrap(desk.calls.last?.call)
+        XCTAssertEqual(sent.path, "/v1/runs/r1/answer")
+        let body = try JSONSerialization.jsonObject(with: XCTUnwrap(sent.body)) as? [String: Any]
+        XCTAssertEqual(body?["decision"] as? String, "approve")
+        XCTAssertEqual(body?["questionId"] as? String, "abcde")
+    }
+
+    func testAPromptAnsweredAtTheComputerFirstIsNotHeldForARetry() async throws {
+        let service = try session(asking: question())
+        service.requestUserConsent = { _ in .approved }
+        desk.answers = [(409, #"{"ok":false,"error":"settled"}"#)]
+        let line = await service.confirmPendingActionViaUserPrompt()
+        XCTAssertTrue(line.contains("already answered"), line)
+        XCTAssertNil(service.pendingQuestion)
+        XCTAssertNil(service.pendingReply)
+        XCTAssertEqual(service.deliveredReplies, 0)
+    }
+
+    func testAPromptTooLongToHearIsApprovedOnlyByATap() async throws {
+        let service = try session(asking: question(needsScreen: true))
+        let coordinator = ToolConfirmationCoordinator()
+        var spoken: [String] = []
+        coordinator.onSpeakPrompt = { spoken.append($0) }
+        service.requestUserConsent = { request in
+            await coordinator.requestConfirmation(toolName: "code_agent", summary: request.summary, source: request.source,
+                                                  spokenPrompt: request.spokenOverride, detail: request.detail,
+                                                  onPhoneOnly: request.onPhoneOnly)
+        }
+        desk.answers = [(200, #"{"ok":true}"#)]
+        for yesByVoice in [true, false] {
+            let answer = Task { await service.confirmPendingActionViaUserPrompt() }
+            while coordinator.pending == nil { await Task.yield() }
+            if yesByVoice {
+                XCTAssertTrue(coordinator.resolveByVoice("yes"), "it must not reach the model as a turn")
+                XCTAssertNotNil(coordinator.pending, "a spoken yes approved something not read out")
+                XCTAssertEqual(spoken.last, ToolConfirmationCoordinator.phoneOnlyLine)
+                XCTAssertTrue(desk.calls.isEmpty)
+                coordinator.resolve(true)
+            } else {
+                XCTAssertTrue(coordinator.resolveByVoice("no"))
+                XCTAssertNil(coordinator.pending)
+            }
+            _ = await answer.value
+            let body = try JSONSerialization.jsonObject(with: XCTUnwrap(desk.calls.last?.call.body)) as? [String: Any]
+            XCTAssertEqual(body?["decision"] as? String, yesByVoice ? "approve" : "deny")
+            var next = question(needsScreen: true)
+            next = AgentQuestion(id: "bcdef", kind: next.kind, prompt: next.prompt, runID: "r1", detail: next.detail, needsScreen: true)
+            service.handle(.awaitingInput(next))
+        }
+    }
+}

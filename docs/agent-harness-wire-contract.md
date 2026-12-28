@@ -139,6 +139,11 @@ mapped — what it is asking:
 | Question revision path | re-ask counter for the same id | integer ≥ 0 |
 | Question kind path | what sort of answer is wanted | string |
 
+**A paired computer** (`Tools/avenkin-desk`, Plan IC) speaks this contract too, over its own pinned
+connection, and adds two fields to an approval: `detail`, all of what is being approved, shown on the
+phone's card, and `needsScreen`. With `needsScreen` anything but `false`, only a tap on that card approves;
+a spoken no is still taken. A custom endpoint has no setting for them.
+
 **Identity is `(id, revision)`, and it decides what the wearer hears.** A question is surfaced once
 per identity: polling the same pending question every four seconds is not the agent asking again. A
 **revision** bump re-asks it. A **new id** is a new question even when it is worded exactly like the
