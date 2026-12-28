@@ -94,7 +94,7 @@ final class ShippedNamesTests: XCTestCase {
             var texts: Set<String> = [playbook.name]
             for step in playbook.steps { texts.formUnion([step.title, step.detail]) }
             texts.remove("")
-            XCTAssertEqual(Set((ShippedNames.playbooks[playbook.id] ?? []).map(\.key)), texts,
+            XCTAssertEqual(Set((ShippedNames.playbooks[playbook.id] ?? []).map(ShippedNames.english)), texts,
                            "\(playbook.name) and ShippedNames.playbooks differ")
         }
         XCTAssertEqual(Set(ShippedNames.playbooks.keys), Set(playbooks.map(\.id)))
@@ -187,6 +187,21 @@ final class ShippedNamesTests: XCTestCase {
             XCTAssertNotEqual(shown, "Record (a meeting)", language)
         }
         XCTAssertEqual(QuickAction.recordMeeting.displayName, "Record")
+    }
+
+    /// A word with two meanings has a key for each, such as "Plan (of care)". The part in brackets is
+    /// for the translator, so no language may show it.
+    func testAWordWithTwoMeaningsNeverShowsItsKey() throws {
+        let words = ["Type (on the keyboard)", "Open (not locked)", "Stop (on a tour)", "Plan (of care)",
+                     "Branches (of a supplier)", "Scheduled (jobs)", "Home (smart home)"]
+        for language in Bundle.main.localizations where language != "Base" {
+            let bundle = try strings(language)
+            for word in words {
+                let shown = bundle.localizedString(forKey: word, value: nil, table: nil)
+                XCTAssertFalse(shown.contains("("), "\(language) shows “\(shown)”")
+            }
+        }
+        XCTAssertEqual(ShippedNames.playbookText(id: "patient-encounter", text: "Plan", bundle: try strings("ja")), "計画")
     }
 
     // MARK: - Storage

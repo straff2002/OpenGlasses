@@ -207,7 +207,7 @@ enum ShippedNames {
             "Perform and narrate exam findings. Document skin lesions, wounds, or rashes with photos. Describe morphology, distribution, and measurements aloud.",
             "Assessment & Differential",
             "State your working diagnosis and differential. Say 'what are the differentials for [finding]?' if you want AI-assisted differential generation.",
-            "Plan",
+            LocalizedStringResource("Plan (of care)", defaultValue: "Plan", comment: "A step in a doctor's visit: the treatment plan. The English is only the word Plan."),
             "Dictate the plan: diagnostics ordered (labs, imaging, biopsy), prescriptions, referrals, follow-up timeline, and patient education points.",
             LocalizedStringResource("Generate Note", comment: "A step: write the doctor's note."),
             "Say 'summarize this encounter as a SOAP note' to generate a structured clinical note from the transcription. Review for accuracy before finalizing.",
@@ -322,7 +322,7 @@ enum ShippedNames {
 
     /// Words another screen uses in another sense, which need a key of their own here: the key,
     /// and the English it stands for.
-    private static let wordsWithTheirOwnKey = ["Record (a meeting)": "Record"]
+    private static let wordsWithTheirOwnKey = ["Record (a meeting)": "Record", "Plan (of care)": "Plan"]
 
     /// The English a line stands for, which is what is stored.
     static func english(_ shipped: LocalizedStringResource) -> String {

@@ -9,7 +9,7 @@ struct AppleIntegration: Identifiable, Equatable {
     let detail: String
 
     static let all: [AppleIntegration] = [
-        AppleIntegration(id: "smart_home", title: String(localized: "Home"), icon: "house",
+        AppleIntegration(id: "smart_home", title: HUDHomeFavouritesBuilder.title, icon: "house",
                          detail: String(localized: "Lights, locks, and scenes through HomeKit.")),
         AppleIntegration(id: "calendar", title: String(localized: "Calendar"), icon: "calendar",
                          detail: String(localized: "Check what's on, and add events by voice.")),

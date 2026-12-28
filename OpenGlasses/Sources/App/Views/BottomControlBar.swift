@@ -698,7 +698,7 @@ struct BottomControlBar: View {
             }
 
         case .type:
-            BarButton(icon: "keyboard", label: String(localized: "Type")) {
+            BarButton(icon: "keyboard", label: DockItem.type.displayName) {
                 showChatInput?.wrappedValue = true
             }
 

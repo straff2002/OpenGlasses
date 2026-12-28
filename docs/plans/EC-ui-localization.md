@@ -28,8 +28,8 @@ catalogs. Two PRs: P1+P2 (code, reviewable), then P3 (mechanical per-language ca
   **Read first:** the hazard alerts and the medical playbooks. **Still English, on purpose or for now:**
   the procedure answers a second parser matches, the sentence the activity summary puts around an item, and
   the agent-session speech. **One English word, two meanings:** "Type", "Open", "Stop", "Plan",
-  "Branches", "Scheduled", "Standard" and "Home" each serve two places with one key, so some languages
-  need a second key before both can read right.
+  "Branches", "Scheduled" and "Home" each have a second key, such as "Stop (on a tour)", with the word
+  itself as the English. "Standard" needed none: every use takes the same word in every language.
 - **Hindi (2026-12-27).** `hi` is the eighteenth complete catalog, with `one`/`other` plural variants;
   it replaces the 58-string language pack. It was machine translated: no native speaker has read it,
   and nothing has been run on a phone. Code side: the Languages screen, the reply-language line, the

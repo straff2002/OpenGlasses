@@ -19,7 +19,7 @@ enum HUDHomeFavouritesBuilder {
     }
 
     static var title: String {
-        String(localized: "Home", comment: "Glasses: heading of the Home Assistant favourites list, and its launcher item.")
+        String(localized: "Home (smart home)", defaultValue: "Home", comment: "Lights and locks at home: Apple's Home app and Home Assistant. The English is only the word Home.")
     }
 
     /// The favourites among `actions`: Home Assistant quick actions that name a service.
