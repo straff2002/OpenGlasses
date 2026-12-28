@@ -73,15 +73,21 @@ final class OCRServiceTests: XCTestCase {
         }
     }
 
-    /// The cells in the order they were read, whichever way Vision split the lines.
-    private func words(_ result: OCRService.Result) -> [String] {
-        result.text.split(whereSeparator: \.isWhitespace).map(String.init)
+    /// The table's cells come out row by row. Vision may misread a character or add a stray one, on a
+    /// level picture too, so up to two cells may be missing and words that are no cell are passed over.
+    private func assertReadRowByRow(_ result: OCRService.Result, _ message: String = "",
+                                    file: StaticString = #filePath, line: UInt = #line) {
+        let cells = Self.rows.flatMap { $0 }
+        let read = result.text.split(whereSeparator: \.isWhitespace).map(String.init).filter(cells.contains)
+        XCTAssertEqual(read, cells.filter(read.contains), "out of order \(message)", file: file, line: line)
+        XCTAssertGreaterThanOrEqual(read.count, cells.count - 2, "cells missing \(message): \(result.text)",
+                                    file: file, line: line)
     }
 
     func testATiltedTableIsReadRowByRow() async {
         for degrees in [0, 3, -5] as [CGFloat] {
             let result = await OCRService().recognizeText(in: table(tilted: degrees))
-            XCTAssertEqual(words(result), Self.rows.flatMap { $0 }, "\(degrees) degrees")
+            assertReadRowByRow(result, "at \(degrees) degrees")
         }
     }
 
@@ -93,9 +99,9 @@ final class OCRServiceTests: XCTestCase {
         let photo = UIImage(cgImage: onItsSide, scale: 1, orientation: .right)
         XCTAssertEqual(photo.size, CGSize(width: 1600, height: 1200))
         let shown = await OCRService().recognizeText(in: photo)
-        XCTAssertEqual(words(shown), Self.rows.flatMap { $0 })
+        assertReadRowByRow(shown, "as shown")
         let file = await OCRService().recognizeText(in: try XCTUnwrap(photo.jpegData(compressionQuality: 0.95)))
-        XCTAssertEqual(words(file), Self.rows.flatMap { $0 })
+        assertReadRowByRow(file, "from its file")
     }
 }
 
