@@ -48,6 +48,7 @@ final class HomeDataAskTests: XCTestCase {
 
     /// The wait for an answer has to end inside the tool's own time limit, or the wearer hears that
     /// the request timed out instead of what to do.
+    @MainActor
     func testTheWaitForAnAnswerEndsBeforeTheToolTimesOut() {
         let limit = HomeKitTool().executionSemantics.timeout.resolved(default: 30)
         XCTAssertLessThan(HomeDataAsk.answerLimit, limit)
