@@ -86,6 +86,7 @@ final class NativeEgressProfileGuardTests: XCTestCase {
             (WebSearchTool(), .webSearch),
             (NewsTool(), .news),
             (LocationSearchTool(locationService: LocationService()), .findNearby),
+            (TravelTimeTool(locationService: LocationService()), .travelTime),
         ]
         for (tool, expected) in tools {
             XCTAssertEqual(tool.egressProfile, expected, tool.name)

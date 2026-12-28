@@ -51,7 +51,7 @@ Every 5 s on the right way, every 3 s off it, at once (1.5 s apart at least) whe
 | P0 | `DirectionSound`, `DirectionSoundGuide`, `DirectionSoundPacer`, `DirectionSoundWave`, the geometry | ✅ Built, headless |
 | P1 | `DirectionSoundService`, fed by `WalkingRouteService`; "Direction Sounds" in Navigation settings | ✅ Built, headless |
 | P2 | A real walk, below | Owed |
-| P3 | "Hear the sounds" in settings, so the four can be learned before a walk; catalog sync for the two new strings | Not built |
+| P3 | "Hear the sounds" in settings, so the four can be learned before a walk | Not built. The two settings strings were translated into all 21 languages on 2026-12-28, read by no native speaker |
 
 ### P2 · The walk
 

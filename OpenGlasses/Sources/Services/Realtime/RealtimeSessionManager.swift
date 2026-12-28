@@ -104,9 +104,13 @@ class RealtimeSessionManager: ObservableObject {
     /// since the network may be exactly what failed.
     private let localCueSynth = AVSpeechSynthesizer()
 
-    private func speakLocalCue(_ text: String) {
-        let utterance = AVSpeechUtterance(string: SpeechPronunciation.spokenForm(of: text))
-        utterance.voice = AVSpeechSynthesisVoice(language: "en-US")
+    /// `text` is in the app's language, and so is the voice. With no voice installed for it, the
+    /// English one says `english` where there is one: it cannot read most other languages.
+    private func speakLocalCue(_ text: String, english: String? = nil) {
+        let voice = TextToSpeechService.appLineVoice()
+        let line = voice == nil ? english ?? text : text
+        let utterance = AVSpeechUtterance(string: SpeechPronunciation.spokenForm(of: line))
+        utterance.voice = voice ?? AVSpeechSynthesisVoice(language: "en-US")
         localCueSynth.speak(utterance)
     }
 
@@ -724,7 +728,10 @@ class RealtimeSessionManager: ObservableObject {
                     self.failureSaid = true
                     self.errorMessage = String(localized: "Connection lost: \(reason ?? String(localized: "Unknown error"))")
                     // Voice-first: the phone may be pocketed, so a visual banner isn't enough (Plan BD).
-                    if !claimed { self.speakLocalCue("Voice session disconnected.") }
+                    if !claimed {
+                        self.speakLocalCue(String(localized: "Voice session disconnected.", comment: "Spoken when a live voice session loses its connection."),
+                                           english: "Voice session disconnected.")
+                    }
                 }
             }
         }
@@ -739,7 +746,10 @@ class RealtimeSessionManager: ObservableObject {
                 self.stopSession(reason: .connectionLost)
                 self.failureSaid = true
                 self.errorMessage = String(localized: "Voice session lost — couldn't reconnect.")
-                if !claimed { self.speakLocalCue("Voice session lost. I couldn't reconnect.") }
+                if !claimed {
+                    self.speakLocalCue(String(localized: "Voice session lost. I couldn't reconnect.", comment: "Spoken when a live voice session has ended for good."),
+                                       english: "Voice session lost. I couldn't reconnect.")
+                }
             }
         }
 

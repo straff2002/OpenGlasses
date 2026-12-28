@@ -128,6 +128,52 @@ final class CommandPhraseRowsTests: XCTestCase {
             looks: ["що це таке?", "Скажи, що написано на дверях", "якого кольору светр", "прочитай це", "он там стоїть", "проскануй код"],
             notLooks: ["яка завтра погода", "постав будильник на сьому", "розкажи анекдот про котів"]),
         Speech(
+            language: "de-DE",
+            stops: ["Stopp.", "Hör bitte auf!", "Stopp, das reicht mir.", "Okay, jetzt sei still", "Juno, halt", "genug",
+                    "vergiss es", "abbrechen"],
+            notStops: ["Wo ist der nächste Stopp?", "Das ist halt so", "Ich habe genug Milch gekauft",
+                       "brich das Meeting morgen ab", "warum ist es hier so ruhig"],
+            interrupts: ["stopp", "nein nein stopp", "hör auf"], notInterrupts: ["das ist halt so", "die Stoppuhr läuft"],
+            goodbyes: ["tschüss", "Okay, tschüss dann", "Danke, das war alles für heute", "danke, Juno",
+                       "Ich muss jetzt los, vielen Dank für deine Hilfe"],
+            notGoodbyes: ["Wie sagt man tschüss auf Italienisch?", "Das war alles super", "Schreib Anna, ich muss los"],
+            photos: ["mach ein Foto", "Mach bitte ein Foto von der Speisekarte", "Kannst du mal ein Foto machen?",
+                     "Hey, knips das!"],
+            notPhotos: ["Wie kann ich ein Foto machen?", "Zeig mir das Foto von gestern", "Darf man hier ein Foto machen?"],
+            topics: ["Okay, neues Thema bitte", "Lass uns noch mal von vorne anfangen",
+                     "Ich möchte ein neues Gespräch beginnen"],
+            notTopics: ["Was ist das neue Thema im Unterricht?", "Such mir einen Artikel über ein neues Thema in der Physik",
+                        "Wie fange ich ein neues Gespräch mit Fremden an?"],
+            startsNarrating: ["beschreib, was du siehst", "fang an zu beschreiben"],
+            stopsNarrating: ["hör auf zu beschreiben", "nicht mehr beschreiben", "Hör auf zu beobachten"],
+            looks: ["Was ist das?", "Was steht auf dem Schild?", "welche Farbe hat der Pullover", "lies das vor",
+                    "was ist das für ein Baum", "scann den Code"],
+            notLooks: ["wie wird das Wetter morgen", "stell den Wecker auf sieben", "erzähl mir einen Witz über Katzen"]),
+        Speech(
+            language: "pl-PL",
+            stops: ["stop", "Przestań!", "Juno, dość", "bądź cicho", "to wystarczy", "anuluj to",
+                    "no dobra, przestań już mówić", "cicho, proszę"],
+            notStops: ["dość ciepło było cały dzień", "anuluj spotkanie w piątek", "wystarczy mi pół godziny",
+                       "dlaczego jest tu tak cicho"],
+            interrupts: ["stop", "nie nie stop", "Przestań!"],
+            notInterrupts: ["dość ciepło było wczoraj", "stoper w telefonie"],
+            goodbyes: ["do widzenia", "to już wszystko, dziękuję", "dzięki, Juno", "no to cześć", "muszę już lecieć",
+                       "to już wszystko, dziękuję za pomoc", "super, do zobaczenia jutro"],
+            notGoodbyes: ["o której muszę iść", "jak powiedzieć do widzenia", "przeczytaj to wszystko",
+                          "napisz Ani, że muszę już iść", "powiedz babci do widzenia"],
+            photos: ["zrób zdjęcie", "zrób mi zdjęcie tego domu", "czy możesz zrobić zdjęcie?",
+                     "hej, zrób fotkę zachodu słońca"],
+            notPhotos: ["jak zrobić zdjęcie", "to zdjęcie z wczoraj", "zrób zdjęcie ekranu", "nie rób zdjęcia",
+                        "wczoraj zrobiłem zdjęcie zamku", "gdzie można zrobić zdjęcie do paszportu"],
+            topics: ["nowy temat", "dobra, zacznijmy od nowa", "chciałbym zmienić temat"],
+            notTopics: ["napisz coś na nowy temat z fizyki", "to był zupełnie inny temat rozmowy",
+                        "jak zmienić temat w rozmowie z szefem"],
+            startsNarrating: ["opisuj, co widzisz", "zacznij opisywać otoczenie"],
+            stopsNarrating: ["przestań opisywać", "nie mów, co widzisz", "wyłącz opis"],
+            looks: ["Co to jest?", "Przeczytaj mi, co jest napisane na drzwiach", "jakiego koloru jest ten sweter",
+                    "przeczytaj to", "co to za drzewo", "zeskanuj kod"],
+            notLooks: ["jaka będzie jutro pogoda", "ustaw budzik na siódmą", "opowiedz mi dowcip o kotach"]),
+        Speech(
             language: "cs-CZ",
             stops: ["stop", "Přestaň!", "Juno, dost", "mlč", "to stačí", "zruš to"],
             notStops: ["dost bylo teplo celý den", "zruš schůzku v pátek", "stačí mi dva rohlíky", "proč je tu takové ticho"],
@@ -253,7 +299,7 @@ final class CommandPhraseRowsTests: XCTestCase {
         XCTAssertEqual(Set(own), Set(Self.speech.map {
             CommandPhrases.writesCantonese($0.language) ? CommandPhrases.cantoneseRow : CommandPhrases.languageCode($0.language)
         }))
-        XCTAssertEqual(own.count, 17)
+        XCTAssertEqual(own.count, 19)
     }
 
     func testStop() {

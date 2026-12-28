@@ -46,6 +46,60 @@ final class ShippedNamesTests: XCTestCase {
         }
     }
 
+    func testEveryHomeActionHasItsNameInTheTable() {
+        for action in HomeGridAction.builtIns {
+            XCTAssertEqual(ShippedNames.homeActions[action.id].map(ShippedNames.english), action.label,
+                           "\(action.label) is missing from ShippedNames.homeActions, or was renamed in one place only")
+        }
+        XCTAssertEqual(ShippedNames.homeActions.count, HomeGridAction.builtIns.count)
+    }
+
+    /// Every quick action the app ships: the first speed dial, travel, recording, My Manuals, Field
+    /// Assist, each trade's tiles, and the ready-made ones to add.
+    @MainActor
+    private var shippedQuickActions: [QuickAction] {
+        var actions: [QuickAction] = QuickAction.defaults
+        actions += QuickAction.travelTemplates
+        actions += [QuickAction.recordMeeting, QuickAction.myManuals]
+        actions += QuickAction.fieldAssistActions
+        for trade in FieldTrade.allCases { actions += QuickAction.tradeActions(for: trade) }
+        actions += AdvancedQuickActionsView.templates
+        return actions
+    }
+
+    @MainActor
+    func testEveryShippedQuickActionHasItsNameInTheTable() {
+        let actions = shippedQuickActions
+        for action in actions {
+            XCTAssertEqual(ShippedNames.quickActions[action.id].map(ShippedNames.english), action.label,
+                           "\(action.label) is missing from ShippedNames.quickActions, or was renamed in one place only")
+        }
+        XCTAssertEqual(Set(ShippedNames.quickActions.keys), Set(actions.map(\.id)))
+    }
+
+    @MainActor
+    func testEveryShippedScheduledTaskHasItsNameInTheTable() {
+        let tasks = AgentScheduler.ScheduledTask.defaults
+        for task in tasks {
+            XCTAssertEqual(ShippedNames.scheduledTasks[task.id]?.key, task.name,
+                           "\(task.name) is missing from ShippedNames.scheduledTasks, or was renamed in one place only")
+        }
+        XCTAssertEqual(ShippedNames.scheduledTasks.count, tasks.count)
+    }
+
+    @MainActor
+    func testEveryShippedPlaybooksWordsAreInTheTable() {
+        let playbooks = PlaybookStore.defaults
+        for playbook in playbooks {
+            var texts: Set<String> = [playbook.name]
+            for step in playbook.steps { texts.formUnion([step.title, step.detail]) }
+            texts.remove("")
+            XCTAssertEqual(Set((ShippedNames.playbooks[playbook.id] ?? []).map(ShippedNames.english)), texts,
+                           "\(playbook.name) and ShippedNames.playbooks differ")
+        }
+        XCTAssertEqual(Set(ShippedNames.playbooks.keys), Set(playbooks.map(\.id)))
+    }
+
     /// The catalog holds every shipped name, translated, in every complete language.
     func testEveryShippedNameIsTranslatedInEveryCompleteLanguage() throws {
         let file = Self.repo.appendingPathComponent("OpenGlasses/Sources/Resources/Localizable.xcstrings")
@@ -53,6 +107,9 @@ final class ShippedNamesTests: XCTestCase {
         let entries = try XCTUnwrap(root["strings"] as? [String: [String: Any]])
         let names = Set(ShippedNames.modes.values.map(\.key)).union(ShippedNames.presets.values.map(\.key))
             .union(ShippedNames.modeSummaries.values.map(\.key))
+            .union(ShippedNames.homeActions.values.map(\.key)).union(ShippedNames.quickActions.values.map(\.key))
+            .union(ShippedNames.scheduledTasks.values.map(\.key))
+            .union(ShippedNames.playbooks.values.flatMap { $0 }.map(\.key))
         for name in names.sorted() {
             let localizations = entries[name]?["localizations"] as? [String: [String: Any]] ?? [:]
             for language in LocalizationCatalogGuardTests.completeLanguages.keys.sorted() {
@@ -112,7 +169,57 @@ final class ShippedNamesTests: XCTestCase {
         XCTAssertEqual(ShippedNames.preset(edited, bundle: chinese), "Concise")
     }
 
+    @MainActor
+    func testTilesTasksAndPlaybooksSomebodyRenamedAreShownAsTyped() throws {
+        let chinese = try strings("zh-Hant")
+        XCTAssertEqual(ShippedNames.homeAction(id: "weather", label: "Rain?", bundle: chinese), "Rain?")
+        XCTAssertEqual(ShippedNames.quickAction(id: "describe", label: "Look", bundle: chinese), "Look")
+        XCTAssertEqual(ShippedNames.quickAction(id: UUID().uuidString, label: "Describe", bundle: chinese), "Describe")
+        XCTAssertEqual(ShippedNames.scheduledTask(id: "calendar-check", name: "Diary", bundle: chinese), "Diary")
+        XCTAssertEqual(ShippedNames.playbookText(id: "site-visit", text: "Say hello", bundle: chinese), "Say hello")
+        XCTAssertEqual(ShippedNames.playbookText(id: "mine", text: "Site Visit", bundle: chinese), "Site Visit")
+    }
+
+    /// The recording tile has a catalog key of its own; the key itself is never shown.
+    func testTheRecordingTileNeverShowsItsKey() throws {
+        for language in ["zh-Hant", "de", "fr"] {
+            let shown = ShippedNames.quickAction(id: "record-meeting", label: "Record", bundle: try strings(language))
+            XCTAssertNotEqual(shown, "Record (a meeting)", language)
+        }
+        XCTAssertEqual(QuickAction.recordMeeting.displayName, "Record")
+    }
+
+    /// A word with two meanings has a key for each, such as "Plan (of care)". The part in brackets is
+    /// for the translator, so no language may show it.
+    func testAWordWithTwoMeaningsNeverShowsItsKey() throws {
+        let words = ["Type (on the keyboard)", "Open (not locked)", "Stop (on a tour)", "Plan (of care)",
+                     "Branches (of a supplier)", "Scheduled (jobs)", "Home (smart home)"]
+        for language in Bundle.main.localizations where language != "Base" {
+            let bundle = try strings(language)
+            for word in words {
+                let shown = bundle.localizedString(forKey: word, value: nil, table: nil)
+                XCTAssertFalse(shown.contains("("), "\(language) shows “\(shown)”")
+            }
+        }
+        XCTAssertEqual(ShippedNames.playbookText(id: "patient-encounter", text: "Plan", bundle: try strings("ja")), "計画")
+    }
+
     // MARK: - Storage
+
+    /// The editors start from the shown name, so saving one untouched is not a rename.
+    @MainActor
+    func testSavingAnUnchangedTileOrTaskKeepsTheStoredName() throws {
+        let tile = QuickAction.recordMeeting
+        XCTAssertEqual(tile.storedLabel(typed: tile.displayName), "Record")
+        XCTAssertEqual(tile.storedLabel(typed: "Tape"), "Tape")
+        var task = try XCTUnwrap(AgentScheduler.ScheduledTask.defaults.first)
+        let stored = task.name
+        task.rename(to: " \(task.displayName) ")
+        XCTAssertEqual(task.name, stored)
+        task.rename(to: " Diary ")
+        XCTAssertEqual(task.name, "Diary")
+        XCTAssertEqual(task.displayName, "Diary")
+    }
 
     /// Opening a mode's settings and saving them without touching the name is not a rename.
     func testSavingAnUnchangedNameKeepsTheStoredOne() {
@@ -131,6 +238,44 @@ final class ShippedNamesTests: XCTestCase {
         Config.setSavedPersonas([persona(id: "mine", name: "Mine")])
         for mode in Config.builtInPersonaTemplates() { Config.installPersonaMode(mode) }
         XCTAssertEqual(Config.savedPersonas.dropFirst().map(\.name), Config.builtInPersonaTemplates().map(\.name))
+    }
+
+    // MARK: - Both names work by voice
+
+    /// Somebody says the name on the tile, or the English one they already used.
+    @MainActor
+    func testAShippedTileIsFoundByEitherName() {
+        let actions = [
+            QuickAction(id: "describe", label: "Describe", icon: "eye", type: .prompt, promptText: "a"),
+            QuickAction(id: "mine", label: "Describe the garden", icon: "leaf", type: .prompt, promptText: "b"),
+        ]
+        let shown = { (action: QuickAction) in action.id == "describe" ? "Beschreiben" : action.label }
+        XCTAssertEqual(QuickActionTool.match("beschreiben", in: actions, shown: shown)?.id, "describe")
+        XCTAssertEqual(QuickActionTool.match("Describe", in: actions, shown: shown)?.id, "describe")
+        XCTAssertEqual(QuickActionTool.match("describe the garden", in: actions, shown: shown)?.id, "mine",
+                       "a whole name wins over part of another")
+        XCTAssertNil(QuickActionTool.match("lights", in: actions, shown: shown))
+    }
+
+    @MainActor
+    func testAShippedPlaybookIsFoundByEitherName() {
+        let playbooks = [Playbook(id: "site-visit", name: "Site Visit")]
+        let shown = { (_: Playbook) in "Vor-Ort-Termin" }
+        XCTAssertEqual(PlaybookStore.match("vor-ort", in: playbooks, shown: shown)?.id, "site-visit")
+        XCTAssertEqual(PlaybookStore.match("site visit", in: playbooks, shown: shown)?.id, "site-visit")
+        XCTAssertNil(PlaybookStore.match("recipe", in: playbooks, shown: shown))
+    }
+
+    func testSiriStillKnowsTheEnglishNameOfATranslatedPlaybook() {
+        let harvested = CapabilityHarvester.harvest(
+            playbooks: [(id: "site-visit", name: "Vor-Ort-Termin"), (id: "mine", name: "Closing up")],
+            storedPlaybookNames: ["site-visit": "Site Visit", "mine": "Closing up"])
+        var config = SiriExposureConfig()
+        config.enabledCapabilityIds = Set(harvested.map(\.id))
+        let catalog = SiriActionCatalog(config: config, harvested: harvested)
+        XCTAssertEqual(catalog.entries(matching: "site visit").map(\.displayName), ["Vor-Ort-Termin"])
+        XCTAssertEqual(catalog.entries(matching: "vor-ort").map(\.displayName), ["Vor-Ort-Termin"])
+        XCTAssertEqual(catalog.entry(id: "capability:playbook:mine")?.synonyms, [])
     }
 
     // MARK: - No screen goes back to the stored name

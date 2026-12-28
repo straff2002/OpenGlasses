@@ -22,6 +22,10 @@ enum MusicPhraser {
         "Opening Spotify's search for \(phrase). Tap what you'd like to play."
     }
 
+    /// Spotify is on this phone but its search couldn't be opened, as when the phone is locked.
+    /// Siri can start a named song there (Plan GS, 2026-12-28); Avenkin has no way to ask it.
+    static let askSiriForSpotify = "I can't start Spotify from here. Ask Siri to play it on Spotify."
+
     static let speakersNeedHomeAssistant =
         "Playing on a speaker needs Home Assistant, which isn't set up. You can add it in Settings → Everyday → Home, Music & Messages → Home Assistant."
 

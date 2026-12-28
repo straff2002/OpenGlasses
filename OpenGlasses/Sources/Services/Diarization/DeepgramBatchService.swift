@@ -13,7 +13,7 @@ struct DeepgramBatchService {
         var errorDescription: String? {
             switch self {
             case .notConfigured: return String(localized: "Deepgram diarization is not configured.")
-            case .http(let code, let body): return "Deepgram batch HTTP \(code): \(body)"
+            case .http(let code, let body): return String(localized: "Deepgram batch HTTP \(code): \(body)", comment: "Deepgram is a transcription service. An HTTP status number, then the server's own message.")
             case .badResponse: return String(localized: "Deepgram returned an unreadable response.")
             }
         }

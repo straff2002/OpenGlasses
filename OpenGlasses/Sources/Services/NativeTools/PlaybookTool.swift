@@ -100,7 +100,8 @@ struct PlaybookTool: NativeTool {
             var lines = ["Available playbooks:"]
             for pb in playbooks {
                 let marker = pb.id == active ? " (ACTIVE)" : ""
-                lines.append("- [\(pb.id)] \(pb.name) (\(pb.steps.count) steps)\(marker)")
+                let shown = pb.displayName == pb.name ? "" : " (shown as “\(pb.displayName)”)"
+                lines.append("- [\(pb.id)] \(pb.name)\(shown) (\(pb.steps.count) steps)\(marker)")
             }
             return lines.joined(separator: "\n")
 

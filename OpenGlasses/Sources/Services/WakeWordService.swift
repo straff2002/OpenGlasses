@@ -1018,13 +1018,13 @@ class WakeWordService: NSObject, ObservableObject {
         // built nothing yet, so abandoning is simply declining to build one.
         guard startGeneration.checkpoint(token) == .proceed else { return abandonStart() }
         guard hasPermission else {
-            errorMessage = "Speech recognition permission denied"
+            errorMessage = String(localized: "Speech recognition permission denied")
             throw WakeWordError.microphonePermissionDenied
         }
 
         guard recognizerIsAvailable() else {
-            errorMessage = "Speech recognition not available"
-            throw WakeWordError.configurationError("Speech recognizer not available")
+            errorMessage = String(localized: "Speech recognition not available")
+            throw WakeWordError.configurationError(String(localized: "Speech recognizer not available"))
         }
 
         // Ensure audio session is configured
@@ -1072,7 +1072,7 @@ class WakeWordService: NSObject, ObservableObject {
                 guard startGeneration.checkpoint(token) == .proceed else { return abandonStart() }
             }
         }
-        throw lastError ?? WakeWordError.configurationError("Failed to start after 3 attempts")
+        throw lastError ?? WakeWordError.configurationError(String(localized: "Failed to start after 3 attempts"))
     }
 
     /// A stop or a pause landed while this start was suspended.
@@ -1577,7 +1577,7 @@ class WakeWordService: NSObject, ObservableObject {
         if let engine = audioEngine, engine.isRunning { return }
 
         guard await AVAudioApplication.requestRecordPermission() else {
-            errorMessage = "Microphone permission denied"
+            errorMessage = String(localized: "Microphone permission denied")
             throw WakeWordError.microphonePermissionDenied
         }
 
@@ -1586,7 +1586,7 @@ class WakeWordService: NSObject, ObservableObject {
         try createAndStartAudioEngine()
 
         guard audioEngine?.isRunning == true else {
-            throw WakeWordError.configurationError("Shared audio engine did not start")
+            throw WakeWordError.configurationError(String(localized: "Shared audio engine did not start"))
         }
     }
 
@@ -1893,9 +1893,9 @@ class WakeWordService: NSObject, ObservableObject {
                              channels: Int(recordingFormat.channelCount))
             switch refusal {
             case .unavailable:
-                throw WakeWordError.configurationError("Audio input format invalid — is Bluetooth connected?")
+                throw WakeWordError.configurationError(String(localized: "Audio input format invalid — is Bluetooth connected?"))
             case .staleRate:
-                throw WakeWordError.configurationError("Audio input still changing route")
+                throw WakeWordError.configurationError(String(localized: "Audio input still changing route", comment: "The microphone is switching between the phone and a headset."))
             }
         }
 
@@ -1918,7 +1918,7 @@ class WakeWordService: NSObject, ObservableObject {
             }
         } catch {
             audioEngine = nil
-            throw WakeWordError.configurationError("Audio input still changing route")
+            throw WakeWordError.configurationError(String(localized: "Audio input still changing route", comment: "The microphone is switching between the phone and a headset."))
         }
 
         tapIsInstalled = true
@@ -2356,9 +2356,9 @@ enum WakeWordError: LocalizedError {
 
     var errorDescription: String? {
         switch self {
-        case .microphonePermissionDenied: return "Microphone permission required"
-        case .configurationError(let msg): return "Configuration error: \(msg)"
-        case .activationError(let msg): return "Activation error: \(msg)"
+        case .microphonePermissionDenied: return String(localized: "Microphone permission required")
+        case .configurationError(let msg): return String(localized: "Configuration error: \(msg)", comment: "The value says what went wrong.")
+        case .activationError(let msg): return String(localized: "Activation error: \(msg)", comment: "The value says what went wrong.")
         }
     }
 }

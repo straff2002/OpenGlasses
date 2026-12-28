@@ -7,6 +7,7 @@ enum LiveModeNames {
         "en": english,
         "ar": arabic,
         "cs": czech,
+        "de": german,
         "es": spanish,
         "fr": french,
         "he": hebrew,
@@ -16,6 +17,7 @@ enum LiveModeNames {
         "ja": japanese,
         "ko": korean,
         "nl": dutch,
+        "pl": polish,
         "pt": portuguese,
         "ru": russian,
         "uk": ukrainian,
@@ -67,6 +69,21 @@ enum LiveModeNames {
         "audioDescription": ["audiopopis"],
         "findSomething": ["hledání věcí"],
         "silent": ["potichu"],
+    ]
+
+    private static let german: [String: [String]] = [
+        "standard": ["standard"],
+        "museum": ["museumsführer"],
+        "accessibility": ["assistent für blinde", "assistenten für blinde"],
+        "reading": ["leseassistent", "leseassistenten"],
+        "translator": ["live übersetzer", "liveübersetzer"],
+        "interpreter": ["dolmetscher"],
+        "tutor": ["sprachtrainer"],
+        "golf": ["golf caddie", "golfcaddie", "golf caddy", "golfcaddy"],
+        "observation": ["beobachtung"],
+        "audioDescription": ["audiodeskription"],
+        "findSomething": ["etwas finden"],
+        "silent": ["stumm"],
     ]
 
     private static let spanish: [String: [String]] = [
@@ -209,6 +226,21 @@ enum LiveModeNames {
         "audioDescription": ["audiodescriptie", "audio descriptie"],
         "findSomething": ["iets vinden"],
         "silent": ["stil", "stille"],
+    ]
+
+    private static let polish: [String: [String]] = [
+        "standard": ["standardowy"],
+        "museum": ["przewodnik po muzeum", "przewodnika po muzeum"],
+        "accessibility": ["asystent dla niewidomych", "asystenta dla niewidomych"],
+        "reading": ["asystent czytania", "asystenta czytania"],
+        "translator": ["tłumacz na żywo", "tłumacza na żywo"],
+        "interpreter": ["tłumacz głosowy", "tłumacza głosowego"],
+        "tutor": ["nauczyciel języków", "nauczyciela języków"],
+        "golf": ["caddie golfowy", "caddiego golfowego"],
+        "observation": ["obserwacja", "obserwację", "obserwacji"],
+        "audioDescription": ["audiodeskrypcja", "audiodeskrypcję", "audiodeskrypcji"],
+        "findSomething": ["znajdź coś"],
+        "silent": ["cichy"],
     ]
 
     private static let portuguese: [String: [String]] = [

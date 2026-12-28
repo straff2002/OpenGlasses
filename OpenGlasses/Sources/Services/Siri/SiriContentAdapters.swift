@@ -120,11 +120,11 @@ enum SiriContentAdapters {
     /// A playbook taken from a calendar event never goes in: it holds someone's meeting notes.
     static func playbooks(_ playbooks: [Playbook]) -> [IndexableRecord] {
         playbooks.filter { !$0.isFromCalendar }.map { playbook in
-            let stepText = playbook.steps.map(\.title).joined(separator: ". ")
+            let stepText = playbook.steps.map { playbook.displayTitle(of: $0) }.joined(separator: ". ")
             return IndexableRecord(
                 contentType: .playbook,
                 itemId: playbook.id,
-                title: playbook.name,
+                title: playbook.displayName,
                 text: [stepText, String(playbook.referenceText.prefix(500))]
                     .filter { !$0.isEmpty }.joined(separator: "\n"),
                 keywords: ["playbook"],

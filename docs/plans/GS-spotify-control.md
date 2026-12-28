@@ -24,6 +24,11 @@ track only once the player reports it. Commands (play, pause, skip, queueing) ar
 thread, where Apple requires them; neither crash was in one. **Owed on a phone:** title, artist and album
 read correctly for library songs, catalogue songs and music started in the Music app itself; "add this
 song" adds the right one.
+**2026-12-28 — no hands-free route to Spotify or YouTube Music; Avenkin suggests Siri.** Every other way
+in was tried by hand ([Hands-free routes tried](#hands-free-routes-tried-2026-12-28)). When Spotify is on
+the phone but its search can't be opened, the answer is now "I can't start Spotify from here. Ask Siri to
+play it on Spotify." **Owed on a phone:** that a locked phone gives this answer, and that "Hey Siri" still
+responds while Avenkin is listening through the glasses.
 **Extends:** `music_control` (`NativeTools/MusicControlTool.swift`).
 **Related:** Plan [CH](CH-media-button-trigger.md) / Plan [GJ](GJ-remappable-temple-gestures.md)
 (temple taps), Plan [GF](GF-recipe-add-ons.md) (not a viable route), Plan [GR](GR-android-tv-control.md)
@@ -71,6 +76,32 @@ written permission or the policy changes.
 **Recipe add-ons are not a way around it.** GF refuses `oauth` MCP entries at install and recipe
 `http` steps have no OAuth flow, so a recipe cannot hold a Spotify user token — and the policy would
 bind the add-on author the same way. The app will not ship or promote one.
+
+## Hands-free routes tried (2026-12-28)
+
+By hand on an iPhone Air, iOS 27.4 (24D5036l), Spotify 9.2.10, YouTube Music 9.51.1, YouTube 21.51.1.
+The aim: play a named song with the phone locked.
+
+| Route | Spotify | YouTube Music |
+|---|---|---|
+| Siri, phone locked | Plays the song | Says to unlock first |
+| Siri, phone unlocked | Not tried separately | Plays the song |
+| The app's Shortcuts actions | "Play Something" and "Open Song" exist, but reject text | None (nor YouTube) |
+
+- **Text into Spotify's actions:** Play Something rejected a song name, a `spotify:track:` address and
+  an `open.spotify.com` link, asking for its Item again. Open Song rejected a name and an address.
+- **Apple's audio search type:** a throwaway app offered Play Something an `AppEntity` exporting
+  `MediaIntents.AudioSearch` (`IntentValueRepresentation`), the type a third-party teardown says
+  Spotify's query takes. It asked for Item again. An action returning `AudioSearch` itself never
+  appeared in Shortcuts.
+- **Asking Siri from Avenkin:** no public API was found, and searching Shortcuts for "Siri" lists no
+  action that sends Siri a request.
+- **Typing in Item's search box crashes Shortcuts** on this iOS build. Press and hold Item to pick a
+  variable instead.
+
+**Try again if** Spotify's Play Something starts accepting text, YouTube Music gains Shortcuts actions,
+or Shortcuts gains an action that asks Siri. Recheck Decision 1 before shipping any Spotify route: the
+policy wording has not been reread since 2026-10-01.
 
 ## Outcome (shipped)
 
@@ -276,6 +307,8 @@ MusicKit phase adds an Apple egress, disclosed as above.
 2. **Default provider:** Apple Music for new installs (unchanged behaviour).
 3. **MusicKit: yes, in this PR** (catalogue search and play, add to library) — the P2a phase.
 4. **Refusal wording:** generic — it does not mention the glasses' built-in assistant.
+5. **Siri is the exception (2026-12-28):** it is suggested by name when Spotify is installed, something
+   was asked for by name and Spotify's search can't be opened.
 
 ## Out of scope
 

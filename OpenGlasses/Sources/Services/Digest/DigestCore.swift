@@ -21,14 +21,14 @@ enum DigestSource: String, Codable, CaseIterable {
     /// The deterministic fallback line's tag: `[Calendar] Standup in 8 min`.
     var displayTag: String {
         switch self {
-        case .calendar: return "Calendar"
-        case .geofence: return "Location"
-        case .proactive: return "Heads-up"
-        case .agent: return "Agent"
-        case .reminder: return "Reminder"
-        case .sync: return "Sync"
-        case .goal: return "Goal"
-        case .shopping: return "Price"
+        case .calendar: return String(localized: "Calendar")
+        case .geofence: return String(localized: "Location")
+        case .proactive: return String(localized: "Heads-up", comment: "The tag on a notification: a warning ahead of time.")
+        case .agent: return String(localized: "Agent")
+        case .reminder: return String(localized: "Reminder")
+        case .sync: return String(localized: "Sync")
+        case .goal: return String(localized: "Goal")
+        case .shopping: return String(localized: "Price", comment: "The tag on a notification about a product's price.")
         }
     }
 }

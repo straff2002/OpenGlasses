@@ -110,9 +110,22 @@ final class LiveStartPhraseTests: XCTestCase {
         }
     }
 
-    /// German and Polish have no sheet yet, so they hear the English phrases alone.
+    /// German puts the verb last as readily as first, and Polish declines the name after it.
+    func testGermanAndPolishNamesInTheFormsTheyAreSaidIn() {
+        for text in ["Starte den Dolmetscher", "Dolmetscher starten",
+                     "Modus Dolmetscher starten"] {
+            XCTAssertEqual(parse(text, "de-DE"), .startMode("interpreter"), text)
+        }
+        XCTAssertEqual(parse("Live-Gespräch starten", "de-DE"), .start)
+        XCTAssertEqual(parse("Uruchom tłumacza głosowego", "pl-PL"), .startMode("interpreter"))
+        XCTAssertEqual(parse("Włącz tryb obserwacji", "pl-PL"), .startMode("observation"))
+        for text in ["starte die Waschmaschine", "Untertitel starten", "Anleitung starten"] {
+            XCTAssertNil(parse(text, "de-DE"), text)
+        }
+    }
+
     func testALanguageWithoutASheetHearsEnglish() {
-        for language in ["de-DE", "pl-PL"] {
+        for language in ["sv-SE", "da-DK"] {
             XCTAssertEqual(parse("start a live conversation", language), .start)
             XCTAssertEqual(parse("start the interpreter", language), .startMode("interpreter"))
         }

@@ -69,7 +69,8 @@ final class PhraseSheetTests: XCTestCase {
     func testEveryRowIsItsSheet() throws {
         let sheets = try sheets()
         XCTAssertEqual(sheets.map(\.language),
-                       ["ar", "cs", "en", "es", "fr", "he", "hi", "hu", "it", "ja", "ko", "nl", "pt", "ru", "uk", "ur", "yue", "zh"])
+                       ["ar", "cs", "de", "en", "es", "fr", "he", "hi", "hu", "it", "ja", "ko", "nl", "pl", "pt", "ru",
+                        "uk", "ur", "yue", "zh"])
         for sheet in sheets {
             let row = try XCTUnwrap(CommandPhrases.shipped.rows[sheet.language], sheet.language)
             XCTAssertEqual(row.isUnspaced, sheet.isUnspaced, sheet.language)

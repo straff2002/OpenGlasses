@@ -36,6 +36,7 @@ extension TranslateSignMenuTool { var executionSemantics: ToolExecutionSemantics
 extension AskLocalPhraseTool { var executionSemantics: ToolExecutionSemantics { .read() } }
 extension WhereAmITool { var executionSemantics: ToolExecutionSemantics { .read() } }
 extension LocationSearchTool { var executionSemantics: ToolExecutionSemantics { .read() } }
+extension TravelTimeTool { var executionSemantics: ToolExecutionSemantics { .read() } }
 extension EmergencyInfoTool { var executionSemantics: ToolExecutionSemantics { .read() } }
 extension AircraftOverheadTool { var executionSemantics: ToolExecutionSemantics { .read() } }
 extension VehicleTool { var executionSemantics: ToolExecutionSemantics { .read() } }
