@@ -421,9 +421,15 @@ What the plan left open, or got slightly wrong, decided while building P0–P2:
   trails the audio on each provider.
 - **Gemini's server keeps generating** after the latch. Whether that matters for cost or for the
   next turn, and whether a mid-response client message ends the response, is for P3.
-- **Reading numbers on a usable `look_closely` capture.** No OCR runs there. An on-device pass beside
-  the injection would give the check a basis, but a model reading a sharp picture often reads more
-  than Vision does, which would withhold correct doses. A counted-only shadow pass would measure it.
+- **Reading numbers on a usable `look_closely` capture.** Measured since 2026-12-28, nothing
+  withheld. The phone reads the same photo beside the model (`ReadingEvidence.Source.closeUpCount`)
+  and the tally counts sentences whose dose, amount, date or time its reading shows
+  (`closeUpNumberMatched`) or does not (`closeUpNumberUnmatched`), and how many photos it could read
+  at all. A model often reads a sharp picture better than the phone does, so an unmatched number may
+  be the phone's mistake. To decide: read real boxes and labels on glasses, note by hand which side
+  was wrong for each unmatched one, and act only if the model usually was. A sentence said before the
+  phone finishes reading is not counted. The phone reads one photo at a time; one taken meanwhile is
+  not read, and the older reading is dropped, because the answer is about the newer photo.
 - **The contract in Direct mode.** FF decided Direct mode does not carry the preset. P3's Direct
   trip counts are the evidence for revisiting that.
 - **A second language table.** Which first: the complete catalogs (Russian, Mexican Spanish) or the

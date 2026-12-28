@@ -3,10 +3,14 @@ import Foundation
 /// The text a turn's on-device reading actually recognised (Plan NA §2), so the reply check can
 /// tell a dose, a date or an amount the wearer's item shows from one the model filled in.
 ///
-/// Two sources: `ReadingAccessibilityTool`'s recognised text (not `define` from a spoken term,
-/// which captures nothing) and `look_closely`'s partial transcription on its degraded path. A
-/// usable `look_closely` capture is read by the model from the picture and has no on-device text,
-/// so it publishes nothing and the reading-number check does not run on that turn.
+/// Two sources a reply can be held to: `ReadingAccessibilityTool`'s recognised text (not `define`
+/// from a spoken term, which captures nothing) and `look_closely`'s partial transcription on its
+/// degraded path.
+///
+/// A usable `look_closely` capture is read by the model from the picture, and the phone reads the
+/// same picture beside it (`closeUpCount`). That reading is only ever compared and counted, never
+/// used to withhold a number: a model often reads a sharp picture better than the phone does, so
+/// a mismatch may be the phone's mistake. The counts are what would justify changing that.
 ///
 /// Memory only. Built when the tool returns, held for the turn and cleared at its end; it is never
 /// logged, written or sent anywhere the recognised text is not already sent. Only the folded text
@@ -16,6 +20,11 @@ struct ReadingEvidence: Equatable, Sendable {
     enum Source: String, Sendable {
         case readingTool
         case lookClosely
+        /// The phone's own reading of a photo the model reads itself. Counted only.
+        case closeUpCount
+
+        /// Whether a number missing from this text may be withheld.
+        var canWithhold: Bool { self != .closeUpCount }
     }
 
     let source: Source
@@ -58,6 +67,14 @@ final class ReadingEvidenceBoard {
     static let shared = ReadingEvidenceBoard()
 
     private(set) var current: ReadingEvidence?
+    /// Which turn the slot belongs to. A reading that finishes after its turn is over must not be
+    /// compared with the next answer.
+    private(set) var turn = 0
+    /// Whether the phone is reading a close-up now. One at a time: Vision holds a thread of the
+    /// shared pool for as long as it reads, so several at once can leave none for anything else.
+    private(set) var isReadingCloseUp = false
+    /// Set when a newer close-up arrives during a reading: the answer is about the newer photo.
+    private var closeUpIsOutdated = false
 
     init() {}
 
@@ -67,5 +84,31 @@ final class ReadingEvidenceBoard {
         current = ReadingEvidence(text: text, source: source)
     }
 
-    func clear() { current = nil }
+    /// A close-up went to the model. Returns the turn to finish the phone's reading with, or nil
+    /// when another is still being read: this photo is then not read or counted. Either way an
+    /// older photo's reading is dropped, so its numbers are not compared with this photo's answer.
+    func beginCloseUpCount() -> Int? {
+        if current?.source == .closeUpCount { current = nil }
+        guard !isReadingCloseUp else {
+            closeUpIsOutdated = true
+            return nil
+        }
+        isReadingCloseUp = true
+        closeUpIsOutdated = false
+        return turn
+    }
+
+    /// The phone finished reading the close-up `beginCloseUpCount` let through; nil when it could
+    /// read nothing. Dropped when its turn has ended, when a newer close-up has arrived, or when
+    /// the turn already has a reading that a reply can be held to.
+    func finishCloseUpCount(_ text: String?, turn: Int) {
+        isReadingCloseUp = false
+        guard let text, !closeUpIsOutdated, turn == self.turn, current?.source.canWithhold != true else { return }
+        current = ReadingEvidence(text: text, source: .closeUpCount)
+    }
+
+    func clear() {
+        current = nil
+        turn += 1
+    }
 }

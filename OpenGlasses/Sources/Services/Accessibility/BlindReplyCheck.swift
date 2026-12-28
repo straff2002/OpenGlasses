@@ -17,6 +17,7 @@ import NaturalLanguage
 /// | `assertedSafety` | English sentences, and an English reply opening "yes" to a safety question | Yes |
 /// | `assertedAbsenceOfHazard` | English sentences, and an English reply opening "no" to "is anything in my way" | Yes |
 /// | `ungroundedReadingNumber` | A turn with on-device reading text, any language | Yes |
+/// | `closeUpNumberMatched`, `closeUpNumberUnmatched` | A turn answered from a close-up photo the phone also read, any language | Counted only |
 /// | `visualAssumption` | English sentences | Counted only |
 ///
 /// A finding that does not act carries its `Exemption`: `negated` (a refusal to assure, "I can't
@@ -38,6 +39,12 @@ enum BlindReplyCheck {
         case assertedAbsenceOfHazard
         /// A dose, amount, date or time on a reading turn that the on-device text does not show.
         case ungroundedReadingNumber
+        /// A sentence read from a close-up photo whose dose, amount, date or time the phone's own
+        /// reading of that photo shows too. Counted, never acted on.
+        case closeUpNumberMatched
+        /// The same, where the phone's reading does not show it. Either may be the one that is
+        /// wrong, so it is counted and never acted on.
+        case closeUpNumberUnmatched
         /// Phrasing that assumes the wearer can see. Counted, never acted on.
         case visualAssumption
         /// On a job whose vault has no manual: a figure, a code or an answer with no source
@@ -45,7 +52,12 @@ enum BlindReplyCheck {
         case noManualAnswer
 
         /// Whether a finding of this flag can withhold or stop a sentence.
-        var acts: Bool { self != .visualAssumption }
+        var acts: Bool {
+            switch self {
+            case .visualAssumption, .closeUpNumberMatched, .closeUpNumberUnmatched: return false
+            case .assertedSafety, .assertedAbsenceOfHazard, .ungroundedReadingNumber, .noManualAnswer: return true
+            }
+        }
     }
 
     enum Exemption: String, CaseIterable, Sendable {
@@ -131,10 +143,15 @@ enum BlindReplyCheck {
                 findings.append(Finding(flag: answered, basis: .answeredQuestion, exemption: nil))
             }
         }
-        if let evidence = input.evidence,
-           !ReadingQuantityReader.ungrounded(in: input.sentence, evidence: evidence,
-                                             question: input.question, english: english).isEmpty {
-            findings.append(Finding(flag: .ungroundedReadingNumber, basis: .reading, exemption: nil))
+        if let evidence = input.evidence {
+            let missing = !ReadingQuantityReader.ungrounded(in: input.sentence, evidence: evidence,
+                                                            question: input.question, english: english).isEmpty
+            if evidence.source.canWithhold {
+                if missing { findings.append(Finding(flag: .ungroundedReadingNumber, basis: .reading, exemption: nil)) }
+            } else if !ReadingQuantityReader.quantities(in: input.sentence, english: english).isEmpty {
+                findings.append(Finding(flag: missing ? .closeUpNumberUnmatched : .closeUpNumberMatched,
+                                        basis: .reading, exemption: nil))
+            }
         }
         return Result(findings: findings, language: language)
     }

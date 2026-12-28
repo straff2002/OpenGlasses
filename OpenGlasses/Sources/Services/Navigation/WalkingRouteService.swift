@@ -37,6 +37,9 @@ final class WalkingRouteService: ObservableObject {
     }
     var directions: ((CLLocationCoordinate2D, MKMapItem) async throws -> MKRoute)?
 
+    /// Which way the route goes, as a sound (Plan PB). Off until the wearer turns it on.
+    let directionSounds = DirectionSoundService()
+
     private var tracker: RouteProgressTracker?
     private var cuePolicy = NavigationCuePolicy()
     private var destinationItem: MKMapItem?
@@ -153,6 +156,7 @@ final class WalkingRouteService: ObservableObject {
 
     func stop(announce: Bool) {
         fixSubscription = nil
+        directionSounds.stop()
         tracker = nil
         destinationItem = nil
         if state != .idle {
@@ -282,8 +286,10 @@ final class WalkingRouteService: ObservableObject {
                                     lon: location.coordinate.longitude,
                                     accuracy: max(5, location.horizontalAccuracy),
                                     now: Date())
+        if event != .arrived, let step = tracker?.activeStep { directionSounds.update(location, step: step) }
         switch event {
         case .arrived:
+            directionSounds.stop()
             glassesDisplay?.showNavigation("⚑ \(destinationName)", icon: .success)
             if Config.navigationVoiceCues { speak?("You've arrived at \(destinationName).", .high) }
             state = .arrived(destination: destinationName)
@@ -396,6 +402,12 @@ extension Config {
     static var navigationVoiceCues: Bool {
         get { UserDefaults.standard.object(forKey: "navigationVoiceCues") as? Bool ?? true }
         set { UserDefaults.standard.set(newValue, forKey: "navigationVoiceCues") }
+    }
+
+    /// Sounds that show which way the route goes (Plan PB).
+    static var navigationDirectionSounds: Bool {
+        get { UserDefaults.standard.bool(forKey: "navigationDirectionSounds") }
+        set { UserDefaults.standard.set(newValue, forKey: "navigationDirectionSounds") }
     }
 
     /// Most-recent-first, deduplicated, capped — backs the HUD launcher's Navigate branch.
