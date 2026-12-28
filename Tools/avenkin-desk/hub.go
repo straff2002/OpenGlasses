@@ -18,7 +18,7 @@ import (
 
 const (
 	maxPromptRunes = 4000
-	maxAnswerRunes = 2000
+	maxAnswerRunes = 600 // what the phone reads out
 	maxSessions    = 16
 	maxRuns        = 50
 	keepRunFor     = time.Hour

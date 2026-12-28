@@ -167,6 +167,9 @@ func TestAQuestionReachesTheSessionAndTheAnswerComesBack(t *testing.T) {
 	if words, ok := c.reply("wrong", "All pass."); ok || !strings.Contains(words, "no longer open") {
 		t.Error(words)
 	}
+	if words, ok := c.reply(run, strings.Repeat("a", maxAnswerRunes+1)); ok || !strings.Contains(words, "shorter") {
+		t.Error("a long answer would be cut off on the phone", words)
+	}
 	if words, ok := c.reply(run, "All pass."); !ok {
 		t.Error(words)
 	}
