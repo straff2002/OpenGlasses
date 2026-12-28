@@ -243,6 +243,7 @@ final class ShippedNamesTests: XCTestCase {
     // MARK: - Both names work by voice
 
     /// Somebody says the name on the tile, or the English one they already used.
+    @MainActor
     func testAShippedTileIsFoundByEitherName() {
         let actions = [
             QuickAction(id: "describe", label: "Describe", icon: "eye", type: .prompt, promptText: "a"),
