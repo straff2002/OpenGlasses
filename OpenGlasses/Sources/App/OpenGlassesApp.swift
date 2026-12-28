@@ -12156,6 +12156,9 @@ class AppState: ObservableObject, AppStateProtocol {
         activePersona = agentNotificationQueue.noticeMode.modeAfterConversation
         manuallyTriggered = false
         pendingAgentTurn = false
+        // Plan OD P4: only while the question is still to come. A turn that has taken the flag is
+        // using the camera, and in push-to-talk this runs while that turn is still going.
+        if talkAboutView.isArmed { cameraService.endGlassesPhotoPreparation() }
         talkAboutView.clear()
         wakeWordService.listenForStop = false
         let resumedMedia = nowPlayingAtStart

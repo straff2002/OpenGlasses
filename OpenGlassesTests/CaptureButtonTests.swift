@@ -188,4 +188,55 @@ final class CaptureButtonTests: XCTestCase {
         XCTAssertTrue(without.hasSuffix("I can't tell without seeing it."), without)
         XCTAssertFalse(TalkAboutViewTurn.noPictureNotice.isEmpty)
     }
+
+    // MARK: - The camera starts with the press (P4)
+
+    func testAPreparedCameraIsUsedAndAFailedStartIsTriedAgain() {
+        XCTAssertEqual(CapturePreparationPolicy.next(after: nil), .takePhoto)
+        XCTAssertEqual(CapturePreparationPolicy.next(after: CameraError.streamNotReady), .bringUp)
+        XCTAssertEqual(CapturePreparationPolicy.next(after: CameraError.permissionNotRequested), .bringUp,
+                       "the preparation may not ask for the permission; the photo may")
+        XCTAssertEqual(CapturePreparationPolicy.next(after: CancellationError()), .bringUp)
+        XCTAssertEqual(CapturePreparationPolicy.next(after: CameraError.incompatible("Update the app.")), .fail,
+                       "the glasses refused this build, and a second try asks them the same question")
+    }
+
+    func testAnUnusedCameraIsPutAwayUnlessSomethingElseWantsIt() {
+        XCTAssertTrue(CapturePreparationPolicy.putsAway(streamWanted: false, photosUnderWay: 0))
+        XCTAssertFalse(CapturePreparationPolicy.putsAway(streamWanted: true, photosUnderWay: 0))
+        XCTAssertFalse(CapturePreparationPolicy.putsAway(streamWanted: false, photosUnderWay: 1))
+    }
+
+    @MainActor
+    func testThePressStartsTheGlassesCameraAndTakesNoPhoto() async throws {
+        let backend = MockCameraBackend()
+        let phone = MockPhoneCamera()
+        let camera = CameraService(backend: backend, phoneCamera: phone)
+
+        camera.prepareForGlassesPhoto()
+        XCTAssertEqual(backend.prepareCount, 1)
+        XCTAssertEqual(backend.captureCount, 0)
+        XCTAssertEqual(phone.captureCount, 0)
+
+        _ = try await camera.capturePhoto(allowPhoneFallback: false)
+        XCTAssertEqual(backend.captureCount, 1, "the photo is taken when it is asked for")
+
+        camera.endGlassesPhotoPreparation()
+        XCTAssertEqual(backend.endPreparationCount, 1)
+    }
+
+    @MainActor
+    func testAPressWithNoGlassesCameraStartsNothing() {
+        let away = MockCameraBackend()
+        let camera = CameraService(backend: away, phoneCamera: MockPhoneCamera())
+        camera.isGlassesLinkUp = { false }
+        camera.prepareForGlassesPhoto()
+        XCTAssertEqual(away.prepareCount, 0, "registered, but not connected")
+
+        let refused = MockCameraBackend()
+        let refusedCamera = CameraService(backend: refused, phoneCamera: MockPhoneCamera())
+        refused.events.send(.sdkRefused)
+        refusedCamera.prepareForGlassesPhoto()
+        XCTAssertEqual(refused.prepareCount, 0, "the glasses refused this build")
+    }
 }

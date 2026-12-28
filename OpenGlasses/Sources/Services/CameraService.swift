@@ -413,6 +413,18 @@ class CameraService: ObservableObject, FilteredStillProviding {
 
     // MARK: - Photo Capture
 
+    /// Plan OD P4: the wearer pressed for a question about what they see. Start the glasses camera
+    /// now, so it is up by the time the question is asked. Returns at once and takes no photo; it
+    /// does nothing without a glasses camera that could take one, and never touches the phone's.
+    func prepareForGlassesPhoto() {
+        guard glassesCameraReachable(configuringIfNeeded: true), backend.capabilities.stillCapture,
+              (try? refuseIfSDKRefused()) != nil else { return }
+        backend.prepareForCapture()
+    }
+
+    /// The question ended without needing the picture.
+    func endGlassesPhotoPreparation() { backend.endCapturePreparation() }
+
     /// Capture a photo. Returns the photo as its camera encoded it: JPEG, or possibly HEIC for a
     /// full-size one.
     /// EVERY captured image is saved to the photo library ("Glasses" album) for later review —
