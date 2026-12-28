@@ -55,6 +55,9 @@ final class GeofenceTool: NativeTool, @unchecked Sendable {
     /// Callback to speak alerts via TTS, with an urgency for rate/prefix.
     var onAlert: ((String, TextToSpeechService.SpeechUrgency) -> Void)?
 
+    /// What a place alert's notification identifier starts with.
+    static let notificationPrefix = "geofence-"
+
     /// Stored geofences
     private static let storageKey = "geofence_reminders"
 
@@ -321,7 +324,7 @@ final class GeofenceTool: NativeTool, @unchecked Sendable {
         content.interruptionLevel = .timeSensitive
 
         let request = UNNotificationRequest(
-            identifier: "geofence-\(reminder.id)",
+            identifier: Self.notificationPrefix + reminder.id,
             content: content,
             trigger: nil
         )

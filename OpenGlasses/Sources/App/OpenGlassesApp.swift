@@ -4338,6 +4338,8 @@ class AppState: ObservableObject, AppStateProtocol {
         proactiveAlerts.onAlert = { [weak self] message, urgency in
             guard let self else { return }
             self.glassesDisplay.showNotification(title: String(localized: "Reminder"), body: message, icon: .calendar)
+            // Its notification is posted either way (`ProactiveAlertService.deliverAlert`).
+            guard AgentSpeechRoute.maySpeakNow else { return }
             Task {
                 await self.speechService.speak(message, source: .alert, urgency: urgency, mirrorToHUD: false)
             }
@@ -4354,9 +4356,13 @@ class AppState: ObservableObject, AppStateProtocol {
         }
         proactiveAlerts.onMeetingAgenda = { [weak self] offer in
             guard let self, self.playbookStore.offerMeetingAgenda(offer) else { return }
-            Task {
-                await self.speechService.speak(String(localized: "This meeting has an agenda with \(offer.items.count) items. Say \"start the agenda\" to follow it."), source: .alert)
+            let line = String(localized: "This meeting has an agenda with \(offer.items.count) items. Say \"start the agenda\" to follow it.")
+            guard AgentSpeechRoute.maySpeakNow else {
+                AgentMessageNotification.postToCenter(
+                    AgentMessageNotification.request(from: String(localized: "Reminder"), message: line, sound: false))
+                return
             }
+            Task { await self.speechService.speak(line, source: .alert) }
         }
         proactiveAlerts.onCheck = { [weak self] now in
             self?.playbookStore.expireMeetingAgenda(now: now)
@@ -4694,6 +4700,8 @@ class AppState: ObservableObject, AppStateProtocol {
                 // Plan BZ: geofence transitions feed the digest (near-dup dedup absorbs bounces).
                 self.notificationDigest.ingest(source: .geofence, title: message,
                                                priority: urgency == .high ? .high : .medium)
+                // Its notification is posted either way (`GeofenceTool.handleRegionEvent`).
+                guard AgentSpeechRoute.maySpeakNow else { return }
                 Task {
                     await self.speechService.speak(message, source: .alert, urgency: urgency, mirrorToHUD: false)
                 }

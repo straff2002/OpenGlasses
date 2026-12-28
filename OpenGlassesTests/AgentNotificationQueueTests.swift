@@ -158,6 +158,15 @@ final class AgentNotificationQueueTests: XCTestCase {
         XCTAssertEqual(JobSendNotificationRouter.presentation(identifier: id), [.banner, .list, .sound])
     }
 
+    /// A reminder that isn't said has only its notification, so the open app shows it.
+    func testARemindersNotificationShowsWithTheAppOpenOnlyWhenItIsNotSaid() {
+        for id in [ProactiveAlertService.notificationPrefix + "a", GeofenceTool.notificationPrefix + "a"] {
+            XCTAssertEqual(JobSendNotificationRouter.presentation(identifier: id, remindersAreSaid: false),
+                           [.banner, .list, .sound], id)
+            XCTAssertEqual(JobSendNotificationRouter.presentation(identifier: id, remindersAreSaid: true), [], id)
+        }
+    }
+
     // MARK: - List only (Plan OB P2)
 
     func testAListedMessageIsFiledAndNeverSaidOnReconnect() {

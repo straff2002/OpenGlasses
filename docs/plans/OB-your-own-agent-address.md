@@ -400,7 +400,8 @@ part of this plan.
   on a phone). The glasses can be worn while the sound comes out of the phone, and it was heard from a
   pocket. Then a message is a notification (and on the list and in the conversation), and a question is
   asked by notification. Scheduled results, OpenClaw and remote `speak` keep the same rule
-  (`AgentSpeechRoute`). Speaker Mode is in Agentic Features, off to start with.
+  (`AgentSpeechRoute`), and so do calendar, place and trip reminders. Speaker Mode is in the voice
+  settings, off to start with.
 - Checking in: when the app comes forward, during background refresh (`BackgroundRefreshCoordinator`)
   and every few minutes while a wake-word session is running. **Without push, an urgent message waits
   for the next check-in.** P4 adds push.

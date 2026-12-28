@@ -2,12 +2,12 @@ import AVFoundation
 import Foundation
 import UserNotifications
 
-/// Whether an agent may be heard now, given where the sound would come out.
+/// Whether an agent, or a calendar, place or trip reminder, may be heard now, given where the sound would come out.
 ///
-/// An agent speaks unprompted, and the glasses being connected says nothing about the audio: with no
-/// Bluetooth or wired output, its words come out of the phone, often in a pocket. There they are a
+/// These speak unprompted, and the glasses being connected says nothing about the audio: with no
+/// Bluetooth or wired output, their words come out of the phone, often in a pocket. There they are a
 /// notification instead, unless the wearer has turned on Speaker Mode. The answer to something the
-/// wearer asked is not an agent's message and is said wherever they are listening.
+/// wearer asked is neither and is said wherever they are listening.
 enum AgentSpeechRoute {
     static func maySpeak(outputs: [AVAudioSession.Port], speakerMode: Bool) -> Bool {
         speakerMode || !HintOutputRoute.isPhoneSpeaker(outputs: outputs)
