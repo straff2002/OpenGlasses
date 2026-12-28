@@ -12,8 +12,18 @@ enum ManualFactSupport {
 
     static let lennoxDirectory = repoRoot.appendingPathComponent("examples/vaults/lennox-slp99", isDirectory: true)
 
+    // The Lennox builders below read and parse the whole example vault, about 0.9 s a book on CI,
+    // and the manual fact suites call them per assertion. Their inputs are read-only files and
+    // their results are value types with `let` storage, so each is built once per run and shared.
+
     /// The example vault's core files, in its manifest's order.
     static func lennoxFiles() throws -> [(filename: String, contents: String)] {
+        try lennoxFilesResult.get()
+    }
+
+    private static let lennoxFilesResult = Result { try readLennoxFiles() }
+
+    private static func readLennoxFiles() throws -> [(filename: String, contents: String)] {
         let manifest = try JSONDecoder().decode(
             VaultManifest.self, from: Data(contentsOf: lennoxDirectory.appendingPathComponent("manifest.json")))
         return try manifest.files.map { file in
@@ -22,11 +32,19 @@ enum ManualFactSupport {
     }
 
     static func lennoxWords() throws -> VaultFactWords {
+        try lennoxWordsResult.get()
+    }
+
+    private static let lennoxWordsResult = Result {
         try VaultFactWords.decode(
             Data(contentsOf: lennoxDirectory.appendingPathComponent(VaultFactWords.fileName))).get()
     }
 
     static func lennox() throws -> ManualFactSet {
+        try lennoxResult.get()
+    }
+
+    private static let lennoxResult = Result {
         ManualFactSet(vaultName: "Lennox SLP99 Furnace Service", files: try lennoxFiles(), template: .hvacR,
                       vaultWords: try lennoxWords())
     }
@@ -61,6 +79,10 @@ enum ManualFactSupport {
     }
 
     static func lennoxIndex() throws -> VaultModelIndex {
+        try lennoxIndexResult.get()
+    }
+
+    private static let lennoxIndexResult = Result {
         VaultModelIndex(vaultName: "Lennox SLP99 Furnace Service", files: try lennoxFiles())
     }
 
@@ -95,6 +117,10 @@ extension ManualFactSupport {
 
     /// The example vault, as a job has it.
     static func lennoxBook() throws -> ManualFactBook {
+        try lennoxBookResult.get()
+    }
+
+    private static let lennoxBookResult = Result {
         ManualFactBook(vaultName: "Lennox SLP99 Furnace Service", files: try lennoxFiles(), template: .hvacR,
                        vaultWords: try lennoxWords())
     }
