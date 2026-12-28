@@ -1,7 +1,9 @@
 # Plan PH — One Recordings Library (record on the phone, the watch or in another app, and ask Avenkin about it)
 
-**Status:** 📝 Drafted 2026-12-29. Nothing built. The owner asked for the library, for the watch as a
-source, and for a manual or automatic choice on the watch. Six decisions open (§ Decisions).
+**Status:** 🚧 Drafted 2026-12-29. P0, P1 and P2 built the same day, not merged: written with unit tests,
+not compiled locally and not tried on a phone. P3 and P4 (the watch) are not built. The owner asked for
+the library, for the watch as a source, and for a manual or automatic choice on the watch. Six decisions
+open (§ Decisions); P0 follows the recommendation in 5.
 **Track:** everyone. Nothing here needs the glasses.
 **Builds on:**
 - `RecordedSessionStore`, `SessionRecorderController`, `RecordingTranscriber`, `RecordingsView`.
@@ -52,6 +54,12 @@ something Avenkin can answer from.
 
 ### P0 — Every recording is listed
 
+**Built 2026-12-29; not compiled locally, not tried on a phone.** The one place is
+`AudioRecordingService.stopRecording()`, which hands each finished recording to
+`SessionRecorderController` once. A recording that couldn't be moved into Recordings counts as not saved.
+Recovery also runs when Recordings opens, because the list can't be read at launch if the phone is locked
+in Medical Compliance mode. It leaves out a file with no audio in it.
+
 - Filing moves to one place that every stop goes through: voice, the Recordings button, remote invoke
   and stop-all. Each adds exactly one `RecordedSession` with its transcript.
 - At launch, an `OG_Audio_*.m4a` in `Documents/Recordings` that no session names is added to the list,
@@ -60,6 +68,12 @@ something Avenkin can answer from.
 - The spoken reply says the recording is in Recordings, not a file name.
 
 ### P1 — Times, search, play from a line, import
+
+**Built 2026-12-29; not compiled locally, not tried on a phone.** Apple's transcriber is used only when
+its model for the language is already on the phone; otherwise the model is asked for in the background and
+SenseVoice runs this time. A long turn by one speaker is split every 20 seconds or so, so its lines have
+useful times. A line longer than 25 seconds shows its whole span. **To check on a phone:** speed and
+accuracy on an hour of audio, and transcribing a file while live captions run.
 
 - `RecordedSession` gains optional `lines` (start, end, text, speaker number) and `source`. Files written
   before this decode unchanged.
@@ -72,6 +86,11 @@ something Avenkin can answer from.
   original is never changed.
 
 ### P2 — Avenkin answers from recordings
+
+**Built 2026-12-29; not compiled locally, not tried on a phone.** A row is at most 500 characters and one
+minute. The link to the recording is a button under the reply, for up to three places the answer names. A
+reply given in a live voice mode names the recording but has no button. A transcript made without times
+opens at the start.
 
 - Each recording adds rows to the recall index: runs of lines up to a fixed length, role `recording`,
   dated by when they were said. The index stays in memory and is destroyed on lock, as now.
