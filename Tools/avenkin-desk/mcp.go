@@ -7,11 +7,12 @@ import (
 	"fmt"
 	"io"
 	"strings"
+	"sync"
 	"time"
 )
 
 // The coding agent's side: a small MCP server over stdin and stdout. The agent asks for a picture
-// when the person tells it to; nothing here starts an agent or sends it anything.
+// when the person tells it to. With a channel (channel.go) the phone's questions reach it as well.
 
 var mcpVersions = []string{"2025-11-25", "2025-06-18", "2025-03-26", "2024-11-05"}
 
@@ -22,7 +23,10 @@ const mcpInstructions = "Pictures the user sent from their glasses or phone with
 
 type mcpServer struct {
 	store *Store
-	out   *json.Encoder
+	// Nil for the plain server that only shows pictures.
+	channel *channel
+	mu      sync.Mutex
+	out     *json.Encoder
 }
 
 type rpcMessage struct {
@@ -31,9 +35,18 @@ type rpcMessage struct {
 	Params json.RawMessage `json:"params"`
 }
 
-func serveMCP(store *Store, in io.Reader, out io.Writer) error {
+func newMCP(store *Store, out io.Writer) *mcpServer {
 	s := &mcpServer{store: store, out: json.NewEncoder(out)}
 	s.out.SetEscapeHTML(false)
+	return s
+}
+
+func serveMCP(store *Store, in io.Reader, out io.Writer) error {
+	return newMCP(store, out).serve(in, nil)
+}
+
+// serve answers until the agent hangs up. ready is called once the agent has finished introducing itself.
+func (s *mcpServer) serve(in io.Reader, ready func()) error {
 	lines := bufio.NewReaderSize(in, 64<<10)
 	for {
 		line, err := lines.ReadBytes('\n')
@@ -43,6 +56,11 @@ func serveMCP(store *Store, in io.Reader, out io.Writer) error {
 				s.fail(json.RawMessage("null"), -32700, "Parse error")
 			} else if len(m.ID) > 0 {
 				s.handle(m)
+			} else if m.Method == "notifications/initialized" && ready != nil {
+				ready()
+				ready = nil
+			} else if m.Method == "notifications/claude/channel/permission_request" && s.channel != nil {
+				s.channel.prompted(m.Params)
 			}
 		}
 		if err == io.EOF {
@@ -54,12 +72,22 @@ func serveMCP(store *Store, in io.Reader, out io.Writer) error {
 	}
 }
 
+func (s *mcpServer) write(message map[string]any) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	_ = s.out.Encode(message)
+}
+
+func (s *mcpServer) notify(method string, params any) {
+	s.write(map[string]any{"jsonrpc": "2.0", "method": method, "params": params})
+}
+
 func (s *mcpServer) reply(id json.RawMessage, result any) {
-	_ = s.out.Encode(map[string]any{"jsonrpc": "2.0", "id": id, "result": result})
+	s.write(map[string]any{"jsonrpc": "2.0", "id": id, "result": result})
 }
 
 func (s *mcpServer) fail(id json.RawMessage, code int, message string) {
-	_ = s.out.Encode(map[string]any{"jsonrpc": "2.0", "id": id,
+	s.write(map[string]any{"jsonrpc": "2.0", "id": id,
 		"error": map[string]any{"code": code, "message": message}})
 }
 
@@ -76,17 +104,23 @@ func (s *mcpServer) handle(m rpcMessage) {
 				version = v
 			}
 		}
+		capabilities, instructions := map[string]any{"tools": map[string]any{}}, mcpInstructions
+		if s.channel != nil {
+			instructions = channelInstructions
+			capabilities["experimental"] = map[string]any{
+				"claude/channel": map[string]any{}, "claude/channel/permission": map[string]any{}}
+		}
 		s.reply(m.ID, map[string]any{
 			"protocolVersion": version,
-			"capabilities":    map[string]any{"tools": map[string]any{}},
+			"capabilities":    capabilities,
 			"serverInfo":      map[string]any{"name": "avenkin-desk", "version": programVersion},
-			"instructions":    mcpInstructions,
+			"instructions":    instructions,
 		})
 	case "ping":
 		s.reply(m.ID, map[string]any{})
 	case "tools/list":
 		readOnly := map[string]any{"readOnlyHint": true, "openWorldHint": false}
-		s.reply(m.ID, map[string]any{"tools": []any{
+		tools := []any{
 			map[string]any{
 				"name":        "glasses_picture",
 				"description": "See a picture the user sent from their glasses or phone with Avenkin. Without an id, the newest one.",
@@ -101,22 +135,39 @@ func (s *mcpServer) handle(m rpcMessage) {
 				"annotations": readOnly,
 				"inputSchema": map[string]any{"type": "object", "additionalProperties": false, "properties": map[string]any{}},
 			},
-		}})
+		}
+		if s.channel != nil {
+			tools = append(tools, map[string]any{
+				"name":        "reply",
+				"description": "Answer a question the user asked from their phone or glasses. It is read aloud to them. Call it once for each question, when you have the answer.",
+				"inputSchema": map[string]any{"type": "object", "additionalProperties": false,
+					"required": []string{"run_id", "text"},
+					"properties": map[string]any{
+						"run_id": map[string]any{"type": "string", "description": "The run_id of the question being answered"},
+						"text":   map[string]any{"type": "string", "description": "The answer, in short plain sentences to be spoken"}}},
+			})
+		}
+		s.reply(m.ID, map[string]any{"tools": tools})
 	case "tools/call":
 		var p struct {
 			Name      string `json:"name"`
 			Arguments struct {
-				ID string `json:"id"`
+				ID   string `json:"id"`
+				Run  string `json:"run_id"`
+				Text string `json:"text"`
 			} `json:"arguments"`
 		}
 		if json.Unmarshal(m.Params, &p) != nil {
 			s.fail(m.ID, -32602, "Bad arguments")
 			return
 		}
-		switch p.Name {
-		case "glasses_picture":
+		switch {
+		case p.Name == "reply" && s.channel != nil:
+			// Waits for the running program, so it doesn't hold up the next message.
+			go func() { s.reply(m.ID, s.channel.reply(p.Arguments.Run, p.Arguments.Text)) }()
+		case p.Name == "glasses_picture":
 			s.reply(m.ID, s.picture(p.Arguments.ID))
-		case "list_glasses_pictures":
+		case p.Name == "list_glasses_pictures":
 			s.reply(m.ID, s.list())
 		default:
 			s.fail(m.ID, -32602, "Unknown tool")

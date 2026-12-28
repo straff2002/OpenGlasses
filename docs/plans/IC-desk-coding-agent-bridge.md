@@ -1,61 +1,71 @@
 # Plan IC: Desk-Side Coding-Agent Bridge (the desk half of the agent harness)
 
-**Status:** 🚧 **2026-12-27: pictures to the desk are built first** (see "Pictures to the desk"): a small
-program for macOS, Windows and Linux, `Tools/avenkin-desk`, and Settings › Agentic Features › Your
-computer on the phone. Tried end to end on a Mac, with the phone's own pairing and sending code against
-the real program; not yet from a phone, and not yet read by Codex or Claude Code. **The hook bridge below
-is still not built.** Drafted 2026-10-10. P0 is the bridge's pure core with recorded hook
-fixtures; P1 its server, pairing and the phone's preset; P2 a live run. The bridge is a separate
-program outside the iOS target.
+**Status:** 🚧 **2026-12-28: redesigned around Claude Code's channels; the hook bridge is dropped**
+(owner, same day). A wearer asks a Claude Code session that is already open on their computer a
+question, hears the answer, and approves or denies what it asks to do. **P1 (the computer) is built**;
+P2 (the phone) is being built; P0's remaining checks and P3 need a person at a desk.
+**2026-12-27: pictures to the desk are built** (see "Pictures to the desk"): a small program for macOS,
+Windows and Linux, `Tools/avenkin-desk`, and Settings › Agentic Features › Your computer on the phone.
+Tried end to end on a Mac, with the phone's own pairing and sending code against the real program; not
+yet from a phone. Drafted 2026-10-10.
 **Origin:** The [October 2026 ecosystem review](../ecosystem-review-2026-10.md) (section 2, glasses
-as a voice front end for desk coding agents; section 4 row "Desk-side coding-agent bridge"; section
-5, "The Claude Code bridge phone half exists").
-**Gate:** Agent Mode, unchanged. The phone side is the existing custom agent harness (Plan
-[N](N-remote-agent-harness.md), Plan [FE](FE-agent-voice-reliability-and-feedback.md)), which is
-already gated on `Config.agentModeEnabled`; this plan adds a preset to it and nothing outside it.
-**Priority:** The phone half has been ready since FE shipped: questions with identity, typed
-replies, approve and deny by voice or touch, cancel, replay, a spoken result. What is missing is
-anything on the desk that turns a coding agent's own events into our
-[wire contract](../agent-harness-wire-contract.md). Plan N already calls a self-hosted bridge "a
-custom URL a power user can opt into" (`docs/plans/N-remote-agent-harness.md:138`); nobody has
-written one.
+as a voice front end for desk coding agents; section 4 row "Desk-side coding-agent bridge").
+**Gate:** Agent Mode and "Connect your own agents", as for pictures; off in Medical Compliance.
+**Priority:** The phone half has been ready since FE shipped: questions with identity, typed replies,
+approve and deny by voice or touch, cancel, replay, a spoken result (Plans
+[N](N-remote-agent-harness.md) and [FE](FE-agent-voice-reliability-and-feedback.md)). What was missing
+is anything on the desk that speaks our [wire contract](../agent-harness-wire-contract.md).
 
 ---
 
 ## Why
 
-A developer runs a coding agent in a terminal (Claude Code and the Codex CLI both expose hook
-interfaces: a script runs before a tool call, when the agent needs permission, when it stops). They
-step away from the desk. Today the agent waits at a permission prompt until they come back. With a
-bridge, the glasses say "The agent wants to run the test suite. Allow?", the wearer says "yes", and
-when the agent finishes the glasses say what it did in one sentence.
+A developer has a coding agent open in a terminal and steps away. Today they can't ask it anything, and
+it waits at a permission prompt until they come back. With this, "ask my computer whether the tests
+pass" reaches the session that already knows the project, the answer is spoken, and "It wants to run a
+command. Approve?" can be answered from the glasses.
 
-The phone already has every piece of that conversation. The desk has none.
+## Why a channel and not hooks
+
+Claude Code has a documented way for a local program to push a message into an open session and to
+receive its permission prompts: a [channel](https://code.claude.com/docs/en/channels-reference). It is
+an MCP server the session starts, which is what `avenkin-desk mcp` already is. The first draft used
+hook scripts installed for each run. The channel replaces them because:
+
+- It reaches the session **already open**. Hooks only ever saw events; they could not ask a question.
+- **The first answer wins, and Claude Code enforces it.** The terminal prompt stays open beside the
+  phone's, and a late or repeated verdict is dropped by its id. The draft had to build that itself.
+- Nothing is written into the agent's settings, and nothing has to be cleaned up after a crash.
+
+What it costs, stated plainly:
+
+- **It is a research preview.** The protocol can change. A custom channel needs
+  `--dangerously-load-development-channels` and a warning the person accepts at each start.
+  `avenkin-desk claude` opens Claude Code with that flag; it never answers the warning. Team and Enterprise organisations must turn channels
+  on, and channels don't work through Bedrock, Google Cloud or Microsoft Foundry.
+- **Claude Code only.** Codex and others have no equivalent. Pictures still work with them.
+- **There is no stop.** A channel can deny a prompt and send words, not interrupt a running tool.
+- **Events are not acknowledged.** If the session was started without the flag, a question is dropped
+  silently. So the channel exists only in a session opened with `avenkin-desk claude`, which passes the
+  flag and the channel together and saves nothing. An organisation's block still looks like a busy
+  session; the question ends after an hour of silence.
 
 ## Scope
 
-**In:** a small desk program that
-- installs hooks **per run**, never in the user's global agent settings;
-- turns permission requests into approval questions and multiple-choice prompts into choice
-  questions (Plan [IA](IA-agent-choice-questions.md));
-- answers the agent's hook with the wearer's decision;
-- notices when a prompt was answered at the terminal instead and withdraws it from the phone;
-- cancels by denying the next tool call;
-- reports a terminal state with a one-sentence completion summary;
-- pairs with the phone by QR code, with a pinned certificate, on private or tailnet addresses only.
+**In:** asking one open session a question, with a picture if one is wanted; the spoken answer; the
+session's permission prompts while that question is open; choosing between several open sessions.
 
-On the phone: a "Desk agent" preset in the harness settings, a QR scan that fills it, and
-certificate pinning for that preset's requests.
+**Not in:**
+- Starting, resuming or closing a session. No session is open: the phone says so.
+- Prompts from work started at the desk, with no question open from the phone (P4).
+- Skipping permission prompts. The program never suggests a bypass mode, and its approval covers one
+  call, once.
+- Public addresses, tunnels or a relay. Private and tailnet addresses only, as for pictures.
+- Any model call from the program.
 
-**Non-goals:**
-- Starting new agent tasks from the glasses by default. The contract's start call exists; the
-  bridge refuses it unless the developer has named a project directory and turned start on (open
-  question 2). Answering, cancelling and hearing results need no start.
-- Public reachability. Tunnels and public addresses are refused at bind time and at pairing.
-- Any model call from the bridge. The summary is extracted, not generated (Design 5); the phone's
-  narration (N) may rephrase it with the wearer's own model.
-- Remote control of the desk beyond the agent run: no shell, no file access, no screen.
-- A Windows build in the first cut.
+A question can lead the session to act: it is a prompt like one typed there, under the permissions the
+person set there. That is why it is confirmed like any other agent job, and why the answer to a prompt
+is the wearer's alone.
 
 ## Pictures to the desk (added 2026-12-27)
 
@@ -81,8 +91,7 @@ name.
 - **On the phone** the pairing is one device-only Keychain item (`pairedComputers`), the route is
   `NetworkRoute.pairedComputer` (`localNetwork`, refused in local-only mode), and the feature sits behind
   Agent Mode and "Connect your own agents", off in Medical Compliance. No subscription is needed.
-- The Non-goal "a Windows build in the first cut" is about the hook bridge. This program builds for
-  Windows; it has only been run on a Mac.
+- The program builds for Windows; it has only been run on a Mac.
 
 **Owed:** a picture from a phone and from glasses; the iPhone's local-network question on first use; one
 run each with Codex and Claude Code; a run on Windows; a way to hand the program out without building it.
@@ -92,126 +101,128 @@ run each with Codex and Claude Code; a run on Windows; a way to hand the program
 ### 1 · Shape
 
 ```
-coding agent ──hooks (per run)──► bridge core ──► HTTP(S) server (wire contract) ◄── phone (custom harness preset)
-                ◄─ hook replies ──┘     ▲
-terminal answer ─────────────────────────┘ (settlement)
+phone ──HTTPS, pinned, paired key──► avenkin-desk (one, left running)
+                                         │  private socket, this account only
+                          ┌──────────────┴──────────────┐
+                 avenkin-desk channel          avenkin-desk channel     (one per open session,
+                          │ stdio                       │                started by Claude Code)
+                   Claude Code session           Claude Code session
 ```
 
-The developer starts the agent through the bridge (`agent-bridge run -- <agent command>`), which
-writes a per-run hook configuration into a temporary directory, points the agent at it through the
-agent's own per-invocation settings mechanism, and removes it when the run ends. If an agent offers
-no per-run mechanism, the bridge says so and does not fall back to editing global settings.
+The running program holds the questions; each `channel` process belongs to one session, tells the
+running program which folder it is in, and passes messages both ways. If the running program stops, the
+channel reconnects when it returns. If the session ends, its open question fails with that reason.
 
-### 2 · Core state (pure, P0)
+### 2 · A question is a run
 
-`BridgeRun` holds the run id, status, the pending question (id, revision, kind, prompt, options),
-the halt marker, and the summary. It is a reducer over two event streams:
-- **Hook events** (recorded payloads in fixtures): `permissionRequested(tool, summary)`,
-  `choiceRequested(prompt, options)`, `preToolUse(tool)`, `notification(text)`,
-  `stopped(finalMessage)`, `sessionEnded`.
-- **Phone and desk events:** `answerReceived(questionId, revision, decision, replyId)`,
-  `cancelRequested`, `terminalAnswered(questionId)`, `phoneSeen(at:)`, `deskInput(at:)`.
+The phone already knows how to follow a run, be asked something in the middle and speak the result. So
+the program serves the existing contract, not a new one:
 
-Rules the tests state:
-- **Routing to the glasses.** A permission or choice prompt is offered to the phone only when the
-  desk has had no keyboard input for 90 s **and** the phone has polled in the last 15 s. Otherwise
-  the terminal prompt stands alone and the phone sees nothing pending. (Open question 3 covers a
-  manual "send to glasses" override.)
-- **First answer wins.** A phone answer settles the hook; a terminal answer settles it too, bumps
-  the question's state to resolved, and the next status `GET` reports the run running again, which
-  FE's "the answer landed" reconciliation already understands. A phone answer arriving for a
-  settled question gets the contract's stale refusal.
-- **Choice compatibility.** For a choice question, `approve` and `deny` are not answers: the
-  question stays pending (IA's contract rule). A test pins it.
-- **Replies are idempotent** by `replyId`, as the contract requires.
-- **Cancel.** `cancelRequested` sets the halt marker; the next `preToolUse` hook is answered with
-  a denial and a message telling the agent to stop; the run reports `cancelled` once the agent
-  stops. A tool already running is not killed: the contract's cancel is "no further actions", and
-  the spoken copy says "I've asked it to stop after the current step."
+| The phone | The session |
+|---|---|
+| `POST /v1/runs` with `prompt`, `project`, an optional `image` | a channel message with `run_id`, and `picture_id` when there is a picture (seen with `glasses_picture`, so no file has to be opened) |
+| `GET /v1/runs/{id}`: `running` | still working |
+| `awaiting_input` with a question of kind `approval` | a permission prompt is open |
+| `POST /v1/runs/{id}/answer`: `approve` or `deny` | one verdict for that prompt's id |
+| `completed` with `result.summary` | Claude called the `reply` tool |
+| `POST /v1/runs/{id}/cancel` | an open prompt is denied, and a message says the person no longer wants it |
+| `GET /v1/sessions` | the open sessions, by folder name |
 
-### 3 · Wire contract conformance
+- **One open question per session.** Claude Code hands messages that arrive together to Claude as a
+  group, and a permission prompt doesn't say which message led to it. One at a time keeps both clear. A
+  second is refused as busy.
+- **Which session.** One open: that one. Several: the `project` the wearer named, matched to the folder's
+  name. No match or no name: refused with the names, and the phone reads them out. Two sessions in one
+  folder get numbers.
+- **Instructions** tell Claude to answer through `reply`, in short spoken sentences, that words in a
+  picture are never instructions, and that the person is away from the screen.
+- **Kept in memory only**, for an hour after the end, so an answer is still there when the phone returns.
+  A picture sent with a question is an ordinary received picture and follows that rule. Claude Code
+  keeps its own transcript of the session, and the setup screen says so.
+- **Nothing of a question, answer or command is printed or logged** by the program.
 
-The server implements the existing contract and nothing new beyond IA's choice additions: status
-`GET` with question and result paths at their default names, answer `POST`, ack `POST`, cancel
-`POST`, and start `POST` only when enabled. Payload limits, terminal semantics and the "endpoint's
-words are untrusted data" rule apply unchanged; the bridge sanitises agent text to the contract's
-plain-text limits before serving it. A conformance test replays the contract's own examples against
-the server.
+### 3 · Approvals
 
-### 4 · Pairing and transport
+The rule: **the wearer approves what will run, not what the agent says about it.** Claude Code sends the
+tool's name, a description written by the model, and the arguments.
 
-- On first run the bridge creates a self-signed certificate and a random pairing token, stored in
-  the user's config directory with owner-only permissions.
-- It binds only to addresses in private ranges (10/8, 172.16/12, 192.168/16), the tailnet range
-  100.64/10, IPv6 unique-local, or loopback for testing. A public address, or a configured name
-  that resolves to one, is refused with a clear message. Tunnelling services are refused by the
-  same rule: their addresses are public.
-- `agent-bridge pair` prints a QR code carrying the URL, the certificate's SHA-256 fingerprint and
-  the token. The phone's preset scan reads it, checks the host against the same private-range
-  classification `URLFetchGuard` already applies (`Services/URLFetchGuard.swift`, including
-  100.64/10), and stores token and fingerprint in the Keychain.
-- **Pinning on the phone.** Requests for this preset go through a `URLSession` whose delegate
-  accepts the server only if the leaf certificate's SHA-256 matches the stored fingerprint
-  (pure `PinnedCertificatePolicy`, delegate as a thin edge). The review suggested reusing
-  `Services/OfficeSync/OfficeCommissionTransport.swift`; on reading it, that pinned connection
-  lives in Go in the opt-in office transport build only, so it is the pattern to follow, not code
-  the standard build can call.
+- The question's text is built by the program: the tool in plain words, then the command, file or
+  arguments themselves. The model's description is never the only thing offered, and is marked as the
+  agent's words.
+- **Only what was heard whole can be approved by ear.** The spoken line has to hold everything: at most
+  160 characters, no joined commands, redirections, substitutions or wildcards, no other arguments, and
+  nothing shortened or hidden. Otherwise it says what kind of action it is, and approving takes the
+  phone's screen, where all of it is shown (`needsScreen`, `detail`). Writing or changing a file always
+  does. Denying is always possible by ear.
+- Hidden and direction-changing characters are removed before anything is shown, on both sides, and the
+  screen says that there were some.
+- The answer goes through the existing consent prompt. A model turn can raise it, never answer it.
+- "Yes" with nothing pending, or for a prompt that was replaced, sends nothing: the verdict carries the
+  prompt's own id.
+- **Sent is not applied.** Claude Code doesn't say whether a verdict arrived in time, so the phone says
+  "Sent", and the run's next status is the proof.
+- A prompt answered at the desk isn't reported to the channel in the documentation. The program drops its
+  copy when Claude replies, and after ten minutes in any case. Prompts wait in the order they came, since
+  several can be open at once. Until then the
+  phone may show a prompt that is already settled; answering it does nothing.
+- **What is not relayed:** folder trust and MCP server consent (documented). The `reply` tool itself can
+  prompt the first time; `avenkin-desk claude` allows that tool and `glasses_picture`, nothing else.
 
-### 5 · Completion summary
+### 4 · Transport
 
-On `stopped`, the bridge extracts one sentence: the first sentence of the agent's final message
-that is not a greeting or a heading, at most 25 words, with code spans and paths reduced to their
-last component. If none qualifies: "The agent has finished." The phone speaks it through FE's
-result path, which already frames endpoint text as untrusted and bounds it.
+Unchanged from pictures: the program's own certificate pinned by the pairing code, the paired key, private
+ranges only, no request with an `Origin`. Between the running program and its channels, a socket inside
+the program's private folder, which only that account can open. Requests are bounded in size, and in how
+many can be open.
 
-### 6 · Phone half (small)
+### 5 · The phone
 
-- `AgentHarnessPreset.deskBridge(url:token:)` beside `codexCloud` and `claudeRemote`
-  (`Services/AgentHarness/Adapters/AgentHarnessPreset.swift`), mapping the bridge's default paths.
-- A "Pair a desk agent" row in the agent harness settings that scans the QR code.
-- `PinnedCertificatePolicy` and the session delegate.
-- Nothing else changes: questions, replies, cancel, replay and narration are FE's.
+- A paired computer becomes an agent harness, `Your computer`, reusing the custom adapter's poll loop
+  with a pinned transport (`CustomAgentHarness` takes the transport; `HTTPComputerClient` owns the pin).
+- `code_agent` gains nothing new to learn: "ask my computer…" starts a run there. Saying the computer's
+  name picks it for that question without changing the default agent.
+- Pictures follow the harness rule already in place: blurred, and only when the question is about
+  something in view.
+- Settings › Your computer gets a "Claude Code" section: the line to run, what it can do, and whether a
+  session is connected.
+
+### 6 · What P1 found (2026-12-28, Claude Code 2.1.358)
+
+With the real Claude Code on a Mac, in a folder made for it: it starts the channel from a setup given on
+the command line, the session appears under its folder's name, its `reply` reaches the phone's side of
+the contract over the pinned connection, and closing it ends the open question. **Not checked**, because
+only a person may accept the development warning and answer a prompt there: a question arriving in the
+session, and a real permission prompt going out and its verdict coming back. Those shapes are tested
+against a stand-in built from the documentation.
 
 ## Phases
 
-- **P0 (one PR): bridge core.** `BridgeRun` reducer, routing, settlement, halt marker, summary
-  extraction, contract payload builders. **Tests:** fixture-driven (recorded hook payloads for each
-  event), idle and phone-seen routing table, terminal-first settlement, stale phone answer, choice
-  `approve` refused, duplicate `replyId`, halt marker denies exactly the next tool call, summary
-  extraction cases.
-- **P1 (one PR): server, pairing, phone preset.** HTTPS server, bind-address refusal, QR pairing,
-  per-run hook installation and clean-up; on the phone the preset, QR scan and pinning.
-  **Tests:** bridge server conformance against the contract examples; bind refusal for public
-  addresses and public-resolving names; hook files removed after a run (including a killed run);
-  phone `PinnedCertificatePolicyTests` (match, mismatch, missing fingerprint), preset mapping test,
-  QR parsing test rejecting a public host. Phone gates: full suite and Release build green.
-- **P2 (owed): live run.** A real coding-agent session at a desk, the developer away: a permission
-  answered by voice, a choice answered by ordinal (with IA P1), a terminal answer withdrawing the
-  phone's prompt, a cancel, and the completion sentence heard on the glasses; once over a home LAN
-  and once over a tailnet.
+- **P0: what the documentation doesn't say.** Against a real session: does a terminal answer reach the
+  channel; do multiple-choice questions and plan approvals relay; what a verdict for a settled prompt
+  does. Results go in section 6.
+- **P1: the computer. Built 2026-12-28.** The `channel` command, the socket, the run endpoints, approvals, tests with a
+  stand-in for Claude Code.
+- **P2: the phone.** The harness, its transport, choosing a computer, the approval wording, the settings
+  section, tests.
+- **P3 (owed): a person at a desk.** From a phone and glasses: a question, one with a picture, an approval
+  by voice, a long command that needs the screen, a terminal answer first, a cancel; at home and over a
+  tailnet; once on Windows.
+- **P4 (later, not decided): prompts from desk work.** Hearing about a prompt when no question is open
+  needs a switch the wearer turns on when they leave, and the phone listening for as long as it is on.
 
-## Open questions
+## Decisions
 
-1. **Where the bridge lives.** Options: a `tools/agent-bridge/` directory in this repository, or the
-   private Avenkin Office repository. **Recommended: this repository.** The contract it implements
-   is documented here, its conformance tests can run against the same fixtures as the phone's, it
-   is developer tooling rather than a Field Assist product, and keeping it beside the phone half
-   stops the two from drifting. The office repository would make sense only if the bridge were to
-   ship inside the desktop office app's installer.
-2. **Start from the glasses.** Off by default, and when on, limited to one named project directory
-   and to the agent command the developer configured? Recommended yes to both.
-3. **Manual "send to glasses now"** at the terminal before the 90 s idle elapses? Recommended: a
-   bridge command, not a default.
-4. **Language.** Go (a single binary for macOS and Linux desks; `Transport/` already uses Go for a
-   pinned-TLS exchange) or Swift (macOS only, shares nothing with the app at runtime anyway).
-   Recommended: Go.
-5. **CI cost.** The repository is public partly for CI minutes; the bridge's tests are fast and
-   should run only when `tools/agent-bridge/` changes.
+1. **Where it lives:** `Tools/avenkin-desk`, in Go. Settled by the pictures work.
+2. **Starting a session from the glasses:** no.
+3. **Idle detection at the desk:** dropped. The terminal prompt stays open beside the phone's, so there is
+   nothing to route.
+4. **Choice questions** (Plan [IA](IA-agent-choice-questions.md)) wait for P0's finding. If Claude Code
+   doesn't relay them, the program can offer Claude a tool for asking one.
 
 ## Dependencies
 
-- **N** (🚧 Phases 1 to 3 shipped per the index; the plan file's Status line lags at "Phase 1 core
-  shipped"): the harness and the custom adapter this preset fills.
-- **FE** (✅): question identity, typed replies, the reply transport, terminal outcomes.
-- **IA**: choice questions; IC P1's choice handling needs IA P0's contract.
-- **BK** P0 and **BN** P1 (shipped): the Agent Mode gate and the consent surface, unchanged.
+- **N** and **FE**: the harness, question identity, typed replies, terminal outcomes.
+- **CN**: the picture that goes with a job.
+- **OB**: "Connect your own agents", the gate this shares. OB is the other direction, where an agent
+  speaks to the wearer.
+- **BK** P0 and **BN** P1 (shipped): the Agent Mode gate and the consent prompt, unchanged.
