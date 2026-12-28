@@ -1794,7 +1794,8 @@ enum PrivacyLog {
         case toolExposure
         // A ChatGPT turn sent the account catalog's default because the saved model is not in the
         // catalog (`ChatGPTModelAvailability`): the model sent, and the saved one as the detail.
-        // Both are public catalog ids.
+        // Both are public catalog ids. Reason `refused` when the backend turned the saved model
+        // away and the turn was sent once more.
         case modelSubstituted
         // Plan GE — the conversation moved onto the phone or back; route tokens and counts only.
         case offlineHandoff, offlineTurn

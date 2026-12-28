@@ -132,6 +132,11 @@ Deterministic, headless.
   whether the refusal's usage headers were at their limit. The ChatGPT send path also sends the
   account catalog's default in place of an unlisted saved model, and asks for a fresh catalog on
   every turn that does (`ChatGPTModelAvailability`).
+  *Added 2026-12-29:* the backend also refuses a model the catalog does list (a support report on
+  build 858), and that turn ended with no answer. The request is now sent once more in the same
+  turn on another model the account offers: the catalog's default, or its first pickable model.
+  With a photo in the conversation only a model that takes images is used. The reply says once
+  that the model was replaced, the saved setting stays, and the trace keeps the refused attempt.
   *Added 2026-10-29:* `requestOverTokenRateLimit`, for a request larger than the account's
   tokens-per-minute allowance (a 413 with code `rate_limit_exceeded` or type `tokens`, Groq's
   shape). Waiting does not help, so it is not read as a busy service; it ends the candidate, and
