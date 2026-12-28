@@ -187,7 +187,6 @@ final class LiveSessionActivator {
 
     private func run(_ request: Request) async -> Outcome {
         let generation = stopGeneration
-        startSource = request.source
         defer { startSource = nil }
 
         if let gate = request.gate {
@@ -202,6 +201,10 @@ final class LiveSessionActivator {
                 if let cue = start.cue { speak(cue) }
             }
         }
+
+        // Only once it is going ahead. The launch gate can wait many seconds for the glasses, mostly to
+        // decide on nothing, and the microphone is not a live conversation's until then.
+        startSource = request.source
 
         if owner.isSessionActive(request.mode) {
             guard request.restartIfActive else { return .alreadyActive }

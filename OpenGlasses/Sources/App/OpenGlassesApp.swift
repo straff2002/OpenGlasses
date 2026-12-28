@@ -1520,8 +1520,9 @@ class AppState: ObservableObject, AppStateProtocol {
 
         // Stop realtime streaming sessions (they need the BT audio link)
         liveByVoice.releasingGlasses = true
-        if geminiLiveSession.isActive { geminiLiveSession.stopSession() }
-        if openAIRealtimeSession.isActive { openAIRealtimeSession.stopSession() }
+        // One still handing the microphone over is not active yet.
+        if geminiLiveSession.isActive || geminiLiveSession.isStarting { geminiLiveSession.stopSession() }
+        if openAIRealtimeSession.isActive || openAIRealtimeSession.isStarting { openAIRealtimeSession.stopSession() }
         liveByVoice.releasingGlasses = false
         releaseFramePin(trigger: .sessionStop)   // Plan CE
 
@@ -4896,7 +4897,7 @@ class AppState: ObservableObject, AppStateProtocol {
                 case .direct:
                     // A line about the conversation that just ended comes first, and then the
                     // listener (`restoreListenerAfterLive`).
-                    if liveByVoice.cue == nil {
+                    if !liveLineIsBeingSaid {
                         await startWakeWordIfListeningEnabled(PrivacyToken("modeSwitch"))
                     }
                 case .geminiLive, .openaiRealtime, .openaiCompatibleRealtime:

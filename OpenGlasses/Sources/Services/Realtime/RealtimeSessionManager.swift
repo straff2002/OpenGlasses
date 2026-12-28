@@ -236,6 +236,9 @@ class RealtimeSessionManager: ObservableObject {
     /// and may still be opening the audio session it is about to give back.
     private var startsInFlight = 0
     var isStarting: Bool { startsInFlight > 0 }
+    /// Stops asked for. A start still handing the microphone over isn't `isActive` yet, so this is how
+    /// it learns that it was called off meanwhile.
+    private var stopCount = 0
     /// Why the start under way did not come up has been said aloud.
     private var failureSaid = false
     /// This session's own lines are being said by the phone's voice.
@@ -348,9 +351,11 @@ class RealtimeSessionManager: ObservableObject {
         guard !isActive else { return }
         startsInFlight += 1
         failureSaid = false
+        let stopsBefore = stopCount
         await onWillStart?()
-        // Another start may have come up while the microphone was being handed over.
-        if !isActive { await openSession() }
+        // Another start may have come up while the microphone was being handed over, or a stop, a mode
+        // switch or a disconnect may have called this one off: then nothing is opened.
+        if !isActive, stopCount == stopsBefore { await openSession() }
         startsInFlight -= 1
         if !isActive, startsInFlight == 0 { onStartEndedWithoutSession?(failureSaid) }
     }
@@ -1111,6 +1116,7 @@ class RealtimeSessionManager: ObservableObject {
     /// - Parameter reason: why. Kept as ``endReason`` after the stop, for the status card; every
     ///   ordinary stop is `.stopped`, and the idle end (Plan HY P1) is the one that says more.
     func stopSession(reason: LiveSessionEndReason = .stopped) {
+        stopCount += 1
         // A wearer turn still held for late words ended before this stop. It is flushed now, while
         // the session's state is still up: its goodbye check (so the end reason is right) and its
         // job transcript (a job's record outlives the session) run as they would have at the end of

@@ -91,6 +91,21 @@ final class LiveHandoverWiringTests: XCTestCase {
         XCTAssertEqual(events, ["will start true", "ended false false true"])
     }
 
+    /// A mode switch or a disconnect while the microphone is being handed over calls the start off:
+    /// nothing opens afterwards.
+    func testAStopDuringTheHandOverOpensNothing() async {
+        let previous = Config.appMode
+        defer { Config.setAppMode(previous) }
+        Config.setAppMode(.direct)   // opening would leave its "no live model" error behind
+        let manager = OpenAIRealtimeSessionManager()
+        var reasons: [String?] = []
+        manager.onWillStart = { [weak manager] in manager?.stopSession() }
+        manager.onStartEndedWithoutSession = { [weak manager] _ in reasons.append(manager?.errorMessage) }
+        await manager.startSession()
+        XCTAssertFalse(manager.isActive)
+        XCTAssertEqual(reasons, [nil], "called off, not failed")
+    }
+
     func testStoppingWhatIsNotRunningTellsNothing() {
         let manager = OpenAIRealtimeSessionManager()
         manager.onWillEnd = { _ in XCTFail("no session ended") }

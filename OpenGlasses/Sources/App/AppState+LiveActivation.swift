@@ -60,9 +60,10 @@ extension AppState: LiveSessionActivationOwner {
         // started private yet (P1b), so this ends nothing today.
         notePrivateEvent(.liveStopped(sessionWasPrivate: false))
         switch mode {
-        case .geminiLive: if geminiLiveSession.isActive { geminiLiveSession.stopSession() }
+        // One still handing the microphone over is not active yet, and has to be called off too.
+        case .geminiLive: if geminiLiveSession.isActive || geminiLiveSession.isStarting { geminiLiveSession.stopSession() }
         case .openaiRealtime, .openaiCompatibleRealtime:
-            if openAIRealtimeSession.isActive, openAIRealtimeSession.sessionMode == mode {
+            if openAIRealtimeSession.isActive ? openAIRealtimeSession.sessionMode == mode : openAIRealtimeSession.isStarting {
                 openAIRealtimeSession.stopSession()
             }
         case .direct: break

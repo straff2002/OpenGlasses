@@ -140,6 +140,19 @@ final class LiveSessionActivatorTests: XCTestCase {
         XCTAssertNil(activator.stopping)
     }
 
+    /// The launch gate waits for the glasses, and the microphone is nobody's meanwhile.
+    func testNothingIsStartingWhileTheGateDecides() async {
+        let owner = FakeOwner(), recorder = Recorder()
+        let activator = makeActivator(owner, recorder)
+        var during: [LiveActivationSource?] = []
+        _ = await activator.activate(.init(mode: .geminiLive, source: .launch) { [weak activator] in
+            during.append(activator?.startSource)
+            return .skip(.settingOff)
+        })
+        XCTAssertEqual(during, [nil])
+        XCTAssertNil(activator.startSource)
+    }
+
     // MARK: - Who began it (Plan HX follow-up)
 
     /// The switch and the session start are where the camera is started. For a request the app

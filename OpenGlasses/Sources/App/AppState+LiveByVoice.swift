@@ -43,6 +43,9 @@ extension AppState {
                 || liveByVoice.turnClosing || liveActivator.startSource != nil)
     }
 
+    /// A line about the conversation that ended, or didn't start, is due or being said.
+    var liveLineIsBeingSaid: Bool { liveByVoice.cue != nil || liveSessions.contains { $0.isSayingLocalCue } }
+
     var liveHoldsMicrophone: Bool { LiveListenerPolicy.liveHoldsMicrophone(liveNow) }
 
     func configureLiveHandover() {
