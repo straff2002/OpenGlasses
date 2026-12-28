@@ -12,6 +12,7 @@ final class MusicControlToolTests: XCTestCase {
     private var standDowns = 0
     private var spotifyOpens: [URL] = []
     private var spotifyInstalled = true
+    private var spotifyLinkOpens = true
     private var applePlaying = false
     private var defaultProvider: MusicProviderID = .appleMusic
 
@@ -23,6 +24,7 @@ final class MusicControlToolTests: XCTestCase {
         standDowns = 0
         spotifyOpens = []
         spotifyInstalled = true
+        spotifyLinkOpens = true
         applePlaying = false
         defaultProvider = .appleMusic
     }
@@ -43,8 +45,9 @@ final class MusicControlToolTests: XCTestCase {
                 postUserPlaybackRequested: { [unowned self] in self.standDowns += 1 },
                 openSpotifySearch: { [unowned self] url in
                     self.spotifyOpens.append(url)
-                    return self.spotifyInstalled
-                })
+                    return self.spotifyInstalled && self.spotifyLinkOpens
+                },
+                spotifyInstalled: { [unowned self] in self.spotifyInstalled })
         }
         return tool
     }
@@ -108,6 +111,17 @@ final class MusicControlToolTests: XCTestCase {
         XCTAssertEqual(missing, MusicPhraser.cannotControl("Spotify"))
         XCTAssertEqual(spotifyOpens.count, 1, "the link was offered to the system")
         XCTAssertTrue(apple.received.isEmpty)
+    }
+
+    func testSpotifyThatWontOpenSuggestsSiriOnlyForSomethingToPlay() async throws {
+        spotifyLinkOpens = false
+        let blocked = try await tool(homeAssistantUsable: false).execute(args: ["action": "play", "query": "Dreams on Spotify"])
+        XCTAssertEqual(blocked, "I can't start Spotify from here. Ask Siri to play it on Spotify.")
+        XCTAssertEqual(spotifyOpens.count, 1, "opening Spotify is tried first")
+        XCTAssertTrue(apple.received.isEmpty)
+
+        let skip = try await tool(homeAssistantUsable: false).execute(args: ["action": "next", "provider": "spotify"])
+        XCTAssertEqual(skip, MusicPhraser.cannotControl("Spotify"))
     }
 
     func testLikeExplainsItAddedToTheLibrary() async throws {
