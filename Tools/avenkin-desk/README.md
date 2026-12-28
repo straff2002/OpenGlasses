@@ -50,14 +50,27 @@ with several open, say which.
 - A question can lead the session to change things, under the permissions you set there.
 - Cancelling denies a waiting prompt and tells Claude to stop. It can't interrupt a tool already running.
 
+## Leave a message for the phone
+
+With `avenkin-desk` running:
+
+```bash
+avenkin-desk tell "The build finished"
+```
+
+With no words it reads a pipe, so a script can send its last line. A message is at most 300 characters.
+The phone fetches messages; this computer can't call it. The program holds 20 of them for a day, in
+memory only: past 20 the oldest goes, and closing the program loses them. The command's answer says when
+the phone last asked. The phone's half isn't built yet, so for now messages only wait.
+
 ## What it does and doesn't do
 
 - Listens only on private addresses (home network, Tailscale) and answers only those.
 - HTTPS with its own certificate; the phone trusts that one certificate, from the code.
 - Keeps the last 20 pictures, for a day, in a folder only your account can read. `avenkin-desk clear`
   deletes them.
-- The agent gets two tools that read pictures. It can't reach the phone or the glasses, except to answer
-  a question the phone asked.
+- The agent gets two tools that read pictures, and none that sends a message. It can answer a question the
+  phone asked. An agent you let run commands could run `avenkin-desk tell`, like any other program here.
 - Questions and answers are kept in memory only, for an hour, and never printed. Claude Code keeps its own
   record of the session.
 - The phone can't start an agent, and this program sends nothing anywhere itself. An agent that looks at a picture passes it to
