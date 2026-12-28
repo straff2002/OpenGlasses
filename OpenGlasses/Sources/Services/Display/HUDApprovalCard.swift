@@ -8,7 +8,7 @@ import Foundation
 /// next frame could replace. Now, while the HUD is on and a display can show it
 /// (`GlassesDisplayService.acceptsApprovalCard`), an approve/deny ask is a held card built by
 /// `HUDApprovalCardBuilder`: the action as the heading, who asks, one preview line, and **Approve**
-/// (primary, focused) · **Deny** · **Details** (when there is more). A text-reply ask (Plan FE P1)
+/// · **Deny** · **Details** (when there is more), opening on Deny when the app could not undo it. A text-reply ask (Plan FE P1)
 /// is not approve/deny, so it keeps the old line, as does any ask the lens cannot hold (the HUD off,
 /// another app has the Display, the wearer dismissed the lens).
 ///
@@ -53,6 +53,7 @@ final class HUDApprovalCard {
     private(set) var askOnLens: UUID?
     private var summary = ""
     private var source: RemoteActionSource = .assistant
+    private var reversibility: ApprovalReversibility = .irreversible
     private(set) var isOnDetails = false
     /// The screen last handed to the display, buttons and all: what a band press acts on. Read by
     /// tests.
@@ -92,8 +93,9 @@ final class HUDApprovalCard {
         }
         summary = pending.summary
         source = pending.source
+        reversibility = pending.reversibility
         isOnDetails = false
-        let screen = currentScreen()
+        let screen = currentScreen(for: pending.id)
         guard display.presentApprovalCard(screen, onSelect: selectionHandler) else {
             showLine(for: pending)
             return
@@ -132,7 +134,8 @@ final class HUDApprovalCard {
     }
 
     private func redraw() {
-        let screen = currentScreen()
+        guard let askOnLens else { return }
+        let screen = currentScreen(for: askOnLens)
         if display.presentApprovalCard(screen, onSelect: selectionHandler) { screenOnLens = screen }
     }
 
@@ -169,10 +172,15 @@ final class HUDApprovalCard {
         }
     }
 
-    private func currentScreen() -> HUDScreen {
+    /// The card is scoped to its ask, so two asks in the same words are two screens and a press
+    /// made on the first never answers the second.
+    private func currentScreen(for ask: UUID) -> HUDScreen {
         let onAction: (HUDApprovalAction) -> Void = { [weak self] action in self?.handle(action) }
-        return isOnDetails
+        var screen = isOnDetails
             ? HUDApprovalCardBuilder.details(summary: summary, source: source, onAction: onAction)
-            : HUDApprovalCardBuilder.card(summary: summary, source: source, onAction: onAction)
+            : HUDApprovalCardBuilder.card(summary: summary, source: source, reversibility: reversibility,
+                                          onAction: onAction)
+        screen.pressScope = ask.uuidString
+        return screen
     }
 }

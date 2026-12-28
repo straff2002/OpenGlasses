@@ -3750,6 +3750,7 @@ class AppState: ObservableObject, AppStateProtocol {
         // Mirror spoken AI responses + ambient captions to the in-lens HUD (no-op on
         // glasses without a display, and gated behind Config.glassesDisplayEnabled).
         speechService.glassesDisplay = glassesDisplay
+        glassesDisplay.isPhotoOwed = { [weak self] in self?.cameraService.isPhotoOwed ?? false }
         glassesDisplay.onDebugEvent = { [weak self] message in
             Task { @MainActor in self?.addDebugEvent(message) }
         }

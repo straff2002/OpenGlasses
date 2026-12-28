@@ -86,7 +86,8 @@ final class LensReadyTests: XCTestCase {
 
     func testTheCardNamesTheActionAsAQuestionWithOnePreviewLine() {
         let screen = HUDApprovalCardBuilder.card(summary: "Send a message to Sam: “meet at 8”",
-                                                 source: .assistant, onAction: { _ in })
+                                                 source: .assistant, reversibility: .irreversible,
+                                                 onAction: { _ in })
         XCTAssertEqual(screen.title, "Send a message to Sam?")
         XCTAssertEqual(screen.lines.count, 2)
         XCTAssertEqual(screen.lines[0].icon, .warning)
@@ -97,7 +98,11 @@ final class LensReadyTests: XCTestCase {
                                                 HUDApprovalCardBuilder.ItemID.deny],
                        "nothing more on the phone, so no Details")
         XCTAssertEqual(screen.items.first?.style, .primary)
-        XCTAssertEqual(screen.resolvedFocusItemID, HUDApprovalCardBuilder.ItemID.approve)
+        XCTAssertEqual(screen.resolvedFocusItemID, HUDApprovalCardBuilder.ItemID.deny,
+                       "a sent message can't be called back, so a stray pinch refuses")
+        let undoable = HUDApprovalCardBuilder.card(summary: "Turn on the lamp", source: .assistant,
+                                                   reversibility: .reversible, onAction: { _ in })
+        XCTAssertEqual(undoable.resolvedFocusItemID, HUDApprovalCardBuilder.ItemID.approve)
         XCTAssertTrue(HUDExit.hasExit(screen), "Deny is the way out")
     }
 
@@ -124,7 +129,7 @@ final class LensReadyTests: XCTestCase {
 
         let body = String(repeating: "word ", count: 60)
         let screen = HUDApprovalCardBuilder.card(summary: "Send a message to Sam: \(body)", source: .gateway,
-                                                 onAction: { _ in })
+                                                 reversibility: .irreversible, onAction: { _ in })
         XCTAssertEqual(screen.title, "Send a message to Sam?")
         XCTAssertLessThanOrEqual(screen.lines[1].text.count, HUDTextShaper.maxBodyLength + 1)
         XCTAssertEqual(screen.items.map(\.id).last, HUDApprovalCardBuilder.ItemID.details)

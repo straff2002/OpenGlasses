@@ -243,6 +243,14 @@ struct HUDScreen {
     /// and the lens opens at the top (measured on the simulated Display: a primary button anywhere
     /// in a tall column opens the lens scrolled to it). Part of `renderKey` only when set.
     var focusesFirstBlock = false
+    /// Plan NC §2: tells two screens apart that show the same thing but are not the same screen (two
+    /// approvals in the same words), so the second is sent with its own buttons. Part of `renderKey`
+    /// only when set; never drawn.
+    var pressScope: String?
+    /// Plan NC §2: the frame revision this screen was enqueued at, stamped by
+    /// `GlassesDisplayService`. A backend reports it with every press on the screen's buttons
+    /// (`LensPressToken`). Not part of `renderKey`: it says when, not what.
+    var pressRevision: UInt64 = 0
 
     init(title: String? = nil, lines: [HUDLine] = [], items: [HUDItem] = [], focusItemID: String? = nil) {
         self.title = title
@@ -279,6 +287,7 @@ struct HUDScreen {
         if !flow.isEmpty { key += "|flow:" + flow.map(\.renderKey).joined(separator: "¦") }
         if !trailingFlow.isEmpty { key += "|after:" + trailingFlow.map(\.renderKey).joined(separator: "¦") }
         if focusesFirstBlock { key += "|focus:first-block" }
+        if let pressScope { key += "|scope:\(pressScope)" }
         return key
     }
 

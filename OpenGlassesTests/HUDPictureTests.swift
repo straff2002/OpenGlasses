@@ -54,7 +54,7 @@ final class HUDPictureTests: XCTestCase {
     func testTheButtonsStillRouteBackWithAPictureOnTheScreen() {
         let backend = MetaDisplayBackend()
         var selected: [String] = []
-        backend.onItemSelected = { selected.append($0) }
+        backend.onItemSelected = { selected.append($0.itemID) }
         let actions = backend.testButtonActions(for: screen(picture("a")))
         XCTAssertEqual(actions.count, 1)
     }
