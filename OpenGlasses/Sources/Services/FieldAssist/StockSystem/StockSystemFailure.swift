@@ -68,45 +68,45 @@ enum StockSystemFailure: Error, Equatable, Sendable {
         switch self {
         case .unauthorized(.expired):
             return String(localized: "\(system) says the key has expired. Paste a new one in \(settings).",
-                          comment: "A stock system's name, such as Square, then a place in Settings, such as Settings › Field Assist › Stock system.")
+                          comment: "A stock system's name, then a place in Settings, such as Settings › Field Assist › Stock system.")
         case .unauthorized(.revoked):
             return String(localized: "\(system) says the key was revoked. Make a new key in \(system) and paste it in \(settings).",
-                          comment: "A stock system's name, such as Square, twice, then a place in Settings, such as Settings › Field Assist › Stock system.")
+                          comment: "A stock system's name, twice, then a place in Settings, such as Settings › Field Assist › Stock system.")
         case .unauthorized(.invalid):
             return String(localized: "\(system) didn't accept the key. Check it, or paste a new one in \(settings).",
-                          comment: "A stock system's name, such as Square, then a place in Settings, such as Settings › Field Assist › Stock system.")
+                          comment: "A stock system's name, then a place in Settings, such as Settings › Field Assist › Stock system.")
         case .missingScope(let scope):
             return String(localized: "The \(system) key can't do this without the \(scope) permission. Make a key that has it and paste it in \(settings).",
-                          comment: "A stock system's name, such as Square, the permission in that system's own word, then a place in Settings, such as Settings › Field Assist › Stock system.")
+                          comment: "A stock system's name, the permission in that system's own word, then a place in Settings, such as Settings › Field Assist › Stock system.")
         case .rateLimited:
             return String(localized: "\(system) is limiting requests. The phone will wait and try again.",
-                          comment: "A stock system's name, such as Square.")
+                          comment: "A stock system's name.")
         case .server:
             return String(localized: "\(system) is having trouble right now. The phone will wait and try again.",
-                          comment: "A stock system's name, such as Square.")
+                          comment: "A stock system's name.")
         case .rejected(let code, let field):
             guard let code else {
                 return String(localized: "\(system) refused the request. Nothing more is sent until someone checks it in \(system).",
-                              comment: "A stock system's name, such as Square, twice.")
+                              comment: "A stock system's name, twice.")
             }
             guard let field else {
                 return String(localized: "\(system) refused the request (\(code)). Nothing more is sent until someone checks it in \(system).",
-                              comment: "A stock system's name, such as Square, its error code, then its name again.")
+                              comment: "A stock system's name, its error code, then its name again.")
             }
             return String(localized: "\(system) refused the request (\(code) on \(field)). Nothing more is sent until someone checks it in \(system).",
-                          comment: "A stock system's name, such as Square, its error code, the field at fault, then its name again.")
+                          comment: "A stock system's name, its error code, the field at fault, then its name again.")
         case .notFound:
             return String(localized: "\(system) no longer has what the phone asked for. Check the stock location in \(settings).",
-                          comment: "A stock system's name, such as Square, then a place in Settings, such as Settings › Field Assist › Stock system.")
+                          comment: "A stock system's name, then a place in Settings, such as Settings › Field Assist › Stock system.")
         case .malformedResponse:
             return String(localized: "\(system) sent a reply this phone couldn't read. The phone will check and try again later.",
-                          comment: "A stock system's name, such as Square.")
+                          comment: "A stock system's name.")
         case .tooLarge:
             return String(localized: "\(system) sent more than this phone can safely hold. Choose fewer locations in \(settings).",
-                          comment: "A stock system's name, such as Square, then a place in Settings, such as Settings › Field Assist › Stock system.")
+                          comment: "A stock system's name, then a place in Settings, such as Settings › Field Assist › Stock system.")
         case .unreachable:
             return String(localized: "No connection to \(system). The last figures on this phone are still used.",
-                          comment: "A stock system's name, such as Square.")
+                          comment: "A stock system's name.")
         }
     }
 
