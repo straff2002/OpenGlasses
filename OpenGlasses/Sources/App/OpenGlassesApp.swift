@@ -3680,11 +3680,12 @@ class AppState: ObservableObject, AppStateProtocol {
         var myMemory = MyMemoryTool()
         let memoryFactsForTool = memoryFacts
         let memoryForScope = userMemory
-        myMemory.facts = {
+        let factsInScope: @MainActor () -> [MemoryFact] = {
             MyMemoryToolScope.visible(memoryFactsForTool.repository.load().facts,
                                       activePersona: memoryForScope.activePersonaId,
                                       agentModeEnabled: Config.agentModeEnabled)
         }
+        myMemory.facts = factsInScope
         myMemory.forgetter = memoryFacts.forgetter
         myMemory.corrector = memoryFacts.corrector
         myMemory.confirm = { [weak self] summary in
@@ -3697,6 +3698,12 @@ class AppState: ObservableObject, AppStateProtocol {
             MemoryHandOffNotifier.post()
         }
         nativeToolRegistry.register(myMemory)
+
+        // "Where are my keys?" looks through the same facts, for a place told as "remember that…".
+        if var objectMemory = nativeToolRegistry.tool(named: "object_memory") as? ObjectMemoryTool {
+            objectMemory.facts = factsInScope
+            nativeToolRegistry.register(objectMemory)
+        }
 
         // Wire agent document store into the doc editing tool
         if var docTool = nativeToolRegistry.tool(named: "edit_agent_docs") as? AgentDocumentTool {
