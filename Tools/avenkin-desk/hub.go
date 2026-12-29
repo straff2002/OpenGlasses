@@ -171,10 +171,11 @@ func (h *hub) openAgents() []openAgent {
 	defer h.mu.Unlock()
 	open := []openAgent{}
 	for _, s := range h.sessions {
-		line := s.name
-		if s.agent != "" {
-			line = s.agent + " in " + s.name
+		agent := s.agent
+		if agent == "" { // opened with a version from before it was told which
+			agent = "Agent"
 		}
+		line := agent + " in " + s.name
 		if s.run != nil {
 			line += ", working"
 		}

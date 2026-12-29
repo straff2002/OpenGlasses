@@ -138,6 +138,8 @@ func bitmap(m image.Image) (uintptr, error) {
 	return made, nil
 }
 
+func showDots() {}
+
 func openWithSystem(path string) error {
 	return exec.Command("rundll32.exe", "url.dll,FileProtocolHandler", path).Run()
 }
