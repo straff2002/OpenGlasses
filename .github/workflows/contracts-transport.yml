@@ -7,7 +7,8 @@ name: Contracts and Transport
 #
 # Two jobs:
 # - transport (Linux): prepares the pinned embedded engine the way Transport/scripts/build_ios_lab.sh
-#   does, then `go vet` and `go test -race` on the mobile core, plus the preparer's own unit test.
+#   does, then `go vet`, the known-advisory check (govulncheck) and `go test -race` on the mobile
+#   core, plus the preparer's own unit test.
 # - contracts (macOS): the contract checks copy the app's real verification sources into a
 #   throwaway Swift package and run them against the shared fixtures. They need CryptoKit, so macOS.
 #
@@ -17,6 +18,10 @@ name: Contracts and Transport
 
 on:
   workflow_dispatch:
+  # Weekly as well, for the transport job alone: a new advisory against Go or a module the engine
+  # uses arrives without any change here.
+  schedule:
+    - cron: '37 6 * * 1'
   pull_request:
     paths:
       - 'Contracts/**'
@@ -112,9 +117,14 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     env:
-      # The toolchain Transport/scripts/build_ios_lab.sh insists on. Bumping it means bumping both.
-      GO_VERSION: '1.27.1'
-      GO_SHA256: '63d339f0da5ab53635a56f2490a7984dfe12dfcff22ad749f63edaf590168445'
+      # The toolchain Scripts/go-pin.env names and Transport/scripts/build_ios_lab.sh insists on.
+      # Bumping it means bumping all three. The digest is the one go.dev publishes for the Linux
+      # archive this job installs.
+      GO_VERSION: '1.27.5'
+      GO_SHA256: '174b28eaedab04ef98bf14ee72d24122d14f66fcde618c76028b61d9f88fff91'
+      # The Go team's checker for known advisories, and its module's checksum from sum.golang.org.
+      GOVULNCHECK_VERSION: 'v1.11.0'
+      GOVULNCHECK_SUM: 'h1:iRXbH7VKDQgmgSut6EX60AYCaBK9i5DWWe7jpwj7QWw='
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -149,6 +159,29 @@ jobs:
         working-directory: Transport/mobile-core
         run: GOMODCACHE="$GITHUB_WORKSPACE/Transport/.tools/gomod" go vet -tags noassets ./...
 
+      # Fails when the engine the phone carries can reach code with a known advisory, in Go's own
+      # library or in a module. Advisories in code that is only imported or only required are
+      # listed and do not fail the step. The fix is nearly always a newer Go (Scripts/go-pin.env
+      # and GO_VERSION above) or a newer module in Transport/mobile-core/go.mod.
+      # It asks vuln.go.dev about the modules in go.mod, which are public.
+      #
+      # Checked as darwin/arm64 without cgo, the nearest to the iPhone build that a Linux runner
+      # can load: ios/arm64 needs Apple's compiler (Go refuses it without cgo, and so does the
+      # purego module). On a Mac with Xcode the real target gave the same advisories (2026-12-29):
+      #   GOOS=ios GOARCH=arm64 CGO_ENABLED=1 CC="$(xcrun --sdk iphoneos -f clang)" \
+      #   CGO_CFLAGS="-isysroot $(xcrun --sdk iphoneos --show-sdk-path) -arch arm64" \
+      #   govulncheck -tags noassets,libsqlite3,sqlite_omit_load_extension ./...
+      - name: Known advisories in Go and the modules (govulncheck)
+        working-directory: Transport/mobile-core
+        run: |
+          set -euo pipefail
+          sum=$(cd "$RUNNER_TEMP" && go mod download -json "golang.org/x/vuln@${GOVULNCHECK_VERSION}" |
+            python3 -c 'import json,sys; print(json.load(sys.stdin)["Sum"])')
+          [[ "$sum" == "$GOVULNCHECK_SUM" ]] || { echo "govulncheck's checksum is $sum, not the pinned one" >&2; exit 1; }
+          GOBIN="$RUNNER_TEMP/govulncheck" go install "golang.org/x/vuln/cmd/govulncheck@${GOVULNCHECK_VERSION}"
+          GOMODCACHE="$GITHUB_WORKSPACE/Transport/.tools/gomod" GOOS=darwin GOARCH=arm64 CGO_ENABLED=0 \
+            "$RUNNER_TEMP/govulncheck/govulncheck" -tags noassets -show verbose ./...
+
       # The tests that run the phone's real embedded engine against a synthetic office need a
       # private IPv4 address named: a managed phone dials nothing else. Without one they skip,
       # and this step says so rather than leaving it to be noticed.
@@ -170,6 +203,8 @@ jobs:
         run: python3 -m unittest -v test_prepare_mobile_source
 
   contracts:
+    # The weekly run is for new advisories alone; these checks change only when a file does.
+    if: github.event_name != 'schedule'
     runs-on: macos-26
     timeout-minutes: 20
     steps:
