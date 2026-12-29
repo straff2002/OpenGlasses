@@ -571,6 +571,8 @@ struct OpenGlassesApp: App {
                     for: UIApplication.protectedDataDidBecomeAvailableNotification
                 )) { _ in
                     appState.conversationStore.protectedDataDidBecomeAvailable()
+                    // A watch recording that arrived in Medical Compliance mode with the phone locked.
+                    appState.sessionRecorder.watchRecordings.refresh()
                     appState.privacyFilter.noteProtectedDataAvailable(true)   // W04.1
                     appState.cameraService.notePresence(protectedDataAvailable: true)   // Plan HJ P1
                     // The app event log's earlier runs, if a locked launch could not read them.
@@ -3902,7 +3904,8 @@ class AppState: ObservableObject, AppStateProtocol {
             return ComplianceFileProtection.Locations(
                 recordingsDirectories: [self.videoRecorder.recordingsDirectory,
                                         AudioRecordingService.recordingsDirectory,
-                                        self.recordedSessionStore.recordingsDirectoryURL],
+                                        self.recordedSessionStore.recordingsDirectoryURL,
+                                        self.recordedSessionStore.watchInbox.directory],
                 transcriptsDirectory: HIPAAComplianceService.defaultTranscriptsDirectory,
                 recordedSessionsFile: self.recordedSessionStore.storageURL)
         }
@@ -3929,6 +3932,11 @@ class AppState: ObservableObject, AppStateProtocol {
         // can be started and stopped by voice before any screen is shown.
         _ = sessionRecorder
         recordedSessionStore.addUnlistedRecordings()
+        sessionRecorder.watchRecordings.onUnplayable = {
+            NoticeCenter.shared.post(String(localized: "A recording from your watch had no sound that could be played, so it wasn't added."),
+                                     severity: .advisory, source: .app)
+        }
+        sessionRecorder.watchRecordings.refresh()
         medicalExportService.hipaaService = hipaaService
 
         // W03.3: retention now runs whatever the mode, because a clinic that turned compliance

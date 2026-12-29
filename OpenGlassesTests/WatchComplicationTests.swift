@@ -95,7 +95,10 @@ final class WatchComplicationTests: XCTestCase {
 
         // The session is the app's, not a view's: it has to be up for a launch that draws nothing.
         let app = try Self.source("OpenGlassesWatch/OpenGlassesWatchApp.swift")
-        XCTAssertTrue(app.contains("@StateObject private var connectivity = WatchConnectivityService()"))
+        XCTAssertTrue(app.contains("let connectivity = WatchConnectivityService()"))
+        XCTAssertTrue(app.contains("_connectivity = StateObject(wrappedValue: connectivity)"))
+        // Set before the session can deliver anything: a receipt with nobody to tell is lost.
+        XCTAssertTrue(app.contains("connectivity.recorder = recorder"))
 
         // A command that waited is sent when the phone turns up, from both places that can say so.
         let service = try Self.source("OpenGlassesWatch/WatchConnectivityService.swift")

@@ -7,6 +7,10 @@ struct RecordingsView: View {
     @ObservedObject var store: RecordedSessionStore
     @ObservedObject var controller: SessionRecorderController
     @ObservedObject var audioRecorder: AudioRecordingService
+    /// What is still on its way from the watch.
+    @ObservedObject private var watchRecordings: WatchRecordingReceiver
+    /// The one to add without the rest, while that is being confirmed.
+    @State private var toFileUnfinished: WatchRecordingInbox.Arrival?
     @State private var recordingError: String?
     /// Plan GB P4 (decision 4): the glasses videos filed in the app's Recordings folder. Listed here
     /// rather than exposing Documents to the Files app, which would expose transcripts too.
@@ -17,6 +21,13 @@ struct RecordingsView: View {
     @State private var picksFile = false
     @State private var isImporting = false
     @State private var importError: String?
+
+    init(store: RecordedSessionStore, controller: SessionRecorderController, audioRecorder: AudioRecordingService) {
+        self.store = store
+        self.controller = controller
+        self.audioRecorder = audioRecorder
+        self.watchRecordings = controller.watchRecordings
+    }
 
     /// What a search is of. The recordings count only while there is one: a transcript landing then
     /// can add a match.
@@ -29,7 +40,7 @@ struct RecordingsView: View {
 
     var body: some View {
         Group {
-            if store.sessions.isEmpty && videos.isEmpty {
+            if store.sessions.isEmpty && videos.isEmpty && watchRecordings.arrivals.isEmpty {
                 ContentUnavailableView(
                     "No recordings yet",
                     systemImage: "waveform",
@@ -43,6 +54,7 @@ struct RecordingsView: View {
             videos = RecordedVideo.list(in: RecordingFiler.defaultRecordingsDirectory)
             // Done at launch too, but the list can't be read then if the phone was locked.
             store.addUnlistedRecordings()
+            watchRecordings.refresh()
         }
         .navigationTitle("Recordings")
         .navigationBarTitleDisplayMode(.inline)
@@ -69,6 +81,16 @@ struct RecordingsView: View {
         } message: {
             Text(importError ?? "")
         }
+        .confirmationDialog("Add without the rest?", isPresented: Binding(
+            get: { toFileUnfinished != nil },
+            set: { if !$0 { toFileUnfinished = nil } }
+        ), titleVisibility: .visible, presenting: toFileUnfinished) { arrival in
+            Button("Add What Has Arrived") {
+                Task { await watchRecordings.fileWithoutTheRest(arrival.id) }
+            }
+        } message: { _ in
+            Text("Anything of this recording still on your watch will be left out.")
+        }
         .alert("Recording failed", isPresented: Binding(
             get: { recordingError != nil },
             set: { if !$0 { recordingError = nil } }
@@ -87,6 +109,7 @@ struct RecordingsView: View {
     private var list: some View {
         List {
             SearchHelpLine("Search titles and transcripts", query: query)
+            if hits == nil, !watchRecordings.arrivals.isEmpty { arrivingSection }
             let found = hitsBySession
             let words = ConversationSearch.words(in: query)
             // One snapshot for the rows and the swipe (see `ListDeletion`).
@@ -127,6 +150,42 @@ struct RecordingsView: View {
         }
         .searchable(text: $query)
         .task(id: searchKey) { await search() }
+    }
+
+    /// Recordings the watch has not sent all of.
+    private var arrivingSection: some View {
+        let arrivals = watchRecordings.arrivals
+        return Section {
+            ForEach(arrivals) { arrival in
+                VStack(alignment: .leading, spacing: 6) {
+                    Label {
+                        Text(RecordedSession.defaultTitle(at: arrival.startedAt))
+                            .font(.headline)
+                    } icon: {
+                        Image(systemName: "applewatch")
+                    }
+                    Text(arrival.pieceCount.map {
+                        String(localized: "Arriving: part \(arrival.numbers.count) of \($0)",
+                               comment: "A recording made on the watch, sent to the phone in parts: how many have come, and how many there are.")
+                    } ?? String(localized: "Parts arrived so far: \(arrival.numbers.count)",
+                                comment: "A recording made on the watch, sent to the phone in parts, whose full length isn't known yet."))
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                    if arrival.hasStalled(at: Date()) {
+                        Button("Add What Has Arrived") { toFileUnfinished = arrival }
+                            .font(.subheadline)
+                    }
+                }
+                .padding(.vertical, 2)
+            }
+            .onDelete { offsets in
+                ListDeletion.ids(at: offsets, in: arrivals).forEach(watchRecordings.discard)
+            }
+        } header: {
+            Text("From Your Watch")
+        } footer: {
+            Text("Keep your watch near your iPhone, with Avenkin open on the watch, to finish sooner.")
+        }
     }
 
     private func search() async {
@@ -264,6 +323,10 @@ private struct RecordedSessionRow: View {
             HStack(spacing: 8) {
                 Text(session.startedAt.formatted(date: .abbreviated, time: .shortened))
                 Text(RecordingTimeFormatter.string(from: session.duration))
+                if session.source == .watch {
+                    Image(systemName: "applewatch")
+                        .accessibilityLabel("Recorded on your watch")
+                }
                 Spacer()
                 TranscriptionStateBadge(state: session.state)
             }

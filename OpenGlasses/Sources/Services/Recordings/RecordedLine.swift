@@ -52,6 +52,8 @@ struct RecordingSource: RawRepresentable, Codable, Hashable, Sendable {
     static let microphone = RecordingSource(rawValue: "microphone")
     /// An audio file brought in.
     static let imported = RecordingSource(rawValue: "imported")
+    /// Recorded on the watch, with its own microphone.
+    static let watch = RecordingSource(rawValue: "watch")
 }
 
 enum RecordingTimeFormatter {
