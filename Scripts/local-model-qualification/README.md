@@ -62,6 +62,20 @@ Arguments: `--model <id>`, `--apple`, `--gguf <id>`, `--repeats <n>` (3), `--gro
 `all`, `--limit <n>`, `--settle <s>` (120), `--cap <s>` (1200), `--allow-battery`,
 `--cancel-probes <n>` (6), `--fresh`, `--gguf-batch <n>` (a GGUF run only; below).
 
+### Many photos in a row (Plan PG)
+
+`--photo-turns <n>` leaves the corpus aside, loads a model that sees photos through the same service
+the app uses, and asks it about `n` drawn pictures one after another. It looks for a crash that only
+comes after many photos: a Metal failure ends the process and can't be caught. Every turn writes a
+line to `Documents/photo-turns.jsonl` before it starts and another when it is done, with its time and
+the app's memory, so after a crash the last line names the turn. Run 60 for each model, and SmolVLM2
+500M as the comparison.
+
+```sh
+xcrun devicectl device process launch --device <device-id> --terminate-existing \
+  com.openglasses.localmodelqualification --model prism-ml/Ternary-Bonsai-2-4B-mlx-2bit --photo-turns 60
+```
+
 ### A GGUF model (Plan MQ P2)
 
 `--gguf <catalog id>` runs a model from the bundled GGUF catalog (`LocalModelCatalog.json`) on the

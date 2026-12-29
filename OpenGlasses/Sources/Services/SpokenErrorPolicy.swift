@@ -25,6 +25,8 @@ enum SpokenErrorPolicy {
     static func photoFailureLine(for error: Error, photoCaptured: Bool, narrateModelFailures: Bool,
                                  gap: CredentialGap? = nil, perMinute: PerMinuteNotice? = nil) -> String? {
         if isCancellation(error) { return nil }
+        // Plan PF: the photo was taken and no model was asked; the reason is the whole sentence.
+        if let problem = error as? PictureProblem { return problem.localizedDescription }
         guard photoCaptured else { return String(localized: "Sorry, I couldn't take a photo. \(spokenReason(for: error))") }
         guard narrateModelFailures else {
             return String(localized: "I took the photo, but couldn't get an answer about it. \(spokenReason(for: error))")

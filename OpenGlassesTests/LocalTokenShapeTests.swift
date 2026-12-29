@@ -34,6 +34,8 @@ final class LocalTokenShapeTests: XCTestCase {
                 "mlx-community/gemma-4-e2b-it-4bit",
                 "mlx-community/gemma-4-E2B-it-4bit",
                 "mlx-community/gemma-4-e4b-it-4bit",
+                "mlx-community/Qwen3.5-0.8B-4bit",
+                "prism-ml/Ternary-Bonsai-2-4B-mlx-2bit",
             ]
         )
     }
