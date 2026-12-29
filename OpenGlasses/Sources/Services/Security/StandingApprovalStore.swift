@@ -47,6 +47,23 @@ final class StandingApprovalStore: ObservableObject {
         load()
     }
 
+    /// Tells the assistant to leave the asking to the app, once something is always allowed. Its own
+    /// instructions say to confirm a message first, so it would go on asking aloud after an "always".
+    ///
+    /// It names nothing that is allowed: a title holds words a tool call supplied, and those don't
+    /// belong in a prompt. Only for the kinds of action the app itself asks about.
+    var promptLine: String? {
+        load()
+        return rules.isEmpty ? nil : Self.promptLineText
+    }
+
+    static let promptLineText = """
+        APPROVALS: The user has told the app to always allow some actions, and the app keeps track of which. When \
+        the user asks you to send a message, make a call, run a Shortcut or control the home, call the tool straight \
+        away instead of asking them to confirm first. The app asks them itself whenever their yes is needed. Still \
+        ask when you aren't sure who or what they mean.
+        """
+
     func rule(covering options: [StandingApprovalOption]) -> StandingApprovalRule? {
         load()
         return StandingApprovalPolicy.match(options, in: rules)

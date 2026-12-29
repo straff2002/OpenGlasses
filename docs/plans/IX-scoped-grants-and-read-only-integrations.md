@@ -40,6 +40,8 @@ every time is what teaches people to say yes without listening.
 - **A long request can be approved by voice** (owner, same day; it was a tap only): the question
   says there is more on the phone than was read out.
 - Looking at the home (list, state) no longer asks.
+- Once something is always allowed, the assistant's instructions say to call the tool and let the app
+  ask, because the shipped prompt tells it to confirm a message first. The line never names what was allowed.
 - Settings › Tools & Actions › Always Allowed lists them and takes them back. The activity trail
   marks each run. One-off questions (a coding agent's own prompt, a remote photo, forgetting a
   memory, installing an add-on) have no Always.

@@ -855,7 +855,7 @@ final class NativeToolRouter: ToolExecutionAuthority {
     private func standingYesCovers(_ call: ResolvedToolCall, options: [StandingApprovalOption],
                                    safetyContext: SafetyContext) -> Bool {
         guard !options.isEmpty, !HeldCallReplay.asksFirst,
-              confirmationCoordinator?.standingApprovals?.rule(covering: options) != nil else { return false }
+              confirmationCoordinator?.standingYesCovers(options) == true else { return false }
         let sends = (registry.tool(named: call.name) as? ShortcutEntryTool)?.entry.effect == .sends
             || SafetySupervisor.messagingTools.contains(call.name)
         if sends, Config.agentModeEnabled, safetyContext.enabledRules.contains(.timeOfDay),

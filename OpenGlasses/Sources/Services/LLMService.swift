@@ -1100,6 +1100,8 @@ class LLMService: ObservableObject {
             prompt += "\n\n" + clause
         }
         closeBlock("follow-ups")
+        if let always = StandingApprovalStore.shared.promptLine { prompt += "\n\n" + always }
+        closeBlock("always allowed")
         // Always append the prompt-injection / untrusted-content policy. This is a security
         // baseline — it is never stripped by the classifier and applies in every mode. A
         // downloaded model gets its short form, which keeps every rule (Plan MQ P1).

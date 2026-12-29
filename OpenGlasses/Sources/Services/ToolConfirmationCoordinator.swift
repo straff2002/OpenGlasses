@@ -311,6 +311,14 @@ final class ToolConfirmationCoordinator: ObservableObject {
         p.continuation.resume(returning: approved ? .approved : .denied)
     }
 
+    /// Whether something the wearer always allows covers one of `options`. Never for an assistant
+    /// whose consent has been withdrawn, or not yet given.
+    func standingYesCovers(_ options: [StandingApprovalOption], at now: Date = Date()) -> Bool {
+        let consent = consentDecision(for: .assistant, at: now)
+        guard consent.allowsPrompt, consent.promptPrefix == nil else { return false }
+        return standingApprovals?.rule(covering: options) != nil
+    }
+
     /// Approve this one, and later ones `option` covers. Only an option the pending card offered.
     /// False when it could not be kept: this one still runs, and the next one asks.
     @discardableResult
