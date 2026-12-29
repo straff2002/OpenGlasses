@@ -235,26 +235,39 @@ final class AgentSessionService: ObservableObject {
             var run = try await harness.start(prompt: dispatchedPrompt, project: project,
                                               attachment: attachment)
             if run.status == .queued { run.status = .running }
-            activeRun = run
-            result = AgentRunResult()
-            resetQuestionState()
-            resetDeliveryState()
-            blockers = RecurringBlocker()
-            stopAskTask?.cancel()
-            stopAskTask = nil
-            lastSummary = nil
-            // A run that was handed over is not being followed, so there is no contact to have.
-            connectionState = run.status == .handedOver ? .idle : .connected
-            contactLostAt = nil
-            // Bind the backend to the run before anything can be asked of it.
-            boundHarness = harness
-            subscribe(to: run, on: harness)
+            begin(run, on: harness)
             return .success(run)
         } catch let error as AgentHarnessError {
             return .failure(error)
         } catch {
             return .failure(.transport(error.localizedDescription))
         }
+    }
+
+    private func begin(_ run: AgentRun, on harness: AgentHarness) {
+        activeRun = run
+        result = AgentRunResult()
+        resetQuestionState()
+        resetDeliveryState()
+        blockers = RecurringBlocker()
+        stopAskTask?.cancel()
+        stopAskTask = nil
+        lastSummary = nil
+        // A run that was handed over is not being followed, so there is no contact to have.
+        connectionState = run.status == .handedOver ? .idle : .connected
+        contactLostAt = nil
+        // Bind the backend to the run before anything can be asked of it.
+        boundHarness = harness
+        subscribe(to: run, on: harness)
+    }
+
+    /// Follows a run the wearer started earlier and this app has lost touch with, or was closed on: the
+    /// computer it is on says it is still open, or has an answer nobody collected (Plan IC P7). Starts
+    /// nothing, and never takes the place of a run being followed.
+    func takeUp(_ run: AgentRun, on harness: AgentHarness) {
+        guard Config.agentModeEnabled, runPhase == .idle else { return }
+        if let active = activeRun, active.id == run.id, active.status.isTerminal { return }
+        begin(run, on: harness)
     }
 
     // MARK: - A new job while one runs (Plan LP §3)

@@ -5395,6 +5395,10 @@ struct Config {
         set { ExperimentalFeaturePolicy.setOn(.ownAgents, newValue) }
     }
 
+    /// Plan IC P5: whether messages left on a paired computer are collected and said. With no computer
+    /// paired nothing is asked.
+    @UserDefaultsBacked("computerMessagesEnabled", default: true) static var computerMessagesEnabled: Bool
+
     /// When on, an ambiguous request (action cues but no clear sequencer) is classified
     /// by a tiny LLM call to decide single- vs multi-step (Plan S Phase 2). Default off:
     /// the pure keyword heuristic alone decides, with no extra round-trip.
