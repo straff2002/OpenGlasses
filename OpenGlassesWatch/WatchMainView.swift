@@ -2,6 +2,7 @@ import SwiftUI
 
 struct WatchMainView: View {
     @ObservedObject var connectivity: WatchConnectivityService
+    @ObservedObject var recorder: WatchRecorder
     @State private var errorMessage: String?
     /// A quick action that came back with an error made no answer, so the last answer is not shown
     /// beside its error as if it were this one's (Plan LT §3). Cleared by the next action.
@@ -90,6 +91,10 @@ struct WatchMainView: View {
                     VStack(spacing: 10) {
                         statusBar
 
+                        // The watch's own recording, while there is one: raising the wrist shows
+                        // that it is running, and Stop.
+                        if recorder.isActive { recorderRow }
+
                         // While a private conversation is open (Plan LU): its badge and End, at the
                         // top, because it changes what everything below keeps.
                         if connectivity.isPrivate {
@@ -128,6 +133,9 @@ struct WatchMainView: View {
                                 .frame(maxWidth: .infinity, alignment: .leading)
                         }
 
+                        // Records on the watch, with or without the phone
+                        if !recorder.isActive { recorderRow }
+
                         // The phone's first tiles, three across as the phone draws them
                         tileGrid
                             .id(Self.tilesAnchor)
@@ -154,7 +162,11 @@ struct WatchMainView: View {
                 .task {
                     let arguments = ProcessInfo.processInfo.arguments
                     try? await Task.sleep(for: .milliseconds(600))
-                    if arguments.contains("-watchHomeDemoTiles") {
+                    if arguments.contains("-watchRecordDemo") {
+                        recorder.showDemo(paused: false)
+                    } else if arguments.contains("-watchRecordDemoPaused") {
+                        recorder.showDemo(paused: true)
+                    } else if arguments.contains("-watchHomeDemoTiles") {
                         proxy.scrollTo(Self.tilesAnchor, anchor: .top)
                     } else if arguments.contains("-watchHomeDemoEnd") {
                         proxy.scrollTo(Self.endAnchor, anchor: .bottom)
@@ -243,6 +255,12 @@ struct WatchMainView: View {
             }
         }
         .accessibilityElement(children: .combine)
+    }
+
+    // MARK: - Record
+
+    private var recorderRow: some View {
+        WatchRecorderView(recorder: recorder, accent: accentColor)
     }
 
     // MARK: - Ask

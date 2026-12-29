@@ -27,6 +27,17 @@ final class SessionRecorderController: ObservableObject {
     private let store: RecordedSessionStore
     private let transcriber: RecordingTranscriber
 
+    /// Recordings made on the watch, joined and listed here once all of each has arrived.
+    private(set) lazy var watchRecordings = WatchRecordingReceiver(
+        inbox: store.watchInbox,
+        isListed: { [store] id, startedAt in
+            let name = AudioRecordingService.recordingFileName(now: startedAt, id: id)
+            return store.sessions.contains { $0.id == id || $0.audioFileName == name }
+        },
+        file: { [weak self] id, startedAt, audio, duration in
+            self?.addWatchRecording(id: id, startedAt: startedAt, audio: audio, duration: duration) ?? false
+        })
+
     private var startedEngineForRecording = false
     private var transcriptionTasks: [UUID: Task<Void, Never>] = [:]
 
@@ -109,6 +120,27 @@ final class SessionRecorderController: ObservableObject {
         store.add(session)
         beginTranscription(for: session)
         return session
+    }
+
+    /// Move a joined watch recording into Recordings, list it and transcribe it.
+    private func addWatchRecording(id: UUID, startedAt: Date, audio: URL, duration: TimeInterval) -> Bool {
+        let filed = AudioRecordingService.fileRecording(audio, into: store.recordingsDirectoryURL,
+                                                        complianceMode: Config.hipaaMode)
+        guard filed != audio else { return false }
+        let session = RecordedSession(
+            id: id,
+            title: RecordedSession.defaultTitle(at: startedAt),
+            startedAt: startedAt,
+            duration: duration,
+            audioFileName: filed.lastPathComponent,
+            transcript: "",
+            state: .pending,
+            failureReason: nil,
+            source: .watch
+        )
+        store.add(session)
+        beginTranscription(for: session)
+        return true
     }
 
     private func releaseEngine() {

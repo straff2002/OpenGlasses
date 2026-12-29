@@ -1,8 +1,9 @@
 # Plan PH — One Recordings Library (record on the phone, the watch or in another app, and ask Avenkin about it)
 
-**Status:** 🚧 Drafted 2026-12-29. P0, P1 and P2 built the same day, not merged: written with unit tests,
-not compiled locally and not tried on a phone. P3 and P4 (the watch) are not built. The owner asked for
-the library, for the watch as a source, and for a manual or automatic choice on the watch. Six decisions
+**Status:** 🚧 Drafted 2026-12-29. P0, P1 and P2 merged 2026-12-30 (PR 1684) with unit tests, not tried on
+a phone. P3 (record on the watch by hand) built 2026-12-30, not merged and never run on a real watch: it
+stays a draft until the check in § "What only a real watch can settle". P4 (Automatic) is not built and
+waits for its battery check. The owner asked for the library, for the watch as a source, and for a manual or automatic choice on the watch. Six decisions
 open (§ Decisions); P0 follows the recommendation in 5.
 **Track:** everyone. Nothing here needs the glasses.
 **Builds on:**
@@ -110,6 +111,23 @@ opens at the start.
   watch deletes a piece only after the phone confirms it has it. The phone joins pieces by recording id
   and sequence number; repeated or out-of-order pieces are harmless.
 - A call, Siri or low storage ends or pauses the recording, and the watch says so.
+
+As built:
+
+- `WatchRecorder` and `WatchPieceWriter` (watch): 16 kHz one-channel AAC, a new piece every 30 seconds
+  with nothing lost between them. Record sits under Ask; while it runs, the mark, the time and Stop are at
+  the top of the screen. An interruption pauses it. It carries on by itself if watchOS allows, and
+  otherwise shows Resume. Under 50 MB free, it stops and says why.
+- `WatchRecordingWire` and `WatchRecordingOutbox` (shared code, so both are unit-tested): what the two
+  send each other, and the watch's store of what the phone hasn't confirmed. Pieces go while it is still
+  recording. After a crash the whole pieces are kept and the recording is ended.
+- `WatchRecordingInbox`, `WatchRecordingJoiner` and `WatchRecordingReceiver` (phone): pieces are stored
+  before the receipt is sent, joined once all have come, then listed and transcribed as any other
+  recording is. Everything the inbox knows is in its file names, so a piece can arrive while the phone is
+  locked in Medical Compliance mode; it is joined after the unlock.
+- Recordings shows what is still arriving. If nothing more has come for an hour, the wearer can add what
+  has arrived without the rest. The app never does that by itself.
+- Not built: starting it from a complication or by voice, and stopping it for a private conversation.
 
 ### P4 — Automatic on the watch
 

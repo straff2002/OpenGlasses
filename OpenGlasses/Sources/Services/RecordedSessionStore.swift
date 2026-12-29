@@ -61,9 +61,12 @@ final class RecordedSessionStore: ObservableObject {
     @Published private(set) var sessions: [RecordedSession] = []
     /// Told of every recording saved or removed, as it happens. Recall keeps up through it.
     var onChange: ((RecordedSessionChange) -> Void)?
+    /// Recordings still arriving from the watch, not listed until they are whole.
+    let watchInbox: WatchRecordingInbox
 
     static let storageFileName = "recorded_sessions.json"
     static let recordingsDirectoryName = "Recordings"
+    static let watchInboxDirectoryName = "WatchRecordings"
 
     private let documentsDirectory: URL
     private let fileManager: FileManager
@@ -98,6 +101,9 @@ final class RecordedSessionStore: ObservableObject {
         self.documentsDirectory = documentsDirectory
             ?? fileManager.urls(for: .documentDirectory, in: .userDomainMask).first
             ?? fileManager.temporaryDirectory
+        self.watchInbox = WatchRecordingInbox(
+            directory: self.documentsDirectory.appendingPathComponent(Self.watchInboxDirectoryName, isDirectory: true),
+            fileManager: fileManager, complianceMode: complianceMode)
 
         if loadImmediately {
             load()
@@ -211,7 +217,8 @@ final class RecordedSessionStore: ObservableObject {
         onChange?(.saved(normalized))
     }
 
-    /// Remove every recorded session and the audio each one names. What a coordinated erasure
+    /// Remove every recorded session and the audio each one names, and anything still arriving from
+    /// the watch. What a coordinated erasure
     /// reaches: a recording is not indexed by who is audible in it, so per-subject removal is not
     /// something this store can honestly offer, and the whole-store delete is.
     @discardableResult
@@ -219,7 +226,7 @@ final class RecordedSessionStore: ObservableObject {
         _ = catchUpWithDisk()
         let doomed = sessions
         doomed.forEach { delete($0) }
-        return doomed.count
+        return doomed.count + watchInbox.eraseAll()
     }
 
     func delete(_ session: RecordedSession) {

@@ -684,8 +684,10 @@ enum SensitiveStore: String, CaseIterable {
                           deleteAll: .api("RecordedSessionStore.deleteAll()"),
                           deleteSubject: .api("RecordedSessionStore.delete(_:)"),
                           owner: "RecordedSessionStore",
-                          ownerPaths: ["OpenGlasses/Sources/Services/RecordedSessionStore.swift"],
-                          location: "Documents/recorded_sessions.json plus the audio it names")
+                          ownerPaths: ["OpenGlasses/Sources/Services/RecordedSessionStore.swift",
+                                       "OpenGlasses/Sources/Services/Recordings/WatchRecordingInbox.swift"],
+                          location: "Documents/recorded_sessions.json plus the audio it names, and the "
+                              + "pieces of a watch recording still arriving in Documents/WatchRecordings")
 
         case .captionSessions:
             // Captions and translated captions the wearer chose to keep (Plan KP §7): each line's
