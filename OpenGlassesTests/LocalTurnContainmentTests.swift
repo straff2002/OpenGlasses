@@ -30,6 +30,8 @@ final class LocalTurnContainmentTests: XCTestCase {
 
         /// 1-based pass number that should fail with `CancellationError` instead of yielding.
         var cancelOnPass: Int?
+        /// Whether the loaded model takes a photo.
+        var seesPhotos = false
 
         init(runtime: LocalModelRuntime, scripts: [[String]]) {
             self.runtime = runtime
@@ -54,7 +56,8 @@ final class LocalTurnContainmentTests: XCTestCase {
             let loaded = LocalLoadedModel(id: installation.id,
                                           runtime: runtime,
                                           contextLength: configuration.contextLength,
-                                          capabilities: [.text, .toolFriendly])
+                                          capabilities: seesPhotos ? [.text, .toolFriendly, .vision]
+                                              : [.text, .toolFriendly])
             lock.lock(); _loaded = loaded; lock.unlock()
             return loaded
         }
@@ -176,10 +179,10 @@ final class LocalTurnContainmentTests: XCTestCase {
     }
 
     private func run(_ harness: inout Harness,
-                     ask: String = "what time is it") async throws -> String {
+                     ask: String = "what time is it", photo: Data? = nil) async throws -> String {
         var preview = ""
         let answer = try await harness.service.sendLocalForTesting(
-            ask, config: harness.config, onToken: { preview += $0 })
+            ask, config: harness.config, imageData: photo, onToken: { preview += $0 })
         harness.preview = preview
         return answer
     }
@@ -518,5 +521,95 @@ final class LocalTurnContainmentTests: XCTestCase {
         XCTAssertEqual(harness.tool.invocations.count, 1)
         XCTAssertEqual(answer, "It is nine.")
         XCTAssertEqual(harness.backend.passCount, 2)
+    }
+
+    // MARK: - A photo turn that asks again keeps the photo
+
+    private let photo = Data([0xFF, 0xD8, 0xFF])
+    /// The example in `LLMService.localToolInstructions`, as a small model copies it out.
+    private let copiedExample = #"<tool_call>{"name": "tool_name", "arguments": {"key": "value"}}</tool_call>"#
+
+    private func makePhotoHarness(_ scripts: [[String]]) -> Harness {
+        Config.ggufModelsEnabled = true
+        let harness = makeHarness(scripts: scripts, runtime: .llamaCpp)
+        harness.backend.seesPhotos = true
+        return harness
+    }
+
+    private func systemText(_ request: LocalGenerationRequest) -> String {
+        request.messages.filter { $0.role == .system }.map(\.content).joined()
+    }
+
+    /// On a phone, Qwen 3.5 0.8B answered "What's in this picture" with the example, and the reply to
+    /// that tool's error, asked for without the photo, was "I cannot see the image".
+    func testACopiedToolExampleAsksAgainWithThePhotoAndNoTools() async throws {
+        var harness = makePhotoHarness([[copiedExample], ["A red mug on a desk."]])
+        let answer = try await run(&harness, ask: "What's in this picture", photo: photo)
+
+        XCTAssertEqual(answer, "A red mug on a desk.")
+        XCTAssertEqual(lastAssistantTurn(harness), "A red mug on a desk.")
+        let requests = harness.backend.requests
+        XCTAssertEqual(requests.count, 2, "asked once more, and no more")
+        XCTAssertEqual(requests.map(\.images.count), [1, 1], "the photo goes both times")
+        XCTAssertEqual(requests.last?.messages.last?.content, "What's in this picture")
+        XCTAssertTrue(systemText(requests[0]).contains("<tool_call>"), "the first ask offers the tools")
+        XCTAssertFalse(systemText(try XCTUnwrap(requests.last)).contains("<tool_call>"))
+        XCTAssertTrue(harness.tool.invocations.isEmpty)
+        XCTAssertFalse(harness.preview.contains("tool_name"))
+        XCTAssertFalse(harness.service.lastLocalTurnMissed)
+    }
+
+    func testASecondCopiedExampleIsAnHonestMissAndRunsNothing() async throws {
+        for second in [copiedExample, validCall] {
+            var harness = makePhotoHarness([[copiedExample], [second]])
+            let answer = try await run(&harness, ask: "What's in this picture", photo: photo)
+            XCTAssertEqual(answer, LLMService.localMissMessage)
+            XCTAssertEqual(harness.backend.passCount, 2)
+            XCTAssertTrue(harness.tool.invocations.isEmpty, "no tool was offered the second time")
+            XCTAssertTrue(harness.service.lastLocalTurnMissed)
+        }
+    }
+
+    func testWordsBesideAnInventedToolAreTheAnswer() async throws {
+        var harness = makePhotoHarness([["A red mug on a desk. " + copiedExample]])
+        let answer = try await run(&harness, ask: "What's in this picture", photo: photo)
+        XCTAssertEqual(answer, "A red mug on a desk.")
+        XCTAssertEqual(harness.backend.passCount, 1)
+    }
+
+    func testAToolThatWasOfferedStillRunsOnAPhotoTurn() async throws {
+        var harness = makePhotoHarness([[validCall], ["It is nine."]])
+        let answer = try await run(&harness, ask: "Is this clock right", photo: photo)
+        XCTAssertEqual(harness.tool.invocations.count, 1)
+        XCTAssertEqual(answer, "It is nine.")
+        XCTAssertEqual(harness.backend.requests.map(\.images.count), [1, 0], "the reply is about the tool's result")
+    }
+
+    func testAPromiseAboutAPhotoIsCorrectedWithThePhoto() async throws {
+        var harness = makePhotoHarness([["Let me look that up for you."], ["A red mug on a desk."]])
+        let answer = try await run(&harness, ask: "What's in this picture", photo: photo)
+        XCTAssertEqual(answer, "A red mug on a desk.")
+        XCTAssertEqual(harness.backend.requests.map(\.images.count), [1, 1])
+    }
+
+    func testAWebCheckOfAnUnsureAnswerKeepsThePhoto() async throws {
+        var harness = makePhotoHarness([["I'm not sure, but it might be a heron."], ["It is a grey heron."]])
+        let recorder = SearchRecorder()
+        enableWebReask(&harness, recorder: recorder)
+        let answer = try await run(&harness, ask: "What bird is this", photo: photo)
+        XCTAssertEqual(recorder.queries.count, 1)
+        XCTAssertTrue(answer.hasSuffix("It is a grey heron."), answer)
+        XCTAssertEqual(harness.backend.requests.last?.images.count, 1)
+    }
+
+    func testABargeInDuringTheSecondLookCancelsTheTurn() async {
+        var harness = makePhotoHarness([[copiedExample], ["A red mug."]])
+        harness.backend.cancelOnPass = 2
+        do {
+            let answer = try await run(&harness, ask: "What's in this picture", photo: photo)
+            XCTFail("a cancelled turn answered: \(answer)")
+        } catch {
+            XCTAssertTrue(error is CancellationError, "\(error)")
+        }
     }
 }

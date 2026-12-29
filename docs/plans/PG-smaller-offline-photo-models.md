@@ -73,6 +73,10 @@ be answered with the phone locked.
   with the phone locked wait for P4's numbers. The qualification app does, with
   `--gguf <id> --photo-turns <n> --cpu`.
 - **Tool turns** carry no photo, as on MLX.
+- **Asking again.** A photo turn that asks the model again takes the photo with it, on both engines: after a
+  promise to look something up, and after a web check. A call to a tool the turn didn't offer runs nothing.
+  Words beside it are the answer; with none, the question goes once more with the photo and no tool list.
+  Only the reply to a real tool's result goes without the photo.
 
 ## Phases
 
@@ -86,8 +90,8 @@ be answered with the phone locked.
 - **P4** 🚧 On a phone: photo turns with each of the five GGUF entries (they answer, the count score, memory
   given back after each), then `--cpu` with the phone locked, for time and heat. Decide whether the app
   answers photos with the phone locked, and with which model.
-  Qwen 3.5 0.8B is done (below); the other four are owed, and so are real photos and answers longer
-  than a number.
+  Qwen 3.5 0.8B is done (below), and has answered in Avenkin itself; the other four are owed, and so is a
+  proper set of real photos.
 
 ### P4, first run: Qwen 3.5 0.8B (2026-12-29)
 
@@ -109,3 +113,13 @@ circles, each answered with a number (one token).
   runs, about ten minutes, without reaching `critical`. A cool phone may be quicker.
 - **Not shown:** how fast it writes a sentence on the CPU, how well it answers about a real photo, what
   it costs on battery, or whether it holds beside the app's own listening and speech.
+
+### P4, in Avenkin: Qwen 3.5 0.8B (2026-12-30)
+
+iPhone Air, build 964.1, Airplane Mode, on the GPU, one real photo a turn from the chat. Two turns.
+
+- The first said it could not see the image. The model had read the photo, then copied the example out of
+  the tool list as its whole answer. The app ran that as a tool, which doesn't exist, and asked for a reply
+  to the error without the photo. Fixed as above ("Asking again").
+- The second answered: 81 tokens, the first after 1.6 s, 2.9 s in all. The app was using 439 MB after it; thermal state
+  `nominal`.
