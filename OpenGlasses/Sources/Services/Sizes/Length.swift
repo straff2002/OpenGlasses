@@ -22,6 +22,17 @@ struct Length: Equatable, Sendable {
             }
         }
 
+        /// As it is written after a number.
+        var symbol: String {
+            switch self {
+            case .millimeters: return "mm"
+            case .centimeters: return "cm"
+            case .meters: return "m"
+            case .inches: return "in"
+            case .feet: return "ft"
+            }
+        }
+
         var isMetric: Bool { self == .millimeters || self == .centimeters || self == .meters }
     }
 

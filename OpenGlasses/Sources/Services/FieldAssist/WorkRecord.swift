@@ -439,11 +439,18 @@ struct WorkRecord: Codable, Equatable {
         }
 
         // As the technician reported them — each once, corrections folded in (Plan GB P3).
-        let reported = (spokenReadings ?? []).filter { !$0.isRuleChain }
+        let reported = (spokenReadings ?? []).filter { !$0.isRuleChain && !$0.isDimension }
         let chains = SpokenReadingLedger.chains(reported)
         if !chains.isEmpty {
             lines.append("Readings reported by the technician:")
             lines.append(contentsOf: chains.map { "  " + SpokenReadingLedger.line(for: $0) })
+        }
+
+        // Sizes of things on the job, a line for each thing (Plan PD P2).
+        let dimensions = SpokenReadingLedger.dimensionLines(spokenReadings ?? [])
+        if !dimensions.isEmpty {
+            lines.append("Dimensions reported by the technician:")
+            lines.append(contentsOf: dimensions.map { "  " + $0 })
         }
 
         // Rule chains worked on the job (Plan JJ P2): each read back step by step, with the table,
