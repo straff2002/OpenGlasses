@@ -10,11 +10,14 @@ final class EvenSessionTests: XCTestCase {
     /// Starts a show and keeps how it ended.
     private final class Show {
         private(set) var outcome: Result<Void, Error>?
+        private var hasStarted = false
         private var task: Task<Void, Never>?
 
         @MainActor
         init(_ session: EvenSession, _ text: String?) {
             task = Task { @MainActor in
+                // Nothing else runs on the main actor between here and the show's own wait.
+                hasStarted = true
                 do {
                     try await session.show(text)
                     outcome = .success(())
@@ -22,6 +25,17 @@ final class EvenSessionTests: XCTestCase {
                     outcome = .failure(error)
                 }
             }
+        }
+
+        /// Once this returns, the session has the text.
+        @MainActor
+        func started(file: StaticString = #filePath, line: UInt = #line) async {
+            await EvenSessionBench.wait(until: "the show has started", file: file, line: line) { hasStarted }
+        }
+
+        @MainActor
+        func ended(file: StaticString = #filePath, line: UInt = #line) async {
+            await EvenSessionBench.wait(until: "the show has ended", file: file, line: line) { outcome != nil }
         }
 
         var succeeded: Bool { if case .success? = outcome { return true } else { return false } }
@@ -119,13 +133,13 @@ final class EvenSessionTests: XCTestCase {
         XCTAssertEqual(bench.glasses.writes, ["left signIn", "right signIn", "right role", "right timeSync"])
 
         let show = Show(bench.session, "Hello")
-        await bench.settle()
+        await show.ended()
         XCTAssertTrue(show.succeeded)
         XCTAssertEqual(bench.glasses.texts, ["Hello"])
         XCTAssertEqual(bench.glasses.writes.last, "right createPage")
 
         let clear = Show(bench.session, nil)
-        await bench.settle()
+        await clear.ended()
         XCTAssertTrue(clear.succeeded)
         XCTAssertEqual(bench.glasses.writes.last, "right updateText")
         XCTAssertEqual(bench.glasses.texts, ["Hello", " "], "blanked, and the page is kept")
@@ -139,6 +153,7 @@ final class EvenSessionTests: XCTestCase {
         bench.glasses.silentKinds = ["updateText"]
         let text = String(repeating: "0123456789", count: 150)
         let show = Show(bench.session, text)
+        await show.started()
         await bench.settle()
         XCTAssertEqual(bench.glasses.writes.suffix(2), ["right createPage", "right updateText"])
         XCTAssertNil(show.outcome, "the page holds only its first part")
@@ -146,7 +161,7 @@ final class EvenSessionTests: XCTestCase {
         await bench.settle()
         XCTAssertNil(show.outcome, "sent once more")
         bench.glasses.answerLast()
-        await bench.settle()
+        await show.ended()
         XCTAssertTrue(show.succeeded)
     }
 
@@ -156,12 +171,12 @@ final class EvenSessionTests: XCTestCase {
         bench.session.connectRemembered()
         bench.glasses.silentKinds = ["updateText"]
         let show = Show(bench.session, String(repeating: "0123456789", count: 150))
-        await bench.settle()
+        await show.started()
         for _ in 0..<6 {
             bench.timers.fire(EvenSessionMachine.stepTimeout)
             bench.timers.fire(EvenSessionMachine.pageGoneWindow)
         }
-        await bench.settle()
+        await show.ended()
         XCTAssertEqual(show.failure, .notShown)
         XCTAssertEqual(bench.session.phase, .ready)
         XCTAssertEqual(bench.session.failure, EvenFailure(reason: .displayTimedOut, side: .right))
@@ -173,11 +188,12 @@ final class EvenSessionTests: XCTestCase {
         bench.glasses.silent[.right] = [.signIn]
         bench.session.connectRemembered()
         let show = Show(bench.session, "Hello")
+        await show.started()
         await bench.settle()
         XCTAssertNil(show.outcome)
         XCTAssertEqual(bench.session.phase, .connecting)
         bench.timers.fire(EvenSessionMachine.stepTimeout)
-        await bench.settle()
+        await show.ended()
         XCTAssertEqual(show.failure, .notConnected)
         XCTAssertEqual(bench.session.phase, .oneSideConnected(missing: .right))
 
@@ -193,13 +209,14 @@ final class EvenSessionTests: XCTestCase {
         bench.glasses.silent[.right] = [.subscribe]
         bench.session.connectRemembered()
         let first = Show(bench.session, "First")
-        await bench.settle()
+        await first.started()
         let second = Show(bench.session, "Second")
+        await first.ended()
         await bench.settle()
         XCTAssertTrue(first.succeeded, "replaced before it was sent, which is not a failure")
         XCTAssertNil(second.outcome)
         bench.glasses.sayLate(.right, .subscribed, generation: 1)
-        await bench.settle()
+        await second.ended()
         XCTAssertTrue(second.succeeded)
         XCTAssertEqual(bench.glasses.texts, ["Second"])
     }
@@ -209,10 +226,10 @@ final class EvenSessionTests: XCTestCase {
     func testShowWithNoLinkFailsAndConnectsNothing() async {
         let bench = EvenSessionBench(remembered: true)
         let show = Show(bench.session, "Hello")
-        await bench.settle()
+        await show.ended()
         XCTAssertEqual(show.failure, .notConnected)
         let clear = Show(bench.session, nil)
-        await bench.settle()
+        await clear.ended()
         XCTAssertTrue(clear.succeeded, "there is nothing up to take down")
         XCTAssertTrue(bench.glasses.calls.isEmpty)
     }
@@ -222,14 +239,14 @@ final class EvenSessionTests: XCTestCase {
         bench.session.connectRemembered()
         bench.glasses.refusals = [.createPage: 3]
         let show = Show(bench.session, "Hello")
-        await bench.settle()
+        await show.ended()
         XCTAssertEqual(show.failure, .notShown)
         XCTAssertEqual(bench.session.phase, .ready)
         XCTAssertEqual(bench.session.failure?.reason, .commandRefused)
 
         bench.glasses.refusals = [:]
         let again = Show(bench.session, "Hello again")
-        await bench.settle()
+        await again.ended()
         XCTAssertTrue(again.succeeded)
     }
 
@@ -241,10 +258,11 @@ final class EvenSessionTests: XCTestCase {
         let watch = bench.session.lost.sink { losses += 1 }
         defer { watch.cancel() }
         let show = Show(bench.session, "Hello")
+        await show.started()
         await bench.settle()
         XCTAssertNil(show.outcome)
         bench.glasses.drop(.left)
-        await bench.settle()
+        await show.ended()
         XCTAssertEqual(show.failure, .notConnected)
         XCTAssertEqual(losses, 1)
         XCTAssertEqual(bench.session.reading.phase, .oneSideConnected(missing: .left))
@@ -255,19 +273,19 @@ final class EvenSessionTests: XCTestCase {
     func testATextWaitingBehindARefusedHeartbeatIsNotLeftWaiting() async {
         let bench = EvenSessionBench(remembered: true)
         bench.session.connectRemembered()
-        _ = Show(bench.session, "One")
-        await bench.settle()
+        await Show(bench.session, "One").ended()
         bench.glasses.silentKinds = ["heartbeat"]
         bench.timers.fire(EvenHubCommands.heartbeatInterval)
         let next = Show(bench.session, "Two")
+        await next.started()
         await bench.settle()
         XCTAssertNil(next.outcome, "one command at a time")
         bench.glasses.answerLast(result: 3)
-        await bench.settle()
+        await next.ended()
         XCTAssertEqual(next.failure, .notShown)
         XCTAssertEqual(bench.session.phase, .ready)
         let after = Show(bench.session, "Three")
-        await bench.settle()
+        await after.ended()
         XCTAssertTrue(after.succeeded)
         XCTAssertEqual(bench.glasses.texts, ["One", "Three"])
     }
@@ -275,13 +293,12 @@ final class EvenSessionTests: XCTestCase {
     func testAPageTheGlassesCloseFailsTheTextOnItsWay() async {
         let bench = EvenSessionBench(remembered: true)
         bench.session.connectRemembered()
-        _ = Show(bench.session, "One")
-        await bench.settle()
+        await Show(bench.session, "One").ended()
         bench.glasses.silentKinds = ["updateText"]
         let next = Show(bench.session, "Two")
-        await bench.settle()
+        await next.started()
         bench.glasses.closePage(session: 500)
-        await bench.settle()
+        await next.ended()
         XCTAssertEqual(next.failure, .notShown)
         XCTAssertEqual(bench.session.phase, .ready)
     }
@@ -296,8 +313,7 @@ final class EvenSessionTests: XCTestCase {
         bench.session.connectRemembered()
         bench.glasses.tap(.left)
         XCTAssertNil(bench.session.lastInput, "no page, no input")
-        _ = Show(bench.session, "Hello")
-        await bench.settle()
+        await Show(bench.session, "Hello").ended()
         bench.glasses.tap(.left)
         bench.glasses.tap(.right)
         XCTAssertEqual(heard, [.click], "both temples told of the one tap")
@@ -333,8 +349,7 @@ final class EvenSessionTests: XCTestCase {
     func testDisconnectDropsBothTemplesAndTheTimers() async {
         let bench = EvenSessionBench(remembered: true)
         bench.session.connectRemembered()
-        _ = Show(bench.session, "Hello")
-        await bench.settle()
+        await Show(bench.session, "Hello").ended()
         XCTAssertEqual(bench.timers.running, [EvenHubCommands.heartbeatInterval])
         bench.session.disconnect()
         XCTAssertEqual(bench.session.reading, EvenLinkReading(hasChosenGlasses: true, phase: .disconnected))
@@ -375,10 +390,13 @@ final class EvenSessionTests: XCTestCase {
 
         bench.glasses.silent = [.left: [.connect], .right: [.connect]]
         bench.session.connectRemembered()
+        var hasStarted = false
         var ended: EvenShowFailure?
         let wait = Task { @MainActor in
+            hasStarted = true
             do { try await bench.session.waitUntilReady() } catch { ended = error as? EvenShowFailure }
         }
+        await EvenSessionBench.wait(until: "the wait has started") { hasStarted }
         await bench.settle()
         XCTAssertNil(ended)
         bench.timers.fire(EvenSessionMachine.connectTimeout)
@@ -417,8 +435,7 @@ final class EvenSessionTests: XCTestCase {
         bench.session.startScan()
         bench.glasses.appear()
         bench.session.pair(try XCTUnwrap(bench.session.pairs.first))
-        _ = Show(bench.session, "SECRETWORDS1234")
-        await bench.settle()
+        await Show(bench.session, "SECRETWORDS1234").ended()
         let lines = EvenReport.lines(for: bench.session.reportRecord)
         XCTAssertGreaterThan(lines.count, 20)
         let secret = EvenFrameLog.hex(Array("SECRET".utf8))
