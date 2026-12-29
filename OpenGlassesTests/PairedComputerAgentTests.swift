@@ -121,6 +121,57 @@ final class PairedComputerAgentTests: XCTestCase {
         XCTAssertTrue(desk.calls.isEmpty)
     }
 
+    // MARK: - A past conversation (Plan IC P9)
+
+    func testAPastConversationIsAskedByItsWordsAndItsTitleIsTold() async throws {
+        let past = PastConversation("the tea conversation")
+        guard case .one(let computer) = agents.find("computer", checkIn: ComputerCheckIn(minutes: 30), past: past) else {
+            return XCTFail("no computer")
+        }
+        XCTAssertEqual(past.told, "")
+        desk.answers = [(200, #"{"id":"r1","status":"running","session":"Tea plan","checkInMinutes":30}"#)]
+        _ = try await computer.start(prompt: "Add a green one", project: "app")
+        let call = try XCTUnwrap(desk.calls.last?.call)
+        XCTAssertEqual([call.method, call.path], ["POST", "/v1/conversations/runs"])
+        XCTAssertNotNil(call.key)
+        let sent = try JSONSerialization.jsonObject(with: XCTUnwrap(call.body)) as? [String: Any]
+        XCTAssertEqual(sent?["conversation"] as? String, "the tea conversation")
+        XCTAssertEqual(sent?["prompt"] as? String, "Add a green one")
+        XCTAssertEqual(sent?["checkInMinutes"] as? Int, 30)
+        XCTAssertNil(sent?["project"])
+        XCTAssertTrue(past.told.contains("“Tea plan”"))
+        // Following it is like any other.
+        desk.answers = [(200, #"{"id":"r1","status":"running"}"#)]
+        _ = try await computer.poll(AgentRun(id: "r1", harness: .computer, prompt: "", project: nil, startedAt: Date()))
+        XCTAssertEqual(desk.calls.last?.call.path, "/v1/runs/r1")
+    }
+
+    func testWhyAPastConversationWasNotAskedIsSaid() async throws {
+        guard case .one(let computer) = agents.find(nil, past: PastConversation("tea")) else { return XCTFail("no computer") }
+        for (status, body, expected) in [
+            (404, #"{"error":"no_conversation","conversations":[]}"#, ["other words"]),
+            (409, #"{"error":"which_conversation","conversations":[{"title":"Tea plan","ageSeconds":7300},{"title":"Tea shop","ageSeconds":200000}]}"#,
+             ["“Tea plan”, used 2 hours ago", "“Tea shop”, used 2 days ago"]),
+            (409, #"{"error":"conversation_open","conversations":[{"title":"Tea plan","ageSeconds":5}]}"#, ["“Tea plan” is open on Studio Mac", "nothing was sent"]),
+            (409, #"{"error":"conversations_off"}"#, ["turned off"]),
+            (409, #"{"error":"no_claude","conversations":[{"title":"Tea plan"}]}"#, ["couldn't find Claude Code"]),
+            (409, #"{"error":"claude_too_old"}"#, ["nothing was sent"]),
+            (409, #"{"error":"busy"}"#, ["still working"]),
+            (404, "404 page not found", ["too old"]),
+        ] {
+            desk.answers = [(status, body)]
+            do {
+                _ = try await computer.start(prompt: "hi", project: nil)
+                XCTFail(body)
+            } catch { for words in expected { XCTAssertTrue(error.localizedDescription.contains(words), error.localizedDescription) } }
+        }
+    }
+
+    func testTheCardNamesThePastConversation() {
+        let card = PromptInjectionPolicy.actionSummary(toolName: "code_agent", args: ["prompt": "Add a green one", "conversation": "tea"])
+        XCTAssertEqual(card, "Ask your computer, in the past conversation about “tea”: Add a green one")
+    }
+
     // MARK: - Check-ins and waiting (Plan IC P7)
 
     func testCheckInsAreAskedForAndOnlyClaimedWhenTheComputerAgrees() async throws {

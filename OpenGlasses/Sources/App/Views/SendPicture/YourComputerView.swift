@@ -37,6 +37,7 @@ struct YourComputerView: View {
             }
             Section {
                 Text("Open Claude Code on your computer with avenkin-desk claude, in your project's folder. Then say \"ask my computer\" and your question. The answer is read out.")
+                Text("To carry on a past Claude Code conversation, say what it was about, such as \"in my tea conversation on my computer, add a green one\". It has to be closed on your computer first. Avenkin says which one it found.")
                 Text("For something that takes a while, add \"and check in every 30 minutes\". Avenkin says how it's going about that often, while it's open or listening, and reads out the answer at the end.")
                 Text("When Claude Code needs permission, you hear what it wants to do and can say approve or deny. Anything too long to read out is shown here to approve.")
                 Text("Your question goes straight to your computer, and Claude Code passes it to its own service.")
