@@ -144,7 +144,9 @@ without CarPlay and "I drive" on; a multi-storey car park (GPS drift, level read
 
 Decisions as recommended: (1) last-known fix only; (2) motion capture behind "I drive", off;
 (3) silent + notification on automatic save, spoken only after CarPlay disconnect; (4) history
-off, last 10 when on. Automatic capture as a whole sits behind a master "Save When a Drive Ends"
+off, last 10 when on. The spoken line waits 2 seconds after the disconnect, then is said only if it
+would not come out of the phone's own speaker, or Speaker Mode is on (2026-12-29, owner).
+Automatic capture as a whole sits behind a master "Save When a Drive Ends"
 switch, off by default (CarPlay on beneath it), so nothing changes for existing wearers until they
 turn it on.
 

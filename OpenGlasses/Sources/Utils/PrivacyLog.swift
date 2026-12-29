@@ -601,6 +601,9 @@ enum PrivacyLog {
         /// own (`count` the late photos owed); `captureHoldFallback` is that wait running out, so
         /// no photo was requested and a fresh video frame stood in.
         case photoDrainedLate, captureHeld, captureHoldFallback
+        /// Plan OD P4. The camera being started while the wearer is still asking about what they
+        /// see: begun, up (`seconds` it took), or failed, which the capture then tries again.
+        case capturePreparing, capturePrepared, capturePreparationFailed
         /// Plan OX: a full-size photo, in a flagged TestFlight build only. `fullSizeReceived` carries
         /// the photo's own size and `bytes`, with `elapsed` from the moment the video was asked to
         /// step aside. `fullSizeFailed` is the same for one that did not arrive, `detail` the reason
@@ -1834,6 +1837,11 @@ enum PrivacyLog {
         // A cloud reply still claimed a save nothing backed, and was said with the claim taken
         // out. The character count of the reply and the provider label only.
         case saveClaimReplaced
+        // A cloud reply said something was asked, sent or set for the wearer when no call this turn
+        // did it (`CloudActionClaim`): asked once more, then said without the claim. The character
+        // count of the reply and the provider label only.
+        case actionClaimReasked
+        case actionClaimReplaced
         // Plan FG P1a — an account route's request was refused with a 401 and a refresh was
         // forced; `success` says whether a new token came back for the one retry. Provider only.
         case authRefreshRetry

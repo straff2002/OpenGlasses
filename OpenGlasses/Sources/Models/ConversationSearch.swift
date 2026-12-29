@@ -80,7 +80,7 @@ enum ConversationSearch {
         return result
     }
 
-    private nonisolated static func contains(_ word: String, in text: String) -> Bool {
+    nonisolated static func contains(_ word: String, in text: String) -> Bool {
         text.range(of: word, options: options) != nil
     }
 }

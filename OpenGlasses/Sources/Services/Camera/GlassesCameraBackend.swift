@@ -66,6 +66,17 @@ protocol GlassesCameraBackend: AnyObject {
     /// ordinary photo rather than failing where it still can.
     func captureFullSizePhoto() async throws -> Data
 
+    /// Plan OD P4: start bringing the camera up for a photo that is about to be asked for, and
+    /// return at once. The next capture uses what this brought up, or waits for it. Never asks for a
+    /// permission, never reports a failure (the capture does), and puts the camera away by itself
+    /// when no photo follows.
+    ///
+    /// Defaulted to nothing, because most cameras answer a capture without a slow start.
+    func prepareForCapture()
+
+    /// The photo `prepareForCapture()` was for is not coming.
+    func endCapturePreparation()
+
     func startStreaming() async throws
     func stopStreaming() async
 
@@ -117,6 +128,10 @@ extension GlassesCameraBackend {
     func captureFullSizePhoto() async throws -> Data { try await capturePhoto() }
 
     var judgesItsOwnLink: Bool { false }
+
+    func prepareForCapture() {}
+
+    func endCapturePreparation() {}
 
     var isPhotoOwed: Bool { false }
 

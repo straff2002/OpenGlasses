@@ -216,7 +216,7 @@ struct VoiceTriggersSettingsScreen: View {
                 InfoToggle(
                     title: "Speaker Mode",
                     isOn: $speakerMode,
-                    info: "Lets agents, reminders, My Day, the notification digest, price drops, memory suggestions and stream chat speak through your phone's own speaker. When off, anything that would play there arrives as a notification instead. They still speak through headphones or anything else you're connected to, and answers to what you ask are always spoken."
+                    info: "Lets agents, reminders, My Day, the notification digest, price drops, memory suggestions, saved parking spots and stream chat speak through your phone's own speaker. When off, anything that would play there arrives as a notification instead. They still speak through headphones or anything else you're connected to, and answers to what you ask are always spoken."
                 )
 
                 // Plan OO: a sound for each moment of a conversation, and the Thinking Sound switch.
