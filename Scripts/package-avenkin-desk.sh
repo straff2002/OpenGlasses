@@ -50,7 +50,7 @@ compile() { # system processor file [linker flags]
     go build -trimpath -ldflags "-s -w -X main.programVersion=$version ${4:-}" -o "$3" .)
 }
 
-# The licences of what is compiled in: Go's own library, and three small ones.
+# The licences of what is compiled in: Go's own library, and four small ones.
 notices="$work/LICENCES.txt"
 go_licence="$(go env GOROOT)/LICENSE"
 [[ -f "$go_licence" ]] || go_licence="$(dirname "$(go env GOROOT)")/LICENSE" # where Homebrew keeps it
@@ -61,11 +61,11 @@ go_licence="$(go env GOROOT)/LICENSE"
   echo "It includes the Go standard library:"
   echo
   cat "$go_licence"
-  for module in rsc.io/qr fyne.io/systray golang.org/x/sys; do
+  for module in rsc.io/qr fyne.io/systray golang.org/x/sys github.com/coder/websocket; do
     echo
     echo "It includes $module:"
     echo
-    cat "$(cd "$source_dir" && go list -m -f '{{.Dir}}' "$module")/LICENSE"
+    cat "$(cd "$source_dir" && go list -m -f '{{.Dir}}' "$module")"/LICENSE*
   done
 } > "$notices"
 

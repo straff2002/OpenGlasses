@@ -59,9 +59,10 @@ func showIcon(store *Store, port int, path string) error {
 		addDesktop := agent.AddSubMenuItem("Add to Claude's Desktop App", "Adds a tool that can look at the pictures you sent")
 		addCodex := agent.AddSubMenuItem("Add to ChatGPT and Codex", "Adds a tool that can look at the pictures you sent")
 		agent.AddSeparator()
-		ask := agent.AddSubMenuItem("To ask Claude Code from your phone, open it in your project's folder with this:", "")
+		ask := agent.AddSubMenuItem("To ask one from your phone, open it in your project's folder with its line:", "")
 		ask.Disable()
 		copyOpen := agent.AddSubMenuItem("Copy the Line That Opens Claude Code", "")
+		copyCodex := agent.AddSubMenuItem("Copy the Line That Opens Codex", "")
 
 		systray.AddSeparator()
 		pictures := systray.AddMenuItem("Show Pictures", "The last 20, kept for a day")
@@ -124,6 +125,8 @@ func showIcon(store *Store, port int, path string) error {
 					go addTo(chatGPTAndCodex(), program, codex)
 				case <-copyOpen.ClickedCh:
 					toCopy(typed(program, systemName)+" claude", nil)
+				case <-copyCodex.ClickedCh:
+					toCopy(typed(program, systemName)+" codex", nil)
 				case <-pictures.ClickedCh:
 					if err := openWithSystem(store.pictures()); err != nil {
 						tellPerson("Avenkin Desk couldn't open the pictures", err.Error())

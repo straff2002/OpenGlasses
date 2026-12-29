@@ -8,10 +8,11 @@ import (
 	"io"
 	"net"
 	"os"
+	"sync"
 	"time"
 )
 
-// The link between the program left running and the small process beside each Claude Code session: a
+// The link between the program left running and the small process beside each agent's session: a
 // socket in the program's private folder, one JSON object per line each way.
 
 const maxLinkLine = 1 << 20
@@ -44,13 +45,92 @@ func (s *Store) openLink() (net.Listener, error) {
 	}
 	l, err := net.Listen("unix", path)
 	if err != nil {
-		return nil, fmt.Errorf("couldn't open the link for Claude Code: %w", err)
+		return nil, fmt.Errorf("couldn't open the link for agents: %w", err)
 	}
 	if err := os.Chmod(path, 0o600); err != nil {
 		l.Close()
 		return nil, err
 	}
 	return l, nil
+}
+
+func (s *Store) dialLink() (net.Conn, error) {
+	return net.DialTimeout("unix", s.linkPath(), 2*time.Second)
+}
+
+func sayIfNotRunning(store *Store, out io.Writer) {
+	if c, err := store.dialLink(); err == nil {
+		c.Close()
+		return
+	}
+	fmt.Fprintln(out, "Avenkin Desk isn't running yet. Open it; this session connects by itself.")
+}
+
+// joined is one session's end of the link.
+type joined struct {
+	folder string
+	dial   func() (net.Conn, error)
+	hear   func(toSession)
+	lost   func()
+
+	linkMu sync.Mutex
+	link   net.Conn
+}
+
+// stayLinked joins the running program, and joins again whenever that restarts.
+func (j *joined) stayLinked(stop chan struct{}) {
+	for {
+		if link, err := j.dial(); err == nil {
+			j.follow(link, stop)
+		}
+		select {
+		case <-stop:
+			return
+		case <-time.After(2 * time.Second):
+		}
+	}
+}
+
+func (j *joined) follow(link net.Conn, stop chan struct{}) {
+	defer link.Close()
+	j.linkMu.Lock()
+	select {
+	case <-stop:
+		j.linkMu.Unlock()
+		return
+	default:
+	}
+	err := json.NewEncoder(link).Encode(fromSession{Type: "hello", Folder: j.folder})
+	j.link = link
+	j.linkMu.Unlock()
+	lines := newLines(link)
+	for err == nil {
+		var m toSession
+		if err = lines.next(&m); err == nil {
+			j.hear(m)
+		}
+	}
+	j.drop()
+}
+
+func (j *joined) drop() {
+	j.linkMu.Lock()
+	if j.link != nil {
+		j.link.Close()
+		j.link = nil
+	}
+	j.linkMu.Unlock()
+	j.lost()
+}
+
+func (j *joined) tell(m fromSession) error {
+	j.linkMu.Lock()
+	defer j.linkMu.Unlock()
+	if j.link == nil {
+		return errors.New("avenkin-desk isn't running on this computer")
+	}
+	_ = j.link.SetWriteDeadline(time.Now().Add(10 * time.Second))
+	return json.NewEncoder(j.link).Encode(m)
 }
 
 func (h *hub) serveLink(l net.Listener) {
@@ -133,6 +213,10 @@ func (h *hub) serveSession(c net.Conn) {
 				answer.Problem = err.Error()
 			}
 			send(answer)
+		case "failed":
+			h.gaveUp(s, m.Run, m.Text)
+		case "settled":
+			h.settledThere(s, m.Request)
 		case "prompt":
 			h.prompted(s, m.Request, describe(m.Tool, m.Says, m.Input))
 		}

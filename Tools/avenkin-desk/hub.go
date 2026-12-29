@@ -13,7 +13,7 @@ import (
 	"unicode"
 )
 
-// The questions the phone has asked, and the Claude Code sessions that can answer them. Everything
+// The questions the phone has asked, and the Claude Code and Codex sessions that can answer them. Everything
 // here is in memory only and is never printed.
 
 const (
@@ -127,7 +127,7 @@ func (h *hub) leave(s *session) {
 	defer h.mu.Unlock()
 	delete(h.sessions, s.id)
 	if s.run != nil {
-		h.end(s, "failed", "", "The Claude Code session was closed before it answered.")
+		h.end(s, "failed", "", "The session was closed before it answered.")
 	}
 }
 
@@ -278,6 +278,31 @@ func (h *hub) prompted(s *session, request string, asked approval) {
 	q.status, q.touched = "awaiting_input", h.now()
 }
 
+// settledThere is a prompt the person answered at the computer.
+func (h *hub) settledThere(s *session, request string) {
+	h.mu.Lock()
+	defer h.mu.Unlock()
+	if s.run == nil {
+		return
+	}
+	for i, p := range s.run.prompts {
+		if p.request == request {
+			s.run.prompts = append(s.run.prompts[:i:i], s.run.prompts[i+1:]...)
+			h.settle(s.run)
+			return
+		}
+	}
+}
+
+// gaveUp is a question that ended with no answer.
+func (h *hub) gaveUp(s *session, run, why string) {
+	h.mu.Lock()
+	defer h.mu.Unlock()
+	if s.run != nil && s.run.id == run {
+		h.end(s, "failed", "", cleanLine(why, maxAnswerRunes))
+	}
+}
+
 // decide passes on the person's answer to one prompt, by that prompt's own id.
 func (h *hub) decide(run, request, replyID string, allow bool) error {
 	h.mu.Lock()
@@ -404,7 +429,7 @@ func (h *hub) tidy() {
 			h.settle(q)
 		}
 		if now.Sub(q.touched) > quietRunLimit {
-			h.end(s, "failed", "", "Claude Code didn't answer within an hour. Look at the session on your computer.")
+			h.end(s, "failed", "", "There was no answer within an hour. Look at the session on your computer.")
 		}
 	}
 	var over []*question

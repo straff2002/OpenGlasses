@@ -22,6 +22,10 @@ concurrency:
 permissions:
   contents: read
 
+env:
+  # The tests talk to a stand-in for the AI, so no account is used.
+  CODEX_VERSION: '0.180.0'
+
 jobs:
   test:
     runs-on: ubuntu-latest
@@ -55,6 +59,12 @@ jobs:
       - name: go test -race
         run: go test -race ./...
 
+      - name: Questions from the phone, with Codex itself
+        run: |
+          set -euo pipefail
+          npm install --global --ignore-scripts --prefix "$RUNNER_TEMP/codex" "@openai/codex@$CODEX_VERSION"
+          AVENKIN_TEST_CODEX="$RUNNER_TEMP/codex/bin/codex" go test -race -count=1 -run Codex -v .
+
       - name: Build for macOS, Windows and Linux
         run: |
           set -euo pipefail
@@ -77,6 +87,12 @@ jobs:
 
       - name: go test
         run: go version && go test ./...
+
+      - name: Questions from the phone, with Codex itself
+        run: |
+          set -euo pipefail
+          npm install --global --ignore-scripts --prefix "$RUNNER_TEMP/codex" "@openai/codex@$CODEX_VERSION"
+          AVENKIN_TEST_CODEX="$(cygpath -w "$RUNNER_TEMP/codex/codex.cmd")" go test -count=1 -run Codex -v .
 
       - name: The program starts
         run: |

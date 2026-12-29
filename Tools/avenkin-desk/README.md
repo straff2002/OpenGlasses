@@ -2,7 +2,7 @@
 
 Receives pictures the Avenkin app sends to this computer over your own network, and lets a coding
 agent you already use (Codex, Claude Code, or anything else that runs MCP tools) look at them. It also
-passes questions from the phone to a Claude Code session you have open, and its answers back.
+passes questions from the phone to a Claude Code or Codex session you have open, and its answers back.
 macOS, Windows and Linux. Plan [IC](../../docs/plans/IC-desk-coding-agent-bridge.md).
 
 ## Install
@@ -74,6 +74,27 @@ with several open, say which.
 - A question can lead the session to change things, under the permissions you set there.
 - Cancelling denies a waiting prompt and tells Claude to stop. It can't interrupt a tool already running.
 
+## Ask Codex from the phone
+
+The same, with:
+
+```bash
+avenkin-desk codex
+```
+
+Anything after `codex` goes to Codex. Without a `codex` command, it uses the one inside ChatGPT's desktop
+app. It can't join a session in ChatGPT's own window.
+
+- It runs `codex app-server` for that session, opens Codex's usual screen on it with `codex --remote`, and
+  joins the same server. Closing Codex stops the server. Nothing is saved in Codex's settings.
+- The question appears in the conversation on the screen. If Codex is working, it is added to that work;
+  cancelling then leaves the work going. Otherwise cancelling stops Codex.
+- A prompt can be answered on the phone or in the terminal; the first answer counts. The phone's approval
+  covers that one request.
+- Some things Codex asks can't be answered from the phone. It says so, and they wait on the screen.
+- `go test` tries this with Codex itself and a stand-in for the AI when `AVENKIN_TEST_CODEX` names Codex's
+  program. It needs no account.
+
 ## Leave a message for the phone
 
 With `avenkin-desk` running:
@@ -95,7 +116,7 @@ the phone last asked. The phone's half isn't built yet, so for now messages only
   deletes them.
 - The agent gets two tools that read pictures, and none that sends a message. It can answer a question the
   phone asked. An agent you let run commands could run `avenkin-desk tell`, like any other program here.
-- Questions and answers are kept in memory only, for an hour, and never printed. Claude Code keeps its own
-  record of the session.
+- Questions and answers are kept in memory only, for an hour, and never printed. The agent keeps its
+  own record of the session.
 - The phone can't start an agent, and this program sends nothing anywhere itself. An agent that looks at a picture passes it to
   its own service.

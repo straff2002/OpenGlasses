@@ -1,5 +1,5 @@
 // avenkin-desk receives pictures the Avenkin app sends to this computer, lets a coding agent the
-// person already uses look at them, passes the phone's questions to an open Claude Code session, and
+// person already uses look at them, passes the phone's questions to an open Claude Code or Codex session, and
 // holds short messages for the phone.
 package main
 
@@ -26,6 +26,7 @@ const usage = `avenkin-desk receives pictures and questions from the Avenkin app
   avenkin-desk              receive from the phone (leave it running)
   avenkin-desk claude       open Claude Code here, so the phone can ask it questions;
                             anything after "claude" goes to Claude Code
+  avenkin-desk codex        the same with Codex
   avenkin-desk tell "..."   leave a short message for the phone to say; also reads a pipe
   avenkin-desk pair         show the code to scan in Avenkin
   avenkin-desk pair --new   make a new code; a phone paired before stops working
@@ -61,6 +62,13 @@ func run(args []string, in io.Reader, out io.Writer) error {
 			return err
 		}
 		return openClaude(store, args, out)
+	}
+	if command == "codex" {
+		store, err := openStore(os.Getenv("AVENKIN_DESK_DIR"))
+		if err != nil {
+			return err
+		}
+		return openCodex(store, args, out)
 	}
 	if command == "tell" && !(len(args) == 1 && (args[0] == "-h" || args[0] == "--help")) {
 		store, err := openStore(os.Getenv("AVENKIN_DESK_DIR"))
@@ -259,10 +267,11 @@ Then send a picture from Avenkin and ask the agent about it, for example
 "look at the picture from my glasses and tell me what this error means".
 The picture then goes to that agent's own service, like anything else you give it.
 
-To ask Claude Code questions from the phone, and approve what it asks to do, open it
-in your project's folder with:
+To ask questions from the phone, and approve what the agent asks to do, open it in your
+project's folder with one of these:
 
   %[3]s claude
+  %[3]s codex
 `, codex, claude, typed(path, runtime.GOOS))
 	return nil
 }

@@ -5,7 +5,6 @@ import (
 	"errors"
 	"fmt"
 	"io"
-	"net"
 	"os"
 	"os/exec"
 	"os/signal"
@@ -34,19 +33,17 @@ const channelInstructions = "Questions from the user's phone or glasses arrive a
 var verdictPattern = regexp.MustCompile(`^[a-km-z]{5}$`)
 
 type channel struct {
-	mcp    *mcpServer
-	folder string
-	dial   func() (net.Conn, error)
+	joined
+	mcp *mcpServer
 
 	mu      sync.Mutex
-	link    net.Conn
 	seq     int
 	waiting map[int]chan toSession
 }
 
 func serveChannel(store *Store, folder string, in io.Reader, out io.Writer) error {
-	c := &channel{folder: folder, waiting: map[int]chan toSession{},
-		dial: func() (net.Conn, error) { return net.DialTimeout("unix", store.linkPath(), 2*time.Second) }}
+	c := &channel{waiting: map[int]chan toSession{}}
+	c.joined = joined{folder: folder, dial: store.dialLink, hear: c.told, lost: c.forget}
 	c.mcp = newMCP(store, out)
 	c.mcp.channel = c
 	stop := make(chan struct{})
@@ -55,49 +52,9 @@ func serveChannel(store *Store, folder string, in io.Reader, out io.Writer) erro
 	return c.mcp.serve(in, func() { go c.stayLinked(stop) })
 }
 
-// stayLinked joins the running program, and joins again whenever that restarts.
-func (c *channel) stayLinked(stop chan struct{}) {
-	for {
-		if link, err := c.dial(); err == nil {
-			c.follow(link, stop)
-		}
-		select {
-		case <-stop:
-			return
-		case <-time.After(2 * time.Second):
-		}
-	}
-}
-
-func (c *channel) follow(link net.Conn, stop chan struct{}) {
-	defer link.Close()
-	c.mu.Lock()
-	select {
-	case <-stop:
-		c.mu.Unlock()
-		return
-	default:
-	}
-	err := json.NewEncoder(link).Encode(fromSession{Type: "hello", Folder: c.folder})
-	c.link = link
-	c.mu.Unlock()
-	lines := newLines(link)
-	for err == nil {
-		var m toSession
-		if err = lines.next(&m); err == nil {
-			c.told(m)
-		}
-	}
-	c.drop()
-}
-
-func (c *channel) drop() {
+func (c *channel) forget() {
 	c.mu.Lock()
 	defer c.mu.Unlock()
-	if c.link != nil {
-		c.link.Close()
-		c.link = nil
-	}
 	for seq, w := range c.waiting {
 		close(w)
 		delete(c.waiting, seq)
@@ -132,16 +89,6 @@ func (c *channel) told(m toSession) {
 			w <- m
 		}
 	}
-}
-
-func (c *channel) tell(m fromSession) error {
-	c.mu.Lock()
-	defer c.mu.Unlock()
-	if c.link == nil {
-		return errors.New("avenkin-desk isn't running on this computer")
-	}
-	_ = c.link.SetWriteDeadline(time.Now().Add(10 * time.Second))
-	return json.NewEncoder(c.link).Encode(m)
 }
 
 // prompted relays a permission prompt. Nothing is written about one that can't be.
@@ -223,11 +170,7 @@ func openClaude(store *Store, extra []string, out io.Writer) error {
 	if err != nil {
 		return err
 	}
-	if c, err := net.DialTimeout("unix", store.linkPath(), time.Second); err == nil {
-		c.Close()
-	} else {
-		fmt.Fprintln(out, "avenkin-desk isn't running yet. Start it in another window; this session connects by itself.")
-	}
+	sayIfNotRunning(store, out)
 	fmt.Fprintf(out, "Opening Claude Code. Your phone can ask this session questions, by the name %q.\n"+
 		"Claude Code warns about development channels each time; whether to go on is up to you.\n\n", filepath.Base(folder))
 	cmd := exec.Command(claude, args...)

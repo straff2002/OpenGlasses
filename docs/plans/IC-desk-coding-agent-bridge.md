@@ -6,7 +6,7 @@ question, hears the answer, and approves or denies what it asks to do. **P1 (the
 P2 (the phone) are built**; nothing has been asked from a real phone yet, and P0's remaining checks and
 P3 need a person at a desk.
 **2026-12-29: downloads for Mac, Windows and Linux are packaged, not published** (owner's request; see
-"Installing it").
+"Installing it"). **Questions and approvals for Codex are built** (see "Codex"), not yet from a phone.
 **2026-12-27: pictures to the desk are built** (see "Pictures to the desk"): a small program for macOS,
 Windows and Linux, `Tools/avenkin-desk`, and Settings › Agentic Features › Your computer on the phone.
 Tried end to end on a Mac, with the phone's own pairing and sending code against the real program; not
@@ -48,7 +48,7 @@ What it costs, stated plainly:
   `--dangerously-load-development-channels` and a warning the person accepts at each start.
   `avenkin-desk claude` opens Claude Code with that flag; it never answers the warning. Team and Enterprise organisations must turn channels
   on, and channels don't work through Bedrock, Google Cloud or Microsoft Foundry.
-- **Claude Code only.** Codex has its own way in, not built (see "Installing it"). Pictures still work with them.
+- **Claude Code only.** Codex has its own way in (see "Codex").
 - **There is no stop.** A channel can deny a prompt and send words, not interrupt a running tool.
 - **Events are not acknowledged.** If the session was started without the flag, a question is dropped
   silently. So the channel exists only in a session opened with `avenkin-desk claude`, which passes the
@@ -261,14 +261,31 @@ build. CI starts the Windows icon build, checks it listens and photographs its m
 **Owed:** ChatGPT's and Claude's desktop apps looking at a picture; a real phone; a person on Windows; a run on Linux;
 starting by itself at sign-in, not built.
 
-**Questions and approvals for Codex (looked into 2026-12-29, not built).** Codex documents a way in:
-`codex app-server --listen unix://PATH` runs sessions, `codex --remote unix://PATH` opens the usual terminal
-screen on it, and a second program can join the same server to start or steer a turn (`turn/start`,
-`turn/steer`) and answer its approval requests. So `avenkin-desk codex` could do what `avenkin-desk claude`
-does. To prove first: whether two programs on one session both see an approval, and which answer counts.
-ChatGPT's desktop app has no documented way to join its own sessions.
-
 **Order:** package with `NOTARY_PROFILE`, publish the GitHub release `desk-v0.1.0`, then merge the page.
+
+## Codex (added 2026-12-29)
+
+`avenkin-desk codex` does for Codex what `avenkin-desk claude` does for Claude Code, over the same wire
+contract and the same link to the running program. The phone needs no change.
+
+- **The way in** is Codex's own: `codex app-server --listen unix://PATH` runs the session,
+  `codex --remote unix://PATH` is the usual screen on it, and Avenkin Desk joins as a second program. No
+  research preview, no warning to accept. The bridge is `codex.go`.
+- **A question** starts a turn, or is added to the one that is going. It shows on the screen like one typed
+  there. A picture goes with it as a local file.
+- **Approvals** reach the screen and the phone; the first answer counts and clears the other, and a prompt
+  answered at the computer leaves the phone. The phone's yes covers that one request. A command outside the
+  session's folder, extra permissions and file changes need the phone's screen. Changes the phone can't show
+  are never offered to it.
+- **Cancel** really stops Codex, which a channel can't do. Work that began at the desk is left going.
+- **The answer** is Codex's final message, cut at a sentence to the length the phone reads out.
+- **ChatGPT's desktop app** has no documented way to join its own sessions. `avenkin-desk codex` uses the
+  Codex inside it, in a session of its own.
+
+**Checked 2026-12-29** with Codex 0.180.0 itself and a stand-in for the AI: questions, a picture, approve,
+deny (the command did not run), an answer at the computer, cancel, a question during other work, a new
+conversation, quitting and closing the window. CI repeats all but the last two on Linux and Windows.
+**Owed:** a real phone, and a real model.
 
 ## Decisions
 
