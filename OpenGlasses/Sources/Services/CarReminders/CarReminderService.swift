@@ -14,6 +14,7 @@ import UserNotifications
 final class CarReminderService {
     static let shared = CarReminderService()
     static let storageKey = "car_reminders"
+    nonisolated static let notificationPrefix = "car-reminder-"
     static let settleTime: Duration = .seconds(8)
 
     private let defaults: UserDefaults
@@ -21,6 +22,10 @@ final class CarReminderService {
 
     /// Speaks a due reminder. Wired by AppState.
     var speak: ((String) -> Void)?
+    /// Shows a due reminder on the lens, whether or not it is spoken. Wired by AppState.
+    var show: ((String) -> Void)?
+    /// Whether speech would come out somewhere other than the phone's speaker, or Speaker Mode is on.
+    var maySpeak: () -> Bool = { AgentSpeechRoute.maySpeakNow }
     var notify: (CarReminder) -> Void = CarReminderService.postNotification
     var now: () -> Date = Date.init
     /// Waits out a dropped connection; tests replace it.
@@ -57,7 +62,8 @@ final class CarReminderService {
             // The notification always: with the phone in a pocket and the app not open, nothing may
             // be able to speak.
             notify(reminder)
-            speak?(reminder.message)
+            show?(reminder.message)
+            if maySpeak() { speak?(reminder.message) }
         }
         return due
     }
@@ -78,6 +84,6 @@ final class CarReminderService {
         content.sound = .default
         content.interruptionLevel = .timeSensitive
         UNUserNotificationCenter.current().add(
-            UNNotificationRequest(identifier: "car-reminder-\(reminder.id)", content: content, trigger: nil))
+            UNNotificationRequest(identifier: notificationPrefix + "\(reminder.id)", content: content, trigger: nil))
     }
 }

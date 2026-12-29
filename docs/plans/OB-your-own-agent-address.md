@@ -402,7 +402,8 @@ part of this plan.
   asked by notification. Scheduled results, OpenClaw and remote `speak` keep the same rule
   (`AgentSpeechRoute`), and so do calendar, place and trip reminders, the My Day briefing and evening
   check-in, a digest that comes up by itself, memory suggestions, price drops and a stream's chat
-  (one silent notification holding the latest line). A digest the wearer asks for is still spoken.
+  (one silent notification holding the latest line). Car reminders and the line after an automatic
+  parking save follow it too (2026-12-29). A digest the wearer asks for is still spoken.
   Speaker Mode is in the voice settings and is a button on the home grid, off to start with.
 - Checking in: when the app comes forward, during background refresh (`BackgroundRefreshCoordinator`)
   and every few minutes while a wake-word session is running. **Without push, an urgent message waits

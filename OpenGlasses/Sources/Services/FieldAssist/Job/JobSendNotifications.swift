@@ -158,6 +158,9 @@ final class JobSendNotificationRouter: NSObject, UNUserNotificationCenterDelegat
         // So has a My Day briefing or check-in.
         if !remindersAreSaid, identifier.hasPrefix(MyDayScheduledDeliveryService.notificationPrefix)
             || CheckInNotificationPolicy.isCheckIn(identifier: identifier) { return [.banner, .list, .sound] }
+        // So has a car reminder. A saved parking spot is only a confirmation, so it makes no sound.
+        if !remindersAreSaid, identifier.hasPrefix(CarReminderService.notificationPrefix) { return [.banner, .list, .sound] }
+        if !remindersAreSaid, identifier == ParkingCaptureService.notificationIdentifier { return [.banner, .list] }
         // A stream's latest chat line: there to read, with nothing over the open app.
         if identifier == StreamChatNotification.identifier { return [.list] }
         // Held while away: the wearer may be looking at the app when "back" fires. Silent.

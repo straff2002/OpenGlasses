@@ -1,6 +1,7 @@
 import Combine
 import CoreLocation
 import Foundation
+import UIKit
 import UserNotifications
 
 /// Plan GH — the live edge of automatic parking capture: feeds CarPlay connect/disconnect, location
@@ -14,6 +15,8 @@ import UserNotifications
 @MainActor
 final class ParkingCaptureService {
 
+    nonisolated static let notificationIdentifier = "parking.autoSaved"
+
     let store: ParkingStore
     private var detector: DriveEndDetector
     private var cancellables = Set<AnyCancellable>()
@@ -21,12 +24,17 @@ final class ParkingCaptureService {
 
     /// Wired by AppState.
     var speak: ((String) -> Void)?
+    /// Whether speech would come out somewhere other than the phone's speaker, or Speaker Mode is on.
+    var maySpeak: () -> Bool = { AgentSpeechRoute.maySpeakNow }
+    /// Lets the sound finish moving off the car before `maySpeak` is asked; tests replace it.
+    var settle: () async -> Void = { try? await Task.sleep(for: .seconds(2)) }
+    private(set) var confirmation: Task<Void, Never>?
     var notify: (String, String) -> Void = { title, body in
         let content = UNMutableNotificationContent()
         content.title = title
         content.body = body
         UNUserNotificationCenter.current().add(
-            UNNotificationRequest(identifier: "parking.autoSaved", content: content, trigger: nil))
+            UNNotificationRequest(identifier: ParkingCaptureService.notificationIdentifier, content: content, trigger: nil))
     }
     var now: () -> Date = Date.init
     var settings: () -> DriveEndDetector.Settings = { ParkingCaptureService.currentSettings }
@@ -110,7 +118,18 @@ final class ParkingCaptureService {
         if plan.notify {
             notify(ParkingAutoSaveAnnouncement.notificationTitle, ParkingAutoSaveAnnouncement.notificationBody)
         }
-        if plan.speak { speak?(ParkingAutoSaveAnnouncement.spokenConfirmation) }
+        if plan.speak { confirmAloud() }
+    }
+
+    /// CarPlay has only just gone, so the sound may still be on its way from the car to the phone's
+    /// speaker. Asks iOS for the time the wait needs, or the line could be said when the app next opens.
+    private func confirmAloud() {
+        let background = UIApplication.shared.beginBackgroundTask(withName: "ParkingConfirmation")
+        confirmation = Task {
+            await settle()
+            if maySpeak() { speak?(ParkingAutoSaveAnnouncement.spokenConfirmation) }
+            UIApplication.shared.endBackgroundTask(background)
+        }
     }
 }
 

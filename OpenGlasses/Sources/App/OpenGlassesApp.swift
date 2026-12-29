@@ -5838,10 +5838,11 @@ class AppState: ObservableObject, AppStateProtocol {
 
         // Car reminders (Plan PC): spoken like a place alert, and the car's screen is one of the two
         // things that report the car.
+        CarReminderService.shared.show = { [weak self] message in
+            self?.glassesDisplay.showNotification(title: String(localized: "Car Reminder"), body: message)
+        }
         CarReminderService.shared.speak = { [weak self] message in
-            guard let self else { return }
-            self.glassesDisplay.showNotification(title: String(localized: "Car Reminder"), body: message)
-            Task { await self.speechService.speak(message, source: .alert, urgency: .medium, mirrorToHUD: false) }
+            Task { await self?.speechService.speak(message, source: .alert, urgency: .medium, mirrorToHUD: false) }
         }
         cancellables.append($carPlayConnected
             .removeDuplicates()
