@@ -320,7 +320,7 @@ struct SettingsIndexDestinationScreen: View {
             )
             .onDisappear {
                 Config.setMicRoute(micRoute)
-                appState.restartWakeWordIfDirect()
+                appState.restartWakeWordIfIdle()
             })
         case .insights:
             return AnyView(InsightsView().environmentObject(appState))

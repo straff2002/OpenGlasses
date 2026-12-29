@@ -7,6 +7,8 @@ import Foundation
 /// - Quiet hours are kept: nothing is spoken, the message goes to the notification list.
 /// - Only into glasses known to be worn. Taken off, or a reading we don't have (`nil`: not connected,
 ///   or no wear sensor), means the notification list.
+/// - Worn, but the sound would come out of the phone's own speaker: a notification, whatever the
+///   urgency, unless Speaker Mode is on (`AgentSpeechRoute`).
 /// - Worn, in a pause: said now, whatever the urgency.
 /// - Worn, the conversation busy: `now` waits for the next pause however long it takes; `soon` waits
 ///   up to `AgentRelayLimits.soonWaitForPause` from when the phone received it, then falls back to the
@@ -20,6 +22,8 @@ enum AgentRelayDeliveryPolicy {
         case speakNow
         case waitForPause
         case notificationList
+        /// On the list, and posted as a notification too.
+        case notification
         case drop(DropReason)
     }
 
@@ -38,6 +42,8 @@ enum AgentRelayDeliveryPolicy {
         /// `GlassesConnectionService.isWorn`: nil when not connected or not known.
         let glassesWorn: Bool?
         let inQuietHours: Bool
+        /// `AgentSpeechRoute`: false when it would be said through the phone's own speaker.
+        let routeAllowsSpeech: Bool
         /// Someone is speaking or the assistant is mid-reply; false is a pause.
         let conversationBusy: Bool
         /// Ids already said or listed.
@@ -50,6 +56,7 @@ enum AgentRelayDeliveryPolicy {
         if isExpired(createdAt: context.createdAt, now: context.now) { return .drop(.expired) }
         if context.inQuietHours { return .notificationList }
         guard context.glassesWorn == true else { return .notificationList }
+        guard context.routeAllowsSpeech else { return .notification }
         guard context.conversationBusy else { return .speakNow }
 
         switch context.urgency {

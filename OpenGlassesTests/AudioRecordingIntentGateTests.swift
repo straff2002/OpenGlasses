@@ -18,12 +18,13 @@ final class AudioRecordingIntentGateTests: XCTestCase {
         XCTAssertEqual(AudioRecordingIntentGate.beforeReturn(activityRunning: true), .proceed)
     }
 
-    /// Only the intent that opens the microphone carries the conformance iOS polices. The two
+    /// Only the intents that open the microphone carry the conformance iOS polices. The two
     /// question intents take their question from Siri and never record; conforming anyway put
     /// them one active audio session away from the same abort.
-    func testOnlyTheListeningIntentIsAnAudioRecordingIntent() {
+    func testOnlyTheIntentsThatOpenTheMicrophoneAreAudioRecordingIntents() {
         func recordsAudio(_ type: Any.Type) -> Bool { type is any AudioRecordingIntent.Type }
         XCTAssertTrue(recordsAudio(AskOpenGlassesIntent.self))
+        XCTAssertTrue(recordsAudio(ListenAgainIntent.self))
         XCTAssertFalse(recordsAudio(AskQuestionIntent.self))
         XCTAssertFalse(recordsAudio(AskPersonaIntent.self))
     }

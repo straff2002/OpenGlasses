@@ -39,6 +39,8 @@ enum HindiPhrases {
             .talkThroughStart: talkThroughStart,
             .talkThroughStop: talkThroughStop,
             .talkThroughJustGo: talkThroughJustGo,
+            .liveStart: liveStart,
+            .liveStartMode: liveStartMode,
             .stepNext: stepNext,
             .stepRepeat: stepRepeat,
             .whatWasThat: whatWasThat,
@@ -436,6 +438,19 @@ enum HindiPhrases {
             "बिना पूछे आगे बढ़ो", "बिना पूछे आगे बढ़ें", "बिना पूछे आगे बढ़ते रहो", "बिना पूछे आगे चलो",
             "बिना पूछे चलते रहो", "बिना पूछे जारी रखो", "हर बार मत पूछो", "हर बार न पूछें",
             "हर बार मुझसे मत पूछो",
+        ])
+
+    private static let liveStart = PhraseSet(
+        phrases: [
+            "लाइव बातचीत शुरू करो", "लाइव बातचीत शुरू करें", "लाइव बातचीत शुरू कर दो",
+            "लाइव बातचीत शुरू कीजिए", "लाइव बात शुरू करो", "लाइव सेशन शुरू करो", "लाइव सेशन शुरू करें",
+            "लाइव सेशन शुरू कीजिए",
+        ])
+
+    private static let liveStartMode = PhraseSet(
+        phrases: [
+            "… शुरू करो", "… शुरू करें", "… शुरू कर दो", "… शुरू कीजिए", "… मोड शुरू करो",
+            "… मोड शुरू करें", "… मोड ऑन करो", "… मोड ऑन करें",
         ])
 
     private static let stepNext = PhraseSet(

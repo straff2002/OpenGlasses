@@ -60,9 +60,10 @@ extension AppState: LiveSessionActivationOwner {
         // started private yet (P1b), so this ends nothing today.
         notePrivateEvent(.liveStopped(sessionWasPrivate: false))
         switch mode {
-        case .geminiLive: if geminiLiveSession.isActive { geminiLiveSession.stopSession() }
+        // One still handing the microphone over is not active yet, and has to be called off too.
+        case .geminiLive: if geminiLiveSession.isActive || geminiLiveSession.isStarting { geminiLiveSession.stopSession() }
         case .openaiRealtime, .openaiCompatibleRealtime:
-            if openAIRealtimeSession.isActive, openAIRealtimeSession.sessionMode == mode {
+            if openAIRealtimeSession.isActive ? openAIRealtimeSession.sessionMode == mode : openAIRealtimeSession.isStarting {
                 openAIRealtimeSession.stopSession()
             }
         case .direct: break
@@ -124,11 +125,22 @@ extension AppState: LiveSessionActivationOwner {
         if source.isExplicit { wakeAssistant(PrivacyToken("liveSession")) }
         let mode = blindAssistantTargetMode
         let awaitRegistration = (source == .launch)
-        return await liveActivator.activate(.init(mode: mode, source: source) { [weak self] in
+        let outcome = await liveActivator.activate(.init(mode: mode, source: source) { [weak self] in
             guard let self else { return .skip(.settingOff) }
             let inputs = await self.blindAssistantLaunchInputs(awaitRegistration: awaitRegistration)
             return BlindAssistantLaunchPolicy.decide(inputs)
         })
+        // Launch starts the listener itself, once the glasses have settled.
+        if source != .launch { listenAgainUnlessLive(after: outcome) }
+        return outcome
+    }
+
+    /// The listener was held back while the start was being tried (`LiveListenerPolicy`).
+    private func listenAgainUnlessLive(after outcome: LiveSessionActivator.Outcome) {
+        switch outcome {
+        case .started, .alreadyActive: break
+        case .failed, .skipped, .cancelled: restoreListenerAfterLive()
+        }
     }
 
     /// Returning to the foreground. Deliberately runs the same gate as launch — including the stop
@@ -156,8 +168,10 @@ extension AppState: LiveSessionActivationOwner {
         } else if assistantAsleep {
             return .skipped(.asleep)
         }
-        return await liveActivator.activate(.init(mode: mode, source: source,
-                                           restartIfActive: restartIfActive))
+        let outcome = await liveActivator.activate(.init(mode: mode, source: source,
+                                                         restartIfActive: restartIfActive))
+        listenAgainUnlessLive(after: outcome)
+        return outcome
     }
 
     /// The wearer stopped the session. Cancels any startup still in flight and latches the stop so

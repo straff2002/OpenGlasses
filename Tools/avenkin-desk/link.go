@@ -72,7 +72,20 @@ func (h *hub) serveSession(c net.Conn) {
 	lines := newLines(c)
 	_ = c.SetReadDeadline(time.Now().Add(10 * time.Second))
 	var hello fromSession
-	if lines.next(&hello) != nil || hello.Type != "hello" {
+	if lines.next(&hello) != nil {
+		return
+	}
+	if hello.Type == "tell" {
+		told := toSession{Type: "told"}
+		var err error
+		if told.Text, err = h.leaveMessage(hello.Text); err != nil {
+			told.Problem = err.Error()
+		}
+		_ = c.SetWriteDeadline(time.Now().Add(10 * time.Second))
+		_ = json.NewEncoder(c).Encode(told)
+		return
+	}
+	if hello.Type != "hello" {
 		return
 	}
 	_ = c.SetReadDeadline(time.Time{})

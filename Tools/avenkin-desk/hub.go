@@ -81,6 +81,9 @@ type hub struct {
 	now      func() time.Time
 	sessions map[string]*session
 	runs     map[string]*question
+	// messages wait for the phone (messages.go); fetched is when it last asked for them.
+	messages []message
+	fetched  time.Time
 }
 
 func newHub(now func() time.Time) *hub {
