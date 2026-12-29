@@ -420,6 +420,9 @@ targets:
         NSAppTransportSecurity:
           NSAllowsLocalNetworking: true
           NSExceptionDomains:
+            # Tailscale addresses. iOS 17 and later don't count them as local.
+            100.64.0.0/10:
+              NSExceptionAllowsInsecureHTTPLoads: true
             ts.net:
               NSExceptionAllowsInsecureHTTPLoads: true
               NSIncludesSubdomains: true
@@ -431,7 +434,7 @@ targets:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.openglasses.app.NotificationExtension
         MARKETING_VERSION: "2026.12"
-        CURRENT_PROJECT_VERSION: "964"
+        CURRENT_PROJECT_VERSION: "966"
         SWIFT_VERSION: "5.9"
         SKIP_INSTALL: "YES"
         CODE_SIGN_STYLE: Automatic

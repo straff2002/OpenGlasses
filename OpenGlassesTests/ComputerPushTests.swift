@@ -295,6 +295,18 @@ final class ComputerPushTests: XCTestCase {
         XCTAssertTrue(try text("OpenGlassesNotificationExtension/Info.plist").contains("com.apple.usernotifications.service"))
     }
 
+    /// iOS refuses a computer's own certificate at an address it doesn't count as local, whatever the app says of
+    /// it, and since iOS 17 it doesn't count Tailscale's.
+    func testTheAppAndTheExtensionMayReachAComputerOverTailscale() throws {
+        for path in ["OpenGlasses/Info.plist", "OpenGlassesNotificationExtension/Info.plist"] {
+            let plist = try PropertyListSerialization.propertyList(from: Data(try text(path).utf8), format: nil)
+            let rules = try XCTUnwrap((plist as? [String: Any])?["NSAppTransportSecurity"] as? [String: Any], path)
+            XCTAssertEqual(rules["NSAllowsLocalNetworking"] as? Bool, true, path)
+            let range = (rules["NSExceptionDomains"] as? [String: Any])?["100.64.0.0/10"] as? [String: Any]
+            XCTAssertEqual(range?["NSExceptionAllowsInsecureHTTPLoads"] as? Bool, true, path)
+        }
+    }
+
     /// The push service names these two; a phone without them shows the bare names.
     func testTheFixedNotificationHasItsWords() {
         for key in ["computer.push.title", "computer.push.body"] {

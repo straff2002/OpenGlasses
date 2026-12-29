@@ -15,7 +15,7 @@ day (build 949.1): Claude Code asked, the wearer answered, and the answer reache
 **Check-ins and answers without a wait are built** (P7, see "Check-ins"), not yet from a phone.
 **A past Claude Code conversation can be asked for by name** (P9, see "A past conversation"), not yet from a phone.
 **2026-12-29: notifications are built** (P8), for an answer that comes while Avenkin is neither open nor
-listening. The service that asks Apple is deployed but has no Apple key yet, and no notification has reached a phone.
+listening. On 2026-12-30 one reached a locked iPhone with its words, over the home network.
 **2026-12-27: pictures to the desk are built** (see "Pictures to the desk"): a small program for macOS,
 Windows and Linux, `avenkin-desk`, and Settings › Agentic Features › Your computer on the phone.
 Tried end to end on a Mac, with the phone's own pairing and sending code against the real program; not
@@ -286,7 +286,7 @@ against a stand-in built from the documentation.
   ready on the Mac on time and heard about 25 minutes late, because the phone only asks while Avenkin is
   open or listening.
   - **Why not the phone alone.** A request kept open in the background was measured on a locked iPhone: answers
-    came after 5 seconds, 10 minutes and under 2 minutes, then none at all. Over Tailscale it failed at once. Only a
+    came after 5 seconds, 10 minutes and under 2 minutes, then none at all. Only a
     notification through Apple wakes a phone dependably.
   - **The words stay between the two.** The computer tells Avenkin's push service that something is waiting,
     and nothing else. Apple shows one fixed notification. Before it is shown, the app's notification extension
@@ -313,10 +313,13 @@ against a stand-in built from the documentation.
   - **Checked on a Mac:** the program, the service and the extension's own code together, with a stand-in for
     Apple: 3 seconds from message to Apple; no words on the way; none while the phone is asking; nothing to
     another certificate.
-  - **Owed, in this order:** an Apple push key and the Push Notifications capability on the app's id, with an id for
-    the extension (an archive can't be signed before that); the key loaded into
-    the service, which has been deployed without it since 2026-12-29, and with it whether the Worker reaches Apple; then on a locked phone, whether the extension reaches the computer on
-    the home network and over Tailscale.
+  - **Checked on a locked iPhone, 2026-12-30:** over the home network the notification came with its words. Over
+    Tailscale it came without them, and Avenkin itself couldn't reach the computer either: since iOS 17 a
+    Tailscale address doesn't count as local, so iOS refused the computer's own certificate (-1200) whatever
+    the app said of it. Both now allow 100.64.0.0/10. In a simulator that is what makes the difference, and no
+    narrower exception does. The certificate is still checked by its fingerprint, and `EndpointPolicy` still
+    decides where unencrypted requests may go.
+  - **Owed:** the same over Tailscale on a phone, with this change.
 
 ## Following up on an answer (added 2026-12-29)
 
