@@ -38,7 +38,7 @@ enum LLMProvider: String, CaseIterable {
         case .xai: return "xAI (Grok)"
         case .openrouter: return "OpenRouter (500+ models)"
         case .custom: return "Custom (OpenAI-compatible)"
-        case .local: return "Local (On-Device MLX)"
+        case .local: return "Local (On-Device)"
         case .appleOnDevice: return "Apple Intelligence"
         }
     }
@@ -6259,7 +6259,7 @@ class LLMService: ObservableObject {
         return blocks.contains { ($0["text"] as? String)?.contains("?") == true }
     }
 
-    // MARK: - Local (On-Device MLX)
+    // MARK: - Local (On-Device)
 
     // MARK: - Apple Foundation Models (On-Device)
 

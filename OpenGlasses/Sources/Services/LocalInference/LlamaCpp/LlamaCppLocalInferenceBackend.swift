@@ -34,7 +34,7 @@ enum LlamaBackendError: LocalizedError, Equatable {
     var errorDescription: String? {
         switch self {
         case .runtimeDisabled:
-            return String(localized: "GGUF models are turned off. In Settings → Assistant → AI Models, edit or add a Local (On-Device MLX) model and open Download & Manage Models to pick a different on-device model.")
+            return String(localized: "GGUF models are turned off. In Settings → Assistant → AI Models, edit or add a Local (On-Device) model and open Download & Manage Models to pick a different on-device model.")
         case .installationIncomplete(let id):
             return String(localized: "The installed files for \(id.rawValue) are incomplete. Download the model again.")
         case .weightsMissing(let id):
@@ -49,7 +49,7 @@ enum LlamaBackendError: LocalizedError, Equatable {
             let gb = { (bytes: Int64) in String(format: "%.1f", Double(bytes) / 1_073_741_824) }
             return String(localized: "Not enough memory to load the on-device model — it needs about \(gb(needed)) GB but only \(gb(available)) GB is available. Free up memory by closing other apps, or switch to a cloud model.")
         case .notLoaded:
-            return String(localized: "No local model is loaded. In Settings → Assistant → AI Models, edit or add a Local (On-Device MLX) model, then open Download & Manage Models.")
+            return String(localized: "No local model is loaded. In Settings → Assistant → AI Models, edit or add a Local (On-Device) model, then open Download & Manage Models.")
         case .alreadyGenerating:
             return String(localized: "The on-device model is already generating a response. Wait for it to finish.")
         case .promptTooLong(let prompt, let reserve, let context):
