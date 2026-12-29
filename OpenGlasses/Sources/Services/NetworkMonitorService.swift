@@ -92,6 +92,11 @@ final class NetworkMonitorService: ObservableObject {
         }
     }
 
+    /// Before a request that is made over and over is listed again.
+    func removeEntries(method: String, host: String, path: String) {
+        entries.removeAll { $0.method == method && $0.host == host && $0.path == path }
+    }
+
     func updateEntry(id: UUID, responseSize: Int, statusCode: Int, duration: TimeInterval) {
         if let idx = entries.firstIndex(where: { $0.id == id }) {
             entries[idx].responseSize = responseSize

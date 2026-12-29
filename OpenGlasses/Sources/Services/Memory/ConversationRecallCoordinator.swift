@@ -42,6 +42,11 @@ final class ConversationRecallCoordinator: ObservableObject {
     private var generation: UInt64 = 0
     private var projectionVersion: UInt64 = 0
     private var legacyDirectory: URL?
+    /// Every recording there is, read at each rebuild (Plan PH P2). Asked for rather than kept, so
+    /// nothing of them is left here once the index goes.
+    var recordings: () -> [RecordedSession] = { [] }
+    /// Recordings saved or removed while a rebuild was running, for it to catch up on.
+    private var recordingsChangedInRebuild: Set<UUID> = []
     private let migrateLegacyArtifacts: (URL) -> Bool
     private let buildIndex: IndexBuilder
 
@@ -89,6 +94,7 @@ final class ConversationRecallCoordinator: ObservableObject {
         generation &+= 1
         rebuildTask?.cancel()
         rebuildTask = nil
+        recordingsChangedInRebuild = []
         index = nil
         state = .locked
     }
@@ -125,6 +131,43 @@ final class ConversationRecallCoordinator: ObservableObject {
         state = .ready(version: projectionVersion)
     }
 
+    /// A recording was saved, transcribed again or removed: its rows are replaced, or go with it.
+    func apply(_ change: RecordedSessionChange) {
+        let id: UUID
+        var rows: [IndexedTurn] = []
+        switch change {
+        case .saved(let session):
+            id = session.id
+            rows = RecordingRecallRows.rows(for: session)
+        case .removed(let removed):
+            id = removed
+        }
+        guard case .ready = state, let index else {
+            if case .rebuilding = state { recordingsChangedInRebuild.insert(id) }
+            return
+        }
+        Self.replaceRows(of: id, with: rows, in: index)
+        projectionVersion &+= 1
+        state = .ready(version: projectionVersion)
+    }
+
+    private static func replaceRows(of recording: UUID, with rows: [IndexedTurn], in index: ConversationIndex) {
+        index.delete(threadID: RecordingRecallRows.ownerID(of: recording))
+        index.indexAll(rows)
+    }
+
+    /// Bring a finished rebuild up to date with the recordings that changed while it ran.
+    private func catchUpOnRecordings(in index: ConversationIndex) {
+        guard !recordingsChangedInRebuild.isEmpty else { return }
+        let changed = recordingsChangedInRebuild
+        recordingsChangedInRebuild = []
+        let current = recordings()
+        for id in changed {
+            let rows = current.first { $0.id == id }.map { RecordingRecallRows.rows(for: $0) }
+            Self.replaceRows(of: id, with: rows ?? [], in: index)
+        }
+    }
+
     func search(_ phrase: String, now: Date = Date(), limit: Int = 12) -> ConversationRecallSearchResult {
         switch state {
         case .locked:
@@ -145,7 +188,9 @@ final class ConversationRecallCoordinator: ObservableObject {
         rebuildTask?.cancel()
         index = nil
 
-        let turns = Self.indexedTurns(from: threads)
+        // Read afresh here, so this rebuild has every change up to now.
+        recordingsChangedInRebuild = []
+        let turns = Self.indexedTurns(from: threads) + recordings().flatMap { RecordingRecallRows.rows(for: $0) }
         state = .rebuilding(completed: 0, total: turns.count)
         let buildIndex = self.buildIndex
         rebuildTask = Task { [weak self] in
@@ -165,6 +210,7 @@ final class ConversationRecallCoordinator: ObservableObject {
             guard let self, !Task.isCancelled,
                   requestedGeneration == self.generation,
                   let built else { return }
+            self.catchUpOnRecordings(in: built)
             self.index = built
             self.projectionVersion &+= 1
             self.state = .ready(version: self.projectionVersion)

@@ -344,6 +344,8 @@ struct MainView: View {
         // report's: a card on the home card, the job day's card or the My Day page opens the same
         // sheet, and the wearer's Send there is the only send. A swipe-down is a cancel.
         .modifier(DraftComposerHost(appState: appState, onPage: false))
+        // A recording opened from outside Recordings (Plan PH).
+        .modifier(RecordingSheetHost(appState: appState))
         // The My Day page a card's notification opens (Plan KT §5.3).
         .sheet(isPresented: $appState.myDayPageRequested) {
             MyDayView(service: appState.myDayService)
@@ -391,6 +393,7 @@ struct MainView: View {
             || appState.deliveryShareItem != nil || appState.reportRequest != nil
             || appState.jobSends.handoverDraft != nil
             || appState.draftComposerRequest != nil || appState.myDayPageRequested
+            || appState.recordingRequest != nil
         return .init(reviewID: appState.pendingTranscript?.id, onboarding: showOnboarding,
                      sheetPresented: sheetUp, carPlay: appState.carPlayConnected)
     }

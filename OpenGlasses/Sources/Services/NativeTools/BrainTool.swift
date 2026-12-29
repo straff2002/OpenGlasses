@@ -19,9 +19,10 @@ struct BrainTool: NativeTool {
     'forget' erases an entity. 'status' reports brain size. 'save_need' records a follow-up — what \
     a person wants, is looking for, or you owe them ('Bob wants a copy of the deck') — and 'needs' \
     lists open follow-ups (per person, or all); 'resolve_need' marks one done. 'recall' answers a \
-    question about what was said in PAST CONVERSATIONS, with citations, and reads 'yesterday' or \
-    'last week' in it — use for "what did we decide about X?", "what did I say about Y last \
-    week?"; to find a conversation by its topic words instead, use session_search. \
+    question about what was said in PAST CONVERSATIONS and in the user's audio RECORDINGS, with \
+    citations, and reads 'yesterday' or 'last week' in it — use for "what did we decide about X?", \
+    "what did the plumber say about Y?"; name the recording and the time when the answer gives \
+    them; to find a conversation by its topic words instead, use session_search. \
     'insights' gives an on-device usage recap (top topics + activity over the last N days) — \
     use for "what have I been up to this week?", "give me my usage recap".
     """
@@ -33,7 +34,7 @@ struct BrainTool: NativeTool {
                 "action": ["type": "string", "description": "query, recall, insights, person, link, log_encounter, encounters, save_need, needs, resolve_need, forget, or status",
                            "enum": ["query", "recall", "insights", "person", "link", "log_encounter", "encounters", "save_need", "needs", "resolve_need", "forget", "status"]],
                 "days": ["type": "integer", "description": "On 'insights': how many days back to recap (default 7)."],
-                "question": ["type": "string", "description": "On 'query': what to look up across memory. On 'recall': what to find in past conversations (may include 'yesterday'/'last week')."],
+                "question": ["type": "string", "description": "On 'query': what to look up across memory. On 'recall': what to find in past conversations and recordings (may include 'yesterday'/'last week')."],
                 "person": ["type": "string", "description": "On 'person'/'log_encounter'/'encounters'/'save_need'/'needs'/'resolve_need'/'forget': the person or entity name."],
                 "place": ["type": "string", "description": "On 'log_encounter': where, if the user named it (e.g. 'the café on Main St'). Leave out to use the phone's location."],
                 "source": ["type": "string", "description": "On 'link': subject entity (e.g. 'Alice')."],
@@ -109,6 +110,7 @@ struct BrainTool: NativeTool {
                 return "What should I recall from past conversations?"
             }
             let answer = await RecallService.shared.recall(question)
+            RecallService.shared.noteForReply(answer.recordings)
             return answer.summary
 
         case "insights", "usage", "recap":

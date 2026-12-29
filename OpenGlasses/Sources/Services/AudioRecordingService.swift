@@ -2,6 +2,15 @@ import Foundation
 import AVFoundation
 import Combine
 
+/// A recording that has stopped and is in Recordings, as every stop hands it over.
+struct FinishedAudioRecording: Equatable, Sendable {
+    let fileName: String
+    let startedAt: Date
+    let duration: TimeInterval
+    /// The captions collected while it ran; empty when there were none.
+    let liveTranscript: String
+}
+
 /// Records audio-only from the glasses/phone microphone.
 ///
 /// Much lighter than VideoRecordingService — no camera, no pixel buffer pool,
@@ -28,6 +37,16 @@ class AudioRecordingService: ObservableObject {
     weak var ambientCaptionService: AmbientCaptionService?
     weak var meetingAssistant: MeetingAssistantService?
     var llmClosure: ((String) async throws -> String)?
+
+    /// Called once for each recording that stops, whoever stopped it: the finished recording, or nil
+    /// when nothing was saved. This is the one place a recording joins the Recordings list, so a
+    /// caller of `stopRecording()` never lists it itself.
+    var onStopped: (@MainActor (FinishedAudioRecording?) -> Void)?
+    /// Where a finished recording is filed.
+    var filingDirectory = AudioRecordingService.recordingsDirectory
+    /// Test seam: the captured file to file in place of the writer's own, which holds no audio in a
+    /// test because no microphone feeds it.
+    var capturedFileOverride: (@MainActor () -> URL?)?
 
     private var writer: AVAssetWriter?
     private nonisolated(unsafe) var audioInput: AVAssetWriterInput?
@@ -130,42 +149,70 @@ class AudioRecordingService: ObservableObject {
                          device: PrivateIdentifier(url.lastPathComponent))
     }
 
-    /// Stop recording and return the saved file URL (Documents/Recordings/).
+    /// Stop recording and return the saved file's URL, or nil when nothing was saved. A second stop
+    /// while the first is still finishing finds nothing to stop.
     func stopRecording() async -> URL? {
         guard isRecording else { return nil }
 
         durationTimer?.invalidate()
         durationTimer = nil
-        isRecording = false
+
+        // Everything this recording owns is taken before the wait below: another recording may
+        // start while this one is being finished, and it uses the same properties.
+        let startedAt = recordingStartDate ?? Date().addingTimeInterval(-recordingDuration)
+        let duration = max(recordingDuration, Date().timeIntervalSince(startedAt))
+        let liveTranscript = recordingTranscript.trimmingCharacters(in: .whitespacesAndNewlines)
+        let startedInCompliance = startedInComplianceMode
+        let finishingWriter = writer
+        let finishingInput = audioInput
+        let tempURL = outputURL
 
         wakeWordService?.removeAudioBufferConsumer(id: Self.audioConsumerId)
         meetingAssistant?.stop()
+        writer = nil
+        audioInput = nil
+        outputURL = nil
+        recordingStartDate = nil
+        startedInComplianceMode = false
+        isRecording = false
 
-        guard let writer else { return nil }
-        audioInput?.markAsFinished()
+        guard let finishingWriter else {
+            onStopped?(nil)
+            return nil
+        }
+        finishingInput?.markAsFinished()
 
         await withCheckedContinuation { (cont: CheckedContinuation<Void, Never>) in
-            writer.finishWriting { cont.resume() }
+            finishingWriter.finishWriting { cont.resume() }
         }
 
-        let tempURL = outputURL
-        self.writer = nil
-        self.audioInput = nil
-        self.outputURL = nil
+        let captured: URL? = if let capturedFileOverride { capturedFileOverride() } else { tempURL }
+        guard let saved = save(captured, startedInComplianceMode: startedInCompliance) else {
+            onStopped?(nil)
+            return nil
+        }
+        // One left out of Recordings on purpose isn't listed there.
+        onStopped?(autoSaveToFiles
+            ? FinishedAudioRecording(fileName: saved.lastPathComponent, startedAt: startedAt,
+                                     duration: duration, liveTranscript: liveTranscript)
+            : nil)
+        return saved
+    }
 
-        guard let src = Self.discardingEmptyCapture(tempURL) else { return nil }
+    /// The finished capture, protected and filed. Nil when it held no audio, or when it couldn't be
+    /// moved into Recordings: the temporary copy left behind then is one iOS may delete, so it
+    /// isn't reported as saved.
+    private func save(_ captured: URL?, startedInComplianceMode: Bool) -> URL? {
+        guard let src = Self.discardingEmptyCapture(captured) else { return nil }
 
         // The stop can happen with the phone locked (by voice or from the glasses), which is why
         // this is `completeUnlessOpen` and not `complete`: the latter cannot be applied then.
         let complianceMode = startedInComplianceMode || Config.hipaaMode
-        startedInComplianceMode = false
         ComplianceFileProtection.protect(src, as: .recordingArtefact, complianceMode: complianceMode)
 
-        if autoSaveToFiles {
-            return Self.fileRecording(src, into: Self.recordingsDirectory,
-                                      complianceMode: complianceMode)
-        }
-        return src
+        guard autoSaveToFiles else { return src }
+        let filed = Self.fileRecording(src, into: filingDirectory, complianceMode: complianceMode)
+        return filed == src ? nil : filed
     }
 
     /// `Documents/Recordings`, shared with the video recorder.
@@ -195,6 +242,17 @@ class AudioRecordingService: ObservableObject {
         "OG_Audio_\(Int(now.timeIntervalSince1970))_\(id.uuidString).m4a"
     }
 
+    /// When a recording began, read from the name `recordingFileName` gave it. Nil for any other
+    /// file, so nothing that belongs to another feature is taken for a recording.
+    nonisolated static func recordingDate(fromFileName name: String) -> Date? {
+        let parts = name.split(separator: "_", omittingEmptySubsequences: false)
+        guard parts.count == 4, parts[0] == "OG", parts[1] == "Audio",
+              !parts[2].isEmpty, parts[2].allSatisfy({ $0.isASCII && $0.isNumber }),
+              let seconds = TimeInterval(parts[2]),
+              parts[3].hasSuffix(".m4a"), UUID(uuidString: String(parts[3].dropLast(4))) != nil else { return nil }
+        return Date(timeIntervalSince1970: seconds)
+    }
+
     private func collectCaptions() {
         guard let captions = ambientCaptionService else { return }
         let newEntries = captionCursor.take(newestFirst: captions.captionHistory)
@@ -209,7 +267,7 @@ class AudioRecordingService: ObservableObject {
     /// Move a finished recording from temporary storage into `recordingsDirectory` and, in
     /// compliance mode, protect it there. Returns where the recording ended up: the destination, or
     /// `src` when the move failed. Protection never decides whether the recording is kept.
-    static func fileRecording(_ src: URL, into recordingsDirectory: URL, complianceMode: Bool,
+    nonisolated static func fileRecording(_ src: URL, into recordingsDirectory: URL, complianceMode: Bool,
                               fileManager: FileManager = .default) -> URL {
         try? fileManager.createDirectory(at: recordingsDirectory, withIntermediateDirectories: true)
         // The folder carries the class too, so anything created in it later inherits it.

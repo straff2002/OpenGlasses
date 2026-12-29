@@ -105,7 +105,7 @@ enum CloudActionClaim {
                        "The user chose to keep the running job", "The running job couldn't be stopped",
                        "A job is already running", "Couldn't start the agent", "No agent run is active",
                        "No agent is set up", "No remote agent is set up", "I can't stop a Claude task",
-                       "Unknown agent action"],
+                       "Check-ins can be from", "Check-ins are for", "Past conversations are on", "Unknown agent action"],
         "send_message": ["No recipient", "No message body", "No contact found", "Multiple contacts match",
                          "Couldn't compose", "Messages didn't open"],
         "reminder": ["Reminders access denied", "Unknown action", "No reminder text", "The due_at value",

@@ -38,7 +38,11 @@ enum SpeakerSegmentMerger {
     }
 
     /// Group ordered batch words into turns, starting a new turn each time the speaker changes.
-    static func groupWords(_ words: [DiarizedWord]) -> [SpeakerTurn] {
+    ///
+    /// - Parameter maxSeconds: also start a new turn once this one is that long, or at the end of a
+    ///   sentence once it is a third of it. One person talking for an hour is otherwise one turn,
+    ///   with one time for all of it.
+    static func groupWords(_ words: [DiarizedWord], maxSeconds: Double? = nil) -> [SpeakerTurn] {
         guard let first = words.first else { return [] }
 
         var turns: [SpeakerTurn] = []
@@ -55,7 +59,7 @@ enum SpeakerSegmentMerger {
         }
 
         for word in words.dropFirst() {
-            if word.speaker == speaker {
+            if word.speaker == speaker, !isLongEnough(pending, maxSeconds: maxSeconds) {
                 pending.append(word)
             } else {
                 flush()
@@ -65,5 +69,12 @@ enum SpeakerSegmentMerger {
         }
         flush()
         return turns
+    }
+
+    private static func isLongEnough(_ words: [DiarizedWord], maxSeconds: Double?) -> Bool {
+        guard let maxSeconds, let first = words.first, let last = words.last else { return false }
+        let length = last.end - first.start
+        if length >= maxSeconds { return true }
+        return length >= maxSeconds / 3 && last.word.last.map { ".?!。？！".contains($0) } == true
     }
 }

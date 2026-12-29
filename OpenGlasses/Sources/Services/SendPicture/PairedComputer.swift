@@ -14,6 +14,8 @@ struct PairedComputer: Codable, Equatable, Identifiable, Sendable, CustomStringC
     /// trusted by.
     let fingerprint: String
     let key: String
+    /// Ids of messages said or listed here that the computer couldn't be told about (`ComputerMessages`).
+    var unconfirmedMessages: [String]?
 
     var description: String { "PairedComputer(<redacted>)" }
     var debugDescription: String { description }
