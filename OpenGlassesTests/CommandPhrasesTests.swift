@@ -207,6 +207,12 @@ final class CommandPhrasesTests: XCTestCase {
         return command == Group.cameraQuestion.name
     }
 
+    /// A landscape photo is a photo command that also says landscape, and is only looked for in one
+    /// (`VoiceCommandParser.isLandscapePhoto`), so the two share whole phrases on purpose.
+    private func areOnePhoto(_ command: String, _ other: String) -> Bool {
+        Set([command, other]) == [Group.photo.name, Group.photoLandscape.name]
+    }
+
     /// Nothing else in the table needs an exception.
     func testNoPhraseIsOrOpensAnotherCommandsPhrase() {
         let table = CommandPhrases.shipped
@@ -225,7 +231,8 @@ final class CommandPhrasesTests: XCTestCase {
             }
             for one in said {
                 XCTAssertFalse(one.units.isEmpty, "\(language): \(one.phrase)")
-                for other in said where other.command != one.command && other.units.starts(with: one.units) {
+                for other in said where other.command != one.command && !areOnePhoto(one.command, other.command)
+                    && other.units.starts(with: one.units) {
                     XCTAssertNotEqual(other.units, one.units, "\(language): \(one.command) and \(other.command)")
                     XCTAssertTrue(mayOpen(one.command, other.command),
                                   "\(language): \(one.phrase) (\(one.command)) opens \(other.phrase) (\(other.command))")
