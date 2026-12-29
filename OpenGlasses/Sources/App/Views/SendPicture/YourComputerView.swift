@@ -14,11 +14,21 @@ struct YourComputerView: View {
     @State private var outcome: (id: UUID, reached: Bool, words: String)?
     @State private var removing: PairedComputer?
     @State private var saysMessages = Config.computerMessagesEnabled
+    @State private var owner = Config.computerOwnerName
 
     var body: some View {
         List {
             if !store.computers.isEmpty { computers }
             add
+            Section {
+                TextField("Your name", text: $owner)
+                    .textContentType(.givenName)
+                    .onChange(of: owner) { _, name in Config.computerOwnerName = name }
+            } header: {
+                Text("Your name")
+            } footer: {
+                Text("Optional. Avenkin Desk shows it on your computer, so you can see whose phone is connected.")
+            }
             Section {
                 Text("Say \"send this to\" and your computer's name. Avenkin takes a photo, blurs any faces in it, and asks you before it goes.")
                 Text("The picture goes straight to your computer over your own network, encrypted, and never through Avenkin. Your computer keeps the last 20, for a day. An agent you ask to look at one, such as Codex or Claude Code, passes it to its own service.")
@@ -27,6 +37,7 @@ struct YourComputerView: View {
             }
             Section {
                 Text("Open Claude Code on your computer with avenkin-desk claude, in your project's folder. Then say \"ask my computer\" and your question. The answer is read out.")
+                Text("To carry on a past Claude Code conversation, say what it was about, such as \"in my tea conversation on my computer, add a green one\". It has to be closed on your computer first. Avenkin says which one it found.")
                 Text("For something that takes a while, add \"and check in every 30 minutes\". Avenkin says how it's going about that often, while it's open or listening, and reads out the answer at the end.")
                 Text("When Claude Code needs permission, you hear what it wants to do and can say approve or deny. Anything too long to read out is shown here to approve.")
                 Text("Your question goes straight to your computer, and Claude Code passes it to its own service.")

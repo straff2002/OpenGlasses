@@ -5376,6 +5376,10 @@ struct Config {
     /// paired nothing is asked.
     @UserDefaultsBacked("computerMessagesEnabled", default: true) static var computerMessagesEnabled: Bool
 
+    /// Plan IC: whose phone this is, as a paired computer shows it ("Sam's phone connected"). Typed by the
+    /// wearer for that and sent nowhere else; empty sends nothing.
+    @UserDefaultsBacked("computerOwnerName", default: "") static var computerOwnerName: String
+
     /// When on, an ambiguous request (action cues but no clear sequencer) is classified
     /// by a tiny LLM call to decide single- vs multi-step (Plan S Phase 2). Default off:
     /// the pure keyword heuristic alone decides, with no extra round-trip.

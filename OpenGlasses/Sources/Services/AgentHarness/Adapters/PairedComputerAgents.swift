@@ -24,14 +24,15 @@ struct PairedComputerAgents {
         return store.computers
     }
 
-    /// The computer the wearer named, or the only one. With `checkIn`, what is asked there comes with it.
-    func find(_ spoken: String?, checkIn: ComputerCheckIn? = nil) -> Choice {
+    /// The computer the wearer named, or the only one. With `checkIn`, what is asked there comes with it;
+    /// with `past`, it goes to that past conversation.
+    func find(_ spoken: String?, checkIn: ComputerCheckIn? = nil, past: PastConversation? = nil) -> Choice {
         let all = computers
         let named = all.map { PictureDestination(kind: .computer($0.id), name: $0.name) }
         switch PictureDestinationMatch.find(spoken, in: named) {
         case .one(let match):
             guard let computer = all.first(where: { .computer($0.id) == match.kind }) else { return .none }
-            return .one(harness(for: computer, checkIn: checkIn))
+            return .one(harness(for: computer, checkIn: checkIn, past: past))
         case .ask(let several): return .ask(several.map(\.name))
         case .none: return .none
         }
@@ -44,12 +45,12 @@ struct PairedComputerAgents {
         var isWaiting = false
     }
 
-    func harness(for computer: PairedComputer, checkIn: ComputerCheckIn? = nil) -> AgentHarness {
+    func harness(for computer: PairedComputer, checkIn: ComputerCheckIn? = nil, past: PastConversation? = nil) -> AgentHarness {
         var harness = CustomAgentHarness(kind: .computer, config: AgentHarnessPreset.pairedComputer(name: computer.name),
                                          displayName: computer.name, isConfigured: true)
         let id = computer.id, name = computer.name
         let watch = Watch()
-        harness.transport = { request in try await send(request, to: id, named: name, watch: watch, checkIn: checkIn) }
+        harness.transport = { request in try await send(request, to: id, named: name, watch: watch, checkIn: checkIn, past: past) }
         // The computer holds each status request until something changes, so the next can follow at once.
         // A program from before that is asked every few seconds.
         let usual = harness.policy.interval, sleeper = harness.sleeper
@@ -60,7 +61,7 @@ struct PairedComputerAgents {
 
     /// Reads the computer again each time: it may have been removed, or answer at another address now.
     private func send(_ request: URLRequest, to id: UUID, named name: String, watch: Watch,
-                      checkIn: ComputerCheckIn?) async throws -> Data {
+                      checkIn: ComputerCheckIn?, past: PastConversation?) async throws -> Data {
         guard let computer = computers.first(where: { $0.id == id }), let path = request.url?.path(percentEncoded: true) else {
             throw AgentHarnessError.notConfigured(.computer)
         }
@@ -68,7 +69,12 @@ struct PairedComputerAgents {
         let isStart = method == "POST" && path == "/v1/runs"
         // A second look while one is waiting is someone asking now.
         let since = method == "GET" && !watch.isWaiting ? watch.change : nil
-        let call = ComputerCall(method: method, path: path, body: isStart ? checkIn?.added(to: request.httpBody) ?? request.httpBody : request.httpBody,
+        var body = request.httpBody
+        if isStart {
+            body = checkIn?.added(to: body) ?? body
+            body = past?.added(to: body) ?? body
+        }
+        let call = ComputerCall(method: method, path: isStart && past != nil ? PastConversation.path : path, body: body,
                                 key: isStart ? UUID().uuidString.lowercased() : nil, isRoutine: since != nil, since: since)
         if since != nil { watch.isWaiting = true }
         defer { if since != nil { watch.isWaiting = false } }
@@ -91,14 +97,18 @@ struct PairedComputerAgents {
             watch.change = ComputerChange.read(answer.body)
             watch.isOlder = watch.change == nil
         }
-        if isStart, answer.status == 200 { checkIn?.readAnswer(answer.body) }
+        if isStart, answer.status == 200 {
+            checkIn?.readAnswer(answer.body)
+            past?.readAnswer(answer.body)
+        }
         guard answer.status != 200 else { return answer.body }
         throw Self.problem(answer, isStart: isStart, name: name)
     }
 
     static func problem(_ answer: ComputerAnswer, isStart: Bool, name: String) -> AgentHarnessError {
-        struct Refusal: Decodable { let error: String?, sessions: [String]? }
+        struct Refusal: Decodable { let error: String?, sessions: [String]?, conversations: [PastConversation.Found]? }
         let refusal = try? JSONDecoder().decode(Refusal.self, from: answer.body)
+        if let why = PastConversation.problem(refusal?.error, found: refusal?.conversations ?? [], on: name) { return .transport(why) }
         switch refusal?.error {
         case "no_session":
             return .transport("No Claude Code or Codex session is open on \(name). Open one there with avenkin-desk claude or avenkin-desk codex.")

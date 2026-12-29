@@ -19,7 +19,8 @@ struct AgentControlTool: PreparingTool {
     on-screen/spoken prompt — this tool can ask, never decide. To ask the Claude Code or Codex session \
     open on the user's own computer ("ask my computer whether the tests pass"), use "start" with \
     "computer" and the question as "prompt". When they also want to hear how it goes ("fix the tests and \
-    check in every 30 minutes"), add "check_in_minutes". Only available when Agent Mode \
+    check in every 30 minutes"), add "check_in_minutes". For a past Claude Code conversation there, named by what it is about ("in the \
+    tea conversation, add a green one"), add "conversation". Only available when Agent Mode \
     is enabled in Settings. The result is spoken; the agent narrates progress and a final summary.
     """
 
@@ -46,6 +47,12 @@ struct AgentControlTool: PreparingTool {
                     "description": "For action=start: the user's own computer to ask, by the name they "
                         + "said, or 'computer' if they gave none. There, project is the open "
                         + "session's folder name; leave it out unless they named one.",
+                ],
+                "conversation": [
+                    "type": "string",
+                    "description": "For action=start on the user's own computer: the past conversation they "
+                        + "mean, in their own words, such as 'tea'. Leave it out unless they spoke of a "
+                        + "conversation or chat, and leave project out with it.",
                 ],
                 "check_in_minutes": [
                     "type": "integer",
@@ -95,7 +102,9 @@ struct AgentControlTool: PreparingTool {
         let prompt = (args["prompt"] as? String)?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
         guard !prompt.isEmpty else { return "What should the agent do? Give me a task to start." }
         // A computer is looked up when the call runs, and a job in hand has its agent already.
-        let computer = (args["computer"] as? String)?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+        // Only a computer has past conversations, so asking for one is asking for it.
+        let computer = ["computer", "conversation"].compactMap { args[$0] as? String }.joined()
+            .trimmingCharacters(in: .whitespacesAndNewlines)
         let chosen = Config.defaultAgentHarness, paired = session.isReady(.computer)
         guard computer.isEmpty, !(chosen == .computer && paired), session.runPhase == .idle,
               session.activeHarness?.isConfigured != true else { return nil }
@@ -142,13 +151,23 @@ struct AgentControlTool: PreparingTool {
                 }
                 checkIn = ComputerCheckIn(minutes: minutes)
             }
+            let past = (args["conversation"] as? String).map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }
+                .flatMap { $0.isEmpty ? nil : PastConversation($0) }
             var target: AgentHarness?
             if let named = (args["computer"] as? String)?.trimmingCharacters(in: .whitespacesAndNewlines), !named.isEmpty {
-                switch session.computers?.find(named, checkIn: checkIn) ?? .none {
+                switch session.computers?.find(named, checkIn: checkIn, past: past) ?? .none {
                 case .one(let computer): target = computer
                 case .ask(let names): return "Which computer? \(names.joined(separator: ", "))."
                 case .none:
                     return "There's no paired computer by that name. Computers are added in Settings, Agentic Features, Your computer."
+                }
+            } else if let past {
+                // Only a computer has them, so it is one even when none was named.
+                switch session.computers?.find(nil, checkIn: checkIn, past: past) ?? .none {
+                case .one(let computer): target = computer
+                case .ask(let names): return "Which computer? \(names.joined(separator: ", "))."
+                case .none:
+                    return "Past conversations are on the user's own computer, and none is paired. Computers are added in Settings, Agentic Features, Your computer."
                 }
             } else if Config.defaultAgentHarness == .computer, case .ask(let names)? = session.computers?.find(nil) {
                 return "Which computer? \(names.joined(separator: ", "))."
@@ -166,8 +185,9 @@ struct AgentControlTool: PreparingTool {
             case .started(let run):
                 if run.harness == .computer {
                     ActivityToolReporting.title("Asked Claude Code on your computer")
-                    guard let checkIn else { return "Asked. The answer will be read out when it comes." }
-                    return checkIn.told(messagesOn: Config.computerMessagesEnabled)
+                    let which = past?.told ?? ""
+                    guard let checkIn else { return "Asked. \(which)The answer will be read out when it comes." }
+                    return which + checkIn.told(messagesOn: Config.computerMessagesEnabled)
                 }
                 if run.status == .handedOver {
                     ActivityToolReporting.title("Handed a task to Claude")

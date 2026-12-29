@@ -119,9 +119,10 @@ enum PromptInjectionPolicy {
             // Only `start` reaches a confirmation prompt (see `isDispatchingAgentRun`).
             let task = preview(str("prompt") ?? compactArgs(args))
             // With "computer" it goes to a session on the wearer's own computer, or nowhere.
-            if str("computer") != nil {
+            let past = str("conversation").map { ", in the past conversation about “\(preview($0))”" }
+            if str("computer") != nil || past != nil {
                 let checkIn = ComputerCheckIn.minutes(in: args).map { ", checking in \(ComputerCheckIn.every($0))" } ?? ""
-                return "Ask your computer\(str("project").map { ", in \($0)" } ?? "")\(checkIn): \(task)"
+                return "Ask your computer\(past ?? str("project").map { ", in \($0)" } ?? "")\(checkIn): \(task)"
             }
             return "Start a coding-agent run\(str("project").map { " on \($0)" } ?? ""): \(task)"
         case "deliver_report":

@@ -136,6 +136,17 @@ final class PairedComputerTests: XCTestCase {
         XCTAssertEqual(body, ["id": picture.id.uuidString.lowercased(), "note": "the error", "jpeg": "/9j/"])
     }
 
+    func testTheComputerIsToldWhosePhoneItIsOnlyWhenANameWasTyped() async throws {
+        let kept = Config.computerOwnerName
+        defer { Config.computerOwnerName = kept }
+        reply(200)
+        Config.computerOwnerName = "  "
+        _ = try await client().hello(computer())
+        Config.computerOwnerName = "Zoë B"
+        _ = try await client().hello(computer())
+        XCTAssertEqual(AgentRelayStubProtocol.seen.map { $0.request.value(forHTTPHeaderField: "Avenkin-Owner") }, [nil, "Zo%C3%AB%20B"])
+    }
+
     func testAQuestionsAnswerComesBackWithItsStatus() async throws {
         AgentRelayStubProtocol.answer(.response(status: 409, headers: [:], body: Data(#"{"error":"busy"}"#.utf8)))
         let call = ComputerCall(method: "POST", path: "/v1/runs", body: Data("{}".utf8), key: "a-key-of-its-own")

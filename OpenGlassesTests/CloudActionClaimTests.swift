@@ -185,6 +185,19 @@ final class CloudActionClaimTests: XCTestCase {
         XCTAssertTrue(CloudActionClaim.isRefusal(ran("code_agent", answer)), answer)
     }
 
+    func testAPastConversationWithNoComputerIsToldSoAndBacksNothing() async throws {
+        let was = Config.agentModeEnabled
+        Config.setAgentModeEnabled(true)
+        defer { Config.setAgentModeEnabled(was) }
+        let args: [String: Any] = ["action": "start", "prompt": "add a green one", "conversation": "tea"]
+        XCTAssertNil(AgentControlTool.cannotStart(args, session: .shared), "it is about a computer, though none is named")
+        let paired = AgentSessionService.shared.computers
+        AgentSessionService.shared.computers = nil
+        defer { AgentSessionService.shared.computers = paired }
+        let answer = try await AgentControlTool().execute(args: args)
+        XCTAssertTrue(CloudActionClaim.isRefusal(ran("code_agent", answer)), answer)
+    }
+
     /// What an unknown tool did isn't known here, so it may not be denied.
     func testAConnectedServersToolBacksAnything() {
         let call = Call(name: "tasks_create", ran: true, isNative: false)

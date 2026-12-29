@@ -31,7 +31,8 @@ final class ComputerAnswerNote {
         ANSWER FROM THE USER'S COMPUTER: the user asked the agent on their computer a question, and its \
         answer was just given to them. It is not in this conversation. If they refer to it, call code_agent \
         with action "status" to read it before you reply. To ask that agent something more, use action \
-        "start" with "computer": it remembers the question and its answer.
+        "start" with "computer", and the same "conversation" if one was given: it remembers the question and \
+        its answer.
         """
     }
 
