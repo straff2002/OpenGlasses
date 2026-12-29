@@ -12323,6 +12323,8 @@ class AppState: ObservableObject, AppStateProtocol {
 
         isListening = false
         inConversation = false
+        // Whatever is said after this isn't the answer to a question the microphone was opened for.
+        toolConfirmationCoordinator.stopTakingSpokenWords()
         // No mode, or the one the wearer had before a result's reply borrowed this conversation.
         activePersona = agentNotificationQueue.noticeMode.modeAfterConversation
         manuallyTriggered = false

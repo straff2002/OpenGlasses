@@ -33,12 +33,18 @@ struct YourComputerView: View {
                 Text("Ask Claude Code")
             }
             Section {
-                Toggle("Say messages from your computer", isOn: $saysMessages)
+                Toggle("Say messages and questions from your computer", isOn: $saysMessages)
                     .onChange(of: saysMessages) { _, on in Config.computerMessagesEnabled = on }
             } header: {
                 Text("Messages")
             } footer: {
                 Text("On your computer, run avenkin-desk tell and the words you want to hear, such as avenkin-desk tell \"The build finished\". Avenkin collects messages while it's open or listening, on the same network. In quiet hours, or with your glasses off, a message is shown in the conversation instead of said.")
+            }
+            Section {
+                Text("An agent you connected can ask you something partway through its work. Tell it \"ask me through Avenkin if you need anything\".")
+                Text("Avenkin says the question and listens for your answer, then sends what it heard. Say \"skip it\" not to answer. You can also type the answer here.")
+            } header: {
+                Text("Questions from an agent")
             }
         }
         .navigationTitle("Your computer")

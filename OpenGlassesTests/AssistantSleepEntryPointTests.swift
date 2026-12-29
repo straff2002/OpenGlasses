@@ -74,7 +74,7 @@ final class AssistantSleepEntryPointTests: XCTestCase {
     /// The answer to a question one of the wearer's agents needs answered opens the microphone too,
     /// and never asleep: asleep, that question is a notification and is not spoken at all.
     func testAnAgentsQuestionDoesNotOpenTheMicrophoneAsleep() throws {
-        let body = try body(of: "private func openMicrophone(for id: String) async {",
+        let body = try body(of: "private func openMicrophone(for id: String) async -> Bool {",
                             in: "App/AppState+AgentRelay.swift")
         let guarded = try XCTUnwrap(body.range(of: "!app.assistantAsleep"))
         let opened = try XCTUnwrap(body.range(of: "app.inConversation = true"))

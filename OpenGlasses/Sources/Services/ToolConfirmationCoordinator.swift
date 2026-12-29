@@ -70,13 +70,17 @@ struct PendingToolConfirmation: Identifiable {
     let detail: String?
     /// Only a tap on the phone's card approves this one. A no is taken anywhere.
     let onPhoneOnly: Bool
+    /// The whole line a question for the wearer's words is asked with ("Claude Code asks: …").
+    /// It is a question put to them, not something wanting approval, and is worded as one.
+    let question: String?
     fileprivate let continuation: CheckedContinuation<ConfirmationAnswer, Never>
 
     fileprivate init(toolName: String, summary: String, source: RemoteActionSource,
                      reply: ConfirmationReplyKind = .approval, card: ApprovalCard? = nil,
                      reversibility: ApprovalReversibility = .irreversible,
-                     detail: String? = nil, onPhoneOnly: Bool = false,
+                     detail: String? = nil, onPhoneOnly: Bool = false, question: String? = nil,
                      continuation: CheckedContinuation<ConfirmationAnswer, Never>) {
+        self.question = question
         self.card = card
         self.reversibility = reversibility
         self.detail = detail
@@ -177,6 +181,30 @@ final class ToolConfirmationCoordinator: ObservableObject {
         }
     }
 
+    /// Put a question to the wearer that they answer in their own words, typed on the card or, once
+    /// `takeSpokenWords()` is called, said. `aloud` false shows the card and says nothing.
+    func requestAnswer(toolName: String, text: String, line: String, source: RemoteActionSource,
+                       aloud: Bool) async -> TextAnswerOutcome {
+        switch await ask(toolName: toolName, summary: text, source: source, reply: .text(prefill: ""),
+                         spokenPrompt: aloud ? line : nil, question: line) {
+        case .busy: return .busy
+        case .answered(.text(let words)): return .answered(words)
+        case .answered(.approved), .answered(.denied), .answered(.alternative): return .declined
+        }
+    }
+
+    /// The question whose answer the microphone is open for.
+    private var listeningFor: UUID?
+
+    /// The next thing the wearer says is the answer to the question on the card. Only for a question
+    /// asked with `requestAnswer`, and only until the microphone closes.
+    func takeSpokenWords() {
+        guard let pending, pending.question != nil else { return }
+        listeningFor = pending.id
+    }
+
+    func stopTakingSpokenWords() { listeningFor = nil }
+
     /// What `ask` came back with: the wearer's answer, or nothing asked because the surface was busy.
     private enum AskResult {
         case answered(ConfirmationAnswer)
@@ -190,14 +218,17 @@ final class ToolConfirmationCoordinator: ObservableObject {
                      reply: ConfirmationReplyKind, spokenPrompt: String? = nil,
                      card: ApprovalCard? = nil,
                      reversibility: ApprovalReversibility = .irreversible,
-                     detail: String? = nil, onPhoneOnly: Bool = false) async -> AskResult {
+                     detail: String? = nil, onPhoneOnly: Bool = false,
+                     question: String? = nil) async -> AskResult {
         // Never stack prompts, and never report this as the wearer's no: they were not asked.
         if pending != nil { return .busy }
-        onSpeakPrompt?(spokenPrompt ?? card?.spoken ?? RemoteActionConsentRequest(source: source, summary: summary).spokenPrompt)
+        if question == nil || spokenPrompt != nil {
+            onSpeakPrompt?(spokenPrompt ?? card?.spoken ?? RemoteActionConsentRequest(source: source, summary: summary).spokenPrompt)
+        }
         let answer = await withCheckedContinuation { (continuation: CheckedContinuation<ConfirmationAnswer, Never>) in
             pending = PendingToolConfirmation(toolName: toolName, summary: summary, source: source,
                                               reply: reply, card: card, reversibility: reversibility,
-                                              detail: detail, onPhoneOnly: onPhoneOnly,
+                                              detail: detail, onPhoneOnly: onPhoneOnly, question: question,
                                               continuation: continuation)
         }
         return .answered(answer)
@@ -320,6 +351,13 @@ final class ToolConfirmationCoordinator: ObservableObject {
     /// pipeline. Never resolves on an ambiguous phrase.
     @discardableResult
     func resolveByVoice(_ text: String) -> Bool {
+        if let pending, pending.id == listeningFor {
+            guard !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { return false }
+            listeningFor = nil
+            // "No" is an answer here. Only words that can't be one leave it unanswered.
+            if RemoteActionVoiceConsent.leavesUnanswered(text) { resolve(false) } else { resolveText(text) }
+            return true
+        }
         // Only an approve/deny prompt: "yes" is not an answer to "which files should I change?".
         guard let pending, !pending.reply.isText,
               let approved = RemoteActionVoiceConsent.interpret(text) else { return false }
