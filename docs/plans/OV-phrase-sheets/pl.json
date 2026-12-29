@@ -278,13 +278,17 @@
     "zróbmy sobie zdjęcie", "pstryknij zdjęcie", "pstryknij fotkę", "pstryknij mi fotkę", "cyknij zdjęcie",
     "cyknij fotkę", "cyknij mi fotkę", "strzel zdjęcie", "strzel fotkę", "sfotografuj",
     "proszę zrobić zdjęcie", "możesz zrobić zdjęcie", "możesz mi zrobić zdjęcie", "możesz zrobić mi zdjęcie",
-    "możesz temu zrobić zdjęcie", "możesz zrobić fotkę", "mógłbyś zrobić zdjęcie", "mogłabyś zrobić zdjęcie"
+    "możesz temu zrobić zdjęcie", "możesz zrobić fotkę", "mógłbyś zrobić zdjęcie", "mogłabyś zrobić zdjęcie",
+    "zrób poziome zdjęcie", "zrób mi poziome zdjęcie", "możesz zrobić poziome zdjęcie"
    ],
    "whole": [
     "zrobić zdjęcie", "zrobić fotkę", "zdjęcie proszę", "poproszę zdjęcie", "zrobisz zdjęcie",
     "zrobisz mi zdjęcie"
    ],
    "notBefore": ["ekranu", "wyświetlacza", "pulpitu"]
+  },
+  "photoLandscape": {
+   "phrases": ["poziome zdjęcie", "zdjęcie poziome", "w poziomie", "w orientacji poziomej"]
   },
   "newTopic": {
    "phrases": [
@@ -510,6 +514,20 @@
     "nie musisz pytać za każdym razem"
    ]
   },
+  "liveStart": {
+   "phrases": [
+    "rozpocznij rozmowę na żywo", "rozpocząć rozmowę na żywo", "rozpocznijmy rozmowę na żywo",
+    "zacznij rozmowę na żywo", "zacząć rozmowę na żywo", "zacznijmy rozmowę na żywo",
+    "uruchom rozmowę na żywo", "uruchomić rozmowę na żywo", "włącz rozmowę na żywo",
+    "włączyć rozmowę na żywo", "rozpocznij sesję na żywo", "uruchom sesję na żywo", "włącz sesję na żywo",
+    "uruchom tryb na żywo", "włącz tryb na żywo"
+   ]
+  },
+  "liveStartMode": {
+   "phrases": [
+    "uruchom …", "uruchomić …", "włącz …", "włączyć …", "uruchom tryb …", "włącz tryb …", "włączyć tryb …"
+   ]
+  },
   "stepNext": {
    "phrases": [
     "dalej", "następny", "następna", "następne", "kolejny", "kolejna", "kolejne", "następny krok",
@@ -543,6 +561,20 @@
    ]
   }
  },
+ "liveModes": {
+  "standard": ["standardowy"],
+  "museum": ["przewodnik po muzeum", "przewodnika po muzeum"],
+  "accessibility": ["asystent dla niewidomych", "asystenta dla niewidomych"],
+  "reading": ["asystent czytania", "asystenta czytania"],
+  "translator": ["tłumacz na żywo", "tłumacza na żywo"],
+  "interpreter": ["tłumacz głosowy", "tłumacza głosowego"],
+  "tutor": ["nauczyciel języków", "nauczyciela języków"],
+  "golf": ["caddie golfowy", "caddiego golfowego"],
+  "observation": ["obserwacja", "obserwację", "obserwacji"],
+  "audioDescription": ["audiodeskrypcja", "audiodeskrypcję", "audiodeskrypcji"],
+  "findSomething": ["znajdź coś"],
+  "silent": ["cichy"]
+ },
  "modes": {
   "mode-museum-guide": ["tryb muzeum", "przewodnik po muzeum"],
   "mode-reading-assistant": ["tryb czytania", "asystent czytania"],
@@ -561,6 +593,7 @@
   "mode-feynman": ["tryb badawczy", "tryb badacza"]
  },
  "notes": [
+  {"group": "photoLandscape", "note": "2026-12-29: added in the words of the glasses' new landscape photo. A photo command that also holds one of these is a landscape photo. They are never a command alone, and the word for scenery is left out by itself, so that a photo of the landscape stays an ordinary photo."},
   {"group": "all", "note": "Written by a machine on 2026-12-28, from the English sheet, with the Czech one for its shape. No native speaker has read it."},
   {"group": "all", "phrase": "ty / infinitive", "note": "Informal ty forms, then the infinitive people also use as a command ('włączyć napisy', 'proszę zamknąć', 'możesz powtórzyć'). The pan and pani forms are left out: nobody says 'niech pan zrobi zdjęcie' to a phone."},
   {"group": "all", "phrase": "-łem / -łam", "note": "Both genders are listed where a verb shows it: the wearer's ('zrobiłem', 'zrobiłam') and the assistant's ('co powiedziałeś', 'co powiedziałaś')."},
@@ -613,7 +646,8 @@
   {"group": "lens.clear", "phrase": "usuń to, skasuj to", "note": "LEFT OUT. It means delete."},
   {"group": "lens.dismiss", "phrase": "odrzuć", "note": "The app's button says 'Zamknij', which closes the whole view here, so putting one card aside is 'odrzuć'."},
   {"group": "lens.openMenu", "phrase": "menu", "note": "The English word is the Polish one, so it is listed and comes first."},
-  {"group": "lens.stop", "phrase": "stop", "note": "Not listed: English is heard beside Polish, and Polish speakers say the same word."}
+  {"group": "lens.stop", "phrase": "stop", "note": "Not listed: English is heard beside Polish, and Polish speakers say the same word."},
+  {"group": "liveStart", "note": "2026-12-28: `liveStart`, `liveStartMode` and `liveModes` start a live conversation, the second in the live mode named in its gap. The names are the app's own for each live mode in this language, with the forms a speaker would use after the verb. Written by a machine; no native speaker has read them."}
  ],
  "uncertain": [
   {"group": "stop", "phrase": "zamknij się", "why": "Rude, as 'shut up' is. 'Bądź cicho' does the same job; a reader may prefer to drop it."},
@@ -660,6 +694,8 @@
   {"group": "lens.earlierAnswer", "phrase": "wcześniej", "why": "One word for 'earlier'; it may sound like a time rather than an answer."},
   {"group": "lens.sendOnPhone", "phrase": "wyślij z telefonu", "why": "The app's own button. It opens the message on the phone and never sends it, though the words say send."},
   {"group": "modes", "phrase": "tryb sommelier, tryb wino", "why": "Spoken compounds, not careful Polish; 'tryb sommeliera' is the correct one and comes first. A recogniser may write 'somelier'."},
-  {"group": "modes", "phrase": "tryb badacza, tryb badawczy", "why": "For the researcher mode; the app's own name for it was not settled when this was written."}
+  {"group": "modes", "phrase": "tryb badacza, tryb badawczy", "why": "For the researcher mode; the app's own name for it was not settled when this was written."},
+  {"group": "liveModes.golf", "phrase": "caddiego golfowego", "why": "A borrowed word; speakers may leave \"caddie\" undeclined."},
+  {"group": "liveModes.observation", "phrase": "obserwację", "why": "\"Włącz obserwację\" is narration's and is read first; \"uruchom obserwację\" and \"włącz tryb obserwacji\" start the live mode."}
  ]
 }

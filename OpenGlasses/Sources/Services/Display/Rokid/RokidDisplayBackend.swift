@@ -3,13 +3,15 @@ import Foundation
 
 @MainActor
 final class RokidDisplayBackend: GlassesDisplayBackend {
-    var onItemSelected: ((String) -> Void)?
+    var onItemSelected: ((LensPressToken) -> Void)?
     var onTransportError: ((Error) -> Void)?
     private let session: RokidSession
     /// The lens can be drawn again after a pause, a dropped link or a photo.
     var onReady: (() -> Void)?
     private var observations = Set<AnyCancellable>()
     private(set) var currentItemIds: [String] = []
+    /// `HUDScreen.pressRevision` of that screen (Plan NC §2).
+    private var currentRevision: UInt64 = 0
     private var showing = false
 
     init(session: RokidSession? = nil) {
@@ -35,6 +37,7 @@ final class RokidDisplayBackend: GlassesDisplayBackend {
         let body = (screen.linesBeforeItems.map(\.text) + choices + screen.linesAfterItems.map(\.text)).joined(separator: "\n")
         try await session.display(RokidView(title: screen.title ?? "", body: body))
         currentItemIds = screen.items.map(\.id)
+        currentRevision = screen.pressRevision
         showing = true
     }
 
@@ -55,6 +58,6 @@ final class RokidDisplayBackend: GlassesDisplayBackend {
 
     func selectItem(index: Int) {
         guard session.isConnected, index >= 1, index <= currentItemIds.count else { return }
-        onItemSelected?(currentItemIds[index - 1])
+        onItemSelected?(LensPressToken(revision: currentRevision, itemID: currentItemIds[index - 1]))
     }
 }

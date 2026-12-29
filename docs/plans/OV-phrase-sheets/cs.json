@@ -177,6 +177,9 @@
    "whole": ["vyfotit", "vyfotit to", "udělat fotku", "udělat fotografii"],
    "notBefore": ["obrazovky", "displeje"]
   },
+  "photoLandscape": {
+   "phrases": ["na šířku", "v orientaci na šířku"]
+  },
   "newTopic": {
    "phrases": [
     "nové téma", "jiné téma", "změň téma", "změníme téma", "nový rozhovor", "nová konverzace", "novou konverzaci",
@@ -350,6 +353,17 @@
     "neptej se pokaždé", "neptejte se pokaždé", "pokaždé se neptej", "neptej se mě pokaždé"
    ]
   },
+  "liveStart": {
+   "phrases": [
+    "začni živou konverzaci", "začněte živou konverzaci", "zahaj živou konverzaci",
+    "spusť živou konverzaci", "spusťte živou konverzaci", "začni živý rozhovor",
+    "začněte živý rozhovor", "zahaj živý rozhovor", "zahajte živý rozhovor", "spusť živý rozhovor",
+    "spusťte živý rozhovor"
+   ]
+  },
+  "liveStartMode": {
+   "phrases": ["spusť …", "spusťte …", "spusť režim …", "spusťte režim …", "zapni režim …", "zapněte režim …"]
+  },
   "stepNext": {
    "phrases": [
     "další", "dál", "dále", "následující", "další krok", "následující krok", "na další krok", "pokračuj",
@@ -371,6 +385,20 @@
    ]
   }
  },
+ "liveModes": {
+  "standard": ["standardní"],
+  "museum": ["průvodce muzeem"],
+  "accessibility": ["asistent pro nevidomé", "asistenta pro nevidomé"],
+  "reading": ["asistent čtení", "asistenta čtení"],
+  "translator": ["živý překladatel", "živého překladatele"],
+  "interpreter": ["tlumočník", "tlumočníka"],
+  "tutor": ["učitel jazyků", "učitele jazyků"],
+  "golf": ["golfový caddie", "golfového caddieho"],
+  "observation": ["pozorování"],
+  "audioDescription": ["audiopopis"],
+  "findSomething": ["hledání věcí"],
+  "silent": ["potichu"]
+ },
  "modes": {
   "mode-museum-guide": ["režim muzeum", "průvodce muzeem"],
   "mode-reading-assistant": ["režim čtení", "asistent čtení"],
@@ -389,6 +417,7 @@
   "mode-feynman": ["režim výzkum", "výzkumný režim"]
  },
  "notes": [
+  {"group": "photoLandscape", "note": "2026-12-29: added in the words of the glasses' new landscape photo. A photo command that also holds one of these is a landscape photo. They are never a command alone, and the word for scenery is left out by itself, so that a photo of the landscape stays an ordinary photo."},
   {"group": "all", "note": "Written by a machine on 2026-12-27, from the English and Ukrainian sheets. No native speaker has read it."},
   {"group": "all", "phrase": "ty / vy", "note": "Informal ty forms throughout; the vy form (přestaňte, vyfoťte, přečtěte to) only where people use it with a device."},
   {"group": "all", "phrase": "tohle / toto / tohleto, děkuju / děkuji, tamhle / támhle", "note": "Colloquial, bookish and spelling variants of the same words. A recogniser may write any of them, so they are listed where they matter. Endings such as 'jakej' and 'bejt' are left out: recognisers mostly write the standard form."},
@@ -438,7 +467,8 @@
   {"group": "cameraShort", "phrase": "přelož", "note": "LEFT OUT, because 'přelož dobrý den' has nothing in view."},
   {"group": "captionsStart", "phrase": "titulky jsou zapnuté", "note": "Left out: it is what the app itself says once they are on."},
   {"group": "hintsAbout", "phrase": "sleduj slovo …", "note": "The word is named after \"slovo\" so that it stays in its plain form: captions are searched for it exactly as said, and \"na záruku\" would only ever find \"záruku\"."},
-  {"group": "lens.stop", "phrase": "stop", "note": "Not listed: English is heard beside Czech, and Czech speakers say the same word."}
+  {"group": "lens.stop", "phrase": "stop", "note": "Not listed: English is heard beside Czech, and Czech speakers say the same word."},
+  {"group": "liveStart", "note": "2026-12-28: `liveStart`, `liveStartMode` and `liveModes` start a live conversation, the second in the live mode named in its gap. The names are the app's own for each live mode in this language, with the forms a speaker would use after the verb. Written by a machine; no native speaker has read them."}
  ],
  "uncertain": [
   {"group": "stop", "phrase": "sklapni", "why": "Rude, as 'shut up' is. 'Mlč' and 'zmlkni' do the same job; a reader may prefer to drop it."},
@@ -480,6 +510,7 @@
   {"group": "talkThroughStart", "phrase": "zapni provádění", "why": "The app's own name shortened. On its own it can also mean \"execution\"."},
   {"group": "lens.done", "phrase": "mám to", "why": "Also \"I have it\", said of a thing found."},
   {"group": "lens.diagramAt", "phrase": "to …", "why": "Matches only with a position in the gap: \"to první\"."},
-  {"group": "lens.zoomInto", "phrase": "zaměř na …", "why": "Closer to \"focus on\"."}
+  {"group": "lens.zoomInto", "phrase": "zaměř na …", "why": "Closer to \"focus on\"."},
+  {"group": "liveStart", "phrase": "začni živý rozhovor", "why": "\"Živý rozhovor\" is also a lively talk or a live interview."}
  ]
 }

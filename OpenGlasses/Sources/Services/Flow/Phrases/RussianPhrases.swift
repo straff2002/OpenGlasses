@@ -22,6 +22,7 @@ enum RussianPhrases {
             .interrupt: interrupt,
             .goodbye: goodbye,
             .photo: photo,
+            .photoLandscape: photoLandscape,
             .newTopic: newTopic,
             .narrationStopNarrating: narrationStopNarrating,
             .narrationStop: narrationStop,
@@ -39,6 +40,8 @@ enum RussianPhrases {
             .talkThroughStart: talkThroughStart,
             .talkThroughStop: talkThroughStop,
             .talkThroughJustGo: talkThroughJustGo,
+            .liveStart: liveStart,
+            .liveStartMode: liveStartMode,
             .stepNext: stepNext,
             .stepRepeat: stepRepeat,
             .whatWasThat: whatWasThat,
@@ -220,8 +223,16 @@ enum RussianPhrases {
             "сделай фото", "сделай фотографию", "сделай снимок", "сделай фотку", "сфотографируй",
             "сфоткай", "сделайте фото", "сделайте снимок", "сфотографируйте", "можешь сделать фото",
             "можешь сфотографировать", "можете сделать фото", "давай сделаем фото",
+            "сделай горизонтальное фото", "сделай горизонтальный снимок",
+            "сделай горизонтальную фотографию", "сделайте горизонтальное фото",
         ],
         whole: ["сделать фото"])
+
+    private static let photoLandscape = PhraseSet(
+        phrases: [
+            "горизонтальное фото", "горизонтальный снимок", "горизонтальную фотографию", "горизонтально",
+            "в альбомной ориентации", "в горизонтальной ориентации",
+        ])
 
     private static let newTopic = PhraseSet(
         phrases: [
@@ -393,6 +404,21 @@ enum RussianPhrases {
             "переходи дальше без вопросов", "иди дальше без вопросов", "продолжай без вопросов",
             "продолжайте без вопросов", "не спрашивай каждый раз", "не спрашивайте каждый раз",
             "переходи не спрашивая",
+        ])
+
+    private static let liveStart = PhraseSet(
+        phrases: [
+            "начни живой разговор", "начните живой разговор", "начать живой разговор",
+            "запусти живой разговор", "запустите живой разговор", "начни живую беседу",
+            "запусти живую беседу", "начни разговор в реальном времени",
+            "начните разговор в реальном времени", "запусти разговор в реальном времени",
+            "запустите разговор в реальном времени",
+        ])
+
+    private static let liveStartMode = PhraseSet(
+        phrases: [
+            "запусти …", "запустите …", "запусти режим …", "запустите режим …", "включи режим …",
+            "включите режим …",
         ])
 
     private static let stepNext = PhraseSet(

@@ -8,12 +8,13 @@ final class AgentRelayDeliveryPolicyTests: XCTestCase {
     private let now = Date(timeIntervalSince1970: 1_797_674_400)
 
     private func decide(urgency: AgentRelayMessage.Urgency = .now, age: TimeInterval = 60,
-                        heldFor: TimeInterval = 0, worn: Bool? = true, quiet: Bool = false,
+                        heldFor: TimeInterval = 0, worn: Bool? = true, quiet: Bool = false, routeAllows: Bool = true,
                         busy: Bool = false, id: String = "m1", delivered: Set<String> = []) -> AgentRelayDeliveryPolicy.Decision {
         AgentRelayDeliveryPolicy.decide(.init(messageID: id, urgency: urgency,
                                               createdAt: now.addingTimeInterval(-age),
                                               receivedAt: now.addingTimeInterval(-heldFor),
-                                              glassesWorn: worn, inQuietHours: quiet, conversationBusy: busy,
+                                              glassesWorn: worn, inQuietHours: quiet,
+                                              routeAllowsSpeech: routeAllows, conversationBusy: busy,
                                               deliveredIDs: delivered, now: now))
     }
 
@@ -21,6 +22,15 @@ final class AgentRelayDeliveryPolicyTests: XCTestCase {
         for urgency in AgentRelayMessage.Urgency.allCases {
             XCTAssertEqual(decide(urgency: urgency), .speakNow, urgency.rawValue)
         }
+    }
+
+    func testOnThePhonesOwnSpeakerEveryUrgencyIsANotification() {
+        for urgency in AgentRelayMessage.Urgency.allCases {
+            XCTAssertEqual(decide(urgency: urgency, routeAllows: false), .notification, urgency.rawValue)
+            XCTAssertEqual(decide(urgency: urgency, routeAllows: false, busy: true), .notification, urgency.rawValue)
+        }
+        XCTAssertEqual(decide(quiet: true, routeAllows: false), .notificationList, "quiet hours post nothing")
+        XCTAssertEqual(decide(worn: false, routeAllows: false), .notificationList)
     }
 
     func testNowWaitsForThePauseHoweverLong() {

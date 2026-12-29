@@ -41,6 +41,7 @@ final class MetaCameraBackend: GlassesCameraBackend {
     private var photoContinuation: CheckedContinuation<Data, Error>?
     /// Which photo request is whose: see `PhotoCaptureLedger`.
     private var photoLedger = PhotoCaptureLedger()
+    var isPhotoOwed: Bool { photoLedger.mustHold(at: Date()) }
 
     /// Whether camera permission has been granted (cached to avoid re-checking).
     var permissionGranted = false
@@ -54,6 +55,11 @@ final class MetaCameraBackend: GlassesCameraBackend {
     // MARK: - HEVC Decoder Stall Detection
     /// Timestamp of the last successfully decoded video frame.
     private var lastFrameTime: Date = .distantPast
+    /// When the newest fresh picture really arrived (Plan PF). Not `lastFrameTime`, which the stall
+    /// detector also moves forward for a pause or a restart that delivered nothing.
+    private var latestFrameArrivedAt: Date = .distantPast
+    /// When the photo now being waited for was asked for: no older frame may stand in for it.
+    private var photoAskedAt: Date = .distantPast
     /// EO P1: the decoder and the two liveness clocks, off the main actor. One instance for the
     /// life of the backend — a stream teardown resets it rather than replacing it, so the
     /// listener closure can capture it once.
@@ -516,6 +522,8 @@ final class MetaCameraBackend: GlassesCameraBackend {
         }
 
         if deviceSession == nil {
+            // Plan NC §7: leave the glasses a moment between one session and the next.
+            await DeviceSessionCoordinator.shared.waitForGap()
             // Bind to the specific discovered device when we know it — field-proven more
             // reliable than AutoDeviceSelector for a device whose link is mid-wake — and, of
             // several, to the one whose link is connected.
@@ -869,6 +877,7 @@ final class MetaCameraBackend: GlassesCameraBackend {
                 // a picture as old as the encoder's keyframe interval while looking seconds new.
                 if picture.isFresh {
                     self.lastFrameTime = Date()
+                    self.latestFrameArrivedAt = Date()
                     self.freshPictureCount += 1
                     self.framelessStallRecoveries = 0
                     self.deliveryMeter.pictureDelivered(
@@ -922,7 +931,7 @@ final class MetaCameraBackend: GlassesCameraBackend {
                 if CameraErrorPolicy.abortsCapture(error),
                    let token = self.photoLedger.aborted(),
                    let cont = self.takePhotoContinuation(for: token) {
-                    if let fallback = self.latestFrameAsJPEG() {
+                    if let fallback = self.latestFrameAsJPEG(askedAt: self.photoAskedAt) {
                         PrivacyLog.camera(.glasses, .captureFallbackUsed)
                         cont.resume(returning: fallback)
                     } else {
@@ -1103,6 +1112,7 @@ final class MetaCameraBackend: GlassesCameraBackend {
     /// stays; if captures ever start stalling the stream, try the no-start discrete path
     /// before reaching for bigger hammers.
     func capturePhoto() async throws -> Data {
+        let askedAt = Date()
         try await waitForFullSizePhoto()
         isCaptureInProgress = true
         ordinaryCaptures += 1
@@ -1120,11 +1130,19 @@ final class MetaCameraBackend: GlassesCameraBackend {
         case .clear(let held):
             // An earlier capture that finished during the wait may have parked the stream.
             if held { try? await waitForStreaming() }
-            photoData = try await requestPhoto()
+            do {
+                photoData = try await requestPhoto(askedAt: askedAt)
+            } catch let error as CameraError {
+                // Plan PF: nothing had arrived since the wearer asked. With the camera running, the
+                // next frame is a moment away, and it is the view they asked about.
+                guard let next = await nextFrameAsJPEG(askedAt: askedAt) else { throw error }
+                PrivacyLog.camera(.glasses, .captureFallbackUsed, bytes: next.count)
+                photoData = next
+            }
         case .stillOwed:
             PrivacyLog.camera(.glasses, .captureHoldFallback,
                               count: photoLedger.latePhotosOwed(at: Date()))
-            guard let fallback = latestFrameAsJPEG() else { throw CameraError.captureFailed }
+            guard let fallback = await nextFrameAsJPEG(askedAt: askedAt) else { throw CameraError.captureFailed }
             PrivacyLog.camera(.glasses, .captureFallbackUsed, bytes: fallback.count)
             photoData = fallback
         }
@@ -1205,11 +1223,12 @@ final class MetaCameraBackend: GlassesCameraBackend {
     /// or a timeout. Called once `waitForOwedPhotos()` says nothing is owed; should another
     /// capture have asked in the meantime, `issue` refuses and this falls back to a frame rather
     /// than queue a second request behind it.
-    private func requestPhoto() async throws -> Data {
+    private func requestPhoto(askedAt: Date) async throws -> Data {
         guard let session = streamSession else { throw CameraError.captureFailed }
+        photoAskedAt = askedAt
         return try await withCheckedThrowingContinuation { continuation in
             guard let token = self.photoLedger.issue(at: Date()) else {
-                if let fallback = self.latestFrameAsJPEG() {
+                if let fallback = self.latestFrameAsJPEG(askedAt: askedAt) {
                     PrivacyLog.camera(.glasses, .captureFallbackUsed, bytes: fallback.count)
                     continuation.resume(returning: fallback)
                 } else {
@@ -1225,7 +1244,7 @@ final class MetaCameraBackend: GlassesCameraBackend {
                 self.photoLedger.rejected(token)
                 self.photoContinuation = nil
                 // capturePhoto returned false — fall back to latest video frame
-                if let fallback = self.latestFrameAsJPEG() {
+                if let fallback = self.latestFrameAsJPEG(askedAt: askedAt) {
                     PrivacyLog.camera(.glasses, .captureRejected, bytes: fallback.count)
                     continuation.resume(returning: fallback)
                 } else {
@@ -1240,7 +1259,7 @@ final class MetaCameraBackend: GlassesCameraBackend {
                 try? await Task.sleep(for: .seconds(PhotoCaptureLedger.captureTimeout))
                 guard let self, self.photoLedger.timedOut(token),
                       let cont = self.takePhotoContinuation(for: token) else { return }
-                if let fallback = self.latestFrameAsJPEG() {
+                if let fallback = self.latestFrameAsJPEG(askedAt: askedAt) {
                     PrivacyLog.camera(.glasses, .captureTimedOut, bytes: fallback.count)
                     cont.resume(returning: fallback)
                 } else {
@@ -1352,6 +1371,7 @@ final class MetaCameraBackend: GlassesCameraBackend {
     /// stopped for the shot and, if it was wanted, started again once the photo has landed. The
     /// photo is returned without waiting for that.
     func captureFullSizePhoto() async throws -> Data {
+        let wantedAt = Date()
         guard let shutter = Self.fullSizeShutter, shutter.isOn() else { return try await capturePhoto() }
         try await waitForFullSizePhoto()
         isCaptureInProgress = true
@@ -1367,7 +1387,7 @@ final class MetaCameraBackend: GlassesCameraBackend {
 
         isTakingFullSizePhoto = true
         let askedAt = ContinuousClock.now
-        let momentFrame = latestFrameAsJPEG()
+        let momentFrame = latestFrameAsJPEG(askedAt: wantedAt)
         let exchange = FullSizePhotoExchange()
         PrivacyLog.camera(.glasses, .fullSizeRequested)
         let channel = shutter.open(camera) { [weak exchange] event in exchange?.receive(event) }
@@ -1470,18 +1490,33 @@ final class MetaCameraBackend: GlassesCameraBackend {
     private static let frameFallbackMaxAge: TimeInterval = 10
 
     /// Convert the latest video frame to JPEG data for use as a photo fallback — but ONLY if
-    /// it's fresh. A stale frame is worse than an honest failure: it hallucinates a scene.
-    private func latestFrameAsJPEG(quality: CGFloat = 0.85) -> Data? {
+    /// it's fresh, and only if it shows the view that was asked about (Plan PF): ten seconds is long
+    /// enough to have turned round. A stale frame is worse than an honest failure: it hallucinates a
+    /// scene.
+    private func latestFrameAsJPEG(askedAt: Date, quality: CGFloat = 0.85) -> Data? {
         guard let frame = latestFrame,
-              Date().timeIntervalSince(lastFrameTime) < Self.frameFallbackMaxAge else {
+              Date().timeIntervalSince(latestFrameArrivedAt) < Self.frameFallbackMaxAge,
+              PictureCheck.frameMayStandIn(arrivedAt: latestFrameArrivedAt, askedAt: askedAt) else {
             if latestFrame != nil {
                 PrivacyLog.camera(.glasses, .frameStale,
-                                  seconds: Date().timeIntervalSince(lastFrameTime))
+                                  seconds: Date().timeIntervalSince(latestFrameArrivedAt))
             }
             return nil
         }
         return frame.jpegData(compressionQuality: quality)
     }
+
+    /// The same frame, waiting up to `nextFrameWait` for one to arrive while the camera is running.
+    private func nextFrameAsJPEG(askedAt: Date) async -> Data? {
+        let deadline = ContinuousClock.now + Self.nextFrameWait
+        while !PictureCheck.frameMayStandIn(arrivedAt: latestFrameArrivedAt, askedAt: askedAt),
+              streamSession?.state == .streaming, ContinuousClock.now < deadline, !Task.isCancelled {
+            try? await Task.sleep(for: .milliseconds(100))
+        }
+        return latestFrameAsJPEG(askedAt: askedAt)
+    }
+
+    private static let nextFrameWait: Duration = .milliseconds(1500)
 
     // MARK: - Continuous Video Streaming (for Gemini Live)
 
@@ -2190,6 +2225,7 @@ final class MetaCameraBackend: GlassesCameraBackend {
             // The replacement boundary, at the session level: a new session may not be created
             // until this one is observably finished.
             await awaitSessionStopped(session)
+            DeviceSessionCoordinator.shared.noteSessionStopped()
         }
         await streamListenerBag.cancelAll()
         cameraCapability = nil

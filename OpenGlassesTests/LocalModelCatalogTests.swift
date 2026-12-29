@@ -49,6 +49,23 @@ final class LocalModelCatalogTests: XCTestCase {
             hasToolCalling: false,
             notes: "Bigger Gemma 4 — tool calling and vision with more room for quality. Needs a high-memory device (12 GB).",
             minimumRAMGB: 12),
+        // Plan PG added these two, above the SmolVLM2 pair.
+        PreSeamModel(
+            id: "prism-ml/Ternary-Bonsai-2-4B-mlx-2bit",
+            name: "Bonsai 2 4B (Vision)",
+            estimatedSize: "2.0 GB",
+            hasVision: true,
+            hasToolCalling: false,
+            notes: "Vision model — sees photos. A 4B model packed to 2 bits, so it needs less than half the memory of SmolVLM2 2.2B.",
+            minimumRAMGB: 6),
+        PreSeamModel(
+            id: "mlx-community/Qwen3.5-0.8B-4bit",
+            name: "Qwen 3.5 0.8B (Vision)",
+            estimatedSize: "0.65 GB",
+            hasVision: true,
+            hasToolCalling: false,
+            notes: "The smallest model that sees photos. Good for simple questions about a photo.",
+            minimumRAMGB: 0),
         PreSeamModel(
             id: "mlx-community/SmolVLM2-2.2B-Instruct-mlx",
             name: "SmolVLM2 2.2B (Vision)",
@@ -117,7 +134,21 @@ final class LocalModelCatalogTests: XCTestCase {
             "mlx-community/gemma-4-e2b-it-4bit",
             "mlx-community/gemma-4-E2B-it-4bit",
             "mlx-community/gemma-4-e4b-it-4bit",
+            "mlx-community/Qwen3.5-0.8B-4bit",
+            "prism-ml/Ternary-Bonsai-2-4B-mlx-2bit",
         ])
+    }
+
+    /// Plan PG: a template that thinks unless told not to would spend a photo turn's whole reply on it.
+    func testAModelThatThinksByDefaultIsToldNotTo() {
+        let context = LocalLLMService.plainTurnTemplateContext(for: "prism-ml/Ternary-Bonsai-2-4B-mlx-2bit")
+        XCTAssertEqual(context?["enable_thinking"] as? Bool, false)
+        XCTAssertNil(LocalLLMService.plainTurnTemplateContext(for: "mlx-community/Qwen3.5-0.8B-4bit"))
+        XCTAssertNil(LocalLLMService.plainTurnTemplateContext(for: nil))
+        for id in LocalModelCatalog.toldNotToThinkModelIDs {
+            XCTAssertNotNil(LocalModelCatalog.entry(for: LocalModelID(id)), id)
+            XCTAssertFalse(LocalModelBudget.reasoningModelIds.contains(id), id)
+        }
     }
 
     func testExpectedDownloadBytesAreTheMeasuredSnapshotTotals() {

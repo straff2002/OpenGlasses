@@ -94,11 +94,18 @@ final class BandPracticeSession: ObservableObject {
     private var resultSaved = false
     private var idleGeneration = 0
     private var displayWatch: AnyCancellable?
+    private var stalePressWatch: AnyCancellable?
 
     init(display: GlassesDisplayService, store: BandCheckStore = BandCheckStore()) {
         self.display = display
         self.store = store
         lastResult = store.load()
+        // A press made on an earlier screen never reaches `handle`; it is still one the run saw.
+        stalePressWatch = display.stalePresses.sink { [weak self] id in
+            guard let self, self.isRunning, self.ownsLens else { return }
+            self.practice?.noteStalePress()
+            self.onPressReceived?(id, false)
+        }
     }
 
     var isRunning: Bool { practice != nil }

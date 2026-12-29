@@ -126,8 +126,15 @@
    "whole": ["就咁", "係咁", "系咁"]
   },
   "photo": {
-   "phrases": ["影張相", "影张相", "影幅相", "影一張相", "影一张相", "影一幅相", "影返張相", "影返张相", "影番張相", "影番张相", "影個相", "影个相", "幫我影相", "帮我影相", "幫我影張", "帮我影张", "同我影相", "影低佢", "影低呢", "即刻影相", "而家影相", "拍張照", "拍张照", "拍張相", "拍张相", "拍低呢"],
+   "phrases": [
+    "影張相", "影张相", "影幅相", "影一張相", "影一张相", "影一幅相", "影返張相", "影返张相", "影番張相", "影番张相", "影個相", "影个相", "幫我影相", "帮我影相",
+    "幫我影張", "帮我影张", "同我影相", "影低佢", "影低呢", "即刻影相", "而家影相", "拍張照", "拍张照", "拍張相", "拍张相", "拍低呢", "打橫影", "打横影",
+    "影張橫相", "影张横相", "影張打橫嘅", "影张打横嘅"
+   ],
    "whole": ["影相", "影啦", "拍照"]
+  },
+  "photoLandscape": {
+   "phrases": ["打橫影", "打横影", "影張橫相", "影张横相", "影張打橫嘅", "影张打横嘅", "橫向", "横向"]
   },
   "newTopic": {
    "phrases": ["新話題", "新话题", "轉個話題", "转个话题", "轉話題", "转话题", "換個話題", "换个话题", "傾第二樣", "倾第二样", "傾第二啲", "倾第二啲", "傾下第二樣", "倾下第二样", "傾吓第二樣", "倾吓第二样", "講第二樣", "讲第二样", "講第二啲", "讲第二啲", "新對話", "新对话", "新嘅對話", "新嘅对话", "開個新對話", "开个新对话", "開始新對話", "开始新对话", "開始新嘅對話", "开始新嘅对话", "重新開始", "重新开始", "重新嚟過", "重新嚟过", "由頭開始", "由头开始", "由頭嚟過", "由头嚟过", "從頭開始", "从头开始", "清除對話", "清除对话", "清空對話", "清空对话", "重設對話", "重设对话", "忘記頭先嘅對話", "忘记头先嘅对话", "忘記頭先講嘅", "忘记头先讲嘅"],
@@ -216,6 +223,12 @@
     "唔好次次都问我", "唔使每次都問", "唔使每次都问", "唔使每次都問我", "唔使每次都问我"
    ]
   },
+  "liveStart": {
+   "phrases": ["開始即時對話", "开始即时对话", "開始實時對話", "开始实时对话", "開個即時對話", "开个即时对话", "開始即時傾偈", "开始即时倾偈", "啟動即時對話", "启动即时对话"]
+  },
+  "liveStartMode": {
+   "phrases": ["開始…", "开始…", "啟動…", "启动…", "開始…模式", "开始…模式", "開…模式", "开…模式"]
+  },
   "stepNext": {
    "phrases": [
     "下一個", "下一个", "再下一個", "再下一个", "跟住", "跟住落嚟", "下一步", "下一個步驟", "下一个步骤", "繼續", "继续", "繼續啦", "继续啦", "繼續落去",
@@ -236,7 +249,22 @@
    ]
   }
  },
+ "liveModes": {
+  "standard": ["標準", "标准"],
+  "museum": ["博物館導覽", "博物馆导览"],
+  "accessibility": ["盲人助手"],
+  "reading": ["閱讀助手", "阅读助手"],
+  "translator": ["即時翻譯", "即时翻译"],
+  "interpreter": ["口譯", "口译"],
+  "tutor": ["語言導師", "语言导师"],
+  "golf": ["高爾夫球童", "高尔夫球童"],
+  "observation": ["觀察", "观察"],
+  "audioDescription": ["口述影像"],
+  "findSomething": ["尋找物品", "寻找物品", "搵嘢"],
+  "silent": ["靜默", "静默"]
+ },
  "notes": [
+  {"group": "photoLandscape", "note": "2026-12-29: added in the words of the glasses' new landscape photo. A photo command that also holds one of these is a landscape photo. They are never a command alone, and the word for scenery is left out by itself, so that a photo of the landscape stays an ordinary photo."},
   {
    "group": "all",
    "note": "Written by a machine on 2026-12-27, from the English and Mandarin sheets. No native speaker has read it."
@@ -308,7 +336,8 @@
   },
   {"group": "captionsStart", "phrase": "字幕開咗", "note": "Left out: it is how someone says that captions are already on."},
   {"group": "hintsStart", "phrase": "俾 / 畀", "note": "A recogniser may write \"give\" either way, so both are listed."},
-  {"group": "talkThroughStart", "phrase": "講解", "note": "Left out: \"開始講解\" already starts the running description, which is read first."}
+  {"group": "talkThroughStart", "phrase": "講解", "note": "Left out: \"開始講解\" already starts the running description, which is read first."},
+  {"group": "liveStart", "note": "2026-12-28: `liveStart`, `liveStartMode` and `liveModes` start a live conversation, the second in the live mode named in its gap. The names are the app's own for each live mode in this language, with the forms a speaker would use after the verb. Written by a machine; no native speaker has read them."}
  ],
  "uncertain": [
   {
@@ -437,6 +466,7 @@
   {"group": "lens.next", "phrase": "跟住", "why": "Also \"and then\", said on its own while thinking."},
   {"group": "lens.sendOnPhone", "phrase": "擺喺我部手機度", "why": "Written to fit; people may use the English \"send\"."},
   {"group": "lens.showRow", "phrase": "顯示…行", "why": "Hong Kong tables may call a row 列 or 橫行."},
-  {"group": "lens.openMenu", "phrase": "菜單", "why": "A food menu in Hong Kong; 選單 is the app's own word."}
+  {"group": "lens.openMenu", "phrase": "菜單", "why": "A food menu in Hong Kong; 選單 is the app's own word."},
+  {"group": "liveModes.observation", "phrase": "觀察, 观察", "why": "\"開始觀察\" already starts the watching without a live conversation and is read first, so this mode answers only to \"啟動觀察\" and \"開觀察模式\"."}
  ]
 }

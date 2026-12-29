@@ -29,7 +29,7 @@ enum LocalModelCatalog {
     /// Exact, measured facts about one hub repository at one revision.
     ///
     /// **Provenance.** Every value below was read from the Hugging Face model API
-    /// (`GET https://huggingface.co/api/models/<repository>?blobs=true`) on **2026-09-15**, summing
+    /// (`GET https://huggingface.co/api/models/<repository>?blobs=true`) on its `verifiedOn` day, summing
     /// the `size` of every file the repository lists at the recorded `sha`. The MLX download path
     /// fetches the whole snapshot by repository id (`LocalLLMService.downloadModel` →
     /// `downloadSnapshot(of:)`, no file filter), so the repository total *is* the download.
@@ -99,6 +99,16 @@ enum LocalModelCatalog {
         "mlx-community/gemma-4-e2b-it-4bit",
         "mlx-community/gemma-4-E2B-it-4bit",
         "mlx-community/gemma-4-e4b-it-4bit",
+        "mlx-community/Qwen3.5-0.8B-4bit",
+        "prism-ml/Ternary-Bonsai-2-4B-mlx-2bit",
+    ]
+
+    /// Models whose chat template opens a `<think>` block unless it is told not to (Plan PG). A
+    /// spoken answer can't wait for thousands of thinking tokens, and a photo turn's 512 would be
+    /// spent before the first word, so every turn tells them not to. Not
+    /// `LocalModelBudget.reasoningModelIds`, whose templates think whatever they are told.
+    static let toldNotToThinkModelIDs: Set<String> = [
+        "prism-ml/Ternary-Bonsai-2-4B-mlx-2bit",
     ]
 
     /// The entries that would wear the tool badge once a device run backs it: the checkpoints that
@@ -231,6 +241,28 @@ enum LocalModelCatalog {
               minimumRAMGB: 12,
               sampling: gemma4Sampling),
         // Vision models (can see photos from glasses)
+        // Plan PG: the two below are quantized, and smaller than the SmolVLM2 of about their size.
+        entry(id: "prism-ml/Ternary-Bonsai-2-4B-mlx-2bit",
+              displayName: "Bonsai 2 4B (Vision)",
+              snapshot: VerifiedSnapshot(revision: "dff2caaa23fa8706164c44c10f1b58feb405f76a",
+                                         totalBytes: 1_952_310_672,
+                                         weightsBytes: 1_871_365_704,
+                                         fileCount: 27,
+                                         verifiedOn: "2026-12-29"),
+              quantization: "2bit",
+              notes: String(localized: "Vision model — sees photos. A 4B model packed to 2 bits, so it needs less than half the memory of SmolVLM2 2.2B."),
+              minimumRAMGB: 6,
+              sampling: bonsai2Sampling),
+        entry(id: "mlx-community/Qwen3.5-0.8B-4bit",
+              displayName: "Qwen 3.5 0.8B (Vision)",
+              snapshot: VerifiedSnapshot(revision: "da28692b5f139cb0ec58a356b437486b7dac7462",
+                                         totalBytes: 652_029_391,
+                                         weightsBytes: 625_229_487,
+                                         fileCount: 12,
+                                         verifiedOn: "2026-12-29"),
+              quantization: "4bit",
+              notes: String(localized: "The smallest model that sees photos. Good for simple questions about a photo."),
+              sampling: qwen35SmallSampling),
         entry(id: "mlx-community/SmolVLM2-2.2B-Instruct-mlx",
               displayName: "SmolVLM2 2.2B (Vision)",
               snapshot: VerifiedSnapshot(revision: "844516024a1c4400d34489b89ee067d794e432ed",
@@ -305,6 +337,19 @@ enum LocalModelCatalog {
     static let lfm25Sampling = LocalModelSampling(
         general: .init(temperature: 0.1, topK: 50, repetitionPenalty: 1.1),
         source: "LFM2.5 2.6B model card, Model Details: Generation parameters (temperature 0.1, top-k 50, repetition penalty 1.1), read 2026-11-22")
+
+    /// Prism ML's Bonsai 2 4B model card, the sampling settings it recommends, "Non-thinking mode":
+    /// the app asks this model not to think (`toldNotToThinkModelIDs`). Read 2026-12-29.
+    static let bonsai2Sampling = LocalModelSampling(
+        general: .init(temperature: 0.7, topP: 0.8, topK: 20, minP: 0, repetitionPenalty: 1.0, presencePenalty: 1.5),
+        source: "Ternary Bonsai 2 4B model card, recommended sampling settings, non-thinking mode (temperature 0.7, top-p 0.80, top-k 20, min-p 0, presence penalty 1.5, repetition penalty 1.0), read 2026-12-29")
+
+    /// Qwen's Qwen3.5 0.8B model card, "Non-thinking mode for VL tasks". The card has another set for
+    /// text; one set covers every turn here, and this model is in the catalog for its photos. Read
+    /// 2026-12-29.
+    static let qwen35SmallSampling = LocalModelSampling(
+        general: .init(temperature: 0.7, topP: 0.8, topK: 20, minP: 0, repetitionPenalty: 1.0, presencePenalty: 1.5),
+        source: "Qwen3.5-0.8B model card, non-thinking mode for VL tasks (temperature 0.7, top-p 0.80, top-k 20, min-p 0, presence penalty 1.5, repetition penalty 1.0), read 2026-12-29")
 
     /// Build an entry, deriving every runtime fact from the one place that already owns it —
     /// context window from `LocalModelBudget`, working set from `MemoryHeadroom`, capabilities from

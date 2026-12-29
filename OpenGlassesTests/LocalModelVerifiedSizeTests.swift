@@ -26,6 +26,7 @@ final class LocalModelVerifiedSizeTests: XCTestCase {
         let weightsBytes: Int64
         let fileCount: Int
         let display: String
+        var verifiedOn = "2026-09-15"
     }
 
     private let measured: [Measured] = [
@@ -37,6 +38,14 @@ final class LocalModelVerifiedSizeTests: XCTestCase {
                  revision: "475b9088d29754a3379866cf5aeb6b41acd313c2",
                  totalBytes: 5_179_241_512, weightsBytes: 5_146_800_534,
                  fileCount: 10, display: "5.2 GB"),
+        Measured(id: "prism-ml/Ternary-Bonsai-2-4B-mlx-2bit",
+                 revision: "dff2caaa23fa8706164c44c10f1b58feb405f76a",
+                 totalBytes: 1_952_310_672, weightsBytes: 1_871_365_704,
+                 fileCount: 27, display: "2.0 GB", verifiedOn: "2026-12-29"),
+        Measured(id: "mlx-community/Qwen3.5-0.8B-4bit",
+                 revision: "da28692b5f139cb0ec58a356b437486b7dac7462",
+                 totalBytes: 652_029_391, weightsBytes: 625_229_487,
+                 fileCount: 12, display: "0.65 GB", verifiedOn: "2026-12-29"),
         Measured(id: "mlx-community/SmolVLM2-2.2B-Instruct-mlx",
                  revision: "844516024a1c4400d34489b89ee067d794e432ed",
                  totalBytes: 4_498_568_233, weightsBytes: 4_493_651_795,
@@ -74,7 +83,7 @@ final class LocalModelVerifiedSizeTests: XCTestCase {
             XCTAssertEqual(snapshot.weightsBytes, fact.weightsBytes, "\(fact.id) weights")
             XCTAssertEqual(snapshot.fileCount, fact.fileCount, "\(fact.id) file count")
             XCTAssertEqual(snapshot.revision, fact.revision, "\(fact.id) measured revision")
-            XCTAssertEqual(snapshot.verifiedOn, "2026-09-15", "\(fact.id) verification date")
+            XCTAssertEqual(snapshot.verifiedOn, fact.verifiedOn, "\(fact.id) verification date")
         }
     }
 

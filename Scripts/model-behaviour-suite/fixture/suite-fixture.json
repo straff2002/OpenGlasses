@@ -330,7 +330,7 @@
         }
       },
       "set_alarm" : {
-        "description" : "Set an alarm for a specific time. Unlike a timer, an alarm fires at a clock time (e.g. '7:00 AM'). Supports 'tomorrow', specific dates, or today by default. The alarm rings on this iPhone like a Clock alarm — through silent mode and Focus, with a Stop button — but it belongs to this app: It is NOT an alarm in the iPhone's Clock app and never appears there. If the user asks where to see it, say the app's alarm list (ask me to list alarms); never say it is in the Clock app. If they want an alarm in the Clock app itself, tell them to set it there or ask Siri — you cannot.",
+        "description" : "Set an alarm for a specific time. Unlike a timer, an alarm fires at a clock time (e.g. '7:00 AM'). Supports 'tomorrow', specific dates, or today by default. The alarm rings on this iPhone like a Clock alarm — through silent mode and Focus, with a Stop button — but it belongs to this app: It is NOT an alarm in the iPhone's Clock app and never appears there. If the user asks where to see it, say the app's alarm list (ask me to list alarms); never say it is in the Clock app. This tool cannot make an alarm in the Clock app. If they want one there, use a Shortcut tool that makes Clock alarms if you have one; otherwise tell them to set it there or ask Siri.",
         "parameters" : {
           "properties" : {
             "action" : {
@@ -504,14 +504,14 @@
     "apple.prompt.everyday" : "09470bc3130530862bde8ec8db7f74394145c5261ecc0b26dea8703ff9638622",
     "apple.prompt.fieldAssist" : "0d8c64d00352350d9b049abf8a1aa14cd9e92fd84820f5a482eb8a2811d3e23a",
     "apple.prompt.job" : "4e028e8f172be7ecf275e0da7339a81235dc3f6e56979ecbc605828322b02434",
-    "apple.tools.everyday" : "9fda1983c5ef4e44072ece2e7371039d5aea752c087b63684195d2f77432c9e9",
+    "apple.tools.everyday" : "f8380dc6d38b1a387696bf9a93033c078599da51c309e5686217fc3e7803e529",
     "apple.tools.fieldAssist" : "4e6b35c1e51f1c85b2beecd1354e70abd86c56b7ebcbb66972a7bd2e2757e21c",
-    "apple.tools.offline" : "701808f31a8bfa5bd9906c2716ed1f17f147385e14d3584ecaf7b733c585b434",
+    "apple.tools.offline" : "02aa4d8e255c64178b1b5d7c382bccf913a0600eade2eebddd9261c1248f53a8",
     "cloud.prompt.directStable" : "dad7f65e4f92cf40a25dfa2d9b2bc55a6ddcaaef58eccda0d53cb791ccf6d5d7",
     "cloud.prompt.lean" : "68f2e70e79fbd540e16bbb0941de8c3055553f105d241e70aed479897da6d260",
-    "cloud.tools.anthropic" : "6aa7bf0239a00a9d4392a061616f5d0f1f986bd28031181f59535bb7e27841dc",
-    "cloud.tools.gemini" : "00c40cffeadd46d192ddbb843b620fe2d28a7e767283f7ec2b48ea63ceb4d80a",
-    "cloud.tools.openai" : "a6097e0e81f230f999d12a029d31174e5739ed3ec9efa569be74ea3d23c2f49d",
+    "cloud.tools.anthropic" : "2019294dc839a2dca0644299215358aca9128eb9cc430859d2f79698bf536c16",
+    "cloud.tools.gemini" : "1b3944cebcba670721b113c7cd52f00c820a4aa1eda061561309abcdea0e9058",
+    "cloud.tools.openai" : "49bc95707c7b53cbfa6fca262247e0785e617f00d462929a30c6c1bbb689ec2a",
     "local.qualificationFixture" : "6b48e5751df21f1bb60cf45618815489abace9e2c0e3bb4adaa78693bb26eece",
     "speaker.app" : "2b27b47e69cb420f609f754f88322e6ddb8e2973db1fa54b2ee64830f6d5ce66",
     "speaker.named" : "460459888245622204465c989cb831eb0736a95fe577684ad3d5ef7b7214601f"

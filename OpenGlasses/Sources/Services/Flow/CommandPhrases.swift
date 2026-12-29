@@ -37,6 +37,10 @@ struct CommandPhrases: Equatable, Sendable {
         static let interrupt = Group(name: "interrupt", tier: .everyday)
         static let goodbye = Group(name: "goodbye", tier: .everyday)
         static let photo = Group(name: "photo", tier: .everyday)
+        /// Words anywhere in a photo command that ask for a landscape one: "take a photo in
+        /// landscape". Never a command by themselves, and never the bare word where it also means
+        /// scenery: "take a photo of the landscape".
+        static let photoLandscape = Group(name: "photo-landscape", tier: .everyday)
         /// Start the conversation afresh. The whole command, once the words around it are taken off:
         /// inside a longer sentence "new topic" is content, and the reset cannot be undone.
         static let newTopic = Group(name: "new-topic", tier: .everyday)
@@ -83,6 +87,14 @@ struct CommandPhrases: Equatable, Sendable {
         static let talkThroughStart = Group(name: "talk-through-start", tier: .feature)
         static let talkThroughStop = Group(name: "talk-through-stop", tier: .feature)
         static let talkThroughJustGo = Group(name: "talk-through-just-go", tier: .feature)
+
+        /// Start a live conversation (Plan OU). The whole command, as captions are, so "how do I start
+        /// a live conversation" stays a question.
+        static let liveStart = Group(name: "live-start", tier: .feature)
+        /// "Start …", a live mode's name in the gap. It is a command only when the gap holds one of
+        /// `LiveModeNames`, whole: "start the washing machine" fills the gap too, and is a question for
+        /// the assistant (`LiveStartVoiceCommand`).
+        static let liveStartMode = Group(name: "live-start-mode", tier: .feature)
 
         /// A running procedure's step words, with "back" the lens's (`taskBack`). They move between
         /// steps and record nothing. "Done" is not here: on a step that asks yes or no it is an answer.
@@ -352,7 +364,11 @@ struct CommandPhrases: Equatable, Sendable {
                                 "does", "did", "should", "must"]),
             .photo: PhraseSet(
                 phrases: ["take a picture", "take a photo", "take photo", "take picture",
-                          "capture photo", "snap a photo", "snap a picture", "take a snap"]),
+                          "capture photo", "snap a photo", "snap a picture", "take a snap",
+                          "take a landscape photo", "take a landscape picture",
+                          "take landscape photo", "snap a landscape photo"]),
+            .photoLandscape: PhraseSet(
+                phrases: ["landscape photo", "landscape picture", "in landscape", "landscape mode"]),
             .newTopic: PhraseSet(
                 phrases: ["new topic", "new conversation", "start over", "start fresh",
                           "start again", "clear the conversation", "clear conversation",
@@ -430,6 +446,11 @@ struct CommandPhrases: Equatable, Sendable {
             .talkThroughJustGo: PhraseSet(
                 phrases: ["just go", "just go ahead", "just keep going", "just move me on"],
                 wordsBefore: englishTalkThroughBefore),
+            .liveStart: PhraseSet(
+                phrases: ["start a live conversation", "start live conversation", "start the live conversation",
+                          "begin a live conversation", "start a live session", "start live session",
+                          "start a live chat", "start live mode"]),
+            .liveStartMode: PhraseSet(phrases: ["start …", "start … mode"], articles: ["the", "a", "an"]),
             .stepNext: PhraseSet(
                 phrases: ["next", "next step", "next one", "go on", "continue", "carry on"],
                 wordsBefore: englishStepBefore),

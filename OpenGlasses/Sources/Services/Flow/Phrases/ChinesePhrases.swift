@@ -19,6 +19,7 @@ enum ChinesePhrases {
             .interrupt: interrupt,
             .goodbye: goodbye,
             .photo: photo,
+            .photoLandscape: photoLandscape,
             .newTopic: newTopic,
             .narrationStopNarrating: narrationStopNarrating,
             .narrationStop: narrationStop,
@@ -36,6 +37,8 @@ enum ChinesePhrases {
             .talkThroughStart: talkThroughStart,
             .talkThroughStop: talkThroughStop,
             .talkThroughJustGo: talkThroughJustGo,
+            .liveStart: liveStart,
+            .liveStartMode: liveStartMode,
             .stepNext: stepNext,
             .stepRepeat: stepRepeat,
             .whatWasThat: whatWasThat,
@@ -174,9 +177,13 @@ enum ChinesePhrases {
     private static let photo = PhraseSet(
         phrases: [
             "拍张照", "拍張照", "拍一张照", "拍一張照", "拍个照", "拍個照", "拍一张", "拍一張", "照张相", "照張相", "照个相", "照個相", "帮我拍照",
-            "幫我拍照", "请拍照", "請拍照", "现在拍照", "現在拍照", "把这个拍下来", "把這個拍下來",
+            "幫我拍照", "请拍照", "請拍照", "现在拍照", "現在拍照", "把这个拍下来", "把這個拍下來", "横着拍一张", "橫著拍一張", "拍张横版照片", "拍張橫版照片",
+            "拍一张横的", "拍一張橫的",
         ],
         whole: ["拍照"])
+
+    private static let photoLandscape = PhraseSet(
+        phrases: ["横着拍", "橫著拍", "横版", "橫版", "横向", "橫向", "一张横的", "一張橫的"])
 
     private static let newTopic = PhraseSet(
         phrases: [
@@ -306,6 +313,17 @@ enum ChinesePhrases {
             "不用问直接继续", "不用問直接繼續", "不询问直接继续", "不詢問直接繼續", "不用问我直接继续", "不用問我直接繼續", "别问了直接继续", "別問了直接繼續",
             "直接继续不用问", "直接繼續不用問", "不用每次都问", "不用每次都問", "不用每次都问我", "不用每次都問我", "别每次都问", "別每次都問", "别每次都问我",
             "別每次都問我",
+        ])
+
+    private static let liveStart = PhraseSet(
+        phrases: [
+            "开始实时对话", "開始即時對話", "开始一段实时对话", "開始一段即時對話", "开始一个实时对话", "開始一個即時對話", "启动实时对话", "啟動即時對話",
+            "打开实时对话", "打開即時對話", "開始實時對話",
+        ])
+
+    private static let liveStartMode = PhraseSet(
+        phrases: [
+            "开始…", "開始…", "启动…", "啟動…", "开始…模式", "開始…模式", "启动…模式", "啟動…模式", "打开…模式", "打開…模式",
         ])
 
     private static let stepNext = PhraseSet(
