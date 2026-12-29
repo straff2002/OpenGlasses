@@ -4996,7 +4996,9 @@ class LLMService: ObservableObject {
         guard let token = await chatGPTAccount.validAccessToken() else {
             throw LLMError.missingAPIKey(chatGPTAccount.isConnected
                 ? (chatGPTAccount.lastError ?? String(localized: "ChatGPT sign-in expired — please sign in again."))
-                : String(localized: "ChatGPT account not connected — sign in with ChatGPT in the model editor"))
+                : ChatGPTOAuth.isOffered
+                    ? String(localized: "ChatGPT account not connected — sign in with ChatGPT in the model editor")
+                    : ChatGPTOAuth.notOfferedMessage)
         }
         // Plan FG P1a: the token a 401 refreshes once; every later round sends the new one.
         let account = SubscriptionAuthRetry.Credential(token)

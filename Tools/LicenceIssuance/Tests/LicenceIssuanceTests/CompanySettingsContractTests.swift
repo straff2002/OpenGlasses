@@ -57,6 +57,10 @@ final class CompanySettingsContractTests: XCTestCase {
         var choices = input
         choices.aiChoices = ["chatgpt", "local"]
         XCTAssertNoThrow(try ProfileContract.check(choices, adminPasscode: false, now: Date()))
+        choices.aiChoices = ["openai", "local"]
+        XCTAssertNoThrow(try ProfileContract.check(choices, adminPasscode: false, now: Date()))
+        XCTAssertTrue(ProfileContract.retiredAssistantChoices.isSubset(of: ProfileContract.knownAssistantChoices),
+                      "a profile that names a retired choice can still be re-signed")
         choices.aiModel = .init(provider: "anthropic", model: "claude")
         XCTAssertThrowsError(try ProfileContract.check(choices, adminPasscode: false, now: Date()),
                              "choices mean nothing beside a pinned model")

@@ -140,7 +140,7 @@ enum UITestSupport {
         /// shipping ones.
         case tripReminders = "-OGUITestTripReminders"
         /// Plan ND P2: with `freshInstall`, the first run walks the managed route for an invented
-        /// company that offers ChatGPT and the on-device model and pins no model. A profile is signed
+        /// company that offers OpenAI and the on-device model and pins no model. A profile is signed
         /// by a key this build cannot hold, so no enrolment is faked: only the route's inputs are the
         /// fixture's, and every page is the shipping one. Debug builds only.
         case managedOnboarding = "-OGUITestManagedOnboarding"
@@ -158,7 +158,7 @@ enum UITestSupport {
         guard isSet(.managedOnboarding) else { return nil }
         return ("Northbridge Mechanical",
                 ManagedOnboardingPlan.Inputs(organisationChoseModel: false,
-                                             aiChoices: ["chatgpt", "local"],
+                                             aiChoices: ["openai", "local"],
                                              editionUsesGlasses: GlassesSupportPolicy.isSupported))
     }
     #endif
