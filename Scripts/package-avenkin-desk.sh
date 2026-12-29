@@ -3,7 +3,8 @@
 # Package avenkin-desk (Tools/avenkin-desk, Plan IC) for people to install:
 #
 #   Avenkin-Desk-<version>-mac.dmg              an app for Apple silicon and Intel Macs, signed
-#   Avenkin-Desk-<version>-windows-x64.zip      the program, not signed
+#   Avenkin-Desk-<version>-windows-x64.zip      two programs, not signed: "Avenkin Desk.exe" shows the
+#                                               icon, avenkin-desk.exe is for commands and agents
 #   Avenkin-Desk-<version>-windows-arm64.zip    the same
 #   Avenkin-Desk-<version>-linux-x64.tar.gz     the program
 #   Avenkin-Desk-<version>-linux-arm64.tar.gz   the same
@@ -40,12 +41,16 @@ out="$(cd "$out" && pwd)"
 work="$(mktemp -d)"
 trap 'rm -rf "$work"' EXIT
 
-compile() { # system processor file
-  (cd "$source_dir" && GOOS="$1" GOARCH="$2" CGO_ENABLED=0 \
-    go build -trimpath -ldflags "-s -w -X main.programVersion=$version" -o "$3" .)
+compile() { # system processor file [linker flags]
+  # The Mac's menu bar needs Apple's own frameworks, so only that build uses the C compiler.
+  local c=0
+  [[ "$1" == darwin ]] && c=1
+  (cd "$source_dir" && GOOS="$1" GOARCH="$2" CGO_ENABLED=$c MACOSX_DEPLOYMENT_TARGET=13.0 \
+    CGO_CFLAGS="-O2 -mmacosx-version-min=13.0" CGO_LDFLAGS="-mmacosx-version-min=13.0" \
+    go build -trimpath -ldflags "-s -w -X main.programVersion=$version ${4:-}" -o "$3" .)
 }
 
-# The licences of what is compiled in: Go's own library, and the code drawing.
+# The licences of what is compiled in: Go's own library, and three small ones.
 notices="$work/LICENCES.txt"
 go_licence="$(go env GOROOT)/LICENSE"
 [[ -f "$go_licence" ]] || go_licence="$(dirname "$(go env GOROOT)")/LICENSE" # where Homebrew keeps it
@@ -56,10 +61,12 @@ go_licence="$(go env GOROOT)/LICENSE"
   echo "It includes the Go standard library:"
   echo
   cat "$go_licence"
-  echo
-  echo "It includes rsc.io/qr:"
-  echo
-  cat "$(cd "$source_dir" && go list -m -f '{{.Dir}}' rsc.io/qr)/LICENSE"
+  for module in rsc.io/qr fyne.io/systray golang.org/x/sys; do
+    echo
+    echo "It includes $module:"
+    echo
+    cat "$(cd "$source_dir" && go list -m -f '{{.Dir}}' "$module")/LICENSE"
+  done
 } > "$notices"
 
 # --- Windows and Linux -----------------------------------------------------------------------------
@@ -70,6 +77,7 @@ for processor in amd64 arm64; do
   folder="$work/windows-$name/avenkin-desk"
   mkdir -p "$folder"
   compile windows "$processor" "$folder/avenkin-desk.exe"
+  compile windows "$processor" "$folder/Avenkin Desk.exe" "-H=windowsgui -X main.iconBuild=yes"
   cp "$notices" "$folder/"
   (cd "$work/windows-$name" && zip -qrX "$out/Avenkin-Desk-$version-windows-$name.zip" "avenkin-desk")
 

@@ -240,17 +240,21 @@ against a stand-in built from the documentation.
 `Scripts/package-avenkin-desk.sh` makes a Mac disk image, Windows zips and Linux archives, with their
 checksums, and publishes nothing. `site/desk/` is the download page.
 
-- **Mac:** an app for Apple silicon and Intel, signed with the Developer ID. Opened from Finder it has no
-  window of its own, so it opens itself in Terminal. Run from the disk image it asks to be moved first,
-  because the path it gives an agent has to last.
-- **Windows:** the program in a zip, not signed. Signing needs a certificate we don't have, and Windows may
-  warn without one.
-- **Linux:** the program in an archive.
-- The first run says how to add an agent, then shows the code.
+- **Mac:** an app for Apple silicon and Intel, signed with the Developer ID. It lives in the menu bar. Run
+  from the disk image it asks to be moved first, because the path it gives an agent has to last.
+- **Windows:** two programs in a zip, not signed: `Avenkin Desk.exe` lives in the system tray, and
+  `avenkin-desk.exe` beside it is for commands and agents. Signing needs a certificate we don't have, and
+  Windows may warn without one.
+- **Linux:** the program in an archive, run in a terminal. Not every desktop there has a place for an icon.
+- **The menu:** whether it is ready, the time of the last picture, Connect a Phone or Agent, Show Pictures,
+  Delete Pictures, Quit. The code opens as a page in the browser, deleted after 10 minutes.
+- The icon comes from `fyne.io/systray` (Apache 2.0). It makes no network calls.
 
-**Checked 2026-12-29 on a Mac:** the signed app opened from Finder's own route, listened and showed its code.
-**Owed:** Apple's notarisation, without which macOS refuses the download; a first install on a Mac that has
-never had it; a person on Windows and on Linux.
+**Checked 2026-12-29 on a Mac:** the signed app opened with no window, listened, opened its page the first
+time, and said so when it was already running. CI starts the Windows icon build and checks it listens.
+**Owed:** a person looking at the icon and choosing each item, on a Mac and on Windows; Apple's
+notarisation, without which macOS refuses the download; a run on Linux; starting by itself at sign-in,
+not built.
 
 **Order:** package with `NOTARY_PROFILE`, publish the GitHub release `desk-v0.1.0`, then merge the page.
 

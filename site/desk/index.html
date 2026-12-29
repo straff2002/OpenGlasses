@@ -61,7 +61,7 @@
 <p>For macOS 13 or later, on Apple silicon and Intel.</p>
 <ol>
   <li>Open the disk image and drag Avenkin Desk to Applications.</li>
-  <li>Open Avenkin Desk. It runs in a Terminal window.</li>
+  <li>Open Avenkin Desk. Its icon appears in the menu bar, at the top of the screen. Click it for the menu.</li>
   <li>To use the short <code>avenkin-desk</code> command, run this once in Terminal:</li>
 </ol>
 <pre><code>sudo mkdir -p /usr/local/bin &amp;&amp; sudo ln -sf "/Applications/Avenkin Desk.app/Contents/MacOS/avenkin-desk" /usr/local/bin/avenkin-desk</code></pre>
@@ -69,7 +69,7 @@
 <p>For Windows 10 or later. There is a <a href="https://github.com/straff2002/OpenGlasses/releases/download/desk-v0.1.0/Avenkin-Desk-0.1.0-windows-arm64.zip">separate download for Arm computers</a>.</p>
 <ol>
   <li>Unzip the download and move its folder somewhere it can stay.</li>
-  <li>Open <code>avenkin-desk.exe</code>. The program isn't signed for Windows, so Windows may warn you about it. <a href="#check">Check the download</a> first if you want to be sure of it.</li>
+  <li>Open <code>Avenkin Desk.exe</code>. Its icon appears in the system tray, beside the clock; Windows may keep it behind the small arrow there. Click it for the menu. The program isn't signed for Windows, so Windows may warn you about it. <a href="#check">Check the download</a> first if you want to be sure of it.</li>
   <li>If Windows Firewall asks, allow it on private networks, so that your phone can reach it.</li>
 </ol>
 <h3>Linux</h3>
@@ -77,23 +77,25 @@
 <pre><code>tar -xzf Avenkin-Desk-0.1.0-linux-x64.tar.gz
 sudo install avenkin-desk-0.1.0/avenkin-desk /usr/local/bin/
 avenkin-desk</code></pre>
+<p>On Linux it runs in a terminal window and has no icon.</p>
 
 <h2 id="connect">Connect your phone and your agent</h2>
 <ol>
-  <li>The first time, Avenkin Desk shows a code. In Avenkin, open Settings, Agentic Features, Your computer, and scan it. Don't share the code: it lets a phone reach this computer.</li>
-  <li>Above the code are two lines, one for Codex and one for Claude Code. Open a second window and run the line for the agent you use, once.</li>
-  <li>Leave Avenkin Desk open while you want your phone to reach the computer.</li>
+  <li>The first time, Avenkin Desk shows a code: in your browser on a Mac or Windows, in the terminal on Linux. In Avenkin, open Settings, Agentic Features, Your computer, and scan it. Don't share the code: it lets a phone reach this computer.</li>
+  <li>With the code are two lines, one for Codex and one for Claude Code. Run the line for the agent you use, once, in a terminal.</li>
+  <li>Leave Avenkin Desk running while you want your phone to reach the computer.</li>
 </ol>
+<p>To see the code again, choose <strong>Connect a Phone or Agent</strong> from the icon's menu, or run <code>avenkin-desk pair</code>. The menu also shows or deletes the pictures you sent, and quits.</p>
 <p><strong>Send a picture.</strong> Say &ldquo;send this to&rdquo; and your computer's name. Avenkin takes a photo, blurs any faces it finds and asks you before it goes. Then ask your agent about the picture from your glasses.</p>
-<p><strong>Ask Claude Code.</strong> In your project's folder, open Claude Code with <code>avenkin-desk claude</code>. If your computer doesn't know that command, use the full line Avenkin Desk shows the first time. Then say &ldquo;ask my computer&rdquo; and your question. When Claude Code needs permission, you can approve or deny it from the phone.</p>
+<p><strong>Ask Claude Code.</strong> In your project's folder, open Claude Code with <code>avenkin-desk claude</code>. If your computer doesn't know that command, use the full line shown with the code. Then say &ldquo;ask my computer&rdquo; and your question. When Claude Code needs permission, you can approve or deny it from the phone.</p>
 <p>Questions use Claude Code's channels, which Anthropic calls a research preview. Claude Code shows a warning about them each time, and only you can accept it. On a Team or Enterprise plan, your organisation has to turn channels on.</p>
 
 <h2 id="data">Where your information goes</h2>
-<p>Pictures and questions go straight from your phone to your computer over your own network, encrypted. They never pass through Avenkin. The computer keeps the last 20 pictures, for a day, and <code>avenkin-desk clear</code> deletes them. An agent that looks at a picture, or answers a question, sends it to its own service.</p>
+<p>Pictures and questions go straight from your phone to your computer over your own network, encrypted. They never pass through Avenkin. The computer keeps the last 20 pictures, for a day, and <strong>Delete Pictures</strong> in the menu, or <code>avenkin-desk clear</code>, deletes them. An agent that looks at a picture, or answers a question, sends it to its own service.</p>
 <p>Avenkin Desk answers only addresses on your own networks, and sends nothing to us.</p>
 
 <h2 id="remove">Remove it</h2>
-<p>Remove the computer in Avenkin, under Your computer. Remove the tool from your agent with <code>codex mcp remove avenkin-desk</code> or <code>claude mcp remove avenkin-desk</code>. Then delete the program.</p>
+<p>Remove the computer in Avenkin, under Your computer. Remove the tool from your agent with <code>codex mcp remove avenkin-desk</code> or <code>claude mcp remove avenkin-desk</code>. Then quit Avenkin Desk and delete it.</p>
 
 <h2 id="check">Check the download</h2>
 <p>The Mac app is signed with Developer ID Application: Greig Strafford (B9L8ANZQZX) and notarised by Apple. For any download, compare its SHA-256 with the one in <a href="https://github.com/straff2002/OpenGlasses/releases/download/desk-v0.1.0/SHA256SUMS">SHA256SUMS</a>:</p>

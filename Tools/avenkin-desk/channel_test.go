@@ -7,8 +7,8 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"os"
-	"path/filepath"
 	"reflect"
+	"runtime"
 	"strings"
 	"testing"
 	"time"
@@ -277,7 +277,8 @@ func TestTheLinkIsPrivateAndComesBack(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if info, _ := os.Stat(s.linkPath()); info.Mode().Perm() != 0o600 {
+	// Windows has no such modes: there the person's own folder keeps others out.
+	if info, _ := os.Stat(s.linkPath()); runtime.GOOS != "windows" && info.Mode().Perm() != 0o600 {
 		t.Error(info.Mode())
 	}
 	if _, err := s.openLink(); err == nil {
@@ -381,7 +382,7 @@ func TestOnlyWhatWasHeardWholeIsApprovedByEar(t *testing.T) {
 }
 
 func TestClaudeCodeIsOpenedForThisSessionOnly(t *testing.T) {
-	args, err := claudeArguments("/bin/avenkin-desk", filepath.Join("/w", `my "app"`), []string{"--continue"})
+	args, err := claudeArguments("/bin/avenkin-desk", `/w/my "app"`, []string{"--continue"})
 	if err != nil {
 		t.Fatal(err)
 	}

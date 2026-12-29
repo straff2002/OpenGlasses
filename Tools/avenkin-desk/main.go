@@ -8,11 +8,9 @@ import (
 	"flag"
 	"fmt"
 	"io"
-	"net"
 	"os"
 	"os/signal"
 	"runtime"
-	"strconv"
 	"strings"
 	"syscall"
 	"time"
@@ -46,8 +44,12 @@ func main() {
 }
 
 func run(args []string, in io.Reader, out io.Writer) error {
-	if path, err := os.Executable(); err == nil && openedFromFinder(path, args, in) {
-		return openInTerminal(path)
+	if path, err := os.Executable(); err == nil && wantsIcon(path, args, in) {
+		store, err := openStore(os.Getenv("AVENKIN_DESK_DIR"))
+		if err != nil {
+			return err
+		}
+		return showIcon(store, store.Port(), path)
 	}
 	command := "run"
 	if len(args) > 0 && !strings.HasPrefix(args[0], "-") {
@@ -159,16 +161,14 @@ func receive(store *Store, port int, out io.Writer) error {
 	}
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
-	link, err := store.openLink()
+	r, done, err := newReceiver(store)
 	if err != nil {
 		return err
 	}
-	defer link.Close()
-	hub := newHub(time.Now)
-	go hub.serveLink(link)
-	r := &receiver{store: store, hub: hub, name: computerName(), token: store.Token, received: func(p Picture) {
+	defer done()
+	r.received = func(p Picture) {
 		fmt.Fprintf(out, "%s  A picture arrived.\n", p.Received.Local().Format("15:04:05"))
-	}}
+	}
 	return r.serve(ctx, cert, port, ownAddresses, func(hosts []string) {
 		if len(hosts) == 0 {
 			fmt.Fprintln(out, "No home network or Tailscale address yet. Waiting for one.")
@@ -187,23 +187,22 @@ func welcome(store *Store, port int, out io.Writer) error {
 	return showCode(store, port, out)
 }
 
+// newReceiver is ready to serve the phone and any Claude Code session. Call done when finished with it.
+func newReceiver(store *Store) (r *receiver, done func(), err error) {
+	link, err := store.openLink()
+	if err != nil {
+		return nil, nil, err
+	}
+	hub := newHub(time.Now)
+	go hub.serveLink(link)
+	return &receiver{store: store, hub: hub, name: computerName(), token: store.Token}, func() { link.Close() }, nil
+}
+
 func showCode(store *Store, port int, out io.Writer) error {
-	cert, err := store.Certificate()
+	code, err := currentCode(store, port)
 	if err != nil {
 		return err
 	}
-	token, err := store.Token()
-	if err != nil {
-		return err
-	}
-	var hosts []string
-	for _, a := range ownAddresses() {
-		hosts = append(hosts, net.JoinHostPort(a.String(), strconv.Itoa(port)))
-	}
-	if len(hosts) == 0 {
-		return fmt.Errorf("this computer has no home network or Tailscale address for a phone to reach")
-	}
-	code := pairingCode(computerName(), hosts, fingerprint(cert), token)
 	drawing, err := drawCode(code)
 	if err != nil {
 		return err

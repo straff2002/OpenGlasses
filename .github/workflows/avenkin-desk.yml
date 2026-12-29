@@ -84,3 +84,17 @@ jobs:
           go build -trimpath -o avenkin-desk.exe .
           ./avenkin-desk.exe version
           ./avenkin-desk.exe agents
+
+      - name: The icon's build stays open and listens
+        shell: pwsh
+        run: |
+          go build -trimpath -ldflags "-H=windowsgui -X main.iconBuild=yes" -o "Avenkin Desk.exe" .
+          $env:AVENKIN_DESK_DIR = Join-Path $env:RUNNER_TEMP "desk"
+          $desk = Start-Process -FilePath ".\Avenkin Desk.exe" -PassThru
+          Start-Sleep -Seconds 10
+          if ($desk.HasExited) { throw "it closed by itself" }
+          $listening = Get-NetTCPConnection -State Listen -OwningProcess $desk.Id -ErrorAction SilentlyContinue
+          Get-ChildItem $env:AVENKIN_DESK_DIR | Format-Table Name
+          Stop-Process -Id $desk.Id
+          if (-not $listening) { throw "it isn't listening" }
+          $listening | Format-Table LocalAddress, LocalPort

@@ -37,7 +37,7 @@ func (s *Store) openLink() (net.Listener, error) {
 	path := s.linkPath()
 	if c, err := net.DialTimeout("unix", path, time.Second); err == nil {
 		c.Close()
-		return nil, errors.New("avenkin-desk is already running on this computer")
+		return nil, errors.New("Avenkin Desk is already running on this computer")
 	}
 	if err := os.Remove(path); err != nil && !errors.Is(err, os.ErrNotExist) {
 		return nil, err

@@ -35,6 +35,14 @@ It makes the Mac disk image (signed, and checked by Apple when `NOTARY_PROFILE` 
 Windows zips, the Linux archives and `SHA256SUMS`, and publishes nothing. The website's page links to a
 GitHub release called `desk-v<version>`, so publish that before the page that names it.
 
+## The icon
+
+On a Mac (the app) and on Windows (`Avenkin Desk.exe`), opening it shows an icon in the menu bar or the
+system tray, with a menu: whether it is ready, Connect a Phone or Agent, Show Pictures, Delete Pictures and
+Quit. The pairing code opens as a page in the browser; the page holds the paired key, so it is kept in the
+program's private folder and deleted after 10 minutes. On Linux, and for `avenkin-desk` typed at a prompt
+anywhere, it runs in the terminal.
+
 ## Use
 
 1. Run `avenkin-desk` and leave it open. The first time, it shows a code.
