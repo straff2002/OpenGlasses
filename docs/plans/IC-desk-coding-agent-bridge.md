@@ -6,7 +6,8 @@ question, hears the answer, and approves or denies what it asks to do. **P1 (the
 P2 (the phone) are built**; nothing has been asked from a real phone yet, and P0's remaining checks and
 P3 need a person at a desk.
 **2026-12-29: messages from the desk are built** (P5: `avenkin-desk tell`); not yet run from a phone.
-**2026-12-29: an agent can ask the wearer something partway through its work** (P6); not yet run from a phone.
+**2026-12-29: an agent can ask the wearer something partway through its work** (P6). Run from a phone the same
+day (build 949.1): Claude Code asked, the wearer answered, and the answer reached the session. Not yet with glasses.
 **2026-12-27: pictures to the desk are built** (see "Pictures to the desk"): a small program for macOS,
 Windows and Linux, `Tools/avenkin-desk`, and Settings › Agentic Features › Your computer on the phone.
 Tried end to end on a Mac, with the phone's own pairing and sending code against the real program; not

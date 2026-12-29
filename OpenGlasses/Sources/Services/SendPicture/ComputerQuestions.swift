@@ -233,7 +233,8 @@ final class ComputerQuestions {
             guard words != nil else { return }
             result = String(localized: "\(question.agent) stopped waiting, so your answer wasn't sent.", comment: "An agent's name.")
         }
-        actions.showInConversation(result, from: question.asker(on: computer.name))
+        // The app's own line about the wearer's answer, so not under the agent's name.
+        actions.showInConversation(result, from: Config.assistantName)
         if aloud { _ = await actions.say(result) }
     }
 

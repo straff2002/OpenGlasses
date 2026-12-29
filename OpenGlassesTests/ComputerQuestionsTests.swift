@@ -115,7 +115,7 @@ final class ComputerQuestionsTests: XCTestCase {
         XCTAssertEqual(desk.given, ["q1 The main one"])
         XCTAssertEqual(wearer.spoken, ["Sent to Claude Code: The main one"])
         XCTAssertEqual(wearer.shown, ["Claude Code on Studio Mac | Which branch?",
-                                      "Claude Code on Studio Mac | Sent to Claude Code: The main one"])
+                                      "\(Config.assistantName) | Sent to Claude Code: The main one"])
         await later()
         XCTAssertEqual(wearer.asked.count, 1)
     }
