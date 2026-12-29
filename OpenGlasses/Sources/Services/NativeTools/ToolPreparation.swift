@@ -6,7 +6,7 @@ import Foundation
 /// `NativeToolRouter` calls `prepare` once, before the policy decides, and hands the result to
 /// `execute` through `ToolPreparationScope`. `prepare` only looks things up: it changes nothing.
 protocol PreparingTool: NativeTool {
-    func prepare(args: [String: Any]) -> ToolCallPreparation
+    @MainActor func prepare(args: [String: Any]) -> ToolCallPreparation
 }
 
 enum ToolCallPreparation: Sendable, Equatable {
