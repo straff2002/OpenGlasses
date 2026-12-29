@@ -211,7 +211,7 @@ struct AgentHarnessSettingsView: View {
     private var claudeSection: some View {
         Section {
             VStack(alignment: .leading, spacing: 6) {
-                Text("1. In Claude Code on the web, make a scheduled task and paste in the instructions below.")
+                Text("1. In Claude Code on the web, make a scheduled task and paste in the instructions below. Connect any services it needs, such as Microsoft 365 or DocuSign, to your Claude account and add them to the task.")
                 Text("2. Add an API trigger to the task and generate its token.")
                 Text("3. Paste the task's Fire URL and token here.")
             }
