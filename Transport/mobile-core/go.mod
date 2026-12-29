@@ -1,6 +1,6 @@
 module avenkin.dev/mobilecore
 
-go 1.27.1
+go 1.27.5
 
 require github.com/syncthing/syncthing v1.30.0-rc.1.0.20260908065755-2ca95cf14981
 
