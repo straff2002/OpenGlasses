@@ -39,6 +39,8 @@ enum GermanPhrases {
             .talkThroughStart: talkThroughStart,
             .talkThroughStop: talkThroughStop,
             .talkThroughJustGo: talkThroughJustGo,
+            .liveStart: liveStart,
+            .liveStartMode: liveStartMode,
             .stepNext: stepNext,
             .stepRepeat: stepRepeat,
             .whatWasThat: whatWasThat,
@@ -805,6 +807,24 @@ enum GermanPhrases {
             "du musst nicht jedes mal fragen", "du musst nicht jedes mal nachfragen",
             "du musst mich nicht jedes mal fragen", "du musst nicht immer fragen",
         ])
+
+    private static let liveStart = PhraseSet(
+        phrases: [
+            "starte ein live gespräch", "starte das live gespräch", "starte live gespräch",
+            "starte ein livegespräch", "starte livegespräch", "beginne ein live gespräch",
+            "beginn ein live gespräch", "beginne ein livegespräch", "fang ein live gespräch an",
+            "starten sie ein live gespräch", "live gespräch starten", "livegespräch starten",
+            "ein live gespräch starten", "live gespräch beginnen", "starte eine live unterhaltung",
+            "live unterhaltung starten", "starte eine live sitzung", "starte den live modus",
+            "starte live modus", "live modus starten",
+        ])
+
+    private static let liveStartMode = PhraseSet(
+        phrases: [
+            "starte …", "starten sie …", "… starten", "starte den modus …", "starte modus …",
+            "modus … starten",
+        ],
+        articles: ["der", "die", "das", "den", "dem", "ein", "eine", "einen"])
 
     private static let stepNext = PhraseSet(
         phrases: [

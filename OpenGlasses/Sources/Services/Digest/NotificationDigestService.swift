@@ -1,4 +1,5 @@
 import Foundation
+import UserNotifications
 
 /// Plan BZ — the live edge of the notification digest: maintains the item set fed by the
 /// first-party sources (calendar/proactive, geofence, agent queue), composes on demand, runs
@@ -17,6 +18,9 @@ final class NotificationDigestService: ObservableObject {
     weak var hudRouter: HUDRouter?
     weak var presence: PresenceMonitor?
     var speak: ((String) -> Void)?
+    /// Whether a digest nobody asked for may be spoken where the sound comes out now.
+    var maySpeakUnasked: () -> Bool = { AgentSpeechRoute.maySpeakNow }
+    var postNotification: (UNNotificationRequest) -> Void = { AgentMessageNotification.postToCenter($0) }
     /// One-shot structured LLM call (`LLMService.completeStructured`) — never the
     /// conversation path, so a rewrite can't pollute chat history.
     var rewrite: ((_ prompt: String, _ schema: [String: Any]) async -> [String: Any]?)?
@@ -82,6 +86,8 @@ final class NotificationDigestService: ObservableObject {
 
     /// Compose and surface the digest per the configured delivery (visual glance / spoken /
     /// both). Marks the shown items seen. Speaks "nothing new" only on explicit request.
+    /// One that was asked for is spoken wherever the wearer is listening; one that comes up by itself
+    /// is a notification instead when it would play from the phone (`AgentSpeechRoute`).
     func presentGlance(explicit: Bool = true) async {
         guard Config.digestEnabled else { return }
         let now = Date()
@@ -103,7 +109,12 @@ final class NotificationDigestService: ObservableObject {
         }
         if delivery != .visual || hudRouter == nil {
             if let spoken = DigestLineBuilder.spokenDigest(lines: lines, overflowCount: digest.overflowCount) {
-                speak?(spoken)
+                if explicit || maySpeakUnasked() {
+                    speak?(spoken)
+                } else {
+                    postNotification(AgentMessageNotification.request(
+                        id: "digest", from: String(localized: "What's new"), message: spoken))
+                }
             }
         }
 

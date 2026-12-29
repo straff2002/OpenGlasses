@@ -81,6 +81,9 @@ struct BuiltinSiriAction: Identifiable, Equatable {
               synonyms: ["summarize the meeting", "summarize this conversation"]),
         .init(id: "save_location", name: "Save This Location",
               synonyms: ["remember this spot"]),
+        // Needs the wearer's words, so `RunGlassesActionIntent` runs it, not `BuiltinActionRunner`.
+        .init(id: "remember_fact", name: "Remember Something",
+              synonyms: ["remember a fact", "save a fact"]),
         .init(id: "broadcast_toggle", name: "Toggle Broadcast",
               synonyms: ["start broadcasting", "stop broadcasting", "go live"]),
     ]

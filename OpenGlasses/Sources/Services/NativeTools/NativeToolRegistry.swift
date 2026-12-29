@@ -159,6 +159,7 @@ final class NativeToolRegistry {
 
         // Tier 2 tools
         register(GeofenceTool(locationService: locationService))
+        register(CarReminderTool())
         register(MultiChannelMessageTool())
         if let captions = ambientCaptionService {
             register(MeetingSummaryTool(captionService: captions))

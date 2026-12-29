@@ -139,7 +139,26 @@ class WakeWordService: NSObject, ObservableObject {
     /// The gate every restart the service initiates on its own passes: the master listening
     /// toggle, and no glasses stand-down. Explicit `startListening()` callers decide for themselves.
     func mayAutoRestart() -> Bool {
-        shouldAutoRestart() && !glassesStoodDown()
+        shouldAutoRestart() && !glassesStoodDown() && !liveHoldsMicrophone()
+    }
+
+    /// Whether a live conversation has the microphone, or is about to (`LiveListenerPolicy`). Asked
+    /// before every start, whoever wants one: the listener runs in the live modes between
+    /// conversations too, so a mode is no longer what keeps the two apart (Plan OU §2).
+    var liveHoldsMicrophone: @MainActor () -> Bool = { false }
+
+    /// A live conversation is about to take the microphone. The listener stops for good, not for a
+    /// moment: whoever ends the conversation asks for it again. The audio session is about to change
+    /// hands too, so what this service set on it can't be assumed when it comes back.
+    ///
+    /// - Returns: whether anything was running, and so has to be let go of first.
+    @discardableResult
+    func handOverToLive() -> Bool {
+        let wasRunning = audioEngine != nil || recognitionTask != nil || inFlightStart != nil
+        stopListening()
+        audioSessionConfigured = false
+        appliedIdlePlan = nil
+        return wasRunning
     }
     private var speechRecognizer: SFSpeechRecognizer?
     private var recognitionRequest: SFSpeechAudioBufferRecognitionRequest? {
@@ -962,6 +981,10 @@ class WakeWordService: NSObject, ObservableObject {
     }
 
     private func performStart(origin: ListenerStartOrigin) async throws {
+        guard !liveHoldsMicrophone() else {
+            PrivacyLog.wakeWord(.listenerPausedDeliberately, reason: PrivacyToken("liveSession"))
+            return
+        }
         let token = startGeneration.beginStart()
 
         // Pre-flight, before anything is awaited: the cheap answers. A listener that is already
@@ -1578,6 +1601,8 @@ class WakeWordService: NSObject, ObservableObject {
     /// A live AI session or an expert call holds the audio session, so the shared engine is not ours
     /// to start. Speech output and a standalone capture tap are not counted: they come and go.
     var liveSessionOwnsMicrophone: Bool {
+        // Counted from when it is asked for: an engine opened while it connects would be in its way.
+        if liveHoldsMicrophone() { return true }
         switch sessionCoordinator().currentOwner {
         case .geminiLive, .openAIRealtime, .openAILive, .expertCall: return true
         default: return false

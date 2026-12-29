@@ -21,6 +21,8 @@ extension AppState {
                                   threadKey: reminder.identifier, eventDate: reminder.eventAt)
         guard (isConnected && glassesService.isWorn != false) || liveHintsHeadsetConnected else { return }
         glassesDisplay.showNotification(title: String(localized: "Reminder"), body: reminder.text, icon: .calendar)
+        // Worn glasses don't mean the sound is on them.
+        guard AgentSpeechRoute.maySpeakNow else { return }
         Task { await speechService.speak(reminder.text, source: .alert, urgency: .medium, mirrorToHUD: false) }
     }
 }

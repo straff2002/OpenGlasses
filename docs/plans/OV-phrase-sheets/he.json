@@ -707,6 +707,19 @@
     "עבור הלאה בלי לשאול", "תתקדם בלי לשאול", "תתקדמי בלי לשאול", "אל תשאל כל פעם", "אל תשאלי כל פעם"
    ]
   },
+  "liveStart": {
+   "phrases": [
+    "תתחיל שיחה חיה", "תתחילי שיחה חיה", "התחל שיחה חיה", "התחילי שיחה חיה", "תפתח שיחה חיה",
+    "תפתחי שיחה חיה", "תתחיל שיחה בזמן אמת", "תתחילי שיחה בזמן אמת"
+   ]
+  },
+  "liveStartMode": {
+   "phrases": [
+    "תתחיל …", "תתחילי …", "תפעיל …", "תפעילי …", "תתחיל מצב …", "תתחילי מצב …", "תפעיל מצב …",
+    "תפעילי מצב …"
+   ],
+   "articles": ["את"]
+  },
   "stepNext": {
    "phrases": [
     "הבא", "הבאה", "קדימה", "השלב הבא", "לשלב הבא", "תמשיך", "תמשיכי", "המשך", "להמשיך", "ממשיכים",
@@ -727,6 +740,20 @@
     "תחזור על זה", "תחזרי על זה"
    ]
   }
+ },
+ "liveModes": {
+  "standard": ["רגיל"],
+  "museum": ["מדריך מוזיאון", "מדריך המוזיאון"],
+  "accessibility": ["עוזר לעיוורים", "העוזר לעיוורים"],
+  "reading": ["עוזר קריאה", "עוזר הקריאה"],
+  "translator": ["מתרגם חי", "המתרגם החי"],
+  "interpreter": ["מתורגמן", "המתורגמן"],
+  "tutor": ["מורה לשפות", "המורה לשפות"],
+  "golf": ["קאדי גולף"],
+  "observation": ["תצפית"],
+  "audioDescription": ["תיאור קולי"],
+  "findSomething": ["חיפוש חפץ"],
+  "silent": ["שקט"]
  },
  "modes": {
   "mode-museum-guide": ["מצב מוזיאון", "מדריך מוזיאון"],
@@ -848,7 +875,8 @@
    "note": "Kept: with האם it is a question. Without it (אפשר לצלם תמונה) it is a polite request."
   },
   {"group": "captionsStart", "phrase": "הכתוביות פועלות", "note": "Left out: it is what the app itself says once they are on."},
-  {"group": "hintsAbout", "phrase": "תן לי רמזים על …", "note": "\"ה\" stays on the word that is named, so \"האחריות\" is listened for as \"האחריות\"."}
+  {"group": "hintsAbout", "phrase": "תן לי רמזים על …", "note": "\"ה\" stays on the word that is named, so \"האחריות\" is listened for as \"האחריות\"."},
+  {"group": "liveStart", "note": "2026-12-28: `liveStart`, `liveStartMode` and `liveModes` start a live conversation, the second in the live mode named in its gap. The names are the app's own for each live mode in this language, with the forms a speaker would use after the verb. Written by a machine; no native speaker has read them."}
  ],
  "uncertain": [
   {
@@ -1053,6 +1081,7 @@
   {"group": "talkThroughStart", "phrase": "תלווה אותי", "why": "Also \"come with me\"; it only counts while a procedure is open."},
   {"group": "lens.goToBottom", "phrase": "לתחתית העמוד", "why": "May sound formal."},
   {"group": "lens.placeMiddle", "phrase": "באמצע", "why": "With and without the article."},
-  {"group": "stepNext", "phrase": "המשך", "why": "also the noun \"continuation\"; written the same."}
+  {"group": "stepNext", "phrase": "המשך", "why": "also the noun \"continuation\"; written the same."},
+  {"group": "liveStart", "phrase": "תתחיל שיחה חיה", "why": "\"שיחה חיה\" is written from the English; \"בזמן אמת\" is beside it."}
  ]
 }

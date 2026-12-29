@@ -17,7 +17,8 @@ enum LiveActivationSource: String, Equatable, CaseIterable {
     /// "Hey Meta, open Avenkin": the glasses' own assistant asked for the app (Plan JV P1; only a
     /// flagged TestFlight build receives one).
     case voiceInvocation
-    /// The wearer said goodbye to the session.
+    /// The wearer said so: goodbye to a session, or "start a live conversation" and the assistant's
+    /// own tool in ordinary voice (Plan OU).
     case voice
     /// Plan GE P3: the signal came back after a live session was handed to the phone, and the
     /// session it lost is being started again. The app resuming, not the wearer asking.
@@ -70,6 +71,8 @@ final class LiveSessionActivator {
     enum Outcome: Equatable {
         case started
         case alreadyActive
+        /// It was tried and there is no session. The session manager has the reason.
+        case failed
         case skipped(BlindAssistantLaunchPolicy.SkipReason)
         /// A stop arrived while this request was still working.
         case cancelled
@@ -129,6 +132,24 @@ final class LiveSessionActivator {
     /// the Action Button, Siri, the wake word, the app's own Start control — and by relaunching.
     private(set) var stoppedByUserThisForeground = false
 
+    /// What asked for the start being carried out, while it is: who is told how it went depends on it
+    /// (`LiveCuePolicy`).
+    private(set) var startSource: LiveActivationSource?
+
+    /// Why the activator is stopping a session, while it is.
+    enum Stopping: Equatable {
+        case wearer(LiveActivationSource)
+        /// To start it again.
+        case restart
+    }
+    private(set) var stopping: Stopping?
+
+    private func stopSession(_ mode: AppMode, for reason: Stopping) {
+        stopping = reason
+        owner.stopSession(mode)
+        stopping = nil
+    }
+
     /// The last skip actually spoken, so the same reason is not repeated on every foreground.
     /// Cleared whenever a different decision is reached, so a second occurrence after something
     /// changed is still reported.
@@ -166,6 +187,7 @@ final class LiveSessionActivator {
 
     private func run(_ request: Request) async -> Outcome {
         let generation = stopGeneration
+        defer { startSource = nil }
 
         if let gate = request.gate {
             let decision = await gate()
@@ -180,9 +202,13 @@ final class LiveSessionActivator {
             }
         }
 
+        // Only once it is going ahead. The launch gate can wait many seconds for the glasses, mostly to
+        // decide on nothing, and the microphone is not a live conversation's until then.
+        startSource = request.source
+
         if owner.isSessionActive(request.mode) {
             guard request.restartIfActive else { return .alreadyActive }
-            owner.stopSession(request.mode)
+            stopSession(request.mode, for: .restart)
             // The one delay that survives: an audio session does not hand itself over instantly,
             // and this path stops and restarts the same one. It is `ModeSwitchPolicy`'s number
             // rather than a second guess at it.
@@ -203,10 +229,10 @@ final class LiveSessionActivator {
         guard generation == stopGeneration else {
             // A stop landed while the session was coming up. It asked for nothing to be running,
             // so nothing is.
-            owner.stopSession(request.mode)
+            stopSession(request.mode, for: .wearer(lastStopSource ?? request.source))
             return .cancelled
         }
-        return .started
+        return owner.isSessionActive(request.mode) ? .started : .failed
     }
 
     // MARK: - Stop
@@ -221,7 +247,7 @@ final class LiveSessionActivator {
         stoppedByUserThisForeground = true
         lastStopSource = source
         lastSpokenSkip = nil
-        owner.stopSession(mode)
+        stopSession(mode, for: .wearer(source))
     }
 
     /// A stop that is **not** the wearer's — mode teardown, disconnect, a terminal failure. It

@@ -849,7 +849,7 @@ struct StatusIndicator: View {
 
     /// The line under the status: how to wake it, or why the last live session ended.
     private var cardNotice: String? {
-        showsAsleep ? AppState.WakingInstruction.current(mode: appState.currentMode).caption : liveEndNotice
+        showsAsleep ? AppState.WakingInstruction.current().caption : liveEndNotice
     }
 
     /// Why the selected live mode's last session ended, while none is running (Plan HY P1).

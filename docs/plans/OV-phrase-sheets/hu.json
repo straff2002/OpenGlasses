@@ -535,6 +535,20 @@
     "folytassa kérdezés nélkül", "ne kérdezd meg minden alkalommal", "ne kérdezz rá mindig"
    ]
   },
+  "liveStart": {
+   "phrases": [
+    "indíts élő beszélgetést", "indíts egy élő beszélgetést", "indítson élő beszélgetést",
+    "indítsd el az élő beszélgetést", "indítsa el az élő beszélgetést", "kezdj élő beszélgetést",
+    "kezdj egy élő beszélgetést", "kezdjen élő beszélgetést", "élő beszélgetés indítása"
+   ]
+  },
+  "liveStartMode": {
+   "phrases": [
+    "indítsd el a …", "indítsd el az …", "indítsa el a …", "indítsa el az …", "indítsd el a … módot",
+    "indítsd el az … módot", "indítsa el a … módot", "indítsa el az … módot", "… indítása",
+    "… mód indítása"
+   ]
+  },
   "stepNext": {
    "phrases": [
     "következő", "a következő", "tovább", "következő lépés", "a következő lépés", "jöhet a következő",
@@ -555,6 +569,20 @@
     "mondd el még egyszer", "ismételd meg"
    ]
   }
+ },
+ "liveModes": {
+  "standard": ["standard"],
+  "museum": ["múzeumi kalauz", "múzeumi kalauzt"],
+  "accessibility": ["vak asszisztens", "vak asszisztenst"],
+  "reading": ["olvasási asszisztens", "olvasási asszisztenst"],
+  "translator": ["élő fordító", "élő fordítót"],
+  "interpreter": ["tolmács", "tolmácsot"],
+  "tutor": ["nyelvtanár", "nyelvtanárt"],
+  "golf": ["golfcaddie", "golf caddie", "golfcaddiet"],
+  "observation": ["megfigyelés", "megfigyelést"],
+  "audioDescription": ["audionarráció", "audionarrációt"],
+  "findSomething": ["tárgykeresés", "tárgykeresést"],
+  "silent": ["csendes"]
  },
  "modes": {
   "mode-museum-guide": ["múzeum mód", "múzeumi kalauz"],
@@ -606,7 +634,8 @@
   {"group": "cameraShort", "phrase": "ez", "note": "Left out, with 'az': as a substring it sits inside a large share of words ('kezd', 'vezess', 'igaz')."},
   {"group": "cameraShort", "phrase": "írd le", "note": "'describe' left out: it opens the narration phrases, and alone it means 'write it down'."},
   {"group": "captionsStart", "phrase": "felirat", "note": "Also a sign or an inscription. The phrases count only as everything that was said, so \"mit ír a felirat\" is still a question for the camera."},
-  {"group": "hintsAbout", "phrase": "adj tippeket erről …", "note": "The word is named after \"erről\" or \"szóra\" so that it stays in its plain form: captions are searched for it exactly as said, and \"a garanciáról\" would only ever find itself."}
+  {"group": "hintsAbout", "phrase": "adj tippeket erről …", "note": "The word is named after \"erről\" or \"szóra\" so that it stays in its plain form: captions are searched for it exactly as said, and \"a garanciáról\" would only ever find itself."},
+  {"group": "liveStart", "note": "2026-12-28: `liveStart`, `liveStartMode` and `liveModes` start a live conversation, the second in the live mode named in its gap. The names are the app's own for each live mode in this language, with the forms a speaker would use after the verb. Written by a machine; no native speaker has read them."}
  ],
  "uncertain": [
   {"group": "stop", "phrase": "mégsem", "why": "Also 'after all not', which opens ordinary sentences ('mégsem megyek holnap'). 'mégse' has the same use but is mostly the word on cancel buttons."},
@@ -639,6 +668,7 @@
   {"group": "hintsAbout", "phrase": "adj tippeket ehhez …", "why": "\"Ehhez\" may only fit a task, not a topic."},
   {"group": "talkThroughStop", "phrase": "ne vezess tovább", "why": "Also \"don't drive any further\"."},
   {"group": "lens.stopTeleprompter", "phrase": "állítsd le a súgógépet", "why": "\"Teleprompter\" may be commoner."},
-  {"group": "lens.placeTable", "phrase": "táblázatot", "why": "The endings after \"nagyítsd\" and \"nagyíts rá\"; others may be missing."}
+  {"group": "lens.placeTable", "phrase": "táblázatot", "why": "The endings after \"nagyítsd\" and \"nagyíts rá\"; others may be missing."},
+  {"group": "liveModes.golf", "phrase": "golfcaddiet", "why": "The ending may be written with a hyphen, which would not match."}
  ]
 }

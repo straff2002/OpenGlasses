@@ -1665,6 +1665,15 @@ class LLMService: ObservableObject {
                 fullPrompt += "\n\n" + carriedBlock
             }
         }
+        // Plan PF: what this turn's camera picture can and can't support, measured on the phone.
+        if let imageData {
+            let line = PictureCheck.promptLine(for: imageData, onDevice: isOnDevice)
+            if let tail = volatileTail {
+                volatileTail = tail + "\n\n" + line
+            } else {
+                fullPrompt += "\n\n" + line
+            }
+        }
         // Plan LE P2: a spoken offer the wearer may be answering (the evening check-in's "Want to
         // deal with the first one now?"), as a content-free note. Only on the wearer's own turns.
         if !TurnRecorder.isOffTurnWork, let note = turnNote?() {
