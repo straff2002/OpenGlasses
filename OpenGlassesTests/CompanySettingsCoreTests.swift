@@ -138,7 +138,7 @@ final class CompanySettingsCoreTests: XCTestCase {
     }
 
     func testOnlyChoicesThisBuildOffersSurvive() {
-        XCTAssertEqual(ManagedOnboardingPlan.knownChoices(["local", "anthropic", "local", "chatgpt", "future"]), ["local", "chatgpt"])
+        XCTAssertEqual(ManagedOnboardingPlan.knownChoices(["local", "anthropic", "local", "openai", "future"]), ["local", "openai"])
         XCTAssertNil(ManagedOnboardingPlan.knownChoices(nil))
     }
 

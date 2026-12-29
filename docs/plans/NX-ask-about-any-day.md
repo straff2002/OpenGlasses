@@ -54,6 +54,8 @@ Two smaller ones show up on the way:
 - **No recording of the day.** Captions, ambient audio and the Memory Rewind buffer stay as they
   are: memory only, gone when the process ends. Only what the wearer chose to keep is searched:
   conversations with the assistant, their notes, and saved meeting summaries.
+  Plan [PH](PH-one-recordings-library.md) later adds recordings the wearer made, and one exception to
+  this rule: automatic recording on the watch, off by default.
 - **No identifying people by voice or face.** Meta's Acceptable Use Policy forbids it without
   Meta's written exception, for the same reason face recognition was removed (2026-11-13). "What did
   Sam say?" can match a name in a saved summary, and that's the limit.

@@ -216,7 +216,7 @@ struct VoiceTriggersSettingsScreen: View {
                 InfoToggle(
                     title: "Speaker Mode",
                     isOn: $speakerMode,
-                    info: "Lets agents, reminders, My Day, the notification digest, price drops, memory suggestions and stream chat speak through your phone's own speaker. When off, anything that would play there arrives as a notification instead. They still speak through headphones or anything else you're connected to, and answers to what you ask are always spoken."
+                    info: "Lets agents, reminders, My Day, the notification digest, price drops, memory suggestions, saved parking spots and stream chat speak through your phone's own speaker. When off, anything that would play there arrives as a notification instead. They still speak through headphones or anything else you're connected to, and answers to what you ask are always spoken."
                 )
 
                 // Plan OO: a sound for each moment of a conversation, and the Thinking Sound switch.
@@ -733,7 +733,8 @@ struct AIPersonalitySettingsScreen: View {
         case .chatgpt:
             return chatgptConnected
                 ? ModelAuthBadge(label: String(localized: "ChatGPT account connected"), isReady: true)
-                : ModelAuthBadge(label: String(localized: "Not signed in"), isReady: false)
+                : ModelAuthBadge(label: ChatGPTOAuth.isOffered ? String(localized: "Not signed in")
+                                     : String(localized: "Not available on a company phone"), isReady: false)
         case .geminiVertex:
             return googleConnected
                 ? ModelAuthBadge(label: String(localized: "Google account connected"), isReady: true)

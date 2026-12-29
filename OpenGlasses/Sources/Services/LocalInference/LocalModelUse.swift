@@ -44,7 +44,7 @@ enum LocalModelUse {
         LocalModelSelection.store(repository: repository).select(id)
         // Read after selecting, which may have changed the saved model id.
         let made = configurations(using: id, runtime: runtime,
-                                  supportsVision: runtime == .mlx && LocalLLMService.isVisionCapable(modelId: id.rawValue),
+                                  supportsVision: seesPhotos(LocalModelSelection.installation(for: id, repository: repository)),
                                   saved: Config.savedModels, activeId: Config.chosenModelId)
         if made.saved != Config.savedModels { Config.setSavedModels(made.saved) }
         if case .pinned(let organization) = ModelRoleCatalog.availability(of: .assistant, inputs: .live) {
@@ -54,6 +54,50 @@ enum LocalModelUse {
             return .chosenOnly(organization: nil)
         }
         return .inUse(configId: made.configId)
+    }
+
+    /// Whether a photo turn can go to this model: an MLX model by its checkpoint, a GGUF model by its
+    /// vision file being on the phone (Plan PG P3). Never from a name.
+    static func seesPhotos(_ installation: InstalledLocalModel) -> Bool {
+        switch installation.runtime {
+        case .mlx: return LocalLLMService.isVisionCapable(modelId: installation.id.rawValue)
+        case .llamaCpp: return installation.visionFile != nil
+        }
+    }
+
+    /// The saved configurations once the chosen GGUF model's vision file has come or gone. Every local
+    /// configuration runs the chosen GGUF model (`LocalModelSelection.modelForTurn`), so all follow it.
+    /// Pure.
+    static func configurations(_ saved: [ModelConfig], chosenGGUFSeesPhotos sees: Bool) -> [ModelConfig] {
+        saved.map { config in
+            guard config.llmProvider == .local, config.supportsVision != sees else { return config }
+            var config = config
+            config.supportsVision = sees
+            return config
+        }
+    }
+
+    /// Bring the saved configurations in step with the files on the phone. Does nothing when an MLX
+    /// model is chosen: what it can do never changes under it.
+    @MainActor
+    static func refreshPhotos(repository: LocalModelRepository) {
+        guard let selected = LocalModelSelection.store(repository: repository).selectedID(),
+              let installation = repository.installation(for: selected), installation.runtime == .llamaCpp else { return }
+        let saved = Config.savedModels
+        let updated = configurations(saved, chosenGGUFSeesPhotos: seesPhotos(installation))
+        if updated != saved { Config.setSavedModels(updated) }
+    }
+
+    /// The same once a chosen GGUF model is deleted: each local configuration is back to its own MLX
+    /// model, whose eyes are its checkpoint's. Pure.
+    static func configurationsAfterRemovingGGUF(_ saved: [ModelConfig]) -> [ModelConfig] {
+        saved.map { config in
+            guard config.llmProvider == .local, config.supportsVision == true,
+                  !LocalLLMService.isVisionCapable(modelId: config.model) else { return config }
+            var config = config
+            config.supportsVision = false
+            return config
+        }
     }
 
     /// The model the wearer chose to answer the assistant's turns, when it is a downloaded one.

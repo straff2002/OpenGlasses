@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en-NZ">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="color-scheme" content="light dark">
+<meta name="referrer" content="no-referrer">
+<title>Connect your AI agent · Avenkin</title>
+<meta name="description" content="Connect Claude or another AI agent to Avenkin, so it can tell you things, leave notes, propose reminders and see pictures you send it.">
+<link rel="stylesheet" href="/assets/site.css">
+<link rel="icon" href="/assets/mark.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Avenkin">
+<meta property="og:title" content="Connect your AI agent · Avenkin">
+<meta property="og:description" content="Connect Claude or another AI agent to Avenkin, so it can tell you things, leave notes, propose reminders and see pictures you send it.">
+<meta property="og:url" content="https://avenkin.com/connector/">
+<meta property="og:image" content="https://avenkin.com/assets/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="The Avenkin mark beside the words: Your AI. Your terms.">
+<meta name="twitter:card" content="summary_large_image">
+</head>
+<body>
+<div class="stage compact">
+<header class="site-header">
+  <a class="brand" href="/"><img src="/assets/mark.svg" alt="" width="30" height="30">Avenkin</a>
+  <nav class="site-nav" aria-label="Main">
+    <a href="/app/">The app</a>
+    <a href="/memory/">Memory</a>
+    <a href="/accessibility/">Accessibility</a>
+    <a href="/field-assist/">Field Assist</a>
+    <a href="/office/">Office</a>
+    <a href="/pricing/">Plans</a>
+  </nav>
+</header>
+<section class="page-hero">
+  <p class="kicker">Avenkin connector</p>
+  <h1>Connect your AI agent</h1>
+  <p class="lede">Let Claude, or another AI agent you use, tell you something through Avenkin, leave you a note, propose a reminder, or look at a picture you sent it.</p>
+</section>
+</div>
+<main>
+<div class="prose">
+<h2 id="need">What you need</h2>
+<ul>
+  <li><strong>An iPhone with Avenkin from <a href="https://testflight.apple.com/join/1dcAytte">TestFlight</a></strong>, Apple's app for beta versions.</li>
+  <li><strong>An Avenkin subscription or a team licence.</strong> In a TestFlight version, Apple doesn't charge for subscriptions.</li>
+  <li><strong>An AI agent that can use a remote MCP server.</strong> The sign-in has been completed with Claude, Claude Code and Codex.</li>
+</ul>
+<p>Glasses are optional. Avenkin says a message aloud when you're wearing glasses that tell it they're on. Otherwise you read the message in Avenkin.</p>
+
+<h2 id="connect">Connect it</h2>
+<ol>
+  <li>In Avenkin, open Settings, then Agentic Features, and turn on <strong>Agentic Features</strong>.</li>
+  <li>Under Experimental, check that <strong>Connect your own agents</strong> is on, and open <strong>Your agents</strong>.</li>
+  <li>Under <strong>Add an agent</strong>, give it a name, such as Claude. Avenkin shows a code that works once, for 10 minutes.</li>
+  <li>In your agent, add a custom connector with this address:<br><code>https://connector.avenkin.com/mcp</code></li>
+  <li>A sign-in page opens. Type the code from your phone.</li>
+</ol>
+<p>In Claude Code, add it and sign in with these two commands:</p>
+<pre><code>claude mcp add --transport http avenkin https://connector.avenkin.com/mcp
+claude mcp login avenkin</code></pre>
+<p>Type the code yourself. Never give it to anyone who asks for it.</p>
+
+<h2 id="examples">What to ask</h2>
+<ul>
+  <li>&ldquo;Check my unread email, and tell me through Avenkin if anything is urgent.&rdquo; Your agent needs its own access to your email.</li>
+  <li>&ldquo;When you finish this report, tell me through Avenkin in one sentence.&rdquo;</li>
+  <li>&ldquo;Add a note in Avenkin with the three things we decided.&rdquo;</li>
+  <li>&ldquo;Propose a reminder in Avenkin for 9 tomorrow morning to call the supplier.&rdquo;</li>
+  <li>&ldquo;Did your last message reach me?&rdquo;</li>
+  <li>&ldquo;Look at the picture I just sent you. What does this error mean?&rdquo;</li>
+</ul>
+
+<h2 id="tools">What the agent can do</h2>
+<div class="table-scroll">
+<table>
+  <thead><tr><th>Tool</th><th>What it does</th><th>To begin with</th></tr></thead>
+  <tbody>
+    <tr><td><code>tell_wearer</code></td><td>Sends you a short message, to be said or shown</td><td>Always</td></tr>
+    <tr><td><code>add_note</code></td><td>Adds a note in Avenkin, marked as from the agent</td><td>Always</td></tr>
+    <tr><td><code>add_reminder</code></td><td>Proposes a reminder</td><td>Ask first</td></tr>
+    <tr><td><code>mailbox_status</code></td><td>Checks whether its last message reached you and, if you allow it, why you can't be reached</td><td>Always</td></tr>
+    <tr><td><code>see_picture</code></td><td>Shows it the last picture you sent it</td><td>Never</td></tr>
+  </tbody>
+</table>
+</div>
+<p>You choose for each agent, in Your agents. <strong>Ask first</strong> means you say yes or no every time. <strong>Always</strong> means it goes ahead. <strong>Never</strong> means the agent can't do it, and doesn't see the tool. If you change what an agent may do, it may have to reconnect to see the change.</p>
+<p>The agent can't take a photo, listen, find out where you are, or read your notes and conversations in Avenkin.</p>
+
+<h2 id="pictures">Send it a picture</h2>
+<p>Set <strong>See pictures you send it</strong> to Always for that agent. Then say &ldquo;send this to Claude&rdquo;, using the name you gave it. Avenkin takes a photo, blurs any faces it finds and asks you before sending. The agent can look at it for up to a day. A newer picture takes its place.</p>
+
+<h2 id="when">When messages arrive</h2>
+<p>Messages don't arrive instantly. Avenkin checks for them when you open it, about every five minutes during a voice session, and now and then in the background when iOS allows it. To check at once, use <strong>Check for messages now</strong> in Your agents. In your quiet hours, nothing is said aloud.</p>
+<p>A message can be up to 2,048 bytes, which is about 2,000 English letters. An agent can make 60 calls an hour. Up to 100 messages wait for you, for up to 7 days.</p>
+
+<h2 id="troubleshooting">If something doesn't work</h2>
+<ul>
+  <li><strong>You can't find Your agents.</strong> Turn on Agentic Features. The feature is off in Medical Compliance mode.</li>
+  <li><strong>The code isn't accepted, or the agent didn't finish signing in.</strong> A code works once, for 10 minutes. Choose <strong>New code</strong> and start again from the agent.</li>
+  <li><strong>The agent says it is paused.</strong> Your subscription has ended, or your phone hasn't yet shown that it was renewed. Open Avenkin and check for messages.</li>
+  <li><strong>The agent can't see your picture.</strong> Set See pictures you send it to Always, reconnect the agent, and send the picture again.</li>
+  <li><strong>The agent has lost its connection.</strong> Choose <strong>Sign in again</strong> in Your agents, and connect with the new code.</li>
+</ul>
+
+<h2 id="disconnect">Disconnect it</h2>
+<p>In Your agents, open the agent and choose <strong>Delete agent</strong>. It can't reach you any more, and messages still waiting are deleted. Remove the connector from the agent too.</p>
+
+<h2 id="data">Your data</h2>
+<p>We run the connector. It handles an agent's message in the clear for the length of one request, then keeps it sealed so that only your phone can open it, until your phone collects it or 7 days pass. <a href="/privacy.html#connector">What the connector receives and keeps</a> is in the privacy policy. What your agent does with what it sees follows its own maker's policy.</p>
+
+<h2 id="help">Get help</h2>
+<p>Email <a href="mailto:g@skunkworks.kiwi">g@skunkworks.kiwi</a>. To report a security problem, see <a href="/security.html">Security</a>.</p>
+<p>Avenkin is made by SKUNKWORKS NZ LIMITED and is independent of Anthropic, OpenAI and the makers of other agents.</p>
+</div>
+</main>
+<footer class="site-footer">
+  <a href="/privacy.html">Privacy</a>
+  <a href="/support.html">Support</a>
+  <a href="/security.html">Security</a>
+  <a href="/press/">Press</a>
+  <a href="/source/">Source licence</a>
+  <a href="/terms/">Terms</a>
+  <span>&copy; 2026 SKUNKWORKS NZ LIMITED</span>
+</footer>
+</body>
+</html>

@@ -55,6 +55,7 @@ struct Config {
         values.append(contentsOf: savedModels.map(\.apiKey))
         values.append(contentsOf: savedRealtimeModels.map(\.apiKey))
         values.append(compatibleRealtimeConfiguration.apiKey)
+        values.append(contentsOf: [codexAgentToken, claudeRemoteToken, claudeTaskFireURL])
         if let data = KeychainService.data(for: WorkizConnection.keychainAccount),
            let credential = try? JSONDecoder().decode(WorkizCredential.self, from: data) { values.append(credential.key) }
         // Every stock system key pasted on this phone (Plan MM P2), one Keychain item per system.
@@ -1267,7 +1268,9 @@ struct Config {
     ///
     /// It is *derived*, not hardcoded: the configured prompt's opening line carries the
     /// assistant's identity in every preset, so the persona survives the trim, and the wearer's
-    /// language is stated explicitly rather than implied by an English literal.
+    /// language is stated explicitly rather than implied by an English literal. A prompt written as
+    /// one long paragraph is all opening line, so that line is itself held to
+    /// `longestCompactOpening`.
     static func compactVisionTurnPrompt(
         from systemPrompt: String,
         languageCode: String = preferredLanguageCode
@@ -1276,7 +1279,7 @@ struct Config {
         let identity = systemPrompt
             .split(separator: "\n", omittingEmptySubsequences: true)
             .first
-            .map { $0.trimmingCharacters(in: .whitespaces) } ?? ""
+            .map { compactOpening($0.trimmingCharacters(in: .whitespaces)) } ?? ""
         if !identity.isEmpty { lines.append(identity) }
         lines.append("A photo from the camera is attached. You CAN see it — never say you lack vision.")
         lines.append("Answer in 1–2 short spoken sentences. Name the main subject and anything asked. Skip background, lighting, and composition unless asked.")
@@ -1285,6 +1288,27 @@ struct Config {
             lines.append("Answer in \(language).")
         }
         return lines.joined(separator: "\n")
+    }
+
+    /// The most characters of the opening line a compact photo prompt keeps: about 100 tokens, and
+    /// more than any shipped preset's opening line.
+    static let longestCompactOpening = 400
+
+    /// The opening line, or as many of its whole sentences as fit in `longestCompactOpening`. When
+    /// even the first does not fit, it is cut, at a space if there is one near the end.
+    static func compactOpening(_ line: String) -> String {
+        guard let limit = line.index(line.startIndex, offsetBy: longestCompactOpening, limitedBy: line.endIndex),
+              limit < line.endIndex else { return line }
+        var end = line.startIndex
+        line.enumerateSubstrings(in: line.startIndex..<line.endIndex,
+                                 options: [.bySentences, .substringNotRequired]) { _, sentence, _, stop in
+            if sentence.upperBound > limit { stop = true } else { end = sentence.upperBound }
+        }
+        if end == line.startIndex {
+            let nearEnd = line.index(limit, offsetBy: -longestCompactOpening / 3)
+            end = line[nearEnd..<limit].lastIndex(where: \.isWhitespace) ?? limit
+        }
+        return line[..<end].trimmingCharacters(in: .whitespaces)
     }
 
     /// The wearer's language, named in English for a prompt — `nil` when it is already English
@@ -4090,6 +4114,16 @@ struct Config {
 
     // MARK: - Camera Quality
 
+    /// The shape the wearer's own glasses photos are saved in (Plan PI). Default: portrait, as the
+    /// glasses take them.
+    static var photoShape: PhotoShape {
+        UserDefaults.standard.string(forKey: "photoShape").flatMap(PhotoShape.init) ?? .portrait
+    }
+
+    static func setPhotoShape(_ shape: PhotoShape) {
+        UserDefaults.standard.set(shape.rawValue, forKey: "photoShape")
+    }
+
     /// Camera stream resolution: "low" (360p), "medium" (504p), "high" (720p). Default: high.
     static var cameraResolution: String {
         UserDefaults.standard.string(forKey: "cameraResolution") ?? "high"
@@ -5426,7 +5460,8 @@ struct Config {
         UserDefaults.standard.set(url, forKey: "codexAgentBaseURL")
     }
 
-    /// Claude Code remote API token (Keychain — secret). Empty ⇒ harness not configured.
+    /// The token of the wearer's Claude scheduled task (Plan PJ; Keychain). It starts that task and
+    /// nothing else. One saved for the option before it is not enough without a Fire URL.
     static var claudeRemoteToken: String {
         KeychainService.string(for: "claudeRemoteToken") ?? ""
     }
@@ -5434,12 +5469,13 @@ struct Config {
         if token.isEmpty { _ = KeychainService.delete("claudeRemoteToken") }
         else { _ = KeychainService.setString(token, for: "claudeRemoteToken") }
     }
-    /// Optional base-URL override for the Claude Code endpoint (non-secret). Blank ⇒ preset default.
-    static var claudeRemoteBaseURL: String {
-        UserDefaults.standard.string(forKey: "claudeRemoteBaseURL") ?? ""
+    /// That task's Fire URL (Keychain, beside its token).
+    static var claudeTaskFireURL: String {
+        KeychainService.string(for: "claudeTaskFireURL") ?? ""
     }
-    static func setClaudeRemoteBaseURL(_ url: String) {
-        UserDefaults.standard.set(url, forKey: "claudeRemoteBaseURL")
+    static func setClaudeTaskFireURL(_ url: String) {
+        if url.isEmpty { _ = KeychainService.delete("claudeTaskFireURL") }
+        else { _ = KeychainService.setString(url, for: "claudeTaskFireURL") }
     }
 
     // MARK: - Field Assist (B2B)

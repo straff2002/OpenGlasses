@@ -25,6 +25,7 @@ final class CarReminderTests: XCTestCase {
         service.notify = { [weak self] in self?.notified.append($0.message) }
         service.now = { [weak self] in self?.clock ?? Date() }
         service.settle = {}
+        service.maySpeak = { true }
     }
 
     override func tearDown() {
@@ -97,6 +98,18 @@ final class CarReminderTests: XCTestCase {
         XCTAssertTrue(due.isEmpty)
         XCTAssertTrue(said.isEmpty)
         XCTAssertEqual(service.book.reminders.count, 1, "still waiting for the end of the drive")
+    }
+
+    /// Kept off the phone's speaker, a reminder still has its notification and the lens.
+    func testAReminderThatMayNotBeSpokenIsStillShownAndNotified() async throws {
+        var shown: [String] = []
+        service.show = { shown.append($0) }
+        service.maySpeak = { false }
+        _ = try await run(["message": "Take the parcel in", "when": "getting_out"])
+        await service.report(.gettingOut)
+        XCTAssertTrue(said.isEmpty)
+        XCTAssertEqual(notified, ["Take the parcel in"])
+        XCTAssertEqual(shown, ["Take the parcel in"])
     }
 
     // MARK: - The tool

@@ -57,7 +57,10 @@ struct ModelFormView: View {
 
         Section {
             Picker("Provider", selection: providerSelection) {
-                ForEach(LLMProvider.allCases, id: \.self) { provider in
+                // ChatGPT only where its sign-in is offered, or to show a model saved before a company
+                // managed the phone.
+                ForEach(LLMProvider.allCases.filter { $0 != .chatgpt || ChatGPTOAuth.isOffered || selectedProvider == .chatgpt },
+                        id: \.self) { provider in
                     Text(provider.displayName).tag("provider:" + provider.rawValue)
                 }
                 ForEach(RealtimeProviderCatalog.chatTemplates) { template in
@@ -140,7 +143,12 @@ struct ModelFormView: View {
                         .foregroundStyle(.secondary)
                         .fixedSize(horizontal: false, vertical: true)
                 }
-                if selectedProvider == .chatgpt {
+                if selectedProvider == .chatgpt, !ChatGPTOAuth.isOffered {
+                    Text(ChatGPTOAuth.notOfferedMessage)
+                        .font(.footnote)
+                        .foregroundStyle(.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                } else if selectedProvider == .chatgpt {
                     OAuthSignInRows(
                         service: chatgptOAuth,
                         signInLabel: "Sign in with ChatGPT",
@@ -611,6 +619,7 @@ struct ModelFormView: View {
         switch selectedProvider {
         case .anthropic: return String(localized: "Get your API key at console.anthropic.com")
         case .openai: return String(localized: "Get your API key at platform.openai.com")
+        case .chatgpt where !ChatGPTOAuth.isOffered: return ""   // the section already says it
         case .chatgpt: return String(localized: "Sign in with your ChatGPT account — uses your subscription, no API key. The model list comes from the models enabled for your account.")
         case .gemini: return String(localized: "Get your API key at aistudio.google.com")
         case .geminiVertex: return String(localized: "Sign in with your Google account — Gemini on your own GCP project via Vertex AI, no API key. Needs a GCP iOS OAuth client ID and project ID (console.cloud.google.com). Gemini Live mode still uses the AI Studio key provider.")

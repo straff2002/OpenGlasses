@@ -41,6 +41,10 @@ struct ConversationMessage: Codable, Identifiable, Sendable {
     /// `agentRole`; optional so threads saved before it existed decode unchanged.
     let agentName: String?
 
+    /// Plan PH: the places in the wearer's recordings this reply rests on, each opened from under
+    /// it. Optional and nil for every ordinary reply, so threads saved before it decode unchanged.
+    let recordingCitations: [RecordingCitation]?
+
     /// A message one of the wearer's own agents sent (Plan OB). Outside text: shown and searched on
     /// the phone, never sent to a model and never taken for the wearer's or the assistant's words.
     static let agentRole = "agent"
@@ -51,7 +55,9 @@ struct ConversationMessage: Codable, Identifiable, Sendable {
     init(role: String, content: String, imageAttached: Bool = false, answeredOnDevice: Bool = false,
          toolNames: [String] = [], webSources: [WebSource] = [],
          searchSuggestions: SearchSuggestions? = nil, endedQuietly: Bool = false,
-         heldActions: [String] = [], agentName: String? = nil) {
+         heldActions: [String] = [], agentName: String? = nil,
+         recordingCitations: [RecordingCitation] = []) {
+        self.recordingCitations = recordingCitations.isEmpty ? nil : recordingCitations
         self.agentName = agentName
         self.id = UUID().uuidString
         self.role = role
@@ -372,6 +378,7 @@ class ConversationStore: ObservableObject {
                        searchSuggestions: SearchSuggestions? = nil,
                        endedQuietly: Bool = false,
                        heldActions: [String] = [],
+                       recordingCitations: [RecordingCitation] = [],
                        toThread threadId: String? = nil) -> String? {
         let target = threadId ?? activeThreadId
         guard let idx = threads.firstIndex(where: { $0.id == target }) else { return nil }
@@ -380,7 +387,8 @@ class ConversationStore: ObservableObject {
                                       webSources: webSources,
                                       searchSuggestions: searchSuggestions,
                                       endedQuietly: endedQuietly,
-                                      heldActions: heldActions)
+                                      heldActions: heldActions,
+                                      recordingCitations: recordingCitations)
         threads[idx].messages.append(msg)
         threads[idx].updatedAt = msg.timestamp
         if role == "assistant" {

@@ -27,7 +27,9 @@ struct AppHelpEnvironment {
                 personalManuals: FieldAssistEntitlement.shared.has(.personalManuals),
                 manualAnswers: Config.myManualsEnabled,
                 glassesSupported: !settings.phoneOnlyBuild && settings.phone.glassesSupported,
-                managed: AdminGate.shared.isRestricted),
+                managed: AdminGate.shared.isRestricted,
+                agentModeOn: Config.agentModeEnabled,
+                agentReady: AgentHarnessKind.allCases.contains { AgentSessionService.shared.isReady($0) }),
             settings: settings)
     }
 

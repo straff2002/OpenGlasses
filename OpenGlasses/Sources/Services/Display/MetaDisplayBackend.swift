@@ -26,8 +26,9 @@ protocol GlassesDisplayBackend: AnyObject {
     /// Drop failed transport state so the next render rebuilds from scratch.
     func resetAfterError()
 
-    /// Input events back to the service: an interactive item was selected on-device.
-    var onItemSelected: ((String) -> Void)? { get set }
+    /// Input events back to the service: an interactive item was selected on-device, on the screen
+    /// whose `pressRevision` the token carries (Plan NC §2).
+    var onItemSelected: ((LensPressToken) -> Void)? { get set }
     /// Asynchronous transport failure (a BLE link dropping mid-session) — render-path
     /// errors throw instead. The service resets its dedup state so the next render
     /// rebuilds the transport.
@@ -167,7 +168,7 @@ extension DisplaySessionState {
 @MainActor
 final class MetaDisplayBackend: GlassesDisplayBackend {
 
-    var onItemSelected: ((String) -> Void)?
+    var onItemSelected: ((LensPressToken) -> Void)?
     /// Meta render failures throw from the render calls; nothing fires this.
     var onTransportError: ((Error) -> Void)?
     var onDebugEvent: ((String) -> Void)?
@@ -460,6 +461,8 @@ final class MetaDisplayBackend: GlassesDisplayBackend {
         // Plan LC §2.1: exactly one button carries `.actionRole(.primary)`, so the glasses focus it
         // when the frame first renders (and again on every re-send, which resets focus).
         let focusID = screen.resolvedFocusItemID
+        // Plan NC §2: every press says which frame it was made on.
+        let revision = screen.pressRevision
         // A button with an icon is drawn as the icon alone, losing its label, so no button is
         // sent with its icon (`LensButtonIconPolicy`).
         let buttonModels = screen.items.map { item in
@@ -483,7 +486,7 @@ final class MetaDisplayBackend: GlassesDisplayBackend {
         // captures only Sendable components. A press on one routes back by its id, as a button's.
         let route: @Sendable (String) -> Void = { [weak self] id in
             Task { @MainActor in
-                if let onSelect { onSelect(id) } else { self?.onItemSelected?(id) }
+                if let onSelect { onSelect(id) } else { self?.onItemSelected?(LensPressToken(revision: revision, itemID: id)) }
             }
         }
         let flowComponents = Self.flowComponents(screen.flow, factor: factor, route: route)
@@ -529,7 +532,7 @@ final class MetaDisplayBackend: GlassesDisplayBackend {
                         let id = button.id
                         let onClick: @Sendable () -> Void = { [weak self] in
                             Task { @MainActor in
-                                if let onSelect { onSelect(id) } else { self?.onItemSelected?(id) }
+                                if let onSelect { onSelect(id) } else { self?.onItemSelected?(LensPressToken(revision: revision, itemID: id)) }
                             }
                         }
                         if button.focused {
@@ -743,6 +746,9 @@ final class MetaDisplayBackend: GlassesDisplayBackend {
         if sessionReading.startRefused { throw GlassesDisplayError.displayInUse }
 
         guard isAvailable else { throw GlassesDisplayError.noDisplay }
+
+        // Plan NC §7: leave the glasses a moment between one session and the next.
+        if self.session == nil, testMakeSession == nil { await DeviceSessionCoordinator.shared.waitForGap() }
 
         let session: DisplaySessionControl
         if let existing = self.session {

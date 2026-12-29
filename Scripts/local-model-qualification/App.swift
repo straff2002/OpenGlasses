@@ -21,7 +21,9 @@ struct LocalModelQualificationApp: App {
                     Text("\(runner.completed) of \(runner.total) runs, \(runner.passed) passed")
                         .font(.footnote).monospacedDigit()
                 }
-                Text("Keep this app in the foreground, on a charger. Leaving it stops the run; relaunching carries on.")
+                Text(runner.options.runsInBackground
+                     ? "This run uses the CPU only. Lock the phone to measure photo turns with the screen off."
+                     : "Keep this app in the foreground, on a charger. Leaving it stops the run; relaunching carries on.")
                     .font(.footnote).foregroundStyle(.secondary)
                 Spacer()
             }

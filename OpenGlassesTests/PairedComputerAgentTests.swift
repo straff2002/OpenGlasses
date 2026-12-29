@@ -153,7 +153,7 @@ final class PairedComputerAgentTests: XCTestCase {
             (404, #"{"error":"no_conversation","conversations":[]}"#, ["other words"]),
             (409, #"{"error":"which_conversation","conversations":[{"title":"Tea plan","ageSeconds":7300},{"title":"Tea shop","ageSeconds":200000}]}"#,
              ["“Tea plan”, used 2 hours ago", "“Tea shop”, used 2 days ago"]),
-            (409, #"{"error":"conversation_open","conversations":[{"title":"Tea plan","ageSeconds":5}]}"#, ["“Tea plan” is open on Studio Mac", "nothing was sent"]),
+            (409, #"{"error":"conversation_open","conversations":[{"title":"Tea plan","ageSeconds":5}]}"#, ["“Tea plan” is open on Studio Mac", "nothing was sent", "/exit"]),
             (409, #"{"error":"conversations_off"}"#, ["turned off"]),
             (409, #"{"error":"no_claude","conversations":[{"title":"Tea plan"}]}"#, ["couldn't find Claude Code"]),
             (409, #"{"error":"claude_too_old"}"#, ["nothing was sent"]),

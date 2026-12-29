@@ -26,7 +26,7 @@ VIEW = {command: view for view, commands in LENS["views"].items() for command in
 # Groups that are one command to the wearer: a phrase may sit in more than one of them.
 COMMANDS = {
     "stop": "stop", "interrupt": "stop",
-    "goodbye": "goodbye", "photo": "photo", "newTopic": "newTopic",
+    "goodbye": "goodbye", "photo": "photo", "photoLandscape": "photo", "newTopic": "newTopic",
     "narrationStopNarrating": "narrationStopNarrating", "narrationStop": "narrationStop",
     "narrationStartNarrating": "narrationStartNarrating", "narrationStart": "narrationStart",
     "cameraQuestion": "camera", "cameraPointing": "camera", "cameraShort": "camera",
@@ -285,6 +285,13 @@ def check(sheet, english, name):
                 continue
             if other_parts[:len(parts)] == parts:
                 errors.append(f"{group} {phrase!r} opens {other_group} {other_phrase!r}")
+
+    # Words that make a photo command a landscape one. One that every photo command holds, or that a
+    # stop or a goodbye is, would turn the wrong thing on its side.
+    for phrase, parts in ((p, units(p, unspaced)) for p in groups.get("photoLandscape", {}).get("phrases", [])):
+        for other_group in ("stop", "interrupt", "goodbye", "newTopic"):
+            if parts in [units(p, unspaced) for p in groups.get(other_group, {}).get("phrases", [])]:
+                errors.append(f"photoLandscape {phrase!r} is also {other_group}")
 
     # Narration is matched inside the sentence, stops before starts.
     def joined(group):

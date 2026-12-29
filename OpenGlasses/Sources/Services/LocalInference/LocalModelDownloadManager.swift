@@ -177,6 +177,23 @@ actor LocalModelDownloadManager {
         return stored
     }
 
+    /// Create a plan for the vision file an installed model lacks (Plan PG P3).
+    func createVisionFilePlan(descriptor: LocalModelDescriptor,
+                              fit: LocalModelFitReport) throws -> LocalModelDownloadPlan {
+        if let active = activePlan() { throw ManagerError.anotherPlanActive(active.id) }
+        guard fit.canInstall else { throw ManagerError.fitRefused(fit.blockers) }
+        guard let installation = repository.installation(for: descriptor.id) else {
+            throw ManagerError.installationNotFound(descriptor.id)
+        }
+        guard var plan = LocalModelDownloadPlan(addingVisionFileFrom: descriptor, to: installation, now: now()) else {
+            throw ManagerError.descriptorNotInstallable
+        }
+        try plan.advance(to: .awaitingConsent, now: now())
+        let stored = try persist(plan)
+        log(.downloadPlanned, plan: stored, detail: "visionFile")
+        return stored
+    }
+
     /// Record consent and queue the plan. A licence that requires acceptance and did not get it
     /// leaves the plan exactly where it was.
     func grantConsent(planID: UUID,
@@ -343,15 +360,22 @@ actor LocalModelDownloadManager {
             plan = (try? persist(plan)) ?? plan
         }
 
-        let installation = InstalledLocalModel(
-            descriptor: plan.descriptor,
-            storage: .managed(directoryName: plan.descriptor.id.storageComponent),
-            installedAt: now(),
-            validatedFiles: plan.files.map(\.modelFile),
-            acceptedLicenseRevision: plan.acceptedLicenseRevision)
-
         do {
-            try repository.install(installation, movingContentsOf: filesDirectory(plan.id))
+            if plan.addsToInstallation {
+                for file in plan.files {
+                    try repository.add(file.modelFile, from: filesDirectory(plan.id),
+                                       using: plan.descriptor, to: plan.descriptor.id)
+                }
+            } else {
+                try repository.install(
+                    InstalledLocalModel(
+                        descriptor: plan.descriptor,
+                        storage: .managed(directoryName: plan.descriptor.id.storageComponent),
+                        installedAt: now(),
+                        validatedFiles: plan.files.map(\.modelFile),
+                        acceptedLicenseRevision: plan.acceptedLicenseRevision),
+                    movingContentsOf: filesDirectory(plan.id))
+            }
         } catch {
             return fail(plan, reason: .installFailed)
         }
@@ -424,10 +448,7 @@ actor LocalModelDownloadManager {
             // already moved into place and the process died before `.complete`. Recomputing
             // progress here would find nothing on disk and conclude the download must start again,
             // over a perfectly good installation.
-            if case .installing = plan.state,
-               !fileManager.fileExists(atPath: filesDirectory(plan.id).path),
-               fileManager.fileExists(atPath: repository.directory(for: plan.descriptor.id)
-                   .appendingPathComponent(LocalModelRepository.manifestFileName).path) {
+            if case .installing = plan.state, movedIntoPlace(plan) {
                 let finished = finishInstall(plan)
                 result.append((finished, finished.recovery))
                 continue
@@ -466,6 +487,22 @@ actor LocalModelDownloadManager {
             result.append((plan, recovery))
         }
         return result
+    }
+
+    /// Whether an interrupted install had already moved its files out of staging.
+    private func movedIntoPlace(_ plan: LocalModelDownloadPlan) -> Bool {
+        let installed = repository.directory(for: plan.descriptor.id)
+        if plan.addsToInstallation {
+            // One file joins the others, so the staging directory itself stays behind.
+            return plan.files.allSatisfy { file in
+                guard let staged = LocalModelPath.resolve(file.relativePath, under: filesDirectory(plan.id)),
+                      let added = LocalModelPath.resolve(file.relativePath, under: installed) else { return false }
+                return !fileManager.fileExists(atPath: staged.path) && fileSize(added) == file.byteCount
+            }
+        }
+        return !fileManager.fileExists(atPath: filesDirectory(plan.id).path)
+            && fileManager.fileExists(atPath: installed
+                .appendingPathComponent(LocalModelRepository.manifestFileName).path)
     }
 
     // MARK: - Deletion
