@@ -92,8 +92,9 @@ struct WatchMainView: View {
                         statusBar
 
                         // The watch's own recording, while there is one: raising the wrist shows
-                        // that it is running, and Stop.
-                        if recorder.isActive { recorderRow }
+                        // that it is running, and Stop. Here too when it has something to say,
+                        // such as why it stopped.
+                        if recorder.isOnTop { recorderRow.id(Self.recorderAnchor) }
 
                         // While a private conversation is open (Plan LU): its badge and End, at the
                         // top, because it changes what everything below keeps.
@@ -134,7 +135,7 @@ struct WatchMainView: View {
                         }
 
                         // Records on the watch, with or without the phone
-                        if !recorder.isActive { recorderRow }
+                        if !recorder.isOnTop { recorderRow }
 
                         // The phone's first tiles, three across as the phone draws them
                         tileGrid
@@ -153,6 +154,10 @@ struct WatchMainView: View {
                     .padding(.horizontal, 4)
                     .padding(.vertical, 6)
                     .fontDesign(.rounded)
+                }
+                // Record was pressed further down: follow it up to Stop.
+                .onChange(of: recorder.isOnTop) { _, isOnTop in
+                    if isOnTop { withAnimation { proxy.scrollTo(Self.recorderAnchor, anchor: .center) } }
                 }
                 .onChange(of: answerArrivals) {
                     withAnimation { proxy.scrollTo(Self.responseAnchor, anchor: .top) }
@@ -735,6 +740,7 @@ struct WatchMainView: View {
 
     // MARK: - Response
 
+    private static let recorderAnchor = "recorder"
     private static let responseAnchor = "response"
     private static let tilesAnchor = "tiles"
     private static let endAnchor = "end"

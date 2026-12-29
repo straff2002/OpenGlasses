@@ -93,7 +93,8 @@ enum WatchRecordingWire {
 
     // MARK: - Reading
 
-    private static func seconds(_ date: Date) -> Int { Int(date.timeIntervalSince1970) }
+    // `Int64` by name: `Int` is 32 bits on Apple Watch Series 8 and earlier.
+    private static func seconds(_ date: Date) -> Int64 { Int64(date.timeIntervalSince1970) }
 
     private static func recording(in message: [String: Any]) -> UUID? {
         (message[recordingKey] as? String).flatMap(UUID.init(uuidString:))
@@ -101,7 +102,7 @@ enum WatchRecordingWire {
 
     /// Between 2020 and 2100: anything else is a clock that was never set.
     private static func startedAt(in message: [String: Any]) -> Date? {
-        guard let seconds = message[startedKey] as? Int,
+        guard let seconds = message[startedKey] as? Int64,
               (1_577_836_800...4_102_444_800).contains(seconds) else { return nil }
         return Date(timeIntervalSince1970: TimeInterval(seconds))
     }

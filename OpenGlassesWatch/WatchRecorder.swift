@@ -26,6 +26,8 @@ final class WatchRecorder: ObservableObject {
     @Published private(set) var waitingCount = 0
 
     var isActive: Bool { phase != .idle }
+    /// Shown first on the screen: it is recording, or has something to say.
+    var isOnTop: Bool { isActive || message != nil }
 
     private let outbox: WatchRecordingOutbox
     private var engine: AVAudioEngine?
@@ -40,7 +42,7 @@ final class WatchRecorder: ObservableObject {
     private static let answerWait: TimeInterval = 10 * 60
 
     /// Room for about two hours more, which leaves the watch some of its own.
-    private static let leastFreeBytes = 50_000_000
+    private static let leastFreeBytes: Int64 = 50_000_000
 
     init(directory: URL = WatchRecorder.defaultDirectory) {
         outbox = WatchRecordingOutbox(directory: directory)
@@ -194,11 +196,12 @@ final class WatchRecorder: ObservableObject {
     }
 
     private var hasRoom: Bool {
-        let values = try? URL(fileURLWithPath: NSHomeDirectory())
-            .resourceValues(forKeys: [.volumeAvailableCapacityKey])
+        // Not the volume's `volumeAvailableCapacity`, an `Int`: 32 bits on Apple Watch Series 8 and
+        // earlier, too few for the bytes a watch has free.
+        let attributes = try? FileManager.default.attributesOfFileSystem(forPath: NSHomeDirectory())
         // Unknown isn't full: a write that fails ends the recording anyway.
-        guard let free = values?.volumeAvailableCapacity else { return true }
-        return free > Self.leastFreeBytes
+        guard let free = attributes?[.systemFreeSize] as? NSNumber else { return true }
+        return free.int64Value > Self.leastFreeBytes
     }
 
     // MARK: - Interruptions
