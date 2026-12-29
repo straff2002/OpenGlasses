@@ -277,7 +277,7 @@ build. CI starts the Windows icon build, checks it listens and photographs its m
 **Owed:** ChatGPT's and Claude's desktop apps looking at a picture; a real phone; a person on Windows; a run on Linux;
 starting by itself at sign-in, not built.
 
-**Order:** package with `NOTARY_PROFILE`, publish the GitHub release `desk-v0.5.2`, then merge the page. Every package handed to anyone gets
+**Order:** package with `NOTARY_PROFILE`, publish the GitHub release `desk-v0.5.3`, then merge the page. Every package handed to anyone gets
 a version of its own (owner, 2026-12-29).
 
 ## Codex (added 2026-12-29)
@@ -394,7 +394,10 @@ it in the public release (2026-12-29), on unless switched off in the menu.
 - **Checked** with Claude Code itself and a stand-in for the AI: the same conversation goes on, in one file, and a
   no and a yes are each obeyed. **Owed:** a real phone and account, whether the desktop app shows what was added, and
   Windows with Claude Code itself.
-- **Not built:** Codex's past conversations, and passing a question to one that is open.
+- **Open and connected (0.5.3):** `claude agents --json` gives the process too, and the process beside a session
+  tells the hub which one started it. When they match, the question goes to that session, though the menu names it
+  after its folder. A session opened before 0.5.3 doesn't say, so it is opened again once.
+- **Not built:** Codex's past conversations, and passing a question to one that is open and not connected.
 
 ## Decisions
 

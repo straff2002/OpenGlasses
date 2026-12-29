@@ -68,13 +68,14 @@ func (r *receiver) begin(w http.ResponseWriter, req *http.Request, past bool) {
 	if past && !r.hub.wasAsked(request) {
 		// One that is open and takes questions is asked there.
 		if body.Project = r.hub.openAs(body.Conversation); body.Project == "" {
-			b, several, err := r.openPast(body.Conversation)
+			b, name, several, err := r.openPast(body.Conversation)
 			if err != nil {
 				r.refusePast(w, err, several)
 				return
 			}
-			body.Project = b.s.name
-			defer b.leaveIfIdle()
+			if body.Project = name; b != nil {
+				defer b.leaveIfIdle()
+			}
 		}
 	}
 	var picture string

@@ -28,7 +28,7 @@ GOOS=windows GOARCH=amd64 go build -o avenkin-desk.exe .
 On a Mac with the Developer ID certificate:
 
 ```bash
-NOTARY_PROFILE=avenkin Scripts/package-avenkin-desk.sh 0.5.2
+NOTARY_PROFILE=avenkin Scripts/package-avenkin-desk.sh 0.5.3
 ```
 
 It makes the Mac disk image (signed, and checked by Apple when `NOTARY_PROFILE` names a profile), the
@@ -132,7 +132,9 @@ conversations Claude Code saved here in the last 90 days, from a terminal or its
 title, what you last asked in it. It runs Claude Code on the one that fits, without a window, in the folder it
 last worked in, and the answer goes to the phone and into that conversation. If several fit, the phone asks which.
 
-- One that is open here is left alone, because messages can be lost when two programs write to one conversation.
+- One that is open here and takes the phone's questions is asked where it is, whatever name it goes by in the menu.
+- Any other that is open is left alone, because messages can be lost when two programs write to one conversation.
+  Going to another conversation doesn't close it: type `/exit` in its terminal, or quit the desktop app.
   Don't open it while a question from the phone is being worked on.
 - Claude Code asks for permission as usual, on the phone only, whatever mode you use yourself. Rules you made
   that always allow something still do. A prompt nobody answers in ten minutes is a no.

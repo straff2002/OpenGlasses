@@ -233,6 +233,24 @@ func TestAPermissionInAPastConversationIsAskedOnThePhone(t *testing.T) {
 	}
 }
 
+// A session goes by its folder, so nothing in its name says which conversation it is.
+func TestAnOpenConversationThatTakesQuestionsIsAskedThere(t *testing.T) {
+	d := startPastDesk(t)
+	id := d.save(time.Hour, "cli", titled("Tea plan"))
+	d.past.env[1] = `FAKE_OPEN=[{"sessionId":"` + id + `","pid":4242}]`
+	var heard []toSession
+	other, _ := d.h.join(claudeName, "", "/work/other", func(toSession) bool { return true })
+	d.h.setBeside(other, 17)
+	s, _ := d.h.join(claudeName, "", "/work/app", func(m toSession) bool { heard = append(heard, m); return true })
+	d.h.setBeside(s, 4242)
+	if code, m := d.ask("tea", "Add a green one", ""); code != 200 || len(heard) != 1 || heard[0].Text != "Add a green one" {
+		t.Fatal(code, m, heard)
+	}
+	if len(d.h.names()) != 2 || len(d.past.working) != 0 {
+		t.Fatal("began one of its own as well", d.h.names())
+	}
+}
+
 func TestAPastConversationThatIsOpenIsLeftAlone(t *testing.T) {
 	d := startPastDesk(t)
 	id := d.save(time.Hour, "claude-desktop", titled("Tea plan"))
@@ -246,6 +264,8 @@ func TestAPastConversationThatIsOpenIsLeftAlone(t *testing.T) {
 		}
 	}
 	d.past.env[1] = `FAKE_OPEN=[{"sessionId":"` + id + `"}]`
+	refused("conversation_open", 409)
+	d.past.env[1] = `FAKE_OPEN=[{"sessionId":"` + id + `","pid":4242}]`
 	refused("conversation_open", 409)
 	d.past.env[1] = "FAKE_OPEN=I don't know that word"
 	refused("claude_too_old", 409)

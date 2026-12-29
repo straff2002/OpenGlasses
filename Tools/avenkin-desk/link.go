@@ -23,6 +23,7 @@ type fromSession struct {
 	Agent   string `json:"agent,omitempty"`
 	Title   string `json:"title,omitempty"`
 	Folder  string `json:"folder,omitempty"`
+	Beside  int    `json:"beside,omitempty"` // the agent's own process, which started this one
 	Seq     int    `json:"seq,omitempty"`
 	Run     string `json:"run,omitempty"`
 	Text    string `json:"text,omitempty"`
@@ -105,7 +106,7 @@ func (j *joined) follow(link net.Conn, stop chan struct{}) {
 		return
 	default:
 	}
-	err := json.NewEncoder(link).Encode(fromSession{Type: "hello", Agent: j.agent, Title: j.name, Folder: j.folder})
+	err := json.NewEncoder(link).Encode(fromSession{Type: "hello", Agent: j.agent, Title: j.name, Folder: j.folder, Beside: os.Getppid()})
 	j.link = link
 	j.linkMu.Unlock()
 	lines := newLines(link)
@@ -213,6 +214,7 @@ func (h *hub) serveSession(c net.Conn) {
 	if err != nil {
 		return
 	}
+	h.setBeside(s, hello.Beside)
 	defer h.leave(s)
 	for {
 		var m fromSession

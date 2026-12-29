@@ -44,16 +44,19 @@ type background struct {
 	verdicts map[string]chan bool
 }
 
-// openPast makes a session of the past conversation the person means, and returns its name.
-func (r *receiver) openPast(spoken string) (*background, []conversation, error) {
+// openPast makes a session of the past conversation the person means. For one that is open and takes
+// questions, it returns that session's name instead, whatever that session goes by.
+func (r *receiver) openPast(spoken string) (*background, string, []conversation, error) {
 	if r.past == nil || r.store.pastOff() {
-		return nil, nil, errPastOff
+		return nil, "", nil, errPastOff
 	}
 	about, several, err := choose(r.past.all(time.Now()), spoken)
 	if err != nil {
-		return nil, several, err
+		return nil, "", several, err
 	}
-	refused := func(err error) (*background, []conversation, error) { return nil, []conversation{about}, err }
+	refused := func(err error) (*background, string, []conversation, error) {
+		return nil, "", []conversation{about}, err
+	}
 	program, err := r.past.find()
 	if err != nil {
 		return refused(errNoClaude)
@@ -62,8 +65,12 @@ func (r *receiver) openPast(spoken string) (*background, []conversation, error) 
 		return refused(errBusy)
 	}
 	b := &background{hub: r.hub, store: r.store, past: r.past, program: program, about: about, verdicts: map[string]chan bool{}}
-	open, err := r.past.isOpen(program, about.id)
+	process, open, err := r.past.isOpen(program, about.id)
 	if err == nil && open {
+		if name := r.hub.nameBeside(process); name != "" {
+			r.past.letGo(about.id)
+			return nil, name, nil, nil
+		}
 		err = errConversationOpen
 	}
 	if err == nil {
@@ -81,7 +88,7 @@ func (r *receiver) openPast(spoken string) (*background, []conversation, error) 
 	r.hub.mu.Lock()
 	b.s.behind = b
 	r.hub.mu.Unlock()
-	return b, nil, nil
+	return b, b.s.name, nil, nil
 }
 
 func (p *pastConversations) take(id string) bool {
