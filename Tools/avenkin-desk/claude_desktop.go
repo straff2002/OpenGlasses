@@ -53,7 +53,7 @@ func addToClaudeDesktop(folder, program string) error {
 			return err
 		}
 	}
-	if tools["avenkin-desk"], err = json.Marshal(map[string]any{"command": program, "args": []string{"mcp"}}); err != nil {
+	if tools["avenkin-desk"], err = json.Marshal(map[string]any{"command": program, "args": []string{"mcp", "--small"}}); err != nil {
 		return err
 	}
 	if settings["mcpServers"], err = json.Marshal(tools); err != nil {

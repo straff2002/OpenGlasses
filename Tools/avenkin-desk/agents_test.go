@@ -64,7 +64,7 @@ func TestClaudesDesktopAppKeepsItsOtherSettings(t *testing.T) {
 		t.Fatal(err)
 	}
 	ours := got.Tools["avenkin-desk"]
-	if ours.Command != installed || len(ours.Args) != 1 || ours.Args[0] != "mcp" ||
+	if ours.Command != installed || len(ours.Args) != 2 || ours.Args[0] != "mcp" || ours.Args[1] != "--small" ||
 		got.Tools["other"].Env["A"] != "<b>" || len(got.Preferences["a"]) != 2 {
 		t.Error(string(after))
 	}

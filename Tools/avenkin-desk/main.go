@@ -74,6 +74,7 @@ func run(args []string, in io.Reader, out io.Writer) error {
 	port := flags.Int("port", 0, "")
 	fresh := flags.Bool("new", false, "")
 	folder := flags.String("folder", "", "")
+	small := flags.Bool("small", false, "")
 	if err := flags.Parse(args); err != nil || flags.NArg() > 0 || *port < 0 || *port > 65535 {
 		fmt.Fprint(out, usage)
 		if err == flag.ErrHelp {
@@ -104,7 +105,7 @@ func run(args []string, in io.Reader, out io.Writer) error {
 		}
 		return showCode(store, *port, out)
 	case "mcp":
-		return serveMCP(store, in, out)
+		return serveMCP(store, *small, in, out)
 	case "channel":
 		return serveChannel(store, *folder, in, out)
 	case "agents":

@@ -53,7 +53,7 @@
 <ul>
   <li><strong>An iPhone with Avenkin</strong>, from <a href="https://testflight.apple.com/join/1dcAytte">TestFlight</a>. In Settings, turn on Agentic Features, and check that Connect your own agents is on.</li>
   <li><strong>A computer on the same network as your phone</strong>, or on the same Tailscale network.</li>
-  <li><strong>An agent that can use MCP tools</strong>, such as Claude Code, Codex or ChatGPT's desktop app. Questions and approvals from the phone work with Claude Code only.</li>
+  <li><strong>An agent that can use MCP tools</strong>, such as Claude Code, Codex, or the desktop apps for Claude and ChatGPT. Questions and approvals from the phone work with Claude Code only.</li>
 </ul>
 
 <h2 id="install">Install it</h2>
@@ -82,7 +82,7 @@ avenkin-desk</code></pre>
 <h2 id="connect">Connect your phone and your agent</h2>
 <ol>
   <li>Click the icon and choose <strong>Connect a Phone</strong>. In Avenkin, open Settings, Agentic Features, Your computer, and scan the code. Don't share the code: it lets a phone reach this computer.</li>
-  <li>Choose <strong>Connect an Agent</strong>, then <strong>Add to Claude Code</strong> or <strong>Add to ChatGPT and Codex</strong>. Then restart the agent.</li>
+  <li>Choose <strong>Connect an Agent</strong>, then add it to Claude Code, to Claude's desktop app, or to ChatGPT and Codex. Then restart the agent.</li>
   <li>Leave Avenkin Desk running while you want your phone to reach the computer.</li>
 </ol>
 <p>On Linux, the first run prints the code and the line that adds each agent. <code>avenkin-desk pair</code> and <code>avenkin-desk agents</code> print them again.</p>
@@ -96,7 +96,7 @@ avenkin-desk</code></pre>
 <p>Avenkin Desk answers only addresses on your own networks, and sends nothing to us.</p>
 
 <h2 id="remove">Remove it</h2>
-<p>Remove the computer in Avenkin, under Your computer. Remove the tool from your agent with <code>codex mcp remove avenkin-desk</code> or <code>claude mcp remove avenkin-desk</code>. Then quit Avenkin Desk and delete it.</p>
+<p>Remove the computer in Avenkin, under Your computer. In a desktop app, remove the tool in its settings. For the others, use <code>codex mcp remove avenkin-desk</code> or <code>claude mcp remove avenkin-desk</code>. Then quit Avenkin Desk and delete it.</p>
 
 <h2 id="check">Check the download</h2>
 <p>The Mac app is signed with Developer ID Application: Greig Strafford (B9L8ANZQZX) and notarised by Apple. For any download, compare its SHA-256 with the one in <a href="https://github.com/straff2002/OpenGlasses/releases/download/desk-v0.1.0/SHA256SUMS">SHA256SUMS</a>:</p>

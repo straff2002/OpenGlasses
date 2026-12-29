@@ -25,8 +25,10 @@ type mcpServer struct {
 	store *Store
 	// Nil for the plain server that only shows pictures.
 	channel *channel
-	mu      sync.Mutex
-	out     *json.Encoder
+	// For an app that refuses a large picture.
+	small bool
+	mu    sync.Mutex
+	out   *json.Encoder
 }
 
 type rpcMessage struct {
@@ -41,8 +43,10 @@ func newMCP(store *Store, out io.Writer) *mcpServer {
 	return s
 }
 
-func serveMCP(store *Store, in io.Reader, out io.Writer) error {
-	return newMCP(store, out).serve(in, nil)
+func serveMCP(store *Store, small bool, in io.Reader, out io.Writer) error {
+	s := newMCP(store, out)
+	s.small = small
+	return s.serve(in, nil)
 }
 
 // serve answers until the agent hangs up. ready is called once the agent has finished introducing itself.
@@ -187,6 +191,11 @@ func (s *mcpServer) picture(id string) map[string]any {
 			why = "There is no picture with that id. It may have been deleted after a day."
 		}
 		return map[string]any{"isError": true, "content": []any{text(why)}}
+	}
+	if s.small {
+		if data, err = smallCopy(data); err != nil {
+			return map[string]any{"isError": true, "content": []any{text("The picture couldn't be made small enough for this app.")}}
+		}
 	}
 	return map[string]any{"content": []any{
 		text(s.describe(p)),

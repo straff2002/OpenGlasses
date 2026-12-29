@@ -250,13 +250,15 @@ checksums, and publishes nothing. `site/desk/` is the download page.
   Pictures, Delete Pictures, Quit. The code to scan is drawn in the menu itself (owner, 2026-12-29: not a
   page in the browser).
 - **Connect an Agent** runs the agent's own `mcp add`. ChatGPT's desktop app shares Codex's list of tools
-  and carries Codex inside it, so one item adds both.
+  and carries Codex inside it, so one item adds both. Claude's desktop app has no such command: its settings
+  file is edited, every other setting is kept, and a copy is left beside it. It gets a smaller copy of each
+  picture, because it is reported to refuse about 1 MB and over.
 - The icon comes from `fyne.io/systray` (Apache 2.0). It makes no network calls.
 
 **Checked 2026-12-29 on a Mac:** the owner opened the icon and its menu; the code in the menu reads as a
 code; Claude Code and ChatGPT's own Codex both accept the tool (with throwaway settings); Apple notarised a
 build. CI starts the Windows icon build, checks it listens and photographs its menu.
-**Owed:** ChatGPT's desktop app looking at a picture; a real phone; a person on Windows; a run on Linux;
+**Owed:** ChatGPT's and Claude's desktop apps looking at a picture; a real phone; a person on Windows; a run on Linux;
 starting by itself at sign-in, not built.
 
 **Questions and approvals for Codex (looked into 2026-12-29, not built).** Codex documents a way in:
