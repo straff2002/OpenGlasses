@@ -56,10 +56,23 @@ final class PairedComputerStore: ObservableObject {
     /// Pairing the same computer again (its certificate is the same) takes the old one's place.
     func add(_ computer: PairedComputer) throws {
         load()
+        var computer = computer
+        computer.unconfirmedMessages = computers.first { $0.fingerprint == computer.fingerprint }?.unconfirmedMessages
         var next = computers.filter { $0.fingerprint != computer.fingerprint }
         guard next.count < Self.maxComputers else { throw StoreError.full }
         next.append(computer)
         try save(next)
+    }
+
+    /// Swaps a one-time code for this phone's own key and keeps the computer. Whether it can be kept is
+    /// settled first, so the code isn't spent and no unused key is left on the computer.
+    func pair(_ invitation: PairingInvitation, through client: any ComputerClient) async throws -> PairedComputer {
+        load()
+        guard isLoaded else { throw StoreError.locked }
+        guard computers.filter({ $0.fingerprint != invitation.fingerprint }).count < Self.maxComputers else { throw StoreError.full }
+        let computer = try await client.claim(invitation)
+        try add(computer)
+        return computer
     }
 
     func remove(_ id: UUID) throws {
@@ -74,6 +87,15 @@ final class PairedComputerStore: ObservableObject {
         var next = computers
         next[index].hosts.removeAll { $0 == host }
         next[index].hosts.insert(host, at: 0)
+        try? save(next)
+    }
+
+    /// Losing this can repeat a message once, no more.
+    func setUnconfirmed(_ ids: [String], on id: UUID) {
+        guard let index = computers.firstIndex(where: { $0.id == id }),
+              computers[index].unconfirmedMessages ?? [] != ids else { return }
+        var next = computers
+        next[index].unconfirmedMessages = ids.isEmpty ? nil : Array(ids.suffix(ComputerMessage.maxWaiting * 2))
         try? save(next)
     }
 

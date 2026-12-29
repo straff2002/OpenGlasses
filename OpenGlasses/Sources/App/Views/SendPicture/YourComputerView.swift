@@ -10,14 +10,26 @@ struct YourComputerView: View {
     @State private var typing = false
     @State private var typed = ""
     @State private var problem: String?
+    @State private var pairing = false
     @State private var checking: UUID?
     @State private var outcome: (id: UUID, reached: Bool, words: String)?
     @State private var removing: PairedComputer?
+    @State private var saysMessages = Config.computerMessagesEnabled
+    @State private var owner = Config.computerOwnerName
 
     var body: some View {
         List {
             if !store.computers.isEmpty { computers }
             add
+            Section {
+                TextField("Your name", text: $owner)
+                    .textContentType(.givenName)
+                    .onChange(of: owner) { _, name in Config.computerOwnerName = name }
+            } header: {
+                Text("Your name")
+            } footer: {
+                Text("Optional. Avenkin Desk shows it on your computer, so you can see whose phone is connected.")
+            }
             Section {
                 Text("Say \"send this to\" and your computer's name. Avenkin takes a photo, blurs any faces in it, and asks you before it goes.")
                 Text("The picture goes straight to your computer over your own network, encrypted, and never through Avenkin. Your computer keeps the last 20, for a day. An agent you ask to look at one, such as Codex or Claude Code, passes it to its own service.")
@@ -26,10 +38,26 @@ struct YourComputerView: View {
             }
             Section {
                 Text("Open Claude Code on your computer with avenkin-desk claude, in your project's folder. Then say \"ask my computer\" and your question. The answer is read out.")
+                Text("To carry on a past Claude Code conversation, say what it was about, such as \"in my tea conversation on my computer, add a green one\". It has to be closed on your computer first. Avenkin says which one it found.")
+                Text("For something that takes a while, add \"and check in every 30 minutes\". Avenkin says how it's going about that often, while it's open or listening, and reads out the answer at the end.")
                 Text("When Claude Code needs permission, you hear what it wants to do and can say approve or deny. Anything too long to read out is shown here to approve.")
                 Text("Your question goes straight to your computer, and Claude Code passes it to its own service.")
             } header: {
                 Text("Ask Claude Code")
+            }
+            Section {
+                Toggle("Say messages and questions from your computer", isOn: $saysMessages)
+                    .onChange(of: saysMessages) { _, on in Config.computerMessagesEnabled = on }
+            } header: {
+                Text("Messages")
+            } footer: {
+                Text("On your computer, run avenkin-desk tell and the words you want to hear, such as avenkin-desk tell \"The build finished\". Avenkin collects messages while it's open or listening, on the same network. In quiet hours, or with your glasses off, a message is shown in the conversation instead of said.")
+            }
+            Section {
+                Text("An agent you connected can ask you something partway through its work. Tell it \"ask me through Avenkin if you need anything\".")
+                Text("Avenkin says the question and listens for your answer, then sends what it heard. Say \"skip it\" not to answer. You can also type the answer here.")
+            } header: {
+                Text("Questions from an agent")
             }
         }
         .navigationTitle("Your computer")
@@ -82,24 +110,55 @@ struct YourComputerView: View {
     private var add: some View {
         Section {
             Button("Scan the code") { problem = nil; scanning = true }
+                .disabled(pairing)
             Button("Paste the code") { problem = nil; typing = true }
+                .disabled(pairing)
+            if pairing {
+                HStack(spacing: 10) {
+                    ProgressView()
+                    Text("Pairing…")
+                }
+                .accessibilityElement(children: .combine)
+            }
             if let problem { OGStatusLabel(problem, kind: .error) }
         } header: {
             Text("Add a computer")
         } footer: {
-            Text("On your Mac, Windows or Linux computer, run Avenkin Desk. It shows a code. The phone and the computer have to be on the same network.")
+            Text("On your Mac, Windows or Linux computer, run Avenkin Desk. It shows a code. The phone and the computer have to be on the same network. The code works once, for ten minutes. Paired Phones on the computer lists this phone, and can remove it.")
         }
     }
 
     private func pair(_ code: String) {
+        guard !pairing else { return }
         do {
-            let computer = try PairedComputer.read(code: code)
-            try store.add(computer)
-            Task { await check(computer) }
+            switch try PairedComputer.read(code: code) {
+            case .computer(let computer):
+                try store.add(computer)
+                Task { await check(computer) }
+            case .invitation(let invitation):
+                pairing = true
+                Task { await claim(invitation) }
+            }
         } catch {
-            problem = error.localizedDescription
-            AccessibilityNotification.Announcement(error.localizedDescription).post()
+            show(error)
         }
+    }
+
+    private func claim(_ invitation: PairingInvitation) async {
+        do {
+            let computer = try await store.pair(invitation, through: client)
+            pairing = false
+            await check(computer)
+        } catch {
+            pairing = false
+            show(error)
+        }
+    }
+
+    private func show(_ error: Error) {
+        let words = error is ComputerClientError ? Self.words(for: error) : error.localizedDescription
+        problem = words
+        AccessibilityNotification.Announcement(words).post()
     }
 
     private func remove(_ computer: PairedComputer) {
@@ -127,9 +186,13 @@ struct YourComputerView: View {
     static func words(for error: Error) -> String {
         switch error as? ComputerClientError {
         case .pairAgain:
-            return String(localized: "The computer that answered doesn't know this phone. Run avenkin-desk pair on it and scan the new code.")
+            return String(localized: "The computer that answered doesn't know this phone. On your computer, choose Connect a Phone or run avenkin-desk pair, then scan the new code.")
         case .refused:
             return String(localized: "The computer answered with an error. Update Avenkin Desk on it and try again.")
+        case .codeUsedOrOld:
+            return String(localized: "That code has been used or is more than ten minutes old. On your computer, choose Connect a Phone for a new one, or run avenkin-desk pair.")
+        case .computerIsFull:
+            return String(localized: "That computer already has ten phones paired. On it, open Paired Phones and remove one, then try again.")
         default:
             return String(localized: "No answer. Check that Avenkin Desk is running, that both are on the same network, and that Avenkin may use the local network in iPhone Settings.")
         }

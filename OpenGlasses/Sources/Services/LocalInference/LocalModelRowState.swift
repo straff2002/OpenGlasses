@@ -167,7 +167,8 @@ enum LocalModelIncompatibility: Equatable, Sendable {
             // Memory, engine faults, tokenization and "already generating" are conditions of the
             // moment, not of the model.
             case .insufficientMemory, .notLoaded, .alreadyGenerating, .promptTooLong,
-                 .tokenizationFailed, .engine:
+                 .tokenizationFailed, .photoUnreadable, .visionFileUnusable, .insufficientMemoryForPhoto,
+                 .photoFailed, .engine:
                 return nil
             }
         }

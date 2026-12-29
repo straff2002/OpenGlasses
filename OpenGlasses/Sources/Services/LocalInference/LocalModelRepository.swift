@@ -311,6 +311,39 @@ final class LocalModelRepository {
         excludeFromBackup(destination)
     }
 
+    /// Put one more verified file beside an installed model's own and record it (Plan PG P3).
+    ///
+    /// The file goes in first and the record last. A power loss between the two leaves the model as it
+    /// was, with a file nothing names; the plan is still on disk, and finds that file when it resumes.
+    /// The weights are never moved, so this is safe while the model is loaded.
+    func add(_ file: LocalModelFile, from stagedDirectory: URL, using descriptor: LocalModelDescriptor,
+             to id: LocalModelID) throws {
+        guard let current = installation(for: id), !current.storage.isLegacy, descriptor.id == id,
+              descriptor.revision == current.descriptor.revision,
+              Self.isContained(stagedDirectory, within: root),
+              let source = LocalModelPath.resolve(file.relativePath, under: stagedDirectory),
+              let destination = LocalModelPath.resolve(file.relativePath, under: directory(for: id)),
+              !current.validatedFiles.contains(where: { $0.relativePath == file.relativePath && $0 != file }) else {
+            throw RecordError.notWritable
+        }
+        if fileManager.fileExists(atPath: source.path) {
+            do {
+                try fileManager.createDirectory(at: destination.deletingLastPathComponent(),
+                                                withIntermediateDirectories: true)
+                if fileManager.fileExists(atPath: destination.path) { try fileManager.removeItem(at: destination) }
+                try fileManager.moveItem(at: source, to: destination)
+            } catch {
+                throw Self.classify(error)
+            }
+        } else if (try? LocalModelDigest.sha256(ofFileAt: destination)) != file.sha256 {
+            throw RecordError.notWritable
+        }
+        try record(InstalledLocalModel(
+            descriptor: descriptor, storage: current.storage, installedAt: current.installedAt,
+            validatedFiles: current.validatedFiles.filter { $0.relativePath != file.relativePath } + [file],
+            acceptedLicenseRevision: current.acceptedLicenseRevision))
+    }
+
     /// Remove an installation's files and record, after proving the directory is beneath the model
     /// root. Removal is by *the record*, never by a caller-supplied path, so there is nothing for a
     /// caller to get wrong.

@@ -3715,6 +3715,16 @@ class AppState: ObservableObject, AppStateProtocol {
         }
         nativeToolRegistry.register(myMemory)
 
+        // A contextual note is deleted only after the wearer is asked, in the note's own words.
+        if var noteTool = nativeToolRegistry.tool(named: "contextual_note") as? ContextualNoteTool {
+            noteTool.confirm = { [weak self] summary in
+                guard let self else { return .declined }
+                return await self.toolConfirmationCoordinator.requestConfirmation(toolName: "contextual_note",
+                                                                                 summary: summary)
+            }
+            nativeToolRegistry.register(noteTool)
+        }
+
         // "Where are my keys?" looks through the same facts, for a place told as "remember that…".
         if var objectMemory = nativeToolRegistry.tool(named: "object_memory") as? ObjectMemoryTool {
             objectMemory.facts = factsInScope
@@ -3944,6 +3954,8 @@ class AppState: ObservableObject, AppStateProtocol {
         // Plan IM decision 2: experience-recording audio goes 30 days after it was recorded, on the
         // scheduler's cadence as well as at launch and when the recorder opens.
         retentionSources.experienceRecordings = ExperienceRecordingStore.shared
+        // Contextual notes the wearer deleted, once they can no longer be brought back.
+        retentionSources.contextualNotes = ContextualNoteStore.shared
         let scheduler = RetentionScheduler(
             targets: RetentionScheduler.targets(sources: retentionSources),
             audit: hipaaService)
@@ -12319,6 +12331,8 @@ class AppState: ObservableObject, AppStateProtocol {
 
         isListening = false
         inConversation = false
+        // Whatever is said after this isn't the answer to a question the microphone was opened for.
+        toolConfirmationCoordinator.stopTakingSpokenWords()
         // No mode, or the one the wearer had before a result's reply borrowed this conversation.
         activePersona = agentNotificationQueue.noticeMode.modeAfterConversation
         manuallyTriggered = false

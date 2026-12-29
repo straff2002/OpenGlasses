@@ -98,7 +98,8 @@ extension DailyBriefingTool {
 extension SaveNoteTool { var executionSemantics: ToolExecutionSemantics { .local() } }
 extension NotesVaultTool { var executionSemantics: ToolExecutionSemantics { .local() } }
 extension HealthVaultTool { var executionSemantics: ToolExecutionSemantics { .local() } }
-extension ContextualNoteTool { var executionSemantics: ToolExecutionSemantics { .local() } }
+/// A delete waits for the wearer to answer, hence the longer time.
+extension ContextualNoteTool { var executionSemantics: ToolExecutionSemantics { .local(timeout: .seconds(60)) } }
 extension ProjectNoteTool { var executionSemantics: ToolExecutionSemantics { .local() } }
 extension PlaybookTool { var executionSemantics: ToolExecutionSemantics { .local() } }
 extension MeetingSummaryTool { var executionSemantics: ToolExecutionSemantics { .local() } }

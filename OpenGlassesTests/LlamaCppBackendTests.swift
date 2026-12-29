@@ -309,7 +309,7 @@ final class LlamaCppBackendTests: XCTestCase {
         let loaded = try await backend.load(try makeInstallation(), configuration: configuration)
 
         XCTAssertEqual(loaded.runtime, .llamaCpp)
-        XCTAssertFalse(loaded.supportsVision, "the text-only phase never advertises vision")
+        XCTAssertFalse(loaded.supportsVision, "a model with no vision file sees no photos")
         let creations = engine.calls.filter {
             if case .loadModel = $0 { return true }
             if case .createContext = $0 { return true }
@@ -627,7 +627,7 @@ final class LlamaCppBackendTests: XCTestCase {
                        "the refusal must land before the native decode, not inside it")
     }
 
-    func testImagesAreRefusedInTheTextOnlyPhase() async throws {
+    func testImagesAreRefusedByAModelWithNoVisionFile() async throws {
         let engine = FakeLlamaEngine()
         let backend = makeBackend(engine)
         _ = try await backend.load(try makeInstallation(), configuration: configuration)

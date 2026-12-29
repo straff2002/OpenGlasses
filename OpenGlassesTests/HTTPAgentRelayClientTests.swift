@@ -8,9 +8,13 @@ final class AgentRelayStubProtocol: URLProtocol {
 
     private static let lock = NSLock()
     nonisolated(unsafe) private static var reply: Reply = .failure(URLError(.notConnectedToInternet))
+    nonisolated(unsafe) private static var hostReplies: [String: Reply] = [:]
     nonisolated(unsafe) private static var requests: [(request: URLRequest, body: Data)] = []
 
-    static func answer(_ reply: Reply) { lock.lock(); self.reply = reply; requests = []; lock.unlock() }
+    /// `hosts`: the ones that answer differently.
+    static func answer(_ reply: Reply, hosts: [String: Reply] = [:]) {
+        lock.lock(); self.reply = reply; hostReplies = hosts; requests = []; lock.unlock()
+    }
     static var seen: [(request: URLRequest, body: Data)] { lock.lock(); defer { lock.unlock() }; return requests }
 
     override class func canInit(with request: URLRequest) -> Bool { true }
@@ -26,7 +30,7 @@ final class AgentRelayStubProtocol: URLProtocol {
         }
         Self.lock.lock()
         Self.requests.append((request, body))
-        let reply = Self.reply
+        let reply = Self.hostReplies[request.url?.host ?? ""] ?? Self.reply
         Self.lock.unlock()
         switch reply {
         case .failure(let error): client?.urlProtocol(self, didFailWithError: error)

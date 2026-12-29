@@ -11,7 +11,7 @@ desktop's connection API supplies the actual route used to decide the experiment
 The engine is the official **Syncthing v2.1.5** release commit
 `2ca95cf1498104113fdfde46df4107f2450a0f71`. Upstream's module path has no `/v2` suffix, so Go records
 that exact commit as `v1.30.0-rc.1.0.20260908065755-2ca95cf14981`. It is not an older engine selection.
-`go.mod`/`go.sum` pin its dependency graph and Go mobile tools. Go 1.27.1 is the build toolchain.
+`go.mod`/`go.sum` pin its dependency graph and Go mobile tools. Go 1.27.5 is the build toolchain.
 `noassets` omits the unused management UI. The mobile engine adds the small, pinned
 [`avenkin-model-hook.1` extension](../vendor/syncthing/mobile-extension/README.md) so an application
 wrapper can reject outbound content requests before the stock model reads any file. The desktop
