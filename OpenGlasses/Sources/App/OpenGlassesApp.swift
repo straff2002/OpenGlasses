@@ -1849,6 +1849,8 @@ class AppState: ObservableObject, AppStateProtocol {
     let agentNotificationQueue = AgentNotificationQueue()
     /// The wearer's agent addresses (Plan OB P2). See `AppState+AgentRelay.swift`.
     lazy var agentRelayWiring = AgentRelayWiring(appState: self)
+    /// Plan IC: the last answer from an agent on the wearer's computer, for a question that follows it.
+    let computerAnswer = ComputerAnswer()
     let playbookStore = PlaybookStore()
     /// Interactive HUD (Display Phase 3 / Plan X): drives a Now/Next task card on the
     /// glasses from the active Playbook, navigable with the Neural Band.
@@ -4412,6 +4414,10 @@ class AppState: ObservableObject, AppStateProtocol {
         // above stays fire-and-forget: nobody acts on how a progress line landed.
         AgentSessionService.shared.speakResult = { [weak self] line in
             guard let self else { return .failed(reason: "the app was torn down") }
+            // Shown as an agent's message is: in the computer's name, and never sent to a model.
+            if let answer = self.computerAnswer.take(from: AgentSessionService.shared) {
+                self.agentRelayWiring.showInConversation(answer.words, from: answer.computer)
+            }
             return await self.speechService.speakReporting(line, source: .reply)
         }
         // The crash window: a record of what was read out survives a relaunch, so a result whose

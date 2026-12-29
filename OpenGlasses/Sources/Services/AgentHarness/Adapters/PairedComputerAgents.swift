@@ -1,6 +1,6 @@
 import Foundation
 
-/// The wearer's paired computers as agent backends (Plan IC): each asks the Claude Code session open
+/// The wearer's paired computers as agent backends (Plan IC): each asks the agent session open
 /// there, through `avenkin-desk`. The run contract and polling are `CustomAgentHarness`'s; the
 /// connection is `HTTPComputerClient`'s, with the computer's own certificate and key.
 @MainActor
@@ -74,14 +74,14 @@ struct PairedComputerAgents {
         let refusal = try? JSONDecoder().decode(Refusal.self, from: answer.body)
         switch refusal?.error {
         case "no_session":
-            return .transport("No Claude Code session is open on \(name). Open one there with avenkin-desk claude.")
+            return .transport("No Claude Code or Codex session is open on \(name). Open one there with avenkin-desk claude or avenkin-desk codex.")
         case "which_session":
             let open = (refusal?.sessions ?? []).prefix(16).compactMap { AgentRelayAddress.claimedName($0) }
             return .transport("These sessions are open on \(name): \(open.joined(separator: ", ")). Ask the user which one, then start again with it as the project.")
         case "busy":
             return .transport("That session on \(name) is still working on an earlier question.")
         case "session_closed":
-            return .transport("The Claude Code session on \(name) has closed.")
+            return .transport("The session on \(name) has closed.")
         case "settled":
             return .questionSettled
         default:
