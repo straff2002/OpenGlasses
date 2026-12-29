@@ -312,7 +312,7 @@ func TestQuietQuestionsAndPromptsEnd(t *testing.T) {
 	now := time.Now()
 	h := newHub(func() time.Time { return now })
 	s, _ := h.join("/work/app", func(toSession) bool { return true })
-	v, err := h.ask("", "hi", "", "")
+	v, err := h.ask("", "hi", "", "", 0)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -334,7 +334,7 @@ func TestQuietQuestionsAndPromptsEnd(t *testing.T) {
 		t.Error("kept too long")
 	}
 	for _, words := range []string{"", " \u200b", strings.Repeat("a", maxPromptRunes+1)} {
-		if _, err := h.ask("", words, "", ""); err != errBadQuestion {
+		if _, err := h.ask("", words, "", "", 0); err != errBadQuestion {
 			t.Error(len(words), err)
 		}
 	}
@@ -388,7 +388,7 @@ func TestClaudeCodeIsOpenedForThisSessionOnly(t *testing.T) {
 	}
 	all := strings.Join(args, "\n")
 	if !strings.Contains(all, `"channel","--folder","/w/my \"app\""`) || args[len(args)-1] != "--continue" ||
-		!strings.Contains(all, "--allowedTools=mcp__avenkin__reply,mcp__avenkin__glasses_picture,mcp__avenkin__ask_user\n") {
+		!strings.Contains(all, "--allowedTools=mcp__avenkin__reply,mcp__avenkin__glasses_picture,mcp__avenkin__ask_user,mcp__avenkin__progress\n") {
 		t.Error(all)
 	}
 	for _, never := range []string{"skip-permissions", "bypass", "Bash"} {

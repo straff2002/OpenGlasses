@@ -79,6 +79,11 @@ func (m *model) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	}
 	item := map[string]any{"type": "message", "role": "assistant", "id": newID(), "phase": "final_answer",
 		"content": []any{map[string]any{"type": "output_text", "text": "There are two files."}}}
+	items := []map[string]any{}
+	if strings.Contains(said, "STEP") {
+		items = append(items, map[string]any{"type": "message", "role": "assistant", "id": newID(), "phase": "commentary",
+			"content": []any{map[string]any{"type": "output_text", "text": "I have read the first file."}}})
+	}
 	if _, command, asks := strings.Cut(said, "RUN<"); asks {
 		command, _, _ = strings.Cut(command, ">")
 		name, key := "shell_command", "command"
@@ -102,11 +107,12 @@ func (m *model) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 			"namespace": "mcp__avenkin_desk", "arguments": string(data)}
 	}
 	w.Header().Set("Content-Type", "text/event-stream")
-	for _, e := range []map[string]any{
-		{"type": "response.created", "response": map[string]any{"id": "r"}},
-		{"type": "response.output_item.done", "output_index": 0, "item": item},
-		{"type": "response.completed", "response": map[string]any{"id": "r", "usage": map[string]any{"input_tokens": 1, "output_tokens": 1, "total_tokens": 2}}},
-	} {
+	events := []map[string]any{{"type": "response.created", "response": map[string]any{"id": "r"}}}
+	for i, item := range append(items, item) {
+		events = append(events, map[string]any{"type": "response.output_item.done", "output_index": i, "item": item})
+	}
+	events = append(events, map[string]any{"type": "response.completed", "response": map[string]any{"id": "r", "usage": map[string]any{"input_tokens": 1, "output_tokens": 1, "total_tokens": 2}}})
+	for _, e := range events {
 		data, _ := json.Marshal(e)
 		fmt.Fprintf(w, "event: %s\ndata: %s\n\n", e["type"], data)
 	}
@@ -117,6 +123,7 @@ type codexDesk struct {
 	model  *model
 	store  *Store
 	web    http.Handler
+	hub    *hub
 	screen *codexBridge // stands in for Codex's own screen: the same connection, with no phone
 	thread string
 	folder string
@@ -160,7 +167,7 @@ env = { AVENKIN_DESK_DIR = '`+store.dir+`' }
 		t.Fatal(err)
 	}
 	t.Cleanup(server.stop)
-	d := &codexDesk{T: t, model: m, store: store, web: web, folder: folder}
+	d := &codexDesk{T: t, model: m, store: store, web: web, hub: h, folder: folder}
 	join := func() *codexBridge {
 		ws, err := server.connect()
 		if err != nil {

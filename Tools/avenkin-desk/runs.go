@@ -19,6 +19,9 @@ func (r *receiver) routes(mux *http.ServeMux) {
 	r.askRoutes(mux)
 	mux.HandleFunc("POST /v1/runs", r.start)
 	mux.HandleFunc("GET /v1/runs/{id}", func(w http.ResponseWriter, req *http.Request) {
+		if !r.held(req) {
+			return
+		}
 		v, err := r.hub.look(req.PathValue("id"))
 		if err != nil {
 			r.refuseRun(w, err)
@@ -41,6 +44,8 @@ func (r *receiver) start(w http.ResponseWriter, req *http.Request) {
 		Prompt  string `json:"prompt"`
 		Project string `json:"project"`
 		Image   []byte `json:"image"`
+		// How often the person wants to hear how it goes. Left out, they don't.
+		CheckIns int `json:"checkInMinutes"`
 	}
 	if !read(w, req, maxBodyBytes, &body) {
 		return
@@ -74,7 +79,7 @@ func (r *receiver) start(w http.ResponseWriter, req *http.Request) {
 		}
 		picture = p.ID
 	}
-	v, err := r.hub.ask(request, body.Prompt, body.Project, picture)
+	v, err := r.hub.ask(request, body.Prompt, body.Project, picture, body.CheckIns)
 	if err != nil {
 		r.refuseRun(w, err)
 		return
@@ -108,7 +113,7 @@ func (r *receiver) refuseRun(w http.ResponseWriter, err error) {
 	switch {
 	case errors.Is(err, errNoRun):
 		status = http.StatusNotFound
-	case errors.Is(err, errBadQuestion):
+	case errors.Is(err, errBadQuestion), errors.Is(err, errBadCheckIn):
 		status = http.StatusBadRequest
 	case errors.Is(err, errWhichSession):
 		body["sessions"] = r.hub.names()

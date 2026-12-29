@@ -182,6 +182,16 @@ func (s *mcpServer) handle(m rpcMessage) {
 					"properties": map[string]any{
 						"run_id": map[string]any{"type": "string", "description": "The run_id of the question being answered"},
 						"text":   map[string]any{"type": "string", "description": "The answer, in short plain sentences to be spoken"}}},
+			}, map[string]any{
+				"name":        "progress",
+				"description": "Say how it is going, on a question that came with check_in_minutes. The user hears the newest update at each check-in. It doesn't answer the question: call reply for that.",
+				"annotations": map[string]any{"readOnlyHint": false, "destructiveHint": false, "openWorldHint": false},
+				"inputSchema": map[string]any{"type": "object", "additionalProperties": false,
+					"required": []string{"run_id", "text"},
+					"properties": map[string]any{
+						"run_id": map[string]any{"type": "string", "description": "The run_id of the question being worked on"},
+						"text": map[string]any{"type": "string",
+							"description": fmt.Sprintf("What is done and what is next, in one or two short plain sentences, at most %d characters", maxProgressRunes)}}},
 			})
 		}
 		s.reply(m.ID, map[string]any{"tools": tools})
@@ -204,6 +214,8 @@ func (s *mcpServer) handle(m rpcMessage) {
 		case p.Name == "reply" && s.channel != nil:
 			// Waits for the running program, so it doesn't hold up the next message.
 			go func() { s.reply(m.ID, s.channel.reply(p.Arguments.Run, p.Arguments.Text)) }()
+		case p.Name == "progress" && s.channel != nil:
+			go func() { s.reply(m.ID, s.channel.progress(p.Arguments.Run, p.Arguments.Text)) }()
 		case p.Name == "ask_user":
 			request := string(m.ID)
 			s.expect(request)

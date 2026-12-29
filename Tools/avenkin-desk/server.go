@@ -112,11 +112,14 @@ func (r *receiver) serve(ctx context.Context, cert tls.Certificate, port int,
 		Handler:           r.handler(),
 		ReadHeaderTimeout: 10 * time.Second,
 		ReadTimeout:       60 * time.Second,
-		WriteTimeout:      30 * time.Second,
+		WriteTimeout:      40 * time.Second, // past the longest hold
 		IdleTimeout:       30 * time.Second,
 		MaxHeaderBytes:    16 << 10,
 		// A stranger's failed handshake is not worth a line on the person's screen.
 		ErrorLog: log.New(io.Discard, "", 0),
+	}
+	if r.hub != nil {
+		server.RegisterOnShutdown(r.hub.letGo)
 	}
 	config := &tls.Config{Certificates: []tls.Certificate{cert}, MinVersion: tls.VersionTLS13,
 		NextProtos: []string{"http/1.1"}}

@@ -208,14 +208,14 @@ func TestQuestionsNobodyWaitsForGo(t *testing.T) {
 	}
 	held, _ := h.startAsk("Codex", "Held?", "")
 	now = now.Add(keepAskFor + time.Second)
-	if _, list := h.waiting(); len(list) != 1 || list[0]["id"] != held.id {
+	if _, list, _ := h.waiting(); len(list) != 1 || list[0]["id"] != held.id {
 		t.Fatal(list)
 	}
 	if again, err := h.startAsk("Codex", "", answered.id); err != nil || again != answered {
 		t.Fatal(err)
 	}
 	now = now.Add(keepAnswerFor)
-	if _, list := h.waiting(); len(list) != 1 || len(h.asks) != 1 {
+	if _, list, _ := h.waiting(); len(list) != 1 || len(h.asks) != 1 {
 		t.Fatal(list, len(h.asks))
 	}
 }

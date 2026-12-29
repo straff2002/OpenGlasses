@@ -70,12 +70,12 @@ func TestOldMessagesAndTheOldestOfTooManyGo(t *testing.T) {
 		}
 	}
 	now = now.Add(time.Hour)
-	list, _ := h.waiting()
+	list, _, _ := h.waiting()
 	if len(list) != maxMessages || list[0]["text"] != "xxx" || list[0]["ageSeconds"] != 3600 {
 		t.Fatal(list)
 	}
 	now = now.Add(keepMessageFor)
-	if list, _ := h.waiting(); len(list) != 0 {
+	if list, _, _ := h.waiting(); len(list) != 0 {
 		t.Fatal(list)
 	}
 }

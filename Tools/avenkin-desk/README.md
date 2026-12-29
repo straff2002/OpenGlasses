@@ -28,7 +28,7 @@ GOOS=windows GOARCH=amd64 go build -o avenkin-desk.exe .
 On a Mac with the Developer ID certificate:
 
 ```bash
-NOTARY_PROFILE=avenkin Scripts/package-avenkin-desk.sh 0.3.2
+NOTARY_PROFILE=avenkin Scripts/package-avenkin-desk.sh 0.4.0
 ```
 
 It makes the Mac disk image (signed, and checked by Apple when `NOTARY_PROFILE` names a profile), the
@@ -113,6 +113,20 @@ conversation. The tool is there however the agent was opened.
 - A question is at most 400 characters, and five can wait. They are kept in memory only and never printed.
 - `AVENKIN_TEST_SLOW=1` makes `go test` wait out Codex's own limit too.
 
+## Check-ins
+
+Ask for something that takes a while with "and check in every 30 minutes" (5 minutes to 4 hours). The agent
+notes how it is going as it works, with the `progress` tool in Claude Code and in its own words in Codex.
+When a check-in is due the phone gets the newest note as a message, such as "OpenGlasses, after 30 minutes:
+Two of the three tests are fixed."
+
+- This computer keeps the time. A phone that was out of reach gets one check-in, not all it missed, and then
+  the answer, which is kept for a day.
+- An agent that has said nothing is asked. After a minute and a half without a word, the check-in says there
+  is no news. Claude Code sees that request only between its own steps, so it is told at the start as well.
+- A question with check-ins is given up on after three hours without a word from the agent, not one. A
+  prompt waiting for approval doesn't expire.
+
 ## Leave a message for the phone
 
 With `avenkin-desk` running:
@@ -122,9 +136,10 @@ avenkin-desk tell "The build finished"
 ```
 
 With no words it reads a pipe, so a script can send its last line. A message is at most 300 characters.
-The phone fetches messages; this computer can't call it. The program holds 20 of them for a day, in
+The phone keeps a request open while Avenkin is open or listening, and it is answered as soon as there is
+something for it. This computer can't call the phone, so nothing arrives before that. The program holds 20 of them for a day, in
 memory only: past 20 the oldest goes, and closing the program loses them. The command's answer says when
-the phone last asked. The phone's half isn't built yet, so for now messages only wait.
+the phone last asked.
 
 ## What it does and doesn't do
 

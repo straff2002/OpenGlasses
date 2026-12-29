@@ -80,6 +80,7 @@ func (h *hub) startAsk(who, text, id string) (*ask, error) {
 	}
 	a := &ask{id: newID(), who: who, text: text, at: h.now(), calls: 1, done: make(chan struct{})}
 	h.asks = append(h.asks, a)
+	h.changed()
 	return a, nil
 }
 
@@ -102,6 +103,7 @@ func (h *hub) removeAsk(gone *ask) {
 		}
 	}
 	h.asks = left
+	h.changed()
 }
 
 func (h *hub) dropOldAsks() {
@@ -151,6 +153,7 @@ func (h *hub) answerAsk(id, words string, declined bool) error {
 		}
 		a.answer, a.declined, a.doneAt = words, declined, h.now()
 		close(a.done)
+		h.changed()
 		return nil
 	}
 	return errNoAsk

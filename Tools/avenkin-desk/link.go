@@ -218,6 +218,12 @@ func (h *hub) serveSession(c net.Conn) {
 				answer.Problem = err.Error()
 			}
 			send(answer)
+		case "progress":
+			answer := toSession{Type: "replied", Seq: m.Seq}
+			if err := h.progress(s, m.Run, m.Text); err != nil {
+				answer.Problem = err.Error()
+			}
+			send(answer)
 		case "failed":
 			h.gaveUp(s, m.Run, m.Text)
 		case "settled":

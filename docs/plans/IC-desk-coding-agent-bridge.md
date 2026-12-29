@@ -7,6 +7,7 @@ P2 (the phone) are built**; nothing has been asked from a real phone yet, and P0
 P3 need a person at a desk.
 **2026-12-29: downloads for Mac, Windows and Linux are packaged, not published** (owner's request; see
 "Installing it"). **Questions and approvals for Codex are built** (see "Codex"), not yet from a phone.
+**Check-ins and answers without a wait are built** (P7, see "Check-ins"), not yet from a phone.
 **2026-12-27: pictures to the desk are built** (see "Pictures to the desk"): a small program for macOS,
 Windows and Linux, `Tools/avenkin-desk`, and Settings › Agentic Features › Your computer on the phone.
 Tried end to end on a Mac, with the phone's own pairing and sending code against the real program; not
@@ -275,7 +276,7 @@ build. CI starts the Windows icon build, checks it listens and photographs its m
 **Owed:** ChatGPT's and Claude's desktop apps looking at a picture; a real phone; a person on Windows; a run on Linux;
 starting by itself at sign-in, not built.
 
-**Order:** package with `NOTARY_PROFILE`, publish the GitHub release `desk-v0.3.2`, then merge the page. Every package handed to anyone gets
+**Order:** package with `NOTARY_PROFILE`, publish the GitHub release `desk-v0.4.0`, then merge the page. Every package handed to anyone gets
 a version of its own (owner, 2026-12-29).
 
 ## Codex (added 2026-12-29)
@@ -326,6 +327,35 @@ can't be asked from the phone. The agent has to choose to ask. The computer's ha
 
 **Checked 2026-12-29** with Codex 0.180.0 itself and a stand-in for the AI, including a wait past its limit.
 **Owed:** Claude Code and the desktop apps, a real model, a real phone.
+
+## Check-ins, and answers without a wait (P7, added 2026-12-29)
+
+**Check-ins.** "Ask my computer to fix the tests and check in every 30 minutes" is one request. The computer
+keeps the time, since iOS doesn't run a timer for an app in the background. The computer's half is
+`checkin.go`.
+
+- **On the wire** `POST /v1/runs` takes `checkInMinutes` (5 to 240), and the run gives it back. A program
+  from before this ignores it, so a phone that doesn't get it back says there will be no check-ins.
+- **What is said** comes from the agent: Claude Code's `progress` tool, and what Codex says as it works.
+  The newest word becomes a message at the time it is due, with its age when it is ten minutes old or more.
+  An agent that said nothing is asked, and after 90 seconds the check-in says there is no news. Claude Code
+  reads that request only when its turn ends, so the first message asks for updates too.
+- **A phone out of reach** gets one check-in, then the answer. `GET /v1/messages` adds `runs`: the
+  questions with check-ins that are open, or ended without the phone reading how. The phone follows one
+  again from there after losing touch or being closed.
+- **Limits.** Such a question is given up on after three hours without a word (twice the interval, if
+  longer) in place of one, its prompts don't expire, and its answer is kept for a day.
+
+**Without a wait.** The phone asked for messages every 30 seconds and for an answer every 4. Now it keeps one
+request open: `?wait=25&since=<change>` is answered when there is something newer than `change`, a name each
+answer carries (`hold.go`). The computer can't open a connection to the phone itself: iOS doesn't keep an app
+listening for one in the background, and a request the phone holds open is as quick. It works on the home network and over
+Tailscale alike, and never through the relay. An older program names no change and is asked as before.
+**Measured 2026-12-29** on one Mac over its own Wi-Fi and Tailscale addresses, with encryption and a new connection each
+time: 40 messages each, median 1 ms, worst 8 ms and 131 ms. The phone's own share isn't in that.
+
+**Checked 2026-12-29** with Codex itself and a stand-in for the AI. **Owed:** a real phone, Claude Code
+itself, and a real model.
 
 ## Decisions
 

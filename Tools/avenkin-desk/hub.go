@@ -46,6 +46,7 @@ type toSession struct {
 	Allow   bool   `json:"allow,omitempty"`
 	Seq     int    `json:"seq,omitempty"`
 	Problem string `json:"problem,omitempty"`
+	Minutes int    `json:"minutes,omitempty"` // between check-ins (checkin.go)
 	// About a question an agent asked (ask.go).
 	Declined bool `json:"declined,omitempty"`
 	Fetched  bool `json:"fetched,omitempty"`
@@ -69,6 +70,8 @@ type question struct {
 	prompts       []prompt
 	// answered holds the replies already applied, so a retry of one changes nothing.
 	answered map[string]bool
+	// checks is nil unless the person asked to hear how it goes (checkin.go).
+	checks *checkIns
 }
 
 func (q *question) over() bool { return q.status != "running" && q.status != "awaiting_input" }
@@ -89,10 +92,16 @@ type hub struct {
 	fetched  time.Time
 	// asks are the agents' questions for the person (ask.go).
 	asks []*ask
+	// What a waiting phone waits for (hold.go).
+	boot     string
+	changes  int
+	news     chan struct{}
+	stopping bool
 }
 
 func newHub(now func() time.Time) *hub {
-	return &hub{now: now, sessions: map[string]*session{}, runs: map[string]*question{}}
+	return &hub{now: now, sessions: map[string]*session{}, runs: map[string]*question{},
+		boot: newID()[:8], news: make(chan struct{})}
 }
 
 func newID() string {
@@ -152,10 +161,14 @@ func (h *hub) namesLocked() []string {
 }
 
 // ask puts a question to a session. requestID makes a repeat of the same request the same question.
-func (h *hub) ask(requestID, text, project, picture string) (view, error) {
+func (h *hub) ask(requestID, text, project, picture string, checkInMinutes int) (view, error) {
 	text = cleanBlock(text)
 	if text == "" || len([]rune(text)) > maxPromptRunes {
 		return view{}, errBadQuestion
+	}
+	checks, err := newCheckIns(checkInMinutes, text, h.now())
+	if err != nil {
+		return view{}, err
 	}
 	h.mu.Lock()
 	defer h.mu.Unlock()
@@ -171,8 +184,8 @@ func (h *hub) ask(requestID, text, project, picture string) (view, error) {
 		return view{}, errBusy
 	}
 	q := &question{id: newID(), requestID: requestID, session: s.name, status: "running",
-		touched: h.now(), answered: map[string]bool{}}
-	if !s.send(toSession{Type: "ask", Run: q.id, Text: text, Picture: picture}) {
+		touched: h.now(), answered: map[string]bool{}, checks: checks}
+	if !s.send(toSession{Type: "ask", Run: q.id, Text: text, Picture: picture, Minutes: checkInMinutes}) {
 		return view{}, errGone
 	}
 	s.run = q
@@ -281,6 +294,7 @@ func (h *hub) prompted(s *session, request string, asked approval) {
 	}
 	q.prompts = append(q.prompts, prompt{request: request, asked: asked, at: h.now()})
 	q.status, q.touched = "awaiting_input", h.now()
+	h.changed()
 }
 
 // settledThere is a prompt the person answered at the computer.
@@ -337,6 +351,7 @@ func (h *hub) decide(run, request, replyID string, allow bool) error {
 
 func (h *hub) settle(q *question) {
 	q.touched = h.now()
+	h.changed()
 	if q.over() {
 		return
 	}
@@ -367,6 +382,9 @@ func (h *hub) cancel(run string) error {
 		return errGone
 	}
 	h.end(s, "cancelled", "", "")
+	if q.checks != nil {
+		q.checks.heard = true
+	}
 	return nil
 }
 
@@ -384,6 +402,8 @@ func (h *hub) end(s *session, status, summary, failure string) {
 	s.run = nil
 	q.status, q.summary, q.failure = status, summary, failure
 	q.prompts, q.touched = nil, h.now()
+	h.dropCheckIns(q.id)
+	h.changed()
 }
 
 // view is a question as the phone reads it.
@@ -391,8 +411,10 @@ type view struct {
 	ID       string         `json:"id"`
 	Status   string         `json:"status"`
 	Session  string         `json:"session"`
+	CheckIns int            `json:"checkInMinutes,omitempty"`
 	Question map[string]any `json:"question,omitempty"`
 	Result   map[string]any `json:"result,omitempty"`
+	Change   string         `json:"change,omitempty"`
 }
 
 func (h *hub) look(run string) (view, error) {
@@ -403,11 +425,20 @@ func (h *hub) look(run string) (view, error) {
 	if q == nil {
 		return view{}, errNoRun
 	}
-	return q.view(), nil
+	if q.checks != nil && q.over() && !q.checks.heard {
+		// Kept a while from now, in case this answer is lost on the way.
+		q.checks.heard, q.touched = true, h.now()
+	}
+	v := q.view()
+	v.Change = h.change()
+	return v, nil
 }
 
 func (q *question) view() view {
 	v := view{ID: q.id, Status: q.status, Session: q.session}
+	if q.checks != nil {
+		v.CheckIns = int(q.checks.every.Minutes())
+	}
 	if len(q.prompts) > 0 {
 		p := q.prompts[0]
 		v.Question = map[string]any{"id": p.request, "revision": 0, "kind": "approval",
@@ -429,6 +460,13 @@ func (h *hub) tidy() {
 		if q == nil {
 			continue
 		}
+		if q.checks != nil {
+			// A prompt stays: the agent is still held up by it, and the phone may be out of reach a while.
+			if len(q.prompts) == 0 && now.Sub(q.touched) > q.checks.quietLimit() {
+				h.end(s, "failed", "", "There was no word from the agent for "+length(q.checks.quietLimit())+". Look at the session on your computer.")
+			}
+			continue
+		}
 		for len(q.prompts) > 0 && now.Sub(q.prompts[0].at) > keepPromptFor {
 			q.prompts = q.prompts[1:]
 			h.settle(q)
@@ -439,7 +477,11 @@ func (h *hub) tidy() {
 	}
 	var over []*question
 	for id, q := range h.runs {
-		if q.over() && now.Sub(q.touched) > keepRunFor {
+		keep := keepRunFor
+		if q.checks != nil && !q.checks.heard {
+			keep = keepUnheardFor
+		}
+		if q.over() && now.Sub(q.touched) > keep {
 			delete(h.runs, id)
 		} else if q.over() {
 			over = append(over, q)
