@@ -55,6 +55,7 @@ struct Config {
         values.append(contentsOf: savedModels.map(\.apiKey))
         values.append(contentsOf: savedRealtimeModels.map(\.apiKey))
         values.append(compatibleRealtimeConfiguration.apiKey)
+        values.append(contentsOf: [codexAgentToken, claudeRemoteToken, claudeTaskFireURL])
         if let data = KeychainService.data(for: WorkizConnection.keychainAccount),
            let credential = try? JSONDecoder().decode(WorkizCredential.self, from: data) { values.append(credential.key) }
         // Every stock system key pasted on this phone (Plan MM P2), one Keychain item per system.
@@ -5418,7 +5419,8 @@ struct Config {
         UserDefaults.standard.set(url, forKey: "codexAgentBaseURL")
     }
 
-    /// Claude Code remote API token (Keychain — secret). Empty ⇒ harness not configured.
+    /// The token of the wearer's Claude scheduled task (Plan PJ; Keychain). It starts that task and
+    /// nothing else. One saved for the option before it is not enough without a Fire URL.
     static var claudeRemoteToken: String {
         KeychainService.string(for: "claudeRemoteToken") ?? ""
     }
@@ -5426,12 +5428,13 @@ struct Config {
         if token.isEmpty { _ = KeychainService.delete("claudeRemoteToken") }
         else { _ = KeychainService.setString(token, for: "claudeRemoteToken") }
     }
-    /// Optional base-URL override for the Claude Code endpoint (non-secret). Blank ⇒ preset default.
-    static var claudeRemoteBaseURL: String {
-        UserDefaults.standard.string(forKey: "claudeRemoteBaseURL") ?? ""
+    /// That task's Fire URL (Keychain, beside its token).
+    static var claudeTaskFireURL: String {
+        KeychainService.string(for: "claudeTaskFireURL") ?? ""
     }
-    static func setClaudeRemoteBaseURL(_ url: String) {
-        UserDefaults.standard.set(url, forKey: "claudeRemoteBaseURL")
+    static func setClaudeTaskFireURL(_ url: String) {
+        if url.isEmpty { _ = KeychainService.delete("claudeTaskFireURL") }
+        else { _ = KeychainService.setString(url, for: "claudeTaskFireURL") }
     }
 
     // MARK: - Field Assist (B2B)

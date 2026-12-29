@@ -47,7 +47,7 @@ final class AgentSetupAnswerTests: XCTestCase {
     func testAChosenAgentWithNoDetailsIsNamed() async throws {
         Config.setDefaultAgentHarness(.claudeRemote)
         let line = try await AgentControlTool().execute(args: start)
-        XCTAssertTrue(line.contains("Claude Code (remote) is chosen there"), line)
+        XCTAssertTrue(line.contains("Claude Code (cloud task) is chosen there"), line)
     }
 
     func testAPairedComputerIsOffered() {

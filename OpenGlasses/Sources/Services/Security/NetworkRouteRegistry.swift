@@ -621,7 +621,7 @@ extension NetworkRoute {
         case .hermesAgentAPI: return ["URLSessionHermesHTTPTransport"]
         case .mcpHTTPTransport: return ["HTTPTransport"]
         case .mcpSignIn: return ["URLSessionMCPAuthNetwork"]
-        case .customAgentHarness: return ["CustomAgentHarness"]
+        case .customAgentHarness: return ["CustomAgentHarness", "ClaudeTaskHarness"]
         case .expertBridgeWebhook: return ["WebhookExpertNotifier"]
         case .expertSignaling: return ["ExpertSignalingClient"]
         case .workizAPI: return ["URLSessionWorkizTransport"]

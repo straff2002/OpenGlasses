@@ -149,6 +149,10 @@ struct AgentControlTool: PreparingTool {
                     ActivityToolReporting.title("Asked Claude Code on your computer")
                     return "Asked. The answer will be read out when it comes."
                 }
+                if run.status == .handedOver {
+                    ActivityToolReporting.title("Handed a task to Claude")
+                    return AgentSummarizer.handedOverLine
+                }
                 ActivityToolReporting.title("Started a coding-agent run")
                 return "Started the agent on \(run.project ?? "your task"). I'll let you know when it's done."
             case .steered:
@@ -162,6 +166,9 @@ struct AgentControlTool: PreparingTool {
                 return "A job is already running, and there's no way to ask the user about replacing it right now, so no new job was started."
             case .confirmationBusy:
                 return "A job is already running. The user wasn't asked about replacing it because another confirmation was already on screen, so no new job was started. Try again once that one is answered."
+            case .failed(.startUncertain):
+                ActivityToolReporting.title("Sent Claude a task, with no answer back")
+                return AgentSummarizer.startUncertainLine
             case .failed(let error):
                 return "Couldn't start the agent: \(error.localizedDescription)"
             }
@@ -170,6 +177,7 @@ struct AgentControlTool: PreparingTool {
             return session.currentStatusLine()
 
         case "cancel":
+            if session.activeRun?.status == .handedOver { return AgentSummarizer.handedOverCancelLine }
             let running = session.activeRun.map { !$0.status.isTerminal } ?? false
             guard await session.cancel() else { return AgentSummarizer.cancelUnconfirmedLine }
             // It may have finished by itself while the request was out.

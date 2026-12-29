@@ -1,7 +1,7 @@
 import Foundation
 
-/// Pre-filled `CustomHarnessConfig`s for the first-class remote-agent backends (Plan N, Phase 3):
-/// **OpenAI Codex (cloud)** and **Claude Code (remote)**. Each preset encodes that backend's auth
+/// Pre-filled `CustomHarnessConfig`s for remote-agent backends (Plan N, Phase 3), such as **OpenAI
+/// Codex (cloud)**. Claude is not one of them: see `ClaudeTaskHarness` (Plan PJ). Each preset encodes that backend's auth
 /// scheme, request field names, and response field mapping, so the user only supplies a token (and,
 /// if their deployment differs, a base URL) instead of hand-wiring every field like the generic
 /// Custom harness.
@@ -22,23 +22,6 @@ enum AgentHarnessPreset {
         config.cancelURLTemplate = "\(root)/runs/{id}/cancel"
         config.authHeader = "Authorization"
         config.authValue = token.isEmpty ? "" : "Bearer \(token)"
-        config.promptField = "prompt"
-        config.projectField = "project"
-        config.idPath = "id"
-        config.statusPath = "status"
-        return config
-    }
-
-    /// Claude Code remote (routines/web). Token is sent as `x-api-key`; same start/poll shape.
-    static func claudeRemote(token: String, baseURL: String? = nil) -> CustomHarnessConfig {
-        let root = normalizedRoot(baseURL, default: "https://api.anthropic.com/v1/code")
-        var config = CustomHarnessConfig()
-        config.name = AgentHarnessKind.claudeRemote.displayName
-        config.startURL = "\(root)/sessions"
-        config.statusURLTemplate = "\(root)/sessions/{id}"
-        config.cancelURLTemplate = "\(root)/sessions/{id}/cancel"
-        config.authHeader = "x-api-key"
-        config.authValue = token
         config.promptField = "prompt"
         config.projectField = "project"
         config.idPath = "id"
@@ -72,8 +55,7 @@ enum AgentHarnessPreset {
     static func config(for kind: AgentHarnessKind, token: String, baseURL: String?) -> CustomHarnessConfig? {
         switch kind {
         case .codexCloud:   return codexCloud(token: token, baseURL: baseURL)
-        case .claudeRemote: return claudeRemote(token: token, baseURL: baseURL)
-        case .openclaw, .custom, .computer: return nil
+        case .claudeRemote, .openclaw, .custom, .computer: return nil
         }
     }
 

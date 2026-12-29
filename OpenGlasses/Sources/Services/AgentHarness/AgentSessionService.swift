@@ -224,7 +224,7 @@ final class AgentSessionService: ObservableObject {
             explicitAttach: explicitAttach,
             maxPinAge: Config.agentVisionAttachmentMaxPinAge)
 
-        let attachment = resolveAttachment?(decision)
+        let attachment = harness.takesPictures ? resolveAttachment?(decision) : nil
         let dispatchedPrompt = AgentAttachmentPhrasing.prompt(prompt, attaching: attachment?.source)
         if case .skip(let reason) = decision {
             PrivacyLog.agent(.session, .dispatchedWithoutFrame,
@@ -243,7 +243,8 @@ final class AgentSessionService: ObservableObject {
             stopAskTask?.cancel()
             stopAskTask = nil
             lastSummary = nil
-            connectionState = .connected
+            // A run that was handed over is not being followed, so there is no contact to have.
+            connectionState = run.status == .handedOver ? .idle : .connected
             contactLostAt = nil
             // Bind the backend to the run before anything can be asked of it.
             boundHarness = harness
@@ -681,6 +682,7 @@ final class AgentSessionService: ObservableObject {
     /// vouch for is hedged in both directions and never claimed either way.
     @discardableResult
     func replayLastResult() async -> String {
+        if activeRun?.status == .handedOver { return currentStatusLine() }
         guard let summary = lastSummary else {
             // A relaunch keeps the record and not the words — deliberately (see the store).
             if let reloaded = deliveryStore?.mostRecent, reloaded.deliveryIsAmbiguous {
@@ -733,6 +735,8 @@ final class AgentSessionService: ObservableObject {
     func cancel() async -> Bool {
         // The run's own backend, never whatever Settings points at now.
         guard let harness = runHarness, let run = activeRun else { return true }
+        // Handed over: it can't be stopped from here, and must not be recorded as stopped.
+        if run.status == .handedOver { return false }
         // Already over when asked: there is nothing left to confirm.
         if run.status.isTerminal {
             try? await harness.cancel(run)
@@ -1011,6 +1015,8 @@ final class AgentSessionService: ObservableObject {
         case .completed:     return (lastSummary ?? "The agent run is complete.") + deliveryTail()
         case .failed:        return (lastSummary ?? "The agent run failed.") + deliveryTail()
         case .cancelled:     return "The agent run was cancelled." + deliveryTail()
+        case .handedOver:
+            return AgentSummarizer.handedOverStatus(at: Self.timeFormatter.string(from: run.startedAt))
         }
     }
 

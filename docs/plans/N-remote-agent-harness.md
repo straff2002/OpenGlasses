@@ -38,13 +38,8 @@ settled before the approval (`AgentControlTool.prepare`), so nobody is asked abo
 answer says so without naming a service nobody chose. Remote Agents shows when the chosen backend isn't set up, and
 in-app help covers remote agents.
 
-**A documented Claude trigger, read 2026-12-29, not built:** Claude Code's cloud scheduled tasks take an API trigger,
-[documented](https://code.claude.com/docs/en/routines) as a research preview. Each task has its own Fire URL
-(`https://api.anthropic.com/v1/claude_code/routines/{id}/fire`) and bearer token; the body is `{"text": …}`, a
-dated `anthropic-beta` header is required, and the answer is a session id and URL. The page describes no way to
-read a run's status or result, so the phone could start a run and hand over the link, not narrate it. The task's saved prompt must
-say to act on the text it is sent. Runs can use the account's connectors. The current preset
-(`/v1/code/sessions`, `x-api-key`) is not in the docs and has never completed a run here.
+**Claude's documented trigger (2026-12-29):** the guessed Claude preset is replaced by a scheduled task's own Fire
+URL. See [Plan PJ](PJ-start-a-claude-task-by-voice.md).
 
 **Riders found in the 2026-07-10 review — closed:**
 - **`switch_harness` can't reach the Phase 3 harnesses.** Fixed in `de733ed` (Plan BM P5): case-insensitive kind lookup + updated schema enum, so `"codexcloud"`/`"claudeRemote"` now match.

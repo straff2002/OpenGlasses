@@ -8866,17 +8866,14 @@ class AppState: ObservableObject, AppStateProtocol {
             })
         let custom = CustomAgentHarness(config: Config.customAgentHarness ?? CustomHarnessConfig())
 
-        // Codex / Claude Code remote (Plan N Phase 3) — preset-backed HTTP harnesses, ready when a token is set.
+        // Codex (Plan N Phase 3) — a preset-backed HTTP harness, ready when a token is set.
         let codex = CustomAgentHarness(
             kind: .codexCloud,
             config: AgentHarnessPreset.codexCloud(token: Config.codexAgentToken, baseURL: Config.codexAgentBaseURL),
             displayName: AgentHarnessKind.codexCloud.displayName,
             isConfigured: !Config.codexAgentToken.isEmpty)
-        let claudeCode = CustomAgentHarness(
-            kind: .claudeRemote,
-            config: AgentHarnessPreset.claudeRemote(token: Config.claudeRemoteToken, baseURL: Config.claudeRemoteBaseURL),
-            displayName: AgentHarnessKind.claudeRemote.displayName,
-            isConfigured: !Config.claudeRemoteToken.isEmpty)
+        let claudeCode = ClaudeTaskHarness(trigger: ClaudeTaskTrigger(address: Config.claudeTaskFireURL,
+                                                                      token: Config.claudeRemoteToken))
 
         return AgentHarnessRegistry([openClaw, custom, codex, claudeCode])
     }

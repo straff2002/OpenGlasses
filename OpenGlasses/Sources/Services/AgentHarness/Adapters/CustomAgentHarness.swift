@@ -26,8 +26,8 @@ struct CustomAgentHarness: AgentHarness {
     private let isConfiguredOverride: Bool?
 
     /// - Parameters:
-    ///   - kind: the harness identity. Defaults to `.custom`; the Codex / Claude Code presets pass
-    ///     `.codexCloud` / `.claudeRemote` so dispatched runs are tagged correctly.
+    ///   - kind: the harness identity. Defaults to `.custom`; the Codex preset passes
+    ///     `.codexCloud` so dispatched runs are tagged correctly.
     ///   - displayName / isConfigured: optional overrides for the preset-backed harnesses (whose
     ///     readiness is gated on a token, not just the start URL).
     init(kind: AgentHarnessKind = .custom,
@@ -210,6 +210,7 @@ struct CustomAgentHarness: AgentHarness {
 
                         switch status {
                         case .completed: continuation.yield(.completed(outcome.result))
+                        case .handedOver: break     // never an endpoint's own word
                         case .failed:    continuation.yield(.failed(outcome.result))
                         case .cancelled: continuation.yield(.cancelled(outcome.result))
                         case .awaitingInput:
@@ -280,7 +281,7 @@ struct CustomAgentHarness: AgentHarness {
         case .unsupported:
             return .noStatusEndpoint       // no status URL template — polling can never work
         case .notConfigured, .transport, .unknownStatus, .agentModeOff,
-             .replyUnsupported, .uncertainDelivery, .ackUnsupported, .runInFlight, .questionSettled:
+             .replyUnsupported, .uncertainDelivery, .startUncertain, .ackUnsupported, .runInFlight, .questionSettled:
             return nil                      // transient until the bounded retries run out
         }
     }
