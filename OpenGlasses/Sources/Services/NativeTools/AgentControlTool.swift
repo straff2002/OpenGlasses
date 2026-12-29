@@ -16,7 +16,7 @@ struct AgentControlTool: PreparingTool {
     agent asked a question that wants words rather than permission ("only change the tests"); "retry" \
     if an answer did not reach the agent; "replay" to hear the last result again when it was cut \
     off, could not be read out at the time, or you just want it repeated. Confirming and answering both raise the user's own \
-    on-screen/spoken prompt — this tool can ask, never decide. To ask the Claude Code session that is \
+    on-screen/spoken prompt — this tool can ask, never decide. To ask the Claude Code or Codex session \
     open on the user's own computer ("ask my computer whether the tests pass"), use "start" with \
     "computer" and the question as "prompt". Only available when Agent Mode \
     is enabled in Settings. The result is spoken; the agent narrates progress and a final summary.
@@ -174,7 +174,7 @@ struct AgentControlTool: PreparingTool {
             }
 
         case "status":
-            return session.currentStatusLine()
+            return ComputerAnswerNote.report(session)
 
         case "cancel":
             if session.activeRun?.status == .handedOver { return AgentSummarizer.handedOverCancelLine }
