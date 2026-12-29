@@ -10,6 +10,7 @@ struct YourComputerView: View {
     @State private var typing = false
     @State private var typed = ""
     @State private var problem: String?
+    @State private var pairing = false
     @State private var checking: UUID?
     @State private var outcome: (id: UUID, reached: Bool, words: String)?
     @State private var removing: PairedComputer?
@@ -109,24 +110,55 @@ struct YourComputerView: View {
     private var add: some View {
         Section {
             Button("Scan the code") { problem = nil; scanning = true }
+                .disabled(pairing)
             Button("Paste the code") { problem = nil; typing = true }
+                .disabled(pairing)
+            if pairing {
+                HStack(spacing: 10) {
+                    ProgressView()
+                    Text("Pairing…")
+                }
+                .accessibilityElement(children: .combine)
+            }
             if let problem { OGStatusLabel(problem, kind: .error) }
         } header: {
             Text("Add a computer")
         } footer: {
-            Text("On your Mac, Windows or Linux computer, run Avenkin Desk. It shows a code. The phone and the computer have to be on the same network.")
+            Text("On your Mac, Windows or Linux computer, run Avenkin Desk. It shows a code. The phone and the computer have to be on the same network. The code works once, for ten minutes. Paired Phones on the computer lists this phone, and can remove it.")
         }
     }
 
     private func pair(_ code: String) {
+        guard !pairing else { return }
         do {
-            let computer = try PairedComputer.read(code: code)
-            try store.add(computer)
-            Task { await check(computer) }
+            switch try PairedComputer.read(code: code) {
+            case .computer(let computer):
+                try store.add(computer)
+                Task { await check(computer) }
+            case .invitation(let invitation):
+                pairing = true
+                Task { await claim(invitation) }
+            }
         } catch {
-            problem = error.localizedDescription
-            AccessibilityNotification.Announcement(error.localizedDescription).post()
+            show(error)
         }
+    }
+
+    private func claim(_ invitation: PairingInvitation) async {
+        do {
+            let computer = try await store.pair(invitation, through: client)
+            pairing = false
+            await check(computer)
+        } catch {
+            pairing = false
+            show(error)
+        }
+    }
+
+    private func show(_ error: Error) {
+        let words = error is ComputerClientError ? Self.words(for: error) : error.localizedDescription
+        problem = words
+        AccessibilityNotification.Announcement(words).post()
     }
 
     private func remove(_ computer: PairedComputer) {
@@ -154,9 +186,13 @@ struct YourComputerView: View {
     static func words(for error: Error) -> String {
         switch error as? ComputerClientError {
         case .pairAgain:
-            return String(localized: "The computer that answered doesn't know this phone. Run avenkin-desk pair on it and scan the new code.")
+            return String(localized: "The computer that answered doesn't know this phone. On your computer, choose Connect a Phone or run avenkin-desk pair, then scan the new code.")
         case .refused:
             return String(localized: "The computer answered with an error. Update Avenkin Desk on it and try again.")
+        case .codeUsedOrOld:
+            return String(localized: "That code has been used or is more than ten minutes old. On your computer, choose Connect a Phone for a new one, or run avenkin-desk pair.")
+        case .computerIsFull:
+            return String(localized: "That computer already has ten phones paired. On it, open Paired Phones and remove one, then try again.")
         default:
             return String(localized: "No answer. Check that Avenkin Desk is running, that both are on the same network, and that Avenkin may use the local network in iPhone Settings.")
         }

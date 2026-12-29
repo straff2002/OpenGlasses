@@ -64,6 +64,17 @@ final class PairedComputerStore: ObservableObject {
         try save(next)
     }
 
+    /// Swaps a one-time code for this phone's own key and keeps the computer. Whether it can be kept is
+    /// settled first, so the code isn't spent and no unused key is left on the computer.
+    func pair(_ invitation: PairingInvitation, through client: any ComputerClient) async throws -> PairedComputer {
+        load()
+        guard isLoaded else { throw StoreError.locked }
+        guard computers.filter({ $0.fingerprint != invitation.fingerprint }).count < Self.maxComputers else { throw StoreError.full }
+        let computer = try await client.claim(invitation)
+        try add(computer)
+        return computer
+    }
+
     func remove(_ id: UUID) throws {
         load()
         try save(computers.filter { $0.id != id })
