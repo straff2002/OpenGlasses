@@ -7,7 +7,7 @@ import Foundation
 /// the wearer's or its own. The next turns carry a note with none of the words, and the model reads them
 /// with `code_agent` "status", whose output is framed as data like any other tool's.
 @MainActor
-final class ComputerAnswer {
+final class ComputerAnswerNote {
     /// How long after it was heard a follow-up is likely to be about it.
     static let followUpWindow: TimeInterval = 15 * 60
     static let questionLimit = 300

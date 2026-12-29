@@ -128,7 +128,7 @@ struct AgentControlTool: NativeTool {
             }
 
         case "status":
-            return ComputerAnswer.report(session)
+            return ComputerAnswerNote.report(session)
 
         case "cancel":
             let running = session.activeRun.map { !$0.status.isTerminal } ?? false

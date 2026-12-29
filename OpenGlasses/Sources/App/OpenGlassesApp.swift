@@ -1850,7 +1850,7 @@ class AppState: ObservableObject, AppStateProtocol {
     /// The wearer's agent addresses (Plan OB P2). See `AppState+AgentRelay.swift`.
     lazy var agentRelayWiring = AgentRelayWiring(appState: self)
     /// Plan IC: the last answer from an agent on the wearer's computer, for a question that follows it.
-    let computerAnswer = ComputerAnswer()
+    let computerAnswer = ComputerAnswerNote()
     let playbookStore = PlaybookStore()
     /// Interactive HUD (Display Phase 3 / Plan X): drives a Now/Next task card on the
     /// glasses from the active Playbook, navigable with the Neural Band.
