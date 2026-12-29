@@ -276,7 +276,7 @@ build. CI starts the Windows icon build, checks it listens and photographs its m
 **Owed:** ChatGPT's and Claude's desktop apps looking at a picture; a real phone; a person on Windows; a run on Linux;
 starting by itself at sign-in, not built.
 
-**Order:** package with `NOTARY_PROFILE`, publish the GitHub release `desk-v0.4.1`, then merge the page. Every package handed to anyone gets
+**Order:** package with `NOTARY_PROFILE`, publish the GitHub release `desk-v0.4.2`, then merge the page. Every package handed to anyone gets
 a version of its own (owner, 2026-12-29).
 
 ## Codex (added 2026-12-29)
@@ -356,6 +356,20 @@ time: 40 messages each, median 1 ms, worst 8 ms and 131 ms. The phone's own shar
 
 **Checked 2026-12-29** with Codex itself and a stand-in for the AI. **Owed:** a real phone, Claude Code
 itself, and a real model.
+
+## A conversation in a desktop app (added 2026-12-29)
+
+A channel is chosen by a flag when Claude Code starts, and the documentation gives no way to do that in the desktop
+app. So the conversation comes for the question: `wait_for_phone` (`wait.go`), in the tool every agent already gets
+from `avenkin-desk mcp`, returns the next one, and `reply` and `progress` work as they do for a channel.
+
+- The conversation gives itself a name the wearer can say. While it waits, or works on a question, it is a session
+  under that name, so the phone needs no change.
+- A question that arrives between two waits is kept for the next. After two minutes with nobody waiting the
+  session closes, and a question nobody took is ended with the reason.
+- Permission prompts stay on the computer: only a channel can pass them on.
+- **Owed:** a try in Claude's desktop app and in ChatGPT's, with how long each lets a tool wait. Tests use a stand-in.
+- **Not built:** finding and opening a conversation that isn't waiting.
 
 ## Decisions
 

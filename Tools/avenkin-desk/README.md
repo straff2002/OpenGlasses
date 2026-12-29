@@ -28,7 +28,7 @@ GOOS=windows GOARCH=amd64 go build -o avenkin-desk.exe .
 On a Mac with the Developer ID certificate:
 
 ```bash
-NOTARY_PROFILE=avenkin Scripts/package-avenkin-desk.sh 0.4.1
+NOTARY_PROFILE=avenkin Scripts/package-avenkin-desk.sh 0.4.2
 ```
 
 It makes the Mac disk image (signed, and checked by Apple when `NOTARY_PROFILE` names a profile), the
@@ -112,6 +112,18 @@ conversation. The tool is there however the agent was opened.
   stopped. An answer is kept for ten minutes.
 - A question is at most 400 characters, and five can wait. They are kept in memory only and never printed.
 - `AVENKIN_TEST_SLOW=1` makes `go test` wait out Codex's own limit too.
+
+## Use a conversation in a desktop app
+
+A phone's question goes into a terminal session by itself. A conversation in a desktop app has no such way in,
+so it has to be waiting. Tell it "wait for my phone and call this tea plan". It calls `wait_for_phone`, and then
+"ask the tea plan on my computer to add a green tea" reaches it.
+
+- Only conversations that are waiting, or working on a question, can be asked. They show in the menu.
+- It is busy while it waits. Press stop in the app to end it.
+- Claude Code, in its desktop app too, is asked again every 25 minutes and stops after 12 hours with no
+  question. Other apps give a tool about a minute, so they return every 45 seconds and stop after 30 minutes.
+- A permission the app asks for is answered on the computer, not the phone.
 
 ## Check-ins
 

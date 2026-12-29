@@ -311,7 +311,7 @@ func TestTheLinkIsPrivateAndComesBack(t *testing.T) {
 func TestQuietQuestionsAndPromptsEnd(t *testing.T) {
 	now := time.Now()
 	h := newHub(func() time.Time { return now })
-	s, _ := h.join("Claude Code", "/work/app", func(toSession) bool { return true })
+	s, _ := h.join("Claude Code", "", "/work/app", func(toSession) bool { return true })
 	v, err := h.ask("", "hi", "", "", 0)
 	if err != nil {
 		t.Fatal(err)

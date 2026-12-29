@@ -6,6 +6,7 @@ import (
 	"errors"
 	"fmt"
 	"path/filepath"
+	"slices"
 	"sort"
 	"strings"
 	"sync"
@@ -41,6 +42,9 @@ const (
 	codexName  = "Codex"
 )
 
+// knownAgents are the names the menu shows, as agentName gives them.
+var knownAgents = []string{claudeName, codexName, "Claude", "ChatGPT"}
+
 // toSession is what the hub tells the process beside one Claude Code session.
 type toSession struct {
 	Type    string `json:"type"`
@@ -59,7 +63,7 @@ type toSession struct {
 
 type session struct {
 	id, name, folder string
-	agent            string // "Claude Code" or "Codex"; empty from a session opened by an older program
+	agent            string // one of knownAgents, or empty
 	// send must not block: the hub holds its lock while it calls it. False means the session is gone.
 	send func(toSession) bool
 	run  *question
@@ -118,8 +122,8 @@ func newID() string {
 	return hex.EncodeToString(raw)
 }
 
-// join adds a session, named after its folder so the person can say it.
-func (h *hub) join(agent, folder string, send func(toSession) bool) (*session, error) {
+// join adds a session, named by its title, or else after its folder, so the person can say it.
+func (h *hub) join(agent, title, folder string, send func(toSession) bool) (*session, error) {
 	h.mu.Lock()
 	defer h.mu.Unlock()
 	if len(h.sessions) >= maxSessions {
@@ -129,6 +133,9 @@ func (h *hub) join(agent, folder string, send func(toSession) bool) (*session, e
 	if folder == "" || spokenKey(base) == "" {
 		base = "Session"
 	}
+	if title = cleanLine(title, maxNameRunes); spokenKey(title) != "" {
+		base = title
+	}
 	taken := map[string]bool{}
 	for _, s := range h.sessions {
 		taken[s.name] = true
@@ -137,7 +144,7 @@ func (h *hub) join(agent, folder string, send func(toSession) bool) (*session, e
 	for n := 2; taken[name]; n++ {
 		name = fmt.Sprintf("%s %d", base, n)
 	}
-	if agent != claudeName && agent != codexName {
+	if !slices.Contains(knownAgents, agent) {
 		agent = ""
 	}
 	s := &session{id: newID(), name: name, agent: agent, folder: folder, send: send}

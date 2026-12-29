@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"io"
 	"net"
 	"net/http"
 	"strings"
@@ -274,7 +275,7 @@ func (s *mcpServer) askUser(request, words, id string) map[string]any {
 }
 
 // holdOpen remembers a call's connection, so the agent giving up can end it. False when it already has.
-func (s *mcpServer) holdOpen(request string, c net.Conn) bool {
+func (s *mcpServer) holdOpen(request string, c io.Closer) bool {
 	s.askMu.Lock()
 	defer s.askMu.Unlock()
 	if _, waiting := s.asking[request]; !waiting {
@@ -301,7 +302,7 @@ func (s *mcpServer) expect(request string) {
 	s.askMu.Lock()
 	defer s.askMu.Unlock()
 	if s.asking == nil {
-		s.asking = map[string]net.Conn{}
+		s.asking = map[string]io.Closer{}
 	}
 	s.asking[request] = nil
 }

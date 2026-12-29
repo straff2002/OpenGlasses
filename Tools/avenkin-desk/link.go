@@ -21,6 +21,7 @@ const maxLinkLine = 1 << 20
 type fromSession struct {
 	Type    string `json:"type"`
 	Agent   string `json:"agent,omitempty"`
+	Title   string `json:"title,omitempty"`
 	Folder  string `json:"folder,omitempty"`
 	Seq     int    `json:"seq,omitempty"`
 	Run     string `json:"run,omitempty"`
@@ -71,6 +72,7 @@ func sayIfNotRunning(store *Store, out io.Writer) {
 // joined is one session's end of the link.
 type joined struct {
 	agent  string
+	name   string // of a conversation; a session in a folder goes by that
 	folder string
 	dial   func() (net.Conn, error)
 	hear   func(toSession)
@@ -103,7 +105,7 @@ func (j *joined) follow(link net.Conn, stop chan struct{}) {
 		return
 	default:
 	}
-	err := json.NewEncoder(link).Encode(fromSession{Type: "hello", Agent: j.agent, Folder: j.folder})
+	err := json.NewEncoder(link).Encode(fromSession{Type: "hello", Agent: j.agent, Title: j.name, Folder: j.folder})
 	j.link = link
 	j.linkMu.Unlock()
 	lines := newLines(link)
@@ -203,7 +205,7 @@ func (h *hub) serveSession(c net.Conn) {
 			return false
 		}
 	}
-	s, err := h.join(hello.Agent, hello.Folder, send)
+	s, err := h.join(hello.Agent, hello.Title, hello.Folder, send)
 	if err != nil {
 		return
 	}

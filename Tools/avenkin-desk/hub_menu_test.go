@@ -16,9 +16,9 @@ func TestTheMenuListsTheOpenAgents(t *testing.T) {
 		}
 		return says
 	}
-	app, _ := h.join("Claude Code", "/work/app", send)
-	_, _ = h.join("Codex", "/work/site", send)
-	_, _ = h.join("Your bank", "/work/old", send) // a name that isn't one of ours is left out
+	app, _ := h.join("Claude Code", "", "/work/app", send)
+	_, _ = h.join("Codex", "", "/work/site", send)
+	_, _ = h.join("Your bank", "", "/work/old", send) // a name that isn't one of ours is left out
 	if want := []string{"Claude Code in app", "Codex in site", "old"}; !reflect.DeepEqual(lines(), want) {
 		t.Fatal(lines())
 	}

@@ -18,7 +18,7 @@ type checkInDesk struct {
 func newCheckInDesk(t *testing.T) *checkInDesk {
 	d := &checkInDesk{T: t, now: time.Now()}
 	d.hub = newHub(func() time.Time { return d.now })
-	d.s, _ = d.hub.join("Claude Code", "/work/app", func(m toSession) bool { d.sent = append(d.sent, m); return true })
+	d.s, _ = d.hub.join("Claude Code", "", "/work/app", func(m toSession) bool { d.sent = append(d.sent, m); return true })
 	return d
 }
 
@@ -200,7 +200,7 @@ func TestCheckInsNobodyAskedForOrThatCannotBe(t *testing.T) {
 func TestTheLongestCheckInFits(t *testing.T) {
 	d := &checkInDesk{T: t, now: time.Now()}
 	d.hub = newHub(func() time.Time { return d.now })
-	d.s, _ = d.hub.join("Claude Code", "/work/"+strings.Repeat("n", 80), func(toSession) bool { return true })
+	d.s, _ = d.hub.join("Claude Code", "", "/work/"+strings.Repeat("n", 80), func(toSession) bool { return true })
 	v := d.ask(5)
 	d.now = d.now.Add(22 * time.Hour)
 	d.says(v.ID, strings.Repeat("a", maxProgressRunes))

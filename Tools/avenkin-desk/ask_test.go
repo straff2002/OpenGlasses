@@ -23,6 +23,7 @@ func openApp(t *testing.T, s *Store, name string, wait time.Duration) *app {
 	outR, outW := io.Pipe()
 	server := newMCP(s, outW)
 	server.wait = wait
+	server.waiter = &waiter{mcp: server, keep: 300 * time.Millisecond}
 	go func() { _ = server.serve(inR, nil); outW.Close() }()
 	c := &claude{t: t, in: inW, got: make(chan map[string]any, 20)}
 	go func() {
