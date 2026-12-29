@@ -2,6 +2,12 @@ import Combine
 import XCTest
 @testable import OpenGlasses
 
+/// Marks what a test's own run logs. The app these tests run in has a re-indexer of its own, which logs
+/// the same events for the real model. A task takes the mark from whatever started it.
+private enum OwnRun {
+    @TaskLocal static var isLogging = false
+}
+
 /// When a vault's manuals are re-indexed, and when they aren't (Plan IV P4): a chosen model that
 /// is only missing for the moment flips nothing, and a live turn never waits behind a re-index.
 /// Invented manuals, invented models, and a clock that only moves when something sleeps.
@@ -113,7 +119,10 @@ final class VaultReindexSchedulingTests: XCTestCase {
     private let standard = Model("nl-sentence.fake", offset: 0)
     private let contextual = Model("nl-contextual.fake", offset: 7)
     private let searchTrained = Model("eg2-text.fake", offset: 13, offMain: true)
+    /// Every line, the app's own included.
     private var log: [String] = []
+    /// The lines from runs this test started.
+    private var ownLog: [String] = []
     private var tap: PrivacyLog.TapToken?
 
     override func setUp() async throws {
@@ -129,8 +138,14 @@ final class VaultReindexSchedulingTests: XCTestCase {
         background = BackgroundTime()
         monitor.backgroundTasks = background
         log = []
+        ownLog = []
         tap = PrivacyLog.addTap { [weak self] _, line in
-            Task { @MainActor in self?.log.append(line) }
+            // Read here: a tap is called where the line is logged.
+            let isOwn = OwnRun.isLogging
+            Task { @MainActor in
+                self?.log.append(line)
+                if isOwn { self?.ownLog.append(line) }
+            }
         }
     }
 
@@ -188,13 +203,15 @@ final class VaultReindexSchedulingTests: XCTestCase {
 
     private func start(_ store: DocumentStore, vaults: [String]) -> Task<Void, Never> {
         let manifests = vaults.map(manifest)
-        return upgrade.start(store: store, manifests: { manifests }, monitor: monitor)
+        return OwnRun.$isLogging.withValue(true) {
+            upgrade.start(store: store, manifests: { manifests }, monitor: monitor)
+        }
     }
 
-    /// The log lines for one store event, once every line sent so far has arrived.
+    /// This test's log lines for one store event, once every line sent so far has arrived.
     private func logged(_ event: String) async -> [String] {
         for _ in 0..<20 { await Task.yield() }
-        return log.filter { $0.contains("event=\(event)") }
+        return ownLog.filter { $0.contains("event=\(event)") }
     }
 
     // MARK: - No needless flips
@@ -240,6 +257,24 @@ final class VaultReindexSchedulingTests: XCTestCase {
         let unavailable = await logged("modelUnavailable")
         XCTAssertEqual(unavailable.count, 2, "\(unavailable)")
         XCTAssertTrue(unavailable.last?.contains("contextual.load_failed") == true, "\(unavailable)")
+    }
+
+    func testTheAppsOwnReindexerIsNotCounted() async {
+        let store = makeStore()
+        await addVault("held", on: .smarter, to: store)
+        phone.afterSleep = { [phone] _ in
+            // As the app's own does while the test's run is under way.
+            Task.detached { _ = PrivacyLog.store(.ragDocuments, .modelUnavailable, detail: PrivacyToken("contextual.load_failed")) }
+            if phone!.retries.count == 2 { phone!.ready.insert(.smarter) }
+        }
+        await start(store, vaults: ["held"]).value
+        for _ in 0..<200 where !log.contains(where: { $0.contains("contextual.load_failed") }) {
+            try? await Task.sleep(for: .milliseconds(10))
+        }
+        XCTAssertTrue(log.contains { $0.contains("contextual.load_failed") })
+        let unavailable = await logged("modelUnavailable")
+        XCTAssertEqual(unavailable.count, 1, "\(unavailable)")
+        XCTAssertTrue(unavailable.first?.contains("contextual.asset_missing") == true, "\(unavailable)")
     }
 
     func testTheModelIsAskedForBeforeAnythingIsEmbedded() async {
