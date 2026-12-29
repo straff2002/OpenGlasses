@@ -14,7 +14,8 @@ import Foundation
 //   benchmark adapts it. Every event is dropped here; the record this app writes is its log.
 // - `TurnRecorder`: the per-turn diagnostics timeline the support report reads. This app keeps its
 //   own measurements from `LocalGenerationStats` instead.
-// - `Config.compactVisionTurnPrompt`: read only on a photo turn, which this app never sends.
+// - `Config.compactVisionTurnPrompt`: read only on a Gemma photo turn (`--photo-turns`), where the
+//   short prompt it is given needs no compacting.
 // - `Config.ggufModelsEnabled`: on, as the flag-on build has it (Plan MQ P2).
 // - `LocalModelRepository`: only where an installation's files live, which a GGUF run passes in
 //   (`QualificationRunner.ggufDirectory`); the downloader is the app's, and not here.
@@ -45,8 +46,15 @@ enum Config {
     static func compactVisionTurnPrompt(from systemPrompt: String) -> String { systemPrompt }
     /// GGUF on: this app stands in for the flag-on build (a GGUF run, Plan MQ P2).
     static var ggufModelsEnabled: Bool { true }
+    /// Fixed, so a run reads the fixture's English the same on any phone.
+    static var speechRecognitionLocale: String { "en-US" }
     /// Set from the fixture at launch.
     nonisolated(unsafe) static var assistantName = "Avenkin"
+}
+
+/// The phrase table names it for "new topic", which no scenario here says. Only the step words are read.
+enum ConversationClassifier {
+    static let fillerWords: Set<String> = []
 }
 
 struct PrivacyToken {
