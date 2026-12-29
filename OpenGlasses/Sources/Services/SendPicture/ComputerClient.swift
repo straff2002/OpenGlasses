@@ -136,6 +136,12 @@ struct HTTPComputerClient: ComputerClient {
         throw worst
     }
 
+    /// The name as in a web address, so any alphabet fits in a header.
+    static func ownerHeader(_ name: String) -> String? {
+        let name = String(name.trimmingCharacters(in: .whitespacesAndNewlines).prefix(40))
+        return name.isEmpty ? nil : name.addingPercentEncoding(withAllowedCharacters: .alphanumerics.intersection(CharacterSet(charactersIn: " "..."~")))
+    }
+
     static func urlRequest(_ host: String, _ computer: PairedComputer, method: String, path: String, body: Data?,
                            key: String? = nil) throws -> URLRequest {
         let url = try EndpointPolicy.require("https://" + host + path, for: .pairedComputer)
@@ -145,6 +151,7 @@ struct HTTPComputerClient: ComputerClient {
         request.setValue("Bearer " + computer.key, forHTTPHeaderField: "Authorization")
         request.setValue("application/json", forHTTPHeaderField: "Accept")
         if let key { request.setValue(key, forHTTPHeaderField: "Idempotency-Key") }
+        if let owner = ownerHeader(Config.computerOwnerName) { request.setValue(owner, forHTTPHeaderField: "Avenkin-Owner") }
         if let body {
             request.httpBody = body
             request.setValue("application/json", forHTTPHeaderField: "Content-Type")

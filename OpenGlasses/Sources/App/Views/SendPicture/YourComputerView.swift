@@ -14,11 +14,21 @@ struct YourComputerView: View {
     @State private var outcome: (id: UUID, reached: Bool, words: String)?
     @State private var removing: PairedComputer?
     @State private var saysMessages = Config.computerMessagesEnabled
+    @State private var owner = Config.computerOwnerName
 
     var body: some View {
         List {
             if !store.computers.isEmpty { computers }
             add
+            Section {
+                TextField("Your name", text: $owner)
+                    .textContentType(.givenName)
+                    .onChange(of: owner) { _, name in Config.computerOwnerName = name }
+            } header: {
+                Text("Your name")
+            } footer: {
+                Text("Optional. Avenkin Desk shows it on your computer, so you can see whose phone is connected.")
+            }
             Section {
                 Text("Say \"send this to\" and your computer's name. Avenkin takes a photo, blurs any faces in it, and asks you before it goes.")
                 Text("The picture goes straight to your computer over your own network, encrypted, and never through Avenkin. Your computer keeps the last 20, for a day. An agent you ask to look at one, such as Codex or Claude Code, passes it to its own service.")
