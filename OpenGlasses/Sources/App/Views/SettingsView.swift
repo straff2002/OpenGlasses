@@ -1299,11 +1299,16 @@ struct GlassesSettingsView: View {
                 }
                 .onChange(of: wakeListenMic) { _, newValue in
                     Config.setWakeListenMic(newValue)
-                    appState.restartWakeWordIfDirect()
+                    appState.restartWakeWordIfIdle()
                 }
                 Text("iPhone keeps music and podcasts on your glasses in full quality and saves their battery. Choose Same as Microphone if your phone is usually in a bag.")
                     .font(.caption)
                     .foregroundStyle(.secondary)
+                NavigationLink {
+                    ListenOnConnectView()
+                } label: {
+                    Text("Listening When Glasses Connect")
+                }
                 Picker("Reply audio", selection: $replyAudioMode) {
                     ForEach(ReplyAudioMode.allCases) { mode in
                         Text(mode.label).tag(mode)

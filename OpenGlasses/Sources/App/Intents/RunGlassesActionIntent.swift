@@ -19,6 +19,10 @@ struct RunGlassesActionIntent: AppIntent {
     @Parameter(title: "Action")
     var action: SiriActionEntity
 
+    /// Only "Remember Something" uses it, and asks for it when it is missing.
+    @Parameter(title: "Fact", description: "What to remember, for the Remember Something action")
+    var fact: String?
+
     @MainActor
     func perform() async throws -> some IntentResult & ReturnsValue<String> & ProvidesDialog & ShowsSnippetView {
         let appState = try await IntentSupport.awaitConnectedAppState()
@@ -33,7 +37,13 @@ struct RunGlassesActionIntent: AppIntent {
             throw SiriActionError.disabled
         }
 
-        let result = try await SiriActionDispatcher.run(entry.binding, appState: appState)
+        let result: String
+        if entry.binding == .builtin(id: RememberFactIntent.actionID) {
+            guard let fact else { throw $fact.needsValueError("What should I remember?") }
+            result = DirectFactWriter(store: appState.userMemory).save(fact)
+        } else {
+            result = try await SiriActionDispatcher.run(entry.binding, appState: appState)
+        }
         let snippet = AnswerSnippetView(personaName: nil, answer: result)
         return .result(value: result, dialog: IntentDialog(stringLiteral: result), view: snippet)
     }

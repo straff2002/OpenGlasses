@@ -22,10 +22,14 @@ struct SiriExposureView: View {
 
             actionButtonHint
 
-            Section("Built-in Actions") {
+            Section {
                 ForEach(BuiltinSiriAction.all) { builtin in
                     Toggle(builtin.displayName, isOn: builtinBinding(builtin.id))
                 }
+            } header: {
+                Text("Built-in Actions")
+            } footer: {
+                Text("Remember Something asks what to remember, then saves your words to Memory.")
             }
 
             let grid = harvestedEntries.filter { $0.kind == .gridAction }

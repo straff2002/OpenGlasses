@@ -204,6 +204,22 @@ Tests cover the planner exhaustively; the edge is a dumb executor.
 - Consider `@AppEntity(schema:)` domain adoption if a content domain lands that fits notes
   (`journal`?) — generic entity today.
 
+## Remember Something (2026-12-29)
+
+Saving a fact by voice, in the wearer's own words, with no model in between.
+
+- By voice it is a built-in action: "Remember Something with Avenkin" or "Run Remember Something on
+  Avenkin". `RunGlassesActionIntent` asks "What should I remember?", so it takes no App Shortcut slot. That
+  action opens the app, as all of its actions do.
+- `RememberFactIntent` is the same thing in Shortcuts. It runs in the background and can have any name.
+- `DirectFactWriter` holds both to the memory switch, private conversations and `MemoryWriteGate`, and says
+  why when it saves nothing. Two facts about one thing are both kept, since nothing decides which is the
+  correction. "Remember to…" is not saved: memory can't alert anyone.
+
+**Owed on device:** both phrases, the question for the words, the Shortcuts action with the phone locked
+and with the app closed (it asks for the app to be opened). Taking "remember that" off the front, naming
+what a fact is about and spotting "remember to" work in English only. Other languages are saved as said.
+
 ## Gotchas (project-verified)
 
 - **App Shortcut phrases interpolate only `AppEntity`/`AppEnum`** — a free `String` halts

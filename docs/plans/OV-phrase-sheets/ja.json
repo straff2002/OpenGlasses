@@ -263,6 +263,15 @@
     "聞かないで進めて", "いちいち聞かないで", "いちいち確認しないで", "毎回確認しないで"
    ]
   },
+  "liveStart": {
+   "phrases": [
+    "ライブ会話を始めて", "ライブ会話を開始して", "ライブ会話を開始", "ライブ会話をスタート", "ライブの会話を始めて", "ライブの会話を開始して", "ライブセッションを始めて",
+    "ライブセッションを開始して", "ライブセッションを開始"
+   ]
+  },
+  "liveStartMode": {
+   "phrases": ["…を始めて", "…を開始して", "…を開始", "…を起動して", "…モードを始めて", "…モードを開始して", "…モードを開始", "…モードにして"]
+  },
   "stepNext": {
    "phrases": [
     "次", "次へ", "次に進んで", "次に進む", "次のステップ", "次の手順", "次のステップへ", "次の手順へ", "続けて", "続けてください", "続ける", "進んで",
@@ -281,6 +290,20 @@
     "何があったの", "何が起きたの", "それを言って", "もう一度言って", "もう一回言って", "それをもう一度言って", "今のをもう一度"
    ]
   }
+ },
+ "liveModes": {
+  "standard": ["標準"],
+  "museum": ["博物館ガイド", "美術館ガイド"],
+  "accessibility": ["ブラインドアシスタント"],
+  "reading": ["リーディングアシスタント"],
+  "translator": ["ライブ翻訳"],
+  "interpreter": ["通訳"],
+  "tutor": ["語学チューター"],
+  "golf": ["ゴルフキャディ", "ゴルフキャディー"],
+  "observation": ["見守り"],
+  "audioDescription": ["音声解説"],
+  "findSomething": ["もの探し", "物探し"],
+  "silent": ["静かに待機"]
  },
  "modes": {
   "mode-museum-guide": ["博物館モード", "博物館ガイド"],
@@ -323,7 +346,8 @@
   {"group": "cameraShort", "phrase": "それ, あれ", "note": "Left out: それで, それは and あれ (huh) are common one-word replies."},
   {"group": "captionsStart", "phrase": "字幕をオンにしました", "note": "Not matched: it is what the app itself says once they are on, and the phrase has to be all that was said."},
   {"group": "captionsStart", "phrase": "字幕をお願いします", "note": "字幕 alone is no command, so this is not heard."},
-  {"group": "hintsAbout", "phrase": "…についてヒントを", "note": "The verb is left off here because \"ください\" and \"お願いします\" are in `wordsAfter`."}
+  {"group": "hintsAbout", "phrase": "…についてヒントを", "note": "The verb is left off here because \"ください\" and \"お願いします\" are in `wordsAfter`."},
+  {"group": "liveStart", "note": "2026-12-28: `liveStart`, `liveStartMode` and `liveModes` start a live conversation, the second in the live mode named in its gap. The names are the app's own for each live mode in this language, with the forms a speaker would use after the verb. Written by a machine; no native speaker has read them."}
  ],
  "uncertain": [
   {"group": "stop", "phrase": "ストップ", "why": "By character it also opens ストップウォッチ (stopwatch), so a request for a stopwatch would be swallowed. Kept because it is the commonest spoken stop; it needs an exception, or to count only as the whole utterance."},
@@ -355,6 +379,8 @@
   {"group": "lens.back", "phrase": "一つ前", "why": "May not be said on its own."},
   {"group": "lens.showToday", "phrase": "私の一日を見せて", "why": "Written from the English; may be unnatural."},
   {"group": "lens.close", "phrase": "閉じて", "why": "消して is under \"hide\"."},
-  {"group": "stepNext", "phrase": "進んで", "why": "also a form inside \"going forward\"; only as all that was said."}
+  {"group": "stepNext", "phrase": "進んで", "why": "also a form inside \"going forward\"; only as all that was said."},
+  {"group": "liveModes.observation", "phrase": "見守り", "why": "\"見守りを始めて\" already starts the watching without a live conversation and is read first, so this mode answers only to \"見守りモードを…\" and \"見守りを起動して\"."},
+  {"group": "liveStart", "phrase": "ライブ会話を始めて", "why": "ライブ also means a concert; リアルタイム may be more natural."}
  ]
 }

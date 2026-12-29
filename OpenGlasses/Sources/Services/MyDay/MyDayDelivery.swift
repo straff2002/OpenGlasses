@@ -235,6 +235,11 @@ final class MyDayScheduledDeliveryService: ObservableObject {
     /// The phone's latest motion reading (`MotionActivityProvider`), when it is recent. `automotive`
     /// holds the check-in's speech (Plan LE decision 10).
     var motion: () -> MotionSample.Kind? = { nil }
+    /// False when a delivery would be said through the phone's own speaker with Speaker Mode off
+    /// (`AgentSpeechRoute`). It is then delivered as one that isn't spoken: a notification.
+    var maySpeak: () -> Bool = { AgentSpeechRoute.maySpeakNow }
+    /// Leads a morning or evening delivery's notification identifier.
+    nonisolated static let notificationPrefix = "my-day-"
     /// The Evening Check-in's content (Plan LE P1). Nil — no check-in to deliver — until wired.
     var checkIn: EveningCheckInService?
     var onDelivery: ((MyDayDeliverySlot, String, Bool, String) -> Void)?
@@ -290,12 +295,13 @@ final class MyDayScheduledDeliveryService: ObservableObject {
             lastEveningDayKey: Config.myDayLastEveningDeliveryDay,
             lastCheckInDayKey: Config.myDayLastCheckInDeliveryDay
         )
-        guard case .deliver(let slot, let dayKey, let speak, let alsoDelivers) = decision else { return }
+        guard case .deliver(let slot, let dayKey, let spoken, let alsoDelivers) = decision else { return }
+        let speak = spoken && maySpeak()
 
         guard slot == .checkIn else {
             let text = await myDayService.spokenBriefing(now: now, channel: .scheduled)
             consume(slot, dayKey: dayKey)
-            onDelivery?(slot, text, speak, "my-day-\(slot.rawValue)-\(dayKey)")
+            onDelivery?(slot, text, speak, "\(Self.notificationPrefix)\(slot.rawValue)-\(dayKey)")
             return
         }
 
@@ -317,7 +323,7 @@ final class MyDayScheduledDeliveryService: ObservableObject {
         // An empty check-in merged with the evening leaves the evening's own words: it is delivered
         // as the evening, so its notification names the evening, not the check-in.
         let delivered: MyDayDeliverySlot = checkInText == nil ? .evening : .checkIn
-        onDelivery?(delivered, parts.joined(separator: " "), speak, "my-day-\(delivered.rawValue)-\(dayKey)")
+        onDelivery?(delivered, parts.joined(separator: " "), speak, "\(Self.notificationPrefix)\(delivered.rawValue)-\(dayKey)")
     }
 
     private func consume(_ slot: MyDayDeliverySlot, dayKey: String) {

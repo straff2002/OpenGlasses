@@ -91,6 +91,7 @@ struct ToolsSettingsView: View {
             "home_assistant": "Home Assistant",
             "scan_code": String(localized: "QR & Barcode Scanner"),
             "live_translate": String(localized: "Live Translation"),
+            "live_conversation": String(localized: "Live Conversation"),
         ]
         if let override = overrides[toolName] { return override }
         // Fallback: convert_currency → Convert Currency

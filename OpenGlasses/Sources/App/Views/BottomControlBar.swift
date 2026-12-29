@@ -80,6 +80,7 @@ struct BottomControlBar: View {
     /// Observes the same UserDefaults key `Config.silentMode` writes, so the push-to-talk
     /// BarButton re-renders on toggle AND stays live-synced with the Settings switch.
     @AppStorage("silentMode") private var pushToTalk = false
+    @AppStorage("agentSpeakerModeEnabled") private var speakerMode = false
     /// The legacy control-only order. Nothing writes it any more — the unified editor writes
     /// `homeGridArrangement` — but it is still read, so a bar a user arranged before the two grids
     /// merged keeps its order without a migration step.
@@ -723,6 +724,21 @@ struct BottomControlBar: View {
                 appState.setPushToTalk(!pushToTalk)
             }
             .accessibilityLabel(pushToTalk ? "Switch to wake word listening" : "Switch to push to talk")
+
+        case .speakerMode:
+            // The same switch as Settings › Voice. One word on or off, as Captions does: the
+            // highlight and the filled icon show which.
+            BarButton(
+                icon: speakerMode ? "speaker.wave.2.fill" : "speaker.wave.2",
+                label: String(localized: "Speaker"),
+                isActive: speakerMode
+            ) {
+                UIImpactFeedbackGenerator(style: .medium).impactOccurred()
+                speakerMode.toggle()
+            }
+            .accessibilityLabel("Speaker Mode")
+            .accessibilityValue(speakerMode ? "On" : "Off")
+            .accessibilityHint("Lets agents and reminders speak through your phone's own speaker.")
 
         case .assistive:
             BarButton(
