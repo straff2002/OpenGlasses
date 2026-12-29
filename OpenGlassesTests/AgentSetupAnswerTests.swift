@@ -19,6 +19,8 @@ final class AgentSetupAnswerTests: XCTestCase {
         savedComputers = shared.computers
         shared.computers = nil
         shared.handle(.completed(AgentRunResult()))
+        // The session falls back to a harness set on its own, and other suites leave a working one there.
+        shared.setHarness(SetupHarness(kind: .openclaw, isConfigured: false))
         Config.setAgentModeEnabled(true)
         Config.setDefaultAgentHarness(.openclaw)
         shared.setRegistry(AgentHarnessRegistry([SetupHarness(kind: .openclaw, isConfigured: false),
