@@ -456,6 +456,20 @@ final class LlamaCppPhotoTurnTests: XCTestCase {
         XCTAssertTrue(sent.contains("How many circles?"))
     }
 
+    /// Instructions someone wrote as one long paragraph have nothing under the opening line to drop.
+    func testAOneParagraphSystemPromptGivesWayToo() async throws {
+        let engine = FakeEngine()
+        engine.pictureTokens = 400
+        let backend = try await loadedBackend(engine, installation: installation(contextLength: 1024))
+        let long = "You are Ada. " + String(repeating: "Say it plainly. ", count: 400)
+        let answer = try await reply(backend, request([.system(long), .user("How many circles?")]))
+        XCTAssertEqual(answer.text, "Three circles")
+        let sent = try XCTUnwrap(engine.renderedPrompts.last)
+        XCTAssertTrue(sent.contains("You are Ada."))
+        XCTAssertLessThan(sent.count, long.count / 4)
+        XCTAssertTrue(sent.contains("How many circles?"))
+    }
+
     func testAPhotoThatCannotFitTheContextIsRefusedWithCounts() async throws {
         let engine = FakeEngine()
         engine.pictureTokens = 5_000

@@ -62,7 +62,9 @@ be answered with the phone locked.
   written, so a text turn costs nothing more than before. The app decodes the photo (upright, at most
   1,536 pixels on its long side), and the engine shrinks it to at most 512 tokens. Free memory is checked
   first: the engine's own measure of the vision file, plus 256 MB. If the photo and a long conversation
-  don't fit together, the turn goes again with the question and a short prompt, as on MLX. Every
+  don't fit together, the turn goes again with the question and a short prompt, as on MLX. The short
+  prompt keeps the opening line of the instructions, now at most 400 characters of it, in whole
+  sentences: instructions written as one long paragraph were all opening line, on MLX too. Every
   failure ends the turn with a message, and the next turn works.
 - **Who sees photos.** A GGUF model does when its vision file is on the phone, whole. Without it the app
   declines as before. An imported GGUF model is still text only. No entry wears a photo badge.
