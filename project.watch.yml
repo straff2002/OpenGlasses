@@ -27,6 +27,10 @@ targets:
       # Shared with iOS app — the phone's first grid tiles on the wrist, the tap's command, and
       # the wearer's More-screen pins. Foundation only.
       - path: OpenGlasses/Sources/Shared/WatchHomeWire.swift
+      # Shared with iOS app (Plan PH P3) — how a recording made on the watch reaches the phone, and
+      # the watch's store of the pieces it hasn't got yet. Foundation only.
+      - path: OpenGlasses/Sources/Shared/WatchRecordingWire.swift
+      - path: OpenGlasses/Sources/Shared/WatchRecordingOutbox.swift
     # The watch app writes listening/recording/connected state to the App Group suite and the
     # watch widget's complications read it back — two processes, so both need the group.
     entitlements:
@@ -42,7 +46,7 @@ targets:
         # project.local.yml when rebranding, or Watch install fails.
         WK_COMPANION_APP_BUNDLE_IDENTIFIER: com.openglasses.app
         MARKETING_VERSION: "2026.12"
-        CURRENT_PROJECT_VERSION: "964"
+        CURRENT_PROJECT_VERSION: "966"
         SWIFT_VERSION: "5.9"
         CODE_SIGN_STYLE: Automatic
         INFOPLIST_FILE: OpenGlassesWatch/Info.plist
@@ -79,7 +83,7 @@ targets:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.openglasses.app.watchkitapp.watchwidget
         MARKETING_VERSION: "2026.12"
-        CURRENT_PROJECT_VERSION: "964"
+        CURRENT_PROJECT_VERSION: "966"
         SWIFT_VERSION: "5.9"
         CODE_SIGN_STYLE: Automatic
         SKIP_INSTALL: "YES"

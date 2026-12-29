@@ -576,6 +576,8 @@ struct OpenGlassesApp: App {
                     for: UIApplication.protectedDataDidBecomeAvailableNotification
                 )) { _ in
                     appState.conversationStore.protectedDataDidBecomeAvailable()
+                    // A watch recording that arrived in Medical Compliance mode with the phone locked.
+                    appState.sessionRecorder.watchRecordings.refresh()
                     appState.privacyFilter.noteProtectedDataAvailable(true)   // W04.1
                     appState.cameraService.notePresence(protectedDataAvailable: true)   // Plan HJ P1
                     // The app event log's earlier runs, if a locked launch could not read them.
@@ -3304,6 +3306,7 @@ class AppState: ObservableObject, AppStateProtocol {
         erasure.goals = GoalStore.shared
         erasure.activity = ActivityStore.shared
         erasure.agentActivity = agentRelay.activity
+        erasure.standingApprovals = StandingApprovalStore.shared
         // Plan KT P1: a card's kept draft can name the person it is to.
         erasure.preparedCards = PreparedCardStore.shared
         erasure.writingStyle = WritingStyleStore.shared
@@ -3624,6 +3627,8 @@ class AppState: ObservableObject, AppStateProtocol {
         // Wire the high-impact action confirmation gate (prompt-injection backstop) and have it
         // speak the prompt aloud so the user hears what they're approving while wearing the glasses.
         nativeToolRouter.confirmationCoordinator = toolConfirmationCoordinator
+        toolConfirmationCoordinator.standingApprovals = StandingApprovalStore.shared
+        nativeToolRouter.sceneTouchesSecurity = { HomeKitTool.sceneTouchesSecurity(named: $0) }
         nativeToolRouter.approvalCardProvider = { [weak self] tool, args in self?.approvalCard(tool: tool, args: args) }
         nativeToolRouter.onChooseAnotherWay = { [weak self] tool in self?.chooseAnotherWay(for: tool) ?? "" }
         // Plan GV: with the glasses away a camera tool may wait on a phone photo; its budget grows.
@@ -3907,7 +3912,8 @@ class AppState: ObservableObject, AppStateProtocol {
             return ComplianceFileProtection.Locations(
                 recordingsDirectories: [self.videoRecorder.recordingsDirectory,
                                         AudioRecordingService.recordingsDirectory,
-                                        self.recordedSessionStore.recordingsDirectoryURL],
+                                        self.recordedSessionStore.recordingsDirectoryURL,
+                                        self.recordedSessionStore.watchInbox.directory],
                 transcriptsDirectory: HIPAAComplianceService.defaultTranscriptsDirectory,
                 recordedSessionsFile: self.recordedSessionStore.storageURL)
         }
@@ -3934,6 +3940,11 @@ class AppState: ObservableObject, AppStateProtocol {
         // can be started and stopped by voice before any screen is shown.
         _ = sessionRecorder
         recordedSessionStore.addUnlistedRecordings()
+        sessionRecorder.watchRecordings.onUnplayable = {
+            NoticeCenter.shared.post(String(localized: "A recording from your watch had no sound that could be played, so it wasn't added."),
+                                     severity: .advisory, source: .app)
+        }
+        sessionRecorder.watchRecordings.refresh()
         medicalExportService.hipaaService = hipaaService
 
         // W03.3: retention now runs whatever the mode, because a clinic that turned compliance
@@ -3986,6 +3997,7 @@ class AppState: ObservableObject, AppStateProtocol {
             erasureStores.goals = GoalStore.shared
             erasureStores.activity = ActivityStore.shared
             erasureStores.agentActivity = agentRelay.activity
+            erasureStores.standingApprovals = StandingApprovalStore.shared
             erasureStores.preparedCards = PreparedCardStore.shared
             erasureStores.writingStyle = WritingStyleStore.shared
             erasureStores.tableChecks = TableCheckStore()
@@ -4464,7 +4476,7 @@ class AppState: ObservableObject, AppStateProtocol {
             guard let self else { return .declined }
             return await self.toolConfirmationCoordinator.requestConfirmation(
                 toolName: "code_agent", summary: request.summary, source: request.source,
-                spokenPrompt: request.spokenOverride, detail: request.detail, onPhoneOnly: request.onPhoneOnly)
+                spokenPrompt: request.spokenOverride, detail: request.detail, hasMoreOnPhone: request.hasMoreOnPhone)
         }
         // Plan FE P1: the free-text half of the same boundary — the card shows the answer, the
         // wearer can edit it, and only what they confirm is forwarded to the agent.

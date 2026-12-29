@@ -94,6 +94,9 @@ enum ActivityScope {
 enum ActivityToolGate: Equatable {
     /// It was dispatched. `approvalSummary` is the line the wearer approved, when they were asked.
     case ran(approvalSummary: String?)
+    /// It was dispatched without asking, because the wearer always allows it. `summary` is the line
+    /// they would have been asked.
+    case ranAlwaysAllowed(summary: String)
     /// The wearer was asked and said no.
     case declined
     /// Stopped before it ran; `code` is a stable reason code, never free text.
@@ -150,7 +153,14 @@ enum ActivityFeed {
         let named = readableName(tool)
 
         switch gate {
-        case .ran(let approvalSummary):
+        case .ran, .ranAlwaysAllowed:
+            var approvalSummary: String?
+            var authorisation: ActivityAuthorisation = scheduledTask == nil ? .asked : .scheduled
+            if case .ran(let summary) = gate { approvalSummary = summary }
+            if case .ranAlwaysAllowed(let summary) = gate {
+                approvalSummary = summary
+                authorisation = .standingGrant(scope: "always")
+            }
             guard let words = ActivityTitler.title(tool: tool, actionKey: actionKey,
                                                    approvalSummary: approvalSummary,
                                                    effectClass: effectClass) else { return nil }
@@ -166,7 +176,7 @@ enum ActivityFeed {
                 title: title,
                 detail: plannedStep?.goal ?? words.detail, tool: tool,
                 goalID: goalID, stepID: stepID,
-                authorisation: scheduledTask == nil ? .asked : .scheduled, origin: origin,
+                authorisation: authorisation, origin: origin,
                 outcome: self.outcome(of: outcome),
                 refs: [.operation(operationID)] + linkRefs)
 

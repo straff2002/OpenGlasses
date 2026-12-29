@@ -13,6 +13,10 @@ class WatchConnectivityManager: NSObject, ObservableObject {
 
     private var session: WCSession?
 
+    /// Where arriving pieces of a watch recording are kept. Set before the session is activated,
+    /// then only read: files are handed over on WatchConnectivity's own queue.
+    private nonisolated(unsafe) var recordingInbox: WatchRecordingInbox?
+
     /// Plan LT §3: one watch photo request at a time; a second gets `.busy` at once.
     private var photoGate = WatchPhotoGate()
 
@@ -59,6 +63,7 @@ class WatchConnectivityManager: NSObject, ObservableObject {
             PrivacyLog.device(.watch, .unsupported)
             return
         }
+        recordingInbox = appState?.recordedSessionStore.watchInbox
         let session = WCSession.default
         session.delegate = self
         session.activate()
@@ -376,8 +381,24 @@ extension WatchConnectivityManager: WCSessionDelegate {
         session.activate()
     }
 
-    /// Handle transferUserInfo payloads from Watch complications (no reply handler).
+    /// A piece of a recording made on the watch. The system deletes the file when this returns, so
+    /// it is moved here and now, and the watch is told only once it is stored.
+    nonisolated func session(_ session: WCSession, didReceive file: WCSessionFile) {
+        guard let piece = WatchRecordingWire.piece(from: file.metadata), let recordingInbox else { return }
+        guard recordingInbox.take(file.fileURL, as: piece) else { return }
+        session.transferUserInfo(WatchRecordingWire.message(.piece(recording: piece.recording, number: piece.number)))
+        Task { @MainActor in self.appState?.sessionRecorder.watchRecordings.refresh() }
+    }
+
+    /// Handle transferUserInfo payloads from the Watch (no reply handler): the end of a recording,
+    /// or a complication's command.
     nonisolated func session(_ session: WCSession, didReceiveUserInfo userInfo: [String: Any]) {
+        if let finish = WatchRecordingWire.finish(from: userInfo) {
+            guard recordingInbox?.take(finish) == true else { return }
+            session.transferUserInfo(WatchRecordingWire.message(.finish(recording: finish.recording)))
+            Task { @MainActor in self.appState?.sessionRecorder.watchRecordings.refresh() }
+            return
+        }
         guard let command = userInfo["command"] as? String else { return }
         PrivacyLog.device(.watch, .commandReceived, command: Self.commandToken(command))
 

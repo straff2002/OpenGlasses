@@ -788,7 +788,7 @@ final class AgentSessionService: ObservableObject {
         let request = RemoteActionConsentRequest(
             source: .codingAgent, summary: question.actionSummary,
             spokenOverride: isFromComputer ? AgentSummarizer.computerConsent(question) : nil,
-            detail: question.detail, onPhoneOnly: question.needsScreen)
+            detail: question.detail, hasMoreOnPhone: question.needsScreen)
         switch await requestUserConsent(request) {
         case .approved:
             return await answer(.approve, to: question)
