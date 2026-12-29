@@ -160,7 +160,7 @@ later ones through the tool's result.
 |---|---|---|
 | P0 | Current readings in `promptContext` and `recall`, for every reading. Ships alone | Merged, [PR 1667](https://github.com/straff2002/OpenGlasses/pull/1667), 2026-12-29 |
 | P1 | `Length`, the parser, `size_check` with typed-in sizes, free, no job needed | Merged, [PR 1668](https://github.com/straff2002/OpenGlasses/pull/1668), 2026-12-29 |
-| P2 | `subject`, `side` and `nanometres` on a reading; the `reading` tool; the record's block; `size_check` by name | Built 2026-12-29, in a PR |
+| P2 | `subject`, `side` and `nanometres` on a reading; the `reading` tool; the record's block; `size_check` by name | [PR 1710](https://github.com/straff2002/OpenGlasses/pull/1710), 2026-12-29 |
 | P3 | Dimensions listed on the Job tab, added and corrected by hand; catalog sync | Not built |
 | P4 | Device pass, below | Not built |
 
