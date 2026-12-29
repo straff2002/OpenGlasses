@@ -431,7 +431,7 @@ targets:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.openglasses.app.NotificationExtension
         MARKETING_VERSION: "2026.12"
-        CURRENT_PROJECT_VERSION: "949"
+        CURRENT_PROJECT_VERSION: "964"
         SWIFT_VERSION: "5.9"
         SKIP_INSTALL: "YES"
         CODE_SIGN_STYLE: Automatic
