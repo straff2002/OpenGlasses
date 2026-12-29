@@ -1134,7 +1134,15 @@ class LLMService: ObservableObject {
         ToolExposureCore.names(fieldJobActive: FieldToolProfile.fieldJobActive,
                                accessibilityMode: Config.accessibilityModeEnabled,
                                vaultOnly: VaultOnlyPolicy.jobIsSealed,
-                               tourActive: ProjectContextService.shared.tourActive)
+                               tourActive: ProjectContextService.shared.tourActive,
+                               agentReady: agentReady)
+    }
+
+    /// Agent Mode is on and an agent or a paired computer can take a task.
+    private static var agentReady: Bool {
+        guard Config.agentModeEnabled else { return false }
+        let session = AgentSessionService.shared
+        return session.isReady(.computer) || session.activeHarness?.isConfigured == true
     }
 
     /// Decide this turn's exposure and log it — counts and tokens only.
@@ -1344,7 +1352,7 @@ class LLMService: ObservableObject {
         replySearchSuggestions = nil
         // Plan KL P2: a turn the chain does not own starts its own ledger.
         if !cascadeTurnInFlight {
-            turnToolLedger.reset()
+            startTurnLedger()
             carryForwardFromHop = false
         }
         isProcessing = true
@@ -2097,6 +2105,21 @@ class LLMService: ObservableObject {
     /// (`HopAfterTools`). Reset when a turn starts; tool names, arguments and results stay in memory
     /// for the next attempt's request and are never logged.
     private(set) var turnToolLedger = AttemptToolLedger()
+    /// What earlier turns of this conversation asked, sent or set, for a later mention of it
+    /// (`CloudActionClaim`). Cleared with the conversation.
+    private var earlierActions = CloudActionClaim.Earlier()
+
+    /// Another conversation's history is in place. The last turn's calls go too, unless it is running.
+    private func forgetEarlierActions(restored: Bool) {
+        earlierActions = CloudActionClaim.Earlier(restored: restored)
+        if !isTurnInFlight { turnToolLedger.reset() }
+    }
+
+    /// A new turn: the last one's calls become what the conversation did earlier.
+    private func startTurnLedger() {
+        earlierActions.note(turnToolLedger.calls.map(CloudActionClaim.Call.init))
+        turnToolLedger.reset()
+    }
     /// Set when the chain hopped after read-only tools: the next attempt's request carries their
     /// results as already fetched.
     private var carryForwardFromHop = false
@@ -2459,7 +2482,7 @@ class LLMService: ObservableObject {
         lastAttemptCredentialGap = nil
         lastAttemptPerMinute = nil
         // Plan KL P2: the turn's ledger starts empty and is kept across its attempts.
-        turnToolLedger.reset()
+        startTurnLedger()
         carryForwardFromHop = false
         cascadeTurnInFlight = true
         defer {
@@ -2873,6 +2896,7 @@ class LLMService: ObservableObject {
         pendingPrivateRestore = false
         conversationHistory = admitted(messages.map { ["role": $0.role, "content": $0.content] }, restored: true)
         toolExposureMemory.removeAll()   // Plan IU: what was looked up belongs to the conversation
+        forgetEarlierActions(restored: !messages.isEmpty)
         PrivacyLog.model(.historyLoaded, count: conversationHistory.count, total: messages.count)
     }
 
@@ -2895,6 +2919,7 @@ class LLMService: ObservableObject {
         conversationHistory = historyBeforePrivate ?? []
         historyBeforePrivate = nil
         toolExposureMemory.removeAll()
+        forgetEarlierActions(restored: !conversationHistory.isEmpty)
     }
 
     /// Clear the conversation history — immediately when idle, or after the in-flight turn
@@ -2913,6 +2938,7 @@ class LLMService: ObservableObject {
         cancelOffConversationRun()
         conversationHistory.removeAll()
         toolExposureMemory.removeAll()   // Plan IU: what was looked up belongs to the conversation
+        forgetEarlierActions(restored: false)
         shortenedNoticePending = false
         shortenedNoticeSaid = false
         // Plan KK P3: a fresh start for the timeline too, while the saved thread stays open (a model
@@ -2928,6 +2954,7 @@ class LLMService: ObservableObject {
     func loadConversationHistory(_ messages: [(role: String, content: String)]) {
         cancelOffConversationRun()
         toolExposureMemory.removeAll()   // Plan IU
+        forgetEarlierActions(restored: !messages.isEmpty)
         shortenedNoticePending = false
         shortenedNoticeSaid = false
         // One assignment, each text held to the cap as it is restored: a thread saved before the
@@ -6129,6 +6156,14 @@ class LLMService: ObservableObject {
         // On a job, a reply that says it recorded something needs a call behind it (`CloudSaveClaim`).
         noting.checksSaveClaims = CloudSaveClaim.applies(
             toTurn: turn, jobOpen: Config.fieldAssistActive && FieldSessionService.shared.activeSession != nil)
+        // Anywhere, one that says something was asked, sent or set for the wearer (`CloudActionClaim`).
+        // Not a request the app makes for itself: its reply is not said to anyone. Not a custom server
+        // either: it may be an agent with tools of its own, whose calls this app never sees.
+        if !isStatelessCall, adapter.label != LLMProvider.custom.displayName {
+            noting.actionClaims = CloudActionClaim.Turn(
+                turn, offered: Self.lastReplyAsked(conversationHistory), earlier: earlierActions,
+                calls: { [weak self] in self?.turnToolLedger.calls.map(CloudActionClaim.Call.init) ?? [] })
+        }
         noting.appendUserNote = { [weak self] text in
             self?.conversationHistory.append(["role": "user", "content": text])
         }
@@ -6139,6 +6174,15 @@ class LLMService: ObservableObject {
         // A round that ends on a question to the technician is the turn's reply (`RoundQuestion`).
         noting.endsOnQuestion = true
         return noting
+    }
+
+    /// Whether the assistant's last words in `history` asked the wearer something, so a bare "yes" is
+    /// a request. The turn's own user message may already be there.
+    static func lastReplyAsked(_ history: [[String: Any]]) -> Bool {
+        guard let reply = history.last(where: { $0["role"] as? String == "assistant" }) else { return false }
+        if let text = reply["content"] as? String { return text.contains("?") }
+        let blocks = (reply["content"] ?? reply["parts"]) as? [[String: Any]] ?? []
+        return blocks.contains { ($0["text"] as? String)?.contains("?") == true }
     }
 
     // MARK: - Local (On-Device MLX)
@@ -7476,7 +7520,7 @@ class LLMService: ObservableObject {
         replySearchSuggestions = nil
         // Plan LA: the on-device agent's turn is its own, so its calls are the only ones the turn's
         // ledger holds. A spill to the cloud below starts the ledger again, as every cascade does.
-        turnToolLedger.reset()
+        startTurnLedger()
         let agentModelId = Config.agentModelId
         let hasNativeTools = nativeToolRouter != nil
         let device = Self.deviceInUse()   // Plan FY F3: read once for whichever prompt is built

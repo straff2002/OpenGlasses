@@ -232,13 +232,23 @@ enum SystemPromptBuilder {
     static func summary(_ description: String) -> String {
         let flat = flatten(description)
         var cut = flat
-        if let end = flat.range(of: ". ") {
-            cut = String(flat[..<end.lowerBound]) + "."
-        }
+        if let end = firstSentenceEnd(in: flat) { cut = String(flat[...end]) }
         guard cut.count > summaryLimit else { return cut }
         let prefix = String(cut.prefix(summaryLimit))
         let trimmed = prefix.range(of: " ", options: .backwards).map { String(prefix[..<$0.lowerBound]) } ?? prefix
         return trimmed + "…"
+    }
+
+    /// The stop that ends the first sentence, or nil. "(e.g. via OpenClaw)" ends none: cut there, the
+    /// agent tool was listed as "Control a remote coding agent (e.g." and nothing more.
+    private static func firstSentenceEnd(in text: String) -> String.Index? {
+        var from = text.startIndex
+        while let stop = text.range(of: ". ", range: from..<text.endIndex) {
+            let sentence = text[..<stop.upperBound].dropLast().lowercased()
+            if !["e.g.", "i.e.", "vs."].contains(where: sentence.hasSuffix) { return stop.lowerBound }
+            from = stop.upperBound
+        }
+        return nil
     }
 
     /// Collapse a multi-line tool description into one line so it reads as a single bullet.
