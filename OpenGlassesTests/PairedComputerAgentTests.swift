@@ -121,6 +121,85 @@ final class PairedComputerAgentTests: XCTestCase {
         XCTAssertTrue(desk.calls.isEmpty)
     }
 
+    // MARK: - Check-ins and waiting (Plan IC P7)
+
+    func testCheckInsAreAskedForAndOnlyClaimedWhenTheComputerAgrees() async throws {
+        for (body, agreed) in [(#"{"id":"r1","status":"running","checkInMinutes":30}"#, true),
+                               (#"{"id":"r1","status":"running"}"#, false)] {
+            let checkIn = ComputerCheckIn(minutes: 30)
+            guard case .one(let computer) = agents.find("computer", checkIn: checkIn) else { return XCTFail("no computer") }
+            desk.answers = [(200, body)]
+            _ = try await computer.start(prompt: "Fix the tests", project: nil)
+            let sent = try JSONSerialization.jsonObject(with: XCTUnwrap(desk.calls.last?.call.body)) as? [String: Any]
+            XCTAssertEqual(sent?["checkInMinutes"] as? Int, 30)
+            XCTAssertEqual(sent?["prompt"] as? String, "Fix the tests")
+            XCTAssertEqual(checkIn.accepted, agreed)
+        }
+    }
+
+    func testHowOftenIsReadAsTheModelMayWriteIt() {
+        for (given, expected) in [(30, 30), (30.0, 30), ("45", 45), (0, nil), ("soon", nil), (-3, -1), (1e300, 100_000)] as [(Any, Int?)] {
+            XCTAssertEqual(ComputerCheckIn.minutes(in: ["check_in_minutes": given]), expected, "\(given)")
+        }
+        XCTAssertNil(ComputerCheckIn.minutes(in: [:]))
+        XCTAssertEqual([30, 60, 90, 120].map(ComputerCheckIn.every), ["every 30 minutes", "every hour", "every 90 minutes", "every 2 hours"])
+    }
+
+    func testEachLookWaitsForWhatIsNewerThanTheLast() async throws {
+        let harness = try harness()
+        let run = AgentRun(id: "r1", harness: .computer, prompt: "", project: nil, startedAt: Date())
+        desk.answers = [(200, #"{"id":"r1","status":"running","change":"ab-1"}"#), (200, #"{"id":"r1","status":"running","change":"ab-2"}"#)]
+        _ = try await harness.poll(run)
+        XCTAssertNil(desk.calls.last?.call.since, "nothing is known yet, so it must not wait")
+        _ = try await harness.poll(run)
+        XCTAssertEqual(desk.calls.last?.call.target, "/v1/runs/r1?wait=25&since=ab-1")
+        // It couldn't be reached there: the next look tries every address, without waiting.
+        desk.failure = .unreachable
+        do { _ = try await harness.poll(run); XCTFail("nobody answered") } catch {}
+        XCTAssertEqual(desk.calls.last?.call.since?.name, "ab-2")
+        do { _ = try await harness.poll(run); XCTFail("nobody answered") } catch {}
+        XCTAssertNil(desk.calls.last?.call.since)
+    }
+
+    func testAnOlderProgramIsAskedEveryFewSecondsAsBefore() async throws {
+        let harness = try harness()
+        let run = AgentRun(id: "r1", harness: .computer, prompt: "", project: nil, startedAt: Date())
+        XCTAssertLessThan(harness.policy.interval, 1)
+        desk.answers = [(200, #"{"id":"r1","status":"running"}"#)]
+        _ = try await harness.poll(run)
+        _ = try await harness.poll(run)
+        XCTAssertNil(desk.calls.last?.call.since)
+        let began = Date()
+        await harness.sleeper(harness.policy.interval)
+        XCTAssertGreaterThan(Date().timeIntervalSince(began), AgentPollingPolicy.default.interval - 0.1)
+    }
+
+    func testAnotherComputersWordForAChangeIsNotPutInAnAddress() {
+        for name in ["", "a b", "a&wait=0", "a/../b", String(repeating: "a", count: 65)] { XCTAssertNil(ComputerChange(name), name) }
+        XCTAssertNil(ComputerChange.read(Data("404 page not found".utf8)))
+    }
+
+    func testARunThePhoneLostIsTakenUpAgainAndOneBeingFollowedIsLeftAlone() async throws {
+        let service = AgentSessionService()
+        service.configure(harness: try harness(), speak: { _ in })
+        desk.answers = [(200, #"{"id":"r1","status":"completed","result":{"summary":"All fixed."}}"#)]
+        func run(_ id: String) -> AgentRun {
+            AgentRun(id: id, harness: .computer, prompt: "Fix the tests", project: nil, status: .running, startedAt: Date())
+        }
+        service.handle(.started(run("r2")))
+        service.takeUp(run("r1"), on: try harness())
+        XCTAssertEqual(service.activeRun?.id, "r2")
+        service.handle(.connection(.lost(.network(attempts: 5))))
+        service.takeUp(run("r1"), on: try harness())
+        XCTAssertEqual(service.activeRun?.id, "r1")
+        for _ in 0..<100 where service.activeRun?.status != .completed { try await Task.sleep(for: .milliseconds(50)) }
+        XCTAssertEqual(service.lastSummary, "All fixed.")
+        let calls = desk.calls.count
+        service.takeUp(run("r1"), on: try harness())
+        XCTAssertEqual(service.activeRun?.status, .completed, "an answer already given was collected again")
+        XCTAssertEqual(desk.calls.count, calls)
+    }
+
     // MARK: - Following up on the answer
 
     private func answered(_ words: String?, status: String = "completed", question: String = "Do the tests pass?") async throws

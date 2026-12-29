@@ -13,6 +13,10 @@ final class ComputerMessagesTests: XCTestCase {
         var asked = 0
         var status = 200
         var takesReceipts = true
+        /// Set, it answers a waiting request as soon as this moves on, as `hold.go` does.
+        var change: Int?
+        var runs: [[String: Any]] = []
+        private(set) var waited: [String] = []
         /// Runs once, between the program's answer and the phone reading it.
         var beforeNextAnswer: (@MainActor () async -> Void)?
 
@@ -25,11 +29,18 @@ final class ComputerMessagesTests: XCTestCase {
             switch (call.method, call.path) {
             case ("GET", "/v1/messages"):
                 asked += 1
+                if let since = call.since {
+                    waited.append(since.name)
+                    while let change, "c-\(change)" == since.name { try await Task.sleep(for: .milliseconds(5)) }
+                    if change == nil { throw ComputerClientError.unreachable }
+                }
                 let listing: [[String: Any]] = waiting.map { ["id": $0.id, "text": $0.text, "ageSeconds": $0.age] }
                 let work = beforeNextAnswer
                 beforeNextAnswer = nil
                 await work?()
-                return try answer(status, ["ok": true, "messages": listing])
+                var body: [String: Any] = ["ok": true, "messages": listing, "runs": runs]
+                if let change { body["change"] = "c-\(change)" }
+                return try answer(status, body)
             case ("POST", "/v1/messages/received"):
                 guard takesReceipts else { throw ComputerClientError.unreachable }
                 let body = try JSONSerialization.jsonObject(with: call.body ?? Data()) as? [String: [String]]
@@ -280,6 +291,61 @@ final class ComputerMessagesTests: XCTestCase {
         XCTAssertEqual(read[1].text.count, ComputerMessage.maxCharacters)
         XCTAssertEqual(read[1].createdAt, time.addingTimeInterval(-ComputerMessage.lifetime))
         XCTAssertNil(ComputerMessage.read(Data("404 page not found".utf8), now: time))
+    }
+
+    // MARK: - Without waiting for a turn (Plan IC P7)
+
+    private func until(_ done: () -> Bool, _ line: UInt = #line) async throws {
+        for _ in 0..<400 where !done() { try await Task.sleep(for: .milliseconds(5)) }
+        XCTAssertTrue(done(), line: line)
+    }
+
+    func testAMessageLeftWhileARequestIsOpenIsSaidAtOnce() async throws {
+        desk.change = 1
+        await messages.check()
+        try await until { desk.waited == ["c-1"] }
+        // The timer's turns ask nothing more: one request is already open.
+        await later()
+        XCTAssertEqual(desk.asked, 2)
+        leave("a1")
+        desk.change = 2
+        try await until { !ear.spoken.isEmpty }
+        XCTAssertEqual(ear.spoken, ["From Studio Mac: The build finished"])
+        try await until { desk.waited == ["c-1", "c-2"] }
+        mayFetch = false
+        desk.change = 3
+        try await Task.sleep(for: .milliseconds(100))
+        XCTAssertEqual(desk.waited.count, 2, "asked while out of use")
+        mayFetch = true
+        await later()
+        try await until { desk.waited.count == 3 }
+        messages.startOver()
+    }
+
+    func testComingForwardOpensAnotherAndAProgramThatStopsIsAskedAtTheNextTurn() async throws {
+        desk.change = 1
+        await messages.check()
+        try await until { desk.waited.count == 1 }
+        messages.startOver()
+        await messages.check()
+        try await until { desk.waited.count == 2 }
+        desk.change = nil
+        try await Task.sleep(for: .milliseconds(100))
+        let asked = desk.asked
+        await later()
+        XCTAssertEqual(desk.asked, asked + 1)
+    }
+
+    func testQuestionsWithCheckInsAreHandedOverToBeFollowed() async throws {
+        var taken: [ComputerRun] = []
+        messages.takeUp = { run, computer in
+            XCTAssertEqual(computer.name, "Studio Mac")
+            taken.append(run)
+        }
+        desk.runs = [["id": "r1", "session": "app", "text": "Fix the tests\u{202E}", "checkInMinutes": 30, "ageSeconds": 60],
+                     ["id": "../x", "session": "app", "text": "x", "ageSeconds": 0]]
+        await messages.check()
+        XCTAssertEqual(taken, [ComputerRun(id: "r1", session: "app", question: "Fix the tests", startedAt: time.addingTimeInterval(-60))])
     }
 
     func testTheNetworkListKeepsOnlyTheLatestCheck() async throws {

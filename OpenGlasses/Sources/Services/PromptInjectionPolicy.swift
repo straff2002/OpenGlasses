@@ -120,7 +120,8 @@ enum PromptInjectionPolicy {
             let task = preview(str("prompt") ?? compactArgs(args))
             // With "computer" it goes to a session on the wearer's own computer, or nowhere.
             if str("computer") != nil {
-                return "Ask your computer\(str("project").map { ", in \($0)" } ?? ""): \(task)"
+                let checkIn = ComputerCheckIn.minutes(in: args).map { ", checking in \(ComputerCheckIn.every($0))" } ?? ""
+                return "Ask your computer\(str("project").map { ", in \($0)" } ?? "")\(checkIn): \(task)"
             }
             return "Start a coding-agent run\(str("project").map { " on \($0)" } ?? ""): \(task)"
         case "deliver_report":

@@ -18,7 +18,8 @@ struct AgentControlTool: NativeTool {
     off, could not be read out at the time, or you just want it repeated. Confirming and answering both raise the user's own \
     on-screen/spoken prompt — this tool can ask, never decide. To ask the Claude Code or Codex session \
     open on the user's own computer ("ask my computer whether the tests pass"), use "start" with \
-    "computer" and the question as "prompt". Only available when Agent Mode \
+    "computer" and the question as "prompt". When they also want to hear how it goes ("fix the tests and \
+    check in every 30 minutes"), add "check_in_minutes". Only available when Agent Mode \
     is enabled in Settings. The result is spoken; the agent narrates progress and a final summary.
     """
 
@@ -45,6 +46,12 @@ struct AgentControlTool: NativeTool {
                     "description": "For action=start: the user's own computer to ask, by the name they "
                         + "said, or 'computer' if they gave none. There, project is the open "
                         + "session's folder name; leave it out unless they named one.",
+                ],
+                "check_in_minutes": [
+                    "type": "integer",
+                    "description": "For action=start on the user's own computer: how often they asked to "
+                        + "hear how it is going, in minutes, 5 to 240. Leave it out unless they asked, and "
+                        + "leave the words about checking in out of prompt.",
                 ],
                 "text": [
                     "type": "string",
@@ -89,9 +96,16 @@ struct AgentControlTool: NativeTool {
                 return "What should the agent do? Give me a task to start."
             }
             let project = (args["project"] as? String)?.trimmingCharacters(in: .whitespacesAndNewlines)
+            var checkIn: ComputerCheckIn?
+            if let minutes = ComputerCheckIn.minutes(in: args) {
+                guard ComputerCheckIn.allowed.contains(minutes) else {
+                    return "Check-ins can be from 5 minutes to 4 hours apart. Nothing was started. Ask the user how often they want one."
+                }
+                checkIn = ComputerCheckIn(minutes: minutes)
+            }
             var target: AgentHarness?
             if let named = (args["computer"] as? String)?.trimmingCharacters(in: .whitespacesAndNewlines), !named.isEmpty {
-                switch session.computers?.find(named) ?? .none {
+                switch session.computers?.find(named, checkIn: checkIn) ?? .none {
                 case .one(let computer): target = computer
                 case .ask(let names): return "Which computer? \(names.joined(separator: ", "))."
                 case .none:
@@ -99,6 +113,11 @@ struct AgentControlTool: NativeTool {
                 }
             } else if Config.defaultAgentHarness == .computer, case .ask(let names)? = session.computers?.find(nil) {
                 return "Which computer? \(names.joined(separator: ", "))."
+            } else if let checkIn {
+                guard Config.defaultAgentHarness == .computer, case .one(let computer)? = session.computers?.find(nil, checkIn: checkIn) else {
+                    return "Check-ins are for something asked of the user's own computer. Nothing was started."
+                }
+                target = computer
             }
             // Plan LP §3: while a job runs, a new start is a follow-up to it or a question —
             // never a silent replacement.
@@ -108,7 +127,10 @@ struct AgentControlTool: NativeTool {
             case .started(let run):
                 if run.harness == .computer {
                     ActivityToolReporting.title("Asked Claude Code on your computer")
-                    return "Asked. The answer will be read out when it comes."
+                    guard let checkIn else { return "Asked. The answer will be read out when it comes." }
+                    return checkIn.accepted
+                        ? "Asked. It will say how it's going about \(ComputerCheckIn.every(checkIn.minutes)), and the answer will be read out when it comes."
+                        : "Asked, but without check-ins: Avenkin Desk on that computer is too old for them and has to be updated. The answer will be read out when it comes."
                 }
                 ActivityToolReporting.title("Started a coding-agent run")
                 return "Started the agent on \(run.project ?? "your task"). I'll let you know when it's done."
