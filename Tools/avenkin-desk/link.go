@@ -174,6 +174,10 @@ func (h *hub) serveSession(c net.Conn) {
 		h.serveAsk(c, lines, hello)
 		return
 	}
+	if hello.Type == "approve" || hello.Type == "note" {
+		h.serveBehind(c, lines, hello)
+		return
+	}
 	if hello.Type != "hello" {
 		return
 	}

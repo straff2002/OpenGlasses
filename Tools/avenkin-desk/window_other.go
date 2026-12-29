@@ -9,6 +9,8 @@ import (
 
 func withoutWindow(*exec.Cmd) {}
 
+func inBackground(c *exec.Cmd) { apart(c) }
+
 // apart keeps Ctrl-C in this terminal from reaching a program.
 func apart(c *exec.Cmd) { c.SysProcAttr = &syscall.SysProcAttr{Setpgid: true} }
 

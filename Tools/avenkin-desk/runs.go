@@ -5,6 +5,7 @@ import (
 	"errors"
 	"net/http"
 	"regexp"
+	"time"
 )
 
 // The phone's side of a question: the run endpoints of docs/agent-harness-wire-contract.md.
@@ -18,6 +19,7 @@ func (r *receiver) routes(mux *http.ServeMux) {
 	r.messageRoutes(mux)
 	r.askRoutes(mux)
 	mux.HandleFunc("POST /v1/runs", r.start)
+	mux.HandleFunc("POST /v1/conversations/runs", r.startPast)
 	mux.HandleFunc("GET /v1/runs/{id}", func(w http.ResponseWriter, req *http.Request) {
 		if !r.held(req) {
 			return
@@ -39,13 +41,17 @@ func (r *receiver) routes(mux *http.ServeMux) {
 	})
 }
 
-func (r *receiver) start(w http.ResponseWriter, req *http.Request) {
+func (r *receiver) start(w http.ResponseWriter, req *http.Request) { r.begin(w, req, false) }
+
+func (r *receiver) begin(w http.ResponseWriter, req *http.Request, past bool) {
 	var body struct {
 		Prompt  string `json:"prompt"`
 		Project string `json:"project"`
 		Image   []byte `json:"image"`
 		// How often the person wants to hear how it goes. Left out, they don't.
 		CheckIns int `json:"checkInMinutes"`
+		// What the past conversation is about, in the person's words.
+		Conversation string `json:"conversation"`
 	}
 	if !read(w, req, maxBodyBytes, &body) {
 		return
@@ -54,6 +60,22 @@ func (r *receiver) start(w http.ResponseWriter, req *http.Request) {
 	if request != "" && !requestPattern.MatchString(request) {
 		refuse(w, http.StatusBadRequest, "bad_request")
 		return
+	}
+	if past && r.past != nil {
+		r.past.starting.Lock()
+		defer r.past.starting.Unlock()
+	}
+	if past && !r.hub.wasAsked(request) {
+		// One that is open and takes questions is asked there.
+		if body.Project = r.hub.openAs(body.Conversation); body.Project == "" {
+			b, several, err := r.openPast(body.Conversation)
+			if err != nil {
+				r.refusePast(w, err, several)
+				return
+			}
+			body.Project = b.s.name
+			defer b.leaveIfIdle()
+		}
 	}
 	var picture string
 	if len(body.Image) > 0 {
@@ -85,6 +107,19 @@ func (r *receiver) start(w http.ResponseWriter, req *http.Request) {
 		return
 	}
 	send(w, http.StatusOK, v)
+}
+
+// refusePast says why, with the conversations it might be.
+func (r *receiver) refusePast(w http.ResponseWriter, err error, several []conversation) {
+	list := []map[string]any{}
+	for _, c := range several {
+		list = append(list, map[string]any{"title": c.title, "ageSeconds": max(0, int(time.Since(c.at).Seconds()))})
+	}
+	status := http.StatusConflict
+	if errors.Is(err, errNoConversation) {
+		status = http.StatusNotFound
+	}
+	answer(w, status, map[string]any{"ok": false, "error": err.Error(), "conversations": list})
 }
 
 func (r *receiver) decide(w http.ResponseWriter, req *http.Request) {

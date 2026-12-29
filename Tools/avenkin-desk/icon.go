@@ -97,6 +97,8 @@ func showIcon(store *Store, port int, path string) error {
 		ask.Disable()
 		copyOpen := agent.AddSubMenuItem("Copy the Line That Opens Claude Code", "")
 		copyCodex := agent.AddSubMenuItem("Copy the Line That Opens Codex", "")
+		agent.AddSeparator()
+		past := agent.AddSubMenuItemCheckbox("Let Your Phone Continue Past Claude Conversations", "By name, when they aren't open here", !store.pastOff())
 
 		systray.AddSeparator()
 		pictures := systray.AddMenuItem("Show Pictures", "The last 20, kept for a day")
@@ -210,6 +212,14 @@ func showIcon(store *Store, port int, path string) error {
 				select {
 				case <-copyCode.ClickedCh:
 					toCopy(currentCode(store, port))
+				case <-past.ClickedCh:
+					if err := store.setPastOff(past.Checked()); err != nil {
+						tellPerson("Avenkin Desk couldn't change that", err.Error())
+					} else if past.Checked() {
+						past.Uncheck()
+					} else {
+						past.Check()
+					}
 				case <-addClaude.ClickedCh:
 					go addTo(claudeCode(home), program, claude)
 				case <-addDesktop.ClickedCh:

@@ -264,7 +264,7 @@ func TestTheAgentSeesThePictureAndTheNote(t *testing.T) {
 	data := testJPEG(t)
 	call := func(lines ...string) []map[string]any {
 		var out bytes.Buffer
-		if err := serveMCP(s, false, strings.NewReader(strings.Join(lines, "\n")), &out); err != nil {
+		if err := serveMCP(s, false, "", strings.NewReader(strings.Join(lines, "\n")), &out); err != nil {
 			t.Fatal(err)
 		}
 		var replies []map[string]any

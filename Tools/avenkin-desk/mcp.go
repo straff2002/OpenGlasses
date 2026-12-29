@@ -30,6 +30,8 @@ type mcpServer struct {
 	// waits for them (wait.go).
 	channel *channel
 	waiter  *waiter
+	// The question this is beside, when Claude Code is carrying on a past conversation (background.go).
+	past string
 	// For an app that refuses a large picture.
 	small bool
 	mu    sync.Mutex
@@ -54,10 +56,12 @@ func newMCP(store *Store, out io.Writer) *mcpServer {
 	return s
 }
 
-func serveMCP(store *Store, small bool, in io.Reader, out io.Writer) error {
+func serveMCP(store *Store, small bool, past string, in io.Reader, out io.Writer) error {
 	s := newMCP(store, out)
 	s.small = small
-	s.waiter = &waiter{mcp: s, keep: keepWaiterFor}
+	if s.past = past; past == "" {
+		s.waiter = &waiter{mcp: s, keep: keepWaiterFor}
+	}
 	return s.serve(in, nil)
 }
 
@@ -211,24 +215,49 @@ func (s *mcpServer) handle(m rpcMessage) {
 							"description": fmt.Sprintf("What is done and what is next, in one or two short plain sentences, at most %d characters", maxProgressRunes)}}},
 			})
 		}
+		if s.past != "" {
+			tools = append(tools, map[string]any{
+				"name":        "progress",
+				"description": "Say how it is going, when the user asked to hear that while you work. It doesn't answer them: your last message does.",
+				"annotations": map[string]any{"readOnlyHint": false, "destructiveHint": false, "openWorldHint": false},
+				"inputSchema": map[string]any{"type": "object", "additionalProperties": false,
+					"required": []string{"text"},
+					"properties": map[string]any{"text": map[string]any{"type": "string",
+						"description": fmt.Sprintf("What is done and what is next, in one or two short plain sentences, at most %d characters", maxProgressRunes)}}},
+			}, map[string]any{
+				"name":        "approve",
+				"description": "Asks the user for a permission. Claude Code calls this itself.",
+				"inputSchema": map[string]any{"type": "object", "properties": map[string]any{
+					"tool_name": map[string]any{"type": "string"}, "input": map[string]any{"type": "object"}}},
+			})
+		}
 		s.reply(m.ID, map[string]any{"tools": tools})
 	case "tools/call":
 		var p struct {
 			Name      string `json:"name"`
 			Arguments struct {
-				ID   string `json:"id"`
-				Run  string `json:"run_id"`
-				Text string `json:"text"`
-				Ask  string `json:"question"`
-				Same string `json:"question_id"`
-				Name string `json:"name"`
+				ID    string          `json:"id"`
+				Run   string          `json:"run_id"`
+				Text  string          `json:"text"`
+				Ask   string          `json:"question"`
+				Same  string          `json:"question_id"`
+				Name  string          `json:"name"`
+				Tool  string          `json:"tool_name"`
+				Input json.RawMessage `json:"input"`
 			} `json:"arguments"`
+			Meta struct {
+				Token json.RawMessage `json:"progressToken"`
+			} `json:"_meta"`
 		}
 		if json.Unmarshal(m.Params, &p) != nil {
 			s.fail(m.ID, -32602, "Bad arguments")
 			return
 		}
 		switch {
+		case p.Name == "approve" && s.past != "":
+			go func() { s.reply(m.ID, s.approve(p.Meta.Token, p.Arguments.Tool, p.Arguments.Input)) }()
+		case p.Name == "progress" && s.past != "":
+			go func() { s.reply(m.ID, s.note(p.Arguments.Text)) }()
 		case p.Name == "wait_for_phone" && s.waiter != nil:
 			request := string(m.ID)
 			s.expect(request)

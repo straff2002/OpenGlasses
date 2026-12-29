@@ -83,6 +83,7 @@ func run(args []string, in io.Reader, out io.Writer) error {
 	fresh := flags.Bool("new", false, "")
 	folder := flags.String("folder", "", "")
 	small := flags.Bool("small", false, "")
+	past := flags.String("past", "", "")
 	if err := flags.Parse(args); err != nil || flags.NArg() > 0 || *port < 0 || *port > 65535 {
 		fmt.Fprint(out, usage)
 		if err == flag.ErrHelp {
@@ -113,7 +114,7 @@ func run(args []string, in io.Reader, out io.Writer) error {
 		}
 		return showCode(store, *port, out)
 	case "mcp":
-		return serveMCP(store, *small, in, out)
+		return serveMCP(store, *small, *past, in, out)
 	case "channel":
 		return serveChannel(store, *folder, in, out)
 	case "agents":
@@ -204,7 +205,9 @@ func newReceiver(store *Store) (r *receiver, done func(), err error) {
 	}
 	hub := newHub(time.Now)
 	go hub.serveLink(link)
-	return &receiver{store: store, hub: hub, name: computerName(), token: store.Token}, func() { link.Close() }, nil
+	past := newPastConversations()
+	return &receiver{store: store, hub: hub, past: past, name: computerName(), token: store.Token},
+		func() { past.stopAll(); link.Close() }, nil
 }
 
 func showCode(store *Store, port int, out io.Writer) error {
@@ -218,8 +221,8 @@ func showCode(store *Store, port int, out io.Writer) error {
 	}
 	fmt.Fprintf(out, "%s\nIn Avenkin, open Settings, Agentic Features, Your computer, and scan this.\n"+
 		"Or paste this into the same screen:\n%s\n"+
-		"Anyone with this code can send pictures to this computer and give work to a Claude Code\n"+
-		"session opened with avenkin-desk claude, so don't share it.\n\n", drawing, code)
+		"Anyone with this code can send pictures to this computer and give work to Claude Code\n"+
+		"and Codex here, past conversations included, so don't share it.\n\n", drawing, code)
 	return nil
 }
 

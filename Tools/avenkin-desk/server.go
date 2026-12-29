@@ -24,6 +24,7 @@ type receiver struct {
 	store    *Store
 	name     string
 	hub      *hub
+	past     *pastConversations
 	received func(Picture)
 	// token is read for each request, so `pair --new` takes effect at once.
 	token func() (string, error)

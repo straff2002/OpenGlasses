@@ -67,6 +67,8 @@ type session struct {
 	// send must not block: the hub holds its lock while it calls it. False means the session is gone.
 	send func(toSession) bool
 	run  *question
+	// behind is the past conversation carried on for this session (background.go), else nil.
+	behind *background
 }
 
 // question is one thing the phone asked, and is a "run" in the phone's wire contract.
@@ -188,6 +190,35 @@ func (h *hub) names() []string {
 	return h.namesLocked()
 }
 
+// openAs is the name of the open session the person means by these words, or empty.
+func (h *hub) openAs(spoken string) string {
+	h.mu.Lock()
+	defer h.mu.Unlock()
+	key, name := spokenKey(strings.Join(nameWords(spoken), "")), ""
+	if key == "" {
+		return ""
+	}
+	for _, s := range h.sessions {
+		switch own := spokenKey(s.name); {
+		case s.behind != nil: // the same past conversation, still at work
+		case own == key || own == spokenKey(spoken):
+			return s.name
+		case len([]rune(key)) > 2 && strings.Contains(own, key):
+			if name != "" {
+				return ""
+			}
+			name = s.name
+		}
+	}
+	return name
+}
+
+func (h *hub) wasAsked(requestID string) bool {
+	h.mu.Lock()
+	defer h.mu.Unlock()
+	return h.asked(requestID) != nil
+}
+
 func (h *hub) namesLocked() []string {
 	names := []string{}
 	for _, s := range h.sessions {
@@ -264,12 +295,21 @@ func (h *hub) pick(project string) (*session, error) {
 	}
 	wanted := spokenKey(project)
 	if wanted == "" {
-		if len(h.sessions) > 1 {
-			return nil, errWhichSession
-		}
+		// A past conversation at work has its one question. It isn't among those a new one could be for.
+		var only *session
 		for _, s := range h.sessions {
-			return s, nil
+			if s.behind != nil {
+				continue
+			}
+			if only != nil {
+				return nil, errWhichSession
+			}
+			only = s
 		}
+		if only == nil {
+			return nil, errNoSession
+		}
+		return only, nil
 	}
 	var close []*session
 	for _, s := range h.sessions {
