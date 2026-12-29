@@ -139,10 +139,16 @@ mapped — what it is asking:
 | Question revision path | re-ask counter for the same id | integer ≥ 0 |
 | Question kind path | what sort of answer is wanted | string |
 
-**A paired computer** ([avenkin-desk](https://github.com/straff2002/avenkin-desk), Plan IC) speaks this contract too, over its own pinned
+**A paired computer** (`avenkin-desk`, in [its own repository](https://github.com/straff2002/avenkin-desk), Plan IC) speaks this contract too, over its own pinned
 connection, and adds two fields to an approval: `detail`, all of what is being approved, shown on the
 phone's card, and `needsScreen`. With `needsScreen` anything but `false`, only a tap on that card approves;
-a spoken no is still taken. A custom endpoint has no setting for them. The phone adds `confirm=1` when it asks
+a spoken no is still taken. A custom endpoint has no setting for them. `POST /v1/conversations/runs` takes the
+same body as a run, with `conversation` in place of `project`: the past Claude Code conversation meant, in the
+wearer's words. A refusal names those it might be in `conversations`, each with `title` and `ageSeconds`.
+Each phone has its own key, sent as `Authorization: Bearer <key>`. It gets the key once, from `POST /v1/pair`
+with `{"code", "owner", "device"}`: the secret from the code it scanned, and, if known, its owner's name and a
+short word for what it is, such as "iPad". A code works once, for ten minutes.
+The phone adds `confirm=1` when it asks
 such a computer how a run is going: having read that it ended doesn't mean the wearer has the answer, and the
 phone says that itself, with the run's id in `POST /v1/messages/received`. Until then the computer may have the
 phone show a notification (Plan IC P8).

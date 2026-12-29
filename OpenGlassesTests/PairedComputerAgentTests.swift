@@ -174,7 +174,8 @@ final class PairedComputerAgentTests: XCTestCase {
         XCTAssertTrue(past.told.contains("“Tea plan”"))
         // Following it is like any other.
         desk.answers = [(200, #"{"id":"r1","status":"running"}"#)]
-        _ = try await computer.poll(AgentRun(id: "r1", harness: .computer, prompt: "", project: nil, startedAt: Date()))
+        let harness = try XCTUnwrap(computer as? CustomAgentHarness)
+        _ = try await harness.poll(AgentRun(id: "r1", harness: .computer, prompt: "", project: nil, startedAt: Date()))
         XCTAssertEqual(desk.calls.last?.call.path, "/v1/runs/r1")
     }
 
@@ -184,7 +185,7 @@ final class PairedComputerAgentTests: XCTestCase {
             (404, #"{"error":"no_conversation","conversations":[]}"#, ["other words"]),
             (409, #"{"error":"which_conversation","conversations":[{"title":"Tea plan","ageSeconds":7300},{"title":"Tea shop","ageSeconds":200000}]}"#,
              ["“Tea plan”, used 2 hours ago", "“Tea shop”, used 2 days ago"]),
-            (409, #"{"error":"conversation_open","conversations":[{"title":"Tea plan","ageSeconds":5}]}"#, ["“Tea plan” is open on Studio Mac", "nothing was sent"]),
+            (409, #"{"error":"conversation_open","conversations":[{"title":"Tea plan","ageSeconds":5}]}"#, ["“Tea plan” is open on Studio Mac", "nothing was sent", "/exit"]),
             (409, #"{"error":"conversations_off"}"#, ["turned off"]),
             (409, #"{"error":"no_claude","conversations":[{"title":"Tea plan"}]}"#, ["couldn't find Claude Code"]),
             (409, #"{"error":"claude_too_old"}"#, ["nothing was sent"]),

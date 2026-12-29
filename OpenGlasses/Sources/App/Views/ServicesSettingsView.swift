@@ -50,6 +50,7 @@ struct ServicesSettingsView: View {
     // Camera
     @State private var cameraResolution: String = Config.cameraResolution
     @State private var cameraFrameRate: Int = Config.cameraFrameRate
+    @State private var photoShape: PhotoShape = Config.photoShape
     @State private var cameraCodec: String = Config.cameraCodec
     /// Recording bitrate override in bits/sec; 0 means "let VideoBitratePolicy derive it".
     @State private var recordingBitrate: Int = Config.recordingBitrateOverride ?? 0
@@ -708,6 +709,21 @@ struct ServicesSettingsView: View {
                 Text("Camera")
             } footer: {
                 Text("Changes take effect next time the camera session starts. Higher settings use more battery.\n\nHEVC sends compressed video and the phone decodes it, which is what lets the higher resolutions actually arrive. Switch to Raw only if compressed video misbehaves on your glasses.")
+            }
+
+            // MARK: Photos (Plan PI)
+            Section {
+                Picker("Photo Shape", selection: $photoShape) {
+                    Text("Portrait").tag(PhotoShape.portrait)
+                    Text("Landscape").tag(PhotoShape.landscape)
+                }
+                .onChange(of: photoShape) { _, value in
+                    Config.setPhotoShape(value)
+                }
+            } header: {
+                Text("Photos")
+            } footer: {
+                Text("The glasses take upright photos. Landscape keeps the full width and trims the top and bottom of the photos you take with them. In Photos, tap Edit, then Revert to get the whole photo back. For a single photo, say “take a landscape photo”.")
             }
             #endif
 

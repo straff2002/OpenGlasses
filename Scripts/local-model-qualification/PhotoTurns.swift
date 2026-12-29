@@ -1,3 +1,4 @@
+import AVFoundation
 import Foundation
 import UIKit
 
@@ -39,7 +40,36 @@ struct PhotoTurnPicture {
     }
 }
 
+/// Plays silence, so iOS leaves this app running while the phone is locked, as the app's own audio
+/// session does while it listens. Only for `--cpu --photo-turns`.
+@MainActor
+final class BackgroundKeepAlive {
+    private let engine = AVAudioEngine()
+    private let player = AVAudioPlayerNode()
+
+    func start() throws {
+        let session = AVAudioSession.sharedInstance()
+        try session.setCategory(.playback, options: .mixWithOthers)
+        try session.setActive(true)
+        let format = engine.mainMixerNode.outputFormat(forBus: 0)
+        guard let silence = AVAudioPCMBuffer(pcmFormat: format, frameCapacity: 44_100) else { return }
+        silence.frameLength = silence.frameCapacity
+        engine.attach(player)
+        engine.connect(player, to: engine.mainMixerNode, format: format)
+        try engine.start()
+        player.scheduleBuffer(silence, at: nil, options: .loops)
+        player.play()
+    }
+
+    func stop() {
+        player.stop()
+        engine.stop()
+        try? AVAudioSession.sharedInstance().setActive(false)
+    }
+}
+
 /// Documents/photo-turns.jsonl: counts, times and memory. No reply is kept.
+@MainActor
 struct PhotoTurnLog {
     private struct Line: Encodable {
         var model: String
@@ -49,21 +79,37 @@ struct PhotoTurnLog {
         var replyCharacters: Int?
         var right: Bool?
         var error: String?
+        /// Whether the model was loaded with nothing on the GPU (`--cpu`).
+        var cpu: Bool
+        /// The app was in the background when the line was written: the phone was locked.
+        var background: Bool
+        /// GGUF only: prompt tokens, how many of them the photo took, and the seconds spent encoding
+        /// the photo, reading the whole prompt (encoding included) and writing the reply.
+        var promptTokens: Int?
+        var photoTokens: Int?
+        var encodeSeconds: Double?
+        var promptSeconds: Double?
+        var generatedTokens: Int?
+        var generateSeconds: Double?
         var footprintMegabytes: Int
         var thermal: Int
         var at: Date
     }
 
     let modelID: String
+    let cpu: Bool
     private let url = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0]
         .appendingPathComponent("photo-turns.jsonl")
 
-    init(modelID: String) { self.modelID = modelID }
+    init(modelID: String, cpu: Bool = false) {
+        self.modelID = modelID
+        self.cpu = cpu
+    }
 
     func started(_ turn: Int) { write(turn, "started") }
 
-    func finished(_ turn: Int, seconds: Double, characters: Int, right: Bool) {
-        write(turn, "finished", seconds: seconds, characters: characters, right: right)
+    func finished(_ turn: Int, seconds: Double, characters: Int, right: Bool, stats: LocalGenerationStats? = nil) {
+        write(turn, "finished", seconds: seconds, characters: characters, right: right, stats: stats)
     }
 
     func failed(_ turn: Int, seconds: Double, error: Error) {
@@ -71,9 +117,13 @@ struct PhotoTurnLog {
     }
 
     private func write(_ turn: Int, _ state: String, seconds: Double? = nil, characters: Int? = nil,
-                       right: Bool? = nil, error: String? = nil) {
+                       right: Bool? = nil, error: String? = nil, stats: LocalGenerationStats? = nil) {
         let line = Line(model: modelID, turn: turn, state: state, seconds: seconds, replyCharacters: characters,
-                        right: right, error: error,
+                        right: right, error: error, cpu: cpu,
+                        background: UIApplication.shared.applicationState == .background,
+                        promptTokens: stats?.promptTokens, photoTokens: stats?.photoTokens,
+                        encodeSeconds: stats?.photoSeconds, promptSeconds: stats?.promptSeconds,
+                        generatedTokens: stats?.generatedTokens, generateSeconds: stats?.generateSeconds,
                         footprintMegabytes: Int(MemoryHeadroom.appFootprintBytes() / 1_048_576),
                         thermal: ProcessInfo.processInfo.thermalState.rawValue, at: Date())
         let encoder = JSONEncoder()

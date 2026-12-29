@@ -46,7 +46,7 @@ final class PastConversation {
         case "which_conversation":
             return "Several past conversations on \(computer) fit: \(titles.joined(separator: "; ")). Ask the user which one, then start again with its title as conversation."
         case "conversation_open":
-            return "\(first) is open on \(computer), so nothing was sent: messages can be lost when two programs write to one conversation. It can be asked once it is closed there, or if it is told there to wait for the phone."
+            return "\(first) is open on \(computer), so nothing was sent: messages can be lost when two programs write to one conversation. Going to another conversation there doesn't close it. Tell the user: if it is in a terminal, type /exit there; if it is in the Claude app, quit that app; then ask again."
         case "conversations_off":
             return "Continuing past conversations is turned off in Avenkin Desk on \(computer)."
         case "no_claude":

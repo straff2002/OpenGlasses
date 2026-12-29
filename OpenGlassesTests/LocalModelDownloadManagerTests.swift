@@ -474,6 +474,126 @@ final class LocalModelDownloadManagerTests: XCTestCase {
         XCTAssertEqual(try LocalModelDigest.sha256(ofFileAt: url), expected)
     }
 
+    // MARK: - Adding the vision file (Plan PG P3)
+
+    private let weightsBody = Data("weights".utf8)
+    private let visionBody = Data("vision-file".utf8)
+
+    /// A phone that has the model over text only, and the catalogue entry that now lists both files.
+    private func installedWithoutVisionFile(_ repository: LocalModelRepository) async throws -> LocalModelDescriptor {
+        let id = try await install(body: weightsBody, id: "owner/repo#model.gguf", repository: repository)
+        XCTAssertNil(repository.installation(for: id)?.visionFile)
+        return withVisionFile(descriptor(for: weightsBody))
+    }
+
+    private func withVisionFile(_ base: LocalModelDescriptor, revision: String? = nil) -> LocalModelDescriptor {
+        LocalModelDescriptor(
+            id: base.id, displayName: base.displayName, runtime: base.runtime, repositoryID: base.repositoryID,
+            revision: revision ?? base.revision,
+            files: base.files + [LocalModelFile(relativePath: "mmproj.gguf", byteCount: Int64(visionBody.count),
+                                                sha256: sha256(visionBody), role: .projector)],
+            quantization: base.quantization, capabilities: base.capabilities, contextLength: base.contextLength,
+            estimatedWeightsBytes: base.estimatedWeightsBytes, estimatedWorkingBytes: base.estimatedWorkingBytes,
+            minimumHeadroomBytes: base.minimumHeadroomBytes, license: base.license)
+    }
+
+    func testOnlyTheVisionFileIsFetchedForAModelAlreadyOnThePhone() async throws {
+        let repository = makeRepository()
+        let both = try await installedWithoutVisionFile(repository)
+        let transfer = FakeFileTransfer(body: visionBody)
+        let manager = makeManager(repository: repository, transfer: transfer)
+
+        let plan = try await manager.createVisionFilePlan(descriptor: both, fit: fit(both))
+        XCTAssertEqual(plan.files.map(\.relativePath), ["mmproj.gguf"])
+        XCTAssertEqual(plan.totalBytes, Int64(visionBody.count))
+        _ = try await manager.grantConsent(planID: plan.id)
+        let outcome = await manager.run(planID: plan.id)
+        XCTAssertEqual(outcome?.state, .installed)
+        let requests = await transfer.requestedIdentifiers
+        XCTAssertEqual(requests.count, 1)
+
+        let installation = try XCTUnwrap(repository.installation(for: both.id))
+        XCTAssertEqual(installation.visionFile?.relativePath, "mmproj.gguf")
+        XCTAssertEqual(installation.validatedFiles.count, 2)
+        let directory = repository.directory(for: installation)
+        XCTAssertEqual(try Data(contentsOf: directory.appendingPathComponent("model.gguf")), weightsBody)
+        XCTAssertEqual(try Data(contentsOf: directory.appendingPathComponent("mmproj.gguf")), visionBody)
+
+        // Nothing left to add, and deleting the model takes both files.
+        XCTAssertNil(both.visionFile(missingFrom: installation))
+        try await manager.deleteInstallation(both.id)
+        XCTAssertFalse(FileManager.default.fileExists(atPath: directory.path))
+    }
+
+    func testAVisionFileWithTheWrongBytesLeavesTheModelAsItWas() async throws {
+        let repository = makeRepository()
+        let both = try await installedWithoutVisionFile(repository)
+        let manager = makeManager(repository: repository, transfer: FakeFileTransfer(body: Data("vision-FILE".utf8)))
+        let plan = try await manager.createVisionFilePlan(descriptor: both, fit: fit(both))
+        _ = try await manager.grantConsent(planID: plan.id)
+        let outcome = await manager.run(planID: plan.id)
+        guard case .failed? = outcome?.state else { return XCTFail("expected a failure") }
+        let installation = try XCTUnwrap(repository.installation(for: both.id))
+        XCTAssertNil(installation.visionFile)
+        XCTAssertEqual(try Data(contentsOf: repository.directory(for: installation)
+            .appendingPathComponent("model.gguf")), weightsBody)
+    }
+
+    func testAVisionFileIsNeverAddedToOtherWeights() async throws {
+        let repository = makeRepository()
+        let both = try await installedWithoutVisionFile(repository)
+        let manager = makeManager(repository: repository, transfer: FakeFileTransfer(body: visionBody))
+        let newer = withVisionFile(descriptor(for: weightsBody), revision: String(repeating: "c", count: 40))
+        let otherWeights = withVisionFile(descriptor(for: Data("others!".utf8)))
+        for wrong in [newer, otherWeights] {
+            do {
+                _ = try await manager.createVisionFilePlan(descriptor: wrong, fit: fit(wrong))
+                XCTFail("the file belongs to other weights")
+            } catch let error as LocalModelDownloadManager.ManagerError {
+                XCTAssertEqual(error, .descriptorNotInstallable)
+            }
+        }
+        try await manager.deleteInstallation(both.id)
+        await XCTAssertThrowsErrorAsync(try await manager.createVisionFilePlan(descriptor: both, fit: fit(both)))
+    }
+
+    /// The power went between the move and the record: the file is in place, and nothing names it.
+    func testAnAddInterruptedAfterTheMoveIsFinishedByRecovery() async throws {
+        let repository = makeRepository()
+        let both = try await installedWithoutVisionFile(repository)
+        let installation = try XCTUnwrap(repository.installation(for: both.id))
+        var plan = try XCTUnwrap(LocalModelDownloadPlan(addingVisionFileFrom: both, to: installation))
+        plan.markValidated(fileIndex: 0, byteCount: Int64(visionBody.count))
+        plan.state = .installing
+        try writePlan(plan, in: repository)
+        try FileManager.default.createDirectory(
+            at: repository.stagingRoot.appendingPathComponent(plan.id.uuidString)
+                .appendingPathComponent(LocalModelDownloadPlan.filesDirectoryName), withIntermediateDirectories: true)
+        try visionBody.write(to: repository.directory(for: installation).appendingPathComponent("mmproj.gguf"))
+
+        _ = await makeManager(repository: repository, transfer: FakeFileTransfer(body: Data())).restore()
+        XCTAssertNotNil(repository.installation(for: both.id)?.visionFile)
+        XCTAssertEqual(repository.installation(for: both.id)?.validatedFiles.count, 2)
+    }
+
+    /// An older build would read the one file as the whole model and put it in place of the weights, so
+    /// it must see a plan newer than it knows. A plan for a whole model stays readable to it.
+    func testAPlanThatAddsAFileIsMarkedNewerAndSurvivesBeingWritten() async throws {
+        let repository = makeRepository()
+        let both = try await installedWithoutVisionFile(repository)
+        let installation = try XCTUnwrap(repository.installation(for: both.id))
+        let adding = try XCTUnwrap(LocalModelDownloadPlan(addingVisionFileFrom: both, to: installation))
+        let whole = try XCTUnwrap(LocalModelDownloadPlan(descriptor: both, origin: .curatedCatalog))
+        XCTAssertEqual(adding.planVersion, 2)
+        XCTAssertEqual(whole.planVersion, 1)
+        XCTAssertEqual(whole.files.count, 2, "a new download brings both files")
+
+        let read = try JSONDecoder().decode(LocalModelDownloadPlan.self, from: JSONEncoder().encode(adding))
+        XCTAssertTrue(read.addsToInstallation)
+        let wholeJSON = try XCTUnwrap(String(data: JSONEncoder().encode(whole), encoding: .utf8))
+        XCTAssertFalse(wholeJSON.contains("addsToInstallation"))
+    }
+
     // MARK: - Helpers
 
     private func makeRepository() -> LocalModelRepository {

@@ -135,7 +135,7 @@ struct LocalModelImportOffer: Equatable, Sendable {
     /// Weights candidates, largest last so the cheapest option reads first.
     let weights: [LocalModelImportCandidate]
     /// Multimodal projectors found alongside the weights. Listed so the user can see they exist;
-    /// the text-only runtime does not install them, and their presence claims nothing about
+    /// an import does not install them, and their presence claims nothing about
     /// whether this build could use them.
     let projectors: [LocalModelImportCandidate]
     /// A curated default, present only when the exact preferred file exists. `nil` means the user

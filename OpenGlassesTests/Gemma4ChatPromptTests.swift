@@ -276,6 +276,45 @@ final class Gemma4ChatPromptTests: XCTestCase {
         XCTAssertFalse(compact.contains("RESPONSE STYLE"))
     }
 
+    /// Instructions written as one paragraph are all opening line: only its first sentences stay.
+    func testCompactVisionPromptShortensAOneParagraphPrompt() {
+        let paragraph = "You are Ada, a birding assistant. " + String(repeating: "Say it plainly. ", count: 400)
+        let compact = Config.compactVisionTurnPrompt(from: paragraph, languageCode: "en")
+        let opening = compact.split(separator: "\n").first.map(String.init) ?? ""
+        XCTAssertTrue(opening.hasPrefix("You are Ada, a birding assistant. Say it plainly."), opening)
+        XCTAssertTrue(opening.hasSuffix("plainly."), "cut between sentences: \(opening)")
+        XCTAssertLessThanOrEqual(opening.count, Config.longestCompactOpening)
+        XCTAssertTrue(compact.contains("You CAN see it"))
+    }
+
+    func testAnOpeningSentenceThatIsTooLongIsCutAtAWord() {
+        let cut = Config.compactOpening("You are Ada" + String(repeating: " and careful", count: 200))
+        XCTAssertLessThanOrEqual(cut.count, Config.longestCompactOpening)
+        XCTAssertGreaterThan(cut.count, Config.longestCompactOpening / 2)
+        XCTAssertTrue(cut.hasSuffix(" and") || cut.hasSuffix(" careful"), cut)
+
+        // No spaces to cut at, as in Chinese or Japanese.
+        XCTAssertEqual(Config.compactOpening(String(repeating: "鳥", count: 1_000)),
+                       String(repeating: "鳥", count: Config.longestCompactOpening))
+        let chinese = "你是艾达。" + String(repeating: "请简短回答。", count: 200)
+        XCTAssertTrue(Config.compactOpening(chinese).hasPrefix("你是艾达。请简短回答。"))
+        XCTAssertTrue(Config.compactOpening(chinese).hasSuffix("。"))
+        XCTAssertLessThanOrEqual(Config.compactOpening(chinese).count, Config.longestCompactOpening)
+    }
+
+    @MainActor
+    func testNoShippedPresetsOpeningLineIsShortened() {
+        for preset in Config.builtInPresets(languageCode: "en")
+            + Config.builtInPresets(languageCode: "zh", chineseScript: .simplified)
+            + Config.builtInPresets(languageCode: "zh", chineseScript: .traditionalTaiwan) {
+            let opening = preset.prompt.split(separator: "\n").first
+                .map { $0.trimmingCharacters(in: .whitespaces) } ?? ""
+            XCTAssertEqual(Config.compactOpening(opening), opening, preset.id)
+        }
+        let atTheLimit = String(repeating: "a", count: Config.longestCompactOpening)
+        XCTAssertEqual(Config.compactOpening(atTheLimit), atTheLimit)
+    }
+
     /// A non-English wearer keeps their language. The old shape of this fix replaced the whole
     /// prompt with an English literal, which silently switched them to English on every photo.
     func testCompactVisionPromptNamesTheWearersLanguage() {

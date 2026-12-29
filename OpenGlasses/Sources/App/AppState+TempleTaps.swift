@@ -55,6 +55,8 @@ extension AppState: TempleActionPerforming {
             // (`TalkAboutViewFlag`). A live session already sees, so it starts as Start talking.
             if currentMode == .direct {
                 talkAboutView.arm()
+                // P4: the camera starts with the press, not after the question.
+                cameraService.prepareForGlassesPhoto()
                 if interrupting {
                     await interruptSpeechAndListen()
                 } else {

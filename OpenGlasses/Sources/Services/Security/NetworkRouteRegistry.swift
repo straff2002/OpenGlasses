@@ -319,7 +319,7 @@ extension NetworkRoute {
         case .llmCompletion: return "Send the assembled prompt, history and any attached frames to the selected model provider."
         case .intentClassification: return "Classify an utterance into an intent using the configured model provider."
         case .providerModelCatalog: return "List the models a configured provider key may use."
-        case .conversationRecallSummary: return "Summarize retrieved past conversation turns into a cited answer."
+        case .conversationRecallSummary: return "Summarize retrieved past conversation turns and recording excerpts into a cited answer."
         case .connectivityProbe: return "Send a content-free HEAD request to the configured model provider's own host to confirm the connection is back before an offline conversation returns to the cloud."
         case .webSearch: return "Run a web search for a query the wearer or the model produced."
         case .weatherAttributionMark: return "Download the Apple Weather mark shown beside weather data, as Apple requires; the request names a fixed image and nothing about the wearer."
@@ -626,7 +626,7 @@ extension NetworkRoute {
         case .hermesAgentAPI: return ["URLSessionHermesHTTPTransport"]
         case .mcpHTTPTransport: return ["HTTPTransport"]
         case .mcpSignIn: return ["URLSessionMCPAuthNetwork"]
-        case .customAgentHarness: return ["CustomAgentHarness"]
+        case .customAgentHarness: return ["CustomAgentHarness", "ClaudeTaskHarness"]
         case .expertBridgeWebhook: return ["WebhookExpertNotifier"]
         case .expertSignaling: return ["ExpertSignalingClient"]
         case .workizAPI: return ["URLSessionWorkizTransport"]

@@ -14,6 +14,7 @@ final class GeneralToolTrailTests: XCTestCase {
 
     /// Where these tools keep things in the app's preferences: emptied for a test, then put back.
     private static let keys = ["pomodoro_state", "saved_locations", "nativeTool_savedNotes", "contextualNotes",
+                               "contextualNotesDeleted",
                                "objectMemory", "fitnessStepGoal", "geofence_reminders", "voiceSkills",
                                "playbooks", "playbookSession", "agentScheduledTasks"]
 
@@ -125,13 +126,19 @@ final class GeneralToolTrailTests: XCTestCase {
         await expect("Didn't save a note", SaveNoteTool(), ["content": ""])
         await expect("Saved a note for you", SaveNoteTool(), ["content": "Water the ferns"])
 
-        let places = ContextualNoteTool(locationService: LocationService())
+        var places = ContextualNoteTool(locationService: LocationService())
+        places.confirm = { _ in .declined }
         await expect(nil, places, [:], "listing is the default")
         await expect("Didn't change your notes about places", places, ["action": "save"])
         await expect("Saved a note about where you are", places, ["action": "save", "content": "Good flat whites"])
         await expect(nil, places, ["action": "find", "query": "flat"])
         await expect("Didn't change your notes about places", places, ["action": "delete", "query": "nothing like it"])
+        await expect("Didn't change your notes about places", places, ["action": "undo"], "nothing was deleted")
+        await expect("Didn't change your notes about places", places, ["action": "delete", "query": "flat whites"],
+                     "the wearer said no")
+        places.confirm = { _ in .approved }
         await expect("Deleted a note about a place", places, ["action": "delete", "query": "flat whites"])
+        await expect("Brought back a note about a place", places, ["action": "undo"])
 
         await expect("Didn't log a health entry", HealthVaultTool(), ["action": "log", "file": "nope", "entry": "x"])
         await expect(nil, NotesVaultTool(), ["action": "query", "question": "zzz"])

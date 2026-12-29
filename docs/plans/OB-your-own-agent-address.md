@@ -1,6 +1,8 @@
 # Plan OB: Your Own Agent Address (a small encrypted relay so a personal AI agent can reach the glasses)
 
-**Status:** 🚧 **2026-12-27: "Send this to Claude" is built: one blurred picture to an agent the wearer
+**Status:** 🚧 **2026-12-29: ready for Anthropic's Connectors Directory on paper, not submitted.** The
+connector's words, a public page and the privacy policy are changed in draft. The owner
+decided the same day to publish as soon as Anthropic approves it (see "A listing in Claude's directory"). **2026-12-27: "Send this to Claude" is built: one blurred picture to an agent the wearer
 allowed (see "Pictures"). The relay's half is live since the same day; no picture has gone from a phone yet.** **2026-12-26: the relay is live at `connector.avenkin.com` and the app points at it by
 default.** The privacy manifest and the in-app privacy text say what goes there. Connect your own
 agents starts on since 2026-12-27 (owner), still under Agent Mode; nothing is sent until an agent is added. **2026-12-27: it works from an agent to a phone.**
@@ -168,8 +170,8 @@ for everyone.
 3. The page asks for the code. The wearer types it. Five wrong tries end that sign-in. Above the
    field the page says, in the relay's own words, where the sign-in came from (the host of the
    address it will send the agent back to, or "this computer" for a redirect to the computer
-   itself) and what a signed-in agent can do: tell the wearer things and leave notes, each within
-   what the wearer allows in Avenkin. The name the agent gave itself is shown as its own claim,
+   itself) and what a signed-in agent can do: tell the wearer things, leave notes and propose
+   reminders, each within what the wearer allows in Avenkin. The name the agent gave itself is shown as its own claim,
    under those lines and never in place of them (added 2026-12-25).
 4. The relay ties the agent to the mailbox and hands it its tokens. At the next check-in the phone
    learns the sign-in is done and what the agent called itself, and the row changes from "Waiting
@@ -321,7 +323,7 @@ worked out again with desk agents in it.
 |---|---|---|
 | `tell_wearer(text, urgency)` | Queues something to say through the glasses | `urgency`: `now` / `soon` / `whenever`; the phone decides when |
 | `add_note(text)` | Adds a note | Lands marked as from the agent |
-| `add_reminder(text, when)` | Proposes a reminder | The wearer confirms it before it is set |
+| `add_reminder(text, when)` | Proposes a reminder | The wearer confirms it before it is set, unless they chose Always |
 | `mailbox_status()` | Says whether the glasses picked up the last message, and if the wearer can't be reached now, why | So the agent does not repeat itself, and knows when to try again |
 | `run_shortcut(name, input)` (P5) | Asks to run one of the wearer's Shortcuts that this address may use | Returns a request id at once; the run happens on the phone |
 | `request_status(id)` (P5) | Says whether the request is waiting, allowed and run (with its result), refused, or expired | The result is the Shortcut's output, at most 2 KB |
@@ -402,7 +404,8 @@ part of this plan.
   asked by notification. Scheduled results, OpenClaw and remote `speak` keep the same rule
   (`AgentSpeechRoute`), and so do calendar, place and trip reminders, the My Day briefing and evening
   check-in, a digest that comes up by itself, memory suggestions, price drops and a stream's chat
-  (one silent notification holding the latest line). A digest the wearer asks for is still spoken.
+  (one silent notification holding the latest line). Car reminders and the line after an automatic
+  parking save follow it too (2026-12-29). A digest the wearer asks for is still spoken.
   Speaker Mode is in the voice settings and is a button on the home grid, off to start with.
 - Checking in: when the app comes forward, during background refresh (`BackgroundRefreshCoordinator`)
   and every few minutes while a wake-word session is running. **Without push, an urgent message waits
@@ -747,8 +750,9 @@ A picture straight to the wearer's own computer, with no relay, is Plan
 - **A wearer at their desk is told twice** (the P0 lesson). No rule has been chosen.
 - **Being listed where an agent keeps its connectors** (added 2026-12-25), so a wearer picks
   Avenkin from a list and pastes no address. One public address makes it possible; a secret
-  address per person never could be. What each agent asks of a listed connector has not been
-  read. The guides assume the address is pasted until then.
+  address per person never could be. Claude's requirements were read 2026-12-29 (see "A listing in
+  Claude's directory"); no other agent's have been. The guides assume the address is pasted until
+  then.
 - Whether the relay counts tool calls or HTTP requests against the 60 an hour. The in-app relay counts
   tool calls; the phone's check-ins must not count.
 - Not yet run on a phone: the spoken question and its microphone, the notification buttons from a
@@ -756,6 +760,45 @@ A picture straight to the wearer's own computer, with no relay, is Plan
 - The strings are translated in 15 languages (2026-12-26, [#1600](https://github.com/straff2002/OpenGlasses/pull/1600)), not yet read by a native speaker.
 - The feature is named as unfinished. When it leaves the Experimental section, decide whether the
   switch stays.
+
+### A listing in Claude's directory (added 2026-12-29)
+
+Anthropic's pages for the Connectors Directory were read and the connector checked against them. The
+portal scans a submission by itself, and publishing is a separate step the owner takes. Nothing has been
+submitted, and nothing below is deployed.
+
+**Who could use a listing today.** Someone with an iPhone, Avenkin from TestFlight, Agentic Features
+turned on, and a subscription (free in a TestFlight build) or a team licence. The app is not on the App
+Store yet; the store version will include glasses and Agentic Features, without Meta's experimental parts
+(owner, 2026-12-29). The people who can use it can already add the same address by hand; everyone else has to get the app from TestFlight first, so the
+listing says so.
+
+**Decided 2026-12-29 (owner): publish as soon as Anthropic approves it,** though only TestFlight testers
+can use it today. When the app reaches the App Store with this feature, the TestFlight wording in the
+listing and on the public page has to change.
+
+**Changed for it, in draft:**
+
+- The words the agent reads. `tell_wearer` and the connector's instructions said to act "on your own,
+  without being asked". The review criteria refuse a description that tells Claude how to behave, so they
+  now name what the tool is for. **P0's result has to be measured again:** the unprompted calls were made
+  with the old words.
+- `add_reminder` said the wearer is always asked first. The app also offers Always, so the text now
+  allows for it.
+- A picture tool with nothing waiting gives an ordinary answer, no longer an error, and a refusal says
+  what to do about it.
+- A public page, `avenkin.com/connector/`, with set-up, example requests, limits and troubleshooting.
+  The sign-in page links to it and to the privacy policy.
+- The privacy policy did not mention the connector, and said in places that nothing reaches us. It now
+  has a section on what the connector receives and keeps, and for how long. The security policy covers it.
+- A script that plays the phone, for a reviewer who has no iPhone. The relay itself gets no test
+  account and no standing code.
+
+**Owed before a submission:** the owner runs all five tools from Claude against a real phone, a picture
+among them (the portal asks for that to be confirmed); the unprompted calls are measured again; the website goes
+live, then the connector. The portal reads the tools through a signed-in agent, and an agent is shown only
+what the wearer allows, so See pictures you send it must be on Always first, or the listing shows four
+tools. A listing's address in the directory can't be changed once published.
 
 ## Phases
 

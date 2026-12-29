@@ -28,6 +28,16 @@ enum ChatGPTOAuth {
 
     /// The public OAuth client issued for external-tool sign-in.
     static let clientID = "app_EMoamEEZ73f0CkXaXp7hrann"
+
+    /// Whether this phone offers the sign-in and uses one: a personal phone only (Plan MH P3, owner's
+    /// decision 2026-12-29). On a phone a company manages, ChatGPT is reached with an OpenAI API key.
+    static var isOffered: Bool { !PolicyEnvelope.isManaged }
+
+    /// What a saved ChatGPT model says on a company phone.
+    static var notOfferedMessage: String {
+        String(localized: "Signing in with ChatGPT isn't available on a phone your company manages. Choose another model, or use OpenAI with your company's API key.")
+    }
+
     static let authorizeEndpoint = "https://auth.openai.com/oauth/authorize"
     static let tokenEndpoint = "https://auth.openai.com/oauth/token"
     /// Codex device authorization uses a short-lived, in-memory device auth id. These endpoints

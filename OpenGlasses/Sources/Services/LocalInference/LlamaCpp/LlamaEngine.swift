@@ -51,6 +51,18 @@ struct LlamaStateSnapshotHandle: Hashable, Sendable {
     init(bits: UInt) { self.bits = bits }
 }
 
+/// A model's vision file, loaded for one photo turn (Plan PG P3).
+struct LlamaVisionHandle: Hashable, Sendable {
+    let bits: UInt
+    init(bits: UInt) { self.bits = bits }
+}
+
+/// A prompt split into its text and its pictures (Plan PG P3).
+struct LlamaVisionPromptHandle: Hashable, Sendable {
+    let bits: UInt
+    init(bits: UInt) { self.bits = bits }
+}
+
 /// A saved snapshot and its size.
 struct LlamaStateSnapshot: Hashable, Sendable {
     let handle: LlamaStateSnapshotHandle
@@ -67,11 +79,16 @@ struct LlamaModelOptions: Hashable, Sendable {
     var vocabularyOnly: Bool
     /// Validate tensor data while loading. Slower; catches a corrupt file.
     var checkTensors: Bool
+    /// Keep the model and everything made from it off the GPU (Plan PG P3): iOS ends an app that uses
+    /// Metal in the background.
+    var cpuOnly: Bool
 
     init(gpuLayers: Int32 = -1,
          useMemoryMapping: Bool = true,
          vocabularyOnly: Bool = false,
-         checkTensors: Bool = false) {
+         checkTensors: Bool = false,
+         cpuOnly: Bool = false) {
+        self.cpuOnly = cpuOnly
         self.gpuLayers = gpuLayers
         self.useMemoryMapping = useMemoryMapping
         self.vocabularyOnly = vocabularyOnly
@@ -92,6 +109,31 @@ struct LlamaContextOptions: Hashable, Sendable {
         self.batchTokens = batchTokens
         self.physicalBatchTokens = physicalBatchTokens
         self.offloadKVCache = offloadKVCache
+    }
+}
+
+/// How a vision file is loaded for a photo turn (Plan PG P3).
+struct LlamaVisionOptions: Hashable, Sendable {
+    /// Off for a model loaded with `cpuOnly`.
+    var useGPU: Bool
+    /// The most tokens one picture may become; the engine shrinks the picture to fit.
+    var maxPictureTokens: Int
+    /// The text that stands for a picture in the rendered prompt.
+    var marker: String
+}
+
+/// One part of a photo prompt, in order (Plan PG P3).
+enum LlamaVisionChunk: Hashable, Sendable {
+    case text([LlamaToken])
+    /// `tokens` is the room it takes in the context. `positions` is how far it moves the position on,
+    /// which is less on a model that places a picture's parts by row and column (Qwen).
+    case picture(index: Int, tokens: Int, positions: Int)
+
+    var tokenCount: Int {
+        switch self {
+        case .text(let tokens): return tokens.count
+        case .picture(_, let tokens, _): return tokens
+        }
     }
 }
 
@@ -187,6 +229,12 @@ enum LlamaEngineError: Error, Equatable {
     case parseFailed
     /// The family's call grammar or its triggers could not be built (Plan MQ P2).
     case grammarFailed
+    /// The vision file could not be read (Plan PG P3).
+    case visionLoadFailed
+    /// The vision file is of a kind this build cannot run, or belongs to another model.
+    case visionUnsupported
+    /// The picture could not be prepared or encoded.
+    case pictureFailed
     case unknown(Int32)
 
     /// Maps a raw status. `0` is success and must never reach here.
@@ -205,6 +253,9 @@ enum LlamaEngineError: Error, Equatable {
         case 11: self = .allocationFailed
         case 12: self = .parseFailed
         case 13: self = .grammarFailed
+        case 14: self = .visionLoadFailed
+        case 15: self = .visionUnsupported
+        case 16: self = .pictureFailed
         default: self = .unknown(status)
         }
     }
@@ -300,6 +351,26 @@ protocol LlamaEngine: Sendable {
     /// The render's lazy call grammar on the sampler (cleared when the render has none).
     func setChatGrammar(_ sampler: LlamaSamplerHandle, model: LlamaModelHandle, renderJSON: String) throws
     func clearGrammar(_ sampler: LlamaSamplerHandle)
+
+    // Pictures (Plan PG P3) — llama.cpp's picture library, over a model's separate vision file
+
+    /// What the vision file will hold in memory once loaded and working; 0 when it cannot be told.
+    func visionMemoryBytes(atPath path: String, options: LlamaVisionOptions) -> Int64
+    /// The vision file for `context`'s model. Must be freed before the context: it reads the
+    /// context's cancel flag.
+    func loadVision(atPath path: String, context: LlamaContextHandle,
+                    options: LlamaVisionOptions) throws -> LlamaVisionHandle
+    func freeVision(_ vision: LlamaVisionHandle)
+    /// `text` holds one marker for each picture.
+    func createVisionPrompt(_ vision: LlamaVisionHandle, text: String, addSpecial: Bool,
+                            pictures: [LlamaPicture]) throws -> LlamaVisionPromptHandle
+    func visionPromptChunks(_ prompt: LlamaVisionPromptHandle) -> [LlamaVisionChunk]
+    func freeVisionPrompt(_ prompt: LlamaVisionPromptHandle)
+    /// Runs the encoder over the picture chunk at `index`.
+    func encodePicture(_ vision: LlamaVisionHandle, prompt: LlamaVisionPromptHandle, index: Int) throws
+    /// Decodes the picture just encoded into the context at `position`.
+    func decodePicture(_ vision: LlamaVisionHandle, prompt: LlamaVisionPromptHandle, index: Int,
+                       position: Int) throws
 }
 
 /// What an engine without the chat code or prefix reuse does: the plain path Plan DZ shipped. The
@@ -355,4 +426,31 @@ extension LlamaEngine {
     func setChatGrammar(_ sampler: LlamaSamplerHandle, model: LlamaModelHandle, renderJSON: String) throws {}
 
     func clearGrammar(_ sampler: LlamaSamplerHandle) {}
+
+    func visionMemoryBytes(atPath path: String, options: LlamaVisionOptions) -> Int64 { 0 }
+
+    func loadVision(atPath path: String, context: LlamaContextHandle,
+                    options: LlamaVisionOptions) throws -> LlamaVisionHandle {
+        throw LlamaEngineError.visionUnsupported
+    }
+
+    func freeVision(_ vision: LlamaVisionHandle) {}
+
+    func createVisionPrompt(_ vision: LlamaVisionHandle, text: String, addSpecial: Bool,
+                            pictures: [LlamaPicture]) throws -> LlamaVisionPromptHandle {
+        throw LlamaEngineError.visionUnsupported
+    }
+
+    func visionPromptChunks(_ prompt: LlamaVisionPromptHandle) -> [LlamaVisionChunk] { [] }
+
+    func freeVisionPrompt(_ prompt: LlamaVisionPromptHandle) {}
+
+    func encodePicture(_ vision: LlamaVisionHandle, prompt: LlamaVisionPromptHandle, index: Int) throws {
+        throw LlamaEngineError.visionUnsupported
+    }
+
+    func decodePicture(_ vision: LlamaVisionHandle, prompt: LlamaVisionPromptHandle, index: Int,
+                       position: Int) throws {
+        throw LlamaEngineError.visionUnsupported
+    }
 }

@@ -18,6 +18,8 @@ enum RetentionTargetID: String, CaseIterable, Codable, Sendable {
     /// The audio of experience recordings (Plan IM P1), kept 30 days on the phone that recorded
     /// it and then deleted; the transcript stays.
     case experienceAudio
+    /// Contextual notes the wearer deleted, kept 7 days so that a delete can be undone.
+    case deletedPlaceNotes
 }
 
 /// Why a sweep could not do its work. None of these is a success, and none of them is a reason to
@@ -370,6 +372,8 @@ extension RetentionScheduler {
         var assistingHandovers: AssistingHandoverStore?
         /// Experience recordings (Plan IM P1), whose audio goes 30 days after it was recorded.
         var experienceRecordings: ExperienceRecordingStore?
+        /// Contextual notes, whose deleted ones go 7 days after they were deleted.
+        var contextualNotes: ContextualNoteStore?
 
         init() {}
     }
@@ -435,6 +439,15 @@ extension RetentionScheduler {
         }
         if let recordings = sources.experienceRecordings {
             made.append(experienceAudio(recordings))
+        }
+        if let notes = sources.contextualNotes {
+            made.append(.rows(.deletedPlaceNotes, dataClass: .personalMemory,
+                              policyOverride: RetentionPolicy(
+                                dataClass: .personalMemory,
+                                trigger: .maxAge(ContextualNoteStore.undoWindow),
+                                source: "fixed: a deleted note can be brought back for 7 days")) { cutoff in
+                notes.purgeDeleted(before: cutoff)
+            })
         }
         made.append(.rows(.conversationThreads, dataClass: .conversationContent) { cutoff in
             guard let conversations = sources.conversations else {

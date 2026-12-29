@@ -150,18 +150,53 @@ enum GlassesPhotoAlbum {
     ///
     /// `decoded` is the same photo as a picture. It is saved instead if the library refuses the file,
     /// because a re-encoded photo is better than none.
+    ///
+    /// A landscape version is saved as an edit of it (Plan PI): one photo in the library, shown as
+    /// landscape, with the uncut one a Revert away. If the edit is refused, the uncut photo is saved
+    /// and the landscape one beside it.
     @discardableResult
-    static func savePhoto(data: Data, decoded image: UIImage) async -> PhotoLibrarySaveResult {
+    static func savePhoto(_ photo: ShapedPhoto, decoded image: UIImage) async -> PhotoLibrarySaveResult {
         await saveStill {
-            let kept = await saveTargetingAlbum {
-                let request = PHAssetCreationRequest.forAsset()
-                request.addResource(with: .photo, data: data, options: nil)
-                return request
+            if let landscape = photo.landscape {
+                if await saveTargetingAlbum({ editedRequest(original: photo.original, landscape: landscape) }) {
+                    return true
+                }
+                PrivacyLog.photoLibrary(.editRefused, asset: .image)
+                _ = await saveTargetingAlbum { photoRequest(landscape) }
             }
+            let kept = await saveTargetingAlbum { photoRequest(photo.original) }
             if kept { return true }
             PrivacyLog.photoLibrary(.originalRefused, asset: .image)
             return await saveDecoded(image)
         }
+    }
+
+    private static func photoRequest(_ data: Data) -> PHAssetCreationRequest {
+        let request = PHAssetCreationRequest.forAsset()
+        request.addResource(with: .photo, data: data, options: nil)
+        return request
+    }
+
+    /// Names the edit, so that Photos knows it as ours and offers to undo it.
+    static let landscapeEditIdentifier = "com.avenkin.landscape-photo"
+
+    /// The original file with the landscape version as its edit. Without the edit when there is
+    /// nowhere to write it: the request exists by then, so the uncut photo is saved whatever is
+    /// returned. Called inside a change block, as a created asset's edit must be.
+    private static func editedRequest(original: Data, landscape: Data) -> PHAssetChangeRequest {
+        let request = photoRequest(original)
+        guard let placeholder = request.placeholderForCreatedAsset else { return request }
+        let edit = PHContentEditingOutput(placeholderForCreatedAsset: placeholder)
+        edit.adjustmentData = PHAdjustmentData(formatIdentifier: landscapeEditIdentifier, formatVersion: "1",
+                                               data: Data(PhotoShape.landscape.rawValue.utf8))
+        do {
+            try landscape.write(to: edit.renderedContentURL(for: .jpeg), options: .atomic)
+        } catch {
+            PrivacyLog.photoLibrary(.editRefused, asset: .image, error: SafeErrorSummary(error))
+            return request
+        }
+        request.contentEditingOutput = edit
+        return request
     }
 
     private static func saveDecoded(_ image: UIImage) async -> Bool {

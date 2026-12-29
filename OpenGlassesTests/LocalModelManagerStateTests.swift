@@ -199,6 +199,8 @@ final class LocalModelManagerStateTests: XCTestCase {
         let transient: [Error] = [
             LlamaBackendError.insufficientMemory(neededBytes: 1, availableBytes: 0),
             LlamaBackendError.alreadyGenerating,
+            LlamaBackendError.photoUnreadable, LlamaBackendError.visionFileUnusable, LlamaBackendError.photoFailed,
+            LlamaBackendError.insufficientMemoryForPhoto(neededBytes: 1, availableBytes: 0),
             LlamaBackendError.promptTooLong(promptTokens: 9, reserveTokens: 1, contextTokens: 4),
             LocalInferenceError.transitionInProgress,
             LocalInferenceError.backgrounded,

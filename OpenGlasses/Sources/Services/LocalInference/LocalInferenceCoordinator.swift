@@ -11,9 +11,11 @@ import Foundation
 ///  2. **No reentrancy during a transition.** A second load arriving mid-transition is refused with
 ///     `.transitionInProgress` rather than queued: queueing would hide a caller bug behind a
 ///     multi-gigabyte pause, and the caller can retry.
-///  3. **Foreground only.** Metal work in the background is an uncatchable process kill, so both
+///  3. **Foreground only, on the GPU.** Metal work in the background is an uncatchable process kill, so both
 ///     load and generate consult an injected `isBackgrounded` probe first (Plan DZ invariant 12 —
-///     local inference is foreground-best-effort, and nothing here ever auto-loads a model).
+///     local inference is foreground-best-effort, and nothing here ever auto-loads a model). A GGUF
+///     model loaded with `LocalLoadConfiguration.cpuOnly` touches no Metal and is let through (Plan
+///     PG P3).
 ///
 /// The background probe is injected rather than read from `UIApplication` so the actor stays
 /// headless-testable; production passes the real check.
@@ -59,10 +61,21 @@ actor LocalInferenceCoordinator {
     func load(_ installation: InstalledLocalModel,
               configuration: LocalLoadConfiguration) async throws -> LocalLoadedModel {
         guard !isTransitioning else { throw LocalInferenceError.transitionInProgress }
-        if let resident, resident.id == installation.id, residentRuntime == installation.runtime {
-            return resident
+        let onCPU = configuration.cpuOnly && installation.runtime == .llamaCpp
+        let sameModel = resident?.id == installation.id && residentRuntime == installation.runtime
+            && resident?.runsOnCPU == onCPU
+        if sameModel, let resident {
+            // A GGUF model's vision file can arrive or go while the model is loaded. The backend takes
+            // note without loading the weights again.
+            guard installation.runtime == .llamaCpp, resident.supportsVision != (installation.visionFile != nil),
+                  let backend = backends[installation.runtime] else { return resident }
+            isTransitioning = true
+            defer { isTransitioning = false }
+            let refreshed = try await backend.load(installation, configuration: configuration)
+            self.resident = refreshed
+            return refreshed
         }
-        guard !isBackgrounded() else { throw LocalInferenceError.backgrounded }
+        guard onCPU || !isBackgrounded() else { throw LocalInferenceError.backgrounded }
         guard let backend = backends[installation.runtime] else {
             throw LocalInferenceError.noBackend(installation.runtime)
         }
@@ -106,7 +119,7 @@ actor LocalInferenceCoordinator {
         if let expected, expected != resident.id {
             throw LocalInferenceError.wrongModelResident(expected: expected, resident: resident.id)
         }
-        guard !isBackgrounded() else { throw LocalInferenceError.backgrounded }
+        guard resident.runsOnCPU || !isBackgrounded() else { throw LocalInferenceError.backgrounded }
         if !request.images.isEmpty, !resident.supportsVision {
             throw LocalInferenceError.visionNotAvailable
         }
@@ -125,7 +138,7 @@ actor LocalInferenceCoordinator {
         if let expected, expected != resident.id {
             throw LocalInferenceError.wrongModelResident(expected: expected, resident: resident.id)
         }
-        guard !isBackgrounded() else { throw LocalInferenceError.backgrounded }
+        guard resident.runsOnCPU || !isBackgrounded() else { throw LocalInferenceError.backgrounded }
         if !request.images.isEmpty, !resident.supportsVision {
             throw LocalInferenceError.visionNotAvailable
         }

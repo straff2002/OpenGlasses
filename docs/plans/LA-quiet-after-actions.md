@@ -296,7 +296,10 @@ All eight taken as recommended.
    `sendViaLocalAgent` now resets the ledger at the start of its turn.
 6. **What "confirmed" means per tool.** Home Assistant: done only when the service call's changed-states list
    holds the entity (a light, switch, fan or input boolean) in the state `turn_on`/`turn_off`/`toggle` asks
-   for; locks, automations, `converse` and anything unconfirmed are `.partial(.unverified)`. HomeKit: power and
+   for; locks, automations, `converse` and anything unconfirmed are `.partial(.unverified)`. Since 2026-12-28,
+   when that list does not settle a `turn_on`/`turn_off`, the entity is read back (twice, within about two
+   seconds): in the state asked for is done, any other state is reported as not changed, and the model is no
+   longer told "Done" for a call nothing confirmed. HomeKit: power and
    brightness writes and scenes are done (a write returns once the accessory took it); locks and thermostats
    are `.partial(.unverified)`. Alarm: a clock alarm is done, the notification fallback is
    `.partial(.leftNotification)`. Pomodoro: a start whose end notification could not be scheduled is

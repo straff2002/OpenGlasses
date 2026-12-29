@@ -8,6 +8,9 @@ import SwiftUI
 struct CitationOpener {
     var canOpen: (Citation) -> Bool = { _ in false }
     var open: (Citation) -> Void = { _ in }
+    /// What a recording is called, or nil when it has been deleted: it is offered no longer.
+    var recordingTitle: (UUID) -> String? = { _ in nil }
+    var openRecording: (RecordingCitation) -> Void = { _ in }
 
     static let none = CitationOpener()
 }

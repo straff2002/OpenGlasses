@@ -45,14 +45,6 @@ namespace {
 std::atomic<bool> g_logging_enabled{false};
 std::once_flag g_init_once;
 
-void og_log_callback(ggml_log_level level, const char *text, void *user_data) {
-    (void)level;
-    (void)user_data;
-    if (g_logging_enabled.load(std::memory_order_relaxed) && text != nullptr) {
-        fputs(text, stderr);
-    }
-}
-
 /// llama_decode consults this between graph nodes. Note the engine's own caveat: the abort
 /// callback is honoured on CPU execution, and a Metal graph already in flight may run to
 /// completion before it is seen. Cancellation is therefore prompt between decode calls and
@@ -146,6 +138,14 @@ int32_t copy_string(char *buffer, int32_t capacity, const char *value) {
 
 }  // namespace
 
+void og_llama_engine_log(ggml_log_level level, const char *text, void *user_data) {
+    (void)level;
+    (void)user_data;
+    if (g_logging_enabled.load(std::memory_order_relaxed) && text != nullptr) {
+        fputs(text, stderr);
+    }
+}
+
 const char *og_llama_engine_revision(void) {
     return OG_LLAMA_ENGINE_REVISION;
 }
@@ -156,7 +156,7 @@ const char *og_llama_engine_tag(void) {
 
 void og_llama_runtime_init(void) {
     std::call_once(g_init_once, [] {
-        llama_log_set(og_log_callback, nullptr);
+        llama_log_set(og_llama_engine_log, nullptr);
         llama_backend_init();
     });
 }
@@ -188,6 +188,7 @@ OGLlamaModelOptions og_llama_model_options_default(void) {
     options.load_mode = OGLlamaLoadModeMmap;
     options.vocab_only = false;
     options.check_tensors = false;
+    options.cpu_only = false;
     return options;
 }
 
@@ -208,6 +209,13 @@ OGLlamaStatus og_llama_model_load(const char *path,
     params.n_gpu_layers = resolved.n_gpu_layers;
     params.vocab_only = resolved.vocab_only;
     params.check_tensors = resolved.check_tensors;
+    // An empty device list, not just no layers: with a device present the engine still sends it the
+    // big matrix products of a layer that lives on the CPU.
+    ggml_backend_dev_t no_devices[] = {nullptr};
+    if (resolved.cpu_only) {
+        params.devices = no_devices;
+        params.n_gpu_layers = 0;
+    }
     switch (resolved.load_mode) {
         case OGLlamaLoadModeMmap:      params.load_mode = LLAMA_LOAD_MODE_MMAP; break;
         case OGLlamaLoadModeMmapMlock: params.load_mode = LLAMA_LOAD_MODE_MMAP_MLOCK; break;
@@ -237,6 +245,7 @@ OGLlamaStatus og_llama_model_load(const char *path,
         return OGLlamaStatusAllocationFailed;
     }
     handle->model = model;
+    handle->cpu_only = resolved.cpu_only;
     *out_model = handle;
     return OGLlamaStatusOK;
 }
@@ -465,7 +474,10 @@ OGLlamaStatus og_llama_context_create(OGLlamaModel *model,
     if (resolved.n_threads_batch > 0) {
         params.n_threads_batch = resolved.n_threads_batch;
     }
-    params.offload_kqv = resolved.offload_kqv;
+    params.offload_kqv = resolved.offload_kqv && !model->cpu_only;
+    if (model->cpu_only) {
+        params.op_offload = false;
+    }
     switch (resolved.flash_attention) {
         case 0:  params.flash_attn_type = LLAMA_FLASH_ATTN_TYPE_DISABLED; break;
         case 1:  params.flash_attn_type = LLAMA_FLASH_ATTN_TYPE_ENABLED; break;
