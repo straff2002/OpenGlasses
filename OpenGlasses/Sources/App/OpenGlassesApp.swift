@@ -7556,6 +7556,7 @@ class AppState: ObservableObject, AppStateProtocol {
             }
 
             photoCaptured = true
+            try PictureCheck.requireSomethingToSee(photoData)   // Plan PF
             stageAnswerPicture(photoData)   // Plan LC §5
             let rawResponse = try await llmService.sendMessageCascading(
                 prompt,
@@ -7933,6 +7934,7 @@ class AppState: ObservableObject, AppStateProtocol {
 
             let prompt = "Describe what you see in this image."
             photoCaptured = true
+            try PictureCheck.requireSomethingToSee(photoData)   // Plan PF
             stageAnswerPicture(photoData)   // Plan LC §5
             let rawResponse = try await llmService.sendMessageCascading(
                 prompt,
@@ -9547,6 +9549,9 @@ class AppState: ObservableObject, AppStateProtocol {
                             self.cameraService.restoreAudioForWakeWord()
                             if let photoData {
                                 photoCaptured = true
+                                // Plan PF. Not a photo framed on the phone's own screen: the wearer
+                                // saw that one, and it may already be on the job.
+                                if devicePhoto == nil { try PictureCheck.requireSomethingToSee(photoData) }
                                 self.stageAnswerPicture(photoData)   // Plan LC §5
                             } else {
                                 // Plan OD: no still, so the question goes alone and the reply says so.
