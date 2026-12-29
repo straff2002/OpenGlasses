@@ -115,6 +115,20 @@
 				<string>com.openglasses.app.tour</string>
 			</array>
 		</dict>
+		<!-- An audio file shared to the app, copied into Recordings (Plan PH P1). Alternate: whatever
+		     plays audio now keeps opening it, and Avenkin is offered beside it. -->
+		<dict>
+			<key>CFBundleTypeName</key>
+			<string>Audio Recording</string>
+			<key>CFBundleTypeRole</key>
+			<string>Viewer</string>
+			<key>LSHandlerRank</key>
+			<string>Alternate</string>
+			<key>LSItemContentTypes</key>
+			<array>
+				<string>public.audio</string>
+			</array>
+		</dict>
 		<!-- A boarding pass or a booking email for a tour (Plan OK P1). Alternate: Wallet and Mail keep
 		     opening them; Avenkin is offered beside them, reads the booking into a review, and keeps
 		     nothing until the wearer chooses the tour and presses Keep. -->

@@ -18,7 +18,7 @@ extension PromptInjectionPolicy {
         "remember_scene", "memory_search", "brain", "my_memory", // saved scenes can contain physical-world text
         "translate", "translate_sign_menu", "identify_medication", "equipment_lookup",
         // Ambient audio — other people's speech, fully attacker-controllable
-        "memory_rewind", "meeting_summary", "summarize_conversation",
+        "memory_rewind", "meeting_summary", "summarize_conversation", "audio_recording",
         // Places / external data feeds
         "find_nearby", "travel_time", "aircraft_overhead", "identify_song",
         // User document knowledge bases (files may contain injected text)
