@@ -760,8 +760,8 @@ submitted, and nothing below is deployed.
 
 **Who could use a listing today.** Someone with an iPhone, Avenkin from TestFlight, Agentic Features
 turned on, and a subscription (free in a TestFlight build) or a team licence. The app is not on the App
-Store, and the phone-only build made for the store has no Agentic Features. The people who can use it
-can already add the same address by hand; everyone else has to get the app from TestFlight first, so the
+Store yet; the store version will include glasses and Agentic Features, without Meta's experimental parts
+(owner, 2026-12-29). The people who can use it can already add the same address by hand; everyone else has to get the app from TestFlight first, so the
 listing says so.
 
 **Decided 2026-12-29 (owner): publish as soon as Anthropic approves it,** though only TestFlight testers
