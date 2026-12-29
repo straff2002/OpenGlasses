@@ -115,6 +115,8 @@ final class ComputerMessages {
     /// Asks often for a while, so a conversation with an agent doesn't wait half a minute each time.
     func expectMore() {
         quickUntil = now().addingTimeInterval(Self.quickFor)
+        // Those that answer are asked at the next check, not when their half minute is up.
+        turns = turns.filter { $0.value.failures > 0 }
         guard quickChecks == nil else { return }
         quickChecks = Task { [weak self] in
             while let self, self.now() < self.quickUntil, !Task.isCancelled {

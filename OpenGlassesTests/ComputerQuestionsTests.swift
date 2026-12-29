@@ -191,6 +191,17 @@ final class ComputerQuestionsTests: XCTestCase {
         XCTAssertTrue(desk.given.isEmpty && wearer.spoken.isEmpty)
     }
 
+    func testAfterAnAnswerTheNextQuestionIsFetchedSooner() async {
+        questions.answered = { [unowned self] in messages.expectMore() }
+        wait("q1")
+        wearer.outcomes = [.answered("Main"), .answered("Yes")]
+        await messages.check()
+        wait("q2", "Ship it?")
+        await later(ComputerMessages.quickInterval)
+        XCTAssertEqual(desk.given, ["q1 Main", "q2 Yes"])
+        time += ComputerMessages.quickFor + 1   // lets the quick checks end
+    }
+
     func testAnAnswerThatCannotBeSentIsSaidSo() async {
         wait("q1")
         desk.unreachable = 1
