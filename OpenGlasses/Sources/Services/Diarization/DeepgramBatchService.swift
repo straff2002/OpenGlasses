@@ -19,6 +19,9 @@ struct DeepgramBatchService {
         }
     }
 
+    /// The longest a turn runs before another begins, so a line of a recording has a useful time.
+    static let longestTurn: Double = 20
+
     /// Upload `fileURL`'s audio and return its diarized speaker turns.
     /// - Parameter mimeType: e.g. `audio/m4a`, `audio/wav` — matches the recording's container.
     func diarize(fileURL: URL, mimeType: String = "audio/m4a") async throws -> [SpeakerTurn] {
@@ -49,6 +52,6 @@ struct DeepgramBatchService {
             throw BatchError.badResponse
         }
         let words = DeepgramResponseParser.parseBatchWords(json)
-        return SpeakerSegmentMerger.groupWords(words)
+        return SpeakerSegmentMerger.groupWords(words, maxSeconds: Self.longestTurn)
     }
 }

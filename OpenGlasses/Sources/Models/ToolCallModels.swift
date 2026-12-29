@@ -71,6 +71,9 @@ enum ToolCallStatus: Equatable {
     var displayText: String {
         switch self {
         case .idle: return ""
+        // The agent has no name worth showing here, and its tool's name means nothing to a wearer.
+        case .executing("code_agent"): return String(localized: "Talking to your agent...")
+        case .outcomeUnknown("code_agent"): return String(localized: "Your agent: status unknown — checking")
         case .executing(let name): return String(localized: "Running: \(name)...")
         case .completed(let name): return String(localized: "Done: \(name)")
         case .failed(let name, let err): return String(localized: "Failed: \(name) — \(err)")

@@ -371,6 +371,26 @@ final class ToolExposurePolicyTests: XCTestCase {
         XCTAssertTrue(cut.hasSuffix("…"))
     }
 
+    /// Cut at the "." of "e.g.", the agent tool was listed as "Control a remote coding agent (e.g." and
+    /// the model was never told it reaches the wearer's computer.
+    func testASummaryDoesNotEndInsideAnAbbreviation() {
+        XCTAssertEqual(SystemPromptBuilder.summary("Ask an agent (e.g. one on a Mac) for help. Use action 'start'."),
+                       "Ask an agent (e.g. one on a Mac) for help.")
+        XCTAssertEqual(SystemPromptBuilder.summary("No stop at all (e.g. this"), "No stop at all (e.g. this")
+        XCTAssertTrue(SystemPromptBuilder.summary(AgentControlTool().description).contains("the user's own computer"),
+                      SystemPromptBuilder.summary(AgentControlTool().description))
+    }
+
+    /// "Ask my computer which branch this is" names no tool, so with an agent set up its tool is declared.
+    func testAnAgentThatIsReadyHasItsToolDeclared() {
+        XCTAssertFalse(ToolExposureCore.names(fieldJobActive: false, accessibilityMode: false).contains("code_agent"))
+        XCTAssertTrue(ToolExposureCore.names(fieldJobActive: false, accessibilityMode: false, agentReady: true)
+            .contains("code_agent"))
+        XCTAssertFalse(ToolExposureCore.names(fieldJobActive: true, accessibilityMode: false, vaultOnly: true,
+                                              agentReady: true).contains("code_agent"),
+                       "a job held to its own manuals still seals it")
+    }
+
     func testTheOnDemandBlockIsSmallerThanTheSchemasItReplaces() {
         let registry = NativeToolRegistry(locationService: LocationService())
         let block = SystemPromptBuilder.onDemandToolGuide(

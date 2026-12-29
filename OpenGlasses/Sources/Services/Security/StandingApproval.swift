@@ -101,9 +101,19 @@ enum StandingApprovalPolicy {
         case "code_agent":
             let project = text("project")
             let computer = text("computer")
-            let title = project.map { String(localized: "coding tasks on \($0)", comment: "Follows “Always allow:”. The value is a project.") }
-                ?? String(localized: "coding tasks with no project named", comment: "Follows “Always allow:”.")
-            return [option(call, ["start", project ?? "", computer ?? "", text("harness") ?? ""], title)]
+            // Going on with a past conversation is its own yes, one conversation at a time.
+            let conversation = text("conversation")
+            let title: String
+            if let conversation {
+                title = String(localized: "asking your computer in the conversation about “\(conversation)”", comment: "Follows “Always allow:”. The value is what a past conversation was about.")
+            } else if computer != nil {
+                title = project.map { String(localized: "asking your computer, in \($0)", comment: "Follows “Always allow:”. The value is a project.") }
+                    ?? String(localized: "asking your computer, with no project named", comment: "Follows “Always allow:”.")
+            } else {
+                title = project.map { String(localized: "coding tasks on \($0)", comment: "Follows “Always allow:”. The value is a project.") }
+                    ?? String(localized: "coding tasks with no project named", comment: "Follows “Always allow:”.")
+            }
+            return [option(call, ["start", project ?? "", computer ?? "", text("harness") ?? "", conversation ?? ""], title)]
 
         case "medical_export":
             guard let action else { return [] }

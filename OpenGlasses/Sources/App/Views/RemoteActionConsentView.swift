@@ -69,7 +69,7 @@ struct RemoteActionConsentView: View {
 
     private var sharedCard: some View {
         VStack(alignment: .leading, spacing: 12) {
-            Label("\(pending.source.line) wants:", systemImage: sourceIcon)
+            Label(pending.question == nil ? "\(pending.source.line) wants:" : "\(pending.source.line) asks:", systemImage: sourceIcon)
                 .font(.footnote.weight(.semibold))
                 .foregroundStyle(.secondary)
 
@@ -119,9 +119,15 @@ struct RemoteActionConsentView: View {
                     .disabled(draft.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
                 }
 
-                Text("Edit it if it came out wrong — only what's here is sent.")
-                    .font(.caption2)
-                    .foregroundStyle(.tertiary)
+                Group {
+                    if pending.question == nil {
+                        Text("Edit it if it came out wrong — only what's here is sent.")
+                    } else {
+                        Text("If Avenkin asked aloud, say your answer. Or type it here.")
+                    }
+                }
+                .font(.caption2)
+                .foregroundStyle(.tertiary)
             } else {
                 HStack(spacing: 12) {
                     Button {
@@ -150,7 +156,9 @@ struct RemoteActionConsentView: View {
         .padding(.horizontal, 16)
         .padding(.bottom, 8)
         .accessibilityElement(children: .contain)
-        .accessibilityLabel(pending.reply.isText
+        .accessibilityLabel(pending.question != nil
+            ? "\(pending.source.line) asks: \(pending.summary). Type an answer, or don't send."
+            : pending.reply.isText
             ? "\(pending.source.line) wants: \(pending.summary). Type an answer, or don't send."
             : "\(pending.source.line) wants: \(pending.summary). Approve or deny?")
     }

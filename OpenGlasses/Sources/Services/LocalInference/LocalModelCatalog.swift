@@ -203,6 +203,8 @@ enum LocalModelCatalog {
         if descriptor.runtime == .mlx, visionCapableModelIDs.contains(descriptor.id.rawValue) {
             capabilities.insert(.vision)
         }
+        // A GGUF model looks at photos through a separate file, listed with it (Plan PG P3).
+        if descriptor.visionFile != nil { capabilities.insert(.vision) }
         return capabilities
     }
 

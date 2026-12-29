@@ -108,6 +108,16 @@ final class StandingApprovalTests: XCTestCase {
         XCTAssertEqual(options("send_message", ["body": "hi"]), [], "nobody named")
     }
 
+    func testAPastConversationIsNotCoveredByAYesToCodingTasks() throws {
+        func key(_ extra: [String: Any]) throws -> String {
+            try XCTUnwrap(options("code_agent", ["action": "start", "prompt": "add a green one"].merging(extra) { $1 }).first).key
+        }
+        let keys = try [key([:]), key(["computer": "studio"]), key(["conversation": "tea"]),
+                        key(["conversation": "invoices"]), key(["computer": "studio", "conversation": "tea"])]
+        XCTAssertEqual(Set(keys).count, keys.count)
+        XCTAssertEqual(try key(["conversation": "Tea"]), try key(["conversation": "tea"]))
+    }
+
     func testAServersToolAsksAgainWhenItsDefinitionChanges() {
         let given = options("notes__add", ["text": "a"], seam: .mcpServer(id: "s1")).first
         XCTAssertTrue(covers(given, options("notes__add", ["text": "b"], seam: .mcpServer(id: "s1"))))

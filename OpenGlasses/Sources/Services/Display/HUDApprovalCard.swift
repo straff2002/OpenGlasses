@@ -110,7 +110,7 @@ final class HUDApprovalCard {
     private func showLine(for pending: PendingToolConfirmation) {
         let prompt = pending.hasMoreOnPhone
             ? String(localized: "All of it is on your phone. Say yes or no.", comment: "Glasses: an approval too long to show here.")
-            : RemoteActionConsentRequest(source: pending.source, summary: pending.summary).spokenPrompt
+            : pending.question ?? RemoteActionConsentRequest(source: pending.source, summary: pending.summary).spokenPrompt
         display.showNotification(title: HUDApprovalCardBuilder.genericHeading, body: prompt, icon: .info, duration: 10)
     }
 

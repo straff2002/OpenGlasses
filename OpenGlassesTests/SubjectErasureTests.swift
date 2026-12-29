@@ -147,6 +147,11 @@ final class SubjectErasureTests: XCTestCase {
                                             content: "met \(canary) at the depot",
                                             tags: [], latitude: nil, longitude: nil,
                                             locationName: nil, createdAt: Date()))
+        // One the wearer deleted, which could still be brought back.
+        let deleted = ContextualNote(id: UUID().uuidString, content: "\(canary) parks by the gate", tags: [],
+                                     latitude: nil, longitude: nil, locationName: nil, createdAt: Date())
+        contextualNotes.save(deleted)
+        _ = contextualNotes.delete(id: deleted.id)
         objectMemory.save(ObjectMemoryEntry(id: UUID().uuidString, objectName: "spare key",
                                             locationDescription: "\(canary)'s desk drawer",
                                             latitude: nil, longitude: nil, savedAt: Date()))
@@ -255,6 +260,7 @@ final class SubjectErasureTests: XCTestCase {
         note("social.people", social.allPeople().joined(separator: ","))
         note("social.prompt", social.promptContext())
         note("contextualNotes", contextualNotes.all().map(\.content).joined(separator: ","))
+        note("contextualNotes.deleted", contextualNotes.recentlyDeleted().map(\.content).joined(separator: ","))
         note("contextualNotes.search", contextualNotes.search(canary).map(\.content).joined(separator: ","))
         note("objectMemory", objectMemory.all().map { "\($0.objectName)@\($0.locationDescription)" }
             .joined(separator: ","))

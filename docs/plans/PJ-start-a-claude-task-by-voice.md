@@ -1,6 +1,7 @@
 # Plan PJ — Start a Claude Task by Voice (Anthropic's Fire URL, in place of the guessed address)
 
-**Status:** 📝 Drafted 2026-12-29. Nothing here is built. P0 follows in its own pull request.
+**Status:** 🚧 Drafted 2026-12-29. P0 built the same day, headless: its unit tests run in CI, and nothing
+has been sent to a real Claude task or seen on a phone. P1 is that run.
 **Track:** Agent Mode, in Settings › Agentic Features › Remote Agents. Personal use; not Field Assist.
 **Replaces:** the "Claude Code (remote)" preset of [Plan N](N-remote-agent-harness.md), Phase 3.
 **Builds on:** Plan N (the harness), [Plan FE](FE-agent-voice-reliability-and-feedback.md) (never say
@@ -114,11 +115,15 @@ The server's own error text is never read out.
 
 ## Phases
 
-**P0: start a task (next pull request).** A `ClaudeTaskHarness` for the existing `claudeRemote` kind, so a
+**P0: start a task (built 2026-12-29).** A `ClaudeTaskHarness` for the existing `claudeRemote` kind, so a
 saved default still points to it. The address check, the request and the wording are pure and tested.
 A run gains a "handed over" ending, separate from finished, failed, cancelled and lost contact. The
 settings section, the copied instructions and the link. The guessed preset and its base-URL field are
 deleted; an old token is kept but isn't enough by itself, so the option shows as not set up.
+As built: `ClaudeTaskTrigger` (pure: addresses, request, refusals, the saved prompt), `ClaudeTaskHarness`,
+`AgentRunStatus.handedOver`, `AgentHarnessError.startUncertain`, and `ClaudeTaskHarnessTests`. The Fire URL and
+the token are also masked in support reports, as the Codex token now is. The "Last task sent" row lasts until
+the app is closed; Claude keeps its own history.
 
 **P1: a run on a phone.** With a real task: a start, the result coming back through the connector, the
 link opening, and a refused start with a wrong token. Record whether the result is spoken with the

@@ -192,6 +192,15 @@ enum RemoteActionVoiceConsent {
         "the entire home", "the entire house", "everything at home", "everything in the house",
     ]
 
+    /// The wearer would rather not answer a question that asked for their words.
+    static func leavesUnanswered(_ text: String) -> Bool {
+        let normalized = text.lowercased()
+            .replacingOccurrences(of: "’", with: "'")
+            .trimmingCharacters(in: CharacterSet(charactersIn: ".,!? \n\t"))
+        return ["skip", "skip it", "skip that", "skip this", "don't answer", "don't answer it", "don't answer that",
+                "don't send", "don't send it", "don't send anything", "never mind", "nevermind"].contains(normalized)
+    }
+
     private static let approvals: Set<String> = [
         "yes", "yep", "yeah", "approve", "approved", "confirm", "confirmed",
         "go ahead", "do it", "proceed", "ok", "okay",

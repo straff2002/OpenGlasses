@@ -15,7 +15,8 @@ assistant could not set one.
 
 - "When I get out of the car, remind me to…", "next time I'm in the car…", "every time I leave the car…".
 - Said once by default, or every time when asked for. Spoken, shown on the lens, and always left as a
-  notification, because with the app not open nothing may be able to speak.
+  notification, because with the app not open nothing may be able to speak. Never spoken through the
+  phone's own speaker unless Speaker Mode is on (2026-12-29, owner).
 - Asked, listed and removed by voice (`car_reminder`).
 
 ## How the app hears about the car

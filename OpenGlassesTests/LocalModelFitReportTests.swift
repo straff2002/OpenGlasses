@@ -166,6 +166,47 @@ final class LocalModelFitReportTests: XCTestCase {
                        weights + LocalModelBudget.workingSetBytes(for: .llamaCpp) + reserve)
     }
 
+    // MARK: - The vision file (Plan PG P3)
+
+    private func withVisionFile() -> LocalModelDescriptor {
+        descriptor(weightsBytes: gigabyte, files: [
+            file(bytes: gigabyte),
+            LocalModelFile(relativePath: "mmproj.gguf", byteCount: gigabyte / 4,
+                           sha256: String(repeating: "c", count: 64), role: .projector),
+        ])
+    }
+
+    func testTheVisionFilesMemoryIsCountedForAPhotoAndNotForTheModel() {
+        let model = withVisionFile()
+        let resident = gigabyte + LocalModelBudget.workingSetBytes(for: .llamaCpp)
+        let photo = resident + LlamaCppLocalInferenceBackend.photoBytes(measured: 0, fileBytes: gigabyte / 4)
+        func warnings(_ available: Int64) -> [LocalModelFitReport.Warning] {
+            LocalModelFitReport.make(.init(descriptor: model, availableStorageBytes: 64 * gigabyte,
+                                           availableProcessBytes: available)).warnings
+        }
+        func saysPhotosMayNotFit(_ warnings: [LocalModelFitReport.Warning]) -> Bool {
+            warnings.contains { if case .photosUnlikelyToFit = $0 { return true } else { return false } }
+        }
+        XCTAssertFalse(saysPhotosMayNotFit(warnings(photo)))
+        XCTAssertTrue(warnings(photo - 1).contains(.photosUnlikelyToFit(neededBytes: photo, availableBytes: photo - 1)))
+        let neither = warnings(resident - 1)
+        XCTAssertFalse(saysPhotosMayNotFit(neither), "the model itself doesn't fit, which is said already")
+        XCTAssertTrue(neither.contains { if case .unlikelyToLoad = $0 { return true } else { return false } })
+    }
+
+    func testAddingOnlyTheVisionFileNeedsRoomOnlyForIt() {
+        let model = withVisionFile()
+        let free = gigabyte * 3 / 2   // the margin kept free is 1 GB
+        let whole = LocalModelFitReport.make(.init(descriptor: model, availableStorageBytes: free,
+                                                   availableProcessBytes: 8 * gigabyte))
+        XCTAssertFalse(whole.canInstall)
+        let added = LocalModelFitReport.make(.init(descriptor: model, availableStorageBytes: free,
+                                                   availableProcessBytes: 8 * gigabyte,
+                                                   filesToFetch: model.files.filter { $0.role == .projector }))
+        XCTAssertTrue(added.canInstall)
+        XCTAssertEqual(added.downloadBytes, gigabyte / 4)
+    }
+
     func testEveryBlockerAndWarningHasCopy() {
         let blockers: [LocalModelFitReport.Blocker] = [
             .unknownFileSize(relativePath: "m.gguf"), .missingDigest(relativePath: "m.gguf"),
@@ -178,6 +219,7 @@ final class LocalModelFitReportTests: XCTestCase {
             .mayInstallButNotLoad, .unlikelyToLoad(neededBytes: 1, availableBytes: 0),
             .tightMemoryHeadroom(spareBytes: 1), .contextWillBeClamped(toTokens: 2048),
             .licenseNotSummarized, .storageAfterInstallIsTight(remainingBytes: 1),
+            .photosUnlikelyToFit(neededBytes: 1, availableBytes: 0),
         ]
         for warning in warnings { XCTAssertFalse(warning.localizedMessage.isEmpty) }
     }

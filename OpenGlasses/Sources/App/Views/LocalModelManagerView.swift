@@ -260,6 +260,16 @@ struct LocalModelManagerView: View {
             if case .staged(let staging) = row.state {
                 stagingControls(row, staging: staging)
             }
+            if let installation = row.installation, !row.isStaged, !row.isIncompatible,
+               let file = acquisition.missingVisionFile(for: installation) {
+                let size = LocalModelPresentation.formatBytes(file.byteCount)
+                Button("Add photos (\(size))") { Task { await acquisition.addVisionFile(to: row.id) } }
+                    .font(.caption)
+                    .buttonStyle(.bordered)
+                    .controlSize(.small)
+                    .disabled(acquisition.isWorking)
+                    .accessibilityHint("Downloads the file this model needs to look at photos. The model itself isn't downloaded again.")
+            }
             if case .incompatible(let reason) = row.state {
                 Button("Why can't this run?") { reasonOnScreen = reason }
                     .font(.caption)
@@ -616,6 +626,11 @@ struct LocalModelManagerView: View {
             if case .incompatible = state { return true }
             return false
         }
+
+        var isStaged: Bool {
+            if case .staged = state { return true }
+            return false
+        }
     }
 
     /// Everything on this iPhone: installation records, anything still staging, and any MLX
@@ -735,6 +750,7 @@ struct LocalModelManagerView: View {
     private func select(_ id: LocalModelID) {
         selectedModelId = id.rawValue
         LocalModelSelection.store(repository: acquisition.repository).select(id)
+        LocalModelUse.refreshPhotos(repository: acquisition.repository)
         appState.llmService.refreshActiveModel()
     }
 
@@ -768,6 +784,7 @@ struct LocalModelManagerView: View {
     }
 
     private func remove(_ id: LocalModelID) async {
+        let wasGGUF = acquisition.repository.installation(for: id)?.runtime == .llamaCpp
         if acquisition.repository.isInstalled(id) {
             await acquisition.delete(id)
         } else {
@@ -781,7 +798,13 @@ struct LocalModelManagerView: View {
         if residentModelId == id { residentModelId = nil }
         incompatibilities[id] = nil
         // By what is stored, not by what this screen shows as chosen.
-        LocalModelSelection.store(repository: acquisition.repository).forget(id)
+        let store = LocalModelSelection.store(repository: acquisition.repository)
+        if wasGGUF, store.selectedID() == id {
+            let saved = Config.savedModels
+            let updated = LocalModelUse.configurationsAfterRemovingGGUF(saved)
+            if updated != saved { Config.setSavedModels(updated) }
+        }
+        store.forget(id)
         legacyDownloadedIds = localService?.downloadedModelIds() ?? []
         await acquisition.refresh()
         refreshSelection()

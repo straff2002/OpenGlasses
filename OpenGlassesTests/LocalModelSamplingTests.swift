@@ -159,12 +159,14 @@ final class LocalModelSamplingTests: XCTestCase {
             .appendingPathComponent("OpenGlasses/Sources/Resources/LocalModelCatalog.json")
         let (document, rejected) = try LocalModelCatalogDocument.loadStrict(from: Data(contentsOf: url))
         XCTAssertEqual(rejected, [])
-        XCTAssertEqual(document.entries.count, 6)
+        XCTAssertEqual(document.entries.count, 8)
         // Plan MQ P2: every GGUF entry cites its model card, as the MLX entries do.
         let sampled = document.entries.filter { $0.sampling != nil }.map(\.id.rawValue).sorted()
-        XCTAssertEqual(sampled, ["ggml-org/Qwen3.5-4B-GGUF#Qwen3.5-4B-Q4_K_M.gguf",
+        XCTAssertEqual(sampled, ["ggml-org/Qwen3.5-0.8B-GGUF#Qwen3.5-0.8B-Q4_0.gguf",
+                                 "ggml-org/Qwen3.5-4B-GGUF#Qwen3.5-4B-Q4_K_M.gguf",
                                  "ggml-org/gemma-4-E2B-it-GGUF#gemma-4-E2B-it-Q4_0.gguf",
-                                 "ggml-org/gemma-4-E4B-it-GGUF#gemma-4-E4B-it-Q4_0.gguf"])
+                                 "ggml-org/gemma-4-E4B-it-GGUF#gemma-4-E4B-it-Q4_0.gguf",
+                                 "prism-ml/Ternary-Bonsai-2-4B-gguf#Ternary-Bonsai-2-4B-Q2_0.gguf"])
         for entry in document.entries where entry.sampling != nil && entry.id.rawValue.contains("gemma-4") {
             XCTAssertEqual(entry.sampling?.general, LocalModelCatalog.gemma4Sampling.general)
         }

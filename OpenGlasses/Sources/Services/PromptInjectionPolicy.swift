@@ -129,8 +129,14 @@ enum PromptInjectionPolicy {
             return "Ask the OpenClaw gateway to: \(preview(str("task") ?? compactArgs(args)))"
         case "code_agent":
             // Only `start` reaches a confirmation prompt (see `isDispatchingAgentRun`).
-            let project = str("project").map { " on \($0)" } ?? ""
-            return "Start a coding-agent run\(project): \(preview(str("prompt") ?? compactArgs(args)))"
+            let task = preview(str("prompt") ?? compactArgs(args))
+            // With "computer" it goes to a session on the wearer's own computer, or nowhere.
+            let past = str("conversation").map { ", in the past conversation about “\(preview($0))”" }
+            if str("computer") != nil || past != nil {
+                let checkIn = ComputerCheckIn.minutes(in: args).map { ", checking in \(ComputerCheckIn.every($0))" } ?? ""
+                return "Ask your computer\(past ?? str("project").map { ", in \($0)" } ?? "")\(checkIn): \(task)"
+            }
+            return "Start a coding-agent run\(str("project").map { " on \($0)" } ?? ""): \(task)"
         case "deliver_report":
             // Plain words, with the destination: the card never shows the tool's name.
             let channel = str("channel")?.lowercased()

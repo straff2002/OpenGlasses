@@ -63,6 +63,22 @@ final class AgentConfirmationGapTests: XCTestCase {
         XCTAssertTrue(summary.contains("api"))
     }
 
+    func testAskingTheWearersComputerIsSaidInPlainWords() {
+        func summary(_ more: [String: Any]) -> String {
+            PromptInjectionPolicy.actionSummary(toolName: "code_agent", args: more.merging(
+                ["action": "start", "prompt": "Which branch is this?"]) { old, _ in old })
+        }
+        XCTAssertEqual(summary(["computer": "computer"]), "Ask your computer: Which branch is this?")
+        XCTAssertEqual(summary(["computer": "MacBookAir", "project": "OpenGlasses"]),
+                       "Ask your computer, in OpenGlasses: Which branch is this?")
+        XCTAssertEqual(summary(["computer": "computer", "check_in_minutes": 30]),
+                       "Ask your computer, checking in every 30 minutes: Which branch is this?")
+        XCTAssertTrue(summary([:]).hasPrefix("Start a coding-agent run"), "a run elsewhere is not the computer")
+        for shown in [ToolCallStatus.executing("code_agent"), .outcomeUnknown("code_agent")] {
+            XCTAssertFalse(shown.displayText.contains("code_agent"))
+        }
+    }
+
     // MARK: - Supervisor verdicts
 
     func testSupervisorConfirmsAgentDispatch() {

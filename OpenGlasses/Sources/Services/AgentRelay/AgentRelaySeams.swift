@@ -48,6 +48,19 @@ protocol AgentRelayEnvironment: AnyObject {
     func subscription() async -> AgentRelaySubscription
 }
 
+extension AgentRelayEnvironment {
+    /// Whether words that aren't the wearer's or the app's may be said now: an agent's, or a paired
+    /// computer's (`ComputerMessages`). The one place the moment is read into the policy.
+    func delivery(of id: String, urgency: AgentRelayMessage.Urgency, createdAt: Date, receivedAt: Date, busy: Bool,
+                  deliveredIDs: Set<String>, now: Date) -> AgentRelayDeliveryPolicy.Decision {
+        AgentRelayDeliveryPolicy.decide(.init(
+            messageID: id, urgency: urgency, createdAt: createdAt, receivedAt: receivedAt,
+            // Known to be worn, and the app is able to speak into them.
+            glassesWorn: canSpeak ? glassesWorn : nil, inQuietHours: inQuietHours,
+            routeAllowsSpeech: routeAllowsSpeech, conversationBusy: busy, deliveredIDs: deliveredIDs, now: now))
+    }
+}
+
 /// How a spoken question ended.
 enum AgentVoiceAnswer: Equatable, Sendable {
     case allowed

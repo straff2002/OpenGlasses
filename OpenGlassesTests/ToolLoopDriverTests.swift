@@ -285,6 +285,81 @@ final class ToolLoopDriverTests: XCTestCase {
         XCTAssertEqual(history.value, ["final:\(falseSave)"])
     }
 
+    // MARK: - A reply that says something was asked or sent (`CloudActionClaim`)
+
+    private let falseAsk = "I've asked your computer which branch the project is on."
+
+    /// What a phone heard on 2026-12-29: no job open, nothing called, and the reply said as written.
+    /// The question reached the computer only when the wearer asked again.
+    func testSayingTheComputerWasAskedWithNoCallIsReaskedAndTheCallIsMade() async throws {
+        let history = Box<[String]>([]), statuses = Box<[ToolCallStatus]>([]), made = Box<[CloudActionClaim.Call]>([])
+        var adapter = makeScriptedAdapter(
+            turns: [
+                AssistantTurn(text: falseAsk),
+                AssistantTurn(text: "", toolCalls: [ToolInvocation(id: "1", name: "code_agent", arguments: [:])]),
+                AssistantTurn(text: "I've asked your computer. I'll tell you what it says.")
+            ],
+            execute: { name, _, _, _ in
+                made.value.append(.init(name: name, ran: true, resultText: "Sent to your computer."))
+                return .completed("Sent to your computer.")
+            },
+            history: history, statuses: statuses
+        )
+        adapter.actionClaims = .init("Ask my computer which branch the project is on", assistantName: "Avenkin",
+                                     calls: { made.value })
+        adapter.appendUserNote = { history.value.append("note:\($0)") }
+        let result = try await runToolLoop(maxIterations: 5, adapter: adapter,
+                                           setStatus: { statuses.value.append($0) })
+        XCTAssertEqual(made.value.map(\.name), ["code_agent"], "the question is really asked")
+        XCTAssertEqual(result, "I've asked your computer. I'll tell you what it says.")
+        XCTAssertEqual(history.value, ["note:\(CloudActionClaim.correction)", "assistant:toolcall", "results:code_agent",
+                                       "final:I've asked your computer. I'll tell you what it says."],
+                       "the claiming reply is never kept")
+    }
+
+    func testAnActionClaimedAgainAfterTheReaskIsSaidWithoutTheClaim() async throws {
+        let history = Box<[String]>([]), statuses = Box<[ToolCallStatus]>([])
+        var adapter = makeScriptedAdapter(
+            turns: [AssistantTurn(text: falseAsk), AssistantTurn(text: falseAsk + " Anything else?")],
+            history: history, statuses: statuses
+        )
+        adapter.actionClaims = .init("Ask my computer which branch the project is on", assistantName: "Avenkin")
+        adapter.appendUserNote = { _ in history.value.append("note") }
+        let result = try await runToolLoop(maxIterations: 5, adapter: adapter,
+                                           setStatus: { statuses.value.append($0) })
+        let said = "Nothing was sent to your computer or agent. Please ask me again. Anything else?"
+        XCTAssertEqual(result, said)
+        XCTAssertEqual(history.value, ["note", "final:\(said)"], "the model remembers what the wearer heard")
+    }
+
+    /// The last round offers no tool, so there is nothing left to ask again.
+    func testAnActionClaimedInTheWrapUpIsTakenOut() async throws {
+        let history = Box<[String]>([]), statuses = Box<[ToolCallStatus]>([])
+        let search = AssistantTurn(text: "", toolCalls: [ToolInvocation(id: "1", name: "web_search", arguments: [:])])
+        var adapter = makeScriptedAdapter(turns: [search, AssistantTurn(text: falseAsk)],
+                                          history: history, statuses: statuses)
+        adapter.actionClaims = .init("Ask my computer which branch the project is on", assistantName: "Avenkin")
+        let result = try await runToolLoop(maxIterations: 1, adapter: adapter,
+                                           setStatus: { statuses.value.append($0) })
+        XCTAssertEqual(result, "Nothing was sent to your computer or agent. Please ask me again.")
+    }
+
+    /// One re-ask covers a reply that is wrong both ways, and both lines are said if it is repeated.
+    func testAFalseSaveAndAFalseSendShareTheOneReask() async throws {
+        let history = Box<[String]>([]), statuses = Box<[ToolCallStatus]>([])
+        let both = "I've recorded supply air at 140. I've asked your computer about it."
+        var adapter = makeScriptedAdapter(turns: [AssistantTurn(text: both), AssistantTurn(text: both)],
+                                          history: history, statuses: statuses)
+        adapter.checksSaveClaims = true
+        adapter.actionClaims = .init("Record supply air 140 and ask my computer about it", assistantName: "Avenkin")
+        adapter.appendUserNote = { history.value.append("note:\($0)") }
+        let result = try await runToolLoop(maxIterations: 5, adapter: adapter,
+                                           setStatus: { statuses.value.append($0) })
+        XCTAssertEqual(result, CloudSaveClaim.notSavedLine
+                       + " Nothing was sent to your computer or agent. Please ask me again.")
+        XCTAssertEqual(history.value.dropLast(), ["note:\(CloudSaveClaim.correction)", "note:\(CloudActionClaim.correction)"])
+    }
+
     // MARK: - A reply with no words in it
 
     /// A scripted adapter on a provider that keeps an empty reply, with the re-ask wired in.

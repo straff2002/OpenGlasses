@@ -1,6 +1,6 @@
 # Plan PD — Job Dimensions and a Size Check (sizes kept on the job, and "will it fit?" worked out by the app)
 
-**Status:** 🚧 Drafted 2026-12-28. P0 and P1 are built, in draft PRs; P2–P4 are not built. **All eight decisions taken
+**Status:** 🚧 Drafted 2026-12-28. P1 is merged, P0 is built and in a PR; P2–P4 are not built. **All eight decisions taken
 2026-12-28 as recommended.**
 **Track:** the size check is a free tool for everyone. Dimensions on a job are Field Assist.
 **Builds on:**
@@ -148,8 +148,8 @@ later ones through the tool's result.
 
 | Phase | What | Status |
 |---|---|---|
-| P0 | Current readings in `promptContext` and `recall`, for every reading. Ships alone | Draft [PR 1667](https://github.com/straff2002/OpenGlasses/pull/1667), 2026-12-28 |
-| P1 | `Length`, the parser, `size_check` with typed-in sizes, free, no job needed | Draft [PR 1668](https://github.com/straff2002/OpenGlasses/pull/1668), 2026-12-28 |
+| P0 | Current readings in `promptContext` and `recall`, for every reading. Ships alone | [PR 1667](https://github.com/straff2002/OpenGlasses/pull/1667), 2026-12-28 |
+| P1 | `Length`, the parser, `size_check` with typed-in sizes, free, no job needed | Merged, [PR 1668](https://github.com/straff2002/OpenGlasses/pull/1668), 2026-12-29 |
 | P2 | `subject`, `side` and `nanometres` on a reading; the `reading` tool; the record's block; `size_check` by name | Not built |
 | P3 | Dimensions listed on the Job tab, added and corrected by hand; catalog sync | Not built |
 | P4 | Device pass, below | Not built |
