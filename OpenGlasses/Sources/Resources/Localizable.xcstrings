@@ -646286,6 +646286,136 @@
         }
       }
     },
+    "Install and sign in" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تثبيت وتسجيل الدخول"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nainstalovat a přihlásit se"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Installieren und anmelden"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Instalar e iniciar sesión"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Instalar e iniciar sesión"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Installer et se connecter"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Installer et se connecter"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "התקן והתחבר"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "इंस्टॉल करें और साइन इन करें"
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Telepítés és bejelentkezés"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Installa e accedi"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "インストールしてサインイン"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "설치하고 로그인"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Installeren en inloggen"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zainstaluj i zaloguj się"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Instalar e fazer login"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Установить и войти"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Установити й увійти"
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "انسٹال کریں اور سائن اِن کریں"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "安装并登录"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "安裝並登入"
+          }
+        }
+      }
+    },
     "Install failed: %@" : {
       "localizations" : {
         "ar" : {
@@ -1630638,6 +1630768,136 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "你傳送了一張圖片給它"
+          }
+        }
+      }
+    },
+    "You sign in to this server on the MCP Servers screen. Leave this empty unless you have a token for it." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تسجّل الدخول إلى هذا الخادم من شاشة خوادم MCP. اترك هذا الحقل فارغًا ما لم يكن لديك رمز وصول لهذا الخادم."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "K tomuto serveru se přihlásíte na obrazovce Servery MCP. Pokud pro něj nemáte token, nechte pole prázdné."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bei diesem Server meldest du dich auf der Seite „MCP-Server“ an. Lass das Feld leer, außer du hast ein Token dafür."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La sesión en este servidor se inicia en la pantalla Servidores MCP. Déjalo vacío salvo que tengas un token para él."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La sesión en este servidor se inicia en la pantalla Servidores MCP. Déjalo vacío a menos que tengas un token para él."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La connexion à ce serveur se fait sur l’écran Serveurs MCP. Laissez ce champ vide, sauf si vous avez un jeton pour ce serveur."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La connexion à ce serveur se fait à l’écran Serveurs MCP. Laissez ce champ vide, sauf si vous avez un jeton pour ce serveur."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ההתחברות לשרת הזה נעשית במסך שרתי MCP. השאר ריק, אלא אם יש לך אסימון בשבילו."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "इस सर्वर में साइन इन “MCP सर्वर” स्क्रीन पर किया जाता है। अगर आपके पास इसका टोकन नहीं है, तो इसे ख़ाली छोड़ दें।"
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Erre a szerverre az MCP szerverek képernyőn jelentkezhet be. Hagyja üresen, hacsak nincs hozzá tokenje."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L’accesso a questo server si fa nella schermata Server MCP. Lascia vuoto, a meno che tu non abbia un token per questo server."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "このサーバーへのサインインは「MCP サーバー」画面で行います。このサーバー用のトークンをお持ちでない場合は、空のままにしてください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 서버에는 MCP 서버 화면에서 로그인합니다. 이 서버용 토큰이 없으면 비워 두세요."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Inloggen bij deze server doet u op het scherm MCP-servers. Laat dit leeg, tenzij u er een token voor hebt."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Do tego serwera logujesz się na ekranie Serwery MCP. Zostaw to pole puste, chyba że masz do niego token."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O login neste servidor é feito na tela Servidores MCP. Deixe vazio, a menos que você tenha um token para ele."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Вход на этот сервер выполняется на экране «Серверы MCP». Оставьте поле пустым, если у вас нет токена для него."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Вхід на цей сервер виконується на екрані «Сервери MCP». Залиште поле порожнім, якщо у вас немає токена для нього."
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "اس سرور میں سائن اِن MCP سرورز اسکرین پر ہوتا ہے۔ اگر آپ کے پاس اس کا ٹوکن نہیں ہے تو اسے خالی چھوڑ دیں۔"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "请在“MCP 服务器”屏幕上登录此服务器。除非你有此服务器的令牌，否则请留空。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "請在「MCP 伺服器」畫面上登入此伺服器。除非你有此伺服器的權杖，否則請留空。"
           }
         }
       }

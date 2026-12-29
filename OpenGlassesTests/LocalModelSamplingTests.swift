@@ -49,8 +49,9 @@ final class LocalModelSamplingTests: XCTestCase {
     /// Only entries whose publisher states a recommendation carry one, each with its source.
     func testTheCatalogCarriesThePublishersSetsWithTheirSources() throws {
         let withSampling = LocalModelCatalog.entries.filter { $0.sampling != nil }.map(\.id.rawValue).sorted()
-        XCTAssertEqual(withSampling, ["LiquidAI/LFM2.5-2.6B-MLX-4bit", "mlx-community/gemma-4-e2b-it-4bit",
-                                      "mlx-community/gemma-4-e4b-it-4bit"])
+        XCTAssertEqual(withSampling, ["LiquidAI/LFM2.5-2.6B-MLX-4bit", "mlx-community/Qwen3.5-0.8B-4bit",
+                                      "mlx-community/gemma-4-e2b-it-4bit", "mlx-community/gemma-4-e4b-it-4bit",
+                                      "prism-ml/Ternary-Bonsai-2-4B-mlx-2bit"])
         for entry in LocalModelCatalog.entries {
             XCTAssertNil(LocalModelCatalog.validationError(for: entry), entry.id.rawValue)
             if let sampling = entry.sampling {

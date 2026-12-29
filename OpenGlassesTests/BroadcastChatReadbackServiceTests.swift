@@ -25,6 +25,9 @@ final class BroadcastChatReadbackServiceTests: XCTestCase {
     private var spoken: [SpokenChatItem] = []
     private var busy = false
     private var realtime = false
+    private var maySpeak = true
+    private var shown: [SpokenChatItem] = []
+    private var cleared = 0
 
     private func makeService() -> BroadcastChatReadbackService {
         let client = TwitchChatClient(makeSocket: { [socket] in socket })
@@ -32,6 +35,9 @@ final class BroadcastChatReadbackServiceTests: XCTestCase {
         service.ttsBusy = { [weak self] in self?.busy ?? false }
         service.realtimeSessionActive = { [weak self] in self?.realtime ?? false }
         service.speak = { [weak self] item in self?.spoken.append(item) }
+        service.maySpeak = { [weak self] in self?.maySpeak ?? false }
+        service.showSilently = { [weak self] item in self?.shown.append(item) }
+        service.clearSilent = { [weak self] in self?.cleared += 1 }
         return service
     }
 
@@ -42,6 +48,9 @@ final class BroadcastChatReadbackServiceTests: XCTestCase {
         spoken = []
         busy = false
         realtime = false
+        maySpeak = true
+        shown = []
+        cleared = 0
     }
 
     func testStartSendsAnonymousLoginAndJoin() {
@@ -64,6 +73,32 @@ final class BroadcastChatReadbackServiceTests: XCTestCase {
         await service.pumpOnce()
         XCTAssertEqual(spoken.map(\.text), ["Sam says: great view"])
         service.stop()
+    }
+
+    /// Off the phone's own speaker, a line is shown instead, and chat is spoken again when the
+    /// glasses are back.
+    func testALineThatMayNotBeSpokenIsShownAndSpeechComesBack() async {
+        let service = makeService()
+        service.start(channel: "glassescaster", rules: ChatReadbackRules())
+        maySpeak = false
+        service.handleMessage(ChatMessage(user: "Sam", login: "sam", text: "great view", badges: [],
+                                          isAction: false, textWithoutEmotes: "great view"))
+        now = 2
+        await service.pumpOnce()
+        XCTAssertEqual(shown.map(\.text), ["Sam says: great view"])
+        XCTAssertEqual(spoken, [])
+
+        maySpeak = true
+        service.handleMessage(ChatMessage(user: "Ana", login: "ana", text: "where is this", badges: [],
+                                          isAction: false, textWithoutEmotes: "where is this"))
+        now = 4
+        await service.pumpOnce()
+        XCTAssertEqual(spoken.map(\.text), ["Ana says: where is this"])
+        XCTAssertEqual(shown.count, 1, "said or shown, never both")
+
+        let before = cleared
+        service.stop()
+        XCTAssertEqual(cleared, before + 1, "the last line is taken away when the stream ends")
     }
 
     func testPingAnsweredWithPong() async {
