@@ -191,6 +191,7 @@ th, td { padding: 10px 12px 10px 0; border-bottom: 1px solid var(--rule); text-a
 th { font-size: 0.8rem; letter-spacing: 0.05em; text-transform: uppercase; color: var(--muted); }
 td:first-child { font-weight: 600; }
 code { font: 0.9em ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+.table-scroll td:first-child code { white-space: nowrap; }
 
 .button {
   display: inline-block;

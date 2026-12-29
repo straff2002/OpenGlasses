@@ -58,12 +58,20 @@ final class ManagedOnboardingRouteTests: XCTestCase {
     // MARK: - What the assistant page offers
 
     func testOnlyTheChoicesThisPhoneCanRunAreOffered() {
-        XCTAssertEqual(ManagedOnboardingPlan.offered(choices: ["chatgpt", "local"], appleIntelligence: false, localModel: true),
-                       [.chatgpt, .local])
-        XCTAssertEqual(ManagedOnboardingPlan.offered(choices: ["chatgpt", "local"], appleIntelligence: true, localModel: false),
-                       [.chatgpt], "a phone that cannot download the model is not offered it")
+        XCTAssertEqual(ManagedOnboardingPlan.offered(choices: ["openai", "local"], appleIntelligence: false, localModel: true),
+                       [.openai, .local])
+        XCTAssertEqual(ManagedOnboardingPlan.offered(choices: ["openai", "local"], appleIntelligence: true, localModel: false),
+                       [.openai], "a phone that cannot download the model is not offered it")
         XCTAssertEqual(ManagedOnboardingPlan.offered(choices: ["appleOnDevice"], appleIntelligence: true, localModel: false),
                        [.appleOnDevice])
+    }
+
+    /// The portal has offered the ChatGPT sign-in to every new company, and those profiles are still in force.
+    func testACompanyPhoneIsNeverOfferedTheChatGPTSignIn() {
+        XCTAssertEqual(ManagedOnboardingPlan.offered(choices: ["chatgpt", "local"], appleIntelligence: false, localModel: true),
+                       [.local])
+        XCTAssertNil(ManagedOnboardingPlan.offered(choices: ["chatgpt"], appleIntelligence: false, localModel: true),
+                     "with nothing left, the full list is shown")
     }
 
     func testNothingToOfferFallsBackToTheFullList() {
