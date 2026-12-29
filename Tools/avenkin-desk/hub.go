@@ -46,6 +46,9 @@ type toSession struct {
 	Allow   bool   `json:"allow,omitempty"`
 	Seq     int    `json:"seq,omitempty"`
 	Problem string `json:"problem,omitempty"`
+	// About a question an agent asked (ask.go).
+	Declined bool `json:"declined,omitempty"`
+	Fetched  bool `json:"fetched,omitempty"`
 }
 
 type session struct {
@@ -84,6 +87,8 @@ type hub struct {
 	// messages wait for the phone (messages.go); fetched is when it last asked for them.
 	messages []message
 	fetched  time.Time
+	// asks are the agents' questions for the person (ask.go).
+	asks []*ask
 }
 
 func newHub(now func() time.Time) *hub {

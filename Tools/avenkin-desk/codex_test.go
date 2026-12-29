@@ -8,7 +8,9 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"os"
+	"os/exec"
 	"path/filepath"
+	"regexp"
 	"runtime"
 	"strings"
 	"sync"
@@ -21,11 +23,18 @@ import (
 // These run Codex itself, with a stand-in for the AI, so no account is needed or used. Set
 // AVENKIN_TEST_CODEX to Codex's program to run them; CI does.
 
+// slowTests also waits out Codex's own time limit for a tool.
+var slowTests = os.Getenv("AVENKIN_TEST_SLOW") != ""
+
+var stillOpen = regexp.MustCompile(`question_id \\+"([0-9a-f]{32})`)
+
 type model struct {
 	mu     sync.Mutex
 	heard  []string // what the person said, turn by turn
 	images int
-	held   chan struct{} // when set, an answer waits for it
+	// results is what the tools it called gave back.
+	results []string
+	held    chan struct{} // when set, an answer waits for it
 }
 
 func (m *model) ServeHTTP(w http.ResponseWriter, r *http.Request) {
@@ -46,6 +55,7 @@ func (m *model) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 			Type string `json:"type"`
 			Text string `json:"text"`
 		} `json:"content"`
+		Output json.RawMessage `json:"output"`
 	}
 	if len(body.Input) > 0 {
 		json.Unmarshal(body.Input[len(body.Input)-1], &last)
@@ -59,6 +69,9 @@ func (m *model) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		}
 	}
 	m.heard = append(m.heard, said)
+	if len(last.Output) > 0 {
+		m.results = append(m.results, string(last.Output))
+	}
 	held := m.held
 	m.mu.Unlock()
 	if held != nil && strings.Contains(said, "SLOW") {
@@ -76,6 +89,17 @@ func (m *model) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		}
 		arguments, _ := json.Marshal(map[string]any{key: command, "sandbox_permissions": "require_escalated", "justification": "Tidy up"})
 		item = map[string]any{"type": "function_call", "id": newID(), "call_id": newID(), "name": name, "arguments": string(arguments)}
+	}
+	arguments := map[string]any{}
+	if _, question, asks := strings.Cut(said, "ASK<"); asks {
+		arguments["question"], _, _ = strings.Cut(question, ">")
+	} else if id := stillOpen.FindSubmatch(last.Output); id != nil {
+		arguments["question_id"] = string(id[1])
+	}
+	if len(arguments) > 0 {
+		data, _ := json.Marshal(arguments)
+		item = map[string]any{"type": "function_call", "id": newID(), "call_id": newID(), "name": "ask_user",
+			"namespace": "mcp__avenkin_desk", "arguments": string(data)}
 	}
 	w.Header().Set("Content-Type", "text/event-stream")
 	for _, e := range []map[string]any{
@@ -107,6 +131,11 @@ func startCodex(t *testing.T) *codexDesk {
 	m := &model{}
 	ai := httptest.NewServer(m)
 	t.Cleanup(ai.Close)
+	store, h, web := startDesk(t)
+	program := filepath.Join(t.TempDir(), "avenkin-desk.exe")
+	if said, err := exec.Command("go", "build", "-o", program, ".").CombinedOutput(); err != nil {
+		t.Fatal(err, string(said))
+	}
 	home := shortDir(t)
 	folder := filepath.Join(home, "my app")
 	os.Mkdir(folder, 0o700)
@@ -120,10 +149,12 @@ enabled = false
 name = "fake"
 base_url = "`+ai.URL+`/v1"
 wire_api = "responses"
+[mcp_servers.avenkin-desk]
+command = '`+program+`'
+args = ["mcp"]
+env = { AVENKIN_DESK_DIR = '`+store.dir+`' }
 `), 0o600)
 	t.Setenv("CODEX_HOME", home)
-
-	store, h, web := startDesk(t)
 	server, err := startCodexServer(codex, folder, store.path("codex-1"))
 	if err != nil {
 		t.Fatal(err)

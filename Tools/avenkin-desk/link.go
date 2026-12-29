@@ -28,6 +28,7 @@ type fromSession struct {
 	Tool    string `json:"tool,omitempty"`
 	Says    string `json:"says,omitempty"`
 	Input   string `json:"input,omitempty"`
+	Wait    int    `json:"wait,omitempty"` // seconds
 }
 
 func (s *Store) linkPath() string { return s.path("link") }
@@ -163,6 +164,10 @@ func (h *hub) serveSession(c net.Conn) {
 		}
 		_ = c.SetWriteDeadline(time.Now().Add(10 * time.Second))
 		_ = json.NewEncoder(c).Encode(told)
+		return
+	}
+	if hello.Type == "ask" {
+		h.serveAsk(c, lines, hello)
 		return
 	}
 	if hello.Type != "hello" {

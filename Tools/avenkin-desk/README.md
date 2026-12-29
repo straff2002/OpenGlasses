@@ -67,8 +67,9 @@ with several open, say which.
   preview. Claude Code warns about development channels at each start, and only you can accept that. A
   Team or Enterprise organisation has to turn channels on. They don't work through Bedrock, Google
   Cloud or Microsoft Foundry.
-- It is set up for that session only; nothing is saved in Claude Code's settings. Two tools are allowed
-  ahead: the one that sends your answer, and the one that shows a picture you sent.
+- It is set up for that session only; nothing is saved in Claude Code's settings. Three tools are allowed
+  ahead: the one that sends your answer, the one that shows a picture you sent, and the one that asks you
+  something.
 - A prompt can be answered on the phone or in the terminal; the first answer counts. The phone's approval
   covers that one call.
 - A question can lead the session to change things, under the permissions you set there.
@@ -95,6 +96,21 @@ app. It can't join a session in ChatGPT's own window.
 - `go test` tries this with Codex itself and a stand-in for the AI when `AVENKIN_TEST_CODEX` names Codex's
   program. It needs no account.
 
+## Let an agent ask you
+
+An agent with these tools can ask you something partway through its work, with `ask_user`. The phone
+fetches the question, and your answer is the tool's result, so the agent carries on in the same
+conversation. The tool is there however the agent was opened.
+
+- The agent has to choose to ask. Telling it "ask me through Avenkin if you need anything" helps.
+- Codex stops a tool after a minute. So without an answer the tool says "not yet" after 45 seconds, and
+  the agent calls it again to keep waiting for the same question. In Claude Code, which allows half an
+  hour, one call waits ten minutes.
+- A question nobody is waiting for any more is dropped after two minutes, and at once when the agent is
+  stopped. An answer is kept for ten minutes.
+- A question is at most 400 characters, and five can wait. They are kept in memory only and never printed.
+- `AVENKIN_TEST_SLOW=1` makes `go test` wait out Codex's own limit too.
+
 ## Leave a message for the phone
 
 With `avenkin-desk` running:
@@ -114,8 +130,8 @@ the phone last asked. The phone's half isn't built yet, so for now messages only
 - HTTPS with its own certificate; the phone trusts that one certificate, from the code.
 - Keeps the last 20 pictures, for a day, in a folder only your account can read. `avenkin-desk clear`
   deletes them.
-- The agent gets two tools that read pictures, and none that sends a message. It can answer a question the
-  phone asked. An agent you let run commands could run `avenkin-desk tell`, like any other program here.
+- The agent gets two tools that read pictures and one that asks you a question. It can answer a question
+  the phone asked. An agent you let run commands could run `avenkin-desk tell`, like any other program here.
 - Questions and answers are kept in memory only, for an hour, and never printed. The agent keeps its
   own record of the session.
 - The phone can't start an agent, and this program sends nothing anywhere itself. An agent that looks at a picture passes it to

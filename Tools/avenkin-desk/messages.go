@@ -50,8 +50,8 @@ func (h *hub) leaveMessage(text string) (string, error) {
 	return fmt.Sprintf("Waiting for your phone, which last asked for messages %s.", age(h.now().Sub(h.fetched))), nil
 }
 
-// waiting is what the phone hasn't said it has, oldest first.
-func (h *hub) waiting() []map[string]any {
+// waiting is what the phone hasn't said it has, oldest first, and the questions not yet answered.
+func (h *hub) waiting() (messages, questions []map[string]any) {
 	h.mu.Lock()
 	defer h.mu.Unlock()
 	h.dropOldMessages()
@@ -62,7 +62,7 @@ func (h *hub) waiting() []map[string]any {
 		list = append(list, map[string]any{"id": m.ID, "text": m.Text,
 			"ageSeconds": max(0, int(h.now().Sub(m.At).Seconds()))})
 	}
-	return list
+	return list, h.openAsks()
 }
 
 // received forgets the messages the phone has. One it doesn't name is offered again.
@@ -90,7 +90,8 @@ func (h *hub) dropOldMessages() {
 
 func (r *receiver) messageRoutes(mux *http.ServeMux) {
 	mux.HandleFunc("GET /v1/messages", func(w http.ResponseWriter, _ *http.Request) {
-		answer(w, http.StatusOK, map[string]any{"ok": true, "messages": r.hub.waiting()})
+		messages, questions := r.hub.waiting()
+		answer(w, http.StatusOK, map[string]any{"ok": true, "messages": messages, "questions": questions})
 	})
 	mux.HandleFunc("POST /v1/messages/received", func(w http.ResponseWriter, req *http.Request) {
 		var body struct {

@@ -287,6 +287,31 @@ deny (the command did not run), an answer at the computer, cancel, a question du
 conversation, quitting and closing the window. CI repeats all but the last two on Linux and Windows.
 **Owed:** a real phone, and a real model.
 
+## An agent asks the wearer (added 2026-12-29)
+
+Asking the computer goes one way: the wearer starts, the agent answers. With `ask_user` any agent that has
+the tools can also ask the wearer something partway through its work, and gets the answer as the tool's
+result, in the conversation it is already in. That includes Claude's and ChatGPT's desktop apps, which
+can't be asked from the phone. The agent has to choose to ask. The computer's half is `ask.go`.
+
+- **On the wire** the open questions come with the messages: `GET /v1/messages` adds `questions`, each
+  `{id, from, text, ageSeconds}`, for as long as the agent waits. `POST /v1/questions/{id}/answer` takes
+  `{text}` or `{declined: true}`: 404 when nobody is waiting any more, 409 when it was already answered
+  otherwise. A repeat of the same answer is fine.
+- **Waiting.** Codex stops a tool after 60 seconds, and Claude Code after 30 minutes without a word. So a
+  call says "no answer yet" after 45 seconds (ten minutes in Claude Code), with the question's id, and the
+  agent calls again to keep waiting. A question is dropped two minutes after the last call, or at once when
+  the agent is stopped or closed.
+- **The phone** says the question under the rules a message follows, then listens once. What is heard is
+  the answer, read back as it goes. It can also be typed, or not answered.
+- **Not an approval.** The answer is the wearer's words. What an agent may do on the computer is still
+  settled by its own prompts.
+- **The question is someone else's text**: said and shown, never read as an instruction, and never sent to
+  the wearer's AI.
+
+**Checked 2026-12-29** with Codex 0.180.0 itself and a stand-in for the AI, including a wait past its limit.
+**Owed:** Claude Code and the desktop apps, a real model, a real phone.
+
 ## Decisions
 
 1. **Where it lives:** `Tools/avenkin-desk`, in Go. Settled by the pictures work.

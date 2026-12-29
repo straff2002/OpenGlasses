@@ -388,7 +388,7 @@ func TestClaudeCodeIsOpenedForThisSessionOnly(t *testing.T) {
 	}
 	all := strings.Join(args, "\n")
 	if !strings.Contains(all, `"channel","--folder","/w/my \"app\""`) || args[len(args)-1] != "--continue" ||
-		!strings.Contains(all, "--allowedTools=mcp__avenkin__reply,mcp__avenkin__glasses_picture\n") {
+		!strings.Contains(all, "--allowedTools=mcp__avenkin__reply,mcp__avenkin__glasses_picture,mcp__avenkin__ask_user\n") {
 		t.Error(all)
 	}
 	for _, never := range []string{"skip-permissions", "bypass", "Bash"} {
