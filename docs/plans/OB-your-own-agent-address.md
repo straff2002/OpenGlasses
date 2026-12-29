@@ -1,8 +1,8 @@
 # Plan OB: Your Own Agent Address (a small encrypted relay so a personal AI agent can reach the glasses)
 
 **Status:** 🚧 **2026-12-29: ready for Anthropic's Connectors Directory on paper, not submitted.** The
-connector's words, a public page and the privacy policy are changed in draft; the advice is to wait
-before publishing (see "A listing in Claude's directory"). **2026-12-27: "Send this to Claude" is built: one blurred picture to an agent the wearer
+connector's words, a public page and the privacy policy are changed in draft. The owner
+decided the same day to publish as soon as Anthropic approves it (see "A listing in Claude's directory"). **2026-12-27: "Send this to Claude" is built: one blurred picture to an agent the wearer
 allowed (see "Pictures"). The relay's half is live since the same day; no picture has gone from a phone yet.** **2026-12-26: the relay is live at `connector.avenkin.com` and the app points at it by
 default.** The privacy manifest and the in-app privacy text say what goes there. Connect your own
 agents starts on since 2026-12-27 (owner), still under Agent Mode; nothing is sent until an agent is added. **2026-12-27: it works from an agent to a phone.**
@@ -761,9 +761,12 @@ submitted, and nothing below is deployed.
 **Who could use a listing today.** Someone with an iPhone, Avenkin from TestFlight, Agentic Features
 turned on, and a subscription (free in a TestFlight build) or a team licence. The app is not on the App
 Store, and the phone-only build made for the store has no Agentic Features. The people who can use it
-can already add the same address by hand, so a listing would add nothing for them and would send
-everyone else to something they can't use. **Advice: don't publish until a build anyone can install
-has the feature.** The owner decides.
+can already add the same address by hand; everyone else has to get the app from TestFlight first, so the
+listing says so.
+
+**Decided 2026-12-29 (owner): publish as soon as Anthropic approves it,** though only TestFlight testers
+can use it today. When the app reaches the App Store with this feature, the TestFlight wording in the
+listing and on the public page has to change.
 
 **Changed for it, in draft:**
 
