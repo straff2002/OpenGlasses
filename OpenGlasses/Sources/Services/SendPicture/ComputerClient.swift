@@ -158,7 +158,7 @@ struct HTTPComputerClient: ComputerClient {
 
     private func exchange(_ call: ComputerCall, with host: String, of computer: PairedComputer) async throws -> ComputerAnswer {
         let request: URLRequest
-        let configuration = configuration
+        let configuration = self.configuration
         do {
             var asked = try Self.urlRequest(host, computer, method: call.method, path: call.target, body: call.body, key: call.key)
             if call.since != nil {

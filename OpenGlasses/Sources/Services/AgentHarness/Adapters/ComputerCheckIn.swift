@@ -27,6 +27,19 @@ final class ComputerCheckIn {
         return minutes == 60 ? "every hour" : "every \(minutes / 60) hours"
     }
 
+    /// What the wearer is told once it was asked: only what will happen.
+    func told(messagesOn: Bool) -> String {
+        let answer = "The answer will be read out when it comes."
+        guard accepted else {
+            return "Asked, but without check-ins: Avenkin Desk on that computer is too old for them and has to be updated. \(answer)"
+        }
+        // They come as messages from the computer.
+        guard messagesOn else {
+            return "Asked, but check-ins won't be heard: messages from the computer are off. They are turned on in Settings, Agentic Features, Your computer. \(answer)"
+        }
+        return "Asked. It will say how it's going about \(Self.every(minutes)), while Avenkin is open or listening. \(answer)"
+    }
+
     func added(to body: Data?) -> Data? {
         guard let body, var fields = (try? JSONSerialization.jsonObject(with: body)) as? [String: Any] else { return nil }
         fields["checkInMinutes"] = minutes

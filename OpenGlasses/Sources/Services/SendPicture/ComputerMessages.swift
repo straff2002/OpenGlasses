@@ -52,6 +52,8 @@ struct ComputerRun: Equatable, Sendable {
     let question: String
     let startedAt: Date
 
+    static let maxQuestion = 300
+
     private struct Listing: Decodable {
         struct Entry: Decodable { let id: String, session: String, text: String, ageSeconds: Double }
         let runs: [Entry]?
@@ -65,7 +67,7 @@ struct ComputerRun: Equatable, Sendable {
                   entry.id.allSatisfy({ $0.isASCII && ($0.isLetter || $0.isNumber) }) else { return nil }
             let age = min(max(0, entry.ageSeconds), 7 * ComputerMessage.lifetime)
             return ComputerRun(id: entry.id, session: AgentRelayAddress.claimedName(entry.session) ?? "",
-                               question: String(AgentRelayMessage.normalised(entry.text).prefix(ComputerAnswerNote.questionLimit)),
+                               question: String(AgentRelayMessage.normalised(entry.text).prefix(maxQuestion)),
                                startedAt: now.addingTimeInterval(-age))
         }
     }

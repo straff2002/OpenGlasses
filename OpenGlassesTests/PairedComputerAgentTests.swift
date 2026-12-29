@@ -134,6 +134,8 @@ final class PairedComputerAgentTests: XCTestCase {
             XCTAssertEqual(sent?["checkInMinutes"] as? Int, 30)
             XCTAssertEqual(sent?["prompt"] as? String, "Fix the tests")
             XCTAssertEqual(checkIn.accepted, agreed)
+            XCTAssertEqual(checkIn.told(messagesOn: true).contains("every 30 minutes"), agreed)
+            XCTAssertFalse(checkIn.told(messagesOn: false).contains("every 30 minutes"), "promised what is switched off")
         }
     }
 

@@ -128,9 +128,7 @@ struct AgentControlTool: NativeTool {
                 if run.harness == .computer {
                     ActivityToolReporting.title("Asked Claude Code on your computer")
                     guard let checkIn else { return "Asked. The answer will be read out when it comes." }
-                    return checkIn.accepted
-                        ? "Asked. It will say how it's going about \(ComputerCheckIn.every(checkIn.minutes)), and the answer will be read out when it comes."
-                        : "Asked, but without check-ins: Avenkin Desk on that computer is too old for them and has to be updated. The answer will be read out when it comes."
+                    return checkIn.told(messagesOn: Config.computerMessagesEnabled)
                 }
                 ActivityToolReporting.title("Started a coding-agent run")
                 return "Started the agent on \(run.project ?? "your task"). I'll let you know when it's done."
