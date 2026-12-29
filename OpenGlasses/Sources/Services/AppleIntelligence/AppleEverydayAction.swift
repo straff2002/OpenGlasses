@@ -206,7 +206,8 @@ enum AppleEverydayAction {
     }
 
     /// A claim is taken back by a "not" before it in its own clause ("I couldn't set the timer").
-    private static func claims(_ pattern: NSRegularExpression, _ text: String) -> Bool {
+    /// Also read by the cloud path's check (`CloudActionClaim`).
+    static func claims(_ pattern: NSRegularExpression, _ text: String) -> Bool {
         pattern.matches(in: text, range: NSRange(text.startIndex..., in: text)).contains { match in
             guard let range = Range(match.range, in: text) else { return false }
             let clause = text[..<range.upperBound].split { ",;:\u{2014}".contains($0) }.last.map(String.init) ?? ""

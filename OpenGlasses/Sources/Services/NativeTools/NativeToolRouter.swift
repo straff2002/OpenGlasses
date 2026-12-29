@@ -485,7 +485,9 @@ final class NativeToolRouter: ToolExecutionAuthority {
                 seam: profile.seam, toolName: name, definitionDigest: profile.definitionDigest,
                 args: args)
             let card = approvalCardProvider?(name, args)
-            let decision = await coordinator.requestApproval(toolName: name, summary: summary, binding: asked, card: card)
+            let decision = await coordinator.requestApproval(
+                toolName: name, summary: summary, binding: asked, card: card,
+                reversibility: ApprovalReversibility.classify(toolName: name, args: args))
             switch decision {
             case .chooseAnother:
                 PrivacyLog.toolGate(.declinedByUser, tool: name)
@@ -718,6 +720,11 @@ final class NativeToolRouter: ToolExecutionAuthority {
     /// What a `PreparingTool` settles about this call, or nil for any other tool.
     private func settle(_ call: ResolvedToolCall) -> ToolCallPreparation? {
         (registry.tool(named: call.name) as? any PreparingTool)?.prepare(args: call.arguments.rawValues)
+    }
+
+    /// Whether a call would run nothing and only answer what it still needs.
+    func onlyAnswers(name: String, args: [String: Any]) -> Bool {
+        settle(.root(name: name, arguments: ToolArguments(args), origin: .model))?.onlyAnswers == true
     }
 
     /// The policy ladder's verdict for a call on its resolved profile. One function, so the

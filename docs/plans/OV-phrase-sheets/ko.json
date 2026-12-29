@@ -139,15 +139,17 @@
   },
   "photo": {
    "phrases": [
-    "사진 찍어", "사진 찍어 줘", "사진 찍어줘", "사진 찍어 주세요", "사진 찍어주세요", "사진 찍어줄래",
-    "사진을 찍어", "사진을 찍어줘", "사진을 찍어주세요",
-    "사진 좀 찍어", "사진 좀 찍어 줘", "사진 좀 찍어줘", "사진 좀 찍어 주세요", "사진 좀 찍어주세요",
-    "사진 한 장 찍어", "사진 한 장 찍어 줘", "사진 한 장 찍어줘", "사진 한 장 찍어주세요", "사진 한장 찍어줘",
-    "사진 촬영해", "사진 촬영해 줘", "사진 촬영해줘"
+    "사진 찍어", "사진 찍어 줘", "사진 찍어줘", "사진 찍어 주세요", "사진 찍어주세요", "사진 찍어줄래", "사진을 찍어", "사진을 찍어줘", "사진을 찍어주세요",
+    "사진 좀 찍어", "사진 좀 찍어 줘", "사진 좀 찍어줘", "사진 좀 찍어 주세요", "사진 좀 찍어주세요", "사진 한 장 찍어", "사진 한 장 찍어 줘", "사진 한 장 찍어줘",
+    "사진 한 장 찍어주세요", "사진 한장 찍어줘", "사진 촬영해", "사진 촬영해 줘", "사진 촬영해줘", "사진 가로로 찍어", "사진 가로로 찍어 줘", "사진 가로로 찍어줘",
+    "사진을 가로로 찍어 줘", "사진을 가로로 찍어줘"
    ],
    "notBefore": [
     "봤어", "봤어요", "봤는데", "본", "놨어", "뒀어", "준", "줬어", "줬어요", "줬는데", "줘서", "주셔서"
    ]
+  },
+  "photoLandscape": {
+   "phrases": ["가로로", "가로 사진", "가로 모드로"]
   },
   "newTopic": {
    "phrases": [
@@ -359,6 +361,7 @@
   "mode-feynman": ["연구 모드", "연구원 모드"]
  },
  "notes": [
+  {"group": "photoLandscape", "note": "2026-12-29: added in the words of the glasses' new landscape photo. A photo command that also holds one of these is a landscape photo. They are never a command alone, and the word for scenery is left out by itself, so that a photo of the landscape stays an ordinary photo."},
   {"group": "all", "note": "2026-12-26, when these phrases went into the app: `whole` lists the words that count only as everything that was said, `longestUtterance`, `questionOpenings` and `notBefore` are matching rules, `newTopic.around` is the words allowed beside a new topic, and `modes` is what starts a shipped mode. The same machine wrote them. Where a note below says a phrase is left out and it is now listed, whole-word matching or `whole` is what made it safe."},
   {"group": "all", "phrase": "찍어 줘 / 찍어줘", "note": "Standard spelling puts a space before the helper verb 줘/주세요, but joining it is allowed and recognisers write both. Whole-word groups need both forms, so both are listed; a spaced form is often already covered by its shorter plain form (사진 찍어), and is kept so a reader sees the pair."},
   {"group": "stop", "phrase": "됐어", "note": "Left out alone although it is the usual 'never mind'. It ends ordinary sentences: 준비 됐어 (it's ready), 잘 됐어 (it went well). 아니야 됐어 stands in for it."},

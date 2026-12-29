@@ -630,10 +630,10 @@ struct OnboardingView: View {
                 Section {
                     ForEach(choices, id: \.self) { provider in
                         switch provider {
-                        case .chatgpt:
-                            providerRow(.chatgpt, name: "ChatGPT", model: "Codex",
-                                        detail: "Sign in with your own ChatGPT account",
-                                        icon: "person.crop.circle.badge.checkmark")
+                        case .openai:
+                            providerRow(.openai, name: "OpenAI", model: "ChatGPT",
+                                        detail: "Uses an API key from your company",
+                                        icon: "waveform")
                         case .local:
                             providerRow(.local, name: String(localized: "On this iPhone"), model: offeredLocalModelId,
                                         detail: "Downloads a model now. No account, works offline.",
@@ -718,13 +718,15 @@ struct OnboardingView: View {
                         detail: "Realtime voice mode available",
                         icon: "waveform"
                     )
-                    providerRow(
-                        .chatgpt,
-                        name: "ChatGPT",
-                        model: "Codex",
-                        detail: "Use your ChatGPT subscription — no API key",
-                        icon: "person.crop.circle.badge.checkmark"
-                    )
+                    if ChatGPTOAuth.isOffered {
+                        providerRow(
+                            .chatgpt,
+                            name: "ChatGPT",
+                            model: "Codex",
+                            detail: "Use your ChatGPT subscription — no API key",
+                            icon: "person.crop.circle.badge.checkmark"
+                        )
+                    }
                     providerRow(
                         .groq,
                         name: "Groq",

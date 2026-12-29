@@ -195,9 +195,9 @@ final class GlassesFamilyAccessibilityTests: AccessibilityAuditCase {
         awaitScreen(app.buttons["Get Started"], named: "The welcome page")
         tap(app.buttons["Get Started"], until: app.staticTexts["Choose your assistant"],
             named: "The company's assistant choices")
-        tapRow(startingWith: "ChatGPT", in: app)
-        tap(app.buttons["Continue"], until: app.staticTexts["Connect ChatGPT"], named: "The ChatGPT page")
-        tap(app.buttons["I'll sign in later"], until: app.staticTexts["Permissions"],
+        tapRow(startingWith: "OpenAI", in: app)
+        tap(app.buttons["Continue"], until: app.staticTexts["Add your access key"], named: "The key page")
+        tap(app.buttons["I'll add it later"], until: app.staticTexts["Permissions"],
             named: "The permissions page")
         tap(app.buttons["Continue"], until: app.staticTexts["Language"], named: "The language page")
         tap(app.buttons["Continue"], until: app.staticTexts["Add a device"], named: "The device page")

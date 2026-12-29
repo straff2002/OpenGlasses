@@ -698,14 +698,12 @@ final class AgentQuestionReplyTests: XCTestCase {
         XCTAssertTrue(decoded.mapsAnyQuestionField)
     }
 
-    func testThePresetsStillDecodeAndCarryNoAnswerAddress() {
-        for config in [AgentHarnessPreset.codexCloud(token: "tok"),
-                       AgentHarnessPreset.claudeRemote(token: "tok")] {
-            XCTAssertTrue(config.isConfigured)
-            XCTAssertNil(config.fieldCollisionIssue)
-            XCTAssertFalse(config.acceptsReplies, "the presets gained no reply channel")
-            XCTAssertEqual(config.agentField, "")
-        }
+    func testTheCodexPresetCarriesNoAnswerAddress() {
+        let config = AgentHarnessPreset.codexCloud(token: "tok")
+        XCTAssertTrue(config.isConfigured)
+        XCTAssertNil(config.fieldCollisionIssue)
+        XCTAssertFalse(config.acceptsReplies, "the preset gained no reply channel")
+        XCTAssertEqual(config.agentField, "")
     }
 
     // MARK: - The voice/UI reply actually reaching the adapter

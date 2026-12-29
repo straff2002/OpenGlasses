@@ -5,11 +5,11 @@ import Foundation
 /// the project convention for gateway/autonomous features — so it's inert unless the user opts in.
 /// Dispatch + narration live in `AgentSessionService`; this is just the tool surface.
 @MainActor
-struct AgentControlTool: NativeTool {
+struct AgentControlTool: PreparingTool {
     let name = "code_agent"
 
     let description = """
-    Control a remote coding agent (e.g. via the OpenClaw gateway) hands-free. Use action "start" with \
+    Ask the coding agent open on the user's own computer, or control a remote one (e.g. via OpenClaw). Use action "start" with \
     a "prompt" (and optional "project") to dispatch a task like adding a feature or fixing a bug; \
     "status" to hear how the current run is going; "cancel" to stop it; "confirm"/"deny" to answer a \
     safety confirmation the agent is waiting on (e.g. before pushing); "answer" with "text" when the \
@@ -76,12 +76,53 @@ struct AgentControlTool: NativeTool {
         ]
     }
 
+    static let agentModeOffLine =
+        "Agent Mode is off. Turn it on in Settings → Assistant → Agentic Features to dispatch or control a remote coding agent."
+
+    /// Settles whether a `start` can start anything before the wearer is asked to approve it: they
+    /// used to say yes and only then hear that Agent Mode was off, or that no agent was set up.
+    func prepare(args: [String: Any]) -> ToolCallPreparation {
+        if PromptInjectionPolicy.isDispatchingAgentRun(args), let line = Self.cannotStart(args, session: .shared) {
+            return .answer(line)
+        }
+        return .ready(input: "", notes: [],
+                      summary: PromptInjectionPolicy.actionSummary(toolName: name, args: args))
+    }
+
+    /// Why a `start` would start nothing, or nil when it can go ahead.
+    static func cannotStart(_ args: [String: Any], session: AgentSessionService) -> String? {
+        guard Config.agentModeEnabled else { return agentModeOffLine }
+        let prompt = (args["prompt"] as? String)?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+        guard !prompt.isEmpty else { return "What should the agent do? Give me a task to start." }
+        // A computer is looked up when the call runs, and a job in hand has its agent already.
+        let computer = (args["computer"] as? String)?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+        let chosen = Config.defaultAgentHarness, paired = session.isReady(.computer)
+        guard computer.isEmpty, !(chosen == .computer && paired), session.runPhase == .idle,
+              session.activeHarness?.isConfigured != true else { return nil }
+        return noAgentLine(chosen: chosen, computerPaired: paired)
+    }
+
+    /// No agent can be reached. Says what is missing without naming a service nobody chose: the
+    /// error used to name OpenClaw, the default, to a wearer who had asked for Claude.
+    static func noAgentLine(chosen: AgentHarnessKind, computerPaired: Bool) -> String {
+        if computerPaired {
+            return "No agent is set up under Remote Agents, so nothing was started. A computer is paired: to ask the "
+                + "Claude Code session open on it, use action \"start\" again with \"computer\"."
+        }
+        let picked = chosen == .openclaw ? "" : " \(chosen.displayName) is chosen there, but its details aren't saved."
+        return "No remote agent is set up, so nothing was started.\(picked) The user sets one up in Settings → "
+            + "Assistant → Agentic Features → Remote Agents: OpenClaw, OpenAI Codex, Claude Code or a custom endpoint. "
+            + "Any one is enough, and the others aren't needed. The AI model that answers in this app is separate "
+            + "and doesn't count as one, even when it is Claude or ChatGPT."
+    }
+
     func execute(args: [String: Any]) async throws -> String {
         let action = (args["action"] as? String ?? "start").lowercased()
         Self.titleUnchanged(action)
-        guard Config.agentModeEnabled else {
-            return "Agent Mode is off. Turn it on in Settings → Assistant → Agentic Features to dispatch or control a remote coding agent."
-        }
+        // Nobody was asked about a call that would only answer, so it must not start anything now,
+        // whatever has been set up since.
+        if case .answer(let line)? = ToolPreparationScope.current { return line }
+        guard Config.agentModeEnabled else { return Self.agentModeOffLine }
 
         let session = AgentSessionService.shared
         let delivered = session.deliveredReplies
@@ -91,10 +132,8 @@ struct AgentControlTool: NativeTool {
 
         switch action {
         case "start":
-            guard let prompt = (args["prompt"] as? String)?.trimmingCharacters(in: .whitespacesAndNewlines),
-                  !prompt.isEmpty else {
-                return "What should the agent do? Give me a task to start."
-            }
+            if let line = Self.cannotStart(args, session: session) { return line }
+            let prompt = (args["prompt"] as? String ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
             let project = (args["project"] as? String)?.trimmingCharacters(in: .whitespacesAndNewlines)
             var checkIn: ComputerCheckIn?
             if let minutes = ComputerCheckIn.minutes(in: args) {
@@ -130,6 +169,10 @@ struct AgentControlTool: NativeTool {
                     guard let checkIn else { return "Asked. The answer will be read out when it comes." }
                     return checkIn.told(messagesOn: Config.computerMessagesEnabled)
                 }
+                if run.status == .handedOver {
+                    ActivityToolReporting.title("Handed a task to Claude")
+                    return AgentSummarizer.handedOverLine
+                }
                 ActivityToolReporting.title("Started a coding-agent run")
                 return "Started the agent on \(run.project ?? "your task"). I'll let you know when it's done."
             case .steered:
@@ -143,6 +186,9 @@ struct AgentControlTool: NativeTool {
                 return "A job is already running, and there's no way to ask the user about replacing it right now, so no new job was started."
             case .confirmationBusy:
                 return "A job is already running. The user wasn't asked about replacing it because another confirmation was already on screen, so no new job was started. Try again once that one is answered."
+            case .failed(.startUncertain):
+                ActivityToolReporting.title("Sent Claude a task, with no answer back")
+                return AgentSummarizer.startUncertainLine
             case .failed(let error):
                 return "Couldn't start the agent: \(error.localizedDescription)"
             }
@@ -151,6 +197,7 @@ struct AgentControlTool: NativeTool {
             return ComputerAnswerNote.report(session)
 
         case "cancel":
+            if session.activeRun?.status == .handedOver { return AgentSummarizer.handedOverCancelLine }
             let running = session.activeRun.map { !$0.status.isTerminal } ?? false
             guard await session.cancel() else { return AgentSummarizer.cancelUnconfirmedLine }
             // It may have finished by itself while the request was out.

@@ -41,6 +41,7 @@ final class MetaCameraBackend: GlassesCameraBackend {
     private var photoContinuation: CheckedContinuation<Data, Error>?
     /// Which photo request is whose: see `PhotoCaptureLedger`.
     private var photoLedger = PhotoCaptureLedger()
+    var isPhotoOwed: Bool { photoLedger.mustHold(at: Date()) }
 
     /// Whether camera permission has been granted (cached to avoid re-checking).
     var permissionGranted = false
@@ -521,6 +522,8 @@ final class MetaCameraBackend: GlassesCameraBackend {
         }
 
         if deviceSession == nil {
+            // Plan NC §7: leave the glasses a moment between one session and the next.
+            await DeviceSessionCoordinator.shared.waitForGap()
             // Bind to the specific discovered device when we know it — field-proven more
             // reliable than AutoDeviceSelector for a device whose link is mid-wake — and, of
             // several, to the one whose link is connected.
@@ -2222,6 +2225,7 @@ final class MetaCameraBackend: GlassesCameraBackend {
             // The replacement boundary, at the session level: a new session may not be created
             // until this one is observably finished.
             await awaitSessionStopped(session)
+            DeviceSessionCoordinator.shared.noteSessionStopped()
         }
         await streamListenerBag.cancelAll()
         cameraCapability = nil

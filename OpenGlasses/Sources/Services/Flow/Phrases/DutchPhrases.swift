@@ -19,6 +19,7 @@ enum DutchPhrases {
             .interrupt: interrupt,
             .goodbye: goodbye,
             .photo: photo,
+            .photoLandscape: photoLandscape,
             .newTopic: newTopic,
             .narrationStopNarrating: narrationStopNarrating,
             .narrationStop: narrationStop,
@@ -219,8 +220,16 @@ enum DutchPhrases {
             "neem een foto", "neem eens een foto", "neem foto", "trek een foto", "trek eens een foto",
             "kun je een foto maken", "kan je een foto maken", "kunt u een foto maken",
             "wil je een foto maken", "kan je een foto nemen", "kan je een foto trekken",
+            "maak een liggende foto", "neem een liggende foto", "maak een horizontale foto",
+            "neem een horizontale foto",
         ],
         whole: ["foto maken"])
+
+    private static let photoLandscape = PhraseSet(
+        phrases: [
+            "liggende foto", "horizontale foto", "in liggend formaat", "in landschapsmodus",
+            "in landscape",
+        ])
 
     private static let newTopic = PhraseSet(
         phrases: [

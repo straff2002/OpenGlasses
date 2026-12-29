@@ -93,6 +93,55 @@ final class ModelFetcherTests: XCTestCase {
         XCTAssertEqual(models.map(\.name), ["GPT-5.6-Terra", "gpt-5.6-luna"])
     }
 
+    /// The account endpoint's own shape: no row is marked default, `priority` ranks them and
+    /// `visibility` keeps the internal ones out.
+    func testTheAccountCatalogIsRankedByPriorityWithoutItsHiddenModels() {
+        let json = #"""
+        {
+          "models": [
+            { "slug": "codex-auto-review", "display_name": "Codex Auto Review", "visibility": "hide", "priority": 1 },
+            { "slug": "gpt-later", "visibility": "list", "priority": 11 },
+            { "slug": "gpt-first", "visibility": "list", "priority": 9 },
+            { "slug": "gpt-unranked", "visibility": "list" },
+            { "slug": "gpt-internal", "visibility": "none", "priority": 2 }
+          ]
+        }
+        """#
+        let models = ModelFetcher.parseChatGPTModels(Data(json.utf8))
+
+        XCTAssertEqual(models.map(\.id), ["gpt-first", "gpt-later", "gpt-unranked"])
+        XCTAssertEqual(models.filter(\.isDefault).map(\.id), ["gpt-first"])
+    }
+
+    /// A real account's three models (2026-12-29), the reserve one ranked first.
+    func testTheReserveModelIsOfferedAfterTheRegularOnesAndIsNotTheDefault() {
+        func models(_ reserve: String) -> [ModelFetcher.RemoteModel] {
+            ModelFetcher.parseChatGPTModels(Data("""
+            {"models":[
+              {"slug":"gpt-reserve","visibility":"list",\(reserve)},
+              {"slug":"gpt-5.6-luna","visibility":"list","priority":11},
+              {"slug":"codex-auto-review","visibility":"hide","priority":43}
+            ]}
+            """.utf8))
+        }
+        for reserve in [#""priority":1"#, #""priority":1,"is_default":true"#] {
+            XCTAssertEqual(models(reserve).map(\.id), ["gpt-5.6-luna", "gpt-reserve"])
+            XCTAssertEqual(models(reserve).filter(\.isDefault).map(\.id), ["gpt-5.6-luna"])
+        }
+    }
+
+    func testTheReserveModelIsTheDefaultWhenItIsTheOnlyOne() {
+        let models = ModelFetcher.parseChatGPTModels(
+            Data(#"{"models":[{"slug":"gpt-reserve","visibility":"list","priority":1}]}"#.utf8))
+        XCTAssertEqual(models.filter(\.isDefault).map(\.id), ["gpt-reserve"])
+    }
+
+    func testAnUnrankedCatalogKeepsItsOrderAndNamesNoDefault() {
+        let models = ModelFetcher.parseChatGPTModels(Data(#"{"models":[{"slug":"gpt-b"},{"slug":"gpt-a"}]}"#.utf8))
+        XCTAssertEqual(models.map(\.id), ["gpt-b", "gpt-a"])
+        XCTAssertFalse(models.contains(where: \.isDefault))
+    }
+
     func testChatGPTDefaultIsCurrentPreDiscoveryFallback() {
         XCTAssertEqual(ChatGPTOAuth.defaultModel, "gpt-5.6-sol")
     }

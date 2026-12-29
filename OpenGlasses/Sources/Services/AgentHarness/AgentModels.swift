@@ -5,7 +5,7 @@ import Foundation
 enum AgentHarnessKind: String, CaseIterable, Codable, Identifiable {
     case openclaw       // OpenClaw gateway — the real, phone-only path today
     case codexCloud     // OpenAI Codex cloud agent — adapter pending trigger verification
-    case claudeRemote   // Claude Code via routines/web — adapter pending verification
+    case claudeRemote   // the wearer's own Claude scheduled task, started by its Fire URL (Plan PJ)
     case custom         // user-supplied URL + token + field mapping
     case computer       // a Claude Code session open on the wearer's paired computer (Plan IC)
 
@@ -15,7 +15,7 @@ enum AgentHarnessKind: String, CaseIterable, Codable, Identifiable {
         switch self {
         case .openclaw:     return "OpenClaw"
         case .codexCloud:   return "OpenAI Codex (cloud)"
-        case .claudeRemote: return "Claude Code (remote)"
+        case .claudeRemote: return "Claude Code (cloud task)"
         case .custom:       return "Custom endpoint"
         case .computer:     return "Your computer"
         }
@@ -37,11 +37,14 @@ enum AgentRunStatus: String, Codable, Equatable {
     case completed
     case failed
     case cancelled
+    /// Taken by an agent that reports nothing back (Plan PJ). How it went is not known, so it is none of
+    /// the endings above.
+    case handedOver
 
     /// No further events expected.
     var isTerminal: Bool {
         switch self {
-        case .completed, .failed, .cancelled: return true
+        case .completed, .failed, .cancelled, .handedOver: return true
         case .queued, .running, .awaitingInput: return false
         }
     }
@@ -69,15 +72,18 @@ struct AgentRun: Identifiable, Equatable {
     let project: String?
     var status: AgentRunStatus
     let startedAt: Date
+    /// Where the run can be watched, when the agent gives an address the app trusts.
+    let link: URL?
 
     init(id: String, harness: AgentHarnessKind, prompt: String, project: String?,
-         status: AgentRunStatus = .queued, startedAt: Date) {
+         status: AgentRunStatus = .queued, startedAt: Date, link: URL? = nil) {
         self.id = id
         self.harness = harness
         self.prompt = prompt
         self.project = project
         self.status = status
         self.startedAt = startedAt
+        self.link = link
     }
 }
 

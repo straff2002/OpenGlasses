@@ -154,6 +154,43 @@ final class ToolExposureLoopTests: XCTestCase {
         XCTAssertEqual(Set(withFull), Set(available.names))
     }
 
+    // MARK: - A reply that says something was asked (`CloudActionClaim`)
+
+    private let askComputer = "Ask my computer which branch the project is on"
+
+    private func texts(_ request: RecordingQueueProtocol.Recorded, role: String) -> [String] {
+        ((request.json?["messages"] as? [[String: Any]]) ?? [])
+            .filter { $0["role"] as? String == role }.compactMap { $0["content"] as? String }
+    }
+
+    /// The service holds every cloud turn to the rule, with no job open.
+    func testAReplyThatSaysTheComputerWasAskedIsNotSaidWithoutACall() async throws {
+        RecordingQueueProtocol.queue = [(200, answer("I've asked your computer.")), (200, answer("I've asked your computer."))]
+        let svc = service()
+        let reply = try await svc.sendOpenAICompatibleForTesting(askComputer, config: config)
+        XCTAssertEqual(reply, "Nothing was sent to your computer or agent. Please ask me again.")
+        let requests = RecordingQueueProtocol.requests
+        XCTAssertEqual(requests.count, 2, "asked once more, and only once")
+        XCTAssertTrue(texts(requests[1], role: "user").contains { $0.contains(CloudActionClaim.correction) })
+        XCTAssertFalse(texts(requests[1], role: "assistant").contains { $0.contains("I've asked") },
+                       "the claim is not left for the model to read back as something it did")
+    }
+
+    /// A conversation loaded back after a relaunch has the assistant's words and none of its calls, so
+    /// the model reads itself saying it asked with nothing behind it. The words it copies are caught.
+    func testAConversationLoadedBackHasNoCallsAndItsWordsStandForNone() async throws {
+        RecordingQueueProtocol.queue = [(200, answer("I've asked your computer.")), (200, answer("I haven't asked it yet."))]
+        let svc = service()
+        svc.loadConversationHistory([("user", "Ask my computer if the tests pass"),
+                                     ("assistant", "I've asked your computer if the tests pass.")])
+        let reply = try await svc.sendOpenAICompatibleForTesting(askComputer, config: config)
+        let first = (RecordingQueueProtocol.requests[0].json?["messages"] as? [[String: Any]]) ?? []
+        XCTAssertTrue(first.contains { ($0["content"] as? String)?.contains("if the tests pass.") == true })
+        XCTAssertFalse(first.contains { $0["tool_calls"] != nil || $0["role"] as? String == "tool" })
+        XCTAssertEqual(reply, "I haven't asked it yet.")
+        XCTAssertEqual(RecordingQueueProtocol.requests.count, 2)
+    }
+
     func testClearingTheConversationForgetsWhatWasLookedUp() async throws {
         RecordingQueueProtocol.queue = [
             (200, call(ToolLookupTool.toolName, #"{"names":["define_word"]}"#)),

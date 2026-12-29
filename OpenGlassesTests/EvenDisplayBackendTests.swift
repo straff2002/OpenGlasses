@@ -180,7 +180,7 @@ final class EvenDisplayBackendTests: XCTestCase {
         let bench = EvenSessionBench(remembered: true)
         let backend = backend(bench)
         var selected: [String] = []
-        backend.onItemSelected = { selected.append($0) }
+        backend.onItemSelected = { selected.append($0.itemID) }
         let screen = HUDScreen(items: [
             HUDItem(id: "low", label: "Below 20 psi") {},
             HUDItem(id: "ok", label: "20 psi or above") {},

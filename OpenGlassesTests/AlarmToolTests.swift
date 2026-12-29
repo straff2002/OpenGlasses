@@ -149,6 +149,13 @@ final class AlarmToolTests: XCTestCase {
         XCTAssertTrue(description.contains("ask Siri"))
     }
 
+    /// The ready-made New Clock Alarm Shortcut can make one, so this tool must not say nothing can.
+    func testTheDescriptionLeavesRoomForTheClockAlarmShortcut() {
+        let description = AlarmTool().description
+        XCTAssertTrue(description.contains("use a Shortcut tool that makes Clock alarms if you have one"))
+        XCTAssertFalse(description.contains("you cannot"))
+    }
+
     // MARK: - Resolving the moment
 
     func testResolveDateTakesTheNextOccurrenceAndTomorrow() {
