@@ -11,6 +11,7 @@ import (
 	"net"
 	"os"
 	"os/signal"
+	"runtime"
 	"strconv"
 	"strings"
 	"syscall"
@@ -45,6 +46,9 @@ func main() {
 }
 
 func run(args []string, in io.Reader, out io.Writer) error {
+	if path, err := os.Executable(); err == nil && openedFromFinder(path, args, in) {
+		return openInTerminal(path)
+	}
 	command := "run"
 	if len(args) > 0 && !strings.HasPrefix(args[0], "-") {
 		command, args = args[0], args[1:]
@@ -149,7 +153,7 @@ func receive(store *Store, port int, out io.Writer) error {
 		return err
 	}
 	if os.IsNotExist(statErr) {
-		if err := showCode(store, port, out); err != nil {
+		if err := welcome(store, port, out); err != nil {
 			return err
 		}
 	}
@@ -172,6 +176,15 @@ func receive(store *Store, port int, out io.Writer) error {
 		}
 		fmt.Fprintf(out, "Ready at %s. Leave this open; press Ctrl-C to stop.\n", strings.Join(hosts, " and "))
 	})
+}
+
+// welcome is what the first run prints: how to add an agent, then the code, which stays in view.
+func welcome(store *Store, port int, out io.Writer) error {
+	if err := showAgents(out); err != nil {
+		return err
+	}
+	fmt.Fprintln(out)
+	return showCode(store, port, out)
 }
 
 func showCode(store *Store, port int, out io.Writer) error {
@@ -248,7 +261,20 @@ The picture then goes to that agent's own service, like anything else you give i
 To ask Claude Code questions from the phone, and approve what it asks to do, open it
 in your project's folder with:
 
-  "%[1]s" claude
-`, path)
+  %[2]s claude
+`, path, typed(path, runtime.GOOS))
 	return nil
+}
+
+// typed is a program's path as a person types it at a prompt. PowerShell prints a quoted path back
+// instead of running it unless "&" comes first, so quotes are used only where a space needs them.
+func typed(path, system string) string {
+	switch {
+	case !strings.Contains(path, " "):
+		return path
+	case system == "windows":
+		return `& "` + path + `"`
+	default:
+		return `"` + path + `"`
+	}
 }

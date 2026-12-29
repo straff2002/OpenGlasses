@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en-NZ">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="color-scheme" content="light dark">
+<meta name="referrer" content="no-referrer">
+<title>Download Avenkin Desk · Avenkin</title>
+<meta name="description" content="Avenkin Desk connects your phone to Codex, Claude Code and other coding agents on your Mac, Windows or Linux computer.">
+<link rel="stylesheet" href="/assets/site.css">
+<link rel="icon" href="/assets/mark.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Avenkin">
+<meta property="og:title" content="Download Avenkin Desk · Avenkin">
+<meta property="og:description" content="Avenkin Desk connects your phone to Codex, Claude Code and other coding agents on your Mac, Windows or Linux computer.">
+<meta property="og:url" content="https://avenkin.com/desk/">
+<meta property="og:image" content="https://avenkin.com/assets/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="The Avenkin mark beside the words: Your AI. Your terms.">
+<meta name="twitter:card" content="summary_large_image">
+</head>
+<body>
+<div class="stage">
+<header class="site-header">
+  <a class="brand" href="/"><img src="/assets/mark.svg" alt="" width="30" height="30">Avenkin</a>
+  <nav class="site-nav" aria-label="Main">
+    <a href="/app/">The app</a>
+    <a href="/memory/">Memory</a>
+    <a href="/accessibility/">Accessibility</a>
+    <a href="/field-assist/">Field Assist</a>
+    <a href="/office/">Office</a>
+    <a href="/pricing/">Plans</a>
+  </nav>
+</header>
+<section class="page-hero">
+  <span class="pill">Version 0.1.0</span>
+  <p class="kicker">Avenkin Desk</p>
+  <h1>Your phone, linked to the agent on your computer</h1>
+  <p class="lede">Send a picture from your glasses or phone to Codex or Claude Code. Ask an open Claude Code session a question and hear the answer.</p>
+  <div class="actions">
+    <a class="button" href="https://github.com/straff2002/OpenGlasses/releases/download/desk-v0.1.0/Avenkin-Desk-0.1.0-mac.dmg">Download for Mac</a>
+    <a class="button ghost" href="https://github.com/straff2002/OpenGlasses/releases/download/desk-v0.1.0/Avenkin-Desk-0.1.0-windows-x64.zip">Windows</a>
+    <a class="button ghost" href="https://github.com/straff2002/OpenGlasses/releases/download/desk-v0.1.0/Avenkin-Desk-0.1.0-linux-x64.tar.gz">Linux</a>
+  </div>
+</section>
+</div>
+<main>
+<div class="prose">
+<h2 id="need">What you need</h2>
+<ul>
+  <li><strong>An iPhone with Avenkin</strong>, from <a href="https://testflight.apple.com/join/1dcAytte">TestFlight</a>. In Settings, turn on Agentic Features, and check that Connect your own agents is on.</li>
+  <li><strong>A computer on the same network as your phone</strong>, or on the same Tailscale network.</li>
+  <li><strong>An agent that can use MCP tools</strong>, such as Codex or Claude Code. Questions and approvals from the phone work with Claude Code only.</li>
+</ul>
+
+<h2 id="install">Install it</h2>
+<h3>Mac</h3>
+<p>For macOS 13 or later, on Apple silicon and Intel.</p>
+<ol>
+  <li>Open the disk image and drag Avenkin Desk to Applications.</li>
+  <li>Open Avenkin Desk. It runs in a Terminal window.</li>
+  <li>To use the short <code>avenkin-desk</code> command, run this once in Terminal:</li>
+</ol>
+<pre><code>sudo mkdir -p /usr/local/bin &amp;&amp; sudo ln -sf "/Applications/Avenkin Desk.app/Contents/MacOS/avenkin-desk" /usr/local/bin/avenkin-desk</code></pre>
+<h3>Windows</h3>
+<p>For Windows 10 or later. There is a <a href="https://github.com/straff2002/OpenGlasses/releases/download/desk-v0.1.0/Avenkin-Desk-0.1.0-windows-arm64.zip">separate download for Arm computers</a>.</p>
+<ol>
+  <li>Unzip the download and move its folder somewhere it can stay.</li>
+  <li>Open <code>avenkin-desk.exe</code>. The program isn't signed for Windows, so Windows may warn you about it. <a href="#check">Check the download</a> first if you want to be sure of it.</li>
+  <li>If Windows Firewall asks, allow it on private networks, so that your phone can reach it.</li>
+</ol>
+<h3>Linux</h3>
+<p>For 64-bit Intel and AMD computers. There is a <a href="https://github.com/straff2002/OpenGlasses/releases/download/desk-v0.1.0/Avenkin-Desk-0.1.0-linux-arm64.tar.gz">separate download for Arm</a>.</p>
+<pre><code>tar -xzf Avenkin-Desk-0.1.0-linux-x64.tar.gz
+sudo install avenkin-desk-0.1.0/avenkin-desk /usr/local/bin/
+avenkin-desk</code></pre>
+
+<h2 id="connect">Connect your phone and your agent</h2>
+<ol>
+  <li>The first time, Avenkin Desk shows a code. In Avenkin, open Settings, Agentic Features, Your computer, and scan it. Don't share the code: it lets a phone reach this computer.</li>
+  <li>Above the code are two lines, one for Codex and one for Claude Code. Open a second window and run the line for the agent you use, once.</li>
+  <li>Leave Avenkin Desk open while you want your phone to reach the computer.</li>
+</ol>
+<p><strong>Send a picture.</strong> Say &ldquo;send this to&rdquo; and your computer's name. Avenkin takes a photo, blurs any faces it finds and asks you before it goes. Then ask your agent about the picture from your glasses.</p>
+<p><strong>Ask Claude Code.</strong> In your project's folder, open Claude Code with <code>avenkin-desk claude</code>. If your computer doesn't know that command, use the full line Avenkin Desk shows the first time. Then say &ldquo;ask my computer&rdquo; and your question. When Claude Code needs permission, you can approve or deny it from the phone.</p>
+<p>Questions use Claude Code's channels, which Anthropic calls a research preview. Claude Code shows a warning about them each time, and only you can accept it. On a Team or Enterprise plan, your organisation has to turn channels on.</p>
+
+<h2 id="data">Where your information goes</h2>
+<p>Pictures and questions go straight from your phone to your computer over your own network, encrypted. They never pass through Avenkin. The computer keeps the last 20 pictures, for a day, and <code>avenkin-desk clear</code> deletes them. An agent that looks at a picture, or answers a question, sends it to its own service.</p>
+<p>Avenkin Desk answers only addresses on your own networks, and sends nothing to us.</p>
+
+<h2 id="remove">Remove it</h2>
+<p>Remove the computer in Avenkin, under Your computer. Remove the tool from your agent with <code>codex mcp remove avenkin-desk</code> or <code>claude mcp remove avenkin-desk</code>. Then delete the program.</p>
+
+<h2 id="check">Check the download</h2>
+<p>The Mac app is signed with Developer ID Application: Greig Strafford (B9L8ANZQZX) and notarised by Apple. For any download, compare its SHA-256 with the one in <a href="https://github.com/straff2002/OpenGlasses/releases/download/desk-v0.1.0/SHA256SUMS">SHA256SUMS</a>:</p>
+<div class="table-scroll">
+<table>
+  <tr><td>Mac</td><td><code>shasum -a 256</code> and the file's name, in Terminal</td></tr>
+  <tr><td>Windows</td><td><code>Get-FileHash</code> and the file's name, in PowerShell</td></tr>
+  <tr><td>Linux</td><td><code>sha256sum</code> and the file's name</td></tr>
+</table>
+</div>
+<p>The source is <a href="https://github.com/straff2002/OpenGlasses/tree/main/Tools/avenkin-desk">public</a>, so you can also build it yourself.</p>
+
+<h2 id="help">Get help</h2>
+<p>Email <a href="mailto:g@skunkworks.kiwi">g@skunkworks.kiwi</a>. Avenkin is made by SKUNKWORKS NZ LIMITED and is independent of Anthropic and OpenAI.</p>
+</div>
+</main>
+<footer class="site-footer">
+  <a href="/privacy.html">Privacy</a>
+  <a href="/support.html">Support</a>
+  <a href="/security.html">Security</a>
+  <a href="/press/">Press</a>
+  <a href="/source/">Source licence</a>
+  <a href="/terms/">Terms</a>
+  <span>&copy; 2026 SKUNKWORKS NZ LIMITED</span>
+</footer>
+</body>
+</html>

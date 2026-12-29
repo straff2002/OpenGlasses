@@ -61,3 +61,26 @@ jobs:
           for target in darwin/arm64 darwin/amd64 windows/amd64 linux/amd64 linux/arm64; do
             GOOS=${target%/*} GOARCH=${target#*/} CGO_ENABLED=0 go build -trimpath -o /dev/null .
           done
+
+  # Runs the program where its Windows users will. Uses the Go the runner already has.
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        shell: bash
+        working-directory: Tools/avenkin-desk
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 1
+
+      - name: go test
+        run: go version && go test ./...
+
+      - name: The program starts
+        run: |
+          set -euo pipefail
+          go build -trimpath -o avenkin-desk.exe .
+          ./avenkin-desk.exe version
+          ./avenkin-desk.exe agents

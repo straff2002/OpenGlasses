@@ -5,6 +5,8 @@
 question, hears the answer, and approves or denies what it asks to do. **P1 (the computer) and
 P2 (the phone) are built**; nothing has been asked from a real phone yet, and P0's remaining checks and
 P3 need a person at a desk.
+**2026-12-29: downloads for Mac, Windows and Linux are packaged, not published** (owner's request; see
+"Installing it").
 **2026-12-27: pictures to the desk are built** (see "Pictures to the desk"): a small program for macOS,
 Windows and Linux, `Tools/avenkin-desk`, and Settings › Agentic Features › Your computer on the phone.
 Tried end to end on a Mac, with the phone's own pairing and sending code against the real program; not
@@ -232,6 +234,25 @@ against a stand-in built from the documentation.
     asleep, a conversation open, a private one). An old message says its age. A switch on Your computer turns it off.
   - The words are someone else's text: they are spoken and listed, and never acted on.
   - Not immediate with the phone locked and Avenkin not listening. The relay (Plan OB) is the way for that.
+
+## Installing it (added 2026-12-29)
+
+`Scripts/package-avenkin-desk.sh` makes a Mac disk image, Windows zips and Linux archives, with their
+checksums, and publishes nothing. `site/desk/` is the download page.
+
+- **Mac:** an app for Apple silicon and Intel, signed with the Developer ID. Opened from Finder it has no
+  window of its own, so it opens itself in Terminal. Run from the disk image it asks to be moved first,
+  because the path it gives an agent has to last.
+- **Windows:** the program in a zip, not signed. Signing needs a certificate we don't have, and Windows may
+  warn without one.
+- **Linux:** the program in an archive.
+- The first run says how to add an agent, then shows the code.
+
+**Checked 2026-12-29 on a Mac:** the signed app opened from Finder's own route, listened and showed its code.
+**Owed:** Apple's notarisation, without which macOS refuses the download; a first install on a Mac that has
+never had it; a person on Windows and on Linux.
+
+**Order:** package with `NOTARY_PROFILE`, publish the GitHub release `desk-v0.1.0`, then merge the page.
 
 ## Decisions
 

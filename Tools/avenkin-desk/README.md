@@ -5,6 +5,10 @@ agent you already use (Codex, Claude Code, or anything else that runs MCP tools)
 passes questions from the phone to a Claude Code session you have open, and its answers back.
 macOS, Windows and Linux. Plan [IC](../../docs/plans/IC-desk-coding-agent-bridge.md).
 
+## Install
+
+Downloads for Mac, Windows and Linux are at <https://avenkin.com/desk/>. To build it yourself:
+
 ## Build
 
 Go 1.25 or later:
@@ -18,6 +22,18 @@ For Windows, from any computer:
 ```bash
 GOOS=windows GOARCH=amd64 go build -o avenkin-desk.exe .
 ```
+
+## Package a release
+
+On a Mac with the Developer ID certificate:
+
+```bash
+NOTARY_PROFILE=avenkin Scripts/package-avenkin-desk.sh 0.1.0
+```
+
+It makes the Mac disk image (signed, and checked by Apple when `NOTARY_PROFILE` names a profile), the
+Windows zips, the Linux archives and `SHA256SUMS`, and publishes nothing. The website's page links to a
+GitHub release called `desk-v<version>`, so publish that before the page that names it.
 
 ## Use
 
