@@ -52,6 +52,45 @@ final class LocalModelUseTests: XCTestCase {
         XCTAssertEqual(using(mlx, .mlx, vision: true, saved: [local], active: "local").saved[0].supportsVision, true)
     }
 
+    // MARK: - A GGUF model's vision file (Plan PG P3)
+
+    private func ggufInstallation(withVisionFile: Bool) -> InstalledLocalModel {
+        let files = [LocalModelFile(relativePath: "m.gguf", byteCount: 1, sha256: "a", role: .weights),
+                     LocalModelFile(relativePath: "mmproj.gguf", byteCount: 1, sha256: "b", role: .projector)]
+        return InstalledLocalModel(
+            descriptor: LocalModelDescriptor(id: gguf, displayName: "M", runtime: .llamaCpp, repositoryID: "owner/repo",
+                                             revision: "r", files: files, capabilities: [.text], contextLength: 4096,
+                                             estimatedWeightsBytes: 1, estimatedWorkingBytes: 1, minimumHeadroomBytes: 0),
+            storage: .managed(directoryName: "m"), installedAt: Date(),
+            validatedFiles: withVisionFile ? files : [files[0]])
+    }
+
+    func testAGGUFModelSeesPhotosOnlyWithItsVisionFileOnThePhone() {
+        XCTAssertTrue(LocalModelUse.seesPhotos(ggufInstallation(withVisionFile: true)))
+        XCTAssertFalse(LocalModelUse.seesPhotos(ggufInstallation(withVisionFile: false)),
+                       "the catalogue lists the file, but this phone hasn't got it")
+    }
+
+    func testEveryLocalConfigurationFollowsTheChosenGGUFModel() {
+        var cloud = config("cloud", .openai)
+        cloud.supportsVision = true
+        let saved = [cloud, config("one", .local), config("two", .local)]
+        let seeing = LocalModelUse.configurations(saved, chosenGGUFSeesPhotos: true)
+        XCTAssertEqual(seeing.map(\.supportsVision), [true, true, true])
+        let blind = LocalModelUse.configurations(seeing, chosenGGUFSeesPhotos: false)
+        XCTAssertEqual(blind.map(\.supportsVision), [true, false, false], "a cloud model is left alone")
+    }
+
+    func testDeletingTheGGUFModelGivesEachConfigurationItsOwnModelsEyes() {
+        var seeing = config("one", .local, model: "mlx-community/gemma-4-e2b-it-4bit")
+        seeing.supportsVision = true
+        var textOnly = config("two", .local, model: "mlx-community/Qwen2.5-0.5B-Instruct-4bit")
+        textOnly.supportsVision = true
+        let after = LocalModelUse.configurationsAfterRemovingGGUF([seeing, textOnly])
+        XCTAssertEqual(after[0].supportsVision, true)
+        XCTAssertEqual(after[1].supportsVision, false)
+    }
+
     func testTheAssistantsChoicesNameTheModelThatWillAnswer() throws {
         let local = config("local", .local, model: "mlx-community/deleted-4bit")
         var inputs = ModelRoleInputs(savedModels: [local])

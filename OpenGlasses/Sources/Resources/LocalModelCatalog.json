@@ -111,6 +111,12 @@
           "byteCount": 2841481184,
           "sha256": "8e30dff3ac4c8434c49a7036fa15564bdbb6044e42bf04550bf1a096ad7e6a52",
           "role": "weights"
+        },
+        {
+          "relativePath": "mmproj-gemma-4-E2B-it-Q8_0.gguf",
+          "byteCount": 557368096,
+          "sha256": "042cc2561806cd3b5cb5efb25cab76911e3100c43cc09d854904f921924b1429",
+          "role": "projector"
         }
       ],
       "license": {
@@ -119,7 +125,7 @@
         "requiresAcceptance": false,
         "revision": "2a8538c2e2d4687953a86c422c7c623cfd022880"
       },
-      "notes": "Gemma 4 E2B on the GGUF runtime, text only. About a 2.8 GB download.",
+      "notes": "Gemma 4 E2B on the GGUF runtime. Sees photos. About a 3.2 GB download.",
       "minimumRAMGB": 8,
       "architecture": "gemma4",
       "trainedContextTokens": 131072,
@@ -148,6 +154,12 @@
           "byteCount": 4590807392,
           "sha256": "a555b900214b477d8880e7832e0b8925e139b0159640036b09fe472b6f2097f2",
           "role": "weights"
+        },
+        {
+          "relativePath": "mmproj-gemma-4-E4B-it-Q8_0.gguf",
+          "byteCount": 559874848,
+          "sha256": "9257f21a0f5358204b4a612cff83fad2e56412f4f607f0049331ce60c0cf9d34",
+          "role": "projector"
         }
       ],
       "license": {
@@ -156,7 +168,7 @@
         "requiresAcceptance": false,
         "revision": "8903cb408c7df39cde2ed15fac397e6d7be92951"
       },
-      "notes": "Bigger Gemma 4 on the GGUF runtime, text only. About a 4.6 GB download; needs a high-memory device (12 GB).",
+      "notes": "Bigger Gemma 4 on the GGUF runtime. Sees photos. About a 4.8 GB download; needs a high-memory device (12 GB).",
       "minimumRAMGB": 12,
       "architecture": "gemma4",
       "trainedContextTokens": 131072,
@@ -185,6 +197,12 @@
           "byteCount": 3032091584,
           "sha256": "217002fa8008ef4fc6d548353a3aebef055a96e6ff8e0e2c0953ef8254a89c14",
           "role": "weights"
+        },
+        {
+          "relativePath": "mmproj-Qwen3.5-4B-Q8_0.gguf",
+          "byteCount": 366894560,
+          "sha256": "5a5ba634d46f9888599963bfc52194eadf099e1efdbee46d71957d911cf62654",
+          "role": "projector"
         }
       ],
       "license": {
@@ -193,7 +211,7 @@
         "requiresAcceptance": false,
         "revision": "8d43d974efc48399cb58957ad49c8b26bf5a109c"
       },
-      "notes": "Qwen 3.5 4B on the GGUF runtime, text only. About a 3 GB download.",
+      "notes": "Qwen 3.5 4B on the GGUF runtime. Sees photos. About a 3.2 GB download.",
       "minimumRAMGB": 8,
       "architecture": "qwen35",
       "trainedContextTokens": 262144,
@@ -206,6 +224,98 @@
         "presencePenalty": 1.5,
         "repetitionPenalty": 1.0,
         "source": "Qwen3.5-4B model card, Best Practices, Instruct (non-thinking) mode for general tasks (temperature 0.7, top-p 0.8, top-k 20, min-p 0, presence penalty 1.5, repetition penalty 1.0), read 2026-11-24"
+      }
+    },
+    {
+      "id": "ggml-org/Qwen3.5-0.8B-GGUF#Qwen3.5-0.8B-Q4_0.gguf",
+      "displayName": "Qwen 3.5 0.8B (GGUF)",
+      "repositoryID": "ggml-org/Qwen3.5-0.8B-GGUF",
+      "revision": "1c0b5292de5ccd62235595d1557c0d70d46c3d9d",
+      "quantization": "Q4_0",
+      "capabilities": ["text"],
+      "contextLength": 4096,
+      "estimatedWeightsBytes": 563036064,
+      "estimatedWorkingBytes": 805306368,
+      "minimumHeadroomBytes": 268435456,
+      "files": [
+        {
+          "relativePath": "Qwen3.5-0.8B-Q4_0.gguf",
+          "byteCount": 563036064,
+          "sha256": "57d1997790d1744fba5b40a7317df71ea5e2acee28c47e78f0cce39c0703f8cf",
+          "role": "weights"
+        },
+        {
+          "relativePath": "mmproj-Qwen3.5-0.8B-Q8_0.gguf",
+          "byteCount": 115923616,
+          "sha256": "6c956be1be0cedf25f0c0452c0ec3d084608a5207ffca064f28ced88ace4d84d",
+          "role": "projector"
+        }
+      ],
+      "license": {
+        "displayName": "Apache License 2.0",
+        "summary": "Permissive: use, modify and redistribute, keeping the notices and stating changes. Includes a patent grant.",
+        "requiresAcceptance": false,
+        "revision": "1c0b5292de5ccd62235595d1557c0d70d46c3d9d"
+      },
+      "notes": "The smallest GGUF model that sees photos. Good for simple questions about a photo. About a 650 MB download.",
+      "minimumRAMGB": 0,
+      "architecture": "qwen35",
+      "trainedContextTokens": 262144,
+      "evidence": "fileMetadataOnly",
+      "sampling": {
+        "temperature": 0.7,
+        "topP": 0.8,
+        "topK": 20,
+        "minP": 0.0,
+        "presencePenalty": 1.5,
+        "repetitionPenalty": 1.0,
+        "source": "Qwen3.5-0.8B model card, non-thinking mode for VL tasks (temperature 0.7, top-p 0.80, top-k 20, min-p 0, presence penalty 1.5, repetition penalty 1.0), read 2026-12-29"
+      }
+    },
+    {
+      "id": "prism-ml/Ternary-Bonsai-2-4B-gguf#Ternary-Bonsai-2-4B-Q2_0.gguf",
+      "displayName": "Bonsai 2 4B (GGUF)",
+      "repositoryID": "prism-ml/Ternary-Bonsai-2-4B-gguf",
+      "revision": "50ebba61be85e5be07e8083db468ace0fc1bac43",
+      "quantization": "Q2_0",
+      "capabilities": ["text"],
+      "contextLength": 4096,
+      "estimatedWeightsBytes": 1212103520,
+      "estimatedWorkingBytes": 805306368,
+      "minimumHeadroomBytes": 268435456,
+      "files": [
+        {
+          "relativePath": "Ternary-Bonsai-2-4B-Q2_0.gguf",
+          "byteCount": 1212103520,
+          "sha256": "64a5183b44921bdb5ac4a6f5f92007821d6ebe5c66997d3c147fd214ab9433d4",
+          "role": "weights"
+        },
+        {
+          "relativePath": "Ternary-Bonsai-2-4B-mmproj-Q8_0.gguf",
+          "byteCount": 366894624,
+          "sha256": "db939d5f9b7014137810205e91d05e5f54afd72b0b3af9d33bd7d82f7906a55d",
+          "role": "projector"
+        }
+      ],
+      "license": {
+        "displayName": "Apache License 2.0",
+        "summary": "Permissive: use, modify and redistribute, keeping the notices and stating changes. Includes a patent grant.",
+        "requiresAcceptance": false,
+        "revision": "50ebba61be85e5be07e8083db468ace0fc1bac43"
+      },
+      "notes": "A 4B model packed to 2 bits, on the GGUF runtime. Sees photos. About a 1.5 GB download.",
+      "minimumRAMGB": 6,
+      "architecture": "qwen35",
+      "trainedContextTokens": 262144,
+      "evidence": "fileMetadataOnly",
+      "sampling": {
+        "temperature": 0.7,
+        "topP": 0.8,
+        "topK": 20,
+        "minP": 0.0,
+        "presencePenalty": 1.5,
+        "repetitionPenalty": 1.0,
+        "source": "Ternary Bonsai 2 4B model card, recommended sampling settings, non-thinking mode (temperature 0.7, top-p 0.80, top-k 20, min-p 0, presence penalty 1.5, repetition penalty 1.0), read 2026-12-29"
       }
     }
   ]

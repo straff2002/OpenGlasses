@@ -58,7 +58,8 @@ final class LocalInferenceSeamTests: XCTestCase {
             let loaded = LocalLoadedModel(id: installation.id,
                                           runtime: runtime,
                                           contextLength: configuration.contextLength,
-                                          capabilities: loadedCapabilities)
+                                          capabilities: loadedCapabilities,
+                                          runsOnCPU: configuration.cpuOnly && runtime == .llamaCpp)
             lock.lock(); _resident = loaded; lock.unlock()
             return loaded
         }
@@ -324,6 +325,56 @@ final class LocalInferenceSeamTests: XCTestCase {
             XCTFail("unexpected error: \(error)")
         }
         XCTAssertFalse(backend.calls.contains(.load(LocalModelID("b/two"))))
+    }
+
+    /// Plan PG P3: nothing of a GGUF model loaded for the CPU is on the GPU, so it may load and answer
+    /// with the phone locked. The same request on MLX, or without the option, is still refused.
+    func testOnlyAGGUFModelOnTheCPURunsInTheBackground() async throws {
+        let onCPU = LocalLoadConfiguration(contextLength: 4096, cpuOnly: true)
+        let request = LocalGenerationRequest(messages: [.user("u")], maxOutputTokens: 16)
+        let gguf = FakeBackend(runtime: .llamaCpp)
+        let coordinator = LocalInferenceCoordinator(backends: [gguf, FakeBackend(runtime: .mlx)],
+                                                    isBackgrounded: { true })
+        _ = try await coordinator.load(installation("a/one", runtime: .llamaCpp), configuration: onCPU)
+        var text = ""
+        for try await chunk in try await coordinator.generate(request) { text += chunk }
+        XCTAssertEqual(text, "hello")
+
+        for (model, configuration) in [(installation("a/one", runtime: .llamaCpp), config),
+                                       (installation("b/two", runtime: .mlx), onCPU)] {
+            do {
+                _ = try await coordinator.load(model, configuration: configuration)
+                XCTFail("expected .backgrounded")
+            } catch let error as LocalInferenceError {
+                XCTAssertEqual(error, .backgrounded)
+            }
+        }
+    }
+
+    func testAskingForTheCPUReplacesTheCopyOnTheGPU() async throws {
+        let backend = FakeBackend(runtime: .llamaCpp)
+        let coordinator = LocalInferenceCoordinator(backends: [backend])
+        let model = installation("a/one", runtime: .llamaCpp)
+        _ = try await coordinator.load(model, configuration: config)
+        let moved = try await coordinator.load(model, configuration: LocalLoadConfiguration(contextLength: 4096, cpuOnly: true))
+        XCTAssertTrue(moved.runsOnCPU)
+        XCTAssertEqual(backend.calls, [.load(model.id), .cancel, .unload, .load(model.id)])
+    }
+
+    /// Plan PG P3: a vision file downloaded while its model is loaded is noticed without unloading it.
+    func testAVisionFileThatArrivesIsNoticedWithoutUnloading() async throws {
+        let backend = FakeBackend(runtime: .llamaCpp)
+        let coordinator = LocalInferenceCoordinator(backends: [backend])
+        var model = installation("a/one", runtime: .llamaCpp)
+        _ = try await coordinator.load(model, configuration: config)
+        model = InstalledLocalModel(descriptor: model.descriptor, storage: model.storage, installedAt: model.installedAt,
+                                    validatedFiles: [LocalModelFile(relativePath: "mmproj.gguf", byteCount: 1,
+                                                                    sha256: String(repeating: "a", count: 64),
+                                                                    role: .projector)])
+        backend.loadedCapabilities = [.text, .vision]
+        let refreshed = try await coordinator.load(model, configuration: config)
+        XCTAssertTrue(refreshed.supportsVision)
+        XCTAssertFalse(backend.calls.contains(.unload))
     }
 
     func testAlreadyResidentModelIsStillReturnedInTheBackground() async throws {

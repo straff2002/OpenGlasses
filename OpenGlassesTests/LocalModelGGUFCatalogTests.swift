@@ -65,6 +65,48 @@ final class LocalModelGGUFCatalogTests: XCTestCase {
         }
     }
 
+    // MARK: - Vision files (Plan PG P3)
+
+    /// The models whose publishers put out a vision file this engine can run. Nothing else lists one.
+    func testTheEntriesThatListAVisionFile() {
+        let entries = LocalModelCatalog.bundledGGUFEntries(appBundle)
+        XCTAssertEqual(Set(entries.filter { $0.descriptor.visionFile != nil }.map(\.id.rawValue)), [
+            "ggml-org/gemma-4-E2B-it-GGUF#gemma-4-E2B-it-Q4_0.gguf",
+            "ggml-org/gemma-4-E4B-it-GGUF#gemma-4-E4B-it-Q4_0.gguf",
+            "ggml-org/Qwen3.5-4B-GGUF#Qwen3.5-4B-Q4_K_M.gguf",
+            "ggml-org/Qwen3.5-0.8B-GGUF#Qwen3.5-0.8B-Q4_0.gguf",
+            "prism-ml/Ternary-Bonsai-2-4B-gguf#Ternary-Bonsai-2-4B-Q2_0.gguf",
+        ])
+        for entry in entries {
+            let descriptor = entry.descriptor
+            XCTAssertLessThanOrEqual(descriptor.files.filter { $0.role == .projector }.count, 1, descriptor.id.rawValue)
+            let weights = descriptor.files.filter { $0.role == .weights }
+            XCTAssertEqual(weights.count, 1, descriptor.id.rawValue)
+            XCTAssertEqual(descriptor.estimatedWeightsBytes, weights[0].byteCount,
+                           "\(descriptor.id.rawValue): the vision file is loaded only for a photo, so it isn't in the weights")
+        }
+    }
+
+    func testAModelThatListsAVisionFileIsFoundUnderPhotos() throws {
+        for entry in LocalModelCatalog.bundledGGUFEntries(appBundle) {
+            XCTAssertEqual(LocalModelCatalog.filterCapabilities(for: entry.descriptor).contains(.vision),
+                           entry.descriptor.visionFile != nil, entry.id.rawValue)
+        }
+    }
+
+    /// The GGUF copies of the two models Plan PG adds answer with the settings their MLX copies use.
+    func testTheTwoSmallPhotoModelsShareTheirMLXSettings() throws {
+        let entries = LocalModelCatalog.bundledGGUFEntries(appBundle)
+        for (gguf, mlx) in [("ggml-org/Qwen3.5-0.8B-GGUF#Qwen3.5-0.8B-Q4_0.gguf", "mlx-community/Qwen3.5-0.8B-4bit"),
+                            ("prism-ml/Ternary-Bonsai-2-4B-gguf#Ternary-Bonsai-2-4B-Q2_0.gguf",
+                             "prism-ml/Ternary-Bonsai-2-4B-mlx-2bit")] {
+            XCTAssertNotNil(entries.first { $0.id.rawValue == gguf }?.sampling, gguf)
+            XCTAssertNotNil(LocalModelCatalog.entry(for: LocalModelID(mlx))?.sampling, mlx)
+            XCTAssertEqual(LocalModelSampling.configuration(for: gguf, toolTurn: false),
+                           LocalModelSampling.configuration(for: mlx, toolTurn: false), gguf)
+        }
+    }
+
     func testShippedContextPolicyStaysWithinWhatTheFileWasTrainedFor() {
         for entry in LocalModelCatalog.bundledGGUFEntries(appBundle) {
             guard let trained = entry.trainedContextTokens else { continue }

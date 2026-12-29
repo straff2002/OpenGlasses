@@ -109,10 +109,11 @@ fi
 
 # --- build options ------------------------------------------------------------------------------
 # Everything that is not the inference library is off: no CLI tools, examples, tests, server, web
-# UI, common utils, OpenSSL, or multimodal projector (mtmd). Text-only is the shipping phase; the
-# vision phase flips LLAMA_BUILD_MTMD and re-pins. LLAMA_BUILD_COMMON stays off: the chat part of
-# common/ that the GGUF tool path needs (Plan MQ P2) is built by its own configure below, without
-# the downloader and HTTP code that upstream's common target carries.
+# UI, common utils or OpenSSL. LLAMA_BUILD_COMMON stays off: the chat part of common/ that the GGUF
+# tool path needs (Plan MQ P2) is built by its own configure below, without the downloader and HTTP
+# code that upstream's common target carries. LLAMA_BUILD_MTMD stays off for the same reason: the
+# picture part of tools/mtmd that the GGUF photo path needs (Plan PG P3) has its own configure too,
+# without the audio, video and file-decoding code upstream's target carries.
 #
 # GGML_METAL_EMBED_LIBRARY embeds the kernel *source* into a __ggml_metallib data section, so
 # there is no default.metallib resource to ship or fail to find at runtime.
@@ -223,6 +224,18 @@ CHAT_CMAKE_ARGS=(
 chat_project_dir="$vendor_dir/chat"
 [ -f "$chat_project_dir/CMakeLists.txt" ] || die "missing $chat_project_dir/CMakeLists.txt"
 
+# Plan PG P3: the picture library's one public header, for the wrapper's photo bridge
+# (Sources/LlamaCppWrapper/LlamaCppVision.mm) and nothing else. Its own directory, for the reason
+# the chat headers have theirs.
+VISION_HEADERS=(
+  "tools/mtmd/mtmd.h"
+)
+
+# The picture library's own configure (Vendor/LlamaCpp/vision/CMakeLists.txt), as the chat library's.
+VISION_CMAKE_ARGS=("${CHAT_CMAKE_ARGS[@]}")
+vision_project_dir="$vendor_dir/vision"
+[ -f "$vision_project_dir/CMakeLists.txt" ] || die "missing $vision_project_dir/CMakeLists.txt"
+
 # --- fast path ----------------------------------------------------------------------------------
 # --update-sums is a request to record what this configuration produces, so it has to reach the
 # recording step: taking the fast path would accept the request and do nothing with it.
@@ -328,6 +341,30 @@ build_chat_slice() { # name sysroot archs
   cmake --build "$build_dir" --config Release -j "$jobs" -- -quiet
 }
 
+build_vision_slice() { # name sysroot archs
+  local name="$1" sysroot="$2" archs="$3"
+  local build_dir="$work_dir/build-vision-$name"
+  [ "$clean" -eq 1 ] && rm -rf "$build_dir"
+  echo "--- configuring vision $name ($archs, $sysroot) ---"
+  cmake -B "$build_dir" -S "$vision_project_dir" -G Xcode \
+    "${VISION_CMAKE_ARGS[@]}" \
+    -DLLAMA_SOURCE_DIR="$src_dir" \
+    -DCMAKE_OSX_SYSROOT="$sysroot" \
+    -DCMAKE_OSX_ARCHITECTURES="$archs" \
+    -DCMAKE_XCODE_ATTRIBUTE_SUPPORTED_PLATFORMS="$sysroot" >/dev/null
+  local got
+  got="$(cache_value "$build_dir" LLAMA_SOURCE_DIR)"
+  [ "$got" = "$src_dir" ] || die "vision cmake cache builds '${got}', expected the pinned checkout ${src_dir}"
+  got="$(cache_value "$build_dir" CMAKE_OSX_DEPLOYMENT_TARGET)"
+  [ "$got" = "$IOS_MIN_OS_VERSION" ] || die "vision cmake cache targets iOS '${got}', expected ${IOS_MIN_OS_VERSION}"
+  got="$(cache_value "$build_dir" CMAKE_OSX_SYSROOT)"
+  [ "$got" = "$sysroot" ] || die "vision cmake cache sysroot is '${got}', expected ${sysroot}"
+  got="$(cache_value "$build_dir" CMAKE_OSX_ARCHITECTURES)"
+  [ "$got" = "$archs" ] || die "vision cmake cache architectures are '${got}', expected ${archs}"
+  echo "--- building vision $name ---"
+  cmake --build "$build_dir" --config Release -j "$jobs" -- -quiet
+}
+
 # Rebuild the merged archive with content-derived member names. CMake disambiguates colliding
 # basenames (upstream has ggml.c beside ggml.cpp) by appending an MD5 of the source's *absolute*
 # path, so two checkouts produce archives whose objects are byte-identical but whose members are
@@ -411,12 +448,13 @@ merge_slice() { # name archs -> writes $work_dir/merged/<name>/libllama.a
 
   # Collect every static archive the build produced rather than naming them: upstream moves and
   # adds libraries (vendor/hash arrived this way), and a hard-coded list silently drops symbols.
-  # The chat library (Plan MQ P2) is its own configure, so its build tree is searched too.
+  # The chat library (Plan MQ P2) and the picture library (Plan PG P3) are their own configures, so
+  # their build trees are searched too.
   local archives=()
-  while IFS= read -r a; do archives+=("$a"); done < <(find "$build_dir" "$work_dir/build-chat-$name" -name '*.a' -type f | sort)
+  while IFS= read -r a; do archives+=("$a"); done < <(find "$build_dir" "$work_dir/build-chat-$name" "$work_dir/build-vision-$name" -name '*.a' -type f | sort)
   [ "${#archives[@]}" -gt 0 ] || die "$name produced no static archives"
   local names; names="$(printf '%s\n' "${archives[@]}" | xargs -n 1 basename | sort)"
-  for required in libllama.a libggml.a libggml-base.a libggml-cpu.a libggml-metal.a libggml-blas.a libllama-chat.a; do
+  for required in libllama.a libggml.a libggml-base.a libggml-cpu.a libggml-metal.a libggml-blas.a libllama-chat.a libllama-vision.a; do
     printf '%s\n' "$names" | grep -qx "$required" \
       || die "$name is missing $required — check the build options"
   done
@@ -451,13 +489,38 @@ assert_no_network() { # archive
 $hits"
 }
 
+# The picture library leaves out most of upstream's encoders, and `left-out.cpp` stands in for each
+# one the loader still names. A static archive hides a missing stand-in until the app links, so the
+# whole picture library is linked here, every member of it, against the merged engine: an undefined
+# symbol fails the engine build by name. The same link shows the parts that must stay out did.
+assert_vision_links() { # name sysroot target-triple
+  local name="$1" sysroot="$2" target="$3"
+  local archive out hits
+  archive="$(find "$work_dir/build-vision-$name" -name libllama-vision.a -path '*Release*' | head -n 1)"
+  [ -n "$archive" ] || die "no libllama-vision.a was built for $name"
+  out="$work_dir/merged/$name/vision-link-check.dylib"
+  xcrun --sdk "$sysroot" clang++ -target "$target" -dynamiclib -o "$out" \
+    -Wl,-force_load,"$archive" "$work_dir/merged/$name/libllama.a" \
+    -framework Foundation -framework Metal -framework Accelerate \
+    || die "the picture library does not link for $name: add what is undefined to Vendor/LlamaCpp/vision"
+  hits="$(xcrun nm "$out" | awk '{print $NF}' \
+          | grep -E '^_(ma_(decoder|device|engine)_|stbi_|mtmd_helper_|subprocess_)' | sort -u || true)"
+  rm -f "$out"
+  [ -z "$hits" ] || die "the picture library carries audio, video or file-decoding code:
+$hits"
+}
+
 build_slice ios-device iphoneos "arm64"
 build_slice ios-sim iphonesimulator "$sim_archs"
 build_chat_slice ios-device iphoneos "arm64"
 build_chat_slice ios-sim iphonesimulator "$sim_archs"
+build_vision_slice ios-device iphoneos "arm64"
+build_vision_slice ios-sim iphonesimulator "$sim_archs"
 merge_slice ios-device "arm64"
 merge_slice ios-sim "$sim_archs"
 assert_no_network "$work_dir/merged/ios-device/libllama.a"
+assert_vision_links ios-device iphoneos "arm64-apple-ios${IOS_MIN_OS_VERSION}"
+assert_vision_links ios-sim iphonesimulator "arm64-apple-ios${IOS_MIN_OS_VERSION}-simulator"
 
 # --- headers ------------------------------------------------------------------------------------
 headers_dir="$work_dir/Headers"
@@ -471,6 +534,11 @@ for h in "${COMMON_HEADERS[@]}"; do
   relative="${h#common/}"; relative="${relative#include/}"
   mkdir -p "$headers_dir/llama-common/$(dirname "$relative")"
   cp "$src_dir/$h" "$headers_dir/llama-common/$relative"
+done
+mkdir -p "$headers_dir/llama-vision"
+for h in "${VISION_HEADERS[@]}"; do
+  [ -f "$src_dir/$h" ] || die "expected header $h is missing at this revision"
+  cp "$src_dir/$h" "$headers_dir/llama-vision/"
 done
 # Deliberately no module.modulemap. Xcode copies a static xcframework's headers into
 # $BUILT_PRODUCTS_DIR/include, so two vendored xcframeworks that each ship one collide there —
@@ -515,10 +583,13 @@ new_sums="$work_dir/SHA256SUMS.new"
 # -ffile-prefix-map flag names this directory, so hashing the flags verbatim made the fingerprint
 # move between checkouts and every build claim its bytes were "explained by the build options" —
 # the one explanation that would hide a genuinely changed flag.
-# The chat library's arguments and its source list (its CMakeLists.txt) are build options too.
+# The chat and picture libraries' arguments and source lists are build options too, and so are the
+# two sources of our own the picture library compiles.
 options_digest="$(printf '%s\n' "${COMMON_CMAKE_ARGS[@]}" "sim_archs=$sim_archs" \
                     "${CHAT_CMAKE_ARGS[@]}" "${COMMON_HEADERS[@]}" \
                     "chat_project=$(shasum -a 256 < "$chat_project_dir/CMakeLists.txt" | cut -d' ' -f1)" \
+                    "${VISION_CMAKE_ARGS[@]}" "${VISION_HEADERS[@]}" \
+                    "vision_project=$(cat "$vision_project_dir/CMakeLists.txt" "$vision_project_dir"/*.cpp | shasum -a 256 | cut -d' ' -f1)" \
                   | sed "s|$repo_root|/OpenGlasses|g" | shasum -a 256 | cut -d' ' -f1)"
 new_info="$work_dir/BUILD-INFO.new"
 {

@@ -41,8 +41,8 @@ upstream sources ship in the binary:
 | rotate-bits | MIT | Copyright (c) 2021 William Casarin |
 | JSON for Modern C++ (nlohmann/json) 3.12.0, with llama.cpp's deep-nesting patch | MIT | Copyright (c) 2013-2025 Niels Lohmann |
 
-Nothing else under llama.cpp's `vendor/` is compiled: cpp-httplib, miniaudio, sheredom and stb
-belong to the server, the downloader, tools and multimodal targets, all of which are off.
+Nothing else under llama.cpp's `vendor/` is compiled: cpp-httplib belongs to the server and the
+downloader, and miniaudio, sheredom and stb to the picture library's helper, which is left out (below).
 
 ### The chat library (Plan MQ P2)
 
@@ -67,6 +67,25 @@ v1.0.0 is 4.47 MB larger stripped than v0.3.0 (6.94 → 11.41 MB): 3.54 MB of it
 Metal kernel source (`__ggml_metallib`, 1.78 → 5.32 MB, now one source per kernel kind with the
 shared headers copied into each), about 0.73 MB code.
 
+### The picture library (Plan PG P3)
+
+A photo turn links the picture part of llama.cpp's `tools/mtmd` (MIT, part of llama.cpp): it reads a
+model's separate vision file (mmproj), cuts the photo to size and runs the vision encoder. It is built
+by [`vision/CMakeLists.txt`](vision/CMakeLists.txt) from the same pinned checkout, with the encoders of
+the model families the app lists (Qwen 3.5 and Bonsai 2, Gemma 4) and nothing else. **Not** compiled:
+audio input, speech, video, and `mtmd-helper.cpp`, which is where stb (picture files), miniaudio (sound
+files) and sheredom (starting programs) come in. The app decodes the photo itself and hands over RGB
+bytes. An audio encoder inside a vision file is neither seen nor loaded
+([`vision/mtmd-model-pictures.cpp`](vision/mtmd-model-pictures.cpp)), and a vision file of any other
+family is refused before it is opened. No file of upstream's is changed. Its header ships under
+`Headers/llama-vision/` for the wrapper (`Sources/LlamaCppWrapper/LlamaCppVision.mm`); Swift sees only
+the wrapper's C functions.
+
+Size, device slice (`ios-arm64/libllama.a`), both recorded on the CI runner: 21,623,504 bytes without
+it, 22,970,320 with it (1.35 MB more); the simulator slice goes from 43,207,560 to 45,850,232. Linked and
+dead-stripped with the wrapper, the arm64 library grows from 11,114,528 to 11,707,672 bytes stripped:
+0.59 MB more in the app.
+
 ## Telemetry posture
 
 **The engine phones nowhere, and this is checked rather than assumed.** Per the repository's
@@ -76,7 +95,7 @@ reviewed for what it sends home before it ships.
 llama.cpp's inference core has no analytics, crash-reporting or update-check path; the networking
 that exists upstream lives in the server, the model downloader and the CLI tools, none of which
 are built here (`LLAMA_BUILD_SERVER`, `LLAMA_BUILD_TOOLS`, `LLAMA_BUILD_COMMON`, `LLAMA_OPENSSL`
-are all `OFF`; the chat library above is a list that excludes the downloader by name). The
+are all `OFF`; the chat and picture libraries above are lists that exclude the downloader). The
 evidence, not just the claim: the built device slice has **no undefined network symbols at all** — no BSD sockets (`socket`, `connect`, `getaddrinfo`, …), no
 `NSURLSession`, no `CFNetwork`, no `nw_connection`, no OpenSSL. Its only Foundation class
 reference is `NSURL`, which the Metal backend uses to name a local file.
@@ -110,7 +129,7 @@ option or a stale cache fails the build instead of silently shipping a different
 | `GGML_ACCELERATE` | `ON` | Accelerate vDSP/vecLib paths in the CPU backend. |
 | `GGML_OPENMP` | `OFF` | No OpenMP runtime on iOS. |
 | `GGML_NATIVE` | `OFF` | Never tune for the build machine when cross-compiling. |
-| `LLAMA_BUILD_COMMON`, `_EXAMPLES`, `_TOOLS`, `_TESTS`, `_SERVER`, `_APP`, `_UI`, `_MTMD` | `OFF` | Inference library only. `MTMD` (the multimodal projector) turns on with the later vision phase, not before. The chat part of `common/` is built separately, without the rest (above). |
+| `LLAMA_BUILD_COMMON`, `_EXAMPLES`, `_TOOLS`, `_TESTS`, `_SERVER`, `_APP`, `_UI`, `_MTMD` | `OFF` | Inference library only. The chat part of `common/` and the picture part of `tools/mtmd` are built separately, without the rest (above). |
 | `LLAMA_USE_PREBUILT_UI` | `OFF` | Would fetch a web bundle over the network at build time. |
 | `LLAMA_OPENSSL` | `OFF` | No TLS stack in an offline inference engine. |
 | `CMAKE_OSX_DEPLOYMENT_TARGET` | from `project.base.yml` | Read from the spec, never a second copy. |
