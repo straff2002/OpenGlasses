@@ -1,7 +1,8 @@
 # Spoken-command phrase sheets (Plan OV)
 
 One file per row of the phrase table: what a speaker of that language says for each everyday
-command, to start and stop a feature (captions, live hints, talk-through), and to what is on the lens.
+command, to start and stop a feature (captions, live hints, talk-through), to start a live
+conversation, and to what is on the lens.
 The app's rows are written from these files, so a correction is made here.
 `en.json` is the English the app listens for, copied from the code; thirteen were written from it on
 2026-12-24, Hebrew on 2026-12-26, Czech, Hindi and Cantonese on 2026-12-27, German and Polish on 2026-12-28. The plurals, contractions, "restart…" and "where is" in it were
@@ -12,7 +13,8 @@ its writer doubted, with the reason, and `notes` records regional forms, English
 on purpose, and spellings that depend on the recogniser. A reader starts with those two lists.
 The phrases, matching rules and mode phrases added on 2026-12-26, when the sheets became rows, are
 summed up in the first note of each file. The captions, live hints and talk-through phrases, the
-words around them and the lens's words were added on 2026-12-27.
+words around them and the lens's words were added on 2026-12-27. The live conversation phrases and the
+names of the live modes (Plan OU) were added on 2026-12-28.
 
 ## From a sheet to the app
 
@@ -21,7 +23,7 @@ python3 -I docs/plans/OV-phrase-sheets/write-rows.py
 ```
 
 It writes one Swift file per language under `OpenGlasses/Sources/Services/Flow/Phrases`, and
-`ShippedModePhrases.swift` for the modes. Never edit those by hand. `PhraseSheetTests` fails when a
+`ShippedModePhrases.swift` for the modes, and `LiveModeNames.swift` for the live modes. Never edit those by hand. `PhraseSheetTests` fails when a
 row and its sheet differ, and English, which is written by hand in `CommandPhrases`, is held to
 `en.json` the same way. Sleep and wake-up phrases are not in the sheets; they are in `CommandPhrases`.
 
@@ -41,10 +43,13 @@ row and its sheet differ, and English, which is written by hand in `CommandPhras
 | `groups.captions…` | Captions on and off. |
 | `groups.hints…` | Live hints on, off, and the last one shown again. `hintsAbout` adds a word to listen for: its phrases hold a gap, "…", where the word is said. |
 | `groups.talkThrough…` | Talk-through on and off. `talkThroughJustGo` lets it take each step without asking, so its phrases say so and are never a bare "continue". |
+| `groups.liveStart` | "Start a live conversation". Only as everything that was said. |
+| `groups.liveStartMode` | "Start …", the gap taking the name of a live mode. The same rule, and nothing happens for a name that isn't one. |
 | `groups.stepNext`, `groups.stepRepeat` | A running procedure's next step, and the step said again. "Back" is the lens's word. "Done" is left out: it can be an answer. |
 | `groups.whatWasThat` | Asks for the reply a quiet turn did not say, in the half minute after it. |
 | `lens` | What is said to the lens, each word once (below). |
 | `modes` | What starts a shipped mode ("modo museu"), by the mode's id. Chinese keeps its own table in the app, which Cantonese hears too. |
+| `liveModes` | What each live mode is called in that gap, by the mode's id: its name in the app and the forms the language puts it in after "start". |
 
 In a group, `phrases` are found inside what was said, as whole words. The rest are its rules:
 
@@ -85,30 +90,31 @@ that opens another command's phrase, a narration stop inside a narration start, 
 a command, a `whole` word that is another command's, a short camera form over its own limit, a narration
 phrase inside a feature's or the lens's phrase, a lens word missing, a phrase shared by two lens commands
 that are listened for at once, a gap missing or out of place, a phrase that starts two modes, and
-text not written the way a recogniser writes it. All twenty files pass. Its warnings (short phrases matched inside a sentence)
+a live mode with no name or two modes with the same one, and text not written the way a recogniser
+writes it. All twenty files pass. Its warnings (short phrases matched inside a sentence)
 are for the reader and fail nothing.
 
 | File | Phrases | Flagged uncertain |
 |---|---|---|
-| `nl` Dutch, with Flemish forms | 668 | 23 |
-| `es` Spanish, Spain and Latin America | 789 | 27 |
-| `pt` Portuguese, Brazilian first | 874 | 29 |
-| `fr` French, Canadian first | 703 | 26 |
-| `it` Italian | 674 | 24 |
-| `de` German, with Austrian and Swiss forms | 1714 | 41 |
-| `pl` Polish | 1184 | 45 |
-| `hu` Hungarian | 648 | 31 |
-| `cs` Czech | 852 | 40 |
-| `ru` Russian | 741 | 26 |
-| `uk` Ukrainian | 761 | 29 |
-| `ar` Arabic, standard with Gulf, Egyptian and Levantine forms | 803 | 43 |
-| `ur` Urdu | 695 | 42 |
-| `hi` Hindi, familiar and polite forms, in Devanagari | 905 | 46 |
-| `he` Hebrew, masculine and feminine forms | 864 | 46 |
-| `ko` Korean | 901 | 24 |
-| `ja` Japanese | 727 | 29 |
-| `zh` Chinese, both scripts, mainland and Taiwan | 1072 | 28 |
-| `yue` Cantonese, both scripts | 1385 | 31 |
+| `nl` Dutch, with Flemish forms | 726 | 26 |
+| `es` Spanish, Spain and Latin America | 866 | 29 |
+| `pt` Portuguese, Brazilian first | 951 | 31 |
+| `fr` French, Canadian first | 774 | 28 |
+| `it` Italian | 743 | 26 |
+| `de` German, with Austrian and Swiss forms | 1740 | 43 |
+| `pl` Polish | 1206 | 47 |
+| `hu` Hungarian | 710 | 32 |
+| `cs` Czech | 916 | 41 |
+| `ru` Russian | 804 | 27 |
+| `uk` Ukrainian | 822 | 30 |
+| `ar` Arabic, standard with Gulf, Egyptian and Levantine forms | 868 | 45 |
+| `ur` Urdu | 752 | 44 |
+| `hi` Hindi, familiar and polite forms, in Devanagari | 975 | 48 |
+| `he` Hebrew, masculine and feminine forms | 924 | 48 |
+| `ko` Korean | 988 | 25 |
+| `ja` Japanese | 790 | 32 |
+| `zh` Chinese, both scripts, mainland and Taiwan | 1158 | 29 |
+| `yue` Cantonese, both scripts | 1477 | 32 |
 
 ## What the sheets ask of the matching code
 

@@ -340,6 +340,20 @@
     "переходи не спрашивая"
    ]
   },
+  "liveStart": {
+   "phrases": [
+    "начни живой разговор", "начните живой разговор", "начать живой разговор",
+    "запусти живой разговор", "запустите живой разговор", "начни живую беседу", "запусти живую беседу",
+    "начни разговор в реальном времени", "начните разговор в реальном времени",
+    "запусти разговор в реальном времени", "запустите разговор в реальном времени"
+   ]
+  },
+  "liveStartMode": {
+   "phrases": [
+    "запусти …", "запустите …", "запусти режим …", "запустите режим …", "включи режим …",
+    "включите режим …"
+   ]
+  },
   "stepNext": {
    "phrases": [
     "дальше", "далее", "следующий", "следующая", "следующее", "следующий шаг", "к следующему шагу",
@@ -360,6 +374,20 @@
     "скажи это ещё раз", "повтори это", "скажи снова"
    ]
   }
+ },
+ "liveModes": {
+  "standard": ["стандартный"],
+  "museum": ["гид по музею", "гида по музею"],
+  "accessibility": ["ассистент для незрячих", "ассистента для незрячих"],
+  "reading": ["ассистент чтения", "ассистента чтения"],
+  "translator": ["переводчик в реальном времени", "переводчика в реальном времени"],
+  "interpreter": ["устный переводчик", "устного переводчика"],
+  "tutor": ["языковой репетитор", "языкового репетитора"],
+  "golf": ["гольф-кедди"],
+  "observation": ["наблюдение"],
+  "audioDescription": ["тифлокомментарий"],
+  "findSomething": ["поиск предмета"],
+  "silent": ["молчаливый"]
  },
  "modes": {
   "mode-museum-guide": ["режим музея", "гид по музею"],
@@ -416,7 +444,8 @@
   {"group": "cameraShort", "phrase": "это", "note": "Bare 'это' is LEFT OUT: it is the first word of the goodbye 'это всё' and of short remarks such as 'это правда'."},
   {"group": "cameraShort", "phrase": "переведи", "note": "LEFT OUT. 'Переведи деньги' means 'transfer the money'."},
   {"group": "captionsStart", "phrase": "субтитры включены", "note": "Left out: it is what the app itself says once they are on."},
-  {"group": "hintsAbout", "phrase": "следи за словом …", "note": "The word is named after \"слово\" so that it stays in its plain form: captions are searched for it exactly as said, and \"про гарантию\" would only ever find \"гарантию\". \"Подскажи про …\" is left out for that, and because it is how anyone asks a question."}
+  {"group": "hintsAbout", "phrase": "следи за словом …", "note": "The word is named after \"слово\" so that it stays in its plain form: captions are searched for it exactly as said, and \"про гарантию\" would only ever find \"гарантию\". \"Подскажи про …\" is left out for that, and because it is how anyone asks a question."},
+  {"group": "liveStart", "note": "2026-12-28: `liveStart`, `liveStartMode` and `liveModes` start a live conversation, the second in the live mode named in its gap. The names are the app's own for each live mode in this language, with the forms a speaker would use after the verb. Written by a machine; no native speaker has read them."}
  ],
  "uncertain": [
   {"group": "stop", "phrase": "отмена", "why": "Common with Russian voice assistants, but it is a noun: 'отмена рейса что делать' opens with it and would be taken as stop."},
@@ -444,6 +473,7 @@
   {"group": "talkThroughStart", "phrase": "веди меня", "why": "Also asks for directions; it only counts while a procedure is open."},
   {"group": "hintsAbout", "phrase": "подсказывай на слово …", "why": "Written to fit; \"следи за словом\" is safer."},
   {"group": "lens.resume", "phrase": "дальше читаем", "why": "Colloquial."},
-  {"group": "lens.sendOnPhone", "phrase": "отправлю с телефона", "why": "\"I'll send it from the phone\"; the rest are orders."}
+  {"group": "lens.sendOnPhone", "phrase": "отправлю с телефона", "why": "\"I'll send it from the phone\"; the rest are orders."},
+  {"group": "liveStart", "phrase": "начни живой разговор", "why": "\"Живой разговор\" is also a lively talk, or one face to face."}
  ]
 }

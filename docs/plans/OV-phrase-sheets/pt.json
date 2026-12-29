@@ -796,6 +796,21 @@
     "não precisa perguntar toda vez", "não pergunta toda vez", "não pergunte toda vez"
    ]
   },
+  "liveStart": {
+   "phrases": [
+    "inicia uma conversa ao vivo", "inicie uma conversa ao vivo", "iniciar uma conversa ao vivo",
+    "iniciar conversa ao vivo", "inicia a conversa ao vivo", "começa uma conversa ao vivo",
+    "comece uma conversa ao vivo", "inicia uma sessão ao vivo", "inicie uma sessão ao vivo",
+    "começa uma sessão ao vivo", "comece uma sessão ao vivo"
+   ]
+  },
+  "liveStartMode": {
+   "phrases": [
+    "inicia …", "inicie …", "iniciar …", "começa …", "comece …", "inicia o modo …", "inicie o modo …",
+    "começa o modo …", "comece o modo …", "inicia modo …"
+   ],
+   "articles": ["o", "a", "um", "uma"]
+  },
   "stepNext": {
    "phrases": [
     "próximo", "próxima", "o próximo", "a próxima", "seguinte", "avançar", "próximo passo",
@@ -818,6 +833,20 @@
     "repita isso", "fala de novo", "fale de novo", "diz de novo", "diga de novo", "fala isso de novo"
    ]
   }
+ },
+ "liveModes": {
+  "standard": ["padrão"],
+  "museum": ["guia do museu", "guia de museu"],
+  "accessibility": ["assistente cego", "assistente para cegos"],
+  "reading": ["assistente de leitura"],
+  "translator": ["tradutor ao vivo"],
+  "interpreter": ["intérprete"],
+  "tutor": ["tutor de idiomas"],
+  "golf": ["caddie de golfe", "caddy de golfe"],
+  "observation": ["observação"],
+  "audioDescription": ["audiodescrição"],
+  "findSomething": ["encontrar algo"],
+  "silent": ["silencioso"]
  },
  "modes": {
   "mode-museum-guide": ["modo museu", "guia do museu"],
@@ -1040,7 +1069,8 @@
    "note": "LEFT OUT: it is the opening of the narration phrase \"descreve o que você vê\". \"me descreve\" is in."
   },
   {"group": "captionsStop", "phrase": "para as legendas", "note": "Left out: it is also \"for the captions\". \"Pare as legendas\" is listed."},
-  {"group": "captionsStart", "phrase": "activa, desactiva", "note": "The spelling a European recogniser may still write."}
+  {"group": "captionsStart", "phrase": "activa, desactiva", "note": "The spelling a European recogniser may still write."},
+  {"group": "liveStart", "note": "2026-12-28: `liveStart`, `liveStartMode` and `liveModes` start a live conversation, the second in the live mode named in its gap. The names are the app's own for each live mode in this language, with the forms a speaker would use after the verb. Written by a machine; no native speaker has read them."}
  ],
  "uncertain": [
   {
@@ -1164,6 +1194,7 @@
   {"group": "talkThroughStart", "phrase": "me guia", "why": "Also asks for directions; it only counts while a procedure is open."},
   {"group": "lens.showAnswerAgain", "phrase": "mostra isso de novo", "why": "Written for Brazil first; Portugal says \"mostra-me isso outra vez\"."},
   {"group": "lens.closeUp", "phrase": "close up", "why": "Bare \"close\" is left out, being the English word that closes the page."},
-  {"group": "whatWasThat", "phrase": "fala / diz / diga", "why": "bare \"say (it)\"; heard only in the half minute after a quiet turn, and as all that was said."}
+  {"group": "whatWasThat", "phrase": "fala / diz / diga", "why": "bare \"say (it)\"; heard only in the half minute after a quiet turn, and as all that was said."},
+  {"group": "liveModes.accessibility", "phrase": "assistente cego", "why": "The app's own name, which reads as an assistant who is blind; \"assistente para cegos\" is beside it."}
  ]
 }

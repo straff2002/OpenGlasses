@@ -191,6 +191,9 @@ enum ActivityTitler {
             "create": "Tried to set a place alert", "delete": "Tried to remove a place alert",
             "clear": "Tried to remove your place alerts",
         ], reads: ["list"]),
+        "car_reminder": .init("Tried to set a car reminder", actions: [
+            "delete": "Tried to remove a car reminder", "clear": "Tried to remove your car reminders",
+        ], reads: ["list"]),
         "parking": .init("Tried to save where you parked", actions: [
             "update": "Tried to correct where you parked", "correct": "Tried to correct where you parked",
             "fix": "Tried to correct where you parked",
@@ -291,6 +294,7 @@ enum ActivityTitler {
         "live_translate": .init("Tried to change live translation", actions: [
             "start": "Tried to start live translation", "stop": "Tried to stop live translation",
         ], reads: ["status"]),
+        "live_conversation": .init("Tried to start a live conversation"),
         "teleprompter": .init("Tried to change the teleprompter", actions: [
             "start": "Tried to start the teleprompter", "stop": "Tried to stop the teleprompter",
         ], reads: ["list"]),

@@ -778,6 +778,15 @@
     "لا تسألني كل مرة", "لا تسألني في كل مرة"
    ]
   },
+  "liveStart": {
+   "phrases": [
+    "ابدأ محادثة مباشرة", "ابدئي محادثة مباشرة", "ابدأ المحادثة المباشرة", "ابدئي المحادثة المباشرة",
+    "شغل محادثة مباشرة", "شغلي محادثة مباشرة", "ابدأ جلسة مباشرة", "ابدئي جلسة مباشرة"
+   ]
+  },
+  "liveStartMode": {
+   "phrases": ["ابدأ …", "ابدئي …", "شغل …", "شغلي …", "ابدأ وضع …", "ابدئي وضع …", "شغل وضع …", "شغلي وضع …"]
+  },
   "stepNext": {
    "phrases": [
     "التالي", "التالية", "الذي بعده", "الخطوة التالية", "إلى الخطوة التالية", "تابع", "تابعي", "استمر",
@@ -798,6 +807,20 @@
     "قولها مرة ثانية", "أعد ما قلته", "كرر ذلك"
    ]
   }
+ },
+ "liveModes": {
+  "standard": ["قياسي", "القياسي"],
+  "museum": ["دليل المتحف"],
+  "accessibility": ["مساعد أعمى", "مساعد المكفوفين"],
+  "reading": ["مساعد القراءة"],
+  "translator": ["المترجم المباشر"],
+  "interpreter": ["المترجم الفوري"],
+  "tutor": ["معلم اللغة"],
+  "golf": ["كادي الغولف", "كادي الجولف"],
+  "observation": ["مراقبة المحيط"],
+  "audioDescription": ["الوصف الصوتي"],
+  "findSomething": ["العثور على شيء"],
+  "silent": ["صامت", "الصامت"]
  },
  "modes": {
   "mode-museum-guide": ["وضع المتحف", "دليل المتحف"],
@@ -996,7 +1019,8 @@
   },
   {"group": "captionsStart", "phrase": "الترجمة", "note": "Left out: the everyday word for subtitles, and also \"translation\", which the app does as well. A reader should say whether \"شغل الترجمة\" would be heard as captions."},
   {"group": "captionsStart", "phrase": "التسميات التوضيحية", "note": "What the app's own screens say. It is the written term, and longer than people would like to say."},
-  {"group": "hintsAbout", "phrase": "أعطني تلميحات عن …", "note": "\"ال\" stays on the word that is named, so \"الضمان\" is listened for as \"الضمان\", the way it is mostly said."}
+  {"group": "hintsAbout", "phrase": "أعطني تلميحات عن …", "note": "\"ال\" stays on the word that is named, so \"الضمان\" is listened for as \"الضمان\", the way it is mostly said."},
+  {"group": "liveStart", "note": "2026-12-28: `liveStart`, `liveStartMode` and `liveModes` start a live conversation, the second in the live mode named in its gap. The names are the app's own for each live mode in this language, with the forms a speaker would use after the verb. Written by a machine; no native speaker has read them."}
  ],
  "uncertain": [
   {
@@ -1174,6 +1198,7 @@
   {"group": "lens.done", "phrase": "خلصت", "why": "Dialect, beside the standard forms."},
   {"group": "lens.later", "phrase": "مو الحين", "why": "Gulf dialect."},
   {"group": "lens.stopTeleprompter", "phrase": "أوقف الملقن", "why": "May not be the word people use for a teleprompter."},
-  {"group": "stepRepeat", "phrase": "أعد", "why": "without vowels it is also \"I count\" or \"prepare\"."}
+  {"group": "stepRepeat", "phrase": "أعد", "why": "without vowels it is also \"I count\" or \"prepare\"."},
+  {"group": "liveModes.accessibility", "phrase": "مساعد أعمى", "why": "The app's own name, which reads as an assistant who is blind; \"مساعد المكفوفين\" is beside it."}
  ]
 }

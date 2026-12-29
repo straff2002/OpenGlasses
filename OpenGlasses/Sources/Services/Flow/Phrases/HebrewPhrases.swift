@@ -37,6 +37,8 @@ enum HebrewPhrases {
             .talkThroughStart: talkThroughStart,
             .talkThroughStop: talkThroughStop,
             .talkThroughJustGo: talkThroughJustGo,
+            .liveStart: liveStart,
+            .liveStartMode: liveStartMode,
             .stepNext: stepNext,
             .stepRepeat: stepRepeat,
             .whatWasThat: whatWasThat,
@@ -385,6 +387,19 @@ enum HebrewPhrases {
             "עבור הלאה בלי לשאול", "תתקדם בלי לשאול", "תתקדמי בלי לשאול", "אל תשאל כל פעם",
             "אל תשאלי כל פעם",
         ])
+
+    private static let liveStart = PhraseSet(
+        phrases: [
+            "תתחיל שיחה חיה", "תתחילי שיחה חיה", "התחל שיחה חיה", "התחילי שיחה חיה", "תפתח שיחה חיה",
+            "תפתחי שיחה חיה", "תתחיל שיחה בזמן אמת", "תתחילי שיחה בזמן אמת",
+        ])
+
+    private static let liveStartMode = PhraseSet(
+        phrases: [
+            "תתחיל …", "תתחילי …", "תפעיל …", "תפעילי …", "תתחיל מצב …", "תתחילי מצב …", "תפעיל מצב …",
+            "תפעילי מצב …",
+        ],
+        articles: ["את"])
 
     private static let stepNext = PhraseSet(
         phrases: [

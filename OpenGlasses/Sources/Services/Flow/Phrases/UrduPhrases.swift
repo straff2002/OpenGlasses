@@ -38,6 +38,8 @@ enum UrduPhrases {
             .talkThroughStart: talkThroughStart,
             .talkThroughStop: talkThroughStop,
             .talkThroughJustGo: talkThroughJustGo,
+            .liveStart: liveStart,
+            .liveStartMode: liveStartMode,
             .stepNext: stepNext,
             .stepRepeat: stepRepeat,
             .whatWasThat: whatWasThat,
@@ -343,6 +345,19 @@ enum UrduPhrases {
             "پوچھے بغیر آگے بڑھو", "پوچھے بغیر آگے بڑھیں", "بغیر پوچھے آگے بڑھو", "بغیر پوچھے آگے بڑھیں",
             "پوچھے بغیر آگے چلو", "بغیر پوچھے آگے چلو", "بغیر پوچھے چلتے رہو", "ہر بار مت پوچھو",
             "ہر بار نہ پوچھیں",
+        ])
+
+    private static let liveStart = PhraseSet(
+        phrases: [
+            "لائیو گفتگو شروع کرو", "لائیو گفتگو شروع کریں", "لائیو گفتگو شروع کر دو",
+            "لائیو بات چیت شروع کرو", "لائیو بات چیت شروع کریں", "لائیو بات چیت شروع کر دو",
+            "لائیو سیشن شروع کرو", "لائیو سیشن شروع کریں",
+        ])
+
+    private static let liveStartMode = PhraseSet(
+        phrases: [
+            "… شروع کرو", "… شروع کریں", "… شروع کر دو", "… موڈ شروع کرو", "… موڈ شروع کریں",
+            "… موڈ آن کرو", "… موڈ آن کریں",
         ])
 
     private static let stepNext = PhraseSet(

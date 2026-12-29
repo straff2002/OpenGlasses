@@ -604,6 +604,18 @@
     "non chiedermelo ogni volta", "non chiedere ogni volta"
    ]
   },
+  "liveStart": {
+   "phrases": [
+    "avvia una conversazione dal vivo", "avvia conversazione dal vivo",
+    "avvia la conversazione dal vivo", "inizia una conversazione dal vivo",
+    "comincia una conversazione dal vivo", "avvia una conversazione live",
+    "inizia una conversazione live", "avvia una sessione dal vivo", "inizia una sessione dal vivo"
+   ]
+  },
+  "liveStartMode": {
+   "phrases": ["avvia …", "inizia …", "avvia la modalità …", "inizia la modalità …", "avvia modalità …"],
+   "articles": ["il", "lo", "la", "un", "una"]
+  },
   "stepNext": {
    "phrases": [
     "avanti", "successivo", "successiva", "il prossimo", "la prossima", "prossimo", "prossimo passo",
@@ -627,6 +639,20 @@
     "dimmelo di nuovo", "ripeti quello che hai detto"
    ]
   }
+ },
+ "liveModes": {
+  "standard": ["standard"],
+  "museum": ["guida al museo", "guida del museo", "guida museo"],
+  "accessibility": ["assistente cieco", "l'assistente cieco", "assistente per ciechi", "l'assistente per ciechi"],
+  "reading": ["assistente alla lettura", "l'assistente alla lettura", "assistente di lettura"],
+  "translator": ["traduttore dal vivo"],
+  "interpreter": ["interprete", "l'interprete"],
+  "tutor": ["tutor linguistico", "tutor di lingue"],
+  "golf": ["caddie da golf", "caddy da golf"],
+  "observation": ["osservazione", "l'osservazione"],
+  "audioDescription": ["audiodescrizione", "l'audiodescrizione"],
+  "findSomething": ["trova qualcosa"],
+  "silent": ["silenzioso", "silenziosa"]
  },
  "modes": {
   "mode-museum-guide": ["modalità museo", "guida al museo"],
@@ -677,7 +703,8 @@
   {"group": "cameraPointing", "phrase": "è quello", "note": "'is that' left out: matches 'è quello che penso'."},
   {"group": "cameraPointing", "phrase": "ecco", "note": "'here is' left out: a filler word, and it sits inside 'secco'."},
   {"group": "cameraPointing", "phrase": "su questo", "note": "'about this/that' left out: it nearly always refers to the conversation."},
-  {"group": "captionsStart", "phrase": "sottotitoli attivati", "note": "Left out: it is what the app itself says once they are on."}
+  {"group": "captionsStart", "phrase": "sottotitoli attivati", "note": "Left out: it is what the app itself says once they are on."},
+  {"group": "liveStart", "note": "2026-12-28: `liveStart`, `liveStartMode` and `liveModes` start a live conversation, the second in the live mode named in its gap. The names are the app's own for each live mode in this language, with the forms a speaker would use after the verb. Written by a machine; no native speaker has read them."}
  ],
  "uncertain": [
   {"group": "stop", "phrase": "basta", "why": "The most natural stop word, but it also closes sentences ('dimmi solo il nome e basta', 'mi basta') and opens them ('basta che'); those would be taken as stop. In interrupt it matches anywhere. Kept because missing it is worse."},
@@ -704,6 +731,7 @@
   {"group": "hintsShow", "phrase": "riporta i suggerimenti", "why": "Written from \"bring the hints back\"; perhaps nobody says it."},
   {"group": "talkThroughStart", "phrase": "guidami", "why": "Also asks for directions; it only counts while a procedure is open."},
   {"group": "lens.stopTeleprompter", "phrase": "ferma il gobbo", "why": "\"Gobbo\" is the trade word; \"teleprompter\" is listed beside it."},
-  {"group": "stepRepeat", "phrase": "ancora", "why": "alone it can also be \"more\" or \"still\"."}
+  {"group": "stepRepeat", "phrase": "ancora", "why": "alone it can also be \"more\" or \"still\"."},
+  {"group": "liveStart", "phrase": "avvia una conversazione dal vivo", "why": "\"Dal vivo\" also means face to face; \"live\" is beside it."}
  ]
 }

@@ -37,6 +37,8 @@ enum ChinesePhrases {
             .talkThroughStart: talkThroughStart,
             .talkThroughStop: talkThroughStop,
             .talkThroughJustGo: talkThroughJustGo,
+            .liveStart: liveStart,
+            .liveStartMode: liveStartMode,
             .stepNext: stepNext,
             .stepRepeat: stepRepeat,
             .whatWasThat: whatWasThat,
@@ -311,6 +313,17 @@ enum ChinesePhrases {
             "不用问直接继续", "不用問直接繼續", "不询问直接继续", "不詢問直接繼續", "不用问我直接继续", "不用問我直接繼續", "别问了直接继续", "別問了直接繼續",
             "直接继续不用问", "直接繼續不用問", "不用每次都问", "不用每次都問", "不用每次都问我", "不用每次都問我", "别每次都问", "別每次都問", "别每次都问我",
             "別每次都問我",
+        ])
+
+    private static let liveStart = PhraseSet(
+        phrases: [
+            "开始实时对话", "開始即時對話", "开始一段实时对话", "開始一段即時對話", "开始一个实时对话", "開始一個即時對話", "启动实时对话", "啟動即時對話",
+            "打开实时对话", "打開即時對話", "開始實時對話",
+        ])
+
+    private static let liveStartMode = PhraseSet(
+        phrases: [
+            "开始…", "開始…", "启动…", "啟動…", "开始…模式", "開始…模式", "启动…模式", "啟動…模式", "打开…模式", "打開…模式",
         ])
 
     private static let stepNext = PhraseSet(

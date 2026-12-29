@@ -38,6 +38,9 @@ Day open, collapsed and removed.
   xLarge. `LockScreenActivityLayout` (shared with the widget) holds the plan and the height
   budget, tested to leave at least 12 pt of the 160 pt slot at xLarge. Simulator Lock Screen:
   Connect (filled accent), Describe, Record, Translate Sign in one row under the header.
+  **2026-12-28 (owner): Talk leads the row, connected or not**, with up to three actions after it,
+  and the Dynamic Island's row the same. It replaces Connect, which started the same turn. Not yet
+  seen on a phone.
 - **Small extra — the talk capsule is one VoiceOver element.** `ActionCapsule` uses an
   accessibility representation; the ignore-children wrapper had left the `Button` beneath it
   named by its drawn copy.

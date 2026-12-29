@@ -39,6 +39,8 @@ enum UkrainianPhrases {
             .talkThroughStart: talkThroughStart,
             .talkThroughStop: talkThroughStop,
             .talkThroughJustGo: talkThroughJustGo,
+            .liveStart: liveStart,
+            .liveStartMode: liveStartMode,
             .stepNext: stepNext,
             .stepRepeat: stepRepeat,
             .whatWasThat: whatWasThat,
@@ -401,6 +403,20 @@ enum UkrainianPhrases {
             "переходь далі без запитань", "йди далі без запитань", "продовжуй без запитань",
             "продовжуйте без запитань", "не питай щоразу", "не питайте щоразу", "не питай кожного разу",
             "переходь не питаючи",
+        ])
+
+    private static let liveStart = PhraseSet(
+        phrases: [
+            "почни живу розмову", "почніть живу розмову", "розпочни живу розмову",
+            "розпочніть живу розмову", "запусти живу розмову", "запустіть живу розмову",
+            "почни розмову наживо", "почніть розмову наживо", "розпочни розмову наживо",
+            "розпочніть розмову наживо",
+        ])
+
+    private static let liveStartMode = PhraseSet(
+        phrases: [
+            "запусти …", "запустіть …", "запусти режим …", "запустіть режим …", "увімкни режим …",
+            "ввімкни режим …", "увімкніть режим …",
         ])
 
     private static let stepNext = PhraseSet(

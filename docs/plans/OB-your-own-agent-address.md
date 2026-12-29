@@ -396,6 +396,14 @@ part of this plan.
 - When to speak: `now` is said at the next quiet moment while the glasses are worn; `soon` and
   `whenever` wait for a pause, and fall back to the notification list. Quiet hours are kept. The pure
   core is `AgentRelayDeliveryPolicy`.
+- **Never through the phone's own speaker unless Speaker Mode is on** (2026-12-28, owner; not yet run
+  on a phone). The glasses can be worn while the sound comes out of the phone, and it was heard from a
+  pocket. Then a message is a notification (and on the list and in the conversation), and a question is
+  asked by notification. Scheduled results, OpenClaw and remote `speak` keep the same rule
+  (`AgentSpeechRoute`), and so do calendar, place and trip reminders, the My Day briefing and evening
+  check-in, a digest that comes up by itself, memory suggestions, price drops and a stream's chat
+  (one silent notification holding the latest line). A digest the wearer asks for is still spoken.
+  Speaker Mode is in the voice settings and is a button on the home grid, off to start with.
 - Checking in: when the app comes forward, during background refresh (`BackgroundRefreshCoordinator`)
   and every few minutes while a wake-word session is running. **Without push, an urgent message waits
   for the next check-in.** P4 adds push.

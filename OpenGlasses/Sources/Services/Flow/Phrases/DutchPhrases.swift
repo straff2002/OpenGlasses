@@ -37,6 +37,8 @@ enum DutchPhrases {
             .talkThroughStart: talkThroughStart,
             .talkThroughStop: talkThroughStop,
             .talkThroughJustGo: talkThroughJustGo,
+            .liveStart: liveStart,
+            .liveStartMode: liveStartMode,
             .stepNext: stepNext,
             .stepRepeat: stepRepeat,
             .whatWasThat: whatWasThat,
@@ -395,6 +397,18 @@ enum DutchPhrases {
             "je hoeft het niet steeds te vragen", "je hoeft niet steeds te vragen",
             "vraag het niet elke keer",
         ])
+
+    private static let liveStart = PhraseSet(
+        phrases: [
+            "start een live gesprek", "start een livegesprek", "start live gesprek", "start livegesprek",
+            "start het live gesprek", "begin een live gesprek", "begin een livegesprek",
+            "start een live sessie", "start een livesessie", "start live sessie", "start de live modus",
+            "start live modus",
+        ])
+
+    private static let liveStartMode = PhraseSet(
+        phrases: ["start …", "start … modus", "begin met …"],
+        articles: ["de", "het", "een"])
 
     private static let stepNext = PhraseSet(
         phrases: [

@@ -1,6 +1,7 @@
 # Plan OU — Hands Off the Phone (start, stop, the camera and the live mode, by voice or from the glasses)
 
-**Status:** 📝 Drafted 2026-12-24. Nothing built. Decisions taken 2026-12-24, all as recommended.
+**Status:** 🚧 P0 and P1 built 2026-12-28 (PR in review). Nothing run on a phone or glasses. P2 to P4 not
+started. Drafted 2026-12-24; decisions taken 2026-12-24, all as recommended.
 **Track:** Live conversations, every build. The glasses inputs follow the builds that already have them.
 **Comes from:** a blind tester's report, 2026-12-24: can a live conversation and its camera be started
 and stopped by voice or from the glasses?
@@ -20,7 +21,18 @@ for the camera. Every one of these answers with a sound, for every wearer, and a
 
 ## What exists (checked 2026-12-24, `main` @ `fa5790dd8`)
 
-Read in code.
+Read in code. The table is how it stood before P1; "Start a live conversation" and "Start in a named live
+mode" now work by voice in ordinary mode. Re-read on 2026-12-28 at `61890f7f6`, with these corrections:
+
+- There are twelve live modes, not the six with a Siri action: Plan OR added the four watch modes, and
+  Interpreter and Golf Caddy have none.
+- Phrases for captions, live hints and talk-through were also matched before the model by then, in
+  eighteen languages. They belong to a tier that counts only as everything that was said, and the live
+  phrases joined it.
+- With no live mode selected there is no single "selected live engine". The model list's live model comes
+  first, then the older Gemini and OpenAI entries.
+- An ending with a sound of its own existed in three cases: sleep's yawn, the glasses' link-lost cue, and
+  the spoken lines for a lost connection and a used-up daily allowance. The new cue leaves those alone.
 
 | Action | Voice, ordinary mode | Voice, in a conversation | Temple tap | Capture button, controller | Siri, Action Button |
 |---|---|---|---|---|---|
@@ -117,11 +129,30 @@ since that one is about privacy and should not depend on the model choosing a to
 
 | Phase | What | PR |
 |---|---|---|
-| P0 | `LiveControl` and its lines, the phrase matching, the ending notice and cue policy; all pure | one |
-| P1 | Voice in ordinary mode, the wake phrase in a live mode, the ending cue, spoken start failures | with P0 |
+| P0 | `LiveControl` and its lines, the phrase matching, the ending notice and cue policy; all pure | 🚧 built, in review |
+| P1 | Voice in ordinary mode, the wake phrase in a live mode, the ending cue, spoken start failures | 🚧 with P0 |
 | P2 | `live_control` in a conversation, camera off that stays off, the camera-off backstop | one |
 | P3 | The glasses action, the ring's hang up, the Shortcuts, the camera button as a toggle | one |
 | P4 | Device pass: each row of the table by each route, phone in a pocket | docs |
+
+### What P0 and P1 settled
+
+- **A start that fails goes back to ordinary voice** when that is where it was asked for. Left in the live
+  mode with no signal, the wake phrase would only fail again.
+- **The wake phrase in a live mode starts the mode that is selected.** A persona's own wake phrase does
+  not switch to that persona there; personas belong to ordinary turns.
+- **The assistant's tool starts nothing itself.** It says the start was asked for, the reply is heard, the
+  turn closes and then the conversation starts. If that fails the app says so, not the model. Work that
+  runs by itself, such as a scheduled task, is refused: no one is there who asked.
+- **One gate keeps the listener and a conversation apart** (`LiveListenerPolicy`), asked before every
+  listener start, whoever wants one. A conversation has the microphone from when it is asked for until it
+  has ended, a reconnect included.
+- **VoiceOver's "session ended" is no longer withheld because Blind Assistant is selected.** It is withheld
+  when something else tells that ending.
+- **The ending is told by the app, not by the audible lifecycle's queue**, which belongs to a running
+  session and is empty once it has ended.
+- **Taking the glasses off or pressing Disconnect** ends a conversation without "Conversation ended.", as
+  the glasses' own cue already decides what is said about that.
 
 ## Tests
 

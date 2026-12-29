@@ -718,6 +718,23 @@
     "du musst mich nicht jedes mal fragen", "du musst nicht immer fragen"
    ]
   },
+  "liveStart": {
+   "phrases": [
+    "starte ein live gespräch", "starte das live gespräch", "starte live gespräch",
+    "starte ein livegespräch", "starte livegespräch", "beginne ein live gespräch",
+    "beginn ein live gespräch", "beginne ein livegespräch", "fang ein live gespräch an",
+    "starten sie ein live gespräch", "live gespräch starten", "livegespräch starten",
+    "ein live gespräch starten", "live gespräch beginnen", "starte eine live unterhaltung",
+    "live unterhaltung starten", "starte eine live sitzung", "starte den live modus", "starte live modus",
+    "live modus starten"
+   ]
+  },
+  "liveStartMode": {
+   "phrases": [
+    "starte …", "starten sie …", "… starten", "starte den modus …", "starte modus …", "modus … starten"
+   ],
+   "articles": ["der", "die", "das", "den", "dem", "ein", "eine", "einen"]
+  },
   "stepNext": {
    "phrases": [
     "weiter", "nächster schritt", "der nächste schritt", "nächsten schritt", "den nächsten schritt",
@@ -757,6 +774,20 @@
     "sag's nochmal", "noch mal sagen", "noch einmal sagen", "wiederhol das", "wiederhole das"
    ]
   }
+ },
+ "liveModes": {
+  "standard": ["standard"],
+  "museum": ["museumsführer"],
+  "accessibility": ["assistent für blinde", "assistenten für blinde"],
+  "reading": ["leseassistent", "leseassistenten"],
+  "translator": ["live übersetzer", "liveübersetzer"],
+  "interpreter": ["dolmetscher"],
+  "tutor": ["sprachtrainer"],
+  "golf": ["golf caddie", "golfcaddie", "golf caddy", "golfcaddy"],
+  "observation": ["beobachtung"],
+  "audioDescription": ["audiodeskription"],
+  "findSomething": ["etwas finden"],
+  "silent": ["stumm"]
  },
  "modes": {
   "mode-museum-guide": ["museumsmodus", "modus museumsführer", "starte den museumsführer"],
@@ -819,7 +850,8 @@
   {"group": "stop", "phrase": "egal, ist egal, ist gut", "note": "LEFT OUT: answers to a question the assistant asked ('rot oder blau?' 'egal'; 'soll ich?' 'ist gut'). 'ist schon egal' and 'schon gut' are in."},
   {"group": "goodbye", "phrase": "gut, super, schön, okay", "note": "Not in 'around': 'das war alles gut' and 'das ist alles okay' are statements, not goodbyes."},
   {"group": "goodbye", "phrase": "schreib, schick, sag, antworte", "note": "In 'questionWords' though they are no question words: 'schreib anna ich muss los' is a message, not a goodbye."},
-  {"group": "stepNext", "phrase": "ja", "note": "Not allowed before a step word: 'ja, weiter' answers a step that asks yes or no."}
+  {"group": "stepNext", "phrase": "ja", "note": "Not allowed before a step word: 'ja, weiter' answers a step that asks yes or no."},
+  {"group": "liveStart", "note": "2026-12-28: `liveStart`, `liveStartMode` and `liveModes` start a live conversation, the second in the live mode named in its gap. The names are the app's own for each live mode in this language, with the forms a speaker would use after the verb. Written by a machine; no native speaker has read them."}
  ],
  "uncertain": [
   {"group": "stop", "phrase": "sei leise", "why": "May mean only 'speak more softly'."},
@@ -862,6 +894,8 @@
   {"group": "modes", "phrase": "recherchemodus", "why": "The same for the Researcher; it could become 'Forscher'."},
   {"group": "modes", "phrase": "lesemodus", "why": "Two letters from 'reisemodus', which a recogniser could confuse."},
   {"group": "interrupt", "phrase": "hör auf", "why": "'hör auf mich' means 'listen to me', and would stop it."},
-  {"group": "lens.clear", "phrase": "alles weg", "why": "Colloquial; shown first because 'löschen' also means delete."}
+  {"group": "lens.clear", "phrase": "alles weg", "why": "Colloquial; shown first because 'löschen' also means delete."},
+  {"group": "liveStart", "phrase": "starte ein live gespräch", "why": "\"Live\" is the app's own word; a recogniser may join it to the noun, so both spellings are listed."},
+  {"group": "liveModes.observation", "phrase": "beobachtung", "why": "\"Starte die Beobachtung\" is narration's and is read first; \"starte den Modus Beobachtung\" starts the live mode."}
  ]
 }

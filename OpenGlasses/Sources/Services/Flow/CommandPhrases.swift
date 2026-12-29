@@ -88,6 +88,14 @@ struct CommandPhrases: Equatable, Sendable {
         static let talkThroughStop = Group(name: "talk-through-stop", tier: .feature)
         static let talkThroughJustGo = Group(name: "talk-through-just-go", tier: .feature)
 
+        /// Start a live conversation (Plan OU). The whole command, as captions are, so "how do I start
+        /// a live conversation" stays a question.
+        static let liveStart = Group(name: "live-start", tier: .feature)
+        /// "Start …", a live mode's name in the gap. It is a command only when the gap holds one of
+        /// `LiveModeNames`, whole: "start the washing machine" fills the gap too, and is a question for
+        /// the assistant (`LiveStartVoiceCommand`).
+        static let liveStartMode = Group(name: "live-start-mode", tier: .feature)
+
         /// A running procedure's step words, with "back" the lens's (`taskBack`). They move between
         /// steps and record nothing. "Done" is not here: on a step that asks yes or no it is an answer.
         static let stepNext = Group(name: "step-next", tier: .feature)
@@ -438,6 +446,11 @@ struct CommandPhrases: Equatable, Sendable {
             .talkThroughJustGo: PhraseSet(
                 phrases: ["just go", "just go ahead", "just keep going", "just move me on"],
                 wordsBefore: englishTalkThroughBefore),
+            .liveStart: PhraseSet(
+                phrases: ["start a live conversation", "start live conversation", "start the live conversation",
+                          "begin a live conversation", "start a live session", "start live session",
+                          "start a live chat", "start live mode"]),
+            .liveStartMode: PhraseSet(phrases: ["start …", "start … mode"], articles: ["the", "a", "an"]),
             .stepNext: PhraseSet(
                 phrases: ["next", "next step", "next one", "go on", "continue", "carry on"],
                 wordsBefore: englishStepBefore),

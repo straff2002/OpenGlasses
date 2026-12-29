@@ -36,6 +36,8 @@ enum JapanesePhrases {
             .talkThroughStart: talkThroughStart,
             .talkThroughStop: talkThroughStop,
             .talkThroughJustGo: talkThroughJustGo,
+            .liveStart: liveStart,
+            .liveStartMode: liveStartMode,
             .stepNext: stepNext,
             .stepRepeat: stepRepeat,
             .whatWasThat: whatWasThat,
@@ -287,6 +289,17 @@ enum JapanesePhrases {
         phrases: [
             "確認せずに進めて", "確認しないで進めて", "確認せずに次へ進んで", "確認しないで次へ進んで", "確認せずに次へ進む", "確認なしで進めて", "確認なしで次へ進んで",
             "聞かずに進めて", "聞かないで進めて", "いちいち聞かないで", "いちいち確認しないで", "毎回確認しないで",
+        ])
+
+    private static let liveStart = PhraseSet(
+        phrases: [
+            "ライブ会話を始めて", "ライブ会話を開始して", "ライブ会話を開始", "ライブ会話をスタート", "ライブの会話を始めて", "ライブの会話を開始して",
+            "ライブセッションを始めて", "ライブセッションを開始して", "ライブセッションを開始",
+        ])
+
+    private static let liveStartMode = PhraseSet(
+        phrases: [
+            "…を始めて", "…を開始して", "…を開始", "…を起動して", "…モードを始めて", "…モードを開始して", "…モードを開始", "…モードにして",
         ])
 
     private static let stepNext = PhraseSet(

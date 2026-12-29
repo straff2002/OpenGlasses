@@ -183,7 +183,7 @@ final class CommandPhrasesTests: XCTestCase {
     private let narrationStarts: [Group] = [.narrationStartNarrating, .narrationStart]
     private let features: [Group] = [.captionsStart, .captionsStop, .hintsStart, .hintsStop, .hintsShow, .hintsAbout,
                                      .talkThroughStart, .talkThroughStop, .talkThroughJustGo,
-                                     .stepNext, .stepRepeat, .whatWasThat]
+                                     .liveStart, .liveStartMode, .stepNext, .stepRepeat, .whatWasThat]
 
     /// The lens's commands that are listened for whatever is on it. The others share words with these
     /// commands and with each other on purpose, and `LensPhraseTests` holds them to their views.

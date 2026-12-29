@@ -29,6 +29,7 @@ struct VoiceTriggersSettingsScreen: View {
     @ObservedObject private var adminGate = AdminGate.shared
     // Plan LA — the done tone after an action. Hidden in Simple Mode, which always speaks.
     @AppStorage("quietAfterActionsEnabled") private var quietAfterActions = false
+    @AppStorage("agentSpeakerModeEnabled") private var speakerMode = false
     @AppStorage("simpleModeEnabled") private var simpleModeEnabled = false
 
     private let wakePhrasePresets = Config.wakePhrasePresets
@@ -212,6 +213,12 @@ struct VoiceTriggersSettingsScreen: View {
                     )
                 }
 
+                InfoToggle(
+                    title: "Speaker Mode",
+                    isOn: $speakerMode,
+                    info: "Lets agents, reminders, My Day, the notification digest, price drops, memory suggestions and stream chat speak through your phone's own speaker. When off, anything that would play there arrives as a notification instead. They still speak through headphones or anything else you're connected to, and answers to what you ask are always spoken."
+                )
+
                 // Plan OO: a sound for each moment of a conversation, and the Thinking Sound switch.
                 NavigationLink {
                     SoundsSettingsView(appState: appState)
@@ -370,7 +377,7 @@ struct VoiceTriggersSettingsScreen: View {
         .navigationTitle("Voice & Triggers")
         .ogFormStyle()
         // As it did under AI & Personality: the listener reads this when it starts.
-        .onDisappear { appState.restartWakeWordIfDirect() }
+        .onDisappear { appState.restartWakeWordIfIdle() }
     }
 }
 
@@ -778,7 +785,7 @@ struct AIPersonalitySettingsScreen: View {
         }
         appState.llmService.refreshActiveModel()
 
-        appState.restartWakeWordIfDirect()
+        appState.restartWakeWordIfIdle()
     }
 }
 
@@ -1256,7 +1263,7 @@ struct GlassesPrivacySettingsScreen: View {
     private func saveSettings() {
         Config.setMicRoute(micRoute)
 
-        appState.restartWakeWordIfDirect()
+        appState.restartWakeWordIfIdle()
     }
 }
 

@@ -38,6 +38,8 @@ enum PortuguesePhrases {
             .talkThroughStart: talkThroughStart,
             .talkThroughStop: talkThroughStop,
             .talkThroughJustGo: talkThroughJustGo,
+            .liveStart: liveStart,
+            .liveStartMode: liveStartMode,
             .stepNext: stepNext,
             .stepRepeat: stepRepeat,
             .whatWasThat: whatWasThat,
@@ -444,6 +446,21 @@ enum PortuguesePhrases {
             "siga sem perguntar", "vai sem perguntar", "não precisa perguntar toda vez",
             "não pergunta toda vez", "não pergunte toda vez",
         ])
+
+    private static let liveStart = PhraseSet(
+        phrases: [
+            "inicia uma conversa ao vivo", "inicie uma conversa ao vivo", "iniciar uma conversa ao vivo",
+            "iniciar conversa ao vivo", "inicia a conversa ao vivo", "começa uma conversa ao vivo",
+            "comece uma conversa ao vivo", "inicia uma sessão ao vivo", "inicie uma sessão ao vivo",
+            "começa uma sessão ao vivo", "comece uma sessão ao vivo",
+        ])
+
+    private static let liveStartMode = PhraseSet(
+        phrases: [
+            "inicia …", "inicie …", "iniciar …", "começa …", "comece …", "inicia o modo …",
+            "inicie o modo …", "começa o modo …", "comece o modo …", "inicia modo …",
+        ],
+        articles: ["o", "a", "um", "uma"])
 
     private static let stepNext = PhraseSet(
         phrases: [
