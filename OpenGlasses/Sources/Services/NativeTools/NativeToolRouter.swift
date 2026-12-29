@@ -166,6 +166,9 @@ final class NativeToolRouter: ToolExecutionAuthority {
     /// only applied to a call the ledger shows in flight, so a call from a session that keeps no
     /// ledger is never judged against an earlier turn.
     var turnLedger: @MainActor () -> AttemptToolLedger? = { nil }
+    /// Whether the HomeKit scene of this name would touch a lock, a door or an alarm; nil when the
+    /// home can't be read, which is treated as yes. Wired by AppState.
+    var sceneTouchesSecurity: @MainActor (String) -> Bool? = { _ in nil }
     /// Whether a private conversation is open (Plan LU §4). A seam so the refusal is testable
     /// without one; the app reads the process-wide gate.
     var isPrivateConversation: @MainActor () -> Bool = { PrivateConversationGate.isActive }
@@ -415,6 +418,9 @@ final class NativeToolRouter: ToolExecutionAuthority {
             ActivityGateRecord(gate: stop, effectClass: profile.effectClass)
         }
 
+        // Let through by something the wearer always allows, rather than asked about.
+        var ranOnStandingYes = false
+
         switch decision {
         case .allow:
             // The same call held earlier ran now: what it was waiting on has happened. Not when it
@@ -455,6 +461,17 @@ final class NativeToolRouter: ToolExecutionAuthority {
             // The confirmation summary quotes the arguments back ("send \'meet at 8\' to …"),
             // which is the very thing the gate is holding — so the tool name is all that is kept.
             PrivacyLog.toolGate(.confirmationRequired, tool: name)
+            // Consulted only here, where the answer would have been to ask: a refusal, a block and
+            // a hold above stand whatever has been allowed.
+            let alwaysOptions = privateSpan == nil
+                ? standingOptions(call, profile: profile, preparation: preparation) : []
+            if standingYesCovers(call, options: alwaysOptions, safetyContext: safetyContext) {
+                PrivacyLog.toolGate(.standingApprovalUsed, tool: name)
+                dispatchGate.gate = .ranAlwaysAllowed(summary: summary)
+                ranOnStandingYes = true
+                answerHold(holdKey, .approved)
+                break
+            }
             // Plan LP §1: a step of a plan the wearer approved as a whole carries its grant. It is
             // spent here, against the call as it stands now, exactly as an answer to the prompt
             // below would be; anything that no longer matches — changed arguments, a moved
@@ -487,7 +504,8 @@ final class NativeToolRouter: ToolExecutionAuthority {
             let card = approvalCardProvider?(name, args)
             let decision = await coordinator.requestApproval(
                 toolName: name, summary: summary, binding: asked, card: card,
-                reversibility: ApprovalReversibility.classify(toolName: name, args: args))
+                reversibility: ApprovalReversibility.classify(toolName: name, args: args),
+                alwaysOptions: alwaysOptions)
             switch decision {
             case .chooseAnother:
                 PrivacyLog.toolGate(.declinedByUser, tool: name)
@@ -556,6 +574,7 @@ final class NativeToolRouter: ToolExecutionAuthority {
         // 1. Check native tools first.
         if let tool = registry.tool(named: name) {
             PrivacyLog.toolDispatch(.native, tool: name)
+            let onStandingYes = ranOnStandingYes
             let toolReport = ActivityToolReporting.Slot()
             dispatchGate.toolReport = toolReport
             gate = dispatchGate
@@ -580,7 +599,11 @@ final class NativeToolRouter: ToolExecutionAuthority {
                                 // Set for every tool, so one that prepares nothing never passes
                                 // on what was settled for a call above it.
                                 try await ToolPreparationScope.$current.withValue(preparation) {
-                                    try await PhoneCaptureScope.run { try await tool.execute(args: args) }
+                                    // Set for every tool, so a call the wearer approved is
+                                    // never held to its parent's standing yes.
+                                    try await StandingApprovalScope.$isActive.withValue(onStandingYes) {
+                                        try await PhoneCaptureScope.run { try await tool.execute(args: args) }
+                                    }
                                 }
                             }
                         }
@@ -804,6 +827,46 @@ final class NativeToolRouter: ToolExecutionAuthority {
         return PrivateSpanAsk(finding: finding, destination: destination)
     }
 
+    // MARK: - Always allowed
+
+    /// What the wearer could say "always" to for this call. A tool running inside another is the
+    /// inner half of something else, so it has none and is asked about on its own.
+    private func standingOptions(_ call: ResolvedToolCall, profile: DispatchProfile,
+                                 preparation: ToolCallPreparation?) -> [StandingApprovalOption] {
+        guard call.context.depth == 0, !call.context.origin.isComposition else { return [] }
+        let args = call.arguments.rawValues
+        var asked = StandingApprovalCall(tool: call.name, args: args, seam: profile.seam,
+                                         definitionDigest: profile.definitionDigest)
+        if case .mcpServer(let id) = profile.seam { asked.serverLabel = mcpClient?.server(id: id)?.label }
+        asked.shortcutEntry = (registry.tool(named: call.name) as? ShortcutEntryTool)?.entry
+        if case .ready(let input, _, _)? = preparation { asked.settledInput = input }
+        if call.name == "smart_home", let scene = StandingApprovalPolicy.sceneName(in: args) {
+            asked.sceneTouchesSecurity = sceneTouchesSecurity(scene)
+        }
+        return StandingApprovalPolicy.options(for: asked)
+    }
+
+    /// Whether something the wearer always allows covers this call, now.
+    ///
+    /// Not every time, even then. An action that can't be undone asks on a turn that read a web
+    /// page, a sign or a message, because the request may be theirs rather than the wearer's. A
+    /// message asks in quiet hours while that rule is on. A held call put back asks, because that
+    /// is what putting it back is for.
+    private func standingYesCovers(_ call: ResolvedToolCall, options: [StandingApprovalOption],
+                                   safetyContext: SafetyContext) -> Bool {
+        guard !options.isEmpty, !HeldCallReplay.asksFirst,
+              confirmationCoordinator?.standingApprovals?.rule(covering: options) != nil else { return false }
+        let sends = (registry.tool(named: call.name) as? ShortcutEntryTool)?.entry.effect == .sends
+            || SafetySupervisor.messagingTools.contains(call.name)
+        if sends, Config.agentModeEnabled, safetyContext.enabledRules.contains(.timeOfDay),
+           SafetySupervisor.isQuietHour(safetyContext) { return false }
+        let ledger = turnLedger()
+        let readOutside = TurnWebExposure.turnReadWeb
+            || (ledger?.hasCallInFlight(tool: nil) == true && ledger?.readExternalUntrusted == true)
+        return !readOutside
+            || ApprovalReversibility.classify(toolName: call.name, args: call.arguments.rawValues) == .reversible
+    }
+
     // MARK: - Plan approval (Plan LP §1)
 
     /// What dispatching this plan step would decide, worked out in the order `authorizeAndDispatch`
@@ -824,10 +887,14 @@ final class NativeToolRouter: ToolExecutionAuthority {
         }
         if nativeEgressRefusal(call, profile: profile) != nil { return .noAsk }   // Plan LT §2
         let safetyContext = safetyContextProvider?() ?? SafetyContext.live(now: Date(), location: nil)
+        let preparation = settle(call)
         guard case .confirm(let summary) = authorizationDecision(
-            call, profile: profile, safetyContext: safetyContext, preparation: settle(call)) else {
+            call, profile: profile, safetyContext: safetyContext, preparation: preparation) else {
             return .noAsk
         }
+        // A step the wearer always allows needs no place on the plan's card.
+        let always = standingOptions(call, profile: profile, preparation: preparation)
+        if standingYesCovers(call, options: always, safetyContext: safetyContext) { return .noAsk }
         return .confirm(summary: summary,
                         binding: coordinator.approvalGrants.binding(
                             seam: profile.seam, toolName: name,

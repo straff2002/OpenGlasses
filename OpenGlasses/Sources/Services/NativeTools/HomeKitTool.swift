@@ -67,6 +67,43 @@ final class HomeKitTool: NativeTool, @unchecked Sendable {
         await shared.awaitAuthorization(givingUpAfter: limit)
     }
 
+    /// Whether the scene this name would set touches a lock, a door, a garage or an alarm. Nil when
+    /// the home isn't loaded or has no such scene. Never creates the manager: that is what asks for
+    /// Home data.
+    @MainActor
+    static func sceneTouchesSecurity(named name: String) -> Bool? {
+        guard let home = _shared?.homeManager?.homes.first,
+              let scene = scene(in: home, named: name) else { return nil }
+        if HomeSecurityWords.names(scene.name) { return true }
+        return scene.actions.contains { action in
+            // An action that can't be read could be any of them.
+            guard let write = action as? HMCharacteristicWriteAction<NSCopying>,
+                  let service = write.characteristic.service else { return true }
+            return securityServices.contains(service.serviceType) || namesSecurity(service.accessory)
+        }
+    }
+
+    private static let securityServices: Set<String> = [
+        HMServiceTypeLockMechanism, HMServiceTypeLockManagement, HMServiceTypeGarageDoorOpener,
+        HMServiceTypeDoor, HMServiceTypeWindow, HMServiceTypeSecuritySystem,
+    ]
+
+    private static func namesSecurity(_ accessory: HMAccessory?) -> Bool {
+        guard let accessory else { return true }
+        return HomeSecurityWords.names(accessory.name) || HomeSecurityWords.names(accessory.room?.name ?? "")
+    }
+
+    private static func scene(in home: HMHome, named name: String) -> HMActionSet? {
+        let target = name.lowercased()
+        return home.actionSets.first { $0.name.lowercased().contains(target) }
+    }
+
+    /// A plug that opens the garage is still the garage. Checked where the name has become a device.
+    private func standingYesRefusal(_ accessory: HMAccessory) -> String? {
+        guard StandingApprovalScope.isActive, Self.namesSecurity(accessory) else { return nil }
+        return StandingApprovalScope.refusal(device: accessory.name)
+    }
+
     init() {}
 
     func execute(args: [String: Any]) async throws -> String {
@@ -195,6 +232,7 @@ final class HomeKitTool: NativeTool, @unchecked Sendable {
         else {
             return "Couldn't find a controllable device matching '\(deviceName)'. Say 'list' to see available devices."
         }
+        if let refusal = standingYesRefusal(accessory) { return refusal }
 
         guard accessory.isReachable else {
             return "\(accessory.name) is not reachable. The device may be offline or disconnected from the network."
@@ -237,6 +275,7 @@ final class HomeKitTool: NativeTool, @unchecked Sendable {
         guard let (accessory, characteristic) = findAccessory(home: home, name: deviceName, serviceType: HMServiceTypeLightbulb, characteristicType: HMCharacteristicTypeBrightness) else {
             return "Couldn't find a dimmable light matching '\(deviceName)'."
         }
+        if let refusal = standingYesRefusal(accessory) { return refusal }
 
         guard accessory.isReachable else {
             return "\(accessory.name) is not reachable. The device may be offline."
@@ -269,6 +308,7 @@ final class HomeKitTool: NativeTool, @unchecked Sendable {
         guard let (accessory, characteristic) = findAccessory(home: home, name: deviceName, serviceType: HMServiceTypeThermostat, characteristicType: HMCharacteristicTypeTargetTemperature) else {
             return "Couldn't find a thermostat matching '\(deviceName)'."
         }
+        if let refusal = standingYesRefusal(accessory) { return refusal }
 
         do {
             try await characteristic.writeValue(celsius)
@@ -309,8 +349,7 @@ final class HomeKitTool: NativeTool, @unchecked Sendable {
     // MARK: - Scenes
 
     private func activateScene(home: HMHome, sceneName: String) async -> String {
-        let target = sceneName.lowercased()
-        guard let scene = home.actionSets.first(where: { $0.name.lowercased().contains(target) }) else {
+        guard let scene = Self.scene(in: home, named: sceneName) else {
             let available = home.actionSets.map { $0.name }.joined(separator: ", ")
             return "No scene matching '\(sceneName)'. Available: \(available.isEmpty ? "none" : available)"
         }

@@ -50,13 +50,13 @@ enum AgentSummarizer {
     /// A prompt from the wearer's computer, as it is said when it arrives.
     static func computerAsks(_ question: AgentQuestion) -> String {
         "Your computer asks: \(sentence(question.prompt)) "
-            + (question.needsScreen ? "Say deny, or say approve and check it on your phone." : "Say approve or deny.")
+            + (question.needsScreen ? "There is more to it than I can read out, and all of it is on your phone. Say approve or deny." : "Say approve or deny.")
     }
 
     /// The same prompt, as the question the wearer's yes or no answers.
     static func computerConsent(_ question: AgentQuestion) -> String {
         "Your computer asks: \(sentence(question.prompt)) "
-            + (question.needsScreen ? "Read it on your phone and approve it there, or say no." : "Approve?")
+            + (question.needsScreen ? "There is more to it than I can read out, and all of it is on your phone. Approve?" : "Approve?")
     }
 
     private static func sentence(_ text: String) -> String {

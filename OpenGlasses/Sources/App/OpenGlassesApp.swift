@@ -3292,6 +3292,7 @@ class AppState: ObservableObject, AppStateProtocol {
         erasure.goals = GoalStore.shared
         erasure.activity = ActivityStore.shared
         erasure.agentActivity = agentRelay.activity
+        erasure.standingApprovals = StandingApprovalStore.shared
         // Plan KT P1: a card's kept draft can name the person it is to.
         erasure.preparedCards = PreparedCardStore.shared
         erasure.writingStyle = WritingStyleStore.shared
@@ -3612,6 +3613,8 @@ class AppState: ObservableObject, AppStateProtocol {
         // Wire the high-impact action confirmation gate (prompt-injection backstop) and have it
         // speak the prompt aloud so the user hears what they're approving while wearing the glasses.
         nativeToolRouter.confirmationCoordinator = toolConfirmationCoordinator
+        toolConfirmationCoordinator.standingApprovals = StandingApprovalStore.shared
+        nativeToolRouter.sceneTouchesSecurity = { HomeKitTool.sceneTouchesSecurity(named: $0) }
         nativeToolRouter.approvalCardProvider = { [weak self] tool, args in self?.approvalCard(tool: tool, args: args) }
         nativeToolRouter.onChooseAnotherWay = { [weak self] tool in self?.chooseAnotherWay(for: tool) ?? "" }
         // Plan GV: with the glasses away a camera tool may wait on a phone photo; its budget grows.
@@ -3958,6 +3961,7 @@ class AppState: ObservableObject, AppStateProtocol {
             erasureStores.goals = GoalStore.shared
             erasureStores.activity = ActivityStore.shared
             erasureStores.agentActivity = agentRelay.activity
+            erasureStores.standingApprovals = StandingApprovalStore.shared
             erasureStores.preparedCards = PreparedCardStore.shared
             erasureStores.writingStyle = WritingStyleStore.shared
             erasureStores.tableChecks = TableCheckStore()
@@ -4431,7 +4435,7 @@ class AppState: ObservableObject, AppStateProtocol {
             guard let self else { return .declined }
             return await self.toolConfirmationCoordinator.requestConfirmation(
                 toolName: "code_agent", summary: request.summary, source: request.source,
-                spokenPrompt: request.spokenOverride, detail: request.detail, onPhoneOnly: request.onPhoneOnly)
+                spokenPrompt: request.spokenOverride, detail: request.detail, hasMoreOnPhone: request.hasMoreOnPhone)
         }
         // Plan FE P1: the free-text half of the same boundary — the card shows the answer, the
         // wearer can edit it, and only what they confirm is forwarded to the agent.
