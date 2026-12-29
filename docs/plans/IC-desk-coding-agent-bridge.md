@@ -7,6 +7,7 @@ P2 (the phone) are built**; nothing has been asked from a real phone yet, and P0
 P3 need a person at a desk.
 **2026-12-29: downloads for Mac, Windows and Linux are packaged, not published** (owner's request; see
 "Installing it"). **Questions and approvals for Codex are built** (see "Codex"), not yet from a phone.
+**A past Claude Code conversation can be asked for by name** (P9, see "A past conversation"), not yet from a phone.
 **Check-ins and answers without a wait are built** (P7, see "Check-ins"), not yet from a phone.
 **2026-12-27: pictures to the desk are built** (see "Pictures to the desk"): a small program for macOS,
 Windows and Linux, `Tools/avenkin-desk`, and Settings › Agentic Features › Your computer on the phone.
@@ -276,7 +277,7 @@ build. CI starts the Windows icon build, checks it listens and photographs its m
 **Owed:** ChatGPT's and Claude's desktop apps looking at a picture; a real phone; a person on Windows; a run on Linux;
 starting by itself at sign-in, not built.
 
-**Order:** package with `NOTARY_PROFILE`, publish the GitHub release `desk-v0.4.2`, then merge the page. Every package handed to anyone gets
+**Order:** package with `NOTARY_PROFILE`, publish the GitHub release `desk-v0.5.0`, then merge the page. Every package handed to anyone gets
 a version of its own (owner, 2026-12-29).
 
 ## Codex (added 2026-12-29)
@@ -369,12 +370,36 @@ from `avenkin-desk mcp`, returns the next one, and `reply` and `progress` work a
   session closes, and a question nobody took is ended with the reason.
 - Permission prompts stay on the computer: only a channel can pass them on.
 - **Owed:** a try in Claude's desktop app and in ChatGPT's, with how long each lets a tool wait. Tests use a stand-in.
-- **Not built:** finding and opening a conversation that isn't waiting.
+
+## A past conversation (P9, added 2026-12-29)
+
+"In my tea conversation, add a green one" reaches a Claude Code conversation nobody set waiting. The owner asked for
+it in the public release (2026-12-29), on unless switched off in the menu.
+
+- **Finding it** (`past.go`): the conversations saved under `~/.claude/projects` in the last 90 days, newest first, by
+  title, else by what was last asked. The format is Claude Code's own and may change, so only the ends of each file
+  are read and a line that can't be read is passed over. Ones a script began are left out. Several that fit go back
+  to the phone as titles with their age; the app never picks between them. The phone says which one it went to.
+- **Not while it is open:** two programs writing to one conversation lose messages. `claude agents --json` names the
+  open ones, desktop app included. If it can't be asked, nothing is sent. One opened during a question isn't noticed.
+- **Carrying it on** (`background.go`): `claude -p --resume`, in the folder it last worked in, as a session of its own
+  for that one question, so following, check-ins, cancelling and the menu work as they do for the others.
+- **Permissions:** always the default mode, whatever the person's settings say. `--permission-prompt-tool` is a tool
+  of ours beside the run, which puts the prompt to the phone; anything but a clear yes is a no.
+- **The phone:** `code_agent` "start" with `conversation`; `POST /v1/conversations/runs`, an address of its own, so an
+  older Avenkin Desk answers that it is too old and doesn't ask whichever session is open.
+- **Anthropic's terms** let people use their own plan in Claude Code, and don't allow a developer to route requests
+  through their users' plans. Whether this program running the person's own Claude Code is either isn't said.
+  **Owed:** an answer from Anthropic.
+- **Checked** with Claude Code itself and a stand-in for the AI: the same conversation goes on, in one file, and a
+  no and a yes are each obeyed. **Owed:** a real phone and account, whether the desktop app shows what was added, and
+  Windows with Claude Code itself.
+- **Not built:** Codex's past conversations, and passing a question to one that is open.
 
 ## Decisions
 
 1. **Where it lives:** `Tools/avenkin-desk`, in Go. Settled by the pictures work.
-2. **Starting a session from the glasses:** no.
+2. **Starting a session from the glasses:** no new one. Carrying on a past one, yes (owner, 2026-12-29; P9).
 3. **Idle detection at the desk:** dropped. The terminal prompt stays open beside the phone's, so there is
    nothing to route.
 4. **Two steps to approve** ("approve", then "yes"): kept, because a prompt that arrives by itself would

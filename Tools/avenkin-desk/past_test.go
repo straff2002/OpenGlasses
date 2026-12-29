@@ -164,7 +164,7 @@ func TestAPastConversationIsFoundByWhatItIsAbout(t *testing.T) {
 	}
 	for spoken, want := range map[string]string{
 		"the tea conversation": tea, "tea or coffee": tea, "Rome": testID(2), "my chat about the site rework": moved,
-		"the boiler": words, "open glasses bugs": named, "OpenGlasses": named,
+		"the boiler": words, "why does the boiler hum at ni": words, "open glasses bugs": named, "OpenGlasses": named,
 	} {
 		if c, several, err := choose(all, spoken); err != nil || c.id != want {
 			t.Errorf("%q: %v %v %v", spoken, c.title, several, err)

@@ -36,14 +36,14 @@
   </nav>
 </header>
 <section class="page-hero">
-  <span class="pill">Version 0.4.2</span>
+  <span class="pill">Version 0.5.0</span>
   <p class="kicker">Avenkin Desk</p>
   <h1>Your phone, linked to the agent on your computer</h1>
   <p class="lede">Send a picture from your glasses or phone to Claude Code, Codex or ChatGPT. Ask an open Claude Code session a question and hear the answer.</p>
   <div class="actions">
-    <a class="button" href="https://github.com/straff2002/OpenGlasses/releases/download/desk-v0.4.2/Avenkin-Desk-0.4.2-mac.dmg">Download for Mac</a>
-    <a class="button ghost" href="https://github.com/straff2002/OpenGlasses/releases/download/desk-v0.4.2/Avenkin-Desk-0.4.2-windows-x64.zip">Windows</a>
-    <a class="button ghost" href="https://github.com/straff2002/OpenGlasses/releases/download/desk-v0.4.2/Avenkin-Desk-0.4.2-linux-x64.tar.gz">Linux</a>
+    <a class="button" href="https://github.com/straff2002/OpenGlasses/releases/download/desk-v0.5.0/Avenkin-Desk-0.5.0-mac.dmg">Download for Mac</a>
+    <a class="button ghost" href="https://github.com/straff2002/OpenGlasses/releases/download/desk-v0.5.0/Avenkin-Desk-0.5.0-windows-x64.zip">Windows</a>
+    <a class="button ghost" href="https://github.com/straff2002/OpenGlasses/releases/download/desk-v0.5.0/Avenkin-Desk-0.5.0-linux-x64.tar.gz">Linux</a>
   </div>
 </section>
 </div>
@@ -66,16 +66,16 @@
 </ol>
 <pre><code>sudo mkdir -p /usr/local/bin &amp;&amp; sudo ln -sf "/Applications/Avenkin Desk.app/Contents/MacOS/avenkin-desk" /usr/local/bin/avenkin-desk</code></pre>
 <h3>Windows</h3>
-<p>For Windows 10 or later. There is a <a href="https://github.com/straff2002/OpenGlasses/releases/download/desk-v0.4.2/Avenkin-Desk-0.4.2-windows-arm64.zip">separate download for Arm computers</a>.</p>
+<p>For Windows 10 or later. There is a <a href="https://github.com/straff2002/OpenGlasses/releases/download/desk-v0.5.0/Avenkin-Desk-0.5.0-windows-arm64.zip">separate download for Arm computers</a>.</p>
 <ol>
   <li>Unzip the download and move its folder somewhere it can stay.</li>
   <li>Open <code>Avenkin Desk.exe</code>. Its icon appears in the system tray, beside the clock; Windows may keep it behind the small arrow there. Click it for the menu. The program isn't signed for Windows, so Windows may warn you about it. <a href="#check">Check the download</a> first if you want to be sure of it.</li>
   <li>If Windows Firewall asks, allow it on private networks, so that your phone can reach it.</li>
 </ol>
 <h3>Linux</h3>
-<p>For 64-bit Intel and AMD computers. There is a <a href="https://github.com/straff2002/OpenGlasses/releases/download/desk-v0.4.2/Avenkin-Desk-0.4.2-linux-arm64.tar.gz">separate download for Arm</a>.</p>
-<pre><code>tar -xzf Avenkin-Desk-0.4.2-linux-x64.tar.gz
-sudo install avenkin-desk-0.4.2/avenkin-desk /usr/local/bin/
+<p>For 64-bit Intel and AMD computers. There is a <a href="https://github.com/straff2002/OpenGlasses/releases/download/desk-v0.5.0/Avenkin-Desk-0.5.0-linux-arm64.tar.gz">separate download for Arm</a>.</p>
+<pre><code>tar -xzf Avenkin-Desk-0.5.0-linux-x64.tar.gz
+sudo install avenkin-desk-0.5.0/avenkin-desk /usr/local/bin/
 avenkin-desk</code></pre>
 <p>On Linux it runs in a terminal window and has no icon.</p>
 
@@ -94,17 +94,19 @@ avenkin-desk</code></pre>
 <p><strong>Check-ins.</strong> For something that takes a while, add &ldquo;and check in every 30 minutes&rdquo;. Avenkin says how it&rsquo;s going about that often, while it&rsquo;s open or listening, and reads out the answer at the end.</p>
 <p><strong>Let it ask you.</strong> An agent you connected can ask you something partway through its work: Avenkin says the question, and your answer goes back to it. Tell the agent, &ldquo;ask me through Avenkin if you need anything&rdquo;. Avenkin has to be open or listening, on the same network.</p>
 <p><strong>Use a conversation in a desktop app.</strong> Add Avenkin to the app from the Avenkin Desk menu. Then tell a conversation, &ldquo;wait for my phone and call this tea plan&rdquo;. Say to Avenkin, &ldquo;ask the tea plan on my computer to add a green tea&rdquo;. The conversation is busy while it waits, and each question uses your plan with that app as typing it would. Press stop in the app to end it.</p>
-<p>With Claude Code, questions use its channels, which Anthropic calls a research preview. Claude Code shows a warning about them each time, and only you can accept it. On a Team or Enterprise plan, your organisation has to turn channels on.</p>
+<p><strong>Continue a past Claude Code conversation.</strong> Say what it was about: &ldquo;in my tea conversation on my computer, add a green one&rdquo;. Avenkin Desk finds it by its title and continues it without opening a window, and Avenkin reads out the answer. If several fit, it asks which one. The conversation has to be closed on your computer, and what needs permission is asked on your phone. It uses the account Claude Code is signed in to on your computer. Chats on claude.ai aren&rsquo;t included. To turn this off, choose <strong>Connect an Agent</strong> in the menu.</p>
+<p>With Claude Code in a terminal, questions use its channels, which Anthropic calls a research preview. Claude Code shows a warning about them each time, and only you can accept it. On a Team or Enterprise plan, your organisation has to turn channels on.</p>
 
 <h2 id="data">Where your information goes</h2>
 <p>Pictures, questions and answers go straight from your phone to your computer over your own network, encrypted. They never pass through Avenkin. The computer keeps the last 20 pictures, for a day, and <strong>Delete Pictures</strong> in the menu, or <code>avenkin-desk clear</code>, deletes them. An agent that looks at a picture, or answers a question, sends it to its own service.</p>
+<p>To find a past conversation, Avenkin Desk reads the ones Claude Code saved on your computer. If several fit, your phone gets their titles, and the assistant you chose in Avenkin sees them to ask you which one.</p>
 <p>Avenkin Desk answers only addresses on your own networks, and sends nothing to us.</p>
 
 <h2 id="remove">Remove it</h2>
 <p>Remove the computer in Avenkin, under Your computer. In a desktop app, remove the tool in its settings. For the others, use <code>codex mcp remove avenkin-desk</code> or <code>claude mcp remove avenkin-desk</code>. Then quit Avenkin Desk and delete it.</p>
 
 <h2 id="check">Check the download</h2>
-<p>The Mac app is signed with Developer ID Application: Greig Strafford (B9L8ANZQZX) and notarised by Apple. For any download, compare its SHA-256 with the one in <a href="https://github.com/straff2002/OpenGlasses/releases/download/desk-v0.4.2/SHA256SUMS">SHA256SUMS</a>:</p>
+<p>The Mac app is signed with Developer ID Application: Greig Strafford (B9L8ANZQZX) and notarised by Apple. For any download, compare its SHA-256 with the one in <a href="https://github.com/straff2002/OpenGlasses/releases/download/desk-v0.5.0/SHA256SUMS">SHA256SUMS</a>:</p>
 <div class="table-scroll">
 <table>
   <tr><td>Mac</td><td><code>shasum -a 256</code> and the file's name, in Terminal</td></tr>

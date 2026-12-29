@@ -28,7 +28,7 @@ GOOS=windows GOARCH=amd64 go build -o avenkin-desk.exe .
 On a Mac with the Developer ID certificate:
 
 ```bash
-NOTARY_PROFILE=avenkin Scripts/package-avenkin-desk.sh 0.4.2
+NOTARY_PROFILE=avenkin Scripts/package-avenkin-desk.sh 0.5.0
 ```
 
 It makes the Mac disk image (signed, and checked by Apple when `NOTARY_PROFILE` names a profile), the
@@ -125,6 +125,23 @@ so it has to be waiting. Tell it "wait for my phone and call this tea plan". It 
   question. Other apps give a tool about a minute, so they return every 45 seconds and stop after 30 minutes.
 - A permission the app asks for is answered on the computer, not the phone.
 
+## Continue a past Claude Code conversation
+
+Say "in my tea conversation on my computer, add a green one". Avenkin Desk looks through the titles of the
+conversations Claude Code saved here in the last 90 days, from a terminal or its desktop app, and for one with no
+title, what you last asked in it. It runs Claude Code on the one that fits, without a window, in the folder it
+last worked in, and the answer goes to the phone and into that conversation. If several fit, the phone asks which.
+
+- One that is open here is left alone, because messages can be lost when two programs write to one conversation.
+  Don't open it while a question from the phone is being worked on.
+- Claude Code asks for permission as usual, on the phone only, whatever mode you use yourself. Rules you made
+  that always allow something still do. A prompt nobody answers in ten minutes is a no.
+- It uses the account Claude Code is signed in to here, as typing the question would.
+- Chats on claude.ai, and conversations a script began, aren't found. Codex conversations aren't either.
+- To turn it off: Connect an Agent, then Let Your Phone Continue Past Claude Conversations. On Linux,
+  `touch "$HOME/.config/avenkin-desk/no-past-conversations"`.
+- `AVENKIN_TEST_CLAUDE` set to Claude Code's program makes `go test` use it, with a stand-in for the AI.
+
 ## Check-ins
 
 Ask for something that takes a while with "and check in every 30 minutes" (5 minutes to 4 hours). The agent
@@ -163,5 +180,6 @@ the phone last asked.
   the phone asked. An agent you let run commands could run `avenkin-desk tell`, like any other program here.
 - Questions and answers are kept in memory only, for an hour, and never printed. The agent keeps its
   own record of the session.
-- The phone can't start an agent, and this program sends nothing anywhere itself. An agent that looks at a picture passes it to
+- The phone can start an agent in one way: Claude Code, on a past conversation asked for by name. This program
+  sends nothing anywhere itself. An agent that looks at a picture passes it to
   its own service.

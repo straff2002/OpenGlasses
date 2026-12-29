@@ -224,7 +224,7 @@ func choose(all []conversation, spoken string) (conversation, []conversation, er
 	}
 	// "The chat" could be any of them, unless one is called just that.
 	vague := !slices.ContainsFunc(wanted, func(w string) bool { return !slices.Contains(aroundName, w) })
-	var tiers [4][]conversation
+	var tiers [5][]conversation
 	for _, c := range all {
 		words, whole := wordsOf(c.title), spokenKey(c.title)
 		hasAll := !slices.ContainsFunc(wanted, func(w string) bool { return !slices.Contains(words, w) })
@@ -234,10 +234,12 @@ func choose(all []conversation, spoken string) (conversation, []conversation, er
 		case vague:
 		case c.named && hasAll:
 			tiers[1] = append(tiers[1], c)
-		case c.named && len([]rune(key)) > 3 && strings.Contains(whole, key): // "open glasses" for "OpenGlasses"
+		case c.named && len([]rune(key)) > 3 && (strings.Contains(whole, key) || strings.Contains(whole, spokenKey(spoken))): // "open glasses" for "OpenGlasses"
 			tiers[2] = append(tiers[2], c)
 		case !c.named && hasAll:
 			tiers[3] = append(tiers[3], c)
+		case !c.named && len([]rune(key)) > 7 && (strings.Contains(whole, key) || strings.Contains(whole, spokenKey(spoken))): // the phone gives a long one cut short
+			tiers[4] = append(tiers[4], c)
 		}
 	}
 	for _, tier := range tiers {
