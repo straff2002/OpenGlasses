@@ -28,7 +28,7 @@ GOOS=windows GOARCH=amd64 go build -o avenkin-desk.exe .
 On a Mac with the Developer ID certificate:
 
 ```bash
-NOTARY_PROFILE=avenkin Scripts/package-avenkin-desk.sh 0.5.0
+NOTARY_PROFILE=avenkin Scripts/package-avenkin-desk.sh 0.5.1
 ```
 
 It makes the Mac disk image (signed, and checked by Apple when `NOTARY_PROFILE` names a profile), the
