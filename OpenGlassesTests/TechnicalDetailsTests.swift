@@ -352,6 +352,7 @@ final class TechnicalDetailsTests: XCTestCase {
             "OperationJournal.swift|detail|rows[index].toolName": "filtered",
             "ToolLoopDriver.swift|detail|call.name": "filtered",
             "ToolLoopDriver.swift|detail|adapter.label": "the adapters' own labels",
+            "ToolLoopDriver.swift|detail|label": "the adapters' own labels",
             "BoundedHTTPClient.swift|detail|name": "its own case names",
             "GPTLiveSessionService.swift|state|name": "its own state names",
             "MetaCameraBackend.swift|detail|name": "the SDK's case names, written out",
