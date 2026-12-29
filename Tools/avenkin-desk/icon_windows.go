@@ -6,6 +6,8 @@ import (
 	"encoding/binary"
 	"errors"
 	"image"
+	"image/color"
+	"image/draw"
 	"os/exec"
 	"sync"
 	"syscall"
@@ -102,6 +104,10 @@ func showPicture(menu uintptr) {
 // bitmap makes Windows' own copy of a picture.
 func bitmap(m image.Image) (uintptr, error) {
 	size := m.Bounds().Size()
+	// Windows repeats a picture narrower than its menu, in grey, so it is given white sides.
+	wide := image.NewPaletted(image.Rect(0, 0, max(m.Bounds().Dx(), 340), m.Bounds().Dy()), color.Palette{color.White, color.Black})
+	draw.Draw(wide, m.Bounds().Add(image.Pt((wide.Bounds().Dx()-m.Bounds().Dx())/2, 0)), m, image.Point{}, draw.Src)
+	m, size = wide, wide.Bounds().Size()
 	header := struct {
 		Size                   uint32
 		Width, Height          int32

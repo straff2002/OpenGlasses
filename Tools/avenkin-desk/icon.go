@@ -44,8 +44,9 @@ func showIcon(store *Store, port int, path string) error {
 		systray.AddSeparator()
 
 		phone := systray.AddMenuItem("Connect a Phone", "")
-		where := phone.AddSubMenuItem("In Avenkin, open Settings, Agentic Features, Your computer, and scan this:", "")
-		where.Disable()
+		// Two short lines: one long one makes the menu much wider than the code.
+		phone.AddSubMenuItem("In Avenkin, open Settings, Agentic", "").Disable()
+		phone.AddSubMenuItem("Features, Your computer, and scan this:", "").Disable()
 		picture := phone.AddSubMenuItem(codeTitle, "")
 		picture.Disable()
 		warning := phone.AddSubMenuItem("Don't share it. It lets a phone reach this computer.", "")
@@ -55,6 +56,7 @@ func showIcon(store *Store, port int, path string) error {
 
 		agent := systray.AddMenuItem("Connect an Agent", "")
 		addClaude := agent.AddSubMenuItem("Add to Claude Code", "Adds a tool that can look at the pictures you sent")
+		addDesktop := agent.AddSubMenuItem("Add to Claude's Desktop App", "Adds a tool that can look at the pictures you sent")
 		addCodex := agent.AddSubMenuItem("Add to ChatGPT and Codex", "Adds a tool that can look at the pictures you sent")
 		agent.AddSeparator()
 		ask := agent.AddSubMenuItem("To ask Claude Code from your phone, open it in your project's folder with this:", "")
@@ -116,6 +118,8 @@ func showIcon(store *Store, port int, path string) error {
 					toCopy(currentCode(store, port))
 				case <-addClaude.ClickedCh:
 					go addTo(claudeCode(home), program, claude)
+				case <-addDesktop.ClickedCh:
+					go addToDesktop(program)
 				case <-addCodex.ClickedCh:
 					go addTo(chatGPTAndCodex(), program, codex)
 				case <-copyOpen.ClickedCh:
@@ -157,6 +161,19 @@ func addTo(a agent, program, line string) {
 		tellPerson("Avenkin Desk couldn't find "+a.name, "The line that adds it is copied. Paste it into a terminal where "+a.program+" works, and run it once.")
 	default:
 		tellPerson("Avenkin Desk couldn't add itself to "+a.name, err.Error())
+	}
+}
+
+func addToDesktop(program string) {
+	settings, _ := os.UserConfigDir()
+	local, _ := os.UserCacheDir()
+	folder := claudeDesktopFolder(systemName, settings, local)
+	if folder == "" {
+		tellPerson("Avenkin Desk couldn't find Claude's desktop app", "Install it and open it once, then try again.")
+	} else if err := addToClaudeDesktop(folder, program); err != nil {
+		tellPerson("Avenkin Desk couldn't add itself to Claude's desktop app", err.Error())
+	} else {
+		tellPerson("Added to Claude's desktop app", "Quit Claude and open it again, send a picture from Avenkin, and ask about the picture from your glasses.")
 	}
 }
 
