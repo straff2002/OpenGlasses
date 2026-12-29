@@ -183,6 +183,12 @@ final class ComputerMessages {
             guard isOn(), store.computer(computer.id) != nil else { return letGo(item) }
             // Not said, or not to its end: it goes on the list, whole, and is not said again.
             if spoken != .said { await actions.list(line) }
+        case .notification:
+            // It would come out of the phone's own speaker, unless the sound is still on its way to the glasses.
+            guard !environment.audioSettling else { return }
+            await actions.list(line)
+            guard isOn(), store.computer(computer.id) != nil else { return letGo(item) }
+            actions.postMessage(message.text, from: computer.name)
         case .notificationList:
             await actions.list(line)
         }

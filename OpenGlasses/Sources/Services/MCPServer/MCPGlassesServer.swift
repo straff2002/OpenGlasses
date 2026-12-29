@@ -335,7 +335,13 @@ final class MCPGlassesServer: ObservableObject {
             return Self.httpResponse(status: "400 Bad Request", json: ["error": "expected {text, mode}"])
         }
         let mode = (json["mode"] as? String) ?? "tts"
+        // Never through the phone's own speaker unless Speaker Mode is on (`AgentSpeechRoute`).
+        let maySpeak = AgentSpeechRoute.maySpeakNow
         guard mode == "display" else {
+            guard maySpeak else {
+                AgentMessageNotification.postToCenter(AgentMessageNotification.request(from: nil, message: text))
+                return Self.httpResponse(status: "200 OK", json: ["ok": true, "mode": mode, "delivered": "notification"])
+            }
             await tts?.speak(text, source: .agent, urgency: .low)
             return Self.httpResponse(status: "200 OK", json: ["ok": true, "mode": mode, "delivered": "tts"])
         }
@@ -348,7 +354,11 @@ final class MCPGlassesServer: ObservableObject {
         case .phone:
             PrivacyLog.mcpServer(.forwardedToPhone, route: .sendToGlasses)
             NoticeCenter.shared.post(text, severity: .advisory, source: .app)
-            await tts?.speak(text, source: .agent, urgency: .low)
+            if maySpeak {
+                await tts?.speak(text, source: .agent, urgency: .low)
+            } else {
+                AgentMessageNotification.postToCenter(AgentMessageNotification.request(from: nil, message: text))
+            }
         }
         return Self.httpResponse(status: "200 OK", json: ["ok": true, "mode": mode, "delivered": delivery.rawValue])
     }

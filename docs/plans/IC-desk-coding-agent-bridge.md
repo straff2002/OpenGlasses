@@ -229,7 +229,8 @@ against a stand-in built from the documentation.
     computer paired, with the switch on Your computer off, or in Medical Compliance.
   - **When it says one:** by the rules for an agent's message (Plan [OB](OB-your-own-agent-address.md)),
     read in one place for both (`AgentRelayEnvironment.delivery`): in a pause, under the computer's name;
-    listed and shown instead in quiet hours or with the glasses off. An agent's words and a computer's
+    listed and shown instead in quiet hours or with the glasses off; a notification, and listed, when it
+    would come out of the phone's own speaker and Speaker Mode is off. An agent's words and a computer's
     never talk over each other. From ten minutes old it says its age.
   - **Nothing is written down on the phone.** The phone confirms once a message was said or listed, not
     when it arrives, so closing the app loses none. An id it couldn't confirm is remembered beside the

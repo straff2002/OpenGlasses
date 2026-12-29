@@ -437,6 +437,18 @@ final class CommandPhraseRowsTests: XCTestCase {
                 .talkThroughStart: .start, .talkThroughStop: .stop, .talkThroughJustGo: .justGo,
             ]
             return TalkThroughVoiceCommand.parse(phrase, language: language) == commands[group] && narration == nil
+        case .liveStart:
+            return LiveStartVoiceCommand.parse(phrase, language: language) == .start && narration == nil
+        case .liveStartMode:
+            // Some mode can be started with it. Where narration already has the phrase for one of them
+            // ("start the audio description" in Japanese), that one is narration's and is not looked for.
+            return (LiveModeNames.byLanguage[language] ?? [:]).contains { id, names in
+                names.contains { name in
+                    let said = phrase.replacingOccurrences(of: "…", with: name)
+                    return LiveStartVoiceCommand.parse(said, language: language) == .startMode(id)
+                        && AssistiveRouter.narrationCommand(in: said, language: language) == nil
+                }
+            }
         case .stepNext: return ProcedureVoiceDecider.command(phrase, language: language) == .next && narration == nil
         case .stepRepeat:
             return ProcedureVoiceDecider.command(phrase, language: language) == .repeatStep && narration == nil

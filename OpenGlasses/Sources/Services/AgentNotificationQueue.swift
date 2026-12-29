@@ -1,4 +1,5 @@
 import Foundation
+import UserNotifications
 
 /// Queues agent notifications when glasses are disconnected, delivers them
 /// when glasses reconnect — after checking relevance of older items.
@@ -7,6 +8,8 @@ import Foundation
 /// 1. Agent task produces a result that needs user attention
 /// 2. If glasses connected → speak immediately + listen for response
 /// 3. If glasses disconnected → queue notification with timestamp + context
+///    Connected with the sound coming out of the phone's own speaker, it is a notification instead
+///    and is not said later, unless Speaker Mode is on (`AgentSpeechRoute`)
 /// 4. On glasses reconnect → review queue, discard stale items, deliver relevant ones
 @MainActor
 class AgentNotificationQueue: ObservableObject {
@@ -24,6 +27,12 @@ class AgentNotificationQueue: ObservableObject {
         /// To be read, never said by this queue or given to its summary (Plan OB P2): a message from
         /// one of the wearer's agent addresses. nil, in queues saved before it, is false.
         var listOnly: Bool?
+        /// Posted as a notification because it would have been said through the phone's own speaker,
+        /// so it is not said later. nil, in queues saved before it, is false.
+        var notified: Bool?
+
+        /// Waiting to be said.
+        var isSayable: Bool { !delivered && listOnly != true && notified != true }
 
         /// Shared with the notification digest (Plan BZ) — same raw values, so persisted
         /// queue JSON keeps decoding; same staleness numbers, covered by this queue's tests.
@@ -41,6 +50,11 @@ class AgentNotificationQueue: ObservableObject {
     /// What is still queued and not delivered — the Evening Check-in's agent-result row reads it
     /// (Plan LE P1).
     var pendingNotifications: [QueuedNotification] { queue.filter { !$0.delivered } }
+
+    /// False when an agent would be heard from the phone's own speaker; tests replace it.
+    var maySpeak: () -> Bool = { AgentSpeechRoute.maySpeakNow }
+    /// Where a message kept off the speaker is posted; tests replace it.
+    var postNotification: (UNNotificationRequest) -> Void = { AgentMessageNotification.postToCenter($0) }
 
     weak var appState: AppState? {
         didSet { noticeMode.hands = appState.map { Self.noticeModeHands($0) } }
@@ -125,6 +139,36 @@ class AgentNotificationQueue: ObservableObject {
         }
     }
 
+    /// Post a message instead of saying it through the phone's own speaker, and keep it on the list.
+    func notify(message: String, source: String, priority: QueuedNotification.Priority = .medium,
+                personaId: String? = nil, personaName: String? = nil) {
+        var notification = QueuedNotification(id: UUID().uuidString, message: message, source: source,
+                                              personaId: personaId, personaName: personaName,
+                                              createdAt: Date(), priority: priority)
+        notification.notified = true
+        queue.append(notification)
+        pendingCount = queue.filter { !$0.delivered }.count
+        save()
+        onQueued?(notification)
+        postNotification(AgentMessageNotification.request(id: notification.id, from: personaName, message: message))
+        PrivacyLog.agent(.notifications, .queued, priority: PrivacyToken(priority.rawValue),
+                         reason: PrivacyToken("phoneSpeaker"), count: pendingCount, characters: message.count)
+    }
+
+    /// The glasses are back but the sound is still the phone's: what waited is posted, not said. It is
+    /// on the list already. One sound for all of them.
+    private func notifyWaiting() {
+        var sound = true
+        for index in queue.indices where queue[index].isSayable {
+            queue[index].notified = true
+            postNotification(AgentMessageNotification.request(id: queue[index].id, from: queue[index].personaName,
+                                                              message: queue[index].message, sound: sound))
+            sound = false
+        }
+        pendingCount = queue.filter { !$0.delivered }.count
+        save()
+    }
+
     /// How many list-only messages wait at once, and for how long.
     static let listOnlyLimit = 50
     static let listOnlyLifetime: TimeInterval = 24 * 60 * 60
@@ -162,13 +206,15 @@ class AgentNotificationQueue: ObservableObject {
             PrivacyLog.agent(.notifications, .pruned, count: removed)
         }
 
-        // A list-only message stays on the list.
-        let sayable = queue.filter { $0.listOnly != true }
+        // A list-only message stays on the list, and so does one already posted as a notification.
+        let sayable = queue.filter(\.isSayable)
         guard !sayable.isEmpty else {
             pendingCount = queue.count
             save()
             return
         }
+
+        guard maySpeak() else { return notifyWaiting() }
 
         PrivacyLog.agent(.notifications, .deliveryStarted, count: sayable.count)
 
@@ -178,7 +224,7 @@ class AgentNotificationQueue: ObservableObject {
             if sayable.count > 3 {
                 await deliverSummary()
             } else {
-                for notification in queue where !notification.delivered && notification.listOnly != true {
+                for notification in queue where notification.isSayable {
                     await deliverImmediately(
                         message: notification.message,
                         waitForResponse: notification.priority == .high,
@@ -190,7 +236,7 @@ class AgentNotificationQueue: ObservableObject {
             }
 
             // Mark all as delivered
-            for i in queue.indices where queue[i].listOnly != true { queue[i].delivered = true }
+            for i in queue.indices where queue[i].isSayable { queue[i].delivered = true }
             queue.removeAll { $0.delivered }
             pendingCount = queue.count
             save()
@@ -210,6 +256,13 @@ class AgentNotificationQueue: ObservableObject {
         guard !appState.glassesIdle else {
             PrivacyLog.agent(.notifications, .deliverySkipped, reason: PrivacyToken("glassesIdle"))
             return
+        }
+
+        // Nor through the phone's own speaker, in a live session or out of one.
+        guard maySpeak() else {
+            appState.lastResponse = message
+            return notify(message: message, source: source, priority: waitForResponse ? .medium : .low,
+                          personaId: personaId, personaName: personaName)
         }
 
         // Prefer exact provider speech, then a generated text turn. A context-only provider
@@ -291,7 +344,7 @@ class AgentNotificationQueue: ObservableObject {
     private func deliverSummary() async {
         guard let appState else { return }
 
-        let items = queue.filter { !$0.delivered && $0.listOnly != true }
+        let items = queue.filter(\.isSayable)
         let bulletPoints = items.map { "- [\($0.source)] \($0.message)" }.joined(separator: "\n")
 
         let prompt = """

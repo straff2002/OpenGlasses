@@ -626,6 +626,13 @@ final class AgentRelayCoordinator: ObservableObject {
             // Let go of meanwhile (the agent deleted, a mode turned on), nothing is shown either.
             if spoken != .said, held[key] != nil { await actions.list(line) }
             delivered(key, item, record: record, decision: decision, result: Self.result(of: spoken))
+        case .notification:
+            // The route may still be on its way to the glasses.
+            guard !environment.audioSettling else { waitsForAudio = true; return }
+            held[key]?.acting = true
+            await actions.list(line)
+            if held[key] != nil { actions.postMessage(item.message.text, from: record.name) }
+            delivered(key, item, record: record, decision: decision, result: .listed)
         case .notificationList:
             held[key]?.acting = true
             await actions.list(line)
@@ -663,7 +670,9 @@ final class AgentRelayCoordinator: ObservableObject {
                 return close(key, record: record, outcome: .refused, decision: .refused)
             }
         }
-        let route = AgentApprovalRoute.route(glassesWorn: wornAndAudible, inQuietHours: environment.inQuietHours,
+        // Not asked through the phone's own speaker: by notification, once the route has settled.
+        let speakable = environment.routeAllowsSpeech || environment.audioSettling
+        let route = AgentApprovalRoute.route(glassesWorn: speakable ? wornAndAudible : nil, inQuietHours: environment.inQuietHours,
                                              requestedAt: item.receivedAt, now: now)
         if route == .expire { return close(key, record: record, outcome: .noAnswer, decision: .expired) }
         if let early = earlyAnswers.removeValue(forKey: id) {

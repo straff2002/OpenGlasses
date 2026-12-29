@@ -1,5 +1,6 @@
 #if !AVENKIN_PHONE_ONLY
 import Foundation
+import XCTest
 @testable import OpenGlasses
 
 /// A pretend pair of Even G2 glasses behind the transport's protocol. It reads each request out of the
@@ -256,9 +257,25 @@ final class EvenSessionBench {
         glasses.onEvent?(.returnedToForeground)
     }
 
-    /// Let work that was started or resumed on the main actor run.
+    /// Let work that was started or resumed on the main actor run, before asserting that something has
+    /// not happened. How many turns a task needs is not fixed: for something that has to happen, use
+    /// `wait(until:)`.
     func settle() async {
         for _ in 0..<20 { await Task.yield() }
+    }
+
+    /// Wait for something that has to happen, and fail if it has not within `timeout`.
+    static func wait(until what: String, timeout: TimeInterval = 10, file: StaticString = #filePath,
+                     line: UInt = #line, _ condition: () -> Bool) async {
+        let deadline = ProcessInfo.processInfo.systemUptime + timeout
+        while !condition() {
+            guard ProcessInfo.processInfo.systemUptime < deadline else {
+                XCTFail("waited \(Int(timeout)) s until \(what)", file: file, line: line)
+                return
+            }
+            await Task.yield()
+            try? await Task.sleep(nanoseconds: 1_000_000)
+        }
     }
 }
 #endif

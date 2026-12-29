@@ -44,16 +44,17 @@ final class ComputerMessagesTests: XCTestCase {
     private final class Moment: AgentRelayEnvironment {
         var agentModeOn = true, medicalMode = false, relayHost = "", testRelayOn = false, switchedOn = true
         var glassesWorn: Bool? = true
-        var canSpeak = true, inQuietHours = false, conversationBusy = false, audioSettling = false
+        var canSpeak = true, routeAllowsSpeech = true, inQuietHours = false, conversationBusy = false, audioSettling = false
         var phoneLocked = false, fieldAssistOn = false
         func subscription() async -> AgentRelaySubscription { .none }
     }
 
     private final class Ear: AgentRelayActions {
-        var spoken: [String] = [], listed: [String] = [], shown: [String] = []
+        var spoken: [String] = [], listed: [String] = [], shown: [String] = [], posted: [String] = []
         var result = AgentSpokenResult.said
         func say(_ line: String) async -> AgentSpokenResult { spoken.append(line); return result }
         func list(_ line: String) async { listed.append(line) }
+        func postMessage(_ text: String, from addressName: String) { posted.append("\(addressName) | \(text)") }
         func showInConversation(_ text: String, from addressName: String) { shown.append("\(addressName) | \(text)") }
         func addNote(_ text: String, from addressName: String) async -> Bool { XCTFail("a message was acted on"); return false }
         func setReminder(_ text: String, when: Date, from addressName: String) async -> Bool { XCTFail("a message was acted on"); return false }
@@ -160,6 +161,23 @@ final class ComputerMessagesTests: XCTestCase {
         moment.audioSettling = false
         await later()
         XCTAssertEqual(ear.spoken.count, 1)
+    }
+
+    func testAMessageThatWouldComeOutOfThePhoneIsANotification() async {
+        moment.routeAllowsSpeech = false
+        moment.audioSettling = true
+        leave("a1")
+        await messages.check()
+        XCTAssertTrue(ear.posted.isEmpty && ear.listed.isEmpty, "the sound may still be on its way to the glasses")
+        moment.audioSettling = false
+        await later()
+        XCTAssertEqual(ear.posted, ["Studio Mac | The build finished"])
+        XCTAssertEqual(ear.listed, ["From Studio Mac: The build finished"])
+        XCTAssertTrue(desk.waiting.isEmpty)
+        moment.routeAllowsSpeech = true
+        await later()
+        XCTAssertTrue(ear.spoken.isEmpty, "not said later")
+        XCTAssertEqual(ear.posted.count, 1)
     }
 
     // MARK: - Never twice

@@ -105,11 +105,17 @@ enum LiveSessionEndReason: Equatable {
     case saidGoodbye
     /// Today's free allowance was used (Plan NH): the answer under way finished, then it closed.
     case allowanceUsed
+    /// Told to go to sleep (Plan ON).
+    case askedToSleep
+    /// The connection went and did not come back.
+    case connectionLost
+    /// It ended before it was usable. The error message says why.
+    case startFailed
 
     /// The line the status card shows while no session is running, or `nil` for none.
     var notice: String? {
         switch self {
-        case .stopped, .saidGoodbye: return nil
+        case .stopped, .saidGoodbye, .askedToSleep, .connectionLost, .startFailed: return nil
         case .idleEnded(let minutes): return LiveIdlePolicy.endedNotice(minutes: minutes)
         case .allowanceUsed: return DailyAllowancePolicy.liveEndedNotice
         }
