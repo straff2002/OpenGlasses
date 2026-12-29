@@ -15,6 +15,8 @@ struct AppHelpContext {
     var manualAnswers = true
     var glassesSupported = true
     var managed = false
+    var agentModeOn = true
+    var agentReady = true
 }
 
 extension AppHelp {
@@ -57,6 +59,15 @@ extension AppHelp {
                 parts.insert(String(localized: "There’s no AI model selected."), at: 0)
             } else if !context.online {
                 parts.insert(String(localized: "This device is offline."), at: 0)
+            }
+        }
+        if topic.id == "remote-agents" {
+            if !context.agentModeOn {
+                parts.insert(String(localized: "Agentic Features is off."), at: 0)
+            } else if !context.agentReady {
+                parts.insert(String(localized: "Agentic Features is on, but no remote agent is set up yet."), at: 0)
+            } else {
+                parts.insert(String(localized: "Agentic Features is on and a remote agent is set up."), at: 0)
             }
         }
         if topic.settingsID != nil {

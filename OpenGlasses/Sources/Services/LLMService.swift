@@ -2676,6 +2676,12 @@ class LLMService: ObservableObject {
                                      isNative: router.registry.isKnownNativeTool(named: step.tool))
             return QuietTurnJudge.holdsPreamble(forRound: [call])
         }
+        runner.stepOnlyReads = { [weak self] step in
+            self?.callEffect(ofTool: step.tool, args: step.args) == .readOnly
+        }
+        runner.stepOnlyAnswers = { [weak router] step in
+            router?.onlyAnswers(name: step.tool, args: step.args) == true
+        }
 
         guard let result = await runner.run(request: request, availableTools: available) else { return nil }
         PrivacyLog.model(.planLoopCompleted, count: result.completedSteps,

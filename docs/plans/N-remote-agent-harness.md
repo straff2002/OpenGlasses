@@ -32,6 +32,20 @@ request/response shapes, recognised status aliases, result paths and retry numbe
 
 **Still deferred (per the build order):** the gateway-side `agent.*` methods + the rich live event stream (Phase 1's live half — needs a running gateway that exposes them; the adapter is ready and `normalize` maps the schema); live **endpoint verification** of the Codex/Claude REST contracts — **re-scoped 2026-07-10:** the preset URLs are guesses (`https://api.anthropic.com/v1/code`, `AgentHarnessPreset.swift:35`, is not a real public API); treat `claudeRemote` as *contract unknown — the realistic path is a self-hosted Agent SDK bridge via the Custom harness*, and verify Codex-cloud before advertising that preset; and live token-streaming + the HUD confirm view (Phase 4 — the confirm view is now spec'd as the **shared consent affordance** for N's `awaitingInput`, BH's capture confirm, and Plan BL P4's capture-inside-agent-turn, not an N-only view).
 
+**Field report 2026-12-28 (build 858):** a wearer asked for Claude, approved the start twice, and was told first
+that Agent Mode was off and then "OpenClaw isn't configured yet". A `start` that can't start anything is now
+settled before the approval (`AgentControlTool.prepare`), so nobody is asked about it, and with no agent set up the
+answer says so without naming a service nobody chose. Remote Agents shows when the chosen backend isn't set up, and
+in-app help covers remote agents.
+
+**A documented Claude trigger, read 2026-12-29, not built:** Claude Code's cloud scheduled tasks take an API trigger,
+[documented](https://code.claude.com/docs/en/routines) as a research preview. Each task has its own Fire URL
+(`https://api.anthropic.com/v1/claude_code/routines/{id}/fire`) and bearer token; the body is `{"text": …}`, a
+dated `anthropic-beta` header is required, and the answer is a session id and URL. The page describes no way to
+read a run's status or result, so the phone could start a run and hand over the link, not narrate it. The task's saved prompt must
+say to act on the text it is sent. Runs can use the account's connectors. The current preset
+(`/v1/code/sessions`, `x-api-key`) is not in the docs and has never completed a run here.
+
 **Riders found in the 2026-07-10 review — closed:**
 - **`switch_harness` can't reach the Phase 3 harnesses.** Fixed in `de733ed` (Plan BM P5): case-insensitive kind lookup + updated schema enum, so `"codexcloud"`/`"claudeRemote"` now match.
 - **Service-layer gating (BK P0 rider):** `OpenClawBridge.agentRequest`/`AgentSessionService.dispatch` had no `agentModeEnabled` guard at the service layer. Closed by `e75c0b4` (Plan BK P0).

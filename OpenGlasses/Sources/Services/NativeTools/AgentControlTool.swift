@@ -5,7 +5,7 @@ import Foundation
 /// the project convention for gateway/autonomous features — so it's inert unless the user opts in.
 /// Dispatch + narration live in `AgentSessionService`; this is just the tool surface.
 @MainActor
-struct AgentControlTool: NativeTool {
+struct AgentControlTool: PreparingTool {
     let name = "code_agent"
 
     let description = """
@@ -69,12 +69,53 @@ struct AgentControlTool: NativeTool {
         ]
     }
 
+    static let agentModeOffLine =
+        "Agent Mode is off. Turn it on in Settings → Assistant → Agentic Features to dispatch or control a remote coding agent."
+
+    /// Settles whether a `start` can start anything before the wearer is asked to approve it: they
+    /// used to say yes and only then hear that Agent Mode was off, or that no agent was set up.
+    func prepare(args: [String: Any]) -> ToolCallPreparation {
+        if PromptInjectionPolicy.isDispatchingAgentRun(args), let line = Self.cannotStart(args, session: .shared) {
+            return .answer(line)
+        }
+        return .ready(input: "", notes: [],
+                      summary: PromptInjectionPolicy.actionSummary(toolName: name, args: args))
+    }
+
+    /// Why a `start` would start nothing, or nil when it can go ahead.
+    static func cannotStart(_ args: [String: Any], session: AgentSessionService) -> String? {
+        guard Config.agentModeEnabled else { return agentModeOffLine }
+        let prompt = (args["prompt"] as? String)?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+        guard !prompt.isEmpty else { return "What should the agent do? Give me a task to start." }
+        // A computer is looked up when the call runs, and a job in hand has its agent already.
+        let computer = (args["computer"] as? String)?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+        let chosen = Config.defaultAgentHarness, paired = session.isReady(.computer)
+        guard computer.isEmpty, !(chosen == .computer && paired), session.runPhase == .idle,
+              session.activeHarness?.isConfigured != true else { return nil }
+        return noAgentLine(chosen: chosen, computerPaired: paired)
+    }
+
+    /// No agent can be reached. Says what is missing without naming a service nobody chose: the
+    /// error used to name OpenClaw, the default, to a wearer who had asked for Claude.
+    static func noAgentLine(chosen: AgentHarnessKind, computerPaired: Bool) -> String {
+        if computerPaired {
+            return "No agent is set up under Remote Agents, so nothing was started. A computer is paired: to ask the "
+                + "Claude Code session open on it, use action \"start\" again with \"computer\"."
+        }
+        let picked = chosen == .openclaw ? "" : " \(chosen.displayName) is chosen there, but its details aren't saved."
+        return "No remote agent is set up, so nothing was started.\(picked) The user sets one up in Settings → "
+            + "Assistant → Agentic Features → Remote Agents: OpenClaw, OpenAI Codex, Claude Code or a custom endpoint. "
+            + "Any one is enough, and the others aren't needed. The AI model that answers in this app is separate "
+            + "and doesn't count as one, even when it is Claude or ChatGPT."
+    }
+
     func execute(args: [String: Any]) async throws -> String {
         let action = (args["action"] as? String ?? "start").lowercased()
         Self.titleUnchanged(action)
-        guard Config.agentModeEnabled else {
-            return "Agent Mode is off. Turn it on in Settings → Assistant → Agentic Features to dispatch or control a remote coding agent."
-        }
+        // Nobody was asked about a call that would only answer, so it must not start anything now,
+        // whatever has been set up since.
+        if case .answer(let line)? = ToolPreparationScope.current { return line }
+        guard Config.agentModeEnabled else { return Self.agentModeOffLine }
 
         let session = AgentSessionService.shared
         let delivered = session.deliveredReplies
@@ -84,10 +125,8 @@ struct AgentControlTool: NativeTool {
 
         switch action {
         case "start":
-            guard let prompt = (args["prompt"] as? String)?.trimmingCharacters(in: .whitespacesAndNewlines),
-                  !prompt.isEmpty else {
-                return "What should the agent do? Give me a task to start."
-            }
+            if let line = Self.cannotStart(args, session: session) { return line }
+            let prompt = (args["prompt"] as? String ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
             let project = (args["project"] as? String)?.trimmingCharacters(in: .whitespacesAndNewlines)
             var target: AgentHarness?
             if let named = (args["computer"] as? String)?.trimmingCharacters(in: .whitespacesAndNewlines), !named.isEmpty {

@@ -8,6 +8,8 @@ struct AgentHarnessSettingsView: View {
     @State private var defaultKind: AgentHarnessKind = Config.defaultAgentHarness
     @State private var config: CustomHarnessConfig = Config.customAgentHarness ?? CustomHarnessConfig()
     @State private var saved = false
+    /// Whether the chosen backend has what it needs; read again after each save.
+    @State private var defaultIsReady = true
     // Codex / Claude Code remote (Plan N Phase 3)
     @State private var codexToken: String = Config.codexAgentToken
     @State private var codexBaseURL: String = Config.codexAgentBaseURL
@@ -24,11 +26,18 @@ struct AgentHarnessSettingsView: View {
                 }
                 .onChange(of: defaultKind) { _, kind in
                     Config.setDefaultAgentHarness(kind)
+                    readReadiness()
                 }
             } header: {
                 Text("Default")
             } footer: {
-                Text("Which backend the “code_agent” voice tool dispatches to. OpenClaw uses your existing gateway connection; Custom uses the endpoint below.")
+                VStack(alignment: .leading, spacing: 6) {
+                    if !defaultIsReady {
+                        Label("\(defaultKind.displayName) isn't set up yet, so it can't take a task.", systemImage: "exclamationmark.triangle")
+                            .foregroundStyle(OGTheme.errorLabel)
+                    }
+                    Text("Which backend the “code_agent” voice tool dispatches to. OpenClaw uses your existing gateway connection; Custom uses the endpoint below.")
+                }
             }
 
             Section {
@@ -155,6 +164,7 @@ struct AgentHarnessSettingsView: View {
                         Config.setCustomAgentHarness(nil)
                         config = CustomHarnessConfig()
                         appState.rebuildAgentHarnessRegistry()
+                        readReadiness()
                         saved = false
                     } label: {
                         Label("Remove endpoint", systemImage: "trash")
@@ -167,11 +177,17 @@ struct AgentHarnessSettingsView: View {
         .navigationTitle("Remote Agents")
         .navigationBarTitleDisplayMode(.inline)
         .ogFormStyle()
+        .onAppear(perform: readReadiness)
+    }
+
+    private func readReadiness() {
+        defaultIsReady = AgentSessionService.shared.isReady(defaultKind)
     }
 
     private func save() {
         Config.setCustomAgentHarness(config)
         appState.rebuildAgentHarnessRegistry()
+        readReadiness()
         saved = true
     }
 
@@ -181,6 +197,7 @@ struct AgentHarnessSettingsView: View {
         Config.setClaudeRemoteToken(claudeToken.trimmingCharacters(in: .whitespaces))
         Config.setClaudeRemoteBaseURL(claudeBaseURL.trimmingCharacters(in: .whitespaces))
         appState.rebuildAgentHarnessRegistry()
+        readReadiness()
     }
 
     @ViewBuilder
