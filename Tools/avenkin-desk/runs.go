@@ -12,7 +12,7 @@ import (
 
 var requestPattern = regexp.MustCompile(`^[0-9A-Za-z-]{8,64}$`)
 
-func (r *receiver) routes(mux *http.ServeMux) {
+func (r *receiver) routes(mux *addresses) {
 	mux.HandleFunc("GET /v1/sessions", func(w http.ResponseWriter, _ *http.Request) {
 		answer(w, http.StatusOK, map[string]any{"ok": true, "sessions": r.hub.names()})
 	})
@@ -21,7 +21,7 @@ func (r *receiver) routes(mux *http.ServeMux) {
 	mux.HandleFunc("POST /v1/runs", r.start)
 	mux.HandleFunc("POST /v1/conversations/runs", r.startPast)
 	mux.HandleFunc("GET /v1/runs/{id}", func(w http.ResponseWriter, req *http.Request) {
-		if !r.held(req) {
+		if !r.held(w, req) {
 			return
 		}
 		v, err := r.hub.look(req.PathValue("id"))

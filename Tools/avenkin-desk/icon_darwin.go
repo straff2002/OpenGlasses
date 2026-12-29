@@ -41,6 +41,7 @@ import "C"
 
 import (
 	_ "embed"
+	"errors"
 	"image"
 	"os/exec"
 	"strings"
@@ -76,6 +77,15 @@ func putInMenu(m image.Image) error {
 	return nil
 }
 
+// showInFileManager shows a folder in Finder without opening it. An app is a folder too, and isn't started.
+func showInFileManager(path string) error {
+	if !isFolder(path) {
+		return errors.New("there is no such folder")
+	}
+	return exec.Command("/usr/bin/open", "-R", "--", path).Run()
+}
+
+// openWithSystem is for this program's own pictures folder only: it opens whatever it is given.
 func openWithSystem(path string) error { return exec.Command("/usr/bin/open", path).Run() }
 
 func copyText(text string) error {

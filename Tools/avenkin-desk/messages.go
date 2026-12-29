@@ -102,9 +102,9 @@ func (h *hub) dropOldMessages() {
 	}
 }
 
-func (r *receiver) messageRoutes(mux *http.ServeMux) {
+func (r *receiver) messageRoutes(mux *addresses) {
 	mux.HandleFunc("GET /v1/messages", func(w http.ResponseWriter, req *http.Request) {
-		if !r.held(req) {
+		if !r.held(w, req) {
 			return
 		}
 		messages, questions, runs, change := r.hub.waitingNow()

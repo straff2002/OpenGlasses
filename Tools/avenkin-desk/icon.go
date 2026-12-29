@@ -18,6 +18,26 @@ import (
 // The menu item whose place the pairing code's picture takes.
 const codeTitle = "Pairing code"
 
+// textLine is a line of the menu that is changed only when what it says does.
+type textLine struct {
+	item *systray.MenuItem
+	says string
+}
+
+func (l *textLine) say(says string) {
+	if says != l.says {
+		l.says = says
+		l.item.SetTitle(says)
+	}
+}
+
+// phoneInMenu is one paired phone's line, with what is under it.
+type phoneInMenu struct {
+	line, when textLine
+	remove     *systray.MenuItem
+	id         string // empty while the line is hidden
+}
+
 // Agents beyond these are open all the same, and not listed.
 const agentLinesShown = 6
 
@@ -53,13 +73,13 @@ func showIcon(store *Store, port int, path string) error {
 		tellPerson("Move Avenkin Desk to Applications first", "Drag it to your Applications folder, then open it from there.")
 		return nil
 	}
-	_, paired := os.Stat(store.path("token"))
 	r, done, err := newReceiver(store)
 	if err != nil {
 		tellPerson("Avenkin Desk couldn't open", err.Error())
 		return nil
 	}
 	defer done()
+	code := &shownCode{store: store, draw: drawInMenu, make: func() (oneTimeCode, error) { return makeCode(store, port) }}
 
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	stopped := make(chan struct{})
@@ -83,10 +103,31 @@ func showIcon(store *Store, port int, path string) error {
 		phone.AddSubMenuItem("Features, Your computer, and scan this:", "").Disable()
 		picture := phone.AddSubMenuItem(codeTitle, "")
 		picture.Disable()
-		warning := phone.AddSubMenuItem("Don't share it. It lets a phone reach this computer.", "")
-		warning.Disable()
+		var warning [2]textLine
+		warning[0].says, warning[1].says = codeWarning(false)
+		for i := range warning {
+			warning[i].item = phone.AddSubMenuItem(warning[i].says, "")
+			warning[i].item.Disable()
+		}
 		copyCode := phone.AddSubMenuItem("Copy the Code Instead", "")
 		phone.Disable()
+
+		pairedPhones := systray.AddMenuItem("Paired Phones", "")
+		noPhone := pairedPhones.AddSubMenuItem("No phone paired", "")
+		noPhone.Disable()
+		phones := make([]*phoneInMenu, maxPhones)
+		for i := range phones {
+			p := &phoneInMenu{line: textLine{item: pairedPhones.AddSubMenuItem("", "")}}
+			// What is under it is made before it is hidden: on Windows a hidden line can't be given any.
+			p.when.item = p.line.item.AddSubMenuItem("", "")
+			p.when.item.Disable()
+			p.remove = p.line.item.AddSubMenuItem("Remove This Phone", "It can't reach this computer until it pairs again")
+			p.line.item.Hide()
+			phones[i] = p
+		}
+		pairedPhones.AddSeparator()
+		removeAll := pairedPhones.AddSubMenuItem("Remove All Phones", "None can reach this computer until it pairs again")
+		removeAll.Disable()
 
 		agent := systray.AddMenuItem("Connect an Agent", "")
 		addClaude := agent.AddSubMenuItem("Add to Claude Code", "Adds a tool that can look at the pictures you sent")
@@ -110,15 +151,41 @@ func showIcon(store *Store, port int, path string) error {
 		var online atomic.Bool
 		var saying sync.Mutex
 		var folders [agentLinesShown]string
-		shown := 1
+		shown, phonesShown := 1, 0
 		sayStatus := func() {
 			saying.Lock()
 			defer saying.Unlock()
+			list := store.phones()
 			line, here := "Waiting for a network", false
 			if online.Load() {
-				line, here = phoneLine(store.phoneOwner(), store.phoneHeard(), time.Now())
+				line, here = topLine(list, time.Now())
 			}
 			status.say(line, here)
+			for i, p := range phones {
+				if i >= len(list) {
+					if p.id != "" {
+						p.id = ""
+						p.line.item.Hide()
+					}
+					continue
+				}
+				p.line.say(pairedLine(list[i], time.Now()))
+				p.when.say(pairedWhen(list[i]))
+				if p.id == "" {
+					p.line.item.Show()
+				}
+				p.id = list[i].ID
+			}
+			if some := len(list) > 0; some != (phonesShown > 0) {
+				if some {
+					noPhone.Hide()
+					removeAll.Enable()
+				} else {
+					noPhone.Show()
+					removeAll.Disable()
+				}
+			}
+			phonesShown = len(list)
 			open := r.hub.openAgents()
 			for i, l := range agents {
 				folders[i] = ""
@@ -146,10 +213,49 @@ func showIcon(store *Store, port int, path string) error {
 					folder := folders[i]
 					saying.Unlock()
 					if folder != "" {
-						_ = openWithSystem(folder)
+						_ = showInFileManager(folder)
 					}
 				}
 			}()
+		}
+		for _, p := range phones {
+			go func() {
+				for range p.remove.ClickedCh {
+					saying.Lock()
+					id := p.id
+					saying.Unlock()
+					if id == "" {
+						continue
+					}
+					if err := store.removePhone(id); err != nil {
+						tellPerson("Avenkin Desk couldn't remove the phone", err.Error())
+					}
+					sayStatus()
+				}
+			}()
+		}
+		// The code is there to scan while this computer has a network. It is checked at each tick, and made
+		// again when it was used, is about to run out, or names addresses this computer no longer has.
+		var drawing sync.Mutex
+		var network bool
+		sayCode := func(moved bool) {
+			drawing.Lock()
+			defer drawing.Unlock()
+			ready := false
+			if network {
+				elsewhere, err := code.refresh(moved)
+				ready = err == nil
+				first, second := codeWarning(elsewhere)
+				warning[0].say(first)
+				warning[1].say(second)
+			}
+			if ready != online.Swap(ready) {
+				if ready {
+					phone.Enable()
+				} else {
+					phone.Disable()
+				}
+			}
 		}
 		go func() {
 			tick := time.NewTicker(3 * time.Second)
@@ -159,6 +265,7 @@ func showIcon(store *Store, port int, path string) error {
 				case <-ctx.Done():
 					return
 				case <-tick.C:
+					sayCode(false)
 					sayStatus()
 				}
 			}
@@ -167,6 +274,7 @@ func showIcon(store *Store, port int, path string) error {
 			last.SetTitle("Last picture at " + p.Received.Local().Format("15:04"))
 			last.Show()
 		}
+		r.paired = func(name string) { go tellPerson(pairedNotice(name)) }
 		go func() {
 			<-ctx.Done()
 			systray.Quit()
@@ -176,16 +284,12 @@ func showIcon(store *Store, port int, path string) error {
 			cert, err := store.Certificate()
 			if err == nil {
 				err = r.serve(ctx, cert, port, ownAddresses, func(hosts []string) {
-					// The code names this computer's addresses, so it is drawn again when they change.
-					if len(hosts) == 0 || drawInMenu(store, port) != nil {
-						online.Store(false)
-						sayStatus()
-						phone.Disable()
-						return
-					}
-					online.Store(true)
+					// The code names this computer's addresses, so it is made again when they change.
+					drawing.Lock()
+					network = len(hosts) > 0
+					drawing.Unlock()
+					sayCode(true)
 					sayStatus()
-					phone.Enable()
 				})
 			}
 			if err != nil && ctx.Err() == nil {
@@ -193,8 +297,11 @@ func showIcon(store *Store, port int, path string) error {
 				systray.Quit()
 			}
 		}()
-		if os.IsNotExist(paired) {
+		if r.firstRun {
 			go tellPerson("Avenkin Desk is running", firstRun)
+		}
+		if r.upgraded {
+			go tellPerson(upgradeTitle, upgradeInMenu)
 		}
 		toCopy := func(text string, err error) {
 			if err == nil {
@@ -211,7 +318,12 @@ func showIcon(store *Store, port int, path string) error {
 			for {
 				select {
 				case <-copyCode.ClickedCh:
-					toCopy(currentCode(store, port))
+					toCopy(code.copy())
+				case <-removeAll.ClickedCh:
+					if err := store.removeAllPhones(); err != nil {
+						tellPerson("Avenkin Desk couldn't remove the phones", err.Error())
+					}
+					sayStatus()
 				case <-past.ClickedCh:
 					if err := store.setPastOff(past.Checked()); err != nil {
 						tellPerson("Avenkin Desk couldn't change that", err.Error())
@@ -251,6 +363,7 @@ func showIcon(store *Store, port int, path string) error {
 	}
 	systray.Run(ready, func() {
 		stop()
+		code.forget()
 		select {
 		case <-stopped:
 		case <-time.After(4 * time.Second):
@@ -285,11 +398,7 @@ func addToDesktop(program string) {
 	}
 }
 
-func drawInMenu(store *Store, port int) error {
-	code, err := currentCode(store, port)
-	if err != nil {
-		return err
-	}
+func drawInMenu(code string) error {
 	drawn, err := codePicture(code, dotSize)
 	if err != nil {
 		return err

@@ -18,6 +18,7 @@
 #   NOTARY_PROFILE=<name>  also sends the disk image to Apple and staples the answer to it. Make the
 #                          profile once with `xcrun notarytool store-credentials <name>`.
 #                          Without it the image is signed only, and macOS refuses to open the download.
+#   ALLOW_OTHER_GO=1       builds with another Go than the one CI tests with.
 #   SIGN_IDENTITY=<name>   the certificate; "Developer ID Application" unless given. "-" signs for
 #                          this computer only, to try the packaging.
 
@@ -34,6 +35,14 @@ out="${2:-$root/build/avenkin-desk-$version}"
 identity="${SIGN_IDENTITY:-Developer ID Application}"
 if [[ -e "$out" && -n "$(ls -A "$out")" ]]; then
   echo "$out isn't empty. Give another folder." >&2
+  exit 1
+fi
+# The Go that CI tests with, so a release is built by the same one.
+wanted_go="$(sed -n "s/^ *GO_VERSION: *'\([0-9.]*\)'.*/\1/p" "$root/.github/workflows/avenkin-desk.yml")"
+this_go="$(cd "$source_dir" && go version | awk '{ print $3 }')"
+if [[ "$this_go" != "go$wanted_go" && "${ALLOW_OTHER_GO:-}" != 1 ]]; then
+  echo "This needs Go ${wanted_go:-(no version found in avenkin-desk.yml)}, and this computer has ${this_go#go}." >&2
+  echo "Install that one, or set ALLOW_OTHER_GO=1 to build with this one." >&2
   exit 1
 fi
 mkdir -p "$out"

@@ -160,7 +160,7 @@ func (h *hub) answerAsk(id, words string, declined bool) error {
 	return errNoAsk
 }
 
-func (r *receiver) askRoutes(mux *http.ServeMux) {
+func (r *receiver) askRoutes(mux *addresses) {
 	mux.HandleFunc("POST /v1/questions/{id}/answer", func(w http.ResponseWriter, req *http.Request) {
 		var body struct {
 			Text     string `json:"text"`

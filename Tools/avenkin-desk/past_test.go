@@ -94,7 +94,7 @@ func startPastDesk(t *testing.T) *pastDesk {
 	os.Mkdir(folder, 0o700)
 	os.Mkdir(filepath.Join(past.folder, "p"), 0o700)
 	d := &pastDesk{T: t, s: s, h: h, past: past, folder: folder,
-		web: (&receiver{store: s, hub: h, past: past, name: "Air", token: s.Token}).handler()}
+		web: (&receiver{store: s, hub: h, past: past, name: "Air"}).handler()}
 	t.Cleanup(func() {
 		select {
 		case <-past.quit:

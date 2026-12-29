@@ -9,6 +9,8 @@ import (
 	"image/color"
 	"image/draw"
 	"os/exec"
+	"path/filepath"
+	"strings"
 	"sync"
 	"syscall"
 	"unicode/utf16"
@@ -138,15 +140,32 @@ func bitmap(m image.Image) (uintptr, error) {
 	return made, nil
 }
 
+// showInFileManager shows a folder in Explorer without opening it.
+func showInFileManager(path string) error {
+	if !isFolder(path) || strings.Contains(path, `"`) || systemFolder() == "" {
+		return errors.New("there is no such folder")
+	}
+	// Explorer is in the Windows folder, one above the system's.
+	c := exec.Command(filepath.Join(filepath.Dir(systemFolder()), "explorer.exe"))
+	// Explorer reads its own line, and wants the quotes after the comma.
+	c.SysProcAttr = &syscall.SysProcAttr{CmdLine: `explorer.exe /select,"` + path + `"`}
+	if err := c.Start(); err != nil {
+		return err
+	}
+	go func() { _ = c.Wait() }() // it reports failure even when it worked
+	return nil
+}
+
+// openWithSystem is for this program's own pictures folder only: it opens whatever it is given.
 func openWithSystem(path string) error {
-	return exec.Command("rundll32.exe", "url.dll,FileProtocolHandler", path).Run()
+	return exec.Command(systemProgram("rundll32.exe"), "url.dll,FileProtocolHandler", path).Run()
 }
 
 func copyText(text string) error {
 	var b bytes.Buffer
 	// The mark at the start tells clip.exe this is Unicode, so a path keeps its accents.
 	_ = binary.Write(&b, binary.LittleEndian, append([]uint16{0xFEFF}, utf16.Encode([]rune(text))...))
-	c := exec.Command("clip.exe")
+	c := exec.Command(systemProgram("clip.exe"))
 	withoutWindow(c)
 	c.Stdin = &b
 	return c.Run()

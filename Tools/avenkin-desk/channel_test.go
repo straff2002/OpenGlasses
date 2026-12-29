@@ -10,6 +10,7 @@ import (
 	"reflect"
 	"runtime"
 	"strings"
+	"sync"
 	"testing"
 	"time"
 )
@@ -45,7 +46,7 @@ func startDesk(t *testing.T) (*Store, *hub, http.Handler) {
 	t.Cleanup(func() { l.Close() })
 	h := newHub(time.Now)
 	go h.serveLink(l)
-	return s, h, (&receiver{store: s, hub: h, name: "Air", token: s.Token}).handler()
+	return s, h, (&receiver{store: s, hub: h, name: "Air"}).handler()
 }
 
 func openSession(t *testing.T, s *Store, h *hub, folder string) *claude {
@@ -119,9 +120,32 @@ func (c *claude) reply(run, words string) (string, bool) {
 	return r["content"].([]any)[0].(map[string]any)["text"].(string), r["isError"] != true
 }
 
+var (
+	keysMu sync.Mutex
+	keys   = map[*Store]string{}
+)
+
+// keyOf is the key of a phone paired with this store, the same one each time.
+func keyOf(t *testing.T, s *Store) string {
+	t.Helper()
+	keysMu.Lock()
+	defer keysMu.Unlock()
+	if keys[s] == "" {
+		if _, _, err := s.readyPhones(); err != nil {
+			t.Fatal(err)
+		}
+		key, err := s.addPhone("", "")
+		if err != nil {
+			t.Fatal(err)
+		}
+		keys[s] = key
+	}
+	return keys[s]
+}
+
 func phone(t *testing.T, s *Store, h http.Handler, method, path string, body any, key string) (int, map[string]any) {
 	t.Helper()
-	token, _ := s.Token()
+	token := keyOf(t, s)
 	data, _ := json.Marshal(body)
 	r := httptest.NewRequest(method, path, strings.NewReader(string(data)))
 	r.RemoteAddr = "192.168.1.9:5000"
@@ -362,6 +386,19 @@ func TestOnlyWhatWasHeardWholeIsApprovedByEar(t *testing.T) {
 		{"mcp__mail__send_all", `{}`, "Use the tool mail send all.", false},
 		{"WebFetch", `{"url":"https://example.com"}`, "Use the tool WebFetch with url: https://example.com", false},
 		{"mcp__mail__send", `{"to":"a","body":"b"}`, "Use the tool mail send.", true},
+		// Marks a voice drops, and letters that aren't what they look like.
+		{"Bash", `{"command":"rm -rf ~"}`, "Run this command: rm -rf ~", true},
+		{"Bash", `{"command":"rm -rf /tmp/a?"}`, "Run this command: rm -rf /tmp/a?", true},
+		{"Bash", `{"command":"rm -rf /tmp/[a-z]"}`, "Run this command: rm -rf /tmp/[a-z]", true},
+		{"Bash", `{"command":"(rm -rf build)"}`, "Run this command: (rm -rf build)", true},
+		{"Bash", `{"command":"echo hi # and more"}`, "Run this command: echo hi # and more", true},
+		{"Bash", `{"command":"rm -rf ~/Documents !"}`, "Run this command: rm -rf ~/Documents !", true},
+		{"Bash", `{"command":"cat /etc/p\u0430sswd"}`, "Run this command: cat /etc/p\u0430sswd", true},
+		{"Bash", `{"command":"python3 -c 'import os'"}`, "Run this command: python3 -c 'import os'", true},
+		{"Bash", `{"command":"rm -rf build"}`, "Run this command: rm -rf build", false},
+		{"Bash", `{"command":"git status"}`, "Run this command: git status", false},
+		{"Bash", `{"command":"npm run test:unit"}`, "Run this command: npm run test:unit", false},
+		{"Bash", `{"command":"ls -la /tmp/x.txt"}`, "Run this command: ls -la /tmp/x.txt", false},
 		{"mcp__mail__send", `{"description":"all of them"}`, "Use the tool mail send with description (the agent's words): all of them", false},
 		{"", `null`, "Use the tool unnamed.", true},
 	} {

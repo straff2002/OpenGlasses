@@ -5,6 +5,7 @@ import (
 	"encoding/hex"
 	"errors"
 	"fmt"
+	"os"
 	"path/filepath"
 	"slices"
 	"sort"
@@ -149,9 +150,24 @@ func (h *hub) join(agent, title, folder string, send func(toSession) bool) (*ses
 	if !slices.Contains(knownAgents, agent) {
 		agent = ""
 	}
-	s := &session{id: newID(), name: name, agent: agent, folder: folder, send: send}
+	s := &session{id: newID(), name: name, agent: agent, folder: keptFolder(folder), send: send}
 	h.sessions[s.id] = s
 	return s, nil
+}
+
+// keptFolder is a session's folder, or empty when it isn't plainly one. Any program of this user can open a
+// session and name anything, and the menu shows the folder in Finder or Explorer.
+func keptFolder(folder string) string {
+	if !filepath.IsAbs(folder) || filepath.Clean(folder) != folder || strings.ContainsFunc(folder, unicode.IsControl) {
+		return ""
+	}
+	return folder
+}
+
+// isFolder is checked again when it is clicked: what is there may have changed.
+func isFolder(path string) bool {
+	info, err := os.Stat(path)
+	return filepath.IsAbs(path) && err == nil && info.IsDir()
 }
 
 func (h *hub) leave(s *session) {

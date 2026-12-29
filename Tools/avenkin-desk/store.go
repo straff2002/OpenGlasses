@@ -2,11 +2,8 @@ package main
 
 import (
 	"bytes"
-	"crypto/rand"
-	"encoding/base64"
 	"encoding/json"
 	"errors"
-	"fmt"
 	"image/jpeg"
 	"os"
 	"path/filepath"
@@ -41,7 +38,7 @@ type Picture struct {
 	Height   int       `json:"height"`
 }
 
-// Store keeps the pairing secrets and the last few pictures in one private folder.
+// Store keeps the paired phones and the last few pictures in one private folder.
 type Store struct {
 	dir string
 	now func() time.Time
@@ -88,35 +85,6 @@ func writePrivate(path string, data []byte) error {
 		return err
 	}
 	return os.Rename(f.Name(), path)
-}
-
-// Token is the paired phone's key, made on first use.
-func (s *Store) Token() (string, error) {
-	data, err := os.ReadFile(s.path("token"))
-	if err == nil {
-		if t := strings.TrimSpace(string(data)); len(t) >= 43 {
-			return t, nil
-		}
-		return "", fmt.Errorf("the saved key in %s is damaged: run pair --new", s.path("token"))
-	}
-	if !errors.Is(err, os.ErrNotExist) {
-		return "", err
-	}
-	return s.NewToken()
-}
-
-// NewToken replaces the key, which shuts out a phone paired before.
-func (s *Store) NewToken() (string, error) {
-	raw := make([]byte, 32)
-	if _, err := rand.Read(raw); err != nil {
-		return "", err
-	}
-	t := base64.RawURLEncoding.EncodeToString(raw)
-	if err := writePrivate(s.path("token"), []byte(t+"\n")); err != nil {
-		return "", err
-	}
-	_ = os.Remove(s.path("phone"))
-	return t, nil
 }
 
 // Port is the one chosen with --port, or the usual one.

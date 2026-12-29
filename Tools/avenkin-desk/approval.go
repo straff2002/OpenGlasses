@@ -136,15 +136,16 @@ func without(list []string, item string) []string {
 	return out
 }
 
-// isPlain is whether hearing it is as good as reading it. Joined commands, redirections and
-// substitutions sound like nothing at all.
+// isPlain is whether hearing it is as good as reading it. Only what is listed here is: a voice drops or
+// blurs every other mark, and a letter from another alphabet can look the same and sound different.
 func isPlain(s string) bool {
 	for _, r := range s {
-		if r > unicode.MaxASCII && !unicode.IsLetter(r) && !unicode.IsNumber(r) {
+		letter := r >= 'a' && r <= 'z' || r >= 'A' && r <= 'Z'
+		if !letter && !(r >= '0' && r <= '9') && !strings.ContainsRune(" ._/:,@+-", r) {
 			return false
 		}
 	}
-	return !strings.ContainsAny(strings.TrimSpace(s), "\n\r\t;|&<>`$\\*{}")
+	return true
 }
 
 // cleanBlock drops control and invisible characters and keeps the lines.

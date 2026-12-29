@@ -23,7 +23,7 @@ import (
 const (
 	defaultPort   = 8791
 	codeScheme    = "avenkin-desk"
-	codeVersion   = "1"
+	codeVersion   = "2"
 	maxCodeHosts  = 4
 	maxNameRunes  = 40
 	certValidDays = 3650
@@ -137,8 +137,8 @@ func fingerprint(c tls.Certificate) string {
 }
 
 // pairingCode is what the phone scans: where this machine is, which certificate it must show,
-// and the key to send with each picture.
-func pairingCode(name string, hosts []string, print, token string) string {
+// and the secret to swap for a key, which works once.
+func pairingCode(name string, hosts []string, print, secret string) string {
 	if len(hosts) > maxCodeHosts {
 		hosts = hosts[:maxCodeHosts]
 	}
@@ -147,6 +147,6 @@ func pairingCode(name string, hosts []string, print, token string) string {
 	} else {
 		name = string(r)
 	}
-	q := url.Values{"v": {codeVersion}, "h": hosts, "f": {print}, "t": {token}, "n": {name}}
+	q := url.Values{"v": {codeVersion}, "h": hosts, "f": {print}, "c": {secret}, "n": {name}}
 	return codeScheme + "://pair?" + q.Encode()
 }

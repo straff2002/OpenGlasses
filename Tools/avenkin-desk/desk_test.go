@@ -61,9 +61,9 @@ func post(h http.Handler, token, remote string, body any, change func(*http.Requ
 
 func TestAPictureIsSavedOnceAndPrivately(t *testing.T) {
 	s := testStore(t)
-	token, _ := s.Token()
+	token := keyOf(t, s)
 	arrived := 0
-	h := (&receiver{store: s, token: s.Token, received: func(Picture) { arrived++ }}).handler()
+	h := (&receiver{store: s, received: func(Picture) { arrived++ }}).handler()
 	body := map[string]any{"id": testID(1), "note": "the error\u202e on\nmy screen", "jpeg": testJPEG(t)}
 	for range 2 {
 		if w := post(h, token, "192.168.1.9:5000", body, nil); w.Code != 200 {
@@ -78,7 +78,8 @@ func TestAPictureIsSavedOnceAndPrivately(t *testing.T) {
 		t.Fatalf("%+v", list)
 	}
 	if runtime.GOOS != "windows" {
-		for path, want := range map[string]os.FileMode{s.dir: 0o700, s.pictures(): 0o700, s.path("token"): 0o600,
+		for path, want := range map[string]os.FileMode{s.dir: 0o700, s.pictures(): 0o700, s.phoneFile(""): 0o700, s.phoneFile(token[:16] + ".json"): 0o600,
+			s.phoneFile(token[:16] + ".heard"):            0o600,
 			filepath.Join(s.pictures(), testID(1)+".jpg"): 0o600} {
 			if info, err := os.Stat(path); err != nil || info.Mode().Perm() != want {
 				t.Errorf("%s: %v %v", path, info.Mode(), err)
@@ -89,8 +90,8 @@ func TestAPictureIsSavedOnceAndPrivately(t *testing.T) {
 
 func TestStrangersAreRefused(t *testing.T) {
 	s := testStore(t)
-	token, _ := s.Token()
-	h := (&receiver{store: s, token: s.Token}).handler()
+	token := keyOf(t, s)
+	h := (&receiver{store: s}).handler()
 	body := map[string]any{"id": testID(1), "jpeg": testJPEG(t)}
 	for name, c := range map[string]struct {
 		token, remote string
@@ -110,8 +111,8 @@ func TestStrangersAreRefused(t *testing.T) {
 	if len(s.List()) != 0 {
 		t.Error("something was saved")
 	}
-	// A new code shuts out the phone paired before, with the receiver still running.
-	if _, err := s.NewToken(); err != nil {
+	// Removing every phone shuts this one out, with the receiver still running.
+	if err := s.removeAllPhones(); err != nil {
 		t.Fatal(err)
 	}
 	if w := post(h, token, "10.0.0.2:1", body, nil); w.Code != 401 {
@@ -121,8 +122,8 @@ func TestStrangersAreRefused(t *testing.T) {
 
 func TestOnlyPicturesAreAccepted(t *testing.T) {
 	s := testStore(t)
-	token, _ := s.Token()
-	h := (&receiver{store: s, token: s.Token}).handler()
+	token := keyOf(t, s)
+	h := (&receiver{store: s}).handler()
 	for name, c := range map[string]struct {
 		body any
 		want int
@@ -182,7 +183,7 @@ func TestOnlyPrivateAddressesCount(t *testing.T) {
 	}
 }
 
-func TestTheCodeSaysWhereWhichCertificateAndTheKey(t *testing.T) {
+func TestTheCodeSaysWhereWhichCertificateAndASecretThatWorksOnce(t *testing.T) {
 	s := testStore(t)
 	cert, err := s.Certificate()
 	if err != nil {
@@ -192,19 +193,26 @@ func TestTheCodeSaysWhereWhichCertificateAndTheKey(t *testing.T) {
 	if fingerprint(cert) != fingerprint(again) {
 		t.Error("the certificate changed")
 	}
-	token, _ := s.Token()
-	code := pairingCode("Desk & PC", []string{"192.168.1.5:8791", "100.99.1.1:8791"}, fingerprint(cert), token)
+	secret, err := s.newCode()
+	if err != nil {
+		t.Fatal(err)
+	}
+	code := pairingCode("Desk & PC", []string{"192.168.1.5:8791", "100.99.1.1:8791"}, fingerprint(cert), secret)
 	u, err := url.Parse(code)
 	if err != nil || u.Scheme != "avenkin-desk" || u.Host != "pair" {
 		t.Fatal(code, err)
 	}
 	q := u.Query()
-	if len(q["h"]) != 2 || q.Get("n") != "Desk & PC" || q.Get("t") != token || q.Get("v") != "1" {
+	if len(q["h"]) != 2 || q.Get("n") != "Desk & PC" || q.Get("c") != secret || len(secret) != 22 || q.Has("t") || q.Get("v") != "2" {
 		t.Error(q)
 	}
 	sum := sha256.Sum256(cert.Certificate[0])
 	if q.Get("f") != base64.RawURLEncoding.EncodeToString(sum[:]) {
 		t.Error("fingerprint")
+	}
+	saved, _ := os.ReadFile(s.path("pairing"))
+	if strings.Contains(string(saved), secret) || !strings.Contains(string(saved), hashOf(secret)) {
+		t.Error("the secret itself is on disk:", string(saved))
 	}
 	if _, err := drawCode(code); err != nil {
 		t.Error(err)
@@ -214,7 +222,7 @@ func TestTheCodeSaysWhereWhichCertificateAndTheKey(t *testing.T) {
 func TestTheReceiverAnswersOverTLSWithItsOwnCertificate(t *testing.T) {
 	s := testStore(t)
 	cert, _ := s.Certificate()
-	token, _ := s.Token()
+	token := keyOf(t, s)
 	free, err := net.Listen("tcp", "127.0.0.1:0")
 	if err != nil {
 		t.Fatal(err)
@@ -224,7 +232,7 @@ func TestTheReceiverAnswersOverTLSWithItsOwnCertificate(t *testing.T) {
 	ctx, cancel := context.WithCancel(context.Background())
 	ready, done := make(chan []string, 1), make(chan error, 1)
 	go func() {
-		done <- (&receiver{store: s, name: "PC", token: s.Token}).serve(ctx, cert, port,
+		done <- (&receiver{store: s, name: "PC"}).serve(ctx, cert, port,
 			func() []netip.Addr {
 				return []netip.Addr{netip.MustParseAddr("127.0.0.1"), netip.MustParseAddr("8.8.8.8")}
 			}, func(h []string) { ready <- h })

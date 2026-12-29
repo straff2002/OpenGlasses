@@ -59,12 +59,20 @@ func (h *hub) letGo() {
 	h.changed()
 }
 
-// held waits as the request asks to. False means there is nobody left to answer.
-func (r *receiver) held(req *http.Request) bool {
+// held waits as the request asks to. False means there is nobody left to answer: the phone hung up, or was
+// removed while it waited.
+func (r *receiver) held(w http.ResponseWriter, req *http.Request) bool {
 	seconds, err := strconv.Atoi(req.URL.Query().Get("wait"))
 	since := req.URL.Query().Get("since")
 	if err != nil || seconds <= 0 || since == "" {
 		return true
 	}
-	return r.hub.hold(req.Context(), since, time.Duration(min(seconds, 60))*time.Second)
+	if !r.hub.hold(req.Context(), since, time.Duration(min(seconds, 60))*time.Second) {
+		return false
+	}
+	if _, ok := r.store.phoneWith(req.Header.Get("Authorization")); !ok {
+		refuse(w, http.StatusUnauthorized, "wrong_key")
+		return false
+	}
+	return true
 }

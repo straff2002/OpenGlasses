@@ -2,8 +2,6 @@ package main
 
 import (
 	"context"
-	"crypto/sha256"
-	"crypto/subtle"
 	"crypto/tls"
 	"encoding/json"
 	"errors"
@@ -26,19 +24,39 @@ type receiver struct {
 	hub      *hub
 	past     *pastConversations
 	received func(Picture)
-	// token is read for each request, so `pair --new` takes effect at once.
-	token func() (string, error)
+	// paired is told the name of a phone that has just paired.
+	paired  func(name string)
+	pairing sync.Mutex
+	// What readyPhones found.
+	firstRun, upgraded bool
 }
 
-func (r *receiver) handler() http.Handler {
-	mux := http.NewServeMux()
+// addresses are what the phone can ask for, with a list of them to check.
+type addresses struct {
+	*http.ServeMux
+	patterns []string
+}
+
+func (a *addresses) HandleFunc(pattern string, f http.HandlerFunc) {
+	a.patterns = append(a.patterns, pattern)
+	a.ServeMux.HandleFunc(pattern, f)
+}
+
+func (r *receiver) handler() http.Handler { return r.guard(r.addresses()) }
+
+func (r *receiver) addresses() *addresses {
+	mux := &addresses{ServeMux: http.NewServeMux()}
+	mux.HandleFunc("POST "+pairPath, r.pair)
 	mux.HandleFunc("GET /v1/hello", r.hello)
 	mux.HandleFunc("POST /v1/pictures", r.picture)
 	if r.hub != nil {
 		r.routes(mux)
 	}
-	return r.guard(mux)
+	return mux
 }
+
+// pairPath is the only one answered without a key: a phone goes there to get its key.
+const pairPath = "/v1/pair"
 
 func (r *receiver) guard(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, req *http.Request) {
@@ -48,19 +66,18 @@ func (r *receiver) guard(next http.Handler) http.Handler {
 			refuse(w, http.StatusForbidden, "not_allowed")
 			return
 		}
-		token, err := r.token()
-		if err != nil || !sameKey(req.Header.Get("Authorization"), "Bearer "+token) {
+		if req.Method == http.MethodPost && req.URL.EscapedPath() == pairPath {
+			next.ServeHTTP(w, req)
+			return
+		}
+		id, ok := r.store.phoneWith(req.Header.Get("Authorization"))
+		if !ok {
 			refuse(w, http.StatusUnauthorized, "wrong_key")
 			return
 		}
-		r.store.heardPhone(req.Header.Get(ownerHeader))
+		r.store.heardPhone(id, req.Header.Get(ownerHeader))
 		next.ServeHTTP(w, req)
 	})
-}
-
-func sameKey(got, want string) bool {
-	a, b := sha256.Sum256([]byte(got)), sha256.Sum256([]byte(want))
-	return subtle.ConstantTimeCompare(a[:], b[:]) == 1
 }
 
 func (r *receiver) hello(w http.ResponseWriter, _ *http.Request) {

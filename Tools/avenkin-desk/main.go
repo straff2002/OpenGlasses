@@ -5,6 +5,7 @@ package main
 
 import (
 	"context"
+	"errors"
 	"flag"
 	"fmt"
 	"io"
@@ -28,8 +29,11 @@ const usage = `avenkin-desk receives pictures and questions from the Avenkin app
                             anything after "claude" goes to Claude Code
   avenkin-desk codex        the same with Codex
   avenkin-desk tell "..."   leave a short message for the phone to say; also reads a pipe
-  avenkin-desk pair         show the code to scan in Avenkin
-  avenkin-desk pair --new   make a new code; a phone paired before stops working
+  avenkin-desk pair         show a code to scan in Avenkin; it works once, for ten minutes
+  avenkin-desk pair --new   the same, after removing every phone paired before
+  avenkin-desk phones       list the paired phones
+  avenkin-desk phones remove 2     remove one, by its number in that list
+  avenkin-desk phones remove all   remove every one
   avenkin-desk agents       how to let Codex or Claude Code see the pictures
   avenkin-desk clear        delete the pictures received
   avenkin-desk version
@@ -77,6 +81,16 @@ func run(args []string, in io.Reader, out io.Writer) error {
 		}
 		return tell(store, args, in, out)
 	}
+	if command == "phones" && !(len(args) == 1 && (args[0] == "-h" || args[0] == "--help")) {
+		store, err := openStore(os.Getenv("AVENKIN_DESK_DIR"))
+		if err != nil {
+			return err
+		}
+		if err := readyForCommand(store, out); err != nil {
+			return err
+		}
+		return phonesCommand(store, args, out)
+	}
 	flags := flag.NewFlagSet("avenkin-desk", flag.ContinueOnError)
 	flags.SetOutput(io.Discard)
 	port := flags.Int("port", 0, "")
@@ -107,10 +121,19 @@ func run(args []string, in io.Reader, out io.Writer) error {
 	case "run":
 		return receive(store, *port, out)
 	case "pair":
+		said := out
 		if *fresh {
-			if _, err := store.NewToken(); err != nil {
+			said = io.Discard // its words are about a phone that is about to be removed
+		}
+		if err := readyForCommand(store, said); err != nil {
+			return err
+		}
+		if *fresh {
+			// The code goes first, or a phone could still pair with it after the others are gone.
+			if err := errors.Join(store.forgetCode(), store.removeAllPhones()); err != nil {
 				return err
 			}
+			fmt.Fprintln(out, "Every phone paired before is removed.")
 		}
 		return showCode(store, *port, out)
 	case "mcp":
@@ -160,15 +183,6 @@ func receive(store *Store, port int, out io.Writer) error {
 	if err != nil {
 		return err
 	}
-	_, statErr := os.Stat(store.path("token"))
-	if _, err := store.Token(); err != nil {
-		return err
-	}
-	if os.IsNotExist(statErr) {
-		if err := welcome(store, port, out); err != nil {
-			return err
-		}
-	}
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
 	r, done, err := newReceiver(store)
@@ -176,8 +190,20 @@ func receive(store *Store, port int, out io.Writer) error {
 		return err
 	}
 	defer done()
+	if r.upgraded {
+		fmt.Fprintln(out, upgradeInTerminal)
+	}
+	if r.firstRun {
+		if err := welcome(store, port, out); err != nil {
+			return err
+		}
+	}
 	r.received = func(p Picture) {
 		fmt.Fprintf(out, "%s  A picture arrived.\n", p.Received.Local().Format("15:04:05"))
+	}
+	r.paired = func(name string) {
+		fmt.Fprintf(out, "%s  %s can now reach this computer. If that wasn't you, run avenkin-desk phones to remove it.\n",
+			time.Now().Format("15:04:05"), aPhone(name))
 	}
 	return r.serve(ctx, cert, port, ownAddresses, func(hosts []string) {
 		if len(hosts) == 0 {
@@ -203,26 +229,41 @@ func newReceiver(store *Store) (r *receiver, done func(), err error) {
 	if err != nil {
 		return nil, nil, err
 	}
+	// After the link, so that a copy that is already running keeps its phones as they are.
+	firstRun, upgraded, err := store.readyPhones()
+	if err != nil {
+		link.Close()
+		return nil, nil, err
+	}
 	hub := newHub(time.Now)
 	go hub.serveLink(link)
 	past := newPastConversations()
-	return &receiver{store: store, hub: hub, past: past, name: computerName(), token: store.Token},
+	return &receiver{store: store, hub: hub, past: past, name: computerName(), firstRun: firstRun, upgraded: upgraded},
 		func() { past.stopAll(); link.Close() }, nil
 }
 
+// readyForCommand is what a command about phones does first.
+func readyForCommand(store *Store, out io.Writer) error {
+	_, upgraded, err := store.readyPhones()
+	if upgraded {
+		fmt.Fprintln(out, upgradeInTerminal)
+	}
+	return err
+}
+
 func showCode(store *Store, port int, out io.Writer) error {
-	code, err := currentCode(store, port)
+	code, err := makeCode(store, port)
 	if err != nil {
 		return err
 	}
-	drawing, err := drawCode(code)
+	drawing, err := drawCode(code.text)
 	if err != nil {
 		return err
 	}
 	fmt.Fprintf(out, "%s\nIn Avenkin, open Settings, Agentic Features, Your computer, and scan this.\n"+
 		"Or paste this into the same screen:\n%s\n"+
-		"Anyone with this code can send pictures to this computer and give work to Claude Code\n"+
-		"and Codex here, past conversations included, so don't share it.\n\n", drawing, code)
+		"This code works once, in the next ten minutes. Whoever scans it can send pictures to this\n"+
+		"computer and give work to Claude Code and Codex here, past conversations included.\n\n", drawing, code.text)
 	return nil
 }
 
