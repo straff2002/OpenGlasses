@@ -751,6 +751,8 @@ enum PrivacyLog {
         case albumRetriedUntargeted, albumCreateFailed
         /// The library would not take a photo's own file, so its decoded picture was saved instead.
         case originalRefused
+        /// The library would not take a landscape photo as an edit of the uncut one.
+        case editRefused
     }
 
     enum PhotoLibraryAsset: String { case image, video }

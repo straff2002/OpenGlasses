@@ -22,6 +22,7 @@ enum ItalianPhrases {
             .interrupt: interrupt,
             .goodbye: goodbye,
             .photo: photo,
+            .photoLandscape: photoLandscape,
             .newTopic: newTopic,
             .narrationStopNarrating: narrationStopNarrating,
             .narrationStop: narrationStop,
@@ -239,6 +240,11 @@ enum ItalianPhrases {
             "fai una foto", "fammi una foto", "farmi una foto", "fare una foto", "faccia una foto",
             "fai la foto", "fai un'altra foto", "fai una fotografia", "scatta una foto",
             "scattare una foto", "scatti una foto", "scattami una foto", "fotografa questo",
+        ])
+
+    private static let photoLandscape = PhraseSet(
+        phrases: [
+            "in orizzontale", "foto orizzontale", "fotografia orizzontale", "in modalità paesaggio",
         ])
 
     private static let newTopic = PhraseSet(
