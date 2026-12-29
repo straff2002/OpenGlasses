@@ -23,7 +23,9 @@ final class CommandPhrasesTests: XCTestCase {
                     "end conversation", "got to go", "gotta go", "i have to go", "talk to you later",
                     "talk later"]),
         (.photo, ["take a picture", "take a photo", "take photo", "take picture", "capture photo",
-                  "snap a photo", "snap a picture", "take a snap"]),
+                  "snap a photo", "snap a picture", "take a snap",
+                  "take a landscape photo", "take a landscape picture", "take landscape photo",
+                  "snap a landscape photo"]),
         (.sleep, ["go to sleep", "go back to sleep"]),
     ]
 

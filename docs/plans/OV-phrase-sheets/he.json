@@ -263,23 +263,9 @@
   },
   "photo": {
    "phrases": [
-    "צלם תמונה",
-    "צלמי תמונה",
-    "תצלם תמונה",
-    "תצלמי תמונה",
-    "צלם לי",
-    "צלמי לי",
-    "תצלם לי",
-    "תצלמי לי",
-    "צלם את זה",
-    "צלמי את זה",
-    "תצלם את זה",
-    "תצלמי את זה",
-    "לצלם תמונה",
-    "קח תמונה",
-    "קחי תמונה",
-    "תעשה תמונה",
-    "תעשי תמונה"
+    "צלם תמונה", "צלמי תמונה", "תצלם תמונה", "תצלמי תמונה", "צלם לי", "צלמי לי", "תצלם לי", "תצלמי לי",
+    "צלם את זה", "צלמי את זה", "תצלם את זה", "תצלמי את זה", "לצלם תמונה", "קח תמונה", "קחי תמונה",
+    "תעשה תמונה", "תעשי תמונה", "צלם תמונת רוחב", "צלמי תמונת רוחב"
    ],
    "whole": [
     "צלם",
@@ -292,6 +278,9 @@
     "וידאו",
     "סרט"
    ]
+  },
+  "photoLandscape": {
+   "phrases": ["לרוחב", "תמונת רוחב", "תמונה אופקית", "במצב אופקי"]
   },
   "newTopic": {
    "phrases": [
@@ -773,6 +762,7 @@
   "mode-feynman": ["מצב מחקר", "מצב חוקר"]
  },
  "notes": [
+  {"group": "photoLandscape", "note": "2026-12-29: added in the words of the glasses' new landscape photo. A photo command that also holds one of these is a landscape photo. They are never a command alone, and the word for scenery is left out by itself, so that a photo of the landscape stays an ordinary photo."},
   {"group": "all", "note": "2026-12-26, when these phrases went into the app: `whole` lists the words that count only as everything that was said, `longestUtterance`, `questionOpenings` and `notBefore` are matching rules, `newTopic.around` is the words allowed beside a new topic, and `modes` is what starts a shipped mode. The same machine wrote them. Where a note below says a phrase is left out and it is now listed, whole-word matching or `whole` is what made it safe."},
   {
    "group": "(all)",

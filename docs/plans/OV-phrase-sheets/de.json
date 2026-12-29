@@ -375,11 +375,12 @@
     "mach ein bild vom", "mach ein bild von mir", "mach ein bild von uns", "nimm ein foto auf",
     "schieß ein foto", "schiess ein foto", "schieße ein foto", "knips ein foto", "knips das",
     "fotografier das", "fotografiere das", "fotografier mal", "kannst du ein foto machen",
-    "kannst du mal ein foto machen", "kannst du bitte ein foto machen",
-    "kannst du bitte mal ein foto machen", "kannst du davon ein foto machen",
-    "kannst du ein foto davon machen", "könntest du ein foto machen", "können sie ein foto machen",
-    "können sie bitte ein foto machen", "kannst du das fotografieren", "kannst du das bitte fotografieren",
-    "mach ein paar fotos", "mach bitte ein paar fotos"
+    "kannst du mal ein foto machen", "kannst du bitte ein foto machen", "kannst du bitte mal ein foto machen",
+    "kannst du davon ein foto machen", "kannst du ein foto davon machen", "könntest du ein foto machen",
+    "können sie ein foto machen", "können sie bitte ein foto machen", "kannst du das fotografieren",
+    "kannst du das bitte fotografieren", "mach ein paar fotos", "mach bitte ein paar fotos",
+    "mach ein querformatfoto", "mach eine querformataufnahme", "kannst du ein foto im querformat machen",
+    "kannst du bitte ein foto im querformat machen"
    ],
    "whole": [
     "foto machen", "ein foto machen", "bitte ein foto machen", "foto aufnehmen", "ein foto aufnehmen",
@@ -387,6 +388,9 @@
     "mach noch ein bild", "foto bitte", "ein foto bitte", "bitte ein foto", "noch ein foto",
     "noch ein foto bitte", "fotografieren", "fotografier", "fotografiere", "knips"
    ]
+  },
+  "photoLandscape": {
+   "phrases": ["im querformat", "in querformat", "querformatfoto", "querformataufnahme"]
   },
   "newTopic": {
    "phrases": [
@@ -803,6 +807,7 @@
   "mode-feynman": ["recherchemodus", "modus recherche", "forschungsmodus"]
  },
  "notes": [
+  {"group": "photoLandscape", "note": "2026-12-29: added in the words of the glasses' new landscape photo. A photo command that also holds one of these is a landscape photo. They are never a command alone, and the word for scenery is left out by itself, so that a photo of the landscape stays an ordinary photo."},
   {"group": "all", "note": "Written by a machine on 2026-12-28, from the English sheet and the README, with the Dutch, French and Czech ones for shape. No native speaker has read it."},
   {"group": "all", "phrase": "du / sie", "note": "Informal du forms throughout, with the infinitive and noun forms people use to devices ('foto machen', 'untertitel an'). The Sie form is given only for the everyday commands."},
   {"group": "all", "phrase": "schalt / schalte, zeig / zeige, mach / mache", "note": "Both imperatives are listed where people say both. The short one comes first; it is the spoken one."},

@@ -434,7 +434,16 @@ class CameraService: ObservableObject, FilteredStillProviding {
     /// a headless shot. `PhoneCapturePolicy` routes the tool to the phone camera on screen — the
     /// user frames and shoots, and the call waits — or refuses it as glasses-only. Calls with no
     /// tool in scope (the app's own photo paths, which announce the swap) keep the headless shot.
+    ///
+    /// The photo comes back as it was taken. The wearer's own can also have a landscape version
+    /// (`captureShapedPhoto`), which is what Photos shows.
     func capturePhoto(allowPhoneFallback: Bool = true) async throws -> Data {
+        try await captureShapedPhoto(allowPhoneFallback: allowPhoneFallback).original
+    }
+
+    /// `capturePhoto`, with the landscape version too when the wearer's photos are saved that way or
+    /// they asked for this one so (Plan PI).
+    func captureShapedPhoto(allowPhoneFallback: Bool = true) async throws -> ShapedPhoto {
         // When the glasses camera is offline / not connected (link down) / not registered, capture from the
         // iPhone back camera instead so the vision tools keep working without glasses. This is
         // also what lets them work on a device (or simulator) where the glasses SDK never came up.
@@ -470,8 +479,21 @@ class CameraService: ObservableObject, FilteredStillProviding {
             }
             lastCaptureSource = .phone
         }
-        fileCaptureToLibrary(data)
-        return data
+        let shape = PhotoShapePolicy.shape(isWearersPhoto: Self.isWearersPhoto,
+                                           isFromGlasses: lastCaptureSource == .glasses,
+                                           asked: PhotoShapeScope.asked, setting: Config.photoShape)
+        let photo = await LandscapePhotoCutter.shaped(data, as: shape)
+        fileCaptureToLibrary(photo)
+        return photo
+    }
+
+    /// Whether the capture in flight is a photo the wearer took and keeps. One that a private
+    /// conversation keeps out of Photos is neither full size nor cut to a shape: nobody keeps it.
+    private static var isWearersPhoto: Bool {
+        let isKept = filesCaptureToLibrary(
+            explicitPhoto: CaptureLibraryScope.explicitPhoto,
+            skipsPhotoTurn: PrivateConversationGate.skips(.photoTurnToLibrary))
+        return isKept && (CaptureLibraryScope.explicitPhoto || WearersPhotoScope.isActive)
     }
 
     /// The glasses' still, at full size where that is offered and the photo is the wearer's own
@@ -480,11 +502,8 @@ class CameraService: ObservableObject, FilteredStillProviding {
     /// The size is worth waiting for only in a photo that is kept, so one a private conversation
     /// keeps out of Photos is the ordinary one.
     private func glassesStill() async throws -> Data {
-        let isKept = Self.filesCaptureToLibrary(
-            explicitPhoto: CaptureLibraryScope.explicitPhoto,
-            skipsPhotoTurn: PrivateConversationGate.skips(.photoTurnToLibrary))
         let choice = FullSizePhotoPolicy.choice(
-            wearersPhoto: isKept && (CaptureLibraryScope.explicitPhoto || WearersPhotoScope.isActive),
+            wearersPhoto: Self.isWearersPhoto,
             offered: backend.takesFullSizePhotos,
             videoInUse: FullSizePhotoPolicy.videoInUse(unclaimedConsumers: otherStreamConsumersActive(),
                                                        holders: streamClaims.owners))
@@ -496,11 +515,15 @@ class CameraService: ObservableObject, FilteredStillProviding {
 
     /// Apply the Photos policy to an immediate or deferred capture. A deferred save carries
     /// the privacy decision from its turn because that conversation may have ended by now.
-    func fileCaptureToLibrary(_ data: Data, fromPrivateTurn: Bool = false) {
+    func fileCaptureToLibrary(_ photo: ShapedPhoto, fromPrivateTurn: Bool = false) {
         if Self.filesCaptureToLibrary(explicitPhoto: CaptureLibraryScope.explicitPhoto,
                                       skipsPhotoTurn: fromPrivateTurn || PrivateConversationGate.skips(.photoTurnToLibrary)) {
-            captureLibrarySink(data)
+            captureLibrarySink(photo)
         }
+    }
+
+    func fileCaptureToLibrary(_ data: Data, fromPrivateTurn: Bool = false) {
+        fileCaptureToLibrary(ShapedPhoto(original: data), fromPrivateTurn: fromPrivateTurn)
     }
 
     /// Whether a capture goes to the Photos album. Pure (Plan LU decision 3): always, except a photo
@@ -512,8 +535,8 @@ class CameraService: ObservableObject, FilteredStillProviding {
 
     /// Where `fileCaptureToLibrary` files captures: the Photos album. Replaceable for tests only — a
     /// decodable image reaching the album asks the simulator for library access nobody can grant.
-    lazy var captureLibrarySink: (Data) -> Void = { [weak self] data in
-        self?.saveToPhotoLibrary(data)
+    lazy var captureLibrarySink: (ShapedPhoto) -> Void = { [weak self] photo in
+        self?.saveToPhotoLibrary(photo)
     }
 
     /// Plan GV: the phone camera on screen, which a tool's still waits on when no glasses camera
@@ -742,9 +765,14 @@ class CameraService: ObservableObject, FilteredStillProviding {
     /// The album work, and the one authorization prompt behind it, live in `GlassesPhotoAlbum` —
     /// this used to be one of two private copies.
     func saveToPhotoLibrary(_ data: Data) {
-        guard let image = UIImage(data: data) else { return }
+        saveToPhotoLibrary(ShapedPhoto(original: data))
+    }
+
+    /// The same, with the landscape version shown and the uncut photo under it.
+    func saveToPhotoLibrary(_ photo: ShapedPhoto) {
+        guard let image = UIImage(data: photo.original) else { return }
         Task {
-            let result = await GlassesPhotoAlbum.savePhoto(data: data, decoded: image)
+            let result = await GlassesPhotoAlbum.savePhoto(photo, decoded: image)
             if case .notPermitted(let status) = result {
                 // Not an error to swallow: on a fresh install this is the whole reason a capture
                 // is nowhere to be found afterwards.
