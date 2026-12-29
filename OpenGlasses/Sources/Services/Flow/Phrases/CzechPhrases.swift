@@ -40,6 +40,8 @@ enum CzechPhrases {
             .talkThroughStart: talkThroughStart,
             .talkThroughStop: talkThroughStop,
             .talkThroughJustGo: talkThroughJustGo,
+            .liveStart: liveStart,
+            .liveStartMode: liveStartMode,
             .stepNext: stepNext,
             .stepRepeat: stepRepeat,
             .whatWasThat: whatWasThat,
@@ -464,6 +466,19 @@ enum CzechPhrases {
             "pokračuj bez ptaní", "pokračujte bez ptaní", "postupuj bez ptaní", "postupuj dál bez ptaní",
             "jdi dál bez ptaní", "přecházej dál bez ptaní", "pokračuj a neptej se", "jdi dál a neptej se",
             "neptej se pokaždé", "neptejte se pokaždé", "pokaždé se neptej", "neptej se mě pokaždé",
+        ])
+
+    private static let liveStart = PhraseSet(
+        phrases: [
+            "začni živou konverzaci", "začněte živou konverzaci", "zahaj živou konverzaci",
+            "spusť živou konverzaci", "spusťte živou konverzaci", "začni živý rozhovor",
+            "začněte živý rozhovor", "zahaj živý rozhovor", "zahajte živý rozhovor", "spusť živý rozhovor",
+            "spusťte živý rozhovor",
+        ])
+
+    private static let liveStartMode = PhraseSet(
+        phrases: [
+            "spusť …", "spusťte …", "spusť režim …", "spusťte režim …", "zapni režim …", "zapněte režim …",
         ])
 
     private static let stepNext = PhraseSet(

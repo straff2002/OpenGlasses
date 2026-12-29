@@ -294,6 +294,7 @@ enum ActivityTitler {
         "live_translate": .init("Tried to change live translation", actions: [
             "start": "Tried to start live translation", "stop": "Tried to stop live translation",
         ], reads: ["status"]),
+        "live_conversation": .init("Tried to start a live conversation"),
         "teleprompter": .init("Tried to change the teleprompter", actions: [
             "start": "Tried to start the teleprompter", "stop": "Tried to stop the teleprompter",
         ], reads: ["list"]),

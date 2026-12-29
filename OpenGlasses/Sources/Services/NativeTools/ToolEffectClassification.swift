@@ -319,6 +319,10 @@ extension VideoRecordingTool {
 extension LiveTranslationTool {
     var executionSemantics: ToolExecutionSemantics { .actuation(idempotency: .intrinsic) }
 }
+// Only asks: the start comes after the reply, and asking twice starts one conversation.
+extension LiveConversationTool {
+    var executionSemantics: ToolExecutionSemantics { .actuation(idempotency: .intrinsic) }
+}
 extension NavigationAssistTool {
     var executionSemantics: ToolExecutionSemantics { .actuation(idempotency: .intrinsic) }
 }

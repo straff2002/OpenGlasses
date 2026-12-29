@@ -447,6 +447,17 @@
    "phrases": ["just go", "just go ahead", "just keep going", "just move me on"],
    "wordsBefore": ["ok", "okay", "hey", "uh", "um", "now", "so"]
   },
+  "liveStart": {
+   "phrases": [
+    "start a live conversation", "start live conversation", "start the live conversation",
+    "begin a live conversation", "start a live session", "start live session", "start a live chat",
+    "start live mode"
+   ]
+  },
+  "liveStartMode": {
+   "phrases": ["start …", "start … mode"],
+   "articles": ["the", "a", "an"]
+  },
   "stepNext": {
    "phrases": ["next", "next step", "next one", "go on", "continue", "carry on"],
    "wordsBefore": ["ok", "okay", "hey", "please", "uh", "um", "now"]
@@ -878,6 +889,20 @@
    "phrases": ["say that again", "say it again", "say again"],
    "wordsBefore": ["ok", "okay", "hey", "please", "uh", "um", "yeah", "yep", "now"]
   }
+ },
+ "liveModes": {
+  "standard": ["standard"],
+  "museum": ["museum guide"],
+  "accessibility": ["blind assistant"],
+  "reading": ["reading assistant"],
+  "translator": ["live translator"],
+  "interpreter": ["interpreter"],
+  "tutor": ["language tutor"],
+  "golf": ["golf caddy", "golf caddie"],
+  "observation": ["observation"],
+  "audioDescription": ["audio description"],
+  "findSomething": ["find something"],
+  "silent": ["silent"]
  },
  "notes": [],
  "uncertain": []

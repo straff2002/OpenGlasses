@@ -370,7 +370,7 @@ struct VoiceTriggersSettingsScreen: View {
         .navigationTitle("Voice & Triggers")
         .ogFormStyle()
         // As it did under AI & Personality: the listener reads this when it starts.
-        .onDisappear { appState.restartWakeWordIfDirect() }
+        .onDisappear { appState.restartWakeWordIfIdle() }
     }
 }
 
@@ -778,7 +778,7 @@ struct AIPersonalitySettingsScreen: View {
         }
         appState.llmService.refreshActiveModel()
 
-        appState.restartWakeWordIfDirect()
+        appState.restartWakeWordIfIdle()
     }
 }
 
@@ -1256,7 +1256,7 @@ struct GlassesPrivacySettingsScreen: View {
     private func saveSettings() {
         Config.setMicRoute(micRoute)
 
-        appState.restartWakeWordIfDirect()
+        appState.restartWakeWordIfIdle()
     }
 }
 
