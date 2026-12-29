@@ -16,6 +16,7 @@ takes the next day's date.
 
 Signing needs a Mac signed in to iCloud: `shortcuts sign` sends each file to Apple. The signed files
 go in OpenGlasses/Sources/Resources/Shortcuts. The file's name is the name Shortcuts gives it.
+Scripts/check-shortcut-files.py then says whether every signed file holds the steps made here; CI runs it.
 
 Every entry keeps one contract: text in, text out; with nothing, or the wrong thing, it says what it
 needs and changes nothing. An entry does its own job and nothing else: no steps for the app to test it.

@@ -485,7 +485,9 @@ final class NativeToolRouter: ToolExecutionAuthority {
                 seam: profile.seam, toolName: name, definitionDigest: profile.definitionDigest,
                 args: args)
             let card = approvalCardProvider?(name, args)
-            let decision = await coordinator.requestApproval(toolName: name, summary: summary, binding: asked, card: card)
+            let decision = await coordinator.requestApproval(
+                toolName: name, summary: summary, binding: asked, card: card,
+                reversibility: ApprovalReversibility.classify(toolName: name, args: args))
             switch decision {
             case .chooseAnother:
                 PrivacyLog.toolGate(.declinedByUser, tool: name)

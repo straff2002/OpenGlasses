@@ -114,6 +114,10 @@ protocol GlassesCameraBackend: AnyObject {
     /// true here and `isReady(configuringIfNeeded:)` alone decides. Defaulted to false: every
     /// backend that rides Meta's link keeps the existing rule.
     var judgesItsOwnLink: Bool { get }
+
+    /// Plan NC §3: a photo has been asked for and has not landed, so the lens waits. Defaulted to
+    /// false: only Meta's camera shares its link with a lens.
+    var isPhotoOwed: Bool { get }
 }
 
 extension GlassesCameraBackend {
@@ -128,6 +132,8 @@ extension GlassesCameraBackend {
     func prepareForCapture() {}
 
     func endCapturePreparation() {}
+
+    var isPhotoOwed: Bool { false }
 
     func notePresence(_ presence: StreamEndRecoveryPolicy.Presence) {}
 

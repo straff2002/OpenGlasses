@@ -181,9 +181,13 @@ final class LocalToolEvalCorpusTests: XCTestCase {
         let cases = try corpus()
         var report = LocalToolEval.Report()
         let repeats = 3
+        // One environment for every run: its schemas are a frozen read of a registry nothing here
+        // changes, and reading every tool's schema again for each of the ~2,000 runs was most of
+        // this test's time.
+        let shared = environment()
         for testCase in cases {
             for _ in 0..<repeats {
-                let run = await LocalToolEval.run(testCase, environment: environment())
+                let run = await LocalToolEval.run(testCase, environment: shared)
                 report.add(run)
                 let failed = run.grades.filter { !$0.value }.map(\.key.rawValue).sorted()
                 XCTAssertTrue(run.passed, "\(testCase.id) failed \(failed)")

@@ -295,6 +295,12 @@
     "photographie ça"
    ]
   },
+  "photoLandscape": {
+   "phrases": [
+    "en paysage", "en mode paysage", "en format paysage", "photo paysage", "à l'horizontale",
+    "photo horizontale"
+   ]
+  },
   "newTopic": {
    "phrases": [
     "nouveau sujet",
@@ -606,6 +612,23 @@
     "ne me demandez pas à chaque fois"
    ]
   },
+  "liveStart": {
+   "phrases": [
+    "démarre une conversation en direct", "démarrez une conversation en direct",
+    "démarrer une conversation en direct", "démarre la conversation en direct",
+    "commence une conversation en direct", "commencez une conversation en direct",
+    "lance une conversation en direct", "lancez une conversation en direct",
+    "démarre une session en direct", "démarrez une session en direct", "lance une session en direct",
+    "lancez une session en direct"
+   ]
+  },
+  "liveStartMode": {
+   "phrases": [
+    "démarre …", "démarrez …", "lance …", "lancez …", "démarre le mode …", "démarrez le mode …",
+    "lance le mode …", "lancez le mode …"
+   ],
+   "articles": ["le", "la", "un", "une"]
+  },
   "stepNext": {
    "phrases": [
     "suivant", "suivante", "le suivant", "la suivante", "étape suivante", "l'étape suivante",
@@ -629,6 +652,20 @@
    ]
   }
  },
+ "liveModes": {
+  "standard": ["standard"],
+  "museum": ["guide du musée", "guide de musée"],
+  "accessibility": ["assistant aveugle", "l'assistant aveugle", "assistant pour aveugles", "assistant pour personnes aveugles"],
+  "reading": ["assistant de lecture", "l'assistant de lecture"],
+  "translator": ["traducteur en direct"],
+  "interpreter": ["interprète", "l'interprète"],
+  "tutor": ["tuteur de langue", "tuteur de langues"],
+  "golf": ["caddie de golf", "caddy de golf"],
+  "observation": ["observation", "l'observation"],
+  "audioDescription": ["audiodescription", "l'audiodescription"],
+  "findSomething": ["trouver quelque chose"],
+  "silent": ["silencieux"]
+ },
  "modes": {
   "mode-museum-guide": ["mode musée", "guide du musée"],
   "mode-reading-assistant": ["mode lecture", "assistant de lecture"],
@@ -647,6 +684,7 @@
   "mode-feynman": ["mode recherche", "mode chercheur"]
  },
  "notes": [
+  {"group": "photoLandscape", "note": "2026-12-29: added in the words of the glasses' new landscape photo. A photo command that also holds one of these is a landscape photo. They are never a command alone, and the word for scenery is left out by itself, so that a photo of the landscape stays an ordinary photo."},
   {"group": "all", "note": "2026-12-26, when these phrases went into the app: `whole` lists the words that count only as everything that was said, `longestUtterance`, `questionOpenings` and `notBefore` are matching rules, `newTopic.around` is the words allowed beside a new topic, and `modes` is what starts a shipped mode. The same machine wrote them. Where a note below says a phrase is left out and it is now listed, whole-word matching or `whole` is what made it safe."},
   {"group": "all", "phrase": "'", "note": "Written with the straight apostrophe. A recogniser may write the typographic one (U+2019: qu’est-ce que c’est, c’est tout, j’ai fini); the app must fold it to ' before comparing or most of these phrases never match."},
   {"group": "all", "phrase": "qu'est ce que", "note": "Hyphens are written here as spaces (tais toi, là bas, où suis je, vois tu, week end). A recogniser writes qu'est-ce que, tais-toi, là-bas, so the text heard has to have its hyphens turned into spaces before the substring groups are compared too."},
@@ -686,7 +724,8 @@
   {"group": "cameraPointing", "phrase": "à propos de ça", "note": "'about this/that' left out: it nearly always refers to the conversation."},
   {"group": "cameraPointing", "phrase": "cette affaire là", "note": "Quebec for 'that thing'; 'ce truc' is the European form."},
   {"group": "captionsStart", "phrase": "sous titres", "note": "Written without the hyphen, as these sheets are; the matcher reads \"sous-titres\" the same."},
-  {"group": "captionsStop", "phrase": "plus de sous titres", "note": "Left out: written, it is \"no more subtitles\" and \"more subtitles\" alike."}
+  {"group": "captionsStop", "phrase": "plus de sous titres", "note": "Left out: written, it is \"no more subtitles\" and \"more subtitles\" alike."},
+  {"group": "liveStart", "note": "2026-12-28: `liveStart`, `liveStartMode` and `liveModes` start a live conversation, the second in the live mode named in its gap. The names are the app's own for each live mode in this language, with the forms a speaker would use after the verb. Written by a machine; no native speaker has read them."}
  ],
  "uncertain": [
   {"group": "stop", "phrase": "arrête", "why": "In Quebec 'le bus arrête où' and 'où est-ce que le bus arrête' are ordinary; the second ends with it and would be taken as stop. In interrupt it matches anywhere."},
@@ -715,6 +754,7 @@
   {"group": "talkThroughStart", "phrase": "guide-moi", "why": "Also asks for directions; it only counts while a procedure is open."},
   {"group": "lens.skip", "phrase": "passe ça", "why": "Informal."},
   {"group": "lens.stopTeleprompter", "phrase": "arrête le téléprompteur", "why": "\"Prompteur\" is commoner in speech; both are listed."},
-  {"group": "stepRepeat", "phrase": "encore", "why": "alone it can also be \"more\"."}
+  {"group": "stepRepeat", "phrase": "encore", "why": "alone it can also be \"more\"."},
+  {"group": "liveModes.accessibility", "phrase": "assistant aveugle", "why": "The app's own name, which reads as an assistant who is blind; \"assistant pour aveugles\" is beside it."}
  ]
 }

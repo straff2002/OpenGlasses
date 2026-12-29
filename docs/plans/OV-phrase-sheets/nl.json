@@ -290,26 +290,18 @@
   },
   "photo": {
    "phrases": [
-    "maak een foto",
-    "maak eens een foto",
-    "maak even een foto",
-    "maak nog een foto",
-    "maak foto",
-    "neem een foto",
-    "neem eens een foto",
-    "neem foto",
-    "trek een foto",
-    "trek eens een foto",
-    "kun je een foto maken",
-    "kan je een foto maken",
-    "kunt u een foto maken",
-    "wil je een foto maken",
-    "kan je een foto nemen",
-    "kan je een foto trekken"
+    "maak een foto", "maak eens een foto", "maak even een foto", "maak nog een foto", "maak foto",
+    "neem een foto", "neem eens een foto", "neem foto", "trek een foto", "trek eens een foto",
+    "kun je een foto maken", "kan je een foto maken", "kunt u een foto maken", "wil je een foto maken",
+    "kan je een foto nemen", "kan je een foto trekken", "maak een liggende foto", "neem een liggende foto",
+    "maak een horizontale foto", "neem een horizontale foto"
    ],
    "whole": [
     "foto maken"
    ]
+  },
+  "photoLandscape": {
+   "phrases": ["liggende foto", "horizontale foto", "in liggend formaat", "in landschapsmodus", "in landscape"]
   },
   "newTopic": {
    "phrases": [
@@ -648,6 +640,18 @@
     "je hoeft niet steeds te vragen", "vraag het niet elke keer"
    ]
   },
+  "liveStart": {
+   "phrases": [
+    "start een live gesprek", "start een livegesprek", "start live gesprek", "start livegesprek",
+    "start het live gesprek", "begin een live gesprek", "begin een livegesprek",
+    "start een live sessie", "start een livesessie", "start live sessie", "start de live modus",
+    "start live modus"
+   ]
+  },
+  "liveStartMode": {
+   "phrases": ["start …", "start … modus", "begin met …"],
+   "articles": ["de", "het", "een"]
+  },
   "stepNext": {
    "phrases": [
     "volgende", "de volgende", "verder", "volgende stap", "de volgende stap", "naar de volgende stap",
@@ -670,6 +674,20 @@
    ]
   }
  },
+ "liveModes": {
+  "standard": ["standaard"],
+  "museum": ["museumgids", "museum gids"],
+  "accessibility": ["blinde assistent", "blindenassistent"],
+  "reading": ["leesassistent", "lees assistent"],
+  "translator": ["live vertaler", "livevertaler"],
+  "interpreter": ["tolk"],
+  "tutor": ["taalleraar"],
+  "golf": ["golfcaddie", "golf caddie", "golfcaddy", "golf caddy"],
+  "observation": ["observatie"],
+  "audioDescription": ["audiodescriptie", "audio descriptie"],
+  "findSomething": ["iets vinden"],
+  "silent": ["stil", "stille"]
+ },
  "modes": {
   "mode-museum-guide": ["museummodus", "museum modus"],
   "mode-reading-assistant": ["leesmodus", "leesassistent modus"],
@@ -688,6 +706,7 @@
   "mode-feynman": ["onderzoeksmodus", "onderzoeker modus"]
  },
  "notes": [
+  {"group": "photoLandscape", "note": "2026-12-29: added in the words of the glasses' new landscape photo. A photo command that also holds one of these is a landscape photo. They are never a command alone, and the word for scenery is left out by itself, so that a photo of the landscape stays an ordinary photo."},
   {"group": "all", "note": "2026-12-26, when these phrases went into the app: `whole` lists the words that count only as everything that was said, `longestUtterance`, `questionOpenings` and `notBefore` are matching rules, `newTopic.around` is the words allowed beside a new topic, and `modes` is what starts a shipped mode. The same machine wrote them. Where a note below says a phrase is left out and it is now listed, whole-word matching or `whole` is what made it safe."},
   {
    "group": "stop",
@@ -864,7 +883,8 @@
    "phrase": "kijk",
    "note": "LEFT OUT alone: it is the opening of the narration phrase \"kijk met me mee\", and one command's phrase may not open another's. \"beschrijf\" is out for the same reason."
   },
-  {"group": "captionsStart", "phrase": "ondertiteling, ondertitels", "note": "\"Ondertiteling\" is what the app's own screens say; \"ondertitels\" is as common in speech."}
+  {"group": "captionsStart", "phrase": "ondertiteling, ondertitels", "note": "\"Ondertiteling\" is what the app's own screens say; \"ondertitels\" is as common in speech."},
+  {"group": "liveStart", "note": "2026-12-28: `liveStart`, `liveStartMode` and `liveModes` start a live conversation, the second in the live mode named in its gap. The names are the app's own for each live mode in this language, with the forms a speaker would use after the verb. Written by a machine; no native speaker has read them."}
  ],
  "uncertain": [
   {
@@ -962,6 +982,8 @@
   {"group": "hintsAbout", "phrase": "hint me over …", "why": "\"Hinten\" with a person is English word order; \"geef me hints over\" is safer."},
   {"group": "talkThroughStart", "phrase": "praat me erdoorheen", "why": "Copied from the English; \"begeleid me erdoorheen\" is what the screen says."},
   {"group": "lens.later", "phrase": "straks", "why": "Might be an answer to something else; it only counts with a card on the lens."},
-  {"group": "whatWasThat", "phrase": "zeg het maar", "why": "also \"go ahead, tell me\", said to a person."}
+  {"group": "whatWasThat", "phrase": "zeg het maar", "why": "also \"go ahead, tell me\", said to a person."},
+  {"group": "liveStart", "phrase": "start een live gesprek", "why": "\"Live\" is copied from the app; a speaker may say \"rechtstreeks\"."},
+  {"group": "liveModes.accessibility", "phrase": "blinde assistent", "why": "The app's own name, which reads as an assistant who is blind; \"blindenassistent\" is beside it."}
  ]
 }

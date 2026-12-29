@@ -293,6 +293,12 @@
     "تصویر لے سکتے ہو"
    ]
   },
+  "photoLandscape": {
+   "phrases": [
+    "لینڈ اسکیپ تصویر", "لینڈ اسکیپ فوٹو", "لینڈ اسکیپ میں", "لینڈ اسکیپ موڈ", "لینڈاسکیپ تصویر",
+    "لینڈاسکیپ فوٹو", "لینڈاسکیپ میں", "لینڈاسکیپ موڈ", "افقی تصویر"
+   ]
+  },
   "newTopic": {
    "phrases": [
     "نیا موضوع",
@@ -626,6 +632,19 @@
     "پوچھے بغیر آگے چلو", "بغیر پوچھے آگے چلو", "بغیر پوچھے چلتے رہو", "ہر بار مت پوچھو", "ہر بار نہ پوچھیں"
    ]
   },
+  "liveStart": {
+   "phrases": [
+    "لائیو گفتگو شروع کرو", "لائیو گفتگو شروع کریں", "لائیو گفتگو شروع کر دو",
+    "لائیو بات چیت شروع کرو", "لائیو بات چیت شروع کریں", "لائیو بات چیت شروع کر دو",
+    "لائیو سیشن شروع کرو", "لائیو سیشن شروع کریں"
+   ]
+  },
+  "liveStartMode": {
+   "phrases": [
+    "… شروع کرو", "… شروع کریں", "… شروع کر دو", "… موڈ شروع کرو", "… موڈ شروع کریں", "… موڈ آن کرو",
+    "… موڈ آن کریں"
+   ]
+  },
   "stepNext": {
    "phrases": [
     "اگلا", "اگلی", "آگے", "اگلا مرحلہ", "اگلا قدم", "جاری رکھو", "جاری رکھیں", "آگے چلو", "آگے چلیں",
@@ -647,6 +666,20 @@
    ]
   }
  },
+ "liveModes": {
+  "standard": ["معیاری", "سٹینڈرڈ"],
+  "museum": ["میوزیم گائیڈ"],
+  "accessibility": ["نابینا افراد کا اسسٹنٹ"],
+  "reading": ["پڑھنے کا اسسٹنٹ"],
+  "translator": ["لائیو مترجم"],
+  "interpreter": ["ترجمان"],
+  "tutor": ["زبان کا استاد"],
+  "golf": ["گولف کیڈی"],
+  "observation": ["مشاہدہ"],
+  "audioDescription": ["صوتی تفصیل"],
+  "findSomething": ["کوئی چیز تلاش کریں"],
+  "silent": ["خاموش"]
+ },
  "modes": {
   "mode-museum-guide": ["میوزیم موڈ", "میوزیم گائیڈ"],
   "mode-reading-assistant": ["ریڈنگ موڈ", "ریڈنگ اسسٹنٹ"],
@@ -665,6 +698,7 @@
   "mode-feynman": ["ریسرچ موڈ", "تحقیق موڈ"]
  },
  "notes": [
+  {"group": "photoLandscape", "note": "2026-12-29: added in the words of the glasses' new landscape photo. A photo command that also holds one of these is a landscape photo. They are never a command alone, and the word for scenery is left out by itself, so that a photo of the landscape stays an ordinary photo."},
   {"group": "all", "note": "2026-12-26, when these phrases went into the app: `whole` lists the words that count only as everything that was said, `longestUtterance`, `questionOpenings` and `notBefore` are matching rules, `newTopic.around` is the words allowed beside a new topic, and `modes` is what starts a shipped mode. The same machine wrote them. Where a note below says a phrase is left out and it is now listed, whole-word matching or `whole` is what made it safe."},
   {
    "group": "(all)",
@@ -796,7 +830,8 @@
    "phrase": "یہ / وہ",
    "note": "Left out alone: matched as text, یہ is inside شکریہ (thanks) and وہ inside گروہ; یہ also opens a newTopic phrase."
   },
-  {"group": "captionsStart", "phrase": "کیپشنز", "note": "The English word, as the app's own screens write it. \"سب ٹائٹلز\" is as common in speech."}
+  {"group": "captionsStart", "phrase": "کیپشنز", "note": "The English word, as the app's own screens write it. \"سب ٹائٹلز\" is as common in speech."},
+  {"group": "liveStart", "note": "2026-12-28: `liveStart`, `liveStartMode` and `liveModes` start a live conversation, the second in the live mode named in its gap. The names are the app's own for each live mode in this language, with the forms a speaker would use after the verb. Written by a machine; no native speaker has read them."}
  ],
  "uncertain": [
   {
@@ -981,6 +1016,7 @@
   {"group": "hintsStop", "phrase": "اور ہنٹس نہیں", "why": "Written from \"no more hints\"; may not be said."},
   {"group": "lens.zoomIn", "phrase": "زوم ان", "why": "How a recogniser writes the English word was not tried."},
   {"group": "lens.diagramAt", "phrase": "… والا", "why": "Matches only with a position in the gap."},
-  {"group": "whatWasThat", "phrase": "بتاؤ", "why": "bare \"tell me\"; as above, only straight after a quiet turn."}
+  {"group": "whatWasThat", "phrase": "بتاؤ", "why": "bare \"tell me\"; as above, only straight after a quiet turn."},
+  {"group": "liveModes.findSomething", "phrase": "کوئی چیز تلاش کریں", "why": "The app's name is a whole request, so \"… شروع کرو\" after it is unnatural."}
  ]
 }

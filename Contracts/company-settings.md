@@ -14,7 +14,7 @@ from before ND ignore both.
 | Field | Type | Rule |
 |---|---|---|
 | `profileGeneration` | integer ≥ 1 | Rises by at least one with **every** re-sign of a `profileId`, whoever made the change (partner, administrator, vendor, a new licence code). Never reused. The signer sets it with `ProfileContract.nextGeneration(after:)`; an edit never carries its own. |
-| `aiChoices` | list of `chatgpt`, `local`, `appleOnDevice` | What a person may pick on a managed phone when `aiModel` names no model. Non-empty, no repeats, and refused beside `aiModel`. Absent means the phone's full provider list. |
+| `aiChoices` | list of `openai`, `local`, `appleOnDevice` (and `chatgpt`, retired) | What a person may pick on a managed phone when `aiModel` names no model. `openai` asks the person for an API key from the company; to send the key to every phone instead, pin an OpenAI `aiModel` with a sealed key. `chatgpt` (the person's own ChatGPT sign-in) is accepted so older profiles can be re-signed, but phones from 2026-12-29 on do not offer it; phones from before then ignore `openai`. Non-empty, no repeats, and refused beside `aiModel`. Absent means the phone's full provider list. |
 
 **Plan [NU](../docs/plans/NU-office-edition-in-the-signed-profile.md)** adds one more, on the same terms:
 

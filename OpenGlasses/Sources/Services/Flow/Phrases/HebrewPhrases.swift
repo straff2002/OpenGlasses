@@ -19,6 +19,7 @@ enum HebrewPhrases {
             .interrupt: interrupt,
             .goodbye: goodbye,
             .photo: photo,
+            .photoLandscape: photoLandscape,
             .newTopic: newTopic,
             .narrationStopNarrating: narrationStopNarrating,
             .narrationStop: narrationStop,
@@ -36,6 +37,8 @@ enum HebrewPhrases {
             .talkThroughStart: talkThroughStart,
             .talkThroughStop: talkThroughStop,
             .talkThroughJustGo: talkThroughJustGo,
+            .liveStart: liveStart,
+            .liveStartMode: liveStartMode,
             .stepNext: stepNext,
             .stepRepeat: stepRepeat,
             .whatWasThat: whatWasThat,
@@ -205,10 +208,13 @@ enum HebrewPhrases {
         phrases: [
             "צלם תמונה", "צלמי תמונה", "תצלם תמונה", "תצלמי תמונה", "צלם לי", "צלמי לי", "תצלם לי",
             "תצלמי לי", "צלם את זה", "צלמי את זה", "תצלם את זה", "תצלמי את זה", "לצלם תמונה", "קח תמונה",
-            "קחי תמונה", "תעשה תמונה", "תעשי תמונה",
+            "קחי תמונה", "תעשה תמונה", "תעשי תמונה", "צלם תמונת רוחב", "צלמי תמונת רוחב",
         ],
         whole: ["צלם", "צלמי", "תצלם", "תצלמי"],
         notBefore: ["סרטון", "וידאו", "סרט"])
+
+    private static let photoLandscape = PhraseSet(
+        phrases: ["לרוחב", "תמונת רוחב", "תמונה אופקית", "במצב אופקי"])
 
     private static let newTopic = PhraseSet(
         phrases: [
@@ -381,6 +387,19 @@ enum HebrewPhrases {
             "עבור הלאה בלי לשאול", "תתקדם בלי לשאול", "תתקדמי בלי לשאול", "אל תשאל כל פעם",
             "אל תשאלי כל פעם",
         ])
+
+    private static let liveStart = PhraseSet(
+        phrases: [
+            "תתחיל שיחה חיה", "תתחילי שיחה חיה", "התחל שיחה חיה", "התחילי שיחה חיה", "תפתח שיחה חיה",
+            "תפתחי שיחה חיה", "תתחיל שיחה בזמן אמת", "תתחילי שיחה בזמן אמת",
+        ])
+
+    private static let liveStartMode = PhraseSet(
+        phrases: [
+            "תתחיל …", "תתחילי …", "תפעיל …", "תפעילי …", "תתחיל מצב …", "תתחילי מצב …", "תפעיל מצב …",
+            "תפעילי מצב …",
+        ],
+        articles: ["את"])
 
     private static let stepNext = PhraseSet(
         phrases: [

@@ -12,7 +12,7 @@ import Foundation
 /// the result says that too, with why.
 struct AlarmTool: NativeTool {
     let name = "set_alarm"
-    let description = "Set an alarm for a specific time. Unlike a timer, an alarm fires at a clock time (e.g. '7:00 AM'). Supports 'tomorrow', specific dates, or today by default. The alarm rings on this iPhone like a Clock alarm — through silent mode and Focus, with a Stop button — but it belongs to this app: \(Wording.notClockApp) If the user asks where to see it, say the app's alarm list (ask me to list alarms); never say it is in the Clock app. If they want an alarm in the Clock app itself, tell them to set it there or ask Siri — you cannot."
+    let description = "Set an alarm for a specific time. Unlike a timer, an alarm fires at a clock time (e.g. '7:00 AM'). Supports 'tomorrow', specific dates, or today by default. The alarm rings on this iPhone like a Clock alarm — through silent mode and Focus, with a Stop button — but it belongs to this app: \(Wording.notClockApp) If the user asks where to see it, say the app's alarm list (ask me to list alarms); never say it is in the Clock app. This tool cannot make an alarm in the Clock app. If they want one there, use a Shortcut tool that makes Clock alarms if you have one; otherwise tell them to set it there or ask Siri."
     let parametersSchema: [String: Any] = [
         "type": "object",
         "properties": [

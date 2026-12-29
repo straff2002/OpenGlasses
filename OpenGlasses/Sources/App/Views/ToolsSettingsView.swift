@@ -76,6 +76,7 @@ struct ToolsSettingsView: View {
             "summarize_conversation": String(localized: "Summarize"),
             "memory_rewind": String(localized: "Memory Rewind"),
             "geofence": String(localized: "Geofence Alerts"),
+            "car_reminder": String(localized: "Car Reminders"),
             "tour": String(localized: "Tour"),
             "send_via": String(localized: "Multi-Channel Message"),
             "meeting_summary": String(localized: "Meeting Summary"),
@@ -90,6 +91,7 @@ struct ToolsSettingsView: View {
             "home_assistant": "Home Assistant",
             "scan_code": String(localized: "QR & Barcode Scanner"),
             "live_translate": String(localized: "Live Translation"),
+            "live_conversation": String(localized: "Live Conversation"),
         ]
         if let override = overrides[toolName] { return override }
         // Fallback: convert_currency → Convert Currency

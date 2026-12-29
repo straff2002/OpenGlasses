@@ -233,27 +233,16 @@
   },
   "photo": {
    "phrases": [
-    "készíts fotót",
-    "készíts egy fotót",
-    "készíts képet",
-    "készíts egy képet",
-    "készítsen egy fotót",
-    "készítsen egy képet",
-    "készítenél egy fotót",
-    "készítenél egy képet",
-    "készíteni egy fotót",
-    "készíteni egy képet",
-    "csinálj egy fotót",
-    "csinálj egy képet",
-    "csinálj képet",
-    "csinálnál egy képet",
-    "csinálni egy képet",
-    "lőj egy képet",
-    "fotózd le",
-    "fényképezd le",
-    "lefotózni",
-    "lefotóznád"
+    "készíts fotót", "készíts egy fotót", "készíts képet", "készíts egy képet", "készítsen egy fotót",
+    "készítsen egy képet", "készítenél egy fotót", "készítenél egy képet", "készíteni egy fotót",
+    "készíteni egy képet", "csinálj egy fotót", "csinálj egy képet", "csinálj képet", "csinálnál egy képet",
+    "csinálni egy képet", "lőj egy képet", "fotózd le", "fényképezd le", "lefotózni", "lefotóznád",
+    "készíts egy fekvő képet", "készíts egy fekvő fotót", "készíts fekvő képet", "csinálj egy fekvő képet",
+    "csinálj egy fekvő fotót"
    ]
+  },
+  "photoLandscape": {
+   "phrases": ["fekvő képet", "fekvő fotót", "fekvő módban", "fekvő formátumban", "fekvő tájolással"]
   },
   "newTopic": {
    "phrases": [
@@ -535,6 +524,20 @@
     "folytassa kérdezés nélkül", "ne kérdezd meg minden alkalommal", "ne kérdezz rá mindig"
    ]
   },
+  "liveStart": {
+   "phrases": [
+    "indíts élő beszélgetést", "indíts egy élő beszélgetést", "indítson élő beszélgetést",
+    "indítsd el az élő beszélgetést", "indítsa el az élő beszélgetést", "kezdj élő beszélgetést",
+    "kezdj egy élő beszélgetést", "kezdjen élő beszélgetést", "élő beszélgetés indítása"
+   ]
+  },
+  "liveStartMode": {
+   "phrases": [
+    "indítsd el a …", "indítsd el az …", "indítsa el a …", "indítsa el az …", "indítsd el a … módot",
+    "indítsd el az … módot", "indítsa el a … módot", "indítsa el az … módot", "… indítása",
+    "… mód indítása"
+   ]
+  },
   "stepNext": {
    "phrases": [
     "következő", "a következő", "tovább", "következő lépés", "a következő lépés", "jöhet a következő",
@@ -556,6 +559,20 @@
    ]
   }
  },
+ "liveModes": {
+  "standard": ["standard"],
+  "museum": ["múzeumi kalauz", "múzeumi kalauzt"],
+  "accessibility": ["vak asszisztens", "vak asszisztenst"],
+  "reading": ["olvasási asszisztens", "olvasási asszisztenst"],
+  "translator": ["élő fordító", "élő fordítót"],
+  "interpreter": ["tolmács", "tolmácsot"],
+  "tutor": ["nyelvtanár", "nyelvtanárt"],
+  "golf": ["golfcaddie", "golf caddie", "golfcaddiet"],
+  "observation": ["megfigyelés", "megfigyelést"],
+  "audioDescription": ["audionarráció", "audionarrációt"],
+  "findSomething": ["tárgykeresés", "tárgykeresést"],
+  "silent": ["csendes"]
+ },
  "modes": {
   "mode-museum-guide": ["múzeum mód", "múzeumi kalauz"],
   "mode-reading-assistant": ["olvasó mód", "olvasási asszisztens"],
@@ -574,6 +591,7 @@
   "mode-feynman": ["kutatás mód", "kutató mód"]
  },
  "notes": [
+  {"group": "photoLandscape", "note": "2026-12-29: added in the words of the glasses' new landscape photo. A photo command that also holds one of these is a landscape photo. They are never a command alone, and the word for scenery is left out by itself, so that a photo of the landscape stays an ordinary photo."},
   {"group": "all", "note": "2026-12-26, when these phrases went into the app: `whole` lists the words that count only as everything that was said, `longestUtterance`, `questionOpenings` and `notBefore` are matching rules, `newTopic.around` is the words allowed beside a new topic, and `modes` is what starts a shipped mode. The same machine wrote them. Where a note below says a phrase is left out and it is now listed, whole-word matching or `whole` is what made it safe."},
   {"group": "all", "phrase": "írd le mit látsz", "note": "Written Hungarian puts a comma inside many of these ('írd le, mit látsz', 'mi történik, ha'). A recogniser that punctuates will write it, so punctuation has to go before the substring groups are compared."},
   {"group": "stop", "phrase": "hagyd abba", "note": "Opens the narration forms 'hagyd abba a leírást', '... a narrációt' and '... a figyelést', as English 'stop' opens 'stop narrating'. They are what people say, so they are kept; test narration before stop, or drop them: the 'fejezd be' forms have no overlap."},
@@ -606,7 +624,8 @@
   {"group": "cameraShort", "phrase": "ez", "note": "Left out, with 'az': as a substring it sits inside a large share of words ('kezd', 'vezess', 'igaz')."},
   {"group": "cameraShort", "phrase": "írd le", "note": "'describe' left out: it opens the narration phrases, and alone it means 'write it down'."},
   {"group": "captionsStart", "phrase": "felirat", "note": "Also a sign or an inscription. The phrases count only as everything that was said, so \"mit ír a felirat\" is still a question for the camera."},
-  {"group": "hintsAbout", "phrase": "adj tippeket erről …", "note": "The word is named after \"erről\" or \"szóra\" so that it stays in its plain form: captions are searched for it exactly as said, and \"a garanciáról\" would only ever find itself."}
+  {"group": "hintsAbout", "phrase": "adj tippeket erről …", "note": "The word is named after \"erről\" or \"szóra\" so that it stays in its plain form: captions are searched for it exactly as said, and \"a garanciáról\" would only ever find itself."},
+  {"group": "liveStart", "note": "2026-12-28: `liveStart`, `liveStartMode` and `liveModes` start a live conversation, the second in the live mode named in its gap. The names are the app's own for each live mode in this language, with the forms a speaker would use after the verb. Written by a machine; no native speaker has read them."}
  ],
  "uncertain": [
   {"group": "stop", "phrase": "mégsem", "why": "Also 'after all not', which opens ordinary sentences ('mégsem megyek holnap'). 'mégse' has the same use but is mostly the word on cancel buttons."},
@@ -639,6 +658,7 @@
   {"group": "hintsAbout", "phrase": "adj tippeket ehhez …", "why": "\"Ehhez\" may only fit a task, not a topic."},
   {"group": "talkThroughStop", "phrase": "ne vezess tovább", "why": "Also \"don't drive any further\"."},
   {"group": "lens.stopTeleprompter", "phrase": "állítsd le a súgógépet", "why": "\"Teleprompter\" may be commoner."},
-  {"group": "lens.placeTable", "phrase": "táblázatot", "why": "The endings after \"nagyítsd\" and \"nagyíts rá\"; others may be missing."}
+  {"group": "lens.placeTable", "phrase": "táblázatot", "why": "The endings after \"nagyítsd\" and \"nagyíts rá\"; others may be missing."},
+  {"group": "liveModes.golf", "phrase": "golfcaddiet", "why": "The ending may be written with a hyphen, which would not match."}
  ]
 }

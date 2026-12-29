@@ -97,7 +97,8 @@ struct HomeAssistantTool: NativeTool {
     /// Plan LC §6: run one of the wearer's Home Assistant quick actions pressed on the lens
     /// (`HomeFavouriteRunner`). The guards `execute` applies — Medical egress, the configured URL and
     /// token, Plan GS's service-data allowlist — and no Conversation fallback, so the answer is a
-    /// plain yes or no. The confirmation floor is the caller's (it asks before calling this).
+    /// plain yes or no: no when the call failed, or when the device was read back and had not changed.
+    /// The confirmation floor is the caller's (it asks before calling this).
     func runFavourite(domain: String, service: String, entityId: String, data raw: [String: Any]) async -> Bool {
         guard MedicalEgressGuard.allows(.homeAssistantCommand),
               !Config.homeAssistantURL.isEmpty, !Config.homeAssistantToken.isEmpty else { return false }
@@ -106,8 +107,10 @@ struct HomeAssistantTool: NativeTool {
             guard case .success(let validated) = HomeAssistantServiceData.validated(raw) else { return false }
             data = validated
         }
-        let result = await callService(domain: domain, service: service, entityId: entityId, data: data)
-        return result.hasPrefix("Done")
+        switch await callService(domain: domain, service: service, entityId: entityId, data: data) {
+        case .sent(.notChanged), .failed: return false
+        case .sent(.confirmed), .sent(.unconfirmed): return true
+        }
     }
 
     // MARK: - Entity Resolution
@@ -184,23 +187,29 @@ struct HomeAssistantTool: NativeTool {
     private func callServiceWithFallback(domain: String, service: String, entityId: String,
                                          data: HomeAssistantServiceData = .empty,
                                          naturalLanguage: String) async -> String {
-        let result = await callService(domain: domain, service: service, entityId: entityId, data: data)
-
-        // If direct call failed, try Conversation API
-        if result.contains("error") || result.contains("Error") {
+        switch await callService(domain: domain, service: service, entityId: entityId, data: data) {
+        case .sent(let landing):
+            // A device that did not change is reported, never sent the command a second time here.
+            return landing.reply(service: service, entityId: entityId)
+        case .failed(let message):
             PrivacyLog.homeFallback(.callService)
             let conversationResult = await converse(text: naturalLanguage)
             // If conversation API also failed, return the original error
             if conversationResult.contains("error") || conversationResult.contains("Error") {
-                return result
+                return message
             }
             return conversationResult
         }
-        return result
+    }
+
+    /// How a service call went: Home Assistant took it, or the request itself failed.
+    private enum ServiceCall {
+        case sent(HomeAssistantLanding)
+        case failed(String)
     }
 
     private func callService(domain: String, service: String, entityId: String,
-                             data: HomeAssistantServiceData = .empty) async -> String {
+                             data: HomeAssistantServiceData = .empty) async -> ServiceCall {
         let url = "\(Config.homeAssistantURL)/api/services/\(domain)/\(service)"
         let body = data.body(entityId: entityId)
 
@@ -209,14 +218,36 @@ struct HomeAssistantTool: NativeTool {
             PrivacyLog.homeOperation(.callService, success: true)
             ActivityToolReporting.title(domain == "automation" && service == "trigger"
                                         ? "Asked your home to run an automation" : "Sent a command to your home")
-            // Plan LA: done only when Home Assistant says the entity is now in the state asked for.
-            ActionCompletionReport.record(HomeAssistantCompletion.completion(
-                service: service, entityId: entityId, responseBody: response))
-            return "Done — \(service) on \(entityId.replacingOccurrences(of: "_", with: " "))."
+            // Plan LA: done only when Home Assistant says the entity is now in the state asked for,
+            // in its answer to the call or when the entity is read back.
+            var landing = HomeAssistantLanding.unconfirmed
+            if case .done(let summary) = HomeAssistantCompletion.completion(
+                service: service, entityId: entityId, responseBody: response) {
+                landing = .confirmed(summary: summary)
+            } else if let wanted = HomeAssistantLanding.stateToReadBack(service: service, entityId: entityId) {
+                landing = await readBack(entityId: entityId, wanted: wanted)
+            }
+            ActionCompletionReport.record(landing.completion)
+            return .sent(landing)
         } catch {
             PrivacyLog.homeOperation(.callService, success: false)
-            return "Home Assistant error: \(error.localizedDescription)"
+            return .failed("Home Assistant error: \(error.localizedDescription)")
         }
+    }
+
+    /// Reads the entity until it is in the state asked for, or the waits run out. The list of changed
+    /// states that answers a call is empty both when the device was already there and when it never
+    /// moved (switched off at the wall, out of range), and only the entity's own state tells them apart.
+    private func readBack(entityId: String, wanted: String) async -> HomeAssistantLanding {
+        var landing = HomeAssistantLanding.unconfirmed
+        for wait in HomeAssistantLanding.readBackWaits {
+            try? await Task.sleep(for: wait)
+            guard let body = try? await haRequest(url: "\(Config.homeAssistantURL)/api/states/\(entityId)",
+                                                  method: "GET", timeout: 5) else { return landing }
+            landing = HomeAssistantLanding.reading(body, entityId: entityId, wanted: wanted)
+            if case .confirmed = landing { return landing }
+        }
+        return landing
     }
 
     private func getState(entityId: String) async -> String {
@@ -270,7 +301,8 @@ struct HomeAssistantTool: NativeTool {
         }
     }
 
-    private func haRequest(url: String, method: String, body: [String: Any]? = nil) async throws -> Data {
+    private func haRequest(url: String, method: String, body: [String: Any]? = nil,
+                           timeout: TimeInterval = 15) async throws -> Data {
         // Home Assistant is one of the documented local-network exceptions, so the private-address
         // and cleartext rules relax here — but only here, and only for a private destination.
         let requestURL = try EndpointPolicy.requireOpenable(url, for: .homeAssistantCommand)
@@ -284,7 +316,7 @@ struct HomeAssistantTool: NativeTool {
         }
 
         let config = URLSessionConfiguration.default
-        config.timeoutIntervalForRequest = 15
+        config.timeoutIntervalForRequest = timeout
         let session = URLSession(configuration: config)
         let (data, response) = try await session.data(for: request)
         if let httpResponse = response as? HTTPURLResponse, httpResponse.statusCode >= 400 {
@@ -305,6 +337,16 @@ struct HomeAssistantTool: NativeTool {
 /// else (an empty list, another state, an automation, a scene, a speaker command) is sent but not
 /// confirmed: `.partial(.unverified)`, and spoken.
 enum HomeAssistantCompletion {
+    /// The kinds of device whose "on" or "off" is the whole answer.
+    static let confirmableDomains: Set<String> = ["light", "switch", "fan", "input_boolean"]
+
+    /// The device's own name in Home Assistant, else one made from its entity id.
+    static func name(of entry: [String: Any], entityId: String) -> String {
+        ((entry["attributes"] as? [String: Any])?["friendly_name"] as? String)
+            ?? entityId.split(separator: ".").last.map { $0.replacingOccurrences(of: "_", with: " ") }
+            ?? entityId
+    }
+
     static func completion(service: String, entityId: String, responseBody: Data) -> ActionCompletion {
         guard let states = try? JSONSerialization.jsonObject(with: responseBody) as? [[String: Any]],
               let entry = states.first(where: { ($0["entity_id"] as? String) == entityId }),
@@ -312,7 +354,7 @@ enum HomeAssistantCompletion {
             return .partial(reason: .unverified)
         }
         let domain = entityId.split(separator: ".").first.map(String.init) ?? ""
-        guard ["light", "switch", "fan", "input_boolean"].contains(domain) else {
+        guard confirmableDomains.contains(domain) else {
             return .partial(reason: .unverified)
         }
         let expected: Set<String>
@@ -323,10 +365,61 @@ enum HomeAssistantCompletion {
         default: return .partial(reason: .unverified)
         }
         guard expected.contains(state) else { return .partial(reason: .unverified) }
-        let attributes = entry["attributes"] as? [String: Any]
-        let name = (attributes?["friendly_name"] as? String)
-            ?? entityId.split(separator: ".").last.map { $0.replacingOccurrences(of: "_", with: " ") }
-            ?? entityId
-        return .done(summary: "\(name) \(state)")
+        return .done(summary: "\(name(of: entry, entityId: entityId)) \(state)")
+    }
+}
+
+/// What is known about a device after Home Assistant took a command for it. Pure.
+enum HomeAssistantLanding: Equatable {
+    /// Home Assistant says the device is in the state asked for.
+    case confirmed(summary: String)
+    /// The device was read back and is in some other state ("on", "unavailable").
+    case notChanged(name: String, state: String)
+    /// The command was taken and nothing says what came of it.
+    case unconfirmed
+
+    /// Before each reading: most devices report within the first, a slow one by the second.
+    static let readBackWaits: [Duration] = [.milliseconds(300), .milliseconds(1500)]
+
+    /// The state to look for after a call that did not confirm itself, or nil when reading the
+    /// entity could not settle it. A toggle is nil: either state could be the old one. The kinds of
+    /// device are `HomeAssistantCompletion`'s, so a lock is still never vouched for.
+    static func stateToReadBack(service: String, entityId: String) -> String? {
+        let domain = entityId.split(separator: ".").first.map(String.init) ?? ""
+        guard HomeAssistantCompletion.confirmableDomains.contains(domain) else { return nil }
+        switch service.lowercased() {
+        case "turn_on": return "on"
+        case "turn_off": return "off"
+        default: return nil
+        }
+    }
+
+    /// Reads the answer to `GET /api/states/<entity>`.
+    static func reading(_ body: Data, entityId: String, wanted: String) -> HomeAssistantLanding {
+        guard let entry = try? JSONSerialization.jsonObject(with: body) as? [String: Any],
+              let state = (entry["state"] as? String)?.lowercased() else { return .unconfirmed }
+        let name = HomeAssistantCompletion.name(of: entry, entityId: entityId)
+        return state == wanted ? .confirmed(summary: "\(name) \(state)") : .notChanged(name: name, state: state)
+    }
+
+    var completion: ActionCompletion {
+        switch self {
+        case .confirmed(let summary): return .done(summary: summary)
+        case .notChanged, .unconfirmed: return .partial(reason: .unverified)
+        }
+    }
+
+    /// What the model is told.
+    func reply(service: String, entityId: String) -> String {
+        switch self {
+        case .confirmed(let summary):
+            return "Done — \(summary)."
+        case .notChanged(let name, let state):
+            return "Home Assistant took the command, but \(name) did not change: it reads \(state). "
+                + "Tell the user that. Do not say it is done, and do not send it again unless they ask."
+        case .unconfirmed:
+            return "Sent \(service) to \(entityId.replacingOccurrences(of: "_", with: " ")). Home Assistant took it "
+                + "but has not confirmed the result, so say it was sent, not that it is done."
+        }
     }
 }

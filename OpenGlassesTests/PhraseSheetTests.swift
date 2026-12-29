@@ -24,10 +24,13 @@ final class PhraseSheetTests: XCTestCase {
         /// What is said to the lens, each word once. English has its own list for each command instead.
         var lens: [String: [String]]?
         var modes: [String: [String]]?
+        /// What each live mode is called when it is started by name.
+        let liveModes: [String: [String]]
     }
 
     private static let groups: [String: Group] = [
-        "stop": .stop, "interrupt": .interrupt, "goodbye": .goodbye, "photo": .photo, "newTopic": .newTopic,
+        "stop": .stop, "interrupt": .interrupt, "goodbye": .goodbye, "photo": .photo,
+        "photoLandscape": .photoLandscape, "newTopic": .newTopic,
         "narrationStopNarrating": .narrationStopNarrating, "narrationStop": .narrationStop,
         "narrationStartNarrating": .narrationStartNarrating, "narrationStart": .narrationStart,
         "cameraQuestion": .cameraQuestion, "cameraPointing": .cameraPointing, "cameraShort": .cameraShort,
@@ -35,6 +38,7 @@ final class PhraseSheetTests: XCTestCase {
         "hintsStart": .hintsStart, "hintsStop": .hintsStop, "hintsShow": .hintsShow, "hintsAbout": .hintsAbout,
         "talkThroughStart": .talkThroughStart, "talkThroughStop": .talkThroughStop,
         "talkThroughJustGo": .talkThroughJustGo,
+        "liveStart": .liveStart, "liveStartMode": .liveStartMode,
         "stepNext": .stepNext, "stepRepeat": .stepRepeat, "whatWasThat": .whatWasThat,
     ]
 
@@ -130,5 +134,10 @@ final class PhraseSheetTests: XCTestCase {
     func testTheModePhrasesAreTheSheets() throws {
         let written = try sheets().reduce(into: [String: [String: [String]]]()) { $0[$1.language] = $1.modes }
         XCTAssertEqual(ShippedModePhrases.byLanguage, written)
+    }
+
+    func testTheLiveModeNamesAreTheSheets() throws {
+        let written = try sheets().reduce(into: [String: [String: [String]]]()) { $0[$1.language] = $1.liveModes }
+        XCTAssertEqual(LiveModeNames.byLanguage, written)
     }
 }

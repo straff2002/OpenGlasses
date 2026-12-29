@@ -23,6 +23,7 @@ enum FrenchPhrases {
             .interrupt: interrupt,
             .goodbye: goodbye,
             .photo: photo,
+            .photoLandscape: photoLandscape,
             .newTopic: newTopic,
             .narrationStopNarrating: narrationStopNarrating,
             .narrationStop: narrationStop,
@@ -40,6 +41,8 @@ enum FrenchPhrases {
             .talkThroughStart: talkThroughStart,
             .talkThroughStop: talkThroughStop,
             .talkThroughJustGo: talkThroughJustGo,
+            .liveStart: liveStart,
+            .liveStartMode: liveStartMode,
             .stepNext: stepNext,
             .stepRepeat: stepRepeat,
             .whatWasThat: whatWasThat,
@@ -246,6 +249,12 @@ enum FrenchPhrases {
             "fais une photo", "faire une photo", "photographie ça",
         ])
 
+    private static let photoLandscape = PhraseSet(
+        phrases: [
+            "en paysage", "en mode paysage", "en format paysage", "photo paysage", "à l'horizontale",
+            "photo horizontale",
+        ])
+
     private static let newTopic = PhraseSet(
         phrases: [
             "nouveau sujet", "change de sujet", "changeons de sujet", "on change de sujet",
@@ -422,6 +431,23 @@ enum FrenchPhrases {
             "continuez sans demander", "continue sans me demander", "continuez sans me demander",
             "ne me demande pas à chaque fois", "ne me demandez pas à chaque fois",
         ])
+
+    private static let liveStart = PhraseSet(
+        phrases: [
+            "démarre une conversation en direct", "démarrez une conversation en direct",
+            "démarrer une conversation en direct", "démarre la conversation en direct",
+            "commence une conversation en direct", "commencez une conversation en direct",
+            "lance une conversation en direct", "lancez une conversation en direct",
+            "démarre une session en direct", "démarrez une session en direct",
+            "lance une session en direct", "lancez une session en direct",
+        ])
+
+    private static let liveStartMode = PhraseSet(
+        phrases: [
+            "démarre …", "démarrez …", "lance …", "lancez …", "démarre le mode …", "démarrez le mode …",
+            "lance le mode …", "lancez le mode …",
+        ],
+        articles: ["le", "la", "un", "une"])
 
     private static let stepNext = PhraseSet(
         phrases: [

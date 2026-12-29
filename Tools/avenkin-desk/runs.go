@@ -15,6 +15,7 @@ func (r *receiver) routes(mux *http.ServeMux) {
 	mux.HandleFunc("GET /v1/sessions", func(w http.ResponseWriter, _ *http.Request) {
 		answer(w, http.StatusOK, map[string]any{"ok": true, "sessions": r.hub.names()})
 	})
+	r.messageRoutes(mux)
 	mux.HandleFunc("POST /v1/runs", r.start)
 	mux.HandleFunc("GET /v1/runs/{id}", func(w http.ResponseWriter, req *http.Request) {
 		v, err := r.hub.look(req.PathValue("id"))

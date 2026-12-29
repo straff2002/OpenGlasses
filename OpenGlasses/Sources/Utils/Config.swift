@@ -4090,6 +4090,16 @@ struct Config {
 
     // MARK: - Camera Quality
 
+    /// The shape the wearer's own glasses photos are saved in (Plan PI). Default: portrait, as the
+    /// glasses take them.
+    static var photoShape: PhotoShape {
+        UserDefaults.standard.string(forKey: "photoShape").flatMap(PhotoShape.init) ?? .portrait
+    }
+
+    static func setPhotoShape(_ shape: PhotoShape) {
+        UserDefaults.standard.set(shape.rawValue, forKey: "photoShape")
+    }
+
     /// Camera stream resolution: "low" (360p), "medium" (504p), "high" (720p). Default: high.
     static var cameraResolution: String {
         UserDefaults.standard.string(forKey: "cameraResolution") ?? "high"
@@ -5999,6 +6009,10 @@ struct Config {
     static func setAgentChattiness(_ level: AgentChattiness) {
         UserDefaults.standard.set(level.rawValue, forKey: "agentChattiness")
     }
+
+    /// Speaker Mode: what the app says unprompted may come out of the phone's own speaker. Off, it is a
+    /// notification there (`AgentSpeechRoute`).
+    @UserDefaultsBacked("agentSpeakerModeEnabled", default: false) static var agentSpeakerModeEnabled: Bool
 
     /// Whether the agent has completed its initial onboarding questions.
     @UserDefaultsBacked("agentOnboardingComplete", default: false) static var agentOnboardingComplete: Bool
