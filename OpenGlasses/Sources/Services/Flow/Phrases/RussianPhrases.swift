@@ -22,6 +22,7 @@ enum RussianPhrases {
             .interrupt: interrupt,
             .goodbye: goodbye,
             .photo: photo,
+            .photoLandscape: photoLandscape,
             .newTopic: newTopic,
             .narrationStopNarrating: narrationStopNarrating,
             .narrationStop: narrationStop,
@@ -222,8 +223,16 @@ enum RussianPhrases {
             "сделай фото", "сделай фотографию", "сделай снимок", "сделай фотку", "сфотографируй",
             "сфоткай", "сделайте фото", "сделайте снимок", "сфотографируйте", "можешь сделать фото",
             "можешь сфотографировать", "можете сделать фото", "давай сделаем фото",
+            "сделай горизонтальное фото", "сделай горизонтальный снимок",
+            "сделай горизонтальную фотографию", "сделайте горизонтальное фото",
         ],
         whole: ["сделать фото"])
+
+    private static let photoLandscape = PhraseSet(
+        phrases: [
+            "горизонтальное фото", "горизонтальный снимок", "горизонтальную фотографию", "горизонтально",
+            "в альбомной ориентации", "в горизонтальной ориентации",
+        ])
 
     private static let newTopic = PhraseSet(
         phrases: [

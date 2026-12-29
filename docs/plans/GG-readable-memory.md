@@ -196,6 +196,22 @@ Where the code differed from this plan:
 Conversation search and export (DX), HUD browsing, cloud sync of memory, importing memories, and
 face or voice enrolments (their own screens already manage them).
 
+## Finding where something was put (2026-12-29)
+
+`object_memory` matched only the exact saved name, so "garage remote" didn't find "spare garage remote",
+and it denied knowing anything told as "remember that the spare keys are in the drawer", which is kept as a
+fact instead. Now:
+
+- `ObjectNameMatcher` matches whole words, ignoring articles, plurals and accents. Several matches are all
+  said. A saved name that says less than was asked ("keys" for "spare keys") is offered only as the closest.
+- `object_memory` then looks through the wearer's saved facts and saved places, in the same scope as
+  `my_memory`. Health facts and the assistant's own notes stay out, and nothing is read with the memory
+  switch off. A fact saved after the object was put away is added to the answer.
+- Forgetting an object still takes the same name only. A near match is named and kept.
+- `brain`'s search over everything now includes objects.
+
+**Owed on device:** one spoken find of each kind, and one with no signal.
+
 ## Search box and large text (2026-12-02)
 
 The Memory search box now shows iOS's own "Search"; "Search memory" shrank at the largest text size.

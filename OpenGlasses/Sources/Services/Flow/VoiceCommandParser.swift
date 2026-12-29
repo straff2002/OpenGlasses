@@ -265,6 +265,12 @@ struct VoiceCommandParser {
         match(.photo, in: text)?.authorises == true
     }
 
+    /// "take a landscape photo", "take a photo in landscape": a photo command that asks for a
+    /// landscape one (Plan PI).
+    func isLandscapePhoto(_ text: String) -> Bool {
+        isPhoto(text) && table.heard(.photoLandscape, language: language).contains { $0.isSaid(in: text) }
+    }
+
     // MARK: - Persona wake-prefix
 
     /// A persona and the phrases that activate it (its wake phrases + aliases).

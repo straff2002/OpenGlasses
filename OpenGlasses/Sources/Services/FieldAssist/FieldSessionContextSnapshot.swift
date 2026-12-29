@@ -5,13 +5,19 @@ import Foundation
 enum FieldSessionContextSnapshot {
     static let workingCharacterLimit = 8_000
     static let recallCharacterLimit = 8_000
+    /// The room the job's saved readings get in the snapshot, apart from the records' own.
+    static let readingsCharacterLimit = 2_000
 
     struct Entry {
         let id: String
         let text: String
     }
 
-    static func entries(session: FieldSession, events: [SessionLogger.Event]) -> [Entry] {
+    /// - Parameter includingReadings: list each saved reading and correction at its place in the
+    ///   log, for `recall`. The snapshot leaves them out because `readingLines` gives it their
+    ///   current values, and an old value among the records would look like a second reading.
+    static func entries(session: FieldSession, events: [SessionLogger.Event],
+                        includingReadings: Bool = false) -> [Entry] {
         var result = session.tasks.filter { session.belongsToCurrentEquipment($0) }.map { task in
             Entry(id: task.id, text: "Task \(task.id): \(task.title); status=\(task.status.rawValue)"
                 + (task.completionNote.map { "; technician completion note: \($0)" } ?? "")
@@ -22,7 +28,17 @@ enum FieldSessionContextSnapshot {
         // The turns that filed or amended a team learning (Plan FP P1). Collected over the whole log
         // first, because a live-mode transcript can be logged after the filing that withholds it.
         let withheld = TeamLearningTurnWithholding.withheldSourceIDs(in: events)
+        let readings = Dictionary(session.spokenReadings.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
         for (index, event) in events.enumerated() {
+            // A saved reading comes from the session, not the event: work split across two units
+            // (Plan GD2) moves the reading to its own unit and leaves the event's scope as it was.
+            if event.kind == .readingRecorded || event.kind == .readingCorrected {
+                if includingReadings, let id = event.payload?["reading_id"]?.value as? String,
+                   let reading = readings[id], reading.unitScope == session.continuityScope {
+                    result.append(Entry(id: id, text: recallText(for: reading, at: formatter.string(from: reading.at))))
+                }
+                continue
+            }
             guard (event.payload?["equipment_scope"]?.value as? String ?? "initial") == session.continuityScope else { continue }
             let id = event.payload?["source_id"]?.value as? String ?? "audit-\(index)"
             let at = formatter.string(from: event.timestamp)
@@ -49,6 +65,50 @@ enum FieldSessionContextSnapshot {
             }
         }
         return result
+    }
+
+    // MARK: Saved readings (Plan PD P0)
+
+    /// The readings that stand on the current unit, for the snapshot, oldest first: a corrected value
+    /// is never listed, only what it was corrected to. A rule chain's read-back is left out, as the
+    /// downloaded model's context leaves it out; `recall` has it. Empty when there are none, so a
+    /// job without readings renders exactly as before.
+    ///
+    /// A spoken reading was already known from the sentence it was said in. One read off a photo had
+    /// no such sentence, and was lost once its turn left the conversation.
+    static func readingLines(session: FieldSession) -> [String] {
+        let superseded = Set(session.spokenReadings.compactMap(\.supersedes))
+        let current = session.spokenReadings.filter {
+            !superseded.contains($0.id) && !$0.isRuleChain && $0.unitScope == session.continuityScope
+        }
+        guard !current.isEmpty else { return [] }
+        var kept: [String] = []
+        var remaining = readingsCharacterLimit
+        for reading in current.reversed() {
+            let line = "- " + quote(description(of: reading) + (reading.supersedes == nil ? "" : "; corrected"))
+            guard line.count + 1 <= remaining else { break }
+            kept.append(line)
+            remaining -= line.count + 1
+        }
+        var heading = "SAVED READINGS (current values, newest last; reports, not verified):"
+        if kept.count < current.count {
+            heading += " \(current.count - kept.count) older not listed; use field_session recall."
+        }
+        return [heading] + kept.reversed()
+    }
+
+    private static func recallText(for reading: SpokenReading, at time: String) -> String {
+        let label = reading.supersedes.map { "Corrected reading \(reading.id) at \(time), replacing reading \($0): " }
+            ?? "Saved reading \(reading.id) at \(time): "
+        return label + description(of: reading)
+    }
+
+    /// "suction pressure 118 psig (R-410A); read from a photo".
+    private static func description(of reading: SpokenReading) -> String {
+        var text = "\(reading.quantity) \(reading.valueWithUnit)"
+        if let refrigerant = reading.refrigerant, !refrigerant.isEmpty { text += " (\(refrigerant))" }
+        if reading.isInstrumentReading { return text + "; read from a photo" }
+        return text + (reading.isRuleChain ? "; worked step by step" : "; the technician's report")
     }
 
     /// - Parameter siteSystem: the matched site's block (`SiteSystemContract.lines`), rendered by
@@ -102,6 +162,7 @@ enum FieldSessionContextSnapshot {
         for escalation in session.escalations where escalation.resolvedAt == nil {
             lines.append("UNRESOLVED SESSION ESCALATION: " + quote(escalation.reason))
         }
+        lines.append(contentsOf: readingLines(session: session))
         lines.append(contentsOf: selected.reversed())
         lines.append("\(omitted) older/oversized records omitted; exact records remain available through field_session recall. A visited procedure step alone does not establish completion.")
         return lines.joined(separator: "\n")
@@ -110,7 +171,7 @@ enum FieldSessionContextSnapshot {
     /// Stable character pagination allows even a single oversized report to be recovered fully.
     /// Search returns matching records plus the subsequent reports (which may correct them).
     static func recall(session: FieldSession, events: [SessionLogger.Event], query: String?, offset: Int) -> String {
-        let records = entries(session: session, events: events)
+        let records = entries(session: session, events: events, includingReadings: true)
         let query = query?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
         let selected: ArraySlice<Entry>
         if query.isEmpty {

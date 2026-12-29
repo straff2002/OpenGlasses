@@ -19,6 +19,9 @@ protocol AgentHarness {
     /// have no image channel — and every existing test — keep working untouched.
     func start(prompt: String, project: String?, attachment: AgentTaskAttachment?) async throws -> AgentRun
 
+    /// Whether `start` can carry a picture. When it can't, the task must not say one is attached.
+    var takesPictures: Bool { get }
+
     /// Normalized event stream for a run — stream- or poll-backed by the adapter.
     func events(for run: AgentRun) -> AsyncStream<AgentEvent>
 
@@ -56,6 +59,8 @@ protocol AgentHarness {
 }
 
 extension AgentHarness {
+    var takesPictures: Bool { true }
+
     /// Nothing is relayed unless an adapter says how. Reporting that is the whole point: a harness
     /// with no reply channel used to swallow the answer and let the session announce success.
     func respondToInput(_ run: AgentRun, reply: AgentReply) async throws {
@@ -109,6 +114,9 @@ enum AgentHarnessError: LocalizedError, Equatable {
     /// The reply left the device but we never learned whether it was applied (a timeout after the
     /// send). Not a failure and not a success: the caller must reconcile rather than resend blindly.
     case uncertainDelivery
+    /// The start left the device and no answer came back, so a run may be going (Plan PJ). Starting
+    /// again could start a second one.
+    case startUncertain
     /// The harness has no way to acknowledge a delivered result (Plan FE P4). Recorded against the
     /// delivery record; never spoken and never allowed to change the run's outcome.
     case ackUnsupported
@@ -143,6 +151,8 @@ enum AgentHarnessError: LocalizedError, Equatable {
             return "That was already answered, or has expired."
         case .uncertainDelivery:
             return String(localized: "I couldn't tell whether the agent received your answer.")
+        case .startUncertain:
+            return String(localized: "I couldn't tell whether the agent got the task.")
         case .ackUnsupported:
             return String(localized: "This agent has no way to be told a result was read out.")
         case .agentModeOff:

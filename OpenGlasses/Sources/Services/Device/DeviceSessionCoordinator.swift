@@ -68,6 +68,17 @@ final class DeviceSessionCoordinator {
     private var ownership = DeviceSessionOwnership()
     private var handle: DeviceSessionHandle?
 
+    /// Plan NC §7: the least time between one session stopping and the next starting. Field reports
+    /// say a session started sooner may not come up; unconfirmed on our glasses, and cheap to keep.
+    static let sessionGap: TimeInterval = 2
+    /// When the last session was stopped, or was found to have ended.
+    private var lastStop: Date?
+    /// Test seams: the clock, and the wait.
+    var now: () -> Date = Date.init
+    var sleep: (TimeInterval) async -> Void = { seconds in
+        try? await Task.sleep(nanoseconds: UInt64(max(0, seconds) * 1_000_000_000))
+    }
+
     /// Observability for tests / diagnostics — how many sessions this coordinator has created and
     /// torn down over its lifetime.
     private(set) var createCount = 0
@@ -84,6 +95,28 @@ final class DeviceSessionCoordinator {
     var isHeld: Bool { ownership.isHeld }
     var currentHandle: DeviceSessionHandle? { handle }
 
+    // MARK: - The gap between sessions
+
+    /// How long a new session should still wait. Zero while one is lent, since it is shared.
+    var gapRemaining: TimeInterval {
+        if let handle, !handle.hasEnded { return 0 }
+        guard let lastStop else { return 0 }
+        // Bounded, so a clock set back cannot hold the next session for longer than the gap.
+        return min(Self.sessionGap, max(0, Self.sessionGap - now().timeIntervalSince(lastStop)))
+    }
+
+    /// Wait out the gap. Every borrower calls this before `acquire`, which cannot wait itself.
+    func waitForGap() async {
+        if let handle, handle.hasEnded { invalidate() }
+        let remaining = gapRemaining
+        if remaining > 0 { await sleep(remaining) }
+    }
+
+    /// A stopped session was seen to reach `stopped`: the gap runs from here, not from the request.
+    func noteSessionStopped() {
+        if handle == nil { lastStop = now() }
+    }
+
     // MARK: - Lifecycle
 
     /// Lend the shared session to `capability`, creating it on the first acquire. The caller then
@@ -96,7 +129,7 @@ final class DeviceSessionCoordinator {
     func acquire(_ capability: Capability, deviceId: String? = nil) throws -> DeviceSessionHandle {
         // A session that stopped under its holders (a link drop, the glasses ending it) is not
         // lent again; the holders are kept and the next one is created for them.
-        if let handle, handle.hasEnded { self.handle = nil }
+        if let handle, handle.hasEnded { invalidate() }
         let session: DeviceSessionHandle
         if let handle {
             session = handle
@@ -117,6 +150,7 @@ final class DeviceSessionCoordinator {
     func release(_ capability: Capability) -> Bool {
         guard ownership.release(capability) else { return false }   // others still hold it
         handle?.stop()
+        if handle != nil { lastStop = now() }
         handle = nil
         teardownCount += 1
         return true
@@ -127,6 +161,7 @@ final class DeviceSessionCoordinator {
     /// Forget a session that died underneath us (the SDK reported it `.stopped`) **without** changing
     /// who holds it, so the next `acquire` recreates a fresh one for the existing holders.
     func invalidate() {
+        if handle != nil { lastStop = now() }
         handle = nil
     }
 }
