@@ -56,17 +56,25 @@ struct AnnouncementContext: Equatable {
     /// wearer pressed Disconnect, or took the glasses off — and that one is the screen reader's
     /// to report, because nothing else will.
     var glassesLossCuePlayed: Bool = false
+    /// The live conversation's start, or its end, has a sound of its own whatever live mode is
+    /// selected (Plan OU, `LiveCuePolicy`): the app's tone and line, a yawn, the reason it stopped.
+    var liveStartCueOwned: Bool = false
+    var liveEndCueOwned: Bool = false
 
     init(voiceOverRunning: Bool = false,
          assistantIsSpeaking: Bool = false,
          thinkingSoundPlaying: Bool = false,
          blindAssistantCuesActive: Bool = false,
-         glassesLossCuePlayed: Bool = false) {
+         glassesLossCuePlayed: Bool = false,
+         liveStartCueOwned: Bool = false,
+         liveEndCueOwned: Bool = false) {
         self.voiceOverRunning = voiceOverRunning
         self.assistantIsSpeaking = assistantIsSpeaking
         self.thinkingSoundPlaying = thinkingSoundPlaying
         self.blindAssistantCuesActive = blindAssistantCuesActive
         self.glassesLossCuePlayed = glassesLossCuePlayed
+        self.liveStartCueOwned = liveStartCueOwned
+        self.liveEndCueOwned = liveEndCueOwned
     }
 }
 
@@ -113,8 +121,12 @@ enum SessionAnnouncementPolicy {
         // Plan FF P0/PR2: with the audible lifecycle running these three are exactly the events it
         // plays an earcon and speaks a line for — `sessionUsable`, `connectionLost` and the
         // recovery shapes. Without it, nothing else makes a sound for them and they stay announced.
-        // The same goes for a session that starts without pictures.
-        case .liveSession, .reconnecting, .noPictures:
+        // The same goes for a session that starts without pictures. An ending is not one of them: it
+        // was withheld here with nothing in its place, so with Blind Assistant selected a
+        // conversation that ended was silent for everyone (Plan OU).
+        case .liveSession(_, let active):
+            return active ? context.blindAssistantCuesActive || context.liveStartCueOwned : context.liveEndCueOwned
+        case .reconnecting, .noPictures:
             return context.blindAssistantCuesActive
         case .cameraStreaming, .micMuted, .error:
             return false

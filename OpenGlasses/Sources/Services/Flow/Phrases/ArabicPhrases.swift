@@ -22,6 +22,7 @@ enum ArabicPhrases {
             .interrupt: interrupt,
             .goodbye: goodbye,
             .photo: photo,
+            .photoLandscape: photoLandscape,
             .newTopic: newTopic,
             .narrationStopNarrating: narrationStopNarrating,
             .narrationStop: narrationStop,
@@ -39,6 +40,8 @@ enum ArabicPhrases {
             .talkThroughStart: talkThroughStart,
             .talkThroughStop: talkThroughStop,
             .talkThroughJustGo: talkThroughJustGo,
+            .liveStart: liveStart,
+            .liveStartMode: liveStartMode,
             .stepNext: stepNext,
             .stepRepeat: stepRepeat,
             .whatWasThat: whatWasThat,
@@ -197,6 +200,12 @@ enum ArabicPhrases {
             "التقط صورة", "التقط صوره", "التقطي صورة", "التقط لي صورة", "التقط الصورة", "التقاط صورة",
             "خذ صورة", "خذ صوره", "خذي صورة", "خذ لي صورة", "خذلي صورة", "خد صورة", "خد صوره", "خدي صورة",
             "خدلي صورة", "صور لي", "صورلي", "ممكن تلتقط صورة", "ممكن تاخذ صورة", "ممكن تاخد صورة",
+        ])
+
+    private static let photoLandscape = PhraseSet(
+        phrases: [
+            "صورة أفقية", "صورة افقية", "صوره افقيه", "صورة عرضية", "صورة بالعرض", "بشكل أفقي",
+            "بشكل افقي", "بالوضع الأفقي", "بالوضع الافقي",
         ])
 
     private static let newTopic = PhraseSet(
@@ -364,6 +373,18 @@ enum ArabicPhrases {
             "انتقل دون سؤال", "انتقلي دون سؤال", "انتقل بدون سؤال", "انتقل دون أن تسأل",
             "الانتقال دون سؤال", "تابع دون سؤال", "تابعي دون سؤال", "تابع بدون سؤال", "كمل من غير ما تسأل",
             "كمل بدون ما تسأل", "لا تسألني كل مرة", "لا تسألني في كل مرة",
+        ])
+
+    private static let liveStart = PhraseSet(
+        phrases: [
+            "ابدأ محادثة مباشرة", "ابدئي محادثة مباشرة", "ابدأ المحادثة المباشرة",
+            "ابدئي المحادثة المباشرة", "شغل محادثة مباشرة", "شغلي محادثة مباشرة", "ابدأ جلسة مباشرة",
+            "ابدئي جلسة مباشرة",
+        ])
+
+    private static let liveStartMode = PhraseSet(
+        phrases: [
+            "ابدأ …", "ابدئي …", "شغل …", "شغلي …", "ابدأ وضع …", "ابدئي وضع …", "شغل وضع …", "شغلي وضع …",
         ])
 
     private static let stepNext = PhraseSet(

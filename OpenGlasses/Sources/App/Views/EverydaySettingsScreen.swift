@@ -89,7 +89,7 @@ struct EverydaySettingsScreen: View {
         .ogFormStyle()
         // As it did when these rows lived under AI & Personality: what the assistant keeps about you
         // is read when the listener starts.
-        .onDisappear { appState.restartWakeWordIfDirect() }
+        .onDisappear { appState.restartWakeWordIfIdle() }
     }
 
     // MARK: - A group

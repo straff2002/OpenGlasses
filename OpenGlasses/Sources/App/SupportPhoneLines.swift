@@ -142,7 +142,7 @@ extension AppState {
         guard isConnected else {
             // Which kind of not connected (Plan HX P3): never added, waiting on the camera
             // permission, listed and out of reach. Case names and a count; no device is named.
-            return ["Glasses: not connected", glassesService.reachability.reportLine]
+            return ["Glasses: not connected", glassesService.reachability.reportLine] + ListenAgainLog().reportLines
         }
         var glasses = "Glasses: connected"
         // A pair the SDK has not named yet reports an empty name, not a missing one. A pair can be
@@ -152,6 +152,7 @@ extension AppState {
         }
         if let battery = glassesService.batteryLevel { glasses += ", battery \(battery)%" }
         return [glasses, "Glasses display: \(glassesDisplay.hasDisplayCapability ? "yes" : "no")"]
+            + ListenAgainLog().reportLines
         #endif
     }
 

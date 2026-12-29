@@ -189,6 +189,7 @@ final class LensPageSession: ObservableObject {
     private var timerGeneration = 0
     private var work: [Task<Void, Never>] = []
     private var heldWatch: AnyCancellable?
+    private var stalePressWatch: AnyCancellable?
     /// Audit lines waiting for their frame to reach the glasses, by the frame's render key. The
     /// trail says "shown on the glasses", so a line is written only once the glasses took the
     /// frame (`GlassesDisplayService.onScreenDelivered`). Build 705 wrote it at the hand-off, and a
@@ -211,6 +212,10 @@ final class LensPageSession: ObservableObject {
         self.cache = cache ?? LensPageRenderCache()
         display.onScreenDelivered = { [weak self] renderKey, delivered in
             self?.frameDelivered(renderKey: renderKey, delivered: delivered)
+        }
+        stalePressWatch = display.stalePresses.sink { [weak self] _ in
+            guard let self, self.held != nil else { return }
+            self.stats.update(self.backend()) { $0.stalePressesDropped += 1 }
         }
         heldWatch = display.$heldPage.sink { [weak self] page in
             // Something else took the lens (a task card, a menu, an answer replacing the cue).

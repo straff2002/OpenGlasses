@@ -26,7 +26,7 @@ VIEW = {command: view for view, commands in LENS["views"].items() for command in
 # Groups that are one command to the wearer: a phrase may sit in more than one of them.
 COMMANDS = {
     "stop": "stop", "interrupt": "stop",
-    "goodbye": "goodbye", "photo": "photo", "newTopic": "newTopic",
+    "goodbye": "goodbye", "photo": "photo", "photoLandscape": "photo", "newTopic": "newTopic",
     "narrationStopNarrating": "narrationStopNarrating", "narrationStop": "narrationStop",
     "narrationStartNarrating": "narrationStartNarrating", "narrationStart": "narrationStart",
     "cameraQuestion": "camera", "cameraPointing": "camera", "cameraShort": "camera",
@@ -34,6 +34,7 @@ COMMANDS = {
     "hintsStart": "hintsStart", "hintsStop": "hintsStop", "hintsShow": "hintsShow", "hintsAbout": "hintsAbout",
     "talkThroughStart": "talkThroughStart", "talkThroughStop": "talkThroughStop",
     "talkThroughJustGo": "talkThroughJustGo",
+    "liveStart": "liveStart", "liveStartMode": "liveStartMode",
     "stepNext": "stepNext", "stepRepeat": "sayAgain", "whatWasThat": "sayAgain",
 }
 # Matched as whole words, so "opens another command's phrase" is a real collision between them.
@@ -43,14 +44,14 @@ NARRATION_STARTS = ["narrationStartNarrating", "narrationStart"]
 # A command only as everything that was said, bar `wordsBefore` and `wordsAfter`. Read after narration
 # and before every other command.
 ONLY_MATCHED = ["captionsStart", "captionsStop", "hintsStart", "hintsStop", "hintsShow", "hintsAbout",
-                "talkThroughStart", "talkThroughStop", "talkThroughJustGo"]
+                "talkThroughStart", "talkThroughStop", "talkThroughJustGo", "liveStart", "liveStartMode"]
 # A command only as everything that was said, and only while a procedure runs or just after a quiet turn,
 # so they share words with the lens on purpose.
 ONLY_THEN = ["stepNext", "stepRepeat", "whatWasThat"]
 # One request, for whatever was said last: the answer on the lens, the step, or the reply not spoken.
 SAY_AGAIN = {"readSayAgain", "stepRepeat", "whatWasThat"}
 # Each of its phrases has one gap, written "…", for what the wearer names. No other group's has.
-WITH_GAP = ["hintsAbout", "pageShowRow", "pageZoomInto", "pageDiagramAt"]
+WITH_GAP = ["hintsAbout", "liveStartMode", "pageShowRow", "pageZoomInto", "pageDiagramAt"]
 GAP = "\u2026"
 CAMERA_INSIDE = ["cameraQuestion", "cameraPointing"]
 MAY_BE_EMPTY = {"joinedEndings", "ambiguous", "questionWords", "thanks", "around", "articles", "wordsBefore", "wordsAfter"}
@@ -113,6 +114,46 @@ def check_lens(sheet, english, errors):
             if len(views) == 1 and views != {None} or "anywhere" in views and not views & {"places", "positions"} \
                     or None in views and {group, other} & set(ONLY_MATCHED):
                 errors.append(f"{group} and {other}: the same phrase {phrase!r}")
+
+
+def check_live_modes(sheet, english, errors, warnings):
+    """Every live mode has a name, no name is two modes', and saying "start" with it is a command nothing
+    else in the table takes: narration is read first, anywhere in what was said."""
+    unspaced = bool(sheet.get("isUnspaced"))
+    names = sheet.get("liveModes", {})
+    groups = sheet.get("groups", {})
+    if set(names) != set(english.get("liveModes", {})):
+        errors.append(f"liveModes: not the modes of the English sheet: {sorted(set(names) ^ set(english['liveModes']))}")
+
+    def text(phrase):
+        parts = units(phrase, unspaced)
+        return "".join(parts) if unspaced else f" {' '.join(parts)} "
+
+    narration = [(phrase, text(phrase)) for group in NARRATION_STOPS + NARRATION_STARTS
+                 for phrase in groups.get(group, {}).get("phrases", [])]
+    others = {text(phrase): group for source in (sheet, english) for group, body in source["groups"].items()
+              if group in COMMANDS and group != "liveStartMode" for phrase in body.get("phrases", [])}
+    owners = {}
+    for mode, said in names.items():
+        if not said:
+            errors.append(f"liveModes.{mode}: no names")
+        for name in said:
+            if name != name.strip().lower() or "\u2019" in name:
+                errors.append(f"liveModes.{mode}: not lowercase, stray spaces or a typographic apostrophe: {name!r}")
+            if owners.setdefault(tuple(units(name, unspaced)), mode) != mode:
+                errors.append(f"liveModes: {name!r} is two modes' name")
+        heard = 0
+        for name in said:
+            for phrase in groups.get("liveStartMode", {}).get("phrases", []):
+                whole = phrase.replace(GAP, name)
+                taken = next((other for other, inside in narration if inside in text(whole)), None) \
+                    or others.get(text(whole))
+                if taken:
+                    warnings.append(f"liveModes.{mode}: {whole!r} is taken by {taken!r}, read first")
+                else:
+                    heard += 1
+        if said and not heard:
+            errors.append(f"liveModes.{mode}: nothing starts it")
 
 
 def check(sheet, english, name):
@@ -234,6 +275,8 @@ def check(sheet, english, name):
             if owners.setdefault(tuple(units(phrase, unspaced)), mode) != mode:
                 errors.append(f"modes: {phrase!r} starts two modes")
 
+    check_live_modes(sheet, english, errors, warnings)
+
     # Among the commands matched as whole words, none opens another's phrase.
     worded = [entry for entry in own + beside if entry[1] in WORD_MATCHED]
     for command, group, phrase, parts in worded:
@@ -242,6 +285,13 @@ def check(sheet, english, name):
                 continue
             if other_parts[:len(parts)] == parts:
                 errors.append(f"{group} {phrase!r} opens {other_group} {other_phrase!r}")
+
+    # Words that make a photo command a landscape one. One that every photo command holds, or that a
+    # stop or a goodbye is, would turn the wrong thing on its side.
+    for phrase, parts in ((p, units(p, unspaced)) for p in groups.get("photoLandscape", {}).get("phrases", [])):
+        for other_group in ("stop", "interrupt", "goodbye", "newTopic"):
+            if parts in [units(p, unspaced) for p in groups.get(other_group, {}).get("phrases", [])]:
+                errors.append(f"photoLandscape {phrase!r} is also {other_group}")
 
     # Narration is matched inside the sentence, stops before starts.
     def joined(group):

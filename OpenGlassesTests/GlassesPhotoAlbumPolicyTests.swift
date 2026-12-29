@@ -119,7 +119,7 @@ final class GlassesPhotoAlbumPolicyTests: XCTestCase {
     /// the photo rather than a picture decoded from it.
     func testACaptureIsSavedAsItsOwnFile() throws {
         let camera = try XCTUnwrap(SourceTree.appSource("Services/CameraService.swift")).text
-        XCTAssertTrue(camera.contains("GlassesPhotoAlbum.savePhoto(data: data, decoded: image)"))
+        XCTAssertTrue(camera.contains("GlassesPhotoAlbum.savePhoto(photo, decoded: image)"))
         XCTAssertFalse(camera.contains("GlassesPhotoAlbum.saveImage("), "a decoded picture is encoded again")
         let album = try XCTUnwrap(SourceTree.appSource("Services/GlassesPhotoAlbum.swift")).text
         XCTAssertTrue(album.contains("request.addResource(with: .photo, data: data, options: nil)"))

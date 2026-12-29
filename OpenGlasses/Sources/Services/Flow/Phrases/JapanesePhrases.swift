@@ -18,6 +18,7 @@ enum JapanesePhrases {
             .interrupt: interrupt,
             .goodbye: goodbye,
             .photo: photo,
+            .photoLandscape: photoLandscape,
             .newTopic: newTopic,
             .narrationStopNarrating: narrationStopNarrating,
             .narrationStop: narrationStop,
@@ -35,6 +36,8 @@ enum JapanesePhrases {
             .talkThroughStart: talkThroughStart,
             .talkThroughStop: talkThroughStop,
             .talkThroughJustGo: talkThroughJustGo,
+            .liveStart: liveStart,
+            .liveStartMode: liveStartMode,
             .stepNext: stepNext,
             .stepRepeat: stepRepeat,
             .whatWasThat: whatWasThat,
@@ -155,10 +158,13 @@ enum JapanesePhrases {
         phrases: [
             "写真を撮って", "写真撮って", "写真を撮ってください", "写真撮ってください", "写真とって", "写真を一枚撮って", "写真を1枚撮って", "写真一枚撮って",
             "写真1枚撮って", "写真をお願い", "写真お願い", "撮影してください", "シャッターを切って", "シャッター切って", "写真を撮っていただけ", "写真撮っていただけ",
-            "写真を撮ってもらえ", "写真撮ってもらえ",
+            "写真を撮ってもらえ", "写真撮ってもらえ", "写真を横向きで撮って", "写真を横長で撮って", "写真を横向きに撮って", "横向きの写真を撮って", "横長の写真を撮って",
         ],
         whole: ["撮影して"],
         notBefore: ["い", "も", "は", "る", "た", "き", "ない", "なか", "から", "くれた", "くれて"])
+
+    private static let photoLandscape = PhraseSet(
+        phrases: ["横向きで", "横向きに撮", "横長で", "横向きの写真", "横長の写真"])
 
     private static let newTopic = PhraseSet(
         phrases: [
@@ -283,6 +289,17 @@ enum JapanesePhrases {
         phrases: [
             "確認せずに進めて", "確認しないで進めて", "確認せずに次へ進んで", "確認しないで次へ進んで", "確認せずに次へ進む", "確認なしで進めて", "確認なしで次へ進んで",
             "聞かずに進めて", "聞かないで進めて", "いちいち聞かないで", "いちいち確認しないで", "毎回確認しないで",
+        ])
+
+    private static let liveStart = PhraseSet(
+        phrases: [
+            "ライブ会話を始めて", "ライブ会話を開始して", "ライブ会話を開始", "ライブ会話をスタート", "ライブの会話を始めて", "ライブの会話を開始して",
+            "ライブセッションを始めて", "ライブセッションを開始して", "ライブセッションを開始",
+        ])
+
+    private static let liveStartMode = PhraseSet(
+        phrases: [
+            "…を始めて", "…を開始して", "…を開始", "…を起動して", "…モードを始めて", "…モードを開始して", "…モードを開始", "…モードにして",
         ])
 
     private static let stepNext = PhraseSet(

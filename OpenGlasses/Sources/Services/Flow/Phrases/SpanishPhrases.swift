@@ -21,6 +21,7 @@ enum SpanishPhrases {
             .interrupt: interrupt,
             .goodbye: goodbye,
             .photo: photo,
+            .photoLandscape: photoLandscape,
             .newTopic: newTopic,
             .narrationStopNarrating: narrationStopNarrating,
             .narrationStop: narrationStop,
@@ -38,6 +39,8 @@ enum SpanishPhrases {
             .talkThroughStart: talkThroughStart,
             .talkThroughStop: talkThroughStop,
             .talkThroughJustGo: talkThroughJustGo,
+            .liveStart: liveStart,
+            .liveStartMode: liveStartMode,
             .stepNext: stepNext,
             .stepRepeat: stepRepeat,
             .whatWasThat: whatWasThat,
@@ -247,6 +250,12 @@ enum SpanishPhrases {
             "podés sacar una foto", "puede tomar una foto", "puede sacar una foto",
         ])
 
+    private static let photoLandscape = PhraseSet(
+        phrases: [
+            "en horizontal", "foto horizontal", "fotografía horizontal", "foto apaisada",
+            "en formato apaisado", "en modo paisaje",
+        ])
+
     private static let newTopic = PhraseSet(
         phrases: [
             "nuevo tema", "tema nuevo", "cambio de tema", "cambiemos de tema", "cambia de tema",
@@ -425,6 +434,24 @@ enum SpanishPhrases {
             "sigue sin preguntarme", "siga sin preguntar", "seguí sin preguntar", "continúa sin preguntar",
             "no me preguntes cada vez", "no preguntes cada vez",
         ])
+
+    private static let liveStart = PhraseSet(
+        phrases: [
+            "inicia una conversación en vivo", "inicie una conversación en vivo",
+            "iniciar una conversación en vivo", "inicia conversación en vivo",
+            "inicia la conversación en vivo", "empieza una conversación en vivo",
+            "empezá una conversación en vivo", "empiece una conversación en vivo",
+            "comienza una conversación en vivo", "inicia una conversación en directo",
+            "empieza una conversación en directo", "inicia una sesión en vivo",
+            "empieza una sesión en vivo", "inicia una sesión en directo",
+        ])
+
+    private static let liveStartMode = PhraseSet(
+        phrases: [
+            "inicia …", "inicie …", "empieza …", "empezá …", "empiece …", "inicia el modo …",
+            "inicie el modo …", "empieza el modo …", "inicia modo …",
+        ],
+        articles: ["el", "la", "un", "una"])
 
     private static let stepNext = PhraseSet(
         phrases: [

@@ -19,6 +19,12 @@ final class BroadcastChatReadbackService {
     var realtimeSessionActive: () -> Bool = { false }
     /// Speaks one rendered chat line. Injected so tests capture instead of talking.
     var speak: (SpokenChatItem) async -> Void = { _ in }
+    /// Off the phone's own speaker unless Speaker Mode is on (`AgentSpeechRoute`). Read per line, so
+    /// chat is spoken again as soon as the glasses or headphones are back.
+    var maySpeak: () -> Bool = { AgentSpeechRoute.maySpeakNow }
+    /// Shows a line that may not be spoken, and takes the last one away when the stream ends.
+    var showSilently: (SpokenChatItem) -> Void = { _ in }
+    var clearSilent: () -> Void = {}
 
     private(set) var policy: ChatReadbackPolicy
     private(set) var isRunning = false
@@ -62,6 +68,7 @@ final class BroadcastChatReadbackService {
         pumpTimer = nil
         client.stop()
         policy.reset()
+        clearSilent()
         PrivacyLog.stream(.broadcastChat, .stopped)
     }
 
@@ -73,12 +80,13 @@ final class BroadcastChatReadbackService {
         policy.ingest(message, at: clock(), realtimeSessionActive: realtimeSessionActive())
     }
 
-    /// Drain at most one item from the policy and speak it. Re-entrancy-guarded — speech takes
+    /// Drain at most one item from the policy and speak it, or show it when it may not be spoken. Re-entrancy-guarded — speech takes
     /// seconds and the timer keeps firing.
     func pumpOnce() async {
         guard isRunning, !pumping else { return }
         guard let item = policy.nextItem(at: clock(), ttsBusy: ttsBusy(),
                                          realtimeSessionActive: realtimeSessionActive()) else { return }
+        guard maySpeak() else { return showSilently(item) }
         pumping = true
         await speak(item)
         pumping = false

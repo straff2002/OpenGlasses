@@ -136,12 +136,15 @@
   },
   "photo": {
    "phrases": [
-    "拍张照", "拍張照", "拍一张照", "拍一張照", "拍个照", "拍個照", "拍一张", "拍一張", "照张相", "照張相", "照个相", "照個相",
-    "帮我拍照", "幫我拍照", "请拍照", "請拍照", "现在拍照", "現在拍照", "把这个拍下来", "把這個拍下來"
+    "拍张照", "拍張照", "拍一张照", "拍一張照", "拍个照", "拍個照", "拍一张", "拍一張", "照张相", "照張相", "照个相", "照個相", "帮我拍照", "幫我拍照",
+    "请拍照", "請拍照", "现在拍照", "現在拍照", "把这个拍下来", "把這個拍下來", "横着拍一张", "橫著拍一張", "拍张横版照片", "拍張橫版照片", "拍一张横的", "拍一張橫的"
    ],
    "whole": [
     "拍照"
    ]
+  },
+  "photoLandscape": {
+   "phrases": ["横着拍", "橫著拍", "横版", "橫版", "横向", "橫向", "一张横的", "一張橫的"]
   },
   "newTopic": {
    "phrases": [
@@ -266,6 +269,15 @@
     "直接繼續不用問", "不用每次都问", "不用每次都問", "不用每次都问我", "不用每次都問我", "别每次都问", "別每次都問", "别每次都问我", "別每次都問我"
    ]
   },
+  "liveStart": {
+   "phrases": [
+    "开始实时对话", "開始即時對話", "开始一段实时对话", "開始一段即時對話", "开始一个实时对话", "開始一個即時對話", "启动实时对话", "啟動即時對話", "打开实时对话",
+    "打開即時對話", "開始實時對話"
+   ]
+  },
+  "liveStartMode": {
+   "phrases": ["开始…", "開始…", "启动…", "啟動…", "开始…模式", "開始…模式", "启动…模式", "啟動…模式", "打开…模式", "打開…模式"]
+  },
   "stepNext": {
    "phrases": [
     "下一个", "继续下一个", "往下", "下一個", "繼續下一個", "下一步", "下一个步骤", "下一個步驟", "继续", "繼續", "接着来", "接著來", "继续下一步",
@@ -286,7 +298,22 @@
    ]
   }
  },
+ "liveModes": {
+  "standard": ["标准", "標準"],
+  "museum": ["博物馆导览", "博物館導覽"],
+  "accessibility": ["盲人助手"],
+  "reading": ["阅读助手", "閱讀助手"],
+  "translator": ["实时翻译", "即時翻譯"],
+  "interpreter": ["口译", "口譯"],
+  "tutor": ["语言导师", "語言導師"],
+  "golf": ["高尔夫球童", "高爾夫桿弟", "高爾夫球童"],
+  "observation": ["观察", "觀察"],
+  "audioDescription": ["口述影像"],
+  "findSomething": ["查找物品", "尋找物品"],
+  "silent": ["静默", "靜默"]
+ },
  "notes": [
+  {"group": "photoLandscape", "note": "2026-12-29: added in the words of the glasses' new landscape photo. A photo command that also holds one of these is a landscape photo. They are never a command alone, and the word for scenery is left out by itself, so that a photo of the landscape stays an ordinary photo."},
   {"group": "all", "note": "2026-12-26, when these phrases went into the app: `whole` lists the words that count only as everything that was said, `longestUtterance`, `questionOpenings` and `notBefore` are matching rules, `newTopic.around` is the words allowed beside a new topic. The same machine wrote them. Where a note below says a phrase is left out and it is now listed, whole-word matching or `whole` is what made it safe."},
   {"group": "all", "phrase": "simplified / traditional", "note": "Both scripts are listed wherever they differ. A phrase written the same in both appears once."},
   {"group": "all", "phrase": "zh-HK", "note": "The phrases are Mandarin. A Hong Kong recogniser normally hears Cantonese and writes it (影張相, 呢個係咩, 唔好講嘢), and almost nothing here matches that. Cantonese needs its own read, and probably its own row."},
@@ -310,7 +337,8 @@
   {"group": "cameraPointing", "phrase": "关于这个", "note": "Left out: usually 'on this subject', about the conversation."},
   {"group": "cameraShort", "phrase": "all", "note": "The three-word limit has no meaning without spaces. A count of spaces makes any sentence one word, and 这个 would then match a great many. It needs a limit in characters (about four) or the whole utterance."},
   {"group": "cameraShort", "phrase": "描述", "note": "Listed as 描述一下, because 描述 would open 描述你看到的, which starts narration."},
-  {"group": "captionsStart", "phrase": "字幕已开启, 字幕已開啟", "note": "Not matched: it is what the app itself says once they are on, and the phrase has to be all that was said."}
+  {"group": "captionsStart", "phrase": "字幕已开启, 字幕已開啟", "note": "Not matched: it is what the app itself says once they are on, and the phrase has to be all that was said."},
+  {"group": "liveStart", "note": "2026-12-28: `liveStart`, `liveStartMode` and `liveModes` start a live conversation, the second in the live mode named in its gap. The names are the app's own for each live mode in this language, with the forms a speaker would use after the verb. Written by a machine; no native speaker has read them."}
  ],
  "uncertain": [
   {"group": "stop", "phrase": "算了", "why": "Opens 算了一下 (I worked it out) and ends 计算了."},
@@ -340,6 +368,7 @@
   {"group": "hintsAbout", "phrase": "提示我关于…", "why": "Written from the English; may be unnatural."},
   {"group": "talkThroughStop", "phrase": "停止指导, 停止指導", "why": "Could be about something other than this feature; it only counts while talk-through runs."},
   {"group": "lens.done", "phrase": "好了", "why": "Can also mean \"that's enough\"; it only counts with a task card on the lens."},
-  {"group": "lens.showToday", "phrase": "显示我的一天, 顯示我的一天", "why": "Written from the English; may be unnatural."}
+  {"group": "lens.showToday", "phrase": "显示我的一天, 顯示我的一天", "why": "Written from the English; may be unnatural."},
+  {"group": "liveModes.observation", "phrase": "观察, 觀察", "why": "\"开始观察\" already starts the watching without a live conversation and is read first, so this mode answers only to \"启动观察\" and \"打开观察模式\"."}
  ]
 }

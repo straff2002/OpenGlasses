@@ -392,6 +392,11 @@
     "क्लिक करो"
    ]
   },
+  "photoLandscape": {
+   "phrases": [
+    "लैंडस्केप फ़ोटो", "लैंडस्केप तस्वीर", "लैंडस्केप में", "लैंडस्केप मोड", "आड़ी फ़ोटो", "आड़ी तस्वीर"
+   ]
+  },
   "newTopic": {
    "phrases": [
     "नया विषय",
@@ -829,6 +834,19 @@
     "बिना पूछे चलते रहो", "बिना पूछे जारी रखो", "हर बार मत पूछो", "हर बार न पूछें", "हर बार मुझसे मत पूछो"
    ]
   },
+  "liveStart": {
+   "phrases": [
+    "लाइव बातचीत शुरू करो", "लाइव बातचीत शुरू करें", "लाइव बातचीत शुरू कर दो",
+    "लाइव बातचीत शुरू कीजिए", "लाइव बात शुरू करो", "लाइव सेशन शुरू करो", "लाइव सेशन शुरू करें",
+    "लाइव सेशन शुरू कीजिए"
+   ]
+  },
+  "liveStartMode": {
+   "phrases": [
+    "… शुरू करो", "… शुरू करें", "… शुरू कर दो", "… शुरू कीजिए", "… मोड शुरू करो", "… मोड शुरू करें",
+    "… मोड ऑन करो", "… मोड ऑन करें"
+   ]
+  },
   "stepNext": {
    "phrases": [
     "अगला", "अगली", "आगे", "आगे बढ़ो", "नेक्स्ट", "अगला चरण", "अगला कदम", "अगला स्टेप", "जारी रखो",
@@ -851,6 +869,20 @@
     "यह फिर से कहो"
    ]
   }
+ },
+ "liveModes": {
+  "standard": ["स्टैंडर्ड"],
+  "museum": ["म्यूज़ियम गाइड"],
+  "accessibility": ["दृष्टि असिस्टेंट"],
+  "reading": ["पढ़ने में मदद"],
+  "translator": ["लाइव अनुवादक"],
+  "interpreter": ["दुभाषिया"],
+  "tutor": ["भाषा ट्यूटर"],
+  "golf": ["गोल्फ़ कैडी"],
+  "observation": ["अवलोकन"],
+  "audioDescription": ["ऑडियो विवरण"],
+  "findSomething": ["कुछ ढूँढें"],
+  "silent": ["मौन"]
  },
  "modes": {
   "mode-museum-guide": [
@@ -925,6 +957,7 @@
   ]
  },
  "notes": [
+  {"group": "photoLandscape", "note": "2026-12-29: added in the words of the glasses' new landscape photo. A photo command that also holds one of these is a landscape photo. They are never a command alone, and the word for scenery is left out by itself, so that a photo of the landscape stays an ordinary photo."},
   {
    "group": "all",
    "note": "Written by a machine on 2026-12-27, from the English and Urdu sheets. No native speaker has read it."
@@ -1081,7 +1114,8 @@
   },
   {"group": "captionsStart", "phrase": "कैप्शन", "note": "The English word, as the app's own screens write it. \"सबटाइटल\" is as common in speech."},
   {"group": "hintsStart", "phrase": "संकेत / हिंट्स", "note": "The app's screens say \"संकेत\"; speakers are likelier to say the English word, so both are listed."},
-  {"group": "lens.resume", "phrase": "फिर शुरू करो", "note": "Left out, though the button says \"फिर शुरू करें\": one small word, \"से\", makes it \"start over\"."}
+  {"group": "lens.resume", "phrase": "फिर शुरू करो", "note": "Left out, though the button says \"फिर शुरू करें\": one small word, \"से\", makes it \"start over\"."},
+  {"group": "liveStart", "note": "2026-12-28: `liveStart`, `liveStartMode` and `liveModes` start a live conversation, the second in the live mode named in its gap. The names are the app's own for each live mode in this language, with the forms a speaker would use after the verb. Written by a machine; no native speaker has read them."}
  ],
  "uncertain": [
   {
@@ -1286,6 +1320,7 @@
   {"group": "lens.zoomIn", "phrase": "ज़ूम इन", "why": "How a recogniser writes the English word was not tried."},
   {"group": "lens.done", "phrase": "पूरा", "why": "Also \"whole\"."},
   {"group": "lens.diagramAt", "phrase": "… वाला", "why": "Matches only with a position in the gap."},
-  {"group": "whatWasThat", "phrase": "बताओ", "why": "bare \"tell me\"; only straight after a quiet turn."}
+  {"group": "whatWasThat", "phrase": "बताओ", "why": "bare \"tell me\"; only straight after a quiet turn."},
+  {"group": "liveModes.findSomething", "phrase": "कुछ ढूँढें", "why": "The app's name is a whole request, so \"… शुरू करो\" after it is unnatural."}
  ]
 }

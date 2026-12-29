@@ -17,7 +17,7 @@ enum HUDApprovalAction: Equatable {
 ///
 /// | Screen | Heading | Lines | Buttons |
 /// |---|---|---|---|
-/// | the card | the action as a question ("Send a message to Sam?") | ⚠ who asks (meta) · one preview line | **Approve** (primary, focused) · Deny · Details (only when the lens cannot hold the whole ask) |
+/// | the card | the action as a question ("Send a message to Sam?") | ⚠ who asks (meta) · one preview line | **Approve** (primary) · Deny · Details (only when the lens cannot hold the whole ask) |
 /// | Details | the same | ⚠ who asks (meta) · the ask, up to `maxDetailLines` lines · "The rest is on your phone" when even that is cut | Approve · Deny · ‹ Back (focused) |
 ///
 /// **The heading and the preview.** Summaries are written action-first ("Send a message to Sam:
@@ -29,6 +29,9 @@ enum HUDApprovalAction: Equatable {
 /// **Who asks.** Every ask carries its source (BN P1: "the HUD card and the spoken prompt always
 /// carry the attribution"), so the first line is "The assistant asks", "The gateway asks", or an
 /// ops peer's label, behind the warning icon.
+///
+/// **Focus** (Plan NC §1). A pinch presses the focused button, so an ask the app cannot undo opens
+/// on **Deny**, and one it can on **Approve**. The buttons keep their order either way.
 ///
 /// **Details** is offered only when there is more than the card shows; the phone's consent card
 /// always shows the whole ask.
@@ -115,7 +118,7 @@ enum HUDApprovalCardBuilder {
 
     /// The card: the action as the heading, who asks, one preview line, and Approve · Deny ·
     /// Details (only when there is more).
-    static func card(summary: String, source: RemoteActionSource,
+    static func card(summary: String, source: RemoteActionSource, reversibility: ApprovalReversibility,
                      onAction: @escaping (HUDApprovalAction) -> Void) -> HUDScreen {
         let parts = parts(of: summary)
         var lines = [HUDLine(sourceLine(source), icon: .warning, emphasis: .meta)]
@@ -127,7 +130,8 @@ enum HUDApprovalCardBuilder {
                                                comment: "Glasses: approval card button that shows the whole request."),
                                  style: .secondary) { onAction(.details) })
         }
-        return HUDScreen(title: parts.heading, lines: lines, items: items, focusItemID: ItemID.approve)
+        return HUDScreen(title: parts.heading, lines: lines, items: items,
+                         focusItemID: reversibility == .reversible ? ItemID.approve : ItemID.deny)
     }
 
     /// Details: the whole ask over up to `maxDetailLines` body lines, then Approve · Deny · ‹ Back,

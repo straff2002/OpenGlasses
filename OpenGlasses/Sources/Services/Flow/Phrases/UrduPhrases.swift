@@ -20,6 +20,7 @@ enum UrduPhrases {
             .interrupt: interrupt,
             .goodbye: goodbye,
             .photo: photo,
+            .photoLandscape: photoLandscape,
             .newTopic: newTopic,
             .narrationStopNarrating: narrationStopNarrating,
             .narrationStop: narrationStop,
@@ -37,6 +38,8 @@ enum UrduPhrases {
             .talkThroughStart: talkThroughStart,
             .talkThroughStop: talkThroughStop,
             .talkThroughJustGo: talkThroughJustGo,
+            .liveStart: liveStart,
+            .liveStartMode: liveStartMode,
             .stepNext: stepNext,
             .stepRepeat: stepRepeat,
             .whatWasThat: whatWasThat,
@@ -188,6 +191,12 @@ enum UrduPhrases {
             "تصویر لے سکتے ہو",
         ])
 
+    private static let photoLandscape = PhraseSet(
+        phrases: [
+            "لینڈ اسکیپ تصویر", "لینڈ اسکیپ فوٹو", "لینڈ اسکیپ میں", "لینڈ اسکیپ موڈ", "لینڈاسکیپ تصویر",
+            "لینڈاسکیپ فوٹو", "لینڈاسکیپ میں", "لینڈاسکیپ موڈ", "افقی تصویر",
+        ])
+
     private static let newTopic = PhraseSet(
         phrases: [
             "نیا موضوع", "نیا ٹاپک", "موضوع بدلو", "موضوع بدلیں", "نئی گفتگو", "نئی بات چیت", "نئی چیٹ",
@@ -336,6 +345,19 @@ enum UrduPhrases {
             "پوچھے بغیر آگے بڑھو", "پوچھے بغیر آگے بڑھیں", "بغیر پوچھے آگے بڑھو", "بغیر پوچھے آگے بڑھیں",
             "پوچھے بغیر آگے چلو", "بغیر پوچھے آگے چلو", "بغیر پوچھے چلتے رہو", "ہر بار مت پوچھو",
             "ہر بار نہ پوچھیں",
+        ])
+
+    private static let liveStart = PhraseSet(
+        phrases: [
+            "لائیو گفتگو شروع کرو", "لائیو گفتگو شروع کریں", "لائیو گفتگو شروع کر دو",
+            "لائیو بات چیت شروع کرو", "لائیو بات چیت شروع کریں", "لائیو بات چیت شروع کر دو",
+            "لائیو سیشن شروع کرو", "لائیو سیشن شروع کریں",
+        ])
+
+    private static let liveStartMode = PhraseSet(
+        phrases: [
+            "… شروع کرو", "… شروع کریں", "… شروع کر دو", "… موڈ شروع کرو", "… موڈ شروع کریں",
+            "… موڈ آن کرو", "… موڈ آن کریں",
         ])
 
     private static let stepNext = PhraseSet(

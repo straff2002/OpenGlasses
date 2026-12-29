@@ -9,7 +9,7 @@ import UIKit
 @MainActor
 final class EvenDisplayBackend: GlassesDisplayBackend {
 
-    var onItemSelected: ((String) -> Void)?
+    var onItemSelected: ((LensPressToken) -> Void)?
     var onTransportError: ((Error) -> Void)?
     /// The lens can be drawn again, and nothing of ours is on its way to it.
     var onReady: (() -> Void)?
@@ -24,6 +24,8 @@ final class EvenDisplayBackend: GlassesDisplayBackend {
     /// Item ids of the last interactive screen, in rendered (numbered) order: "select N" resolves
     /// through this.
     private(set) var currentItemIds: [String] = []
+    /// `HUDScreen.pressRevision` of that screen (Plan NC §2).
+    private var currentRevision: UInt64 = 0
 
     init(session: EvenSession? = nil,
          isInForeground: @escaping @MainActor () -> Bool = { UIApplication.shared.applicationState != .background }) {
@@ -56,6 +58,7 @@ final class EvenDisplayBackend: GlassesDisplayBackend {
     func send(screen: HUDScreen) async throws {
         try await push(EvenScreenRenderer.render(screen: screen))
         currentItemIds = screen.items.map(\.id)
+        currentRevision = screen.pressRevision
     }
 
     /// Blanks the lens. With no link there is nothing on it, and none is made for this.
@@ -79,7 +82,7 @@ final class EvenDisplayBackend: GlassesDisplayBackend {
     /// Select the N-th rendered item (1-based, matching the numbered labels).
     func selectItem(index: Int) {
         guard index >= 1, index <= currentItemIds.count else { return }
-        onItemSelected?(currentItemIds[index - 1])
+        onItemSelected?(LensPressToken(revision: currentRevision, itemID: currentItemIds[index - 1]))
     }
 
     // MARK: - Pipeline
