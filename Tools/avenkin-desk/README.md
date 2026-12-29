@@ -139,7 +139,7 @@ last worked in, and the answer goes to the phone and into that conversation. If 
 - It uses the account Claude Code is signed in to here, as typing the question would.
 - Chats on claude.ai, and conversations a script began, aren't found. Codex conversations aren't either.
 - To turn it off: Connect an Agent, then Let Your Phone Continue Past Claude Conversations. On Linux,
-  `touch "$HOME/.config/avenkin-desk/no-past-conversations"`.
+  `touch "$HOME/.config/Avenkin Desk/no-past-conversations"`.
 - `AVENKIN_TEST_CLAUDE` set to Claude Code's program makes `go test` use it, with a stand-in for the AI.
 
 ## Check-ins
