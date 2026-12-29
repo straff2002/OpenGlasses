@@ -188,7 +188,8 @@ many can be open.
   one rather than let it be cut.
 - A prompt is said when it arrives ("Your computer asks: Run this command: go test. Say approve or
   deny."). "Approve" raises the consent prompt, and the yes to that is what is sent. With `needsScreen`,
-  neither a spoken yes nor the lens approves: only a tap on the phone's card, which shows everything.
+  neither a spoken yes nor the lens approves: only a tap on the phone's card, which shows everything. *(Changed 2026-12-29 by the owner:
+  a spoken yes approves it too. The question says there is more on the phone than was read out.)*
 - Every request looks the computer up again, so removing it, turning the feature off or Medical
   Compliance stops a run that is already being followed.
 - Pictures follow the harness rule already in place: blurred, and only when the question is about

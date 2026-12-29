@@ -825,6 +825,12 @@ struct ToolsActionsSections: View {
                 Label("Tools", systemImage: "wrench.and.screwdriver")
             }
 
+            NavigationLink {
+                AlwaysAllowedView()
+            } label: {
+                Label("Always Allowed", systemImage: "checkmark.shield")
+            }
+
             // Field Assist moved to its own row on the hub (Plan HA).
 
             NavigationLink {

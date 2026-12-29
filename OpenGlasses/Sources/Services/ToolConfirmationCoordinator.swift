@@ -241,7 +241,7 @@ final class ToolConfirmationCoordinator: ObservableObject {
                          alwaysOptions: standingApprovals == nil ? [] : alwaysOptions) {
         case .busy: return .busy
         case .answered(.approved): break
-        case .answered(.always(let option)): standingApprovals?.allow(option, at: now)
+        case .answered(.always): break   // already kept, by resolveAlways
         case .answered(.alternative): return .chooseAnother
         case .answered(.denied), .answered(.text): return .denied
         }
@@ -312,10 +312,14 @@ final class ToolConfirmationCoordinator: ObservableObject {
     }
 
     /// Approve this one, and later ones `option` covers. Only an option the pending card offered.
-    func resolveAlways(_ option: StandingApprovalOption) {
-        guard let p = pending, p.alwaysOptions.contains(option) else { return }
+    /// False when it could not be kept: this one still runs, and the next one asks.
+    @discardableResult
+    func resolveAlways(_ option: StandingApprovalOption) -> Bool {
+        guard let p = pending, p.alwaysOptions.contains(option) else { return false }
+        let kept = standingApprovals?.allow(option) ?? false
         pending = nil
         p.continuation.resume(returning: .always(option))
+        return kept
     }
 
     /// The wearer chose the card's other way. Only a card that offers one can be answered so.
@@ -365,8 +369,7 @@ final class ToolConfirmationCoordinator: ObservableObject {
         case .wholeHome: option = pending.alwaysOptions.first(where: \.isWholeHome)
         }
         if let option {
-            resolveAlways(option)
-            onSpeakPrompt?(Self.alwaysLine(option))
+            onSpeakPrompt?(resolveAlways(option) ? Self.alwaysLine(option) : Self.asksEveryTimeLine)
         } else {
             resolve(true)
             onSpeakPrompt?(Self.asksEveryTimeLine)

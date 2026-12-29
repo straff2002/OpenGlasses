@@ -141,9 +141,7 @@ struct RemoteActionConsentView: View {
 
                 alwaysAllow
 
-                hint
-                .font(.caption2)
-                .foregroundStyle(.tertiary)
+                hint.font(.caption2).foregroundStyle(.tertiary)
             }
         }
         .padding(16)

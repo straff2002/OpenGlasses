@@ -403,6 +403,7 @@ final class DataStoreRegistryTests: XCTestCase {
             (.activityTrail, ActivityStore.fileProtection),
             (.agentAddresses, AgentRelayStore.fileProtection),
             (.agentActivityLog, AgentActivityLog.fileProtection),
+            (.standingApprovals, StandingApprovalStore.fileProtection),
             (.captionSessions, CaptionSessionStore.fileProtection),
             (.owedMeetingNotes, MeetingNotesOwedStore.fileProtection),
         ]
@@ -497,6 +498,13 @@ final class DataStoreRegistryTests: XCTestCase {
         log.append(AgentActivityEntry(at: Date(), addressID: UUID(), addressName: "desk", decision: .allowed,
                                       input: "Registry probe"))
         try assertAttributes(of: workspace.appendingPathComponent(AgentActivityLog.fileName), match: .agentActivityLog)
+    }
+
+    @MainActor
+    func testStandingApprovalAttributesMatchTheRegistry() throws {
+        let store = StandingApprovalStore(directory: workspace)
+        XCTAssertTrue(store.allow(StandingApprovalOption(key: "probe", title: "Registry probe")))
+        try assertAttributes(of: workspace.appendingPathComponent(StandingApprovalStore.fileName), match: .standingApprovals)
     }
 
     /// Plan KP P5: a kept caption session is other people's speech, out of backup.

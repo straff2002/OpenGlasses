@@ -135,6 +135,7 @@ final class SubjectErasureCoordinator {
         var activity: ActivityStore?
         /// What the wearer's agents asked for (Plan OB P2).
         var agentActivity: AgentActivityLog?
+        var standingApprovals: StandingApprovalStore?
         /// The My Day cards' kept state and draft edits (Plan KT P1).
         var preparedCards: PreparedCardStore?
         /// The wearer's style note for drafts (Plan KT P2).
@@ -188,6 +189,7 @@ final class SubjectErasureCoordinator {
         .assistingHandovers,
         .activityTrail,
         .agentActivityLog,
+        .standingApprovals,
         .goals,
         .preparedCards,
         .writingStyle,
@@ -291,6 +293,8 @@ final class SubjectErasureCoordinator {
                 receipt = eraseActivityTrail(subject)
             case .agentActivityLog:
                 receipt = eraseAgentActivity(subject)
+            case .standingApprovals:
+                receipt = eraseStandingApprovals(subject)
             case .goals:
                 receipt = eraseGoals(subject)
             case .preparedCards:
@@ -790,6 +794,15 @@ final class SubjectErasureCoordinator {
         }
         guard case .person = subject else { return .complete(.activityTrail) }
         return .complete(.activityTrail, removed: activity.forget(matching: subject.searchToken))
+    }
+
+    /// What was always allowed for the person, such as messages to them.
+    private func eraseStandingApprovals(_ subject: ErasureSubject) -> ErasureReceipt {
+        guard let approvals = stores.standingApprovals else {
+            return .unsupported(.standingApprovals, "no list of standing approvals was supplied")
+        }
+        guard case .person = subject else { return .complete(.standingApprovals) }
+        return .complete(.standingApprovals, removed: approvals.forget(matching: subject.searchToken))
     }
 
     /// Agents' calls that name the person (Plan OB P2). A note the agent sent is in the saved notes, which are not indexed by person.

@@ -31,7 +31,11 @@ struct SafetyRulesView: View {
             } header: {
                 Text("Safety Rules")
             } footer: {
-                Text("Deterministic checks that run before any agent action — even if the model is talked into one. A blocked action is withheld; a confirm action asks for a spoken “confirm”.")
+                Text("Deterministic checks that run before any agent action — even if the model is talked into one. A blocked action is withheld; a confirm action asks you first, unless you chose to always allow it.")
+            }
+
+            Section {
+                NavigationLink("Always Allowed") { AlwaysAllowedView() }
             }
 
             Section("Quiet Hours") {

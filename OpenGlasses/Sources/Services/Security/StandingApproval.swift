@@ -88,7 +88,9 @@ enum StandingApprovalPolicy {
             guard let number = text("number") else { return [] }
             return [option(call, [number], String(localized: "calls to \(number)", comment: "Follows “Always allow:”. The value is a person or number."))]
         case "send_picture":
-            let to = text("to") ?? String(localized: "your computer", comment: "Follows “Always allow: pictures to”.")
+            guard let to = text("to") else {
+                return [option(call, [""], String(localized: "pictures, when you don't say where to", comment: "Follows “Always allow:”."))]
+            }
             return [option(call, [to], String(localized: "pictures to \(to)", comment: "Follows “Always allow:”. The value is an agent or a computer."))]
 
         case "run_shortcut":
