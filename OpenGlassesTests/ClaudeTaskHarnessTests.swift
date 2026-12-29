@@ -162,6 +162,16 @@ final class ClaudeTaskHarnessTests: XCTestCase {
         XCTAssertEqual(MockURLProtocol.requests.count, 1)
     }
 
+    func testOnlyAHandedOverTaskBacksSayingClaudeWasAsked() {
+        func refused(_ line: String) -> Bool {
+            CloudActionClaim.isRefusal(.init(name: "code_agent", ran: true, resultText: line))
+        }
+        XCTAssertTrue(refused(AgentSummarizer.handedOverCancelLine))
+        XCTAssertTrue(refused(AgentControlTool.noAgentLine(chosen: .claudeRemote, computerPaired: false)))
+        XCTAssertTrue(refused(AgentControlTool.noAgentLine(chosen: .openclaw, computerPaired: true)))
+        XCTAssertFalse(refused(AgentSummarizer.handedOverLine))
+    }
+
     func testAnotherTaskStartsWithoutAskingToReplaceTheFirst() async {
         let (session, _) = await handedOver()
         session.requestUserConsent = { _ in XCTFail("nothing of ours is running"); return .declined }
