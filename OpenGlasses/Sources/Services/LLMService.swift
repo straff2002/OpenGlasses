@@ -370,6 +370,10 @@ class LLMService: ObservableObject {
     /// Saved ChatGPT models already replaced at least once in this process: the wearer hears why
     /// on the first turn, not on every one.
     private static var announcedModelSubstitutions: Set<String> = []
+    /// This turn's saved ChatGPT model was refused and another one answered (`sendChatGPT`); the
+    /// reply says so, once per model per process. Held here because the swap happens below
+    /// `sendMessage`, which puts the notice in front of the reply.
+    private var refusedModelNotice: String?
     /// The cascade already routed this turn's job (`sendMessageCascading`): a later hop back to
     /// the on-device model stays there, with the compact job summary.
     private var onDeviceJobRouteSettled = false
@@ -1442,6 +1446,7 @@ class LLMService: ObservableObject {
         // The ChatGPT backend refuses, on every turn, a model the account's catalog does not list.
         // This turn sends the catalog's default instead; the saved setting is left as it is.
         var modelNotice: String?
+        refusedModelNotice = nil
         if modelConfig.llmProvider == .chatgpt,
            let offered = ChatGPTModelAvailability.modelForTurn(modelConfig.model,
                                                                accountID: chatGPTAccount.accountID) {
@@ -1765,7 +1770,11 @@ class LLMService: ObservableObject {
         }
         // The job's log keeps the model's reply, not the app's spend notice in front of it.
         recordFieldAssistantReply(spoken)
-        let reply = ([modelNotice, spendCapNotice, takeShortenedNotice()].compactMap { $0 } + [spoken])
+        // One sentence covers both ways a ChatGPT model is replaced: before the request, or after
+        // the backend refused it.
+        let replacedModelNotice = modelNotice ?? refusedModelNotice
+        refusedModelNotice = nil
+        let reply = ([replacedModelNotice, spendCapNotice, takeShortenedNotice()].compactMap { $0 } + [spoken])
             .joined(separator: " ")
         return withJobRouteNotice(jobRouteNotice, reply)
     }
@@ -5002,6 +5011,11 @@ class LLMService: ObservableObject {
                                                 mcpClient: nativeToolRouter?.mcpClient, declaring: roundToolFilter())
         }
 
+        // The model this turn's requests name. It changes at most once, when the backend refuses it
+        // and the account offers another, and later rounds then stay on the one that answers.
+        var served = config
+        var replacedRefusedModel = false
+
         // Raised for the wrap-up request only, which then offers the model no tool to call.
         let withholding = ToolWithholding()
         let adapter = ProviderLoopAdapter(
@@ -5011,23 +5025,40 @@ class LLMService: ObservableObject {
                 guard let self else { throw LLMError.invalidResponse("ChatGPT") }
                 // A field_session start tool may have created the session during this turn.
                 if let sourceID { FieldSessionService.shared.recordConversationTurn(text, sourceID: sourceID) }
-                var request = URLRequest(url: url)
-                request.httpMethod = "POST"
-                request.setValue("application/json", forHTTPHeaderField: "Content-Type")
-                ChatGPTAuth.apply(credential: account.token, accountID: accountID, to: &request)
                 let tools = roundTools()
-                let limit = RequestContextBudget.resolve(
-                    model: config.model, endpoint: endpoint,
-                    catalogContext: ChatGPTContextCatalog.context(model: config.model, accountID: accountID))
-                let reasoning = config.reasoningResolution(toolsAttached: !(tools ?? []).isEmpty)
-                Self.noteReasoning(reasoning, provider: .chatgpt, model: config.model)
-                let responseJSON = try await self.chatGPTWithAccountRefresh(request, account: account) { request in
-                    try await self.budgetedResponsesTurn(
-                        request: request, model: config.model, history: self.conversationHistory,
-                        tools: tools, protectedStart: protectedStart, limit: limit, recovery: recovery,
-                        instructions: { self.refreshedFieldInstructions(systemPrompt, turn: text) },
-                        reasoning: reasoning, withholdTools: withholding.active, timeline: .inBudget,
-                        onToken: onToken, onStreamReset: onStreamReset)
+                // A function nested in a closure does not take the closure's isolation.
+                @MainActor func send() async throws -> [String: Any] {
+                    var request = URLRequest(url: url)
+                    request.httpMethod = "POST"
+                    request.setValue("application/json", forHTTPHeaderField: "Content-Type")
+                    ChatGPTAuth.apply(credential: account.token, accountID: accountID, to: &request)
+                    let model = served.model
+                    let limit = RequestContextBudget.resolve(
+                        model: model, endpoint: endpoint,
+                        catalogContext: ChatGPTContextCatalog.context(model: model, accountID: accountID))
+                    let reasoning = served.reasoningResolution(toolsAttached: !(tools ?? []).isEmpty)
+                    Self.noteReasoning(reasoning, provider: .chatgpt, model: model)
+                    return try await self.chatGPTWithAccountRefresh(request, account: account) { request in
+                        try await self.budgetedResponsesTurn(
+                            request: request, model: model, history: self.conversationHistory,
+                            tools: tools, protectedStart: protectedStart, limit: limit, recovery: recovery,
+                            instructions: { self.refreshedFieldInstructions(systemPrompt, turn: text) },
+                            reasoning: reasoning, withholdTools: withholding.active, timeline: .inBudget,
+                            onToken: onToken, onStreamReset: onStreamReset)
+                    }
+                }
+                let responseJSON: [String: Any]
+                do {
+                    responseJSON = try await send()
+                } catch {
+                    // Below the dispatcher, like the context recovery: the user's message is not
+                    // appended again and no tool that already ran runs twice.
+                    guard !replacedRefusedModel,
+                          let other = self.replacementForRefusedChatGPTModel(served, error: error,
+                                                                             accountID: accountID) else { throw error }
+                    replacedRefusedModel = true
+                    served = other
+                    responseJSON = try await send()
                 }
 
                 let parsed = ResponsesTranslator.parseOutput(responseJSON)
@@ -5037,7 +5068,7 @@ class LLMService: ObservableObject {
                                  count: parsed.toolCalls.count)
                 Self.noteWithheldCommentary(parsed.withheldCommentary, answered: !parsed.text.isEmpty,
                                             toolCalls: parsed.toolCalls.count, provider: .chatgpt)
-                self.recordUsage(provider: .chatgpt, model: config.model, json: responseJSON)
+                self.recordUsage(provider: .chatgpt, model: served.model, json: responseJSON)
                 return AssistantTurn(text: parsed.text, toolCalls: parsed.toolCalls, payload: responseJSON)
             },
             appendAssistantToolCall: { [weak self] turn in
@@ -5057,7 +5088,7 @@ class LLMService: ObservableObject {
                     // Same split as the OpenAI-compatible path — this backend speaks the chat
                     // shape too, so the image cannot ride inside the `tool` message (issue 427).
                     let split = ToolResultImage.extract(from: resultContent)
-                    let canSeeIt = split.image != nil && config.visionEnabled
+                    let canSeeIt = split.image != nil && served.visionEnabled
                     // Frame untrusted external content as data, not instructions.
                     let framed = self.wrapToolResultForModel(
                         toolName: outcome.invocation.name,
@@ -5084,6 +5115,42 @@ class LLMService: ObservableObject {
         )
         return try await runToolLoop(maxIterations: toolLoopIterations, adapter: notingStalls(adapter, turn: text, asksAgainWhenSilent: true).withholdingTools(withholding),
                                      setStatus: { [weak self] in self?.toolCallStatus = $0 })
+    }
+
+    /// `refused` naming another model the account offers, when `error` is the backend refusing the
+    /// model itself; nil for any other failure, and when there is nothing else to send.
+    ///
+    /// The catalog can list a model the backend then refuses (support report, build 858), and
+    /// `modelForTurn` replaces only unlisted ones, so without this the turn ended there. The saved
+    /// setting is left as it is. A call outside the conversation is retried the same way, but
+    /// changes nothing the turn beside it reads and says nothing.
+    private func replacementForRefusedChatGPTModel(_ refused: ModelConfig, error: Error,
+                                                   accountID: String?) -> ModelConfig? {
+        // An HTTP refusal only: a failure inside an opened stream may have shown words already.
+        let catalog = ChatGPTContextCatalog.offered(accountID: accountID)
+        guard case LLMError.apiError(_, let status, _, let rejection?) = error, status != 200,
+              rejection.reason == .modelNotAvailable,
+              let model = ChatGPTModelAvailability.replacement(
+                forRefused: refused.model, catalog: catalog,
+                needsImages: conversationHistory.contains(where: Self.historyMessageHasImage)) else { return nil }
+        var other = refused
+        other.model = model
+        // An override of "sees images" was set for the refused model, not for this one.
+        if !ChatGPTImageInput.accepts(model) { other.supportsVision = false }
+        PrivacyLog.model(.modelSubstituted, provider: PrivacyToken(LLMProvider.chatgpt.rawValue),
+                         model: PrivacyToken(modelName: model), detail: PrivacyToken(refused.model),
+                         reason: PrivacyToken("refused"))
+        guard !isStatelessCall else { return other }
+        // The trace keeps the refused attempt and names the model that answers.
+        TurnRecorder.noteAttemptAbandoned(failure: "\(ModelFallbackChain.FailureClass.terminalForCandidate)",
+                                          error: SafeErrorSummary(error))
+        TurnRecorder.noteBackend(.direct(.chatgpt), model: model)
+        lastAttemptModel = other
+        if Self.announcedModelSubstitutions.insert(refused.model).inserted {
+            refusedModelNotice = model == catalog?.defaultID
+                ? ChatGPTModelAvailability.substitutionNotice : ChatGPTModelAvailability.anotherModelNotice
+        }
+        return other
     }
 
     /// One recovery allowance shared by all requests in a user turn, not one retry per tool.
