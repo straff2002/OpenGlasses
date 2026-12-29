@@ -1,6 +1,7 @@
 # Plan OD — The Capture Button to Talk (press to talk, double press to talk about what you see)
 
 **Status:** 🚧 P0–P2 built headless 2026-12-14 (one branch, one PR); P3 device pass owed. See *As built*.
+**P4 built 2026-12-29:** the camera starts with the press; glasses check owed.
 **On by default since 2026-12-27** (owner), before that pass; decision 2 is replaced. Everyone on a flagged
 build now has the glasses' session held open while connected, and a tap handled by *A tap on the touchpad*.
 **Track:** Glasses. Flagged TestFlight builds only (`AVENKIN_DAT_EXPERIMENTAL=1`, Plan
@@ -176,6 +177,33 @@ only. The report's line counts the pauses and says what the last one came to; th
 taking the glasses off reads as not worn within the half second; that `resume()` brings the button back;
 what two and three taps do while a session is open; and tap and hold, which ends the session and so
 leaves the button silent until the glasses reconnect.
+
+## P4 — the camera starts with the press (2026-12-29)
+
+A cold glasses camera takes up to about 20 seconds to give its first picture, and "talk about what I
+see" only started it when the question was sent, so the whole wait came after the wearer had stopped
+talking. The press now starts it.
+
+- **The photo is still taken when the question is sent.** What was in view at the press may not be
+  what the question is about.
+- **Starting is not asking.** The early start reads the camera permission and never asks for it,
+  because asking leaves for Meta AI in the middle of the question. The photo asks, as before.
+- **The photo waits for a start already under way** instead of beginning a second one. If the early
+  start failed, the photo starts the camera itself, except when the glasses refused this build.
+- **A press nobody follows up puts the camera away**: when the conversation ends before a question,
+  or after 45 seconds. Then the ordinary idle minute, as after any photo.
+- **Every way in**: the capture button, a temple tap, a ring or a controller, in Direct mode. Other
+  makers' glasses have no slow start, so nothing changes there.
+- **"low" video is raised to "medium"** for this start, as in the live modes, because the wearer is
+  talking over the same Bluetooth link.
+
+The capture light comes on at the press rather than after the question, which is when the wearer asked
+for the camera. The log has `capturePreparing`, `capturePrepared` (with seconds) and
+`capturePreparationFailed`.
+
+**Owed on glasses:** press to answer, cold and warm, before and after; whether opening the glasses'
+microphone and camera at the same moment ends either (field reports say it can on some software); and
+that the light goes off after a press with no question.
 
 ## Risks
 

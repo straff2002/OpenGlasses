@@ -131,6 +131,12 @@ final class MetaCameraBackend: GlassesCameraBackend {
     /// stop it under them.
     private var ordinaryCaptures = 0
 
+    /// Plan OD P4: the camera being brought up for a photo the wearer is still asking for. Kept
+    /// after it ends, until a capture uses it or it is put away, so the capture learns how it went.
+    private var capturePreparation: Task<Void, Error>?
+    /// Puts a prepared camera away when no photo follows.
+    private var preparationExpiry: Task<Void, Never>?
+
     /// Whether a stream state arriving now is one step of something this backend is doing.
     private var ownsStreamTransition: Bool {
         isWarmingUp || isRecoveringFromStall || isTakingFullSizePhoto
@@ -239,6 +245,7 @@ final class MetaCameraBackend: GlassesCameraBackend {
         if startGeneration.isStartPending { count += 1 }
         if transitionLock.isBusy { count += 1 }
         if isTakingFullSizePhoto { count += 1 }
+        if preparationExpiry != nil { count += 1 }
         return count
     }
 
@@ -603,7 +610,8 @@ final class MetaCameraBackend: GlassesCameraBackend {
         let requestedResolution = stallTierOverride ?? Config.cameraResolution
         let effectiveResolution = StreamConfigPolicy.effectiveResolution(
             requested: requestedResolution,
-            concurrentGlassesVoice: continuousStreamingIntent
+            // A camera being prepared runs while the wearer talks, so it gets the same floor.
+            concurrentGlassesVoice: continuousStreamingIntent || capturePreparation != nil
         )
         if effectiveResolution != requestedResolution {
             PrivacyLog.camera(.glasses, .resolutionFloored,
@@ -1164,8 +1172,95 @@ final class MetaCameraBackend: GlassesCameraBackend {
         return photoData
     }
 
-    /// Permission, session and a running stream: what every capture needs first.
+    // MARK: - Getting ready for a photo (Plan OD P4)
+
+    func prepareForCapture() {
+        guard capturePreparation == nil, !isTakingFullSizePhoto, ordinaryCaptures == 0 else { return }
+        PrivacyLog.camera(.glasses, .capturePreparing)
+        let startedAt = ContinuousClock.now
+        capturePreparation = Task { [weak self] in
+            guard let self else { throw CancellationError() }
+            // Read, never asked for: asking leaves for Meta AI in the middle of the question. The
+            // capture asks, as it always has.
+            guard await self.cameraPermission(asking: false).isGranted, self.permissionGranted else {
+                throw CameraError.permissionNotRequested
+            }
+            try Task.checkCancellation()
+            do {
+                try await self.bringStreamUp()
+            } catch {
+                PrivacyLog.camera(.glasses, .capturePreparationFailed, error: SafeErrorSummary(error))
+                throw error
+            }
+            PrivacyLog.camera(.glasses, .capturePrepared,
+                              seconds: (ContinuousClock.now - startedAt) / .seconds(1))
+        }
+        preparationExpiry = Task { [weak self] in
+            try? await Task.sleep(for: CapturePreparationPolicy.unusedLimit)
+            guard let self, !Task.isCancelled else { return }
+            self.endCapturePreparation()
+        }
+    }
+
+    func endCapturePreparation() {
+        preparationExpiry?.cancel()
+        preparationExpiry = nil
+        guard let preparation = capturePreparation else { return }
+        capturePreparation = nil
+        preparation.cancel()
+        Task { [weak self] in
+            // A start that is still climbing lets go first, so what it brings up is put away too.
+            _ = await preparation.result
+            guard let self, self.capturePreparation == nil else { return }
+            self.putAwayUnusedCamera()
+        }
+    }
+
+    private var photosUnderWay: Int { max(ordinaryCaptures, isCaptureInProgress ? 1 : 0) }
+
+    /// Park a camera that came up for a photo nobody is taking any more, as a finished capture
+    /// does: the video stops and the session goes after its idle minute.
+    ///
+    /// - Parameter abandoning: the captures that are themselves giving up, so not a reason to keep it.
+    private func putAwayUnusedCamera(abandoning: Int = 0) {
+        guard CapturePreparationPolicy.putsAway(
+            streamWanted: isStreaming || continuousStreamingIntent,
+            photosUnderWay: photosUnderWay - abandoning) else { return }
+        pauseStreamAfterCapture()
+        if deviceSession != nil { scheduleIdleTeardown() }
+    }
+
+    /// What every capture needs first: the camera a preparation brought up, else one brought up now.
     private func bringStreamUpForCapture() async throws {
+        guard let preparation = capturePreparation else { return try await bringStreamUp() }
+        preparationExpiry?.cancel()
+        preparationExpiry = nil
+        // The wearer stopping the turn stops this wait at once, and leaves nothing running.
+        let outcome = await withTaskCancellationHandler {
+            await preparation.result
+        } onCancel: {
+            preparation.cancel()
+        }
+        // Another capture may have waited for the same preparation.
+        if capturePreparation == preparation { capturePreparation = nil }
+        if Task.isCancelled {
+            putAwayUnusedCamera(abandoning: 1)
+            throw CancellationError()
+        }
+        var failure: Error?
+        if case .failure(let error) = outcome { failure = error }
+        switch CapturePreparationPolicy.next(after: failure) {
+        case .fail:
+            if let failure { throw failure }
+        case .takePhoto, .bringUp:
+            // Also after a preparation that worked: it returns at once with the video running, and
+            // starts it again if the glasses stopped it while the wearer was talking.
+            try await bringStreamUp()
+        }
+    }
+
+    /// Permission, session and a running stream.
+    private func bringStreamUp() async throws {
         // Cleared as well as cancelled: a cancelled task that is still referenced would keep
         // counting towards `scheduledWorkCount`, which is meant to be the truth about what is armed.
         idleTeardownTask?.cancel()   // a capture during the idle grace keeps the session
@@ -1188,6 +1283,12 @@ final class MetaCameraBackend: GlassesCameraBackend {
                 PrivacyLog.camera(.glasses, .waitAttemptFailed, attempt: attempt,
                                   ofAttempts: 2, error: SafeErrorSummary(error))
                 lastError = error
+                if Task.isCancelled {
+                    // Nobody wants this photo any more. Rebuilding for it would leave a camera
+                    // running with nothing to put it away.
+                    putAwayUnusedCamera(abandoning: min(photosUnderWay, 1))
+                    throw CancellationError()
+                }
                 if attempt < 2 {
                     // Reset session and retry
                     await resetSession()
@@ -1731,7 +1832,7 @@ final class MetaCameraBackend: GlassesCameraBackend {
             cause: cause,
             presence: presence,
             streamingIntended: continuousStreamingIntent,
-            transitionIsOurs: ownsStreamTransition || isCaptureInProgress,
+            transitionIsOurs: ownsStreamTransition || isCaptureInProgress || capturePreparation != nil,
             attempt: reconnectAttempt,
             recentEnds: recentEnds)
         PrivacyLog.camera(.glasses, .streamEndDecision,
@@ -2289,6 +2390,10 @@ final class MetaCameraBackend: GlassesCameraBackend {
         // re-enter `resetSession()` on a backend that has already given everything back.
         idleTeardownTask?.cancel()
         idleTeardownTask = nil
+        preparationExpiry?.cancel()
+        preparationExpiry = nil
+        capturePreparation?.cancel()
+        capturePreparation = nil
         await stopStreaming()
         await resetSession()
         permissionGranted = false

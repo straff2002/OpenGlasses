@@ -66,6 +66,12 @@ final class MockCameraBackend: GlassesCameraBackend {
         return try fullSizeResult.get()
     }
 
+    /// Plan OD P4: every start asked for ahead of a photo, and every one called off.
+    private(set) var prepareCount = 0
+    private(set) var endPreparationCount = 0
+    func prepareForCapture() { prepareCount += 1 }
+    func endCapturePreparation() { endPreparationCount += 1 }
+
     /// Opt-in so the tests written before claims existed keep seeing exactly what they saw.
     var emitsStreamingEvents = false
 
