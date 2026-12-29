@@ -192,8 +192,11 @@ func TestAPastConversationIsCarriedOn(t *testing.T) {
 		both.Add(1)
 		go func() {
 			defer both.Done()
-			if code, m := d.ask("the tea conversation", "Add a green one", key); code == 200 {
+			code, m := d.ask("the tea conversation", "Add a green one", key)
+			if code == 200 {
 				runs[i] = m["id"].(string)
+			} else {
+				t.Log(i, code, m)
 			}
 		}()
 	}

@@ -14,6 +14,7 @@ import (
 	"sort"
 	"strconv"
 	"strings"
+	"sync"
 	"time"
 	"unicode"
 )
@@ -45,6 +46,8 @@ type Picture struct {
 type Store struct {
 	dir string
 	now func() time.Time
+	// One key at a time: requests that arrive together before there is a key must all meet the same one.
+	key sync.Mutex
 }
 
 func openStore(dir string) (*Store, error) {
@@ -92,6 +95,8 @@ func writePrivate(path string, data []byte) error {
 
 // Token is the paired phone's key, made on first use.
 func (s *Store) Token() (string, error) {
+	s.key.Lock()
+	defer s.key.Unlock()
 	data, err := os.ReadFile(s.path("token"))
 	if err == nil {
 		if t := strings.TrimSpace(string(data)); len(t) >= 43 {
@@ -102,11 +107,17 @@ func (s *Store) Token() (string, error) {
 	if !errors.Is(err, os.ErrNotExist) {
 		return "", err
 	}
-	return s.NewToken()
+	return s.makeToken()
 }
 
 // NewToken replaces the key, which shuts out a phone paired before.
 func (s *Store) NewToken() (string, error) {
+	s.key.Lock()
+	defer s.key.Unlock()
+	return s.makeToken()
+}
+
+func (s *Store) makeToken() (string, error) {
 	raw := make([]byte, 32)
 	if _, err := rand.Read(raw); err != nil {
 		return "", err

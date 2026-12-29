@@ -22,6 +22,7 @@ import (
 	"path/filepath"
 	"runtime"
 	"strings"
+	"sync"
 	"testing"
 	"time"
 )
@@ -327,6 +328,28 @@ func TestTheNameIsOneSomebodyCanSay(t *testing.T) {
 	for host, want := range map[string]string{"Air.localdomain": "Air", "Air.local": "Air", "DESKTOP-1": "DESKTOP-1", "": "Computer", ".local": "Computer"} {
 		if got := spokenName(host); got != want {
 			t.Errorf("%q: %q", host, got)
+		}
+	}
+}
+
+// The first requests after a new install may arrive together. They must all meet one key.
+func TestTheFirstKeyIsMadeOnce(t *testing.T) {
+	for range 50 {
+		s := testStore(t)
+		keys := make([]string, 8)
+		var all sync.WaitGroup
+		for i := range keys {
+			all.Add(1)
+			go func() {
+				defer all.Done()
+				keys[i], _ = s.Token()
+			}()
+		}
+		all.Wait()
+		for _, k := range keys {
+			if k == "" || k != keys[0] {
+				t.Fatal(keys)
+			}
 		}
 	}
 }
