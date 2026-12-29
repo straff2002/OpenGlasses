@@ -316,7 +316,7 @@ func TestACodexThatCannotBeJoinedSaysWhy(t *testing.T) {
 	}
 	old := filepath.Join(t.TempDir(), "codex")
 	os.WriteFile(old, []byte("#!/bin/sh\necho 'error: unexpected argument --listen' >&2\nexit 2\n"), 0o755)
-	s, err := startCodexServer(old, t.TempDir(), filepath.Join(shortDir(t), "s"))
+	s, err := startCodexServer(old, t.TempDir(), filepath.Join(shortDir(t), "c"))
 	if err != nil {
 		t.Fatal(err)
 	}

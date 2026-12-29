@@ -600,9 +600,11 @@ type codexServer struct {
 	ended  chan struct{}
 }
 
-func startCodexServer(codex, folder, socket string) (*codexServer, error) {
-	s := &codexServer{socket: socket, said: &bytes.Buffer{}, ended: make(chan struct{})}
-	s.cmd = exec.Command(codex, "app-server", "--listen", "unix://"+socket)
+// startCodexServer keeps the server's socket in a folder that doesn't exist yet: Codex makes it, readable by
+// this account only, and on Windows refuses one made any other way.
+func startCodexServer(codex, folder, private string) (*codexServer, error) {
+	s := &codexServer{socket: filepath.Join(private, "s"), said: &bytes.Buffer{}, ended: make(chan struct{})}
+	s.cmd = exec.Command(codex, "app-server", "--listen", "unix://"+s.socket)
 	s.cmd.Dir, s.cmd.Stderr = folder, s.said
 	apart(s.cmd)
 	if err := s.cmd.Start(); err != nil {
@@ -638,7 +640,7 @@ func (s *codexServer) stop() {
 		makeStop(s.cmd)
 		<-s.ended
 	}
-	_ = os.Remove(s.socket)
+	_ = os.RemoveAll(filepath.Dir(s.socket))
 }
 
 func openCodex(store *Store, extra []string, out io.Writer) error {
