@@ -2,7 +2,7 @@ import XCTest
 
 /// Plan ND P2 — the first run on a phone a company manages, from a fresh install to Ready.
 ///
-/// The company (`-OGUITestManagedOnboarding`) offers ChatGPT and the on-device model and pins no
+/// The company (`-OGUITestManagedOnboarding`) offers OpenAI and the on-device model and pins no
 /// model. No enrolment is faked — a profile is signed by a key this build cannot hold — so only the
 /// route's inputs are the fixture's; every page drawn is the shipping one. The walk checks what the
 /// person is asked, and what they are not: no services page and no assistant-name page.
@@ -28,13 +28,13 @@ final class ManagedOnboardingUITests: AccessibilityAuditCase {
         audit(app, screen: "Managed onboarding — Choose your assistant",
               deferring: [.secondaryCopyContrast, .systemFormChrome, .appBehindTheOverlay,
                           .decorativePageIndicator])
-        tapRow(startingWith: "ChatGPT", in: app)
+        tapRow(startingWith: "OpenAI", in: app)
 
-        // Connect ChatGPT — later is a real answer.
-        tap(app.buttons["Continue"], until: app.staticTexts["Connect ChatGPT"], named: "The ChatGPT page")
+        // The key page — later is a real answer.
+        tap(app.buttons["Continue"], until: app.staticTexts["Add your access key"], named: "The key page")
 
         // Permissions — straight after the assistant: the services page is the company's.
-        tap(app.buttons["I'll sign in later"], until: app.staticTexts["Permissions"], named: "The permissions page")
+        tap(app.buttons["I'll add it later"], until: app.staticTexts["Permissions"], named: "The permissions page")
 
         // Language — one line, Continue.
         let languageTitle = app.staticTexts["Language"]

@@ -60,7 +60,8 @@ enum ManagedOnboardingPlan {
     }
 
     /// The company's choices this phone can offer, in the profile's order: the on-device model only
-    /// where it can be downloaded, Apple Intelligence only where it runs. Nil when the profile names
+    /// where it can be downloaded, Apple Intelligence only where it runs, and never the
+    /// ChatGPT sign-in, which is for personal phones (profiles from before 2026-12-29 name it). Nil when the profile names
     /// no choices, or none this phone can offer, so the full provider list is shown rather than a
     /// page with nothing to pick.
     static func offered(choices: [String]?, appleIntelligence: Bool, localModel: Bool) -> [LLMProvider]? {
@@ -68,6 +69,7 @@ enum ManagedOnboardingPlan {
             switch provider {
             case .local: return localModel
             case .appleOnDevice: return appleIntelligence
+            case .chatgpt: return false
             default: return true
             }
         }
@@ -78,7 +80,7 @@ enum ManagedOnboardingPlan {
     /// profile's order, each once. Empty means none this build knows — the full list is shown instead.
     static func knownChoices(_ raw: [String]?) -> [String]? {
         guard let raw else { return nil }
-        let offered: Set<String> = [LLMProvider.chatgpt.rawValue, LLMProvider.local.rawValue,
+        let offered: Set<String> = [LLMProvider.chatgpt.rawValue, LLMProvider.openai.rawValue, LLMProvider.local.rawValue,
                                     LLMProvider.appleOnDevice.rawValue]
         var seen: Set<String> = []
         return raw.filter { offered.contains($0) && seen.insert($0).inserted }
