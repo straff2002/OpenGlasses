@@ -4351,6 +4351,8 @@ class AppState: ObservableObject, AppStateProtocol {
         proactiveAlerts.onAlert = { [weak self] message, urgency in
             guard let self else { return }
             self.glassesDisplay.showNotification(title: String(localized: "Reminder"), body: message, icon: .calendar)
+            // Its notification is posted either way (`ProactiveAlertService.deliverAlert`).
+            guard AgentSpeechRoute.maySpeakNow else { return }
             Task {
                 await self.speechService.speak(message, source: .alert, urgency: urgency, mirrorToHUD: false)
             }
@@ -4367,9 +4369,13 @@ class AppState: ObservableObject, AppStateProtocol {
         }
         proactiveAlerts.onMeetingAgenda = { [weak self] offer in
             guard let self, self.playbookStore.offerMeetingAgenda(offer) else { return }
-            Task {
-                await self.speechService.speak(String(localized: "This meeting has an agenda with \(offer.items.count) items. Say \"start the agenda\" to follow it."), source: .alert)
+            let line = String(localized: "This meeting has an agenda with \(offer.items.count) items. Say \"start the agenda\" to follow it.")
+            guard AgentSpeechRoute.maySpeakNow else {
+                AgentMessageNotification.postToCenter(
+                    AgentMessageNotification.request(from: String(localized: "Reminder"), message: line, sound: false))
+                return
             }
+            Task { await self.speechService.speak(line, source: .alert) }
         }
         proactiveAlerts.onCheck = { [weak self] now in
             self?.playbookStore.expireMeetingAgenda(now: now)
@@ -4649,7 +4655,12 @@ class AppState: ObservableObject, AppStateProtocol {
         // Memory & Recall Phase 3 — the self-improving loop: nudge (or, in Agent Mode, silently
         // save) durable facts + repeated multi-step requests. Presence-aware; off by default.
         MemoryLoopService.shared.configure(presence: presenceMonitor) { [weak self] message in
-            Task { @MainActor in await self?.speechService.speak(message, source: .alert) }
+            Task { @MainActor in
+                await AgentSpeechRoute.say(orPost: AgentMessageNotification.request(
+                    id: "memory", from: String(localized: "Memory"), message: message)) {
+                    await self?.speechService.speak(message, source: .alert)
+                }
+            }
         }
         // A silently saved fact belongs to the conversation it was said in: that is what lets the
         // brain tell "heard twice in two conversations" from "restated in one breath".
@@ -4711,6 +4722,8 @@ class AppState: ObservableObject, AppStateProtocol {
                 // Plan BZ: geofence transitions feed the digest (near-dup dedup absorbs bounces).
                 self.notificationDigest.ingest(source: .geofence, title: message,
                                                priority: urgency == .high ? .high : .medium)
+                // Its notification is posted either way (`GeofenceTool.handleRegionEvent`).
+                guard AgentSpeechRoute.maySpeakNow else { return }
                 Task {
                     await self.speechService.speak(message, source: .alert, urgency: urgency, mirrorToHUD: false)
                 }
@@ -8344,6 +8357,11 @@ class AppState: ObservableObject, AppStateProtocol {
             // Low urgency; the built-in HUD mirror doubles as the plan's ambient chat line.
             await self?.speechService.speak(item.text, source: .alert, urgency: .low)
         }
+        chatReadback.showSilently = { [weak self] item in
+            self?.glassesDisplay.showNotification(title: nil, body: item.text, icon: .info, duration: 8)
+            AgentMessageNotification.postToCenter(StreamChatNotification.request(line: item.text))
+        }
+        chatReadback.clearSilent = { StreamChatNotification.clear() }
         chatReadback.start(channel: channel, rules: Config.broadcastChatRules)
     }
 
@@ -8823,7 +8841,12 @@ class AppState: ObservableObject, AppStateProtocol {
         let busy = isProcessing || isListening || speechService.isSpeaking
         guard presenceMonitor.mode != .away, !quiet, !busy, !assistantAsleep else { return }
         let line = notice.text
-        Task { [speechService] in await speechService.speak(line, source: .alert, mirrorToHUD: false) }
+        Task { [speechService] in
+            await AgentSpeechRoute.say(orPost: AgentMessageNotification.request(
+                id: id, from: String(localized: "The price dropped"), message: line)) {
+                await speechService.speak(line, source: .alert, mirrorToHUD: false)
+            }
+        }
     }
 
     /// Wire `PowerPolicyService.shared`'s signal sources to the live device signals and drive its
@@ -11761,6 +11784,10 @@ class AppState: ObservableObject, AppStateProtocol {
                 self?.ambientCaptions.stop()
             },
             speak: { [weak self] text in
+                guard AgentSpeechRoute.maySpeakNow else {
+                    AgentMessageNotification.postToCenter(AgentMessageNotification.request(from: nil, message: text))
+                    return
+                }
                 await self?.speechService.speak(text, source: .agent)
             },
             displayShow: { [weak self] text, icon in

@@ -29,6 +29,7 @@ struct VoiceTriggersSettingsScreen: View {
     @ObservedObject private var adminGate = AdminGate.shared
     // Plan LA — the done tone after an action. Hidden in Simple Mode, which always speaks.
     @AppStorage("quietAfterActionsEnabled") private var quietAfterActions = false
+    @AppStorage("agentSpeakerModeEnabled") private var speakerMode = false
     @AppStorage("simpleModeEnabled") private var simpleModeEnabled = false
 
     private let wakePhrasePresets = Config.wakePhrasePresets
@@ -211,6 +212,12 @@ struct VoiceTriggersSettingsScreen: View {
                         info: "When something you asked for has fully happened, play a short tone instead of saying so. Anything partly done, or any question, is still spoken. The reply still shows on screen, and saying \"what was that?\" straight afterwards reads it out. With VoiceOver and Speak What Each Sound Means on, you also hear \"Done\" after the tone."
                     )
                 }
+
+                InfoToggle(
+                    title: "Speaker Mode",
+                    isOn: $speakerMode,
+                    info: "Lets agents, reminders, My Day, the notification digest, price drops, memory suggestions and stream chat speak through your phone's own speaker. When off, anything that would play there arrives as a notification instead. They still speak through headphones or anything else you're connected to, and answers to what you ask are always spoken."
+                )
 
                 // Plan OO: a sound for each moment of a conversation, and the Thinking Sound switch.
                 NavigationLink {

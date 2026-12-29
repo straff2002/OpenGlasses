@@ -48,23 +48,8 @@ struct GlassesActivityWidget: Widget {
                         }
                         if context.state.liveHintsRunning == true {
                             liveHintsButtons(compact: true)
-                        } else if context.state.isConnected {
-                            actionButtons(for: context.state, compact: true)
                         } else {
-                            // The one primary action while disconnected: a solid accent fill,
-                            // labelled the way the app's primary button is.
-                            Link(destination: DeepLinkTrust.signedURL("openglasses://connect")!) {
-                                Label {
-                                    Text("Connect")
-                                } icon: {
-                                    LogoIcon(size: 12)
-                                }
-                                .font(.caption2.weight(.semibold))
-                                .foregroundStyle(AccentColors.onAiCoral)
-                                .frame(maxWidth: .infinity)
-                                .padding(.vertical, 4)
-                                .background(AccentColors.aiCoral, in: RoundedRectangle(cornerRadius: 6))
-                            }
+                            actionButtons(for: context.state)
                         }
                     }
                 }
@@ -96,8 +81,7 @@ struct GlassesActivityWidget: Widget {
 
     @ViewBuilder
     private func lockScreenView(context: ActivityViewContext<GlassesActivityAttributes>) -> some View {
-        let plan = LockScreenActivityLayout.plan(availableActions: actionItems(for: context.state).count,
-                                                 isConnected: context.state.isConnected)
+        let plan = LockScreenActivityLayout.plan(availableActions: actionItems(for: context.state).count)
         VStack(spacing: LockScreenActivityLayout.sectionSpacing) {
             HStack(spacing: 12) {
                 ZStack(alignment: .bottomTrailing) {
@@ -163,8 +147,7 @@ struct GlassesActivityWidget: Widget {
             // Quick actions — always shown so the Lock Screen stays useful even when the
             // glasses are disconnected (most actions just open the app via deep link). One row,
             // never two: the Lock Screen slot is a hard height and a 2 × 2 grid had its bottom row
-            // cut off on a phone (`LockScreenActivityLayout`). Disconnected, Connect leads the
-            // row in the place an action would have taken.
+            // cut off on a phone (`LockScreenActivityLayout`). Talk leads it, connected or not.
             if context.state.liveHintsRunning == true {
                 liveHintsButtons(compact: false)
             } else {
@@ -184,12 +167,8 @@ struct GlassesActivityWidget: Widget {
                                      plan: LockScreenActivityLayout.Plan) -> some View {
         let items = Array(actionItems(for: state).prefix(plan.actionCount))
         HStack(spacing: 8) {
-            if plan.showsConnect {
-                rowButton(label: String(localized: "Connect"), icon: "antenna.radiowaves.left.and.right",
-                          url: DeepLinkTrust.signedURL("openglasses://connect")!,
-                          tint: AccentColors.aiCoral, strong: true, filled: true,
-                          style: plan.style)
-            }
+            rowButton(label: talkItem.label, icon: talkItem.icon, url: talkItem.url,
+                      tint: AccentColors.aiCoral, strong: true, filled: true, style: plan.style)
             ForEach(items) { item in
                 rowButton(label: item.label, icon: item.icon, url: item.url,
                           tint: item.accent ? AccentColors.aiCoral : .white, strong: item.accent,
@@ -297,24 +276,28 @@ struct GlassesActivityWidget: Widget {
         let accent: Bool   // coral-tinted (AI/Field Assist) vs neutral
     }
 
-    /// Quick actions take priority (incl. the built-in Field Assist action), then personas,
-    /// then a generic Ask/Photo fallback. Capped at 4 — the Lock Screen row's most.
+    /// Starts a turn, on the glasses or on the phone. First in both rows, connected or not.
+    private var talkItem: ActionItem {
+        ActionItem(id: "talk", label: String(localized: "Talk"), icon: "mic.fill",
+                   url: DeepLinkTrust.signedURL("openglasses://action/ask")!, accent: true)
+    }
+
+    /// What follows Talk. Quick actions take priority (incl. the built-in Field Assist action),
+    /// then personas, then a photo. The row's plan decides how many are drawn.
     private func actionItems(for state: GlassesActivityAttributes.ContentState) -> [ActionItem] {
         if !state.quickActionButtons.isEmpty {
-            return state.quickActionButtons.prefix(LockScreenActivityLayout.maxButtons).map {
-                ActionItem(id: $0.id, label: $0.label, icon: $0.icon,
+            return state.quickActionButtons.map {
+                ActionItem(id: "quick-\($0.id)", label: $0.label, icon: $0.icon,
                            url: DeepLinkTrust.signedURL("openglasses://quickaction/\($0.id)")!,
                            accent: $0.id == "field-assist")
             }
         } else if !state.personaButtons.isEmpty {
-            return state.personaButtons.prefix(LockScreenActivityLayout.maxButtons).map {
-                ActionItem(id: $0.id, label: $0.name, icon: "person.fill",
+            return state.personaButtons.map {
+                ActionItem(id: "persona-\($0.id)", label: $0.name, icon: "person.fill",
                            url: DeepLinkTrust.signedURL("openglasses://persona/\($0.id)")!, accent: false)
             }
         } else {
             return [
-                ActionItem(id: "ask", label: String(localized: "Ask"), icon: "mic.fill",
-                           url: DeepLinkTrust.signedURL("openglasses://action/ask")!, accent: true),
                 ActionItem(id: "photo", label: String(localized: "Photo"), icon: "camera.fill",
                            url: DeepLinkTrust.signedURL("openglasses://action/photo")!, accent: false),
             ]
@@ -324,10 +307,9 @@ struct GlassesActivityWidget: Widget {
     /// The Dynamic Island's slim single row (space-constrained). The Lock Screen draws its own
     /// row — `lockScreenActionRow`.
     @ViewBuilder
-    private func actionButtons(for state: GlassesActivityAttributes.ContentState,
-                               compact: Bool) -> some View {
+    private func actionButtons(for state: GlassesActivityAttributes.ContentState) -> some View {
         HStack(spacing: 6) {
-            ForEach(actionItems(for: state).prefix(3)) { item in
+            ForEach([talkItem] + actionItems(for: state).prefix(2)) { item in
                 Link(destination: item.url) {
                     Label(item.label, systemImage: item.icon)
                         .font(.caption2.weight(.semibold))

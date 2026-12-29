@@ -1,3 +1,5 @@
+import AVFoundation
+import UserNotifications
 import XCTest
 @testable import OpenGlasses
 
@@ -121,6 +123,74 @@ final class AgentNotificationQueueTests: XCTestCase {
             priority: .low
         )
         XCTAssertFalse(notification.isStale)
+    }
+
+    // MARK: - Off the phone's own speaker
+
+    func testTheRouteAnAgentMaySpeakOn() {
+        for phone: [AVAudioSession.Port] in [[.builtInSpeaker], [.builtInReceiver], []] {
+            XCTAssertFalse(AgentSpeechRoute.maySpeak(outputs: phone, speakerMode: false))
+            XCTAssertTrue(AgentSpeechRoute.maySpeak(outputs: phone, speakerMode: true))
+        }
+        for port: AVAudioSession.Port in [.bluetoothA2DP, .bluetoothHFP, .bluetoothLE, .headphones, .carAudio] {
+            XCTAssertTrue(AgentSpeechRoute.maySpeak(outputs: [port], speakerMode: false), port.rawValue)
+        }
+    }
+
+    func testANotifiedMessageIsPostedOnceAndNeverSaidOnReconnect() {
+        let queue = AgentNotificationQueue()
+        queue.clearAll()
+        defer { queue.clearAll() }
+        var posted: [UNNotificationRequest] = []
+        queue.postNotification = { posted.append($0) }
+        queue.maySpeak = { false }
+
+        queue.notify(message: "The build is done", source: "Agent Task", personaName: "Claude")
+        XCTAssertEqual(posted.map(\.content.title), ["Claude"])
+        XCTAssertEqual(posted.map(\.content.body), ["The build is done"])
+        queue.onGlassesReconnected()
+        XCTAssertEqual(posted.count, 1)
+        XCTAssertEqual(queue.pendingNotifications.map(\.isSayable), [false], "it stays on the list")
+    }
+
+    func testAnAgentsMessageShowsWithTheAppOpen() {
+        let id = AgentMessageNotification.request(from: nil, message: "m").identifier
+        XCTAssertEqual(JobSendNotificationRouter.presentation(identifier: id), [.banner, .list, .sound])
+    }
+
+    /// A reminder that isn't said has only its notification, so the open app shows it.
+    func testARemindersNotificationShowsWithTheAppOpenOnlyWhenItIsNotSaid() {
+        for id in [ProactiveAlertService.notificationPrefix + "a", GeofenceTool.notificationPrefix + "a",
+                   MyDayScheduledDeliveryService.notificationPrefix + "morning-2026-12-28",
+                   CheckInNotificationPolicy.identifier(dayKey: "2026-12-28", minutes: 1260)] {
+            XCTAssertEqual(JobSendNotificationRouter.presentation(identifier: id, remindersAreSaid: false),
+                           [.banner, .list, .sound], id)
+            XCTAssertEqual(JobSendNotificationRouter.presentation(identifier: id, remindersAreSaid: true), [], id)
+        }
+    }
+
+    /// Memory suggestions and price drops: said or posted, never both and never neither.
+    func testSomethingUnpromptedIsSaidOrPosted() async {
+        for maySpeak in [true, false] {
+            var said = 0
+            var posted: [String] = []
+            await AgentSpeechRoute.say(
+                orPost: AgentMessageNotification.request(id: "memory", from: "Memory", message: "m"),
+                maySpeak: maySpeak, aloud: { said += 1 }, post: { posted.append($0.content.body) })
+            XCTAssertEqual(said, maySpeak ? 1 : 0)
+            XCTAssertEqual(posted, maySpeak ? [] : ["m"])
+        }
+    }
+
+    /// One silent notification for a whole stream's chat: the same identifier, so each line
+    /// replaces the last, and nothing drawn over the open app.
+    func testStreamChatIsOneSilentNotification() {
+        let first = StreamChatNotification.request(line: "Sam says: hi")
+        let second = StreamChatNotification.request(line: "Ana says: hello")
+        XCTAssertEqual(first.identifier, second.identifier)
+        XCTAssertNil(second.content.sound)
+        XCTAssertEqual(second.content.interruptionLevel, .passive)
+        XCTAssertEqual(JobSendNotificationRouter.presentation(identifier: second.identifier), [.list])
     }
 
     // MARK: - List only (Plan OB P2)

@@ -70,7 +70,8 @@ final class EveningCheckInTests: XCTestCase {
     }
 
     private func delivery(_ checkIn: EveningCheckInService, settings: MyDayDeliverySettings,
-                          motion: MotionSample.Kind? = nil) -> (MyDayScheduledDeliveryService, () -> [Delivered]) {
+                          motion: MotionSample.Kind? = nil,
+                          maySpeak: Bool = true) -> (MyDayScheduledDeliveryService, () -> [Delivered]) {
         let sources = QuietDaySources()
         let myDay = MyDayService(calendarSource: sources, remindersSource: sources, weatherSource: sources,
                                  sourceSelection: { .init(calendar: true, reminders: true, weather: false,
@@ -82,6 +83,7 @@ final class EveningCheckInTests: XCTestCase {
         service.power = { .normal }
         service.isOnline = { true }
         service.isBusy = { false }
+        service.maySpeak = { maySpeak }
         service.sourceAccessReady = { true }
         service.protectedDataAvailable = { true }
         service.motion = { motion }
@@ -113,6 +115,14 @@ final class EveningCheckInTests: XCTestCase {
         XCTAssertEqual(Config.myDayLastCheckInDeliveryDay, "2026-11-14")
         XCTAssertEqual(Set(checkIn.store.said(on: F.now).keys), Set(twoLoops.map(\.id)),
                        "each delivered loop is marked said today")
+    }
+
+    /// Out of the phone's own speaker with Speaker Mode off: delivered, and not spoken.
+    func testItIsNotSpokenThroughThePhonesOwnSpeaker() async {
+        let checkIn = checkIn([FakeLoopReader([.reminder], .read([twoLoops[0]]))])
+        let (service, delivered) = delivery(checkIn, settings: settings(), maySpeak: false)
+        await service.evaluate(now: F.at(21, 1))
+        XCTAssertEqual(delivered().map(\.speak), [false])
     }
 
     func testItIsNeverDeliveredTwiceInADay() async {

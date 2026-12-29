@@ -44,6 +44,7 @@ final class AgentRelayCoordinatorTests: XCTestCase {
         var switchedOn = true
         var glassesWorn: Bool? = true
         var canSpeak = true
+        var routeAllowsSpeech = true
         var inQuietHours = false
         var conversationBusy = false
         var audioSettling = false
@@ -73,6 +74,8 @@ final class AgentRelayCoordinatorTests: XCTestCase {
             return spokenResult
         }
         func list(_ line: String) async { listed.append(line) }
+        var messages: [String] = []
+        func postMessage(_ text: String, from addressName: String) { messages.append("\(addressName) | \(text)") }
         func showInConversation(_ text: String, from addressName: String) { shown.append("\(addressName) | \(text)") }
         func addNote(_ text: String, from addressName: String) async -> Bool { notes.append("\(addressName): \(text)"); return succeeds }
         func setReminder(_ text: String, when: Date, from addressName: String) async -> Bool {
@@ -354,6 +357,46 @@ final class AgentRelayCoordinatorTests: XCTestCase {
         try await call("tell_wearer", "Hello", on: claude)
         await coordinator.checkInNow()
         XCTAssertEqual(actions.listed, ["From Claude: Hello"])
+    }
+
+    // MARK: - Off the phone's own speaker
+
+    func testAMessageThatWouldComeOutOfThePhoneIsANotification() async throws {
+        let claude = try await signedIn("Claude")
+        environment.routeAllowsSpeech = false
+        try await call("tell_wearer", "Hello", on: claude)
+        await coordinator.checkInNow()
+        XCTAssertTrue(actions.spoken.isEmpty)
+        XCTAssertEqual(actions.messages, ["Claude | Hello"])
+        XCTAssertEqual(actions.listed, ["From Claude: Hello"])
+        XCTAssertEqual(activity.entries.first?.result, .listed)
+        environment.routeAllowsSpeech = true
+        await coordinator.environmentChanged()
+        XCTAssertTrue(actions.spoken.isEmpty, "not said later")
+    }
+
+    /// The glasses have just connected and the sound is not on them yet.
+    func testTheRouteIsJudgedOnceTheAudioHasSettled() async throws {
+        let claude = try await signedIn("Claude")
+        environment.routeAllowsSpeech = false
+        environment.audioSettling = true
+        try await call("tell_wearer", "Hello", on: claude)
+        await coordinator.checkInNow()
+        XCTAssertTrue(actions.messages.isEmpty && actions.listed.isEmpty)
+        environment.routeAllowsSpeech = true
+        environment.audioSettling = false
+        await clock.advance(1)
+        XCTAssertEqual(actions.spoken, ["From Claude: Hello"])
+        XCTAssertTrue(actions.messages.isEmpty)
+    }
+
+    func testAQuestionThatWouldComeOutOfThePhoneIsANotification() async throws {
+        let claude = try await signedIn("Claude")
+        environment.routeAllowsSpeech = false
+        try await call("add_reminder", "Water the plants", on: claude, when: tomorrow)
+        await coordinator.checkInNow()
+        XCTAssertTrue(actions.asked.isEmpty)
+        XCTAssertEqual(actions.posted.count, 1)
     }
 
     func testAQuestionWaitsForTheAudioToo() async throws {

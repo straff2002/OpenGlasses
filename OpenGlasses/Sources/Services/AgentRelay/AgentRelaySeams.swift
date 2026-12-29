@@ -35,6 +35,8 @@ protocol AgentRelayEnvironment: AnyObject {
     var glassesWorn: Bool? { get }
     /// Whether the app may speak at all: it is in front, or a voice session is running.
     var canSpeak: Bool { get }
+    /// `AgentSpeechRoute`: false when an agent would be heard from the phone's own speaker.
+    var routeAllowsSpeech: Bool { get }
     var inQuietHours: Bool { get }
     /// Someone is speaking, or the assistant is mid-turn.
     var conversationBusy: Bool { get }
@@ -103,6 +105,8 @@ protocol AgentRelayActions: AnyObject {
     func say(_ line: String) async -> AgentSpokenResult
     /// Puts a line on the notification list, without saying it.
     func list(_ line: String) async
+    /// Posts a delivered message as a notification, under the agent's name.
+    func postMessage(_ text: String, from addressName: String)
     /// Adds a delivered message to the conversation on screen and to History, under the agent's name.
     /// Shown only: it is never sent to a model.
     func showInConversation(_ text: String, from addressName: String)
