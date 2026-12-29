@@ -221,7 +221,9 @@ enum ToolExposurePolicy {
 /// accessibility mode its sight tools, and a tour that is the active project the travel set (Plan
 /// OL P0, decision 5), so "next stop" or "translate this menu" needs no lookup first. The travel set
 /// follows the active project, not the trip window: a tour opened at home to check something gets
-/// the same tools. `lookup_tools` is added by the declarations themselves. A vault-only job takes
+/// the same tools. With an agent or a computer set up, the agent tool is declared too: "ask my computer
+/// which branch this is" names no tool, and on a phone the model said it had asked instead of looking
+/// the tool up (Plan OA P3). `lookup_tools` is added by the declarations themselves. A vault-only job takes
 /// out what `VaultOnlyPolicy` seals, which `web_search` and `get_news` here are.
 enum ToolExposureCore {
 
@@ -268,12 +270,14 @@ enum ToolExposureCore {
     /// The core set for a turn. Pure.
     ///
     /// - Parameter tourActive: a tour is the active project (`ProjectContextService.tourActive`).
+    /// - Parameter agentReady: Agent Mode is on and an agent or a paired computer can take a task.
     static func names(fieldJobActive: Bool, accessibilityMode: Bool, vaultOnly: Bool = false,
-                      tourActive: Bool = false) -> Set<String> {
+                      tourActive: Bool = false, agentReady: Bool = false) -> Set<String> {
         var names = everyday
         if fieldJobActive { names.formUnion(FieldToolProfile.names) }
         if accessibilityMode { names.formUnion(accessibility) }
         if tourActive { names.formUnion(travel) }
+        if agentReady { names.insert("code_agent") }
         return vaultOnly ? names.filter { !VaultOnlyPolicy.isSealed(tool: $0) } : names
     }
 }

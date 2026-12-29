@@ -15,6 +15,7 @@ enum KoreanPhrases {
             .interrupt: interrupt,
             .goodbye: goodbye,
             .photo: photo,
+            .photoLandscape: photoLandscape,
             .newTopic: newTopic,
             .narrationStopNarrating: narrationStopNarrating,
             .narrationStop: narrationStop,
@@ -190,8 +191,12 @@ enum KoreanPhrases {
             "사진 찍어", "사진 찍어 줘", "사진 찍어줘", "사진 찍어 주세요", "사진 찍어주세요", "사진 찍어줄래", "사진을 찍어", "사진을 찍어줘",
             "사진을 찍어주세요", "사진 좀 찍어", "사진 좀 찍어 줘", "사진 좀 찍어줘", "사진 좀 찍어 주세요", "사진 좀 찍어주세요", "사진 한 장 찍어",
             "사진 한 장 찍어 줘", "사진 한 장 찍어줘", "사진 한 장 찍어주세요", "사진 한장 찍어줘", "사진 촬영해", "사진 촬영해 줘", "사진 촬영해줘",
+            "사진 가로로 찍어", "사진 가로로 찍어 줘", "사진 가로로 찍어줘", "사진을 가로로 찍어 줘", "사진을 가로로 찍어줘",
         ],
         notBefore: ["봤어", "봤어요", "봤는데", "본", "놨어", "뒀어", "준", "줬어", "줬어요", "줬는데", "줘서", "주셔서"])
+
+    private static let photoLandscape = PhraseSet(
+        phrases: ["가로로", "가로 사진", "가로 모드로"])
 
     private static let newTopic = PhraseSet(
         phrases: [

@@ -13,6 +13,9 @@ import Foundation
 /// substitutes asks for a fresh catalog (throttled), so the saved model returns within minutes of
 /// the catalog listing it again.
 ///
+/// A listed model can be refused too (support report, build 858). The turn is then sent once more
+/// on another model the account offers (`replacement(forRefused:catalog:needsImages:)`).
+///
 /// Whether a refusal came with the backend's usage headers at their limit is recorded too
 /// (`limitReading`), so a support report can tell the two causes apart.
 ///
@@ -79,6 +82,12 @@ enum ChatGPTModelAvailability {
         String(localized: "The model you picked isn't available on your ChatGPT account right now — it may have reached its usage limit — so I used your account's default model. You can change it in Settings.")
     }
 
+    /// The same, when the model that answered is not the account's default: the default itself was
+    /// the one refused, or it takes no images and the conversation has some.
+    static var anotherModelNotice: String {
+        String(localized: "The model you picked isn't available on your ChatGPT account right now — it may have reached its usage limit — so I used another model your account offers. You can change it in Settings.")
+    }
+
     /// What the backend's usage headers said on a refusal. Only the verdict is kept, never a value.
     enum LimitReading: String, Equatable {
         /// At least one usage header was at 100 or more.
@@ -128,5 +137,18 @@ enum ChatGPTModelAvailability {
             return .substitute(defaultID)
         }
         return catalog.pickable.first.map(Decision.substitute) ?? .send
+    }
+
+    /// The model to send once the backend has refused `model`, listed or not: the catalog's
+    /// default, or else its first pickable model. Never the refused one. With images in the
+    /// conversation only a model whose row accepts them will do. Nil when there is no catalog or
+    /// nothing else in it, and the refusal then stands.
+    static func replacement(forRefused model: String, catalog: Catalog?, needsImages: Bool) -> String? {
+        guard let catalog else { return nil }
+        let candidates = [catalog.defaultID].compactMap { $0 } + catalog.pickable
+        return candidates.first {
+            $0 != model && catalog.ids.contains($0)
+                && (!needsImages || catalog.imageInput?.contains($0) == true)
+        }
     }
 }

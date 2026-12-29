@@ -192,6 +192,17 @@ struct ProviderLoopAdapter {
     /// recorded when no call this turn backs it is asked for once more, and a second such reply has
     /// the claim taken out. Set only on a job turn that did more than ask a question.
     var checksSaveClaims = false
+    /// Hold a reply to the action-claim rule (`CloudActionClaim`), on or off a job: one that says
+    /// something was asked, sent or set for the wearer when nothing this turn did it is asked for once
+    /// more, then said with the claim taken out. Nil means the reply is not checked.
+    var actionClaims: CloudActionClaim.Turn? = nil
+
+    /// `text` as it may be said on a path that has no round left to ask again.
+    func withoutUnbackedActions(_ text: String) -> String {
+        guard let actionClaims, actionClaims.isUnbacked(text) else { return text }
+        PrivacyLog.model(.actionClaimReplaced, characters: text.count, detail: PrivacyToken(label))
+        return actionClaims.withoutClaims(text)
+    }
 }
 
 /// Whether the request being built is the loop's wrap-up, which offers the model no tool.
@@ -296,22 +307,36 @@ func runToolLoop(
                         text: ToolLoopBudget.spoken(from: turnOutcomes, readsOnly: adapter.readsOnly)))
                 }
             }
-            // "I've recorded that" with nothing this turn having recorded it. Asked once more with
-            // the tools still offered, and the claiming reply is not kept. A reply that still claims
-            // is said without the claim: the wearer is told it was not saved.
-            if adapter.checksSaveClaims,
-               CloudSaveClaim.isUnbacked(turn.text, calls: CloudSaveClaim.calls(from: turnOutcomes,
-                                                                               readsOnly: adapter.readsOnly)) {
+            // "I've recorded that" with nothing this turn having recorded it, or "I've asked your
+            // computer" with nothing asked. Asked once more with the tools still offered, and the
+            // claiming reply is not kept. A reply that still claims is said without the claim: the
+            // wearer is told it was not done.
+            let claimsSave = adapter.checksSaveClaims
+                && CloudSaveClaim.isUnbacked(turn.text, calls: CloudSaveClaim.calls(from: turnOutcomes,
+                                                                                    readsOnly: adapter.readsOnly))
+            let claimsAction = adapter.actionClaims?.isUnbacked(turn.text) == true
+            if claimsSave || claimsAction {
                 if !reasked, let appendUserNote = adapter.appendUserNote {
                     reasked = true
-                    PrivacyLog.model(.saveClaimReasked, characters: turn.text.count,
-                                     detail: PrivacyToken(adapter.label))
-                    appendUserNote(CloudSaveClaim.correction)
+                    if claimsSave {
+                        PrivacyLog.model(.saveClaimReasked, characters: turn.text.count,
+                                         detail: PrivacyToken(adapter.label))
+                        appendUserNote(CloudSaveClaim.correction)
+                    }
+                    if claimsAction {
+                        PrivacyLog.model(.actionClaimReasked, characters: turn.text.count,
+                                         detail: PrivacyToken(adapter.label))
+                        appendUserNote(CloudActionClaim.correction)
+                    }
                     continue
                 }
-                PrivacyLog.model(.saveClaimReplaced, characters: turn.text.count,
-                                 detail: PrivacyToken(adapter.label))
-                let text = try adapter.finalize(AssistantTurn(text: CloudSaveClaim.withoutClaims(turn.text)))
+                var said = turn.text
+                if claimsSave {
+                    PrivacyLog.model(.saveClaimReplaced, characters: said.count,
+                                     detail: PrivacyToken(adapter.label))
+                    said = CloudSaveClaim.withoutClaims(said)
+                }
+                let text = try adapter.finalize(AssistantTurn(text: adapter.withoutUnbackedActions(said)))
                 setStatus(.idle)
                 return text
             }
@@ -429,7 +454,7 @@ func runToolLoop(
             PrivacyLog.model(.roundEndedOnQuestion, count: outcomes.count,
                              detail: PrivacyToken(adapter.label))
             setStatus(.idle)
-            return try adapter.finalize(AssistantTurn(text: turn.text))
+            return try adapter.finalize(AssistantTurn(text: adapter.withoutUnbackedActions(turn.text)))
         }
         // The same call, the same answer, twice over: another round will only repeat it. Every
         // call of this round has its answer, so the history is whole; go straight to the words.
@@ -465,7 +490,8 @@ func runToolLoop(
     setStatus(.idle)
     let said = wrapUp.text.trimmingCharacters(in: .whitespacesAndNewlines)
     if wrapUp.toolCalls.isEmpty, !said.isEmpty {
-        return try adapter.finalize(wrapUp)
+        let checked = adapter.withoutUnbackedActions(wrapUp.text)
+        return try adapter.finalize(checked == wrapUp.text ? wrapUp : AssistantTurn(text: checked))
     }
     if !wrapUp.toolCalls.isEmpty {
         if endedOnQuestion == nil {
@@ -481,7 +507,7 @@ func runToolLoop(
         })
     }
     let fallback = endedOnQuestion ?? ToolLoopBudget.spoken(from: turnOutcomes, readsOnly: adapter.readsOnly)
-    return try adapter.finalize(AssistantTurn(text: said.isEmpty ? fallback : said))
+    return try adapter.finalize(AssistantTurn(text: said.isEmpty ? fallback : adapter.withoutUnbackedActions(said)))
 }
 
 /// A tool result that ends the turn (Plan KD P2).

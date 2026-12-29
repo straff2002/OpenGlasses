@@ -5,9 +5,17 @@ import CoreLocation
 /// "Where are my keys?" → retrieves with distance and directions.
 struct ObjectMemoryTool: NativeTool {
     let name = "object_memory"
-    let description = "Remember where physical objects are. Actions: 'save' (remember an object's location), 'find' (where is something?), 'list' (all remembered objects), 'forget' (remove an object)."
+    let description = "Remember where physical objects are. Actions: 'save' (remember an object's location), 'find' (where is something? Matches part of a name and also checks the user's other saved facts), 'list' (all remembered objects; try it if 'find' has nothing, in case it was saved under another name), 'forget' (remove an object by its saved name)."
 
     let locationService: LocationService
+    var store: ObjectMemoryStore = .shared
+    /// The wearer's other saved facts, already scoped (see `MyMemoryToolScope`): something said as
+    /// "remember that…" is kept there rather than here.
+    var facts: @MainActor () -> [MemoryFact] = { [] }
+    /// The wearer's memory switch. Off, their saved facts are not read (Plan FI).
+    var memoryEnabled: () -> Bool = { Config.userMemoryEnabled }
+
+    static let maxSpoken = 4
 
     var parametersSchema: [String: Any] {
         [
@@ -44,7 +52,7 @@ struct ObjectMemoryTool: NativeTool {
                 longitude: currentLoc?.coordinate.longitude,
                 savedAt: Date()
             )
-            ObjectMemoryStore.shared.save(entry)
+            store.save(entry)
             ActivityToolReporting.title("Remembered where you put something")
             return "Got it — I'll remember your \(name) is at \(locationDesc)."
 
@@ -53,32 +61,11 @@ struct ObjectMemoryTool: NativeTool {
             guard let name = objectName, !name.isEmpty else {
                 return "What are you looking for?"
             }
-            guard let entry = ObjectMemoryStore.shared.find(name) else {
-                return "I don't know where your \(name) is. I haven't been told to remember it."
-            }
-
-            let timeAgo = entry.timeAgoString
-            var response = "Your \(entry.objectName) was at \(entry.locationDescription), \(timeAgo) ago."
-
-            // Add distance if we have GPS for both
-            if let savedLat = entry.latitude, let savedLng = entry.longitude,
-               let current = await MainActor.run(body: { locationService.recentFix(within: LocationFreshness.area) }) {
-                let savedLoc = CLLocation(latitude: savedLat, longitude: savedLng)
-                let distance = current.distance(from: savedLoc)
-                if distance < 50 {
-                    response += " That's very close to where you are now."
-                } else if distance < 500 {
-                    response += " That's about \(Int(distance)) meters from here."
-                } else {
-                    let km = distance / 1000
-                    response += " That's about \(String(format: "%.1f", km)) km from here."
-                }
-            }
-            return response
+            return find(name)
 
         case "list":
             ActivityToolReporting.noRow()
-            let entries = ObjectMemoryStore.shared.all()
+            let entries = store.all()
             if entries.isEmpty {
                 return "I'm not remembering any objects right now. Say something like: remember my keys are on the hall table."
             }
@@ -89,15 +76,87 @@ struct ObjectMemoryTool: NativeTool {
             guard let name = objectName, !name.isEmpty else {
                 return "Which object should I forget?"
             }
-            if ObjectMemoryStore.shared.delete(name) {
-                ActivityToolReporting.title("Forgot where something was")
-                return "Forgotten. I no longer remember where your \(name) is."
-            }
-            return "I wasn't remembering your \(name) anyway."
+            return forget(name)
 
         default:
             return "Unknown action '\(action)'. Use: save, find, list, or forget."
         }
+    }
+
+    // MARK: - Find
+
+    private func find(_ name: String) -> String {
+        let match = ObjectNameMatcher.closest(to: name, in: store.all(), name: \.objectName)
+        let savedFacts = memoryEnabled() ? facts() : []
+
+        if let match, match.closeness != .looser {
+            var reply = match.items.count == 1 ? "" : "I have \(match.items.count) that could be your \(name). "
+            reply += match.items.prefix(Self.maxSpoken).map { place($0) }.joined(separator: " ")
+            if match.items.count > Self.maxSpoken {
+                reply += " There are \(match.items.count - Self.maxSpoken) more."
+            }
+            // Told more recently, as a fact: it may have moved.
+            let newer = ObjectFactFinder.facts(about: name, in: savedFacts, after: match.items[0].savedAt)
+            if !newer.isEmpty {
+                reply += " Saved since then: \(newer.prefix(2).map(\.text).joined(separator: "; "))."
+            }
+            return reply
+        }
+
+        let about = ObjectFactFinder.facts(about: name, in: savedFacts)
+        if !about.isEmpty {
+            return "From your saved facts: "
+                + about.prefix(Self.maxSpoken).map(\.text).joined(separator: "; ") + "."
+        }
+        if let match {
+            return "I don't have anything saved for your \(name). The closest I have is: "
+                + match.items.prefix(Self.maxSpoken).map { place($0) }.joined(separator: " ")
+        }
+        let nothing = "I don't have anything saved about where your \(name) is."
+        return memoryEnabled() ? nothing
+            : nothing + " Saved memory is turned off, so I only checked the objects you've had me keep track of."
+    }
+
+    /// "Spare garage remote: hallway cabinet, saved 3 days ago. That's about 80 meters from here."
+    private func place(_ entry: ObjectMemoryEntry) -> String {
+        let location = entry.locationDescription == "here"
+            ? "where you were when you told me" : entry.locationDescription
+        var text = "\(entry.objectName.prefix(1).uppercased() + entry.objectName.dropFirst()): "
+            + "\(location), saved \(entry.timeAgoString) ago."
+
+        // Add distance if we have GPS for both
+        if let savedLat = entry.latitude, let savedLng = entry.longitude,
+           let current = locationService.recentFix(within: LocationFreshness.area) {
+            let distance = current.distance(from: CLLocation(latitude: savedLat, longitude: savedLng))
+            if distance < 50 {
+                text += " That's very close to where you are now."
+            } else if distance < 500 {
+                text += " That's about \(Int(distance)) meters from here."
+            } else {
+                text += " That's about \(String(format: "%.1f", distance / 1000)) km from here."
+            }
+        }
+        return text
+    }
+
+    // MARK: - Forget
+
+    /// Removing is stricter than finding: only the same name goes. Anything less certain is named,
+    /// so the wearer can say which, because there is no way back from a wrong one.
+    private func forget(_ name: String) -> String {
+        guard let match = ObjectNameMatcher.closest(to: name, in: store.all(), name: \.objectName) else {
+            return "I don't have an object called \(name) saved. If you asked me to remember it as a fact, it can be forgotten with my_memory."
+        }
+        let doomed = match.items.first { $0.objectName == name } ?? match.items[0]
+        guard match.closeness == .same, match.items.count == 1 || doomed.objectName == name else {
+            let names = match.items.prefix(Self.maxSpoken).map(\.objectName).joined(separator: ", ")
+            return "I haven't forgotten anything. I don't have exactly \(name) saved; the closest is: \(names). Say which one to forget by its full name."
+        }
+        guard store.delete(doomed.objectName) else {
+            return "I couldn't forget where your \(doomed.objectName) is."
+        }
+        ActivityToolReporting.title("Forgot where something was")
+        return "Forgotten: \(doomed.objectName)."
     }
 }
 
@@ -112,11 +171,12 @@ struct ObjectMemoryEntry: Codable, Identifiable {
     let savedAt: Date
 
     var timeAgoString: String {
-        let seconds = Int(Date().timeIntervalSince(savedAt))
-        if seconds < 60 { return "\(seconds) seconds" }
-        if seconds < 3600 { return "\(seconds / 60) minutes" }
-        if seconds < 86400 { return "\(seconds / 3600) hours" }
-        return "\(seconds / 86400) days"
+        let seconds = max(0, Int(Date().timeIntervalSince(savedAt)))
+        func span(_ count: Int, _ unit: String) -> String { "\(count) \(unit)\(count == 1 ? "" : "s")" }
+        if seconds < 60 { return span(seconds, "second") }
+        if seconds < 3600 { return span(seconds / 60, "minute") }
+        if seconds < 86400 { return span(seconds / 3600, "hour") }
+        return span(seconds / 86400, "day")
     }
 }
 

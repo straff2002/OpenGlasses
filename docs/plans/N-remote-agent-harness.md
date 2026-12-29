@@ -32,6 +32,15 @@ request/response shapes, recognised status aliases, result paths and retry numbe
 
 **Still deferred (per the build order):** the gateway-side `agent.*` methods + the rich live event stream (Phase 1's live half — needs a running gateway that exposes them; the adapter is ready and `normalize` maps the schema); live **endpoint verification** of the Codex/Claude REST contracts — **re-scoped 2026-07-10:** the preset URLs are guesses (`https://api.anthropic.com/v1/code`, `AgentHarnessPreset.swift:35`, is not a real public API); treat `claudeRemote` as *contract unknown — the realistic path is a self-hosted Agent SDK bridge via the Custom harness*, and verify Codex-cloud before advertising that preset; and live token-streaming + the HUD confirm view (Phase 4 — the confirm view is now spec'd as the **shared consent affordance** for N's `awaitingInput`, BH's capture confirm, and Plan BL P4's capture-inside-agent-turn, not an N-only view).
 
+**Field report 2026-12-28 (build 858):** a wearer asked for Claude, approved the start twice, and was told first
+that Agent Mode was off and then "OpenClaw isn't configured yet". A `start` that can't start anything is now
+settled before the approval (`AgentControlTool.prepare`), so nobody is asked about it, and with no agent set up the
+answer says so without naming a service nobody chose. Remote Agents shows when the chosen backend isn't set up, and
+in-app help covers remote agents.
+
+**Claude's documented trigger (2026-12-29):** the guessed Claude preset is replaced by a scheduled task's own Fire
+URL. See [Plan PJ](PJ-start-a-claude-task-by-voice.md).
+
 **Riders found in the 2026-07-10 review — closed:**
 - **`switch_harness` can't reach the Phase 3 harnesses.** Fixed in `de733ed` (Plan BM P5): case-insensitive kind lookup + updated schema enum, so `"codexcloud"`/`"claudeRemote"` now match.
 - **Service-layer gating (BK P0 rider):** `OpenClawBridge.agentRequest`/`AgentSessionService.dispatch` had no `agentModeEnabled` guard at the service layer. Closed by `e75c0b4` (Plan BK P0).

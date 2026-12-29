@@ -24,18 +24,9 @@ final class AgentHarnessPresetTests: XCTestCase {
         XCTAssertEqual(AgentHarnessPreset.codexCloud(token: "", baseURL: nil).authValue, "")
     }
 
-    // MARK: - Claude Code preset
-
-    func testClaudePresetUsesXApiKey() {
-        let cfg = AgentHarnessPreset.claudeRemote(token: "key123", baseURL: nil)
-        XCTAssertEqual(cfg.authHeader, "x-api-key")
-        XCTAssertEqual(cfg.authValue, "key123")
-        XCTAssertEqual(cfg.startURL, "https://api.anthropic.com/v1/code/sessions")
-    }
-
     func testConfigForKind() {
         XCTAssertNotNil(AgentHarnessPreset.config(for: .codexCloud, token: "t", baseURL: nil))
-        XCTAssertNotNil(AgentHarnessPreset.config(for: .claudeRemote, token: "t", baseURL: nil))
+        XCTAssertNil(AgentHarnessPreset.config(for: .claudeRemote, token: "t", baseURL: nil))
         XCTAssertNil(AgentHarnessPreset.config(for: .openclaw, token: "t", baseURL: nil))
         XCTAssertNil(AgentHarnessPreset.config(for: .custom, token: "t", baseURL: nil))
     }
@@ -49,7 +40,7 @@ final class AgentHarnessPresetTests: XCTestCase {
         XCTAssertEqual(configured.displayName, "OpenAI Codex (cloud)")
         XCTAssertTrue(configured.isConfigured)
 
-        let notReady = CustomAgentHarness(kind: .claudeRemote, config: AgentHarnessPreset.claudeRemote(token: "", baseURL: nil), isConfigured: false)
+        let notReady = CustomAgentHarness(kind: .codexCloud, config: AgentHarnessPreset.codexCloud(token: "", baseURL: nil), isConfigured: false)
         XCTAssertFalse(notReady.isConfigured)
     }
 

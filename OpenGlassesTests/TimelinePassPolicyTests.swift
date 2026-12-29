@@ -129,6 +129,8 @@ final class TimelinePassPolicyTests: XCTestCase {
         history.append(["role": "function", "parts": [["text": "result"]]])
         history.append(["role": "user", "content": StallReplyPolicy.nudge])
         history.append(["role": "user", "content": StallReplyPolicy.silenceNudge])
+        history.append(["role": "user", "content": CloudSaveClaim.correction])
+        history.append(["role": "user", "content": CloudActionClaim.correction])
         history.append(["role": "user", "content": "   "])
         history.append(["role": "assistant", "content": "It is 52 psi."])
         history.append(["role": "user", "content": "thanks"])

@@ -87,10 +87,13 @@ enum VaultArchiveFixture {
         var body = Data()
         var central = Data()
         var offsets: [Int] = []
+        // Once per entry: the local header and the central directory carry the same checksum, and
+        // a 25 MiB entry made the second pass seconds of a Debug test run.
+        let checksums = entries.map { crc32($0.data) }
 
-        for entry in entries {
+        for (index, entry) in entries.enumerated() {
             let nameBytes = Data(entry.name.utf8)
-            let checksum = crc32(entry.data)
+            let checksum = checksums[index]
             offsets.append(body.count)
             body.appendLE32(0x0403_4B50)
             body.appendLE16(20); body.appendLE16(0)
@@ -110,7 +113,7 @@ enum VaultArchiveFixture {
             central.appendLE16(0)
             central.appendLE16(0)
             central.appendLE16(0); central.appendLE16(0)
-            central.appendLE32(crc32(entry.data))
+            central.appendLE32(checksums[index])
             central.appendLE32(UInt32(entry.data.count))
             central.appendLE32(UInt32(entry.data.count))
             central.appendLE16(UInt16(nameBytes.count))
@@ -139,7 +142,12 @@ enum VaultArchiveFixture {
             table[i] = c
         }
         var crc: UInt32 = 0xFFFF_FFFF
-        for byte in data { crc = table[Int((crc ^ UInt32(byte)) & 0xFF)] ^ (crc >> 8) }
+        // Over the raw bytes rather than `Data`'s iterator, which is slow in a Debug build.
+        table.withUnsafeBufferPointer { table in
+            data.withUnsafeBytes { (bytes: UnsafeRawBufferPointer) in
+                for byte in bytes { crc = table[Int((crc ^ UInt32(byte)) & 0xFF)] ^ (crc >> 8) }
+            }
+        }
         return crc ^ 0xFFFF_FFFF
     }
 }

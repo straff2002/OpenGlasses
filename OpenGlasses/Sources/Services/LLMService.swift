@@ -370,6 +370,10 @@ class LLMService: ObservableObject {
     /// Saved ChatGPT models already replaced at least once in this process: the wearer hears why
     /// on the first turn, not on every one.
     private static var announcedModelSubstitutions: Set<String> = []
+    /// This turn's saved ChatGPT model was refused and another one answered (`sendChatGPT`); the
+    /// reply says so, once per model per process. Held here because the swap happens below
+    /// `sendMessage`, which puts the notice in front of the reply.
+    private var refusedModelNotice: String?
     /// The cascade already routed this turn's job (`sendMessageCascading`): a later hop back to
     /// the on-device model stays there, with the compact job summary.
     private var onDeviceJobRouteSettled = false
@@ -1134,7 +1138,15 @@ class LLMService: ObservableObject {
         ToolExposureCore.names(fieldJobActive: FieldToolProfile.fieldJobActive,
                                accessibilityMode: Config.accessibilityModeEnabled,
                                vaultOnly: VaultOnlyPolicy.jobIsSealed,
-                               tourActive: ProjectContextService.shared.tourActive)
+                               tourActive: ProjectContextService.shared.tourActive,
+                               agentReady: agentReady)
+    }
+
+    /// Agent Mode is on and an agent or a paired computer can take a task.
+    private static var agentReady: Bool {
+        guard Config.agentModeEnabled else { return false }
+        let session = AgentSessionService.shared
+        return session.isReady(.computer) || session.activeHarness?.isConfigured == true
     }
 
     /// Decide this turn's exposure and log it — counts and tokens only.
@@ -1344,7 +1356,7 @@ class LLMService: ObservableObject {
         replySearchSuggestions = nil
         // Plan KL P2: a turn the chain does not own starts its own ledger.
         if !cascadeTurnInFlight {
-            turnToolLedger.reset()
+            startTurnLedger()
             carryForwardFromHop = false
         }
         isProcessing = true
@@ -1442,6 +1454,7 @@ class LLMService: ObservableObject {
         // The ChatGPT backend refuses, on every turn, a model the account's catalog does not list.
         // This turn sends the catalog's default instead; the saved setting is left as it is.
         var modelNotice: String?
+        refusedModelNotice = nil
         if modelConfig.llmProvider == .chatgpt,
            let offered = ChatGPTModelAvailability.modelForTurn(modelConfig.model,
                                                                accountID: chatGPTAccount.accountID) {
@@ -1660,6 +1673,15 @@ class LLMService: ObservableObject {
                 fullPrompt += "\n\n" + carriedBlock
             }
         }
+        // Plan PF: what this turn's camera picture can and can't support, measured on the phone.
+        if let imageData {
+            let line = PictureCheck.promptLine(for: imageData, onDevice: isOnDevice)
+            if let tail = volatileTail {
+                volatileTail = tail + "\n\n" + line
+            } else {
+                fullPrompt += "\n\n" + line
+            }
+        }
         // Plan LE P2: a spoken offer the wearer may be answering (the evening check-in's "Want to
         // deal with the first one now?"), as a content-free note. Only on the wearer's own turns.
         if !TurnRecorder.isOffTurnWork, let note = turnNote?() {
@@ -1756,7 +1778,11 @@ class LLMService: ObservableObject {
         }
         // The job's log keeps the model's reply, not the app's spend notice in front of it.
         recordFieldAssistantReply(spoken)
-        let reply = ([modelNotice, spendCapNotice, takeShortenedNotice()].compactMap { $0 } + [spoken])
+        // One sentence covers both ways a ChatGPT model is replaced: before the request, or after
+        // the backend refused it.
+        let replacedModelNotice = modelNotice ?? refusedModelNotice
+        refusedModelNotice = nil
+        let reply = ([replacedModelNotice, spendCapNotice, takeShortenedNotice()].compactMap { $0 } + [spoken])
             .joined(separator: " ")
         return withJobRouteNotice(jobRouteNotice, reply)
     }
@@ -2088,6 +2114,21 @@ class LLMService: ObservableObject {
     /// (`HopAfterTools`). Reset when a turn starts; tool names, arguments and results stay in memory
     /// for the next attempt's request and are never logged.
     private(set) var turnToolLedger = AttemptToolLedger()
+    /// What earlier turns of this conversation asked, sent or set, for a later mention of it
+    /// (`CloudActionClaim`). Cleared with the conversation.
+    private var earlierActions = CloudActionClaim.Earlier()
+
+    /// Another conversation's history is in place. The last turn's calls go too, unless it is running.
+    private func forgetEarlierActions(restored: Bool) {
+        earlierActions = CloudActionClaim.Earlier(restored: restored)
+        if !isTurnInFlight { turnToolLedger.reset() }
+    }
+
+    /// A new turn: the last one's calls become what the conversation did earlier.
+    private func startTurnLedger() {
+        earlierActions.note(turnToolLedger.calls.map(CloudActionClaim.Call.init))
+        turnToolLedger.reset()
+    }
     /// Set when the chain hopped after read-only tools: the next attempt's request carries their
     /// results as already fetched.
     private var carryForwardFromHop = false
@@ -2450,7 +2491,7 @@ class LLMService: ObservableObject {
         lastAttemptCredentialGap = nil
         lastAttemptPerMinute = nil
         // Plan KL P2: the turn's ledger starts empty and is kept across its attempts.
-        turnToolLedger.reset()
+        startTurnLedger()
         carryForwardFromHop = false
         cascadeTurnInFlight = true
         defer {
@@ -2676,6 +2717,12 @@ class LLMService: ObservableObject {
                                      isNative: router.registry.isKnownNativeTool(named: step.tool))
             return QuietTurnJudge.holdsPreamble(forRound: [call])
         }
+        runner.stepOnlyReads = { [weak self] step in
+            self?.callEffect(ofTool: step.tool, args: step.args) == .readOnly
+        }
+        runner.stepOnlyAnswers = { [weak router] step in
+            router?.onlyAnswers(name: step.tool, args: step.args) == true
+        }
 
         guard let result = await runner.run(request: request, availableTools: available) else { return nil }
         PrivacyLog.model(.planLoopCompleted, count: result.completedSteps,
@@ -2858,6 +2905,7 @@ class LLMService: ObservableObject {
         pendingPrivateRestore = false
         conversationHistory = admitted(messages.map { ["role": $0.role, "content": $0.content] }, restored: true)
         toolExposureMemory.removeAll()   // Plan IU: what was looked up belongs to the conversation
+        forgetEarlierActions(restored: !messages.isEmpty)
         PrivacyLog.model(.historyLoaded, count: conversationHistory.count, total: messages.count)
     }
 
@@ -2880,6 +2928,7 @@ class LLMService: ObservableObject {
         conversationHistory = historyBeforePrivate ?? []
         historyBeforePrivate = nil
         toolExposureMemory.removeAll()
+        forgetEarlierActions(restored: !conversationHistory.isEmpty)
     }
 
     /// Clear the conversation history — immediately when idle, or after the in-flight turn
@@ -2898,6 +2947,7 @@ class LLMService: ObservableObject {
         cancelOffConversationRun()
         conversationHistory.removeAll()
         toolExposureMemory.removeAll()   // Plan IU: what was looked up belongs to the conversation
+        forgetEarlierActions(restored: false)
         shortenedNoticePending = false
         shortenedNoticeSaid = false
         // Plan KK P3: a fresh start for the timeline too, while the saved thread stays open (a model
@@ -2913,6 +2963,7 @@ class LLMService: ObservableObject {
     func loadConversationHistory(_ messages: [(role: String, content: String)]) {
         cancelOffConversationRun()
         toolExposureMemory.removeAll()   // Plan IU
+        forgetEarlierActions(restored: !messages.isEmpty)
         shortenedNoticePending = false
         shortenedNoticeSaid = false
         // One assignment, each text held to the cap as it is restored: a thread saved before the
@@ -4954,7 +5005,9 @@ class LLMService: ObservableObject {
         guard let token = await chatGPTAccount.validAccessToken() else {
             throw LLMError.missingAPIKey(chatGPTAccount.isConnected
                 ? (chatGPTAccount.lastError ?? String(localized: "ChatGPT sign-in expired — please sign in again."))
-                : String(localized: "ChatGPT account not connected — sign in with ChatGPT in the model editor"))
+                : ChatGPTOAuth.isOffered
+                    ? String(localized: "ChatGPT account not connected — sign in with ChatGPT in the model editor")
+                    : ChatGPTOAuth.notOfferedMessage)
         }
         // Plan FG P1a: the token a 401 refreshes once; every later round sends the new one.
         let account = SubscriptionAuthRetry.Credential(token)
@@ -4991,6 +5044,11 @@ class LLMService: ObservableObject {
                                                 mcpClient: nativeToolRouter?.mcpClient, declaring: roundToolFilter())
         }
 
+        // The model this turn's requests name. It changes at most once, when the backend refuses it
+        // and the account offers another, and later rounds then stay on the one that answers.
+        var served = config
+        var replacedRefusedModel = false
+
         // Raised for the wrap-up request only, which then offers the model no tool to call.
         let withholding = ToolWithholding()
         let adapter = ProviderLoopAdapter(
@@ -5000,23 +5058,40 @@ class LLMService: ObservableObject {
                 guard let self else { throw LLMError.invalidResponse("ChatGPT") }
                 // A field_session start tool may have created the session during this turn.
                 if let sourceID { FieldSessionService.shared.recordConversationTurn(text, sourceID: sourceID) }
-                var request = URLRequest(url: url)
-                request.httpMethod = "POST"
-                request.setValue("application/json", forHTTPHeaderField: "Content-Type")
-                ChatGPTAuth.apply(credential: account.token, accountID: accountID, to: &request)
                 let tools = roundTools()
-                let limit = RequestContextBudget.resolve(
-                    model: config.model, endpoint: endpoint,
-                    catalogContext: ChatGPTContextCatalog.context(model: config.model, accountID: accountID))
-                let reasoning = config.reasoningResolution(toolsAttached: !(tools ?? []).isEmpty)
-                Self.noteReasoning(reasoning, provider: .chatgpt, model: config.model)
-                let responseJSON = try await self.chatGPTWithAccountRefresh(request, account: account) { request in
-                    try await self.budgetedResponsesTurn(
-                        request: request, model: config.model, history: self.conversationHistory,
-                        tools: tools, protectedStart: protectedStart, limit: limit, recovery: recovery,
-                        instructions: { self.refreshedFieldInstructions(systemPrompt, turn: text) },
-                        reasoning: reasoning, withholdTools: withholding.active, timeline: .inBudget,
-                        onToken: onToken, onStreamReset: onStreamReset)
+                // A function nested in a closure does not take the closure's isolation.
+                @MainActor func send() async throws -> [String: Any] {
+                    var request = URLRequest(url: url)
+                    request.httpMethod = "POST"
+                    request.setValue("application/json", forHTTPHeaderField: "Content-Type")
+                    ChatGPTAuth.apply(credential: account.token, accountID: accountID, to: &request)
+                    let model = served.model
+                    let limit = RequestContextBudget.resolve(
+                        model: model, endpoint: endpoint,
+                        catalogContext: ChatGPTContextCatalog.context(model: model, accountID: accountID))
+                    let reasoning = served.reasoningResolution(toolsAttached: !(tools ?? []).isEmpty)
+                    Self.noteReasoning(reasoning, provider: .chatgpt, model: model)
+                    return try await self.chatGPTWithAccountRefresh(request, account: account) { request in
+                        try await self.budgetedResponsesTurn(
+                            request: request, model: model, history: self.conversationHistory,
+                            tools: tools, protectedStart: protectedStart, limit: limit, recovery: recovery,
+                            instructions: { self.refreshedFieldInstructions(systemPrompt, turn: text) },
+                            reasoning: reasoning, withholdTools: withholding.active, timeline: .inBudget,
+                            onToken: onToken, onStreamReset: onStreamReset)
+                    }
+                }
+                let responseJSON: [String: Any]
+                do {
+                    responseJSON = try await send()
+                } catch {
+                    // Below the dispatcher, like the context recovery: the user's message is not
+                    // appended again and no tool that already ran runs twice.
+                    guard !replacedRefusedModel,
+                          let other = self.replacementForRefusedChatGPTModel(served, error: error,
+                                                                             accountID: accountID) else { throw error }
+                    replacedRefusedModel = true
+                    served = other
+                    responseJSON = try await send()
                 }
 
                 let parsed = ResponsesTranslator.parseOutput(responseJSON)
@@ -5026,7 +5101,7 @@ class LLMService: ObservableObject {
                                  count: parsed.toolCalls.count)
                 Self.noteWithheldCommentary(parsed.withheldCommentary, answered: !parsed.text.isEmpty,
                                             toolCalls: parsed.toolCalls.count, provider: .chatgpt)
-                self.recordUsage(provider: .chatgpt, model: config.model, json: responseJSON)
+                self.recordUsage(provider: .chatgpt, model: served.model, json: responseJSON)
                 return AssistantTurn(text: parsed.text, toolCalls: parsed.toolCalls, payload: responseJSON)
             },
             appendAssistantToolCall: { [weak self] turn in
@@ -5046,7 +5121,7 @@ class LLMService: ObservableObject {
                     // Same split as the OpenAI-compatible path — this backend speaks the chat
                     // shape too, so the image cannot ride inside the `tool` message (issue 427).
                     let split = ToolResultImage.extract(from: resultContent)
-                    let canSeeIt = split.image != nil && config.visionEnabled
+                    let canSeeIt = split.image != nil && served.visionEnabled
                     // Frame untrusted external content as data, not instructions.
                     let framed = self.wrapToolResultForModel(
                         toolName: outcome.invocation.name,
@@ -5073,6 +5148,42 @@ class LLMService: ObservableObject {
         )
         return try await runToolLoop(maxIterations: toolLoopIterations, adapter: notingStalls(adapter, turn: text, asksAgainWhenSilent: true).withholdingTools(withholding),
                                      setStatus: { [weak self] in self?.toolCallStatus = $0 })
+    }
+
+    /// `refused` naming another model the account offers, when `error` is the backend refusing the
+    /// model itself; nil for any other failure, and when there is nothing else to send.
+    ///
+    /// The catalog can list a model the backend then refuses (support report, build 858), and
+    /// `modelForTurn` replaces only unlisted ones, so without this the turn ended there. The saved
+    /// setting is left as it is. A call outside the conversation is retried the same way, but
+    /// changes nothing the turn beside it reads and says nothing.
+    private func replacementForRefusedChatGPTModel(_ refused: ModelConfig, error: Error,
+                                                   accountID: String?) -> ModelConfig? {
+        // An HTTP refusal only: a failure inside an opened stream may have shown words already.
+        let catalog = ChatGPTContextCatalog.offered(accountID: accountID)
+        guard case LLMError.apiError(_, let status, _, let rejection?) = error, status != 200,
+              rejection.reason == .modelNotAvailable,
+              let model = ChatGPTModelAvailability.replacement(
+                forRefused: refused.model, catalog: catalog,
+                needsImages: conversationHistory.contains(where: Self.historyMessageHasImage)) else { return nil }
+        var other = refused
+        other.model = model
+        // An override of "sees images" was set for the refused model, not for this one.
+        if !ChatGPTImageInput.accepts(model) { other.supportsVision = false }
+        PrivacyLog.model(.modelSubstituted, provider: PrivacyToken(LLMProvider.chatgpt.rawValue),
+                         model: PrivacyToken(modelName: model), detail: PrivacyToken(refused.model),
+                         reason: PrivacyToken("refused"))
+        guard !isStatelessCall else { return other }
+        // The trace keeps the refused attempt and names the model that answers.
+        TurnRecorder.noteAttemptAbandoned(failure: "\(ModelFallbackChain.FailureClass.terminalForCandidate)",
+                                          error: SafeErrorSummary(error))
+        TurnRecorder.noteBackend(.direct(.chatgpt), model: model)
+        lastAttemptModel = other
+        if Self.announcedModelSubstitutions.insert(refused.model).inserted {
+            refusedModelNotice = model == catalog?.defaultID
+                ? ChatGPTModelAvailability.substitutionNotice : ChatGPTModelAvailability.anotherModelNotice
+        }
+        return other
     }
 
     /// One recovery allowance shared by all requests in a user turn, not one retry per tool.
@@ -6114,6 +6225,14 @@ class LLMService: ObservableObject {
         // On a job, a reply that says it recorded something needs a call behind it (`CloudSaveClaim`).
         noting.checksSaveClaims = CloudSaveClaim.applies(
             toTurn: turn, jobOpen: Config.fieldAssistActive && FieldSessionService.shared.activeSession != nil)
+        // Anywhere, one that says something was asked, sent or set for the wearer (`CloudActionClaim`).
+        // Not a request the app makes for itself: its reply is not said to anyone. Not a custom server
+        // either: it may be an agent with tools of its own, whose calls this app never sees.
+        if !isStatelessCall, adapter.label != LLMProvider.custom.displayName {
+            noting.actionClaims = CloudActionClaim.Turn(
+                turn, offered: Self.lastReplyAsked(conversationHistory), earlier: earlierActions,
+                calls: { [weak self] in self?.turnToolLedger.calls.map(CloudActionClaim.Call.init) ?? [] })
+        }
         noting.appendUserNote = { [weak self] text in
             self?.conversationHistory.append(["role": "user", "content": text])
         }
@@ -6124,6 +6243,15 @@ class LLMService: ObservableObject {
         // A round that ends on a question to the technician is the turn's reply (`RoundQuestion`).
         noting.endsOnQuestion = true
         return noting
+    }
+
+    /// Whether the assistant's last words in `history` asked the wearer something, so a bare "yes" is
+    /// a request. The turn's own user message may already be there.
+    static func lastReplyAsked(_ history: [[String: Any]]) -> Bool {
+        guard let reply = history.last(where: { $0["role"] as? String == "assistant" }) else { return false }
+        if let text = reply["content"] as? String { return text.contains("?") }
+        let blocks = (reply["content"] ?? reply["parts"]) as? [[String: Any]] ?? []
+        return blocks.contains { ($0["text"] as? String)?.contains("?") == true }
     }
 
     // MARK: - Local (On-Device MLX)
@@ -7461,7 +7589,7 @@ class LLMService: ObservableObject {
         replySearchSuggestions = nil
         // Plan LA: the on-device agent's turn is its own, so its calls are the only ones the turn's
         // ledger holds. A spill to the cloud below starts the ledger again, as every cascade does.
-        turnToolLedger.reset()
+        startTurnLedger()
         let agentModelId = Config.agentModelId
         let hasNativeTools = nativeToolRouter != nil
         let device = Self.deviceInUse()   // Plan FY F3: read once for whichever prompt is built

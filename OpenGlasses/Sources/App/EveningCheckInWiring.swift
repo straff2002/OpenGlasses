@@ -46,7 +46,11 @@ extension AppState {
         // The scheduled check-in is spoken outside any turn; only a Direct-mode turn carries the
         // note that lets the model take the yes. A live session never hears the scheduled one.
         checkIn.offersAfterScheduled = { Config.appMode == .direct }
-        llmService.turnNote = { [weak checkIn] in checkIn?.offerTurnNote() }
+        // Beside it, that the wearer has just had an answer from their computer (Plan IC).
+        llmService.turnNote = { [weak checkIn, weak self] in
+            let notes = [checkIn?.offerTurnNote(), self?.computerAnswer.turnNote(for: .shared)].compactMap { $0 }
+            return notes.isEmpty ? nil : notes.joined(separator: "\n\n")
+        }
 
         // §5: tonight's notification, settled whenever the check-in runs with the app alive.
         let notifications = checkInNotifications

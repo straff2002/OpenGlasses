@@ -2,7 +2,8 @@ import Foundation
 
 /// Orchestrates the plan-then-execute loop (Plan S): plan → validate → execute → summarise.
 ///
-/// Returns `nil` when the request couldn't be turned into a usable, valid plan, so the caller
+/// Returns `nil` when the request couldn't be turned into a usable, valid plan, when every step of
+/// the plan only looks something up, or when a step still needs something before it can run, so the caller
 /// (`LLMService`) cleanly falls back to the normal single-shot tool loop — which is still safe,
 /// since the `SafetySupervisor` gates every individual call. When it does run, the validated plan
 /// is the single source of truth and tool output never re-enters planning, so an injected
@@ -28,6 +29,10 @@ final class AgentRunner {
     /// Whether a step is an action Quiet after actions would end quietly, judged before it runs.
     /// Defaults to no, which keeps the opener.
     var stepEndsQuietly: (AgentStep) -> Bool = { _ in false }
+    /// Whether a step only looks something up. Defaults to no, which keeps the plan.
+    var stepOnlyReads: (AgentStep) -> Bool = { _ in false }
+    /// Whether a step would run nothing and only answer what it still needs. Defaults to no.
+    var stepOnlyAnswers: (AgentStep) -> Bool = { _ in false }
 
     init(router: ToolExecuting, planner: AgentPlanner, approvals: PlanApprovalAuthority? = nil) {
         self.router = router
@@ -51,6 +56,12 @@ final class AgentRunner {
         case .valid(let p): validated = p
         case .invalid:      return nil   // over budget / unknown tool → fall back to single-shot
         }
+        // A plan that only looks things up is a question. The summary below says which steps ran and
+        // never what they found, so "find out what needs changing" was answered "Done — I check
+        // device settings". The ordinary tool loop reads the results and answers from them.
+        guard !validated.steps.allSatisfy(stepOnlyReads) else { return nil }
+        // Nor does it say what a step still needs: "no agent is set up" would be summed up as done.
+        guard !validated.steps.contains(where: stepOnlyAnswers) else { return nil }
 
         onNarrate?(planHeader(validated))
 

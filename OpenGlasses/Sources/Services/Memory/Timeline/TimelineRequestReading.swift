@@ -51,7 +51,7 @@ struct TimelineRequestReading: Equatable, Sendable {
     /// riding as a user message, and a turn the wearer sent with a photo. The app's own notes are
     /// plain text too, so they are named and left out: everything the app writes as a user
     /// message opens with "[" (a compaction or replay summary, the memory review, the offline
-    /// note), and the tool loop's two re-ask lines are matched exactly.
+    /// note), and the tool loop's re-ask lines are matched exactly.
     ///
     /// The count errs low on purpose. A turn missed here reads as having left the request, so it
     /// is summarised while the model still has it: an overlap, which only wastes a few tokens. A
@@ -68,5 +68,6 @@ struct TimelineRequestReading: Equatable, Sendable {
     }
 
     /// The tool loop's re-ask lines, which ride as user messages and are not the wearer's.
-    private static let appNotes: Set<String> = [StallReplyPolicy.nudge, StallReplyPolicy.silenceNudge]
+    private static let appNotes: Set<String> = [StallReplyPolicy.nudge, StallReplyPolicy.silenceNudge,
+                                                CloudSaveClaim.correction, CloudActionClaim.correction]
 }

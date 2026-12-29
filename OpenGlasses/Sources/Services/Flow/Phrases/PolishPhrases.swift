@@ -26,6 +26,7 @@ enum PolishPhrases {
             .interrupt: interrupt,
             .goodbye: goodbye,
             .photo: photo,
+            .photoLandscape: photoLandscape,
             .newTopic: newTopic,
             .narrationStopNarrating: narrationStopNarrating,
             .narrationStop: narrationStop,
@@ -357,13 +358,19 @@ enum PolishPhrases {
             "strzel zdjęcie", "strzel fotkę", "sfotografuj", "proszę zrobić zdjęcie",
             "możesz zrobić zdjęcie", "możesz mi zrobić zdjęcie", "możesz zrobić mi zdjęcie",
             "możesz temu zrobić zdjęcie", "możesz zrobić fotkę", "mógłbyś zrobić zdjęcie",
-            "mogłabyś zrobić zdjęcie",
+            "mogłabyś zrobić zdjęcie", "zrób poziome zdjęcie", "zrób mi poziome zdjęcie",
+            "możesz zrobić poziome zdjęcie",
         ],
         whole: [
             "zrobić zdjęcie", "zrobić fotkę", "zdjęcie proszę", "poproszę zdjęcie", "zrobisz zdjęcie",
             "zrobisz mi zdjęcie",
         ],
         notBefore: ["ekranu", "wyświetlacza", "pulpitu"])
+
+    private static let photoLandscape = PhraseSet(
+        phrases: [
+            "poziome zdjęcie", "zdjęcie poziome", "w poziomie", "w orientacji poziomej",
+        ])
 
     private static let newTopic = PhraseSet(
         phrases: [

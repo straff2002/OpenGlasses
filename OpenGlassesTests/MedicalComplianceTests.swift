@@ -228,18 +228,37 @@ final class MedicalComplianceTests: XCTestCase {
         XCTAssertLessThanOrEqual(entry.at, after.addingTimeInterval(0.001))
     }
 
-    func testAuditLogTrimsToMaxEntries() {
+    func testAuditLogTrimsToMaxEntries() throws {
         Config.hipaaMode = true
 
-        // Add more than 1000 entries
-        for i in 0..<1050 {
-            hipaaService.log(action: "BULK_\(i)", detail: "entry \(i)")
+        // 1,050 entries in all. Each `log` encodes and saves the whole log, so writing every one
+        // here cost about half a million event encodings and most of a minute on CI. The first
+        // 990 are the log as those writes would have left it, chained and checkpointed, built
+        // the way `log(action:detail:)` builds them; the last 60 go through `log`, and the trim
+        // runs on the 50 that take the log past 1,000.
+        let earlier = AuditChain.rebuild((0..<990).map { i -> AuditEvent in
+            let action = "BULK_\(i)"
+            let mapped = HIPAAComplianceService.mapping(forLegacyAction: action)
+            return AuditEvent(kind: mapped.kind, targetClass: mapped.target, result: mapped.result,
+                              action: action, detail: "entry \(i)")
+        })
+        let store = MemoryAuditLogStore()
+        store.stored = try JSONEncoder().encode(earlier)
+        let checkpoints = InMemoryAuditCheckpointStore()
+        let head = try XCTUnwrap(earlier.last)
+        checkpoints.plant(sequence: head.sequence, headDigest: head.digest)
+        let service = HIPAAComplianceService(store: store, checkpoints: checkpoints)
+        XCTAssertEqual(service.auditLog.count, 990, "the earlier entries loaded as they were")
+        XCTAssertEqual(service.auditLog.first?.action, "BULK_0")
+
+        for i in 990..<1050 {
+            XCTAssertTrue(service.log(action: "BULK_\(i)", detail: "entry \(i)"))
         }
 
-        XCTAssertLessThanOrEqual(hipaaService.auditLog.count, 1000,
+        XCTAssertLessThanOrEqual(service.auditLog.count, 1000,
                                   "Audit log should trim to max 1000 entries")
         // Most recent entries should be kept
-        XCTAssertEqual(hipaaService.auditLog.last?.action, "BULK_1049")
+        XCTAssertEqual(service.auditLog.last?.action, "BULK_1049")
     }
 
     func testAuditLogExportContainsAllEntries() {

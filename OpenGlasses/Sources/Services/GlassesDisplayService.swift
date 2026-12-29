@@ -1,3 +1,4 @@
+import Combine
 import Foundation
 
 /// Mirrors short content to the in-lens HUD through the active `GlassesDisplayBackend`
@@ -97,8 +98,8 @@ final class GlassesDisplayService: ObservableObject {
     #endif
 
     private func wire(_ backend: GlassesDisplayBackend) {
-        backend.onItemSelected = { [weak self] id in
-            self?.screenSelectionHandler?(id)
+        backend.onItemSelected = { [weak self] token in
+            self?.lensPressed(token)
         }
         backend.onTransportError = { [weak self] error in
             self?.handleRenderError(error)
@@ -158,6 +159,78 @@ final class GlassesDisplayService: ObservableObject {
     /// issued against this, so a notification enqueued over the card makes it stale until the
     /// card is drawn again (the flash's restore, or the card's next change).
     private(set) var heldScreenRevision: UInt64 = 0
+
+    // MARK: - Presses carry their frame (Plan NC §2)
+
+    private var pressLedger = LensPressLedger()
+    /// A press that was made on a screen no longer held, by its item id: dropped, never handled.
+    let stalePresses = PassthroughSubject<String, Never>()
+
+    /// Every press from the lens arrives here, stamped with the frame it was made on. One made on a
+    /// screen that has since been replaced is dropped, whatever its id says, so a pinch meant for
+    /// one card never answers the next. This is the only caller of `screenSelectionHandler`; what a
+    /// surface checks for itself (`acceptsHeldScreenPress`: a notification is over its card) runs
+    /// after it.
+    func lensPressed(_ token: LensPressToken) {
+        guard isInteractive, let currentScreen, let screenSelectionHandler else { return }
+        guard pressLedger.accepts(revision: token.revision, heldKey: currentScreen.renderKey) else {
+            PrivacyLog.device(.hud, .hudPageTurnStale,
+                              count: Int(clamping: frameRevision &- token.revision))
+            onDebugEvent?("HUD press on a replaced screen dropped")
+            stalePresses.send(token.itemID)
+            return
+        }
+        screenSelectionHandler(token.itemID)
+    }
+
+    // MARK: - Opening the lens (Plan NC §3)
+
+    private var openPolicy = LensOpenPolicy()
+    /// The glasses still owe a photo, so the lens waits. Wired to the camera at launch.
+    var isPhotoOwed: () -> Bool = { false }
+    /// Test seam: whether the lens is open. Set, it also turns the opening rules on for
+    /// `testRenderSink`, which otherwise takes every frame.
+    var testLensOpen: Bool?
+
+    /// The last self-clearing line presented, and for how long.
+    private var lastTransient: (op: RenderOp, duration: TimeInterval)?
+
+    private var lensIsOpen: Bool { testLensOpen ?? isDisplayActive }
+    /// Only the Meta Display has a session to open.
+    private var appliesOpenPolicy: Bool {
+        readsSessionAvailability && (testRenderSink == nil || testLensOpen != nil)
+    }
+
+    private func openVerdict(for frame: Frame, photoWaited: TimeInterval = 0) -> LensOpenPolicy.Verdict {
+        guard appliesOpenPolicy else { return .send }
+        let kind: LensOpenPolicy.Frame
+        switch frame {
+        case .op(.clear): kind = .clear
+        case .op(let op):
+            if let line = lastTransient, line.op == op { kind = .transient(line.duration) } else { kind = .ambient }
+        case .screen: kind = isInteractive ? .held : .ambient
+        case .video: kind = .clip
+        }
+        return openPolicy.verdict(for: kind,
+                                  reading: .init(worn: glassesWorn, sessionOpen: lensIsOpen,
+                                                 photoOwed: isPhotoOwed(), photoWaited: photoWaited),
+                                  at: now())
+    }
+
+    /// Hold the queue while the waiting frame may not go yet: a photo is on its way, or the last
+    /// opens failed. Whatever is enqueued meanwhile replaces it. Bounded by the time it has asked to
+    /// wait, not by the clock.
+    private func waitUntilLensMayTakeFrame() async {
+        var waited: TimeInterval = 0
+        let limit = (LensOpenPolicy.backOff.last ?? 0) + LensOpenPolicy.photoHoldLimit
+        while waited < limit, !lensDismissed, !holdsLens, let next = pending,
+              case .wait(let seconds) = openVerdict(for: next, photoWaited: waited) {
+            // In short steps, so a frame that need not wait (a clear) is not held behind one that must.
+            let step = min(seconds, 1)
+            await paceSleep(step)
+            waited += step
+        }
+    }
 
     /// True while the held interactive screen is an answer card (`HUDAnswerCard`) rather than a
     /// task card, a menu or a choice list. An answer only becomes a card while this is true or
@@ -281,6 +354,8 @@ final class GlassesDisplayService: ObservableObject {
     /// asked — so it does not reopen a dismissed lens; the prompt is still spoken and on the phone.
     var acceptsApprovalCard: Bool {
         guard isEnabled, deviceSupportsDisplay() else { return false }
+        // Off the face the card could not be drawn, only time out: the ask waits on the phone.
+        if appliesOpenPolicy, !lensIsOpen, glassesWorn == false { return false }
         return !holdsLens && !lensDismissed
     }
 
@@ -603,7 +678,10 @@ final class GlassesDisplayService: ObservableObject {
     func updateGlassesLink(connected: Bool, worn: Bool?) {
         guard connected != glassesConnected || worn != glassesWorn else { return }
         // Plan LC §2.2: a link coming up is a fresh start; a dismissal does not outlive it.
-        if connected && !glassesConnected { wearerLed() }
+        if connected && !glassesConnected {
+            wearerLed()
+            openPolicy.reset()
+        }
         let linkChanged = connected != glassesConnected
         glassesConnected = connected
         if linkChanged { onGlassesLinkChanged?(connected) }
@@ -734,6 +812,7 @@ final class GlassesDisplayService: ObservableObject {
                             outcome: HUDSendRecord.Outcome) {
         guard let kind else { return }
         if outcome == .sent { consecutiveSendTimeouts = 0 }
+        if outcome == .sent, kind != .clear { openPolicy.reset() }
         sendPacer.sent(endingAt: Date(), hadPicture: kind == .picture || kind == .video)
         lastSend = HUDSendRecord(kind: kind, milliseconds: Self.milliseconds(since: started), outcome: outcome)
         if outcome != .sent {
@@ -1132,8 +1211,11 @@ final class GlassesDisplayService: ObservableObject {
 
         let op = RenderOp.show(shaped)
         if transient && isInteractive { flashingOverInteractive = true }
+        lastTransient = transient ? (op, duration) : nil
+        let before = frameRevision
         enqueue(.op(op))
-        if transient {
+        // Not taken (Plan NC §3): there is nothing to clear later.
+        if transient, frameRevision != before {
             transientShowing = op
             scheduleAutoClear(for: op, after: duration)
         }
@@ -1147,6 +1229,8 @@ final class GlassesDisplayService: ObservableObject {
             guard let self, generation == self.autoClearGeneration else { return }
             let wasShowing = self.transientShowing == op
             if wasShowing { self.transientShowing = nil }
+            // Its time ran out while it was still waiting to be sent: it does not go up late.
+            if case .op(let waiting)? = self.pending, waiting == op { self.pending = nil }
             // Only act if this frame is still what's on screen.
             guard self.lastRendered == op else {
                 // Never drawn (a failed send), yet nothing replaced it: a page view held under it
@@ -1178,16 +1262,35 @@ final class GlassesDisplayService: ObservableObject {
         // Plan LC §2.2: the wearer dismissed the lens; only a wearer-led frame (which clears this
         // first) opens a session again. Nothing is held back for later either.
         guard !lensDismissed else { return }
+        // Plan NC §3: a frame that may not open the lens. A held screen is drawn once when the
+        // glasses go back on (`resumeLens`); a line was spoken, and is not kept.
+        switch openVerdict(for: frame) {
+        case .send, .wait: break
+        case .holdUntilWorn:
+            lensMissedFrames = true
+            return
+        case .drop:
+            if case .op = frame { flashingOverInteractive = false }
+            return
+        }
         // Plan LC §6: any other frame replaces a clip that is playing.
         if showsVideo, !Self.isVideo(frame) {
             showsVideo = false
             clipEndedHandler = nil
         }
         frameRevision &+= 1
-        if case .screen = frame { heldScreenRevision = frameRevision }
+        var stamped = frame
+        if case .screen(var screen) = frame {
+            heldScreenRevision = frameRevision
+            screen.pressRevision = frameRevision
+            stamped = .screen(screen)
+            pressLedger.enqueuedScreen(key: screen.renderKey, revision: frameRevision)
+        } else {
+            pressLedger.enqueuedOther()
+        }
         // Any frame after a transient one replaces it (its own auto-clear included).
         transientShowing = nil
-        pending = frame
+        pending = stamped
         guard !isRendering else { return }
         isRendering = true
         Task { @MainActor [weak self] in
@@ -1199,12 +1302,25 @@ final class GlassesDisplayService: ObservableObject {
                     let wait = self.sendPacer.delay(at: Date())
                     if wait > 0 { await self.paceSleep(wait) }
                 }
+                await self.waitUntilLensMayTakeFrame()
                 // Dismissed (or handed to another app) while waiting: nothing goes.
                 guard !self.lensDismissed, !self.holdsLens, let frame = self.pending else {
                     self.pending = nil
                     break
                 }
+                // The glasses came off while it waited.
+                switch self.openVerdict(for: frame) {
+                case .send, .wait: break
+                case .holdUntilWorn:
+                    self.lensMissedFrames = true
+                    self.pending = nil
+                    continue
+                case .drop:
+                    self.pending = nil
+                    continue
+                }
                 self.pending = nil
+                let wasOpen = self.lensIsOpen
                 var sentKind: HUDSendRecord.Kind?
                 let started = ContinuousClock.now
                 var screenKey: String?
@@ -1245,7 +1361,8 @@ final class GlassesDisplayService: ObservableObject {
                         self.lastScreenKey = nil
                     case .screen(let screen):
                         if screen.renderKey == self.lastScreenKey {
-                            // Already on the lens.
+                            // Already on the lens, so the buttons there now stand for this frame.
+                            self.pressLedger.skippedAsDrawn(revision: screen.pressRevision)
                             if let screenKey { self.onScreenDelivered?(screenKey, true) }
                             continue
                         }
@@ -1269,6 +1386,7 @@ final class GlassesDisplayService: ObservableObject {
                         }
                         self.lastScreenKey = screen.renderKey
                         self.lastRendered = nil
+                        self.pressLedger.drew(revision: screen.pressRevision)
                     case .video(let video):
                         // What is on the lens after the clip is not the held screen: it is drawn again.
                         self.lastScreenKey = nil
@@ -1301,6 +1419,7 @@ final class GlassesDisplayService: ObservableObject {
                         continue
                     }
                     self.recordSend(sentKind, started: started, outcome: timedOut ? .timedOut : .failed)
+                    if !wasOpen, Self.isFailedOpen(error) { self.openPolicy.openFailed(at: self.now()) }
                     if let screenKey { self.onScreenDelivered?(screenKey, false) }
                     // Plan LC §6: a clip the glasses would not take ends as a failure; the card returns.
                     if case .video = frame, self.showsVideo { self.clipEnded(.failed) }
@@ -1308,6 +1427,17 @@ final class GlassesDisplayService: ObservableObject {
                 }
             }
             self.isRendering = false
+        }
+    }
+
+    /// Plan NC §3: an open that failed. A display in another app's hands and a send that timed out
+    /// have their own rules, and no display is not a failure.
+    private static func isFailedOpen(_ error: Error) -> Bool {
+        switch error {
+        case GlassesDisplayError.noDisplay, GlassesDisplayError.displayInUse, GlassesDisplayError.sendTimedOut:
+            return false
+        default:
+            return true
         }
     }
 
@@ -1336,23 +1466,38 @@ final class GlassesDisplayService: ObservableObject {
 
     /// Test helper (Plan MG §2): the `onTap` actions of `screen`'s tappable blocks in the rendered
     /// tree, in column order, as a band press on each would fire them.
-    func testInteractiveBlockActions(for screen: HUDScreen) -> [() -> Void] {
+    ///
+    /// The press is stamped as made on the frame held now, or on the one enqueued at `revision`.
+    func testInteractiveBlockActions(for screen: HUDScreen, stampedAt revision: UInt64? = nil) -> [() -> Void] {
+        let screen = stamped(screen, at: revision)
         #if !AVENKIN_PHONE_ONLY
         return metaBackend.testBlockActions(for: screen)
         #else
-        return screen.allBlocks.map { block in { [weak self] in self?.screenSelectionHandler?(block.id) } }
+        return screen.allBlocks.map { block in
+            return { [weak self] in self?.lensPressed(LensPressToken(revision: screen.pressRevision, itemID: block.id)) }
+        }
         #endif
     }
 
     /// Test helper: the `onClick` actions of the interactive buttons in `screen`'s
     /// rendered tree, in order, so a test can simulate Neural-Band selections without
     /// importing the SDK. Each fires exactly the routing the real button would.
-    func testInteractiveButtonActions(for screen: HUDScreen) -> [() -> Void] {
+    /// Stamped as `testInteractiveBlockActions` stamps its presses.
+    func testInteractiveButtonActions(for screen: HUDScreen, stampedAt revision: UInt64? = nil) -> [() -> Void] {
+        let screen = stamped(screen, at: revision)
         #if !AVENKIN_PHONE_ONLY
         return metaBackend.testButtonActions(for: screen)
         #else
-        return screen.items.map { item in { [weak self] in self?.screenSelectionHandler?(item.id) } }
+        return screen.items.map { item in
+            return { [weak self] in self?.lensPressed(LensPressToken(revision: screen.pressRevision, itemID: item.id)) }
+        }
         #endif
+    }
+
+    private func stamped(_ screen: HUDScreen, at revision: UInt64?) -> HUDScreen {
+        var screen = screen
+        screen.pressRevision = revision ?? heldScreenRevision
+        return screen
     }
 
     // Internal (not private) so a test can read what the debug log is given.

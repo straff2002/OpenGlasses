@@ -272,15 +272,29 @@ enum ModelFetcher {
     /// Parse both the current account endpoint (`models`) and App Server's documented
     /// `model/list` envelope (`data`). Field aliases keep the iOS client tolerant of the
     /// snake_case upstream payload and camelCase App Server projection.
+    ///
+    /// The account endpoint says which models are for people by `visibility` (`list`, against
+    /// `hide` or `none`) and ranks them by `priority`, lowest first; it marks no default, and the
+    /// upstream client takes the first listed one. Both are read the same way here, so an internal
+    /// model such as Codex Auto Review is never offered, nor sent in place of a refused one.
+    ///
+    /// `gpt-reserve` is offered, but after every regular model and never as the default beside
+    /// one, whatever the list says: an account can rank it first, and it is not the model a
+    /// person expects to be moved to (owner, 2026-12-29).
     static func parseChatGPTModels(_ data: Data) -> [RemoteModel] {
         guard let json = try? JSONSerialization.jsonObject(with: data) as? [String: Any] else {
             return []
         }
         let rows = (json["models"] as? [[String: Any]]) ?? (json["data"] as? [[String: Any]]) ?? []
+        // A row with no priority goes last; equal ones keep the payload's order.
+        let ranked = rows.enumerated().sorted {
+            let (a, b) = (priority($0.element), priority($1.element))
+            return a == b ? $0.offset < $1.offset : a < b
+        }.map(\.element)
         var seen = Set<String>()
-
-        return rows.compactMap { row in
+        let offered = ranked.compactMap { row -> RemoteModel? in
             guard !boolean(row, keys: ["hidden", "is_hidden"]),
+                  (row["visibility"] as? String).map({ $0.lowercased() == "list" }) ?? true,
                   let id = string(row, keys: ["id", "model", "slug"]),
                   !id.isEmpty,
                   seen.insert(id).inserted else {
@@ -298,6 +312,22 @@ enum ModelFetcher {
                 inputModalities: Set(modalities)
             )
         }
+
+        let regular = offered.filter { $0.id != reserveModelID }
+        let ordered = regular + offered.filter { $0.id == reserveModelID }
+        // Only a ranked list can say which is the default when no regular model is marked.
+        let isRanked = rows.contains { $0["priority"] is NSNumber }
+        let candidates = regular.isEmpty ? ordered : regular
+        let defaultID = candidates.first(where: \.isDefault)?.id ?? (isRanked ? candidates.first?.id : nil)
+        return ordered.map {
+            RemoteModel(id: $0.id, name: $0.name, isDefault: $0.id == defaultID, inputModalities: $0.inputModalities)
+        }
+    }
+
+    private static let reserveModelID = "gpt-reserve"
+
+    private static func priority(_ row: [String: Any]) -> Int {
+        (row["priority"] as? NSNumber)?.intValue ?? .max
     }
 
     private static func string(_ dictionary: [String: Any], keys: [String]) -> String? {

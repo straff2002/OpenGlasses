@@ -410,6 +410,32 @@ final class ActionCompletionReportTests: XCTestCase {
                        .partial(reason: .unverified))
     }
 
+    func testAHomeCommandIsReadBackOnlyWhereOnOrOffSettlesIt() {
+        typealias Landing = HomeAssistantLanding
+        XCTAssertEqual(Landing.stateToReadBack(service: "turn_on", entityId: "light.kitchen"), "on")
+        XCTAssertEqual(Landing.stateToReadBack(service: "turn_off", entityId: "switch.fan"), "off")
+        XCTAssertNil(Landing.stateToReadBack(service: "toggle", entityId: "light.kitchen"), "either state could be the old one")
+        XCTAssertNil(Landing.stateToReadBack(service: "lock", entityId: "lock.front_door"), "a door is never vouched for")
+        XCTAssertNil(Landing.stateToReadBack(service: "turn_on", entityId: "scene.evening"))
+        XCTAssertNil(Landing.stateToReadBack(service: "trigger", entityId: "automation.night"))
+    }
+
+    func testAReadBackIsDoneOnlyInTheStateAskedFor() {
+        func read(_ json: String) -> HomeAssistantLanding {
+            .reading(Data(json.utf8), entityId: "light.kitchen_lamp", wanted: "off")
+        }
+        let off = read(#"{"state":"off","attributes":{"friendly_name":"Kitchen lights"}}"#)
+        XCTAssertEqual(off, .confirmed(summary: "Kitchen lights off"))
+        XCTAssertEqual(off.completion, .done(summary: "Kitchen lights off"))
+        let still = read(#"{"state":"on"}"#)
+        XCTAssertEqual(still, .notChanged(name: "kitchen lamp", state: "on"))
+        XCTAssertEqual(still.completion, .partial(reason: .unverified), "spoken, never quiet")
+        XCTAssertEqual(read("not json"), .unconfirmed)
+        for landing in [still, .unconfirmed] {
+            XCTAssertFalse(landing.reply(service: "turn_off", entityId: "light.kitchen_lamp").hasPrefix("Done"))
+        }
+    }
+
     func testTheOtherStarterToolsReportDone() {
         XCTAssertEqual(TimerTool.doneSummary(label: nil, duration: "10 minutes"), "Timer 10 minutes")
         XCTAssertEqual(TimerTool.doneSummary(label: "pasta", duration: "8 minutes"), "Pasta timer 8 minutes")
