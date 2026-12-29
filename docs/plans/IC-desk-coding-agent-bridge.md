@@ -6,6 +6,7 @@ question, hears the answer, and approves or denies what it asks to do. **P1 (the
 P2 (the phone) are built**; nothing has been asked from a real phone yet, and P0's remaining checks and
 P3 need a person at a desk.
 **2026-12-29: messages from the desk are built** (P5: `avenkin-desk tell`); not yet run from a phone.
+**2026-12-29: an agent can ask the wearer something partway through its work** (P6); not yet run from a phone.
 **2026-12-27: pictures to the desk are built** (see "Pictures to the desk"): a small program for macOS,
 Windows and Linux, `Tools/avenkin-desk`, and Settings › Agentic Features › Your computer on the phone.
 Tried end to end on a Mac, with the phone's own pairing and sending code against the real program; not
@@ -239,6 +240,23 @@ against a stand-in built from the documentation.
   - The phone's network list shows only the latest check, or the checks would push everything else out.
   - Not immediate with the phone locked and Avenkin not listening. The relay (Plan OB) is the way for that.
   - **Owed:** a run from a phone and glasses.
+- **P6: an agent asks the wearer. Built 2026-12-29**, the phone's half in `ComputerQuestions.swift`. Any agent
+  with the program's tools can call `ask_user`; the answer is the tool's result, so it carries on in the
+  conversation it is already in.
+  - The open questions come with the messages, on the same check. For two minutes after an answer the phone
+    checks every five seconds, so a back-and-forth doesn't wait half a minute each time.
+  - **Asked aloud** when a message would be said, in the next pause however long that takes: "Claude Code on
+    Studio Mac asks: …". The microphone then opens once, and the next thing said is the answer. It is read
+    back as it is sent. "Skip it" sends that the wearer won't say.
+  - **Otherwise on the card**, to type, when the app is in front; a notification when it isn't, and only
+    shown in quiet hours. Two minutes unanswered and the card goes, so nothing else is held up; opening the
+    app asks again while the agent still waits.
+  - A question the agent stopped waiting for is taken off the card. An answer that couldn't be sent, or came
+    too late, is said so.
+  - "Yes" and "no" are answers here, not approvals: what an agent may do on the computer is still settled by
+    its own prompts. The question is never given to the wearer's AI.
+  - One switch covers these and messages. Off in Medical Compliance.
+  - **Owed:** a run from a phone and glasses; the skip words in other languages.
 
 ## Decisions
 

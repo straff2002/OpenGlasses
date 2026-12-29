@@ -55,6 +55,8 @@ final class ComputerMessages {
     static let interval: TimeInterval = 30
     /// How far apart the questions to a computer that doesn't answer, or is too old to, become.
     static let longestInterval: TimeInterval = 5 * 60
+    static let quickInterval: TimeInterval = 5
+    static let quickFor: TimeInterval = 2 * 60
 
     private struct Held {
         let message: ComputerMessage
@@ -74,6 +76,12 @@ final class ComputerMessages {
     private let isOn: () -> Bool
     private let mayFetch: () -> Bool
     private let now: () -> Date
+
+    /// What agents there are asking the wearer comes with the messages.
+    var questions: ComputerQuestions?
+    /// Asked every few seconds until then: an agent just had an answer, and may have more to ask.
+    private var quickUntil = Date.distantPast
+    private var quickChecks: Task<Void, Never>?
 
     private var held: [Held] = []
     private var turns: [UUID: Turn] = [:]
@@ -99,7 +107,23 @@ final class ComputerMessages {
     }
 
     /// The app came forward, perhaps on another network: computers that didn't answer are asked again.
-    func startOver() { turns = [:] }
+    func startOver() {
+        turns = [:]
+        questions?.startOver()
+    }
+
+    /// Asks often for a while, so a conversation with an agent doesn't wait half a minute each time.
+    func expectMore() {
+        quickUntil = now().addingTimeInterval(Self.quickFor)
+        guard quickChecks == nil else { return }
+        quickChecks = Task { [weak self] in
+            while let self, self.now() < self.quickUntil, !Task.isCancelled {
+                try? await Task.sleep(for: .seconds(Self.quickInterval))
+                await self.check()
+            }
+            self?.quickChecks = nil
+        }
+    }
 
     /// Asks each computer whose turn it is, then says what can be said.
     func check() async {
@@ -112,6 +136,7 @@ final class ComputerMessages {
             isAsking = false
         }
         await deliver()
+        await questions?.deliver()
     }
 
     private func ask(_ computer: PairedComputer) async {
@@ -123,11 +148,12 @@ final class ComputerMessages {
             return
         }
         // A little early, so a timer that fires a moment before its time doesn't skip a turn.
-        turns[computer.id] = Turn(next: now().addingTimeInterval(Self.interval - 5))
+        turns[computer.id] = Turn(next: now().addingTimeInterval(now() < quickUntil ? Self.quickInterval - 1 : Self.interval - 5))
         // Removed or switched off while it was answering.
         guard isOn(), let current = store.computer(computer.id) else { return }
         store.answered(computer.id, at: answer.host)
 
+        questions?.waiting(ComputerQuestion.read(answer.body, now: now()), on: computer.id)
         let finished = Set(done[computer.id] ?? []).union(current.unconfirmedMessages ?? [])
         let offered = messages.map(\.id)
         for message in messages where !finished.contains(message.id)

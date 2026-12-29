@@ -108,7 +108,7 @@ final class HUDApprovalCard {
     private func showLine(for pending: PendingToolConfirmation) {
         let prompt = pending.onPhoneOnly
             ? String(localized: "Check it on your phone.", comment: "Glasses: an approval that can only be given on the phone.")
-            : RemoteActionConsentRequest(source: pending.source, summary: pending.summary).spokenPrompt
+            : pending.question ?? RemoteActionConsentRequest(source: pending.source, summary: pending.summary).spokenPrompt
         display.showNotification(title: HUDApprovalCardBuilder.genericHeading, body: prompt, icon: .info, duration: 10)
     }
 
