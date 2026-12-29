@@ -109,7 +109,8 @@ Chosen from the app's own evidence of what everyday turns use, not from taste:
 
 An active mode adds what it is built on: **a Field Assist job adds the whole field profile**, and
 **accessibility mode adds its sight tools** (`reading_assist`, `navigation_assist`,
-`identify_color`, `identify_money`). The core is 32 names, well under a third of the registry.
+`identify_color`, `identify_money`). Since 2026-12-29 **an agent or a paired computer that is set up
+adds `code_agent`** ([Plan OA](OA-cloud-save-claim-check.md) P3). The core is 32 names, well under a third of the registry.
 
 ### `lookup_tools` — `ToolLookupTool`
 

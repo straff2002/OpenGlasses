@@ -9,7 +9,7 @@ struct AgentControlTool: NativeTool {
     let name = "code_agent"
 
     let description = """
-    Control a remote coding agent (e.g. via the OpenClaw gateway) hands-free. Use action "start" with \
+    Ask the coding agent open on the user's own computer, or control a remote one (e.g. via OpenClaw). Use action "start" with \
     a "prompt" (and optional "project") to dispatch a task like adding a feature or fixing a bug; \
     "status" to hear how the current run is going; "cancel" to stop it; "confirm"/"deny" to answer a \
     safety confirmation the agent is waiting on (e.g. before pushing); "answer" with "text" when the \
