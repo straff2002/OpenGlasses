@@ -7,7 +7,7 @@ struct ComputerMessage: Equatable, Sendable {
     /// Worked out from its age: the two clocks may differ.
     let createdAt: Date
 
-    /// The program's own limits (`Tools/avenkin-desk/messages.go`), held here too.
+    /// The program's own limits (`messages.go` in avenkin-desk), held here too.
     static let maxCharacters = 300
     static let maxWaiting = 20
     static let lifetime: TimeInterval = 24 * 60 * 60
@@ -45,7 +45,7 @@ struct ComputerMessage: Equatable, Sendable {
 }
 
 /// A question the wearer asked with check-ins, still open on their computer or answered since the phone
-/// lost touch with it (`Tools/avenkin-desk/checkin.go`).
+/// lost touch with it (`checkin.go` in avenkin-desk).
 struct ComputerRun: Equatable, Sendable {
     let id: String
     let session: String
@@ -114,6 +114,8 @@ final class ComputerMessages {
 
     /// Takes up a question again that has check-ins, when the phone isn't already following it.
     var takeUp: ((ComputerRun, PairedComputer) -> Void)?
+    /// This computer just answered: what is waiting there is in hand.
+    var answered: ((UUID) -> Void)?
     /// Computers with a request kept open to them, which they answer as soon as they have something.
     private var open: [UUID: Task<Void, Never>] = [:]
 
@@ -228,6 +230,7 @@ final class ComputerMessages {
         // Removed or switched off while it was answering.
         guard isOn(), let current = store.computer(computer.id) else { return }
         store.answered(computer.id, at: answer.host)
+        answered?(computer.id)
         for run in ComputerRun.read(answer.body, now: now()) { takeUp?(run, current) }
 
         questions?.waiting(ComputerQuestion.read(answer.body, now: now()), on: computer.id)

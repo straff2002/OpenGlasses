@@ -278,6 +278,9 @@ enum NetworkRoute: String, CaseIterable, Sendable {
     case agentRelay
     /// Plan IC: a picture straight to a paired computer of the wearer's, over their own network.
     case pairedComputer
+    /// Plan IC P8: an address at Avenkin's push service for each paired computer, so that the computer can have
+    /// this phone show a notification.
+    case computerPush
 
     // MARK: Account linking
     case chatGPTOAuthToken
@@ -348,7 +351,8 @@ extension NetworkRoute {
         case .supplierSheetAPI: return "Read a supplier's stock list, by part, branch and quantity, from the Google Sheet the supplier shares with its service account, through the Sheets API with a read-only token: the sheet's id and the token are sent to Google and nothing else; no prompt text, person or job. Each branch address the company's profile gives is placed once with Apple's geocoder (only the address is sent), and the technician's location orders the answer on the phone and is never sent."
         case .supplierSheetToken: return "Ask the vendor's licence service, signed by this phone's seat, for an hour-long read-only token for a supplier's stock sheet: the seat's lease and the supplier's id, and nothing else."
         case .supplierCard: return "Fetch a supplier's signed stock-list card from the vendor's licence service, by the card's id from the supplier's code the person scanned or the link they opened, when it is added and about once a day after: one GET with no cookie, account, seat or identifier of this phone, and nothing about the person. The service keeps only an anonymous count of fetches per card per day."
-        case .pairedComputer: return "Swap the one-time code a person scanned or pasted for a key of this phone's own, sending the name they gave themselves, if any, and whether this is an iPhone or an iPad, to a computer on their own network. Then send a picture the wearer chose, with faces blurred and what they said about it, to that computer, ask it whether it is there, and collect the short messages left on it for the wearer, answering with their ids."
+        case .pairedComputer: return "Swap the one-time code a person scanned or pasted for a key of this phone's own, sending the name they gave themselves, if any, and whether this is an iPhone or an iPad, to a computer on their own network. Then send a picture the wearer chose, with faces blurred and what they said about it, to that computer, ask it whether it is there, and collect the short messages left on it for the wearer, answering with their ids. A notification that something is waiting there has its words fetched the same way, by the app's notification extension."
+        case .computerPush: return "Make, renew and remove an address at Avenkin's push service for each computer the wearer paired, while notifications from it are on: the token Apple gave this phone for notifications, whether it is one of Apple's development ones, and a key made for the address. The computer then calls that address when something is waiting, and Apple shows a fixed notification. No words, name, computer or account: the phone fetches the words from the computer itself."
         case .agentRelay: return "Make, check in with, renew the sign-in of and delete the mailboxes the wearer's own agents write to: an id, a public key and an owner token made for the mailbox, the one-time code an agent signs in with and a secret made for the mailbox (when an agent is added or signed in again), proof of a subscription (the App Store's signed transaction, or a team's licence code), the names of the tools the agent may use, whether it may hear why the wearer can't be reached, a fixed word for why the wearer can't be reached, and the ids of messages finished with and how each went. The answer says whether the agent signed in and the name it registered under. And a picture the wearer sends an agent, with faces blurred and what they said about it, sealed so that it opens only while that agent asks for it. Never the wearer's name for an agent, and nothing else they said, saw or wrote."
         case .offlineEndpointSync: return "Flush queued offline records to the configured sync endpoint."
         case .twitchChatSocket: return "Read and post broadcast chat messages."
@@ -451,6 +455,7 @@ extension NetworkRoute {
         // The technician's own words about a machine, and the seat that signs them.
         case .teamLearningPortal: return [.transcript, .deviceIdentifier]
         case .pairedComputer: return [.frame, .promptText, .credential]
+        case .computerPush: return [.credential, .deviceIdentifier]
         case .agentRelay: return [.credential, .deviceIdentifier, .subscriptionProof, .frame, .promptText]
         case .offlineEndpointSync:
             return [.transcript, .healthFact, .credential]
@@ -493,7 +498,7 @@ extension NetworkRoute {
              .localModelRepositoryMetadata, .localModelDownload, .ttsVoiceModelDownload,
              .asrModelDownload, .fingerspellingModelDownload, .searchModelDownload, .localizationCatalogDownload,
              .clawHubCatalog, .vaultPackCatalog, .weatherAttributionMark, .licenceSeatLease, .teamLearningPortal,
-             .supplierSheetToken, .supplierCard, .agentRelay:
+             .supplierSheetToken, .supplierCard, .agentRelay, .computerPush:
             return .firstPartyCloud
         case .webSearch, .newsHeadlines, .podcastDirectory, .currencyRates,
              .aircraftOverhead, .aedDirectory, .twitchChatSocket, .playbookHTTPStep, .recipeAddOn,
@@ -631,7 +636,8 @@ extension NetworkRoute {
         case .supplierCard: return []
         case .licenceSeatLease: return ["DeviceSeatHTTPClient"]
         case .teamLearningPortal: return []
-        case .pairedComputer: return ["HTTPComputerClient"]
+        case .pairedComputer: return ["HTTPComputerClient", "CertificatePin"]
+        case .computerPush: return ["HTTPComputerPushClient"]
         case .agentRelay: return ["HTTPAgentRelayClient"]
         case .offlineEndpointSync: return ["EndpointSyncSink"]
         case .webRTCBrowserStreaming: return ["WebRTCStreamingService"]

@@ -154,6 +154,11 @@ final class OpenGlassesAppDelegate: NSObject, UIApplicationDelegate {
         return .all
     }
 
+    /// Plan IC P8: Apple's token for this phone, for notifications from paired computers.
+    func application(_ application: UIApplication, didRegisterForRemoteNotificationsWithDeviceToken deviceToken: Data) {
+        Task { await ComputerPush.current?.received(token: deviceToken) }
+    }
+
     /// Handle background URLSession events (model downloads completing while app is suspended).
     ///
     /// Two sessions can wake the app here, and they are handled differently because they are owned
@@ -4407,7 +4412,8 @@ class AppState: ObservableObject, AppStateProtocol {
         // Plan IC: a Claude Code session open on a computer the wearer paired.
         AgentSessionService.shared.computers = PairedComputerAgents(
             store: { [weak self] in self?.agentRelayWiring.computers },
-            client: HTTPComputerClient(), allowed: { AgentRelayWiring.computersAllowed })
+            client: HTTPComputerClient(), allowed: { AgentRelayWiring.computersAllowed },
+            isInUse: { [weak self] in self?.agentRelayWiring.isInUse == true })
         // Plan FE P4: the final result summary goes through the *reporting* speaker, so the
         // session learns whether playback completed, was talked over, or never happened — the
         // thing a fire-and-forget `Task { speak(line) }` could never tell it. Progress narration

@@ -1,7 +1,7 @@
 import Foundation
 
 /// "In the tea conversation": one saved by Claude Code on the wearer's computer, which `avenkin-desk` finds
-/// by these words and carries on (`Tools/avenkin-desk/past.go`).
+/// by these words and carries on (`past.go` in avenkin-desk).
 @MainActor
 final class PastConversation {
     let words: String

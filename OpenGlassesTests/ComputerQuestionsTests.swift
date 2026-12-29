@@ -2,7 +2,7 @@ import XCTest
 @testable import OpenGlasses
 
 /// Questions an agent on a paired computer waits on (Plan IC): asked once the wearer can hear them, and the
-/// wearer's words sent back. The answers here are the ones `Tools/avenkin-desk/ask.go` gives.
+/// wearer's words sent back. The answers here are the ones `ask.go` in avenkin-desk gives.
 @MainActor
 final class ComputerQuestionsTests: XCTestCase {
 

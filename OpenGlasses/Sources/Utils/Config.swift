@@ -5364,6 +5364,8 @@ struct Config {
     /// Plan IC P5: whether messages left on a paired computer are collected and said. With no computer
     /// paired nothing is asked.
     @UserDefaultsBacked("computerMessagesEnabled", default: true) static var computerMessagesEnabled: Bool
+    /// A notification for what is waiting on a paired computer while Avenkin is neither open nor listening (Plan IC P8).
+    @UserDefaultsBacked("computerNotificationsEnabled", default: true) static var computerNotificationsEnabled: Bool
 
     /// Plan IC: whose phone this is, as a paired computer shows it ("Sam's phone connected"). Typed by the
     /// wearer for that and sent nowhere else; empty sends nothing.

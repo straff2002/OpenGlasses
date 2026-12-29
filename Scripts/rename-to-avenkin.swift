@@ -42,7 +42,7 @@ enum BrandRename {
 
     /// Directories whose `.swift` files have their string literals renamed.
     static let swiftDirectories = [
-        "OpenGlasses/Sources", "GlassesActivityWidget", "OpenGlassesShareExtension",
+        "OpenGlasses/Sources", "GlassesActivityWidget", "OpenGlassesShareExtension", "OpenGlassesNotificationExtension",
         "OpenGlassesWatch", "OpenGlassesWatchWidget",
     ]
 
@@ -64,7 +64,7 @@ enum BrandRename {
 
     static let plistFiles = [
         "OpenGlasses/Info.plist", "GlassesActivityWidget/Info.plist",
-        "OpenGlassesShareExtension/Info.plist", "OpenGlassesWatch/Info.plist",
+        "OpenGlassesShareExtension/Info.plist", "OpenGlassesNotificationExtension/Info.plist", "OpenGlassesWatch/Info.plist",
         "OpenGlassesWatchWidget/Info.plist",
         "OpenGlasses/Sources/Resources/PrivacyInfo.xcprivacy",
         "GlassesActivityWidget/PrivacyInfo.xcprivacy", "OpenGlassesWatch/PrivacyInfo.xcprivacy",

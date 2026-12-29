@@ -245,7 +245,8 @@ struct SettingsIndexDestinationScreen: View {
         case .agentActivity:
             return AnyView(AgentActivityView(log: appState.agentRelay.activity))
         case .yourComputer:
-            return AnyView(YourComputerView(store: appState.agentRelayWiring.computers, client: appState.agentRelayWiring.computerClient))
+            return AnyView(YourComputerView(store: appState.agentRelayWiring.computers, client: appState.agentRelayWiring.computerClient,
+                                             push: appState.agentRelayWiring.computerPush))
         case .readyMadeShortcuts:
             return AnyView(ShortcutCatalogueView())
         // Voice & Triggers

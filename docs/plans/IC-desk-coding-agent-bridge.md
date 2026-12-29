@@ -8,6 +8,8 @@ P3 need a person at a desk.
 **2026-12-29: messages from the desk are built** (P5: `avenkin-desk tell`); not yet run from a phone.
 **2026-12-29: an agent can ask the wearer something partway through its work** (P6). Run from a phone the same
 day (build 949.1): Claude Code asked, the wearer answered, and the answer reached the session. Not yet with glasses.
+**2026-12-29: notifications are built** (P8), for an answer that comes while Avenkin is neither open nor
+listening. The service that asks Apple is not deployed, and no notification has reached a phone.
 **2026-12-27: pictures to the desk are built** (see "Pictures to the desk"): a small program for macOS,
 Windows and Linux, `Tools/avenkin-desk`, and Settings › Agentic Features › Your computer on the phone.
 Tried end to end on a Mac, with the phone's own pairing and sending code against the real program; not
@@ -239,7 +241,7 @@ against a stand-in built from the documentation.
     pairing, so nothing is said twice after a relaunch.
   - The words are someone else's text: they are said, listed and shown, and never acted on.
   - The phone's network list shows only the latest check, or the checks would push everything else out.
-  - Not immediate with the phone locked and Avenkin not listening. The relay (Plan OB) is the way for that.
+  - Not immediate with the phone locked and Avenkin not listening. P8 is the way for that.
   - **Owed:** a run from a phone and glasses.
 - **P6: an agent asks the wearer. Built 2026-12-29**, the phone's half in `ComputerQuestions.swift`. Any agent
   with the program's tools can call `ask_user`; the answer is the tool's result, so it carries on in the
@@ -269,6 +271,42 @@ against a stand-in built from the documentation.
     most one for messages and one for the question being followed, at the address that answered last. Coming
     forward opens another, and an older program is asked as before.
   - **Owed:** a run from a phone, on the home network and over Tailscale.
+
+- **P8: a notification when Avenkin isn't open. Built 2026-12-29, not deployed.** A five-minute check-in was
+  ready on the Mac on time and heard about 25 minutes late, because the phone only asks while Avenkin is
+  open or listening.
+  - **Why not the phone alone.** A request kept open in the background was measured on a locked iPhone: answers
+    came after 5 seconds, 10 minutes and under 2 minutes, then none at all. Over Tailscale it failed at once. Only a
+    notification through Apple wakes a phone dependably.
+  - **The words stay between the two.** The computer tells Avenkin's push service that something is waiting,
+    and nothing else. Apple shows one fixed notification. Before it is shown, the app's notification extension
+    asks the computer for the words, over the pinned connection, and puts them in. Out of reach of the
+    computer, it stays "An answer, a message or a question is waiting for you."
+  - **The service** is its own small Worker, `push.avenkin.com`, apart from the relay (Plan
+    [OB](OB-your-own-agent-address.md)). For each paired computer it keeps this phone's Apple token and hashes
+    of two keys. The computer's key can only have the fixed notification shown, 60 an hour at most; whatever it
+    sends with the call is not read. An address goes when notifications are turned off, when the computer is
+    removed, when Apple says the token is dead, or after 90 days unused.
+  - **The computer** calls when something has waited 3 seconds and no phone has asked for 8. Avenkin in use asks
+    again within that, so it still reads answers out, with no notification as well. One call for each thing;
+    after a failure it tries again, from 15 seconds to 5 minutes apart.
+  - **The phone tells the computer when it has an answer** (`confirm=1`, below), so one that iOS stopped just as the
+    answer came still gets its notification, and has the answer read out when it is next opened.
+    An answer nobody has had is kept for a day, and listed for the phone.
+  - **On the phone:** a switch on Your computer, on from the start, asking iOS when a computer is paired. Quiet
+    hours make it silent. What is shown is taken away once Avenkin has fetched it. The address, its keys and
+    what the extension needs are one device-only Keychain item shared by the two (`computerNotifications`);
+    the route is `computerPush`. Off in Medical Compliance, like the rest.
+  - **Endpoints on the computer:** `PUT /v1/push` with `{id, key}`; `DELETE /v1/push`; `POST /v1/push/show` gives
+    `{notices: [{kind, from, text}]}`, each once, at most five. A program too old answers 404, and then no
+    address is made.
+  - **Checked on a Mac:** the program, the service and the extension's own code together, with a stand-in for
+    Apple: 3 seconds from message to Apple; no words on the way; none while the phone is asking; nothing to
+    another certificate.
+  - **Owed, in this order:** an Apple push key and the Push Notifications capability on the app's id, with an id for
+    the extension (an archive can't be signed before that); the first deploy, which the owner decides, and with it
+    whether the Worker reaches Apple; then on a locked phone, whether the extension reaches the computer on
+    the home network and over Tailscale.
 
 ## Following up on an answer (added 2026-12-29)
 

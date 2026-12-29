@@ -46,6 +46,11 @@ if [[ -f project.local.yml ]] && [[ -f "$personal_entitlements" ]] \
   echo "         requests will fail on device. Run ./Scripts/setup-local-dev.sh to add it." >&2
 fi
 if [[ -f project.local.yml ]] && [[ -f "$personal_entitlements" ]] \
+  && ! grep -q "aps-environment" "$personal_entitlements"; then
+  echo "warning: $personal_entitlements lacks aps-environment — a paired computer can't have" >&2
+  echo "         this phone show a notification. Run ./Scripts/setup-local-dev.sh to add it." >&2
+fi
+if [[ -f project.local.yml ]] && [[ -f "$personal_entitlements" ]] \
   && ! grep -q "com.apple.developer.associated-domains" "$personal_entitlements"; then
   echo "warning: $personal_entitlements lacks com.apple.developer.associated-domains — a" >&2
   echo "         supplier's code won't open the app from the Camera. Run ./Scripts/setup-local-dev.sh to add it." >&2

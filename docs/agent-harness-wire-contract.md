@@ -139,10 +139,13 @@ mapped — what it is asking:
 | Question revision path | re-ask counter for the same id | integer ≥ 0 |
 | Question kind path | what sort of answer is wanted | string |
 
-**A paired computer** (`Tools/avenkin-desk`, Plan IC) speaks this contract too, over its own pinned
+**A paired computer** ([avenkin-desk](https://github.com/straff2002/avenkin-desk), Plan IC) speaks this contract too, over its own pinned
 connection, and adds two fields to an approval: `detail`, all of what is being approved, shown on the
 phone's card, and `needsScreen`. With `needsScreen` anything but `false`, only a tap on that card approves;
-a spoken no is still taken. A custom endpoint has no setting for them.
+a spoken no is still taken. A custom endpoint has no setting for them. The phone adds `confirm=1` when it asks
+such a computer how a run is going: having read that it ended doesn't mean the wearer has the answer, and the
+phone says that itself, with the run's id in `POST /v1/messages/received`. Until then the computer may have the
+phone show a notification (Plan IC P8).
 
 **Identity is `(id, revision)`, and it decides what the wearer hears.** A question is surfaced once
 per identity: polling the same pending question every four seconds is not the agent asking again. A
