@@ -258,6 +258,17 @@ against a stand-in built from the documentation.
     its own prompts. The question is never given to the wearer's AI.
   - One switch covers these and messages. Off in Medical Compliance.
   - **Owed:** a run from a phone and glasses; the skip words in other languages.
+- **P7: check-ins, and answers without a wait. Phone's half built 2026-12-29.** The computer's half is in its own PR.
+  - "Ask my computer to fix the tests and check in every 30 minutes" is one request and one approval, which
+    names the interval. The computer keeps the time; a check-in arrives as a message from it (P5). When its
+    program is too old for them, the wearer is told there will be none.
+  - A question with check-ins that the phone lost touch with, or was closed on, is followed again from the
+    list that comes with the messages, so its answer is still read out. One being followed is left alone.
+  - **One request is kept open** to a computer that can hold it, while the app is in front or listening, in
+    place of a look every 30 seconds (every 4 for an answer). It is answered when there is something new. At
+    most one for messages and one for the question being followed, at the address that answered last. Coming
+    forward opens another, and an older program is asked as before.
+  - **Owed:** a run from a phone, on the home network and over Tailscale.
 
 ## Following up on an answer (added 2026-12-29)
 

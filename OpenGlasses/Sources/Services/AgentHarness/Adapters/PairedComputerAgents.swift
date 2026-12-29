@@ -24,39 +24,61 @@ struct PairedComputerAgents {
         return store.computers
     }
 
-    /// The computer the wearer named, or the only one.
-    func find(_ spoken: String?) -> Choice {
+    /// The computer the wearer named, or the only one. With `checkIn`, what is asked there comes with it.
+    func find(_ spoken: String?, checkIn: ComputerCheckIn? = nil) -> Choice {
         let all = computers
         let named = all.map { PictureDestination(kind: .computer($0.id), name: $0.name) }
         switch PictureDestinationMatch.find(spoken, in: named) {
         case .one(let match):
             guard let computer = all.first(where: { .computer($0.id) == match.kind }) else { return .none }
-            return .one(harness(for: computer))
+            return .one(harness(for: computer, checkIn: checkIn))
         case .ask(let several): return .ask(several.map(\.name))
         case .none: return .none
         }
     }
 
-    private func harness(for computer: PairedComputer) -> AgentHarness {
+    /// Whether the last status answer named a change, and is a request being kept open for the next one.
+    @MainActor private final class Watch {
+        var change: ComputerChange?
+        var isOlder = false
+        var isWaiting = false
+    }
+
+    func harness(for computer: PairedComputer, checkIn: ComputerCheckIn? = nil) -> AgentHarness {
         var harness = CustomAgentHarness(kind: .computer, config: AgentHarnessPreset.pairedComputer(name: computer.name),
                                          displayName: computer.name, isConfigured: true)
         let id = computer.id, name = computer.name
-        harness.transport = { request in try await send(request, to: id, named: name) }
+        let watch = Watch()
+        harness.transport = { request in try await send(request, to: id, named: name, watch: watch, checkIn: checkIn) }
+        // The computer holds each status request until something changes, so the next can follow at once.
+        // A program from before that is asked every few seconds.
+        let usual = harness.policy.interval, sleeper = harness.sleeper
+        harness.policy.interval = 0.3
+        harness.sleeper = { seconds in await sleeper(await watch.isOlder ? max(seconds, usual) : seconds) }
         return harness
     }
 
     /// Reads the computer again each time: it may have been removed, or answer at another address now.
-    private func send(_ request: URLRequest, to id: UUID, named name: String) async throws -> Data {
+    private func send(_ request: URLRequest, to id: UUID, named name: String, watch: Watch,
+                      checkIn: ComputerCheckIn?) async throws -> Data {
         guard let computer = computers.first(where: { $0.id == id }), let path = request.url?.path(percentEncoded: true) else {
             throw AgentHarnessError.notConfigured(.computer)
         }
         let method = request.httpMethod ?? "GET"
         let isStart = method == "POST" && path == "/v1/runs"
-        let call = ComputerCall(method: method, path: path, body: request.httpBody,
-                                key: isStart ? UUID().uuidString.lowercased() : nil)
+        // A second look while one is waiting is someone asking now.
+        let since = method == "GET" && !watch.isWaiting ? watch.change : nil
+        let call = ComputerCall(method: method, path: path, body: isStart ? checkIn?.added(to: request.httpBody) ?? request.httpBody : request.httpBody,
+                                key: isStart ? UUID().uuidString.lowercased() : nil, isRoutine: since != nil, since: since)
+        if since != nil { watch.isWaiting = true }
+        defer { if since != nil { watch.isWaiting = false } }
         let answer: ComputerAnswer
         do {
             answer = try await client.call(call, on: computer)
+        } catch let error where since != nil && error as? ComputerClientError != .pairAgain {
+            // Perhaps another network now: the next look tries every address.
+            watch.change = nil
+            throw AgentHarnessError.transport("\(name) didn't answer.")
         } catch ComputerClientError.pairAgain {
             throw AgentHarnessError.transport("\(name) doesn't know this phone any more. Pair it again in Settings, Agentic Features, Your computer.")
         } catch let error as ComputerClientError {
@@ -65,6 +87,11 @@ struct PairedComputerAgents {
                 : "\(name) didn't answer. Avenkin Desk has to be running there, on the same network as this phone.")
         }
         store()?.answered(id, at: answer.host)
+        if method == "GET" {
+            watch.change = ComputerChange.read(answer.body)
+            watch.isOlder = watch.change == nil
+        }
+        if isStart, answer.status == 200 { checkIn?.readAnswer(answer.body) }
         guard answer.status != 200 else { return answer.body }
         throw Self.problem(answer, isStart: isStart, name: name)
     }

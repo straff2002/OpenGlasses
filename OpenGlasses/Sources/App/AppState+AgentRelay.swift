@@ -88,6 +88,13 @@ final class AgentRelayWiring {
             isOn: { Self.computersAllowed && Config.computerMessagesEnabled },
             isInFront: { UIApplication.shared.applicationState == .active })
         computerMessages.questions = computerQuestions
+        computerMessages.takeUp = { run, computer in
+            let session = AgentSessionService.shared
+            guard let agents = session.computers else { return }
+            session.takeUp(AgentRun(id: run.id, harness: .computer, prompt: run.question,
+                                    project: run.session.isEmpty ? nil : run.session, status: .running,
+                                    startedAt: run.startedAt), on: agents.harness(for: computer))
+        }
         computerQuestions.answered = { [weak computerMessages] in computerMessages?.expectMore() }
     }
 

@@ -174,6 +174,17 @@ final class CloudActionClaimTests: XCTestCase {
         XCTAssertTrue(CloudActionClaim.isRefusal(ran("code_agent", answer)), answer)
     }
 
+    /// Check-ins too far apart or too close are asked about again, and nothing is sent.
+    func testARefusedCheckInBacksNothing() async throws {
+        let was = Config.agentModeEnabled
+        Config.setAgentModeEnabled(true)
+        defer { Config.setAgentModeEnabled(was) }
+        let answer = try await AgentControlTool().execute(args: ["action": "start", "prompt": "fix the tests",
+                                                                 "computer": "studio", "check_in_minutes": 1])
+        XCTAssertTrue(answer.contains("Nothing was started"), answer)
+        XCTAssertTrue(CloudActionClaim.isRefusal(ran("code_agent", answer)), answer)
+    }
+
     /// What an unknown tool did isn't known here, so it may not be denied.
     func testAConnectedServersToolBacksAnything() {
         let call = Call(name: "tasks_create", ran: true, isNative: false)

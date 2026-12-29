@@ -44,6 +44,35 @@ struct ComputerMessage: Equatable, Sendable {
     }
 }
 
+/// A question the wearer asked with check-ins, still open on their computer or answered since the phone
+/// lost touch with it (`Tools/avenkin-desk/checkin.go`).
+struct ComputerRun: Equatable, Sendable {
+    let id: String
+    let session: String
+    let question: String
+    let startedAt: Date
+
+    static let maxQuestion = 300
+
+    private struct Listing: Decodable {
+        struct Entry: Decodable { let id: String, session: String, text: String, ageSeconds: Double }
+        let runs: [Entry]?
+    }
+
+    /// Empty from a program too old to have any.
+    static func read(_ body: Data, now: Date) -> [ComputerRun] {
+        guard let entries = (try? JSONDecoder().decode(Listing.self, from: body))?.runs else { return [] }
+        return entries.prefix(16).compactMap { entry in
+            guard (1...64).contains(entry.id.count),
+                  entry.id.allSatisfy({ $0.isASCII && ($0.isLetter || $0.isNumber) }) else { return nil }
+            let age = min(max(0, entry.ageSeconds), 7 * ComputerMessage.lifetime)
+            return ComputerRun(id: entry.id, session: AgentRelayAddress.claimedName(entry.session) ?? "",
+                               question: String(AgentRelayMessage.normalised(entry.text).prefix(maxQuestion)),
+                               startedAt: now.addingTimeInterval(-age))
+        }
+    }
+}
+
 /// Collects the messages waiting on the wearer's paired computers and says them under the rules an
 /// agent's message follows (`AgentRelayDeliveryPolicy`).
 ///
@@ -83,6 +112,11 @@ final class ComputerMessages {
     private var quickUntil = Date.distantPast
     private var quickChecks: Task<Void, Never>?
 
+    /// Takes up a question again that has check-ins, when the phone isn't already following it.
+    var takeUp: ((ComputerRun, PairedComputer) -> Void)?
+    /// Computers with a request kept open to them, which they answer as soon as they have something.
+    private var open: [UUID: Task<Void, Never>] = [:]
+
     private var held: [Held] = []
     private var turns: [UUID: Turn] = [:]
     /// Said or listed since launch, so an answer that was already on its way repeats nothing.
@@ -109,6 +143,9 @@ final class ComputerMessages {
     /// The app came forward, perhaps on another network: computers that didn't answer are asked again.
     func startOver() {
         turns = [:]
+        // One kept open over the last network may never be answered.
+        open.values.forEach { $0.cancel() }
+        open = [:]
         questions?.startOver()
     }
 
@@ -132,7 +169,7 @@ final class ComputerMessages {
         if isOn(), mayFetch(), !isAsking {
             isAsking = true
             store.load()
-            for computer in store.computers where (turns[computer.id]?.next ?? .distantPast) <= now() {
+            for computer in store.computers where open[computer.id] == nil && (turns[computer.id]?.next ?? .distantPast) <= now() {
                 await ask(computer)
             }
             isAsking = false
@@ -151,9 +188,47 @@ final class ComputerMessages {
         }
         // A little early, so a timer that fires a moment before its time doesn't skip a turn.
         turns[computer.id] = Turn(next: now().addingTimeInterval(now() < quickUntil ? Self.quickInterval - 1 : Self.interval - 5))
+        await take(answer, messages, from: computer)
+        if let change = ComputerChange.read(answer.body) { keepOpen(to: computer.id, since: change) }
+    }
+
+    /// Asks again as soon as each answer comes, so a message or a question arrives when it is left and not
+    /// at the next turn. Ends when the app is out of use, or the computer can't be reached.
+    private func keepOpen(to id: UUID, since first: ComputerChange) {
+        guard open[id] == nil else { return }
+        open[id] = Task { [weak self] in
+            var change = first, asked = Date(), failed = false
+            while !Task.isCancelled, let self, self.isOn(), self.mayFetch(), let computer = self.store.computer(id) {
+                asked = Date()
+                guard let answer = try? await self.client.call(
+                        ComputerCall(method: "GET", path: "/v1/messages", isRoutine: true, since: change), on: computer),
+                      !Task.isCancelled, answer.status == 200, let next = ComputerChange.read(answer.body),
+                      let messages = ComputerMessage.read(answer.body, now: self.now()) else { failed = true; break }
+                let nothingNew = next == change
+                change = next
+                await self.take(answer, messages, from: computer)
+                // On its own: a question is open for as long as the wearer takes, and may be withdrawn meanwhile.
+                Task {
+                    await self.deliver()
+                    await self.questions?.deliver()
+                }
+                // A program that answers at once with nothing new isn't asked without end.
+                if nothingNew, Date().timeIntervalSince(asked) < 1 { try? await Task.sleep(for: .seconds(Self.quickInterval)) }
+            }
+            // Cancelled: another may be open by now.
+            guard !Task.isCancelled, let self else { return }
+            self.open[id] = nil
+            self.turns[id] = nil
+            // Perhaps another network: its other addresses are tried now. One that fails at once waits for the next turn.
+            if failed, Date().timeIntervalSince(asked) > Self.quickInterval { await self.check() }
+        }
+    }
+
+    private func take(_ answer: ComputerAnswer, _ messages: [ComputerMessage], from computer: PairedComputer) async {
         // Removed or switched off while it was answering.
         guard isOn(), let current = store.computer(computer.id) else { return }
         store.answered(computer.id, at: answer.host)
+        for run in ComputerRun.read(answer.body, now: now()) { takeUp?(run, current) }
 
         questions?.waiting(ComputerQuestion.read(answer.body, now: now()), on: computer.id)
         let finished = Set(done[computer.id] ?? []).union(current.unconfirmedMessages ?? [])

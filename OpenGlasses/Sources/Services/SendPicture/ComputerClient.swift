@@ -19,6 +19,32 @@ struct ComputerCall: Equatable, Sendable {
     var key: String?
     /// Asked over and over: the network list keeps only the latest, so it doesn't push the rest out.
     var isRoutine = false
+    /// Keeps the request open until there is something newer than this, or `longestHold` has passed
+    /// (`Tools/avenkin-desk/hold.go`). The computer can't call the phone, so this is how it answers at once.
+    var since: ComputerChange?
+
+    static let longestHold: TimeInterval = 25
+
+    /// The path with what the program reads from it.
+    var target: String { since.map { "\(path)?wait=\(Int(Self.longestHold))&since=\($0.name)" } ?? path }
+}
+
+/// The program's own name for what it last told the phone. An older program gives none, and is asked again
+/// after a while instead.
+struct ComputerChange: Equatable, Sendable {
+    let name: String
+
+    init?(_ name: String?) {
+        guard let name, (1...64).contains(name.count),
+              name.allSatisfy({ $0.isASCII && ($0.isLetter || $0.isNumber || $0 == "-") }) else { return nil }
+        self.name = name
+    }
+
+    private struct Answer: Decodable { let change: String? }
+
+    static func read(_ body: Data) -> ComputerChange? {
+        ComputerChange((try? JSONDecoder().decode(Answer.self, from: body))?.change)
+    }
 }
 
 struct ComputerAnswer: Equatable, Sendable {
@@ -57,11 +83,14 @@ struct HTTPComputerClient: ComputerClient {
     static let maximumReplyBytes = 128 * 1024
     static let requestTimeout: TimeInterval = 6
 
-    private let configuration: URLSessionConfiguration
+    private let settings: URLSessionConfiguration
+
+    /// Its own copy each time, so one call's time limits aren't another's.
+    private var configuration: URLSessionConfiguration { settings.copy() as? URLSessionConfiguration ?? settings }
 
     /// - Parameter configuration: tests pass one with a stub protocol.
     init(configuration: URLSessionConfiguration = HTTPComputerClient.privateConfiguration()) {
-        self.configuration = configuration
+        settings = configuration
     }
 
     static func privateConfiguration() -> URLSessionConfiguration {
@@ -95,7 +124,8 @@ struct HTTPComputerClient: ComputerClient {
     func call(_ call: ComputerCall, on computer: PairedComputer) async throws -> ComputerAnswer {
         try MedicalEgressGuard.check(.pairedComputer)
         var worst = ComputerClientError.unreachable
-        for host in computer.hosts where PairedComputer.isOwnNetwork(host) {
+        // A request is only held open at the address that answered last: the others would each take as long to fail.
+        for host in computer.hosts.filter(PairedComputer.isOwnNetwork).prefix(call.since == nil ? .max : 1) {
             do {
                 return try await exchange(call, with: host, of: computer)
             } catch let error as ComputerClientError {
@@ -128,8 +158,15 @@ struct HTTPComputerClient: ComputerClient {
 
     private func exchange(_ call: ComputerCall, with host: String, of computer: PairedComputer) async throws -> ComputerAnswer {
         let request: URLRequest
-        do { request = try Self.urlRequest(host, computer, method: call.method, path: call.path, body: call.body, key: call.key) }
-        catch { throw ComputerClientError.unreachable }
+        let configuration = self.configuration
+        do {
+            var asked = try Self.urlRequest(host, computer, method: call.method, path: call.target, body: call.body, key: call.key)
+            if call.since != nil {
+                asked.timeoutInterval = Self.requestTimeout + ComputerCall.longestHold
+                configuration.timeoutIntervalForResource = asked.timeoutInterval + Self.requestTimeout
+            }
+            request = asked
+        } catch { throw ComputerClientError.unreachable }
         let pin = CertificatePin(computer)
         let session = URLSession(configuration: configuration, delegate: pin, delegateQueue: nil)
         defer { session.finishTasksAndInvalidate() }
