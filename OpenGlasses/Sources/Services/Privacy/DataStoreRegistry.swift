@@ -183,6 +183,8 @@ enum SensitiveStore: String, CaseIterable {
     case agentAddressSecrets
     /// What each agent address asked for (Plan OB P2).
     case agentActivityLog
+    /// What the wearer chose to always allow.
+    case standingApprovals
     /// The wearer's paired computers (Plan IC): one device-only Keychain item.
     case pairedComputers
     case spotlightIndex
@@ -1664,6 +1666,19 @@ enum SensitiveStore: String, CaseIterable {
                           owner: "AgentActivityLog",
                           ownerPaths: ["OpenGlasses/Sources/Services/AgentRelay/AgentActivityLog.swift"],
                           location: "Application Support/AgentRelay/activity.json")
+
+        case .standingApprovals:
+            // Who and what may be acted on without asking: a title can name the person a message
+            // goes to, so a person erasure takes the permissions that name them.
+            return Record(store: self, dataClass: .personalMemory, subjectLinkage: .wearer,
+                          protection: .completeUntilFirstUserAuthentication, backupExcluded: true,
+                          retention: .policy("kept until the wearer removes it, at most "
+                                             + "\(StandingApprovalStore.limit) entries"),
+                          deleteAll: .api("StandingApprovalStore.deleteAll()"),
+                          deleteSubject: .api("StandingApprovalStore.forget(matching:)"),
+                          owner: "StandingApprovalStore",
+                          ownerPaths: ["OpenGlasses/Sources/Services/Security/StandingApprovalStore.swift"],
+                          location: "Application Support/StandingApprovals/always-allowed.json")
 
         case .diagnosticBreadcrumbs:
             return Record(store: self, dataClass: .operationalAudit, subjectLinkage: .wearer,

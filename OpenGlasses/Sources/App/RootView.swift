@@ -78,7 +78,8 @@ private struct ToolConfirmationModifier: ViewModifier {
                 RemoteActionConsentView(pending: pending,
                                         respond: { coordinator.resolve($0) },
                                         sendText: { coordinator.resolveText($0) },
-                                        chooseAlternative: { coordinator.resolveAlternative() })
+                                        chooseAlternative: { coordinator.resolveAlternative() },
+                                        always: { coordinator.resolveAlways($0) })
                     // The card still arrives; Reduce Motion drops the slide, not
                     // the confirmation.
                     .transition(reduceMotion

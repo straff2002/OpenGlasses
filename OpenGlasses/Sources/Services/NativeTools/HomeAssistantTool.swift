@@ -46,6 +46,11 @@ struct HomeAssistantTool: NativeTool {
 
         // Resolve entity ID via fuzzy matching
         let entityId = await resolveEntityId(rawEntityId, action: action)
+        // What was always allowed was the name that was asked for, not whatever it turned out to match.
+        if StandingApprovalScope.isActive, !entityId.isEmpty,
+           !StandingApprovalPolicy.coversHomeAssistant(entityID: entityId) {
+            return StandingApprovalScope.refusal(device: entityId)
+        }
 
         switch action {
         case "converse":
@@ -192,6 +197,8 @@ struct HomeAssistantTool: NativeTool {
             // A device that did not change is reported, never sent the command a second time here.
             return landing.reply(service: service, entityId: entityId)
         case .failed(let message):
+            // Handed over as words, the home picks the device itself. That is not what was allowed.
+            guard !StandingApprovalScope.isActive else { return message }
             PrivacyLog.homeFallback(.callService)
             let conversationResult = await converse(text: naturalLanguage)
             // If conversation API also failed, return the original error

@@ -341,7 +341,7 @@ final class PairedComputerAgentTests: XCTestCase {
         let line = await service.confirmPendingActionViaUserPrompt()
         XCTAssertEqual(line, "Sent to your computer.")
         XCTAssertEqual(asked?.detail, "Run this command:\ngo test")
-        XCTAssertEqual(asked?.onPhoneOnly, false)
+        XCTAssertEqual(asked?.hasMoreOnPhone, false)
         XCTAssertEqual(asked?.spokenPrompt, "Your computer asks: Run this command: go test. Approve?")
         let sent = try XCTUnwrap(desk.calls.last?.call)
         XCTAssertEqual(sent.path, "/v1/runs/r1/answer")
@@ -361,7 +361,7 @@ final class PairedComputerAgentTests: XCTestCase {
         XCTAssertEqual(service.deliveredReplies, 0)
     }
 
-    func testAPromptTooLongToHearIsApprovedOnlyByATap() async throws {
+    func testAPromptTooLongToHearSaysThereIsMoreAndTakesASpokenAnswer() async throws {
         let service = try session(asking: question(needsScreen: true))
         let coordinator = ToolConfirmationCoordinator()
         var spoken: [String] = []
@@ -369,18 +369,16 @@ final class PairedComputerAgentTests: XCTestCase {
         service.requestUserConsent = { request in
             await coordinator.requestConfirmation(toolName: "code_agent", summary: request.summary, source: request.source,
                                                   spokenPrompt: request.spokenOverride, detail: request.detail,
-                                                  onPhoneOnly: request.onPhoneOnly)
+                                                  hasMoreOnPhone: request.hasMoreOnPhone)
         }
         desk.answers = [(200, #"{"ok":true}"#)]
         for yesByVoice in [true, false] {
             let answer = Task { await service.confirmPendingActionViaUserPrompt() }
             while coordinator.pending == nil { await Task.yield() }
             if yesByVoice {
+                XCTAssertTrue(spoken.last?.contains("more to it than I can read out") == true, spoken.last ?? "")
                 XCTAssertTrue(coordinator.resolveByVoice("yes"), "it must not reach the model as a turn")
-                XCTAssertNotNil(coordinator.pending, "a spoken yes approved something not read out")
-                XCTAssertEqual(spoken.last, ToolConfirmationCoordinator.phoneOnlyLine)
-                XCTAssertTrue(desk.calls.isEmpty)
-                coordinator.resolve(true)
+                XCTAssertNil(coordinator.pending)
             } else {
                 XCTAssertTrue(coordinator.resolveByVoice("no"))
                 XCTAssertNil(coordinator.pending)

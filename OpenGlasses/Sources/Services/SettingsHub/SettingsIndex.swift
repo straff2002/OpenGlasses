@@ -77,7 +77,7 @@ enum SettingsScreenID: String, CaseIterable, Sendable {
     // Look & Feel
     case languages, character
     // Tools & Actions
-    case quickActions, tools, customVaults, personalNotes, studyMode, reading, healthVault, customTools
+    case quickActions, tools, alwaysAllowed, customVaults, personalNotes, studyMode, reading, healthVault, customTools
     case skillPacks, addOns, siriSearch, mcpServer, playbooks, skillStore, voiceSkills, suggestedSkills
     // Connections
     case appleIntegrations, weatherData, services, gateways, mcpServers
@@ -786,6 +786,9 @@ enum SettingsIndex {
             screen("tools", String(localized: "Tools"),
                    String(localized: "built-in tools, capabilities", comment: "Settings search keywords, comma-separated"),
                    in: .tools, opens: .screen(.tools)),
+            screen("always-allowed", String(localized: "Always Allowed"),
+                   String(localized: "approve, approval, permission, ask every time, confirm", comment: "Settings search keywords, comma-separated"),
+                   in: .tools, opens: .screen(.alwaysAllowed)),
             setting("offline-mode", String(localized: "Offline Mode"),
                     String(localized: "aeroplane, airplane, no internet", comment: "Settings search keywords, comma-separated"),
                     in: .tools, on: .screen(.tools)),

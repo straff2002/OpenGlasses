@@ -48,10 +48,22 @@ enum PromptInjectionPolicy {
     /// and train the wearer to approve reflexively, weakening the one prompt that matters. See
     /// [[ToolConfirmationCoordinator]].
     static func isHighImpact(toolName: String, args: [String: Any]) -> Bool {
+        if isHomeRead(toolName: toolName, args: args) { return false }
         if highImpactTools.contains(toolName) { return true }
         if toolName == "code_agent" { return isDispatchingAgentRun(args) }
         if toolName == "openclaw_skills" { return mayPromptGatewayAgent(args) }
         return false
+    }
+
+    /// Whether a home call only looks: the devices, the scenes, or one device's state. Asking before
+    /// one of those would be a question about nothing. A missing action is read as the worst case.
+    static func isHomeRead(toolName: String, args: [String: Any]) -> Bool {
+        let action = (args["action"] as? String)?.trimmingCharacters(in: .whitespaces).lowercased() ?? ""
+        switch toolName {
+        case "smart_home": return ["list", "list_scenes"].contains(action)
+        case "home_assistant": return ["get_state", "list_entities", "list"].contains(action)
+        default: return false
+        }
     }
 
     /// Whether an `openclaw_skills` call can put the model's own words to the gateway's agent:

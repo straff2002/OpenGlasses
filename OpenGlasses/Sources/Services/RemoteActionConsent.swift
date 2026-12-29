@@ -34,9 +34,9 @@ struct RemoteActionConsentRequest: Equatable {
     var spokenOverride: String? = nil
     /// All of what is being approved, shown on the phone's card.
     var detail: String? = nil
-    /// The words said don't cover everything, so only a tap on the phone's card approves it.
-    /// Declining is possible anywhere.
-    var onPhoneOnly = false
+    /// The words said don't cover everything: the rest is on the phone's card. A spoken yes still
+    /// approves it (owner, 2026-12-29), and the question says there is more to read.
+    var hasMoreOnPhone = false
 
     /// Source-attributed line for the card + audit: "The gateway wants: take a photo".
     var attributedSummary: String { "\(source.line) wants: \(summary)" }
@@ -152,6 +152,45 @@ enum RemoteActionVoiceConsent {
         if matches(normalized, any: denials) { return false }
         return nil
     }
+
+    /// What a spoken "always" covers.
+    enum Always: Equatable {
+        /// What the card names.
+        case thisOne
+        case wholeHome
+    }
+
+    /// "Always allow", "yes, always", "always for the whole home", or nil. As strict as `interpret`:
+    /// the whole utterance has to be the answer, so talk with the word in it changes nothing.
+    static func interpretAlways(_ text: String) -> Always? {
+        let words = text.lowercased().replacingOccurrences(of: "’", with: "'")
+            .split(whereSeparator: { !$0.isLetter && $0 != "'" }).map(String.init)
+        var phrase = words.joined(separator: " ")
+        for opening in ["yes ", "yeah ", "yep ", "ok ", "okay ", "sure "] where phrase.hasPrefix(opening) {
+            phrase = String(phrase.dropFirst(opening.count))
+            break
+        }
+        for closing in [" please", " thanks"] where phrase.hasSuffix(closing) {
+            phrase = String(phrase.dropLast(closing.count))
+        }
+        if alwaysPhrases.contains(phrase) { return .thisOne }
+        for home in homePhrases where phrase.hasSuffix(" " + home) {
+            var rest = String(phrase.dropLast(home.count + 1))
+            for link in [" for", " in"] where rest.hasSuffix(link) { rest = String(rest.dropLast(link.count)) }
+            if alwaysPhrases.contains(rest) { return .wholeHome }
+        }
+        return nil
+    }
+
+    private static let alwaysPhrases: Set<String> = [
+        "always", "always yes", "always allow", "always approve", "always allow it", "always allow that",
+        "always allow this", "always approve it", "always approve that", "always approve this",
+        "allow always", "approve always", "don't ask again", "don't ask me again", "stop asking", "stop asking me",
+    ]
+    private static let homePhrases: [String] = [
+        "the whole home", "the whole house", "my whole home", "my whole house", "whole home", "whole house",
+        "the entire home", "the entire house", "everything at home", "everything in the house",
+    ]
 
     /// The wearer would rather not answer a question that asked for their words.
     static func leavesUnanswered(_ text: String) -> Bool {

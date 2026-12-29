@@ -1,6 +1,7 @@
 # Plan IX — Scoped Grants and Read-Only Integrations ("for this job", "read my calendar but never write it")
 
-**Status:** 📝 Drafted (not scheduled), 2026-10-18 — nothing built.
+**Status:** 🚧 Partly built. Drafted 2026-10-18. "Always allow" built 2026-12-29 (below); "for this
+job", "for the next hour" and the read-only integrations are not built.
 **Extends:** `ApprovalGrant` / `ApprovalGrantStore` (`Services/Security/ApprovalGrant.swift`),
 `ToolAuthorizationPolicy`, `ToolEffectClass` / `ToolEffectClassifier`, `ToolConfirmationCoordinator`,
 `AIFeatureRegistry`, `ToolsSettingsView`.
@@ -13,6 +14,41 @@ nearest thing to a per-integration switch today), Plan [GF](GF-recipe-add-ons.md
 permissions), Plan [CT](CT-org-configuration-profiles.md) (an organisation can pin any of this).
 
 ---
+
+## Always allow (owner decision, 2026-12-29)
+
+This changes one rule below. The plan said a high-impact action never gets a standing grant. The
+owner decided the wearer may choose **Always allow** on anything that asks, **except locks, doors,
+garages and alarms**, and may allow the whole home at once if they want. Asking about the same lamp
+every time is what teaches people to say yes without listening.
+
+- **What it covers** (`StandingApprovalPolicy`): one person per message channel, one number, one
+  Shortcut, one home device or scene, one server's tool. The home also has one wide choice, "the
+  whole home", which is never what a plain "always" means. The same function offers an answer and
+  recognises it later.
+- **What always asks:** locks, doors, gates, garages, alarms, covers and Home Assistant groups; a
+  HomeKit scene that touches one, or that can't be read; a procedure override, which is part of the
+  job's record; a tool running inside another. A Home Assistant scene, script or automation is
+  judged by its name alone, because the app can't see inside one.
+- **What asks even when allowed:** an action that can't be undone, on a turn that read a web page,
+  a message or something from the camera; a message in quiet hours with that rule on; a call that
+  copies private data; a held call put back.
+- A spoken name that turns out to match a door stops under a standing yes and asks (`StandingApprovalScope`).
+- A server's, custom or add-on tool asks again when its definition changes.
+- **By voice:** "always", "always for the whole home". English only, as yes and no are. Asked of a
+  lock, it approves once and says it will keep asking.
+- **A long request can be approved by voice** (owner, same day; it was a tap only): the question
+  says there is more on the phone than was read out.
+- **A light works with the phone locked.** A locked phone counts as away, and what acts on the home
+  is held then because nobody is there to answer. An always-allowed home action needs no answer, so it
+  runs. Doors, messages and everything else are still held, and the home region still blocks. Quiet
+  hours only ever apply to messages.
+- Looking at the home (list, state) no longer asks.
+- Once something is always allowed, the assistant's instructions say to call the tool and let the app
+  ask, because the shipped prompt tells it to confirm a message first. The line never names what was allowed.
+- Settings › Tools & Actions › Always Allowed lists them and takes them back. The activity trail
+  marks each run. One-off questions (a coding agent's own prompt, a remote photo, forgetting a
+  memory, installing an add-on) have no Always.
 
 ## Trigger
 
@@ -36,7 +72,7 @@ can only compose, never read.
   (time-bounded); the assistant restates the scope once ("I'll record parts for this job without
   asking again"). Later matching actions proceed silently and are listed in the activity trail
   (Plan [IW](IW-goals-and-activity-trail.md)). "Stop that" or ending the job revokes.
-- A **high-impact action never gets a standing grant**: unlock, disarm, open, send a message, make
+- *(Changed 2026-12-29, see Always allow.)* A **high-impact action never gets a standing grant**: unlock, disarm, open, send a message, make
   a call, export medical data, enrol a face, anything `unknown` — these ask every time, as now.
 - Settings › each integration shows **Read only / Read and write / Off**: Calendar, Reminders,
   Notes, Health vault, Home (HomeKit and Home Assistant), Music, Alarms and timers. Read only
