@@ -266,6 +266,20 @@ final class GeneralToolTrailTests: XCTestCase {
         await expect("Saved a place alert that needs location access", alerts, office)
     }
 
+    func testCarReminders() async throws {
+        let suite = "GeneralToolTrailTests.\(UUID().uuidString)"
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+        let tool = CarReminderTool(service: CarReminderService(defaults: defaults))
+        let parcel: [String: Any] = ["message": "Take the parcel in", "when": "getting_out"]
+        await expect("Didn't change your car reminders", tool, ["when": "getting_out"], "nothing to say")
+        await expect(nil, tool, ["action": "list"])
+        await expect("Set a car reminder for you", tool, parcel)
+        await expect("Didn't change your car reminders", tool, parcel, "already set")
+        await expect("Removed a car reminder", tool, ["action": "delete", "message": "parcel"])
+        await expect("Didn't change your car reminders", tool, ["action": "clear"], "there were none")
+    }
+
     func testParking() async {
         let store = ParkingStore(directory: root, keepHistory: { false })
         var fails = false

@@ -38,6 +38,8 @@ enum HungarianPhrases {
             .talkThroughStart: talkThroughStart,
             .talkThroughStop: talkThroughStop,
             .talkThroughJustGo: talkThroughJustGo,
+            .liveStart: liveStart,
+            .liveStartMode: liveStartMode,
             .stepNext: stepNext,
             .stepRepeat: stepRepeat,
             .whatWasThat: whatWasThat,
@@ -360,6 +362,20 @@ enum HungarianPhrases {
             "lépj tovább kérdezés nélkül", "lépjen tovább kérdezés nélkül", "továbblépés kérdezés nélkül",
             "menj tovább kérdezés nélkül", "menjen tovább kérdezés nélkül", "folytasd kérdezés nélkül",
             "folytassa kérdezés nélkül", "ne kérdezd meg minden alkalommal", "ne kérdezz rá mindig",
+        ])
+
+    private static let liveStart = PhraseSet(
+        phrases: [
+            "indíts élő beszélgetést", "indíts egy élő beszélgetést", "indítson élő beszélgetést",
+            "indítsd el az élő beszélgetést", "indítsa el az élő beszélgetést", "kezdj élő beszélgetést",
+            "kezdj egy élő beszélgetést", "kezdjen élő beszélgetést", "élő beszélgetés indítása",
+        ])
+
+    private static let liveStartMode = PhraseSet(
+        phrases: [
+            "indítsd el a …", "indítsd el az …", "indítsa el a …", "indítsa el az …",
+            "indítsd el a … módot", "indítsd el az … módot", "indítsa el a … módot",
+            "indítsa el az … módot", "… indítása", "… mód indítása",
         ])
 
     private static let stepNext = PhraseSet(

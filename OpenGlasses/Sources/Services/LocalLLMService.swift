@@ -725,6 +725,9 @@ final class LocalLLMService: ObservableObject {
             for turn in hist { messages.append(["role": turn.role, "content": turn.content]) }
             messages.append(["role": "user", "content": userMessage])
             do {
+                if let context = Self.plainTurnTemplateContext(for: loadedModelId) {
+                    return try tokenizer.applyChatTemplate(messages: messages, tools: nil, additionalContext: context)
+                }
                 return try tokenizer.applyChatTemplate(messages: messages)
             } catch {
                 // Gemma 4's `chat_template.jinja` uses constructs swift-jinja's parser rejects.
@@ -1200,6 +1203,7 @@ final class LocalLLMService: ObservableObject {
             availableBytes: MemoryHeadroom.availableBytes())
         guard !visionPlan.refusesImage else { throw LocalLLMError.insufficientMemoryForPhoto }
         let visionLongEdge = visionPlan.imageLongEdge
+        let templateContext = Self.plainTurnTemplateContext(for: loadedModelId)
         PrivacyLog.localModel(.generationStarted,
                               model: PrivacyToken(modelName: loadedModelId ?? "unknown"),
                               count: visionLongEdge, kilobytes: imageData.count / 1024,
@@ -1230,7 +1234,7 @@ final class LocalLLMService: ObservableObject {
                                                     height: Int(ciImage.extent.height),
                                                     maxLongEdge: visionLongEdge)
                 ?? CGSize(width: ciImage.extent.width, height: ciImage.extent.height)
-            let userInput = UserInput(chat: chat, processing: .init(resize: resize))
+            let userInput = UserInput(chat: chat, processing: .init(resize: resize), additionalContext: templateContext)
             let lmInput = try await context.processor.prepare(input: userInput)
             let stream = try MLXLMCommon.generate(input: lmInput, parameters: parameters, context: context)
             var iterator = stream.makeAsyncIterator()
@@ -1261,6 +1265,13 @@ final class LocalLLMService: ObservableObject {
             answer: output, routedReasoning: router.reasoning, stripsThink: false, templateOpensThink: false)
         noteReasoning(reasoning)
         return spoken
+    }
+
+    /// What a plain or photo turn tells the model's chat template: not to think, for a model that
+    /// would otherwise (Plan PG). A tool turn carries its own answer (`LocalToolTurn.thinkingOff`).
+    nonisolated static func plainTurnTemplateContext(for modelId: String?) -> [String: any Sendable]? {
+        LocalToolTranscript.templateContext(
+            thinkingOff: LocalModelCatalog.toldNotToThinkModelIDs.contains(modelId ?? ""))
     }
 
     /// Sampling parameters per model (Plan MQ H1). The values are the catalog's: the global set

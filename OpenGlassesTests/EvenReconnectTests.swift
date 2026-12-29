@@ -185,7 +185,7 @@ final class EvenSessionReconnectTests: XCTestCase {
         let bench = connected()
         bench.glasses.silentKinds = ["createPage"]
         let show = Task { @MainActor in try? await bench.session.show("Hello") }
-        await bench.settle()
+        await EvenSessionBench.wait(until: "the page is sent") { bench.glasses.writes.last == "right createPage" }
         bench.timers.fire(EvenSessionMachine.stepTimeout)
         bench.timers.fire(EvenSessionMachine.stepTimeout)
         await show.value

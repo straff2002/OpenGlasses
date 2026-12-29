@@ -294,6 +294,18 @@
     "매번 물어보지 마"
    ]
   },
+  "liveStart": {
+   "phrases": [
+    "실시간 대화 시작", "실시간 대화 시작해", "실시간 대화 시작해 줘", "실시간 대화 시작해줘", "실시간 대화 시작해 주세요", "실시간 대화를 시작해 줘",
+    "실시간 대화를 시작해줘", "라이브 대화 시작", "라이브 대화 시작해", "라이브 대화 시작해 줘", "라이브 대화 시작해줘", "라이브 대화 시작해 주세요"
+   ]
+  },
+  "liveStartMode": {
+   "phrases": [
+    "… 시작", "… 시작해", "… 시작해 줘", "… 시작해줘", "… 시작해 주세요", "…를 시작해 줘", "…를 시작해줘", "…을 시작해 줘", "…을 시작해줘",
+    "… 모드 시작", "… 모드 시작해 줘", "… 모드 시작해줘", "… 모드 켜 줘", "… 모드 켜줘"
+   ]
+  },
   "stepNext": {
    "phrases": [
     "다음", "다음 거", "다음으로", "넘어가", "다음 단계", "다음 단계로", "계속", "계속해", "계속해 줘", "계속해줘", "계속해 주세요", "계속해주세요",
@@ -314,6 +326,20 @@
     "한 번 더 말해 줘", "한 번 더 말해줘", "한번 더 말해 줘", "한번 더 말해줘"
    ]
   }
+ },
+ "liveModes": {
+  "standard": ["표준"],
+  "museum": ["박물관 안내"],
+  "accessibility": ["시각 장애인 조수", "시각장애인 조수"],
+  "reading": ["독서 보조원"],
+  "translator": ["라이브 번역기"],
+  "interpreter": ["통역"],
+  "tutor": ["언어 교사"],
+  "golf": ["골프 캐디"],
+  "observation": ["관찰"],
+  "audioDescription": ["화면 해설"],
+  "findSomething": ["물건 찾기"],
+  "silent": ["조용히 대기"]
  },
  "modes": {
   "mode-museum-guide": ["박물관 모드", "박물관 안내"],
@@ -354,7 +380,8 @@
   {"group": "cameraPointing", "phrase": "여기 이, 저기 저", "note": "Left out: they sit inside 여기 이상해 (it's strange here) and 저기 저는 (um, I)."},
   {"group": "captionsStart", "phrase": "자막, 캡션", "note": "\"캡션\" is what the app's own screens say; \"자막\" is the everyday word."},
   {"group": "captionsStart", "phrase": "켜 줘, 켜줘", "note": "Both spacings are listed, because recognisers write either."},
-  {"group": "hintsAbout", "phrase": "…에 대해 힌트 줘", "note": "\"에\" is written against the word that is named, and comes off it."}
+  {"group": "hintsAbout", "phrase": "…에 대해 힌트 줘", "note": "\"에\" is written against the word that is named, and comes off it."},
+  {"group": "liveStart", "note": "2026-12-28: `liveStart`, `liveStartMode` and `liveModes` start a live conversation, the second in the live mode named in its gap. The names are the app's own for each live mode in this language, with the forms a speaker would use after the verb. Written by a machine; no native speaker has read them."}
  ],
  "uncertain": [
   {"group": "stop", "phrase": "취소", "why": "People also say 알람 취소 or 예약 취소 as the whole request, which ends on it. English 'cancel' has the same problem at the start."},
@@ -380,6 +407,7 @@
   {"group": "talkThroughStart", "phrase": "말하며 진행하기", "why": "The name on the screen; perhaps nobody says it."},
   {"group": "hintsStart", "phrase": "힌트 시작", "why": "Short for a command."},
   {"group": "lens.done", "phrase": "됐어", "why": "Can also mean \"never mind\"."},
-  {"group": "lens.showToday", "phrase": "내 하루 보여 줘", "why": "Written from the English; may be unnatural."}
+  {"group": "lens.showToday", "phrase": "내 하루 보여 줘", "why": "Written from the English; may be unnatural."},
+  {"group": "liveModes.observation", "phrase": "관찰", "why": "\"관찰 시작\" already starts the watching without a live conversation and is read first, so this mode answers only to \"관찰 모드…\" and \"관찰을…\"."}
  ]
 }

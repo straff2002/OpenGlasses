@@ -61,6 +61,8 @@ enum LocalModelBudget {
         "mlx-community/gemma-2-2b-it-4bit": 4096,
         "mlx-community/gemma-4-e2b-it-4bit": 4096,
         "mlx-community/SmolVLM2-2.2B-Instruct-mlx": 4096,
+        "mlx-community/Qwen3.5-0.8B-4bit": 4096,   // 262K advertised, both; memory is the real ceiling
+        "prism-ml/Ternary-Bonsai-2-4B-mlx-2bit": 4096,
         "LiquidAI/LFM2.5-2.6B-MLX-4bit": 4096,   // 128K advertised; memory is the real ceiling
     ]
 

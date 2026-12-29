@@ -457,6 +457,7 @@ final class CheckInOfferTests: XCTestCase {
         service.power = { .normal }
         service.isOnline = { true }
         service.isBusy = { false }
+        service.maySpeak = { true }
         service.sourceAccessReady = { true }
         service.protectedDataAvailable = { true }
         service.motion = { motion }

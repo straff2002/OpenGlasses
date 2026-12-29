@@ -65,11 +65,18 @@ final class ManualCitationSheetTests: XCTestCase {
         var lines = ["Page \(page)"]
         // Each page must be long enough to pack into a chunk of its own; otherwise the whole
         // document is one chunk carrying only the page it started on.
+        // Each page's lines also differ in a word, not only in digits. The import sets aside a line
+        // that, digits removed, stands on three pages or more as a running header; with only the
+        // digits differing, every line was one, every page read as header and footer alone, and
+        // each session sent all three pages through OCR (about 20 s a test on CI).
+        let word = pageWords[(page - 1) % pageWords.count]
         for step in 1...24 {
-            lines.append("Step \(step) on page \(page): close the manual gas valve and verify the reading before proceeding.")
+            lines.append("Step \(step) on page \(page), the \(word) page: close the manual gas valve and verify the reading before proceeding.")
         }
         return lines
     }
+
+    private static let pageWords = ["amber", "birch", "cedar", "dune", "elm"]
 
     /// The extracted-text route's document, in the Markdown-flavoured grammar both producers write.
     private static func textDocument(pages: Int) -> String {

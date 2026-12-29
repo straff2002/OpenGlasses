@@ -1,3 +1,4 @@
+import UserNotifications
 import XCTest
 @testable import OpenGlasses
 
@@ -218,5 +219,42 @@ final class DigestCoreTests: XCTestCase {
         XCTAssertEqual(service.items.count, 1)
         XCTAssertEqual(service.items.first?.title, "Leave now")
         try? FileManager.default.removeItem(at: url)
+    }
+
+    /// A digest that comes up by itself is a notification when it would play from the phone. One the
+    /// wearer asked for is still spoken.
+    @MainActor
+    func testADigestNobodyAskedForIsPostedWhenItMayNotBeSpoken() async {
+        let enabled = Config.digestEnabled
+        let delivery = Config.digestDelivery
+        defer {
+            Config.digestEnabled = enabled
+            Config.digestDelivery = delivery
+        }
+        Config.digestEnabled = true
+        Config.digestDelivery = .spoken
+        let url = FileManager.default.temporaryDirectory
+            .appendingPathComponent("digest-route-\(UUID().uuidString).json")
+        defer { try? FileManager.default.removeItem(at: url) }
+        let service = NotificationDigestService(storageURL: url)
+        var said: [String] = []
+        var posted: [String] = []
+        service.speak = { said.append($0) }
+        service.postNotification = { posted.append($0.content.body) }
+        service.ingest(id: "a", source: .proactive, title: "Leave now", priority: .high)
+
+        service.maySpeakUnasked = { false }
+        await service.presentGlance(explicit: false)
+        XCTAssertEqual(said, [])
+        XCTAssertEqual(posted.count, 1)
+        XCTAssertTrue(posted.first?.contains("Leave now") ?? false)
+
+        await service.presentGlance(explicit: true)
+        XCTAssertEqual(said.count, 1, "the wearer asked for this one")
+
+        service.maySpeakUnasked = { true }
+        await service.presentGlance(explicit: false)
+        XCTAssertEqual(said.count, 2)
+        XCTAssertEqual(posted.count, 1)
     }
 }

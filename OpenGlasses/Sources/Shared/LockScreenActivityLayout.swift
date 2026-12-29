@@ -9,8 +9,9 @@ import CoreGraphics
 /// It is one row of buttons now: up to four, each a glyph over a one-line caption, or a glyph
 /// beside its label when there are only one or two and the width is there for it.
 ///
-/// Disconnected, the Connect button takes the first of the four places rather than a row of its
-/// own, which is what keeps the height the same in both states.
+/// Talk always leads the row, connected or not: it starts a turn on the glasses or on the phone,
+/// and brings back glasses the wearer stood down. It took over the place Connect had, which opened
+/// the same turn (`AppState.connectAndListen()`).
 enum LockScreenActivityLayout {
     /// What the system allows the Lock Screen presentation, in points.
     static let systemHeightLimit: CGFloat = 160
@@ -37,21 +38,17 @@ enum LockScreenActivityLayout {
     }
 
     struct Plan: Equatable {
-        /// How many of the quick actions are shown, in their order.
+        /// How many of the quick actions follow Talk, in their order.
         let actionCount: Int
-        /// Whether a Connect button leads the row.
-        let showsConnect: Bool
         let style: ButtonStyle
 
-        var buttonCount: Int { actionCount + (showsConnect ? 1 : 0) }
+        /// Talk, then the actions.
+        var buttonCount: Int { 1 + actionCount }
     }
 
-    static func plan(availableActions: Int, isConnected: Bool) -> Plan {
-        let places = isConnected ? maxButtons : maxButtons - 1
-        let actions = min(max(0, availableActions), places)
-        let total = actions + (isConnected ? 0 : 1)
-        return Plan(actionCount: actions, showsConnect: !isConnected,
-                    style: total <= 2 ? .glyphBesideLabel : .glyphOverLabel)
+    static func plan(availableActions: Int) -> Plan {
+        let actions = min(max(0, availableActions), maxButtons - 1)
+        return Plan(actionCount: actions, style: actions <= 1 ? .glyphBesideLabel : .glyphOverLabel)
     }
 
     /// The height the presentation draws, given the rendered heights of its status line (0 when

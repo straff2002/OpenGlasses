@@ -114,6 +114,7 @@ extension AgentScheduleTool { var executionSemantics: ToolExecutionSemantics { .
 extension DocumentRAGTool { var executionSemantics: ToolExecutionSemantics { .local() } }
 extension SaveLocationTool { var executionSemantics: ToolExecutionSemantics { .local() } }
 extension GeofenceTool { var executionSemantics: ToolExecutionSemantics { .local() } }
+extension CarReminderTool { var executionSemantics: ToolExecutionSemantics { .local() } }
 extension TourTool { var executionSemantics: ToolExecutionSemantics { .local() } }
 extension CalendarTool { var executionSemantics: ToolExecutionSemantics { .local() } }
 extension AppleRemindersTool { var executionSemantics: ToolExecutionSemantics { .local() } }
@@ -317,6 +318,10 @@ extension VideoRecordingTool {
     var executionSemantics: ToolExecutionSemantics { .actuation(idempotency: .intrinsic) }
 }
 extension LiveTranslationTool {
+    var executionSemantics: ToolExecutionSemantics { .actuation(idempotency: .intrinsic) }
+}
+// Only asks: the start comes after the reply, and asking twice starts one conversation.
+extension LiveConversationTool {
     var executionSemantics: ToolExecutionSemantics { .actuation(idempotency: .intrinsic) }
 }
 extension NavigationAssistTool {
