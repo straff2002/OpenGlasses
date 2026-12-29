@@ -28,18 +28,20 @@ GOOS=windows GOARCH=amd64 go build -o avenkin-desk.exe .
 On a Mac with the Developer ID certificate:
 
 ```bash
-NOTARY_PROFILE=avenkin Scripts/package-avenkin-desk.sh 0.5.0
+NOTARY_PROFILE=avenkin Scripts/package-avenkin-desk.sh 0.6.0
 ```
 
 It makes the Mac disk image (signed, and checked by Apple when `NOTARY_PROFILE` names a profile), the
 Windows zips, the Linux archives and `SHA256SUMS`, and publishes nothing. The website's page links to a
-GitHub release called `desk-v<version>`, so publish that before the page that names it.
+GitHub release called `desk-v<version>`, so publish that before the page that names it. It stops when this
+computer's Go isn't the version CI tests with; `ALLOW_OTHER_GO=1` builds anyway.
 
 ## The icon
 
 On a Mac (the app) and on Windows (`Avenkin Desk.exe`), opening it shows an icon in the menu bar or the
-system tray, with a menu: whether your phone is connected or when it last was, each agent session that is open (click one for its folder), Connect a Phone (the code to scan), Connect an Agent, Show
-Pictures, Delete Pictures, the version and Quit. Connect an Agent runs the agent's own `mcp add` command. ChatGPT's
+system tray, with a menu: whether your phone is connected or when it last was, each agent session that is open (click one to see its folder in Finder or
+Explorer), Connect a Phone (the code to scan), Paired Phones (each one, when it was last here, and a way to
+remove it), Connect an Agent, Show Pictures, Delete Pictures, the version and Quit. Connect an Agent runs the agent's own `mcp add` command. ChatGPT's
 desktop app carries Codex inside it and shares its list of tools, so one item adds both. On Linux, and for
 `avenkin-desk` typed at a prompt anywhere, it runs in the terminal.
 
@@ -47,9 +49,19 @@ desktop app carries Codex inside it and shares its list of tools, so one item ad
 
 1. Run `avenkin-desk` and leave it open. The first time, it shows a code.
 2. In Avenkin, turn on Agent Mode and "Connect your own agents", then open Settings, Agentic
-   Features, Your computer, and scan the code. `avenkin-desk pair` shows it again.
+   Features, Your computer, and scan the code. It works once, for ten minutes. `avenkin-desk pair` shows a
+   new one, for another phone or a tablet too.
 3. Run `avenkin-desk agents` and run the line it prints for your agent, once.
 4. Say "send this to my computer" to Avenkin, then ask the agent about the picture from your glasses.
+
+## Phones
+
+Each phone or tablet that scans a code gets a key of its own, and up to ten can be paired. `avenkin-desk phones`
+lists them, and `avenkin-desk phones remove 2` removes the second. `avenkin-desk phones remove all` removes every
+one, and `avenkin-desk pair --new` does that and shows a new code. The menu has the same under Paired Phones. A
+phone that is removed is shut out at once.
+
+A phone paired with 0.5.0 or earlier keeps working with its old code until the first phone pairs with a new one.
 
 ## Ask Claude Code from the phone
 
@@ -174,6 +186,10 @@ the phone last asked.
 
 - Listens only on private addresses (home network, Tailscale) and answers only those.
 - HTTPS with its own certificate; the phone trusts that one certificate, from the code.
+- The code works once, for ten minutes. The phone swaps it for its own key. This computer keeps only a hash of
+  each, so neither the code nor a key can be read from its files.
+- It says when a phone pairs. Whoever has a paired phone can send pictures here and give work to Claude Code and
+  Codex, past conversations included, so remove one that is lost or isn't yours.
 - Keeps the last 20 pictures, for a day, in a folder only your account can read. `avenkin-desk clear`
   deletes them.
 - The agent gets two tools that read pictures and one that asks you a question. It can answer a question

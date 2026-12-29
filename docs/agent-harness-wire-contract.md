@@ -145,6 +145,9 @@ phone's card, and `needsScreen`. With `needsScreen` anything but `false`, only a
 a spoken no is still taken. A custom endpoint has no setting for them. `POST /v1/conversations/runs` takes the
 same body as a run, with `conversation` in place of `project`: the past Claude Code conversation meant, in the
 wearer's words. A refusal names those it might be in `conversations`, each with `title` and `ageSeconds`.
+Each phone has its own key, sent as `Authorization: Bearer <key>`. It gets the key once, from `POST /v1/pair`
+with `{"code", "owner", "device"}`: the secret from the code it scanned, and, if known, its owner's name and a
+short word for what it is, such as "iPad". A code works once, for ten minutes.
 
 **Identity is `(id, revision)`, and it decides what the wearer hears.** A question is surfaced once
 per identity: polling the same pending question every four seconds is not the agent asking again. A

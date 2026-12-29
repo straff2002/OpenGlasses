@@ -87,8 +87,10 @@ name.
   serves two read-only MCP tools (`glasses_picture`, `list_glasses_pictures`) to an agent on the same
   computer. It starts no agent and sends nothing out.
 - **Pairing** is a QR code or the same text pasted:
-  `avenkin-desk://pair?v=1&h=<address:port, up to 4>&f=<certificate SHA-256>&t=<key>&n=<name>`. The
-  phone refuses a code naming any address outside the private ranges. `pair --new` shuts out phones
+  `avenkin-desk://pair?v=2&h=<address:port, up to 4>&f=<certificate SHA-256>&c=<one-time secret>&n=<name>`.
+  It works once, for ten minutes, and the phone swaps it for a key of its own (0.6.0, see "One key per
+  phone"; before that the code carried the one key itself). The
+  phone refuses a code naming any address outside the private ranges. `pair --new` removes every phone
   paired before.
 - **Pinning.** The phone trusts that one certificate, by fingerprint, and nothing else, follows no
   redirect, and never sends the key before the certificate has matched. The check has to be the
@@ -177,7 +179,7 @@ tool's name, a description written by the model, and the arguments.
 
 ### 4 · Transport
 
-Unchanged from pictures: the program's own certificate pinned by the pairing code, the paired key, private
+Unchanged from pictures: the program's own certificate pinned by the pairing code, the phone's own key, private
 ranges only, no request with an `Origin`. Between the running program and its channels, a socket inside
 the program's private folder, which only that account can open. Requests are bounded in size, and in how
 many can be open.
@@ -277,8 +279,33 @@ build. CI starts the Windows icon build, checks it listens and photographs its m
 **Owed:** ChatGPT's and Claude's desktop apps looking at a picture; a real phone; a person on Windows; a run on Linux;
 starting by itself at sign-in, not built.
 
-**Order:** package with `NOTARY_PROFILE`, publish the GitHub release `desk-v0.5.0`, then merge the page. Every package handed to anyone gets
+**Order:** package with `NOTARY_PROFILE`, publish the GitHub release `desk-v0.6.0`, then merge the page. Every package handed to anyone gets
 a version of its own (owner, 2026-12-29).
+
+## One key per phone (0.6.0, added 2026-12-29)
+
+A security review found that the code carried the only key, for ever. Anyone who saw it once could reach the
+computer and approve what an agent asks to do. One person may also have several devices.
+
+- **The code** holds a secret that works once, for ten minutes. Making a new code cancels the one before. The
+  computer keeps only the secret's hash.
+- **The exchange** is `POST /v1/pair` with `{"code", "owner", "device"}`. `owner` is the name the person gave
+  themselves and `device` is a short word such as "iPad"; both may be left out. The answer is
+  `{"ok": true, "key", "name"}`. A code that is wrong, used or too old gets 403 `wrong_code`, and an eleventh
+  phone gets 403 `too_many_phones`. It is the only address that answers without a key, and only on the
+  computer's own networks.
+- **The key** is the phone's own. The computer keeps its hash, and reads it again for each request, so a phone
+  that is removed is shut out at once.
+- **Paired Phones** in the menu, and `avenkin-desk phones`, list up to ten devices by owner and kind, and remove
+  one or all. The computer says when a phone pairs.
+- **From 0.5.0:** the phone that is paired keeps working with its old key until the first one pairs with a new
+  code. Then the old key goes.
+- **Also in 0.6.0:** clicking an agent in the menu shows its folder in Finder or Explorer and never opens it. A
+  command with any mark a voice could drop needs the phone's screen. The release script stops when its Go isn't
+  the one CI uses.
+
+**Owed:** a real phone. The new code needs the phone's half, in its own PR, and hasn't been run with one yet. Nobody
+has looked at the new menu, and it has only been compiled for Windows.
 
 ## Codex (added 2026-12-29)
 
