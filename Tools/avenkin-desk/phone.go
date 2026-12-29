@@ -172,7 +172,10 @@ func (s *Store) phones() []pairedPhone {
 // phoneWith is the phone whose key this request carries. It reads the record each time, so a phone that was
 // removed is shut out at once, whoever removed it.
 func (s *Store) phoneWith(authorization string) (id string, ok bool) {
-	key, _ := strings.CutPrefix(authorization, "Bearer ")
+	key, bearer := strings.CutPrefix(authorization, "Bearer ")
+	if !bearer {
+		return "", false
+	}
 	got, want := hashOf(key), nobodysHash
 	id, _, dotted := strings.Cut(key, ".")
 	if dotted {

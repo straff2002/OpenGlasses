@@ -130,7 +130,9 @@ jobs:
         run: |
           go build -trimpath -ldflags "-H=windowsgui -X main.iconBuild=yes" -o "Avenkin Desk.exe" .
           $env:AVENKIN_DESK_DIR = Join-Path $env:RUNNER_TEMP "desk"
-          ./avenkin-desk.exe pair | Out-Null   # so the message for a first run doesn't cover the menu
+          # So the message for a first run doesn't cover the menu. Not `pair`: the menu leaves a code
+          # that a terminal made alone until it runs out, and would draw none of its own.
+          ./avenkin-desk.exe phones | Out-Null
           $desk = Start-Process -FilePath ".\Avenkin Desk.exe" -PassThru
           Start-Sleep -Seconds 8
           if ($desk.HasExited) { throw "it closed by itself" }

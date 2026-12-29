@@ -265,6 +265,24 @@ func TestAKeyCannotNameAFileElsewhere(t *testing.T) {
 	}
 }
 
+func TestAKeyIsOnlyReadFromItsOwnHeaderForm(t *testing.T) {
+	s, h := readyStore(t)
+	key := pairs(t, s, h, "", "")
+	for _, header := range []string{key, "bearer " + key, "Basic " + key, "Bearer  " + key, " Bearer " + key} {
+		req := httptest.NewRequest("GET", "/v1/hello", nil)
+		req.RemoteAddr = "192.168.1.9:5000"
+		req.Header.Set("Authorization", header)
+		w := httptest.NewRecorder()
+		h.ServeHTTP(w, req)
+		if w.Code != 401 {
+			t.Errorf("%q: %d", header, w.Code)
+		}
+	}
+	if code := calls(h, key, ""); code != 200 {
+		t.Error(code)
+	}
+}
+
 func files(t *testing.T, dir string) string {
 	t.Helper()
 	var list []string
