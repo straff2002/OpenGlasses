@@ -2,12 +2,12 @@ package main
 
 import (
 	"bytes"
-	"html"
 	"os"
 	"path/filepath"
-	"runtime"
 	"strings"
 	"testing"
+
+	"rsc.io/qr"
 )
 
 const installed = "/Applications/Avenkin Desk.app/Contents/MacOS/avenkin-desk"
@@ -38,33 +38,25 @@ func TestTheIconIsForAnAppNobodyAskedAnythingOf(t *testing.T) {
 	}
 }
 
-func TestTheCodePageHoldsTheCodeAndNobodyElseCanReadIt(t *testing.T) {
-	store := testStore(t)
+func TestTheCodesPictureIsTheCode(t *testing.T) {
 	const code = "avenkin-desk://pair?v=1&h=192.168.1.5:8791&n=Desk"
-	page, err := writeCodePage(store, code, installed, "darwin")
+	m, err := codePicture(code, 3)
 	if err != nil {
 		t.Fatal(err)
 	}
-	data, err := os.ReadFile(page)
+	want, err := qr.Encode(code, qr.L)
 	if err != nil {
 		t.Fatal(err)
 	}
-	text := html.UnescapeString(string(data))
-	for _, want := range []string{code, `claude mcp add --scope user avenkin-desk -- "` + installed + `" mcp`,
-		`"` + installed + `" claude`, "data:image/png;base64,"} {
-		if !strings.Contains(text, want) {
-			t.Errorf("the page lacks %s", want)
+	if m.Bounds().Dx() != (want.Size+8)*3 {
+		t.Fatal(m.Bounds())
+	}
+	for y := range m.Bounds().Dy() {
+		for x := range m.Bounds().Dx() {
+			if black := m.ColorIndexAt(x, y) == 1; black != want.Black(x/3-4, y/3-4) {
+				t.Fatalf("the dot at %d,%d is wrong", x, y)
+			}
 		}
-	}
-	if strings.Contains(text, "ZgotmplZ") {
-		t.Error("the template refused something")
-	}
-	if info, _ := os.Stat(page); runtime.GOOS != "windows" && info.Mode().Perm() != 0o600 {
-		t.Errorf("the page's mode is %o", info.Mode().Perm())
-	}
-	removeCodePage(store)
-	if _, err := os.Stat(page); !os.IsNotExist(err) {
-		t.Error("the page is still there")
 	}
 }
 

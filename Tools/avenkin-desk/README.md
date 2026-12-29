@@ -38,10 +38,10 @@ GitHub release called `desk-v<version>`, so publish that before the page that na
 ## The icon
 
 On a Mac (the app) and on Windows (`Avenkin Desk.exe`), opening it shows an icon in the menu bar or the
-system tray, with a menu: whether it is ready, Connect a Phone or Agent, Show Pictures, Delete Pictures and
-Quit. The pairing code opens as a page in the browser; the page holds the paired key, so it is kept in the
-program's private folder and deleted after 10 minutes. On Linux, and for `avenkin-desk` typed at a prompt
-anywhere, it runs in the terminal.
+system tray, with a menu: whether it is ready, Connect a Phone (the code to scan), Connect an Agent, Show
+Pictures, Delete Pictures and Quit. Connect an Agent runs the agent's own `mcp add` command. ChatGPT's
+desktop app carries Codex inside it and shares its list of tools, so one item adds both. On Linux, and for
+`avenkin-desk` typed at a prompt anywhere, it runs in the terminal.
 
 ## Use
 

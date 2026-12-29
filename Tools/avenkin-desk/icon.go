@@ -4,6 +4,7 @@ package main
 
 import (
 	"context"
+	"errors"
 	"os"
 	"os/signal"
 	"syscall"
@@ -12,6 +13,9 @@ import (
 	"fyne.io/systray"
 )
 
+// The menu item whose place the pairing code's picture takes.
+const codeTitle = "Pairing code"
+
 // showIcon receives from the phone with an icon and a menu in place of a window. It returns when the
 // person quits.
 func showIcon(store *Store, port int, path string) error {
@@ -19,28 +23,44 @@ func showIcon(store *Store, port int, path string) error {
 		tellPerson("Move Avenkin Desk to Applications first", "Drag it to your Applications folder, then open it from there.")
 		return nil
 	}
-	_, missing := os.Stat(store.path("token"))
+	_, paired := os.Stat(store.path("token"))
 	r, done, err := newReceiver(store)
 	if err != nil {
 		tellPerson("Avenkin Desk couldn't open", err.Error())
 		return nil
 	}
 	defer done()
-	removeCodePage(store) // one left by a computer that was switched off
-	defer removeCodePage(store)
 
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	stopped := make(chan struct{})
 	ready := func() {
 		systray.SetTemplateIcon(iconPicture, iconPicture)
 		systray.SetTooltip("Avenkin Desk")
-		status := systray.AddMenuItem("Starting", "")
+		status := systray.AddMenuItem("Waiting for a network", "")
 		status.Disable()
 		last := systray.AddMenuItem("", "")
 		last.Disable()
 		last.Hide()
 		systray.AddSeparator()
-		connect := systray.AddMenuItem("Connect a Phone or Agent…", "Shows the pairing code in your browser")
+
+		phone := systray.AddMenuItem("Connect a Phone", "")
+		where := phone.AddSubMenuItem("In Avenkin, open Settings, Agentic Features, Your computer, and scan this:", "")
+		where.Disable()
+		picture := phone.AddSubMenuItem(codeTitle, "")
+		picture.Disable()
+		warning := phone.AddSubMenuItem("Don't share it. It lets a phone reach this computer.", "")
+		warning.Disable()
+		copyCode := phone.AddSubMenuItem("Copy the Code Instead", "")
+		phone.Disable()
+
+		agent := systray.AddMenuItem("Connect an Agent", "")
+		addClaude := agent.AddSubMenuItem("Add to Claude Code", "Adds a tool that can look at the pictures you sent")
+		addCodex := agent.AddSubMenuItem("Add to ChatGPT and Codex", "Adds a tool that can look at the pictures you sent")
+		agent.AddSeparator()
+		ask := agent.AddSubMenuItem("To ask Claude Code from your phone, open it in your project's folder with this:", "")
+		ask.Disable()
+		copyOpen := agent.AddSubMenuItem("Copy the Line That Opens Claude Code", "")
+
 		systray.AddSeparator()
 		pictures := systray.AddMenuItem("Show Pictures", "The last 20, kept for a day")
 		clear := systray.AddMenuItem("Delete Pictures", "Deletes the pictures on this computer")
@@ -60,11 +80,14 @@ func showIcon(store *Store, port int, path string) error {
 			cert, err := store.Certificate()
 			if err == nil {
 				err = r.serve(ctx, cert, port, ownAddresses, func(hosts []string) {
-					if len(hosts) == 0 {
+					// The code names this computer's addresses, so it is drawn again when they change.
+					if len(hosts) == 0 || drawInMenu(store, port) != nil {
 						status.SetTitle("Waiting for a network")
-					} else {
-						status.SetTitle("Ready for your phone")
+						phone.Disable()
+						return
 					}
+					status.SetTitle("Ready for your phone")
+					phone.Enable()
 				})
 			}
 			if err != nil && ctx.Err() == nil {
@@ -72,19 +95,31 @@ func showIcon(store *Store, port int, path string) error {
 				systray.Quit()
 			}
 		}()
-		open := func() {
-			if err := openCodePage(store, port, commandProgram(path)); err != nil {
-				tellPerson("Avenkin Desk couldn't show the code", err.Error())
+		if os.IsNotExist(paired) {
+			go tellPerson("Avenkin Desk is running", firstRun)
+		}
+		toCopy := func(text string, err error) {
+			if err == nil {
+				err = copyText(text)
+			}
+			if err != nil {
+				tellPerson("Avenkin Desk couldn't copy it", err.Error())
 			}
 		}
-		if os.IsNotExist(missing) {
-			go open()
-		}
+		program := commandProgram(path)
+		codex, claude := agentLines(program)
+		home, _ := os.UserHomeDir()
 		go func() {
 			for {
 				select {
-				case <-connect.ClickedCh:
-					open()
+				case <-copyCode.ClickedCh:
+					toCopy(currentCode(store, port))
+				case <-addClaude.ClickedCh:
+					go addTo(claudeCode(home), program, claude)
+				case <-addCodex.ClickedCh:
+					go addTo(chatGPTAndCodex(), program, codex)
+				case <-copyOpen.ClickedCh:
+					toCopy(typed(program, systemName)+" claude", nil)
 				case <-pictures.ClickedCh:
 					if err := openWithSystem(store.pictures()); err != nil {
 						tellPerson("Avenkin Desk couldn't open the pictures", err.Error())
@@ -108,27 +143,31 @@ func showIcon(store *Store, port int, path string) error {
 		case <-stopped:
 		case <-time.After(4 * time.Second):
 		}
-		removeCodePage(store)
 		done()
 	})
 	return nil
 }
 
-func openCodePage(store *Store, port int, program string) error {
+// addTo adds the tool and says how it went. Without the agent's own program it copies the line to run.
+func addTo(a agent, program, line string) {
+	switch err := a.connect(program); {
+	case err == nil:
+		tellPerson("Added to "+a.name, a.then)
+	case errors.Is(err, errNotFound) && copyText(line) == nil:
+		tellPerson("Avenkin Desk couldn't find "+a.name, "The line that adds it is copied. Paste it into a terminal where "+a.program+" works, and run it once.")
+	default:
+		tellPerson("Avenkin Desk couldn't add itself to "+a.name, err.Error())
+	}
+}
+
+func drawInMenu(store *Store, port int) error {
 	code, err := currentCode(store, port)
 	if err != nil {
 		return err
 	}
-	page, err := writeCodePage(store, code, program, systemName)
+	drawn, err := codePicture(code, dotSize)
 	if err != nil {
 		return err
 	}
-	written := time.Now()
-	time.AfterFunc(pageLife, func() {
-		// Asked for again since: the newer page has its own ten minutes.
-		if info, err := os.Stat(page); err == nil && !info.ModTime().After(written) {
-			removeCodePage(store)
-		}
-	})
-	return openWithSystem(page)
+	return putInMenu(drawn)
 }

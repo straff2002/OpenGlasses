@@ -85,16 +85,40 @@ jobs:
           ./avenkin-desk.exe version
           ./avenkin-desk.exe agents
 
-      - name: The icon's build stays open and listens
+      - name: The icon's build listens and shows the code in its menu
         shell: pwsh
         run: |
           go build -trimpath -ldflags "-H=windowsgui -X main.iconBuild=yes" -o "Avenkin Desk.exe" .
           $env:AVENKIN_DESK_DIR = Join-Path $env:RUNNER_TEMP "desk"
+          ./avenkin-desk.exe pair | Out-Null   # so the message for a first run doesn't cover the menu
           $desk = Start-Process -FilePath ".\Avenkin Desk.exe" -PassThru
-          Start-Sleep -Seconds 10
+          Start-Sleep -Seconds 8
           if ($desk.HasExited) { throw "it closed by itself" }
           $listening = Get-NetTCPConnection -State Listen -OwningProcess $desk.Id -ErrorAction SilentlyContinue
-          Get-ChildItem $env:AVENKIN_DESK_DIR | Format-Table Name
-          Stop-Process -Id $desk.Id
           if (-not $listening) { throw "it isn't listening" }
           $listening | Format-Table LocalAddress, LocalPort
+
+          Add-Type -AssemblyName System.Windows.Forms, System.Drawing
+          Add-Type -Namespace Desk -Name User -MemberDefinition @'
+          [DllImport("user32.dll", CharSet = CharSet.Unicode)] public static extern IntPtr FindWindow(string c, string t);
+          [DllImport("user32.dll")] public static extern bool PostMessage(IntPtr w, uint m, IntPtr a, IntPtr b);
+          [DllImport("user32.dll")] public static extern bool SetCursorPos(int x, int y);
+          '@
+          [Desk.User]::SetCursorPos(80, 700) | Out-Null
+          $window = [Desk.User]::FindWindow("SystrayClass", $null)
+          # What Windows sends the icon's window when someone clicks the icon.
+          [Desk.User]::PostMessage($window, 0x401, [IntPtr]::Zero, [IntPtr]0x202) | Out-Null
+          Start-Sleep -Seconds 1
+          foreach ($key in "c", "{RIGHT}") { [System.Windows.Forms.SendKeys]::SendWait($key); Start-Sleep -Milliseconds 700 }
+          $area = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds
+          $picture = New-Object System.Drawing.Bitmap $area.Width, $area.Height
+          [System.Drawing.Graphics]::FromImage($picture).CopyFromScreen(0, 0, 0, 0, $picture.Size)
+          $picture.Save((Join-Path $env:RUNNER_TEMP "menu.png"))
+          Stop-Process -Id $desk.Id
+
+      - name: Keep the picture of the menu
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: windows-menu
+          path: ${{ runner.temp }}/menu.png
+          retention-days: 7

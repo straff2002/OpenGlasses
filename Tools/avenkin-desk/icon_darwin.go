@@ -2,9 +2,49 @@
 
 package main
 
+/*
+#cgo CFLAGS: -x objective-c -fobjc-arc
+#cgo LDFLAGS: -framework Cocoa
+#import <Cocoa/Cocoa.h>
+
+static NSMenuItem *itemTitled(NSMenu *menu, NSString *title) {
+	for (NSMenuItem *item in menu.itemArray) {
+		if ([item.title isEqualToString:title]) return item;
+		NSMenuItem *inside = item.submenu ? itemTitled(item.submenu, title) : nil;
+		if (inside) return inside;
+	}
+	return nil;
+}
+
+// The icon's library draws an item's picture 16 points high, too small to scan, so the code goes in as
+// the item's own view. The library doesn't offer its menu; its delegate holds it.
+static void putPicture(const void *png, int length, const char *title) {
+	NSImage *image = [[NSImage alloc] initWithData:[NSData dataWithBytes:png length:length]];
+	NSString *name = [NSString stringWithUTF8String:title];
+	dispatch_async(dispatch_get_main_queue(), ^{
+		NSMenu *menu = nil;
+		@try { menu = [(NSObject *)NSApp.delegate valueForKey:@"menu"]; } @catch (NSException *e) {}
+		NSMenuItem *item = menu ? itemTitled(menu, name) : nil;
+		if (!item) return;
+		const CGFloat side = 260, margin = 14;
+		image.size = NSMakeSize(side, side);
+		NSView *space = [[NSView alloc] initWithFrame:NSMakeRect(0, 0, side + 2 * margin, side + 12)];
+		NSImageView *view = [[NSImageView alloc] initWithFrame:NSMakeRect(margin, 6, side, side)];
+		view.image = image;
+		view.accessibilityLabel = name;
+		[space addSubview:view];
+		item.view = space;
+	});
+}
+*/
+import "C"
+
 import (
 	_ "embed"
+	"image"
 	"os/exec"
+	"strings"
+	"unsafe"
 )
 
 // Black on clear: macOS colours it to suit the menu bar.
@@ -12,9 +52,31 @@ import (
 //go:embed tray-mac.png
 var iconPicture []byte
 
-const systemName = "darwin"
+const (
+	systemName = "darwin"
+	dotSize    = 8 // drawn large and shown smaller, so it is sharp on every screen
+	firstRun   = "Its icon is in the menu bar, at the top of the screen. Click it and choose Connect a Phone to see the code to scan."
+)
+
+func putInMenu(m image.Image) error {
+	data, err := asPNG(m)
+	if err != nil {
+		return err
+	}
+	title := C.CString(codeTitle)
+	defer C.free(unsafe.Pointer(title))
+	C.putPicture(unsafe.Pointer(&data[0]), C.int(len(data)), title)
+	return nil
+}
 
 func openWithSystem(path string) error { return exec.Command("/usr/bin/open", path).Run() }
+
+func copyText(text string) error {
+	c := exec.Command("/usr/bin/pbcopy")
+	c.Env = append(c.Environ(), "LC_CTYPE=UTF-8") // else a path's accents are lost
+	c.Stdin = strings.NewReader(text)
+	return c.Run()
+}
 
 func tellPerson(title, message string) {
 	_ = exec.Command("/usr/bin/osascript", "-e", "on run argv",

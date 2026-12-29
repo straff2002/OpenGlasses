@@ -7,14 +7,14 @@
 <meta name="color-scheme" content="light dark">
 <meta name="referrer" content="no-referrer">
 <title>Download Avenkin Desk · Avenkin</title>
-<meta name="description" content="Avenkin Desk connects your phone to Codex, Claude Code and other coding agents on your Mac, Windows or Linux computer.">
+<meta name="description" content="Avenkin Desk connects your phone to Claude Code, Codex and ChatGPT on your Mac, Windows or Linux computer.">
 <link rel="stylesheet" href="/assets/site.css">
 <link rel="icon" href="/assets/mark.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Avenkin">
 <meta property="og:title" content="Download Avenkin Desk · Avenkin">
-<meta property="og:description" content="Avenkin Desk connects your phone to Codex, Claude Code and other coding agents on your Mac, Windows or Linux computer.">
+<meta property="og:description" content="Avenkin Desk connects your phone to Claude Code, Codex and ChatGPT on your Mac, Windows or Linux computer.">
 <meta property="og:url" content="https://avenkin.com/desk/">
 <meta property="og:image" content="https://avenkin.com/assets/og.png">
 <meta property="og:image:width" content="1200">
@@ -39,7 +39,7 @@
   <span class="pill">Version 0.1.0</span>
   <p class="kicker">Avenkin Desk</p>
   <h1>Your phone, linked to the agent on your computer</h1>
-  <p class="lede">Send a picture from your glasses or phone to Codex or Claude Code. Ask an open Claude Code session a question and hear the answer.</p>
+  <p class="lede">Send a picture from your glasses or phone to Claude Code, Codex or ChatGPT. Ask an open Claude Code session a question and hear the answer.</p>
   <div class="actions">
     <a class="button" href="https://github.com/straff2002/OpenGlasses/releases/download/desk-v0.1.0/Avenkin-Desk-0.1.0-mac.dmg">Download for Mac</a>
     <a class="button ghost" href="https://github.com/straff2002/OpenGlasses/releases/download/desk-v0.1.0/Avenkin-Desk-0.1.0-windows-x64.zip">Windows</a>
@@ -53,7 +53,7 @@
 <ul>
   <li><strong>An iPhone with Avenkin</strong>, from <a href="https://testflight.apple.com/join/1dcAytte">TestFlight</a>. In Settings, turn on Agentic Features, and check that Connect your own agents is on.</li>
   <li><strong>A computer on the same network as your phone</strong>, or on the same Tailscale network.</li>
-  <li><strong>An agent that can use MCP tools</strong>, such as Codex or Claude Code. Questions and approvals from the phone work with Claude Code only.</li>
+  <li><strong>An agent that can use MCP tools</strong>, such as Claude Code, Codex or ChatGPT's desktop app. Questions and approvals from the phone work with Claude Code only.</li>
 </ul>
 
 <h2 id="install">Install it</h2>
@@ -81,13 +81,14 @@ avenkin-desk</code></pre>
 
 <h2 id="connect">Connect your phone and your agent</h2>
 <ol>
-  <li>The first time, Avenkin Desk shows a code: in your browser on a Mac or Windows, in the terminal on Linux. In Avenkin, open Settings, Agentic Features, Your computer, and scan it. Don't share the code: it lets a phone reach this computer.</li>
-  <li>With the code are two lines, one for Codex and one for Claude Code. Run the line for the agent you use, once, in a terminal.</li>
+  <li>Click the icon and choose <strong>Connect a Phone</strong>. In Avenkin, open Settings, Agentic Features, Your computer, and scan the code. Don't share the code: it lets a phone reach this computer.</li>
+  <li>Choose <strong>Connect an Agent</strong>, then <strong>Add to Claude Code</strong> or <strong>Add to ChatGPT and Codex</strong>. Then restart the agent.</li>
   <li>Leave Avenkin Desk running while you want your phone to reach the computer.</li>
 </ol>
-<p>To see the code again, choose <strong>Connect a Phone or Agent</strong> from the icon's menu, or run <code>avenkin-desk pair</code>. The menu also shows or deletes the pictures you sent, and quits.</p>
+<p>On Linux, the first run prints the code and the line that adds each agent. <code>avenkin-desk pair</code> and <code>avenkin-desk agents</code> print them again.</p>
+<p>The menu also shows or deletes the pictures you sent, and quits.</p>
 <p><strong>Send a picture.</strong> Say &ldquo;send this to&rdquo; and your computer's name. Avenkin takes a photo, blurs any faces it finds and asks you before it goes. Then ask your agent about the picture from your glasses.</p>
-<p><strong>Ask Claude Code.</strong> In your project's folder, open Claude Code with <code>avenkin-desk claude</code>. If your computer doesn't know that command, use the full line shown with the code. Then say &ldquo;ask my computer&rdquo; and your question. When Claude Code needs permission, you can approve or deny it from the phone.</p>
+<p><strong>Ask Claude Code.</strong> In your project's folder, open Claude Code with <code>avenkin-desk claude</code>. If your computer doesn't know that command, choose <strong>Connect an Agent</strong>, then <strong>Copy the Line That Opens Claude Code</strong>. Then say &ldquo;ask my computer&rdquo; and your question. When Claude Code needs permission, you can approve or deny it from the phone.</p>
 <p>Questions use Claude Code's channels, which Anthropic calls a research preview. Claude Code shows a warning about them each time, and only you can accept it. On a Team or Enterprise plan, your organisation has to turn channels on.</p>
 
 <h2 id="data">Where your information goes</h2>

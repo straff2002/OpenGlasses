@@ -247,11 +247,12 @@ func showAgents(out io.Writer) error {
 	if err != nil {
 		return err
 	}
+	codex, claude := agentLines(path)
 	fmt.Fprintf(out, `Run the line for the agent you use, once. It adds a tool that can look at the
 pictures you sent, and nothing else.
 
-  Codex:        codex mcp add avenkin-desk -- "%[1]s" mcp
-  Claude Code:  claude mcp add --scope user avenkin-desk -- "%[1]s" mcp
+  Codex:        %[1]s
+  Claude Code:  %[2]s
 
 Then send a picture from Avenkin and ask the agent about it, for example
 "look at the picture from my glasses and tell me what this error means".
@@ -260,9 +261,15 @@ The picture then goes to that agent's own service, like anything else you give i
 To ask Claude Code questions from the phone, and approve what it asks to do, open it
 in your project's folder with:
 
-  %[2]s claude
-`, path, typed(path, runtime.GOOS))
+  %[3]s claude
+`, codex, claude, typed(path, runtime.GOOS))
 	return nil
+}
+
+// agentLines add this program's tool to an agent.
+func agentLines(program string) (codex, claude string) {
+	return `codex mcp add avenkin-desk -- "` + program + `" mcp`,
+		`claude mcp add --scope user avenkin-desk -- "` + program + `" mcp`
 }
 
 // typed is a program's path as a person types it at a prompt. PowerShell prints a quoted path back

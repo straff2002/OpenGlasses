@@ -48,7 +48,7 @@ What it costs, stated plainly:
   `--dangerously-load-development-channels` and a warning the person accepts at each start.
   `avenkin-desk claude` opens Claude Code with that flag; it never answers the warning. Team and Enterprise organisations must turn channels
   on, and channels don't work through Bedrock, Google Cloud or Microsoft Foundry.
-- **Claude Code only.** Codex and others have no equivalent. Pictures still work with them.
+- **Claude Code only.** Codex has its own way in, not built (see "Installing it"). Pictures still work with them.
 - **There is no stop.** A channel can deny a prompt and send words, not interrupt a running tool.
 - **Events are not acknowledged.** If the session was started without the flag, a question is dropped
   silently. So the channel exists only in a session opened with `avenkin-desk claude`, which passes the
@@ -246,15 +246,25 @@ checksums, and publishes nothing. `site/desk/` is the download page.
   `avenkin-desk.exe` beside it is for commands and agents. Signing needs a certificate we don't have, and
   Windows may warn without one.
 - **Linux:** the program in an archive, run in a terminal. Not every desktop there has a place for an icon.
-- **The menu:** whether it is ready, the time of the last picture, Connect a Phone or Agent, Show Pictures,
-  Delete Pictures, Quit. The code opens as a page in the browser, deleted after 10 minutes.
+- **The menu:** whether it is ready, the time of the last picture, Connect a Phone, Connect an Agent, Show
+  Pictures, Delete Pictures, Quit. The code to scan is drawn in the menu itself (owner, 2026-12-29: not a
+  page in the browser).
+- **Connect an Agent** runs the agent's own `mcp add`. ChatGPT's desktop app shares Codex's list of tools
+  and carries Codex inside it, so one item adds both.
 - The icon comes from `fyne.io/systray` (Apache 2.0). It makes no network calls.
 
-**Checked 2026-12-29 on a Mac:** the signed app opened with no window, listened, opened its page the first
-time, and said so when it was already running. CI starts the Windows icon build and checks it listens.
-**Owed:** a person looking at the icon and choosing each item, on a Mac and on Windows; Apple's
-notarisation, without which macOS refuses the download; a run on Linux; starting by itself at sign-in,
-not built.
+**Checked 2026-12-29 on a Mac:** the owner opened the icon and its menu; the code in the menu reads as a
+code; Claude Code and ChatGPT's own Codex both accept the tool (with throwaway settings); Apple notarised a
+build. CI starts the Windows icon build, checks it listens and photographs its menu.
+**Owed:** ChatGPT's desktop app looking at a picture; a real phone; a person on Windows; a run on Linux;
+starting by itself at sign-in, not built.
+
+**Questions and approvals for Codex (looked into 2026-12-29, not built).** Codex documents a way in:
+`codex app-server --listen unix://PATH` runs sessions, `codex --remote unix://PATH` opens the usual terminal
+screen on it, and a second program can join the same server to start or steer a turn (`turn/start`,
+`turn/steer`) and answer its approval requests. So `avenkin-desk codex` could do what `avenkin-desk claude`
+does. To prove first: whether two programs on one session both see an approval, and which answer counts.
+ChatGPT's desktop app has no documented way to join its own sessions.
 
 **Order:** package with `NOTARY_PROFILE`, publish the GitHub release `desk-v0.1.0`, then merge the page.
 
