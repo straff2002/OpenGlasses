@@ -152,6 +152,10 @@ final class MessageAndDeviceTrailTests: XCTestCase {
         private(set) var port: UInt16 = 0
         var status = 200
         var body = "[]"
+        /// What `GET /api/states/<entity>` answers; nil answers `body`.
+        var entityState: String?
+        /// How many commands arrived.
+        private(set) var commands = 0
 
         init() throws { listener = try NWListener(using: .tcp, on: .any) }
 
@@ -165,10 +169,13 @@ final class MessageAndDeviceTrailTests: XCTestCase {
                 }
                 listener.newConnectionHandler = { [weak self] connection in
                     connection.start(queue: .global())
-                    connection.receive(minimumIncompleteLength: 1, maximumLength: 65_536) { _, _, _, _ in
+                    connection.receive(minimumIncompleteLength: 1, maximumLength: 65_536) { data, _, _, _ in
                         guard let self else { return }
+                        let request = String(decoding: data ?? Data(), as: UTF8.self)
+                        if request.hasPrefix("POST /api/services/") { self.commands += 1 }
+                        let body = request.hasPrefix("GET /api/states/") ? self.entityState ?? self.body : self.body
                         let reply = "HTTP/1.1 \(self.status) X\r\nContent-Type: application/json\r\n"
-                            + "Content-Length: \(self.body.utf8.count)\r\nConnection: close\r\n\r\n\(self.body)"
+                            + "Content-Length: \(body.utf8.count)\r\nConnection: close\r\n\r\n\(body)"
                         connection.send(content: Data(reply.utf8), completion: .contentProcessed { _ in connection.cancel() })
                     }
                 }
@@ -212,6 +219,48 @@ final class MessageAndDeviceTrailTests: XCTestCase {
         await expect(not, tool, light, "the home refused it")
         await expect("Didn't run a home automation", tool,
                      ["action": "run_automation", "entity_id": "automation.example_evening"], "the home refused it")
+    }
+
+    /// Home Assistant answers an empty list both when a light was already off and when it never moved.
+    func testAHomeCommandIsDoneOnlyWhenTheDeviceSaysSo() async throws {
+        let (url, token) = (Config.homeAssistantURL, Config.homeAssistantToken)
+        defer {
+            Config.setHomeAssistantURL(url)
+            Config.setHomeAssistantToken(token)
+        }
+        let server = try HomeServer()
+        await server.start()
+        defer { server.stop() }
+        Config.setHomeAssistantURL("http://127.0.0.1:\(server.port)")
+        Config.setHomeAssistantToken("test-token")
+        let tool = HomeAssistantTool()
+        let off: [String: Any] = ["action": "call_service", "service": "turn_off", "entity_id": "light.example_lamp"]
+        func state(_ value: String) -> String {
+            #"{"entity_id":"light.example_lamp","state":"\#(value)","attributes":{"friendly_name":"Example lamp"}}"#
+        }
+        func favourite() async -> Bool {
+            await tool.runFavourite(domain: "light", service: "turn_off", entityId: "light.example_lamp", data: [:])
+        }
+
+        server.entityState = state("off")
+        var reply = await expect("Sent a command to your home", tool, off)
+        XCTAssertEqual(reply, "Done — Example lamp off.")
+        var ran = await favourite()
+        XCTAssertTrue(ran)
+
+        server.entityState = state("unavailable")
+        let before = server.commands
+        reply = await expect("Sent a command to your home", tool, off, "the lamp never moved")
+        XCTAssertFalse(reply.hasPrefix("Done"), reply)
+        XCTAssertTrue(reply.contains("Example lamp did not change: it reads unavailable"), reply)
+        XCTAssertEqual(server.commands, before + 1, "a command that did nothing is not sent again")
+        ran = await favourite()
+        XCTAssertFalse(ran, "the lens must not show a tick")
+
+        // Nothing readable came back: it was sent, and that is all anyone knows.
+        server.entityState = "[]"
+        reply = await expect("Sent a command to your home", tool, off)
+        XCTAssertTrue(reply.hasPrefix("Sent turn_off to light.example lamp."), reply)
     }
 
     // MARK: - Music
