@@ -20,6 +20,7 @@ enum PortuguesePhrases {
             .interrupt: interrupt,
             .goodbye: goodbye,
             .photo: photo,
+            .photoLandscape: photoLandscape,
             .newTopic: newTopic,
             .narrationStopNarrating: narrationStopNarrating,
             .narrationStop: narrationStop,
@@ -248,6 +249,12 @@ enum PortuguesePhrases {
             "podes tirar uma foto",
         ],
         whole: ["pode tirar uma foto"])
+
+    private static let photoLandscape = PhraseSet(
+        phrases: [
+            "na horizontal", "foto horizontal", "fotografia horizontal", "em modo paisagem",
+            "no modo paisagem", "em formato paisagem",
+        ])
 
     private static let newTopic = PhraseSet(
         phrases: [
