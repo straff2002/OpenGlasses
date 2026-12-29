@@ -17,6 +17,8 @@ struct ComputerCall: Equatable, Sendable {
     let path: String
     var body: Data?
     var key: String?
+    /// Asked over and over: the network list keeps only the latest, so it doesn't push the rest out.
+    var isRoutine = false
 }
 
 struct ComputerAnswer: Equatable, Sendable {
@@ -132,6 +134,9 @@ struct HTTPComputerClient: ComputerClient {
         let session = URLSession(configuration: configuration, delegate: pin, delegateQueue: nil)
         defer { session.finishTasksAndInvalidate() }
         let started = Date()
+        if call.isRoutine {
+            await NetworkMonitorService.shared.removeEntries(method: call.method, host: request.url?.host ?? "", path: call.path)
+        }
         let listed = await HTTPAgentRelayClient.list(request, at: started)
         do {
             let (bytes, response) = try await session.bytes(for: request)

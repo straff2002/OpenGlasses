@@ -5,12 +5,11 @@
 question, hears the answer, and approves or denies what it asks to do. **P1 (the computer) and
 P2 (the phone) are built**; nothing has been asked from a real phone yet, and P0's remaining checks and
 P3 need a person at a desk.
+**2026-12-29: messages from the desk are built** (P5: `avenkin-desk tell`); not yet run from a phone.
 **2026-12-27: pictures to the desk are built** (see "Pictures to the desk"): a small program for macOS,
 Windows and Linux, `Tools/avenkin-desk`, and Settings › Agentic Features › Your computer on the phone.
 Tried end to end on a Mac, with the phone's own pairing and sending code against the real program; not
 yet from a phone. Drafted 2026-10-10.
-**2026-12-28: messages from the desk, the computer's half, is built** (P5): `avenkin-desk tell`; the
-phone's half waits for P2.
 **Origin:** The [October 2026 ecosystem review](../ecosystem-review-2026-10.md) (section 2, glasses
 as a voice front end for desk coding agents; section 4 row "Desk-side coding-agent bridge").
 **Gate:** Agent Mode and "Connect your own agents", as for pictures; off in Medical Compliance.
@@ -219,19 +218,27 @@ against a stand-in built from the documentation.
   tailnet; once on Windows.
 - **P4 (later, not decided): prompts from desk work.** Hearing about a prompt when no question is open
   needs a switch the wearer turns on when they leave, and the phone listening for as long as it is on.
-- **P5: messages from the desk.** `avenkin-desk tell "The build finished"`, from a person, a script or an
-  automation, is said by Avenkin. **The computer's half is built 2026-12-28**; the phone's half needs P2's
-  connection code.
+- **P5: messages from the desk. Computer's half built 2026-12-28, phone's half 2026-12-29.**
+  `avenkin-desk tell "The build finished"`, from a person, a script or an automation, is said by Avenkin.
   - The program holds up to 20 messages of 300 characters for a day, in memory only and never printed.
     The oldest makes room.
   - `GET /v1/messages` gives `{id, text, ageSeconds}`, oldest first; `POST /v1/messages/received` with
-    `ids` drops them. The phone confirms after it has kept a message and ignores an id it already has,
-    so an answer lost on the way neither loses nor repeats one. A program too old answers 404.
-  - The phone fetches on its own network while it is in use or listening, and says a message in the next
-    pause under the computer's name, through the rules an agent's message already follows (quiet hours,
-    asleep, a conversation open, a private one). An old message says its age. A switch on Your computer turns it off.
-  - The words are someone else's text: they are spoken and listed, and never acted on.
+    `ids` drops them. A program too old answers 404.
+  - **When the phone asks:** every 30 seconds while the app is in front or listening, on the wearer's own
+    network; up to 5 minutes apart for a computer that doesn't answer or is too old to. Nothing with no
+    computer paired, with the switch on Your computer off, or in Medical Compliance.
+  - **When it says one:** by the rules for an agent's message (Plan [OB](OB-your-own-agent-address.md)),
+    read in one place for both (`AgentRelayEnvironment.delivery`): in a pause, under the computer's name;
+    listed and shown instead in quiet hours or with the glasses off; a notification, and listed, when it
+    would come out of the phone's own speaker and Speaker Mode is off. An agent's words and a computer's
+    never talk over each other. From ten minutes old it says its age.
+  - **Nothing is written down on the phone.** The phone confirms once a message was said or listed, not
+    when it arrives, so closing the app loses none. An id it couldn't confirm is remembered beside the
+    pairing, so nothing is said twice after a relaunch.
+  - The words are someone else's text: they are said, listed and shown, and never acted on.
+  - The phone's network list shows only the latest check, or the checks would push everything else out.
   - Not immediate with the phone locked and Avenkin not listening. The relay (Plan OB) is the way for that.
+  - **Owed:** a run from a phone and glasses.
 
 ## Following up on an answer (added 2026-12-29)
 
