@@ -142,7 +142,8 @@ final class PairedComputerAgentTests: XCTestCase {
         XCTAssertTrue(past.told.contains("“Tea plan”"))
         // Following it is like any other.
         desk.answers = [(200, #"{"id":"r1","status":"running"}"#)]
-        _ = try await computer.poll(AgentRun(id: "r1", harness: .computer, prompt: "", project: nil, startedAt: Date()))
+        let harness = try XCTUnwrap(computer as? CustomAgentHarness)
+        _ = try await harness.poll(AgentRun(id: "r1", harness: .computer, prompt: "", project: nil, startedAt: Date()))
         XCTAssertEqual(desk.calls.last?.call.path, "/v1/runs/r1")
     }
 
