@@ -255,13 +255,16 @@ checksums, and publishes nothing. `site/desk/` is the download page.
   picture, because it is reported to refuse about 1 MB and over.
 - The icon comes from `fyne.io/systray` (Apache 2.0). It makes no network calls.
 
+**2026-12-29: paired with a real phone** (build 947). The menu says when the phone is connected, or
+when it was last here: nothing stays open between calls, so that is the last call that had its key.
+
 **Checked 2026-12-29 on a Mac:** the owner opened the icon and its menu; the code in the menu reads as a
 code; Claude Code and ChatGPT's own Codex both accept the tool (with throwaway settings); Apple notarised a
 build. CI starts the Windows icon build, checks it listens and photographs its menu.
 **Owed:** ChatGPT's and Claude's desktop apps looking at a picture; a real phone; a person on Windows; a run on Linux;
 starting by itself at sign-in, not built.
 
-**Order:** package with `NOTARY_PROFILE`, publish the GitHub release `desk-v0.3.0`, then merge the page. Every package handed to anyone gets
+**Order:** package with `NOTARY_PROFILE`, publish the GitHub release `desk-v0.3.1`, then merge the page. Every package handed to anyone gets
 a version of its own (owner, 2026-12-29).
 
 ## Codex (added 2026-12-29)

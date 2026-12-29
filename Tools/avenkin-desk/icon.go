@@ -7,6 +7,7 @@ import (
 	"errors"
 	"os"
 	"os/signal"
+	"sync/atomic"
 	"syscall"
 	"time"
 
@@ -71,6 +72,29 @@ func showIcon(store *Store, port int, path string) error {
 		systray.AddMenuItem("Version "+programVersion, "").Disable()
 		quit := systray.AddMenuItem("Quit Avenkin Desk", "Your phone can't reach this computer until you open it again")
 
+		var online atomic.Bool
+		var said atomic.Value
+		sayStatus := func() {
+			line := "Waiting for a network"
+			if online.Load() {
+				line = phoneLine(store.phoneHeard(), time.Now())
+			}
+			if said.Swap(line) != line {
+				status.SetTitle(line)
+			}
+		}
+		go func() {
+			tick := time.NewTicker(3 * time.Second)
+			defer tick.Stop()
+			for {
+				select {
+				case <-ctx.Done():
+					return
+				case <-tick.C:
+					sayStatus()
+				}
+			}
+		}()
 		r.received = func(p Picture) {
 			last.SetTitle("Last picture at " + p.Received.Local().Format("15:04"))
 			last.Show()
@@ -86,11 +110,13 @@ func showIcon(store *Store, port int, path string) error {
 				err = r.serve(ctx, cert, port, ownAddresses, func(hosts []string) {
 					// The code names this computer's addresses, so it is drawn again when they change.
 					if len(hosts) == 0 || drawInMenu(store, port) != nil {
-						status.SetTitle("Waiting for a network")
+						online.Store(false)
+						sayStatus()
 						phone.Disable()
 						return
 					}
-					status.SetTitle("Ready for your phone")
+					online.Store(true)
+					sayStatus()
 					phone.Enable()
 				})
 			}

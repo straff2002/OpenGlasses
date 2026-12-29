@@ -112,7 +112,11 @@ func (s *Store) NewToken() (string, error) {
 		return "", err
 	}
 	t := base64.RawURLEncoding.EncodeToString(raw)
-	return t, writePrivate(s.path("token"), []byte(t+"\n"))
+	if err := writePrivate(s.path("token"), []byte(t+"\n")); err != nil {
+		return "", err
+	}
+	_ = os.Remove(s.path("phone"))
+	return t, nil
 }
 
 // Port is the one chosen with --port, or the usual one.
