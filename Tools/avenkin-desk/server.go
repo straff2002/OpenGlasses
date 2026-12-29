@@ -52,7 +52,7 @@ func (r *receiver) guard(next http.Handler) http.Handler {
 			refuse(w, http.StatusUnauthorized, "wrong_key")
 			return
 		}
-		r.store.heardPhone()
+		r.store.heardPhone(req.Header.Get(ownerHeader))
 		next.ServeHTTP(w, req)
 	})
 }

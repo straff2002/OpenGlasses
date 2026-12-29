@@ -7,6 +7,7 @@ import (
 	"errors"
 	"os"
 	"os/signal"
+	"sync"
 	"sync/atomic"
 	"syscall"
 	"time"
@@ -16,6 +17,34 @@ import (
 
 // The menu item whose place the pairing code's picture takes.
 const codeTitle = "Pairing code"
+
+// Agents beyond these are open all the same, and not listed.
+const agentLinesShown = 6
+
+// lineWithDot is a line of the menu that says how something stands. It is changed only when what it says
+// does, so an open menu doesn't flicker.
+type lineWithDot struct {
+	item *systray.MenuItem
+	says string
+	on   bool
+}
+
+func newLineWithDot(says string) *lineWithDot {
+	l := &lineWithDot{item: systray.AddMenuItem(says, ""), says: says}
+	l.item.SetIcon(dotOff)
+	return l
+}
+
+func (l *lineWithDot) say(says string, on bool) {
+	if says != l.says {
+		l.says = says
+		l.item.SetTitle(says)
+	}
+	if on != l.on {
+		l.on = on
+		l.item.SetIcon(map[bool][]byte{true: dotOn, false: dotOff}[on])
+	}
+}
 
 // showIcon receives from the phone with an icon and a menu in place of a window. It returns when the
 // person quits.
@@ -37,10 +66,14 @@ func showIcon(store *Store, port int, path string) error {
 	ready := func() {
 		systray.SetTemplateIcon(iconPicture, iconPicture)
 		systray.SetTooltip("Avenkin Desk")
-		status := systray.AddMenuItem("Waiting for a network", "")
-		status.Disable()
-		last := systray.AddMenuItem("", "")
-		last.Disable()
+		status := newLineWithDot("Waiting for a network")
+		agents := []*lineWithDot{newLineWithDot("No agent open")}
+		for len(agents) < agentLinesShown {
+			more := newLineWithDot("")
+			more.item.Hide()
+			agents = append(agents, more)
+		}
+		last := systray.AddMenuItem("", "Shows the pictures")
 		last.Hide()
 		systray.AddSeparator()
 
@@ -73,15 +106,48 @@ func showIcon(store *Store, port int, path string) error {
 		quit := systray.AddMenuItem("Quit Avenkin Desk", "Your phone can't reach this computer until you open it again")
 
 		var online atomic.Bool
-		var said atomic.Value
+		var saying sync.Mutex
+		var folders [agentLinesShown]string
+		shown := 1
 		sayStatus := func() {
-			line := "Waiting for a network"
+			saying.Lock()
+			defer saying.Unlock()
+			line, here := "Waiting for a network", false
 			if online.Load() {
-				line = phoneLine(store.phoneHeard(), time.Now())
+				line, here = phoneLine(store.phoneOwner(), store.phoneHeard(), time.Now())
 			}
-			if said.Swap(line) != line {
-				status.SetTitle(line)
+			status.say(line, here)
+			open := r.hub.openAgents()
+			for i, l := range agents {
+				folders[i] = ""
+				switch {
+				case i < len(open):
+					folders[i] = open[i].folder
+					l.say(open[i].line, true)
+				case i == 0:
+					l.say("No agent open", false)
+				}
+				if want := i == 0 || i < len(open); want != (i < shown) {
+					if want {
+						l.item.Show()
+					} else {
+						l.item.Hide()
+					}
+				}
 			}
+			shown = max(1, min(len(open), len(agents)))
+		}
+		for i, l := range agents {
+			go func() {
+				for range l.item.ClickedCh {
+					saying.Lock()
+					folder := folders[i]
+					saying.Unlock()
+					if folder != "" {
+						_ = openWithSystem(folder)
+					}
+				}
+			}()
 		}
 		go func() {
 			tick := time.NewTicker(3 * time.Second)
@@ -154,6 +220,8 @@ func showIcon(store *Store, port int, path string) error {
 					toCopy(typed(program, systemName)+" claude", nil)
 				case <-copyCodex.ClickedCh:
 					toCopy(typed(program, systemName)+" codex", nil)
+				case <-last.ClickedCh:
+					_ = openWithSystem(store.pictures())
 				case <-pictures.ClickedCh:
 					if err := openWithSystem(store.pictures()); err != nil {
 						tellPerson("Avenkin Desk couldn't open the pictures", err.Error())

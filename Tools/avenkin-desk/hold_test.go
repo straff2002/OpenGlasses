@@ -67,7 +67,7 @@ func TestAWaitingPhoneIsAnsweredAtOnce(t *testing.T) {
 
 func TestACheckInFallsDueWhileThePhoneWaits(t *testing.T) {
 	h := newHub(time.Now)
-	s, _ := h.join("/work/app", func(toSession) bool { return true })
+	s, _ := h.join("Claude Code", "/work/app", func(toSession) bool { return true })
 	v, _ := h.ask("", "hi", "", "", 5)
 	if err := h.progress(s, v.ID, "Started."); err != nil {
 		t.Fatal(err)

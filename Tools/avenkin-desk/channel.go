@@ -47,7 +47,7 @@ type channel struct {
 
 func serveChannel(store *Store, folder string, in io.Reader, out io.Writer) error {
 	c := &channel{waiting: map[int]chan toSession{}}
-	c.joined = joined{folder: folder, dial: store.dialLink, hear: c.told, lost: c.forget}
+	c.joined = joined{agent: claudeName, folder: folder, dial: store.dialLink, hear: c.told, lost: c.forget}
 	c.mcp = newMCP(store, out)
 	c.mcp.channel = c
 	stop := make(chan struct{})

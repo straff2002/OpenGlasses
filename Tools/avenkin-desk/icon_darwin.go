@@ -52,6 +52,13 @@ import (
 //go:embed tray-mac.png
 var iconPicture []byte
 
+var (
+	//go:embed dot-on.png
+	dotOn []byte
+	//go:embed dot-off.png
+	dotOff []byte
+)
+
 const (
 	systemName = "darwin"
 	dotSize    = 8 // drawn large and shown smaller, so it is sharp on every screen

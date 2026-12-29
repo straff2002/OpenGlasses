@@ -91,7 +91,7 @@ func newCodexBridge(store *Store, folder string, ws *websocket.Conn) *codexBridg
 			p, _, err := store.Get(id)
 			return filepath.Join(store.pictures(), p.ID+".jpg"), err
 		}}
-	b.joined = joined{folder: folder, dial: store.dialLink, hear: b.told, lost: func() {}}
+	b.joined = joined{agent: codexName, folder: folder, dial: store.dialLink, hear: b.told, lost: func() {}}
 	return b
 }
 

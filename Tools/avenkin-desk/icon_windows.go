@@ -18,6 +18,13 @@ import (
 //go:embed tray-windows.ico
 var iconPicture []byte
 
+var (
+	//go:embed dot-on.ico
+	dotOn []byte
+	//go:embed dot-off.ico
+	dotOff []byte
+)
+
 const (
 	systemName = "windows"
 	dotSize    = 5

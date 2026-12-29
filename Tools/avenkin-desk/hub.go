@@ -36,6 +36,11 @@ var (
 	errBadQuestion  = errors.New("bad_question")
 )
 
+const (
+	claudeName = "Claude Code"
+	codexName  = "Codex"
+)
+
 // toSession is what the hub tells the process beside one Claude Code session.
 type toSession struct {
 	Type    string `json:"type"`
@@ -54,6 +59,7 @@ type toSession struct {
 
 type session struct {
 	id, name, folder string
+	agent            string // "Claude Code" or "Codex"; empty from a session opened by an older program
 	// send must not block: the hub holds its lock while it calls it. False means the session is gone.
 	send func(toSession) bool
 	run  *question
@@ -113,7 +119,7 @@ func newID() string {
 }
 
 // join adds a session, named after its folder so the person can say it.
-func (h *hub) join(folder string, send func(toSession) bool) (*session, error) {
+func (h *hub) join(agent, folder string, send func(toSession) bool) (*session, error) {
 	h.mu.Lock()
 	defer h.mu.Unlock()
 	if len(h.sessions) >= maxSessions {
@@ -131,7 +137,10 @@ func (h *hub) join(folder string, send func(toSession) bool) (*session, error) {
 	for n := 2; taken[name]; n++ {
 		name = fmt.Sprintf("%s %d", base, n)
 	}
-	s := &session{id: newID(), name: name, folder: folder, send: send}
+	if agent != claudeName && agent != codexName {
+		agent = ""
+	}
+	s := &session{id: newID(), name: name, agent: agent, folder: folder, send: send}
 	h.sessions[s.id] = s
 	return s, nil
 }
@@ -143,6 +152,27 @@ func (h *hub) leave(s *session) {
 	if s.run != nil {
 		h.end(s, "failed", "", "The session was closed before it answered.")
 	}
+}
+
+// openAgent is a session as the menu shows it.
+type openAgent struct{ line, folder string }
+
+func (h *hub) openAgents() []openAgent {
+	h.mu.Lock()
+	defer h.mu.Unlock()
+	open := []openAgent{}
+	for _, s := range h.sessions {
+		line := s.name
+		if s.agent != "" {
+			line = s.agent + " in " + s.name
+		}
+		if s.run != nil {
+			line += ", working"
+		}
+		open = append(open, openAgent{line, s.folder})
+	}
+	sort.Slice(open, func(i, j int) bool { return open[i].line < open[j].line })
+	return open
 }
 
 func (h *hub) names() []string {
