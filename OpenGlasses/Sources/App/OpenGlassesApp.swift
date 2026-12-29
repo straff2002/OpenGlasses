@@ -4416,7 +4416,7 @@ class AppState: ObservableObject, AppStateProtocol {
             guard let self else { return .failed(reason: "the app was torn down") }
             // Shown as an agent's message is: in the computer's name, and never sent to a model.
             if let answer = self.computerAnswer.take(from: AgentSessionService.shared) {
-                self.agentRelayWiring.showInConversation(answer.words, from: answer.computer)
+                self.showAgentWords(answer.words, from: answer.computer)
             }
             return await self.speechService.speakReporting(line, source: .reply)
         }
