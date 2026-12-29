@@ -90,6 +90,10 @@ struct CredentialGap: Equatable, Sendable {
     /// The gap as the reason half of a sentence, starting lower-case: "you're not signed in to
     /// ChatGPT", "Groq didn't accept the key".
     var reason: String {
+        if provider == .chatgpt, kind == .missing, !ChatGPTOAuth.isOffered {
+            return String(localized: "signing in with ChatGPT isn't available on your company's phone",
+                          comment: "The reason half of a spoken sentence, e.g. “…, so I'm using Gemini Flash.”")
+        }
         switch (kind, credential) {
         case (.missing, .account): return String(localized: "you're not signed in to \(serviceName)")
         case (.missing, .key): return String(localized: "there's no working key for \(serviceName)")
@@ -163,6 +167,8 @@ struct CredentialSignInPrompt: Equatable {
     let credential: CredentialGap.Credential
 
     var title: String {
+        // A company phone has no ChatGPT sign-in to ask for.
+        if provider == .chatgpt, !ChatGPTOAuth.isOffered { return String(localized: "Choose another AI model") }
         switch credential {
         case .account: return String(localized: "Sign in to \(provider.serviceName)")
         case .key: return String(localized: "Add a key for \(provider.serviceName)")

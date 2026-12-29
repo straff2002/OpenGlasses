@@ -917,6 +917,10 @@ struct OrgModelKeyPage: View {
             }
 
             switch (model.access, model.provider) {
+            case (.signIn, .chatgpt) where !ChatGPTOAuth.isOffered:
+                Section {
+                    Text("Signing in with ChatGPT isn't available on a phone \(organization) manages. Ask them to use OpenAI with an API key.")
+                }
             case (.signIn, .chatgpt):
                 OnboardingAccountSignInSection(
                     service: ChatGPTOAuthService.shared,
