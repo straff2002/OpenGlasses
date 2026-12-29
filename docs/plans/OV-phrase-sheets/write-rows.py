@@ -4,8 +4,8 @@
     python3 -I docs/plans/OV-phrase-sheets/write-rows.py
 
 A native reader's correction goes into the sheet; this carries it into Swift. It writes one file per
-language under Sources/Services/Flow/Phrases, and ShippedModePhrases.swift for the phrases that start
-a shipped mode. `PhraseSheetTests` fails when a row and its sheet differ. English is written by hand,
+language under Sources/Services/Flow/Phrases, ShippedModePhrases.swift for the phrases that start
+a shipped mode, and LiveModeNames.swift for what each live mode is called, English included. `PhraseSheetTests` fails when a row and its sheet differ. English is written by hand,
 and so is which lens command each word is part of (`CommandPhrases.lensRecipe`, lens/commands.json here).
 """
 import json
@@ -112,15 +112,39 @@ def modes(sheets):
     return "\n".join(lines) + "\n"
 
 
+def live_modes(sheets):
+    names = {"en": "English", **NAMES}
+    lines = [
+        "// Written from docs/plans/OV-phrase-sheets by write-rows.py. Change the sheets, not this.",
+        "",
+        "/// What each live mode is called when it is started by name, by the phrase table's row and the live",
+        "/// mode's id (Plan OU). The name goes in the gap of `CommandPhrases.Group.liveStartMode`.",
+        "enum LiveModeNames {",
+        "    static let byLanguage: [String: [String: [String]]] = [",
+    ]
+    lines += [f'        "{code}": {names[code].lower()},' for code in sheets]
+    lines += ["    ]", ""]
+    for code, table in sheets.items():
+        lines.append(f"    private static let {names[code].lower()}: [String: [String]] = [")
+        lines += [f'        "{mode}": {array(said, 8)},' for mode, said in table.items()]
+        lines += ["    ]", ""]
+    lines[-1] = "}"
+    return "\n".join(lines) + "\n"
+
+
 def main():
     OUT.mkdir(parents=True, exist_ok=True)
     starts = {}
+    english = json.loads((SHEETS / "en.json").read_text(encoding="utf-8"))
+    names = {"en": english["liveModes"]}
     for code, name in NAMES.items():
         sheet = json.loads((SHEETS / f"{code}.json").read_text(encoding="utf-8"))
         (OUT / f"{name}Phrases.swift").write_text(row(code, name, sheet), encoding="utf-8")
         if "modes" in sheet:
             starts[code] = sheet["modes"]
+        names[code] = sheet["liveModes"]
     (OUT / "ShippedModePhrases.swift").write_text(modes(starts), encoding="utf-8")
+    (OUT / "LiveModeNames.swift").write_text(live_modes(names), encoding="utf-8")
 
 
 if __name__ == "__main__":

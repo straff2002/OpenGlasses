@@ -33,6 +33,9 @@ final class ProactiveAlertService: ObservableObject {
     weak var presence: PresenceMonitor?
     private var throttle = LoopThrottle()
 
+    /// What an alert's notification identifier starts with.
+    nonisolated static let notificationPrefix = "proactive-"
+
     /// Callback to speak an alert through TTS, with an urgency for rate/prefix.
     var onAlert: ((String, TextToSpeechService.SpeechUrgency) -> Void)?
 
@@ -283,7 +286,7 @@ final class ProactiveAlertService: ObservableObject {
         content.interruptionLevel = .timeSensitive
 
         let request = UNNotificationRequest(
-            identifier: "proactive-\(stableID)",
+            identifier: Self.notificationPrefix + stableID,
             content: content,
             trigger: nil // Deliver immediately
         )

@@ -173,7 +173,7 @@ private struct ExperimentalFeatureToggle: View {
         ExperimentalFeaturePolicy.setOn(feature, on)
         switch feature {
         // Read when listening starts, and at each claim, so do both again now.
-        case .wakeSpeechGate: appState.restartWakeWordIfDirect()
+        case .wakeSpeechGate: appState.restartWakeWordIfIdle()
         case .templePauseAfterTap: appState.mediaTrigger.refresh()
         // The live preset row and the Live Mode list follow these switches.
         case .openAIGPTLive, .unaskedOnOpenAIRealtime, .unaskedOnGeminiLive:

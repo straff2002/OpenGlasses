@@ -55,6 +55,7 @@ enum SensitiveStore: String, CaseIterable {
     case savedLocations
     case parkingSpots
     case geofenceReminders
+    case carReminders
     case voiceSkills
     case playbooks
     case teleprompterScripts
@@ -495,6 +496,16 @@ enum SensitiveStore: String, CaseIterable {
                           owner: "GeofenceTool",
                           ownerPaths: ["OpenGlasses/Sources/Services/NativeTools/GeofenceTool.swift"],
                           location: "preferences key `geofence_reminders`")
+
+        case .carReminders:
+            return Record(store: self, dataClass: .personalMemory, subjectLinkage: .wearer,
+                          protection: .platformDefault, backupExcluded: false,
+                          retention: .policy("a once-only reminder is removed when it is said; 20 at most"),
+                          deleteAll: .unavailable("removed by voice, one or all"),
+                          deleteSubject: .notSubjectLinked,
+                          owner: "CarReminderService",
+                          ownerPaths: ["OpenGlasses/Sources/Services/CarReminders/CarReminderService.swift"],
+                          location: "preferences key `car_reminders`")
 
         case .voiceSkills:
             return Record(store: self, dataClass: .skillDefinition, subjectLinkage: .wearer,
