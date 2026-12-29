@@ -60,6 +60,8 @@ tell you plainly that we cannot.
   XcodeGen specs and the GitHub Actions workflows. A supply-chain finding here — an unverified
   download, a permission that is wider than it needs to be, a signing key reachable from a log —
   is a security finding, not a code-quality one.
+- The **agent connector** at `connector.avenkin.com`, which we run. Its source is not in this
+  repository. Use only agents and phones of your own.
 - The **published site** served from this repository (GitHub Pages) and the files it stages.
 
 **Out of scope**
