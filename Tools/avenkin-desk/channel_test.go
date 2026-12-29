@@ -115,7 +115,12 @@ func (c *claude) reply(run, words string) (string, bool) {
 	c.t.Helper()
 	c.write(map[string]any{"jsonrpc": "2.0", "id": 9, "method": "tools/call",
 		"params": map[string]any{"name": "reply", "arguments": map[string]any{"run_id": run, "text": words}}})
-	r := c.next()["result"].(map[string]any)
+	// A test that has already failed has closed the session: say so, and leave its own message to be read.
+	r, ok := c.next()["result"].(map[string]any)
+	if !ok {
+		c.t.Error("no answer to reply: the session had closed")
+		return "", false
+	}
 	return r["content"].([]any)[0].(map[string]any)["text"].(string), r["isError"] != true
 }
 

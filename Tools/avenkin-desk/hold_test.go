@@ -25,9 +25,13 @@ func TestAWaitingPhoneIsAnsweredAtOnce(t *testing.T) {
 	wait := func(path, change string, then func()) map[string]any {
 		t.Helper()
 		var happened time.Time
-		go func() { time.Sleep(200 * time.Millisecond); happened = time.Now(); then() }()
+		// The test waits for what it started: a session that is still being answered isn't closed under it.
+		done := make(chan struct{})
+		go func() { defer close(done); time.Sleep(200 * time.Millisecond); happened = time.Now(); then() }()
 		body, took := get(path + "?wait=20&since=" + change)
-		if late := time.Since(happened); took < 150*time.Millisecond || late > 300*time.Millisecond {
+		answered := time.Now()
+		<-done
+		if late := answered.Sub(happened); took < 150*time.Millisecond || late > 300*time.Millisecond {
 			t.Fatal("answered after", took, "which is late by", late)
 		}
 		return body
