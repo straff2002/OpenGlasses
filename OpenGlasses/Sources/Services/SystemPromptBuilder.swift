@@ -30,7 +30,8 @@ enum SystemPromptBuilder {
             rules.append("""
             - When the user asks how to use Avenkin or where to find something in the app, call app_help \
             with the full question and use the instructions it returns. Explain the steps without calling \
-            job, sending, recording or other action tools.
+            job, sending, recording or other action tools. If it has no instructions for something, say you \
+            don't know how; never name a setting, sign-in or integration it did not give you.
             """)
         }
         for trade in hiddenTrades {

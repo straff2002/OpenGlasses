@@ -159,6 +159,10 @@ final class AgentSetupAnswerTests: XCTestCase {
     func testHelpSaysWhetherAnAgentIsSetUp() {
         XCTAssertEqual(AppHelp.lookup("How do I set up a remote agent?"), .topic("remote-agents"))
         XCTAssertEqual(AppHelp.lookup("configure Claude remote agent connection"), .topic("remote-agents"))
+        XCTAssertEqual(AppHelp.lookup("OK so what needs to be changed for me to be able to use Claude to access Microsoft 365 "
+                                      + "and upload a file to DocuSign"), .topic("remote-agents"))
+        XCTAssertEqual(AppHelp.lookup("connect Claude to Microsoft 365 and DocuSign"), .topic("remote-agents"))
+        XCTAssertEqual(AppHelp.lookup("DocuSign"), .topic("remote-agents"))
         var context = AppHelpContext()
         func answer() -> String {
             AppHelp.answer(.topic("remote-agents"), context: context, settingsPath: { _ in "Assistant › Agentic Features" })
@@ -168,6 +172,13 @@ final class AgentSetupAnswerTests: XCTestCase {
         XCTAssertTrue(answer().contains("no remote agent is set up yet"))
         context.agentModeOn = false
         XCTAssertTrue(answer().contains("Agentic Features is off."))
+        XCTAssertTrue(answer().contains("connected to its own account"))
+        XCTAssertFalse(answer().contains("Services & Integrations"))
+    }
+
+    func testTheModelIsToldNotToInventASettingHelpDidNotGive() {
+        XCTAssertTrue(SystemPromptBuilder.routingRules(toolNames: ["app_help"])
+            .contains("never name a setting, sign-in or integration it did not give you"))
     }
 }
 
