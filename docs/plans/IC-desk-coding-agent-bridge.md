@@ -298,7 +298,7 @@ computer and approve what an agent asks to do. One person may also have several 
   that is removed is shut out at once.
 - **Paired Phones** in the menu, and `avenkin-desk phones`, list up to ten devices by owner and kind, and remove
   one or all. The computer says when a phone pairs.
-- **From 0.5.0:** the phone that is paired keeps working with its old key until the first one pairs with a new
+- **From 0.5.1 or earlier:** the phone that is paired keeps working with its old key until the first one pairs with a new
   code. Then the old key goes.
 - **Also in 0.6.0:** clicking an agent in the menu shows its folder in Finder or Explorer and never opens it. A
   command with any mark a voice could drop needs the phone's screen. The release script stops when its Go isn't

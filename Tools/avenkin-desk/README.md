@@ -61,7 +61,7 @@ lists them, and `avenkin-desk phones remove 2` removes the second. `avenkin-desk
 one, and `avenkin-desk pair --new` does that and shows a new code. The menu has the same under Paired Phones. A
 phone that is removed is shut out at once.
 
-A phone paired with 0.5.0 or earlier keeps working with its old code until the first phone pairs with a new one.
+A phone paired with 0.5.1 or earlier keeps working with its old code until the first phone pairs with a new one.
 
 ## Ask Claude Code from the phone
 
