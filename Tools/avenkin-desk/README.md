@@ -28,7 +28,7 @@ GOOS=windows GOARCH=amd64 go build -o avenkin-desk.exe .
 On a Mac with the Developer ID certificate:
 
 ```bash
-NOTARY_PROFILE=avenkin Scripts/package-avenkin-desk.sh 0.1.0
+NOTARY_PROFILE=avenkin Scripts/package-avenkin-desk.sh 0.3.0
 ```
 
 It makes the Mac disk image (signed, and checked by Apple when `NOTARY_PROFILE` names a profile), the
@@ -39,7 +39,7 @@ GitHub release called `desk-v<version>`, so publish that before the page that na
 
 On a Mac (the app) and on Windows (`Avenkin Desk.exe`), opening it shows an icon in the menu bar or the
 system tray, with a menu: whether it is ready, Connect a Phone (the code to scan), Connect an Agent, Show
-Pictures, Delete Pictures and Quit. Connect an Agent runs the agent's own `mcp add` command. ChatGPT's
+Pictures, Delete Pictures, the version and Quit. Connect an Agent runs the agent's own `mcp add` command. ChatGPT's
 desktop app carries Codex inside it and shares its list of tools, so one item adds both. On Linux, and for
 `avenkin-desk` typed at a prompt anywhere, it runs in the terminal.
 

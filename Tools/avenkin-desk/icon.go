@@ -68,6 +68,7 @@ func showIcon(store *Store, port int, path string) error {
 		pictures := systray.AddMenuItem("Show Pictures", "The last 20, kept for a day")
 		clear := systray.AddMenuItem("Delete Pictures", "Deletes the pictures on this computer")
 		systray.AddSeparator()
+		systray.AddMenuItem("Version "+programVersion, "").Disable()
 		quit := systray.AddMenuItem("Quit Avenkin Desk", "Your phone can't reach this computer until you open it again")
 
 		r.received = func(p Picture) {

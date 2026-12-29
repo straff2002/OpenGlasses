@@ -36,14 +36,14 @@
   </nav>
 </header>
 <section class="page-hero">
-  <span class="pill">Version 0.1.0</span>
+  <span class="pill">Version 0.3.0</span>
   <p class="kicker">Avenkin Desk</p>
   <h1>Your phone, linked to the agent on your computer</h1>
   <p class="lede">Send a picture from your glasses or phone to Claude Code, Codex or ChatGPT. Ask an open Claude Code session a question and hear the answer.</p>
   <div class="actions">
-    <a class="button" href="https://github.com/straff2002/OpenGlasses/releases/download/desk-v0.1.0/Avenkin-Desk-0.1.0-mac.dmg">Download for Mac</a>
-    <a class="button ghost" href="https://github.com/straff2002/OpenGlasses/releases/download/desk-v0.1.0/Avenkin-Desk-0.1.0-windows-x64.zip">Windows</a>
-    <a class="button ghost" href="https://github.com/straff2002/OpenGlasses/releases/download/desk-v0.1.0/Avenkin-Desk-0.1.0-linux-x64.tar.gz">Linux</a>
+    <a class="button" href="https://github.com/straff2002/OpenGlasses/releases/download/desk-v0.3.0/Avenkin-Desk-0.3.0-mac.dmg">Download for Mac</a>
+    <a class="button ghost" href="https://github.com/straff2002/OpenGlasses/releases/download/desk-v0.3.0/Avenkin-Desk-0.3.0-windows-x64.zip">Windows</a>
+    <a class="button ghost" href="https://github.com/straff2002/OpenGlasses/releases/download/desk-v0.3.0/Avenkin-Desk-0.3.0-linux-x64.tar.gz">Linux</a>
   </div>
 </section>
 </div>
@@ -66,16 +66,16 @@
 </ol>
 <pre><code>sudo mkdir -p /usr/local/bin &amp;&amp; sudo ln -sf "/Applications/Avenkin Desk.app/Contents/MacOS/avenkin-desk" /usr/local/bin/avenkin-desk</code></pre>
 <h3>Windows</h3>
-<p>For Windows 10 or later. There is a <a href="https://github.com/straff2002/OpenGlasses/releases/download/desk-v0.1.0/Avenkin-Desk-0.1.0-windows-arm64.zip">separate download for Arm computers</a>.</p>
+<p>For Windows 10 or later. There is a <a href="https://github.com/straff2002/OpenGlasses/releases/download/desk-v0.3.0/Avenkin-Desk-0.3.0-windows-arm64.zip">separate download for Arm computers</a>.</p>
 <ol>
   <li>Unzip the download and move its folder somewhere it can stay.</li>
   <li>Open <code>Avenkin Desk.exe</code>. Its icon appears in the system tray, beside the clock; Windows may keep it behind the small arrow there. Click it for the menu. The program isn't signed for Windows, so Windows may warn you about it. <a href="#check">Check the download</a> first if you want to be sure of it.</li>
   <li>If Windows Firewall asks, allow it on private networks, so that your phone can reach it.</li>
 </ol>
 <h3>Linux</h3>
-<p>For 64-bit Intel and AMD computers. There is a <a href="https://github.com/straff2002/OpenGlasses/releases/download/desk-v0.1.0/Avenkin-Desk-0.1.0-linux-arm64.tar.gz">separate download for Arm</a>.</p>
-<pre><code>tar -xzf Avenkin-Desk-0.1.0-linux-x64.tar.gz
-sudo install avenkin-desk-0.1.0/avenkin-desk /usr/local/bin/
+<p>For 64-bit Intel and AMD computers. There is a <a href="https://github.com/straff2002/OpenGlasses/releases/download/desk-v0.3.0/Avenkin-Desk-0.3.0-linux-arm64.tar.gz">separate download for Arm</a>.</p>
+<pre><code>tar -xzf Avenkin-Desk-0.3.0-linux-x64.tar.gz
+sudo install avenkin-desk-0.3.0/avenkin-desk /usr/local/bin/
 avenkin-desk</code></pre>
 <p>On Linux it runs in a terminal window and has no icon.</p>
 
@@ -101,7 +101,7 @@ avenkin-desk</code></pre>
 <p>Remove the computer in Avenkin, under Your computer. In a desktop app, remove the tool in its settings. For the others, use <code>codex mcp remove avenkin-desk</code> or <code>claude mcp remove avenkin-desk</code>. Then quit Avenkin Desk and delete it.</p>
 
 <h2 id="check">Check the download</h2>
-<p>The Mac app is signed with Developer ID Application: Greig Strafford (B9L8ANZQZX) and notarised by Apple. For any download, compare its SHA-256 with the one in <a href="https://github.com/straff2002/OpenGlasses/releases/download/desk-v0.1.0/SHA256SUMS">SHA256SUMS</a>:</p>
+<p>The Mac app is signed with Developer ID Application: Greig Strafford (B9L8ANZQZX) and notarised by Apple. For any download, compare its SHA-256 with the one in <a href="https://github.com/straff2002/OpenGlasses/releases/download/desk-v0.3.0/SHA256SUMS">SHA256SUMS</a>:</p>
 <div class="table-scroll">
 <table>
   <tr><td>Mac</td><td><code>shasum -a 256</code> and the file's name, in Terminal</td></tr>

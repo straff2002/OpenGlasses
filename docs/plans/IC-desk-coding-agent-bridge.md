@@ -247,7 +247,7 @@ checksums, and publishes nothing. `site/desk/` is the download page.
   Windows may warn without one.
 - **Linux:** the program in an archive, run in a terminal. Not every desktop there has a place for an icon.
 - **The menu:** whether it is ready, the time of the last picture, Connect a Phone, Connect an Agent, Show
-  Pictures, Delete Pictures, Quit. The code to scan is drawn in the menu itself (owner, 2026-12-29: not a
+  Pictures, Delete Pictures, the version, Quit. The code to scan is drawn in the menu itself (owner, 2026-12-29: not a
   page in the browser).
 - **Connect an Agent** runs the agent's own `mcp add`. ChatGPT's desktop app shares Codex's list of tools
   and carries Codex inside it, so one item adds both. Claude's desktop app has no such command: its settings
@@ -261,7 +261,8 @@ build. CI starts the Windows icon build, checks it listens and photographs its m
 **Owed:** ChatGPT's and Claude's desktop apps looking at a picture; a real phone; a person on Windows; a run on Linux;
 starting by itself at sign-in, not built.
 
-**Order:** package with `NOTARY_PROFILE`, publish the GitHub release `desk-v0.1.0`, then merge the page.
+**Order:** package with `NOTARY_PROFILE`, publish the GitHub release `desk-v0.3.0`, then merge the page. Every package handed to anyone gets
+a version of its own (owner, 2026-12-29).
 
 ## Codex (added 2026-12-29)
 
