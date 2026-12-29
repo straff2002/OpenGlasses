@@ -4090,6 +4090,16 @@ struct Config {
 
     // MARK: - Camera Quality
 
+    /// The shape the wearer's own glasses photos are saved in (Plan PI). Default: portrait, as the
+    /// glasses take them.
+    static var photoShape: PhotoShape {
+        UserDefaults.standard.string(forKey: "photoShape").flatMap(PhotoShape.init) ?? .portrait
+    }
+
+    static func setPhotoShape(_ shape: PhotoShape) {
+        UserDefaults.standard.set(shape.rawValue, forKey: "photoShape")
+    }
+
     /// Camera stream resolution: "low" (360p), "medium" (504p), "high" (720p). Default: high.
     static var cameraResolution: String {
         UserDefaults.standard.string(forKey: "cameraResolution") ?? "high"

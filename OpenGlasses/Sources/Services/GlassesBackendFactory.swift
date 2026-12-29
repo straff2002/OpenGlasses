@@ -77,7 +77,7 @@ private final class InactiveGlassesObservation: GlassesLinkObservation {
 @MainActor
 final class UnsupportedGlassesDisplayBackend: GlassesDisplayBackend {
     var isAvailable: Bool { false }
-    var onItemSelected: ((String) -> Void)?
+    var onItemSelected: ((LensPressToken) -> Void)?
     var onTransportError: ((Error) -> Void)?
     func showContent(title: String?, body: String, icon: HUDIcon) async throws {}
     func send(screen: HUDScreen) async throws {}

@@ -22,6 +22,7 @@ enum GermanPhrases {
             .interrupt: interrupt,
             .goodbye: goodbye,
             .photo: photo,
+            .photoLandscape: photoLandscape,
             .newTopic: newTopic,
             .narrationStopNarrating: narrationStopNarrating,
             .narrationStop: narrationStop,
@@ -440,6 +441,8 @@ enum GermanPhrases {
             "kannst du ein foto davon machen", "könntest du ein foto machen", "können sie ein foto machen",
             "können sie bitte ein foto machen", "kannst du das fotografieren",
             "kannst du das bitte fotografieren", "mach ein paar fotos", "mach bitte ein paar fotos",
+            "mach ein querformatfoto", "mach eine querformataufnahme",
+            "kannst du ein foto im querformat machen", "kannst du bitte ein foto im querformat machen",
         ],
         whole: [
             "foto machen", "ein foto machen", "bitte ein foto machen", "foto aufnehmen",
@@ -448,6 +451,9 @@ enum GermanPhrases {
             "noch ein foto", "noch ein foto bitte", "fotografieren", "fotografier", "fotografiere",
             "knips",
         ])
+
+    private static let photoLandscape = PhraseSet(
+        phrases: ["im querformat", "in querformat", "querformatfoto", "querformataufnahme"])
 
     private static let newTopic = PhraseSet(
         phrases: [

@@ -278,13 +278,17 @@
     "zróbmy sobie zdjęcie", "pstryknij zdjęcie", "pstryknij fotkę", "pstryknij mi fotkę", "cyknij zdjęcie",
     "cyknij fotkę", "cyknij mi fotkę", "strzel zdjęcie", "strzel fotkę", "sfotografuj",
     "proszę zrobić zdjęcie", "możesz zrobić zdjęcie", "możesz mi zrobić zdjęcie", "możesz zrobić mi zdjęcie",
-    "możesz temu zrobić zdjęcie", "możesz zrobić fotkę", "mógłbyś zrobić zdjęcie", "mogłabyś zrobić zdjęcie"
+    "możesz temu zrobić zdjęcie", "możesz zrobić fotkę", "mógłbyś zrobić zdjęcie", "mogłabyś zrobić zdjęcie",
+    "zrób poziome zdjęcie", "zrób mi poziome zdjęcie", "możesz zrobić poziome zdjęcie"
    ],
    "whole": [
     "zrobić zdjęcie", "zrobić fotkę", "zdjęcie proszę", "poproszę zdjęcie", "zrobisz zdjęcie",
     "zrobisz mi zdjęcie"
    ],
    "notBefore": ["ekranu", "wyświetlacza", "pulpitu"]
+  },
+  "photoLandscape": {
+   "phrases": ["poziome zdjęcie", "zdjęcie poziome", "w poziomie", "w orientacji poziomej"]
   },
   "newTopic": {
    "phrases": [
@@ -589,6 +593,7 @@
   "mode-feynman": ["tryb badawczy", "tryb badacza"]
  },
  "notes": [
+  {"group": "photoLandscape", "note": "2026-12-29: added in the words of the glasses' new landscape photo. A photo command that also holds one of these is a landscape photo. They are never a command alone, and the word for scenery is left out by itself, so that a photo of the landscape stays an ordinary photo."},
   {"group": "all", "note": "Written by a machine on 2026-12-28, from the English sheet, with the Czech one for its shape. No native speaker has read it."},
   {"group": "all", "phrase": "ty / infinitive", "note": "Informal ty forms, then the infinitive people also use as a command ('włączyć napisy', 'proszę zamknąć', 'możesz powtórzyć'). The pan and pani forms are left out: nobody says 'niech pan zrobi zdjęcie' to a phone."},
   {"group": "all", "phrase": "-łem / -łam", "note": "Both genders are listed where a verb shows it: the wearer's ('zrobiłem', 'zrobiłam') and the assistant's ('co powiedziałeś', 'co powiedziałaś')."},

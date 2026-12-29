@@ -92,6 +92,7 @@ struct MetaInputsSource: InputsSource {
         // The link is up, so the SDK has been configured; this only makes that the permission to
         // touch `Wearables.shared`, as everywhere else.
         guard WearablesBootstrap.ensureConfigured() else { throw InputsProbeFailure.sessionUnavailable }
+        await coordinator.waitForGap()
         let handle: DeviceSessionHandle
         do {
             handle = try coordinator.acquire(.inputs, deviceId: deviceId)

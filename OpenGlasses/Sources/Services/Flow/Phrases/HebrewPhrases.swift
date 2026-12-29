@@ -19,6 +19,7 @@ enum HebrewPhrases {
             .interrupt: interrupt,
             .goodbye: goodbye,
             .photo: photo,
+            .photoLandscape: photoLandscape,
             .newTopic: newTopic,
             .narrationStopNarrating: narrationStopNarrating,
             .narrationStop: narrationStop,
@@ -207,10 +208,13 @@ enum HebrewPhrases {
         phrases: [
             "צלם תמונה", "צלמי תמונה", "תצלם תמונה", "תצלמי תמונה", "צלם לי", "צלמי לי", "תצלם לי",
             "תצלמי לי", "צלם את זה", "צלמי את זה", "תצלם את זה", "תצלמי את זה", "לצלם תמונה", "קח תמונה",
-            "קחי תמונה", "תעשה תמונה", "תעשי תמונה",
+            "קחי תמונה", "תעשה תמונה", "תעשי תמונה", "צלם תמונת רוחב", "צלמי תמונת רוחב",
         ],
         whole: ["צלם", "צלמי", "תצלם", "תצלמי"],
         notBefore: ["סרטון", "וידאו", "סרט"])
+
+    private static let photoLandscape = PhraseSet(
+        phrases: ["לרוחב", "תמונת רוחב", "תמונה אופקית", "במצב אופקי"])
 
     private static let newTopic = PhraseSet(
         phrases: [
