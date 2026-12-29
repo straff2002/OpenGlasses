@@ -63,7 +63,7 @@ type pairedPhone struct {
 
 func (s *Store) phoneFile(name string) string { return filepath.Join(s.dir, "phones", name) }
 
-// readyPhones makes the folder for the phones, and turns the one key of 0.5.1 and earlier into a phone's
+// readyPhones makes the folder for the phones, and turns the one key of versions before 0.6.0 into a phone's
 // record. That phone keeps working until one pairs with a new code.
 func (s *Store) readyPhones() (firstRun, upgraded bool, err error) {
 	_, noFolder := os.Stat(s.phoneFile(""))

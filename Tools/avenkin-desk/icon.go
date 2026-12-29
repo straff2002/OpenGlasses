@@ -93,6 +93,7 @@ func showIcon(store *Store, port int, path string) error {
 			more.item.Hide()
 			agents = append(agents, more)
 		}
+		showDots()
 		last := systray.AddMenuItem("", "Shows the pictures")
 		last.Hide()
 		systray.AddSeparator()

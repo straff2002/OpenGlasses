@@ -61,7 +61,7 @@ lists them, and `avenkin-desk phones remove 2` removes the second. `avenkin-desk
 one, and `avenkin-desk pair --new` does that and shows a new code. The menu has the same under Paired Phones. A
 phone that is removed is shut out at once.
 
-A phone paired with 0.5.1 or earlier keeps working with its old code until the first phone pairs with a new one.
+A phone paired before 0.6.0 keeps working with its old code until the first phone pairs with a new one.
 
 ## Ask Claude Code from the phone
 
@@ -144,7 +144,9 @@ conversations Claude Code saved here in the last 90 days, from a terminal or its
 title, what you last asked in it. It runs Claude Code on the one that fits, without a window, in the folder it
 last worked in, and the answer goes to the phone and into that conversation. If several fit, the phone asks which.
 
-- One that is open here is left alone, because messages can be lost when two programs write to one conversation.
+- One that is open here and takes the phone's questions is asked where it is, whatever name it goes by in the menu.
+- Any other that is open is left alone, because messages can be lost when two programs write to one conversation.
+  Going to another conversation doesn't close it: type `/exit` in its terminal, or quit the desktop app.
   Don't open it while a question from the phone is being worked on.
 - Claude Code asks for permission as usual, on the phone only, whatever mode you use yourself. Rules you made
   that always allow something still do. A prompt nobody answers in ten minutes is a no.

@@ -259,26 +259,27 @@ func choose(all []conversation, spoken string) (conversation, []conversation, er
 	return conversation{}, nil, errNoConversation
 }
 
-// isOpen asks Claude Code whether a terminal or the desktop app has the conversation open. Two programs
-// writing to one lose messages (https://code.claude.com/docs/en/sessions), so when it can't be told, the
-// conversation isn't touched.
-func (p *pastConversations) isOpen(program, id string) (bool, error) {
+// isOpen asks Claude Code whether a terminal or the desktop app has the conversation open, and as which
+// process. Two programs writing to one lose messages (https://code.claude.com/docs/en/sessions), so when it
+// can't be told, the conversation isn't touched.
+func (p *pastConversations) isOpen(program, id string) (process int, open bool, err error) {
 	ctx, stop := context.WithTimeout(context.Background(), 15*time.Second)
 	defer stop()
 	c := exec.CommandContext(ctx, program, "agents", "--json")
 	c.Env = append(os.Environ(), p.env...)
 	withoutWindow(c)
 	said, err := c.Output()
-	var open []struct {
-		ID string `json:"sessionId"`
+	var all []struct {
+		ID      string `json:"sessionId"`
+		Process int    `json:"pid"`
 	}
-	if err != nil || json.Unmarshal(said, &open) != nil {
-		return false, errOldClaude
+	if err != nil || json.Unmarshal(said, &all) != nil {
+		return 0, false, errOldClaude
 	}
-	for _, s := range open {
+	for _, s := range all {
 		if s.ID == id {
-			return true, nil
+			return s.Process, true, nil
 		}
 	}
-	return false, nil
+	return 0, false, nil
 }

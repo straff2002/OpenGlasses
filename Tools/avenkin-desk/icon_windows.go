@@ -140,6 +140,8 @@ func bitmap(m image.Image) (uintptr, error) {
 	return made, nil
 }
 
+func showDots() {}
+
 // showInFileManager shows a folder in Explorer without opening it.
 func showInFileManager(path string) error {
 	if !isFolder(path) || strings.Contains(path, `"`) || systemFolder() == "" {

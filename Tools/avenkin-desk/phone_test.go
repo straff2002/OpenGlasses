@@ -295,7 +295,7 @@ func files(t *testing.T, dir string) string {
 	return strings.Join(list, "\n")
 }
 
-// oldStore is as 0.5.1 left it, with a phone that was here at a time.
+// oldStore is as a version before 0.6.0 left it, with a phone that was here at a time.
 func oldStore(t *testing.T, heard time.Time) (*Store, string) {
 	t.Helper()
 	s, key := testStore(t), newSecret(32)

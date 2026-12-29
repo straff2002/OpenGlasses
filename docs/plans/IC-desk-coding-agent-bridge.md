@@ -298,7 +298,7 @@ computer and approve what an agent asks to do. One person may also have several 
   that is removed is shut out at once.
 - **Paired Phones** in the menu, and `avenkin-desk phones`, list up to ten devices by owner and kind, and remove
   one or all. The computer says when a phone pairs.
-- **From 0.5.1 or earlier:** the phone that is paired keeps working with its old key until the first one pairs with a new
+- **From before 0.6.0:** the phone that is paired keeps working with its old key until the first one pairs with a new
   code. Then the old key goes.
 - **Also in 0.6.0:** clicking an agent in the menu shows its folder in Finder or Explorer and never opens it. A
   command with any mark a voice could drop needs the phone's screen. The release script stops when its Go isn't
@@ -421,7 +421,10 @@ it in the public release (2026-12-29), on unless switched off in the menu.
 - **Checked** with Claude Code itself and a stand-in for the AI: the same conversation goes on, in one file, and a
   no and a yes are each obeyed. **Owed:** a real phone and account, whether the desktop app shows what was added, and
   Windows with Claude Code itself.
-- **Not built:** Codex's past conversations, and passing a question to one that is open.
+- **Open and connected (0.5.3):** `claude agents --json` gives the process too, and the process beside a session
+  tells the hub which one started it. When they match, the question goes to that session, though the menu names it
+  after its folder. A session opened before 0.5.3 doesn't say, so it is opened again once.
+- **Not built:** Codex's past conversations, and passing a question to one that is open and not connected.
 
 ## Decisions
 

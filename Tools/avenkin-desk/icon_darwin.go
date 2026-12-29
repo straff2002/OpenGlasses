@@ -36,6 +36,20 @@ static void putPicture(const void *png, int length, const char *title) {
 		item.view = space;
 	});
 }
+
+// macOS 27 hides the pictures beside a menu's items unless each says it needs its own. The dots say how
+// something stands, so theirs do.
+static void showPictures(void) {
+#if __MAC_OS_X_VERSION_MAX_ALLOWED >= 270000
+	dispatch_async(dispatch_get_main_queue(), ^{
+		if (@available(macOS 27.0, *)) {
+			NSMenu *menu = nil;
+			@try { menu = [(NSObject *)NSApp.delegate valueForKey:@"menu"]; } @catch (NSException *e) {}
+			for (NSMenuItem *item in menu.itemArray) item.preferredImageVisibility = NSMenuItemImageVisibilityVisible;
+		}
+	});
+#endif
+}
 */
 import "C"
 
@@ -76,6 +90,8 @@ func putInMenu(m image.Image) error {
 	C.putPicture(unsafe.Pointer(&data[0]), C.int(len(data)), title)
 	return nil
 }
+
+func showDots() { C.showPictures() }
 
 // showInFileManager shows a folder in Finder without opening it. An app is a folder too, and isn't started.
 func showInFileManager(path string) error {

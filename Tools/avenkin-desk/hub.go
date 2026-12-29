@@ -68,6 +68,8 @@ type session struct {
 	// send must not block: the hub holds its lock while it calls it. False means the session is gone.
 	send func(toSession) bool
 	run  *question
+	// beside is the agent's process, or 0 for a session opened with a version that didn't say.
+	beside int
 	// behind is the past conversation carried on for this session (background.go), else nil.
 	behind *background
 }
@@ -187,10 +189,11 @@ func (h *hub) openAgents() []openAgent {
 	defer h.mu.Unlock()
 	open := []openAgent{}
 	for _, s := range h.sessions {
-		line := s.name
-		if s.agent != "" {
-			line = s.agent + " in " + s.name
+		agent := s.agent
+		if agent == "" { // opened with a version from before it was told which
+			agent = "Agent"
 		}
+		line := agent + " in " + s.name
 		if s.run != nil {
 			line += ", working"
 		}
@@ -227,6 +230,24 @@ func (h *hub) openAs(spoken string) string {
 		}
 	}
 	return name
+}
+
+func (h *hub) setBeside(s *session, process int) {
+	h.mu.Lock()
+	defer h.mu.Unlock()
+	s.beside = process
+}
+
+// nameBeside is the name of the open session that belongs to an agent's process, or empty.
+func (h *hub) nameBeside(process int) string {
+	h.mu.Lock()
+	defer h.mu.Unlock()
+	for _, s := range h.sessions {
+		if process > 1 && s.beside == process {
+			return s.name
+		}
+	}
+	return ""
 }
 
 func (h *hub) wasAsked(requestID string) bool {
