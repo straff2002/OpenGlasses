@@ -161,6 +161,7 @@ enum OfflineToolPolicy {
         "identify_money": .needsNetwork,
         "identify_song": .needsNetwork,
         "live_coach": .needsNetwork,
+        "live_conversation": .needsNetwork,
         "medical_export": .needsNetwork,
         "navigate": .needsNetwork,
         "navigation_assist": .needsNetwork,

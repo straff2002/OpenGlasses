@@ -39,6 +39,8 @@ enum ArabicPhrases {
             .talkThroughStart: talkThroughStart,
             .talkThroughStop: talkThroughStop,
             .talkThroughJustGo: talkThroughJustGo,
+            .liveStart: liveStart,
+            .liveStartMode: liveStartMode,
             .stepNext: stepNext,
             .stepRepeat: stepRepeat,
             .whatWasThat: whatWasThat,
@@ -364,6 +366,18 @@ enum ArabicPhrases {
             "انتقل دون سؤال", "انتقلي دون سؤال", "انتقل بدون سؤال", "انتقل دون أن تسأل",
             "الانتقال دون سؤال", "تابع دون سؤال", "تابعي دون سؤال", "تابع بدون سؤال", "كمل من غير ما تسأل",
             "كمل بدون ما تسأل", "لا تسألني كل مرة", "لا تسألني في كل مرة",
+        ])
+
+    private static let liveStart = PhraseSet(
+        phrases: [
+            "ابدأ محادثة مباشرة", "ابدئي محادثة مباشرة", "ابدأ المحادثة المباشرة",
+            "ابدئي المحادثة المباشرة", "شغل محادثة مباشرة", "شغلي محادثة مباشرة", "ابدأ جلسة مباشرة",
+            "ابدئي جلسة مباشرة",
+        ])
+
+    private static let liveStartMode = PhraseSet(
+        phrases: [
+            "ابدأ …", "ابدئي …", "شغل …", "شغلي …", "ابدأ وضع …", "ابدئي وضع …", "شغل وضع …", "شغلي وضع …",
         ])
 
     private static let stepNext = PhraseSet(

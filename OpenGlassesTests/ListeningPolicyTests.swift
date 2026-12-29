@@ -239,7 +239,7 @@ final class MasterListeningSwitchSourceTests: XCTestCase {
 
     /// The one wake-word start that may ignore the switch, and why: `startStopListener` listens
     /// for "stop" over a reply the wearer asked for. `armWakeWord` is reached only through
-    /// `WakeRearmPolicy`, which reads the switch first.
+    /// `WakeRearmPolicy` or, after a live conversation, `WakeAutoRestartPolicy`; both read the switch.
     private static let exemptions = ["func startStopListener", "func armWakeWord"]
 
     /// How far above a start call the decision must be visible.

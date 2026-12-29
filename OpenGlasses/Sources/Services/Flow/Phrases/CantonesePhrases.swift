@@ -40,6 +40,8 @@ enum CantonesePhrases {
             .talkThroughStart: talkThroughStart,
             .talkThroughStop: talkThroughStop,
             .talkThroughJustGo: talkThroughJustGo,
+            .liveStart: liveStart,
+            .liveStartMode: liveStartMode,
             .stepNext: stepNext,
             .stepRepeat: stepRepeat,
             .whatWasThat: whatWasThat,
@@ -371,6 +373,15 @@ enum CantonesePhrases {
             "唔使次次問", "唔使次次问", "唔使次次都問", "唔使次次都问", "唔使次次問我", "唔使次次问我", "唔使次次都問我", "唔使次次都问我", "唔好次次問",
             "唔好次次问", "唔好次次都問我", "唔好次次都问我", "唔使每次都問", "唔使每次都问", "唔使每次都問我", "唔使每次都问我",
         ])
+
+    private static let liveStart = PhraseSet(
+        phrases: [
+            "開始即時對話", "开始即时对话", "開始實時對話", "开始实时对话", "開個即時對話", "开个即时对话", "開始即時傾偈", "开始即时倾偈", "啟動即時對話",
+            "启动即时对话",
+        ])
+
+    private static let liveStartMode = PhraseSet(
+        phrases: ["開始…", "开始…", "啟動…", "启动…", "開始…模式", "开始…模式", "開…模式", "开…模式"])
 
     private static let stepNext = PhraseSet(
         phrases: [

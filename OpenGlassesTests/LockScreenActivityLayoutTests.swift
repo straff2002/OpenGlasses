@@ -5,39 +5,38 @@ import XCTest
 ///
 /// The row used to be a 2 × 2 grid of 44 pt capsules under a header and a status line, and the
 /// Lock Screen cut its bottom row off on a phone. These pin the replacement: one row, at most four,
-/// Connect in a place of its own when disconnected, and a height that leaves margin in the slot at
-/// the largest text size the presentation allows.
+/// Talk first, and a height that leaves margin in the slot at the largest text size the
+/// presentation allows.
 final class LockScreenActivityLayoutTests: XCTestCase {
 
-    func testConnectedShowsUpToFourActionsInOneRow() {
+    /// Talk holds the first place, so three actions follow it at most, and none are needed.
+    func testTalkLeadsAndUpToThreeActionsFollowInOneRow() {
         for available in 0...7 {
-            let plan = LockScreenActivityLayout.plan(availableActions: available, isConnected: true)
-            XCTAssertFalse(plan.showsConnect)
-            XCTAssertEqual(plan.actionCount, min(available, 4))
-            XCTAssertLessThanOrEqual(plan.buttonCount, LockScreenActivityLayout.maxButtons)
-        }
-    }
-
-    /// Disconnected, Connect takes one of the four places rather than a row of its own — the same
-    /// height in both states.
-    func testDisconnectedConnectLeadsTheSameRow() {
-        for available in 0...7 {
-            let plan = LockScreenActivityLayout.plan(availableActions: available, isConnected: false)
-            XCTAssertTrue(plan.showsConnect)
+            let plan = LockScreenActivityLayout.plan(availableActions: available)
             XCTAssertEqual(plan.actionCount, min(available, 3))
+            XCTAssertEqual(plan.buttonCount, plan.actionCount + 1)
             XCTAssertLessThanOrEqual(plan.buttonCount, LockScreenActivityLayout.maxButtons)
         }
     }
 
     func testOneOrTwoButtonsSitBesideTheirLabelsAndMoreStackThem() {
-        XCTAssertEqual(LockScreenActivityLayout.plan(availableActions: 2, isConnected: true).style,
-                       .glyphBesideLabel)
-        XCTAssertEqual(LockScreenActivityLayout.plan(availableActions: 1, isConnected: false).style,
-                       .glyphBesideLabel)
-        XCTAssertEqual(LockScreenActivityLayout.plan(availableActions: 3, isConnected: true).style,
-                       .glyphOverLabel)
-        XCTAssertEqual(LockScreenActivityLayout.plan(availableActions: 4, isConnected: false).style,
-                       .glyphOverLabel)
+        XCTAssertEqual(LockScreenActivityLayout.plan(availableActions: 0).style, .glyphBesideLabel)
+        XCTAssertEqual(LockScreenActivityLayout.plan(availableActions: 1).style, .glyphBesideLabel)
+        XCTAssertEqual(LockScreenActivityLayout.plan(availableActions: 2).style, .glyphOverLabel)
+        XCTAssertEqual(LockScreenActivityLayout.plan(availableActions: 5).style, .glyphOverLabel)
+    }
+
+    /// The widget draws Talk before the actions in both of its rows, and it is the only button
+    /// that starts a turn there.
+    func testTheWidgetDrawsTalkFirstInBothRows() throws {
+        let root = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
+        let source = try String(
+            contentsOf: root.appendingPathComponent("GlassesActivityWidget/GlassesActivityWidget.swift"), encoding: .utf8)
+        let lead = try XCTUnwrap(source.range(of: "rowButton(label: talkItem.label"))
+        let actions = try XCTUnwrap(source.range(of: "ForEach(items)"))
+        XCTAssertLessThan(lead.lowerBound, actions.lowerBound, "the Lock Screen row does not start with Talk")
+        XCTAssertTrue(source.contains("ForEach([talkItem] + "), "the Dynamic Island row does not start with Talk")
+        XCTAssertFalse(source.contains("openglasses://connect"), "Connect starts the same turn as Talk")
     }
 
     /// The slot is 160 pt. The line heights are the system fonts' at the default size and at

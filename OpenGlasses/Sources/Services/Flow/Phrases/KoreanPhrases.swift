@@ -32,6 +32,8 @@ enum KoreanPhrases {
             .talkThroughStart: talkThroughStart,
             .talkThroughStop: talkThroughStop,
             .talkThroughJustGo: talkThroughJustGo,
+            .liveStart: liveStart,
+            .liveStartMode: liveStartMode,
             .stepNext: stepNext,
             .stepRepeat: stepRepeat,
             .whatWasThat: whatWasThat,
@@ -333,6 +335,18 @@ enum KoreanPhrases {
             "묻지 말고 넘어가", "묻지 말고 넘어가 줘", "묻지 말고 넘어가 주세요", "묻지 말고 다음으로 넘어가", "묻지 말고 계속해", "묻지 말고 계속해 줘",
             "묻지 말고 계속해 주세요", "묻지 않고 다음으로", "물어보지 말고 넘어가", "물어보지 말고 계속해", "물어보지 말고 계속해 줘", "매번 묻지 마",
             "매번 묻지 마세요", "매번 물어보지 마",
+        ])
+
+    private static let liveStart = PhraseSet(
+        phrases: [
+            "실시간 대화 시작", "실시간 대화 시작해", "실시간 대화 시작해 줘", "실시간 대화 시작해줘", "실시간 대화 시작해 주세요", "실시간 대화를 시작해 줘",
+            "실시간 대화를 시작해줘", "라이브 대화 시작", "라이브 대화 시작해", "라이브 대화 시작해 줘", "라이브 대화 시작해줘", "라이브 대화 시작해 주세요",
+        ])
+
+    private static let liveStartMode = PhraseSet(
+        phrases: [
+            "… 시작", "… 시작해", "… 시작해 줘", "… 시작해줘", "… 시작해 주세요", "…를 시작해 줘", "…를 시작해줘", "…을 시작해 줘",
+            "…을 시작해줘", "… 모드 시작", "… 모드 시작해 줘", "… 모드 시작해줘", "… 모드 켜 줘", "… 모드 켜줘",
         ])
 
     private static let stepNext = PhraseSet(
