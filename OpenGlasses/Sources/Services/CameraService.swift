@@ -154,6 +154,8 @@ class CameraService: ObservableObject, FilteredStillProviding {
     /// Replaced only by `replaceBackendIfIdle(with:)` (Plan OC).
     private var backend: GlassesCameraBackend
     private var backendEvents: AnyCancellable?
+    /// Plan NC §3: the glasses still owe a photo (`PhotoCaptureLedger`).
+    var isPhotoOwed: Bool { backend.isPhotoOwed }
 
     /// Callback for continuous video frames (used by Gemini Live mode)
     var onVideoFrame: ((UIImage) -> Void)?

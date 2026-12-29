@@ -1,6 +1,7 @@
 # Plan NC — A Safer Lens, and More on It (Deny first on what can't be undone, presses that land only on the screen they were made on, a lens that opens only when it should, timed holds, a nameplate read blind, a diagnosis loop, finding the unit, and talk points)
 
-**Status:** 📝 Drafted 2026-11-23; nothing built; 16 decisions with recommendations.
+**Status:** 🚧 P0 built 2026-12-28 (headless; not yet on the glasses), with decisions 1–6 as
+recommended; P1–P11 not started, their ten decisions open. Drafted 2026-11-23.
 **Track:** Display (Meta Ray-Ban Display through the stable `MWDATDisplay`, DAT 1.1.0), Field Assist,
 and the consumer app. P0–P9 are headless cores with thin wiring. P10 is the catalog sync. P11 needs the
 glasses. Nothing here needs an experimental DAT API; the one place that could use one (a head heading
@@ -207,6 +208,19 @@ the cheapest press should refuse.
 - `SharedLensPressGuardTests` scrapes `Services/Display` for `acceptsHeldScreenPress(issuedAgainst:
   display.heldScreenRevision)` and fails on any left.
 
+**As built (2026-12-28): one check, not one per caller.** The token carries the revision into
+`GlassesDisplayService.lensPressed(_:)`, the only caller of the selection handler, which drops a press
+that was not made on the held screen before any surface sees it. That covers the surfaces that had no
+check at all (the launcher menus), and a new one is covered without remembering to ask. Callers keep
+`acceptsHeldScreenPress`, which still answers its own question: whether a notification is over the
+card. The guard test therefore asserts that only the service listens to a backend, that one line hands
+a press on, and that each backend reports the screen's own revision. Two things the draft missed:
+
+- the queue does not re-send a screen that is already on the lens, so its old buttons have to stand for
+  the newer revision (`LensPressLedger`);
+- two asks in the same words draw the same card, so an approval card is scoped to its ask
+  (`HUDScreen.pressScope`), and a late press on the first never answers the second.
+
 ### 3 · Lens session rules (P0)
 
 Only the gaps from the table above. **`LensOpenPolicy` (new, pure)** decides whether a frame may open
@@ -231,6 +245,10 @@ a session that is not open now:
 
 `LensOpenPolicy` reads only values (`worn`, the last failure and its time, whether a photo is owed,
 the frame's kind and duration, whether a session is open), so its tests need no SDK.
+
+**As built (2026-12-28).** An approval asked for while the glasses are off the face stays on the phone:
+a card nobody can see would only time out as a refusal. A blank never opens a session, so it never
+waits for the back-off. The photo wait is capped at 10 s, when the SDK itself gives a photo up.
 
 ### 4 · "Show the lens" (P1)
 

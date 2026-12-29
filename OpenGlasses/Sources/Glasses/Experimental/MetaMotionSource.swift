@@ -24,6 +24,7 @@ struct MetaMotionSource: WristMotionSource {
 
     func open(deviceId: String, handlers: MotionChannelHandlers) async throws -> MotionChannel {
         guard WearablesBootstrap.ensureConfigured() else { throw MotionChannelFailure.sessionUnavailable }
+        await coordinator.waitForGap()
         let handle: DeviceSessionHandle
         do {
             handle = try coordinator.acquire(.motion, deviceId: deviceId)
