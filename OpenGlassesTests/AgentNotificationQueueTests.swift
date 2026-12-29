@@ -162,11 +162,15 @@ final class AgentNotificationQueueTests: XCTestCase {
     func testARemindersNotificationShowsWithTheAppOpenOnlyWhenItIsNotSaid() {
         for id in [ProactiveAlertService.notificationPrefix + "a", GeofenceTool.notificationPrefix + "a",
                    MyDayScheduledDeliveryService.notificationPrefix + "morning-2026-12-28",
-                   CheckInNotificationPolicy.identifier(dayKey: "2026-12-28", minutes: 1260)] {
+                   CheckInNotificationPolicy.identifier(dayKey: "2026-12-28", minutes: 1260),
+                   CarReminderService.notificationPrefix + "a"] {
             XCTAssertEqual(JobSendNotificationRouter.presentation(identifier: id, remindersAreSaid: false),
                            [.banner, .list, .sound], id)
             XCTAssertEqual(JobSendNotificationRouter.presentation(identifier: id, remindersAreSaid: true), [], id)
         }
+        let parking = ParkingCaptureService.notificationIdentifier
+        XCTAssertEqual(JobSendNotificationRouter.presentation(identifier: parking, remindersAreSaid: false), [.banner, .list])
+        XCTAssertEqual(JobSendNotificationRouter.presentation(identifier: parking, remindersAreSaid: true), [])
     }
 
     /// Memory suggestions and price drops: said or posted, never both and never neither.
