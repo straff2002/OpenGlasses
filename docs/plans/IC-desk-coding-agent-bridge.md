@@ -233,6 +233,22 @@ against a stand-in built from the documentation.
   - The words are someone else's text: they are spoken and listed, and never acted on.
   - Not immediate with the phone locked and Avenkin not listening. The relay (Plan OB) is the way for that.
 
+## Following up on an answer (added 2026-12-29)
+
+The answer was read aloud and then forgotten: the assistant had never seen it, so "why did it say that?"
+got nowhere. Owner, same day: fix it.
+
+- **It shows in the conversation**, in the computer's name, as an agent's message does (Plan
+  [OB](OB-your-own-agent-address.md), "In the conversation"), under the same history settings.
+- **Its words are not put into the assistant's history.** There they would read as the wearer's or the
+  assistant's own. For 15 minutes each turn carries a fixed note that an answer came; the assistant reads it
+  with `code_agent` "status", which gives the question and the answer as outside text.
+- **More questions go back to the same session**, which remembers what was asked.
+- Direct mode only: a live session (Gemini, OpenAI) gets no note, but "status" gives it the answer when
+  asked for.
+
+**Owed:** a try on a phone.
+
 ## Decisions
 
 1. **Where it lives:** `Tools/avenkin-desk`, in Go. Settled by the pictures work.

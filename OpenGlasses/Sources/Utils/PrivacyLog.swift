@@ -1834,6 +1834,11 @@ enum PrivacyLog {
         // A cloud reply still claimed a save nothing backed, and was said with the claim taken
         // out. The character count of the reply and the provider label only.
         case saveClaimReplaced
+        // A cloud reply said something was asked, sent or set for the wearer when no call this turn
+        // did it (`CloudActionClaim`): asked once more, then said without the claim. The character
+        // count of the reply and the provider label only.
+        case actionClaimReasked
+        case actionClaimReplaced
         // Plan FG P1a — an account route's request was refused with a 401 and a refresh was
         // forced; `success` says whether a new token came back for the one retry. Provider only.
         case authRefreshRetry

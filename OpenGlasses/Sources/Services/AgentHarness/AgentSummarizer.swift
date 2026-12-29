@@ -10,6 +10,16 @@ enum AgentSummarizer {
 
     static let cancelUnconfirmedLine = "Couldn't confirm the agent run was cancelled. It may still be running."
 
+    /// A run handed to an agent that reports nothing back (Plan PJ). None of these says it is working,
+    /// finished or stopped, because nobody here knows.
+    static let handedOverLine = "Claude has the task. I can't follow it from here. You can open it from Remote Agents on your phone."
+    static let handedOverCancelLine = "I can't stop a Claude task from here. Open it from Remote Agents on your phone and stop it in Claude."
+    static let startUncertainLine = "I couldn't tell whether Claude got the task, so it may have started. Check in Claude before sending it again."
+
+    static func handedOverStatus(at time: String) -> String {
+        "I handed the task to Claude at \(time). I can't see how it went. You can open it from Remote Agents on your phone."
+    }
+
     /// Who stopped a cancelled run. We cancelled it on the wearer's instruction, or it stopped at
     /// the far end — two different sentences, and saying the first when the second happened puts
     /// words in the wearer's mouth.
@@ -28,6 +38,8 @@ enum AgentSummarizer {
         case .failed:
             let detail = result.error.map { ": \($0)" } ?? ""
             return cap("The agent run failed\(detail).")
+        case .handedOver:
+            return handedOverLine
         case .completed, .queued, .running, .awaitingInput:
             if let error = result.error {
                 return cap("The agent run failed: \(error).")
@@ -141,7 +153,7 @@ enum AgentSummarizer {
         case .queued:        last = "the run was still queued"
         case .running:       last = "the agent was working"
         case .awaitingInput: last = "the agent was waiting for your confirmation"
-        case .completed, .failed, .cancelled: last = "the run had already finished"
+        case .completed, .failed, .cancelled, .handedOver: last = "the run had already finished"
         }
         let cause: String
         switch loss {

@@ -722,6 +722,11 @@ final class NativeToolRouter: ToolExecutionAuthority {
         (registry.tool(named: call.name) as? any PreparingTool)?.prepare(args: call.arguments.rawValues)
     }
 
+    /// Whether a call would run nothing and only answer what it still needs.
+    func onlyAnswers(name: String, args: [String: Any]) -> Bool {
+        settle(.root(name: name, arguments: ToolArguments(args), origin: .model))?.onlyAnswers == true
+    }
+
     /// The policy ladder's verdict for a call on its resolved profile. One function, so the
     /// dispatch point and a plan's preflight (Plan LP) can never disagree about what asks.
     ///
