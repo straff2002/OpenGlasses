@@ -1429,6 +1429,8 @@ enum PrivacyLog {
         case listenerRefused
         case onDeviceUnavailable, contextConfigured
         case detected, fuzzyDetected, bargeIn, stopCommand
+        /// Plan PE. The "Listen for Wake Word" action ran; `reason` is what it came to.
+        case listenAgain
         /// A wake phrase heard while the assistant was asleep, with no "wake up" after it. Once
         /// per sleep, and never what was said.
         case ignoredAsleep

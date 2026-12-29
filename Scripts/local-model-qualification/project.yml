@@ -29,6 +29,7 @@ targets:
       - LiveEnvironments.swift
       - DeviceFacts.swift
       - DebugTranscript.swift
+      - PhotoTurns.swift
       - Stubs.swift
       - path: ../../Scripts/local-tool-eval/corpus/local-tool-corpus.v2.jsonl
         buildPhase: resources
@@ -42,6 +43,7 @@ targets:
       - ../../OpenGlassesTests/RetrievalEval/EvalIntervals.swift
       # The production local path.
       - ../../OpenGlasses/Sources/Services/LocalLLMService.swift
+      - ../../OpenGlasses/Sources/Services/ScreenAwakeHolds.swift
       - ../../OpenGlasses/Sources/Services/LocalModelBudget.swift
       - ../../OpenGlasses/Sources/Services/MemoryHeadroom.swift
       - ../../OpenGlasses/Sources/Services/LocalMemoryBudget.swift
@@ -60,6 +62,13 @@ targets:
       - path: ../../OpenGlasses/Sources/Resources/Electrical/conductors.json
         buildPhase: resources
       - ../../OpenGlasses/Sources/Services/LLM/LocalTurnRouter.swift
+      # The spoken step words the router reads, in every language, and the language it reads them in.
+      - ../../OpenGlasses/Sources/Services/Flow/CommandPhrases.swift
+      - ../../OpenGlasses/Sources/Services/Flow/CommandPhrases+Lens.swift
+      - ../../OpenGlasses/Sources/Services/Flow/PhraseMatcher.swift
+      - ../../OpenGlasses/Sources/Services/Flow/PhraseGap.swift
+      - ../../OpenGlasses/Sources/Services/Flow/Phrases
+      - ../../OpenGlasses/Sources/Utils/SpeechLocaleResolver.swift
       - ../../OpenGlasses/Sources/Services/LLM/LocalToolFit.swift
       - ../../OpenGlasses/Sources/Services/LLM/LocalNativeToolPolicy.swift
       - ../../OpenGlasses/Sources/Services/LLM/FieldAssistLocalToolSet.swift
