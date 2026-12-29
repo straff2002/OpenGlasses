@@ -36,14 +36,14 @@
   </nav>
 </header>
 <section class="page-hero">
-  <span class="pill">Version 0.3.1</span>
+  <span class="pill">Version 0.3.2</span>
   <p class="kicker">Avenkin Desk</p>
   <h1>Your phone, linked to the agent on your computer</h1>
   <p class="lede">Send a picture from your glasses or phone to Claude Code, Codex or ChatGPT. Ask an open Claude Code session a question and hear the answer.</p>
   <div class="actions">
-    <a class="button" href="https://github.com/straff2002/OpenGlasses/releases/download/desk-v0.3.1/Avenkin-Desk-0.3.1-mac.dmg">Download for Mac</a>
-    <a class="button ghost" href="https://github.com/straff2002/OpenGlasses/releases/download/desk-v0.3.1/Avenkin-Desk-0.3.1-windows-x64.zip">Windows</a>
-    <a class="button ghost" href="https://github.com/straff2002/OpenGlasses/releases/download/desk-v0.3.1/Avenkin-Desk-0.3.1-linux-x64.tar.gz">Linux</a>
+    <a class="button" href="https://github.com/straff2002/OpenGlasses/releases/download/desk-v0.3.2/Avenkin-Desk-0.3.2-mac.dmg">Download for Mac</a>
+    <a class="button ghost" href="https://github.com/straff2002/OpenGlasses/releases/download/desk-v0.3.2/Avenkin-Desk-0.3.2-windows-x64.zip">Windows</a>
+    <a class="button ghost" href="https://github.com/straff2002/OpenGlasses/releases/download/desk-v0.3.2/Avenkin-Desk-0.3.2-linux-x64.tar.gz">Linux</a>
   </div>
 </section>
 </div>
@@ -66,16 +66,16 @@
 </ol>
 <pre><code>sudo mkdir -p /usr/local/bin &amp;&amp; sudo ln -sf "/Applications/Avenkin Desk.app/Contents/MacOS/avenkin-desk" /usr/local/bin/avenkin-desk</code></pre>
 <h3>Windows</h3>
-<p>For Windows 10 or later. There is a <a href="https://github.com/straff2002/OpenGlasses/releases/download/desk-v0.3.1/Avenkin-Desk-0.3.1-windows-arm64.zip">separate download for Arm computers</a>.</p>
+<p>For Windows 10 or later. There is a <a href="https://github.com/straff2002/OpenGlasses/releases/download/desk-v0.3.2/Avenkin-Desk-0.3.2-windows-arm64.zip">separate download for Arm computers</a>.</p>
 <ol>
   <li>Unzip the download and move its folder somewhere it can stay.</li>
   <li>Open <code>Avenkin Desk.exe</code>. Its icon appears in the system tray, beside the clock; Windows may keep it behind the small arrow there. Click it for the menu. The program isn't signed for Windows, so Windows may warn you about it. <a href="#check">Check the download</a> first if you want to be sure of it.</li>
   <li>If Windows Firewall asks, allow it on private networks, so that your phone can reach it.</li>
 </ol>
 <h3>Linux</h3>
-<p>For 64-bit Intel and AMD computers. There is a <a href="https://github.com/straff2002/OpenGlasses/releases/download/desk-v0.3.1/Avenkin-Desk-0.3.1-linux-arm64.tar.gz">separate download for Arm</a>.</p>
-<pre><code>tar -xzf Avenkin-Desk-0.3.1-linux-x64.tar.gz
-sudo install avenkin-desk-0.3.1/avenkin-desk /usr/local/bin/
+<p>For 64-bit Intel and AMD computers. There is a <a href="https://github.com/straff2002/OpenGlasses/releases/download/desk-v0.3.2/Avenkin-Desk-0.3.2-linux-arm64.tar.gz">separate download for Arm</a>.</p>
+<pre><code>tar -xzf Avenkin-Desk-0.3.2-linux-x64.tar.gz
+sudo install avenkin-desk-0.3.2/avenkin-desk /usr/local/bin/
 avenkin-desk</code></pre>
 <p>On Linux it runs in a terminal window and has no icon.</p>
 
@@ -89,6 +89,7 @@ avenkin-desk</code></pre>
 <p>The menu also shows or deletes the pictures you sent, and quits.</p>
 <p><strong>Send a picture.</strong> Say &ldquo;send this to&rdquo; and your computer's name. Avenkin takes a photo, blurs any faces it finds and asks you before it goes. Then ask your agent about the picture from your glasses.</p>
 <p><strong>Ask Claude Code or Codex.</strong> In your project's folder, open it with <code>avenkin-desk claude</code> or <code>avenkin-desk codex</code>. If your computer doesn't know that command, choose <strong>Connect an Agent</strong>, then copy the line that opens the one you want. Then say &ldquo;ask my computer&rdquo; and your question. When the agent needs permission, you can approve or deny it from the phone or at the computer; the first answer counts.</p>
+<p>Claude Code shows a warning about channels each time, because Avenkin isn't on Anthropic's list of approved ones. It means that what you ask from your phone goes straight into that session. Choose 1 to go on. It may then say &ldquo;no MCP server configured with that name&rdquo;; to see that the link works, open <strong>Your computer</strong> in Avenkin and tap <strong>Check the connection</strong>.</p>
 <p>If you have ChatGPT's desktop app, you already have Codex: <code>avenkin-desk codex</code> uses the one inside it. It opens a session of its own, not one from ChatGPT's window.</p>
 <p><strong>Let it ask you.</strong> An agent you connected can ask you something partway through its work: Avenkin says the question, and your answer goes back to it. Tell the agent, &ldquo;ask me through Avenkin if you need anything&rdquo;. Avenkin has to be open or listening, on the same network.</p>
 <p>With Claude Code, questions use its channels, which Anthropic calls a research preview. Claude Code shows a warning about them each time, and only you can accept it. On a Team or Enterprise plan, your organisation has to turn channels on.</p>
@@ -101,7 +102,7 @@ avenkin-desk</code></pre>
 <p>Remove the computer in Avenkin, under Your computer. In a desktop app, remove the tool in its settings. For the others, use <code>codex mcp remove avenkin-desk</code> or <code>claude mcp remove avenkin-desk</code>. Then quit Avenkin Desk and delete it.</p>
 
 <h2 id="check">Check the download</h2>
-<p>The Mac app is signed with Developer ID Application: Greig Strafford (B9L8ANZQZX) and notarised by Apple. For any download, compare its SHA-256 with the one in <a href="https://github.com/straff2002/OpenGlasses/releases/download/desk-v0.3.1/SHA256SUMS">SHA256SUMS</a>:</p>
+<p>The Mac app is signed with Developer ID Application: Greig Strafford (B9L8ANZQZX) and notarised by Apple. For any download, compare its SHA-256 with the one in <a href="https://github.com/straff2002/OpenGlasses/releases/download/desk-v0.3.2/SHA256SUMS">SHA256SUMS</a>:</p>
 <div class="table-scroll">
 <table>
   <tr><td>Mac</td><td><code>shasum -a 256</code> and the file's name, in Terminal</td></tr>

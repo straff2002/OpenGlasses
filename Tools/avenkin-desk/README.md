@@ -28,7 +28,7 @@ GOOS=windows GOARCH=amd64 go build -o avenkin-desk.exe .
 On a Mac with the Developer ID certificate:
 
 ```bash
-NOTARY_PROFILE=avenkin Scripts/package-avenkin-desk.sh 0.3.1
+NOTARY_PROFILE=avenkin Scripts/package-avenkin-desk.sh 0.3.2
 ```
 
 It makes the Mac disk image (signed, and checked by Apple when `NOTARY_PROFILE` names a profile), the
@@ -64,7 +64,9 @@ answer, and approve or deny what it asks to do while it works on it. The session
 with several open, say which.
 
 - It uses Claude Code's [channels](https://code.claude.com/docs/en/channels-reference), a research
-  preview. Claude Code warns about development channels at each start, and only you can accept that. A
+  preview. Claude Code warns about development channels at each start, and only you can accept that. It
+  may add "no MCP server configured with that name" for a session that is linked: Check the connection,
+  in the app under Your computer, tells you which it is. A
   Team or Enterprise organisation has to turn channels on. They don't work through Bedrock, Google
   Cloud or Microsoft Foundry.
 - It is set up for that session only; nothing is saved in Claude Code's settings. Three tools are allowed

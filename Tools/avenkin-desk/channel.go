@@ -154,6 +154,17 @@ func claudeArguments(program, folder string, extra []string) ([]string, error) {
 	}, extra...), nil
 }
 
+// Claude Code asks this of every channel that isn't on Anthropic's own list. The line about no server was
+// shown for a session whose log said it was connected and registered (2.1.358, 2026-12-29).
+const beforeClaude = `Opening Claude Code. Your phone can ask this session questions, by the name %q.
+
+Claude Code will show a warning first, because Avenkin isn't on Anthropic's list of approved channels.
+It means that what you ask from your phone goes straight into this session. Choose 1 to go on, or 2 to stop.
+It may then say "no MCP server configured with that name". To see that the link works, open Your computer
+in Avenkin on your phone and tap Check the connection.
+
+`
+
 func openClaude(store *Store, extra []string, out io.Writer) error {
 	claude, err := exec.LookPath("claude")
 	if err != nil {
@@ -172,8 +183,7 @@ func openClaude(store *Store, extra []string, out io.Writer) error {
 		return err
 	}
 	sayIfNotRunning(store, out)
-	fmt.Fprintf(out, "Opening Claude Code. Your phone can ask this session questions, by the name %q.\n"+
-		"Claude Code warns about development channels each time; whether to go on is up to you.\n\n", filepath.Base(folder))
+	fmt.Fprintf(out, beforeClaude, filepath.Base(folder))
 	cmd := exec.Command(claude, args...)
 	cmd.Stdin, cmd.Stdout, cmd.Stderr = os.Stdin, os.Stdout, os.Stderr
 	// Ctrl-C is for Claude Code, which has the same terminal.

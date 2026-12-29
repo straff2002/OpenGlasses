@@ -258,13 +258,24 @@ checksums, and publishes nothing. `site/desk/` is the download page.
 **2026-12-29: paired with a real phone** (build 947). The menu says when the phone is connected, or
 when it was last here: nothing stays open between calls, so that is the last call that had its key.
 
+**2026-12-29: first question from a real phone** (build 947, Claude Code 2.1.358): asked by voice, approved on
+the card, answered in Terminal and read aloud. 947 doesn't show the answer in the conversation; the
+phone change that does is a separate one.
+
+**Claude Code's channel warning stays for now.** `--channels` takes only plugins on Anthropic's list, by default
+the channel plugins in `claude-plugins-official`, and that marketplace doesn't take submissions through the
+directory portal. A plugin in our own marketplace, or in the directory, still needs the development flag. A company
+can allow it for its own people (`allowedChannelPlugins`), which needs the plugin form. So the program, the page
+and the README say what the warning means. Getting onto Anthropic's list is a question for Anthropic, and the
+owner's to ask.
+
 **Checked 2026-12-29 on a Mac:** the owner opened the icon and its menu; the code in the menu reads as a
 code; Claude Code and ChatGPT's own Codex both accept the tool (with throwaway settings); Apple notarised a
 build. CI starts the Windows icon build, checks it listens and photographs its menu.
 **Owed:** ChatGPT's and Claude's desktop apps looking at a picture; a real phone; a person on Windows; a run on Linux;
 starting by itself at sign-in, not built.
 
-**Order:** package with `NOTARY_PROFILE`, publish the GitHub release `desk-v0.3.1`, then merge the page. Every package handed to anyone gets
+**Order:** package with `NOTARY_PROFILE`, publish the GitHub release `desk-v0.3.2`, then merge the page. Every package handed to anyone gets
 a version of its own (owner, 2026-12-29).
 
 ## Codex (added 2026-12-29)
