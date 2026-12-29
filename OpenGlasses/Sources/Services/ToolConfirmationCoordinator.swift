@@ -64,6 +64,8 @@ struct PendingToolConfirmation: Identifiable {
     let reply: ConfirmationReplyKind
     /// The plain-language card to show instead of the summary line, when the action has one.
     let card: ApprovalCard?
+    /// Whether the app could undo it (Plan NC §1): the lens card opens on Deny when it could not.
+    let reversibility: ApprovalReversibility
     /// All of what is being approved, under the summary.
     let detail: String?
     /// Only a tap on the phone's card approves this one. A no is taken anywhere.
@@ -72,9 +74,11 @@ struct PendingToolConfirmation: Identifiable {
 
     fileprivate init(toolName: String, summary: String, source: RemoteActionSource,
                      reply: ConfirmationReplyKind = .approval, card: ApprovalCard? = nil,
+                     reversibility: ApprovalReversibility = .irreversible,
                      detail: String? = nil, onPhoneOnly: Bool = false,
                      continuation: CheckedContinuation<ConfirmationAnswer, Never>) {
         self.card = card
+        self.reversibility = reversibility
         self.detail = detail
         self.onPhoneOnly = onPhoneOnly
         self.toolName = toolName
@@ -141,12 +145,15 @@ final class ToolConfirmationCoordinator: ObservableObject {
     /// If another confirmation is already outstanding, nothing is asked and the result is `.busy`
     /// rather than stacking prompts; the caller says so, and the model can retry after the user
     /// has dealt with the first one. `source` attributes the ask on the card and in the spoken
-    /// prompt (BN P1).
+    /// prompt (BN P1). `reversibility` is irreversible unless the caller knows better: these asks
+    /// carry no arguments to read it from.
     func requestConfirmation(toolName: String, summary: String, source: RemoteActionSource = .assistant,
-                             spokenPrompt: String? = nil, detail: String? = nil,
-                             onPhoneOnly: Bool = false) async -> ConfirmationOutcome {
+                             spokenPrompt: String? = nil,
+                             reversibility: ApprovalReversibility = .irreversible,
+                             detail: String? = nil, onPhoneOnly: Bool = false) async -> ConfirmationOutcome {
         switch await ask(toolName: toolName, summary: summary, source: source, reply: .approval,
-                         spokenPrompt: spokenPrompt, detail: detail, onPhoneOnly: onPhoneOnly) {
+                         spokenPrompt: spokenPrompt, reversibility: reversibility,
+                         detail: detail, onPhoneOnly: onPhoneOnly) {
         case .busy: return .busy
         case .answered(.approved): return .approved
         case .answered(.denied), .answered(.text), .answered(.alternative): return .declined
@@ -181,15 +188,17 @@ final class ToolConfirmationCoordinator: ObservableObject {
     /// The card still shows the source and `summary`.
     private func ask(toolName: String, summary: String, source: RemoteActionSource,
                      reply: ConfirmationReplyKind, spokenPrompt: String? = nil,
-                     card: ApprovalCard? = nil, detail: String? = nil,
-                     onPhoneOnly: Bool = false) async -> AskResult {
+                     card: ApprovalCard? = nil,
+                     reversibility: ApprovalReversibility = .irreversible,
+                     detail: String? = nil, onPhoneOnly: Bool = false) async -> AskResult {
         // Never stack prompts, and never report this as the wearer's no: they were not asked.
         if pending != nil { return .busy }
         onSpeakPrompt?(spokenPrompt ?? card?.spoken ?? RemoteActionConsentRequest(source: source, summary: summary).spokenPrompt)
         let answer = await withCheckedContinuation { (continuation: CheckedContinuation<ConfirmationAnswer, Never>) in
             pending = PendingToolConfirmation(toolName: toolName, summary: summary, source: source,
-                                              reply: reply, card: card, detail: detail,
-                                              onPhoneOnly: onPhoneOnly, continuation: continuation)
+                                              reply: reply, card: card, reversibility: reversibility,
+                                              detail: detail, onPhoneOnly: onPhoneOnly,
+                                              continuation: continuation)
         }
         return .answered(answer)
     }
@@ -205,6 +214,7 @@ final class ToolConfirmationCoordinator: ObservableObject {
                          source: RemoteActionSource = .assistant,
                          binding: ApprovalBinding,
                          card: ApprovalCard? = nil,
+                         reversibility: ApprovalReversibility = .irreversible,
                          at now: Date = Date(),
                          ttl: TimeInterval = ApprovalGrant.defaultTTL) async -> ApprovalDecision {
         let consent = consentDecision(for: source, at: now)
@@ -214,7 +224,8 @@ final class ToolConfirmationCoordinator: ObservableObject {
         }
         guard pending == nil else { return .busy }
         let asked = consent.promptPrefix.map { "\($0) \(summary)" } ?? summary
-        switch await ask(toolName: toolName, summary: asked, source: source, reply: .approval, card: card) {
+        switch await ask(toolName: toolName, summary: asked, source: source, reply: .approval, card: card,
+                         reversibility: reversibility) {
         case .busy: return .busy
         case .answered(.approved): break
         case .answered(.alternative): return .chooseAnother

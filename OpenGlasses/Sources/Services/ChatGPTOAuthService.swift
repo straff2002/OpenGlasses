@@ -1,3 +1,4 @@
+import Combine
 import Foundation
 
 /// Network/persistence edge for the "Sign in with ChatGPT" OAuth flow (Plan BW P3). The
@@ -31,7 +32,7 @@ final class ChatGPTOAuthService: ObservableObject {
 
     private var credentials: ChatGPTOAuth.Credentials? {
         didSet {
-            isConnected = credentials != nil
+            refreshConnected()
             ChatGPTContextCatalog.hydrateImageInput(accountID: credentials?.accountID)
         }
     }
@@ -49,10 +50,22 @@ final class ChatGPTOAuthService: ObservableObject {
         if let data = self.credentialStore.load(),
            let stored = try? JSONDecoder().decode(ChatGPTOAuth.Credentials.self, from: data) {
             credentials = stored
-            isConnected = true
+            isConnected = ChatGPTOAuth.isOffered
         }
         // Property observers don't run in an initialiser.
         ChatGPTContextCatalog.hydrateImageInput(accountID: credentials?.accountID)
+        // A company taking over the phone, or leaving it.
+        policyObserver = NotificationCenter.default.publisher(for: .orgPolicyDidChange)
+            .receive(on: DispatchQueue.main)
+            .sink { [weak self] _ in MainActor.assumeIsolated { self?.refreshConnected() } }
+    }
+
+    private var policyObserver: AnyCancellable?
+
+    /// A sign-in made before a company managed the phone is kept, unused, until it leaves.
+    private func refreshConnected() {
+        let connected = credentials != nil && ChatGPTOAuth.isOffered
+        if isConnected != connected { isConnected = connected }
     }
 
     /// Bumped whenever a device-code attempt is abandoned, so one still waiting is discarded.
@@ -161,7 +174,7 @@ final class ChatGPTOAuthService: ObservableObject {
     /// The current access token, refreshed first if it's at/near expiry.
     /// Returns nil when no account is connected or no usable token is left after the refresh.
     func validAccessToken() async -> String? {
-        guard let current = credentials else { return nil }
+        guard ChatGPTOAuth.isOffered, let current = credentials else { return nil }
         guard current.needsRefresh() else { return current.accessToken }
         return await refreshedAccessToken(rejecting: nil)
     }
@@ -171,7 +184,7 @@ final class ChatGPTOAuthService: ObservableObject {
     /// already replaced that token, in which case the replacement is returned as it stands.
     /// Returns nil when no account is connected or the refresh did not produce a new token.
     func accessToken(afterRejecting rejectedToken: String) async -> String? {
-        guard credentials != nil else { return nil }
+        guard ChatGPTOAuth.isOffered, credentials != nil else { return nil }
         return await refreshedAccessToken(rejecting: rejectedToken)
     }
 

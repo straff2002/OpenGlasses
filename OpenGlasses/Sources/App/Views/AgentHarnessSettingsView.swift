@@ -4,15 +4,21 @@ import SwiftUI
 /// URL endpoint. Surfaced from Agentic Features, so it only appears when Agent Mode is on.
 struct AgentHarnessSettingsView: View {
     @EnvironmentObject var appState: AppState
+    @ObservedObject private var session = AgentSessionService.shared
 
     @State private var defaultKind: AgentHarnessKind = Config.defaultAgentHarness
     @State private var config: CustomHarnessConfig = Config.customAgentHarness ?? CustomHarnessConfig()
     @State private var saved = false
-    // Codex / Claude Code remote (Plan N Phase 3)
+    /// Whether the chosen backend has what it needs; read again after each save.
+    @State private var defaultIsReady = true
+    // Codex (Plan N Phase 3)
     @State private var codexToken: String = Config.codexAgentToken
     @State private var codexBaseURL: String = Config.codexAgentBaseURL
+    // The wearer's own Claude scheduled task (Plan PJ)
+    @State private var claudeFireURL: String = Config.claudeTaskFireURL
     @State private var claudeToken: String = Config.claudeRemoteToken
-    @State private var claudeBaseURL: String = Config.claudeRemoteBaseURL
+    @State private var claudeSaved = false
+    @State private var instructionsCopied = false
 
     var body: some View {
         Form {
@@ -24,28 +30,35 @@ struct AgentHarnessSettingsView: View {
                 }
                 .onChange(of: defaultKind) { _, kind in
                     Config.setDefaultAgentHarness(kind)
+                    readReadiness()
                 }
             } header: {
                 Text("Default")
             } footer: {
-                Text("Which backend the “code_agent” voice tool dispatches to. OpenClaw uses your existing gateway connection; Custom uses the endpoint below.")
+                VStack(alignment: .leading, spacing: 6) {
+                    if !defaultIsReady {
+                        Label("\(defaultKind.displayName) isn't set up yet, so it can't take a task.", systemImage: "exclamationmark.triangle")
+                            .foregroundStyle(OGTheme.errorLabel)
+                    }
+                    Text("Which backend the “code_agent” voice tool dispatches to. OpenClaw uses your existing gateway connection; Custom uses the endpoint below.")
+                }
             }
 
             Section {
                 SecretInputField(placeholder: String(localized: "OpenAI Codex API token"), text: $codexToken)
                 urlField("Base URL (optional override)", text: $codexBaseURL)
-                SecretInputField(placeholder: String(localized: "Claude Code API token"), text: $claudeToken)
-                urlField("Base URL (optional override)", text: $claudeBaseURL)
                 Button {
-                    saveRemotePresets()
+                    saveCodex()
                 } label: {
-                    Label("Save Codex / Claude Code", systemImage: "square.and.arrow.down")
+                    Label("Save Codex", systemImage: "square.and.arrow.down")
                 }
             } header: {
-                Text("OpenAI Codex · Claude Code (remote)")
+                Text("OpenAI Codex")
             } footer: {
-                Text("Paste a token to enable the backend — the endpoints are pre-filled (override the base URL only if your deployment differs). Tokens are stored in the Keychain. Live dispatch is verified against your endpoint.")
+                Text("Paste a token to enable the backend — the endpoint is pre-filled (override the base URL only if your deployment differs). The token is stored in the Keychain. Live dispatch is verified against your endpoint.")
             }
+
+            claudeSection
 
             Section {
                 TextField("Name (e.g. My Agent SDK)", text: $config.name)
@@ -155,6 +168,7 @@ struct AgentHarnessSettingsView: View {
                         Config.setCustomAgentHarness(nil)
                         config = CustomHarnessConfig()
                         appState.rebuildAgentHarnessRegistry()
+                        readReadiness()
                         saved = false
                     } label: {
                         Label("Remove endpoint", systemImage: "trash")
@@ -167,20 +181,95 @@ struct AgentHarnessSettingsView: View {
         .navigationTitle("Remote Agents")
         .navigationBarTitleDisplayMode(.inline)
         .ogFormStyle()
+        .onAppear(perform: readReadiness)
+    }
+
+    private func readReadiness() {
+        defaultIsReady = AgentSessionService.shared.isReady(defaultKind)
     }
 
     private func save() {
         Config.setCustomAgentHarness(config)
         appState.rebuildAgentHarnessRegistry()
+        readReadiness()
         saved = true
     }
 
-    private func saveRemotePresets() {
+    // MARK: - Claude task (Plan PJ)
+
+    private var claudeAddressIsWrong: Bool {
+        !claudeFireURL.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+            && ClaudeTaskTrigger.fireURL(claudeFireURL) == nil
+    }
+
+    private var claudeCanSave: Bool {
+        let nothing = [claudeFireURL, claudeToken].allSatisfy { $0.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
+        return nothing || ClaudeTaskTrigger(address: claudeFireURL, token: claudeToken) != nil
+    }
+
+    @ViewBuilder
+    private var claudeSection: some View {
+        Section {
+            VStack(alignment: .leading, spacing: 6) {
+                Text("1. In Claude Code on the web, make a scheduled task and paste in the instructions below. Connect any services it needs, such as Microsoft 365 or DocuSign, to your Claude account and add them to the task.")
+                Text("2. Add an API trigger to the task and generate its token.")
+                Text("3. Paste the task's Fire URL and token here.")
+            }
+            .font(.footnote)
+            .foregroundStyle(.secondary)
+            Button {
+                UIPasteboard.general.string = ClaudeTaskTrigger.savedPrompt
+                instructionsCopied = true
+            } label: {
+                Label(instructionsCopied ? "Copied" : "Copy the task's instructions",
+                      systemImage: instructionsCopied ? "checkmark" : "doc.on.doc")
+            }
+            urlField("Fire URL", text: $claudeFireURL)
+                .onChange(of: claudeFireURL) { claudeSaved = false }
+            SecretInputField(placeholder: String(localized: "The task's token"), text: $claudeToken)
+                .onChange(of: claudeToken) { claudeSaved = false }
+            Button {
+                saveClaude()
+            } label: {
+                Label(claudeSaved ? "Saved" : "Save Claude task",
+                      systemImage: claudeSaved ? "checkmark.circle.fill" : "square.and.arrow.down")
+            }
+            .disabled(!claudeCanSave)
+            if let run = session.activeRun, run.status == .handedOver {
+                LabeledContent("Last task sent") { Text(run.startedAt, style: .time) }
+                if let link = run.link {
+                    Link(destination: link) { Label("Open in Claude", systemImage: "arrow.up.forward.app") }
+                }
+            }
+        } header: {
+            Text("Claude Code (cloud task)")
+        } footer: {
+            VStack(alignment: .leading, spacing: 6) {
+                if claudeAddressIsWrong {
+                    Label("That isn't a Fire URL. Copy it from the task's API trigger in Claude.", systemImage: "exclamationmark.triangle")
+                        .foregroundStyle(OGTheme.errorLabel)
+                }
+                Text("What you ask is sent to this task, and Claude does it using the task's own connectors. Avenkin can start it but can't see how it went. The URL and token are kept in the Keychain and sent only to Anthropic.")
+                if AgentRelayPlacement.current.showsSwitch {
+                    Text("For Claude to tell you the result, add Avenkin to your Claude account with Connect your own agents, and leave it on for the task.")
+                }
+            }
+        }
+    }
+
+    private func saveClaude() {
+        Config.setClaudeTaskFireURL(claudeFireURL.trimmingCharacters(in: .whitespacesAndNewlines))
+        Config.setClaudeRemoteToken(claudeToken.trimmingCharacters(in: .whitespacesAndNewlines))
+        appState.rebuildAgentHarnessRegistry()
+        readReadiness()
+        claudeSaved = true
+    }
+
+    private func saveCodex() {
         Config.setCodexAgentToken(codexToken.trimmingCharacters(in: .whitespaces))
         Config.setCodexAgentBaseURL(codexBaseURL.trimmingCharacters(in: .whitespaces))
-        Config.setClaudeRemoteToken(claudeToken.trimmingCharacters(in: .whitespaces))
-        Config.setClaudeRemoteBaseURL(claudeBaseURL.trimmingCharacters(in: .whitespaces))
         appState.rebuildAgentHarnessRegistry()
+        readReadiness()
     }
 
     @ViewBuilder

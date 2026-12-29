@@ -749,6 +749,8 @@ enum PrivacyLog {
         case albumRetriedUntargeted, albumCreateFailed
         /// The library would not take a photo's own file, so its decoded picture was saved instead.
         case originalRefused
+        /// The library would not take a landscape photo as an edit of the uncut one.
+        case editRefused
     }
 
     enum PhotoLibraryAsset: String { case image, video }
@@ -1427,6 +1429,8 @@ enum PrivacyLog {
         case listenerRefused
         case onDeviceUnavailable, contextConfigured
         case detected, fuzzyDetected, bargeIn, stopCommand
+        /// Plan PE. The "Listen for Wake Word" action ran; `reason` is what it came to.
+        case listenAgain
         /// A wake phrase heard while the assistant was asleep, with no "wake up" after it. Once
         /// per sleep, and never what was said.
         case ignoredAsleep
@@ -1794,7 +1798,8 @@ enum PrivacyLog {
         case toolExposure
         // A ChatGPT turn sent the account catalog's default because the saved model is not in the
         // catalog (`ChatGPTModelAvailability`): the model sent, and the saved one as the detail.
-        // Both are public catalog ids.
+        // Both are public catalog ids. Reason `refused` when the backend turned the saved model
+        // away and the turn was sent once more.
         case modelSubstituted
         // Plan GE — the conversation moved onto the phone or back; route tokens and counts only.
         case offlineHandoff, offlineTurn
@@ -1829,6 +1834,11 @@ enum PrivacyLog {
         // A cloud reply still claimed a save nothing backed, and was said with the claim taken
         // out. The character count of the reply and the provider label only.
         case saveClaimReplaced
+        // A cloud reply said something was asked, sent or set for the wearer when no call this turn
+        // did it (`CloudActionClaim`): asked once more, then said without the claim. The character
+        // count of the reply and the provider label only.
+        case actionClaimReasked
+        case actionClaimReplaced
         // Plan FG P1a — an account route's request was refused with a 401 and a refresh was
         // forced; `success` says whether a new token came back for the one retry. Provider only.
         case authRefreshRetry

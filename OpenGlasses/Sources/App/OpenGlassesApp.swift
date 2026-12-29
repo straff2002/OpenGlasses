@@ -1849,6 +1849,8 @@ class AppState: ObservableObject, AppStateProtocol {
     let agentNotificationQueue = AgentNotificationQueue()
     /// The wearer's agent addresses (Plan OB P2). See `AppState+AgentRelay.swift`.
     lazy var agentRelayWiring = AgentRelayWiring(appState: self)
+    /// Plan IC: the last answer from an agent on the wearer's computer, for a question that follows it.
+    let computerAnswer = ComputerAnswerNote()
     let playbookStore = PlaybookStore()
     /// Interactive HUD (Display Phase 3 / Plan X): drives a Now/Next task card on the
     /// glasses from the active Playbook, navigable with the Neural Band.
@@ -3687,11 +3689,12 @@ class AppState: ObservableObject, AppStateProtocol {
         var myMemory = MyMemoryTool()
         let memoryFactsForTool = memoryFacts
         let memoryForScope = userMemory
-        myMemory.facts = {
+        let factsInScope: @MainActor () -> [MemoryFact] = {
             MyMemoryToolScope.visible(memoryFactsForTool.repository.load().facts,
                                       activePersona: memoryForScope.activePersonaId,
                                       agentModeEnabled: Config.agentModeEnabled)
         }
+        myMemory.facts = factsInScope
         myMemory.forgetter = memoryFacts.forgetter
         myMemory.corrector = memoryFacts.corrector
         myMemory.confirm = { [weak self] summary in
@@ -3704,6 +3707,12 @@ class AppState: ObservableObject, AppStateProtocol {
             MemoryHandOffNotifier.post()
         }
         nativeToolRegistry.register(myMemory)
+
+        // "Where are my keys?" looks through the same facts, for a place told as "remember that…".
+        if var objectMemory = nativeToolRegistry.tool(named: "object_memory") as? ObjectMemoryTool {
+            objectMemory.facts = factsInScope
+            nativeToolRegistry.register(objectMemory)
+        }
 
         // Wire agent document store into the doc editing tool
         if var docTool = nativeToolRegistry.tool(named: "edit_agent_docs") as? AgentDocumentTool {
@@ -3759,6 +3768,7 @@ class AppState: ObservableObject, AppStateProtocol {
         // Mirror spoken AI responses + ambient captions to the in-lens HUD (no-op on
         // glasses without a display, and gated behind Config.glassesDisplayEnabled).
         speechService.glassesDisplay = glassesDisplay
+        glassesDisplay.isPhotoOwed = { [weak self] in self?.cameraService.isPhotoOwed ?? false }
         glassesDisplay.onDebugEvent = { [weak self] message in
             Task { @MainActor in self?.addDebugEvent(message) }
         }
@@ -4412,6 +4422,10 @@ class AppState: ObservableObject, AppStateProtocol {
         // above stays fire-and-forget: nobody acts on how a progress line landed.
         AgentSessionService.shared.speakResult = { [weak self] line in
             guard let self else { return .failed(reason: "the app was torn down") }
+            // Shown as an agent's message is: in the computer's name, and never sent to a model.
+            if let answer = self.computerAnswer.take(from: AgentSessionService.shared) {
+                self.showAgentWords(answer.words, from: answer.computer)
+            }
             return await self.speechService.speakReporting(line, source: .reply)
         }
         // The crash window: a record of what was read out survives a relaunch, so a result whose
@@ -7556,6 +7570,7 @@ class AppState: ObservableObject, AppStateProtocol {
             }
 
             photoCaptured = true
+            try PictureCheck.requireSomethingToSee(photoData)   // Plan PF
             stageAnswerPicture(photoData)   // Plan LC §5
             let rawResponse = try await llmService.sendMessageCascading(
                 prompt,
@@ -7933,6 +7948,7 @@ class AppState: ObservableObject, AppStateProtocol {
 
             let prompt = "Describe what you see in this image."
             photoCaptured = true
+            try PictureCheck.requireSomethingToSee(photoData)   // Plan PF
             stageAnswerPicture(photoData)   // Plan LC §5
             let rawResponse = try await llmService.sendMessageCascading(
                 prompt,
@@ -8013,7 +8029,7 @@ class AppState: ObservableObject, AppStateProtocol {
         do {
             // Plan LU decision 3: the wearer's own shot, filed in Photos even while private.
             let photoData = try await CaptureLibraryScope.$explicitPhoto.withValue(true) {
-                try await cameraService.capturePhoto()
+                try await cameraService.captureShapedPhoto().chosen
             }
             // Restore audio for wake word if in direct mode (camera reconfigured audio for Bluetooth)
             if currentMode == .direct {
@@ -8053,7 +8069,7 @@ class AppState: ObservableObject, AppStateProtocol {
 
             // Plan LU decision 3: an explicit photo, filed as the wearer asked even while private.
             let photoData = try await CaptureLibraryScope.$explicitPhoto.withValue(true) {
-                try await cameraService.capturePhoto()
+                try await cameraService.captureShapedPhoto().chosen
             }
 
             if currentMode == .direct {
@@ -8920,17 +8936,14 @@ class AppState: ObservableObject, AppStateProtocol {
             })
         let custom = CustomAgentHarness(config: Config.customAgentHarness ?? CustomHarnessConfig())
 
-        // Codex / Claude Code remote (Plan N Phase 3) — preset-backed HTTP harnesses, ready when a token is set.
+        // Codex (Plan N Phase 3) — a preset-backed HTTP harness, ready when a token is set.
         let codex = CustomAgentHarness(
             kind: .codexCloud,
             config: AgentHarnessPreset.codexCloud(token: Config.codexAgentToken, baseURL: Config.codexAgentBaseURL),
             displayName: AgentHarnessKind.codexCloud.displayName,
             isConfigured: !Config.codexAgentToken.isEmpty)
-        let claudeCode = CustomAgentHarness(
-            kind: .claudeRemote,
-            config: AgentHarnessPreset.claudeRemote(token: Config.claudeRemoteToken, baseURL: Config.claudeRemoteBaseURL),
-            displayName: AgentHarnessKind.claudeRemote.displayName,
-            isConfigured: !Config.claudeRemoteToken.isEmpty)
+        let claudeCode = ClaudeTaskHarness(trigger: ClaudeTaskTrigger(address: Config.claudeTaskFireURL,
+                                                                      token: Config.claudeRemoteToken))
 
         return AgentHarnessRegistry([openClaw, custom, codex, claudeCode])
     }
@@ -9499,6 +9512,9 @@ class AppState: ObservableObject, AppStateProtocol {
                 // still went with them.
                 let prompt = talksAboutView ? TalkAboutViewTurn.prompt(for: query) : query
                 var stillTaken = true
+                // Plan PI: "take a landscape photo". Otherwise the Photo Shape setting decides.
+                let landscapeAsked = !talksAboutView && self.voiceCommandParser.isLandscapePhoto(text)
+                var savedAsLandscape = false
 
                 // The conversation this answer will belong to. A reset advances the generation,
                 // so an answer that arrives after one is stale and must reach neither the
@@ -9522,9 +9538,14 @@ class AppState: ObservableObject, AppStateProtocol {
                                 photoData = try await self.talkAboutViewStill()
                             } else if self.cameraService.hasPhotoLink {
                                 // Plan OX: "take a picture" is the wearer's own photo, so it may be full size.
-                                photoData = try await WearersPhotoScope.$isActive.withValue(true) {
-                                    try await self.cameraService.capturePhoto()
+                                let photo = try await WearersPhotoScope.$isActive.withValue(true) {
+                                    try await PhotoShapeScope.$asked.withValue(landscapeAsked ? .landscape : nil) {
+                                        try await self.cameraService.captureShapedPhoto()
+                                    }
                                 }
+                                // Avenkin looks at the whole photo, whatever shape is saved.
+                                photoData = photo.original
+                                savedAsLandscape = landscapeAsked && photo.landscape != nil
                             } else {
                                 let sessions = FieldSessionService.shared
                                 let jobID = sessions.activeSession?.id
@@ -9547,6 +9568,9 @@ class AppState: ObservableObject, AppStateProtocol {
                             self.cameraService.restoreAudioForWakeWord()
                             if let photoData {
                                 photoCaptured = true
+                                // Plan PF. Not a photo framed on the phone's own screen: the wearer
+                                // saw that one, and it may already be on the job.
+                                if devicePhoto == nil { try PictureCheck.requireSomethingToSee(photoData) }
                                 self.stageAnswerPicture(photoData)   // Plan LC §5
                             } else {
                                 // Plan OD: no still, so the question goes alone and the reply says so.
@@ -9557,7 +9581,7 @@ class AppState: ObservableObject, AppStateProtocol {
 
                             return try await PhotoLogTool.$existingVoicePhoto.withValue(photoFilingLine) {
                                 try await self.llmService.sendMessageCascading(
-                                    prompt,
+                                    PhotoShapePolicy.prompt(prompt, savedAsLandscape: savedAsLandscape),
                                     locationContext: self.locationService.locationContext,
                                     imageData: photoData,
                                     memoryContext: self.memoryContextForPrompt(query: prompt),

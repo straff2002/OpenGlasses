@@ -14,6 +14,13 @@ were removed. `onStep` remains the progress hook; the runner narrates the header
 deterministic summary. Constraints continue to be enforced at the router boundary on every step.
 Per-step model-context re-injection is not a shipped behaviour.
 
+**Field report 2026-12-28 (build 858):** "find out exactly what needs to be changed" went through the plan loop, which
+ran two lookups and said "Done — I inspect newly available tools … and check device settings", with nothing of
+what they found: the summary is built from the steps' rationales, never their results. A plan whose every step only
+reads, or with a step that can only answer what it still needs (`PreparingTool`), now goes to the ordinary tool
+loop, which answers from the results. A plan that reads and also acts still runs here, and still doesn't say what
+the reading steps found.
+
 *Phase 1a — deterministic spine (#57):* `AgentPlan`/`AgentStep`/`Reversibility` + `ToolReversibility` table;
 **`SafetySupervisor`** (pure, no-LLM veto — `needsVoiceApproval` / `irreversibleGuard` / quiet-hours / geofence,
 most-severe-wins) wired into `NativeToolRouter` ahead of execution (it now **subsumes** the old high-impact

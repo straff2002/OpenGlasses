@@ -7,8 +7,8 @@ import Foundation
 struct BrainTool: NativeTool {
     let name = "brain"
     let description = """
-    The user's unified on-device brain. 'query' searches ALL memory at once (facts, documents, \
-    people, notes, meetings, knowledge graph) and returns cited findings plus what's missing — \
+    The user's unified on-device brain. 'query' searches ALL memory at once (facts, where things \
+    are, documents, people, notes, meetings, knowledge graph) and returns cited findings plus what's missing — \
     prefer it over individual memory tools when unsure where something lives. 'person' builds a \
     dossier (facts, relationships, encounters) — use before/after meeting someone. 'link' records \
     a relationship ('Alice works at Acme'). 'log_encounter' notes that the user is meeting or just \
@@ -61,6 +61,9 @@ struct BrainTool: NativeTool {
     var currentPlace: (@MainActor () -> EncounterPlace?)?
     /// The graph the tool reads and writes. Tests pass their own; production uses the shared one.
     var brainStore: BrainStore?
+
+    /// Where the wearer said they put things. Tests pass their own.
+    var objectStore: ObjectMemoryStore = .shared
 
     /// The phone's position as an encounter records it.
     struct EncounterPlace: Equatable {
@@ -251,6 +254,15 @@ struct BrainTool: NativeTool {
                 let lines = memoryHits.map { "- \($0.keyName): \($0.value) [memory, \(shortDate($0.createdAt))]" }
                 sections.append("REMEMBERED FACTS:\n" + lines.joined(separator: "\n"))
             }
+        }
+
+        // Where things were put: the objects the question names.
+        let objectHits = ObjectNameMatcher.mentioned(in: question, items: objectStore.all(), name: \.objectName)
+        if !objectHits.isEmpty {
+            let lines = objectHits.prefix(4).map {
+                "- \($0.objectName): \($0.locationDescription) [object, \(shortDate($0.savedAt))]"
+            }
+            sections.append("WHERE THINGS ARE:\n" + lines.joined(separator: "\n"))
         }
 
         // Documents (embedding search over ingested document chunks). Scoped to the active project

@@ -1,5 +1,8 @@
 # Plan BW — ChatGPT Subscription Sign-In (Codex OAuth provider)
 
+**Personal phones only since 2026-12-29:** a phone a company manages uses an OpenAI API key (Plan
+[MH](MH-app-store-compliance-gaps.md) P3).
+
 **Status: ✅ Shipped through P4's code half; account-scoped models + advanced device-code
 fallback added 2026-08-29 — on-device verification checklist still owed (wire-format fixes
 2026-08-31–09-04 show partial live exercise against a real ChatGPT account). 2026-10-21: an xAI (SuperGrok) account sign-in added on the same scaffolding — see the amendment at the end; its live sign-in check is owed. 2026-11-18: photos reopened per model — a ChatGPT model sees when the account's catalog says it takes images (P4's image turn, below); the live photo turn is owed.** P1 (`ChatGPTOAuth` + shared `PKCE`/`OAuthCodeInput`), P2 (`ResponsesTranslator` +

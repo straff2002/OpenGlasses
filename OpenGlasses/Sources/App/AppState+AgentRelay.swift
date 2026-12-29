@@ -17,6 +17,15 @@ extension AppState {
 
     func startAgentRelay() { agentRelayWiring.start() }
 
+    /// Puts an agent's words on the conversation on screen and in History, under its name. Shown only:
+    /// they are never sent to a model.
+    func showAgentWords(_ text: String, from name: String) {
+        // Conversation history off, or a private conversation open: nothing is stored. The private one
+        // is not given it either, since its transcript is what the model is sent.
+        guard persistsConversation, !Config.hipaaMode else { return }
+        conversationStore.addAgentMessage(text, from: name, mode: currentMode.rawValue, personaId: activePersona?.id)
+    }
+
     /// Registered beside the notification delegate, so a press that launches the app finds it.
     func registerAgentApprovalHandler() {
         NotificationActionHub.shared.register(categoryID: AgentApprovalNotice.category.id) { [weak self] press in
@@ -311,11 +320,7 @@ final class LiveAgentRelayActions: AgentRelayActions {
     }
 
     func showInConversation(_ text: String, from addressName: String) {
-        // Conversation history off, or a private conversation open: nothing is stored. The private one
-        // is not given it either, since its transcript is what the model is sent.
-        guard let app, app.persistsConversation, !Config.hipaaMode else { return }
-        app.conversationStore.addAgentMessage(text, from: addressName, mode: app.currentMode.rawValue,
-                                              personaId: app.activePersona?.id)
+        app?.showAgentWords(text, from: addressName)
     }
 
     func addNote(_ text: String, from addressName: String) async -> Bool {
