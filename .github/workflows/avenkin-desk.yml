@@ -5,6 +5,9 @@ name: Avenkin Desk
 
 on:
   workflow_dispatch:
+  # Weekly as well: a new advisory against Go or a module arrives without any change here.
+  schedule:
+    - cron: '17 6 * * 1'
   pull_request:
     paths:
       - 'Tools/avenkin-desk/**'
@@ -27,9 +30,14 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     env:
-      # The same toolchain and digest as contracts-transport.yml. Bump them together.
-      GO_VERSION: '1.27.1'
-      GO_SHA256: '63d339f0da5ab53635a56f2490a7984dfe12dfcff22ad749f63edaf590168445'
+      # This program's own toolchain, the newest patch release: it listens on the network, so it
+      # follows Go's security fixes at once. The office transport's pin (Scripts/go-pin.env,
+      # contracts-transport.yml) is a separate one. The digest is the one go.dev publishes.
+      GO_VERSION: '1.27.5'
+      GO_SHA256: '174b28eaedab04ef98bf14ee72d24122d14f66fcde618c76028b61d9f88fff91'
+      # The Go team's checker for known advisories, and its module's checksum from sum.golang.org.
+      GOVULNCHECK_VERSION: 'v1.11.0'
+      GOVULNCHECK_SUM: 'h1:iRXbH7VKDQgmgSut6EX60AYCaBK9i5DWWe7jpwj7QWw='
     defaults:
       run:
         working-directory: Tools/avenkin-desk
@@ -51,6 +59,22 @@ jobs:
         run: |
           set -euo pipefail
           for system in darwin windows linux; do GOOS=$system go vet ./...; done
+
+      # Fails when this program can reach code with a known advisory, in Go's own library or in a
+      # module. The fix is nearly always a newer GO_VERSION above or a newer module in go.mod.
+      # It asks vuln.go.dev about the modules in go.mod, which are public.
+      - name: Known advisories in Go and the modules (govulncheck)
+        run: |
+          set -euo pipefail
+          sum=$(cd "$RUNNER_TEMP" && go mod download -json "golang.org/x/vuln@${GOVULNCHECK_VERSION}" |
+            python3 -c 'import json,sys; print(json.load(sys.stdin)["Sum"])')
+          [[ "$sum" == "$GOVULNCHECK_SUM" ]] || { echo "govulncheck's checksum is $sum, not the pinned one" >&2; exit 1; }
+          GOBIN="$RUNNER_TEMP/govulncheck" go install "golang.org/x/vuln/cmd/govulncheck@${GOVULNCHECK_VERSION}"
+          # The Mac build's menu code needs Apple's compiler, so it is checked without it, as the build below is.
+          for system in darwin windows linux; do
+            echo "== $system"
+            GOOS=$system CGO_ENABLED=0 "$RUNNER_TEMP/govulncheck/govulncheck" ./...
+          done
 
       - name: go test -race
         run: go test -race ./...
