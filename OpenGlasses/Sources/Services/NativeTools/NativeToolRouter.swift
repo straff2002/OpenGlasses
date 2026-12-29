@@ -406,6 +406,11 @@ final class NativeToolRouter: ToolExecutionAuthority {
             decision = .confirm(summary: preparation?.summary
                                 ?? PromptInjectionPolicy.actionSummary(toolName: name, args: args))
         }
+        if case .hold = decision, privateSpan == nil,
+           let present = homeDecisionIfPresent(call, profile: profile, safetyContext: safetyContext,
+                                               preparation: preparation) {
+            decision = present
+        }
         // What a hold is filed under, and what an answer to the same call finds it by.
         let holdKey = ActivityHoldKey.make(seamIdentity: profile.seam.identity, toolName: name,
                                            definitionDigest: profile.definitionDigest,
@@ -461,8 +466,8 @@ final class NativeToolRouter: ToolExecutionAuthority {
             // The confirmation summary quotes the arguments back ("send \'meet at 8\' to …"),
             // which is the very thing the gate is holding — so the tool name is all that is kept.
             PrivacyLog.toolGate(.confirmationRequired, tool: name)
-            // Consulted only here, where the answer would have been to ask: a refusal, a block and
-            // a hold above stand whatever has been allowed.
+            // Consulted only where the answer would have been to ask: a refusal and a block above
+            // stand whatever has been allowed, and so does a hold on anything but the home.
             let alwaysOptions = privateSpan == nil
                 ? standingOptions(call, profile: profile, preparation: preparation) : []
             if standingYesCovers(call, options: alwaysOptions, safetyContext: safetyContext) {
@@ -865,6 +870,23 @@ final class NativeToolRouter: ToolExecutionAuthority {
             || (ledger?.hasCallInFlight(tool: nil) == true && ledger?.readExternalUntrusted == true)
         return !readOutside
             || ApprovalReversibility.classify(toolName: call.name, args: call.arguments.rawValues) == .reversible
+    }
+
+    /// What a held home call would get if the wearer were at the phone, when they always allow it.
+    ///
+    /// A locked phone counts as away, and an acting tool is held then because nobody is there to
+    /// answer. Nobody needs to answer for a light that is always allowed, and a phone locked by the
+    /// bed is when a light is most wanted. Only the presence rule is set aside: the ladder runs
+    /// again with every other one, so the home region still blocks.
+    private func homeDecisionIfPresent(_ call: ResolvedToolCall, profile: DispatchProfile,
+                                       safetyContext: SafetyContext,
+                                       preparation: ToolCallPreparation?) -> ToolAuthorizationDecision? {
+        guard SafetySupervisor.actuationTools.contains(call.name),
+              standingYesCovers(call, options: standingOptions(call, profile: profile, preparation: preparation),
+                                safetyContext: safetyContext) else { return nil }
+        var present = safetyContext
+        present.autonomy = .autoAct
+        return authorizationDecision(call, profile: profile, safetyContext: present, preparation: preparation)
     }
 
     // MARK: - Plan approval (Plan LP §1)

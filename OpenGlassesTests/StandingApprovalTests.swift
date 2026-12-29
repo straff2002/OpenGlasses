@@ -1,3 +1,4 @@
+import CoreLocation
 import XCTest
 @testable import OpenGlasses
 
@@ -186,6 +187,9 @@ final class StandingApprovalTests: XCTestCase {
     }
 
     private var hour = 12
+    private var autonomy = Autonomy.autoAct
+    /// Set to turn the home-region rule on, with the wearer far from home.
+    private var farFromHome = false
 
     private func makeRouter(_ coordinator: ToolConfirmationCoordinator) -> NativeToolRouter {
         let registry = NativeToolRegistry(locationService: LocationService())
@@ -195,8 +199,11 @@ final class StandingApprovalTests: XCTestCase {
         router.confirmationCoordinator = coordinator
         router.safetyContextProvider = { [unowned self] in
             let now = Calendar.current.date(bySettingHour: self.hour, minute: 0, second: 0, of: Date())!
-            return SafetyContext(now: now, location: nil, homeRegion: nil, enabledRules: [.needsVoiceApproval, .timeOfDay],
-                                 quietHoursStart: 22, quietHoursEnd: 7, autonomy: .autoAct)
+            return SafetyContext(now: now,
+                                 location: self.farFromHome ? CLLocationCoordinate2D(latitude: 1, longitude: 1) : nil,
+                                 homeRegion: self.farFromHome ? HomeRegion(latitude: 0, longitude: 0, radius: 150) : nil,
+                                 enabledRules: [.needsVoiceApproval, .timeOfDay, .geofence],
+                                 quietHoursStart: 22, quietHoursEnd: 7, autonomy: self.autonomy)
         }
         return router
     }
@@ -277,6 +284,41 @@ final class StandingApprovalTests: XCTestCase {
             let lamp = await run(router, coordinator, "smart_home", ["action": "on", "device": "lamp"])
             XCTAssertFalse(lamp.asked, "a lamp can be put back")
         }
+    }
+
+    /// Checking on a sleeping child: late, the phone locked by the bed, and no wish to answer a
+    /// question. A locked phone counts as away, which holds what acts on the home.
+    func testAllowedLightsWorkAtNightWithThePhoneLocked() async throws {
+        store.allow(try XCTUnwrap(options("smart_home", ["action": "on", "device": "lamp"]).last), at: Date())
+        let coordinator = ToolConfirmationCoordinator()
+        let router = makeRouter(coordinator)
+        var held: [String] = []
+        router.onActionHeld = { held.append($0) }
+        hour = 23
+        for level in [Autonomy.autoAct, .recommend, .paused] {
+            autonomy = level
+            for args in [["action": "on", "device": "hall"], ["action": "off", "device": "hall"],
+                         ["action": "brightness", "device": "nursery lamp", "value": "10"]] {
+                let light = await run(router, coordinator, "smart_home", args)
+                XCTAssertFalse(light.asked, "\(level) \(args)")
+                XCTAssertEqual(light.text, "ran standing=true", "\(level) \(args)")
+            }
+        }
+        XCTAssertEqual(held, [])
+
+        // The door is still held, and so is a message.
+        let door = await run(router, coordinator, "smart_home", ["action": "unlock", "device": "front door"])
+        XCTAssertNil(door.text)
+        store.allow(try XCTUnwrap(options("send_message", ["to": "Mom"]).first))
+        let message = await run(router, coordinator, "send_message", ["to": "Mom", "body": "hi"])
+        XCTAssertNil(message.text)
+        XCTAssertEqual(held.count, 2)
+
+        // Only the presence rule is set aside.
+        farFromHome = true
+        let away = await run(router, coordinator, "smart_home", ["action": "on", "device": "hall"])
+        XCTAssertFalse(away.asked)
+        XCTAssertNil(away.text, "the home region still blocks")
     }
 
     func testTheActivityListSaysItRanUnderAPermission() throws {

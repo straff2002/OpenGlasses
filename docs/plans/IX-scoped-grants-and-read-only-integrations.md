@@ -39,6 +39,10 @@ every time is what teaches people to say yes without listening.
   lock, it approves once and says it will keep asking.
 - **A long request can be approved by voice** (owner, same day; it was a tap only): the question
   says there is more on the phone than was read out.
+- **A light works with the phone locked.** A locked phone counts as away, and what acts on the home
+  is held then because nobody is there to answer. An always-allowed home action needs no answer, so it
+  runs. Doors, messages and everything else are still held, and the home region still blocks. Quiet
+  hours only ever apply to messages.
 - Looking at the home (list, state) no longer asks.
 - Once something is always allowed, the assistant's instructions say to call the tool and let the app
   ask, because the shipped prompt tells it to confirm a message first. The line never names what was allowed.
