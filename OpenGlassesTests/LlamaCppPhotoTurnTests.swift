@@ -441,15 +441,19 @@ final class LlamaCppPhotoTurnTests: XCTestCase {
                        + LlamaCppLocalInferenceBackend.photoReserveBytes)
     }
 
+    /// Everything under the prompt's opening line, which names the assistant, gives way
+    /// (`Config.compactVisionTurnPrompt`).
     func testALongSystemPromptGivesWayToThePhoto() async throws {
         let engine = FakeEngine()
         engine.pictureTokens = 400
         let backend = try await loadedBackend(engine, installation: installation(contextLength: 1024))
-        let long = String(repeating: "Say it plainly. ", count: 400)
+        let long = "You are Ada.\n" + String(repeating: "Say it plainly.\n", count: 400)
         let answer = try await reply(backend, request([.system(long), .user("How many circles?")]))
         XCTAssertEqual(answer.text, "Three circles")
-        XCTAssertFalse(try XCTUnwrap(engine.renderedPrompts.last).contains(long))
-        XCTAssertTrue(try XCTUnwrap(engine.renderedPrompts.last).contains("How many circles?"))
+        let sent = try XCTUnwrap(engine.renderedPrompts.last)
+        XCTAssertTrue(sent.contains("You are Ada."))
+        XCTAssertFalse(sent.contains("Say it plainly."))
+        XCTAssertTrue(sent.contains("How many circles?"))
     }
 
     func testAPhotoThatCannotFitTheContextIsRefusedWithCounts() async throws {
