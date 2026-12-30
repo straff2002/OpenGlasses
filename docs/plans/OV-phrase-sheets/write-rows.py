@@ -5,7 +5,8 @@
 
 A native reader's correction goes into the sheet; this carries it into Swift. It writes one file per
 language under Sources/Services/Flow/Phrases, ShippedModePhrases.swift for the phrases that start
-a shipped mode, and LiveModeNames.swift for what each live mode is called, English included. `PhraseSheetTests` fails when a row and its sheet differ. English is written by hand,
+a shipped mode, LiveModeNames.swift for what each live mode is called, English included, and
+ApprovalAnswerPhrases.swift for how an approval is answered. `PhraseSheetTests` fails when a row and its sheet differ. English is written by hand,
 and so is which lens command each word is part of (`CommandPhrases.lensRecipe`, lens/commands.json here).
 """
 import json
@@ -132,9 +133,28 @@ def live_modes(sheets):
     return "\n".join(lines) + "\n"
 
 
+def approvals(sheets):
+    lines = [
+        "// Written from docs/plans/OV-phrase-sheets by write-rows.py. Change the sheets, not this.",
+        "",
+        "/// How each language answers an approval, by the phrase table's row (Plan OV). English is",
+        "/// `RemoteActionVoiceConsent`.",
+        "enum ApprovalAnswerPhrases {",
+        "    static let byLanguage: [String: ApprovalAnswers] = [",
+    ]
+    lines += [f'        "{code}": {NAMES[code].lower()},' for code in sheets]
+    lines += ["    ]", ""]
+    for code, (answers, unspaced) in sheets.items():
+        lines.append(f"    private static let {NAMES[code].lower()} = ApprovalAnswers(")
+        fields = [f"        {key}: {array(answers[key], 8)}" for key in ("yes", "no", "always", "wholeHome", "around")]
+        lines += [",\n".join(fields + ["        isUnspaced: true"] * unspaced) + ")", ""]
+    lines[-1] = "}"
+    return "\n".join(lines) + "\n"
+
+
 def main():
     OUT.mkdir(parents=True, exist_ok=True)
-    starts = {}
+    starts, answers = {}, {}
     english = json.loads((SHEETS / "en.json").read_text(encoding="utf-8"))
     names = {"en": english["liveModes"]}
     for code, name in NAMES.items():
@@ -143,8 +163,10 @@ def main():
         if "modes" in sheet:
             starts[code] = sheet["modes"]
         names[code] = sheet["liveModes"]
+        answers[code] = (sheet["approval"], sheet["isUnspaced"])
     (OUT / "ShippedModePhrases.swift").write_text(modes(starts), encoding="utf-8")
     (OUT / "LiveModeNames.swift").write_text(live_modes(names), encoding="utf-8")
+    (OUT / "ApprovalAnswerPhrases.swift").write_text(approvals(answers), encoding="utf-8")
 
 
 if __name__ == "__main__":

@@ -111,7 +111,7 @@ read their group from the same table instead of holding a list.
 |---|---|---|
 | 1. Everyday control | stop, goodbye, photo, questions that need the camera, new topic, narration start and stop, and Plan OU's live conversation phrases | Ship for a language when its phrases are written; English beside. A wrong match interrupts or ends something the wearer can start again. |
 | 2. Features | captions, live hints, talk-through, "call me", the lens commands, a procedure's step words (next, back, repeat) and "what was that" after a quiet turn | Same rule, after tier 1, a feature at a time. |
-| 3. Consent, money, privacy | approve or deny an action, spend-cap "continue", private conversation, send report, procedure answers (yes, no, a number) | Only after a native speaker has read that language's phrases, as Plan LU decided. Until then English only, and the screen says which words to say. |
+| 3. Consent, money, privacy | approve or deny an action, spend-cap "continue", private conversation, send report, procedure answers (yes, no, a number) | Only after a native speaker has read that language's phrases, as Plan LU decided. Until then English only, and the screen says which words to say. *Changed 2026-12-30 (owner) for approvals: yes, no and always, in every row (below).* |
 
 ### 3. Every catalog language at once
 
@@ -202,7 +202,7 @@ speaker. Those two languages are read first.
 | P3 | The English-only spoken lines into the catalog and the guard; help copy taking phrases as values | one, plus its catalog sync |
 | P4 | Native reads, recorded as each reader finishes: Dutch and Brazilian Portuguese first; corrections | docs and a small fix each |
 | P5 | Tier 2, a feature at a time, all rows | one each |
-| P6 | Tier 3, language by language, only after its read | one each |
+| P6 | Tier 3, language by language, only after its read. Approvals first, in every row at once (owner, 2026-12-30) | one each |
 
 Two questions P0 left, settled in P1:
 
@@ -310,6 +310,23 @@ What it settled for a procedure's step words and "what was that" (2026-12-27, ow
   that was not said), because it asks each for the same thing.
 - The five strings that quote these words quote the ones their language hears, held by the same test.
 
+What approvals settled (2026-12-30, owner: "yes, no and always", in every language):
+
+- **An approval is answered in the wearer's language or in English**: yes, no, always, and always for the
+  whole home. The card already said "sí" or "oui" in fifteen languages while only English was heard.
+- **Every language is on at once, before its native read** (owner, 2026-12-30), in place of the wait
+  under tier 3 and decision 1. No native speaker has read these words yet; they are read in P4 with
+  the rest, and a correction is made in the sheet.
+- **An answer is everything that was said**, bar a "please" or "thanks". Talk with a yes in it approves
+  nothing, and a yes beside a no ("да нет", 是不是) is no answer.
+- **A yes that sounds like a no is left out**: Japanese うん, beside ううん.
+- **No phrase can be read as two answers**, in its own language or as the English heard beside it. The
+  sheets' checker and a test both hold this.
+- **The card's hints and its buttons are answers too.** Each hint quotes its own language's words, and a
+  button read aloud counts, held by a test.
+- The words are in each sheet under `approval`. A procedure's yes and no, the job number and the photo
+  review still take English only.
+
 **"Call me" has nothing to translate yet.** `CallMeRequest` finds the request, but its only reader is
 the memory nudge, which looks for English sentences alone, so a phrase in another language would
 change nothing. The part of Plan NP that makes the proposal without the model (P1) is not built, and its
@@ -323,7 +340,7 @@ decision.
   command's, and stop forms still beat start forms.
 - English is matched whatever the recogniser's language.
 - A language with no row for a group matches what it matches today.
-- Tier 3 matches nothing in a language whose read is not recorded.
+- Tier 3 matches nothing in a language whose read is not recorded, bar approvals.
 - The spoken-line guard lists the narration, done-cue, consent, procedure and spend-cap files.
 - Every command a catalog string quotes is one its language's recogniser hears.
 - Dutch cases for stop inside a question ("kun je stoppen met…") and a sign-off at the end of a
@@ -342,7 +359,8 @@ one feature and say the phrase it quotes.
 
 1. **Tier 1 ships in a language before its native read, with English accepted beside it**, as Plan ON
    did. Tier 3 waits for the read, as Plan LU decided. What a wrong match costs settles which rule
-   applies.
+   applies. *Changed 2026-12-30 (owner): the answers to an approval no longer wait. The rest of tier 3
+   does.*
 2. **Dutch is read by the testers who reported this**, who are Dutch speakers and VoiceOver users. The
    owner asks them, with the review sheet. Brazilian Portuguese is read by the speaker who offered
    (added 2026-12-24).

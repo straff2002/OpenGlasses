@@ -385,6 +385,25 @@
    ]
   }
  },
+ "approval": {
+  "yes": [
+   "ano", "jo", "jasně", "dobře", "souhlasím", "schvaluji", "schválit", "potvrzuji", "potvrdit",
+   "povolit", "povol to", "udělej to", "pokračuj", "do toho"
+  ],
+  "no": [
+   "ne", "nikoli", "nikoliv", "nesouhlasím", "zamítám", "zamítnout", "zrušit", "zruš to", "nedělej to",
+   "nepovolit", "nepovoluj", "nechci", "stop"
+  ],
+  "always": [
+   "vždy", "vždycky", "vždy povolit", "povolit vždy", "vždy povol", "vždycky povol", "už se neptej",
+   "už se mě neptej", "příště se neptej", "přestaň se ptát"
+  ],
+  "wholeHome": [
+   "pro celý dům", "v celém domě", "pro celou domácnost", "v celé domácnosti", "pro celý byt",
+   "v celém bytě", "celý dům"
+  ],
+  "around": ["prosím", "díky", "děkuji"]
+ },
  "liveModes": {
   "standard": ["standardní"],
   "museum": ["průvodce muzeem"],
@@ -511,6 +530,7 @@
   {"group": "lens.done", "phrase": "mám to", "why": "Also \"I have it\", said of a thing found."},
   {"group": "lens.diagramAt", "phrase": "to …", "why": "Matches only with a position in the gap: \"to první\"."},
   {"group": "lens.zoomInto", "phrase": "zaměř na …", "why": "Closer to \"focus on\"."},
-  {"group": "liveStart", "phrase": "začni živý rozhovor", "why": "\"Živý rozhovor\" is also a lively talk or a live interview."}
+  {"group": "liveStart", "phrase": "začni živý rozhovor", "why": "\"Živý rozhovor\" is also a lively talk or a live interview."},
+  {"group": "approval.no", "phrase": "ne", "why": "\"No\" in Czech is \"well, yes\", and the app hears the English no: it denies, the safe way."}
  ]
 }

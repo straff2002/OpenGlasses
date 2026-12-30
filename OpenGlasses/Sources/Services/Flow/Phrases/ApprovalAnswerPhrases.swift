@@ -1,0 +1,393 @@
+// Written from docs/plans/OV-phrase-sheets by write-rows.py. Change the sheets, not this.
+
+/// How each language answers an approval, by the phrase table's row (Plan OV). English is
+/// `RemoteActionVoiceConsent`.
+enum ApprovalAnswerPhrases {
+    static let byLanguage: [String: ApprovalAnswers] = [
+        "ar": arabic,
+        "cs": czech,
+        "de": german,
+        "es": spanish,
+        "fr": french,
+        "he": hebrew,
+        "hi": hindi,
+        "hu": hungarian,
+        "it": italian,
+        "ja": japanese,
+        "ko": korean,
+        "nl": dutch,
+        "pl": polish,
+        "pt": portuguese,
+        "ru": russian,
+        "uk": ukrainian,
+        "ur": urdu,
+        "yue": cantonese,
+        "zh": chinese,
+    ]
+
+    private static let arabic = ApprovalAnswers(
+        yes: [
+            "نعم", "أيوه", "أيوا", "موافق", "موافقة", "أوافق", "حسنا", "تمام", "ماشي", "أكيد", "تفضل",
+            "تفضلي", "اسمح", "اسمحي", "أكد",
+        ],
+        no: [
+            "لا", "كلا", "غير موافق", "غير موافقة", "لا أوافق", "أرفض", "ارفض", "رفض", "إلغاء", "ألغ",
+            "الغي", "الغيها", "توقف", "لا تفعل", "لا تفعلي", "لا تسمح", "لا تسمحي",
+        ],
+        always: [
+            "دائما", "دايما", "اسمح دائما", "اسمحي دائما", "وافق دائما", "لا تسألني مرة أخرى",
+            "لا تسأل مرة أخرى", "لا تسأليني مرة أخرى", "لا تسألني مرة ثانية", "السماح دائما",
+        ],
+        wholeHome: [
+            "للبيت كله", "في البيت كله", "للمنزل كله", "في المنزل كله", "لكل البيت", "لكل المنزل",
+            "في كل البيت", "في كل المنزل", "البيت كله", "المنزل كله",
+        ],
+        around: ["من فضلك", "لو سمحت", "لو سمحتي", "شكرا"])
+
+    private static let czech = ApprovalAnswers(
+        yes: [
+            "ano", "jo", "jasně", "dobře", "souhlasím", "schvaluji", "schválit", "potvrzuji", "potvrdit",
+            "povolit", "povol to", "udělej to", "pokračuj", "do toho",
+        ],
+        no: [
+            "ne", "nikoli", "nikoliv", "nesouhlasím", "zamítám", "zamítnout", "zrušit", "zruš to",
+            "nedělej to", "nepovolit", "nepovoluj", "nechci", "stop",
+        ],
+        always: [
+            "vždy", "vždycky", "vždy povolit", "povolit vždy", "vždy povol", "vždycky povol",
+            "už se neptej", "už se mě neptej", "příště se neptej", "přestaň se ptát",
+        ],
+        wholeHome: [
+            "pro celý dům", "v celém domě", "pro celou domácnost", "v celé domácnosti", "pro celý byt",
+            "v celém bytě", "celý dům",
+        ],
+        around: ["prosím", "díky", "děkuji"])
+
+    private static let german = ApprovalAnswers(
+        yes: [
+            "ja", "jawohl", "jo", "klar", "einverstanden", "in ordnung", "genehmigen", "genehmigt",
+            "bestätigen", "bestätigt", "erlauben", "erlaubt", "mach das", "mach es", "nur zu",
+        ],
+        no: [
+            "nein", "nee", "nö", "ablehnen", "abgelehnt", "abbrechen", "nicht erlauben",
+            "nicht genehmigen", "mach das nicht", "mach es nicht", "nicht machen", "lass das", "lass es",
+            "stopp",
+        ],
+        always: [
+            "immer", "immer erlauben", "immer genehmigen", "erlaube das immer", "frag nicht mehr",
+            "frag mich nicht mehr", "frag nicht noch mal", "frag nicht nochmal", "nicht mehr fragen",
+            "hör auf zu fragen",
+        ],
+        wholeHome: [
+            "für das ganze haus", "fürs ganze haus", "im ganzen haus", "das ganze haus",
+            "für die ganze wohnung", "in der ganzen wohnung", "für das ganze zuhause",
+            "für mein ganzes zuhause", "im ganzen zuhause",
+        ],
+        around: ["bitte", "danke"])
+
+    private static let spanish = ApprovalAnswers(
+        yes: [
+            "sí", "si", "claro", "claro que sí", "de acuerdo", "vale", "dale", "adelante", "aprobar",
+            "aprueba", "apruebo", "aprobado", "confirmar", "confirmo", "confirmado", "permitir",
+            "permítelo", "hazlo",
+        ],
+        no: [
+            "no", "para nada", "claro que no", "mejor no", "cancelar", "cancela", "cancélalo", "rechazar",
+            "rechaza", "rechazo", "denegar", "no permitir", "no lo permitas", "no lo hagas", "detente",
+        ],
+        always: [
+            "siempre", "permitir siempre", "siempre permitir", "permítelo siempre", "permite siempre",
+            "no vuelvas a preguntar", "no me vuelvas a preguntar", "no preguntes más",
+            "no me preguntes más", "deja de preguntar",
+        ],
+        wholeHome: [
+            "en toda la casa", "para toda la casa", "toda la casa", "en todo el hogar",
+            "para todo el hogar", "todo el hogar",
+        ],
+        around: ["por favor", "porfa", "gracias"])
+
+    private static let french = ApprovalAnswers(
+        yes: [
+            "oui", "ouais", "d'accord", "bien sûr", "approuver", "approuvé", "j'approuve", "confirmer",
+            "confirmé", "je confirme", "autoriser", "j'autorise", "vas y", "allez y", "fais le",
+            "faites le",
+        ],
+        no: [
+            "non", "bien sûr que non", "pas question", "refuser", "refusé", "je refuse", "annuler",
+            "annule", "annulez", "ne pas autoriser", "ne fais pas ça", "ne le fais pas",
+            "ne faites pas ça", "ne le faites pas", "arrête", "arrêtez",
+        ],
+        always: [
+            "toujours", "toujours autoriser", "autoriser toujours", "toujours approuver",
+            "ne demande plus", "ne me demande plus", "ne demandez plus", "ne me demandez plus",
+            "arrête de demander", "arrêtez de demander",
+        ],
+        wholeHome: [
+            "pour toute la maison", "dans toute la maison", "toute la maison", "pour tout le domicile",
+            "dans tout le domicile",
+        ],
+        around: [
+            "s'il te plaît", "s'il te plait", "s'il vous plaît", "s'il vous plait", "merci",
+        ])
+
+    private static let hebrew = ApprovalAnswers(
+        yes: [
+            "כן", "בטח", "בסדר", "מאשר", "מאשרת", "אני מאשר", "אני מאשרת", "אשר", "אשרי", "אישור", "מאושר",
+            "קדימה", "תעשה את זה", "תעשי את זה",
+        ],
+        no: [
+            "לא", "ממש לא", "לא מאשר", "לא מאשרת", "אל תאשר", "אל תאשרי", "בטל", "בטלי", "תבטל", "תבטלי",
+            "ביטול", "אל תעשה את זה", "אל תעשי את זה", "עצור", "עצרי", "דחה",
+        ],
+        always: [
+            "תמיד", "תמיד לאשר", "לאשר תמיד", "אשר תמיד", "אשרי תמיד", "תמיד לאפשר", "אל תשאל שוב",
+            "אל תשאלי שוב", "אל תשאל אותי שוב", "אל תשאלי אותי שוב", "תפסיק לשאול", "תפסיקי לשאול",
+        ],
+        wholeHome: ["לכל הבית", "בכל הבית", "כל הבית"],
+        around: ["בבקשה", "תודה"])
+
+    private static let hindi = ApprovalAnswers(
+        yes: [
+            "हाँ", "जी हाँ", "ठीक है", "मंज़ूर", "मंज़ूर है", "स्वीकार है", "अनुमति है", "अनुमति दें",
+            "अनुमति दो", "कर दो", "कर दीजिए", "करो", "करें", "ज़रूर", "बिल्कुल", "मंज़ूरी दें",
+        ],
+        no: [
+            "नहीं", "जी नहीं", "ना", "बिल्कुल नहीं", "मंज़ूर नहीं", "मंज़ूर नहीं है", "अनुमति नहीं है",
+            "अनुमति मत दो", "अनुमति न दें", "मत करो", "मत करें", "मत कीजिए", "रद्द करो", "रद्द करें",
+            "रहने दो", "रहने दीजिए", "रुको", "रुकिए", "अस्वीकार करें",
+        ],
+        always: [
+            "हमेशा", "हमेशा अनुमति दें", "हमेशा अनुमति दो", "दोबारा मत पूछो", "दोबारा मत पूछना",
+            "दोबारा मत पूछिए", "दोबारा न पूछें", "फिर मत पूछना", "पूछना बंद करो",
+        ],
+        wholeHome: ["पूरे घर के लिए", "पूरे घर में", "पूरे घर"],
+        around: ["कृपया", "प्लीज़", "धन्यवाद", "शुक्रिया"])
+
+    private static let hungarian = ApprovalAnswers(
+        yes: [
+            "igen", "persze", "rendben", "jó", "jóváhagyom", "jóváhagyás", "megerősítem", "engedélyezem",
+            "engedélyezés", "csináld", "mehet", "jóváhagyni",
+        ],
+        no: [
+            "nem", "ne", "mégse", "mégsem", "nem engedélyezem", "nem hagyom jóvá", "elutasítom",
+            "elutasítás", "ne csináld", "ne engedélyezd", "állj", "megtagadás",
+        ],
+        always: [
+            "mindig", "mindig engedélyezd", "engedélyezd mindig", "mindig engedélyezem",
+            "mindig engedélyezés", "ne kérdezd többet", "ne kérdezd újra", "ne kérdezz többet",
+            "engedélyezés mindig",
+        ],
+        wholeHome: [
+            "az egész házban", "az egész házra", "az egész otthonban", "az egész otthonra",
+            "az egész lakásban", "az egész lakásra", "az egész ház",
+        ],
+        around: ["kérem", "kérlek", "köszönöm", "köszi"])
+
+    private static let italian = ApprovalAnswers(
+        yes: [
+            "sì", "si", "certo", "va bene", "d'accordo", "approva", "approvo", "approvato", "conferma",
+            "confermo", "confermato", "consenti", "autorizza", "fallo", "procedi", "vai avanti",
+            "approvare",
+        ],
+        no: [
+            "no", "certo che no", "assolutamente no", "annulla", "rifiuta", "rifiuto", "nega",
+            "non consentire", "non farlo", "lascia stare", "lascia perdere", "fermati", "negare",
+        ],
+        always: [
+            "sempre", "consenti sempre", "sempre consentire", "autorizza sempre", "approva sempre",
+            "non chiedere più", "non chiedermelo più", "non chiedermi più", "smetti di chiedere",
+        ],
+        wholeHome: [
+            "per tutta la casa", "in tutta la casa", "tutta la casa", "per l'intera casa", "in tutta casa",
+        ],
+        around: ["per favore", "per piacere", "grazie"])
+
+    private static let japanese = ApprovalAnswers(
+        yes: [
+            "はい", "承認", "承認する", "承認します", "承認して", "許可", "許可する", "許可します", "許可して", "お願いします", "どうぞ", "オーケー",
+            "了解", "実行して",
+        ],
+        no: [
+            "いいえ", "いや", "ううん", "だめ", "ダメ", "駄目", "拒否", "拒否する", "拒否します", "許可しない", "許可しません", "承認しない",
+            "承認しません", "やめて", "やめる", "しないで", "キャンセル", "キャンセルして", "中止", "結構です",
+        ],
+        always: [
+            "いつも", "常に", "いつも許可", "いつも許可する", "いつも許可して", "常に許可", "常に許可する", "常に許可して", "もう聞かないで", "今後は聞かないで",
+            "次から聞かないで", "次からは聞かないで", "二度と聞かないで",
+        ],
+        wholeHome: ["家全体", "家全体で", "家全体に", "家中", "家じゅう", "家の中全部"],
+        around: ["ください", "ありがとう"],
+        isUnspaced: true)
+
+    private static let korean = ApprovalAnswers(
+        yes: [
+            "네", "예", "응", "그래", "그래요", "좋아", "좋아요", "승인", "승인해", "승인해 줘", "승인해줘", "승인할게요", "허용", "허용해",
+            "허용해 줘", "허용해줘", "확인", "진행해", "진행해 줘", "진행해줘", "승인하다",
+        ],
+        no: [
+            "아니", "아니요", "아니오", "아뇨", "안 돼", "안돼", "안 돼요", "안돼요", "거부", "거부해", "취소", "취소해", "취소해 줘",
+            "취소해줘", "허용하지 마", "허용하지 마세요", "하지 마", "하지마", "하지 마세요", "하지마세요", "됐어", "됐어요", "그만",
+        ],
+        always: [
+            "항상", "언제나", "항상 허용", "항상 허용해", "항상 허용해 줘", "항상 허용해줘", "항상 승인", "항상 승인해", "다시 묻지 마",
+            "다시 묻지 마세요", "더 이상 묻지 마", "더 이상 묻지 마세요", "그만 물어봐",
+        ],
+        wholeHome: ["집 전체", "집 전체에", "집 전체에서", "집 전체에 대해", "집안 전체", "집안 전체에", "온 집안", "온 집안에"],
+        around: ["고마워", "고마워요", "감사합니다", "고맙습니다", "부탁해", "부탁해요"])
+
+    private static let dutch = ApprovalAnswers(
+        yes: [
+            "ja", "jep", "goed", "is goed", "prima", "akkoord", "oké", "goedkeuren", "goedgekeurd",
+            "bevestigen", "bevestigd", "toestaan", "sta toe", "doe maar", "doe het", "ga je gang",
+            "ga door",
+        ],
+        no: [
+            "nee", "neen", "nee hoor", "weiger", "weigeren", "geweigerd", "afwijzen", "niet goed",
+            "niet toestaan", "annuleer", "annuleren", "niet doen", "doe het niet", "doe maar niet",
+            "laat maar", "ontkennen",
+        ],
+        always: [
+            "altijd", "altijd toestaan", "altijd goedkeuren", "sta altijd toe", "sta het altijd toe",
+            "sta dit altijd toe", "vraag het niet meer", "vraag het niet opnieuw", "vraag niet meer",
+            "niet meer vragen", "stop met vragen",
+        ],
+        wholeHome: [
+            "voor het hele huis", "in het hele huis", "het hele huis", "voor heel het huis",
+            "in heel het huis", "heel het huis",
+        ],
+        around: ["alsjeblieft", "alstublieft", "graag", "dank je", "dankjewel", "bedankt"])
+
+    private static let polish = ApprovalAnswers(
+        yes: [
+            "tak", "zgoda", "zgadzam się", "dobrze", "jasne", "pewnie", "zatwierdź", "zatwierdzam",
+            "potwierdź", "potwierdzam", "zezwól", "zezwalam", "pozwalam", "zrób to", "śmiało",
+        ],
+        no: [
+            "nie", "nie zgadzam się", "odmów", "odmawiam", "odrzuć", "odrzucam", "anuluj", "nie zezwalaj",
+            "nie zezwalam", "nie pozwalam", "nie rób tego", "przestań",
+        ],
+        always: [
+            "zawsze", "zawsze zezwalaj", "zezwalaj zawsze", "zawsze pozwalaj", "pozwalaj zawsze",
+            "nie pytaj więcej", "nie pytaj mnie więcej", "nie pytaj ponownie", "przestań pytać",
+        ],
+        wholeHome: [
+            "dla całego domu", "w całym domu", "cały dom", "dla całego mieszkania", "w całym mieszkaniu",
+        ],
+        around: ["proszę", "dzięki", "dziękuję"])
+
+    private static let portuguese = ApprovalAnswers(
+        yes: [
+            "sim", "claro", "claro que sim", "está bem", "tá bom", "tudo bem", "pode", "pode fazer",
+            "aprovar", "aprova", "aprovo", "aprovado", "confirmar", "confirmo", "confirmado", "permitir",
+            "permita", "faça isso", "faz isso", "vá em frente",
+        ],
+        no: [
+            "não", "claro que não", "de jeito nenhum", "melhor não", "não pode", "cancelar", "cancela",
+            "cancele", "negar", "recusar", "recuso", "não permitir", "não permita", "não faça isso",
+            "não faz isso", "deixa pra lá", "pare",
+        ],
+        always: [
+            "sempre", "sempre permitir", "permitir sempre", "permita sempre", "sempre permita",
+            "não pergunte mais", "não me pergunte mais", "não pergunte de novo", "não perguntes mais",
+            "não me perguntes mais", "pare de perguntar", "para de perguntar",
+        ],
+        wholeHome: [
+            "na casa toda", "para a casa toda", "pra casa toda", "a casa toda", "em toda a casa",
+            "para toda a casa", "toda a casa", "na casa inteira", "para a casa inteira",
+        ],
+        around: ["por favor", "obrigado", "obrigada"])
+
+    private static let russian = ApprovalAnswers(
+        yes: [
+            "да", "ага", "конечно", "хорошо", "ладно", "согласен", "согласна", "разрешаю", "разрешить",
+            "разреши", "подтверждаю", "подтвердить", "одобряю", "одобрить", "давай", "сделай это",
+        ],
+        no: [
+            "нет", "конечно нет", "не надо", "не нужно", "не согласен", "не согласна", "не разрешаю",
+            "не разрешай", "не делай", "не делай этого", "отмена", "отмени", "отменить", "отклонить",
+            "отклоняю", "запретить", "нельзя", "стоп",
+        ],
+        always: [
+            "всегда", "всегда разрешать", "разрешать всегда", "всегда разрешай", "разрешай всегда",
+            "больше не спрашивай", "не спрашивай больше", "больше не спрашивайте", "не спрашивайте больше",
+            "хватит спрашивать",
+        ],
+        wholeHome: [
+            "для всего дома", "во всём доме", "по всему дому", "на весь дом", "весь дом",
+            "для всей квартиры", "во всей квартире", "по всей квартире",
+        ],
+        around: ["пожалуйста", "спасибо"])
+
+    private static let ukrainian = ApprovalAnswers(
+        yes: [
+            "так", "ага", "авжеж", "звісно", "звичайно", "добре", "гаразд", "згоден", "згодна", "дозволяю",
+            "дозволити", "дозволь", "підтверджую", "підтвердити", "схвалюю", "схвалити", "давай",
+            "зроби це",
+        ],
+        no: [
+            "ні", "звісно ні", "звичайно ні", "не треба", "не потрібно", "не згоден", "не згодна",
+            "не дозволяю", "не дозволяй", "не роби", "не роби цього", "скасувати", "скасуй", "відхилити",
+            "відхиляю", "заборонити", "стоп",
+        ],
+        always: [
+            "завжди", "завжди дозволяти", "дозволяти завжди", "завжди дозволяй", "дозволяй завжди",
+            "більше не питай", "не питай більше", "більше не питайте", "не питайте більше",
+            "досить питати",
+        ],
+        wholeHome: [
+            "для всього дому", "у всьому домі", "в усьому домі", "по всьому дому", "для всього будинку",
+            "у всьому будинку", "в усьому будинку", "весь дім", "для всієї квартири", "у всій квартирі",
+        ],
+        around: ["будь ласка", "дякую", "спасибі"])
+
+    private static let urdu = ApprovalAnswers(
+        yes: [
+            "ہاں", "جی ہاں", "ٹھیک ہے", "منظور", "منظور ہے", "اجازت ہے", "اجازت دیں", "اجازت دو", "کر دو",
+            "کر دیں", "ضرور", "بالکل", "منظور کریں",
+        ],
+        no: [
+            "نہیں", "جی نہیں", "بالکل نہیں", "نہ", "منظور نہیں", "منظور نہیں ہے", "اجازت نہیں ہے",
+            "اجازت مت دو", "اجازت نہ دیں", "مت کرو", "مت کریں", "منسوخ کرو", "منسوخ کریں", "رہنے دو",
+            "رہنے دیں", "رکو", "رکیں", "مسترد کریں",
+        ],
+        always: [
+            "ہمیشہ", "ہمیشہ اجازت دیں", "ہمیشہ اجازت دو", "دوبارہ مت پوچھو", "دوبارہ مت پوچھنا",
+            "دوبارہ مت پوچھیں", "دوبارہ نہ پوچھیں", "پوچھنا بند کرو", "پوچھنا بند کریں",
+        ],
+        wholeHome: ["پورے گھر کے لیے", "پورے گھر میں", "پورے گھر"],
+        around: ["براہ کرم", "براہ مہربانی", "پلیز", "شکریہ"])
+
+    private static let cantonese = ApprovalAnswers(
+        yes: [
+            "係", "系", "係呀", "系呀", "係啊", "系啊", "好", "好呀", "好啊", "得", "可以", "冇問題", "冇问题", "同意", "批准", "允許",
+            "允许", "確認", "确认", "做啦",
+        ],
+        no: [
+            "唔係", "唔系", "唔好", "唔得", "唔要", "唔使", "唔使喇", "唔可以", "唔同意", "唔批准", "唔允許", "唔允许", "不", "否", "取消",
+            "拒絕", "拒绝", "算啦", "停",
+        ],
+        always: [
+            "永遠", "永远", "一直", "總是", "总是", "永遠允許", "永远允许", "一直允許", "一直允许", "總是允許", "总是允许", "以後都允許", "以后都允许",
+            "以後都得", "以后都得", "唔好再問", "唔好再问", "唔使再問", "唔使再问", "以後唔使問", "以后唔使问",
+        ],
+        wholeHome: ["成間屋", "成间屋", "全屋", "整個家", "整个家", "屋企全部"],
+        around: ["唔該", "唔该", "多謝", "多谢", "請", "请"],
+        isUnspaced: true)
+
+    private static let chinese = ApprovalAnswers(
+        yes: [
+            "是", "是的", "对", "對", "好", "好的", "好吧", "可以", "行", "同意", "批准", "允许", "允許", "确认", "確認", "没问题",
+            "沒問題",
+        ],
+        no: [
+            "不", "不是", "不好", "不要", "不行", "不可以", "不同意", "不批准", "不允许", "不允許", "否", "拒绝", "拒絕", "取消", "算了",
+            "别", "別", "别做", "別做", "不用", "不用了", "停",
+        ],
+        always: [
+            "总是", "總是", "始终", "始終", "一直", "总是允许", "總是允許", "始终允许", "始終允許", "一直允许", "一直允許", "以后都允许", "以後都允許",
+            "不要再问", "不要再問", "别再问", "別再問", "不用再问", "不用再問", "以后别问了", "以後別問了", "永远", "永遠", "永远允许", "永遠允許",
+        ],
+        wholeHome: ["整个家", "整個家", "全屋", "全家", "整个房子", "整個房子", "家里所有的", "家裡所有的"],
+        around: ["请", "請", "谢谢", "謝謝"],
+        isUnspaced: true)
+}

@@ -329,6 +329,22 @@
    ]
   }
  },
+ "approval": {
+  "yes": [
+   "네", "예", "응", "그래", "그래요", "좋아", "좋아요", "승인", "승인해", "승인해 줘", "승인해줘", "승인할게요", "허용", "허용해", "허용해 줘",
+   "허용해줘", "확인", "진행해", "진행해 줘", "진행해줘", "승인하다"
+  ],
+  "no": [
+   "아니", "아니요", "아니오", "아뇨", "안 돼", "안돼", "안 돼요", "안돼요", "거부", "거부해", "취소", "취소해", "취소해 줘", "취소해줘",
+   "허용하지 마", "허용하지 마세요", "하지 마", "하지마", "하지 마세요", "하지마세요", "됐어", "됐어요", "그만"
+  ],
+  "always": [
+   "항상", "언제나", "항상 허용", "항상 허용해", "항상 허용해 줘", "항상 허용해줘", "항상 승인", "항상 승인해", "다시 묻지 마", "다시 묻지 마세요",
+   "더 이상 묻지 마", "더 이상 묻지 마세요", "그만 물어봐"
+  ],
+  "wholeHome": ["집 전체", "집 전체에", "집 전체에서", "집 전체에 대해", "집안 전체", "집안 전체에", "온 집안", "온 집안에"],
+  "around": ["고마워", "고마워요", "감사합니다", "고맙습니다", "부탁해", "부탁해요"]
+ },
  "liveModes": {
   "standard": ["표준"],
   "museum": ["박물관 안내"],
@@ -411,6 +427,7 @@
   {"group": "hintsStart", "phrase": "힌트 시작", "why": "Short for a command."},
   {"group": "lens.done", "phrase": "됐어", "why": "Can also mean \"never mind\"."},
   {"group": "lens.showToday", "phrase": "내 하루 보여 줘", "why": "Written from the English; may be unnatural."},
-  {"group": "liveModes.observation", "phrase": "관찰", "why": "\"관찰 시작\" already starts the watching without a live conversation and is read first, so this mode answers only to \"관찰 모드…\" and \"관찰을…\"."}
+  {"group": "liveModes.observation", "phrase": "관찰", "why": "\"관찰 시작\" already starts the watching without a live conversation and is read first, so this mode answers only to \"관찰 모드…\" and \"관찰을…\"."},
+  {"group": "approval.no", "phrase": "됐어", "why": "\"Never mind\", and also \"done\". It denies."}
  ]
 }

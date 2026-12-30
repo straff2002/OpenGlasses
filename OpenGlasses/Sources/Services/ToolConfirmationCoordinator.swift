@@ -390,7 +390,7 @@ final class ToolConfirmationCoordinator: ObservableObject {
     /// resolved); `false` leaves the prompt pending and the utterance for the normal turn
     /// pipeline. Never resolves on an ambiguous phrase.
     @discardableResult
-    func resolveByVoice(_ text: String) -> Bool {
+    func resolveByVoice(_ text: String, language: String = SpeechLocaleResolver.current.identifier) -> Bool {
         if let pending, pending.id == listeningFor {
             guard !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { return false }
             listeningFor = nil
@@ -400,8 +400,10 @@ final class ToolConfirmationCoordinator: ObservableObject {
         }
         // Only an approve/deny prompt: "yes" is not an answer to "which files should I change?".
         guard let pending, !pending.reply.isText else { return false }
-        if let always = RemoteActionVoiceConsent.interpretAlways(text) { return resolveAlways(always, for: pending) }
-        guard let approved = RemoteActionVoiceConsent.interpret(text) else { return false }
+        if let always = RemoteActionVoiceConsent.interpretAlways(text, language: language) {
+            return resolveAlways(always, for: pending)
+        }
+        guard let approved = RemoteActionVoiceConsent.interpret(text, language: language) else { return false }
         resolve(approved)
         return true
     }

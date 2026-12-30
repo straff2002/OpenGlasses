@@ -652,6 +652,27 @@
    ]
   }
  },
+ "approval": {
+  "yes": [
+   "oui", "ouais", "d'accord", "bien sûr", "approuver", "approuvé", "j'approuve", "confirmer", "confirmé",
+   "je confirme", "autoriser", "j'autorise", "vas y", "allez y", "fais le", "faites le"
+  ],
+  "no": [
+   "non", "bien sûr que non", "pas question", "refuser", "refusé", "je refuse", "annuler", "annule",
+   "annulez", "ne pas autoriser", "ne fais pas ça", "ne le fais pas", "ne faites pas ça",
+   "ne le faites pas", "arrête", "arrêtez"
+  ],
+  "always": [
+   "toujours", "toujours autoriser", "autoriser toujours", "toujours approuver", "ne demande plus",
+   "ne me demande plus", "ne demandez plus", "ne me demandez plus", "arrête de demander",
+   "arrêtez de demander"
+  ],
+  "wholeHome": [
+   "pour toute la maison", "dans toute la maison", "toute la maison", "pour tout le domicile",
+   "dans tout le domicile"
+  ],
+  "around": ["s'il te plaît", "s'il te plait", "s'il vous plaît", "s'il vous plait", "merci"]
+ },
  "liveModes": {
   "standard": ["standard"],
   "museum": ["guide du musée", "guide de musée"],
@@ -755,6 +776,7 @@
   {"group": "lens.skip", "phrase": "passe ça", "why": "Informal."},
   {"group": "lens.stopTeleprompter", "phrase": "arrête le téléprompteur", "why": "\"Prompteur\" is commoner in speech; both are listed."},
   {"group": "stepRepeat", "phrase": "encore", "why": "alone it can also be \"more\"."},
-  {"group": "liveModes.accessibility", "phrase": "assistant aveugle", "why": "The app's own name, which reads as an assistant who is blind; \"assistant pour aveugles\" is beside it."}
+  {"group": "liveModes.accessibility", "phrase": "assistant aveugle", "why": "The app's own name, which reads as an assistant who is blind; \"assistant pour aveugles\" is beside it."},
+  {"group": "approval.always", "phrase": "toujours", "why": "Also \"still\"; it counts only as the whole answer."}
  ]
 }

@@ -26,6 +26,8 @@ final class PhraseSheetTests: XCTestCase {
         var modes: [String: [String]]?
         /// What each live mode is called when it is started by name.
         let liveModes: [String: [String]]
+        /// How an approval is answered: yes, no, always, for the whole home, and what may stand beside.
+        let approval: [String: [String]]
     }
 
     private static let groups: [String: Group] = [
@@ -139,5 +141,25 @@ final class PhraseSheetTests: XCTestCase {
     func testTheLiveModeNamesAreTheSheets() throws {
         let written = try sheets().reduce(into: [String: [String: [String]]]()) { $0[$1.language] = $1.liveModes }
         XCTAssertEqual(LiveModeNames.byLanguage, written)
+    }
+
+    /// English is `RemoteActionVoiceConsent`'s own, and the sheet is a copy the others are checked against.
+    func testTheApprovalAnswersAreTheSheets() throws {
+        for sheet in try sheets() {
+            let written = sheet.approval
+            guard sheet.language != "en" else {
+                XCTAssertNil(ApprovalAnswerPhrases.byLanguage["en"])
+                XCTAssertEqual(Set(written["yes"] ?? []), RemoteActionVoiceConsent.approvals)
+                XCTAssertEqual(Set(written["no"] ?? []), RemoteActionVoiceConsent.denials)
+                XCTAssertEqual(Set(written["always"] ?? []), RemoteActionVoiceConsent.alwaysPhrases)
+                XCTAssertEqual(written["wholeHome"], RemoteActionVoiceConsent.homePhrases)
+                XCTAssertEqual(Set(written["around"] ?? []), RemoteActionVoiceConsent.politeness)
+                continue
+            }
+            let row = try XCTUnwrap(ApprovalAnswerPhrases.byLanguage[sheet.language], sheet.language)
+            XCTAssertEqual(["yes": row.yes, "no": row.no, "always": row.always, "wholeHome": row.wholeHome,
+                            "around": row.around], written, sheet.language)
+            XCTAssertEqual(row.isUnspaced, sheet.isUnspaced, sheet.language)
+        }
     }
 }
