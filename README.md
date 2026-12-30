@@ -28,16 +28,16 @@ Automatic “handle this” suggestions, native contact creation and a shared co
 
 Reading Assistant and Blind Assistant presets support spoken reading and descriptions. Accessibility features have no separate paid unlock; selected AI providers may still charge for usage. VoiceOver support, Siri and Action Button shortcuts provide ways to operate the app.
 
-With a live model that can see, four modes watch through the camera:
+With a live model that can see, four live watch modes (Beta) use the camera:
 
 - **Observation** speaks up when something you need to know comes into view.
 - **Audio Description** describes what is happening as it happens.
 - **Find Something** looks for the thing you name and says where it is.
 - **Silent** watches and waits for you to ask.
 
-On a walk, Direction Sounds uses short tones to show which way the route goes. The Describe Screenshot Shortcut describes a screenshot as soon as you take it.
+On a walk, Direction Sounds (Beta) uses short tones to show which way the route goes. The Describe Screenshot Shortcut (Beta) says what is on a screenshot you take in any app.
 
-Validation of complete independent setup and daily use with blind participants is still pending. Automatic offline takeover and reliable pocketed-phone local vision are not yet established. [See current capabilities and limits →](docs/CAPABILITIES.md#accessibility)
+Descriptions can miss things or be wrong. Use them alongside your cane, guide dog or other mobility aid, never as a sign that it's safe to cross. [See current capabilities and limits →](docs/CAPABILITIES.md#accessibility)
 
 ### Keep the conversation flowing
 
@@ -53,7 +53,7 @@ The app is in English and 21 other languages and regional versions, and understa
 
 Save where you parked, keep notes about people and places, and turn captured conversations into meeting notes. With memory rewind enabled, catch up on what was just said. Your saved context becomes something you can ask about later.
 
-- **Recordings in one place.** Record on your phone or Apple Watch, or bring in audio from another app. Search the transcripts, or ask, and the answer names the recording and the time.
+- **Recordings in one place.** Record on your phone or on Apple Watch (Beta), or bring in audio from another app. Search the transcripts, or ask, and the answer names the recording and the time.
 - **Bring what your old assistant knows.** Import memory from ChatGPT or Claude. You review it and choose what to keep.
 - **Trips and tours.** Build a tour from your own documents, keep flights and stays with it, get reminders in time, and send the tour to family as a file.
 
@@ -71,7 +71,7 @@ Set a reminder for when you get into or out of the car. Add ready-made Shortcuts
 
 [Explore actions and integrations →](docs/CAPABILITIES.md#take-action)
 
-### Reach your computer and your agents
+### Reach your computer and your agents (Beta)
 
 [Avenkin Desk](https://avenkin.com/desk) links your phone to a coding agent on your Mac, Windows or Linux computer. Ask an open Claude Code or Codex session a question and hear the answer, send it a picture with faces blurred, or let it ask you something partway through. This goes over your own network, encrypted.
 
@@ -116,7 +116,7 @@ Avenkin isn't tied to one maker of glasses. Say which kind you have in **Setting
 | **Even G2 glasses (Beta)** | Text in the lens, connected from Avenkin over Bluetooth while the app is open. No camera and no speaker: you talk and listen through the phone or earbuds, and photos and video use your iPhone's camera. |
 | **Other Bluetooth glasses** | Voice. You talk and listen through the glasses, and photos and video use your iPhone's camera. |
 
-We run Meta glasses ourselves. HeyCyan, EYEVUE, Rokid, Even G2 and other Bluetooth glasses have not been on hardware of our own yet, so a report from someone who owns a pair is how they get checked. The [HeyCyan checklist](docs/heycyan-hardware-validation.md), the [EYEVUE checklist](docs/eyevue-hardware-validation.md), the [Rokid checklist](docs/rokid-hardware-validation.md) and the [Even G2 checklist](docs/even-g2-hardware-validation.md) say what to try and what to send back.
+If you own a pair of the glasses marked (Beta), we'd like to hear how they work for you. The [HeyCyan checklist](docs/heycyan-hardware-validation.md), the [EYEVUE checklist](docs/eyevue-hardware-validation.md), the [Rokid checklist](docs/rokid-hardware-validation.md) and the [Even G2 checklist](docs/even-g2-hardware-validation.md) say what to try and what to send back.
 
 The choice of glasses is in the TestFlight beta, and the App Store version will have it too. Glasses are optional: Avenkin also works with just your iPhone.
 
@@ -145,7 +145,7 @@ Avenkin is in beta. The quickest way in is TestFlight, Apple's app for pre-relea
 
 Camera and display features depend on the device and SDK support. Ray-Ban Display, Rokid Glasses and Even G2 glasses have an in-lens display path. See [device notes](docs/CAPABILITIES.md#devices-and-displays) before choosing a setup.
 
-**Where it's available.** Avenkin is listed in every EU and EEA App Store storefront except France, and works the same in every region; see [Jurisdictions and legal basis](privacy.html#jurisdictions) in the privacy notice.
+**Where it's available.** The App Store version will be offered in every EU and EEA country except France, and works the same in every region; see [Jurisdictions and legal basis](privacy.html#jurisdictions) in the privacy notice.
 
 ## Go further
 

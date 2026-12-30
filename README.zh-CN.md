@@ -30,16 +30,16 @@ Avenkin 是为你工作、而不是为平台工作的私人 AI 助手：AI 由�
 
 Reading Assistant（阅读助手）和 Blind Assistant（盲人助手）预设支持朗读与视觉描述。无障碍功能无需单独付费解锁；所选 AI 服务商仍可能收取使用费用。应用支持 VoiceOver，并可通过 Siri 和操作按钮快捷指令启动相关功能。
 
-使用能看画面的实时模型时，有四种模式会通过摄像头留意周围：
+使用能看画面的实时模型时，有四种实时观察模式（Beta）会通过摄像头留意周围：
 
 - **Observation（观察）**：有你需要知道的事物出现时，主动告诉你。
 - **Audio Description（口述影像）**：随时描述正在发生的事。
 - **Find Something（找东西）**：寻找你说的物品，并告诉你它在哪里。
 - **Silent（静默）**：只看不说，等你提问。
 
-步行时，Direction Sounds（方向提示音）用短促的声音提示路线走向。Describe Screenshot 快捷指令会在你截屏后立即描述画面。
+步行时，Direction Sounds（方向提示音，Beta）用短促的声音提示路线走向。Describe Screenshot 快捷指令（Beta）会说出你在任何应用中截取的画面内容。
 
-盲人参与者独立完成全部设置和日常使用的验证仍待进行。自动离线接管，以及手机锁屏或放入口袋时可靠运行本地视觉模型，尚未得到完整验证。[查看现有功能与限制 →](docs/CAPABILITIES.md#accessibility)
+描述可能有遗漏或错误。请与盲杖、导盲犬或其他助行方式配合使用，切勿据此判断过马路是否安全。[查看现有功能与限制 →](docs/CAPABILITIES.md#accessibility)
 
 ### 让交流自然继续
 
@@ -55,7 +55,7 @@ Reading Assistant（阅读助手）和 Blind Assistant（盲人助手）预设�
 
 记下停车位置，保存有关人物和地点的笔记，把已采集的对话整理成会议记录。启用记忆回放后，还能补听刚才错过的内容。留下的线索，日后开口就能查。
 
-- **录音集中管理。** 用手机或 Apple Watch 录音，或从其他应用导入音频。可以搜索文字稿，也可以直接提问，回答会说明出自哪段录音、哪个时间。
+- **录音集中管理。** 用手机或 Apple Watch（Beta）录音，或从其他应用导入音频。可以搜索文字稿，也可以直接提问，回答会说明出自哪段录音、哪个时间。
 - **带上旧助手的记忆。** 从 ChatGPT 或 Claude 导入记忆，由你逐条查看并决定保留哪些。
 - **旅行与导览。** 用自己的文档制作导览，把航班和住宿放在一起，按时收到提醒，还能以文件形式发给家人。
 
@@ -73,7 +73,7 @@ Reading Assistant（阅读助手）和 Blind Assistant（盲人助手）预设�
 
 [了解操作与集成 →](docs/CAPABILITIES.md#take-action)
 
-### 连接你的电脑和智能体
+### 连接你的电脑和智能体（Beta）
 
 [Avenkin Desk](https://avenkin.com/desk) 把手机与 Mac、Windows 或 Linux 电脑上的编程智能体连接起来。你可以向打开的 Claude Code 或 Codex 会话提问并听到回答，发送已模糊人脸的照片，也可以让它在工作途中向你提问。这些内容经由你自己的网络加密传输。
 
@@ -116,7 +116,7 @@ Avenkin 不绑定某一家的眼镜。在 **设置 → 设备与隐私 → 眼�
 | **Even G2 眼镜（Beta）** | 在镜片内显示文字。应用打开时，由 Avenkin 通过蓝牙连接。没有相机，也没有扬声器：通过手机或耳机说话和收听，拍照和视频使用 iPhone 的相机。 |
 | **其他 Bluetooth 眼镜** | 语音。通过眼镜说话和收听，拍照和视频使用 iPhone 的相机。 |
 
-Meta 眼镜我们自己在用。HeyCyan、EYEVUE、Rokid、Even G2 和其他蓝牙眼镜还没有在我们自己的硬件上运行过，所以要靠拥有这些眼镜的人反馈来验证。[HeyCyan 检查清单](docs/heycyan-hardware-validation.md)、[EYEVUE 检查清单](docs/eyevue-hardware-validation.md)、[Rokid 检查清单](docs/rokid-hardware-validation.md)和 [Even G2 检查清单](docs/even-g2-hardware-validation.md)（英文）写明了要试什么、要发回什么。
+如果你有标注（Beta）的眼镜，欢迎告诉我们使用情况。[HeyCyan 检查清单](docs/heycyan-hardware-validation.md)、[EYEVUE 检查清单](docs/eyevue-hardware-validation.md)、[Rokid 检查清单](docs/rokid-hardware-validation.md)和 [Even G2 检查清单](docs/even-g2-hardware-validation.md)（英文）写明了要试什么、要发回什么。
 
 眼镜类型的选择目前在 TestFlight 公测版中提供，App Store 版本也会提供。眼镜是可选的：只用 iPhone 也可以使用 Avenkin。
 
@@ -145,7 +145,7 @@ Avenkin 正在公测。最快的方式是通过 TestFlight（Apple 的预发布�
 
 相机与显示功能取决于设备及 SDK 支持。Ray-Ban Display、Rokid Glasses 和 Even G2 眼镜提供镜内显示接入。选择设备组合前，请查看[设备说明](docs/CAPABILITIES.md#devices-and-displays)。
 
-**可用地区与地区差异。** Avenkin 列于除法国以外的所有欧盟及欧洲经济区 App Store 商店，各地区功能相同。详见隐私声明中的[司法管辖与法律依据](privacy.html#jurisdictions)。
+**可用地区与地区差异。** App Store 版本将在除法国以外的所有欧盟及欧洲经济区国家提供，各地区功能相同。详见隐私声明中的[司法管辖与法律依据](privacy.html#jurisdictions)。
 
 ## 继续探索
 

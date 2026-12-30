@@ -29,9 +29,8 @@ After following the build steps below, check one thing at a time:
    Confirm the result in its destination. Native contact creation and the unified “handle this”
    transaction remain planned.
 
-These are manual checks, not a claim that a guided setup checker has shipped. If using VoiceOver,
-follow [the accessibility notes](CAPABILITIES.md#accessibility); complete independent setup and
-recovery validation is still pending. For offline use, download the required models first and follow
+These are manual checks. If using VoiceOver, follow [the accessibility
+notes](CAPABILITIES.md#accessibility). For offline use, download the required models first and follow
 [the offline voice checklist](CAPABILITIES.md#set-up-offline-voice), including a disconnected trial.
 
 Cloud AI and speech credentials are configured separately. Verify the supported sign-in/API route
