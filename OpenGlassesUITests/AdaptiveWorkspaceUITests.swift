@@ -61,6 +61,11 @@ final class AdaptiveWorkspaceUITests: AccessibilityAuditCase {
         enabled.switches.firstMatch.tap()
         XCTAssertEqual(enabled.value as? String, "0")
 
+        // Field Assist is the seventh row of the hub, so reaching it scrolls the hub, and scrolling
+        // down shrinks the tab bar to its mark: the other tabs are not there to tap. Scrolling back
+        // up brings them back, as it does for a wearer.
+        let avenkinTab = app.tabBars.buttons["Avenkin"]
+        for _ in 0..<4 where !avenkinTab.exists { app.swipeDown() }
         openTab("Avenkin", in: app)
         XCUIDevice.shared.orientation = .landscapeLeft
         waitForOrientation(app, landscape: true)
