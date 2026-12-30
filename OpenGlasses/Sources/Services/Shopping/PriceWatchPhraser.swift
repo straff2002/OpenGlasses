@@ -30,7 +30,7 @@ enum PriceWatchPhraser {
         } else {
             parts.append("No price was found just now.")
         }
-        parts.append("It is checked twice a day while the app is open, for 30 days, and the wearer is told when it drops. Say that; don't promise more.")
+        parts.append("It is checked twice a day for 30 days, and the wearer is told when it drops. With the app closed the phone decides when, so a check can be late. Say that; don't promise more.")
         return parts.joined(separator: " ")
     }
 

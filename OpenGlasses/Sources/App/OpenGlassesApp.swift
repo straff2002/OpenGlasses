@@ -1827,7 +1827,7 @@ class AppState: ObservableObject, AppStateProtocol {
     let notificationDigest = NotificationDigestService()
     /// My Day owns its own opt-in schedule; it does not depend on Agent Mode or an LLM.
     lazy var myDayDelivery = MyDayScheduledDeliveryService(myDayService: myDayService)
-    /// Checks the price watches twice a day while the app runs (Plan IZ P2).
+    /// Checks the price watches twice a day (Plan IZ P2), in the shared background wake too.
     lazy var priceChecks: PriceCheckService = makePriceCheckService()
     /// My Day's Waiting on you section (Plan LE P1), over the Evening Check-in.
     lazy var waitingOnYou: WaitingOnYouScreenModel = makeWaitingOnYouModel()
@@ -4417,6 +4417,8 @@ class AppState: ObservableObject, AppStateProtocol {
         // no model call and so go first in a short wake).
         BackgroundRefreshCoordinator.shared.add(agentScheduler.promptTaskBackgroundParticipant())
         BackgroundRefreshCoordinator.shared.add(agentRelayBackgroundParticipant())
+        // Plan LM P5: the price watches after them, one web search each.
+        BackgroundRefreshCoordinator.shared.add(priceChecks.backgroundParticipant())
 
         setupServiceCallbacks()
 
@@ -8968,7 +8970,8 @@ class AppState: ObservableObject, AppStateProtocol {
 
     /// What a check found, filed in the digest: one item per watch, so a later notice replaces the
     /// earlier one. A firm drop is also shown on the lens and said aloud, but only to someone who
-    /// is there, outside quiet hours and not mid-turn; otherwise the digest and My Day carry it.
+    /// is there, outside quiet hours and not mid-turn. Found with the app out of sight, it is one
+    /// notification; otherwise the digest and My Day carry it.
     private func deliverPriceNotice(_ notice: PriceWatchPhraser.Notice, for watch: PriceWatch) {
         let id = "price-watch-\(watch.id.uuidString)"
         // The shop's name was read off a web page, so the line is shown as it is and no model
@@ -8978,15 +8981,15 @@ class AppState: ObservableObject, AppStateProtocol {
                                   isOutsideText: true)
         guard notice.isDrop else { return }
         glassesDisplay.showNotification(title: nil, body: notice.text, icon: .info, duration: 8)
-        let quiet = MyDayDeliveryPolicy.isQuiet(at: Date(), calendar: .current, settings: .current)
-        let busy = isProcessing || isListening || speechService.isSpeaking
-        guard presenceMonitor.mode != .away, !quiet, !busy, !assistantAsleep else { return }
-        let line = notice.text
-        Task { [speechService] in
-            await AgentSpeechRoute.say(orPost: AgentMessageNotification.request(
-                id: id, from: String(localized: "The price dropped"), message: line)) {
-                await speechService.speak(line, source: .alert, mirrorToHUD: false)
-            }
+        func request(sound: Bool) -> UNNotificationRequest {
+            AgentMessageNotification.request(id: id, from: String(localized: "The price dropped"),
+                                             message: notice.text, sound: sound)
+        }
+        switch FindingDelivery.decide(canBeHeard: canBeHeardUnprompted,
+                                      inFront: UIApplication.shared.applicationState == .active, quiet: isQuietNow) {
+        case .say: Task { await sayUnprompted(notice.text, orPost: request(sound: true), mirrorToHUD: false) }
+        case .notify(let sound): AgentMessageNotification.postToCenter(request(sound: sound))
+        case .none: break
         }
     }
 
