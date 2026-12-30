@@ -49,7 +49,7 @@ rows below are marked for what P3 landed; the sub-screens are marked in P5.
 | `HermesBridgeSettingsView.swift` | stock + ogFormStyle | |
 | `AccessibilitySettingsView.swift` | stock | Named in DF P2 as critical-path — convert with, not after, the rest. |
 | `AgentHarnessSettingsView.swift` | stock | |
-| `AgenticFeaturesView.swift` | stock | |
+| `AgenticFeaturesView.swift` | stock | Automation & Agents since Plan PL, a hub row; it also holds `AgentQuickQuestionsView`. |
 | `DiarizationSettingsView.swift` | stock | |
 | `DigestSettingsView.swift` | stock | |
 | `EvenDisplaySettingsView.swift` | stock | |

@@ -1,7 +1,7 @@
 # Plan PL — Settings You Can Walk Up (Automation & Agents on the hub in four steps, names that say what a thing does, and Help apart from Advanced)
 
-**Status:** 🚧 Drafted 2026-12-30. P1–P3 are being built in the same PR as this plan. P4–P6 are not
-started. Nothing has been looked at on a phone.
+**Status:** 🚧 P1–P3 built 2026-12-30, headless, in the same PR as this plan. Not compiled or tested
+locally. P4–P6 are not started. Nothing has been seen on a phone.
 **Related:** Plan [HA](HA-settings-hub-and-org-lockdown.md) (one list, the company lock), Plan
 [KH](KH-from-capabilities-to-use.md) (the eight hub rows, Everyday), Plan
 [NE](NE-settings-search-and-pins.md) (search and pins), Plan
@@ -220,10 +220,10 @@ taps down and holds twenty sections of three different kinds.
 
 ## Phases
 
-- **P1** The category and the hub row. The page opens from the hub. Paths in strings are fixed.
-- **P2** The four steps, the names, the daily checks out from behind the switch, Notification Digest
+- ✅ **P1** The category and the hub row. The page opens from the hub. Paths in strings are fixed.
+- ✅ **P2** The four steps, the names, the daily checks out from behind the switch, Notification Digest
   into step 1, the missing search entries.
-- **P3** Gateways, MCP and custom tools into step 4. The 18-link section becomes three. The
+- ✅ **P3** Gateways, MCP and custom tools into step 4. The 18-link section becomes three. The
   Connections row is named Tools & Skills.
 - **P4** The Services screen becomes three. Hardware & Privacy becomes two. Second links go. Works
   with your iPhone moves to Everyday.
@@ -231,6 +231,30 @@ taps down and holds twenty sections of three different kinds.
 - **P6** The new words in every catalog language, as its own PR.
 - **P7** A look on a phone: each step with the switch off and on, Simple Mode, a company profile, a
   pin made before the change, VoiceOver through the new page.
+
+## As built (P1–P3, 2026-12-30)
+
+Where it differs from the text above, or settles something the text left open:
+
+- **The agent servers, tool servers and custom tools now wait for the switch.** Gateways, MCP Servers
+  and Custom Tools could be opened without it before. With it off their rows are dimmed and search
+  does not find them, so someone who had set one up must turn the switch on to change or remove it.
+  What they do is unchanged. This follows from step 4 being dimmed; it is the owner's to confirm.
+- **The switch has a search entry of its own,** `work-on-its-own`. The page's entry carries the old
+  names, and the switch's entry carries the names of what it unlocks.
+- **With the switch off, step 2's footer says "Turn on the switch to use the rest of this step."**
+  Steps 3 and 4 say "Turn on step 2 first."
+- **The Shortcuts row keeps the title of the screen it opens,** not "Shortcuts it can run".
+- **The Experimental section is drawn only with the switch on,** a relay and a build that has it, as
+  before. It is not dimmed.
+- **The fix-up of a missing quick-question model** runs when Quick questions and check-ins is opened,
+  not when the page is.
+- **The phone-only copy keeps "Connected / Disconnected: every N min"**, because it has no glasses to
+  name.
+- **The dimmed Scheduled Tasks row in Everyday can be tapped.** It opens Automation & Agents.
+- **Tools & Skills draws What it can do, Your library and Skills first,** then the apps and services.
+- **Two recorded prompt fixtures** (the local-model qualification and the model-behaviour suite) hold
+  the app guide's text. They were changed by hand to match, not recorded again.
 
 ## Tests
 
