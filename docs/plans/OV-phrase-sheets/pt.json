@@ -834,6 +834,30 @@
    ]
   }
  },
+ "approval": {
+  "yes": [
+   "sim", "claro", "claro que sim", "está bem", "tá bom", "tudo bem", "pode", "pode fazer", "aprovar",
+   "aprova", "aprovo", "aprovado", "confirmar", "confirmo", "confirmado", "permitir", "permita",
+   "faça isso", "faz isso", "vá em frente"
+  ],
+  "no": [
+   "não", "claro que não", "de jeito nenhum", "melhor não", "não pode", "cancelar", "cancela", "cancele",
+   "negar", "recusar", "recuso", "não permitir", "não permita", "não faça isso", "não faz isso",
+   "deixa pra lá", "pare"
+  ],
+  "always": [
+   "sempre", "sempre permitir", "permitir sempre", "permita sempre", "sempre permita"
+  ],
+  "afterYes": [
+   "não pergunte mais", "não me pergunte mais", "não pergunte de novo", "não perguntes mais",
+   "não me perguntes mais"
+  ],
+  "wholeHome": [
+   "na casa toda", "para a casa toda", "pra casa toda", "a casa toda", "em toda a casa",
+   "para toda a casa", "toda a casa", "na casa inteira", "para a casa inteira"
+  ],
+  "around": ["por favor", "obrigado", "obrigada"]
+ },
  "liveModes": {
   "standard": ["padrão"],
   "museum": ["guia do museu", "guia de museu"],
@@ -1195,6 +1219,7 @@
   {"group": "lens.showAnswerAgain", "phrase": "mostra isso de novo", "why": "Written for Brazil first; Portugal says \"mostra-me isso outra vez\"."},
   {"group": "lens.closeUp", "phrase": "close up", "why": "Bare \"close\" is left out, being the English word that closes the page."},
   {"group": "whatWasThat", "phrase": "fala / diz / diga", "why": "bare \"say (it)\"; heard only in the half minute after a quiet turn, and as all that was said."},
-  {"group": "liveModes.accessibility", "phrase": "assistente cego", "why": "The app's own name, which reads as an assistant who is blind; \"assistente para cegos\" is beside it."}
+  {"group": "liveModes.accessibility", "phrase": "assistente cego", "why": "The app's own name, which reads as an assistant who is blind; \"assistente para cegos\" is beside it."},
+  {"group": "approval.yes", "phrase": "pode", "why": "\"You may\". \"Pode ser\", \"could be\", is left out."}
  ]
 }

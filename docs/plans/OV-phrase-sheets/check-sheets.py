@@ -156,6 +156,48 @@ def check_live_modes(sheet, english, errors, warnings):
             errors.append(f"liveModes.{mode}: nothing starts it")
 
 
+APPROVAL = ["yes", "no", "always", "afterYes", "wholeHome", "around"]
+
+
+def tiled(parts, words):
+    """Whether `parts` is `words` and nothing else, in any order and number."""
+    reached = {0}
+    for index in range(len(parts)):
+        if index in reached:
+            reached |= {index + len(word) for word in words if word and parts[index:index + len(word)] == word}
+    return len(parts) in reached
+
+
+def check_approval(sheet, english, errors):
+    """No answer to an approval can be read as another one, in the language or as the English beside it."""
+    unspaced = bool(sheet.get("isUnspaced"))
+    answers = sheet.get("approval", {})
+    if set(answers) != set(APPROVAL):
+        return errors.append(f"approval: not exactly {APPROVAL}")
+    for key, phrases in answers.items():
+        if not phrases or len(set(phrases)) != len(phrases):
+            errors.append(f"approval.{key}: empty, or a phrase is listed twice")
+        for phrase in phrases:
+            if phrase != phrase.strip().lower() or "  " in phrase or "\u2019" in phrase or GAP in phrase:
+                errors.append(f"approval.{key}: not lowercase, stray spaces, a typographic apostrophe or a gap: {phrase!r}")
+
+    def said(source, key):
+        return [tuple(units(phrase, unspaced)) for phrase in source["approval"][key]]
+
+    for source in [sheet] if sheet.get("language") == "en" else [sheet, english]:
+        beside = said(sheet, "around") if source is sheet else []
+        for key, others in (("yes", ["no", "always", "afterYes", "wholeHome"]),
+                            ("no", ["yes", "always", "afterYes", "wholeHome"]),
+                            ("always", ["yes", "no", "afterYes", "wholeHome"]),
+                            ("afterYes", ["yes", "no", "always", "wholeHome"]),
+                            ("wholeHome", ["yes", "no", "always", "afterYes"])):
+            for other in others:
+                # An "always" may hold a yes: "always yes". It is read after the plain yes.
+                for phrase in answers[key]:
+                    if tiled(tuple(units(phrase, unspaced)), said(source, other) + beside):
+                        errors.append(f"approval.{key}: {phrase!r} is also {other} ({source['language']})")
+
+
 def check(sheet, english, name):
     errors, warnings = [], []
     unspaced = bool(sheet.get("isUnspaced"))
@@ -170,6 +212,7 @@ def check(sheet, english, name):
     sheet = with_lens(sheet)
     groups = sheet.get("groups", {})
     check_lens(sheet, english, errors)
+    check_approval(sheet, english, errors)
 
     for key in ("language", "serves", "questionLeadIns", "wordsBefore", "wordsAfter", "groups", "notes", "uncertain"):
         if key not in sheet:

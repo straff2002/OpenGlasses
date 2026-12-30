@@ -23,7 +23,8 @@ python3 -I docs/plans/OV-phrase-sheets/write-rows.py
 ```
 
 It writes one Swift file per language under `OpenGlasses/Sources/Services/Flow/Phrases`, and
-`ShippedModePhrases.swift` for the modes, and `LiveModeNames.swift` for the live modes. Never edit those by hand. `PhraseSheetTests` fails when a
+`ShippedModePhrases.swift` for the modes, `LiveModeNames.swift` for the live modes, and
+`ApprovalAnswerPhrases.swift` for the answers to an approval. Never edit those by hand. `PhraseSheetTests` fails when a
 row and its sheet differ, and English, which is written by hand in `CommandPhrases`, is held to
 `en.json` the same way. Sleep and wake-up phrases are not in the sheets; they are in `CommandPhrases`.
 
@@ -48,6 +49,7 @@ row and its sheet differ, and English, which is written by hand in `CommandPhras
 | `groups.stepNext`, `groups.stepRepeat` | A running procedure's next step, and the step said again. "Back" is the lens's word. "Done" is left out: it can be an answer. |
 | `groups.whatWasThat` | Asks for the reply a quiet turn did not say, in the half minute after it. |
 | `lens` | What is said to the lens, each word once (below). |
+| `approval` | How an approval is answered: `yes`, `no`, `always`, `afterYes`, which means always only after a yes ("yes, don't ask again"), and `wholeHome`, which is said with an `always`. Leave out "stop asking": it can be a no. An answer has to be everything that was said, bar the words in `around`. Leave out a yes that sounds like a no. `en.json` is a copy of `RemoteActionVoiceConsent`. |
 | `modes` | What starts a shipped mode ("modo museu"), by the mode's id. Chinese keeps its own table in the app, which Cantonese hears too. |
 | `liveModes` | What each live mode is called in that gap, by the mode's id: its name in the app and the forms the language puts it in after "start". |
 
@@ -90,7 +92,8 @@ that opens another command's phrase, a narration stop inside a narration start, 
 a command, a `whole` word that is another command's, a short camera form over its own limit, a narration
 phrase inside a feature's or the lens's phrase, a lens word missing, a phrase shared by two lens commands
 that are listened for at once, a gap missing or out of place, a phrase that starts two modes, and
-a live mode with no name or two modes with the same one, and text not written the way a recogniser
+a live mode with no name or two modes with the same one, an answer to an approval that could be read as
+another, and text not written the way a recogniser
 writes it. All twenty files pass. Its warnings (short phrases matched inside a sentence)
 are for the reader and fail nothing.
 

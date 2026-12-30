@@ -51,16 +51,16 @@ final class RemoteActionConsentTests: XCTestCase {
 
     func testVoiceConsentInterpretation() {
         // Approvals.
-        for phrase in ["yes", "Yes.", "yep", "approve", "go ahead", "do it", "okay", "yes please"] {
+        for phrase in ["yes", "Yes.", "yep", "approve", "go ahead", "do it", "okay", "yes please", "Yes, please."] {
             XCTAssertEqual(RemoteActionVoiceConsent.interpret(phrase), true, "\(phrase) should approve")
         }
         // Denials.
-        for phrase in ["no", "No!", "nope", "cancel", "deny", "stop", "cancel it", "abort"] {
+        for phrase in ["no", "No!", "nope", "cancel", "deny", "stop", "cancel it", "abort", "No, thanks."] {
             XCTAssertEqual(RemoteActionVoiceConsent.interpret(phrase), false, "\(phrase) should deny")
         }
         // Ambiguous / unrelated → nil (flows to the normal turn pipeline; never guess).
         for phrase in ["what's the weather", "yes and also send it to everyone I know",
-                       "don't do it unless it's safe", "", "maybe", "okay cancel"] {
+                       "don't do it unless it's safe", "", "maybe", "okay cancel", "okay, cancel", "yes, no"] {
             XCTAssertNil(RemoteActionVoiceConsent.interpret(phrase), "\(phrase) must not resolve a prompt")
         }
     }
@@ -107,6 +107,20 @@ final class RemoteActionConsentTests: XCTestCase {
 
         // Nothing pending → voice is never consumed.
         XCTAssertFalse(coordinator.resolveByVoice("yes"))
+    }
+
+    func testACardIsAnsweredInTheWearersLanguage() async {
+        let coordinator = ToolConfirmationCoordinator()
+        for (reply, approves) in [("Sí, por favor", true), ("No, gracias", false), ("yes", true)] {
+            let task = Task {
+                await coordinator.requestConfirmation(toolName: "t", summary: "s", source: .gateway).isApproved
+            }
+            while coordinator.pending == nil { await Task.yield() }
+            XCTAssertFalse(coordinator.resolveByVoice("sí pero mañana", language: "es-ES"))
+            XCTAssertTrue(coordinator.resolveByVoice(reply, language: "es-ES"), reply)
+            let approved = await task.value
+            XCTAssertEqual(approved, approves, reply)
+        }
     }
 
     // MARK: - The self-approval hole (Plan N confirm)

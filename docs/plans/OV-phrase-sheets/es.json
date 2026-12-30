@@ -785,6 +785,27 @@
    ]
   }
  },
+ "approval": {
+  "yes": [
+   "sí", "si", "claro", "claro que sí", "de acuerdo", "vale", "dale", "adelante", "aprobar", "aprueba",
+   "apruebo", "aprobado", "confirmar", "confirmo", "confirmado", "permitir", "permítelo", "hazlo"
+  ],
+  "no": [
+   "no", "para nada", "claro que no", "mejor no", "cancelar", "cancela", "cancélalo", "rechazar",
+   "rechaza", "rechazo", "denegar", "no permitir", "no lo permitas", "no lo hagas", "detente"
+  ],
+  "always": [
+   "siempre", "permitir siempre", "siempre permitir", "permítelo siempre", "permite siempre"
+  ],
+  "afterYes": [
+   "no vuelvas a preguntar", "no me vuelvas a preguntar", "no preguntes más", "no me preguntes más"
+  ],
+  "wholeHome": [
+   "en toda la casa", "para toda la casa", "toda la casa", "en todo el hogar", "para todo el hogar",
+   "todo el hogar"
+  ],
+  "around": ["por favor", "porfa", "gracias"]
+ },
  "liveModes": {
   "standard": ["estándar"],
   "museum": ["guía de museo", "guía del museo"],

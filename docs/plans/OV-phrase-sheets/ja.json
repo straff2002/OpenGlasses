@@ -294,6 +294,24 @@
    ]
   }
  },
+ "approval": {
+  "yes": [
+   "はい", "承認", "承認する", "承認します", "承認して", "許可", "許可する", "許可します", "許可して", "お願いします", "どうぞ", "オーケー", "了解",
+   "実行して"
+  ],
+  "no": [
+   "いいえ", "いや", "ううん", "だめ", "ダメ", "駄目", "拒否", "拒否する", "拒否します", "許可しない", "許可しません", "承認しない", "承認しません",
+   "やめて", "やめる", "しないで", "キャンセル", "キャンセルして", "中止", "結構です"
+  ],
+  "always": [
+   "いつも", "常に", "いつも許可", "いつも許可する", "いつも許可して", "常に許可", "常に許可する", "常に許可して"
+  ],
+  "afterYes": [
+   "もう聞かないで", "今後は聞かないで", "次から聞かないで", "次からは聞かないで", "二度と聞かないで"
+  ],
+  "wholeHome": ["家全体", "家全体で", "家全体に", "家中", "家じゅう", "家の中全部"],
+  "around": ["ください", "ありがとう"]
+ },
  "liveModes": {
   "standard": ["標準"],
   "museum": ["博物館ガイド", "美術館ガイド"],
@@ -385,6 +403,8 @@
   {"group": "lens.close", "phrase": "閉じて", "why": "消して is under \"hide\"."},
   {"group": "stepNext", "phrase": "進んで", "why": "also a form inside \"going forward\"; only as all that was said."},
   {"group": "liveModes.observation", "phrase": "見守り", "why": "\"見守りを始めて\" already starts the watching without a live conversation and is read first, so this mode answers only to \"見守りモードを…\" and \"見守りを起動して\"."},
-  {"group": "liveStart", "phrase": "ライブ会話を始めて", "why": "ライブ also means a concert; リアルタイム may be more natural."}
+  {"group": "liveStart", "phrase": "ライブ会話を始めて", "why": "ライブ also means a concert; リアルタイム may be more natural."},
+  {"group": "approval.yes", "phrase": "はい", "why": "うん, ええ and いいよ are left out: ううん and いいえ sound close, and いいよ can be \"no need\"."},
+  {"group": "approval.always", "phrase": "いつも", "why": "毎回 is left out: it can ask to be asked every time."}
  ]
 }
