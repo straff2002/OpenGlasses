@@ -301,8 +301,7 @@ in all, read from the report's probe section and its app events.
 - Any experimental API in an unflagged build, or any runtime switch that turns one on in the App
   Store copy.
 - Promoting either feature to the store. When Meta marks one stable, a follow-up moves it out of
-  `Glasses/Experimental/` and out from behind the flag, and rewrites the JE review notes. Until
-  Meta's production channel opens, the store copy has no glasses at all (JE).
+  `Glasses/Experimental/` and out from behind the flag, and updates the review notes.
 
 ## Owed / open
 
