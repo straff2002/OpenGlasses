@@ -932,6 +932,13 @@ line, playback only, with no microphone, which lowers other apps' sound and give
 Avenkin's already holds the audio, the line is said over that. **Speaking from the background has not yet been run
 on a phone.**
 
+**Said with Avenkin not running, too (2026-12-31).** iOS then launches Avenkin in the background for the action
+alone, with no window, and the rest of the app does not start. The same rule holds as far as it can: not asleep,
+not through the phone's own speaker unless Speaker Mode is on, and one notification at a time. The voice is one on
+the phone, as the wearer set it, over the same short audio session. With sound set to the glasses only, it stays
+silent and the app's row says Avenkin wasn't running, because only the running app knows whether the glasses are
+connected. **This has not been run on a phone either.**
+
 The screen lists each app Avenkin was handed a notification from, with a switch and how its last one went: said,
 cut short, or not said and why. An app that is switched off is skipped and nothing is recorded for it. Swiping a
 row away forgets the app. Kept on the phone: the app's name, its switch, the time and the result, for 40 apps at

@@ -29,7 +29,7 @@ final class NotificationReadoutTests: XCTestCase {
     func testItSpeaksOnlyWithAVoiceOnThePhone() throws {
         let source = try XCTUnwrap(SourceTree.appSource("App/Intents/ReadNotificationRun.swift")).text
         let calls = source.components(separatedBy: "speakReporting(").dropFirst()
-        XCTAssertEqual(calls.count, 2, "in front or listening, and in the background")
+        XCTAssertEqual(calls.count, 2, "in front or listening, and in the background or with no app")
         for call in calls {
             XCTAssertTrue(call.prefix(120).contains("mirrorToHUD: false, onDeviceOnly: true"), String(call.prefix(120)))
         }
@@ -40,7 +40,8 @@ final class NotificationReadoutTests: XCTestCase {
     func testItMaySpeakInTheBackground() throws {
         let run = try XCTUnwrap(SourceTree.appSource("App/Intents/ReadNotificationRun.swift")).text
         XCTAssertFalse(run.contains("maySpeakUnprompted"))
-        XCTAssertTrue(run.contains("app.notificationRefusal(sayingAnother: isSaying)"))
+        XCTAssertTrue(run.contains("refusal(sayingAnother: isSaying)"))
+        XCTAssertTrue(run.contains("app.notificationRefusal(sayingAnother: sayingAnother)"))
 
         let wiring = try XCTUnwrap(SourceTree.appSource("App/AppState+AgentRelay.swift")).text
         let start = try XCTUnwrap(wiring.range(of: "func notificationRefusal(asleep: Bool"))
@@ -50,6 +51,25 @@ final class NotificationReadoutTests: XCTestCase {
         for asked in ["canSpeak", "inUse", "voiceSessionRunning", "applicationState"] {
             XCTAssertFalse(body.contains(asked), asked)
         }
+    }
+
+    /// iOS can launch the app in the background for the action alone, with no window and no `AppState`.
+    func testItIsSaidWhenAvenkinIsNotRunning() throws {
+        let run = try XCTUnwrap(SourceTree.appSource("App/Intents/ReadNotificationRun.swift")).text
+        XCTAssertFalse(run.contains("guard let app"), "no app is not a reason to give up")
+        XCTAssertFalse(run.contains("AppState()"), "making one starts the whole app")
+        XCTAssertTrue(run.contains("awaitConnectedAppState(timeout: .seconds(1))"))
+        XCTAssertTrue(run.contains("AppState.savedAssistantAsleep()"), "asleep still means silent")
+        XCTAssertTrue(run.contains("AgentSpeechRoute.maySpeakNow"), "nor through the phone's own speaker")
+
+        // The conversation route is only for an app in front or listening.
+        let calls = run.components(separatedBy: "speakReporting(")
+        XCTAssertEqual(calls.count, 3)
+        XCTAssertTrue(calls[0].hasSuffix("""
+                    if let app, app.isInFrontOrListening {
+                        return NotificationReadoutResult(await voice.
+            """), String(calls[0].suffix(160)))
+        XCTAssertTrue(calls[2].prefix(120).contains("takesConversationRoute: false"))
     }
 
     /// With nothing of the app's holding the audio, the session taken is one iOS allows from the
