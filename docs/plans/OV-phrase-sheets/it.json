@@ -643,11 +643,11 @@
  "approval": {
   "yes": [
    "sì", "si", "certo", "va bene", "d'accordo", "approva", "approvo", "approvato", "conferma", "confermo",
-   "confermato", "consenti", "autorizza", "fallo", "procedi", "vai avanti"
+   "confermato", "consenti", "autorizza", "fallo", "procedi", "vai avanti", "approvare"
   ],
   "no": [
    "no", "certo che no", "assolutamente no", "annulla", "rifiuta", "rifiuto", "nega", "non consentire",
-   "non farlo", "lascia stare", "lascia perdere", "fermati"
+   "non farlo", "lascia stare", "lascia perdere", "fermati", "negare"
   ],
   "always": [
    "sempre", "consenti sempre", "sempre consentire", "autorizza sempre", "approva sempre",

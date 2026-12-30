@@ -36,7 +36,7 @@ enum ApprovalAnswerPhrases {
         ],
         always: [
             "دائما", "دايما", "اسمح دائما", "اسمحي دائما", "وافق دائما", "لا تسألني مرة أخرى",
-            "لا تسأل مرة أخرى", "لا تسأليني مرة أخرى", "لا تسألني مرة ثانية",
+            "لا تسأل مرة أخرى", "لا تسأليني مرة أخرى", "لا تسألني مرة ثانية", "السماح دائما",
         ],
         wholeHome: [
             "للبيت كله", "في البيت كله", "للمنزل كله", "في المنزل كله", "لكل البيت", "لكل المنزل",
@@ -137,7 +137,7 @@ enum ApprovalAnswerPhrases {
         ],
         no: [
             "לא", "ממש לא", "לא מאשר", "לא מאשרת", "אל תאשר", "אל תאשרי", "בטל", "בטלי", "תבטל", "תבטלי",
-            "ביטול", "אל תעשה את זה", "אל תעשי את זה", "עצור", "עצרי",
+            "ביטול", "אל תעשה את זה", "אל תעשי את זה", "עצור", "עצרי", "דחה",
         ],
         always: [
             "תמיד", "תמיד לאשר", "לאשר תמיד", "אשר תמיד", "אשרי תמיד", "תמיד לאפשר", "אל תשאל שוב",
@@ -149,12 +149,12 @@ enum ApprovalAnswerPhrases {
     private static let hindi = ApprovalAnswers(
         yes: [
             "हाँ", "जी हाँ", "ठीक है", "मंज़ूर", "मंज़ूर है", "स्वीकार है", "अनुमति है", "अनुमति दें",
-            "अनुमति दो", "कर दो", "कर दीजिए", "करो", "करें", "ज़रूर", "बिल्कुल",
+            "अनुमति दो", "कर दो", "कर दीजिए", "करो", "करें", "ज़रूर", "बिल्कुल", "मंज़ूरी दें",
         ],
         no: [
             "नहीं", "जी नहीं", "ना", "बिल्कुल नहीं", "मंज़ूर नहीं", "मंज़ूर नहीं है", "अनुमति नहीं है",
             "अनुमति मत दो", "अनुमति न दें", "मत करो", "मत करें", "मत कीजिए", "रद्द करो", "रद्द करें",
-            "रहने दो", "रहने दीजिए", "रुको", "रुकिए",
+            "रहने दो", "रहने दीजिए", "रुको", "रुकिए", "अस्वीकार करें",
         ],
         always: [
             "हमेशा", "हमेशा अनुमति दें", "हमेशा अनुमति दो", "दोबारा मत पूछो", "दोबारा मत पूछना",
@@ -166,15 +166,16 @@ enum ApprovalAnswerPhrases {
     private static let hungarian = ApprovalAnswers(
         yes: [
             "igen", "persze", "rendben", "jó", "jóváhagyom", "jóváhagyás", "megerősítem", "engedélyezem",
-            "engedélyezés", "csináld", "mehet",
+            "engedélyezés", "csináld", "mehet", "jóváhagyni",
         ],
         no: [
             "nem", "ne", "mégse", "mégsem", "nem engedélyezem", "nem hagyom jóvá", "elutasítom",
-            "elutasítás", "ne csináld", "ne engedélyezd", "állj",
+            "elutasítás", "ne csináld", "ne engedélyezd", "állj", "megtagadás",
         ],
         always: [
             "mindig", "mindig engedélyezd", "engedélyezd mindig", "mindig engedélyezem",
             "mindig engedélyezés", "ne kérdezd többet", "ne kérdezd újra", "ne kérdezz többet",
+            "engedélyezés mindig",
         ],
         wholeHome: [
             "az egész házban", "az egész házra", "az egész otthonban", "az egész otthonra",
@@ -186,10 +187,11 @@ enum ApprovalAnswerPhrases {
         yes: [
             "sì", "si", "certo", "va bene", "d'accordo", "approva", "approvo", "approvato", "conferma",
             "confermo", "confermato", "consenti", "autorizza", "fallo", "procedi", "vai avanti",
+            "approvare",
         ],
         no: [
             "no", "certo che no", "assolutamente no", "annulla", "rifiuta", "rifiuto", "nega",
-            "non consentire", "non farlo", "lascia stare", "lascia perdere", "fermati",
+            "non consentire", "non farlo", "lascia stare", "lascia perdere", "fermati", "negare",
         ],
         always: [
             "sempre", "consenti sempre", "sempre consentire", "autorizza sempre", "approva sempre",
@@ -220,7 +222,7 @@ enum ApprovalAnswerPhrases {
     private static let korean = ApprovalAnswers(
         yes: [
             "네", "예", "응", "그래", "그래요", "좋아", "좋아요", "승인", "승인해", "승인해 줘", "승인해줘", "승인할게요", "허용", "허용해",
-            "허용해 줘", "허용해줘", "확인", "진행해", "진행해 줘", "진행해줘",
+            "허용해 줘", "허용해줘", "확인", "진행해", "진행해 줘", "진행해줘", "승인하다",
         ],
         no: [
             "아니", "아니요", "아니오", "아뇨", "안 돼", "안돼", "안 돼요", "안돼요", "거부", "거부해", "취소", "취소해", "취소해 줘",
@@ -242,7 +244,7 @@ enum ApprovalAnswerPhrases {
         no: [
             "nee", "neen", "nee hoor", "weiger", "weigeren", "geweigerd", "afwijzen", "niet goed",
             "niet toestaan", "annuleer", "annuleren", "niet doen", "doe het niet", "doe maar niet",
-            "laat maar",
+            "laat maar", "ontkennen",
         ],
         always: [
             "altijd", "altijd toestaan", "altijd goedkeuren", "sta altijd toe", "sta het altijd toe",
@@ -341,12 +343,12 @@ enum ApprovalAnswerPhrases {
     private static let urdu = ApprovalAnswers(
         yes: [
             "ہاں", "جی ہاں", "ٹھیک ہے", "منظور", "منظور ہے", "اجازت ہے", "اجازت دیں", "اجازت دو", "کر دو",
-            "کر دیں", "ضرور", "بالکل",
+            "کر دیں", "ضرور", "بالکل", "منظور کریں",
         ],
         no: [
             "نہیں", "جی نہیں", "بالکل نہیں", "نہ", "منظور نہیں", "منظور نہیں ہے", "اجازت نہیں ہے",
             "اجازت مت دو", "اجازت نہ دیں", "مت کرو", "مت کریں", "منسوخ کرو", "منسوخ کریں", "رہنے دو",
-            "رہنے دیں", "رکو", "رکیں",
+            "رہنے دیں", "رکو", "رکیں", "مسترد کریں",
         ],
         always: [
             "ہمیشہ", "ہمیشہ اجازت دیں", "ہمیشہ اجازت دو", "دوبارہ مت پوچھو", "دوبارہ مت پوچھنا",
@@ -383,7 +385,7 @@ enum ApprovalAnswerPhrases {
         ],
         always: [
             "总是", "總是", "始终", "始終", "一直", "总是允许", "總是允許", "始终允许", "始終允許", "一直允许", "一直允許", "以后都允许", "以後都允許",
-            "不要再问", "不要再問", "别再问", "別再問", "不用再问", "不用再問", "以后别问了", "以後別問了",
+            "不要再问", "不要再問", "别再问", "別再問", "不用再问", "不用再問", "以后别问了", "以後別問了", "永远", "永遠", "永远允许", "永遠允許",
         ],
         wholeHome: ["整个家", "整個家", "全屋", "全家", "整个房子", "整個房子", "家里所有的", "家裡所有的"],
         around: ["请", "請", "谢谢", "謝謝"],

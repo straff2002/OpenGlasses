@@ -562,15 +562,15 @@
  "approval": {
   "yes": [
    "igen", "persze", "rendben", "jó", "jóváhagyom", "jóváhagyás", "megerősítem", "engedélyezem",
-   "engedélyezés", "csináld", "mehet"
+   "engedélyezés", "csináld", "mehet", "jóváhagyni"
   ],
   "no": [
    "nem", "ne", "mégse", "mégsem", "nem engedélyezem", "nem hagyom jóvá", "elutasítom", "elutasítás",
-   "ne csináld", "ne engedélyezd", "állj"
+   "ne csináld", "ne engedélyezd", "állj", "megtagadás"
   ],
   "always": [
    "mindig", "mindig engedélyezd", "engedélyezd mindig", "mindig engedélyezem", "mindig engedélyezés",
-   "ne kérdezd többet", "ne kérdezd újra", "ne kérdezz többet"
+   "ne kérdezd többet", "ne kérdezd újra", "ne kérdezz többet", "engedélyezés mindig"
   ],
   "wholeHome": [
    "az egész házban", "az egész házra", "az egész otthonban", "az egész otthonra", "az egész lakásban",

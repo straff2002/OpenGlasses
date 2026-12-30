@@ -35,8 +35,8 @@ every time is what teaches people to say yes without listening.
   copies private data; a held call put back.
 - A spoken name that turns out to match a door stops under a standing yes and asks (`StandingApprovalScope`).
 - A server's, custom or add-on tool asks again when its definition changes.
-- **By voice:** "always", "always for the whole home". English only, as yes and no are. Asked of a
-  lock, it approves once and says it will keep asking.
+- **By voice:** "always", "always for the whole home", in every language the app hears, as yes and no are
+  ([Plan OV](OV-spoken-commands-in-your-language.md), 2026-12-30). Asked of a lock, it approves once and says it will keep asking.
 - **A long request can be approved by voice** (owner, same day; it was a tap only): the question
   says there is more on the phone than was read out.
 - **A light works with the phone locked.** A locked phone counts as away, and what acts on the home

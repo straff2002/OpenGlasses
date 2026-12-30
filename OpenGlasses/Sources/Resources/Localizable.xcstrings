@@ -205087,127 +205087,127 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "النص كاملًا على هاتفك. قل «yes» أو «no»."
+            "value" : "النص كاملًا على هاتفك. قل «نعم» أو «لا»."
           }
         },
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Celé je to v telefonu. Řekněte „yes“, nebo „no“."
+            "value" : "Celé je to v telefonu. Řekněte „ano“, nebo „ne“."
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Alles steht auf deinem iPhone. Sag „yes“ oder „no“."
+            "value" : "Alles steht auf deinem iPhone. Sag „ja“ oder „nein“."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Está todo en tu móvil. Di “yes” o “no”."
+            "value" : "Está todo en tu móvil. Di “sí” o “no”."
           }
         },
         "es-MX" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Está todo en tu celular. Di “yes” o “no”."
+            "value" : "Está todo en tu celular. Di “sí” o “no”."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tout est sur votre téléphone. Dites « yes » ou « no »."
+            "value" : "Tout est sur votre téléphone. Dites « oui » ou « non »."
           }
         },
         "fr-CA" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tout est sur votre téléphone. Dites « yes » ou « no »."
+            "value" : "Tout est sur votre téléphone. Dites « oui » ou « non »."
           }
         },
         "he" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "הכול מופיע בטלפון. אמור ״yes״ או ״no״."
+            "value" : "הכול מופיע בטלפון. אמור ״כן״ או ״לא״."
           }
         },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "पूरी बात आपके फ़ोन पर है। “yes” या “no” बोलें।"
+            "value" : "पूरी बात आपके फ़ोन पर है। “हाँ” या “नहीं” बोलें।"
           }
         },
         "hu" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Az egész a telefonján olvasható. Mondja azt: „yes” vagy „no”."
+            "value" : "Az egész a telefonján olvasható. Mondja azt: „igen” vagy „nem”."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "È tutto sul telefono. Di’ «yes» o «no»."
+            "value" : "È tutto sul telefono. Di’ «sì» o «no»."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "全文はiPhoneにあります。「yes」か「no」と言ってください。"
+            "value" : "全文はiPhoneにあります。「はい」か「いいえ」と言ってください。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "전체 내용은 휴대전화에 있습니다. “yes” 또는 “no”라고 말하세요."
+            "value" : "전체 내용은 휴대전화에 있습니다. “네” 또는 “아니요”라고 말하세요."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Alles staat op uw telefoon. Zeg “yes” of “no”."
+            "value" : "Alles staat op uw telefoon. Zeg “ja” of “nee”."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Całość jest na telefonie. Powiedz „yes” lub „no”."
+            "value" : "Całość jest na telefonie. Powiedz „tak” lub „nie”."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Está tudo no seu telefone. Diga “yes” ou “no”."
+            "value" : "Está tudo no seu telefone. Diga “sim” ou “não”."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Полностью всё показано на телефоне. Скажите «yes» или «no»."
+            "value" : "Полностью всё показано на телефоне. Скажите «да» или «нет»."
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Повністю все показано на телефоні. Скажіть «yes» або «no»."
+            "value" : "Повністю все показано на телефоні. Скажіть «так» або «ні»."
           }
         },
         "ur" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "پوری تفصیل آپ کے فون پر ہے۔ “yes” یا “no” کہیں۔"
+            "value" : "پوری تفصیل آپ کے فون پر ہے۔ “ہاں” یا “نہیں” کہیں۔"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "完整内容在你的手机上。说“yes”或“no”。"
+            "value" : "完整内容在你的手机上。说“好”或“不要”。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "完整內容在你的手機上。說「yes」或「no」。"
+            "value" : "完整內容在你的手機上。說「好」或「不要」。"
           }
         }
       }
@@ -237271,7 +237271,7 @@
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nejdřív se zeptat: pokaždé řeknete „yes“, nebo „no“. Vždy: provede to bez ptaní. Nikdy: agent to nemůže udělat."
+            "value" : "Nejdřív se zeptat: pokaždé řeknete „ano“, nebo „ne“. Vždy: provede to bez ptaní. Nikdy: agent to nemůže udělat."
           }
         },
         "de" : {
@@ -237307,13 +237307,13 @@
         "he" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "שאל קודם: בכל פעם אומרים ״yes״ או ״no״. תמיד: מתבצע בלי לשאול. אף פעם: הסוכן לא יכול לעשות את זה."
+            "value" : "שאל קודם: בכל פעם אומרים ״כן״ או ״לא״. תמיד: מתבצע בלי לשאול. אף פעם: הסוכן לא יכול לעשות את זה."
           }
         },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "पहले पूछें: आप हर बार “yes” या “no” बोलते हैं। हमेशा: बिना पूछे काम हो जाता है। कभी नहीं: एजेंट यह काम नहीं कर सकता।"
+            "value" : "पहले पूछें: आप हर बार “हाँ” या “नहीं” बोलते हैं। हमेशा: बिना पूछे काम हो जाता है। कभी नहीं: एजेंट यह काम नहीं कर सकता।"
           }
         },
         "hu" : {
@@ -237349,7 +237349,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Najpierw zapytaj: za każdym razem mówisz „yes” lub „no”. Zawsze: agent działa bez pytania. Nigdy: agent nie może tego zrobić."
+            "value" : "Najpierw zapytaj: za każdym razem mówisz „tak” lub „nie”. Zawsze: agent działa bez pytania. Nigdy: agent nie może tego zrobić."
           }
         },
         "pt-BR" : {
@@ -884318,127 +884318,127 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "لا شيء بعد. عندما يُطلب منك الموافقة على شيء، اختر «السماح دائمًا»، أو قل «always»."
+            "value" : "لا شيء بعد. عندما يُطلب منك الموافقة على شيء، اختر «السماح دائمًا»، أو قل «دائمًا»."
           }
         },
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Zatím nic. Až budete mít něco schválit, vyberte „Vždy povolit“, nebo řekněte „always“."
+            "value" : "Zatím nic. Až budete mít něco schválit, vyberte „Vždy povolit“, nebo řekněte „vždy“."
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Noch nichts. Wenn du etwas genehmigen sollst, wähle „Immer erlauben“ oder sag „always“."
+            "value" : "Noch nichts. Wenn du etwas genehmigen sollst, wähle „Immer erlauben“ oder sag „immer“."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Aún nada. Cuando se te pida aprobar algo, elige Permitir siempre o di “always”."
+            "value" : "Aún nada. Cuando se te pida aprobar algo, elige Permitir siempre o di “siempre”."
           }
         },
         "es-MX" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Aún nada. Cuando se te pida aprobar algo, elige Permitir siempre o di “always”."
+            "value" : "Aún nada. Cuando se te pida aprobar algo, elige Permitir siempre o di “siempre”."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Rien pour l’instant. Quand on vous demande d’approuver quelque chose, choisissez Toujours autoriser, ou dites « always »."
+            "value" : "Rien pour l’instant. Quand on vous demande d’approuver quelque chose, choisissez Toujours autoriser, ou dites « toujours »."
           }
         },
         "fr-CA" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Rien pour l’instant. Quand on vous demande d’approuver quelque chose, choisissez Toujours autoriser ou dites « always »."
+            "value" : "Rien pour l’instant. Quand on vous demande d’approuver quelque chose, choisissez Toujours autoriser ou dites « toujours »."
           }
         },
         "he" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "עדיין אין כלום. כשתתבקש לאשר משהו, בחר ב״אשר תמיד״, או אמור ״always״."
+            "value" : "עדיין אין כלום. כשתתבקש לאשר משהו, בחר ב״אשר תמיד״, או אמור ״תמיד״."
           }
         },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "अभी तक कुछ नहीं। जब आपसे किसी चीज़ की मंज़ूरी माँगी जाए, तो “हमेशा अनुमति दें” चुनें या “always” बोलें।"
+            "value" : "अभी तक कुछ नहीं। जब आपसे किसी चीज़ की मंज़ूरी माँगी जाए, तो “हमेशा अनुमति दें” चुनें या “हमेशा” बोलें।"
           }
         },
         "hu" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Még semmi. Amikor a jóváhagyását kérik valamihez, válassza az Engedélyezés mindig lehetőséget, vagy mondja azt: „always”."
+            "value" : "Még semmi. Amikor a jóváhagyását kérik valamihez, válassza az Engedélyezés mindig lehetőséget, vagy mondja azt: „mindig”."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ancora niente. Quando ti viene chiesto di approvare qualcosa, scegli Consenti sempre o di’ «always»."
+            "value" : "Ancora niente. Quando ti viene chiesto di approvare qualcosa, scegli Consenti sempre o di’ «sempre»."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "まだありません。承認を求められたときに「常に許可」を選ぶか、「always」と言ってください。"
+            "value" : "まだありません。承認を求められたときに「常に許可」を選ぶか、「常に」と言ってください。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "아직 없습니다. 승인을 요청받으면 “항상 허용”을 선택하거나 “always”라고 말하세요."
+            "value" : "아직 없습니다. 승인을 요청받으면 “항상 허용”을 선택하거나 “항상”이라고 말하세요."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nog niets. Als u wordt gevraagd iets goed te keuren, kies dan Altijd toestaan of zeg “always”."
+            "value" : "Nog niets. Als u wordt gevraagd iets goed te keuren, kies dan Altijd toestaan of zeg “altijd”."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Jeszcze nic. Gdy pojawi się prośba o zatwierdzenie, wybierz „Zawsze pozwalaj” lub powiedz „always”."
+            "value" : "Jeszcze nic. Gdy pojawi się prośba o zatwierdzenie, wybierz „Zawsze pozwalaj” lub powiedz „zawsze”."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nada ainda. Quando for pedido que você aprove algo, escolha Permitir sempre ou diga “always”."
+            "value" : "Nada ainda. Quando for pedido que você aprove algo, escolha Permitir sempre ou diga “sempre”."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Пока ничего. Когда вас попросят что-то одобрить, выберите «Всегда разрешать» или скажите «always»."
+            "value" : "Пока ничего. Когда вас попросят что-то одобрить, выберите «Всегда разрешать» или скажите «всегда»."
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Поки нічого. Коли вас попросять щось схвалити, виберіть «Завжди дозволяти» або скажіть «always»."
+            "value" : "Поки нічого. Коли вас попросять щось схвалити, виберіть «Завжди дозволяти» або скажіть «завжди»."
           }
         },
         "ur" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ابھی تک کچھ نہیں۔ جب آپ سے کسی چیز کی منظوری مانگی جائے تو “ہمیشہ اجازت دیں” منتخب کریں، یا “always” کہیں۔"
+            "value" : "ابھی تک کچھ نہیں۔ جب آپ سے کسی چیز کی منظوری مانگی جائے تو “ہمیشہ اجازت دیں” منتخب کریں، یا “ہمیشہ” کہیں۔"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "暂无。当系统请你批准某项操作时，选择“始终允许”，或说“always”。"
+            "value" : "暂无。当系统请你批准某项操作时，选择“始终允许”，或说“始终允许”。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "尚無。當系統請你批准某項操作時，選擇「永遠允許」，或說「always」。"
+            "value" : "尚無。當系統請你批准某項操作時，選擇「永遠允許」，或說「永遠允許」。"
           }
         }
       }
@@ -1144182,127 +1144182,127 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "قل «yes» أو «no»، أو اضغط."
+            "value" : "قل «نعم» أو «لا»، أو اضغط."
           }
         },
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Řekněte „yes“ nebo „no“, nebo klepněte."
+            "value" : "Řekněte „ano“ nebo „ne“, nebo klepněte."
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sag „yes“ oder „no“ oder tippe."
+            "value" : "Sag „ja“ oder „nein“ oder tippe."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Di “yes” o “no”, o toca."
+            "value" : "Di “sí” o “no”, o toca."
           }
         },
         "es-MX" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Di “yes” o “no”, o toca."
+            "value" : "Di “sí” o “no”, o toca."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dites « yes » ou « no », ou touchez."
+            "value" : "Dites « oui » ou « non », ou touchez."
           }
         },
         "fr-CA" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dites « yes » ou « no », ou touchez."
+            "value" : "Dites « oui » ou « non », ou touchez."
           }
         },
         "he" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "אפשר לומר ״yes״ או ״no״, או להקיש."
+            "value" : "אפשר לומר ״כן״ או ״לא״, או להקיש."
           }
         },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "“yes” या “no” बोलें, या टैप करें।"
+            "value" : "“हाँ” या “नहीं” बोलें, या टैप करें।"
           }
         },
         "hu" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mondja azt, hogy „yes” vagy „no”, vagy koppintson."
+            "value" : "Mondja azt, hogy „igen” vagy „nem”, vagy koppintson."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Di’ «yes» o «no», oppure tocca."
+            "value" : "Di’ «sì» o «no», oppure tocca."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "「yes」か「no」と言うか、タップしてください。"
+            "value" : "「はい」か「いいえ」と言うか、タップしてください。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "“yes” 또는 “no”라고 말하거나 탭하세요."
+            "value" : "“네” 또는 “아니요”라고 말하거나 탭하세요."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Zeg “yes” of “no”, of tik."
+            "value" : "Zeg “ja” of “nee”, of tik."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Powiedz „yes” lub „no” albo stuknij."
+            "value" : "Powiedz „tak” lub „nie” albo stuknij."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Diga “yes” ou “no”, ou toque."
+            "value" : "Diga “sim” ou “não”, ou toque."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Скажите «yes» или «no» либо нажмите."
+            "value" : "Скажите «да» или «нет» либо нажмите."
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Скажіть «yes» або «no» чи торкніться."
+            "value" : "Скажіть «так» або «ні» чи торкніться."
           }
         },
         "ur" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "“yes” یا “no” کہیں، یا ٹیپ کریں۔"
+            "value" : "“ہاں” یا “نہیں” کہیں، یا ٹیپ کریں۔"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "说“yes”或“no”，或者轻点。"
+            "value" : "说“好”或“不要”，或者轻点。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "說「yes」或「no」，或點一下。"
+            "value" : "說「好」或「不要」，或點一下。"
           }
         }
       }
@@ -1144312,127 +1144312,127 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "قل «yes» أو «no» أو «always»، أو اضغط."
+            "value" : "قل «نعم» أو «لا» أو «دائمًا»، أو اضغط."
           }
         },
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Řekněte „yes“, „no“ nebo „always“, nebo klepněte."
+            "value" : "Řekněte „ano“, „ne“ nebo „vždy“, nebo klepněte."
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sag „yes“, „no“ oder „always“ oder tippe."
+            "value" : "Sag „ja“, „nein“ oder „immer“ oder tippe."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Di “yes”, “no” o “always”, o toca."
+            "value" : "Di “sí”, “no” o “siempre”, o toca."
           }
         },
         "es-MX" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Di “yes”, “no” o “always”, o toca."
+            "value" : "Di “sí”, “no” o “siempre”, o toca."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dites « yes », « no » ou « always », ou touchez."
+            "value" : "Dites « oui », « non » ou « toujours », ou touchez."
           }
         },
         "fr-CA" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dites « yes », « no » ou « always », ou touchez."
+            "value" : "Dites « oui », « non » ou « toujours », ou touchez."
           }
         },
         "he" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "אפשר לומר ״yes״, ״no״ או ״always״, או להקיש."
+            "value" : "אפשר לומר ״כן״, ״לא״ או ״תמיד״, או להקיש."
           }
         },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "“yes”, “no” या “always” बोलें, या टैप करें।"
+            "value" : "“हाँ”, “नहीं” या “हमेशा” बोलें, या टैप करें।"
           }
         },
         "hu" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mondja azt, hogy „yes”, „no” vagy „always”, vagy koppintson."
+            "value" : "Mondja azt, hogy „igen”, „nem” vagy „mindig”, vagy koppintson."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Di’ «yes», «no» o «always», oppure tocca."
+            "value" : "Di’ «sì», «no» o «sempre», oppure tocca."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "「yes」「no」「always」のいずれかを言うか、タップしてください。"
+            "value" : "「はい」「いいえ」「常に」のいずれかを言うか、タップしてください。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "“yes”, “no” 또는 “always”라고 말하거나 탭하세요."
+            "value" : "“네”, “아니요” 또는 “항상”이라고 말하거나 탭하세요."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Zeg “yes”, “no” of “always”, of tik."
+            "value" : "Zeg “ja”, “nee” of “altijd”, of tik."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Powiedz „yes”, „no” lub „always” albo stuknij."
+            "value" : "Powiedz „tak”, „nie” lub „zawsze” albo stuknij."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Diga “yes”, “no” ou “always”, ou toque."
+            "value" : "Diga “sim”, “não” ou “sempre”, ou toque."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Скажите «yes», «no» или «always» либо нажмите."
+            "value" : "Скажите «да», «нет» или «всегда» либо нажмите."
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Скажіть «yes», «no» або «always» чи торкніться."
+            "value" : "Скажіть «так», «ні» або «завжди» чи торкніться."
           }
         },
         "ur" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "“yes”، “no” یا “always” کہیں، یا ٹیپ کریں۔"
+            "value" : "“ہاں”، “نہیں” یا “ہمیشہ” کہیں، یا ٹیپ کریں۔"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "说“yes”、“no”或“always”，或者轻点。"
+            "value" : "说“好”、“不要”或“始终允许”，或者轻点。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "說「yes」、「no」或「always」，或點一下。"
+            "value" : "說「好」、「不要」或「永遠允許」，或點一下。"
           }
         }
       }
@@ -1144442,127 +1144442,127 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "قل «yes» أو «no» أو «always» أو «always for the whole home»، أو اضغط."
+            "value" : "قل «نعم» أو «لا» أو «دائمًا» أو «دائمًا للبيت كله»، أو اضغط."
           }
         },
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Řekněte „yes“, „no“, „always“ nebo „always for the whole home“, nebo klepněte."
+            "value" : "Řekněte „ano“, „ne“, „vždy“ nebo „vždy pro celý dům“, nebo klepněte."
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sag „yes“, „no“, „always“ oder „always for the whole home“ oder tippe."
+            "value" : "Sag „ja“, „nein“, „immer“ oder „immer für das ganze Haus“ oder tippe."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Di “yes”, “no”, “always” o “always for the whole home”, o toca."
+            "value" : "Di “sí”, “no”, “siempre” o “siempre en toda la casa”, o toca."
           }
         },
         "es-MX" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Di “yes”, “no”, “always” o “always for the whole home”, o toca."
+            "value" : "Di “sí”, “no”, “siempre” o “siempre en toda la casa”, o toca."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dites « yes », « no », « always » ou « always for the whole home », ou touchez."
+            "value" : "Dites « oui », « non », « toujours » ou « toujours pour toute la maison », ou touchez."
           }
         },
         "fr-CA" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dites « yes », « no », « always » ou « always for the whole home », ou touchez."
+            "value" : "Dites « oui », « non », « toujours » ou « toujours pour toute la maison », ou touchez."
           }
         },
         "he" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "אפשר לומר ״yes״, ״no״, ״always״ או ״always for the whole home״, או להקיש."
+            "value" : "אפשר לומר ״כן״, ״לא״, ״תמיד״ או ״תמיד לכל הבית״, או להקיש."
           }
         },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "“yes”, “no”, “always” या “always for the whole home” बोलें, या टैप करें।"
+            "value" : "“हाँ”, “नहीं”, “हमेशा” या “हमेशा पूरे घर के लिए” बोलें, या टैप करें।"
           }
         },
         "hu" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mondja azt, hogy „yes”, „no”, „always” vagy „always for the whole home”, vagy koppintson."
+            "value" : "Mondja azt, hogy „igen”, „nem”, „mindig” vagy „mindig az egész házban”, vagy koppintson."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Di’ «yes», «no», «always» o «always for the whole home», oppure tocca."
+            "value" : "Di’ «sì», «no», «sempre» o «sempre per tutta la casa», oppure tocca."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "「yes」「no」「always」「always for the whole home」のいずれかを言うか、タップしてください。"
+            "value" : "「はい」「いいえ」「常に」「家全体で常に許可」のいずれかを言うか、タップしてください。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "“yes”, “no”, “always” 또는 “always for the whole home”이라고 말하거나 탭하세요."
+            "value" : "“네”, “아니요”, “항상” 또는 “집 전체에 항상 허용”이라고 말하거나 탭하세요."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Zeg “yes”, “no”, “always” of “always for the whole home”, of tik."
+            "value" : "Zeg “ja”, “nee”, “altijd” of “altijd voor het hele huis”, of tik."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Powiedz „yes”, „no”, „always” lub „always for the whole home” albo stuknij."
+            "value" : "Powiedz „tak”, „nie”, „zawsze” lub „zawsze dla całego domu” albo stuknij."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Diga “yes”, “no”, “always” ou “always for the whole home”, ou toque."
+            "value" : "Diga “sim”, “não”, “sempre” ou “sempre na casa toda”, ou toque."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Скажите «yes», «no», «always» или «always for the whole home» либо нажмите."
+            "value" : "Скажите «да», «нет», «всегда» или «всегда для всего дома» либо нажмите."
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Скажіть «yes», «no», «always» або «always for the whole home» чи торкніться."
+            "value" : "Скажіть «так», «ні», «завжди» або «завжди для всього дому» чи торкніться."
           }
         },
         "ur" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "“yes”، “no”، “always” یا “always for the whole home” کہیں، یا ٹیپ کریں۔"
+            "value" : "“ہاں”، “نہیں”، “ہمیشہ” یا “ہمیشہ پورے گھر کے لیے” کہیں، یا ٹیپ کریں۔"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "说“yes”、“no”、“always”或“always for the whole home”，或者轻点。"
+            "value" : "说“好”、“不要”、“始终允许”或“全屋始终允许”，或者轻点。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "說「yes」、「no」、「always」或「always for the whole home」，或點一下。"
+            "value" : "說「好」、「不要」、「永遠允許」或「全屋永遠允許」，或點一下。"
           }
         }
       }

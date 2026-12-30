@@ -112,22 +112,48 @@ final class SpokenPhrasesInAppTextTests: XCTestCase {
         }
     }
 
-    /// An approval is answered in English until a native reader has checked each language's words
-    /// (Plan OV, tier 3), so its hint quotes the English ones everywhere.
+    /// An approval's hints quote, in order, the words its own reader takes as those answers, in the
+    /// language's own words (Plan OV).
     func testTheApprovalHintsQuoteTheWordsTheAppHears() throws {
-        let hints = ["Say \"yes\" or \"no\", or tap.": ["yes", "no"],
-                     "Say \"yes\", \"no\" or \"always\", or tap.": ["yes", "no", "always"],
-                     "Say \"yes\", \"no\", \"always\" or \"always for the whole home\", or tap.":
-                        ["yes", "no", "always", "always for the whole home"]]
+        let hints: [(hint: String, answers: [String])] = [
+            ("All of it is on your phone. Say yes or no.", ["yes", "no"]),
+            ("Say \"yes\" or \"no\", or tap.", ["yes", "no"]),
+            ("Say \"yes\", \"no\" or \"always\", or tap.", ["yes", "no", "always"]),
+            ("Say \"yes\", \"no\", \"always\" or \"always for the whole home\", or tap.", ["yes", "no", "always", "home"]),
+            ("Nothing yet. When you're asked to approve something, choose Always allow, or say “always”.", ["always"]),
+        ]
         let catalog = try catalog()
-        for (hint, words) in hints {
+        for (hint, answers) in hints {
             let values = try XCTUnwrap(catalog[hint], hint)
-            for language in languages.keys {
-                let said = quoted(try XCTUnwrap(values[language], "\(language): \(hint)"))
-                for word in words {
-                    XCTAssertTrue(said.contains(PhraseMatcher.tokenize(word)), "\(language) doesn't quote “\(word)”")
+            for (language, recogniser) in languages {
+                let text = try XCTUnwrap(values[language], "\(language): \(hint)")
+                let said = quoted(text).suffix(answers.count).map { $0.joined(separator: " ") }
+                XCTAssertEqual(said.map { answer($0, recogniser) }, answers, "\(language): \(text)")
+                for word in said where language != "es" && language != "es-MX" && language != "it" {
+                    XCTAssertNil(answer(word, "en-US"), "\(language) quotes the English “\(word)”")
                 }
             }
+        }
+    }
+
+    /// Someone who reads a button aloud has answered.
+    func testTheApprovalButtonsSaidAloudAreAnswers() throws {
+        let catalog = try catalog()
+        for (button, meaning) in [("Approve", "yes"), ("Deny", "no"), ("Always allow…", "always")] {
+            let values = try XCTUnwrap(catalog[button], button)
+            for (language, recogniser) in languages {
+                let label = try XCTUnwrap(values[language], "\(language): \(button)")
+                XCTAssertEqual(answer(label, recogniser), meaning, "\(language): \(label)")
+            }
+        }
+    }
+
+    /// What an approval makes of `text`, in the order the card asks: always first, then yes or no.
+    private func answer(_ text: String, _ recogniser: String) -> String? {
+        switch RemoteActionVoiceConsent.interpretAlways(text, language: recogniser) {
+        case .wholeHome: return "home"
+        case .thisOne: return "always"
+        case nil: return RemoteActionVoiceConsent.interpret(text, language: recogniser).map { $0 ? "yes" : "no" }
         }
     }
 
