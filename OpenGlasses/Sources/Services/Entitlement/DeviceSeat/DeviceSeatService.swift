@@ -108,7 +108,7 @@ final class DeviceSeatService: ObservableObject {
         var leaseKeys: [String] = DeviceSeatLease.productionPublicKeys
         var licenceKey: String = LicenseService.productionPublicKeyBase64
         var storedCode: () -> String? = { UserDefaults.standard.string(forKey: LicenseService.storageKey) }
-        var build: () -> String = { AppBuildIdentity.current.build }
+        var build: () -> String = { AppBuildIdentity.currentBuild }
         var now: () -> Date = Date.init
         /// Tells the screens the entitlement may have changed.
         var entitlementChanged: @MainActor () -> Void = { LicenseService.shared.objectWillChange.send() }

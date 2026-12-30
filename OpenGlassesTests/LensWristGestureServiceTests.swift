@@ -76,6 +76,20 @@ final class LensWristGestureServiceTests: XCTestCase {
         WristSample(timestampNs: t * ms, orientation: WristQuaternion(axis: .forearm, angle: WristTwist.radians(degrees)))
     }
 
+    /// The switches' answer can be slow at launch, so they aren't asked for until a pair is connected.
+    func testTheSwitchesAreNotReadWithNoPairConnected() {
+        var reads = 0
+        let wrist = LensWristGestureService(
+            source: source,
+            switches: { reads += 1; return .init(twist: true, pan: false) },
+            sink: .init(twist: { _ in }, pan: { _ in }, clutchOpened: {}, clutchClosed: {},
+                        listening: {}, failed: { _ in }))
+        wrist.update(connectedDeviceIds: [])
+        wrist.update(probeRunning: false)
+        wrist.update(view: nil)
+        XCTAssertEqual(reads, 0)
+    }
+
     func testWhichViewsEachGestureCanChange() {
         let twist = LensWristGestures.Switches(twist: true, pan: false)
         let pan = LensWristGestures.Switches(twist: false, pan: true)

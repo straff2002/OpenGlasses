@@ -116,6 +116,24 @@ final class CaptureButtonTalkServiceTests: XCTestCase {
         XCTAssertEqual(source.opened.count, 2)
     }
 
+    /// The switch's answer can be slow at launch, so it isn't asked for until a pair is connected.
+    func testTheSwitchIsNotReadWithNoPairConnected() async {
+        var reads = 0
+        let button = CaptureButtonTalkService(source: source, isEnabled: { reads += 1; return true },
+                                              loadMap: { .defaults }, ledger: ledger,
+                                              sessionShared: { false }, worn: { true },
+                                              otherAppPlaying: { false }, tapAction: { .musicPlayPause },
+                                              sleep: { _ in await Task.yield() })
+        button.update(connectedDeviceIds: [])
+        button.update(othersAhead: false)
+        XCTAssertEqual(reads, 0)
+        XCTAssertEqual(ledger.record.channel, .idle)
+        button.update(connectedDeviceIds: ["pair-1"])
+        await settle()
+        XCTAssertGreaterThan(reads, 0)
+        XCTAssertEqual(source.opened.map(\.deviceId), ["pair-1"])
+    }
+
     /// Decision 6: a probe run or the band channel comes first.
     func testItYieldsToAProbeOrTheBandAndComesBackAfter() async {
         let button = service()

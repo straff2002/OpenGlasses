@@ -67,7 +67,9 @@ final class GlassesVoiceInvocationService {
     }
 
     private func reconcile() {
-        let wanted = isEnabled() ? connected : []
+        // The switch is asked for only when a pair is connected: at launch the answer can be slow
+        // (`DATExperimentalPolicy.runs`).
+        let wanted = !connected.isEmpty && isEnabled() ? connected : []
         for id in channels.keys.sorted() where !wanted.contains(id) {
             stop(id, reason: connected.contains(id) ? .switchedOff : .linkDown)
         }

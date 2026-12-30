@@ -145,6 +145,21 @@ final class GlassesVoiceInvocationServiceTests: XCTestCase {
         XCTAssertEqual(ledger.entries["a"]?.last?.event, .streamStopped(.shutdown, secondsSinceLastInvocation: nil))
     }
 
+    /// The switch's answer can be slow at launch, so it isn't asked for until a pair is connected.
+    func testTheSwitchIsNotReadWithNoPairConnected() {
+        var reads = 0
+        let service = GlassesVoiceInvocationService(
+            source: source, ledger: ledger,
+            isEnabled: { reads += 1; return true },
+            arrival: { VoiceInvocationArrival(runState: .background, protectedDataAvailable: false) })
+        service.update(connectedDeviceIds: [])
+        service.refresh()
+        XCTAssertEqual(reads, 0)
+        service.update(connectedDeviceIds: ["a"])
+        XCTAssertGreaterThan(reads, 0)
+        XCTAssertNotNil(source.live("a"))
+    }
+
     func testTheSwitchOffStopsEveryStreamAndOnStartsThemAgain() {
         let service = makeService()
         service.update(connectedDeviceIds: ["a"])

@@ -40,7 +40,7 @@ enum ExperimentalFeaturePolicy {
     static func isOn(_ feature: ExperimentalFeature, included: Bool, defaults: UserDefaults) -> Bool {
         guard included else { return false }
         if let meta = feature.metaFeature {
-            return DATExperimentalPolicy.current(meta, defaults: defaults) == .runs
+            return DATExperimentalPolicy.runs(meta, defaults: defaults)
         }
         switch feature.storage {
         case .flag(let key): return defaults.object(forKey: key) as? Bool ?? feature.startsOn

@@ -52,6 +52,18 @@ final class AllowanceExemptionTests: XCTestCase {
         XCTAssertTrue(AllowanceService.productionInputs().fieldAssistGranted)
     }
 
+    /// The install channel can be slow to read at launch. Until StoreKit has read the purchases
+    /// nobody is metered, so it isn't asked for; afterwards a simulator build says it isn't the store's.
+    @MainActor
+    func testTheInstallChannelWaitsForThePurchases() {
+        let inputs = AllowanceService.productionInputs()
+        XCTAssertEqual(inputs.isStoreBuild, inputs.purchasesUnread)
+        var launching = AllowanceExemption.Inputs()
+        launching.purchasesUnread = true
+        launching.isStoreBuild = true
+        XCTAssertEqual(AllowanceExemption.reasons(launching), [.purchasesUnread])
+    }
+
     func testTestFlightAndXcodeBuildsAreUnmeteredUnlessTheDeveloperSettingIsOn() {
         var inputs = AllowanceExemption.Inputs()
         inputs.isStoreBuild = false
