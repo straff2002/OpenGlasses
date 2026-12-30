@@ -9,8 +9,10 @@ line; owed: P3 sandbox/device pass. All 13 [decisions](#decisions-for-greig) tak
 2026-11-25. **Changed by the owner 2026-12-26:** the free allowance is **5 minutes a day**, was 15, and
 Standard has a **free first week** through an App Store introductory offer (decision 13 reversed). The Home
 line now turns amber below 1 minute, was 3. The same day decision 4 was replaced: **quick help seeing is free
-for everyone and everything else counts for everyone**, VoiceOver and Accessibility mode included (§2). The Standard products and their offers still have to be created
-in App Store Connect.
+for everyone and everything else counts for everyone**, VoiceOver and Accessibility mode included (§2). The Standard products exist
+in App Store Connect. **Changed by the owner 2026-12-30:** My Manuals is an **add-on held beside Standard**, not a
+plan above it: it no longer lifts the daily limit, and it is a new product in a group of its own (§5). The same
+day **Medical Compliance became an add-on too**: it needs Standard to be turned on, and lifts no limit (§5).
 **Track:** Consumer pricing. The phone-only App Store build first; the glasses build gets the same rules.
 **Builds on:** Plan [GB](GB-field-test-round-3.md) P5 (the spend cap: a pure policy and a gate in
 `LLMService` that answers a turn instead of sending it), Plan [JK](JK-my-manuals.md) (the My Manuals
@@ -90,8 +92,9 @@ Intelligence (decisions 2 and 3). The subscription pays for the app, not for com
 
 `AllowanceExemption` is pure. It answers *exempt* when any of these hold:
 
-1. **A paid tier or licence:** Standard, My Manuals, Field Assist at any tier (store or licence code),
-   Medical Compliance, or an organisation profile.
+1. **A paid tier or licence:** Standard, Field Assist (store or licence code), or an organisation
+   profile. Not My Manuals or Medical Compliance (owner 2026-12-30). A My Manuals subscription is Field Assist evidence at the
+   personal tier, so the check asks for the `fieldWork` capability, never "is anything granted?".
 2. **Quick help seeing** (owner 2026-12-26): the turn asks to have something read, described, named or found.
    Three on-device nets, because at zero nothing may reach a model to find out:
    - `QuickHelpTurnRecognizer` reads the utterance before the gate, in the app's languages and German. In
@@ -133,21 +136,32 @@ returns `.proceed`, `.proceedWithNotice(remaining)` below 1 minute, or `.exhaust
 - **Products:** `com.openglasses.standard_monthly` and `com.openglasses.standard_annual`.
 - **Superseded 2026-12-03 (owner rule):** My Manuals and Field Assist can be held together, so they
   are in separate groups, as App Store Connect already has them ("My Manuals" and "field_assist").
-  Standard goes in the My Manuals group, below it. The local `.storekit` file matches. The Standard
-  products still have to be created in App Store Connect, in that group.
+  ~~Standard goes in the My Manuals group, below it.~~
+- **Superseded 2026-12-30 (owner rule): My Manuals is an add-on**, bought on top of Standard, so the two are in
+  separate groups too. Standard's products were already in the first My Manuals group and a product cannot change
+  group, so that group becomes Standard's, and My Manuals is the new product
+  `com.openglasses.my_manuals_addon_monthly` in a new group. The first My Manuals ids are no longer offered but
+  still restore. The local `.storekit` file matches. Buying it needs Standard, or a plan that includes it: the
+  purchase screen offers Standard first. If Standard lapses, My Manuals keeps working and its questions count
+  towards the 5 minutes.
 - ~~**One subscription group for the ladder** (decision 7): Standard, then My Manuals, then Field Assist
   solo, lowest to highest. Moving up or down prorates. The My Manuals products move into the group from
   their own one. Medical Compliance stays its own group and also includes unlimited.~~
+- **Medical Compliance is an add-on to Standard** (owner 2026-12-30). Its purchase screen asks for Standard first,
+  and the mode can't be turned on without Standard or a plan that includes it (Field Assist, an organisation's
+  licence or profile): `MedicalModePlanPolicy`. The App Store can't require one subscription before another, so
+  the app checks. If Standard lapses while the mode is on, the mode stays on, so a failed payment never takes the
+  protection off clinical records; it can be turned off, and then needs Standard again.
 - **A free first week on Standard** (decision 13, 2026-12-26): an App Store introductory offer on both
   products, not a free week the app runs itself. App Review guideline 3.1.2(a) has subscription apps set
   their trial up in App Store Connect, and the paywall's line comes from StoreKit and shows only to an
-  eligible account. Apple allows one introductory offer per person in each subscription group, so someone who
-  has used the Standard week gets no free week on My Manuals, and the other way round.
+  eligible account. Apple allows one introductory offer per person in each subscription group, so Standard and
+  My Manuals each have their own (since 2026-12-30).
 - **The paywall** reuses the My Manuals paywall's layout: what Standard includes ("No daily limit"), the
   price and period from StoreKit, `SubscriptionOfferTerms`, Restore, and the Privacy and standard EULA
   links. It opens from the exhausted line, from **Settings › Subscription** and from the minutes line on
   Home.
-- **Settings › Subscription** shows the current plan, minutes used today and the plans above it.
+- **Settings › Subscription** shows the current plan, minutes used today, the two add-ons and Field Assist.
 
 ### 6 · What the user is told
 
@@ -223,8 +237,8 @@ Taken 2026-11-25: all 13 as recommended.
    general questions and Live count for everyone. The features stay free; how much of the assistant someone
    uses beyond them is what Standard sells, at the same price for all.
 5. **First aid is never counted and never refused.** *Recommended:* yes.
-6. **Every paid tier and organisation licence includes unlimited.** *Recommended:* yes.
-7. **One subscription group: Standard, then My Manuals, then Field Assist solo.** *Superseded 2026-12-03: My Manuals and Field Assist are separate groups so both can be held; Standard sits below My Manuals.* My Manuals moves out of its
+6. **Every paid tier and organisation licence includes unlimited.** *Recommended:* yes. *Changed 2026-12-30: except My Manuals and Medical Compliance, the add-ons.*
+7. **One subscription group: Standard, then My Manuals, then Field Assist solo.** *Superseded 2026-12-03: My Manuals and Field Assist are separate groups so both can be held; since 2026-12-30 Standard is in its own group too.* My Manuals moves out of its
    own group, and Medical stays separate with unlimited included. *Recommended:* yes. Upgrades prorate, and
    a user is never charged twice for the same thing. My Manuals stays its own tier above Standard rather than
    folding into it.

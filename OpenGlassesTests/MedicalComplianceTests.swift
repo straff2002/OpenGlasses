@@ -752,6 +752,36 @@ final class MedicalComplianceTests: XCTestCase {
                        "Every build must require an active subscription for Medical Compliance access")
     }
 
+    /// Owner 2026-12-30: an add-on to Standard. Standard is needed to turn the mode on, never to keep
+    /// it on: a lapsed plan must not take the protection off clinical records.
+    func testTurningMedicalModeOnNeedsStandardAndALapseNeverTurnsItOff() {
+        typealias Policy = MedicalModePlanPolicy
+        XCTAssertFalse(Policy.switchEnabled(isOn: false, managed: false, hasBasePlan: false))
+        XCTAssertTrue(Policy.switchEnabled(isOn: false, managed: false, hasBasePlan: true))
+        XCTAssertTrue(Policy.switchEnabled(isOn: true, managed: false, hasBasePlan: false), "it can still be turned off")
+        XCTAssertTrue(Policy.note(isOn: true, managed: false, hasBasePlan: false)?.contains("stays on") == true)
+        XCTAssertTrue(Policy.note(isOn: false, managed: false, hasBasePlan: false)?.contains("needs Standard") == true)
+        for isOn in [true, false] {
+            XCTAssertNil(Policy.note(isOn: isOn, managed: false, hasBasePlan: true))
+            for hasBasePlan in [true, false] {
+                XCTAssertFalse(Policy.switchEnabled(isOn: isOn, managed: true, hasBasePlan: hasBasePlan))
+                XCTAssertNil(Policy.note(isOn: isOn, managed: true, hasBasePlan: hasBasePlan), "the organisation decides")
+            }
+        }
+    }
+
+    @MainActor
+    func testMedicalComplianceAloneLiftsNoDailyLimitAndIsNamedByRestore() async {
+        let store = StoreKitService(startAutomatically: false, synchronize: {}, entitlementLoader: {
+            [.init(productID: StoreKitService.medicalAnnualId, expiration: nil)]
+        })
+        await store.restorePurchases()
+        XCTAssertTrue(store.isMedicalComplianceActive)
+        XCTAssertTrue(store.hasAddOn)
+        XCTAssertFalse(store.hasUnlimitedPlan)
+        XCTAssertEqual(store.restoreMessage, "Medical Compliance purchases restored.")
+    }
+
     // MARK: - MedicalSafeguard Completeness
 
     func testAllSafeguardsHaveIconsAndDescriptions() {

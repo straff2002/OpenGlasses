@@ -32,7 +32,7 @@ final class MyManualsPolicyTests: XCTestCase {
         XCTAssertFalse(Config.fieldAssistActive)
         XCTAssertFalse(FieldAssistEntitlement.shared.has(.fieldWork))
         XCTAssertEqual(StoreKitService.myManualsCatalogProductIds,
-                       [StoreKitService.myManualsMonthlyId])
+                       [StoreKitService.myManualsAddOnMonthlyId])
     }
 
     func testSubscriptionsGrantIndependentAccessAndExpireIndependently() {
@@ -84,6 +84,32 @@ final class MyManualsPolicyTests: XCTestCase {
         XCTAssertNotNil(both.myManualsSubscription)
         XCTAssertNotNil(both.fieldAssistSubscription)
         XCTAssertEqual(VerifiedStorePurchaseRecorder.shared.allEvidence.count, 2)
+    }
+
+    /// The add-on lifts no limit by itself; Standard beside it does, and Restore names both.
+    func testMyManualsIsHeldBesideStandardAndLiftsNoLimitAlone() async {
+        let previous = VerifiedStorePurchaseRecorder.shared.allEvidence
+        defer { VerifiedStorePurchaseRecorder.shared.record(products: previous.compactMap {
+            if case .verifiedStoreProduct(let id, let expiry) = $0 { return (id, expiry) }; return nil
+        }) }
+        for product in StoreKitService.myManualsSubscriptionIds {
+            let alone = StoreKitService(startAutomatically: false, synchronize: {}, entitlementLoader: {
+                [.init(productID: product, expiration: nil)]
+            })
+            await alone.restorePurchases()
+            XCTAssertNotNil(alone.myManualsSubscription, product)
+            XCTAssertFalse(alone.hasUnlimitedPlan, product)
+            XCTAssertEqual(alone.restoreMessage, "My Manuals purchases restored.", product)
+        }
+        let both = StoreKitService(startAutomatically: false, synchronize: {}, entitlementLoader: {
+            [.init(productID: StoreKitService.myManualsAddOnMonthlyId, expiration: nil),
+             .init(productID: StoreKitService.standardAnnualId, expiration: nil)]
+        })
+        await both.restorePurchases()
+        XCTAssertNotNil(both.myManualsSubscription)
+        XCTAssertNotNil(both.standardSubscription)
+        XCTAssertTrue(both.hasUnlimitedPlan)
+        XCTAssertEqual(both.restoreMessage, "Standard and My Manuals purchases restored.")
     }
 
     func testUnavailablePersonalCatalogIsReportedInsteadOfSubscriptionManagementFallback() async {
@@ -218,10 +244,13 @@ final class MyManualsStoreKitCatalogTests: XCTestCase {
         let store = StoreKitService(startAutomatically: false)
         await store.loadProducts()
         XCTAssertNil(store.myManualsCatalogError)
-        XCTAssertEqual(store.myManualsProducts.map(\.id), [StoreKitService.myManualsMonthlyId])
+        XCTAssertEqual(store.myManualsProducts.map(\.id), [StoreKitService.myManualsAddOnMonthlyId])
         let personal = try XCTUnwrap(store.myManualsProducts.first)
         XCTAssertGreaterThan(personal.price, 0)
-        let field = try XCTUnwrap(store.products.first { $0.id == StoreKitService.fieldAssistMonthlyId })
+        let field = try XCTUnwrap(store.fieldAssistMonthlyProduct)
+        let fieldAnnual = try XCTUnwrap(store.fieldAssistAnnualProduct)
+        XCTAssertEqual(field.subscription?.subscriptionGroupID, fieldAnnual.subscription?.subscriptionGroupID)
+        XCTAssertGreaterThan(fieldAnnual.price, field.price)
         // Owner rule 2026-12-03 (supersedes Plan NH decision 7): someone can hold both, so they are
         // in different groups — in one group, buying My Manuals replaced Field Assist at renewal.
         // App Store Connect has them apart ("My Manuals" and "field_assist").
@@ -230,8 +259,8 @@ final class MyManualsStoreKitCatalogTests: XCTestCase {
     }
 
     /// Plan NH: Standard loads with the catalog, monthly and annual, each with a free first week
-    /// (decision 13), at the bottom of the same ladder. Medical Compliance stays a group of its own.
-    func testLocalCatalogLoadsStandardAtTheBottomOfTheLadderWithAFreeWeek() async throws {
+    /// (decision 13), in a group of its own: My Manuals is an add-on held beside it (owner 2026-12-30).
+    func testLocalCatalogLoadsStandardInItsOwnGroupWithAFreeWeek() async throws {
         guard ProcessInfo.processInfo.environment["XCTestConfigurationFilePath"] != nil else {
             throw XCTSkip("StoreKit integration requires Xcode's app-host test launch; the direct resource runner has no StoreKit app identity.")
         }
@@ -257,10 +286,11 @@ final class MyManualsStoreKitCatalogTests: XCTestCase {
         let standard = try XCTUnwrap(store.standardProducts.first)
         let personal = try XCTUnwrap(store.myManualsProducts.first)
         let medical = try XCTUnwrap(store.products.first { $0.id == StoreKitService.medicalMonthlyId })
-        XCTAssertEqual(standard.subscription?.subscriptionGroupID, personal.subscription?.subscriptionGroupID)
+        XCTAssertNotEqual(standard.subscription?.subscriptionGroupID, personal.subscription?.subscriptionGroupID,
+                          "in one group, buying My Manuals would replace Standard")
         XCTAssertNotEqual(standard.subscription?.subscriptionGroupID, medical.subscription?.subscriptionGroupID)
-        let standardLevel = try XCTUnwrap(standard.subscription?.groupLevel)
-        let personalLevel = try XCTUnwrap(personal.subscription?.groupLevel)
-        XCTAssertGreaterThan(standardLevel, personalLevel, "Standard is the lowest level")
+        XCTAssertEqual(Set(store.standardProducts.compactMap { $0.subscription?.subscriptionGroupID }).count, 1)
+        XCTAssertEqual(Set(store.standardProducts.compactMap { $0.subscription?.groupLevel }).count, 1,
+                       "monthly and annual are the same service")
     }
 }
