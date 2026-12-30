@@ -223,9 +223,6 @@ struct AgenticFeaturesView: View {
             }
             agentServerLink
             toolServersLink
-            needingSwitch {
-                otherAppsLink
-            }
         } header: {
             Text("Connected")
         } footer: {
@@ -407,31 +404,6 @@ struct AgenticFeaturesView: View {
                               subtitle: String(localized: "Give the assistant tools from other services (MCP)."),
                               icon: "point.3.connected.trianglepath.dotted")
         }
-    }
-
-    /// Not in the phone-only copy, and not shown where the organisation pinned it.
-    @ViewBuilder
-    private var otherAppsLink: some View {
-        #if !AVENKIN_PHONE_ONLY
-        if adminGate.presentation(.key(.mcpServerEnabled)).isShown {
-            NavigationLink {
-                MCPServerSettingsView()
-                    .environmentObject(appState)
-            } label: {
-                HStack {
-                    SettingsLinkLabel(title: String(localized: "Let other apps use this phone"),
-                                      subtitle: String(localized: "Other assistants on your network can see through the glasses and speak to you."),
-                                      icon: "macbook.and.iphone")
-                    Spacer()
-                    if !LocalServiceExposurePolicy.current.permitsListener(for: .mcpGlasses) {
-                        Text("Unavailable").foregroundStyle(.secondary)
-                    } else if MCPGlassesServer.shared.isRunning {
-                        Text("Running").foregroundStyle(.secondary)
-                    }
-                }
-            }
-        }
-        #endif
     }
 
     private var toolsYouMadeLink: some View {

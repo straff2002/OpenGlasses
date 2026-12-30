@@ -1,7 +1,11 @@
 import SwiftUI
 
+#if DEBUG
 /// Settings for the developer-only MCP Glasses server (Plan E). Lets a Claude Code session on the
 /// same network see through the glasses and push text/TTS. Requires Agent Mode to be on.
+///
+/// Not in a Release build, and no row or search entry opens it in a Debug one (owner, 2026-12-31).
+/// The server refuses to listen in a Release build whatever is saved (`LocalServiceExposurePolicy`).
 @MainActor
 struct MCPServerSettingsView: View {
     @EnvironmentObject private var appState: AppState
@@ -86,3 +90,4 @@ struct MCPServerSettingsView: View {
         }
     }
 }
+#endif

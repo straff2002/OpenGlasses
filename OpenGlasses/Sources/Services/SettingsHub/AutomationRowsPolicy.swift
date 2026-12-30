@@ -19,7 +19,7 @@ struct AutomationRowsPolicy: Equatable, Sendable {
     let switchShown: Bool
 
     /// Scheduled Tasks, what it must ask first, quick questions and check-ins, sending a picture
-    /// with a task, your computer, coding agents, letting other apps use this phone, the skills it
+    /// with a task, your computer, coding agents, the skills it
     /// suggests, the Shortcuts it can run, and the agent's own notes and data.
     var needingSwitch: RowState {
         guard switchShown else { return .hidden }

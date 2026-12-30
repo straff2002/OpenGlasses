@@ -36,7 +36,7 @@ final class AutomationRowsPolicyTests: XCTestCase {
     ]
     private static let needTheSwitch = [
         "scheduledTasksLink", "mustAskFirstLink", "quickQuestionsLink", "sendPictureToggle",
-        "yourComputerLink", "codingAgentsLink", "otherAppsLink", "suggestedSkillsLink",
+        "yourComputerLink", "codingAgentsLink", "suggestedSkillsLink",
     ]
 
     /// The page's own struct, without the screens that share its file.
@@ -84,7 +84,7 @@ final class AutomationRowsPolicyTests: XCTestCase {
     func testRowsThatNeverNeededTheSwitchAreDrawnOutsideItsCondition() throws {
         let source = try page()
         let (outside, inside) = splitAtTheSwitchsBlocks(source)
-        XCTAssertGreaterThanOrEqual(inside.count, 5, "the page draws its gated rows through needingSwitch")
+        XCTAssertGreaterThanOrEqual(inside.count, 4, "the page draws its gated rows through needingSwitch")
         for row in Self.neverNeedTheSwitch {
             XCTAssertEqual(uses(of: row, in: outside), 1, "\(row) is drawn once, outside the condition")
             for block in inside { XCTAssertEqual(uses(of: row, in: block), 0, row) }
@@ -142,6 +142,23 @@ final class AutomationRowsPolicyTests: XCTestCase {
         for header in ["1. Hear what needs you", "2. Let Avenkin work on its own", "3. Connect your computer", "4. Run your own"] {
             XCTAssertTrue(path.contains(header), header)
         }
+    }
+
+    /// The phone's own tool server runs in a development build only. No row opens its screen in any
+    /// build, and the screen is not in a Release one.
+    func testThePhonesOwnToolServerHasNoRow() throws {
+        let file = try XCTUnwrap(SourceTree.appSource("App/Views/AgenticFeaturesView.swift")).text
+        for gone in ["MCPServerSettingsView", "MCPGlassesServer", "Let other apps use this phone"] {
+            XCTAssertFalse(file.contains(gone), gone)
+        }
+        for other in SourceTree.appSources(under: "App/Views") where !other.path.hasSuffix("MCPServerSettingsView.swift") {
+            XCTAssertFalse(other.text.contains("MCPServerSettingsView("), "\(other.path) opens the screen")
+        }
+        let screen = try XCTUnwrap(SourceTree.appSource("App/Views/MCPServerSettingsView.swift")).text
+        XCTAssertTrue(screen.contains("\n#if DEBUG\n"))
+        XCTAssertTrue(screen.hasSuffix("#endif\n"))
+        XCTAssertFalse(LocalServiceExposurePolicy(buildFlavor: .release).permitsListener(for: .mcpGlasses),
+                       "and the server does not listen in a Release build")
     }
 
     /// The guide offers one thing and a way to say not now, and leads to the whole path.

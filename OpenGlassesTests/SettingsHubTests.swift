@@ -177,7 +177,6 @@ final class SettingsHubTests: XCTestCase {
         ("CustomToolsView", .automation, ["AgenticFeaturesView"]),
         ("SkillPacksSettingsView", .tools, ["ToolsActionsSettingsScreen", "ToolsActionsSections"]),
         ("SiriExposureView", .tools, ["ToolsActionsSettingsScreen", "ToolsActionsSections"]),
-        ("MCPServerSettingsView", .automation, ["AgenticFeaturesView"]),
         ("PlaybooksSettingsView", .tools, ["ToolsActionsSettingsScreen", "ToolsActionsSections"]),
         ("ClawHubBrowserView", .tools, ["ToolsActionsSettingsScreen", "ToolsActionsSections"]),
         ("VoiceSkillsManagerView", .tools, ["ToolsActionsSettingsScreen", "ToolsActionsSections"]),

@@ -71,7 +71,7 @@ enum SettingsScreenID: String, CaseIterable, Sendable {
     // Automation & Agents. The page itself is the category's own screen.
     case emailMessageChecks, notificationDigest, mustAskFirst, readyMadeShortcuts, quickQuestions
     case codingAgents, yourAgents, agentActivity, yourComputer
-    case gateways, mcpServers, mcpServer, customTools, suggestedSkills
+    case gateways, mcpServers, customTools, suggestedSkills
     // Devices & Privacy
     case glasses, displayBackend, templeTaps, appleWatch, smartRing, hardwarePrivacy, insights, teleprompterOnPhone
     case healthFitness, medicalCompliance, cloudAISharing, processingSummary
@@ -629,10 +629,6 @@ enum SettingsIndex {
             screen("mcp-servers", String(localized: "Tool servers it can use"),
                    String(localized: "MCP, MCP servers, tool servers, connectors", comment: "Settings search keywords, comma-separated"),
                    in: .automation, opens: .screen(.mcpServers)),
-            screen("mcp-server", String(localized: "Let other apps use this phone"),
-                   String(localized: "MCP, MCP server, Mac, server", comment: "Settings search keywords, comma-separated"),
-                   in: .automation, opens: .screen(.mcpServer),
-                   gate: agentMode + [.glassesBuild, .managed(.key(.mcpServerEnabled))]),
             screen("custom-tools", String(localized: "Tools you made"),
                    String(localized: "custom tools, script, webhook", comment: "Settings search keywords, comma-separated"),
                    in: .automation, opens: .screen(.customTools)),
@@ -998,6 +994,9 @@ enum SettingsIndex {
         "export-diagnostics": "send-a-report",
         // Plan PL P1: the page became a category of its own.
         "agentic-features": "category-automation",
+        // The phone's own tool server has no row: it runs in a development build only. A pin for
+        // its screen opens the page it was on.
+        "mcp-server": "category-automation",
     ]
 
     /// The names of the six rows *Send a Report* replaced (Plan NO), so they still find it, and the

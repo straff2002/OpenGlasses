@@ -194,7 +194,7 @@ final class SettingsIndexTests: XCTestCase {
 
     func testThePhoneOnlyBuildOffersNoGlassesScreen() {
         let glassesOnly: Set<SettingsScreenID> = [.glasses, .displayBackend, .smartRing, .templeTaps, .reading,
-                                                  .mcpServer, .bandPractice, .lensFitCheck, .hudMirror,
+                                                  .bandPractice, .lensFitCheck, .hudMirror,
                                                   .fingerspelling]
         var phoneOnly = everythingOn
         phoneOnly.phoneOnlyBuild = true
@@ -230,7 +230,7 @@ final class SettingsIndexTests: XCTestCase {
     static let neverNeededTheSwitch: Set<String> = ["gateways", "mcp-servers", "custom-tools"]
     static let needTheSwitch: [String] = [
         "agent-must-ask-first", "quick-questions-check-ins", "run-on-device-model", "coding-agents", "let-agents-see",
-        "mcp-server", "suggested-skills", "scheduled-tasks",
+        "suggested-skills", "scheduled-tasks",
         "ready-made-shortcuts", "connect-your-own-agents", "your-agents", "agent-activity", "your-computer",
     ]
 
@@ -255,6 +255,19 @@ final class SettingsIndexTests: XCTestCase {
                        ["category-automation"])
     }
 
+    /// The phone's own tool server runs in a development build only, so it has no row and no search
+    /// entry in any build. A pin for its screen opens the page it was on.
+    func testThePhonesOwnToolServerIsNotFoundAndItsPinOpensThePage() {
+        XCTAssertNil(SettingsIndex.entry("mcp-server"))
+        XCTAssertFalse(ids(everythingOn).contains("mcp-server"))
+        XCTAssertEqual(SettingsIndex.replacements["mcp-server"], "category-automation")
+        XCTAssertEqual(SettingsPins(ids: ["mcp-server"]).visible(in: everythingOn).map(\.id), ["category-automation"])
+        for words in ["Let other apps use this phone", "MCP server"] {
+            let found = SettingsSearch.results(for: words, in: everythingOn).map(\.title)
+            XCTAssertFalse(found.contains("Let other apps use this phone"), words)
+        }
+    }
+
     /// Someone who knows a row by the name it had still finds it, and the switch is found by what it unlocks.
     func testTheOldNamesAndWhatTheSwitchUnlocksFindTheirRows() {
         let expected = ["agentic features": "category-automation", "agent mode": "work-on-its-own",
@@ -274,7 +287,7 @@ final class SettingsIndexTests: XCTestCase {
     func testRuntimeSwitchesGateTheirScreens() {
         let off = ids(SettingsSearchConditions())
         let on = ids(everythingOn)
-        for id in ["scheduled-tasks", "suggested-skills", "mcp-server", "let-agents-see", "run-on-device-model",
+        for id in ["scheduled-tasks", "suggested-skills", "let-agents-see", "run-on-device-model",
                    "my-day-contents", "scheduled-delivery", "my-day-on-home", "apple-watch", "field-sync",
                    "experts", "workiz", "category-assisting", "connect-your-own-agents", "your-agents",
                    "agent-activity", "your-computer", "ready-made-shortcuts"] {
@@ -362,7 +375,7 @@ final class SettingsIndexTests: XCTestCase {
         "category-automation", "email-message-checks", "notification-digest", "work-on-its-own", "agent-must-ask-first",
         "quick-questions-check-ins", "run-on-device-model", "your-computer", "coding-agents", "let-agents-see",
         "connect-your-own-agents", "ready-made-shortcuts", "your-agents", "agent-activity",
-        "gateways", "mcp-servers", "mcp-server", "custom-tools", "suggested-skills",
+        "gateways", "mcp-servers", "custom-tools", "suggested-skills",
         "category-devices", "glasses", "wake-listen-mic", "listen-when-glasses-connect", "reply-audio", "sleep-when-quiet",
         "update-glasses-app", "update-glasses-firmware", "instant-replay", "display-backend",
         "temple-taps", "pause-after-a-tap", "hey-meta-open-avenkin", "swipe-manual-pages", "twist-to-zoom",
@@ -562,7 +575,7 @@ final class SettingsIndexTests: XCTestCase {
         .customVaults: "VaultManagerView", .personalNotes: "VaultFilesEditorView", .studyMode: "DeckListView",
         .reading: "ReadingStatsView", .healthVault: "HealthVaultEditorView", .customTools: "CustomToolsView",
         .skillPacks: "SkillPacksSettingsView", .addOns: "AddOnsSettingsView", .siriSearch: "SiriExposureView",
-        .mcpServer: "MCPServerSettingsView", .playbooks: "PlaybooksSettingsView", .skillStore: "ClawHubBrowserView",
+        .playbooks: "PlaybooksSettingsView", .skillStore: "ClawHubBrowserView",
         .voiceSkills: "VoiceSkillsManagerView", .suggestedSkills: "SuggestedSkillsView",
         .appleIntegrations: "AppleIntegrationsSettingsScreen", .weatherData: "WeatherDataAboutView",
         .services: "ServicesSettingsView", .gateways: "GatewaySettingsView", .mcpServers: "MCPServersView",

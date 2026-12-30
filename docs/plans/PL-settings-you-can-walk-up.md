@@ -102,7 +102,7 @@ not change.
 | Meta Agent | The agent's own notes |
 | Gateways | Your own agent server |
 | MCP Servers | Tool servers it can use |
-| MCP Server | Let other apps use this phone |
+| MCP Server | Let other apps use this phone (the row was removed on 2026-12-31) |
 | Custom Tools | Tools you made |
 | Suggested Skills | Skills it suggests |
 | Connections (the row) | Tools & Skills |
@@ -261,14 +261,20 @@ page is settings again, and the walk up is a guide laid over it.
 | (no header) | Let Avenkin work on its own | |
 | Runs for you | Scheduled Tasks; Email and Message Checks; Notification Digest; Describe Screenshots; Read Notifications Aloud when it lands | Scheduled Tasks only |
 | How it behaves | What it must ask first; Quick questions and check-ins; Send a picture with a task | all |
-| Connected | Your computer; Coding agents; Your own agent server; Tool servers it can use; Let other apps use this phone | all but the agent server and tool servers |
+| Connected | Your computer; Coding agents; Your own agent server; Tool servers it can use | Your computer and Coding agents |
 | Tools and skills | Tools you made; Skills it suggests; Shortcuts | all but Tools you made |
 | Experimental | Connect your own agents, Your agents, Agent activity | all |
 | The agent's own notes | The notes; onboarding, export, reset | all |
 
   The first three are what a wearer turns on, adds to and adjusts. The rest are set up once. The
   split is a first reading of what each row does, not a measurement.
-- **Nothing about gates changed.** The rows that needed the switch still do, the six that never did
+- **"Let other apps use this phone" has no row** (owner, 2026-12-31: not even in a development
+  build; hidden there, and out of Release). It was the phone's own tool server, which already
+  refused to listen in a Release build and showed "Unavailable" there. Its row and search entry are
+  gone in every build, a pin for it opens Automation & Agents, and its screen is compiled into a
+  Debug build only, with nothing that opens it. The server and its switch are unchanged: a
+  development build can still turn it on by its saved setting.
+- **Nothing else about gates changed.** The rows that needed the switch still do, the six that never did
   still don't, and where a company hides the switch the rows that need it are left out.
 
 What "As built" says below about rows, gates, search and names still holds. What it says about step

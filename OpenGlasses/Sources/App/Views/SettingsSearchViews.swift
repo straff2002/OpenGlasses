@@ -400,13 +400,6 @@ struct SettingsIndexDestinationScreen: View {
                 .environmentObject(appState))
         case .siriSearch:
             return AnyView(SiriExposureView())
-        case .mcpServer:
-            #if AVENKIN_PHONE_ONLY
-            return hidden
-            #else
-            return AnyView(MCPServerSettingsView()
-                .environmentObject(appState))
-            #endif
         case .playbooks:
             return AnyView(PlaybooksSettingsView(store: appState.playbookStore))
         case .skillStore:
