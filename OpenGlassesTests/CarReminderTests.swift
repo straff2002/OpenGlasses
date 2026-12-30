@@ -91,6 +91,19 @@ final class CarReminderTests: XCTestCase {
         XCTAssertEqual(said.count, 1)
     }
 
+    /// Said one after another, each would cut off the one before.
+    func testSeveralDueTogetherAreSaidInOneLine() async throws {
+        var shown: [String] = []
+        service.show = { shown.append($0) }
+        for message in ["Take the parcel in", "Is the boot shut?", "Lock up"] {
+            _ = try await run(["message": message, "when": "getting_out"])
+        }
+        await service.report(.gettingOut)
+        XCTAssertEqual(said, ["Take the parcel in. Is the boot shut? Lock up."])
+        XCTAssertEqual(shown, said)
+        XCTAssertEqual(notified, ["Take the parcel in", "Is the boot shut?", "Lock up"])
+    }
+
     func testAConnectionThatComesStraightBackIsNotGettingOut() async throws {
         _ = try await run(["message": "Take the parcel in", "when": "getting_out"])
         service.settle = { [weak self] in await self?.service.report(.gettingIn) }
