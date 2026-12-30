@@ -228,7 +228,7 @@ final class SettingsIndexTests: XCTestCase {
         for id in ["scheduled-tasks", "suggested-skills", "mcp-server", "let-agents-see", "run-on-device-model",
                    "my-day-contents", "scheduled-delivery", "my-day-on-home", "apple-watch", "field-sync",
                    "experts", "workiz", "category-assisting", "connect-your-own-agents", "your-agents",
-                   "agent-activity", "your-computer", "ready-made-shortcuts"] {
+                   "agent-activity", "your-computer", "ready-made-shortcuts", "read-notifications"] {
             XCTAssertFalse(off.contains(id), id)
             XCTAssertTrue(on.contains(id), id)
         }
@@ -279,7 +279,7 @@ final class SettingsIndexTests: XCTestCase {
         "model-fallback", "stuck-reply", "narrate-model-switches", "vision-images", "agentic-features",
         "let-agents-see", "run-on-device-model", "look-up-tools", "openai-gpt-live-models", "scan-local-network",
         "unasked-on-openai-realtime", "unasked-on-gemini-live",
-        "connect-your-own-agents", "ready-made-shortcuts", "your-agents", "agent-activity", "your-computer",
+        "connect-your-own-agents", "ready-made-shortcuts", "read-notifications", "your-agents", "agent-activity", "your-computer",
         "category-voice", "assistant-name",
         "listen-for-wake-phrase", "go-to-sleep", "wake-phrase", "push-to-talk", "siri-questions", "quiet-after-actions",
         "sounds", "thinking-sound", "connecting-cue", "pause-before-answering", "speaker-mode", "interrupt-when-you-speak", "one-question-at-a-time",
@@ -462,7 +462,7 @@ final class SettingsIndexTests: XCTestCase {
         .realtimeModels: "RealtimeModelsView", .personas: "PersonasView", .systemPrompt: "PromptPresetsView",
         .smartRouting: "SmartRoutingView", .visionImages: "LLMImageSettingsView",
         .agenticFeatures: "AgenticFeaturesView", .yourAgents: "YourAgentsView", .agentActivity: "AgentActivityView", .yourComputer: "YourComputerView",
-        .readyMadeShortcuts: "ShortcutCatalogueView",
+        .readyMadeShortcuts: "ShortcutCatalogueView", .readNotifications: "ReadNotificationsView",
         .templeTaps: "TempleTapSettingsView",
         .buttonsAndGestures: "ButtonsAndGesturesView", .sounds: "SoundsSettingsView", .memory: "MemoryView",
         .goals: "GoalsView", .activity: "ActivityView", .myDayContents: "MyDayContentsSettingsView",

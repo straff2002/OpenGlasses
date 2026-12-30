@@ -63,7 +63,7 @@ enum SettingsIndexGate: Hashable, Sendable {
 enum SettingsScreenID: String, CaseIterable, Sendable {
     // AI & Personality
     case realtimeModels, personas, systemPrompt, smartRouting, visionImages, agenticFeatures
-    case yourAgents, agentActivity, yourComputer, readyMadeShortcuts
+    case yourAgents, agentActivity, yourComputer, readyMadeShortcuts, readNotifications
     // Voice & Triggers
     case buttonsAndGestures, sounds
     // Everyday
@@ -97,7 +97,7 @@ enum SettingsScreenID: String, CaseIterable, Sendable {
         case .weatherData: return .appleIntegrations
         case .insights, .teleprompterOnPhone: return .hardwarePrivacy
         case .displayBackend, .templeTaps: return .glasses
-        case .yourAgents, .agentActivity, .yourComputer, .readyMadeShortcuts: return .agenticFeatures
+        case .yourAgents, .agentActivity, .yourComputer, .readyMadeShortcuts, .readNotifications: return .agenticFeatures
         default: return nil
         }
     }
@@ -398,6 +398,9 @@ enum SettingsIndex {
                                String(localized: "Siri Shortcuts, add a Shortcut, Focus, Do Not Disturb, Low Power Mode", comment: "Settings search keywords, comma-separated"),
                                in: .intelligence, opens: .screen(.readyMadeShortcuts),
                                gate: agentic + [.agentMode, .experimental])
+        let notifications = screen("read-notifications", String(localized: "Read Notifications Aloud"),
+                                   String(localized: "notification, notifications, speak, announce, Shortcuts, automation", comment: "Settings search keywords, comma-separated"),
+                                   in: .intelligence, opens: .screen(.readNotifications), gate: agentic + [.agentMode])
         let ownAgents = agentic + [.agentMode, .agentRelayPresent]
         let ownAgentScreens = [
             screen("your-agents", String(localized: "Your agents"),
@@ -412,7 +415,7 @@ enum SettingsIndex {
         ]
         return entries + experimental(.models, in: .intelligence)
             + experimental(.agentMode, in: .intelligence, on: .screen(.agenticFeatures), gate: ownAgents)
-            + [shortcuts] + ownAgentScreens
+            + [shortcuts, notifications] + ownAgentScreens
     }
 
     // MARK: Voice & Triggers

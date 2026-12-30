@@ -63,6 +63,53 @@ class Problems(unittest.TestCase):
             self.assertIn("captures something", self.found(lambda steps: steps.append(step(kind)))[0])
         self.assertEqual(self.found(lambda steps: steps.append(step("getlastscreenshot", WFGetLatestPhotoCount=1))), [])
 
+    def test_a_step_that_speaks_by_itself(self):
+        found = self.found(lambda steps: steps.append(step("speaktext", WFText=text("hello"))))
+        self.assertEqual(found, ["step 6 (speaktext): speaks through the phone's own speaker: "
+                                 "only Avenkin's own action may speak"])
+
+
+class ReadNotifications(unittest.TestCase):
+    """The Shortcut that hands a notification to Avenkin, as its script makes it."""
+
+    @classmethod
+    def setUpClass(cls):
+        spec = importlib.util.spec_from_file_location("notifications", SCRIPT.parent / "make-shortcut-notifications.py")
+        cls.maker = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(cls.maker)
+        cls.workflow = cls.maker.workflow()
+        cls.steps = cls.workflow[checker.ACTIONS]
+
+    def test_it_is_well_formed_and_the_same_each_time(self):
+        self.assertEqual(checker.problems(self.workflow), [])
+        self.assertEqual(self.workflow, self.maker.workflow())
+
+    def test_the_trigger_is_left_for_the_wearer_to_fill_in(self):
+        [trigger] = self.workflow["WFWorkflowTriggers"]
+        self.assertEqual(trigger["WFTriggerIdentifier"], "WFNotificationTrigger")
+        self.assertEqual(trigger["WFTriggerSerializedParameters"], {})
+
+    def test_it_shows_and_says_nothing_itself(self):
+        kinds = {step[checker.NAME].split(".actions.")[-1] for step in self.steps}
+        self.assertTrue(kinds.isdisjoint({"speaktext", "notification", "showresult", "alert"}), kinds)
+
+    def test_run_by_hand_it_answers_and_stops_first(self):
+        condition, answer = self.steps[1], self.steps[2]
+        self.assertEqual(condition[checker.GIVEN]["WFCondition"], self.maker.e.HAS_NO_VALUE)
+        self.assertEqual(condition[checker.GIVEN]["WFInput"]["Variable"]["Value"], {"Type": "ExtensionInput"})
+        self.assertEqual(answer[checker.GIVEN]["WFOutput"]["Value"]["string"], "There is no notification to read.")
+
+    def test_avenkin_is_called_once_and_only_when_nothing_looks_like_a_code(self):
+        calls = [at for at, step in enumerate(self.steps) if step[checker.NAME].endswith(".ReadNotificationIntent")]
+        self.assertEqual(len(calls), 1)
+        [search] = [step[checker.GIVEN] for step in self.steps if step[checker.NAME].endswith("text.match")]
+        self.assertEqual(search["WFMatchTextPattern"], self.maker.e.CODE)
+        condition = self.steps[calls[0] - 1][checker.GIVEN]
+        self.assertEqual(condition["WFCondition"], self.maker.e.HAS_NO_VALUE)
+        self.assertEqual(condition["WFInput"]["Variable"]["Value"]["OutputUUID"], search["UUID"])
+        [app] = self.steps[calls[0]][checker.GIVEN]["app"]["Value"]["attachmentsByRange"].values()
+        self.assertEqual(app["Aggrandizements"][0]["PropertyName"], "App")
+
 
 class Compare(unittest.TestCase):
     def test_a_changed_step_and_a_missing_one(self):

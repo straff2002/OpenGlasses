@@ -76,6 +76,7 @@ rows below are marked for what P3 landed; the sub-screens are marked in P5.
 | `SiriExposureView.swift` | stock | |
 | `AutomationChecksView.swift` | stock | |
 | `DescribeScreenshotsView.swift` | stock | |
+| `ReadNotificationsView.swift` | stock | |
 | `SyncStatusView.swift` | stock | |
 | `AttributionsView.swift` | OGDesign | Already converted. |
 
@@ -236,7 +237,8 @@ P1's plan; see the correction below.
 `NavigationSettingsView`, `PlaybooksSettingsView`, `QuickActionsSettingsView`,
 `ServicesSettingsView`, `SkillPacksSettingsView`, `TeleprompterSettingsView`,
 `ToolsSettingsView`, `TranslationSettingsView`, `WebHUDMirrorSettingsView`,
-`SafetyRulesView`, `SiriExposureView`, `AutomationChecksView`, `DescribeScreenshotsView`, `SyncStatusView`
+`SafetyRulesView`, `SiriExposureView`, `AutomationChecksView`, `DescribeScreenshotsView`,
+`ReadNotificationsView`, `SyncStatusView`
 — all ✅ `.ogFormStyle()`. `SceneNarrationToggleView` ✅ verified, no change (already
 on the canvas).
 

@@ -180,6 +180,11 @@ def field(item, name, identifier):
         "PropertyUserInfo": {"WFLinkEntityContentPropertyUserInfoPropertyIdentifier": identifier}}]}
 
 
+def item_property(item, name):
+    """One property of what Shortcuts itself hands over, such as a notification, by its shown name."""
+    return {**item, "Aggrandizements": [{"Type": "WFPropertyVariableAggrandizement", "PropertyName": name}]}
+
+
 def app_action(bundle, name, identifier):
     """What Shortcuts keeps beside an action that belongs to another of Apple's apps."""
     return {"TeamIdentifier": "0000000000", "BundleIdentifier": bundle, "Name": name, "AppIntentIdentifier": identifier}
@@ -635,8 +640,7 @@ def find_mail(steps, given):
     def look():
         sender = steps.set("Sender", field(ITEM, "sender", "sender"))
         name = steps.one_line(sender)
-        address = steps.text({**sender, "Aggrandizements": [
-            {"Type": "WFPropertyVariableAggrandizement", "PropertyName": "Email Addresses"}]})
+        address = steps.text(item_property(sender, "Email Addresses"))
         subject = steps.one_line(field(ITEM, "subject", "subject"))
         body = steps.one_line(field(ITEM, "body", "body"))
         steps.set("Keep", steps.text("yes"))

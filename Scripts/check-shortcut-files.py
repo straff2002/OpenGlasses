@@ -7,7 +7,7 @@ A signed file can't be read in a diff, so a change to a script that was never si
 from something else, looks the same as a good one. This opens each file and compares its steps with
 freshly made ones, then checks what Shortcuts itself only reports on the phone: blocks that don't close,
 a result used where it can't be seen, a variable nothing sets, text whose blanks don't line up. It also stops one that takes a screenshot, a
-photo, a video or a recording.
+photo, a video or a recording, and one that speaks by itself.
 
 Needs a Mac (`aea` and `aa`), but no iCloud account: nothing is signed or sent. The signature is checked
 against the certificate inside the file, which shows the file is whole, not who made it.
@@ -25,12 +25,14 @@ MAKERS = {
     "Shortcuts": "make-shortcut-entries.py",
     "ShortcutChecks": "make-shortcut-checks.py",
     "ShortcutDescribe": "make-shortcut-describe.py",
+    "ShortcutNotifications": "make-shortcut-notifications.py",
     "ShortcutRelay": "make-shortcut-relay.py",
 }
 ACTIONS, NAME, GIVEN = "WFWorkflowActions", "WFWorkflowActionIdentifier", "WFWorkflowActionParameters"
 START, END = 0, 2
 # No Shortcut in the app takes a picture or records: the wearer does that, or the app by its own rules.
 CAPTURES = {"takescreenshot", "takephoto", "takevideo", "recordaudio"}
+SPEAKS = "speaktext"
 
 
 def signed_workflow(path):
@@ -76,6 +78,8 @@ def problems(workflow):
 
         if kind.lower() in CAPTURES:
             wrong("captures something, which no Shortcut in the app may do")
+        if kind.lower() == SPEAKS:
+            wrong("speaks through the phone's own speaker: only Avenkin's own action may speak")
         mode, group = given.get("WFControlFlowMode"), given.get("GroupingIdentifier")
         if mode == START:
             blocks.append((kind, group, set(visible)))
