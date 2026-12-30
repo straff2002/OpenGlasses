@@ -674,6 +674,26 @@
    ]
   }
  },
+ "approval": {
+  "yes": [
+   "ja", "jep", "goed", "is goed", "prima", "akkoord", "oké", "goedkeuren", "goedgekeurd", "bevestigen",
+   "bevestigd", "toestaan", "sta toe", "doe maar", "doe het", "ga je gang", "ga door"
+  ],
+  "no": [
+   "nee", "neen", "nee hoor", "weiger", "weigeren", "geweigerd", "afwijzen", "niet goed", "niet toestaan",
+   "annuleer", "annuleren", "niet doen", "doe het niet", "doe maar niet", "laat maar"
+  ],
+  "always": [
+   "altijd", "altijd toestaan", "altijd goedkeuren", "sta altijd toe", "sta het altijd toe",
+   "sta dit altijd toe", "vraag het niet meer", "vraag het niet opnieuw", "vraag niet meer",
+   "niet meer vragen", "stop met vragen"
+  ],
+  "wholeHome": [
+   "voor het hele huis", "in het hele huis", "het hele huis", "voor heel het huis", "in heel het huis",
+   "heel het huis"
+  ],
+  "around": ["alsjeblieft", "alstublieft", "graag", "dank je", "dankjewel", "bedankt"]
+ },
  "liveModes": {
   "standard": ["standaard"],
   "museum": ["museumgids", "museum gids"],
@@ -984,6 +1004,7 @@
   {"group": "lens.later", "phrase": "straks", "why": "Might be an answer to something else; it only counts with a card on the lens."},
   {"group": "whatWasThat", "phrase": "zeg het maar", "why": "also \"go ahead, tell me\", said to a person."},
   {"group": "liveStart", "phrase": "start een live gesprek", "why": "\"Live\" is copied from the app; a speaker may say \"rechtstreeks\"."},
-  {"group": "liveModes.accessibility", "phrase": "blinde assistent", "why": "The app's own name, which reads as an assistant who is blind; \"blindenassistent\" is beside it."}
+  {"group": "liveModes.accessibility", "phrase": "blinde assistent", "why": "The app's own name, which reads as an assistant who is blind; \"blindenassistent\" is beside it."},
+  {"group": "approval.yes", "phrase": "goed", "why": "Also \"well\"; it counts only as the whole answer."}
  ]
 }

@@ -808,6 +808,25 @@
    ]
   }
  },
+ "approval": {
+  "yes": [
+   "نعم", "أيوه", "أيوا", "موافق", "موافقة", "أوافق", "حسنا", "تمام", "ماشي", "أكيد", "تفضل", "تفضلي",
+   "اسمح", "اسمحي", "أكد"
+  ],
+  "no": [
+   "لا", "كلا", "غير موافق", "غير موافقة", "لا أوافق", "أرفض", "ارفض", "رفض", "إلغاء", "ألغ", "الغي",
+   "الغيها", "توقف", "لا تفعل", "لا تفعلي", "لا تسمح", "لا تسمحي"
+  ],
+  "always": [
+   "دائما", "دايما", "اسمح دائما", "اسمحي دائما", "وافق دائما", "لا تسألني مرة أخرى", "لا تسأل مرة أخرى",
+   "لا تسأليني مرة أخرى", "لا تسألني مرة ثانية"
+  ],
+  "wholeHome": [
+   "للبيت كله", "في البيت كله", "للمنزل كله", "في المنزل كله", "لكل البيت", "لكل المنزل", "في كل البيت",
+   "في كل المنزل", "البيت كله", "المنزل كله"
+  ],
+  "around": ["من فضلك", "لو سمحت", "لو سمحتي", "شكرا"]
+ },
  "liveModes": {
   "standard": ["قياسي", "القياسي"],
   "museum": ["دليل المتحف"],
@@ -1199,6 +1218,7 @@
   {"group": "lens.later", "phrase": "مو الحين", "why": "Gulf dialect."},
   {"group": "lens.stopTeleprompter", "phrase": "أوقف الملقن", "why": "May not be the word people use for a teleprompter."},
   {"group": "stepRepeat", "phrase": "أعد", "why": "without vowels it is also \"I count\" or \"prepare\"."},
-  {"group": "liveModes.accessibility", "phrase": "مساعد أعمى", "why": "The app's own name, which reads as an assistant who is blind; \"مساعد المكفوفين\" is beside it."}
+  {"group": "liveModes.accessibility", "phrase": "مساعد أعمى", "why": "The app's own name, which reads as an assistant who is blind; \"مساعد المكفوفين\" is beside it."},
+  {"group": "approval.yes", "phrase": "أيوه", "why": "Egyptian and Levantine yes. \"اه\" is left out: it is also \"ah\"."}
  ]
 }

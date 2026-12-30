@@ -559,6 +559,25 @@
    ]
   }
  },
+ "approval": {
+  "yes": [
+   "igen", "persze", "rendben", "jó", "jóváhagyom", "jóváhagyás", "megerősítem", "engedélyezem",
+   "engedélyezés", "csináld", "mehet"
+  ],
+  "no": [
+   "nem", "ne", "mégse", "mégsem", "nem engedélyezem", "nem hagyom jóvá", "elutasítom", "elutasítás",
+   "ne csináld", "ne engedélyezd", "állj"
+  ],
+  "always": [
+   "mindig", "mindig engedélyezd", "engedélyezd mindig", "mindig engedélyezem", "mindig engedélyezés",
+   "ne kérdezd többet", "ne kérdezd újra", "ne kérdezz többet"
+  ],
+  "wholeHome": [
+   "az egész házban", "az egész házra", "az egész otthonban", "az egész otthonra", "az egész lakásban",
+   "az egész lakásra", "az egész ház"
+  ],
+  "around": ["kérem", "kérlek", "köszönöm", "köszi"]
+ },
  "liveModes": {
   "standard": ["standard"],
   "museum": ["múzeumi kalauz", "múzeumi kalauzt"],
@@ -659,6 +678,7 @@
   {"group": "talkThroughStop", "phrase": "ne vezess tovább", "why": "Also \"don't drive any further\"."},
   {"group": "lens.stopTeleprompter", "phrase": "állítsd le a súgógépet", "why": "\"Teleprompter\" may be commoner."},
   {"group": "lens.placeTable", "phrase": "táblázatot", "why": "The endings after \"nagyítsd\" and \"nagyíts rá\"; others may be missing."},
-  {"group": "liveModes.golf", "phrase": "golfcaddiet", "why": "The ending may be written with a hyphen, which would not match."}
+  {"group": "liveModes.golf", "phrase": "golfcaddiet", "why": "The ending may be written with a hyphen, which would not match."},
+  {"group": "approval.no", "phrase": "nem", "why": "\"No\" in Hungarian is \"well\", and the app hears the English no: it denies, the safe way."}
  ]
 }

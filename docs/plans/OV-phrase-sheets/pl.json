@@ -561,6 +561,22 @@
    ]
   }
  },
+ "approval": {
+  "yes": [
+   "tak", "zgoda", "zgadzam się", "dobrze", "jasne", "pewnie", "zatwierdź", "zatwierdzam", "potwierdź",
+   "potwierdzam", "zezwól", "zezwalam", "pozwalam", "zrób to", "śmiało"
+  ],
+  "no": [
+   "nie", "nie zgadzam się", "odmów", "odmawiam", "odrzuć", "odrzucam", "anuluj", "nie zezwalaj",
+   "nie zezwalam", "nie pozwalam", "nie rób tego", "przestań"
+  ],
+  "always": [
+   "zawsze", "zawsze zezwalaj", "zezwalaj zawsze", "zawsze pozwalaj", "pozwalaj zawsze",
+   "nie pytaj więcej", "nie pytaj mnie więcej", "nie pytaj ponownie", "przestań pytać"
+  ],
+  "wholeHome": ["dla całego domu", "w całym domu", "cały dom", "dla całego mieszkania", "w całym mieszkaniu"],
+  "around": ["proszę", "dzięki", "dziękuję"]
+ },
  "liveModes": {
   "standard": ["standardowy"],
   "museum": ["przewodnik po muzeum", "przewodnika po muzeum"],
@@ -696,6 +712,7 @@
   {"group": "modes", "phrase": "tryb sommelier, tryb wino", "why": "Spoken compounds, not careful Polish; 'tryb sommeliera' is the correct one and comes first. A recogniser may write 'somelier'."},
   {"group": "modes", "phrase": "tryb badacza, tryb badawczy", "why": "For the researcher mode; the app's own name for it was not settled when this was written."},
   {"group": "liveModes.golf", "phrase": "caddiego golfowego", "why": "A borrowed word; speakers may leave \"caddie\" undeclined."},
-  {"group": "liveModes.observation", "phrase": "obserwację", "why": "\"Włącz obserwację\" is narration's and is read first; \"uruchom obserwację\" and \"włącz tryb obserwacji\" start the live mode."}
+  {"group": "liveModes.observation", "phrase": "obserwację", "why": "\"Włącz obserwację\" is narration's and is read first; \"uruchom obserwację\" and \"włącz tryb obserwacji\" start the live mode."},
+  {"group": "approval.no", "phrase": "nie", "why": "\"No\" in Polish is \"yeah\", and the app hears the English no: it denies, the safe way."}
  ]
 }

@@ -147,10 +147,22 @@ enum RemoteActionVoiceConsent {
         let normalized = text.lowercased()
             .trimmingCharacters(in: .whitespacesAndNewlines)
             .trimmingCharacters(in: CharacterSet(charactersIn: ".,!?"))
+            // "Yes, please" as a recogniser that punctuates writes it.
+            .replacingOccurrences(of: ", ", with: " ")
         guard !normalized.isEmpty, normalized.split(separator: " ").count <= 3 else { return nil }
         if matches(normalized, any: approvals) { return true }
         if matches(normalized, any: denials) { return false }
         return nil
+    }
+
+    /// The same, in the recogniser's language or in English.
+    static func interpret(_ text: String, language: String) -> Bool? {
+        switch ApprovalAnswers.own(language)?.answer(in: text) {
+        case .yes: return true
+        case .no: return false
+        case .always: return nil
+        case nil: return interpret(text)
+        }
     }
 
     /// What a spoken "always" covers.
@@ -182,12 +194,21 @@ enum RemoteActionVoiceConsent {
         return nil
     }
 
-    private static let alwaysPhrases: Set<String> = [
+    /// The same, in the recogniser's language or in English.
+    static func interpretAlways(_ text: String, language: String) -> Always? {
+        switch ApprovalAnswers.own(language)?.answer(in: text) {
+        case .always(let always): return always
+        case .yes, .no: return nil
+        case nil: return interpretAlways(text)
+        }
+    }
+
+    static let alwaysPhrases: Set<String> = [
         "always", "always yes", "always allow", "always approve", "always allow it", "always allow that",
         "always allow this", "always approve it", "always approve that", "always approve this",
         "allow always", "approve always", "don't ask again", "don't ask me again", "stop asking", "stop asking me",
     ]
-    private static let homePhrases: [String] = [
+    static let homePhrases: [String] = [
         "the whole home", "the whole house", "my whole home", "my whole house", "whole home", "whole house",
         "the entire home", "the entire house", "everything at home", "everything in the house",
     ]
@@ -201,15 +222,15 @@ enum RemoteActionVoiceConsent {
                 "don't send", "don't send it", "don't send anything", "never mind", "nevermind"].contains(normalized)
     }
 
-    private static let approvals: Set<String> = [
+    static let approvals: Set<String> = [
         "yes", "yep", "yeah", "approve", "approved", "confirm", "confirmed",
         "go ahead", "do it", "proceed", "ok", "okay",
     ]
-    private static let denials: Set<String> = [
+    static let denials: Set<String> = [
         "no", "nope", "deny", "denied", "cancel", "stop", "decline", "abort", "don't",
     ]
     /// Trailing words that don't change the answer ("yes please", "cancel it").
-    private static let politeness: Set<String> = ["please", "thanks", "sure", "it", "that"]
+    static let politeness: Set<String> = ["please", "thanks", "sure", "it", "that"]
 
     private static func matches(_ text: String, any phrases: Set<String>) -> Bool {
         if phrases.contains(text) { return true }

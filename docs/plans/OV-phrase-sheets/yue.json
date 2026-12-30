@@ -249,6 +249,22 @@
    ]
   }
  },
+ "approval": {
+  "yes": [
+   "係", "系", "係呀", "系呀", "係啊", "系啊", "好", "好呀", "好啊", "得", "可以", "冇問題", "冇问题", "同意", "批准", "允許", "允许",
+   "確認", "确认", "做啦"
+  ],
+  "no": [
+   "唔係", "唔系", "唔好", "唔得", "唔要", "唔使", "唔使喇", "唔可以", "唔同意", "唔批准", "唔允許", "唔允许", "不", "否", "取消", "拒絕",
+   "拒绝", "算啦", "停"
+  ],
+  "always": [
+   "永遠", "永远", "一直", "總是", "总是", "永遠允許", "永远允许", "一直允許", "一直允许", "總是允許", "总是允许", "以後都允許", "以后都允许", "以後都得",
+   "以后都得", "唔好再問", "唔好再问", "唔使再問", "唔使再问", "以後唔使問", "以后唔使问"
+  ],
+  "wholeHome": ["成間屋", "成间屋", "全屋", "整個家", "整个家", "屋企全部"],
+  "around": ["唔該", "唔该", "多謝", "多谢", "請", "请"]
+ },
  "liveModes": {
   "standard": ["標準", "标准"],
   "museum": ["博物館導覽", "博物馆导览"],
@@ -467,6 +483,7 @@
   {"group": "lens.sendOnPhone", "phrase": "擺喺我部手機度", "why": "Written to fit; people may use the English \"send\"."},
   {"group": "lens.showRow", "phrase": "顯示…行", "why": "Hong Kong tables may call a row 列 or 橫行."},
   {"group": "lens.openMenu", "phrase": "菜單", "why": "A food menu in Hong Kong; 選單 is the app's own word."},
-  {"group": "liveModes.observation", "phrase": "觀察, 观察", "why": "\"開始觀察\" already starts the watching without a live conversation and is read first, so this mode answers only to \"啟動觀察\" and \"開觀察模式\"."}
+  {"group": "liveModes.observation", "phrase": "觀察, 观察", "why": "\"開始觀察\" already starts the watching without a live conversation and is read first, so this mode answers only to \"啟動觀察\" and \"開觀察模式\"."},
+  {"group": "approval.always", "phrase": "永遠", "why": "成日 is left out: \"all day\"."}
  ]
 }
