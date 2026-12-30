@@ -343,6 +343,8 @@ struct SettingsIndexDestinationScreen: View {
             return AnyView(ReadinessWalkthroughView())
         case .scanAssist:
             return AnyView(ScanAssistSettingsView())
+        case .describeScreenshots:
+            return AnyView(DescribeScreenshotsView())
         case .fingerspelling:
             #if AVENKIN_PHONE_ONLY
             return hidden

@@ -138,7 +138,9 @@
 				<string>NSPrivacyCollectedDataTypePurposeAppFunctionality</string>
 			</array>
 		</dict>
-		<!-- Glasses camera frames sent to LLM vision; live video via RTMP / WebRTC -->
+		<!-- Glasses camera frames sent to LLM vision; screenshots the wearer takes while Describe
+		     Screenshots is on, sent to the same AI provider with everything on that screen; live
+		     video via RTMP / WebRTC -->
 		<dict>
 			<key>NSPrivacyCollectedDataType</key>
 			<string>NSPrivacyCollectedDataTypePhotosorVideos</string>

@@ -58,6 +58,11 @@ class Problems(unittest.TestCase):
     def test_an_id_used_twice(self):
         self.assertIn("another step has", self.found(lambda steps: steps[3][checker.GIVEN].update(UUID="A"))[0])
 
+    def test_a_step_that_captures_something(self):
+        for kind in ("takescreenshot", "takephoto", "takevideo", "recordaudio"):
+            self.assertIn("captures something", self.found(lambda steps: steps.append(step(kind)))[0])
+        self.assertEqual(self.found(lambda steps: steps.append(step("getlastscreenshot", WFGetLatestPhotoCount=1))), [])
+
 
 class Compare(unittest.TestCase):
     def test_a_changed_step_and_a_missing_one(self):
