@@ -305,6 +305,9 @@ struct OpenGlassesApp: App {
         // Claude account sign-in was removed (2026-12-21): delete the tokens it left in the
         // Keychain. Until it completes once.
         RetiredClaudeSignInCleanup.run()
+        // Caption speaker names stopped being saved (2026-12-30): remove the ones an earlier
+        // version kept. Every launch, since a restored backup can bring them back.
+        RetiredSpeakerNamesCleanup.run()
         // And the encounter log face recognition filled: its rows can't be told from ones the
         // wearer logged, so the log is emptied once; the people and their facts stay.
         RetiredFaceDataCleanup.eraseEncounterLog()

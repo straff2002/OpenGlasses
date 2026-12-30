@@ -3,8 +3,8 @@ import SwiftUI
 /// Floating overlay that displays real-time ambient captions.
 /// Shows the current live caption and recent history: the newest line bright, older ones faded,
 /// in a window that follows the newest line unless the wearer has scrolled back to read (Plan KP P5).
-/// Diarized captions carry a tappable speaker chip (BM P7) — tap to name the speaker; names
-/// persist through `SpeakerRegistry` and merge-on-same-name keeps colours consistent.
+/// Diarized captions carry a tappable speaker chip (BM P7) — tap to name the speaker; the name lasts
+/// until captions stop (`SpeakerRegistry`) and merge-on-same-name keeps colours consistent.
 ///
 /// **Accessibility (Plan DF P2, decided).** This surface is a *readable history*, never a live
 /// region. Captions are speech that already happened in the room: a blind user heard it, and
@@ -156,7 +156,7 @@ struct AmbientCaptionOverlay: View {
             }
             Button("Cancel", role: .cancel) {}
         } message: {
-            Text("Captions from this voice will show this name. Give two chips the same name to merge them.")
+            Text("This name shows on this speaker's lines and is forgotten when captions stop or pause. Give two chips the same name to merge them.")
         }
     }
 
@@ -319,11 +319,14 @@ struct AmbientCaptionOverlay: View {
     @ViewBuilder
     private func historyRow(_ entry: AmbientCaptionService.CaptionEntry, newest: Bool = false) -> some View {
         HStack(alignment: .firstTextBaseline, spacing: 6) {
-            if let chip = SpeakerChipModel.chip(speaker: entry.speaker, registry: captionService.speakerRegistry) {
+            if let chip = SpeakerChipModel.chip(speaker: entry.speaker, settledLabel: entry.settledSpeakerLabel,
+                                                registry: captionService.speakerRegistry) {
                 SpeakerChipView(chip: chip) {
                     renameText = captionService.speakerRegistry.name(for: chip.speakerId) ?? ""
                     renameSpeakerId = chip.speakerId
                 }
+                // A line from before a pause keeps its label; its number is somebody else's now.
+                .disabled(!chip.canRename)
             }
             VStack(spacing: 1) {
                 // Each line steps down one role rather than two: on the scrim's
@@ -361,7 +364,8 @@ struct AmbientCaptionOverlay: View {
     /// original is on screen — what it was before translation.
     private func spokenHistoryLabel(_ entry: AmbientCaptionService.CaptionEntry) -> String {
         var line = entry.text
-        if let chip = SpeakerChipModel.chip(speaker: entry.speaker, registry: captionService.speakerRegistry) {
+        if let chip = SpeakerChipModel.chip(speaker: entry.speaker, settledLabel: entry.settledSpeakerLabel,
+                                                registry: captionService.speakerRegistry) {
             line = "\(chip.label): \(entry.text)"
         }
         if Config.translationShowOriginal, let original = entry.original, !original.isEmpty {

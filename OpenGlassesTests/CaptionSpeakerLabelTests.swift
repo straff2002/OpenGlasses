@@ -6,15 +6,11 @@ import XCTest
 @MainActor
 final class CaptionSpeakerLabelTests: XCTestCase {
 
-    private var suite: UserDefaults!
     private var registry: SpeakerRegistry!
 
     override func setUp() {
         super.setUp()
-        let name = "CaptionSpeakerLabelTests-\(UUID().uuidString)"
-        suite = UserDefaults(suiteName: name)
-        suite.removePersistentDomain(forName: name)
-        registry = SpeakerRegistry(defaults: suite, storageKey: "names")
+        registry = SpeakerRegistry()
     }
 
     private func entry(_ text: String, speaker: Int?) -> AmbientCaptionService.CaptionEntry {
