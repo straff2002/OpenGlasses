@@ -30,8 +30,8 @@ recommended (2026-12-26, see "The entries"), and the owner asked for both the sa
 from Apple's action definitions and pages; only the finds behind Read Messages and Find Mail have
 been run.
 **A Shortcut can start itself (2026-12-30):** a trigger inside a signed file survives import and arrives
-switched off, seen on a phone. Describe Screenshot is built on that, and its own file has not been run on a
-phone yet. See "A Shortcut that starts itself".
+switched off, seen on a phone. Describe Screenshot and Read Notifications are built on that, and neither's own
+file has been run on a phone yet. See "A Shortcut that starts itself" and "Read Notifications, as built".
 **Track:** Agentic features, every build that has the `run_shortcut` tool. Shown as
 **Shortcuts** in Agentic Features, not under an Experimental header (owner, 2026-12-26).
 **Comes from:** the owner, 2026-12-25: a library of the phone's own capabilities, offered as
@@ -872,6 +872,16 @@ iOS 27:
 - **The Bluetooth trigger** runs on a locked phone without asking. It is handed nothing, and it ran three times
   for one connection of the glasses, so anything built on it has to ignore repeats.
 - **The Screenshot trigger** runs when a screenshot is taken and hands over the screenshot.
+- **The Notification trigger** (`WFNotificationTrigger`) imports with nothing set, and the wearer chooses the app
+  in Shortcuts. Its block shows Enabled and Notify, both off as imported, and no Confirm Before Run. It ran on a
+  locked phone without asking, and the input as text was the notification's own words. One earlier locked try did
+  nothing, and why is not known. Shortcuts' own database gives the trigger an app, a title, a subtitle and a body
+  to match, and gives what it hands over an App, a Title, a Subtitle, a Body, a Sender and more. None of those
+  properties has been read on a phone. Seen on iOS 27 only.
+- **A notification the Shortcut itself posted** did not show on the lock screen on that run, so nothing may rely
+  on showing one from there.
+- **Shortcuts' own Speak Text speaks through the phone's own speaker** when no glasses are connected, so no file
+  of ours uses it. `check-shortcut-files.py` stops one that does.
 - Shortcuts may post a notice of its own that the Shortcut is running. The file can't stop it.
 
 **Describe Screenshot, as built.** For someone who can't see the screen: take a screenshot in any app, and
@@ -887,14 +897,40 @@ is stored. It fails with a reason when the model runs on the iPhone, takes no pi
 It keeps the rule on capture: the wearer takes the screenshot, and sees it happen. `check-shortcut-files.py`
 now stops any Shortcut in the app that takes a screenshot, a photo, a video or a recording.
 
-Still owed, on a phone:
+Still owed for it, on a phone:
 
 - a run of this file: from the trigger, by hand, unlocked and with Avenkin closed;
 - whether the description is heard with VoiceOver on: all of it from the notification, and not under
   VoiceOver's own voice when Avenkin speaks;
 - the wording of the trigger in Shortcuts, which the steps on the screen quote;
-- the Notification, Alarm, Sound and Wallet triggers. None has been confirmed;
 - iOS 26, where the screen says to run it by hand.
+
+**Read Notifications, as built (2026-12-30).** When a notification arrives from an app the wearer chose, Avenkin
+says it in the glasses or headphones. No model is involved. It is under Agentic Features, beside Email and Message
+Checks, so it shows with Agent Mode on, and it is neither in the catalogue nor a tool.
+`Scripts/make-shortcut-notifications.py` makes the Shortcut. It hands the words, on one line, and the app's name
+to `ReadNotificationIntent`. What looks like a sign-in code stays in Shortcuts, by the pattern Read Messages uses;
+the title and subtitle are looked at too, for a code whose words are in one and digits in the other. Run by hand it
+says there is nothing to read. The app's name, title and subtitle are properties not yet read on a phone, and it
+works when they come empty.
+
+Avenkin refuses codes a second time, puts the app's name first when it has one, cuts the line to 300 characters
+and drops the same line within 30 seconds. It then says it or stays silent. It never posts, because the phone
+already shows the notification, and never fails, because Shortcuts would report each failure. It speaks where an
+agent's message could be: Avenkin open or listening for its wake phrase, not asleep, nothing else being said or
+heard, and the sound not coming out of the phone's own speaker unless Speaker Mode is on. So with Avenkin closed,
+or in the background and not listening, nothing is said. The voice is always one on the phone, so the words never
+go to a voice service. They are not stored or logged. Before iOS 27 the screen says it needs iOS 27, with no Add.
+
+Still owed for it, on a phone:
+
+- a run of this file from a real notification: unlocked, locked, and with Avenkin closed;
+- whether the App property arrives, and Title and Subtitle, and what each says;
+- whether several apps can be chosen in one automation;
+- whether one notification runs it more than once, and that the repeat is dropped;
+- iOS 26: whether it has this trigger, and keeps it on import.
+
+The Alarm, Sound and Wallet triggers have not been confirmed.
 
 **P3: outside agents.** With Plan OB P5: catalogue entries on an address's list, their
 descriptions in `list_shortcuts`, and the defaults in "What it may do".
