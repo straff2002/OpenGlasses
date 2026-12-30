@@ -319,7 +319,8 @@ against a stand-in built from the documentation.
     the app said of it. Both now allow 100.64.0.0/10. In a simulator that is what makes the difference, and no
     narrower exception does. The certificate is still checked by its fingerprint, and `EndpointPolicy` still
     decides where unencrypted requests may go.
-  - **Owed:** the same over Tailscale on a phone, with this change.
+  - **Checked again with that change, 2026-12-30:** build 966 on a locked iPhone, off the home network and
+    reachable only over Tailscale. The notification came with its words.
 
 ## Following up on an answer (added 2026-12-29)
 
