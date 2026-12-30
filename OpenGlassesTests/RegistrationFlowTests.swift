@@ -34,6 +34,7 @@ final class RegistrationFlowTests: XCTestCase {
         XCTAssertTrue(copy.contains("Meta AI opens next"), "say the app is about to leave")
         XCTAssertFalse(copy.contains("invite"), "no invite-only wording")
         XCTAssertTrue(copy.contains("hasn't approved"), "say what the refusal means")
+        XCTAssertTrue(copy.contains("try again later"), "and what to do about it")
         XCTAssertTrue(copy.contains("Developer Mode"))
         XCTAssertTrue(copy.contains("verified Meta developers"),
                       "Meta switches Developer Mode on only for a verified developer account")
@@ -235,7 +236,9 @@ final class RegistrationFlowTests: XCTestCase {
     func testNotApprovedMessageSaysWhatHappened() {
         let message = RegistrationFlow.notApprovedMessage(appName: "Avenkin")
         XCTAssertTrue(message.contains("Avenkin"))
-        XCTAssertTrue(message.contains("didn't approve"))
+        XCTAssertTrue(message.contains("didn't let Avenkin connect"))
+        XCTAssertTrue(message.contains("then try again"), "a next step for someone who isn't a developer")
+        XCTAssertTrue(message.contains("Settings › Diagnostics & Support"), "and one for when that doesn't help")
         XCTAssertFalse(message.contains("invite"))
         XCTAssertFalse(message.contains("tester"))
         XCTAssertTrue(message.contains("Developer Mode"))
@@ -258,6 +261,7 @@ final class RegistrationFlowTests: XCTestCase {
         XCTAssertLessThanOrEqual(status.count, 80, "too long for the status capsule: \(status)")
         XCTAssertTrue(status.contains("Meta AI"))
         XCTAssertTrue(status.contains("hasn't approved"))
+        XCTAssertTrue(status.contains("Approve it in the Meta AI app"))
         XCTAssertFalse(status.contains("invite"))
     }
 

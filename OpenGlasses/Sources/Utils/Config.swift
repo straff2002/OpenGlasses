@@ -5940,15 +5940,10 @@ struct Config {
         }
     }
 
-    /// Default session mode for Field Assist ("ai_only" or "human_assisted").
-    /// Human-assisted requires Phase 5 work to ship; UI should grey it out until then.
-    static var fieldAssistDefaultMode: String {
-        UserDefaults.standard.string(forKey: "fieldAssistDefaultMode") ?? "ai_only"
-    }
-
-    static func setFieldAssistDefaultMode(_ mode: String) {
-        UserDefaults.standard.set(mode, forKey: "fieldAssistDefaultMode")
-    }
+    /// The mode a new Field Assist job starts in, whatever `fieldAssistDefaultMode` holds. A phone or a
+    /// company profile may still say "human_assisted", which nothing carries out: starting in it would
+    /// tell the customer that a remote expert joined.
+    static let fieldAssistStartingMode = FieldSession.Mode.aiOnly
 
     /// Billing presentation captured by each new Field Assist job. The exact active duration is
     /// always retained; units are a rounded-up presentation derived from it.

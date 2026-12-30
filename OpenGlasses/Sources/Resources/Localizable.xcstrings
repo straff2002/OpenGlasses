@@ -532722,136 +532722,6 @@
         }
       }
     },
-    "Field Assist starts in human-assisted mode" : {
-      "localizations" : {
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "يبدأ Field Assist في وضع المساعدة البشرية"
-          }
-        },
-        "cs" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Field Assist se spouští v režimu s lidskou asistencí"
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Field Assist startet im Modus mit menschlicher Unterstützung"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Field Assist inicia en modo con asistencia humana"
-          }
-        },
-        "es-MX" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Field Assist inicia en modo con asistencia humana"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Field Assist démarre en mode assisté par un humain"
-          }
-        },
-        "fr-CA" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Field Assist démarre en mode assisté par un humain"
-          }
-        },
-        "he" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Field Assist מתחיל במצב עם סיוע אנושי"
-          }
-        },
-        "hi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Field Assist इंसानी मदद वाले मोड में शुरू होता है"
-          }
-        },
-        "hu" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "A Field Assist emberi segítséggel támogatott módban indul"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Field Assist si avvia in modalità con assistenza umana"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Field Assist は人によるサポートありのモードで開始します"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Field Assist가 사람 지원 모드로 시작합니다"
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Field Assist start in de modus Menselijk ondersteund"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Field Assist uruchamia się w trybie z pomocą człowieka"
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "O Field Assist começa no modo assistido por humanos"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Field Assist запускается в режиме «С участием человека»"
-          }
-        },
-        "uk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Field Assist запускається в режимі «За участі людини»"
-          }
-        },
-        "ur" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Field Assist انسانی معاونت والے موڈ میں شروع ہوتا ہے"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Field Assist 以人工协助模式启动"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Field Assist 以人工協助模式啟動"
-          }
-        }
-      }
-    },
     "Field Assist starts with no trade tiles" : {
       "localizations" : {
         "ar" : {
@@ -774355,133 +774225,264 @@
         }
       }
     },
-    "Meta AI hasn't approved %@ yet." : {
-      "comment" : "Glasses connection status. %@ is the app's name.",
+    "Meta AI didn't let %@ connect to your glasses. Check that they're connected in the Meta AI app, then try again. If it happens again, send us a report from Settings › Diagnostics & Support. You can use Developer Mode in the Meta AI app, but only with a verified Meta developer account." : {
+      "comment" : "Glasses connection failure. %@ is the app's name.",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "لم يوافق Meta AI على %@ بعد."
+            "value" : "لم يسمح Meta AI لتطبيق %@ بالاتصال بنظاراتك. تأكد من أنها متصلة في تطبيق Meta AI، ثم حاول مرة أخرى. إذا تكرر ذلك، فأرسل إلينا تقريرًا من الإعدادات › التشخيصات والدعم. يمكنك استخدام وضع المطور في تطبيق Meta AI، ولكن فقط بحساب مطور Meta تم التحقق منه."
           }
         },
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Meta AI zatím aplikaci %@ neschválila."
+            "value" : "Meta AI nedovolila aplikaci %@ připojit se k vašim brýlím. Zkontrolujte, že jsou připojené v aplikaci Meta AI, a zkuste to znovu. Pokud se to stane znovu, pošlete nám hlášení: Nastavení › Diagnostika a podpora. Můžete použít Režim pro vývojáře v aplikaci Meta AI, ale jen s ověřeným vývojářským účtem Meta."
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Meta AI hat %@ noch nicht genehmigt."
+            "value" : "Meta AI hat %@ nicht erlaubt, sich mit deiner Brille zu verbinden. Prüfe, ob sie in der Meta AI-App verbunden ist, und versuche es dann erneut. Wenn es wieder passiert, sende uns einen Bericht unter Einstellungen › Diagnose & Support. Du kannst den Entwicklermodus in der Meta AI-App verwenden, aber nur mit einem verifizierten Meta-Entwickleraccount."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Meta AI aún no aprobó %@."
+            "value" : "Meta AI no permitió que %@ se conectara a tus gafas. Comprueba que estén conectadas en la app Meta AI e inténtalo de nuevo. Si vuelve a ocurrir, envíanos un informe desde Ajustes › Diagnóstico y soporte. Puedes usar el Modo de desarrollador de la app Meta AI, pero solo con una cuenta de desarrollador de Meta verificada."
           }
         },
         "es-MX" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Meta AI aún no aprobó %@."
+            "value" : "Meta AI no permitió que %@ se conectara a tus lentes. Comprueba que estén conectados en la app Meta AI e inténtalo de nuevo. Si vuelve a ocurrir, envíanos un reporte desde Configuración › Diagnóstico y soporte. Puedes usar el Modo de desarrollador de la app Meta AI, pero solo con una cuenta de desarrollador de Meta verificada."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Meta AI n’a pas encore approuvé %@."
+            "value" : "Meta AI n’a pas autorisé %@ à se connecter à vos lunettes. Vérifiez qu’elles sont connectées dans l’app Meta AI, puis réessayez. Si cela se reproduit, envoyez-nous un rapport depuis Réglages › Diagnostics et assistance. Vous pouvez utiliser le mode développeur de l’app Meta AI, mais seulement avec un compte de développeur Meta vérifié."
           }
         },
         "fr-CA" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Meta AI n’a pas encore approuvé %@."
+            "value" : "Meta AI n’a pas autorisé %@ à se connecter à vos lunettes. Vérifiez qu’elles sont connectées dans l’application Meta AI, puis réessayez. Si cela se reproduit, envoyez-nous un rapport depuis Réglages › Diagnostics et support. Vous pouvez utiliser le mode développeur de l’application Meta AI, mais seulement avec un compte de développeur Meta vérifié."
           }
         },
         "he" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Meta AI עדיין לא אישר את %@."
+            "value" : "Meta AI לא אפשר ל-%@ להתחבר למשקפיים שלך. יש לוודא שהם מחוברים באפליקציית Meta AI ולנסות שוב. אם זה קורה שוב, אפשר לשלוח לנו דוח דרך הגדרות › אבחון ותמיכה. אפשר להשתמש במצב מפתחים באפליקציית Meta AI, אבל רק עם חשבון מפתח מאומת של Meta."
           }
         },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Meta AI ने अभी %@ को मंज़ूरी नहीं दी है।"
+            "value" : "Meta AI ने %@ को आपके चश्मे से कनेक्ट नहीं होने दिया। देखें कि चश्मा Meta AI ऐप में कनेक्ट है, फिर दोबारा कोशिश करें। अगर ऐसा फिर हो, तो सेटिंग › डायग्नॉस्टिक और सपोर्ट से हमें रिपोर्ट भेजें। आप Meta AI ऐप का डेवलपर मोड इस्तेमाल कर सकते हैं, लेकिन सिर्फ़ सत्यापित Meta डेवलपर खाते के साथ।"
           }
         },
         "hu" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "A Meta AI még nem hagyta jóvá a(z) %@ alkalmazást."
+            "value" : "A Meta AI nem engedte, hogy a(z) %@ csatlakozzon a szemüvegéhez. Ellenőrizze, hogy a szemüveg csatlakoztatva van-e a Meta AI alkalmazásban, majd próbálja újra. Ha ismét előfordul, küldjön nekünk jelentést itt: Beállítások › Diagnosztika és támogatás. Használhatja a Meta AI alkalmazás fejlesztői módját, de csak ellenőrzött Meta-fejlesztői fiókkal."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Meta AI non ha ancora approvato %@."
+            "value" : "Meta AI non ha consentito a %@ di connettersi ai tuoi occhiali. Controlla che siano connessi nell'app Meta AI, poi riprova. Se succede di nuovo, inviaci un rapporto da Impostazioni › Diagnostica e supporto. Puoi usare la Modalità sviluppatore nell'app Meta AI, ma solo con un account sviluppatore Meta verificato."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Meta AIはまだ%@を承認していません。"
+            "value" : "Meta AIが%@のメガネへの接続を許可しませんでした。Meta AIアプリでメガネが接続されていることを確認してから、もう一度お試しください。再び起きる場合は、設定 › 診断とサポートからレポートを送信してください。Meta AIアプリの開発者モードを使えますが、認証済みのMeta開発者アカウントが必要です。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Meta AI가 아직 %@을(를) 승인하지 않았습니다."
+            "value" : "Meta AI가 %@의 안경 연결을 허용하지 않았습니다. Meta AI 앱에서 안경이 연결되어 있는지 확인한 다음 다시 시도하세요. 다시 발생하면 설정 › 진단 및 지원에서 보고서를 보내 주세요. Meta AI 앱의 개발자 모드를 사용할 수 있지만, 인증된 Meta 개발자 계정이 있어야 합니다."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Meta AI heeft %@ nog niet goedgekeurd."
+            "value" : "Meta AI heeft %@ geen verbinding laten maken met uw bril. Controleer of de bril verbonden is in de Meta AI-app en probeer het opnieuw. Gebeurt het weer, stuur ons dan een rapport via Instellingen › Diagnostiek en ondersteuning. U kunt de ontwikkelaarsmodus in de Meta AI-app gebruiken, maar alleen met een geverifieerd Meta-ontwikkelaarsaccount."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Aplikacja %@ nie ma jeszcze zatwierdzenia w Meta AI."
+            "value" : "Meta AI nie pozwoliła aplikacji %@ połączyć się z twoimi okularami. Sprawdź, czy są połączone w aplikacji Meta AI, i spróbuj ponownie. Jeśli to się powtórzy, wyślij nam raport: Ustawienia › Diagnostyka i pomoc techniczna. Możesz użyć trybu dewelopera w aplikacji Meta AI, ale tylko ze zweryfikowanym kontem dewelopera Meta."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "O Meta AI ainda não aprovou %@."
+            "value" : "O Meta AI não permitiu que %@ se conectasse aos seus óculos. Verifique se eles estão conectados no aplicativo Meta AI e tente novamente. Se acontecer de novo, envie um relatório para nós em Configurações › Diagnóstico e suporte. Você pode usar o Modo de desenvolvedor no aplicativo Meta AI, mas só com uma conta de desenvolvedor da Meta verificada."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Meta AI ещё не одобрил %@."
+            "value" : "Meta AI не разрешил %@ подключиться к вашим очкам. Проверьте, что они подключены в приложении Meta AI, и повторите попытку. Если это повторится, отправьте нам отчёт: Настройки › Диагностика и поддержка. Можно использовать режим разработчика в приложении Meta AI, но только с подтверждённым аккаунтом разработчика Meta."
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Meta AI ще не схвалив %@."
+            "value" : "Meta AI не дозволив %@ підключитися до ваших окулярів. Перевірте, чи вони підключені в застосунку Meta AI, і спробуйте ще раз. Якщо це повториться, надішліть нам звіт: Налаштування › Діагностика й підтримка. Можна скористатися режимом розробника в застосунку Meta AI, але лише з підтвердженим обліковим записом розробника Meta."
           }
         },
         "ur" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Meta AI نے ابھی تک %@ کو منظور نہیں کیا۔"
+            "value" : "Meta AI نے %@ کو آپ کی عینک سے منسلک نہیں ہونے دیا۔ دیکھیں کہ عینک Meta AI ایپ میں منسلک ہے، پھر دوبارہ کوشش کریں۔ اگر ایسا پھر ہو تو ترتیبات › تشخیص اور سپورٹ سے ہمیں رپورٹ بھیجیں۔ آپ Meta AI ایپ کا ڈیولپر موڈ استعمال کر سکتے ہیں، لیکن صرف تصدیق شدہ Meta ڈیولپر اکاؤنٹ کے ساتھ۔"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Meta AI 尚未批准 %@。"
+            "value" : "Meta AI 未允许 %@ 连接你的眼镜。请确认眼镜已在 Meta AI 应用中连接，然后重试。如果再次出现，请前往设置 › 诊断与支持向我们发送报告。你可以使用 Meta AI 应用中的开发者模式，但必须有已验证的 Meta 开发者账号。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Meta AI 尚未核准 %@。"
+            "value" : "Meta AI 未允許 %@ 連接你的眼鏡。請確認眼鏡已在 Meta AI 應用程式中連線，然後再試一次。如果再次發生，請前往設定 › 診斷與支援向我們傳送報告。你可以使用 Meta AI 應用程式中的開發者模式，但必須有已驗證的 Meta 開發者帳號。"
+          }
+        }
+      }
+    },
+    "Meta AI hasn't approved %@ yet. Approve it in the Meta AI app." : {
+      "comment" : "Glasses connection status. %@ is the app's name.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "لم يوافق Meta AI على %@ بعد. وافق عليه في تطبيق Meta AI."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Meta AI zatím aplikaci %@ neschválila. Schvalte ji v aplikaci Meta AI."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Meta AI hat %@ noch nicht genehmigt. Genehmige es in der Meta AI-App."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Meta AI aún no aprobó %@. Apruébala en la app Meta AI."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Meta AI aún no aprobó %@. Apruébala en la app Meta AI."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Meta AI n’a pas encore approuvé %@. Approuvez-la dans l’app Meta AI."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Meta AI n’a pas encore approuvé %@. Approuvez-la dans l’application Meta AI."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Meta AI עדיין לא אישר את %@. יש לאשר אותה באפליקציית Meta AI."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Meta AI ने अभी %@ को मंज़ूरी नहीं दी है। इसे Meta AI ऐप में मंज़ूरी दें।"
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A Meta AI még nem hagyta jóvá a(z) %@ alkalmazást. Hagyja jóvá a Meta AI alkalmazásban."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Meta AI non ha ancora approvato %@. Approvala nell'app Meta AI."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Meta AIはまだ%@を承認していません。Meta AIアプリで承認してください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Meta AI가 아직 %@을(를) 승인하지 않았습니다. Meta AI 앱에서 승인하세요."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Meta AI heeft %@ nog niet goedgekeurd. Keur de app goed in de Meta AI-app."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aplikacja %@ nie ma jeszcze zatwierdzenia w Meta AI. Zatwierdź ją w aplikacji Meta AI."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O Meta AI ainda não aprovou %@. Aprove no aplicativo Meta AI."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Meta AI ещё не одобрил %@. Одобрите его в приложении Meta AI."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Meta AI ще не схвалив %@. Схваліть його в застосунку Meta AI."
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Meta AI نے ابھی تک %@ کو منظور نہیں کیا۔ اسے Meta AI ایپ میں منظور کریں۔"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Meta AI 尚未批准 %@。请在 Meta AI 应用中批准。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Meta AI 尚未核准 %@。請在 Meta AI 應用程式中核准。"
           }
         }
       }
@@ -774877,264 +774878,133 @@
         }
       }
     },
-    "Meta AI opens next to approve %@. If it shows an \"Internal error\", Meta hasn't approved it for your account yet. Verified Meta developers can turn on Developer Mode in Meta AI (Settings › App Info › tap the version number five times)." : {
+    "Meta AI opens next to approve %@. If it shows an \"Internal error\", Meta hasn't approved it for your account yet. Come back here and try again later. Verified Meta developers can turn on Developer Mode in Meta AI (Settings › App Info › tap the version number five times)." : {
       "comment" : "Glasses: shown before the Meta AI app opens to approve this app. Both %@ are the app's name; Settings › App Info is a path in the Meta AI app.",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "سيُفتح Meta AI بعد ذلك للموافقة على %@. إذا ظهرت رسالة \"خطأ داخلي\"، فهذا يعني أن Meta لم توافق عليه لحسابك بعد. يمكن لمطوري Meta الذين تم التحقق منهم تشغيل وضع المطور في Meta AI (الإعدادات › معلومات التطبيق › اضغط على رقم الإصدار خمس مرات)."
+            "value" : "سيُفتح Meta AI بعد ذلك للموافقة على %@. إذا ظهرت رسالة \"خطأ داخلي\"، فهذا يعني أن Meta لم توافق عليه لحسابك بعد. ارجع إلى هنا وحاول مرة أخرى لاحقًا. يمكن لمطوري Meta الذين تم التحقق منهم تشغيل وضع المطور في Meta AI (الإعدادات › معلومات التطبيق › اضغط على رقم الإصدار خمس مرات)."
           }
         },
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Teď se otevře Meta AI, kde aplikaci %@ schválíte. Pokud se objeví chyba „Internal error“, Meta ji pro váš účet zatím neschválila. Ověření vývojáři Meta mohou v Meta AI zapnout Režim pro vývojáře (Nastavení › Informace o aplikaci › pětkrát klepněte na číslo verze)."
+            "value" : "Teď se otevře Meta AI, kde aplikaci %@ schválíte. Pokud se objeví chyba „Internal error“, Meta ji pro váš účet zatím neschválila. Vraťte se sem a zkuste to později znovu. Ověření vývojáři Meta mohou v Meta AI zapnout Režim pro vývojáře (Nastavení › Informace o aplikaci › pětkrát klepněte na číslo verze)."
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Als Nächstes öffnet sich Meta AI, damit du %@ genehmigen kannst. Erscheint dort „Internal error“, hat Meta die App für dein Konto noch nicht genehmigt. Verifizierte Meta-Entwickler können in Meta AI den Entwicklermodus aktivieren (Einstellungen › App-Info › fünfmal auf die Versionsnummer tippen)."
+            "value" : "Als Nächstes öffnet sich Meta AI, damit du %@ genehmigen kannst. Erscheint dort „Internal error“, hat Meta die App für dein Konto noch nicht genehmigt. Komm hierher zurück und versuche es später erneut. Verifizierte Meta-Entwickler können in Meta AI den Entwicklermodus aktivieren (Einstellungen › App-Info › fünfmal auf die Versionsnummer tippen)."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Meta AI se abrirá a continuación para aprobar %@. Si muestra un \"Error interno\", Meta aún no la aprobó para tu cuenta. Los desarrolladores de Meta verificados pueden activar el Modo de desarrollador en Meta AI (Ajustes › Información de la app › toca cinco veces el número de versión)."
+            "value" : "Meta AI se abrirá a continuación para aprobar %@. Si muestra un \"Error interno\", Meta aún no la aprobó para tu cuenta. Vuelve aquí e inténtalo de nuevo más tarde. Los desarrolladores de Meta verificados pueden activar el Modo de desarrollador en Meta AI (Ajustes › Información de la app › toca cinco veces el número de versión)."
           }
         },
         "es-MX" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Meta AI se abrirá a continuación para aprobar %@. Si muestra un \"Error interno\", Meta aún no la aprobó para tu cuenta. Los desarrolladores de Meta verificados pueden activar el Modo de desarrollador en Meta AI (Configuración › Información de la app › toca cinco veces el número de versión)."
+            "value" : "Meta AI se abrirá a continuación para aprobar %@. Si muestra un \"Error interno\", Meta aún no la aprobó para tu cuenta. Vuelve aquí e inténtalo de nuevo más tarde. Los desarrolladores de Meta verificados pueden activar el Modo de desarrollador en Meta AI (Configuración › Información de la app › toca cinco veces el número de versión)."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Meta AI s’ouvre ensuite pour approuver %@. Si une « Erreur interne » s’affiche, Meta n’a pas encore approuvé l’app pour votre compte. Les développeurs Meta vérifiés peuvent activer le mode développeur dans Meta AI (Réglages › Infos sur l’app › touchez cinq fois le numéro de version)."
+            "value" : "Meta AI s’ouvre ensuite pour approuver %@. Si une « Erreur interne » s’affiche, Meta n’a pas encore approuvé l’app pour votre compte. Revenez ici et réessayez plus tard. Les développeurs Meta vérifiés peuvent activer le mode développeur dans Meta AI (Réglages › Infos sur l’app › touchez cinq fois le numéro de version)."
           }
         },
         "fr-CA" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Meta AI s’ouvre ensuite pour approuver %@. Si une « Erreur interne » s’affiche, Meta n’a pas encore approuvé l’application pour votre compte. Les développeurs Meta vérifiés peuvent activer le mode développeur dans Meta AI (Réglages › Infos sur l’application › touchez cinq fois le numéro de version)."
+            "value" : "Meta AI s’ouvre ensuite pour approuver %@. Si une « Erreur interne » s’affiche, Meta n’a pas encore approuvé l’application pour votre compte. Revenez ici et réessayez plus tard. Les développeurs Meta vérifiés peuvent activer le mode développeur dans Meta AI (Réglages › Infos sur l’application › touchez cinq fois le numéro de version)."
           }
         },
         "he" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Meta AI ייפתח עכשיו כדי לאשר את %@. אם מופיעה שם ״Internal error״, Meta עדיין לא אישרה את האפליקציה לחשבון שלך. מפתחי Meta מאומתים יכולים להפעיל מצב מפתחים ב-Meta AI (הגדרות › פרטי האפליקציה › הקשה על מספר הגרסה חמש פעמים)."
+            "value" : "Meta AI ייפתח עכשיו כדי לאשר את %@. אם מופיעה שם ״Internal error״, Meta עדיין לא אישרה את האפליקציה לחשבון שלך. אפשר לחזור לכאן ולנסות שוב מאוחר יותר. מפתחי Meta מאומתים יכולים להפעיל מצב מפתחים ב-Meta AI (הגדרות › פרטי האפליקציה › הקשה על מספר הגרסה חמש פעמים)."
           }
         },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "अब %@ को मंज़ूरी देने के लिए Meta AI खुलेगा। अगर उसमें “Internal error” दिखे, तो Meta ने अभी आपके खाते के लिए इसे मंज़ूरी नहीं दी है। सत्यापित Meta डेवलपर Meta AI में डेवलपर मोड चालू कर सकते हैं (Settings › App Info › संस्करण नंबर पर पाँच बार टैप करें)।"
+            "value" : "अब %@ को मंज़ूरी देने के लिए Meta AI खुलेगा। अगर उसमें “Internal error” दिखे, तो Meta ने अभी आपके खाते के लिए इसे मंज़ूरी नहीं दी है। यहाँ वापस आएँ और बाद में फिर कोशिश करें। सत्यापित Meta डेवलपर Meta AI में डेवलपर मोड चालू कर सकते हैं (Settings › App Info › संस्करण नंबर पर पाँच बार टैप करें)।"
           }
         },
         "hu" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ezután megnyílik a Meta AI a(z) %@ jóváhagyásához. Ha „Belső hiba” üzenetet mutat, a Meta még nem hagyta jóvá az Ön fiókjához. Az ellenőrzött Meta-fejlesztők bekapcsolhatják a fejlesztői módot a Meta AI-ban (Beállítások › Alkalmazásinformáció › koppintson ötször a verziószámra)."
+            "value" : "Ezután megnyílik a Meta AI a(z) %@ jóváhagyásához. Ha „Belső hiba” üzenetet mutat, a Meta még nem hagyta jóvá az Ön fiókjához. Térjen vissza ide, és próbálja újra később. Az ellenőrzött Meta-fejlesztők bekapcsolhatják a fejlesztői módot a Meta AI-ban (Beállítások › Alkalmazásinformáció › koppintson ötször a verziószámra)."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Meta AI si apre subito dopo per approvare %@. Se mostra un \"Errore interno\", Meta non l'ha ancora approvata per il tuo account. Gli sviluppatori Meta verificati possono attivare la Modalità sviluppatore in Meta AI (Impostazioni › Informazioni sull'app › tocca cinque volte il numero di versione)."
+            "value" : "Meta AI si apre subito dopo per approvare %@. Se mostra un \"Errore interno\", Meta non l'ha ancora approvata per il tuo account. Torna qui e riprova più tardi. Gli sviluppatori Meta verificati possono attivare la Modalità sviluppatore in Meta AI (Impostazioni › Informazioni sull'app › tocca cinque volte il numero di versione)."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "次にMeta AIが開き、%@を承認します。「内部エラー」と表示される場合は、Metaがまだあなたのアカウントで承認していません。認証済みのMeta開発者は、Meta AIで開発者モードをオンにできます（設定 › アプリ情報 › バージョン番号を5回タップ）。"
+            "value" : "次にMeta AIが開き、%@を承認します。「内部エラー」と表示される場合は、Metaがまだあなたのアカウントで承認していません。ここに戻って、後でもう一度お試しください。認証済みのMeta開発者は、Meta AIで開発者モードをオンにできます（設定 › アプリ情報 › バージョン番号を5回タップ）。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "다음으로 Meta AI가 열려 %@을(를) 승인합니다. \"내부 오류\"가 표시되면 Meta가 아직 사용자의 계정에 대해 승인하지 않은 것입니다. 인증된 Meta 개발자는 Meta AI에서 개발자 모드를 켤 수 있습니다(설정 › 앱 정보 › 버전 번호를 다섯 번 탭)."
+            "value" : "다음으로 Meta AI가 열려 %@을(를) 승인합니다. \"내부 오류\"가 표시되면 Meta가 아직 사용자의 계정에 대해 승인하지 않은 것입니다. 여기로 돌아와 나중에 다시 시도하세요. 인증된 Meta 개발자는 Meta AI에서 개발자 모드를 켤 수 있습니다(설정 › 앱 정보 › 버전 번호를 다섯 번 탭)."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hierna opent Meta AI om %@ goed te keuren. Als er een \"Interne fout\" verschijnt, heeft Meta de app nog niet goedgekeurd voor uw account. Geverifieerde Meta-ontwikkelaars kunnen in Meta AI de ontwikkelaarsmodus inschakelen (Instellingen › App-info › tik vijf keer op het versienummer)."
+            "value" : "Hierna opent Meta AI om %@ goed te keuren. Als er een \"Interne fout\" verschijnt, heeft Meta de app nog niet goedgekeurd voor uw account. Kom hier terug en probeer het later opnieuw. Geverifieerde Meta-ontwikkelaars kunnen in Meta AI de ontwikkelaarsmodus inschakelen (Instellingen › App-info › tik vijf keer op het versienummer)."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Za chwilę otworzy się Meta AI, aby zatwierdzić aplikację %@. Jeśli pojawi się „Błąd wewnętrzny”, Meta nie zatwierdziła jeszcze aplikacji dla twojego konta. Zweryfikowani deweloperzy Meta mogą włączyć tryb dewelopera w Meta AI (Ustawienia › Informacje o aplikacji › stuknij pięć razy w numer wersji)."
+            "value" : "Za chwilę otworzy się Meta AI, aby zatwierdzić aplikację %@. Jeśli pojawi się „Błąd wewnętrzny”, Meta nie zatwierdziła jeszcze aplikacji dla twojego konta. Wróć tutaj i spróbuj ponownie później. Zweryfikowani deweloperzy Meta mogą włączyć tryb dewelopera w Meta AI (Ustawienia › Informacje o aplikacji › stuknij pięć razy w numer wersji)."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Em seguida, o Meta AI abre para aprovar %@. Se aparecer um \"Erro interno\", a Meta ainda não aprovou o app para sua conta. Desenvolvedores verificados da Meta podem ativar o Modo de desenvolvedor no Meta AI (Configurações › Informações do app › toque cinco vezes no número da versão)."
+            "value" : "Em seguida, o Meta AI abre para aprovar %@. Se aparecer um \"Erro interno\", a Meta ainda não aprovou o app para sua conta. Volte aqui e tente novamente mais tarde. Desenvolvedores verificados da Meta podem ativar o Modo de desenvolvedor no Meta AI (Configurações › Informações do app › toque cinco vezes no número da versão)."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Далее откроется Meta AI, чтобы одобрить %@. Если появится «Внутренняя ошибка», Meta ещё не одобрила приложение для вашего аккаунта. Подтверждённые разработчики Meta могут включить режим разработчика в Meta AI («Настройки › О приложении» › коснитесь номера версии пять раз)."
+            "value" : "Далее откроется Meta AI, чтобы одобрить %@. Если появится «Внутренняя ошибка», Meta ещё не одобрила приложение для вашего аккаунта. Вернитесь сюда и повторите попытку позже. Подтверждённые разработчики Meta могут включить режим разработчика в Meta AI («Настройки › О приложении» › коснитесь номера версии пять раз)."
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Далі відкриється Meta AI, щоб схвалити %@. Якщо з’явиться «Внутрішня помилка», Meta ще не схвалила застосунок для вашого облікового запису. Підтверджені розробники Meta можуть увімкнути режим розробника в Meta AI (Налаштування › Про застосунок › торкніться номера версії п’ять разів)."
+            "value" : "Далі відкриється Meta AI, щоб схвалити %@. Якщо з’явиться «Внутрішня помилка», Meta ще не схвалила застосунок для вашого облікового запису. Поверніться сюди й спробуйте ще раз пізніше. Підтверджені розробники Meta можуть увімкнути режим розробника в Meta AI (Налаштування › Про застосунок › торкніться номера версії п’ять разів)."
           }
         },
         "ur" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "اس کے بعد %@ کو منظور کرنے کے لیے Meta AI کھلے گا۔ اگر اس میں \"اندرونی خرابی\" نظر آئے تو Meta نے ابھی آپ کے اکاؤنٹ کے لیے اسے منظور نہیں کیا۔ تصدیق شدہ Meta ڈیولپرز Meta AI میں ڈیولپر موڈ آن کر سکتے ہیں (ترتیبات › ایپ کی معلومات › ورژن نمبر پر پانچ بار تھپتھپائیں)۔"
+            "value" : "اس کے بعد %@ کو منظور کرنے کے لیے Meta AI کھلے گا۔ اگر اس میں \"اندرونی خرابی\" نظر آئے تو Meta نے ابھی آپ کے اکاؤنٹ کے لیے اسے منظور نہیں کیا۔ یہاں واپس آئیں اور بعد میں دوبارہ کوشش کریں۔ تصدیق شدہ Meta ڈیولپرز Meta AI میں ڈیولپر موڈ آن کر سکتے ہیں (ترتیبات › ایپ کی معلومات › ورژن نمبر پر پانچ بار تھپتھپائیں)۔"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "接下来会打开 Meta AI 以批准 %@。如果显示“内部错误”，说明 Meta 尚未为你的账号批准此应用。已验证的 Meta 开发者可以在 Meta AI 中开启开发者模式（设置 › 应用信息 › 轻点版本号五次）。"
+            "value" : "接下来会打开 Meta AI 以批准 %@。如果显示“内部错误”，说明 Meta 尚未为你的账号批准此应用。请返回此处，稍后再试。已验证的 Meta 开发者可以在 Meta AI 中开启开发者模式（设置 › 应用信息 › 轻点版本号五次）。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "接下來會開啟 Meta AI 以核准 %@。如果顯示「內部錯誤」，表示 Meta 尚未為你的帳號核准此 App。已驗證的 Meta 開發者可以在 Meta AI 中開啟開發者模式（設定 › 應用程式資訊 › 點一下版本號碼五次）。"
-          }
-        }
-      }
-    },
-    "Meta didn't approve %@ for your glasses. You can use Developer Mode in the Meta AI app, but only with a verified Meta developer account." : {
-      "comment" : "Glasses connection failure. %@ is the app's name.",
-      "localizations" : {
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "لم توافق Meta على %@ لنظاراتك. يمكنك استخدام وضع المطور في تطبيق Meta AI، ولكن فقط بحساب مطور Meta تم التحقق منه."
-          }
-        },
-        "cs" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Meta neschválila aplikaci %@ pro vaše brýle. Můžete použít Režim pro vývojáře v aplikaci Meta AI, ale jen s ověřeným vývojářským účtem Meta."
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Meta hat %@ für deine Brille nicht genehmigt. Du kannst den Entwicklermodus in der Meta AI-App verwenden, aber nur mit einem verifizierten Meta-Entwickleraccount."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Meta no aprobó %@ para tus gafas. Puedes usar el Modo de desarrollador de la app Meta AI, pero solo con una cuenta de desarrollador de Meta verificada."
-          }
-        },
-        "es-MX" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Meta no aprobó %@ para tus lentes. Puedes usar el Modo de desarrollador de la app Meta AI, pero solo con una cuenta de desarrollador de Meta verificada."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Meta n’a pas approuvé %@ pour vos lunettes. Vous pouvez utiliser le mode développeur de l’app Meta AI, mais seulement avec un compte de développeur Meta vérifié."
-          }
-        },
-        "fr-CA" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Meta n’a pas approuvé %@ pour vos lunettes. Vous pouvez utiliser le mode développeur de l’application Meta AI, mais seulement avec un compte de développeur Meta vérifié."
-          }
-        },
-        "he" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Meta לא אישרה את %@ עבור המשקפיים שלך. אפשר להשתמש במצב מפתחים באפליקציית Meta AI, אבל רק עם חשבון מפתח מאומת של Meta."
-          }
-        },
-        "hi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Meta ने आपके चश्मे के लिए %@ को मंज़ूरी नहीं दी। आप Meta AI ऐप का डेवलपर मोड इस्तेमाल कर सकते हैं, लेकिन सिर्फ़ सत्यापित Meta डेवलपर खाते के साथ।"
-          }
-        },
-        "hu" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "A Meta nem hagyta jóvá a(z) %@ alkalmazást a szemüvegéhez. Használhatja a Meta AI alkalmazás fejlesztői módját, de csak ellenőrzött Meta-fejlesztői fiókkal."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Meta non ha approvato %@ per i tuoi occhiali. Puoi usare la Modalità sviluppatore nell'app Meta AI, ma solo con un account sviluppatore Meta verificato."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Metaはメガネでの%@の利用を承認しませんでした。Meta AIアプリの開発者モードを使えますが、認証済みのMeta開発者アカウントが必要です。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Meta가 안경에서 %@ 사용을 승인하지 않았습니다. Meta AI 앱의 개발자 모드를 사용할 수 있지만, 인증된 Meta 개발자 계정이 있어야 합니다."
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Meta heeft %@ niet goedgekeurd voor uw bril. U kunt de ontwikkelaarsmodus in de Meta AI-app gebruiken, maar alleen met een geverifieerd Meta-ontwikkelaarsaccount."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Meta nie zatwierdziła aplikacji %@ dla twoich okularów. Możesz użyć trybu dewelopera w aplikacji Meta AI, ale tylko ze zweryfikowanym kontem dewelopera Meta."
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "A Meta não aprovou %@ para seus óculos. Você pode usar o Modo de desenvolvedor no aplicativo Meta AI, mas só com uma conta de desenvolvedor da Meta verificada."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Meta не одобрила %@ для ваших очков. Можно использовать режим разработчика в приложении Meta AI, но только с подтверждённым аккаунтом разработчика Meta."
-          }
-        },
-        "uk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Meta не схвалила %@ для ваших окулярів. Можна скористатися режимом розробника в застосунку Meta AI, але лише з підтвердженим обліковим записом розробника Meta."
-          }
-        },
-        "ur" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Meta نے آپ کی عینک کے لیے %@ کو منظور نہیں کیا۔ آپ Meta AI ایپ کا ڈیولپر موڈ استعمال کر سکتے ہیں، لیکن صرف تصدیق شدہ Meta ڈیولپر اکاؤنٹ کے ساتھ۔"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Meta 未批准 %@ 用于你的眼镜。你可以使用 Meta AI 应用中的开发者模式，但必须有已验证的 Meta 开发者账号。"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Meta 未核准 %@ 用於你的眼鏡。你可以使用 Meta AI 應用程式中的開發者模式，但必須有已驗證的 Meta 開發者帳號。"
+            "value" : "接下來會開啟 Meta AI 以核准 %@。如果顯示「內部錯誤」，表示 Meta 尚未為你的帳號核准此 App。請返回此處，稍後再試。已驗證的 Meta 開發者可以在 Meta AI 中開啟開發者模式（設定 › 應用程式資訊 › 點一下版本號碼五次）。"
           }
         }
       }

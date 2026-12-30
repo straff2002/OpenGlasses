@@ -748,8 +748,7 @@ struct FieldAssistSettingsView: View {
     // ──────────────── Vaults (Plan NN)
 
     private func startDefaultSession(_ vaultId: String) {
-        let mode = FieldSession.Mode(rawValue: Config.fieldAssistDefaultMode) ?? .aiOnly
-        _ = try? sessionService.startSession(vaultId: vaultId, assetId: nil, mode: mode)
+        _ = try? sessionService.startSession(vaultId: vaultId, assetId: nil, mode: Config.fieldAssistStartingMode)
     }
 
     /// Why a vault in the Default Vault list is there, or in use, when that isn't plain.

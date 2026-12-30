@@ -53,7 +53,7 @@ enum RegistrationFlow {
     /// capsule, and worded for both causes the deadline cannot tell apart: the wearer is still
     /// tapping through Meta AI, or Meta refused them.
     static func approvalTimedOutStatus(appName: String = RegistrationFlow.appName) -> String {
-        String(localized: "Meta AI hasn't approved \(appName) yet.")
+        String(localized: "Meta AI hasn't approved \(appName) yet. Approve it in the Meta AI app.")
     }
 
     /// What to say *before* the hand-off to Meta AI, where a wearer Meta has not let in sees only
@@ -66,7 +66,7 @@ enum RegistrationFlow {
     /// Mode" would find a switch that does nothing for them. The path is Meta's own, from its
     /// getting-started guide: Settings › App Info, then the version number five times.
     static func beforeHandoffMessage(appName: String = RegistrationFlow.appName) -> String {
-        String(localized: "Meta AI opens next to approve \(appName). If it shows an \"Internal error\", Meta hasn't approved it for your account yet. Verified Meta developers can turn on Developer Mode in Meta AI (Settings › App Info › tap the version number five times).")
+        String(localized: "Meta AI opens next to approve \(appName). If it shows an \"Internal error\", Meta hasn't approved it for your account yet. Come back here and try again later. Verified Meta developers can turn on Developer Mode in Meta AI (Settings › App Info › tap the version number five times).")
     }
 
     /// The full explanation for a wearer Meta did not let in.
@@ -76,10 +76,11 @@ enum RegistrationFlow {
     /// registration never completing — which, before this copy, showed them either nothing or
     /// advice about AppLink domains meant for people building the app themselves.
     ///
-    /// It says what happened and nothing about who may join (owner, 2026-12-30). Developer Mode is said
-    /// to need a verified Meta developer account, so nobody without one goes looking for it.
+    /// It says what happened, what to do next, and nothing about who may join (owner, 2026-12-30).
+    /// Developer Mode is said to need a verified Meta developer account, so nobody without one goes
+    /// looking for it.
     static func notApprovedMessage(appName: String = RegistrationFlow.appName) -> String {
-        String(localized: "Meta didn't approve \(appName) for your glasses. You can use Developer Mode in the Meta AI app, but only with a verified Meta developer account.")
+        String(localized: "Meta AI didn't let \(appName) connect to your glasses. Check that they're connected in the Meta AI app, then try again. If it happens again, send us a report from Settings › Diagnostics & Support. You can use Developer Mode in the Meta AI app, but only with a verified Meta developer account.")
     }
 
     /// What to tell the wearer when Meta AI's callback reports a failure, or nil when the failure
@@ -145,7 +146,7 @@ enum RegistrationFlow {
     #endif
 
     /// The notice posted when registration fails: the capsule's line, except where there is more
-    /// to say than the capsule holds. For DAT 1.1.0's `.unauthorized` that is who to ask on the
+    /// to say than the capsule holds. For DAT 1.1.0's `.unauthorized` that is what to do next on the
     /// published app, and what to check on any other build — a placeholder or unexpanded
     /// credential first, when `MWDATConfigCheck` finds one.
     #if !AVENKIN_PHONE_ONLY

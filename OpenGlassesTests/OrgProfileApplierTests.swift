@@ -283,6 +283,18 @@ final class OrgProfileApplierTests: XCTestCase {
         XCTAssertEqual(result.notices, [.profileUnderManagement])
     }
 
+    /// A phone or a profile can still hold the mode that was never built. Jobs start in the one that works.
+    @MainActor
+    func testAStoredHumanAssistedModeStartsJobsAIOnly() {
+        let key = SettingKey.fieldAssistDefaultMode.rawValue
+        let before = UserDefaults.standard.object(forKey: key)
+        defer { UserDefaults.standard.set(before, forKey: key) }
+        UserDefaults.standard.set(FieldSession.Mode.humanAssisted.rawValue, forKey: key)
+
+        XCTAssertEqual(JobTabModel.Defaults().mode(), .aiOnly)
+        XCTAssertEqual(FieldSession.Mode(rawValue: "human_assisted"), .humanAssisted, "an older job still opens")
+    }
+
     func testClampOnReadLeavesThePersonsValueAlone() {
         let result = apply(["remoteInvokeCaptureEnabled": RawSetting(.bool(false), .ceiling),
                             "organizationDisplayName": RawSetting(.string("Northbridge"), .default)])
