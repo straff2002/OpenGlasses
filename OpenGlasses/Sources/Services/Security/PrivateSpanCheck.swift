@@ -81,6 +81,7 @@ enum PrivateSpanCheck {
         "lookup_contact": .contacts,
         "calendar": .calendar,
         "reminder": .reminders,
+        "keep_asking": .reminders,
         "field_session": .jobDetails,
     ]
 

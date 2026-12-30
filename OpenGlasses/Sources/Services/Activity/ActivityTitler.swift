@@ -202,6 +202,12 @@ enum ActivityTitler {
         "car_reminder": .init("Tried to set a car reminder", actions: [
             "delete": "Tried to remove a car reminder", "clear": "Tried to remove your car reminders",
         ], reads: ["list"]),
+        "keep_asking": .init("Tried to change what I keep asking about", actions: [
+            "add": "Tried to set something to keep asking about",
+            "done": "Tried to mark something done and stop asking",
+            "stop_today": "Tried to stop asking for the day",
+            "remove": "Tried to stop asking about something for good",
+        ], reads: ["list", "show"]),
         "parking": .init("Tried to save where you parked", actions: [
             "update": "Tried to correct where you parked", "correct": "Tried to correct where you parked",
             "fix": "Tried to correct where you parked",

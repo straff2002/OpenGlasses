@@ -243,7 +243,9 @@ enum WaitingOnYouText {
             return [jobLabel(loop.job), loop.title.isEmpty ? nil : loop.title].compactMap { $0 }.joined(separator: " · ")
         case .jobReport, .partsRequest, .deferredTask, .expertOrEscalation, .unresolvedJob:
             return jobLabel(loop.job)
-        case .draft, .waitingOnOthers, .watcherFinding, .askAgain:
+        case .askAgain:
+            return String(localized: "Not confirmed", comment: "My Day, Waiting on you: under a reminder that kept asking and was never answered.")
+        case .draft, .waitingOnOthers, .watcherFinding:
             return loop.subject
         }
     }

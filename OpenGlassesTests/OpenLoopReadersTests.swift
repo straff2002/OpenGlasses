@@ -248,12 +248,13 @@ final class OpenLoopReadersTests: XCTestCase {
     }
 
     func testNoReaderReportsTheSourcesThatHaveNoProducer() {
-        // KT drafts, KI, JO and LG stay without readers in P1 (As built): nothing the registry or
+        // KT drafts, KI and JO stay without readers in P1 (As built): nothing the registry or
         // AppState installs answers for them, so no KT draft can double a §10 job row.
         let installed: [OpenLoopSourceReading] = [
             ApprovalLoopReader(entries: { [] }), ReminderLoopReader(source: FakeCheckInReminders()),
             GoalStepLoopReader(goals: { [] }), DigestLoopReader(items: { [] }),
             AgentResultLoopReader(pending: { [] }), JobLoopReader(facts: { nil }),
+            KeepAskingLoopReader(reminders: { [] }),
         ]
         let answered = Set(installed.flatMap(\.sources))
         XCTAssertEqual(answered, Set(OpenLoopSource.allCases.filter(\.hasProducer)))

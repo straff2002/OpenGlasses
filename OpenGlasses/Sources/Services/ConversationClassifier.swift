@@ -521,6 +521,7 @@ struct ConversationClassifier {
     private let toolTriggerPatterns = [
         "set a timer", "set timer", "set an alarm", "alarm",
         "remind me", "reminder", "calendar", "schedule",
+        "keep asking", "keep reminding", "nag me", "stop asking",
         "weather", "forecast", "search for", "look up",
         "call", "text", "message", "send", "calculate",
         "convert", "translate", "define", "news",

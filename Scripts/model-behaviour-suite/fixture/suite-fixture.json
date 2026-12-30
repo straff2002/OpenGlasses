@@ -314,7 +314,7 @@
         }
       },
       "reminder" : {
-        "description" : "Create, list, or complete Apple Reminders. Creation accepts an absolute ISO-8601 due_at value; completion can target an exact reminder ID or an unambiguous title. For 'when I get in or out of the car', use car_reminder instead.",
+        "description" : "Create, list, or complete Apple Reminders. Creation accepts an ISO-8601 due_at value; completion can target an exact reminder ID or an unambiguous title. In or out of the car: use car_reminder. To ask again until done: use keep_asking.",
         "parameters" : {
           "properties" : {
             "action" : {
@@ -523,14 +523,14 @@
     "apple.prompt.everyday" : "09470bc3130530862bde8ec8db7f74394145c5261ecc0b26dea8703ff9638622",
     "apple.prompt.fieldAssist" : "0d8c64d00352350d9b049abf8a1aa14cd9e92fd84820f5a482eb8a2811d3e23a",
     "apple.prompt.job" : "4e028e8f172be7ecf275e0da7339a81235dc3f6e56979ecbc605828322b02434",
-    "apple.tools.everyday" : "0aba65ec472d964907d29b7f12958806f7331ee326e69ea3ee227500ff48fecd",
+    "apple.tools.everyday" : "f99c6b023d587ecef5d947607ad8850a870cc732b981165eaf53d80db405e8a8",
     "apple.tools.fieldAssist" : "4e6b35c1e51f1c85b2beecd1354e70abd86c56b7ebcbb66972a7bd2e2757e21c",
-    "apple.tools.offline" : "a28370f72e3985c6b3888440688df4817cb02d01471fe3d6f303977064300971",
+    "apple.tools.offline" : "4e7a9c8d04496696cb5af11f8075c7cb265ddea22dafdec98574e36c8b880410",
     "cloud.prompt.directStable" : "dad7f65e4f92cf40a25dfa2d9b2bc55a6ddcaaef58eccda0d53cb791ccf6d5d7",
     "cloud.prompt.lean" : "68f2e70e79fbd540e16bbb0941de8c3055553f105d241e70aed479897da6d260",
-    "cloud.tools.anthropic" : "684b2beb8b8b07b7795f7c0886e273d03771db41cf3de8c1d7ded2685d7d5df0",
-    "cloud.tools.gemini" : "fc92986d12f6167775d040e8511229b49b422f354fd590387aee43df44e90a8d",
-    "cloud.tools.openai" : "46bb97f868061b3decc2bba1cf35c08fa501c60c848e94301e20dcf1cceb6d1d",
+    "cloud.tools.anthropic" : "80424411c9ab819d2db5ad7534eb54a3f1a4a68e918a9eb43a57185e51ca2467",
+    "cloud.tools.gemini" : "779dcd15a0740ae89a22eda8680b64cc6b0a487414b506c4ae8f5bb50b5c7d08",
+    "cloud.tools.openai" : "1964c303f8a7a9734d0948ee06623e5f050bbfecce40765c726432b1d638e674",
     "local.qualificationFixture" : "f39f820e59ee706b99f4b150d5ea1780fb919961bbb5b56c6383ae21553851e2",
     "speaker.app" : "2b27b47e69cb420f609f754f88322e6ddb8e2973db1fa54b2ee64830f6d5ce66",
     "speaker.named" : "460459888245622204465c989cb831eb0736a95fe577684ad3d5ef7b7214601f"

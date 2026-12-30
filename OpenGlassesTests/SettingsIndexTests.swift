@@ -484,6 +484,7 @@ final class SettingsIndexTests: XCTestCase {
         .goals: "GoalsView", .activity: "ActivityView", .myDayContents: "MyDayContentsSettingsView",
         .preparedCards: "PreparedCardSettingsView", .myDayDelivery: "MyDayDeliverySettingsView",
         .scheduledTasks: "ScheduledTasksView", .priceWatches: "PriceWatchesSettingsView",
+        .keepAsking: "KeepAskingSettingsView",
         .navigation: "NavigationSettingsView",
         .parking: "ParkingSettingsView", .music: "MusicSettingsView", .homeAssistant: "HomeAssistantSettingsView",
         .translation: "TranslationSettingsView", .health: "HealthSettingsView", .glasses: "GlassesSettingsView",

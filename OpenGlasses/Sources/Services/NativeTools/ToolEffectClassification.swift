@@ -115,6 +115,8 @@ extension DocumentRAGTool { var executionSemantics: ToolExecutionSemantics { .lo
 extension SaveLocationTool { var executionSemantics: ToolExecutionSemantics { .local() } }
 extension GeofenceTool { var executionSemantics: ToolExecutionSemantics { .local() } }
 extension CarReminderTool { var executionSemantics: ToolExecutionSemantics { .local() } }
+/// Adding the first one can put iOS's own question about notifications in front of the wearer.
+extension KeepAskingTool { var executionSemantics: ToolExecutionSemantics { .local(timeout: .seconds(60)) } }
 extension TourTool { var executionSemantics: ToolExecutionSemantics { .local() } }
 /// Changing an event with guests, or deleting one, waits for the wearer to answer, hence the longer time.
 extension CalendarTool { var executionSemantics: ToolExecutionSemantics { .local(timeout: .seconds(60)) } }

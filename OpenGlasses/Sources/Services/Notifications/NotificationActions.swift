@@ -29,7 +29,7 @@ enum NotificationActionCatalog {
     /// The `userInfo` key carrying the posting plan's own id for what the notification is about.
     static let subjectKey = "og_subject"
 
-    /// Done / Stop for today — Plan LG's keep-asking reminders and Plan LE's fallback notification.
+    /// Done / Stop for today — Plan LG's keep-asking reminders (`KeepAskingNotification`).
     static let askUntilDone = NotificationCategorySpec(
         id: "avenkin.ask-until-done",
         actions: [
@@ -117,6 +117,8 @@ final class NotificationActionHub {
     func unregister(categoryID: String) {
         handlers[categoryID] = nil
     }
+
+    func isHandled(categoryID: String) -> Bool { handlers[categoryID] != nil }
 
     /// Hand `press` to its category's handler. False when no plan registered for it.
     @discardableResult

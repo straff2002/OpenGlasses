@@ -66,6 +66,8 @@ enum SensitiveStore: String, CaseIterable {
     case goals
     /// The products whose price the wearer asked to be told about (Plan IZ P2).
     case priceWatches
+    /// What the wearer asked to be asked about until it's done (Plan LG).
+    case keepAsking
     /// The My Day cards' state and the wearer's edits of their drafts (Plan KT P1).
     case preparedCards
     /// The wearer's style note for drafts and the edit learner's counts (Plan KT P2).
@@ -604,6 +606,21 @@ enum SensitiveStore: String, CaseIterable {
                           owner: "GoalStore",
                           ownerPaths: ["OpenGlasses/Sources/Services/Goals/GoalStore.swift"],
                           location: "Application Support/Goals/goals.json")
+
+        case .keepAsking:
+            // What the wearer asked to be asked about until it's done (Plan LG): their words, the
+            // days and times, and how each recent day ended. Written from a notification button on a
+            // locked phone, so first-unlock. A title can name a person ("send Sam the form"), and
+            // forgetting them removes it and its pending notifications.
+            return Record(store: self, dataClass: .personalMemory, subjectLinkage: .wearer,
+                          protection: .completeUntilFirstUserAuthentication, backupExcluded: true,
+                          retention: .policy("at most \(KeepAskingPlanner.mostReminders); each day's outcome kept "
+                                             + "\(KeepAskingReminder.outcomeDays) days; a one-off goes two days after its day"),
+                          deleteAll: .api("KeepAskingStore.deleteAll()"),
+                          deleteSubject: .api("KeepAskingStore.forget(matching:)"),
+                          owner: "KeepAskingStore",
+                          ownerPaths: ["OpenGlasses/Sources/Services/KeepAsking/KeepAskingStore.swift"],
+                          location: "Application Support/KeepAsking/keep-asking.json")
 
         case .preparedCards:
             // What the wearer did with each My Day card (Plan KT §3.5): its state, their edit of

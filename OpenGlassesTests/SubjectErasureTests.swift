@@ -38,6 +38,7 @@ final class SubjectErasureTests: XCTestCase {
     private var learningCandidates: LearningCandidateStore!
     private var experienceRecordings: ExperienceRecordingStore!
     private var goals: GoalStore!
+    private var keepAsking: KeepAskingStore!
     private var activity: ActivityStore!
     private var agentActivity: AgentActivityLog!
     private var standingApprovals: StandingApprovalStore!
@@ -71,6 +72,7 @@ final class SubjectErasureTests: XCTestCase {
         learningCandidates = LearningCandidateStore(directory: workspace)
         experienceRecordings = ExperienceRecordingStore(directory: workspace)
         goals = GoalStore(directory: workspace, hipaaRetentionDays: { nil })
+        keepAsking = KeepAskingStore(directory: workspace)
         activity = ActivityStore(directory: workspace, hipaaMode: { false }, hipaaRetentionDays: { nil })
         agentActivity = AgentActivityLog(backing: AgentActivityLog.device(directory: workspace.appendingPathComponent("AgentRelay", isDirectory: true)))
         standingApprovals = StandingApprovalStore(directory: workspace.appendingPathComponent("StandingApprovals", isDirectory: true))
@@ -125,6 +127,7 @@ final class SubjectErasureTests: XCTestCase {
         stores.learningCandidates = learningCandidates
         stores.experienceRecordings = experienceRecordings
         stores.goals = goals
+        stores.keepAsking = keepAsking
         stores.activity = activity
         stores.agentActivity = agentActivity
         stores.standingApprovals = standingApprovals
@@ -225,6 +228,11 @@ final class SubjectErasureTests: XCTestCase {
         goals.add(Goal(id: UUID(), title: "Plan \(canary)'s farewell", createdAt: Date(),
                        steps: [GoalStep(id: UUID(), title: "Book the hall")], source: .wearer))
         goals.add(Goal(id: UUID(), title: "Clear the garage", createdAt: Date(), source: .wearer))
+        // One that keeps asking about them, and one that does not (Plan LG).
+        keepAsking.replace(with: ["Send \(canary) the form", "Take the tablets"].map {
+            KeepAskingReminder(title: $0, firstAsk: 435, days: .weekly(weekdays: KeepAskingDays.everyDay, except: []),
+                               createdAt: Date())
+        })
         // A My Day card's draft the wearer edited to name them (Plan KT P1).
         let card = PreparedCard(id: PreparedCardID(kind: .leaveBy, occurrence: "erasure"), headline: "Leave by 18:15",
                                 subject: nil, signals: [CardSignal(source: .calendar, text: "19:00")], facts: [],
@@ -275,6 +283,7 @@ final class SubjectErasureTests: XCTestCase {
         note("preparedCards", preparedCards.entries.values.compactMap(\.memory.editedText).joined(separator: ","))
         note("writingStyle", "\(writingStyle.style.signOff) \(writingStyle.style.freeLine)")
         note("goals", goals.goals.map { "\($0.title) \($0.steps.map(\.title))" }.joined(separator: ","))
+        note("keepAsking", keepAsking.reminders.map(\.title).joined(separator: ","))
         note("activityTrail", activity.entries.map { "\($0.title) \($0.detail ?? "")" }.joined(separator: ","))
         note("agentActivityLog", agentActivity.entries.compactMap(\.input).joined(separator: ","))
         note("standingApprovals", standingApprovals.rules.map { "\($0.key) \($0.title)" }.joined(separator: ","))
@@ -309,6 +318,7 @@ final class SubjectErasureTests: XCTestCase {
         learningCandidates = LearningCandidateStore(directory: workspace)
         experienceRecordings = ExperienceRecordingStore(directory: workspace)
         goals = GoalStore(directory: workspace, hipaaRetentionDays: { nil })
+        keepAsking = KeepAskingStore(directory: workspace)
         activity = ActivityStore(directory: workspace, hipaaMode: { false }, hipaaRetentionDays: { nil })
         agentActivity = AgentActivityLog(backing: AgentActivityLog.device(directory: workspace.appendingPathComponent("AgentRelay", isDirectory: true)))
         standingApprovals = StandingApprovalStore(directory: workspace.appendingPathComponent("StandingApprovals", isDirectory: true))
@@ -335,6 +345,7 @@ final class SubjectErasureTests: XCTestCase {
                       "the subject survived in: \(survivors.keys.sorted().joined(separator: ", "))")
         XCTAssertEqual(goals.goals.map(\.title), ["Clear the garage"],
                        "a goal that does not name the subject is the wearer's, and stays")
+        XCTAssertEqual(keepAsking.reminders.map(\.title), ["Take the tablets"])
 
         // The one place the name may still appear, and why: the queued request a peer needs in
         // order to delete its own copy.

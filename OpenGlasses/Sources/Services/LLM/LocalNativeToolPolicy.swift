@@ -84,6 +84,7 @@ enum LocalNativeToolPolicy {
         "set_alarm": ["alarm", "wake"],
         "calendar": ["calendar", "meeting", "appointment", "schedule", "event", "reschedule", "postpone"],
         "reminder": ["remind", "reminder"],
+        "keep_asking": ["asking", "reminding", "nag"],
         "calculate": ["calculate", "plus", "minus", "times", "divided", "percent"],
         "size_check": ["fit", "fits"],
         "where_am_i": ["where"],

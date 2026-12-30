@@ -52,6 +52,7 @@ enum OfflineToolPolicy {
         "flashlight": .local,
         "geofence": .local,
         "car_reminder": .local,
+        "keep_asking": .local,
         "tour": .local,
         "get_datetime": .local,
         "health_check": .local,

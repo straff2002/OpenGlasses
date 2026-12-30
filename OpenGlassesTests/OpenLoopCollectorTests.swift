@@ -238,6 +238,6 @@ final class OpenLoopCollectorTests: XCTestCase {
         ])
         XCTAssertEqual(OpenLoopSource.allCases.compactMap(\.jobOrder), [0, 1, 2, 3, 4, 5])
         XCTAssertEqual(OpenLoopSource.allCases.filter { !$0.hasProducer },
-                       [.draft, .waitingOnOthers, .watcherFinding, .askAgain])
+                       [.draft, .waitingOnOthers, .watcherFinding])
     }
 }

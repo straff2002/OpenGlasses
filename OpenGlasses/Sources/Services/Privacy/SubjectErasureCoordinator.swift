@@ -132,6 +132,8 @@ final class SubjectErasureCoordinator {
         /// Each company vault's crew experience set (Plan NF).
         var companyExperience: CompanyExperienceStore?
         var goals: GoalStore?
+        /// What the wearer is asked about until it is done (Plan LG).
+        var keepAsking: KeepAskingStore?
         var activity: ActivityStore?
         /// What the wearer's agents asked for (Plan OB P2).
         var agentActivity: AgentActivityLog?
@@ -190,6 +192,7 @@ final class SubjectErasureCoordinator {
         .agentActivityLog,
         .standingApprovals,
         .goals,
+        .keepAsking,
         .preparedCards,
         .writingStyle,
         .recordings,
@@ -293,6 +296,8 @@ final class SubjectErasureCoordinator {
                 receipt = eraseStandingApprovals(subject)
             case .goals:
                 receipt = eraseGoals(subject)
+            case .keepAsking:
+                receipt = eraseKeepAsking(subject)
             case .preparedCards:
                 receipt = erasePreparedCards(subject)
             case .writingStyle:
@@ -831,6 +836,19 @@ final class SubjectErasureCoordinator {
             return .unsupported(.goals, "the goals file could not be opened; nothing in it was changed")
         }
         return .complete(.goals, removed: goals.forget(matching: subject.searchToken))
+    }
+
+    /// Reminders that keep asking and name the person, whole (Plan LG). Their notifications go with
+    /// them: the service refills its window on every change to this store.
+    private func eraseKeepAsking(_ subject: ErasureSubject) -> ErasureReceipt {
+        guard let asking = stores.keepAsking else {
+            return .unsupported(.keepAsking, "no keep-asking store was supplied")
+        }
+        guard case .person = subject else { return .complete(.keepAsking) }
+        guard !asking.isUnreadable else {
+            return .unsupported(.keepAsking, "the keep-asking file could not be opened; nothing in it was changed")
+        }
+        return .complete(.keepAsking, removed: asking.forget(matching: subject.searchToken))
     }
 
     private func erasePreparedCards(_ subject: ErasureSubject) -> ErasureReceipt {

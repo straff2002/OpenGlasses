@@ -102,6 +102,12 @@ final class OpenGlassesAppDelegate: NSObject, UIApplicationDelegate {
     func application(_ application: UIApplication,
                      didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?) -> Bool {
         BackgroundRefreshCoordinator.shared.registerWithSystem()
+        // Plan LG: Done and Stop for today work when the press is what launched the app, so their
+        // handler and a delegate to receive it are in place before launch finishes. The background
+        // refill needs no more than they do.
+        KeepAskingService.shared.registerActions(on: .shared)
+        BackgroundRefreshCoordinator.shared.add(KeepAskingService.shared.backgroundParticipant())
+        LaunchNotificationDelegate.shared.install()
         #if !AVENKIN_PHONE_ONLY
         // Plan MZ: iOS relaunched the app for the ring's link. The ring's central is made again
         // when `AppState` starts the ring service, and iOS hands the link back to it then.
@@ -2689,6 +2695,10 @@ class AppState: ObservableObject, AppStateProtocol {
         // Plan OK P2: a tap on a trip reminder opens its tour.
         jobSendNotificationRouter?.openTour = { [weak self] id in self?.bookingReminders.openTour(id: id) }
         UNUserNotificationCenter.current().delegate = jobSendNotificationRouter
+        if let router = jobSendNotificationRouter {
+            // On the next turn: a tap that launched the app opens its screen once there is an app to open.
+            Task { @MainActor in LaunchNotificationDelegate.shared.handOver(to: router) }
+        }
         // Plan LM P2: the app's notification buttons, registered once, beside the one delegate that
         // routes their presses.
         NotificationActionCatalog.register()
@@ -3312,6 +3322,7 @@ class AppState: ObservableObject, AppStateProtocol {
         erasure.companyExperience = CompanyExperienceStore.shared
         // Plan IW P1: goals and the activity trail can name a person; forgetting them reaches both.
         erasure.goals = GoalStore.shared
+        erasure.keepAsking = KeepAskingStore.shared
         erasure.activity = ActivityStore.shared
         erasure.agentActivity = agentRelay.activity
         erasure.standingApprovals = StandingApprovalStore.shared
@@ -3476,6 +3487,7 @@ class AppState: ObservableObject, AppStateProtocol {
     var inConversation: Bool = false {
         didSet {
             guard inConversation != oldValue else { return }
+            assistantAskedLast = false
             if inConversation {
                 recentConversation.began()
                 agentNotificationQueue.noticeMode.conversationBegan()
@@ -3487,6 +3499,10 @@ class AppState: ObservableObject, AppStateProtocol {
             }
         }
     }
+
+    /// The turn just finished ended on a question, so the next words are its answer (Plan LG). Only
+    /// for the conversation it was asked in.
+    private(set) var assistantAskedLast = false
 
     /// When the wearer last took part in a conversation (Plan GE). Not `lastInteractionAt`, which
     /// starts at launch and moves on a wake word heard by mistake.
@@ -4013,6 +4029,7 @@ class AppState: ObservableObject, AppStateProtocol {
             erasureStores.learningEntries = LearningEntryStore.shared
             erasureStores.companyExperience = CompanyExperienceStore.shared
             erasureStores.goals = GoalStore.shared
+            erasureStores.keepAsking = KeepAskingStore.shared
             erasureStores.activity = ActivityStore.shared
             erasureStores.agentActivity = agentRelay.activity
             erasureStores.standingApprovals = StandingApprovalStore.shared
@@ -5826,6 +5843,7 @@ class AppState: ObservableObject, AppStateProtocol {
         }
         // Plan LE P1: the Evening Check-in's readers, content and motion reading.
         wireEveningCheckIn()
+        wireKeepAsking()
         myDayDelivery.onDelivery = { [weak self] slot, text, shouldSpeak, identifier in
             guard let self else { return }
             self.lastResponse = text
@@ -9316,6 +9334,7 @@ class AppState: ObservableObject, AppStateProtocol {
         let answerOwed = FinishStagePolicy.answerOwed(lastSpoken: speechService.lastSpokenText,
                                                       appAskedQuestion: appAskedQuestion,
                                                       handsFreeModeRunning: teleprompterService.isActive)
+        assistantAskedLast = answerOwed
         if FinishStagePolicy.action(listeningEnabled: listeningEnabled,
                                     inConversation: inConversation,
                                     singleQuestion: singleQuestion,
@@ -9454,6 +9473,15 @@ class AppState: ObservableObject, AppStateProtocol {
             VoiceCommandHandler(label: "hud-launcher-select") { [weak self] text in
                 guard let self, self.hudLauncher.handleVoiceSelection(text) else { return false }
                 PrivacyLog.app(.voiceCommandHandled, detail: PrivacyToken("hudLauncherSelect"))
+                await self.resumeListeningOrReturnToWakeWord()
+                return true
+            },
+            // Plan LG: "done" or "not today" in the ten minutes after a reminder asked. After every
+            // question of the app's own and the task card, whose "done" these words would also be, and
+            // never while a job is open. Whole utterances only; anything else goes on.
+            VoiceCommandHandler(label: "keep-asking") { [weak self] text in
+                guard let self, await self.handleKeepAskingVoice(text) else { return false }
+                PrivacyLog.app(.voiceCommandHandled, detail: PrivacyToken("keepAsking"))
                 await self.resumeListeningOrReturnToWakeWord()
                 return true
             },

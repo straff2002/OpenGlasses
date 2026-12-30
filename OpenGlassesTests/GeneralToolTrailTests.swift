@@ -296,6 +296,21 @@ final class GeneralToolTrailTests: XCTestCase {
         await expect("Didn't change your car reminders", tool, ["action": "clear"], "there were none")
     }
 
+    func testKeepAsking() async {
+        let world = KeepAskingWorld()
+        let tool = KeepAskingTool(service: world.service)
+        let tablets: [String: Any] = ["action": "add", "title": "Take your tablets", "first_ask": "7:15", "days": "weekdays"]
+        await expect("Didn't change what I keep asking about", tool, ["action": "add"], "nothing to ask about")
+        await expect(nil, tool, ["action": "list"])
+        await expect("Set something to keep asking about", tool, tablets)
+        world.now = KeepAskingFx.at("2026-03-05", 7, 16)
+        await expect("Stopped asking for the day", tool, ["action": "stop_today"])
+        await expect("Marked something done and stopped asking", tool, ["action": "done"])
+        await expect("Didn't change what I keep asking about", tool, ["action": "done"], "already done")
+        await expect("Stopped asking about something for good", tool, ["action": "remove", "title": "tablets"])
+        await expect("Didn't change what I keep asking about", tool, ["action": "remove"], "nothing there")
+    }
+
     func testParking() async {
         let store = ParkingStore(directory: root, keepHistory: { false })
         var fails = false

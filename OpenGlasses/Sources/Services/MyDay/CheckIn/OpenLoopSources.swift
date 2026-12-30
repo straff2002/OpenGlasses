@@ -109,6 +109,23 @@ enum OpenLoopAgentResults {
     }
 }
 
+/// Reminders that keep asking (Plan LG): one for each whose deadline passed with no answer in the
+/// last day. Nothing else of it carries over, and one said to be done since is not waiting.
+enum OpenLoopKeepAsking {
+
+    static func id(for reminderID: UUID, day: String) -> String { "asking:\(reminderID.uuidString.lowercased()):\(day)" }
+
+    static func loops(_ reminders: [KeepAskingReminder], now: Date) -> [OpenLoop] {
+        let since = now.addingTimeInterval(-24 * 60 * 60)
+        return reminders.flatMap { reminder in
+            reminder.outcomes.filter { $0.kind == .missed && $0.at > since && $0.at <= now }.map { missed in
+                OpenLoop(id: id(for: reminder.id, day: missed.day), source: .askAgain, title: reminder.title,
+                         since: missed.at, action: .dismiss)
+            }
+        }
+    }
+}
+
 /// Shortening for titles that are someone's sentence rather than a name.
 enum OpenLoopText {
     static let titleLength = 80
