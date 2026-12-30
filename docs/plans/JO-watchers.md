@@ -272,6 +272,38 @@ Field Assist: errands don't run during a job, so a van's day of stops can't set 
 - **Privacy copy and `PrivacyInfo.xcprivacy`:** each new route is disclosed in the same PR — the
   source learns the team/artist/area being watched, nothing else.
 
+## First build: what goes in it (2026-12-31)
+
+The owner asked for persistence. Plan LM has since built the background wake this plan's P2 asked for, so
+the first build is P0 with that wake, and the part of P3 that needs no new source. One PR:
+
+- **Two kinds only:** `.topic` (news about something the wearer names) and `.expectation` ("I'm waiting
+  on a letter from the council") over the calendar and Reminders. Scores, shows, local news and
+  official alerts wait for P1's source choices; suggestions, errands and location wakes stay where they
+  were.
+- **It has its own timer, not `AgentScheduler`'s.** That one runs only with Agent Mode on, and decision 1
+  says watchers don't need it. `WatchRunner.runDue` is called by that timer, on coming to the
+  foreground, and as a participant in the shared wake, whichever of iOS or the wearer's own Shortcut
+  starts it (Plan [LM](LM-background-and-notification-foundation.md) P5).
+- **A topic finding is rationed.** Every word of the topic must be in the headline, folded for case and
+  accents; it must have been published after the watcher was made and after the last one told; and a
+  topic says one thing a day at most, the newest headline, with a count of the others. A topic checked
+  for the first time tells nothing: what is already out is the starting point.
+- **An expectation starts from now.** What already matches in the calendar and Reminders when it is made
+  is remembered as seen. A later match is told once, naming where it was found, and "might be" is said
+  unless every word the wearer gave is there. After 30 days it asks once whether they are still waiting.
+- **Delivery.** Said, if the wearer can hear and it is allowed (three a day, an hour apart, no quiet
+  hours, no meeting, no live session). Otherwise one notification, silent in quiet hours, and the
+  digest. A headline is text from outside: shown as it is, never given to a model unasked, never
+  followed.
+- **The first confirmation says what holds:** "I'll check a few times a day. If Avenkin is closed, your
+  phone decides when, so it can be late."
+
+**Two sources worth a decision now that they exist.** Plan [OW](OW-a-catalogue-of-shortcuts.md) hands
+Avenkin unread mail once a day and, for apps the wearer picks, each notification as it arrives. An
+expectation could be matched against both on the phone and stored from neither. That is where most awaited
+things turn up. Decision 5 below left mail out, so neither is in this build.
+
 ## Phases (one PR each)
 
 **P0 — Watcher core (headless).** `Watcher`/`WatcherKind`/`Observation`/`Finding`, `WatcherStore`
