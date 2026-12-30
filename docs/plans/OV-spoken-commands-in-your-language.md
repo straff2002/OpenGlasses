@@ -314,8 +314,9 @@ What approvals settled (2026-12-30, owner: "yes, no and always", in every langua
 
 - **An approval is answered in the wearer's language or in English**: yes, no, always, and always for the
   whole home. The card already said "sí" or "oui" in fifteen languages while only English was heard.
-- **No native speaker has read these words.** The rule under tier 3 was to wait for that read. Whether
-  approvals wait for it is asked of the owner on the pull request, and is settled before it merges.
+- **Every language is on at once, before its native read** (owner, 2026-12-30), in place of the wait
+  under tier 3 and decision 1. No native speaker has read these words yet; they are read in P4 with
+  the rest, and a correction is made in the sheet.
 - **An answer is everything that was said**, bar a "please" or "thanks". Talk with a yes in it approves
   nothing, and a yes beside a no ("да нет", 是不是) is no answer.
 - **A yes that sounds like a no is left out**: Japanese うん, beside ううん.
@@ -358,7 +359,8 @@ one feature and say the phrase it quotes.
 
 1. **Tier 1 ships in a language before its native read, with English accepted beside it**, as Plan ON
    did. Tier 3 waits for the read, as Plan LU decided. What a wrong match costs settles which rule
-   applies.
+   applies. *Changed 2026-12-30 (owner): the answers to an approval no longer wait. The rest of tier 3
+   does.*
 2. **Dutch is read by the testers who reported this**, who are Dutch speakers and VoiceOver users. The
    owner asks them, with the review sheet. Brazilian Portuguese is read by the speaker who offered
    (added 2026-12-24).
