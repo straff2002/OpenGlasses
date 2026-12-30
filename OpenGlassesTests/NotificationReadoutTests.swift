@@ -1,3 +1,4 @@
+import AppIntents
 import XCTest
 @testable import OpenGlasses
 
@@ -18,12 +19,81 @@ final class NotificationReadoutTests: XCTestCase {
         XCTAssertTrue(ReadNotificationIntent.isDiscoverable)
     }
 
-    /// Another app's words never go to a voice service, on the lens or through the phone's own speaker.
-    func testItSpeaksWithAVoiceOnThePhoneAndOnlyWhereTheAppMaySpeak() throws {
+    func testTheActionTellsiOSItPlaysSoundAndNeverThatItRecords() {
+        let action: Any = ReadNotificationIntent()
+        XCTAssertTrue(action is any AudioPlaybackIntent)
+        XCTAssertFalse(action is any AudioRecordingIntent)
+    }
+
+    /// Another app's words never go to a voice service or on the lens.
+    func testItSpeaksOnlyWithAVoiceOnThePhone() throws {
         let source = try XCTUnwrap(SourceTree.appSource("App/Intents/ReadNotificationRun.swift")).text
-        XCTAssertTrue(source.contains("guard app.maySpeakUnprompted"))
-        XCTAssertTrue(source.contains("mirrorToHUD: false, onDeviceOnly: true"))
-        XCTAssertEqual(source.components(separatedBy: "speakReporting(").count, 2, "one place speaks")
+        let calls = source.components(separatedBy: "speakReporting(").dropFirst()
+        XCTAssertEqual(calls.count, 2, "in front or listening, and in the background")
+        for call in calls {
+            XCTAssertTrue(call.prefix(120).contains("mirrorToHUD: false, onDeviceOnly: true"), String(call.prefix(120)))
+        }
+        XCTAssertFalse(source.contains(".speak("), "every line spoken reports how it went")
+    }
+
+    /// The background is where a notification mostly arrives: being in front or listening is not asked.
+    func testItMaySpeakInTheBackground() throws {
+        let run = try XCTUnwrap(SourceTree.appSource("App/Intents/ReadNotificationRun.swift")).text
+        XCTAssertFalse(run.contains("maySpeakUnprompted"))
+        XCTAssertTrue(run.contains("app.notificationRefusal(sayingAnother: isSaying)"))
+
+        let wiring = try XCTUnwrap(SourceTree.appSource("App/AppState+AgentRelay.swift")).text
+        let start = try XCTUnwrap(wiring.range(of: "func notificationRefusal(asleep: Bool"))
+        let end = try XCTUnwrap(wiring.range(of: "\n    }", range: start.upperBound..<wiring.endIndex))
+        let body = wiring[start.upperBound..<end.lowerBound]
+        XCTAssertTrue(body.contains("environment.routeAllowsSpeech"))
+        for asked in ["canSpeak", "inUse", "voiceSessionRunning", "applicationState"] {
+            XCTAssertFalse(body.contains(asked), asked)
+        }
+    }
+
+    /// With nothing of the app's holding the audio, the session taken is one iOS allows from the
+    /// background, and it takes no microphone.
+    func testTheBackgroundSessionIsPlaybackOnlyMixableAndHandedBack() throws {
+        let source = try XCTUnwrap(SourceTree.appSource("App/Intents/ReadNotificationRun.swift")).text
+        XCTAssertTrue(source.contains("category: .playback"))
+        XCTAssertTrue(source.contains("[.duckOthers, .interruptSpokenAudioAndMixWithOthers]"))
+        XCTAssertTrue(source.contains("takesConversationRoute: false"))
+        XCTAssertTrue(source.contains("defer { if let lease { coordinator.release(lease) } }"))
+        XCTAssertFalse(source.contains("playAndRecord"))
+        XCTAssertFalse(source.contains("setCategory("))
+    }
+
+    // MARK: - Whether it may be said now
+
+    private func refusal(asleep: Bool = false, routeAllowsSpeech: Bool = true, sayingAnother: Bool = false,
+                         busy: Bool = false, settling: Bool = false) -> NotificationReadout.Refusal? {
+        NotificationReadout.refusal(asleep: asleep, routeAllowsSpeech: routeAllowsSpeech,
+                                    sayingAnother: sayingAnother, busy: busy, settling: settling)
+    }
+
+    func testItIsSaidWhenNothingStandsInTheWay() {
+        XCTAssertNil(refusal())
+    }
+
+    func testEachThingInTheWayGivesItsOwnReason() {
+        XCTAssertEqual(refusal(asleep: true), .asleep)
+        XCTAssertEqual(refusal(routeAllowsSpeech: false), .phoneSpeaker)
+        XCTAssertEqual(refusal(sayingAnother: true), .sayingAnother)
+        XCTAssertEqual(refusal(busy: true), .busy)
+        XCTAssertEqual(refusal(settling: true), .settling)
+    }
+
+    func testEachReasonIsRecordedAsItself() {
+        XCTAssertEqual(NotificationReadout.Refusal.allCases.map(\.result),
+                       [.asleep, .phoneSpeaker, .busy, .busy, .settling])
+    }
+
+    func testHowTheVoiceEndedIsRecorded() {
+        XCTAssertEqual(NotificationReadoutResult(.completed), .said)
+        XCTAssertEqual(NotificationReadoutResult(.interrupted(by: .stop)), .cutShort)
+        XCTAssertEqual(NotificationReadoutResult(.suppressed(reason: .noRoute)), .voiceFailed)
+        XCTAssertEqual(NotificationReadoutResult(.failed(reason: "engine never started")), .voiceFailed)
     }
 
     // MARK: - The line

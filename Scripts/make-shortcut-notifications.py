@@ -4,7 +4,7 @@
     Scripts/make-shortcut-notifications.py                 write and sign it into the app's resources
     Scripts/make-shortcut-notifications.py --unsigned DIR  write the unsigned file to DIR, to read or compare
 
-The wearer adds it from Agentic Features > Read Notifications Aloud, then chooses the app and turns its
+The wearer adds it from Automation & Agents > Read Notifications Aloud, then chooses the app and turns its
 automation on in Shortcuts. The trigger hands over the notification, and its words go to Avenkin's own
 action, which says them or stays silent.
 

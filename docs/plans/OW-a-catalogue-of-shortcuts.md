@@ -30,8 +30,9 @@ recommended (2026-12-26, see "The entries"), and the owner asked for both the sa
 from Apple's action definitions and pages; only the finds behind Read Messages and Find Mail have
 been run.
 **A Shortcut can start itself (2026-12-30):** a trigger inside a signed file survives import and arrives
-switched off, seen on a phone. Describe Screenshot and Read Notifications are built on that, and neither's own
-file has been run on a phone yet. See "A Shortcut that starts itself" and "Read Notifications, as built".
+switched off, seen on a phone. Describe Screenshot and Read Notifications are built on that. Describe Screenshot's
+own file has not been run on a phone yet. Read Notifications has, with Avenkin open (2026-12-31); saying one with
+Avenkin in the background is built and has not been run on a phone. See "A Shortcut that starts itself" and "Read Notifications, as built".
 **Track:** Agentic features, every build that has the `run_shortcut` tool. Shown as
 **Shortcuts** in Agentic Features, not under an Experimental header (owner, 2026-12-26).
 **Comes from:** the owner, 2026-12-25: a library of the phone's own capabilities, offered as
@@ -912,21 +913,36 @@ with Agent Mode on). It is neither in the catalogue nor a tool.
 `Scripts/make-shortcut-notifications.py` makes the Shortcut. It hands the words, on one line, and the app's name
 to `ReadNotificationIntent`. What looks like a sign-in code stays in Shortcuts, by the pattern Read Messages uses;
 the title and subtitle are looked at too, for a code whose words are in one and digits in the other. Run by hand it
-says there is nothing to read. The app's name, title and subtitle are properties not yet read on a phone, and it
-works when they come empty.
+says there is nothing to read. The app's name arrives on a phone (2026-12-31); the title and subtitle have not been read on one
+yet. It works when any of them comes empty.
 
 Avenkin refuses codes a second time, puts the app's name first when it has one, cuts the line to 300 characters
 and drops the same line within 30 seconds. It then says it or stays silent. It never posts, because the phone
-already shows the notification, and never fails, because Shortcuts would report each failure. It speaks where an
-agent's message could be: Avenkin open or listening for its wake phrase, not asleep, nothing else being said or
-heard, and the sound not coming out of the phone's own speaker unless Speaker Mode is on. So with Avenkin closed,
-or in the background and not listening, nothing is said. The voice is always one on the phone, so the words never
-go to a voice service. They are not stored or logged. Before iOS 27 the screen says it needs iOS 27, with no Add.
+already shows the notification, and never fails, because Shortcuts would report each failure. The voice is always
+one on the phone, so the words never go to a voice service. They are not stored or logged. Before iOS 27 the
+screen says it needs iOS 27, with no Add.
+
+**Said with Avenkin in the background (2026-12-31).** On a phone that day, a real notification's words and its
+app's name arrived, and it was said with Avenkin open. With Avenkin in the background it stayed silent, because it
+followed the rule for an agent's message, which needs Avenkin open or listening for its wake phrase. It now has a
+rule of its own. It is said unless Avenkin is asleep, the sound would come out of the phone's own speaker with
+Speaker Mode off, something is being said or heard, another notification is being said, or the audio is still
+connecting. Open or listening, it speaks as before. Otherwise it takes an audio session for the length of the
+line, playback only, with no microphone, which lowers other apps' sound and gives it back after. If something of
+Avenkin's already holds the audio, the line is said over that. **Speaking from the background has not yet been run
+on a phone.**
+
+The screen lists each app Avenkin was handed a notification from, with a switch and how its last one went: said,
+cut short, or not said and why. An app that is switched off is skipped and nothing is recorded for it. Swiping a
+row away forgets the app. Kept on the phone: the app's name, its switch, the time and the result, for 40 apps at
+most. Never the words, their length or anything made from them. A repeat is not recorded, and neither is a
+notification that came without its app's name.
 
 Still owed for it, on a phone:
 
-- a run of this file from a real notification: unlocked, locked, and with Avenkin closed;
-- whether the App property arrives, and Title and Subtitle, and what each says;
+- a real notification with Avenkin in the background and not listening: that it is heard in the glasses, that
+  music comes back to full volume after, and the same with the phone locked and with Avenkin closed;
+- whether Title and Subtitle arrive, and what each says;
 - whether several apps can be chosen in one automation;
 - whether one notification runs it more than once, and that the repeat is dropped;
 - iOS 26: whether it has this trigger, and keeps it on import.
