@@ -480,8 +480,6 @@ struct AgenticFeaturesView: View {
             .disabled(rows.needingSwitch != .open)
         } header: {
             Text("The agent's own notes")
-        } footer: {
-            Text("The soul says who the agent is, skills say what it can do, and memory holds what it learns. It can change its own memory. The files follow the OpenClaw convention.")
         }
     }
 

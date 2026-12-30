@@ -252,7 +252,9 @@ page is settings again, and the walk up is a guide laid over it.
 - **No numbers on the page, and no text that only explains.** The owner, the same day: this should
   be production ready, so not everything needs a comment. The page has no introduction, the switch
   has its (i) and no line under it, and a section has words under it only while some of its rows are
-  dimmed: "Dimmed rows need Let Avenkin work on its own." The switch's name replaced "step 2" on the
+  dimmed: "Dimmed rows need Let Avenkin work on its own." The line
+  under The agent's own notes went too. The ones under Export and Reset stay: they say what those
+  buttons send and destroy. The switch's name replaced "step 2" on the
   three other screens that said it.
 - **Ordered by how often a row is touched:**
 
