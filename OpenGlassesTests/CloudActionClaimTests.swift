@@ -163,6 +163,11 @@ final class CloudActionClaimTests: XCTestCase {
         XCTAssertTrue(turn(ask, calls: [Call(name: "web_search", ran: true, changes: false)]).isUnbacked("Done."))
         XCTAssertTrue(turn("Text Sam I'm late", calls: [ran("send_message", "No contact found for Sam.")])
             .isUnbacked("I've texted Sam."))
+        for answer in ["Nothing was changed. No event in the next 90 days matches 'vet'.", "Okay, nothing was changed.",
+                       "Calendar access denied. Please enable calendar access"] {
+            XCTAssertTrue(turn("Set a reminder for the vet", calls: [ran("calendar", answer)])
+                .isUnbacked("I've set a reminder."), answer)
+        }
     }
 
     /// The tool's own words, so a change to them is caught here.

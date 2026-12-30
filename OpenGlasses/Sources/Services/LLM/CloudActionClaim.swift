@@ -110,6 +110,9 @@ enum CloudActionClaim {
                          "Couldn't compose", "Messages didn't open"],
         "reminder": ["Reminders access denied", "Unknown action", "No reminder text", "The due_at value",
                      "That due date is in the past"],
+        "calendar": ["Calendar access denied", "Unknown action", "No event title", "Couldn't create event",
+                     "Nothing was added", "Nothing was changed", "Okay, nothing was changed",
+                     "The user wasn't asked"],
         "set_timer": ["Missing timer duration", "Timer must be"],
         "set_alarm": ["No time provided", "Couldn't parse time", "Couldn't set"],
     ]

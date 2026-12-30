@@ -3742,6 +3742,15 @@ class AppState: ObservableObject, AppStateProtocol {
             nativeToolRegistry.register(noteTool)
         }
 
+        // A calendar event with other people on it is changed only after the wearer is asked.
+        if let calendarTool = nativeToolRegistry.tool(named: "calendar") as? CalendarTool {
+            calendarTool.confirm = { [weak self] summary in
+                guard let self else { return .declined }
+                return await self.toolConfirmationCoordinator.requestConfirmation(toolName: "calendar",
+                                                                                 summary: summary)
+            }
+        }
+
         // "Where are my keys?" looks through the same facts, for a place told as "remember that…".
         if var objectMemory = nativeToolRegistry.tool(named: "object_memory") as? ObjectMemoryTool {
             objectMemory.facts = factsInScope

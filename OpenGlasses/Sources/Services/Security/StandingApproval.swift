@@ -123,6 +123,9 @@ enum StandingApprovalPolicy {
             return [option(call, [action, text("format") ?? ""],
                            String(localized: "sharing clinical data this way", comment: "Follows “Always allow:”."))]
 
+        // Which event it is comes from its words, so a yes to one says nothing about the next.
+        case "calendar" where action != "create" && action != "add": return []
+
         // The reason and the route are part of the job's record, so the person gives each one.
         case "procedure_runner": return []
 

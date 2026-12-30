@@ -188,7 +188,8 @@ enum ToolEffectClassifier {
     /// The read actions of the native tools whose declared effect is their strongest action, a write
     /// (Plan KL P2). Taken from each tool's own `execute` switch: `CalendarTool` ("today", "schedule",
     /// "next", "upcoming", "week", "this_week", "tomorrow") and `AppleRemindersTool` ("list", "show").
-    /// Every other action of theirs writes ("create"/"add"; "create"/"add"/"set", "complete"/"done"/"finish").
+    /// Every other action of theirs writes ("create", "move", "update", "delete", "undo"; "create"/"add"/"set",
+    /// "complete"/"done"/"finish").
     /// `FieldSessionTool`'s "status", "list" and "vaults" report the job, the history and the
     /// installed vaults and change none of them (Plan KR P5); its other actions write.
     static let readActions: [String: Set<String>] = [

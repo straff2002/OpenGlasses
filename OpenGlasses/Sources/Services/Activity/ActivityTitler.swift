@@ -170,6 +170,12 @@ enum ActivityTitler {
         "calendar": .init("Tried to change your calendar", actions: [
             "create": "Tried to add an event to your calendar",
             "add": "Tried to add an event to your calendar",
+            "move": "Tried to move an event on your calendar",
+            "reschedule": "Tried to move an event on your calendar",
+            "delete": "Tried to delete an event from your calendar",
+            "cancel": "Tried to delete an event from your calendar",
+            "remove": "Tried to delete an event from your calendar",
+            "undo": "Tried to undo your last calendar change",
         ], reads: ["today", "schedule", "next", "upcoming", "week", "this_week", "tomorrow"]),
         "reminder": .init("Tried to set a reminder for you", actions: [
             "complete": "Tried to complete a reminder", "done": "Tried to complete a reminder",

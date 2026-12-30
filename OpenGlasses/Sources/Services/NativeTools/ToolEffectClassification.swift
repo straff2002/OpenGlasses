@@ -116,7 +116,8 @@ extension SaveLocationTool { var executionSemantics: ToolExecutionSemantics { .l
 extension GeofenceTool { var executionSemantics: ToolExecutionSemantics { .local() } }
 extension CarReminderTool { var executionSemantics: ToolExecutionSemantics { .local() } }
 extension TourTool { var executionSemantics: ToolExecutionSemantics { .local() } }
-extension CalendarTool { var executionSemantics: ToolExecutionSemantics { .local() } }
+/// Changing an event with guests, or deleting one, waits for the wearer to answer, hence the longer time.
+extension CalendarTool { var executionSemantics: ToolExecutionSemantics { .local(timeout: .seconds(60)) } }
 extension AppleRemindersTool { var executionSemantics: ToolExecutionSemantics { .local() } }
 extension AlarmTool { var executionSemantics: ToolExecutionSemantics { .local(.bestEffort) } }
 extension FitnessCoachingTool { var executionSemantics: ToolExecutionSemantics { .local() } }

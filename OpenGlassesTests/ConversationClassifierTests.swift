@@ -170,7 +170,11 @@ final class ConversationClassifierTests: XCTestCase {
     func testCalendarMutationsDoNotMatchDirectly() {
         for query in ["add a meeting to my calendar tomorrow at 3pm",
                       "schedule a dentist appointment for tomorrow",
-                      "cancel my meeting tomorrow"] {
+                      "cancel my meeting tomorrow",
+                      "reschedule what's on my calendar at 3",
+                      "change my next meeting to 4",
+                      "rename my next meeting",
+                      "undo what's on my calendar tomorrow"] {
             XCTAssertNil(classifier.classify(query).directToolCall,
                          "'\(query)' must reach the LLM for extraction")
         }

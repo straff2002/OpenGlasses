@@ -48,6 +48,9 @@ final class ApprovalReversibilityTests: XCTestCase {
         assert(.irreversible, "my_memory", ["action": "forget"])
         assert(.irreversible, "contextual_note", ["action": "delete"])
         assert(.irreversible, "project_note", ["action": "clear"])
+        for action in ["delete", "cancel", "move", "update", "undo"] {
+            assert(.irreversible, "calendar", ["action": action, "search": "review"])
+        }
     }
 
     func testLightsMediaTheThermostatNotesAndRemindersAreReversible() {
@@ -61,6 +64,7 @@ final class ApprovalReversibilityTests: XCTestCase {
         assert(.reversible, "save_note", ["content": "filter 20x25"])
         assert(.reversible, "contextual_note", ["action": "save"])
         assert(.reversible, "reminder", ["action": "create"])
+        assert(.reversible, "calendar", ["action": "create"])
     }
 
     func testAnythingUnnamedIsIrreversible() {

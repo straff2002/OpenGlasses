@@ -66,7 +66,7 @@ enum AppleEverydayAction {
         ("set_alarm", regex(#"\balarms?\b|\bwake me\b"#)),
         ("set_timer", regex(#"\btimers?\b|\bcount ?down\b"#)),
         ("reminder", regex(#"\bremind(?:er|ers)?\b|\bto-?do\b"#)),
-        ("calendar", regex(#"\bcalendar\b|\bappointments?\b|\bmeetings?\b|\bschedule\b|\bevents?\b|\bdiary\b"#)),
+        ("calendar", regex(#"\bcalendar\b|\bappointments?\b|\bmeetings?\b|\b(?:re)?schedule\b|\bevents?\b|\bdiary\b|\bpostpone\b"#)),
         ("flashlight", regex(#"\btorch\b|\bflash ?light\b"#)),
         ("brightness", regex(#"\bbrightness\b|\bbrighter\b|\bdimmer\b|\bdim the\b|\bscreen\b"#)),
         ("music_control", regex(#"\bmusic\b|\bsongs?\b|\bplaylist\b|\btracks?\b|\bplay\b|\bpause\b|\bskip\b|\bwhat's playing\b"#)),
@@ -95,7 +95,9 @@ enum AppleEverydayAction {
                          noun: #"reminders?"#, notDone: "No reminder was changed.",
                          extra: [#"\b(?:i'll|i will|i'm going to)\s+remind you\b(?![^.!?]*\b(?:if|once|when)\b)"#,
                                  #"\byou(?:'ve| have)\s+been\s+reminded\b"#]),
-        "calendar": kind(["calendar"], asks: #"\bcalendar\b|\bappointments?\b|\bmeetings?\b|\bschedule\b|\bevents?\b|\bdiary\b|\bbook\b"#,
+        // "Move my dentist to Friday" names no calendar, so the verbs ask for a change too.
+        "calendar": kind(["calendar"], asks: #"\bcalendar\b|\bappointments?\b|\bmeetings?\b|\b(?:re)?schedule\b|\bevents?\b|\bdiary\b|\bbook\b|"#
+                            + #"\bpostpone\b|\bundo\b|\b(?:move|cancel|delete|push|shift|rename)\s+(?:my|the|that|this|it)\b"#,
                          noun: #"(?:calendar|events?|appointments?|meetings?)"#, notDone: "Your calendar wasn't changed.",
                          extra: [#"\b(?:i've|i have|i)\s+(?:just\s+)?(?:added|put|scheduled|booked)\b[^.!?]{0,60}\bcalendar\b"#]),
         "flashlight": kind(["flashlight"], asks: #"\btorch\b|\bflash ?light\b|\blight\b"#,

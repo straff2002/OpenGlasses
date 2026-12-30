@@ -32,31 +32,50 @@
         }
       },
       "calendar" : {
-        "description" : "View today's calendar events, check upcoming meetings, or create new events. Can answer 'what's my next meeting?', 'what's on my schedule today?', or 'add a meeting at 3pm tomorrow'.",
+        "description" : "The user's iPhone calendar: read what's on, and add, move, change or delete events, or undo the last change. To change one, give words from its title in 'search'. If several fit, nothing changes and you get their ids. A task to be reminded of is 'reminder'.",
         "parameters" : {
           "properties" : {
             "action" : {
-              "description" : "Action: 'today' for today's events, 'next' for next upcoming event, 'upcoming' for next 7 days, 'create' to add a new event.",
+              "description" : "today, tomorrow, next, upcoming, create, move (day or time), update (title, place, length), delete or undo.",
+              "type" : "string"
+            },
+            "current_date" : {
+              "description" : "Day that event is on now, to narrow search. Never the new day.",
               "type" : "string"
             },
             "date" : {
-              "description" : "Date string for create, e.g. '2025-03-18' or 'tomorrow'. Defaults to today.",
+              "description" : "New event's day, or the day to move to: '2026-03-18', 'tomorrow' or a weekday.",
               "type" : "string"
             },
             "duration_minutes" : {
-              "description" : "Duration in minutes for create. Defaults to 60.",
+              "description" : "60 if not given for a new event.",
               "type" : "integer"
             },
+            "event_id" : {
+              "description" : "An id you were given.",
+              "type" : "string"
+            },
             "location" : {
-              "description" : "Location for the event (optional, for create)",
+              "type" : "string"
+            },
+            "scope" : {
+              "description" : "Repeating event: this one (default), or it and later ones.",
+              "enum" : [
+                "this",
+                "future"
+              ],
+              "type" : "string"
+            },
+            "search" : {
+              "description" : "Event to change: words from its title now.",
               "type" : "string"
             },
             "start_time" : {
-              "description" : "Start time for create, e.g. '15:00' or '3pm'",
+              "description" : "Start, or new start: '15:00' or '3pm'.",
               "type" : "string"
             },
             "title" : {
-              "description" : "Event title (required for 'create')",
+              "description" : "A new event's title, or the new title.",
               "type" : "string"
             }
           },
@@ -504,14 +523,14 @@
     "apple.prompt.everyday" : "09470bc3130530862bde8ec8db7f74394145c5261ecc0b26dea8703ff9638622",
     "apple.prompt.fieldAssist" : "0d8c64d00352350d9b049abf8a1aa14cd9e92fd84820f5a482eb8a2811d3e23a",
     "apple.prompt.job" : "4e028e8f172be7ecf275e0da7339a81235dc3f6e56979ecbc605828322b02434",
-    "apple.tools.everyday" : "f8380dc6d38b1a387696bf9a93033c078599da51c309e5686217fc3e7803e529",
+    "apple.tools.everyday" : "0aba65ec472d964907d29b7f12958806f7331ee326e69ea3ee227500ff48fecd",
     "apple.tools.fieldAssist" : "4e6b35c1e51f1c85b2beecd1354e70abd86c56b7ebcbb66972a7bd2e2757e21c",
-    "apple.tools.offline" : "02aa4d8e255c64178b1b5d7c382bccf913a0600eade2eebddd9261c1248f53a8",
+    "apple.tools.offline" : "a28370f72e3985c6b3888440688df4817cb02d01471fe3d6f303977064300971",
     "cloud.prompt.directStable" : "dad7f65e4f92cf40a25dfa2d9b2bc55a6ddcaaef58eccda0d53cb791ccf6d5d7",
     "cloud.prompt.lean" : "68f2e70e79fbd540e16bbb0941de8c3055553f105d241e70aed479897da6d260",
-    "cloud.tools.anthropic" : "cad37aceddd742b249a8cc1cbeb69b2859d5384e585a4f85595abf90ff62c77a",
-    "cloud.tools.gemini" : "e2170846becf5f36dccbf129fe5a6a96826686e9b1759e08f039ba18a17d2b98",
-    "cloud.tools.openai" : "4028d19a6795313046de72dbe0935714ec2c46bf11ca225990b4d8514a456dc9",
+    "cloud.tools.anthropic" : "684b2beb8b8b07b7795f7c0886e273d03771db41cf3de8c1d7ded2685d7d5df0",
+    "cloud.tools.gemini" : "fc92986d12f6167775d040e8511229b49b422f354fd590387aee43df44e90a8d",
+    "cloud.tools.openai" : "46bb97f868061b3decc2bba1cf35c08fa501c60c848e94301e20dcf1cceb6d1d",
     "local.qualificationFixture" : "f39f820e59ee706b99f4b150d5ea1780fb919961bbb5b56c6383ae21553851e2",
     "speaker.app" : "2b27b47e69cb420f609f754f88322e6ddb8e2973db1fa54b2ee64830f6d5ce66",
     "speaker.named" : "460459888245622204465c989cb831eb0736a95fe577684ad3d5ef7b7214601f"

@@ -219,6 +219,22 @@ final class GeneralToolTrailTests: XCTestCase {
         await expect("Deleted a scheduled task", tool, ["action": "delete", "task_id": id])
     }
 
+    func testCalendarChanges() async {
+        let store = CalendarChangeToolTests.FakeCalendar()
+        let tool = CalendarTool(eventStore: store)
+        await expect(nil, tool, ["action": "today"])
+        await expect("Added an event to your calendar", tool,
+                     ["action": "create", "title": "Tide pools", "date": "tomorrow", "start_time": "09:00"])
+        await expect("Didn't change your calendar", tool, ["action": "move", "search": "kelp", "start_time": "10:00"])
+        await expect("Moved an event on your calendar", tool,
+                     ["action": "move", "search": "tide pools", "start_time": "10:00"])
+        await expect("Changed an event on your calendar", tool,
+                     ["action": "update", "search": "tide pools", "title": "Rock pools"])
+        await expect("Undid your last calendar change", tool, ["action": "undo"])
+        await expect("Didn't change your calendar", tool, ["action": "undo"], "only one is kept")
+        await expect("Deleted an event from your calendar", tool, ["action": "delete", "search": "tide pools"])
+    }
+
     func testAlarms() async {
         let real = AlarmToolTests.FakeScheduler(authorization: .authorized)
         let notice = AlarmToolTests.FakeScheduler(authorization: .authorized)

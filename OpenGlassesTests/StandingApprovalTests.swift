@@ -60,6 +60,8 @@ final class StandingApprovalTests: XCTestCase {
             ("run_shortcut", ["shortcut_name": "Open Garage"]),
             ("run_shortcut", ["shortcut_name": "Home", "input": "unlock the door"]),
             ("procedure_runner", ["action": "override"]),
+            ("calendar", ["action": "delete", "search": "review"]),
+            ("calendar", ["action": "move", "search": "review", "date": "tomorrow"]),
         ]
         for (tool, args) in calls { XCTAssertEqual(options(tool, args), [], "\(tool) \(args)") }
         XCTAssertEqual(options("hub__open_gate", [:], seam: .mcpServer(id: "s1")), [])

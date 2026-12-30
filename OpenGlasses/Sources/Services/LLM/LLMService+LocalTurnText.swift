@@ -174,7 +174,7 @@ extension LLMService {
         if toolNames.contains("calendar") {
             // Live-traced: without the argument schema the model only ever got the default
             // ("today"), asked the user for dates it couldn't use, then denied having access.
-            block += "\ncalendar arguments: {\"action\": \"today\" | \"tomorrow\" | \"next\" | \"upcoming\"} — pick the one matching the day asked about. You DO have the user's calendar through this tool; never claim you lack calendar access and never ask for a date when one of these actions fits."
+            block += "\ncalendar arguments: {\"action\": \"today\" | \"tomorrow\" | \"next\" | \"upcoming\"} — pick the one matching the day asked about. To change one: {\"action\": \"create\" | \"move\" | \"update\" | \"delete\" | \"undo\", \"search\": \"words from its title\", \"date\": \"2026-03-18\", \"start_time\": \"15:00\"}; create takes \"title\". You DO have the user's calendar through this tool; never claim you lack calendar access and never ask for a date when one of these actions fits."
         }
         return block
     }

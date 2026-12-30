@@ -101,20 +101,117 @@ final class EventKitDayStore {
         }
     }
 
-    func saveCalendarEvent(
-        title: String,
-        startDate: Date,
-        endDate: Date,
-        location: String?
-    ) throws {
+    // MARK: - Changes made by voice (`CalendarEventStoring`)
+
+    func eventDetails(from start: Date, to end: Date) -> [CalendarEventDetails] {
+        let predicate = eventStore.predicateForEvents(withStart: start, end: end, calendars: nil)
+        return eventStore.events(matching: predicate).map(Self.details)
+            .sorted {
+                if $0.startDate != $1.startDate { return $0.startDate < $1.startDate }
+                return $0.occurrence.eventID < $1.occurrence.eventID
+            }
+    }
+
+    func eventDetails(_ id: CalendarOccurrenceID) -> CalendarEventDetails? {
+        occurrence(id).map(Self.details)
+    }
+
+    func createEvent(_ draft: CalendarEventDraft) throws -> CalendarEventDetails {
         let event = EKEvent(eventStore: eventStore)
-        event.title = title
-        event.startDate = startDate
-        event.endDate = endDate
-        event.calendar = eventStore.defaultCalendarForNewEvents
-        event.location = location
-        event.addAlarm(EKAlarm(relativeOffset: -900))
-        try eventStore.save(event, span: .thisEvent)
+        // A deleted event goes back where it was, unless that calendar has gone or is read only now.
+        let kept = draft.calendarID.flatMap { eventStore.calendar(withIdentifier: $0) }
+        event.calendar = kept.flatMap { $0.allowsContentModifications ? $0 : nil }
+            ?? eventStore.defaultCalendarForNewEvents
+        event.title = draft.title
+        event.isAllDay = draft.isAllDay
+        if !draft.isAllDay, let zone = draft.timeZoneID.flatMap({ TimeZone(identifier: $0) }) { event.timeZone = zone }
+        event.startDate = draft.startDate
+        event.endDate = draft.endDate
+        event.location = draft.location
+        event.notes = draft.notes
+        event.url = draft.url
+        for alarm in draft.alarms {
+            switch alarm {
+            case .offset(let seconds): event.addAlarm(EKAlarm(relativeOffset: seconds))
+            case .at(let date): event.addAlarm(EKAlarm(absoluteDate: date))
+            }
+        }
+        try eventStore.save(event, span: .thisEvent, commit: true)
+        return Self.details(event)
+    }
+
+    func changeEvent(_ id: CalendarOccurrenceID, to change: CalendarEventChange,
+                     scope: CalendarChangeScope) throws -> CalendarEventDetails {
+        guard let event = occurrence(id) else { throw CalendarStoreError.gone }
+        // Only what differs is written, so the rest of the event keeps what the calendar app gave it.
+        let current = CalendarEventChange(Self.details(event))
+        if change.title != current.title { event.title = change.title }
+        if change.location != current.location { event.location = change.location }
+        if change.startDate != current.startDate { event.startDate = change.startDate }
+        if change.endDate != current.endDate { event.endDate = change.endDate }
+        do {
+            try eventStore.save(event, span: Self.span(scope), commit: true)
+        } catch {
+            // The store keeps the edited copy otherwise, and would read it back as if it were saved.
+            event.rollback()
+            throw error
+        }
+        return Self.details(event)
+    }
+
+    func deleteEvent(_ id: CalendarOccurrenceID, scope: CalendarChangeScope) throws {
+        guard let event = occurrence(id) else { throw CalendarStoreError.gone }
+        try eventStore.remove(event, span: Self.span(scope), commit: true)
+    }
+
+    /// The occurrence itself. `event(withIdentifier:)` returns the first one of a repeating event,
+    /// so this asks for the hours around the start and matches the identifier and the start.
+    private func occurrence(_ id: CalendarOccurrenceID) -> EKEvent? {
+        let predicate = eventStore.predicateForEvents(withStart: id.start.addingTimeInterval(-3600),
+                                                      end: id.start.addingTimeInterval(3600), calendars: nil)
+        return eventStore.events(matching: predicate).first { Self.occurrenceID($0).isSame(as: id) }
+    }
+
+    private static func span(_ scope: CalendarChangeScope) -> EKSpan {
+        scope == .thisAndLater ? .futureEvents : .thisEvent
+    }
+
+    private static func occurrenceID(_ event: EKEvent) -> CalendarOccurrenceID {
+        CalendarOccurrenceID(eventID: event.eventIdentifier ?? event.calendarItemIdentifier, start: event.startDate)
+    }
+
+    private static func details(_ event: EKEvent) -> CalendarEventDetails {
+        let attendees = event.attendees ?? []
+        let guests = attendees.filter { guest in
+            !guest.isCurrentUser && guest.url != event.organizer?.url
+        }
+        var organizer = CalendarEventDetails.Organizer.wearer
+        // An event nobody is invited to is the wearer's own, whatever its account calls the organiser:
+        // some name the calendar there.
+        if let person = event.organizer, !person.isCurrentUser, !attendees.isEmpty {
+            organizer = .someoneElse(name: CalendarAttendeeMapper
+                .people(organizer: EventKitParticipantRecord(person), attendees: []).first?.name)
+        }
+        let declined = attendees.contains { $0.isCurrentUser && $0.participantStatus == .declined }
+        return CalendarEventDetails(
+            occurrence: occurrenceID(event),
+            title: event.title?.trimmingCharacters(in: .whitespacesAndNewlines).nilIfEmpty ?? "Untitled",
+            startDate: event.startDate,
+            endDate: event.endDate,
+            isAllDay: event.isAllDay,
+            location: event.location?.trimmingCharacters(in: .whitespacesAndNewlines).nilIfEmpty,
+            notes: event.notes?.trimmingCharacters(in: .whitespacesAndNewlines).nilIfEmpty,
+            url: event.url,
+            alarms: (event.alarms ?? []).map { alarm in
+                alarm.absoluteDate.map { CalendarAlarm.at($0) } ?? .offset(alarm.relativeOffset)
+            },
+            calendarID: event.calendar?.calendarIdentifier,
+            timeZoneID: event.timeZone?.identifier,
+            isRepeating: event.hasRecurrenceRules || event.isDetached,
+            organizer: organizer,
+            hasGuests: !guests.isEmpty,
+            calendarAllowsChanges: event.calendar?.allowsContentModifications ?? false,
+            takesTime: event.status != .canceled && !declined && event.availability != .free)
     }
 
     // MARK: - A tour's bookings (Plan OK P2)
@@ -222,6 +319,7 @@ final class EventKitDayStore {
 }
 
 extension EventKitDayStore: BookingCalendarStoring {}
+extension EventKitDayStore: CalendarEventStoring {}
 
 extension EventKitParticipantRecord {
     /// Copies what the mapper needs out of EventKit.

@@ -82,7 +82,7 @@ enum LocalNativeToolPolicy {
         "get_datetime": ["time", "date", "day", "today"],
         "set_timer": ["timer"],
         "set_alarm": ["alarm", "wake"],
-        "calendar": ["calendar", "meeting", "appointment", "schedule"],
+        "calendar": ["calendar", "meeting", "appointment", "schedule", "event", "reschedule", "postpone"],
         "reminder": ["remind", "reminder"],
         "calculate": ["calculate", "plus", "minus", "times", "divided", "percent"],
         "size_check": ["fit", "fits"],
