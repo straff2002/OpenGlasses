@@ -361,6 +361,53 @@ final class PairedComputerAgentTests: XCTestCase {
         XCTAssertEqual(service.deliveredReplies, 0)
     }
 
+    func testAPromptOnlyTheComputerCanAllowStaysOpenAndCanStillBeRefused() async throws {
+        let service = try session(asking: question(needsScreen: true))
+        service.handle(.connection(.connected))
+        service.requestUserConsent = { _ in .approved }
+        desk.answers = [(409, #"{"ok":false,"error":"needs_computer"}"#)]
+        let line = await service.confirmPendingActionViaUserPrompt()
+        XCTAssertEqual(line, AgentHarnessError.needsComputer.localizedDescription)
+        for words in ["too long", "at your computer", "say no"] { XCTAssertTrue(line.contains(words), line) }
+        for words in ["HTTP", "retry", "couldn't"] { XCTAssertFalse(line.contains(words), "it reads as a fault: \(line)") }
+        XCTAssertEqual(service.spokenLog.last, line, "it was shown but not said")
+        XCTAssertEqual(service.lastReplyOutcome, .needsComputer)
+        XCTAssertEqual(service.lastReplyOutcome?.isRetryable, false)
+        XCTAssertEqual(service.deliveredReplies, 0)
+        // The run goes on, with the prompt still open.
+        XCTAssertEqual(service.activeRun?.status, .awaitingInput)
+        XCTAssertEqual(service.connectionState, .connected)
+        XCTAssertEqual(service.pendingQuestion?.id, "abcde")
+        // The yes isn't kept to be sent again.
+        XCTAssertNil(service.pendingReply)
+        let calls = desk.calls.count
+        _ = await service.retryPendingReply()
+        XCTAssertEqual(desk.calls.count, calls)
+
+        desk.answers = [(200, #"{"ok":true}"#)]
+        let no = await service.respondToConfirmation(approved: false)
+        XCTAssertEqual(no, "I've told the agent not to proceed.")
+        let sent = try XCTUnwrap(desk.calls.last?.call)
+        XCTAssertEqual(sent.path, "/v1/runs/r1/answer")
+        let body = try JSONSerialization.jsonObject(with: XCTUnwrap(sent.body)) as? [String: Any]
+        XCTAssertEqual(body?["decision"] as? String, "deny")
+        XCTAssertEqual(body?["questionId"] as? String, "abcde")
+        XCTAssertEqual(service.lastReplyOutcome, .delivered)
+        XCTAssertNil(service.pendingQuestion)
+    }
+
+    func testOnlyThatCodeMeansTheComputerHasToAllowIt() {
+        func problem(_ status: Int, _ body: String) -> AgentHarnessError {
+            PairedComputerAgents.problem(ComputerAnswer(host: "h", status: status, body: Data(body.utf8)), isStart: false, name: "Studio Mac")
+        }
+        XCTAssertEqual(problem(409, #"{"ok":false,"error":"needs_computer"}"#), .needsComputer)
+        // What an older program answers means what it did.
+        XCTAssertEqual(problem(409, #"{"ok":false,"error":"settled"}"#), .questionSettled)
+        XCTAssertEqual(problem(409, #"{"ok":false,"error":"session_closed"}"#), .transport("The session on Studio Mac has closed."))
+        XCTAssertEqual(problem(404, #"{"ok":false,"error":"no_run"}"#), .http(404))
+        XCTAssertEqual(problem(409, "{}"), .http(409))
+    }
+
     func testAPromptTooLongToHearSaysThereIsMoreAndTakesASpokenAnswer() async throws {
         let service = try session(asking: question(needsScreen: true))
         let coordinator = ToolConfirmationCoordinator()

@@ -169,6 +169,8 @@ tool's name, a description written by the model, and the arguments.
 - Hidden and direction-changing characters are removed before anything is shown, on both sides, and the
   screen says that there were some.
 - The answer goes through the existing consent prompt. A model turn can raise it, never answer it.
+- When the program answers a yes with `needs_computer`, the prompt was too long to show in full on the phone.
+  The phone says so and that it waits at the computer; the prompt stays open, and a no still goes through.
 - "Yes" with nothing pending, or for a prompt that was replaced, sends nothing: the verdict carries the
   prompt's own id.
 - **Sent is not applied.** Claude Code doesn't say whether a verdict arrived in time, so the phone says

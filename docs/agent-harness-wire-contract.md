@@ -206,6 +206,7 @@ voice recognition to be working.
 | No answer address | "This agent can't take a typed answer" / "…no way to relay a decline" — nothing is sent, the question stays pending, and the run's status is left exactly as the endpoint reported it |
 | Transport or HTTP failure | The question stays pending, the reply is held, and a retry re-sends **the same** `replyId`. Nothing is announced as success |
 | Timeout after sending | Reconciled by **re-polling the status**, never by posting again. If the run has left `awaiting_input` the answer landed; if it is still waiting, the answer is still pending and a retry is offered |
+| Only the computer can allow it (a paired computer's 409 with `needs_computer`) | "This one is too long to allow from your phone…" The question stays pending and the run goes on. The yes isn't held for a retry; a decline still goes through |
 | Stale (the question was replaced, cancelled or expired) | Refused and never forwarded — approving a question that has been replaced approves whatever took its place |
 
 ## Delivery acknowledgement — `POST` to the ack URL (optional)

@@ -985,6 +985,12 @@ final class AgentSessionService: ObservableObject {
             pendingReply = nil
             activeRun?.status = .running
             line = "That was already answered, or has expired, so your answer wasn't used."
+        case .needsComputer:
+            // Not a failure: the run is still waiting. The yes isn't kept, since sending it again would be
+            // refused again; the question is, so the wearer can still say no.
+            lastReplyOutcome = .needsComputer
+            pendingReply = nil
+            line = error.localizedDescription
         case .http(let code):
             lastReplyOutcome = .failed
             line = "The agent endpoint refused your answer (HTTP \(code)) — say retry to try again."
