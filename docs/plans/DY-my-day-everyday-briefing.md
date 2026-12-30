@@ -202,11 +202,32 @@ Stable source identity prevents a calendar event and similarly named reminder fr
 deduplicated. The snapshot contains bounded display/speech text, never raw EventKit notes, attendee
 lists, full notification bodies, or hidden prompt payloads.
 
+## Changing the calendar by voice (2026-12-31)
+
+This plan owns the calendar tool, so its changes are recorded here. `calendar` could list and create; it now also
+moves, changes, deletes and undoes. Built and tested headless with a fake store; a pass against real accounts,
+one of them shared, is owed.
+
+- **Finding the event** (`CalendarChangeRules`, pure): by id, or by words of its title with case and accents
+  folded, from the start of today to 90 days ahead, narrowed by the day it is on now if given. No match says so;
+  several are listed, five at most, and nothing is changed.
+- **Repeating events.** EventKit gives every occurrence the same identifier, so the id handed out also holds the
+  occurrence's start, and the store fetches that occurrence by date and matches both. A change is to that one
+  unless `scope` is `future`, and the reply says which.
+- **Moving** keeps the length, the time when only a day is given and the day when only a time is given. An
+  all-day event takes a day only. Nothing is moved into the past.
+- **Refused, with the reason:** a read-only calendar, and an event someone else organised.
+- **Other people.** Changing or deleting an event that has guests asks first through the app's confirmation, and
+  says the guests may be told. It asks each time; Always allow is not offered for it.
+- **Undo:** the last change made by voice, for 30 minutes, in memory only. An event changed since then is left
+  alone. A deleted event comes back without its guests, and one deleted occurrence comes back on its own.
+- **Clashes:** after creating or moving, one overlapping event is named, with how many more.
+
 ## Sources and ownership
 
 | Source adapter | Authoritative owner | V1 contribution | Mutation |
 |---|---|---|---|
-| `CalendarDaySource` | EventKit events | Today + tomorrow preview; next timed commitment | Open/edit through Calendar owner |
+| `CalendarDaySource` | EventKit events | Today + tomorrow preview; next timed commitment | Open/edit through Calendar owner; changes by voice through `CalendarTool` |
 | `RemindersDaySource` | EventKit reminders | Overdue, due today, and up to two priority todos | Complete exact stable reminder ID |
 | `WeatherDaySource` | Existing Weather service | Current conditions and only decision-relevant forecast | Read-only |
 | `TravelTimeDaySource` | MapKit + current location | Route duration and leave-by for the next locatable event | Start directions |

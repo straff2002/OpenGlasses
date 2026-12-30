@@ -180,6 +180,28 @@ The assistant can call enabled tools as part of a conversation. Services and per
 | Find information | Web search, weather, news, calculations, unit conversion, whether something fits a space |
 | Extend the assistant | Siri Shortcuts, custom tools, MCP servers, OpenClaw |
 
+**Changing your calendar:** say what to change and Avenkin finds the event by its name.
+
+| Try saying | What it does |
+|---|---|
+| “Move my dentist appointment to Thursday at 3” | Moves it, keeps its length, and says if it overlaps something |
+| “Make the review an hour long” | Changes the length; the title and place can change too |
+| “Cancel lunch with Priya” | Asks first when other people are invited, because they may be told |
+| “Undo that” | Puts back the last calendar change you made by voice, for 30 minutes |
+
+For a repeating event it changes that one only, unless you say “and all the later ones”. It can't change an event someone else organised, or a calendar you can only read.
+
+**Keep asking until it's done:** for something you mustn't forget, Avenkin can ask again and again.
+
+| Try saying | What it does |
+|---|---|
+| “At 7:15 every weekday, keep asking until I've taken my tablets” | Asks at 7:15 and every 10 minutes for an hour |
+| “Done” or “I've sent it” | Stops asking for that day |
+| “Not today” | Stops for today; it asks again on the next day |
+| “What are you set to keep asking about?” | Lists them and when each next asks |
+
+It asks aloud when the app is running and you can hear it. Otherwise it's a notification with **Done** and **Stop for today** buttons, which come even when the app is closed. If you don't answer by the deadline it stops, and the evening check-in mentions it. See the list in **Settings → Everyday → Keep Asking**.
+
 **Car reminders:** try “When I get out of the car, remind me to take the parcel in.” The first time, set up one automation in Apple's Shortcuts app for CarPlay or your car's Bluetooth; Avenkin tells you which.
 
 **Buttons:** pair a small Bluetooth controller, then choose what each button does in **Settings → Assistant → Voice & Triggers → Buttons and Gestures**. Controller buttons work while Avenkin is open on screen. A Bluetooth media remote also works while the phone is locked.
