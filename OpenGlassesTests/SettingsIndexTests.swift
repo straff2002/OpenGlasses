@@ -263,7 +263,7 @@ final class SettingsIndexTests: XCTestCase {
         XCTAssertEqual(SettingsIndex.replacements["mcp-server"], "category-automation")
         XCTAssertEqual(SettingsPins(ids: ["mcp-server"]).visible(in: everythingOn).map(\.id), ["category-automation"])
         for words in ["Let other apps use this phone", "MCP server"] {
-            let found = SettingsSearch.results(for: words, in: everythingOn).map(\.title)
+            let found = SettingsSearch.results(for: words, in: everythingOn).map(\.entry.title)
             XCTAssertFalse(found.contains("Let other apps use this phone"), words)
         }
     }
