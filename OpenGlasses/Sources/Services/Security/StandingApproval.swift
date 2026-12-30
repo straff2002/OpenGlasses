@@ -29,6 +29,9 @@ struct StandingApprovalCall {
     /// What a HomeKit scene would change, where the home could be read: true when that includes a
     /// lock, a door or an alarm, nil when it could not be told.
     var sceneTouchesSecurity: Bool? = nil
+    /// What the home calls the Home Assistant device this would reach, where that is known: its id
+    /// can be "switch.shelly_1" and its name "Garage Door".
+    var homeDeviceName: String? = nil
 }
 
 /// Which approvals can be answered "always", and what each answer covers.
@@ -193,8 +196,10 @@ enum StandingApprovalPolicy {
         "scene", "script", "automation", "water_heater", "remote", "number", "select", "button",
     ]
 
-    /// The part of an entity id before the dot, when it is one a standing yes can cover.
-    static func coversHomeAssistant(entityID: String) -> Bool {
+    /// Whether a standing yes can cover this device: by what it is, by its id, and by the name the
+    /// home gives it. One whose name isn't known asks.
+    static func coversHomeAssistant(entityID: String, name: String?) -> Bool {
+        guard let name, !HomeSecurityWords.names(name) else { return false }
         let parts = entityID.lowercased().split(separator: ".")
         return parts.count == 2 && homeDomains.contains(String(parts[0])) && !HomeSecurityWords.names(entityID)
     }
@@ -204,7 +209,7 @@ enum StandingApprovalPolicy {
         guard !HomeSecurityWords.names(in: call.args) else { return [] }
         switch action {
         case "toggle", "call_service", "run_automation":
-            guard let entity, coversHomeAssistant(entityID: entity) else { return [] }
+            guard let entity, coversHomeAssistant(entityID: entity, name: call.homeDeviceName) else { return [] }
             let name = entity.split(separator: ".").last.map { $0.replacingOccurrences(of: "_", with: " ") } ?? entity
             return [StandingApprovalOption(key: key(["home", "entity", entity]), title: name), wholeHome]
         case "converse":

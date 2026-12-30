@@ -48,7 +48,8 @@ struct HomeAssistantTool: NativeTool {
         let entityId = await resolveEntityId(rawEntityId, action: action)
         // What was always allowed was the name that was asked for, not whatever it turned out to match.
         if StandingApprovalScope.isActive, !entityId.isEmpty,
-           !StandingApprovalPolicy.coversHomeAssistant(entityID: entityId) {
+           !StandingApprovalPolicy.coversHomeAssistant(
+               entityID: entityId, name: HomeAssistantEntityCache.shared.deviceName(for: entityId)) {
             return StandingApprovalScope.refusal(device: entityId)
         }
 
@@ -130,14 +131,7 @@ struct HomeAssistantTool: NativeTool {
             return raw
         }
 
-        let preferDomain: String? = {
-            if raw.contains(".") {
-                return String(raw.split(separator: ".").first ?? "")
-            }
-            return nil
-        }()
-
-        if let matched = await cache.fuzzyMatch(raw, preferDomain: preferDomain) {
+        if let matched = await cache.fuzzyMatch(raw, preferDomain: HomeAssistantEntityCache.domain(of: raw)) {
             // Entity ids name a room and a device in someone's house — regulated class. Hashing
             // would not anonymise a dictionary that small, so only the match kind is recorded.
             PrivacyLog.homeEntityResolved(.fuzzy)
