@@ -52,8 +52,8 @@ beta app:
   variable, the project is exactly today's.
 - Every line that touches an experimental API is compiled only under `#if DAT_EXPERIMENTAL`. An
   unflagged binary does not contain it, as opposed to containing it switched off.
-- **Publishing is unaffected.** The App Store copy stays what JE made it: publishable today as a
-  phone-only app. Every unflagged build is a store candidate, as now.
+- **Publishing is unaffected.** Every unflagged build is a store candidate, as now, and the App Store
+  version is one: the glasses build without Meta's experimental features (owner, 2026-12-29).
 - A flagged build is **never submitted for review**. App Store review checks the binary it is
   given, so an unflagged build has nothing experimental in it to see. (The rule is Meta's; Apple
   has none here. Beta App Review sees flagged TestFlight builds, and that is fine.)
@@ -75,7 +75,7 @@ unflagged app runs.
   it on the app and test targets in Debug and Release. A build
   phase prints a "TESTFLIGHT ONLY" warning on every flagged build. `generate-xcodeproj.sh` adds the
   spec only under `AVENKIN_DAT_EXPERIMENTAL=1`, refuses it when any CI / Xcode Cloud marker is set or
-  with `OPENGLASSES_PHONE_ONLY=1` (the store product has no glasses SDK since `project.glasses-sdk.yml`),
+  with `OPENGLASSES_PHONE_ONLY=1` (the phone-only build has no glasses SDK since `project.glasses-sdk.yml`),
   and prints a loud banner. The stamp is `AvenkinDATExperimental` in the authored `Info.plist`
   (`"NO"` in base; the phone-only derivation writes `"NO"` literally and its artifact check fails
   anything else). `AppBuildIdentity.datExperimental` reads it and the report's first line reads

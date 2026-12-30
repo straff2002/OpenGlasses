@@ -91,7 +91,7 @@ Avenkin isn't tied to one maker of glasses. Say which kind you have in **Setting
 
 We run Meta glasses ourselves. HeyCyan, EYEVUE, Rokid, Even G2 and other Bluetooth glasses have not been on hardware of our own yet, so a report from someone who owns a pair is how they get checked. The [HeyCyan checklist](docs/heycyan-hardware-validation.md), the [EYEVUE checklist](docs/eyevue-hardware-validation.md), the [Rokid checklist](docs/rokid-hardware-validation.md) and the [Even G2 checklist](docs/even-g2-hardware-validation.md) say what to try and what to send back.
 
-The choice of glasses is in the TestFlight beta. The App Store version is the [phone-only build](docs/app-store-phone-only-build.md), which has no glasses choice.
+The choice of glasses is in the TestFlight beta, and the App Store version will have it too. Glasses are optional: Avenkin also works with just your iPhone.
 
 [Compare devices and displays →](docs/CAPABILITIES.md#devices-and-displays)
 

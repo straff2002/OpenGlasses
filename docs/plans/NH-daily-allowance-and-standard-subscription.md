@@ -11,7 +11,7 @@ Standard has a **free first week** through an App Store introductory offer (deci
 line now turns amber below 1 minute, was 3. The same day decision 4 was replaced: **quick help seeing is free
 for everyone and everything else counts for everyone**, VoiceOver and Accessibility mode included (§2). The Standard products and their offers still have to be created
 in App Store Connect.
-**Track:** Consumer pricing. The phone-only App Store build first; the glasses build gets the same rules.
+**Track:** Consumer pricing. Every build has the same rules; the App Store version is the glasses build without Meta's experimental features.
 **Builds on:** Plan [GB](GB-field-test-round-3.md) P5 (the spend cap: a pure policy and a gate in
 `LLMService` that answers a turn instead of sending it), Plan [JK](JK-my-manuals.md) (the My Manuals
 subscription and its paywall), Plan [MH](MH-app-store-compliance-gaps.md) P0 (the trial and price line on

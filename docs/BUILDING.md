@@ -184,13 +184,13 @@ Generate again without the variable to go back.
 | Build | Variables |
 |---|---|
 | Tester, with Meta's experimental APIs | `AVENKIN_DAT_EXPERIMENTAL=1` |
-| For Meta's review, and testers on Xcode Cloud | none |
+| For the App Store, Meta's review, and testers on Xcode Cloud | none |
 | With no experimental features at all | `AVENKIN_EXPERIMENTAL=0` |
-| App Store, phone only | `OPENGLASSES_PHONE_ONLY=1` (always without them) |
+| Phone only, not used for the App Store | `OPENGLASSES_PHONE_ONLY=1` (always without them) |
 
 Check an archive before submitting it with `Scripts/check-archive-dat-experimental.sh
-<path.xcarchive>`. An archive for Meta's review must read `STORE-SAFE`: none of Meta's experimental
-APIs are in it.
+<path.xcarchive>`. An archive for the App Store or Meta's review must read `STORE-SAFE`: none of
+Meta's experimental APIs are in it.
 
 #### Continuous integration
 
@@ -263,15 +263,15 @@ in whatever the dependency graph does cover. It is a floor, not the SwiftPM revi
 graph it sees is the root manifest's, so treat a clean dependency review as necessary and not
 sufficient.
 
-**The build for Meta's review is checked on every PR.** That build is the ordinary glasses build,
-made with no flags. The unit workflow's `test` job builds it, then runs
+**The build for the App Store and Meta's review is checked on every PR.** That build is the ordinary
+glasses build, made with no flags. The unit workflow's `test` job builds it, then runs
 `Scripts/check-archive-dat-experimental.sh` on the app and fails unless it reads `STORE-SAFE`. This is
 a Debug simulator build, so check the archive itself before submitting it.
 
-**The phone-only variant is not compiled by GitHub Actions** (since 2026-12-26, because Meta's review
-comes first). A glasses-only type used outside its `#if !AVENKIN_PHONE_ONLY` guard no longer turns a
-PR red. Before a phone-only submission, follow
-[app-store-phone-only-build.md](app-store-phone-only-build.md) and fix what no longer compiles.
+**The phone-only variant is not compiled by GitHub Actions** (since 2026-12-26), and it is
+not the App Store version. A glasses-only type used outside its `#if !AVENKIN_PHONE_ONLY` guard no
+longer turns a PR red, so expect to fix what no longer compiles before using that variant. See
+[app-store-phone-only-build.md](app-store-phone-only-build.md).
 
 The unit workflow also writes a `provenance.txt` artifact (retained 90 days): commit, runner,
 macOS build, Xcode and SDK versions, the XcodeGen pin, the lockfile digest and the digest of each

@@ -197,7 +197,7 @@ The app targets **iOS 26+**; source builds require **Xcode 26+**. See [Building 
 | Apple Watch | Companion controls and status, including photo and video controls, map cards, and Today (Now Playing, the next of today's calendar items, today's weather) |
 | CarPlay | Voice-assistant interface on the vehicle display |
 
-**Choosing your glasses:** say which kind you have in **Settings → Devices & Privacy → Glasses**, or in the device step of first setup. The choice applies to the glasses screens at once and to the app's camera from the next launch. It is in the TestFlight beta. The App Store version is the [phone-only build](app-store-phone-only-build.md), which has no glasses choice.
+**Choosing your glasses:** say which kind you have in **Settings → Devices & Privacy → Glasses**, or in the device step of first setup. The choice applies to the glasses screens at once and to the app's camera from the next launch. It is in the TestFlight beta, and the App Store version will have it too.
 
 **Meta camera and display:** the camera and the in-lens display share one session with the glasses, so one does not shut the other out. Taking a photo can stop the display for a moment, and the app draws it again.
 

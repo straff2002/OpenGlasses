@@ -75,7 +75,7 @@ taken as recommended (on once a ring is paired).
   go to `TempleActionResolver`, which turns them down with its own tone. The clench is carried out by
   `TempleGestureDispatcher.carryOut`, shared with the temple taps.
 - The three usage strings (both Bluetooth keys, `NSHealthUpdateUsageDescription`) are reworded and
-  translated into the 13 complete languages in `InfoPlist.xcstrings`. The phone-only store build
+  translated into the 13 complete languages in `InfoPlist.xcstrings`. The phone-only build
   drops the Bluetooth keys as before, and `Scripts/prepare-phone-only-build.py` restores the pre-ring
   `NSHealthUpdateUsageDescription` there (`Scripts/check-phone-only-artifact.py` fails an artifact
   that mentions the ring), so Decision 5's wording concern is settled.
@@ -99,7 +99,7 @@ as the camera a ring trigger can fire (P4).
   [DL](DL-medical-secret-and-export-lifecycle.md) (`HIPAAComplianceService`, `Config.hipaaMode`),
   Plan [DM](DM-privacy-safe-production-logging.md) (`PrivacyLog`, `Scripts/check-privacy-logging.sh`),
   Plan [ET](ET-iso27701-privacy.md) (`DataStoreRegistry`), Plan
-  [IK](IK-store-build-without-glasses-sdk.md) (the phone-only store build).
+  [IK](IK-store-build-without-glasses-sdk.md) (the phone-only build).
 
 ---
 
@@ -132,11 +132,11 @@ and no health number is logged.
   de-duplicated across sources by Health's own source order. `latestHeartRate` takes the newest
   sample from any source.
 - **One owned BLE stack.** `EvenBLETransport` is the only CoreBluetooth code; it is compiled out of
-  the store build (`#if !AVENKIN_PHONE_ONLY`) and is foreground-only by its own decision.
+  the phone-only build (`#if !AVENKIN_PHONE_ONLY`) and is foreground-only by its own decision.
 - **Bluetooth in the build.** `Info.plist` declares `bluetooth-central` in `UIBackgroundModes` (with
   `audio`, `external-accessory`, `fetch`). Both Bluetooth usage strings name the glasses only.
   `Scripts/prepare-phone-only-build.py` strips the Bluetooth keys and background modes from the
-  store build, and `Scripts/check-phone-only-artifact.py` fails an archive that has them.
+  phone-only build, and `Scripts/check-phone-only-artifact.py` fails an archive that has them.
 - **Triggers.** `TriggerGate` (debounce, suppression) and `TempleActionResolver.resolve(action:context:)`
   turn an input into a `TempleEffect` that `AppState` performs; `.startTalking`, `.photoDescribe` and
   `.photoToCameraRoll` are already actions. Glasses photos go through `CameraService.capturePhoto`

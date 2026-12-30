@@ -1,7 +1,7 @@
 # EYEVUE glasses: hardware check (tester checklist)
 
 For whoever holds a pair of glasses that work with the EYEVUE app, and a build of Avenkin with the glasses
-features (not the phone-only store build). Nothing here has been run yet; every step is owed. The protocol is
+features (not the phone-only build). Nothing here has been run yet; every step is owed. The protocol is
 described in `docs/eyevue-protocol.md` and the plan in `docs/plans/OZ-eyevue-glasses.md`.
 
 Work through the steps in order. When a step does not give the expected result, stop there and send a report:

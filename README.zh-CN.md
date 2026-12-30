@@ -91,7 +91,7 @@ Avenkin 不绑定某一家的眼镜。在 **设置 → 设备与隐私 → 眼�
 
 Meta 眼镜我们自己在用。HeyCyan、EYEVUE、Rokid、Even G2 和其他蓝牙眼镜还没有在我们自己的硬件上运行过，所以要靠拥有这些眼镜的人反馈来验证。[HeyCyan 检查清单](docs/heycyan-hardware-validation.md)、[EYEVUE 检查清单](docs/eyevue-hardware-validation.md)、[Rokid 检查清单](docs/rokid-hardware-validation.md)和 [Even G2 检查清单](docs/even-g2-hardware-validation.md)（英文）写明了要试什么、要发回什么。
 
-眼镜类型的选择目前在 TestFlight 公测版中提供。App Store 版本是[仅手机版](docs/app-store-phone-only-build.md)，没有眼镜选项。
+眼镜类型的选择目前在 TestFlight 公测版中提供，App Store 版本也会提供。眼镜是可选的：只用 iPhone 也可以使用 Avenkin。
 
 [比较设备与显示 →](docs/CAPABILITIES.md#devices-and-displays)
 

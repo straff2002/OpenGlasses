@@ -8,7 +8,7 @@ settings, the HeyCyan section with its pairing and "What to try" screens, and th
 in the nightly accessibility audit since 2026-12-14 (`GlassesFamilyAccessibilityTests`).
 A third family, **Other Bluetooth glasses** (voice only), was added 2026-12-20 with
 [Plan MF](MF-android-xr-glasses.md) P0: no camera, no lens, connected by iOS.
-**Track:** Glasses. TestFlight builds only; the phone-only store build has none of it.
+**Track:** Glasses. Every glasses build, the App Store version included; the phone-only build has none of it.
 **Comes from:** [Plan IG](IG-heycyan-glasses-backend.md), which built a HeyCyan backend that ships dark
 behind a Developer switch. We own no HeyCyan pair, so the people who do are the hardware check. This
 plan puts the choice where a tester looks for it, and makes what happened easy to send back.
@@ -109,6 +109,9 @@ phone locked. All wait on the first hardware pass. The family descriptor gains `
 `hardwareEvents` setup lines when they land.
 
 ## P4 — a store build with Bluetooth glasses and no Meta SDK (later; not built)
+
+**Superseded 2026-12-29 (owner):** the App Store version is the glasses build with Meta's SDK in, so this
+variant is not needed. As written before that:
 
 The store build is phone-only because Meta's SDK links ExternalAccessory and review asks for an MFi id
 Meta cannot issue. HeyCyan glasses need neither. A third variant could carry them:

@@ -1,7 +1,7 @@
 # GPT-Live conversations: first run (tester checklist)
 
 For whoever has an OpenAI API key with GPT-Live access, a pair of Meta glasses and a build of the app
-with the glasses features (not the phone-only store build). Nothing here has been run yet: not against
+with the glasses features (not the phone-only build). Nothing here has been run yet: not against
 OpenAI, not on glasses. Every step is owed, and the first person through it is the first to hear
 whether it works. The plan is `docs/plans/OQ-gpt-live-connection.md`.
 
