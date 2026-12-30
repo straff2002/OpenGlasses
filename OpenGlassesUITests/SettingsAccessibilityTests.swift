@@ -42,18 +42,49 @@ final class SettingsAccessibilityTests: AccessibilityAuditCase {
         }
     }
 
-    /// Plan PL: the page of four steps, with the switch off as a new phone has it. The checks in step
-    /// 1 are there to be opened; the rows of the later steps are drawn, dimmed.
+    /// The switch is off on a new phone: the suggestion is on top, the checks are there to be
+    /// opened, and the rows that need the switch are drawn.
+    ///
+    /// The page is audited as it opens, with the deferrals the other `Form` pages here carry. The
+    /// rows lower down are looked for after the audit, not audited: see `rowsPushedOffTheScreen`.
     func testAutomationAndAgentsPassesAccessibilityAudit() {
         let app = launch([.configured])
         openTab("Settings", in: app)
         awaitScreen(app.navigationBars["Settings"], named: "The settings hub")
         tapRow(startingWith: "Automation & Agents", in: app)
         awaitScreen(app.navigationBars["Automation & Agents"], named: "Automation & Agents")
+        let suggestion = app.descendants(matching: .any)
+            .matching(NSPredicate(format: "label BEGINSWITH %@", "Try this next")).firstMatch
+        XCTAssertTrue(suggestion.waitForExistence(timeout: 20), "The suggestion is not on top of the page")
+        audit(app, screen: "Automation & Agents",
+              deferring: [.secondaryCopyContrast, .systemFormChrome, .contentUnderTheTabBar(of: app),
+                          Self.rowsPushedOffTheScreen(of: app)])
         XCTAssertTrue(scrollUntilFound(labelStartingWith: "Email and Message Checks", in: app).exists)
         XCTAssertTrue(scrollUntilFound(labelStartingWith: "What it must ask first", in: app).exists)
-        audit(app, screen: "Automation & Agents",
-              deferring: [.secondaryCopyContrast, .contentUnderTheTabBar(of: app)])
+    }
+
+    /// On this page the audit reports the rows lowest in view as possibly clipped at larger text,
+    /// or reports a finding that names no element. The reading follows a row's place on screen,
+    /// not the row: Describe Screenshots is reported when it is the lowest row in view and not
+    /// when it sits higher, and Email and Message Checks, the same code, never is. The likely
+    /// cause is that the audit's larger text pushes those rows off the screen before it reads
+    /// them. At the largest text size every row on this page wraps (looked at on an iPhone 16e
+    /// simulator, 2026-12-31).
+    ///
+    /// Scoped to the lower half of the screen and to findings with no element, so a clipped row in
+    /// the upper half still fails. A real one lower down was found before this was written:
+    /// Scheduled Tasks, whose count squeezed its title, is fixed and no longer reported.
+    private static func rowsPushedOffTheScreen(of app: XCUIApplication) -> AuditDeferral {
+        let screen = app.frame
+        return AuditDeferral(
+            types: .textClipped,
+            reason: "The lowest rows in view are reported as possibly clipped whichever rows they "
+                + "are; the reading follows position, not the row, and the rows wrap at AX5.",
+            matches: { issue in
+                guard let frame = issue.element?.frame else { return true }
+                return frame.minY > screen.midY
+            }
+        )
     }
 
     /// Pinned. The one category a user reaching for assistive features must be able to find.

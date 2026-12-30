@@ -13,6 +13,7 @@ struct AgenticFeaturesView: View {
     @ObservedObject private var adminGate = AdminGate.shared
     @AppStorage("digestEnabled") private var digestEnabled = true
     @AppStorage(AutomationGuide.passedKey) private var guidePassed = 0
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @State private var enabled = Config.agentModeEnabled
     @State private var visionAttachment = Config.agentVisionAttachmentEnabled
     @State private var editingDocument: AgentDocumentStore.DocumentType?
@@ -300,15 +301,31 @@ struct AgenticFeaturesView: View {
             ScheduledTasksView()
                 .environmentObject(appState)
         } label: {
-            HStack {
-                Label("Scheduled Tasks", systemImage: "clock.arrow.2.circlepath")
-                Spacer()
-                let active = tasks.filter(\.enabled).count
-                Text("\(active)/\(tasks.count) active")
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
+            // At the accessibility text sizes the count goes under the title, where the title used to
+            // be squeezed into breaking mid-word beside it.
+            if dynamicTypeSize.isAccessibilitySize {
+                VStack(alignment: .leading, spacing: 2) {
+                    scheduledTasksTitle
+                    scheduledTasksCount
+                }
+            } else {
+                HStack {
+                    scheduledTasksTitle
+                    Spacer()
+                    scheduledTasksCount
+                }
             }
         }
+    }
+
+    private var scheduledTasksTitle: some View {
+        Label("Scheduled Tasks", systemImage: "clock.arrow.2.circlepath")
+    }
+
+    private var scheduledTasksCount: some View {
+        Text("\(tasks.filter(\.enabled).count)/\(tasks.count) active")
+            .font(.caption)
+            .foregroundStyle(.secondary)
     }
 
     /// Safety supervisor (Plan S): deterministic veto rules before any agent action.
