@@ -91,20 +91,31 @@ final class LocalModelUseTests: XCTestCase {
         var cloud = config("cloud", .openai)
         cloud.supportsVision = true
         let saved = [cloud, config("one", .local), config("two", .local)]
-        let seeing = LocalModelUse.configurations(saved, chosenGGUFSeesPhotos: true)
+        let seeing = LocalModelUse.configurations(saved, seesPhotos: { _ in true })
         XCTAssertEqual(seeing.map(\.supportsVision), [true, true, true])
-        let blind = LocalModelUse.configurations(seeing, chosenGGUFSeesPhotos: false)
+        let blind = LocalModelUse.configurations(seeing, seesPhotos: { _ in false })
         XCTAssertEqual(blind.map(\.supportsVision), [true, false, false], "a cloud model is left alone")
     }
 
-    func testDeletingTheGGUFModelGivesEachConfigurationItsOwnModelsEyes() {
-        var seeing = config("one", .local, model: "mlx-community/gemma-4-e2b-it-4bit")
-        seeing.supportsVision = true
-        var textOnly = config("two", .local, model: "mlx-community/Qwen2.5-0.5B-Instruct-4bit")
-        textOnly.supportsVision = true
-        let after = LocalModelUse.configurationsAfterRemovingGGUF([seeing, textOnly])
-        XCTAssertEqual(after[0].supportsVision, true)
-        XCTAssertEqual(after[1].supportsVision, false)
+    /// Whatever the GGUF model left behind. A text-only one used to leave a model that sees photos
+    /// marked as unable to, and its photos went to a cloud model.
+    func testLeavingTheGGUFModelGivesEachConfigurationItsOwnModelsEyes() {
+        for left in [true, false] {
+            var seeing = config("one", .local, model: "mlx-community/gemma-4-e2b-it-4bit")
+            seeing.supportsVision = left
+            var textOnly = config("two", .local, model: "mlx-community/Qwen2.5-0.5B-Instruct-4bit")
+            textOnly.supportsVision = left
+            let after = LocalModelUse.configurations([seeing, textOnly], seesPhotos: LocalLLMService.isVisionCapable(modelId:))
+            XCTAssertEqual(after.map(\.supportsVision), [true, false], "left as \(left)")
+        }
+    }
+
+    func testChoosingAnotherMLXModelLeavesTheOtherConfigurationsAlone() {
+        var other = config("two", .local, model: "me/my-own-model")
+        other.supportsVision = true
+        let after = LocalModelUse.configurations([config("one", .local, model: mlx.rawValue), other], only: mlx,
+                                                 seesPhotos: { _ in false })
+        XCTAssertEqual(after.map(\.supportsVision), [false, true])
     }
 
     func testTheAssistantsChoicesNameTheModelThatWillAnswer() throws {
