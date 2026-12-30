@@ -558,10 +558,10 @@ enum SettingsIndex {
 
     // MARK: Automation & Agents
 
-    /// Plan PL. The page is the category's own screen, so nothing on it is a level below itself. Step
-    /// 1's entries have no gate: those rows never need the switch. Nor have three of step 4's. The
-    /// rest are found only while the page lets them be opened, which is with the switch on
-    /// (`AutomationStepsPolicy`).
+    /// Plan PL. The page is the category's own screen, so nothing on it is a level below itself. The
+    /// checks, the digest, the agent server, tool servers and the tools you made have no gate: those
+    /// rows never need the switch. The rest are found only while the page lets them be opened, which
+    /// is with the switch on (`AutomationRowsPolicy`).
     private static var automation: [SettingsIndexEntry] {
         let shown: [SettingsIndexGate] = [.managed(.key(.agentModeEnabled))]
         let agentMode = shown + [.agentMode]
@@ -584,7 +584,7 @@ enum SettingsIndex {
             + [shortcuts] + ownAgentScreens + automationServers(agentMode: agentMode)
     }
 
-    /// The page, and steps 1 to 3.
+    /// The page, and its rows down to the coding agents.
     private static func automationSteps(shown: [SettingsIndexGate],
                                         agentMode: [SettingsIndexGate]) -> [SettingsIndexEntry] {
         [
@@ -619,8 +619,8 @@ enum SettingsIndex {
         ]
     }
 
-    /// Step 4's agent servers, tools and skills. The agent server, tool servers and the tools you made
-    /// had no gate where they were and have none here (`AutomationStepsPolicy.ownServersAndTools`).
+    /// Agent servers, tools and skills. The agent server, tool servers and the tools you made had no
+    /// gate where they were and have none here (`AutomationRowsPolicy.neverNeedingSwitch`).
     private static func automationServers(agentMode: [SettingsIndexGate]) -> [SettingsIndexEntry] {
         [
             screen("gateways", String(localized: "Your own agent server"),

@@ -279,7 +279,7 @@ struct EverydaySettingsScreen: View {
                 }
             }
         case .scheduledTasks:
-            // Step 2 of Automation & Agents turns these on. Until then the row goes there (Plan PL P1);
+            // The switch in Automation & Agents turns these on. Until then the row goes there (Plan PL P1);
             // it is drawn only where that category is (`reachesInto`).
             if Config.agentModeEnabled {
                 NavigationLink {
@@ -293,7 +293,7 @@ struct EverydaySettingsScreen: View {
                     SettingsCategoryScreen(appState: appState, id: .automation)
                 } label: {
                     SettingsLinkLabel(title: String(localized: "Scheduled Tasks"),
-                                      subtitle: String(localized: "Off. Turn on step 2 in Automation & Agents to use these."),
+                                      subtitle: String(localized: "Off. Turn on Let Avenkin work on its own, in Automation & Agents, to use these."),
                                       icon: "clock.arrow.2.circlepath")
                         .foregroundStyle(.secondary)
                 }

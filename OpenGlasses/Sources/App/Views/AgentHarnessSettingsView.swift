@@ -1,7 +1,7 @@
 import SwiftUI
 
 /// Settings for the Remote Agent Harness (Plan N): pick the default backend and configure a Custom
-/// URL endpoint. Step 3 of Automation & Agents, dimmed until Agent Mode is on.
+/// URL endpoint. Under Connected in Automation & Agents, dimmed until Agent Mode is on.
 struct AgentHarnessSettingsView: View {
     @EnvironmentObject var appState: AppState
     @ObservedObject private var session = AgentSessionService.shared
@@ -33,7 +33,7 @@ struct AgentHarnessSettingsView: View {
                                       icon: "desktopcomputer")
                 }
             } footer: {
-                Text("For Claude Code on your own computer, run Avenkin Desk there and scan its code. There is nothing to paste. Then choose Your computer below. The other backends are for agents that run somewhere else.")
+                Text("Once it is paired, choose Your computer below.")
             }
             Section {
                 Picker("Default backend", selection: $defaultKind) {

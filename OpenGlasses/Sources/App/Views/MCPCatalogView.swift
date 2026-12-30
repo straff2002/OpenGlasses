@@ -64,7 +64,7 @@ struct MCPCatalogView: View {
             VStack(alignment: .leading, spacing: 2) {
                 Text(entry.label)
                     .foregroundStyle(gated ? Color.secondary : Color(.label))
-                Text(gated ? "Turn on step 2 in Automation & Agents first"
+                Text(gated ? "Needs Let Avenkin work on its own, in Automation & Agents"
                            : "\(entry.transport.label) · \(entry.auth.kind.label)")
                     .font(.caption)
                     .foregroundStyle(.secondary)
@@ -72,7 +72,7 @@ struct MCPCatalogView: View {
         }
         .accessibilityElement(children: .combine)
         .accessibilityLabel(gated
-            ? "\(entry.label), turn on step 2 in Automation & Agents first"
+            ? "\(entry.label), needs Let Avenkin work on its own, in Automation & Agents"
             : "\(entry.label), \(entry.transport.label), \(entry.auth.kind.label)")
     }
 }

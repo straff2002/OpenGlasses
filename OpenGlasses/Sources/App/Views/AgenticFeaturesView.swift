@@ -1,7 +1,8 @@
 import SwiftUI
 
-/// Automation & Agents (Plan PL): four steps, each giving the assistant a little more to do. Step 1
-/// needs nothing switched on; `AutomationStepsPolicy` says how the others are drawn.
+/// Automation & Agents (Plan PL): settings, in the order they are used. What changes often is at the
+/// top, and what is set up once is lower down. One suggestion of what to try next sits above them
+/// (`AutomationGuide`), and `AutomationRowsPolicy` says how a row that needs the switch is drawn.
 ///
 /// The type keeps the name it had when the page was a list behind one switch.
 struct AgenticFeaturesView: View {
@@ -11,6 +12,7 @@ struct AgenticFeaturesView: View {
     /// Plan HA C4: Agent Mode pinned by the organisation is not shown to the technician.
     @ObservedObject private var adminGate = AdminGate.shared
     @AppStorage("digestEnabled") private var digestEnabled = true
+    @AppStorage(AutomationGuide.passedKey) private var guidePassed = 0
     @State private var enabled = Config.agentModeEnabled
     @State private var visionAttachment = Config.agentVisionAttachmentEnabled
     @State private var editingDocument: AgentDocumentStore.DocumentType?
@@ -19,37 +21,45 @@ struct AgenticFeaturesView: View {
     /// The staged archive currently on disk. Held so a screen the wearer leaves without sharing
     /// does not strand the single most concentrated copy of their data.
     @State private var exportLease: StagedExportLease?
+    /// What the guide suggests. Read when the page appears and when the wearer answers it, never
+    /// while a screen it opened is in front: a row leaving the list then would close that screen.
+    @State private var suggestion: AutomationGuide.Stage?
 
-    private var steps: AutomationStepsPolicy {
-        AutomationStepsPolicy(switchOn: enabled,
-                              switchShown: adminGate.presentation(.key(.agentModeEnabled)).isShown)
+    private var rows: AutomationRowsPolicy {
+        AutomationRowsPolicy(switchOn: enabled,
+                             switchShown: adminGate.presentation(.key(.agentModeEnabled)).isShown)
+    }
+
+    private func guide(passed: Int, switchOn: Bool) -> AutomationGuide {
+        AutomationGuide(passed: passed, switchOn: switchOn,
+                        switchShown: rows.needingSwitch != .hidden,
+                        switchLocked: PolicyEnvelope.isLocked(.agentModeEnabled),
+                        computerPaired: !appState.agentRelayWiring.computers.computers.isEmpty,
+                        computersPermitted: !Config.hipaaMode)
     }
 
     var body: some View {
         List {
-            Section {
-                Text("Four steps. Start with the first; each one gives the assistant a little more to do.")
-                    .font(.footnote)
-                    .foregroundStyle(.secondary)
+            guideSection
+            if rows.needingSwitch != .hidden {
+                theSwitch
             }
-
-            hearWhatNeedsYou
-
-            if steps.workOnItsOwn != .hidden {
-                workOnItsOwn
+            runsForYou
+            if rows.needingSwitch != .hidden {
+                howItBehaves
             }
-            if steps.connectAgents != .hidden {
-                connectAgents
+            connected
+            toolsAndSkills
+            if rows.needingSwitch != .hidden {
                 ExperimentalSection(appState: appState, area: .agentMode)
-            }
-            runYourOwn
-            if steps.runYourOwn != .hidden {
                 agentNotes
                 agentData
             }
         }
         .navigationTitle("Automation & Agents")
         .ogFormStyle()
+        .onAppear { suggestion = guide(passed: guidePassed, switchOn: enabled).next }
+        .onChange(of: enabled) { _, on in suggestion = guide(passed: guidePassed, switchOn: on).next }
         .sheet(item: $editingDocument) { type in
             AgentDocumentEditorView(type: type, store: agentDocs)
         }
@@ -59,58 +69,101 @@ struct AgenticFeaturesView: View {
         .onDisappear { releaseOutstandingExport() }
     }
 
-    // MARK: - Step 1
+    // MARK: - The guide
 
-    /// Never dimmed and never behind the switch: none of these needs it.
-    private var hearWhatNeedsYou: some View {
+    /// One thing to try next, while there is one, and the way to the whole path.
+    private var guideSection: some View {
         Section {
-            // Read Notifications Aloud goes here, first.
-            NavigationLink {
-                AutomationChecksView()
-            } label: {
-                SettingsLinkLabel(title: AutomationChecksView.screenTitle,
-                                  subtitle: String(localized: "A daily look at what's unread. You hear only about what needs you."),
-                                  icon: "envelope.badge")
-            }
-
-            NavigationLink {
-                DigestSettingsView()
-                    .environmentObject(appState)
-            } label: {
-                HStack {
-                    SettingsLinkLabel(title: String(localized: "Notification Digest"), subtitle: digestLine,
-                                      icon: "list.bullet.rectangle")
-                    Spacer()
-                    Text(digestEnabled ? "On" : "Off")
+            if let suggestion {
+                VStack(alignment: .leading, spacing: 4) {
+                    Text("Try this next")
+                        .font(.caption.weight(.semibold))
+                        .foregroundStyle(.secondary)
+                    Text(Self.title(of: suggestion))
+                        .font(.headline)
+                    Text(Self.words(for: suggestion))
+                        .font(.footnote)
                         .foregroundStyle(.secondary)
                 }
+                .accessibilityElement(children: .combine)
+                suggestedAction(suggestion)
+                Button("Not now") {
+                    let passed = guide(passed: guidePassed, switchOn: enabled).passing(suggestion)
+                    guidePassed = passed
+                    self.suggestion = guide(passed: passed, switchOn: enabled).next
+                }
             }
-
             NavigationLink {
-                DescribeScreenshotsView()
+                AutomationPathView(appState: appState, switchOn: enabled,
+                                   switchShown: rows.needingSwitch != .hidden)
             } label: {
-                SettingsLinkLabel(title: DescribeScreenshotsView.screenTitle,
-                                  subtitle: String(localized: "Take a screenshot in any app and hear what is on the screen."),
-                                  icon: "camera.viewfinder")
+                SettingsLinkLabel(title: String(localized: "The whole path"),
+                                  subtitle: String(localized: "What Automation & Agents can do, from the simplest up."),
+                                  icon: "stairs")
             }
-        } header: {
-            Text("1. Hear what needs you")
-        } footer: {
-            Text("Email and Message Checks and Describe Screenshots run from the Shortcuts app. Nothing here needs an agent, or step 2.")
         }
     }
 
-    private var digestLine: String {
-        #if AVENKIN_PHONE_ONLY
-        return String(localized: "\u{201C}What's new\u{201D} — one ranked glance of pending notifications, spoken.")
-        #else
-        return String(localized: "\u{201C}What's new\u{201D} — one ranked glance of pending notifications on the HUD or spoken.")
-        #endif
+    @ViewBuilder
+    private func suggestedAction(_ stage: AutomationGuide.Stage) -> some View {
+        switch stage {
+        case .hearWhatNeedsYou:
+            NavigationLink {
+                AutomationChecksView()
+            } label: {
+                Text("Set up a daily check")
+            }
+        case .workOnItsOwn:
+            Button("Turn it on") { enabled = true }
+        case .yourComputer:
+            NavigationLink {
+                yourComputerScreen
+            } label: {
+                Text("Pair your computer")
+            }
+        }
     }
 
-    // MARK: - Step 2
+    private static func title(of stage: AutomationGuide.Stage) -> String {
+        switch stage {
+        case .hearWhatNeedsYou: return String(localized: "Start with a daily check")
+        case .workOnItsOwn: return String(localized: "Let Avenkin work on its own")
+        case .yourComputer: return String(localized: "Pair your computer")
+        }
+    }
 
-    private var workOnItsOwn: some View {
+    private static func words(for stage: AutomationGuide.Stage) -> String {
+        switch stage {
+        case .hearWhatNeedsYou:
+            return String(localized: "A daily look at your unread email and messages. Nothing to switch on.")
+        case .workOnItsOwn:
+            return String(localized: "Tasks on a schedule and jobs of more than one step. Risky actions still wait for your yes.")
+        case .yourComputer:
+            return String(localized: "Scan a code from Avenkin Desk, then send it a picture or ask Claude Code on it by voice.")
+        }
+    }
+
+    // MARK: - The sections
+
+    /// Rows that need the switch: dimmed with it off, and left out where an organisation hid it.
+    /// A row that never needed the switch is never drawn through this.
+    @ViewBuilder
+    private func needingSwitch<Content: View>(@ViewBuilder _ content: () -> Content) -> some View {
+        if rows.needingSwitch != .hidden {
+            Group { content() }
+                .disabled(rows.needingSwitch != .open)
+        }
+    }
+
+    /// The only words under a section: why some of its rows cannot be used yet.
+    @ViewBuilder
+    private var whyDimmed: some View {
+        if rows.needingSwitch == .dimmed {
+            Text("Dimmed rows need Let Avenkin work on its own.")
+        }
+    }
+
+    private var theSwitch: some View {
         Section {
             InfoToggle(
                 title: "Let Avenkin work on its own",
@@ -126,32 +179,124 @@ struct AgenticFeaturesView: View {
                     appState.agentScheduler.stop()
                 }
             }
-            Text("Tasks on a schedule, check-ins on your goals, and jobs of more than one step, without asking you each time.")
-                .font(.footnote)
-                .foregroundStyle(.secondary)
             ManagedSettingNote(key: .agentModeEnabled)
+        }
+    }
 
-            Group {
+    /// What you add to, turn on and off, and look at most.
+    private var runsForYou: some View {
+        Section {
+            needingSwitch {
                 scheduledTasksLink
+            }
+            // Read Notifications Aloud goes here, with the checks.
+            emailChecksLink
+            digestLink
+            describeScreenshotsLink
+        } header: {
+            Text("Runs for you")
+        } footer: {
+            whyDimmed
+        }
+    }
+
+    private var howItBehaves: some View {
+        Section {
+            needingSwitch {
+                mustAskFirstLink
+                quickQuestionsLink
+                sendPictureToggle
+            }
+        } header: {
+            Text("How it behaves")
+        } footer: {
+            whyDimmed
+        }
+    }
+
+    /// Set up once. Your own agent server and tool servers never needed the switch.
+    private var connected: some View {
+        Section {
+            needingSwitch {
+                yourComputerLink
+                codingAgentsLink
+            }
+            agentServerLink
+            toolServersLink
+            needingSwitch {
+                otherAppsLink
+            }
+        } header: {
+            Text("Connected")
+        } footer: {
+            whyDimmed
+        }
+    }
+
+    private var toolsAndSkills: some View {
+        Section {
+            toolsYouMadeLink
+            needingSwitch {
+                suggestedSkillsLink
                 // Shortcuts the assistant can use. In the builds and for the people the unfinished
                 // features are for (`ShortcutEntryTool.isInBuild`), in a place of its own.
                 ExperimentalOnly {
                     ShortcutCatalogueLink()
                 }
-                mustAskFirstLink
-                quickQuestionsLink
             }
-            .disabled(steps.workOnItsOwn != .open)
         } header: {
-            Text("2. Let Avenkin work on its own")
+            Text("Tools and skills")
         } footer: {
-            if steps.workOnItsOwn == .open {
-                Text("Risky actions still stop and wait for you. What it must ask first lists them.")
-            } else {
-                Text("Turn on the switch to use the rest of this step.")
+            whyDimmed
+        }
+    }
+
+    // MARK: - Rows that never needed the switch
+
+    private var emailChecksLink: some View {
+        NavigationLink {
+            AutomationChecksView()
+        } label: {
+            SettingsLinkLabel(title: AutomationChecksView.screenTitle,
+                              subtitle: String(localized: "A daily look at what's unread. You hear only about what needs you."),
+                              icon: "envelope.badge")
+        }
+    }
+
+    private var digestLink: some View {
+        NavigationLink {
+            DigestSettingsView()
+                .environmentObject(appState)
+        } label: {
+            HStack {
+                SettingsLinkLabel(title: String(localized: "Notification Digest"), subtitle: digestLine,
+                                  icon: "list.bullet.rectangle")
+                Spacer()
+                Text(digestEnabled ? "On" : "Off")
+                    .foregroundStyle(.secondary)
             }
         }
     }
+
+    private var describeScreenshotsLink: some View {
+        NavigationLink {
+            DescribeScreenshotsView()
+        } label: {
+            SettingsLinkLabel(title: DescribeScreenshotsView.screenTitle,
+                              subtitle: String(localized: "Take a screenshot in any app and hear what is on the screen."),
+                              icon: "camera.viewfinder")
+        }
+    }
+
+    private var digestLine: String {
+        #if AVENKIN_PHONE_ONLY
+        return String(localized: "\u{201C}What's new\u{201D} — one ranked glance of pending notifications, spoken.")
+        #else
+        return String(localized: "\u{201C}What's new\u{201D} — one ranked glance of pending notifications on the HUD or spoken.")
+        #endif
+    }
+
+    // MARK: - Rows that need the switch
 
     private var scheduledTasksLink: some View {
         NavigationLink {
@@ -190,87 +335,50 @@ struct AgenticFeaturesView: View {
         }
     }
 
-    // MARK: - Step 3
-
-    private var connectAgents: some View {
-        Section {
-            Group {
-                // First, because it is the one way in that needs nothing pasted: a code on the
-                // computer's screen, scanned here.
-                NavigationLink {
-                    YourComputerView(store: appState.agentRelayWiring.computers,
-                                     client: appState.agentRelayWiring.computerClient,
-                                     push: appState.agentRelayWiring.computerPush)
-                } label: {
-                    SettingsLinkLabel(title: String(localized: "Your computer"),
-                                      subtitle: String(localized: "Pair with Avenkin Desk by scanning a code on your computer."),
-                                      icon: "desktopcomputer")
-                }
-
-                // Remote Agent Harness (Plan N): voice-drive a remote coding agent.
-                NavigationLink {
-                    AgentHarnessSettingsView()
-                } label: {
-                    SettingsLinkLabel(title: String(localized: "Coding agents"),
-                                      subtitle: String(localized: "OpenClaw, OpenAI Codex, Claude Code, or one of your own."),
-                                      icon: "terminal")
-                }
-
-                // Plan CN: a separate switch from Agent Mode itself, so camera frames can be
-                // withheld while text tasks still dispatch. It defaults on since Plan EH P1
-                // (`Config.agentVisionAttachmentEnabled`).
-                InfoToggle(
-                    title: "Send a picture with a task",
-                    isOn: $visionAttachment,
-                    info: "On by default. A task you hand to a remote agent can carry one still from the camera, so the agent reads a label, serial plate or form directly instead of working from the assistant's description of it. Pin a frame first to choose exactly what it sees; otherwise the current view is used, and only when your request refers to something visible. The image is blurred for bystander faces if that setting is on, and never sent in HIPAA mode. Custom agent endpoints also need an image field named in their configuration."
-                )
-                .onChange(of: visionAttachment) { _, on in
-                    Config.setAgentVisionAttachmentEnabled(on)
-                }
-            }
-            .disabled(steps.connectAgents != .open)
-        } header: {
-            Text("3. Connect your computer and agents")
-        } footer: {
-            if steps.connectAgents == .open {
-                Text("Pair your computer to send it a picture or ask Claude Code on it. Ask a coding agent to do a job, by voice (“have the agent fix the failing test”), and hear how it went. When the job is about something in view, one still from the camera goes with it. Turn that off to send words only.")
-            } else {
-                turnOnStep2First
-            }
+    /// Pairing is the one way in that needs nothing pasted: a code on the computer's screen,
+    /// scanned here. So it leads the section.
+    private var yourComputerLink: some View {
+        NavigationLink {
+            yourComputerScreen
+        } label: {
+            SettingsLinkLabel(title: String(localized: "Your computer"),
+                              subtitle: String(localized: "Pair with Avenkin Desk by scanning a code on your computer."),
+                              icon: "desktopcomputer")
         }
     }
 
-    // MARK: - Step 4
+    private var yourComputerScreen: some View {
+        YourComputerView(store: appState.agentRelayWiring.computers,
+                         client: appState.agentRelayWiring.computerClient,
+                         push: appState.agentRelayWiring.computerPush)
+    }
 
-    /// Always drawn: three of its rows never needed the switch (`ownServersAndTools`). The two that
-    /// do are dimmed with it off, and left out where an organisation hid it.
-    private var runYourOwn: some View {
-        Section {
-            ownServersAndToolsLinks
-            if steps.runYourOwn != .hidden {
-                Group {
-                    otherAppsLink
-                    suggestedSkillsLink
-                }
-                .disabled(steps.runYourOwn != .open)
-            }
-        } header: {
-            Text("4. Run your own")
-        } footer: {
-            if steps.runYourOwn == .dimmed {
-                Text("Tool servers and tools you made work now. The rest needs step 2.")
-            } else {
-                Text("For an agent server or tool servers you run yourself, and for tools and skills made for you.")
-            }
+    /// Remote Agent Harness (Plan N): voice-drive a remote coding agent.
+    private var codingAgentsLink: some View {
+        NavigationLink {
+            AgentHarnessSettingsView()
+        } label: {
+            SettingsLinkLabel(title: String(localized: "Coding agents"),
+                              subtitle: String(localized: "OpenClaw, OpenAI Codex, Claude Code, or one of your own."),
+                              icon: "terminal")
         }
     }
 
-    @ViewBuilder
-    private var ownServersAndToolsLinks: some View {
-        agentServerLink
-        toolServersLink
-        toolsYouMadeLink
+    /// Plan CN: a separate switch from Agent Mode itself, so camera frames can be withheld while
+    /// text tasks still dispatch. It defaults on since Plan EH P1
+    /// (`Config.agentVisionAttachmentEnabled`).
+    private var sendPictureToggle: some View {
+        InfoToggle(
+            title: "Send a picture with a task",
+            isOn: $visionAttachment,
+            info: "On by default. A task you hand to a remote agent can carry one still from the camera, so the agent reads a label, serial plate or form directly instead of working from the assistant's description of it. Pin a frame first to choose exactly what it sees; otherwise the current view is used, and only when your request refers to something visible. The image is blurred for bystander faces if that setting is on, and never sent in HIPAA mode. Custom agent endpoints also need an image field named in their configuration."
+        )
+        .onChange(of: visionAttachment) { _, on in
+            Config.setAgentVisionAttachmentEnabled(on)
+        }
     }
+
+    // MARK: - More rows, in the order the sections draw them
 
     private var agentServerLink: some View {
         NavigationLink {
@@ -397,7 +505,7 @@ struct AgenticFeaturesView: View {
                     }
                 }
             }
-            .disabled(steps.runYourOwn != .open)
+            .disabled(rows.needingSwitch != .open)
         } header: {
             Text("The agent's own notes")
         } footer: {
@@ -407,7 +515,7 @@ struct AgenticFeaturesView: View {
 
     @ViewBuilder
     private var agentData: some View {
-        let dimmed = steps.runYourOwn != .open
+        let dimmed = rows.needingSwitch != .open
         if !Config.agentOnboardingComplete {
             Section {
                 Button {
@@ -442,10 +550,6 @@ struct AgenticFeaturesView: View {
         } footer: {
             Text("Resets soul, skills, and memory to factory defaults. Your learned memories will be lost.")
         }
-    }
-
-    private var turnOnStep2First: some View {
-        Text("Turn on step 2 first.")
     }
 
     // MARK: - Actions
@@ -491,7 +595,7 @@ struct AgenticFeaturesView: View {
 
 // MARK: - Quick questions and check-ins
 
-/// Step 2's sub-screen: the model that answers short questions, how much the assistant speaks up,
+/// How it behaves › Quick questions and check-ins: the model that answers short questions, how much the assistant speaks up,
 /// and how often it checks for due tasks.
 struct AgentQuickQuestionsView: View {
     @ObservedObject var localLLM: LocalLLMService

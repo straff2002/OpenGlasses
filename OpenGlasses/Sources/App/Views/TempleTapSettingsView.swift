@@ -160,7 +160,7 @@ enum TempleActionPicker {
             }
             return String(localized: "Quick Action (removed)")
         case .askAgent where !agentModeEnabled:
-            return String(localized: "Ask my agent (off: turn on step 2 in Automation & Agents)")
+            return String(localized: "Ask my agent (off: turn on Let Avenkin work on its own, in Automation & Agents)")
         default:
             return action.displayName
         }

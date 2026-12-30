@@ -75,6 +75,7 @@ rows below are marked for what P3 landed; the sub-screens are marked in P5.
 | `SafetyRulesView.swift` | stock | |
 | `SiriExposureView.swift` | stock | |
 | `AutomationChecksView.swift` | stock | |
+| `AutomationPathView.swift` | stock | The whole path: Automation & Agents' four stages, numbered (Plan PL). |
 | `DescribeScreenshotsView.swift` | stock | |
 | `SyncStatusView.swift` | stock | |
 | `AttributionsView.swift` | OGDesign | Already converted. |

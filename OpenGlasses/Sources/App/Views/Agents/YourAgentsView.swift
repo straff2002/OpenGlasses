@@ -17,7 +17,7 @@ extension AgentRelayPlacement {
 }
 
 /// The switch, and while it is on, the two screens. Drawn by `ExperimentalRows`. Your computer is not
-/// here: it is the first row of step 3 and needs only step 2.
+/// here: it is the first row under Connected and needs only the switch.
 struct OwnAgentsRows: View {
     let feature: ExperimentalFeature
     @ObservedObject var relay: AgentRelayCoordinator

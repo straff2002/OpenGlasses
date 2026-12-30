@@ -1,8 +1,10 @@
 # Plan PL — Settings You Can Walk Up (Automation & Agents on the hub in four steps, names that say what a thing does, and Help apart from Advanced)
 
 **Status:** 🚧 P1–P3 built 2026-12-30, in the same PR as this plan, and on a phone as a signed
-Release build. Your computer moved to the top of step 3 on 2026-12-31, after the owner looked for
-Avenkin Desk's pairing on that phone and could not find it. P4–P6 are not started.
+Release build. On 2026-12-31, after the owner had it on that phone: Your computer came out of the
+Experimental section, and the page stopped being four numbered steps. It is settings in the order
+they are used, with one suggestion of what to try next on top and the four stages on a screen of
+their own ("Settings first, a guide on top", below). P4–P6 are not started.
 **Related:** Plan [HA](HA-settings-hub-and-org-lockdown.md) (one list, the company lock), Plan
 [KH](KH-from-capabilities-to-use.md) (the eight hub rows, Everyday), Plan
 [NE](NE-settings-search-and-pins.md) (search and pins), Plan
@@ -234,6 +236,44 @@ taps down and holds twenty sections of three different kinds.
 - **P7** A look on a phone: each step with the switch off and on, Simple Mode, a company profile, a
   pin made before the change, VoiceOver through the new page.
 
+## Settings first, a guide on top (2026-12-31)
+
+The owner, with the four steps on his phone: ease back on the steps, make it guideable, keep the
+settings there for those who use them, and remember which change often and which rarely. So the
+page is settings again, and the walk up is a guide laid over it.
+
+- **One suggestion on top.** "Try this next", one thing, with a button that does it and "Not now".
+  In order: a daily check of email and messages; the switch; pairing a computer. A wearer with the
+  switch already on is not sent back to the start. Nothing that needs the switch is suggested where
+  it cannot be used (pinned or hidden by a company, Medical Compliance for the computer). "Not now"
+  is remembered as a count and nothing else. When nothing is left, the suggestion is gone.
+- **The whole path** is a row under the suggestion, always there. Its screen has the four stages,
+  numbered, with what each gives, and brings back the suggestions said "not now" to.
+- **No numbers on the page, and no text that only explains.** The owner, the same day: this should
+  be production ready, so not everything needs a comment. The page has no introduction, the switch
+  has its (i) and no line under it, and a section has words under it only while some of its rows are
+  dimmed: "Dimmed rows need Let Avenkin work on its own." The switch's name replaced "step 2" on the
+  three other screens that said it.
+- **Ordered by how often a row is touched:**
+
+| Section | Rows | Needs the switch |
+|---|---|---|
+| (no header) | Let Avenkin work on its own | |
+| Runs for you | Scheduled Tasks; Email and Message Checks; Notification Digest; Describe Screenshots; Read Notifications Aloud when it lands | Scheduled Tasks only |
+| How it behaves | What it must ask first; Quick questions and check-ins; Send a picture with a task | all |
+| Connected | Your computer; Coding agents; Your own agent server; Tool servers it can use; Let other apps use this phone | all but the agent server and tool servers |
+| Tools and skills | Tools you made; Skills it suggests; Shortcuts | all but Tools you made |
+| Experimental | Connect your own agents, Your agents, Agent activity | all |
+| The agent's own notes | The notes; onboarding, export, reset | all |
+
+  The first three are what a wearer turns on, adds to and adjusts. The rest are set up once. The
+  split is a first reading of what each row does, not a measurement.
+- **Nothing about gates changed.** The rows that needed the switch still do, the six that never did
+  still don't, and where a company hides the switch the rows that need it are left out.
+
+What "As built" says below about rows, gates, search and names still holds. What it says about step
+headers and their footers does not.
+
 ## As built (P1–P3, 2026-12-30)
 
 Where it differs from the text above, or settles something the text left open:
@@ -276,7 +316,11 @@ Where it differs from the text above, or settles something the text left open:
   nothing hidden leaks; the switch's keywords name what it unlocks.
 - `ManagedLockdownTests`: `automation` is locked by default, opens with `intelligence` unless the
   profile names it, and does not open with `connections` or `tools`.
-- New: Your computer leads step 3, is not in the relay's rows, is found by search with the switch
+- `AutomationGuideTests`: a new wearer is walked up one thing at a time, one with the switch on is
+  not sent back, "not now" is remembered, and nothing is suggested where it cannot be used.
+- `AutomationRowsPolicyTests`: the six rows that never needed the switch are drawn outside its
+  condition and the rest only inside it; the page has no numbered header; the guide is on top.
+- New: Your computer leads Connected, is not in the relay's rows, is found by search with the switch
   on whatever the relay's switch says, and its rule does not read that switch.
 - New: every step is drawn with the switch off; steps 2 and 3 are not drawn when the company pins the
   switch off; step 1's rows, and step 4's three that never needed the switch, never depend on it.
