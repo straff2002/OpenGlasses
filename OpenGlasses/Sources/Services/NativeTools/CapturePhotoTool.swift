@@ -50,12 +50,20 @@ struct CapturePhotoTool: NativeTool {
         // customer will read.
         let captured = await cameraService.filteredStill(for: .toolPhotoCapture, source: .photoOnly)
         guard let raw = captured.jpegData(compressionQuality: 0.8) else {
-            return Self.unavailableReply(refusal: await cameraService.cameraRefusalNotice())
+            let refusal = await cameraService.cameraRefusalNotice()
+            if refusal == nil, captured.unavailableReason == .filterUnavailable { return Self.blurCouldNotRunReply }
+            return Self.unavailableReply(refusal: refusal)
         }
         ActivityToolReporting.title("Took a photo for you")
         fileOnTheJob(raw, reason: reason)
         return reply(LLMImagePreparer.prepared(raw), event: .photoCaptured)
     }
+
+    /// The reply when a photo was taken and its faces could not be blurred, so it goes nowhere. The
+    /// usual cause is a locked phone, which trying again cannot fix.
+    static let blurCouldNotRunReply = "No photo: Blur Bystander Faces is on and couldn't run, so the picture was not used. "
+        + "It can't run while the phone is locked or Avenkin isn't open on screen. Tell the user to open Avenkin and ask again, "
+        + "or that they can turn off Blur Bystander Faces in Settings."
 
     /// The reply when there is no picture. When the glasses are refusing the camera (an update
     /// they ask for), the refusal goes to the model with its fix: a field report had the camera

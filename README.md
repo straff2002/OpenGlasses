@@ -145,7 +145,7 @@ Avenkin is in beta. The quickest way in is TestFlight, Apple's app for pre-relea
 
 Camera and display features depend on the device and SDK support. Ray-Ban Display, Rokid Glasses and Even G2 glasses have an in-lens display path. See [device notes](docs/CAPABILITIES.md#devices-and-displays) before choosing a setup.
 
-**Where it's available.** The App Store version will be offered in every EU and EEA country except France, and works the same in every region; see [Jurisdictions and legal basis](privacy.html#jurisdictions) in the privacy notice.
+**Where it's available.** The App Store version will be offered in every EU and EEA country except France, and works the same in every region, except that a new install there starts with face blurring on, which you can turn off; see [Jurisdictions and legal basis](privacy.html#jurisdictions) in the privacy notice.
 
 ## Go further
 

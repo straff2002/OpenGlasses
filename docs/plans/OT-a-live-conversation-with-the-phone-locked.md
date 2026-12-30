@@ -46,7 +46,7 @@ Read in code. No device result exists for a live conversation across a lock.
 | # | What | Today |
 |---|---|---|
 | 1 | The glasses end the stream while the phone is locked | The app retries for about 56 seconds, then parks until the app is opened. The wearer is told on return: "The glasses camera stopped while your phone was locked…". Nothing is said at the time. |
-| 2 | Blur Bystander Faces is on (off by default) | Face detection cannot run when the app is not in front. The live path then sends an opaque frame in place of each picture. Nothing tells the wearer or the model, so the assistant is asked about a blank image. |
+| 2 | Blur Bystander Faces is on (off by default, except on a new install in the EEA since [Plan PM](PM-face-blur-on-from-the-start.md)) | Face detection cannot run when the app is not in front. The live path then sends an opaque frame in place of each picture. Nothing tells the wearer or the model, so the assistant is asked about a blank image. |
 | 3 | No glasses connected | The camera stream is stopped on backgrounding. The session stays up with no pictures. |
 | 4 | Starting while locked | The live-mode Shortcuts open the app, which asks for an unlock. A temple tap needs no unlock, but iOS can refuse to start a non-mixable audio session from the background, and a live conversation's session is non-mixable. Unmeasured. |
 | 5 | Scene Narration and on-device models | Stop when backgrounded and say so. iOS does not allow their GPU work there. |

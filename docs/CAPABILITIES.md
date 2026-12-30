@@ -307,7 +307,7 @@ Camera availability depends on SDK and glasses firmware compatibility, registrat
 - **Network activity:** inspect recorded requests and their categories.
 - **Offline configuration:** choose local engines and disable network-dependent tools.
 - **Capture controls:** explicitly enable recording, captions, or memory rewind for their respective features.
-- **Regions and the EU AI Act:** the App Store version will be offered in every EU and EEA country except France, and works the same in every region; it does not recognise people by their faces; Social mode describes visible cues and never guesses feelings; files the assistant helped write are marked as AI-generated; and organisations have a [deployer information sheet](deployer-information-sheet.md).
+- **Regions and the EU AI Act:** the App Store version will be offered in every EU and EEA country except France, and works the same in every region, except that a new install in the EU or EEA starts with Blur Bystander Faces on; it does not recognise people by their faces; Social mode describes visible cues and never guesses feelings; files the assistant helped write are marked as AI-generated; and organisations have a [deployer information sheet](deployer-information-sheet.md).
 
 The app includes Meta SDK telemetry opt-out configuration and a telemetry-blocking layer. That does not eliminate the connections needed for Meta registration or services you choose to use.
 
