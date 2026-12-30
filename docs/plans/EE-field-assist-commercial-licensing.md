@@ -7,7 +7,7 @@ the evaluator prefers the highest live tier, then perpetual, then later expiry, 
 reports the granted tier's lapse; `FieldAssistTierCheck` with `.insufficientTier` so a paywall can
 explain; gates moved up — custom vaults, manual sync and audited export need team, bundled vaults
 and escalation stay solo; `LicensePayload` v2 (`tier` / `plan` / `seats` / `reference`,
-backwards-compatible) and generator flags; monthly and annual Field Assist subscription products
+backwards-compatible) and generator flags; monthly and annual (annual off sale 2026-09-29 to 2026-12-30) Field Assist subscription products
 beside the one-time unlock, recorded as multiple evidence; a status view model with 30/7-day
 warnings and a paywall built from `FieldAssistPaywallCopy`, guarded by a test that none of it
 steers a consumer outside the store; session audit lines carry the entitlement source and tier.
