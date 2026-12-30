@@ -283,9 +283,14 @@ final class MCPCatalogTests: XCTestCase {
         XCTAssertNil(try JSONDecoder().decode(MCPServerConfig.self, from: old).catalogueID)
     }
 
-    func testBundledNotionSignsInAtItsOwnHostOnly() throws {
+    /// Each host is one the service itself publishes for signing in. A host added here is one that
+    /// may be sent a wearer's sign-in without asking them, so a change is made on purpose.
+    func testBundledEntriesSignInAtTheirOwnHostsOnly() throws {
         let entries = try bundledCatalogue().entries
-        XCTAssertEqual(entries.filter(\.signsIn).map(\.id), ["notion"])
+        XCTAssertEqual(Dictionary(uniqueKeysWithValues: entries.filter(\.signsIn).map { ($0.id, $0.signInHosts) }), [
+            "notion": ["mcp.notion.com"], "todoist": ["todoist.com"], "granola": ["mcp-auth.granola.ai"],
+            "fireflies": ["api.fireflies.ai"], "calcom": ["mcp.cal.com"], "openstax": ["mcp.openstax.org"],
+        ])
         let notion = try XCTUnwrap(entries.first { $0.id == "notion" })
         XCTAssertEqual(notion.urlTemplate, "https://mcp.notion.com/mcp")
         XCTAssertEqual(notion.signInHosts, ["mcp.notion.com"])
@@ -372,7 +377,31 @@ final class MCPCatalogTests: XCTestCase {
         XCTAssertEqual(rejected, [])
         XCTAssertEqual(catalog.version, 2)
         XCTAssertEqual(catalog.entries.map(\.id),
-                       ["home_assistant", "slack", "notion", "github", "graph_memory"])
+                       ["notion", "ticktick", "todoist", "granola", "fireflies", "airtable", "calcom", "github",
+                        "kiwi", "trivago", "exa", "semantic_scholar", "openstax",
+                        "microsoft_learn", "deepwiki", "home_assistant", "slack", "graph_memory"])
+    }
+
+    /// The headings keep the file's order, and no entry is left without one or lost.
+    func testBundledEntriesSitUnderHeadings() throws {
+        let catalog = try bundledCatalogue()
+        XCTAssertEqual(catalog.groups.map(\.title), ["Tasks and notes", "Work", "Travel", "Search and study",
+                                                     "Technical help", "Your own servers"])
+        XCTAssertEqual(catalog.groups.flatMap(\.entries), catalog.entries)
+        XCTAssertEqual(try loadSample().groups.map(\.title), [""], "a file without headings is one list")
+    }
+
+    /// A service that is not the wearer's own is reached over https, and one that needs no account
+    /// says in its note where what the wearer asks goes.
+    func testBundledHostedEntriesAreSecureAndSayWhereQuestionsGo() throws {
+        for entry in try bundledCatalogue().entries where entry.fields.isEmpty {
+            XCTAssertTrue(entry.urlTemplate.hasPrefix("https://"), entry.id)
+            if entry.auth.kind == .none {
+                XCTAssertTrue(entry.notes.contains("with no account"), entry.id)
+                XCTAssertNotNil(entry.notes.range(of: #"\bgo(es)? (to|there)\b"#, options: .regularExpression), entry.id)
+                XCTAssertTrue(try XCTUnwrap(entry.makeServerConfig()).headers.isEmpty, entry.id)
+            }
+        }
     }
 
     func testTransportErrorsSayWhatTheAppDoes() throws {

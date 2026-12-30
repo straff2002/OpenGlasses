@@ -2,8 +2,234 @@
   "version": 2,
   "servers": [
     {
+      "id": "notion",
+      "label": "Notion",
+      "group": "Tasks and notes",
+      "transport": "http",
+      "url_template": "https://mcp.notion.com/mcp",
+      "auth": {
+        "kind": "oauth",
+        "hint": "You sign in on Notion's own page, in the system sign-in sheet. Avenkin cannot see what you type there."
+      },
+      "sign_in_hosts": ["mcp.notion.com"],
+      "fields": [],
+      "scopes": ["Read pages", "Create pages", "Search workspace"],
+      "icon": "doc.text.fill",
+      "notes": "Notion's hosted MCP server. The assistant can use what you give Avenkin access to when you sign in. If you have a Notion MCP token, you can use that instead: add https://mcp.notion.com/mcp with ＋ on the MCP Servers screen and paste the token there."
+    },
+    {
+      "id": "ticktick",
+      "label": "TickTick",
+      "group": "Tasks and notes",
+      "transport": "http",
+      "url_template": "https://mcp.ticktick.com",
+      "auth": {
+        "kind": "bearer",
+        "hint": "Paste a TickTick API token. Make one in the TickTick web app: click your picture, then Settings › Account & Security › API Token. Avenkin sends it as a Bearer header."
+      },
+      "fields": [],
+      "scopes": ["Read tasks", "Add and complete tasks", "Habits and focus records"],
+      "icon": "checkmark.circle.fill",
+      "notes": "TickTick's own hosted server. The assistant works in your TickTick with your token, and can change or delete tasks."
+    },
+    {
+      "id": "todoist",
+      "label": "Todoist",
+      "group": "Tasks and notes",
+      "transport": "http",
+      "url_template": "https://ai.todoist.net/mcp",
+      "auth": {
+        "kind": "oauth",
+        "hint": "You sign in on Todoist's own page, in the system sign-in sheet. Avenkin cannot see what you type there."
+      },
+      "sign_in_hosts": ["todoist.com"],
+      "fields": [],
+      "scopes": ["Read tasks & projects", "Add tasks", "Change tasks"],
+      "icon": "checklist",
+      "notes": "Todoist's own hosted server. The assistant works in the Todoist account you sign in to."
+    },
+    {
+      "id": "granola",
+      "label": "Granola",
+      "group": "Tasks and notes",
+      "transport": "http",
+      "url_template": "https://mcp.granola.ai/mcp",
+      "auth": {
+        "kind": "oauth",
+        "hint": "You sign in on Granola's own page, in the system sign-in sheet. Avenkin cannot see what you type there."
+      },
+      "sign_in_hosts": ["mcp-auth.granola.ai"],
+      "fields": [],
+      "scopes": ["Search meeting notes", "Read transcripts"],
+      "icon": "waveform",
+      "notes": "Granola's own hosted server. The assistant can read the meeting notes in the account you sign in to."
+    },
+    {
+      "id": "fireflies",
+      "label": "Fireflies",
+      "group": "Tasks and notes",
+      "transport": "http",
+      "url_template": "https://api.fireflies.ai/mcp",
+      "auth": {
+        "kind": "oauth",
+        "hint": "You sign in on Fireflies' own page, in the system sign-in sheet. Avenkin cannot see what you type there."
+      },
+      "sign_in_hosts": ["api.fireflies.ai"],
+      "fields": [],
+      "scopes": ["Search meetings", "Read transcripts & summaries"],
+      "icon": "text.bubble.fill",
+      "notes": "Fireflies' own hosted server. The assistant can read the meetings in the account you sign in to."
+    },
+    {
+      "id": "airtable",
+      "label": "Airtable",
+      "group": "Work",
+      "transport": "http",
+      "url_template": "https://mcp.airtable.com/mcp",
+      "auth": {
+        "kind": "bearer",
+        "hint": "Paste an Airtable personal access token. Make one at airtable.com/create/tokens and choose the bases it may reach. Avenkin sends it as a Bearer header."
+      },
+      "fields": [],
+      "scopes": ["Read bases & records", "Add and change records"],
+      "icon": "tablecells.fill",
+      "notes": "Airtable's own hosted server. The assistant can reach only the bases and do only what your token allows."
+    },
+    {
+      "id": "calcom",
+      "label": "Cal.com",
+      "group": "Work",
+      "transport": "http",
+      "url_template": "https://mcp.cal.com/mcp",
+      "auth": {
+        "kind": "oauth",
+        "hint": "You sign in on Cal.com's own page, in the system sign-in sheet. Avenkin cannot see what you type there."
+      },
+      "sign_in_hosts": ["mcp.cal.com"],
+      "fields": [],
+      "scopes": ["Read bookings", "Manage bookings & event types"],
+      "icon": "calendar",
+      "notes": "Cal.com's own hosted server. The assistant works in the Cal.com account you sign in to."
+    },
+    {
+      "id": "github",
+      "label": "GitHub",
+      "group": "Work",
+      "transport": "http",
+      "url_template": "https://api.githubcopilot.com/mcp/",
+      "auth": {
+        "kind": "bearer",
+        "hint": "Paste a GitHub personal access token. Make one on GitHub under Settings › Developer settings › Personal access tokens. Avenkin sends it as a Bearer header."
+      },
+      "fields": [],
+      "scopes": ["Read repos", "Issues & PRs", "Search code"],
+      "icon": "chevron.left.forwardslash.chevron.right",
+      "notes": "GitHub's hosted MCP server. The assistant acts on GitHub with your token and can do no more than the token allows."
+    },
+    {
+      "id": "kiwi",
+      "label": "Kiwi.com Flights",
+      "group": "Travel",
+      "transport": "http",
+      "url_template": "https://mcp.kiwi.com",
+      "auth": {
+        "kind": "none"
+      },
+      "fields": [],
+      "scopes": ["Search flights & fares"],
+      "icon": "airplane",
+      "notes": "Flight search from Kiwi.com, with no account. What you ask about a trip goes to Kiwi.com. It finds flights and does not book them."
+    },
+    {
+      "id": "trivago",
+      "label": "trivago Hotels",
+      "group": "Travel",
+      "transport": "http",
+      "url_template": "https://mcp.trivago.com/mcp",
+      "auth": {
+        "kind": "none"
+      },
+      "fields": [],
+      "scopes": ["Search hotels", "Compare prices"],
+      "icon": "bed.double.fill",
+      "notes": "Hotel search from trivago, with no account. The place, dates and number of guests go to trivago. It finds hotels and does not book them."
+    },
+    {
+      "id": "exa",
+      "label": "Exa Search",
+      "group": "Search and study",
+      "transport": "http",
+      "url_template": "https://mcp.exa.ai/mcp",
+      "auth": {
+        "kind": "none"
+      },
+      "fields": [],
+      "scopes": ["Search the web", "Read web pages"],
+      "icon": "magnifyingglass",
+      "notes": "Web search from Exa, with no account. What the assistant searches for goes to Exa, which limits how many free searches it answers."
+    },
+    {
+      "id": "semantic_scholar",
+      "label": "Semantic Scholar",
+      "group": "Search and study",
+      "transport": "http",
+      "url_template": "https://asta-tools.allen.ai/mcp/v1",
+      "auth": {
+        "kind": "none"
+      },
+      "fields": [],
+      "scopes": ["Find research papers", "Follow citations"],
+      "icon": "graduationcap.fill",
+      "notes": "Research papers from the Allen Institute for AI, with no account. What the assistant searches for goes there."
+    },
+    {
+      "id": "openstax",
+      "label": "OpenStax",
+      "group": "Search and study",
+      "transport": "http",
+      "url_template": "https://mcp.openstax.org/mcp",
+      "auth": {
+        "kind": "oauth",
+        "hint": "You sign in on OpenStax's own page, in the system sign-in sheet. Avenkin cannot see what you type there."
+      },
+      "sign_in_hosts": ["mcp.openstax.org"],
+      "fields": [],
+      "scopes": ["Read free textbooks"],
+      "icon": "book.fill",
+      "notes": "Free textbooks from OpenStax. You need an OpenStax account."
+    },
+    {
+      "id": "microsoft_learn",
+      "label": "Microsoft Learn",
+      "group": "Technical help",
+      "transport": "http",
+      "url_template": "https://learn.microsoft.com/api/mcp",
+      "auth": {
+        "kind": "none"
+      },
+      "fields": [],
+      "scopes": ["Search Microsoft documentation", "Find code samples"],
+      "icon": "text.book.closed.fill",
+      "notes": "Microsoft's public documentation, with no account. What the assistant looks up goes to Microsoft."
+    },
+    {
+      "id": "deepwiki",
+      "label": "DeepWiki",
+      "group": "Technical help",
+      "transport": "http",
+      "url_template": "https://mcp.deepwiki.com/mcp",
+      "auth": {
+        "kind": "none"
+      },
+      "fields": [],
+      "scopes": ["Ask about public GitHub projects"],
+      "icon": "questionmark.folder.fill",
+      "notes": "Answers about public GitHub projects, with no account. The project and your question go to DeepWiki."
+    },
+    {
       "id": "home_assistant",
       "label": "Home Assistant",
+      "group": "Your own servers",
       "transport": "http",
       "url_template": "http://{host}:8123/api/mcp",
       "auth": {
@@ -20,6 +246,7 @@
     {
       "id": "slack",
       "label": "Slack",
+      "group": "Your own servers",
       "transport": "http",
       "url_template": "http://{host}:3000/mcp",
       "auth": {
@@ -34,37 +261,9 @@
       "notes": "Point this at your own Slack MCP server. Outbound arguments are screened so tokens and PII don't leave the device."
     },
     {
-      "id": "notion",
-      "label": "Notion",
-      "transport": "http",
-      "url_template": "https://mcp.notion.com/mcp",
-      "auth": {
-        "kind": "oauth",
-        "hint": "You sign in on Notion's own page, in the system sign-in sheet. Avenkin cannot see what you type there."
-      },
-      "sign_in_hosts": ["mcp.notion.com"],
-      "fields": [],
-      "scopes": ["Read pages", "Create pages", "Search workspace"],
-      "icon": "doc.text.fill",
-      "notes": "Notion's hosted MCP server. The assistant can use what you give Avenkin access to when you sign in. If you have a Notion MCP token, you can use that instead: add https://mcp.notion.com/mcp with ＋ on the MCP Servers screen and paste the token there."
-    },
-    {
-      "id": "github",
-      "label": "GitHub",
-      "transport": "http",
-      "url_template": "https://api.githubcopilot.com/mcp/",
-      "auth": {
-        "kind": "bearer",
-        "hint": "Paste a GitHub personal access token. Make one on GitHub under Settings \u203a Developer settings \u203a Personal access tokens. Avenkin sends it as a Bearer header."
-      },
-      "fields": [],
-      "scopes": ["Read repos", "Issues & PRs", "Search code"],
-      "icon": "chevron.left.forwardslash.chevron.right",
-      "notes": "GitHub's hosted MCP server. The assistant acts on GitHub with your token and can do no more than the token allows."
-    },
-    {
       "id": "graph_memory",
       "label": "Graph Memory",
+      "group": "Your own servers",
       "transport": "http",
       "url_template": "http://{host}:{port}/mcp",
       "auth": {
@@ -75,14 +274,10 @@
         { "key": "host", "label": "Server host / IP", "placeholder": "127.0.0.1" },
         { "key": "port", "label": "Port", "placeholder": "8080" }
       ],
-      "scopes": [
-        "remember \u2014 store something you tell it",
-        "recall \u2014 look up what it holds",
-        "forget \u2014 remove something from it"
-      ],
+      "scopes": ["remember — store something you tell it", "recall — look up what it holds", "forget — remove something from it"],
       "icon": "brain",
       "requires_agent_mode": true,
-      "notes": "A memory server you run yourself, on your own machine. The assistant can ask it to remember, recall and forget \u2014 but it is a second memory beside the one on this phone, not a copy of it: nothing from your on-device brain is ever sent to it, and nothing it returns is written back in. Outbound arguments are screened before they leave the device."
+      "notes": "A memory server you run yourself, on your own machine. The assistant can ask it to remember, recall and forget — but it is a second memory beside the one on this phone, not a copy of it: nothing from your on-device brain is ever sent to it, and nothing it returns is written back in. Outbound arguments are screened before they leave the device."
     }
   ]
 }
