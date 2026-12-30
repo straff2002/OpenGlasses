@@ -145,7 +145,7 @@ Avenkin 正在公测。最快的方式是通过 TestFlight（Apple 的预发布�
 
 相机与显示功能取决于设备及 SDK 支持。Ray-Ban Display、Rokid Glasses 和 Even G2 眼镜提供镜内显示接入。选择设备组合前，请查看[设备说明](docs/CAPABILITIES.md#devices-and-displays)。
 
-**可用地区与地区差异。** App Store 版本将在除法国以外的所有欧盟及欧洲经济区国家提供，各地区功能相同。详见隐私声明中的[司法管辖与法律依据](privacy.html#jurisdictions)。
+**可用地区与地区差异。** App Store 版本将在除法国以外的所有欧盟及欧洲经济区国家提供，各地区功能相同；唯一区别是在上述地区新安装时，人脸模糊默认开启，可随时关闭。详见隐私声明中的[司法管辖与法律依据](privacy.html#jurisdictions)。
 
 ## 继续探索
 

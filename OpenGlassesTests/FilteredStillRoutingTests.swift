@@ -372,7 +372,14 @@ final class FilteredStillRoutingTests: XCTestCase {
         let tool = CapturePhotoTool(cameraService: unavailableProvider())
         let result = try await tool.execute(args: [:])
         XCTAssertNil(ToolResultImage.extract(from: result).image, "no image may reach the model")
-        XCTAssertTrue(result.contains("Could not capture"), "unexpected reply: \(result)")
+        XCTAssertEqual(result, CapturePhotoTool.blurCouldNotRunReply, "the reason and the fix must reach the model")
+    }
+
+    /// Only the blur gets the blur's reason: a camera that gave nothing keeps the plain reply.
+    func testCapturePhotoToolBlamesTheBlurOnlyWhenItWasTheBlur() async throws {
+        let tool = CapturePhotoTool(cameraService: FakeStillProvider(.unavailable(.noStill)))
+        let result = try await tool.execute(args: [:])
+        XCTAssertEqual(result, "Could not capture a photo from the camera.")
     }
 
     /// Field report (build 821): the glasses refused every camera start with an update required,

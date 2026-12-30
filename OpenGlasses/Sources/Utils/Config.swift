@@ -4361,11 +4361,15 @@ struct Config {
 
     // MARK: - Privacy Filter
 
+    static let privacyFilterKey = "privacyFilterEnabled"
+
+    /// Off until chosen, except that a new install in the EEA starts with it on
+    /// (`BystanderBlurRegionDefault`, which stores the value).
     static var privacyFilterEnabled: Bool {
-        get { PolicyEnvelope.bool(.privacyFilterEnabled, stored: UserDefaults.standard.object(forKey: "privacyFilterEnabled") as? Bool ?? false) }
+        get { PolicyEnvelope.bool(.privacyFilterEnabled, stored: UserDefaults.standard.object(forKey: privacyFilterKey) as? Bool ?? false) }
         set {
             guard !PolicyEnvelope.isLocked(.privacyFilterEnabled) else { return }
-            UserDefaults.standard.set(newValue, forKey: "privacyFilterEnabled")
+            UserDefaults.standard.set(newValue, forKey: privacyFilterKey)
         }
     }
 

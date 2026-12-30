@@ -266,7 +266,10 @@ struct OpenGlassesApp: App {
         // Read how this launch found the disk before anything below writes to it. Both migrations
         // that follow write defaults keys this reads, and the question it answers — "did this
         // install's preferences survive, or only its Keychain?" — is only answerable now.
-        Config.captureLaunchProvenance()
+        let launchProvenance = Config.captureLaunchProvenance()
+        // Plan PM: a new install is marked here; whether its face blur starts on waits for the App
+        // Store country, which `AppState` asks for.
+        BystanderBlurRegionDefault.noteLaunch(launchProvenance)
         // Move any plaintext provider secrets out of UserDefaults and into the
         // Keychain. Must run before anything reads a secret (AppState, LLM, TTS…).
         Config.migrateSecretsToKeychainIfNeeded()
@@ -4888,6 +4891,7 @@ class AppState: ObservableObject, AppStateProtocol {
 
         // Privacy filter — apply saved preference
         privacyFilter.isEnabled = Config.privacyFilterEnabled
+        settleBystanderBlurDefault()
         // Plan CP: attached once, for the app's lifetime. While the filter is off this is a plain
         // passthrough (no queue hop, no copy), so there is no cost to leaving it wired in — and
         // wiring it here rather than per-stream means a consumer cannot accidentally subscribe to
@@ -8249,6 +8253,17 @@ class AppState: ObservableObject, AppStateProtocol {
 
     /// Something is on air to people watching now. Blur Bystander Faces asks before going off then.
     var isStreamingLive: Bool { broadcastService.isBroadcasting || webRTCStreaming.isStreaming }
+
+    /// Plan PM: a new install in the EEA starts with the blur on. Does nothing on any other launch.
+    private func settleBystanderBlurDefault() {
+        guard BystanderBlurRegionDefault.isPending() else { return }
+        Task { [weak self] in
+            await MarketAvailability.shared.refresh()
+            guard BystanderBlurRegionDefault.settle(storefront: MarketAvailability.shared.storefront),
+                  let self else { return }
+            self.privacyFilter.isEnabled = Config.privacyFilterEnabled
+        }
+    }
 
     /// Blur Bystander Faces, from wherever it is changed (`BystanderBlurControl`).
     func setBystanderBlur(_ enabled: Bool) {
