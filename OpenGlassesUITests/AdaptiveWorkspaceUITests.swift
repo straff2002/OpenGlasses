@@ -61,11 +61,7 @@ final class AdaptiveWorkspaceUITests: AccessibilityAuditCase {
         enabled.switches.firstMatch.tap()
         XCTAssertEqual(enabled.value as? String, "0")
 
-        // Field Assist is the seventh row of the hub, so reaching it scrolls the hub, and scrolling
-        // down shrinks the tab bar to its mark: the other tabs are not there to tap. Scrolling back
-        // up brings them back, as it does for a wearer.
-        let avenkinTab = app.tabBars.buttons["Avenkin"]
-        for _ in 0..<4 where !avenkinTab.exists { app.swipeDown() }
+        bringBackTheTabs(in: app)
         openTab("Avenkin", in: app)
         XCUIDevice.shared.orientation = .landscapeLeft
         waitForOrientation(app, landscape: true)
@@ -84,6 +80,34 @@ final class AdaptiveWorkspaceUITests: AccessibilityAuditCase {
         openJob.tap()
         awaitScreen(app.textFields["Job number"], named: "The unfinished job is still accessible")
         awaitScreen(recordedReference, named: "The same recorded job reference after recovery")
+    }
+
+    /// Field Assist is the seventh row of the hub, so reaching it scrolls the hub, and scrolling
+    /// down shrinks the tab bar to its mark: the other tabs are not there to tap.
+    ///
+    /// Scrolling back up brought them back on a simulator here, and did not in CI, which builds
+    /// with another Xcode. So this tries each way a wearer has, in turn: scroll back up, tap the
+    /// mark, go back to the hub (the page that was scrolled) and scroll that. Each works alone
+    /// here (2026-12-31). If none does, the failure says what the bar held, in one line, because
+    /// CI's console keeps only the first.
+    private func bringBackTheTabs(in app: XCUIApplication, file: StaticString = #filePath, line: UInt = #line) {
+        let avenkinTab = app.tabBars.buttons["Avenkin"]
+        for _ in 0..<3 where !avenkinTab.exists { app.swipeDown() }
+        if !avenkinTab.exists {
+            let mark = app.tabBars.buttons.firstMatch
+            if mark.exists { mark.tap() }
+        }
+        if !avenkinTab.waitForExistence(timeout: 3) {
+            let back = app.navigationBars.buttons.firstMatch
+            if back.exists { back.tap() }
+            for _ in 0..<4 where !avenkinTab.exists { app.swipeDown() }
+        }
+        guard !avenkinTab.waitForExistence(timeout: 10) else { return }
+        let tabs = app.tabBars.buttons.allElementsBoundByIndex.map(\.label).joined(separator: ", ")
+        let bars = app.navigationBars.allElementsBoundByIndex.map(\.identifier).joined(separator: ", ")
+        XCTFail("The tabs did not come back. Tab bars: \(app.tabBars.count), holding [\(tabs)]; "
+                + "navigation bars [\(bars)]; alerts \(app.alerts.count), sheets \(app.sheets.count); "
+                + "orientation \(XCUIDevice.shared.orientation.rawValue)", file: file, line: line)
     }
 
     func testRotationPreservesTheDockPageAndConversation() {
