@@ -63,8 +63,7 @@ struct AutomationChecksView: View {
         String(localized: "Email and Message Checks", comment: "Screen title: daily checks of unread mail and messages.")
     }
 
-    @State private var share: ShareItem?
-    @State private var fileMissing = false
+    @State private var adding = ShortcutAdding()
 
     var body: some View {
         List {
@@ -83,7 +82,7 @@ struct AutomationChecksView: View {
                     Text(verbatim: check.does)
                         .font(.footnote)
                         .foregroundStyle(.secondary)
-                    Button("Add") { add(check) }
+                    Button("Add") { adding.add(check.file()) }
                         .accessibilityLabel(Text("Add \(check.title)", comment: "Button: adds a daily check to Shortcuts."))
                 } footer: {
                     Text(verbatim: check.leavesOut)
@@ -93,14 +92,7 @@ struct AutomationChecksView: View {
         }
         .navigationTitle(Text(verbatim: Self.screenTitle))
         .ogFormStyle()
-        .sheet(item: $share) { item in
-            ShareSheet(items: item.items, onComplete: item.onComplete)
-        }
-        .alert("Couldn't open this Shortcut", isPresented: $fileMissing) {
-            Button("OK", role: .cancel) {}
-        } message: {
-            Text("Its file is missing from this copy of Avenkin.")
-        }
+        .addsShortcuts($adding)
     }
 
     private var setUp: some View {
@@ -121,12 +113,30 @@ struct AutomationChecksView: View {
             Text("What it finds goes to the AI model you use in Avenkin, which can only sort it: it can't answer, move or delete anything. A model that runs on your iPhone can't do this in the background. To stop a check, turn it off or delete it in Shortcuts.")
         }
     }
+}
 
-    private func add(_ check: AutomationCheck) {
-        guard let url = check.file() else {
-            fileMissing = true
-            return
+/// One of the app's signed Shortcuts on its way to the Shortcuts app through the share sheet.
+struct ShortcutAdding {
+    var share: ShareItem?
+    var fileMissing = false
+
+    /// `file` is nil when the app doesn't have it, which the wearer is told.
+    mutating func add(_ file: URL?) {
+        share = file.map { ShareItem(items: [$0]) }
+        fileMissing = file == nil
+    }
+}
+
+extension View {
+    /// The share sheet and the missing-file alert behind an Add button.
+    func addsShortcuts(_ adding: Binding<ShortcutAdding>) -> some View {
+        sheet(item: adding.share) { item in
+            ShareSheet(items: item.items, onComplete: item.onComplete)
         }
-        share = ShareItem(items: [url])
+        .alert("Couldn't open this Shortcut", isPresented: adding.fileMissing) {
+            Button("OK", role: .cancel) {}
+        } message: {
+            Text("Its file is missing from this copy of Avenkin.")
+        }
     }
 }

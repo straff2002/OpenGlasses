@@ -74,11 +74,11 @@ enum JobSendNotifications {
 /// Routes a tap on the staged-send notification to the Job tab.
 ///
 /// Deliberately minimal. A tap is routed by `didReceive`. With the app open, `willPresent` shows
-/// five kinds of notification and no other: an update from the office, which only ever arrives
+/// six kinds of notification and no other: an update from the office, which only ever arrives
 /// while the app is open, because that is when the phone talks to the office; a trip reminder
 /// (`BookingReminderScheduler`); an agent's message (`AgentMessageNotification`), and a calendar or place reminder that
-/// isn't said (`AgentSpeechRoute`); and, silently, the actions held while the wearer was away
-/// (`HeldRecommendationNotification`). For everything
+/// isn't said (`AgentSpeechRoute`); a described screenshot (`PictureDescription`); and, silently, the
+/// actions held while the wearer was away (`HeldRecommendationNotification`). For everything
 /// else — timers, alarms, the digest, the staged-send line — it answers what the
 /// system does when a delegate does not answer at all, so their behaviour is what it was.
 @MainActor
@@ -163,6 +163,8 @@ final class JobSendNotificationRouter: NSObject, UNUserNotificationCenterDelegat
         if !remindersAreSaid, identifier == ParkingCaptureService.notificationIdentifier { return [.banner, .list] }
         // A stream's latest chat line: there to read, with nothing over the open app.
         if identifier == StreamChatNotification.identifier { return [.list] }
+        // What a screenshot shows, when it can't be said: the notification is all the wearer gets.
+        if identifier == PictureDescription.notificationIdentifier { return [.banner, .list, .sound] }
         // Held while away: the wearer may be looking at the app when "back" fires. Silent.
         if identifier == HeldRecommendationNotification.identifier { return [.banner, .list] }
         // Delivered, so that the wearer's automation sees it, but with nothing over the open app.

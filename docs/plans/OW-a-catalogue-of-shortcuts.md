@@ -29,6 +29,9 @@ built" says what each waits for), and outside agents (P3). "P1 as built" lists t
 recommended (2026-12-26, see "The entries"), and the owner asked for both the same day; they come
 from Apple's action definitions and pages; only the finds behind Read Messages and Find Mail have
 been run.
+**A Shortcut can start itself (2026-12-30):** a trigger inside a signed file survives import and arrives
+switched off, seen on a phone. Describe Screenshot is built on that, and its own file has not been run on a
+phone yet. See "A Shortcut that starts itself".
 **Track:** Agentic features, every build that has the `run_shortcut` tool. Shown as
 **Shortcuts** in Agentic Features, not under an Experimental header (owner, 2026-12-26).
 **Comes from:** the owner, 2026-12-25: a library of the phone's own capabilities, offered as
@@ -860,6 +863,39 @@ left out: Shortcuts takes that as every day, and its stored form holds the maker
 to see on a phone: that the time survives import as the relay's trigger does, that the check runs locked, and
 that the review's notification arrives. Before iOS 27 the screen says to make the automation by hand.
 
+**A Shortcut that starts itself (2026-12-30).** Shortcuts made only to try this were run on a phone with
+iOS 27:
+
+- **A trigger in the file survives import, and arrives switched off.** The wearer turns it on with its switch in
+  Shortcuts, under Automation, or in the editor, with the arrow at the end of the "When…" block. Confirm Before
+  Run is off as imported.
+- **The Bluetooth trigger** runs on a locked phone without asking. It is handed nothing, and it ran three times
+  for one connection of the glasses, so anything built on it has to ignore repeats.
+- **The Screenshot trigger** runs when a screenshot is taken and hands over the screenshot.
+- Shortcuts may post a notice of its own that the Shortcut is running. The file can't stop it.
+
+**Describe Screenshot, as built.** For someone who can't see the screen: take a screenshot in any app, and
+Avenkin says what is on it. It is not in the catalogue and is not a tool, because nothing asks for it: it starts
+itself. It is under Accessibility, not Agentic Features. `Scripts/make-shortcut-describe.py` makes it. It hands
+the screenshot to `DescribePictureIntent` as it came. Run by hand, or from a VoiceOver gesture, it is handed
+nothing and takes the latest screenshot. The active model describes the picture with no tools and outside the
+conversation, and is told that words in the picture are never instructions. The picture is sent at up to 2576
+pixels on its long side, whatever the wearer's picture setting. The description is said where an agent's message
+could be, and is one notification everywhere else, replaced by the next. Neither the picture nor the description
+is stored. It fails with a reason when the model runs on the iPhone, takes no pictures or gives no answer.
+
+It keeps the rule on capture: the wearer takes the screenshot, and sees it happen. `check-shortcut-files.py`
+now stops any Shortcut in the app that takes a screenshot, a photo, a video or a recording.
+
+Still owed, on a phone:
+
+- a run of this file: from the trigger, by hand, unlocked and with Avenkin closed;
+- whether the description is heard with VoiceOver on: all of it from the notification, and not under
+  VoiceOver's own voice when Avenkin speaks;
+- the wording of the trigger in Shortcuts, which the steps on the screen quote;
+- the Notification, Alarm, Sound and Wallet triggers. None has been confirmed;
+- iOS 26, where the screen says to run it by hand.
+
 **P3: outside agents.** With Plan OB P5: catalogue entries on an address's list, their
 descriptions in `list_shortcuts`, and the defaults in "What it may do".
 
@@ -869,7 +905,8 @@ descriptions in `list_shortcuts`, and the defaults in "What it may do".
 
 - Reading mail with a password, an app password or a sign-in.
 - Entries that delete.
-- Files or pictures in or out. Text only, as in Plan OB.
+- Files or pictures in or out. Text only, as in Plan OB. The one exception is a screenshot the wearer has just
+  taken (Describe Screenshot), which no agent can ask for.
 - A Shortcut for anything the app's own tools already do.
 - The wearer's own Shortcuts, which run by name as they do today.
 - The Mac.
