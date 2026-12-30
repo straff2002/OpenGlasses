@@ -14764,6 +14764,143 @@
         }
       }
     },
+    "%@ asks: %@" : {
+      "comment" : "A notification. An agent's name, such as Codex, then its question.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يسأل %1$@: %2$@"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ se ptá: %2$@"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ fragt: %2$@"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ asks: %2$@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ pregunta: %2$@"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ pregunta: %2$@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ demande : %2$@"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ demande : %2$@"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ שואל: %2$@"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ पूछ रहा है: %2$@"
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ kérdezi: %2$@"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ chiede: %2$@"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@からの質問: %2$@"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@의 질문: %2$@"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ vraagt: %2$@"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ pyta: %2$@"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ pergunta: %2$@"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ спрашивает: %2$@"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ запитує: %2$@"
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ پوچھ رہا ہے: %2$@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ 问：%2$@"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ 問：%2$@"
+          }
+        }
+      }
+    },
     "%@ asks: %@. Type an answer, or don't send." : {
       "localizations" : {
         "ar" : {
@@ -372376,6 +372513,282 @@
         }
       }
     },
+    "computer.push.body" : {
+      "comment" : "A notification sent by the push service, when the words can't be fetched from the computer.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "لديك إجابة أو رسالة أو سؤال بانتظارك."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Čeká na vás odpověď, zpráva nebo otázka."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eine Antwort, eine Nachricht oder eine Frage wartet auf dich."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "An answer, a message or a question is waiting for you."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Te espera una respuesta, un mensaje o una pregunta."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Te espera una respuesta, un mensaje o una pregunta."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Une réponse, un message ou une question vous attend."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Une réponse, un message ou une question vous attend."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "מחכה לך תשובה, הודעה או שאלה."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "आपके लिए एक जवाब, संदेश या सवाल इंतज़ार कर रहा है।"
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Egy válasz, üzenet vagy kérdés vár Önre."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ti aspetta una risposta, un messaggio o una domanda."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "回答、メッセージ、または質問が届いています。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "답변, 메시지 또는 질문이 기다리고 있습니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Er wacht een antwoord, bericht of vraag op u."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Czeka na Ciebie odpowiedź, wiadomość lub pytanie."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uma resposta, mensagem ou pergunta espera por você."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Вас ждёт ответ, сообщение или вопрос."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "На вас чекає відповідь, повідомлення або запитання."
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "آپ کے لیے ایک جواب، پیغام یا سوال منتظر ہے۔"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "有回答、消息或问题在等你。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "有回答、訊息或問題在等你。"
+          }
+        }
+      }
+    },
+    "computer.push.title" : {
+      "comment" : "Title of a notification sent by the push service, before the computer's own name replaces it.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "حاسوبك"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Váš počítač"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dein Computer"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your computer"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu ordenador"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu computadora"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Votre ordinateur"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Votre ordinateur"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "המחשב שלך"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "आपका कंप्यूटर"
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Az Ön számítógépe"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il tuo computer"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "あなたのコンピュータ"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "내 컴퓨터"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uw computer"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Twój komputer"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seu computador"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ваш компьютер"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ваш комп’ютер"
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "آپ کا کمپیوٹر"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你的电脑"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你的電腦"
+          }
+        }
+      }
+    },
     "Concise" : {
       "localizations" : {
         "ar" : {
@@ -379803,6 +380216,136 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "「連接你自己的代理」（在「自主特徵」中）在你新增代理之前，不會向位於 connector.avenkin.com 的 Avenkin 中繼傳送任何內容。之後，這支手機會向中繼傳送：為該代理產生的 ID、金鑰和權杖，你的訂閱證明（App Store 簽署的訂閱紀錄，或你團隊的授權碼，其中包含你所屬組織的名稱），代理可以使用的工具，是否允許它得知為什麼聯絡不到你，以及用來讓代理登入的一次性代碼和機密值。檢查訊息時，如果聯絡不到你，它還會傳送一個固定詞語，並傳送哪些訊息已處理完畢、每則的結果如何；證明大約每週會重新傳送一次。你傳送圖片給代理時，其中的臉孔會被模糊，並連同你對它說的話一起密封傳送。中繼最多保留最後一張一天，而且只在該代理要求查看時才開啟。這支手機絕不會傳送任何其他照片、你的對話、錄音錄影、位置或你為代理取的名稱。你傳送到已配對電腦的圖片會以同樣方式模糊臉孔，並透過你自己的網路直接送達，絕不經過 Avenkin。中繼只在一次請求的時間內能看到代理的訊息，隨後會將其密封儲存，只有這支手機才能開啟。"
+          }
+        }
+      }
+    },
+    "Connect your own agents (in Agentic Features) sends nothing to Avenkin's relay at connector.avenkin.com until you add an agent. Then this phone sends the relay an id, a key and a token made for that agent, proof of your subscription (the App Store's signed record of it, or your team's licence code, which names your organisation), the tools the agent may use, whether it may hear why you can't be reached, and a one-time code and a secret that sign the agent in. When it checks for messages it also sends one fixed word if you can't be reached, and which messages were finished with and how each went; the proof is sent again about once a week. When you send an agent a picture, faces in it are blurred and it goes sealed, with what you said about it. The relay keeps the last one for up to a day and opens it only while that agent is asking to see it. It never sends any other photo, your conversations, recordings, location or your name for the agent. A picture you send to a computer you paired is blurred the same way and goes straight to it over your own network, never through Avenkin. While notifications from that computer are on, this phone also gives Avenkin's service at push.avenkin.com the token Apple made for its notifications and a key for each computer. Your computer tells the service that something is waiting, with no words, and Apple shows the notification. The service forgets the token when you turn notifications off or remove the computer, or 90 days after it was last used. The relay sees an agent's message for the length of one request, then stores it sealed so that only this phone can open it." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "لا يرسل خيار «ربط وكلائك» (في «ميزات الوكيل») أي شيء إلى وسيط Avenkin على connector.avenkin.com إلى أن تضيف وكيلًا. عندئذٍ يرسل هذا الهاتف إلى الوسيط معرّفًا ومفتاحًا ورمزًا مميزًا أُنشئت لذلك الوكيل، وإثباتًا لاشتراكك (سجل App Store الموقّع الخاص به، أو رمز ترخيص فريقك الذي يذكر اسم منظمتك)، والأدوات التي يمكن للوكيل استخدامها، وما إذا كان يجوز له أن يعرف سبب تعذّر الوصول إليك، ورمزًا لمرة واحدة وسرًّا يسجّلان دخول الوكيل. وعندما يتحقق من الرسائل، يرسل أيضًا كلمة ثابتة واحدة إذا تعذّر الوصول إليك، والرسائل التي انتهى التعامل معها وما آلت إليه كل منها؛ ويُرسل الإثبات مجددًا مرة كل أسبوع تقريبًا. عندما ترسل صورة إلى وكيل، تُموَّه الوجوه فيها وتُرسل مختومة مع ما قلته عنها. يحتفظ الوسيط بآخر صورة لمدة يوم كحد أقصى، ولا يفتحها إلا أثناء طلب ذلك الوكيل رؤيتها. ولا يرسل هذا الهاتف أبدًا أي صورة أخرى أو محادثاتك أو تسجيلاتك أو موقعك أو الاسم الذي أعطيته للوكيل. أما الصورة التي ترسلها إلى حاسوب أقرنته فتُموَّه بالطريقة نفسها وتنتقل إليه مباشرة عبر شبكتك الخاصة، ولا تمر أبدًا عبر Avenkin. وما دامت الإشعارات من ذلك الحاسوب مفعّلة، يعطي هذا الهاتف أيضًا خدمة Avenkin على push.avenkin.com الرمز المميز الذي أنشأته Apple لإشعاراته ومفتاحًا لكل حاسوب. يخبر حاسوبك الخدمة بأن هناك شيئًا بانتظارك، من دون أي نص، وتعرض Apple الإشعار. وتنسى الخدمة الرمز المميز عندما توقف الإشعارات أو تزيل الحاسوب، أو بعد 90 يومًا من آخر استخدام له. يرى الوسيط رسالة الوكيل طوال مدة طلب واحد، ثم يخزّنها مختومة بحيث لا يستطيع فتحها إلا هذا الهاتف."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Možnost Připojit vlastní agenty (v části Funkce agentů) na přenosový server aplikace Avenkin na adrese connector.avenkin.com nic neposílá, dokud nepřidáte agenta. Potom tento telefon posílá přenosovému serveru ID, klíč a token vytvořené pro tohoto agenta, doklad o vašem předplatném (podepsaný záznam z App Storu, nebo kód vaší týmové licence, který uvádí název vaší organizace), nástroje, které agent smí používat, údaj, jestli se smí dozvědět, proč nejste k zastižení, a jednorázový kód a tajný klíč, kterými se agent přihlásí. Když telefon kontroluje zprávy, pošle také jedno pevně dané slovo, pokud nejste k zastižení, a údaj, které zprávy byly vyřízeny a jak každá dopadla; doklad o předplatném se posílá znovu asi jednou týdně. Když agentovi pošlete obrázek, rozmažou se na něm obličeje a odešle se zapečetěný spolu s tím, co jste o něm řekli. Přenosový server uchovává poslední obrázek nejdéle jeden den a otevře ho, jen když si ho ten agent chce prohlédnout. Telefon nikdy neposílá žádnou jinou fotku, vaše konverzace, nahrávky, polohu ani název, který jste agentovi dali. Obrázek, který pošlete do spárovaného počítače, se rozmaže stejným způsobem a jde do něj přímo přes vaši vlastní síť, nikdy přes Avenkin. Dokud jsou oznámení z tohoto počítače zapnutá, telefon také předává službě Avenkin na adrese push.avenkin.com token, který Apple vytvořil pro jeho oznámení, a klíč pro každý počítač. Počítač službě sdělí, že něco čeká, beze slov, a oznámení zobrazí Apple. Služba token zapomene, když oznámení vypnete nebo počítač odeberete, nebo 90 dní po jeho posledním použití. Přenosový server vidí zprávu agenta po dobu jednoho požadavku a pak ji uloží zapečetěnou tak, že ji může otevřít jen tento telefon."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "„Eigene Agenten verbinden“ (unter „Agentenfunktionen“) sendet nichts an das Relay von Avenkin unter connector.avenkin.com, bis du einen Agenten hinzufügst. Dann sendet dieses iPhone dem Relay eine ID, einen Schlüssel und ein Token, die für diesen Agenten erstellt wurden, einen Nachweis deines Abonnements (den signierten Eintrag des App Store darüber oder den Lizenzcode deines Teams, der deine Organisation nennt), die Tools, die der Agent verwenden darf, ob er erfahren darf, warum du nicht erreichbar bist, sowie einen Einmalcode und ein Geheimnis, mit denen der Agent angemeldet wird. Beim Abrufen von Nachrichten sendet es außerdem ein festes Wort, wenn du nicht erreichbar bist, und welche Nachrichten erledigt sind und wie jede davon ausgegangen ist; der Nachweis wird etwa einmal pro Woche erneut gesendet. Wenn du einem Agenten ein Bild sendest, werden Gesichter darin unscharf gemacht, und es wird versiegelt übertragen, zusammen mit dem, was du dazu gesagt hast. Das Relay behält das letzte Bild bis zu einen Tag lang und öffnet es nur, während dieser Agent darum bittet, es zu sehen. Andere Fotos, deine Gespräche, Aufnahmen, deinen Standort oder den Namen, den du dem Agenten gegeben hast, sendet dieses iPhone nie an das Relay. Ein Bild, das du an einen von dir gekoppelten Computer sendest, wird genauso unscharf gemacht und geht über dein eigenes Netzwerk direkt dorthin, nie über Avenkin. Solange Mitteilungen von diesem Computer eingeschaltet sind, gibt dieses iPhone dem Dienst von Avenkin unter push.avenkin.com außerdem das Token, das Apple für seine Mitteilungen erstellt hat, und einen Schlüssel für jeden Computer. Dein Computer teilt dem Dienst ohne jeden Text mit, dass etwas wartet, und Apple zeigt die Mitteilung an. Der Dienst vergisst das Token, wenn du die Mitteilungen ausschaltest oder den Computer entfernst, oder 90 Tage nach der letzten Verwendung. Das Relay sieht die Nachricht eines Agenten für die Dauer einer Anfrage und speichert sie dann so versiegelt, dass nur dieses iPhone sie öffnen kann."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Conectar tus propios agentes (en Funciones de agente) no envía nada al relé de Avenkin en connector.avenkin.com hasta que añadas un agente. Entonces este móvil envía al relé un identificador, una clave y un token creados para ese agente, un comprobante de tu suscripción (el registro firmado de la App Store, o el código de licencia de tu equipo, que nombra a tu organización), las herramientas que el agente puede usar, si puede saber por qué no se te puede contactar, y un código de un solo uso y un secreto que inician la sesión del agente. Cuando comprueba si hay mensajes, también envía una palabra fija si no se te puede contactar, y qué mensajes ya se atendieron y cómo terminó cada uno; el comprobante se vuelve a enviar más o menos una vez por semana. Cuando envías una imagen a un agente, se difuminan las caras que haya en ella y va sellada junto con lo que dijiste sobre ella. El relé guarda la última durante un día como máximo y la abre solo mientras ese agente pide verla. Este móvil nunca envía ninguna otra foto, tus conversaciones, grabaciones, ubicación ni el nombre que le das al agente. Una imagen que envías a un ordenador que has emparejado se difumina de la misma forma y va directamente a él por tu propia red, nunca a través de Avenkin. Mientras las notificaciones de ese ordenador están activadas, este móvil también da al servicio de Avenkin en push.avenkin.com el token que Apple creó para sus notificaciones y una clave para cada ordenador. Tu ordenador le dice al servicio que hay algo esperando, sin ningún texto, y Apple muestra la notificación. El servicio olvida el token cuando desactivas las notificaciones o eliminas el ordenador, o 90 días después de su último uso. El relé ve el mensaje de un agente durante lo que dura una solicitud y después lo guarda sellado, de modo que solo este móvil puede abrirlo."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Conectar tus propios agentes (en Funciones de agente) no envía nada al relé de Avenkin en connector.avenkin.com hasta que agregues un agente. Entonces este celular envía al relé un identificador, una clave y un token creados para ese agente, un comprobante de tu suscripción (el registro firmado de la App Store, o el código de licencia de tu equipo, que nombra a tu organización), las herramientas que el agente puede usar, si puede saber por qué no se te puede contactar, y un código de un solo uso y un secreto que inician la sesión del agente. Cuando verifica si hay mensajes, también envía una palabra fija si no se te puede contactar, y qué mensajes ya se atendieron y cómo terminó cada uno; el comprobante se vuelve a enviar más o menos una vez por semana. Cuando envías una imagen a un agente, se difuminan las caras que haya en ella y va sellada junto con lo que dijiste sobre ella. El relé guarda la última durante un día como máximo y la abre solo mientras ese agente pide verla. Este celular nunca envía ninguna otra foto, tus conversaciones, grabaciones, ubicación ni el nombre que le das al agente. Una imagen que envías a una computadora que emparejaste se difumina de la misma forma y va directamente a ella por tu propia red, nunca a través de Avenkin. Mientras las notificaciones de esa computadora están activadas, este celular también da al servicio de Avenkin en push.avenkin.com el token que Apple creó para sus notificaciones y una clave para cada computadora. Tu computadora le dice al servicio que hay algo esperando, sin ningún texto, y Apple muestra la notificación. El servicio olvida el token cuando desactivas las notificaciones o eliminas la computadora, o 90 días después de su último uso. El relé ve el mensaje de un agente durante lo que dura una solicitud y después lo guarda sellado, de modo que solo este celular puede abrirlo."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Connecter vos propres agents (dans Fonctionnalités agentiques) n’envoie rien au relais d’Avenkin à connector.avenkin.com tant que vous n’ajoutez pas un agent. Ensuite, ce téléphone envoie au relais un identifiant, une clé et un jeton créés pour cet agent, une preuve de votre abonnement (l’enregistrement signé par l’App Store, ou le code de licence de votre équipe, qui nomme votre organisation), les outils que l’agent peut utiliser, s’il peut savoir pourquoi vous n’êtes pas joignable, ainsi qu’un code unique et un secret qui connectent l’agent. Quand il vérifie les messages, il envoie aussi un seul mot prédéfini si vous n’êtes pas joignable, et indique quels messages ont été traités et le résultat de chacun ; la preuve est renvoyée environ une fois par semaine. Quand vous envoyez une image à un agent, les visages y sont floutés et elle part scellée, avec ce que vous en avez dit. Le relais garde la dernière pendant un jour au plus et ne l’ouvre que pendant que cet agent demande à la voir. Ce téléphone n’envoie jamais d’autre photo, ni vos conversations, vos enregistrements, votre position ou le nom que vous donnez à l’agent. Une image que vous envoyez à un ordinateur que vous avez jumelé est floutée de la même façon et y va directement par votre propre réseau, jamais par Avenkin. Tant que les notifications de cet ordinateur sont activées, ce téléphone donne aussi au service d’Avenkin à l’adresse push.avenkin.com le jeton créé par Apple pour ses notifications et une clé pour chaque ordinateur. Votre ordinateur indique au service que quelque chose vous attend, sans aucun texte, et Apple affiche la notification. Le service oublie le jeton quand vous désactivez les notifications ou supprimez l’ordinateur, ou 90 jours après sa dernière utilisation. Le relais voit le message d’un agent le temps d’une seule requête, puis le conserve scellé pour que seul ce téléphone puisse l’ouvrir."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Connecter vos propres agents (dans Fonctionnalités agentiques) n’envoie rien au relais d’Avenkin à connector.avenkin.com tant que vous n’ajoutez pas un agent. Ensuite, ce téléphone envoie au relais un identifiant, une clé et un jeton créés pour cet agent, une preuve de votre abonnement (l’enregistrement signé par l’App Store, ou le code de licence de votre équipe, qui nomme votre organisation), les outils que l’agent peut utiliser, s’il peut savoir pourquoi vous n’êtes pas joignable, ainsi qu’un code unique et un secret qui connectent l’agent. Quand il vérifie les messages, il envoie aussi un seul mot prédéfini si vous n’êtes pas joignable, et indique quels messages ont été traités et le résultat de chacun; la preuve est renvoyée environ une fois par semaine. Quand vous envoyez une image à un agent, les visages y sont floutés et elle part scellée, avec ce que vous en avez dit. Le relais garde la dernière pendant un jour au plus et ne l’ouvre que pendant que cet agent demande à la voir. Ce téléphone n’envoie jamais d’autre photo, ni vos conversations, vos enregistrements, votre position ou le nom que vous donnez à l’agent. Une image que vous envoyez à un ordinateur que vous avez jumelé est floutée de la même façon et y va directement par votre propre réseau, jamais par Avenkin. Tant que les notifications de cet ordinateur sont activées, ce téléphone donne aussi au service d’Avenkin à l’adresse push.avenkin.com le jeton créé par Apple pour ses notifications et une clé pour chaque ordinateur. Votre ordinateur indique au service que quelque chose vous attend, sans aucun texte, et Apple affiche la notification. Le service oublie le jeton quand vous désactivez les notifications ou supprimez l’ordinateur, ou 90 jours après sa dernière utilisation. Le relais voit le message d’un agent le temps d’une seule requête, puis le conserve scellé pour que seul ce téléphone puisse l’ouvrir."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "חיבור הסוכנים שלך (ביכולות סוכן) לא שולח דבר לממסר של Avenkin בכתובת connector.avenkin.com עד שתוסיף סוכן. אז הטלפון הזה שולח לממסר מזהה, מפתח ואסימון שנוצרו עבור אותו סוכן, הוכחה למינוי שלך (הרשומה החתומה שלו מ-App Store, או קוד הרישיון של הצוות שלך, שמציין את שם הארגון), את הכלים שהסוכן רשאי להשתמש בהם, אם מותר לו לשמוע למה אי אפשר להשיג אותך, וקוד חד-פעמי וסוד שמחברים את הסוכן. כשהוא בודק אם יש הודעות, הוא שולח גם מילה קבועה אחת אם אי אפשר להשיג אותך, ואילו הודעות טופלו ואיך הסתיימה כל אחת; ההוכחה נשלחת שוב בערך פעם בשבוע. כשאתה שולח תמונה לסוכן, הפנים שבה מטושטשות והיא נשלחת מוצפנת יחד עם מה שאמרת עליה. הממסר שומר את התמונה האחרונה עד יום אחד, ופותח אותה רק בזמן שאותו סוכן מבקש לראות אותה. הטלפון הזה אף פעם לא שולח שום תמונה אחרת, את השיחות, ההקלטות, המיקום או השם שנתת לסוכן. תמונה שאתה שולח למחשב שצימדת מטושטשת באותו אופן ועוברת אליו ישירות דרך הרשת שלך, אף פעם לא דרך Avenkin. כל עוד ההתראות מהמחשב הזה פועלות, הטלפון הזה גם נותן לשירות של Avenkin בכתובת push.avenkin.com את האסימון ש-Apple יצרה עבור ההתראות שלו ומפתח לכל מחשב. המחשב שלך אומר לשירות שמשהו מחכה, בלי שום טקסט, ו-Apple מציגה את ההתראה. השירות שוכח את האסימון כשאתה מכבה את ההתראות או מסיר את המחשב, או 90 יום אחרי השימוש האחרון בו. הממסר רואה הודעה של סוכן למשך בקשה אחת, ואז שומר אותה מוצפנת כך שרק הטלפון הזה יכול לפתוח אותה."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“अपने एजेंट कनेक्ट करें” (“एजेंट वाले फ़ीचर” में) connector.avenkin.com पर मौजूद Avenkin के रिले को तब तक कुछ नहीं भेजता, जब तक आप कोई एजेंट नहीं जोड़ते। उसके बाद यह फ़ोन रिले को ये चीज़ें भेजता है: उस एजेंट के लिए बनाई गई ID, कुंजी और टोकन, आपके सब्सक्रिप्शन का सबूत (App Store का हस्ताक्षर किया हुआ रिकॉर्ड, या आपकी टीम का लाइसेंस कोड, जिसमें आपके संगठन का नाम होता है), एजेंट कौन-से टूल इस्तेमाल कर सकता है, आपसे संपर्क न हो पाने की वजह उसे बताई जा सकती है या नहीं, और एजेंट को साइन इन कराने वाला एक बार का कोड और एक सीक्रेट। संदेशों की जाँच करते समय, अगर आपसे संपर्क न हो सकता हो तो यह एक तय शब्द भी भेजता है, और यह भी कि किन संदेशों का काम पूरा हुआ और हर एक का नतीजा क्या रहा; सबूत लगभग हफ़्ते में एक बार फिर भेजा जाता है। जब आप एजेंट को तस्वीर भेजते हैं, तो उसमें चेहरे धुँधले कर दिए जाते हैं और वह सील होकर जाती है, साथ में वह भी जो आपने उसके बारे में कहा। रिले आख़िरी तस्वीर ज़्यादा से ज़्यादा एक दिन रखता है और उसे तभी खोलता है जब वह एजेंट उसे देखने का अनुरोध कर रहा हो। यह फ़ोन कोई दूसरी फ़ोटो, आपकी बातचीत, रिकॉर्डिंग, लोकेशन या वह नाम कभी नहीं भेजता जो आपने एजेंट को दिया है। जो तस्वीर आप अपने जोड़े हुए कंप्यूटर को भेजते हैं, वह भी इसी तरह धुँधली की जाती है और आपके अपने नेटवर्क से सीधे उस पर जाती है, कभी Avenkin से होकर नहीं। जब तक उस कंप्यूटर की सूचनाएँ चालू हैं, यह फ़ोन push.avenkin.com पर Avenkin की सेवा को वह टोकन भी देता है जो Apple ने इसकी सूचनाओं के लिए बनाया है, और हर कंप्यूटर के लिए एक कुंजी भी। आपका कंप्यूटर सेवा को बिना किसी टेक्स्ट के बताता है कि कुछ इंतज़ार कर रहा है, और Apple सूचना दिखाता है। जब आप सूचनाएँ बंद करते हैं या कंप्यूटर हटाते हैं, या आख़िरी इस्तेमाल के 90 दिन बाद, सेवा टोकन को भूल जाती है। रिले को एजेंट का संदेश सिर्फ़ एक अनुरोध जितनी देर दिखता है, फिर वह उसे सील करके रखता है ताकि सिर्फ़ यही फ़ोन उसे खोल सके।"
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A Saját ügynökök csatlakoztatása (az Ügynöki jellemzők között) semmit sem küld az Avenkin továbbítójának (connector.avenkin.com), amíg hozzá nem ad egy ügynököt. Ezután ez a telefon a következőket küldi a továbbítónak: egy azonosítót, egy kulcsot és egy tokent, amelyek ahhoz az ügynökhöz készültek, az előfizetése igazolását (az App Store aláírt bejegyzését vagy a csapata licenckódját, amely megnevezi a szervezetét), az ügynök által használható eszközöket, azt, hogy megtudhatja-e, miért nem érhető el Ön, valamint egy egyszeri kódot és egy titkot, amelyekkel az ügynök bejelentkezik. Üzenetek ellenőrzésekor elküld egyetlen rögzített szót is, ha Ön nem érhető el, továbbá azt, hogy mely üzenetek lettek elintézve, és melyik milyen eredménnyel; az igazolást körülbelül hetente egyszer újra elküldi. Amikor képet küld egy ügynöknek, az arcokat elmossuk rajta, és a kép lepecsételve megy el azzal együtt, amit Ön mondott róla. A továbbító az utolsó képet legfeljebb egy napig őrzi meg, és csak addig nyitja ki, amíg az az ügynök meg akarja nézni. Ez a telefon soha nem küld el semmilyen más fényképet, sem a beszélgetéseit, a felvételeit, a helyzetét vagy azt a nevet, amelyet az ügynöknek adott. A párosított számítógépére küldött képen ugyanígy elmossuk az arcokat, és a kép közvetlenül oda megy a saját hálózatán, soha nem az Avenkinen keresztül. Amíg az adott számítógép értesítései be vannak kapcsolva, ez a telefon az Avenkin push.avenkin.com címen elérhető szolgáltatásának is átadja azt a tokent, amelyet az Apple az értesítéseihez hozott létre, valamint egy-egy kulcsot minden számítógéphez. A számítógépe szöveg nélkül közli a szolgáltatással, hogy valami várakozik, és az Apple megjeleníti az értesítést. A szolgáltatás elfelejti a tokent, ha kikapcsolja az értesítéseket vagy eltávolítja a számítógépet, illetve 90 nappal az utolsó használat után. A továbbító csak egyetlen kérés idejére látja az ügynök üzenetét, utána lepecsételve tárolja, hogy csak ez a telefon nyithassa meg."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Connetti i tuoi agenti (in Caratteristiche agentiche) non invia nulla al relay di Avenkin su connector.avenkin.com finché non aggiungi un agente. Da quel momento questo telefono invia al relay un ID, una chiave e un token creati per quell’agente, la prova del tuo abbonamento (la registrazione firmata dall’App Store, oppure il codice di licenza del tuo team, che indica il nome della tua organizzazione), gli strumenti che l’agente può usare, se può sapere perché non sei raggiungibile, e un codice monouso e un segreto che fanno accedere l’agente. Quando controlla i messaggi invia anche una sola parola fissa se non sei raggiungibile, e quali messaggi sono stati gestiti e com’è andato ciascuno; la prova viene inviata di nuovo circa una volta alla settimana. Quando invii un’immagine a un agente, i volti vengono sfocati e parte sigillata insieme a ciò che hai detto. Il relay conserva l’ultima per un giorno al massimo e la apre solo mentre quell’agente chiede di vederla. Questo telefono non invia mai altre foto, le tue conversazioni, le registrazioni, la posizione o il nome che dai all’agente. Un’immagine che invii a un computer che hai abbinato viene sfocata allo stesso modo e va direttamente lì sulla tua rete, mai tramite Avenkin. Finché le notifiche di quel computer sono attive, questo telefono fornisce anche al servizio di Avenkin su push.avenkin.com il token creato da Apple per le sue notifiche e una chiave per ogni computer. Il tuo computer dice al servizio che c’è qualcosa in attesa, senza alcun testo, e Apple mostra la notifica. Il servizio dimentica il token quando disattivi le notifiche o rimuovi il computer, oppure 90 giorni dopo l’ultimo utilizzo. Il relay vede il messaggio di un agente per la durata di una sola richiesta, poi lo conserva sigillato in modo che solo questo telefono possa aprirlo."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "「自分のエージェントを接続」（エージェント機能内）は、エージェントを追加するまで、connector.avenkin.com にあるAvenkinのリレーに何も送りません。追加すると、この電話は次のものをリレーに送ります。そのエージェント用に作られたID、キー、トークン。サブスクリプションの証明（App Storeの署名付き記録、または組織名が記載されたチームのライセンスコード）。エージェントが使えるツール。あなたに連絡できない理由をエージェントに伝えてよいかどうか。エージェントをサインインさせるワンタイムコードとシークレット。メッセージを確認するときは、あなたに連絡できない場合は決まった一語と、どのメッセージの処理が終わり、それぞれどうなったかも送ります。証明は約1週間に1回、再送されます。エージェントに画像を送るときは、写っている顔をぼかし、あなたがその画像について話した内容と一緒に封をして送ります。リレーは最後の1枚を最長1日保管し、そのエージェントが見ようとしている間だけ開きます。それ以外の写真、あなたの会話、録音・録画、位置情報、エージェントに付けた名前がこの電話から送られることはありません。ペアリングしたコンピュータに送る画像も同じように顔をぼかし、ご自身のネットワークを通って直接送られます。Avenkinを経由することはありません。そのコンピュータからの通知がオンの間、この電話は、Appleがこの電話の通知用に作成したトークンと、コンピュータごとのキーも、push.avenkin.comにあるAvenkinのサービスに渡します。コンピュータは、何かが届いていることだけを内容なしでサービスに伝え、Appleが通知を表示します。通知をオフにするかコンピュータを削除したとき、または最後に使われてから90日後に、サービスはトークンを消去します。リレーがエージェントのメッセージを見られるのは、1回のリクエストの間だけです。その後は、この電話だけが開けるように封をして保管します。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“내 에이전트 연결”(에이전트 기능에 있음)은 에이전트를 추가하기 전에는 connector.avenkin.com에 있는 Avenkin 릴레이로 아무것도 보내지 않습니다. 추가하면 이 휴대전화는 그 에이전트용으로 만든 ID, 키, 토큰, 구독 증명(App Store의 서명된 구독 기록 또는 조직 이름이 들어 있는 팀 라이선스 코드), 에이전트가 사용할 수 있는 도구, 연락할 수 없는 이유를 에이전트가 들어도 되는지 여부, 그리고 에이전트를 로그인시키는 일회용 코드와 비밀 값을 릴레이에 보냅니다. 메시지를 확인할 때는 연락할 수 없는 경우 정해진 단어 하나와, 어떤 메시지의 처리가 끝났고 각각 어떻게 되었는지도 보냅니다. 증명은 일주일에 한 번 정도 다시 보냅니다. 에이전트에 사진을 보낼 때는 사진 속 얼굴을 흐리게 처리하고, 사진에 대해 말한 내용과 함께 봉인해 보냅니다. 릴레이는 마지막 사진을 최대 하루 동안 보관하며, 그 에이전트가 보려고 요청하는 동안에만 엽니다. 이 휴대전화는 다른 사진, 대화, 녹음 및 녹화, 위치, 내가 에이전트에 지어 준 이름은 절대 보내지 않습니다. 페어링한 컴퓨터로 보내는 사진도 같은 방식으로 흐리게 처리되고 내 네트워크를 통해 컴퓨터로 바로 전송되며, Avenkin을 거치지 않습니다. 그 컴퓨터의 알림이 켜져 있는 동안 이 휴대전화는 Apple이 이 휴대전화의 알림용으로 만든 토큰과 컴퓨터별 키도 push.avenkin.com에 있는 Avenkin 서비스에 제공합니다. 컴퓨터는 내용 없이 기다리는 항목이 있다는 사실만 서비스에 알리고, Apple이 알림을 표시합니다. 알림을 끄거나 컴퓨터를 제거하면, 또는 마지막으로 사용한 지 90일이 지나면 서비스는 토큰을 삭제합니다. 릴레이는 요청 한 번이 처리되는 동안에만 에이전트의 메시지를 볼 수 있고, 그 뒤에는 이 휴대전화만 열 수 있도록 봉인해 보관합니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uw eigen agenten verbinden (in Agentische functies) stuurt niets naar de relay van Avenkin op connector.avenkin.com totdat u een agent toevoegt. Daarna stuurt deze telefoon de relay een ID, een sleutel en een token die voor die agent zijn gemaakt, een bewijs van uw abonnement (de ondertekende registratie ervan van de App Store, of de licentiecode van uw team, waarin uw organisatie wordt genoemd), de tools die de agent mag gebruiken, of hij mag horen waarom u niet bereikbaar bent, en een eenmalige code en een geheim waarmee de agent wordt aangemeld. Bij het controleren op berichten stuurt hij ook één vast woord als u niet bereikbaar bent, en welke berichten zijn afgehandeld en hoe dat bij elk bericht is gegaan; het bewijs wordt ongeveer één keer per week opnieuw gestuurd. Wanneer u een afbeelding naar een agent stuurt, worden gezichten daarin vervaagd en gaat ze verzegeld weg, samen met wat u erover hebt gezegd. De relay bewaart de laatste maximaal een dag en opent die alleen terwijl die agent erom vraagt. Deze telefoon stuurt nooit een andere foto, uw gesprekken, opnamen, locatie of uw naam voor de agent. Een afbeelding die u naar een gekoppelde computer stuurt, wordt op dezelfde manier vervaagd en gaat er rechtstreeks heen via uw eigen netwerk, nooit via Avenkin. Zolang meldingen van die computer aanstaan, geeft deze telefoon de dienst van Avenkin op push.avenkin.com ook het token dat Apple voor zijn meldingen heeft gemaakt en een sleutel voor elke computer. Uw computer laat de dienst zonder tekst weten dat er iets wacht, en Apple toont de melding. De dienst vergeet het token als u meldingen uitschakelt of de computer verwijdert, of 90 dagen na het laatste gebruik. De relay ziet het bericht van een agent zolang één verzoek duurt en bewaart het daarna verzegeld, zodat alleen deze telefoon het kan openen."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Opcja „Połącz własnych agentów” (w sekcji Funkcje agentów) nie wysyła niczego na serwer pośredniczący Avenkin pod adresem connector.avenkin.com, dopóki nie dodasz agenta. Wtedy ten telefon wysyła na serwer pośredniczący identyfikator, klucz i token utworzone dla tego agenta, potwierdzenie twojej subskrypcji (jej zapis podpisany przez App Store lub kod licencji twojego zespołu, który zawiera nazwę organizacji), narzędzia, których agent może używać, informację, czy może on poznać powód, dla którego nie można się z tobą skontaktować, oraz kod jednorazowy i sekret, które logują agenta. Gdy telefon sprawdza wiadomości, wysyła też jedno ustalone słowo, jeśli nie można się z tobą skontaktować, oraz informację, które wiadomości zostały obsłużone i z jakim wynikiem; potwierdzenie jest wysyłane ponownie mniej więcej raz w tygodniu. Gdy wysyłasz agentowi zdjęcie, twarze na nim są rozmywane, a zdjęcie jest przesyłane w postaci zaszyfrowanej, razem z tym, co o nim mówisz. Serwer pośredniczący przechowuje ostatnie zdjęcie najwyżej przez dobę i otwiera je tylko wtedy, gdy ten agent prosi o jego obejrzenie. Telefon nigdy nie wysyła żadnych innych zdjęć, twoich rozmów, nagrań, położenia ani nazwy, którą nadajesz agentowi. Zdjęcie wysyłane do sparowanego komputera jest rozmywane w ten sam sposób i trafia do niego bezpośrednio przez twoją własną sieć, nigdy przez Avenkin. Dopóki powiadomienia z tego komputera są włączone, telefon przekazuje też usłudze Avenkin pod adresem push.avenkin.com token utworzony przez Apple na potrzeby jego powiadomień oraz klucz dla każdego komputera. Komputer informuje usługę, że coś czeka, bez żadnej treści, a Apple pokazuje powiadomienie. Usługa zapomina token, gdy wyłączysz powiadomienia lub usuniesz komputer, albo 90 dni po jego ostatnim użyciu. Serwer pośredniczący widzi wiadomość agenta tylko przez czas jednego żądania, a potem przechowuje ją zaszyfrowaną tak, że może ją otworzyć tylko ten telefon."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Conectar seus próprios agentes (em Recursos de agente) não envia nada para o relay do Avenkin em connector.avenkin.com até você adicionar um agente. A partir daí, este telefone envia ao relay um identificador, uma chave e um token criados para esse agente, um comprovante da sua assinatura (o registro assinado da App Store, ou o código de licença da sua equipe, que traz o nome da sua organização), as ferramentas que o agente pode usar, se ele pode saber por que não é possível falar com você, e um código de uso único e um segredo que fazem o login do agente. Quando verifica se há mensagens, ele também envia uma palavra fixa se não for possível falar com você, e quais mensagens já foram tratadas e como cada uma terminou; o comprovante é enviado novamente cerca de uma vez por semana. Quando você envia uma imagem a um agente, os rostos são desfocados e ela vai lacrada, junto com o que você disse sobre ela. O relay guarda a última por no máximo um dia e só a abre enquanto esse agente pede para vê-la. Este telefone nunca envia nenhuma outra foto, suas conversas, gravações, localização nem o nome que você dá ao agente. Uma imagem que você envia a um computador emparelhado é desfocada da mesma forma e vai direto para ele pela sua própria rede, nunca pelo Avenkin. Enquanto as notificações desse computador estão ativadas, este telefone também fornece ao serviço do Avenkin em push.avenkin.com o token que a Apple criou para as notificações dele e uma chave para cada computador. Seu computador informa ao serviço que há algo esperando, sem nenhum texto, e a Apple mostra a notificação. O serviço esquece o token quando você desativa as notificações ou remove o computador, ou 90 dias após o último uso. O relay vê a mensagem de um agente durante uma única solicitação e depois a guarda lacrada, de modo que só este telefone pode abri-la."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "«Подключить своих агентов» (в разделе «Агентные функции») ничего не отправляет ретранслятору Avenkin на connector.avenkin.com, пока вы не добавите агента. После этого телефон отправляет ретранслятору идентификатор, ключ и токен, созданные для этого агента, подтверждение вашей подписки (подписанную запись App Store о ней или код лицензии вашей команды, в котором указана ваша организация), инструменты, которые агенту можно использовать, можно ли ему узнавать, почему вы недоступны, а также одноразовый код и секрет, с которыми агент выполняет вход. При проверке сообщений он также отправляет одно слово из готового набора, если вы недоступны, и какие сообщения обработаны и чем закончилось каждое; подтверждение отправляется снова примерно раз в неделю. Когда вы отправляете агенту изображение, лица на нём размываются, и оно уходит зашифрованным вместе с тем, что вы о нём сказали. Ретранслятор хранит последнее изображение не дольше суток и открывает его, только пока этот агент запрашивает просмотр. Этот телефон никогда не отправляет никакие другие фото, ваши разговоры, записи, геопозицию и имя, которое вы дали агенту. На изображении, которое вы отправляете на сопряжённый компьютер, лица размываются так же, и оно идёт прямо туда по вашей собственной сети, никогда не проходя через Avenkin. Пока уведомления с этого компьютера включены, телефон также передаёт сервису Avenkin по адресу push.avenkin.com токен, созданный Apple для его уведомлений, и ключ для каждого компьютера. Компьютер сообщает сервису, что вас что-то ждёт, без какого-либо текста, а Apple показывает уведомление. Сервис забывает токен, когда вы выключаете уведомления или удаляете компьютер, либо через 90 дней после последнего использования. Ретранслятор видит сообщение агента, только пока выполняется один запрос, а затем хранит его зашифрованным так, что открыть его может только этот телефон."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "«Підключити власних агентів» (у розділі «Агентні функції») нічого не надсилає ретранслятору Avenkin на connector.avenkin.com, доки ви не додасте агента. Після цього телефон надсилає ретранслятору ідентифікатор, ключ і токен, створені для цього агента, підтвердження вашої підписки (підписаний запис App Store про неї або код ліцензії вашої команди, у якому вказано вашу організацію), інструменти, якими агентові можна користуватися, чи можна йому дізнаватися, чому ви недоступні, а також одноразовий код і секрет, з якими агент виконує вхід. Під час перевірки повідомлень він також надсилає одне слово з готового набору, якщо ви недоступні, і які повідомлення оброблено й чим завершилося кожне; підтвердження надсилається знову приблизно раз на тиждень. Коли ви надсилаєте агентові зображення, обличчя на ньому розмиваються, і воно йде зашифрованим разом із тим, що ви про нього сказали. Ретранслятор зберігає останнє зображення не довше доби й відкриває його, лише поки цей агент запитує перегляд. Цей телефон ніколи не надсилає жодних інших фото, ваші розмови, записи, геопозицію та ім’я, яке ви дали агентові. На зображенні, яке ви надсилаєте на сполучений комп’ютер, обличчя розмиваються так само, і воно йде прямо туди вашою власною мережею, ніколи не проходячи через Avenkin. Поки сповіщення з цього комп’ютера ввімкнено, телефон також передає сервісу Avenkin за адресою push.avenkin.com токен, який Apple створила для його сповіщень, і ключ для кожного комп’ютера. Комп’ютер повідомляє сервісу, що на вас щось чекає, без жодного тексту, а Apple показує сповіщення. Сервіс забуває токен, коли ви вимикаєте сповіщення або видаляєте комп’ютер, або через 90 днів після останнього використання. Ретранслятор бачить повідомлення агента, лише поки виконується один запит, а потім зберігає його зашифрованим так, що відкрити його може лише цей телефон."
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“اپنے ایجنٹس منسلک کریں” (ایجنٹک فیچرز میں) connector.avenkin.com پر Avenkin کے ریلے کو اس وقت تک کچھ نہیں بھیجتا جب تک آپ کوئی ایجنٹ شامل نہ کریں۔ اس کے بعد یہ فون ریلے کو یہ چیزیں بھیجتا ہے: اس ایجنٹ کے لیے بنائی گئی ایک شناخت، ایک کلید اور ایک ٹوکن، آپ کی سبسکرپشن کا ثبوت (App Store کا اس کا دستخط شدہ ریکارڈ، یا آپ کی ٹیم کا لائسنس کوڈ، جس میں آپ کی تنظیم کا نام ہوتا ہے)، وہ ٹولز جو ایجنٹ استعمال کر سکتا ہے، آیا اسے بتایا جا سکتا ہے کہ آپ تک رسائی کیوں نہیں ہو سکتی، اور ایک بار کا کوڈ اور ایک راز جو ایجنٹ کو سائن اِن کراتے ہیں۔ جب یہ پیغامات چیک کرتا ہے تو یہ بھی بھیجتا ہے: اگر آپ تک رسائی نہ ہو سکے تو ایک مقررہ لفظ، اور یہ کہ کن پیغامات کا کام مکمل ہوا اور ہر ایک کا کیا نتیجہ نکلا؛ ثبوت تقریباً ہفتے میں ایک بار دوبارہ بھیجا جاتا ہے۔ جب آپ ایجنٹ کو تصویر بھیجتے ہیں تو اس میں چہرے دھندلے کر دیے جاتے ہیں اور وہ مہر بند ہو کر جاتی ہے، ساتھ وہ بھی جو آپ نے اس کے بارے میں کہا۔ ریلے آخری تصویر زیادہ سے زیادہ ایک دن رکھتا ہے اور اسے صرف اس وقت کھولتا ہے جب وہ ایجنٹ اسے دیکھنے کی درخواست کر رہا ہو۔ یہ فون کوئی اور تصویر، آپ کی گفتگو، ریکارڈنگز، مقام یا ایجنٹ کو آپ کا دیا ہوا نام کبھی نہیں بھیجتا۔ جو تصویر آپ اپنے جوڑے ہوئے کمپیوٹر کو بھیجتے ہیں، وہ بھی اسی طرح دھندلی کی جاتی ہے اور آپ کے اپنے نیٹ ورک سے سیدھی اس پر جاتی ہے، کبھی Avenkin سے ہو کر نہیں۔ جب تک اس کمپیوٹر کی اطلاعات آن ہیں، یہ فون push.avenkin.com پر Avenkin کی سروس کو وہ ٹوکن بھی دیتا ہے جو Apple نے اس کی اطلاعات کے لیے بنایا ہے، اور ہر کمپیوٹر کے لیے ایک کلید بھی۔ آپ کا کمپیوٹر سروس کو بغیر کسی متن کے بتاتا ہے کہ کچھ منتظر ہے، اور Apple اطلاع دکھاتا ہے۔ جب آپ اطلاعات بند کرتے ہیں یا کمپیوٹر ہٹاتے ہیں، یا آخری استعمال کے 90 دن بعد، سروس ٹوکن کو بھول جاتی ہے۔ ریلے ایجنٹ کا پیغام صرف ایک درخواست کی مدت تک دیکھتا ہے، پھر اسے مہر بند کر کے محفوظ کرتا ہے تاکہ صرف یہی فون اسے کھول سکے۔"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“连接你自己的代理”（在“能动特征”中）在你添加代理之前，不会向位于 connector.avenkin.com 的 Avenkin 中继发送任何内容。之后，这部手机会向中继发送：为该代理生成的 ID、密钥和令牌，你的订阅证明（App Store 签名的订阅记录，或你团队的许可证代码，其中包含你所在组织的名称），代理可以使用的工具，是否允许它得知为什么联系不上你，以及用于让代理登录的一次性代码和机密值。检查消息时，如果联系不上你，它还会发送一个固定词语，并发送哪些消息已处理完毕、每条的结果如何；证明大约每周会重新发送一次。你向代理发送图片时，其中的人脸会被模糊，并连同你对它说的话一起密封发送。中继最多保留最后一张一天，并且只在该代理请求查看时才打开。这部手机绝不会发送任何其他照片、你的对话、录音录像、位置或你给代理起的名称。你发送到已配对电脑的图片会以同样方式模糊人脸，并通过你自己的网络直接送达，绝不经过 Avenkin。当该电脑的通知处于打开状态时，这部手机还会向位于 push.avenkin.com 的 Avenkin 服务提供 Apple 为其通知生成的令牌，以及每台电脑各一个密钥。你的电脑只告诉该服务有内容在等你，不包含任何文字，再由 Apple 显示通知。当你关闭通知或移除电脑时，或在令牌最后一次使用的 90 天后，该服务会删除令牌。中继只在一次请求的时间内能看到代理的消息，随后会将其密封存储，只有这部手机才能打开。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "「連接你自己的代理」（在「自主特徵」中）在你新增代理之前，不會向位於 connector.avenkin.com 的 Avenkin 中繼傳送任何內容。之後，這支手機會向中繼傳送：為該代理產生的 ID、金鑰和權杖，你的訂閱證明（App Store 簽署的訂閱紀錄，或你團隊的授權碼，其中包含你所屬組織的名稱），代理可以使用的工具，是否允許它得知為什麼聯絡不到你，以及用來讓代理登入的一次性代碼和機密值。檢查訊息時，如果聯絡不到你，它還會傳送一個固定詞語，並傳送哪些訊息已處理完畢、每則的結果如何；證明大約每週會重新傳送一次。你傳送圖片給代理時，其中的臉孔會被模糊，並連同你對它說的話一起密封傳送。中繼最多保留最後一張一天，而且只在該代理要求查看時才開啟。這支手機絕不會傳送任何其他照片、你的對話、錄音錄影、位置或你為代理取的名稱。你傳送到已配對電腦的圖片會以同樣方式模糊臉孔，並透過你自己的網路直接送達，絕不經過 Avenkin。當該電腦的通知處於開啟狀態時，這支手機還會向位於 push.avenkin.com 的 Avenkin 服務提供 Apple 為其通知產生的權杖，以及每台電腦各一個金鑰。你的電腦只告訴該服務有內容在等你，不包含任何文字，再由 Apple 顯示通知。當你關閉通知或移除電腦時，或在權杖最後一次使用的 90 天後，該服務會刪除權杖。中繼只在一次請求的時間內能看到代理的訊息，隨後會將其密封儲存，只有這支手機才能開啟。"
           }
         }
       }
@@ -671104,6 +671647,137 @@
         }
       }
     },
+    "It didn't finish: %@" : {
+      "comment" : "A notification. Why a question to an agent on the computer got no answer.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "لم يكتمل: %@"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nedokončilo se: %@"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nicht abgeschlossen: %@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No terminó: %@"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No terminó: %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cela n’a pas abouti : %@"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cela n’a pas abouti : %@"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "זה לא הסתיים: %@"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "यह पूरा नहीं हुआ: %@"
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nem fejeződött be: %@"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Non è stato completato: %@"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "完了しませんでした: %@"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "완료되지 않았습니다: %@"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Het is niet voltooid: %@"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nie ukończono: %@"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Não foi concluído: %@"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не завершено: %@"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не завершено: %@"
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "یہ مکمل نہیں ہوا: %@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "未完成：%@"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "未完成：%@"
+          }
+        }
+      }
+    },
     "it doesn't say who it's from" : {
       "localizations" : {
         "ar" : {
@@ -884810,6 +885484,136 @@
         }
       }
     },
+    "Notifications" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "الإشعارات"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Oznámení"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mitteilungen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Notificaciones"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Notificaciones"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Notifications"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Notifications"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "התראות"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "सूचनाएँ"
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Értesítések"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Notifiche"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "通知"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "알림"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Meldingen"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Powiadomienia"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Notificações"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Уведомления"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сповіщення"
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "اطلاعات"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "通知"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "通知"
+          }
+        }
+      }
+    },
     "Notifications are off for Avenkin, so a request that can't be asked by voice waits on this screen." : {
       "localizations" : {
         "ar" : {
@@ -885196,6 +886000,136 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "此應用程式的通知已在「設定」中關閉，因此無法顯示提醒。"
+          }
+        }
+      }
+    },
+    "Notify me when Avenkin isn't open" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "أشعرني عندما لا يكون Avenkin مفتوحًا"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Upozornit mě, když Avenkin není otevřený"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Benachrichtigen, wenn Avenkin nicht geöffnet ist"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avisarme cuando Avenkin no esté abierto"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avisarme cuando Avenkin no esté abierto"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "M’avertir quand Avenkin n’est pas ouvert"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "M’avertir quand Avenkin n’est pas ouvert"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "הודע לי כש-Avenkin לא פתוח"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avenkin खुला न होने पर मुझे सूचना दें"
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Értesítsen, ha az Avenkin nincs megnyitva"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avvisami quando Avenkin non è aperto"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avenkinを開いていないときに通知"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avenkin이 열려 있지 않을 때 알림 받기"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stuur een melding als Avenkin niet open is"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Powiadamiaj, gdy Avenkin nie jest otwarty"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avisar quando o Avenkin não estiver aberto"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Уведомлять, когда Avenkin не открыт"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сповіщати, коли Avenkin не відкрито"
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "جب Avenkin کھلا نہ ہو تو مجھے اطلاع دیں"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avenkin 未打开时通知我"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avenkin 未開啟時通知我"
           }
         }
       }
@@ -1465184,6 +1466118,136 @@
         }
       }
     },
+    "This iPhone doesn't allow notifications from Avenkin." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "لا يسمح iPhone هذا بإشعارات من Avenkin."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tento iPhone nepovoluje oznámení od aplikace Avenkin."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dieses iPhone erlaubt keine Mitteilungen von Avenkin."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este iPhone no permite notificaciones de Avenkin."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este iPhone no permite notificaciones de Avenkin."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cet iPhone n’autorise pas les notifications d’Avenkin."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cet iPhone n’autorise pas les notifications d’Avenkin."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ה-iPhone הזה לא מאפשר התראות מ-Avenkin."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "यह iPhone Avenkin की सूचनाओं की अनुमति नहीं देता।"
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ez az iPhone nem engedélyezi az Avenkin értesítéseit."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Questo iPhone non consente le notifiche di Avenkin."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "このiPhoneではAvenkinからの通知が許可されていません。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 iPhone에서 Avenkin의 알림이 허용되지 않습니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deze iPhone staat geen meldingen van Avenkin toe."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ten iPhone nie zezwala na powiadomienia z Avenkin."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este iPhone não permite notificações do Avenkin."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "На этом iPhone не разрешены уведомления от Avenkin."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "На цьому iPhone не дозволено сповіщення від Avenkin."
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "یہ iPhone Avenkin کی اطلاعات کی اجازت نہیں دیتا۔"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "这部 iPhone 不允许 Avenkin 发送通知。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "這支 iPhone 不允許 Avenkin 傳送通知。"
+          }
+        }
+      }
+    },
     "This iPhone doesn't have enough memory for any of the on-device models — the smallest one still needs more than it has, and the full-size model needs %lld GB. Choose one of the providers instead — those run in the cloud and work on any iPhone." : {
       "localizations" : {
         "ar" : {
@@ -1599813,6 +1600877,137 @@
         }
       }
     },
+    "Waiting for your approval: %@" : {
+      "comment" : "A notification. What an agent on the computer wants to do.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "بانتظار موافقتك: %@"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Čeká na vaše schválení: %@"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wartet auf deine Genehmigung: %@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Espera tu aprobación: %@"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Espera tu aprobación: %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En attente de votre approbation : %@"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En attente de votre approbation : %@"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ממתין לאישור שלך: %@"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "आपकी मंज़ूरी का इंतज़ार है: %@"
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jóváhagyásra vár: %@"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In attesa della tua approvazione: %@"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "承認待ち: %@"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "승인 대기 중: %@"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wacht op uw goedkeuring: %@"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Czeka na Twoją zgodę: %@"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aguardando sua aprovação: %@"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ожидает вашего одобрения: %@"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Очікує вашого схвалення: %@"
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "آپ کی منظوری کا انتظار ہے: %@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "等待你批准：%@"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "等待你核准：%@"
+          }
+        }
+      }
+    },
     "Waiting for your iPhone: %lld" : {
       "localizations" : {
         "ar" : {
@@ -1625490,6 +1626685,136 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "當代理需要你的許可但無法用語音詢問你時，會改以通知詢問。iPhone 會詢問你是否允許通知。"
+          }
+        }
+      }
+    },
+    "When an answer, a message or a question is waiting on your computer, and Avenkin is neither open nor listening, your iPhone shows a notification. Your computer tells Avenkin's server only that something is waiting. Your iPhone then gets the words straight from your computer. If it can't reach it, the notification says only that something is waiting. The words can show on your Lock Screen, unless you turn previews off in iPhone Settings." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "عندما تكون هناك إجابة أو رسالة أو سؤال بانتظارك على حاسوبك، ولا يكون Avenkin مفتوحًا ولا يستمع، يعرض iPhone إشعارًا. يخبر حاسوبك خادم Avenkin فقط بأن هناك شيئًا بانتظارك. ثم يجلب iPhone النص مباشرةً من حاسوبك. وإذا تعذّر عليه الوصول إليه، فلا يذكر الإشعار إلا أن هناك شيئًا بانتظارك. قد يظهر النص على شاشة القفل، ما لم توقف المعاينات في إعدادات iPhone."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Když na vašem počítači čeká odpověď, zpráva nebo otázka a Avenkin není otevřený ani neposlouchá, iPhone zobrazí oznámení. Počítač sdělí serveru Avenkin jen to, že něco čeká. iPhone si pak text stáhne přímo z vašeho počítače. Pokud se s ním nespojí, oznámení řekne jen to, že něco čeká. Text se může zobrazit na uzamčené obrazovce, pokud v Nastavení iPhonu nevypnete náhledy."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wenn auf deinem Computer eine Antwort, eine Nachricht oder eine Frage wartet und Avenkin weder geöffnet ist noch zuhört, zeigt dein iPhone eine Mitteilung. Dein Computer teilt dem Server von Avenkin nur mit, dass etwas wartet. Den Text holt sich dein iPhone dann direkt von deinem Computer. Kann es ihn nicht erreichen, sagt die Mitteilung nur, dass etwas wartet. Der Text kann auf deinem Sperrbildschirm erscheinen, außer du schaltest die Vorschauen in den iPhone-Einstellungen aus."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cuando te espera una respuesta, un mensaje o una pregunta en tu ordenador y Avenkin no está abierto ni escuchando, tu iPhone muestra una notificación. Tu ordenador solo le dice al servidor de Avenkin que hay algo esperando. Después, tu iPhone recibe el texto directamente de tu ordenador. Si no puede conectar con él, la notificación solo dice que hay algo esperando. El texto puede aparecer en la pantalla de bloqueo, a menos que desactives las previsualizaciones en Ajustes del iPhone."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cuando te espera una respuesta, un mensaje o una pregunta en tu computadora y Avenkin no está abierto ni escuchando, tu iPhone muestra una notificación. Tu computadora solo le dice al servidor de Avenkin que hay algo esperando. Después, tu iPhone recibe el texto directamente de tu computadora. Si no puede conectarse con ella, la notificación solo dice que hay algo esperando. El texto puede aparecer en la pantalla de bloqueo, a menos que desactives las previsualizaciones en Configuración del iPhone."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quand une réponse, un message ou une question vous attend sur votre ordinateur et qu’Avenkin n’est ni ouvert ni à l’écoute, votre iPhone affiche une notification. Votre ordinateur indique seulement au serveur d’Avenkin que quelque chose vous attend. Votre iPhone récupère ensuite le texte directement auprès de votre ordinateur. S’il n’arrive pas à le joindre, la notification dit seulement que quelque chose vous attend. Le texte peut s’afficher sur l’écran verrouillé, sauf si vous désactivez les aperçus dans Réglages de l’iPhone."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quand une réponse, un message ou une question vous attend sur votre ordinateur et qu’Avenkin n’est ni ouvert ni à l’écoute, votre iPhone affiche une notification. Votre ordinateur indique seulement au serveur d’Avenkin que quelque chose vous attend. Votre iPhone récupère ensuite le texte directement auprès de votre ordinateur. S’il n’arrive pas à le joindre, la notification dit seulement que quelque chose vous attend. Le texte peut s’afficher sur l’écran verrouillé, sauf si vous désactivez les aperçus dans Réglages de l’iPhone."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "כשתשובה, הודעה או שאלה מחכה לך במחשב, ו-Avenkin לא פתוח ולא מאזין, ה-iPhone שלך מציג התראה. המחשב שלך אומר לשרת של Avenkin רק שמשהו מחכה. לאחר מכן ה-iPhone מקבל את הטקסט ישירות מהמחשב שלך. אם הוא לא מצליח להתחבר אליו, ההתראה אומרת רק שמשהו מחכה. הטקסט יכול להופיע במסך הנעילה, אלא אם תכבה את התצוגות המקדימות בהגדרות ה-iPhone."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "जब आपके कंप्यूटर पर कोई जवाब, संदेश या सवाल इंतज़ार कर रहा हो और Avenkin न खुला हो, न सुन रहा हो, तो आपका iPhone एक सूचना दिखाता है। आपका कंप्यूटर Avenkin के सर्वर को सिर्फ़ इतना बताता है कि कुछ इंतज़ार कर रहा है। फिर आपका iPhone पूरा टेक्स्ट सीधे आपके कंप्यूटर से लेता है। अगर वह उस तक नहीं पहुँच पाता, तो सूचना सिर्फ़ इतना बताती है कि कुछ इंतज़ार कर रहा है। टेक्स्ट आपकी लॉक स्क्रीन पर दिख सकता है, जब तक कि आप iPhone सेटिंग में प्रीव्यू बंद न कर दें।"
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ha válasz, üzenet vagy kérdés vár a számítógépén, és az Avenkin nincs megnyitva, és nem is hallgat, az iPhone értesítést jelenít meg. A számítógépe csak annyit közöl az Avenkin szerverével, hogy valami várakozik. A szöveget az iPhone ezután közvetlenül a számítógépéről kéri le. Ha nem éri el, az értesítés csak annyit mond, hogy valami várakozik. A szöveg megjelenhet a zárolási képernyőn, hacsak ki nem kapcsolja az előnézeteket az iPhone Beállításokban."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quando sul tuo computer ti aspetta una risposta, un messaggio o una domanda e Avenkin non è aperto né in ascolto, il tuo iPhone mostra una notifica. Il computer dice al server di Avenkin solo che c’è qualcosa in attesa. L’iPhone riceve poi il testo direttamente dal tuo computer. Se non riesce a raggiungerlo, la notifica dice solo che c’è qualcosa in attesa. Il testo può comparire sulla schermata di blocco, a meno che tu non disattivi le anteprime in Impostazioni di iPhone."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "コンピュータに回答、メッセージ、質問が届いていて、Avenkinが開いておらず聞き取りもしていないとき、iPhoneに通知が表示されます。コンピュータがAvenkinのサーバーに伝えるのは、何かが届いているということだけです。そのあと、iPhoneがコンピュータから内容を直接受け取ります。コンピュータに接続できない場合、通知には何かが届いていることだけが表示されます。iPhoneの設定でプレビューをオフにしない限り、内容がロック画面に表示されることがあります。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "컴퓨터에 답변, 메시지 또는 질문이 기다리고 있고 Avenkin이 열려 있지도 듣고 있지도 않으면 iPhone에 알림이 표시됩니다. 컴퓨터는 Avenkin 서버에 기다리는 항목이 있다는 사실만 알립니다. 그러면 iPhone이 컴퓨터에서 내용을 직접 가져옵니다. 컴퓨터에 연결할 수 없으면 알림에는 기다리는 항목이 있다는 사실만 표시됩니다. iPhone 설정에서 미리보기를 끄지 않으면 내용이 잠금 화면에 표시될 수 있습니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Als er een antwoord, bericht of vraag op uw computer wacht en Avenkin niet open is en ook niet luistert, toont uw iPhone een melding. Uw computer laat de server van Avenkin alleen weten dat er iets wacht. Uw iPhone haalt de tekst daarna rechtstreeks van uw computer. Als dat niet lukt, zegt de melding alleen dat er iets wacht. De tekst kan op uw toegangsscherm verschijnen, tenzij u voorvertoningen uitschakelt in iPhone-instellingen."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gdy na komputerze czeka odpowiedź, wiadomość lub pytanie, a Avenkin nie jest otwarty ani nie nasłuchuje, iPhone pokazuje powiadomienie. Komputer przekazuje serwerowi Avenkin tylko to, że coś czeka. Następnie iPhone pobiera treść bezpośrednio z komputera. Jeśli nie może się z nim połączyć, powiadomienie mówi tylko, że coś czeka. Treść może być widoczna na ekranie blokady, chyba że wyłączysz podgląd w Ustawieniach iPhone’a."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quando uma resposta, uma mensagem ou uma pergunta espera por você no computador e o Avenkin não está aberto nem ouvindo, seu iPhone mostra uma notificação. O computador informa ao servidor do Avenkin apenas que há algo esperando. Depois, seu iPhone recebe o texto diretamente do computador. Se não conseguir se conectar a ele, a notificação diz apenas que há algo esperando. O texto pode aparecer na Tela Bloqueada, a menos que você desative as pré-visualizações em Ajustes do iPhone."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Когда на компьютере вас ждёт ответ, сообщение или вопрос, а Avenkin не открыт и не слушает, iPhone показывает уведомление. Компьютер сообщает серверу Avenkin только о том, что вас что-то ждёт. Затем iPhone получает текст напрямую с вашего компьютера. Если связаться с ним не удаётся, в уведомлении сказано только, что вас что-то ждёт. Текст может отображаться на экране блокировки, если не отключить предпросмотр в Настройках iPhone."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Коли на комп’ютері на вас чекає відповідь, повідомлення або запитання, а Avenkin не відкрито й він не слухає, iPhone показує сповіщення. Комп’ютер повідомляє серверу Avenkin лише про те, що на вас щось чекає. Потім iPhone отримує текст безпосередньо з вашого комп’ютера. Якщо зв’язатися з ним не вдається, у сповіщенні сказано лише, що на вас щось чекає. Текст може з’являтися на замкненому екрані, якщо не вимкнути попередній перегляд у Параметрах iPhone."
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "جب آپ کے کمپیوٹر پر کوئی جواب، پیغام یا سوال منتظر ہو اور Avenkin نہ کھلا ہو نہ سن رہا ہو، تو آپ کا iPhone ایک اطلاع دکھاتا ہے۔ آپ کا کمپیوٹر Avenkin کے سرور کو صرف یہ بتاتا ہے کہ کچھ منتظر ہے۔ پھر آپ کا iPhone متن سیدھا آپ کے کمپیوٹر سے لیتا ہے۔ اگر وہ اس تک نہ پہنچ سکے تو اطلاع صرف یہ بتاتی ہے کہ کچھ منتظر ہے۔ متن آپ کی لاک اسکرین پر نظر آ سکتا ہے، جب تک کہ آپ iPhone ترتیبات میں پیش نظارے بند نہ کر دیں۔"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "当电脑上有回答、消息或问题在等你，而 Avenkin 既没有打开也没有在聆听时，你的 iPhone 会显示通知。电脑只会告诉 Avenkin 的服务器有内容在等你。随后，iPhone 会直接从你的电脑获取具体文字。如果连接不上电脑，通知只会说有内容在等你。除非你在 iPhone 设置中关闭预览，否则这些文字可能会显示在锁定屏幕上。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "當電腦上有回答、訊息或問題在等你，而 Avenkin 既沒有開啟也沒有在聆聽時，你的 iPhone 會顯示通知。電腦只會告訴 Avenkin 的伺服器有內容在等你。接著，iPhone 會直接從你的電腦取得具體文字。如果連線不到電腦，通知只會說有內容在等你。除非你在 iPhone 設定中關閉預覽，否則這些文字可能會顯示在鎖定畫面上。"
           }
         }
       }

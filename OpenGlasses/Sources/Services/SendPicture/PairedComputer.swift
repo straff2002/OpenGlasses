@@ -1,7 +1,7 @@
 import CryptoKit
 import Foundation
 
-/// A computer of the wearer's that runs `avenkin-desk` (`Tools/avenkin-desk`, Plan IC): where it is on
+/// A computer of the wearer's that runs `avenkin-desk` (straff2002/avenkin-desk, Plan IC): where it is on
 /// their network, which certificate it shows, and the key it asks for. The key and the fingerprint
 /// work like a password, so nothing here is printed.
 struct PairedComputer: Codable, Equatable, Identifiable, Sendable, CustomStringConvertible,
@@ -83,7 +83,7 @@ struct PairedComputer: Codable, Equatable, Identifiable, Sendable, CustomStringC
     }
 
     static func fingerprint(of der: Data) -> String {
-        AgentRelayBase64URL.encode(Data(SHA256.hash(data: der)))
+        CertificatePin.fingerprint(of: der)
     }
 }
 

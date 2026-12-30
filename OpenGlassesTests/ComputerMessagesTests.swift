@@ -3,7 +3,7 @@ import XCTest
 
 /// Messages left with `avenkin-desk tell` (Plan IC P5): collected from the paired computer, said under the
 /// rules an agent's message follows, and let go there only once they were said or listed.
-/// The answers here are the ones `Tools/avenkin-desk/messages.go` gives.
+/// The answers here are the ones `messages.go` in avenkin-desk gives.
 @MainActor
 final class ComputerMessagesTests: XCTestCase {
 

@@ -96,7 +96,7 @@ DENY=(
   '*.keystore' '*.jks' 'id_rsa*' '*.entitlements'
   # Source, tests and project specification
   'OpenGlasses/*' 'OpenGlassesTests/*' 'OpenGlassesUITests/*'
-  'OpenGlassesWatch/*' 'OpenGlassesWatchWidget/*' 'OpenGlassesShareExtension/*'
+  'OpenGlassesWatch/*' 'OpenGlassesWatchWidget/*' 'OpenGlassesShareExtension/*' 'OpenGlassesNotificationExtension/*'
   'GlassesActivityWidget/*' 'Vendor/*' 'Scripts/*' 'ci_scripts/*'
   'examples/*'
   # Pack development material. Only catalog.json and packs/*.zip under these are public (see ALLOW).

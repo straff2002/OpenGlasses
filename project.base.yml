@@ -224,6 +224,10 @@ targets:
         # and the system sheet hands that address to the app only when the app is associated with
         # the host as a web credentials domain (avenkin.com lists the app under webcredentials in
         # its /.well-known/apple-app-site-association). Must match the host of MCPAuthClient.redirect.
+        # Notifications from a paired computer (Plan IC P8) arrive through Apple. Signing for the App Store
+        # and TestFlight turns this into production. The App ID must carry the Push Notifications capability
+        # before an archive signs.
+        aps-environment: development
         com.apple.developer.associated-domains:
           - applinks:licence.avenkin.com
           - webcredentials:avenkin.com
@@ -316,6 +320,7 @@ targets:
         product: CrashScreenMark
       - target: GlassesActivityWidget
       - target: OpenGlassesShareExtension
+      - target: OpenGlassesNotificationExtension
 
   GlassesActivityWidget:
     type: app-extension
@@ -390,6 +395,50 @@ targets:
         SKIP_INSTALL: "YES"
         CODE_SIGN_STYLE: Automatic
 
+  # Notification extension (Plan IC P8): a notification from a paired computer arrives without words, and
+  # this fetches them from that computer, over the wearer's own network, before it is shown.
+  OpenGlassesNotificationExtension:
+    type: app-extension
+    platform: iOS
+    sources:
+      - path: OpenGlassesNotificationExtension
+      # Shared with the main app: what it keeps for this, and how the words are read.
+      - path: OpenGlasses/Sources/Shared/ComputerNotice.swift
+    entitlements:
+      path: OpenGlassesNotificationExtension/OpenGlassesNotificationExtension.entitlements
+      properties:
+        com.apple.security.application-groups:
+          - group.com.openglasses.app
+    info:
+      path: OpenGlassesNotificationExtension/Info.plist
+      properties:
+        CFBundleDisplayName: "Avenkin Notifications"
+        CFBundleShortVersionString: "$(MARKETING_VERSION)"
+        CFBundleVersion: "$(CURRENT_PROJECT_VERSION)"
+        # The same exceptions as the app: a paired computer is on the wearer's own network or tailnet, and
+        # shows a certificate of its own, which CertificatePin checks.
+        NSAppTransportSecurity:
+          NSAllowsLocalNetworking: true
+          NSExceptionDomains:
+            # Tailscale addresses. iOS 17 and later don't count them as local.
+            100.64.0.0/10:
+              NSExceptionAllowsInsecureHTTPLoads: true
+            ts.net:
+              NSExceptionAllowsInsecureHTTPLoads: true
+              NSIncludesSubdomains: true
+        NSLocalNetworkUsageDescription: "Avenkin uses your local network to fetch what is waiting on your own computer, to show it in a notification."
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.usernotifications.service
+          NSExtensionPrincipalClass: $(PRODUCT_MODULE_NAME).NotificationService
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.openglasses.app.NotificationExtension
+        MARKETING_VERSION: "2026.12"
+        CURRENT_PROJECT_VERSION: "966"
+        SWIFT_VERSION: "5.9"
+        SKIP_INSTALL: "YES"
+        CODE_SIGN_STYLE: Automatic
+
 schemes:
   OpenGlasses:
     build:
@@ -397,6 +446,7 @@ schemes:
         OpenGlasses: all
         GlassesActivityWidget: all
         OpenGlassesShareExtension: all
+        OpenGlassesNotificationExtension: all
     run:
       config: Debug
       debugEnabled: true

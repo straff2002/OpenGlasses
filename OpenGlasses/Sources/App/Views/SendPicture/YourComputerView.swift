@@ -5,6 +5,7 @@ import SwiftUI
 struct YourComputerView: View {
     @ObservedObject var store: PairedComputerStore
     let client: any ComputerClient
+    @ObservedObject var push: ComputerPush
 
     @State private var scanning = false
     @State private var typing = false
@@ -15,7 +16,9 @@ struct YourComputerView: View {
     @State private var outcome: (id: UUID, reached: Bool, words: String)?
     @State private var removing: PairedComputer?
     @State private var saysMessages = Config.computerMessagesEnabled
+    @State private var notifies = Config.computerNotificationsEnabled
     @State private var owner = Config.computerOwnerName
+    @Environment(\.openURL) private var openURL
 
     var body: some View {
         List {
@@ -54,6 +57,28 @@ struct YourComputerView: View {
                 Text("On your computer, run avenkin-desk tell and the words you want to hear, such as avenkin-desk tell \"The build finished\". Avenkin collects messages while it's open or listening, on the same network. In quiet hours, or with your glasses off, a message is shown in the conversation instead of said.")
             }
             Section {
+                Toggle("Notify me when Avenkin isn't open", isOn: $notifies)
+                    .onChange(of: notifies) { _, on in
+                        Config.computerNotificationsEnabled = on
+                        Task { await push.askAndSync() }
+                    }
+                if notifies, push.isRefusedByPhone, !store.computers.isEmpty {
+                    OGStatusLabel(String(localized: "This iPhone doesn't allow notifications from Avenkin."), kind: .warn)
+                    Button("Allow notifications") {
+                        Task {
+                            await push.askAndSync()
+                            if push.isRefusedByPhone, let settings = URL(string: UIApplication.openNotificationSettingsURLString) {
+                                openURL(settings)
+                            }
+                        }
+                    }
+                }
+            } header: {
+                Text("Notifications")
+            } footer: {
+                Text("When an answer, a message or a question is waiting on your computer, and Avenkin is neither open nor listening, your iPhone shows a notification. Your computer tells Avenkin's server only that something is waiting. Your iPhone then gets the words straight from your computer. If it can't reach it, the notification says only that something is waiting. The words can show on your Lock Screen, unless you turn previews off in iPhone Settings.")
+            }
+            Section {
                 Text("An agent you connected can ask you something partway through its work. Tell it \"ask me through Avenkin if you need anything\".")
                 Text("Avenkin says the question and listens for your answer, then sends what it heard. Say \"skip it\" not to answer. You can also type the answer here.")
             } header: {
@@ -63,6 +88,7 @@ struct YourComputerView: View {
         .navigationTitle("Your computer")
         .ogFormStyle()
         .onAppear { store.load() }
+        .task { await push.sync() }
         .sheet(isPresented: $scanning) {
             OrgCodeScannerView(title: "Computer Code",
                                prompt: "Point the camera at the code on your computer's screen.") { pair($0) }
@@ -134,7 +160,10 @@ struct YourComputerView: View {
             switch try PairedComputer.read(code: code) {
             case .computer(let computer):
                 try store.add(computer)
-                Task { await check(computer) }
+                Task {
+                    await check(computer)
+                    await push.askAndSync()
+                }
             case .invitation(let invitation):
                 pairing = true
                 Task { await claim(invitation) }
@@ -149,6 +178,7 @@ struct YourComputerView: View {
             let computer = try await store.pair(invitation, through: client)
             pairing = false
             await check(computer)
+            await push.askAndSync()
         } catch {
             pairing = false
             show(error)

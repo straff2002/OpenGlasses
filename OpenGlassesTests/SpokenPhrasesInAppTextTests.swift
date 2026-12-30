@@ -40,7 +40,7 @@ final class SpokenPhrasesInAppTextTests: XCTestCase {
         ("It can hear that it's your quiet hours", "\"not now\" is what an agent is told"),
         ("Goals stay on this iPhone", "asked of the assistant, in any words"),
         ("Where “play”, “pause” and “skip” go", "asked of the assistant, in any words"),
-        ("An agent you connected can ask you something", "\"skip it\" answers an agent's question, heard in English only"),
+        ("Avenkin says the question and listens", "\"skip it\" answers an agent's question, heard in English only"),
         ("The glasses take upright photos", "a photo command with its shape inside it; the test below reads it"),
         ("Your display's busy. Say", "asked of the assistant, in any words"),
         ("While another app is using the in-lens display", "asked of the assistant, in any words"),
