@@ -111,7 +111,7 @@ enum CloudActionClaim {
         "reminder": ["Reminders access denied", "Unknown action", "No reminder text", "The due_at value",
                      "That due date is in the past"],
         "set_timer": ["Missing timer duration", "Timer must be"],
-        "set_alarm": ["No time provided", "Couldn't parse time", "Couldn't set"],
+        "set_alarm": ["No time provided", "Couldn't parse time", "Couldn't set", "Nothing was cancelled", "No alarms to cancel"],
     ]
 
     /// What the conversation did before this turn, for a later mention of it.
