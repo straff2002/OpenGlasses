@@ -2,6 +2,7 @@ import SwiftUI
 
 /// Settings for the developer-only MCP Glasses server (Plan E). Lets a Claude Code session on the
 /// same network see through the glasses and push text/TTS. Requires Agent Mode to be on.
+/// Only a Debug build links to it (`LocalServiceExposurePolicy`).
 @MainActor
 struct MCPServerSettingsView: View {
     @EnvironmentObject private var appState: AppState
@@ -11,9 +12,6 @@ struct MCPServerSettingsView: View {
     @ObservedObject private var adminGate = AdminGate.shared
 
     private var agentModeOn: Bool { Config.agentModeEnabled }
-    private var legacyTransportAvailable: Bool {
-        LocalServiceExposurePolicy.current.permitsListener(for: .mcpGlasses)
-    }
 
     var body: some View {
         Form {
@@ -24,7 +22,7 @@ struct MCPServerSettingsView: View {
                     Toggle("Enable MCP Glasses Server",
                            isOn: PolicyEnvelope.isLocked(.mcpServerEnabled) ? .constant(Config.mcpServerEnabled) : $enabled)
                         .tint(AppAccent.color)
-                        .disabled(!agentModeOn || !legacyTransportAvailable || PolicyEnvelope.isLocked(.mcpServerEnabled))
+                        .disabled(!agentModeOn || PolicyEnvelope.isLocked(.mcpServerEnabled))
                     ManagedSettingNote(key: .mcpServerEnabled)
                         .onChange(of: enabled) { _, newValue in
                             if newValue && agentModeOn {
@@ -34,9 +32,7 @@ struct MCPServerSettingsView: View {
                             }
                         }
                 } footer: {
-                    if !legacyTransportAvailable {
-                        Text("Unavailable in production builds. Secure LAN pairing is not implemented yet; this cleartext server is limited to Debug development builds.")
-                    } else if agentModeOn {
+                    if agentModeOn {
                         Text("Exposes the glasses camera and TTS to a Claude Code session on your network. Developer-only.")
                     } else {
                         Text("Requires Agent Mode. Enable Agent Mode first, then turn this on.")
@@ -79,10 +75,5 @@ struct MCPServerSettingsView: View {
         .navigationTitle("MCP Server")
         .navigationBarTitleDisplayMode(.inline)
         .ogFormStyle()
-        .onAppear {
-            // Clear a persisted opt-in when a Debug install is replaced by a production build.
-            // The server policy refuses it independently; this keeps the UI honest as well.
-            if !legacyTransportAvailable { enabled = false }
-        }
     }
 }

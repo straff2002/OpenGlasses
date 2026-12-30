@@ -1,7 +1,7 @@
 import XCTest
 @testable import OpenGlasses
 
-/// Plan JY P3 — the values each language group was calibrated to, and the "less tested" mark.
+/// Plan JY P3 — the values each language group was calibrated to.
 /// The measurements behind them are in the plan's P3 tables; these tests pin the values and
 /// what they do to invented words. English is pinned unchanged.
 final class LanguageGroupCalibrationTests: XCTestCase {
@@ -134,28 +134,16 @@ final class LanguageGroupCalibrationTests: XCTestCase {
         XCTAssertEqual(policy.requiredSharedTermsWithoutVector(queryTermCount: 3, rule: .english), 3)
     }
 
-    // MARK: - Less tested
+    // MARK: - The report
 
-    func testOnlyArabicIsLessTested() {
-        // Urdu cleared it in Plan JY P5a: a technical document with a text layer was measured.
-        XCTAssertEqual(TermRule.Group.allCases.filter(\.isLessTested), [.arabic])
-    }
-
-    func testTheReportMarksLessTestedDocuments() {
-        func diagnostic(_ script: EmbeddingScript, _ textScript: TextScript, _ language: String) -> DocumentStore.LanguageDiagnostic {
-            DocumentStore.LanguageDiagnostic(
-                documentId: UUID().uuidString, isManual: true,
-                profile: DocumentLanguageProfile(script: textScript, language: language, confidence: 0.95, scriptShare: 0.9),
-                script: script, modelClass: "contextual", chunksWithVectors: 3, chunks: 3)
-        }
-        let urdu = diagnostic(.urdu, .arabic, "ur")
-        XCTAssertFalse(urdu.line.contains("less tested"))
-        let arabic = diagnostic(.arabic, .arabic, "ar")
-        XCTAssertTrue(arabic.line.hasSuffix(" · less tested"))
-        let chinese = diagnostic(.cjk, .han, "zh-Hans")
-        XCTAssertFalse(chinese.line.contains("less tested"))
-        let lines = ManualLanguageReport.lines([urdu, chinese, arabic], models: [])
-        XCTAssertEqual(lines[1], "Less tested: arabic 1")
-        XCTAssertFalse(ManualLanguageReport.lines([chinese], models: []).contains { $0.hasPrefix("Less tested") })
+    func testTheReportGivesEachDocumentsReadingsAndNothingAboutTesting() {
+        let arabic = DocumentStore.LanguageDiagnostic(
+            documentId: UUID().uuidString, isManual: true,
+            profile: DocumentLanguageProfile(script: .arabic, language: "ar", confidence: 0.95, scriptShare: 0.9),
+            script: .arabic, modelClass: "contextual", chunksWithVectors: 3, chunks: 3)
+        XCTAssertTrue(arabic.line.hasSuffix(" · vectors 3/3"), arabic.line)
+        let lines = ManualLanguageReport.lines([arabic], models: [])
+        XCTAssertEqual(lines.count, 2, "the counts, then the document")
+        XCTAssertFalse(lines.contains { $0.localizedCaseInsensitiveContains("tested") })
     }
 }

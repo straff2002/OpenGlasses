@@ -39,6 +39,9 @@ enum SettingsIndexGate: Hashable, Sendable {
     case metaExperimental
     /// Agentic Features is on.
     case agentMode
+    /// This build can run the developer server for a Claude Code session on the same network
+    /// (`LocalServiceExposurePolicy`). Never a release build.
+    case localMCPServer
     /// This copy has a relay for the wearer's own agents (`AgentRelayAvailability.relay`).
     case agentRelayPresent
     /// Connect your own agents is on.
@@ -147,13 +150,16 @@ struct SettingsSearchConditions: Equatable, Sendable {
     /// This copy has a relay for the wearer's own agents, and they are switched on.
     var agentRelayPresent: Bool
     var ownAgentsOn: Bool
+    /// This build can run the local MCP server: a Debug build only.
+    var localMCPServer: Bool
 
     init(simpleMode: Bool = false, context: ManagedSettingsContext = .unmanaged,
          phone: SettingsHubPhone = SettingsHubPhone(glassesSupported: true), phoneOnlyBuild: Bool = false,
          assistingPresent: Bool = false, agentMode: Bool = false, fieldAssistUnlocked: Bool = false,
          fieldAssistOn: Bool = false, watchInstalled: Bool = false, myDayOn: Bool = false,
          experimental: Bool = false, metaExperimental: Bool = false,
-         agentRelayPresent: Bool = false, ownAgentsOn: Bool = false) {
+         agentRelayPresent: Bool = false, ownAgentsOn: Bool = false,
+         localMCPServer: Bool = false) {
         self.simpleMode = simpleMode
         self.context = context
         self.phone = phone
@@ -168,6 +174,7 @@ struct SettingsSearchConditions: Equatable, Sendable {
         self.metaExperimental = metaExperimental
         self.agentRelayPresent = agentRelayPresent
         self.ownAgentsOn = ownAgentsOn
+        self.localMCPServer = localMCPServer
     }
 }
 
@@ -228,6 +235,7 @@ enum SettingsIndex {
         case .experimental: return conditions.experimental && categories.contains(.advanced)
         case .metaExperimental: return conditions.metaExperimental && categories.contains(.advanced)
         case .agentMode: return conditions.agentMode
+        case .localMCPServer: return conditions.localMCPServer
         case .agentRelayPresent: return conditions.agentRelayPresent
         case .ownAgentsOn: return conditions.ownAgentsOn
         case .fieldAssistUnlocked: return conditions.fieldAssistUnlocked
@@ -403,13 +411,13 @@ enum SettingsIndex {
                                    in: .intelligence, opens: .screen(.readNotifications), gate: agentic + [.agentMode])
         let ownAgents = agentic + [.agentMode, .agentRelayPresent]
         let ownAgentScreens = [
-            screen("your-agents", String(localized: "Your agents"),
+            screen("your-agents", BetaMark.name(String(localized: "Your agents")),
                    String(localized: "connect an agent, connector, sign-in code, one-time code, Claude, ChatGPT, Codex", comment: "Settings search keywords, comma-separated"),
                    in: .intelligence, opens: .screen(.yourAgents), gate: ownAgents + [.experimental, .ownAgentsOn]),
             screen("agent-activity", String(localized: "Agent activity"),
                    String(localized: "what agents asked, agent history, agent log", comment: "Settings search keywords, comma-separated"),
                    in: .intelligence, opens: .screen(.agentActivity), gate: ownAgents + [.experimental, .ownAgentsOn]),
-            screen("your-computer", String(localized: "Your computer"),
+            screen("your-computer", BetaMark.name(String(localized: "Your computer")),
                    String(localized: "send a picture, Mac, Windows, Linux, Avenkin Desk, Codex, Claude Code, pair computer", comment: "Settings search keywords, comma-separated"),
                    in: .intelligence, opens: .screen(.yourComputer), gate: ownAgents + [.experimental, .ownAgentsOn]),
         ]
@@ -710,7 +718,7 @@ enum SettingsIndex {
             screen("scan-assist", String(localized: "Scan Assist"),
                    String(localized: "left, right, reminders", comment: "Settings search keywords, comma-separated"),
                    in: .accessibility, opens: .screen(.scanAssist)),
-            screen("describe-screenshots", String(localized: "Describe Screenshots"),
+            screen("describe-screenshots", BetaMark.name(String(localized: "Describe Screenshots")),
                    String(localized: "screenshot, screen, read aloud, VoiceOver, Shortcuts, automation", comment: "Settings search keywords, comma-separated"),
                    in: .accessibility, opens: .screen(.describeScreenshots)),
             screen("fingerspelling", String(localized: "Fingerspelling"),
@@ -744,7 +752,6 @@ enum SettingsIndex {
             setting("field-sync", String(localized: "Field Sync"),
                     String(localized: "sync, offline, queue", comment: "Settings search keywords, comma-separated"),
                     in: .fieldAssist, gate: on),
-            setting("default-session-mode", String(localized: "Default Session Mode"), in: .fieldAssist, gate: on),
             setting("time-billing", String(localized: "Time Billing"),
                     String(localized: "billing, units", comment: "Settings search keywords, comma-separated"),
                     in: .fieldAssist, gate: on),
@@ -827,7 +834,7 @@ enum SettingsIndex {
             screen("mcp-server", String(localized: "MCP Server"),
                    String(localized: "Mac, server", comment: "Settings search keywords, comma-separated"),
                    in: .tools, opens: .screen(.mcpServer),
-                   gate: [.glassesBuild, .agentMode, .managed(.key(.mcpServerEnabled))]),
+                   gate: [.glassesBuild, .localMCPServer, .agentMode, .managed(.key(.mcpServerEnabled))]),
             screen("playbooks", String(localized: "Playbooks"),
                    String(localized: "routines, scripts, automation", comment: "Settings search keywords, comma-separated"),
                    in: .tools, opens: .screen(.playbooks)),

@@ -23,9 +23,6 @@ enum ManualLanguageReport {
         var manuals = 0
         var byWordsOnly = 0
         var byScript: [EmbeddingScript: Int] = [:]
-        /// Plan JY P3: groups whose search values were not measured on both a parallel baseline
-        /// and a technical document.
-        var lessTested: [TermRule.Group: Int] = [:]
         var models: [ModelState] = []
     }
 
@@ -36,8 +33,6 @@ enum ManualLanguageReport {
                             models: models)
         for diagnostic in diagnostics {
             counts.byScript[diagnostic.script, default: 0] += 1
-            let group = diagnostic.profile.termRule.group
-            if group.isLessTested { counts.lessTested[group, default: 0] += 1 }
         }
         return counts
     }
@@ -50,10 +45,6 @@ enum ManualLanguageReport {
             counts.byScript[script].map { "\(script.diagnosticLabel) \($0)" }
         }.joined(separator: ", ")
         var out = ["Document languages: \(counts.documents) documents (\(counts.manuals) manuals); by script \(scripts); words only \(counts.byWordsOnly)"]
-        let lessTested = TermRule.Group.allCases.compactMap { group in
-            counts.lessTested[group].map { "\(group.rawValue) \($0)" }
-        }
-        if !lessTested.isEmpty { out.append("Less tested: " + lessTested.joined(separator: ", ")) }
         if let models = modelLine(counts.models) { out.append(models) }
         return out
     }

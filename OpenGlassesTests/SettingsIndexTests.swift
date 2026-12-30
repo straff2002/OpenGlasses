@@ -55,7 +55,8 @@ final class SettingsIndexTests: XCTestCase {
                                             agentMode: switches, fieldAssistUnlocked: switches,
                                             fieldAssistOn: switches, watchInstalled: switches, myDayOn: switches,
                                             experimental: switches, metaExperimental: switches,
-                                            agentRelayPresent: switches, ownAgentsOn: switches)))
+                                            agentRelayPresent: switches, ownAgentsOn: switches,
+                                            localMCPServer: switches)))
                         }
                     }
                 }
@@ -72,7 +73,7 @@ final class SettingsIndexTests: XCTestCase {
                                                         fieldAssistUnlocked: true, fieldAssistOn: true,
                                                         watchInstalled: true, myDayOn: true,
                                                         experimental: true, metaExperimental: true,
-                                                        agentRelayPresent: true, ownAgentsOn: true)
+                                                        agentRelayPresent: true, ownAgentsOn: true, localMCPServer: true)
 
     // MARK: - Nothing hidden leaks
 
@@ -99,6 +100,7 @@ final class SettingsIndexTests: XCTestCase {
                     case .glassesSupported: XCTAssertTrue(conditions.phone.glassesSupported, "\(entry.id) — \(name)")
                     case .notSimpleMode: XCTAssertFalse(conditions.simpleMode, "\(entry.id) — \(name)")
                     case .agentMode: XCTAssertTrue(conditions.agentMode, "\(entry.id) — \(name)")
+                    case .localMCPServer: XCTAssertTrue(conditions.localMCPServer, "\(entry.id) — \(name)")
                     case .experimental:
                         XCTAssertTrue(conditions.experimental && categories.contains(.advanced), "\(entry.id) — \(name)")
                     case .metaExperimental:
@@ -236,6 +238,20 @@ final class SettingsIndexTests: XCTestCase {
         XCTAssertTrue(off.contains("enable-field-assist"))
     }
 
+    /// A release build can't run the local MCP server, so nothing there finds, pins or opens its screen.
+    func testAReleaseBuildNeverOffersTheLocalMCPServer() throws {
+        var release = everythingOn
+        release.localMCPServer = LocalServiceExposurePolicy(buildFlavor: .release).permitsListener(for: .mcpGlasses)
+        XCTAssertFalse(ids(release).contains("mcp-server"))
+        XCTAssertFalse(SettingsIndex.opens(.screen(.mcpServer), in: release))
+        XCTAssertTrue(SettingsPins(ids: ["mcp-server"]).visible(in: release).isEmpty)
+        XCTAssertTrue(ids(release).contains("mcp-servers"), "the servers Avenkin connects to are still offered")
+
+        let tools = try XCTUnwrap(Self.viewSources.first { $0.file == "SettingsScreens.swift" }?.text)
+        XCTAssertTrue(tools.contains("if LocalServiceExposurePolicy.current.permitsListener(for: .mcpGlasses), Config.agentModeEnabled,"),
+                      "the row follows the same rule")
+    }
+
     /// The two screens are found only where their rows are: Agent Mode, a relay, the switch, and a
     /// build that has unfinished features. The switch itself needs all but the switch.
     func testTheWearersOwnAgentsAreFoundOnlyWhereTheirRowsAre() {
@@ -304,7 +320,7 @@ final class SettingsIndexTests: XCTestCase {
         "category-accessibility", "reading-accessibility", "scene-narration", "blind-assistant-on-open",
         "readiness-check", "requests-processed-accessibility", "spoken-cues", "scan-assist",
         "describe-screenshots", "fingerspelling", "category-field-assist", "enable-field-assist", "workiz", "stock-system", "supplier-stock",
-        "default-vault", "reference-files", "manual-search", "field-sync", "default-session-mode",
+        "default-vault", "reference-files", "manual-search", "field-sync",
         "time-billing", "experts", "expert-stream-transport", "category-assisting",
         "category-look-and-feel", "theme", "accent-colour", "languages", "character", "category-tools", "quick-actions",
         "tools", "always-allowed", "offline-mode", "custom-vaults", "personal-notes", "documents", "study-mode", "reading",

@@ -200773,266 +200773,6 @@
         }
       }
     },
-    "AI-Only" : {
-      "localizations" : {
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "الذكاء الاصطناعي فقط"
-          }
-        },
-        "cs" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Pouze AI"
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Nur KI"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Solo IA"
-          }
-        },
-        "es-MX" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Solo IA"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "IA uniquement"
-          }
-        },
-        "fr-CA" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Exclusivement IA"
-          }
-        },
-        "he" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "AI בלבד"
-          }
-        },
-        "hi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "सिर्फ़ AI"
-          }
-        },
-        "hu" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Csak mesterséges intelligencia"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Solo AI"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "AI専用"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "AI 전용"
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Alleen AI"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tylko AI"
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Somente IA"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Только ИИ"
-          }
-        },
-        "uk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Лише ШІ"
-          }
-        },
-        "ur" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "صرف AI"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "仅人工智能"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "僅限人工智慧"
-          }
-        }
-      }
-    },
-    "AI-Only uses the vault to ground responses. Human-Assisted brings a remote expert into the session — coming in v2." : {
-      "localizations" : {
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "يستخدم الذكاء الاصطناعي فقط القبو للاستجابات الأرضية. تقوم Human-Assisted بإحضار خبير عن بعد إلى الجلسة — يأتي في الإصدار 2."
-          }
-        },
-        "cs" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Režim „Pouze AI“ staví odpovědi na trezoru. Režim „S lidskou asistencí“ přivede do relace vzdáleného experta – přibude ve verzi 2."
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "„Nur KI“ stützt Antworten auf den Tresor. „Mit menschlicher Unterstützung“ holt einen Experten aus der Ferne in die Sitzung – kommt in v2."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Solo IA usa la bóveda para fundamentar las respuestas. Asistencia humana incorpora a un experto remoto a la sesión; llegará en la versión 2."
-          }
-        },
-        "es-MX" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Solo IA usa la bóveda para fundamentar las respuestas. Asistencia humana incorpora a un experto remoto a la sesión; llegará en la versión 2."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "IA uniquement utilise le coffre pour fonder les réponses. Assisté par un humain fait intervenir un expert à distance dans la session — disponible dans la version 2."
-          }
-        },
-        "fr-CA" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Exclusivement IA utilise le coffre pour fonder les réponses. L'assistance humaine fait intervenir un expert à distance dans la session — disponible dans la version 2."
-          }
-        },
-        "he" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "״AI בלבד״ מבסס את התשובות על הכספת. ״בסיוע אנושי״ מצרף לסשן מומחה מרחוק — בקרוב ב-v2."
-          }
-        },
-        "hi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "“सिर्फ़ AI” में जवाब वॉल्ट के आधार पर दिए जाते हैं। “इंसानी मदद के साथ” में दूर बैठे विशेषज्ञ सत्र में जुड़ते हैं – यह v2 में आएगा।"
-          }
-        },
-        "hu" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Az AI-Csak a vault to föld válaszokat használja. A Human-Assisted távoli szakértőt hoz a munkamenetbe – a 2. verzióban."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Solo AI utilizza il caveau per radicare le risposte. Human-Assisted introduce un esperto remoto nella sessione, disponibile nella versione v2."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "AI専用は応答の基盤としてボールトを使用します。ヒューマンアシストはリモート専門家をセッションに参加させます — v2で登場予定。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "AI-Only는 볼트를 사용하여 지상 응답을 수행합니다. Human-Assisted는 v2에서 원격 전문가를 세션에 참여시킵니다."
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "AI-Only gebruikt de kluis om reacties te aarden. Human-Assisted brengt een expert op afstand bij de sessie – beschikbaar in v2."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tryb tylko z AI opiera odpowiedzi na sejfie. Tryb z pomocą człowieka włącza do sesji zdalnego eksperta – pojawi się w wersji v2."
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "AI-Only usa o cofre para aterrar respostas. Human-Assisted traz um especialista remoto para a sessão – chegando na v2."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "«Только ИИ» использует хранилище для обоснования ответов. «С участием человека» подключает к сеансу удалённого эксперта — появится в v2."
-          }
-        },
-        "uk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "«Лише ШІ» використовує сховище, щоб обґрунтовувати відповіді. «З участю людини» підключає до сеансу віддаленого експерта — з’явиться у v2."
-          }
-        },
-        "ur" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "صرف AI جوابات کی بنیاد کے لیے والٹ استعمال کرتا ہے۔ Human-Assisted سیشن میں ایک دور دراز ماہر کو لاتا ہے — v2 میں آ رہا ہے۔"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "仅人工智能模式使用保险库来支持回答。人类辅助模式会在会议中引入远程专家——将在第二版发布。"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "僅限人工智慧使用保險庫作為回覆基礎。人類協助模式則會將遠端專家加入會話 — 將在 v2 推出。"
-          }
-        }
-      }
-    },
     "AI: %@" : {
       "localizations" : {
         "ar" : {
@@ -428802,136 +428542,6 @@
         }
       }
     },
-    "Default Session Mode" : {
-      "localizations" : {
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "وضع الجلسة الافتراضي"
-          }
-        },
-        "cs" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Výchozí režim relace"
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Standardmodus für Sitzungen"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Modo de sesión predeterminado"
-          }
-        },
-        "es-MX" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Modo de sesión predeterminado"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Mode de session par défaut"
-          }
-        },
-        "fr-CA" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Mode de session par défaut"
-          }
-        },
-        "he" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "מצב סשן ברירת מחדל"
-          }
-        },
-        "hi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "डिफ़ॉल्ट सत्र मोड"
-          }
-        },
-        "hu" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Alapértelmezett munkamenet mód"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Modalità di sessione predefinita"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "デフォルトセッションモード"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "기본 세션 모드"
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Standaard sessiemodus"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Domyślny tryb sesji"
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Modo de sessão padrão"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Режим сеанса по умолчанию"
-          }
-        },
-        "uk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Типовий режим сеансу"
-          }
-        },
-        "ur" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ڈیفالٹ سیشن موڈ"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "默认会话模式"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "預設會話模式"
-          }
-        }
-      }
-    },
     "Default Speaker" : {
       "comment" : "A label for selecting the default speaker for music.",
       "isCommentAutoGenerated" : true,
@@ -533112,136 +532722,6 @@
         }
       }
     },
-    "Field Assist starts in human-assisted mode" : {
-      "localizations" : {
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "يبدأ Field Assist في وضع المساعدة البشرية"
-          }
-        },
-        "cs" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Field Assist se spouští v režimu s lidskou asistencí"
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Field Assist startet im Modus mit menschlicher Unterstützung"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Field Assist inicia en modo con asistencia humana"
-          }
-        },
-        "es-MX" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Field Assist inicia en modo con asistencia humana"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Field Assist démarre en mode assisté par un humain"
-          }
-        },
-        "fr-CA" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Field Assist démarre en mode assisté par un humain"
-          }
-        },
-        "he" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Field Assist מתחיל במצב עם סיוע אנושי"
-          }
-        },
-        "hi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Field Assist इंसानी मदद वाले मोड में शुरू होता है"
-          }
-        },
-        "hu" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "A Field Assist emberi segítséggel támogatott módban indul"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Field Assist si avvia in modalità con assistenza umana"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Field Assist は人によるサポートありのモードで開始します"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Field Assist가 사람 지원 모드로 시작합니다"
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Field Assist start in de modus Menselijk ondersteund"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Field Assist uruchamia się w trybie z pomocą człowieka"
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "O Field Assist começa no modo assistido por humanos"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Field Assist запускается в режиме «С участием человека»"
-          }
-        },
-        "uk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Field Assist запускається в режимі «За участі людини»"
-          }
-        },
-        "ur" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Field Assist انسانی معاونت والے موڈ میں شروع ہوتا ہے"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Field Assist 以人工协助模式启动"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Field Assist 以人工協助模式啟動"
-          }
-        }
-      }
-    },
     "Field Assist starts with no trade tiles" : {
       "localizations" : {
         "ar" : {
@@ -597786,134 +597266,134 @@
         }
       }
     },
-    "Hanging up and muting during a conversation depend on your glasses sending taps while Avenkin is talking, which hasn't been confirmed on glasses yet. Photos only use the glasses camera — never the phone's." : {
+    "Hanging up and muting during a conversation depend on your glasses sending taps while Avenkin is talking. Photos only use the glasses camera — never the phone's." : {
       "comment" : "A footer that explains how the tap-to-command mapping works.",
       "isCommentAutoGenerated" : true,
       "localizations" : {
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "إنهاء المكالمة وكتم الصوت أثناء المحادثة يعتمد على إرسال نظاراتك للنقرات أثناء حديث Avenkin، وهذا لم يتم تأكيده بعد على النظارات. الصور تستخدم كاميرا النظارات فقط — وليس كاميرا الهاتف."
+            "value" : "إنهاء المكالمة وكتم الصوت أثناء المحادثة يعتمد على إرسال نظاراتك للنقرات أثناء حديث Avenkin. الصور تستخدم كاميرا النظارات فقط — وليس كاميرا الهاتف."
           }
         },
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Zavěšení a vypnutí mikrofonu během konverzace závisí na tom, zda brýle posílají klepnutí, i když Avenkin mluví. To na brýlích zatím není potvrzené. K focení se používá jen kamera brýlí – nikdy kamera telefonu."
+            "value" : "Zavěšení a vypnutí mikrofonu během konverzace závisí na tom, zda brýle posílají klepnutí, i když Avenkin mluví. K focení se používá jen kamera brýlí – nikdy kamera telefonu."
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Auflegen und Stummschalten während eines Gesprächs funktionieren nur, wenn deine Brille das Tippen übermittelt, während Avenkin spricht. Das wurde an Brillen noch nicht bestätigt. Fotos verwenden nur die Kamera der Brille – nie die des iPhone."
+            "value" : "Auflegen und Stummschalten während eines Gesprächs funktionieren nur, wenn deine Brille das Tippen übermittelt, während Avenkin spricht. Fotos verwenden nur die Kamera der Brille – nie die des iPhone."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Colgar y silenciar durante una conversación dependen de que tus gafas envíen los toques mientras Avenkin está hablando, algo que aún no se ha confirmado en gafas. Las fotos solo usan la cámara de las gafas, nunca la del móvil."
+            "value" : "Colgar y silenciar durante una conversación dependen de que tus gafas envíen los toques mientras Avenkin está hablando. Las fotos solo usan la cámara de las gafas, nunca la del móvil."
           }
         },
         "es-MX" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Colgar y silenciar durante una conversación dependen de que tus lentes envíen los toques mientras Avenkin está hablando, algo que aún no se ha confirmado en lentes. Las fotos solo usan la cámara de los lentes, nunca la del celular."
+            "value" : "Colgar y silenciar durante una conversación dependen de que tus lentes envíen los toques mientras Avenkin está hablando. Las fotos solo usan la cámara de los lentes, nunca la del celular."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pendant une conversation, raccrocher et couper le micro dépendent de l’envoi de tapotements par vos lunettes pendant qu’Avenkin parle, ce qui n’a pas encore été confirmé sur des lunettes. Les photos utilisent uniquement la caméra des lunettes — jamais celle du téléphone."
+            "value" : "Pendant une conversation, raccrocher et couper le micro dépendent de l’envoi de tapotements par vos lunettes pendant qu’Avenkin parle. Les photos utilisent uniquement la caméra des lunettes — jamais celle du téléphone."
           }
         },
         "fr-CA" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pendant une conversation, raccrocher et couper le micro dépendent de l’envoi de tapotements par vos lunettes pendant qu’Avenkin parle, ce qui n’a pas encore été confirmé sur des lunettes. Les photos utilisent uniquement la caméra des lunettes — jamais celle du téléphone."
+            "value" : "Pendant une conversation, raccrocher et couper le micro dépendent de l’envoi de tapotements par vos lunettes pendant qu’Avenkin parle. Les photos utilisent uniquement la caméra des lunettes — jamais celle du téléphone."
           }
         },
         "he" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ניתוק והשתקה במהלך שיחה תלויים בכך שהמשקפיים שולחים הקשות בזמן ש-Avenkin מדבר, וזה עדיין לא אומת במשקפיים. תמונות מצולמות רק במצלמת המשקפיים — לעולם לא במצלמת הטלפון."
+            "value" : "ניתוק והשתקה במהלך שיחה תלויים בכך שהמשקפיים שולחים הקשות בזמן ש-Avenkin מדבר. תמונות מצולמות רק במצלמת המשקפיים — לעולם לא במצלמת הטלפון."
           }
         },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "बातचीत के दौरान उसे ख़त्म करना और म्यूट करना इस पर निर्भर है कि Avenkin के बोलते समय आपका चश्मा टैप भेजता है या नहीं, और अभी किसी चश्मे पर इसकी पुष्टि नहीं हुई है। फ़ोटो सिर्फ़ चश्मे के कैमरे से ली जाती हैं – फ़ोन के कैमरे से कभी नहीं।"
+            "value" : "बातचीत के दौरान उसे ख़त्म करना और म्यूट करना इस पर निर्भर है कि Avenkin के बोलते समय आपका चश्मा टैप भेजता है या नहीं। फ़ोटो सिर्फ़ चश्मे के कैमरे से ली जाती हैं – फ़ोन के कैमरे से कभी नहीं।"
           }
         },
         "hu" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "A beszélgetés közbeni hívás letétele és elnémítása attól függ, hogy a szemüvege koppint-e, miközben a Avenkin beszél, amit a szemüvegen még nem erősítettek meg. A fényképek csak a szemüveg kameráját használják – soha a telefoné."
+            "value" : "A beszélgetés közbeni hívás letétele és elnémítása attól függ, hogy a szemüvege koppint-e, miközben a Avenkin beszél. A fényképek csak a szemüveg kameráját használják – soha a telefoné."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Riagganciare e disattivare l'audio durante una conversazione dipende dal fatto che gli occhiali inviino tocchi mentre Avenkin sta parlando, cosa che non è stata ancora confermata sugli occhiali. Per le foto viene utilizzata solo la fotocamera degli occhiali, mai quella del telefono."
+            "value" : "Riagganciare e disattivare l'audio durante una conversazione dipende dal fatto che gli occhiali inviino tocchi mentre Avenkin sta parlando. Per le foto viene utilizzata solo la fotocamera degli occhiali, mai quella del telefono."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "通話中の終了やミュートは、Avenkinが話している間にメガネがタップを送信するかに依存しますが、メガネではまだ確認されていません。写真はメガネのカメラのみを使用し、決して電話のカメラは使いません。"
+            "value" : "通話中の終了やミュートは、Avenkinが話している間にメガネがタップを送信するかに依存します。写真はメガネのカメラのみを使用し、決して電話のカメラは使いません。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "대화 중 전화 끊기 및 음소거는 Avenkin가 말하는 동안 안경에서 탭을 보내는 방식에 따라 달라지는데, 이는 아직 안경에서 확인되지 않았습니다. 사진은 안경 카메라로만 사용되며 휴대폰에서는 사용되지 않습니다."
+            "value" : "대화 중 전화 끊기 및 음소거는 Avenkin가 말하는 동안 안경에서 탭을 보내는 방식에 따라 달라집니다. 사진은 안경 카메라로만 사용되며 휴대폰에서는 사용되지 않습니다."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ophangen en dempen tijdens een gesprek zijn afhankelijk van het feit dat uw bril tikken verzendt terwijl Avenkin aan het praten is, wat nog niet is bevestigd op een bril. Foto's gebruiken alleen de camera van de bril, nooit die van de telefoon."
+            "value" : "Ophangen en dempen tijdens een gesprek zijn afhankelijk van het feit dat uw bril tikken verzendt terwijl Avenkin aan het praten is. Foto's gebruiken alleen de camera van de bril, nooit die van de telefoon."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Kończenie i wyciszanie w trakcie rozmowy zależą od tego, czy okulary przekazują stuknięcia, gdy Avenkin mówi, a tego jeszcze nie potwierdzono na okularach. Zdjęcia są robione tylko aparatem okularów – nigdy aparatem telefonu."
+            "value" : "Kończenie i wyciszanie w trakcie rozmowy zależą od tego, czy okulary przekazują stuknięcia, gdy Avenkin mówi. Zdjęcia są robione tylko aparatem okularów – nigdy aparatem telefonu."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Desligar e silenciar durante uma conversa depende de seus óculos enviarem toques enquanto Avenkin está falando, o que ainda não foi confirmado nos óculos. As fotos usam apenas a câmera dos óculos – nunca a do telefone."
+            "value" : "Desligar e silenciar durante uma conversa depende de seus óculos enviarem toques enquanto Avenkin está falando. As fotos usam apenas a câmera dos óculos – nunca a do telefone."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Завершение разговора и отключение микрофона во время разговора зависят от того, передают ли очки касания, пока Avenkin говорит; на очках это пока не подтверждено. Для фото используется только камера очков — никогда камера телефона."
+            "value" : "Завершение разговора и отключение микрофона во время разговора зависят от того, передают ли очки касания, пока Avenkin говорит. Для фото используется только камера очков — никогда камера телефона."
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Завершення розмови й вимкнення мікрофона під час розмови залежать від того, чи надсилають окуляри дотики, поки Avenkin говорить, а на окулярах це ще не підтверджено. Для фото використовується лише камера окулярів — ніколи камера телефона."
+            "value" : "Завершення розмови й вимкнення мікрофона під час розмови залежать від того, чи надсилають окуляри дотики, поки Avenkin говорить. Для фото використовується лише камера окулярів — ніколи камера телефона."
           }
         },
         "ur" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "گفتگو کے دوران کال ختم کرنا اور میوٹ کرنا اس پر منحصر ہے کہ Avenkin کے بولتے وقت آپ کی عینک ٹیپس بھیجے، جس کی ابھی عینکوں پر تصدیق نہیں ہوئی۔ تصاویر صرف عینک کا کیمرا استعمال کرتی ہیں — کبھی فون کا نہیں۔"
+            "value" : "گفتگو کے دوران کال ختم کرنا اور میوٹ کرنا اس پر منحصر ہے کہ Avenkin کے بولتے وقت آپ کی عینک ٹیپس بھیجے۔ تصاویر صرف عینک کا کیمرا استعمال کرتی ہیں — کبھی فون کا نہیں۔"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "在对话期间挂断和静音取决于你的眼镜在 Avenkin 讲话时发送点击，这在眼镜上尚未确认。照片仅使用眼镜摄像头——从不使用手机的摄像头。"
+            "value" : "在对话期间挂断和静音取决于你的眼镜在 Avenkin 讲话时发送点击。照片仅使用眼镜摄像头——从不使用手机的摄像头。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "在通話過程中掛斷和靜音依賴您在 Avenkin 說話時眼鏡發送輕觸，目前眼鏡尚未確認可行。拍照僅使用眼鏡攝影機 — 絕不使用手機的攝影機。"
+            "value" : "在通話過程中掛斷和靜音依賴您在 Avenkin 說話時眼鏡發送輕觸。拍照僅使用眼鏡攝影機 — 絕不使用手機的攝影機。"
           }
         }
       }
@@ -628083,136 +627563,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "HUD, 鏡片, 顯示, 顯示器, 螢幕, Ray-Ban Display"
-          }
-        }
-      }
-    },
-    "Human-Assisted (v2)" : {
-      "localizations" : {
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "مساعد بشري (الإصدار 2)"
-          }
-        },
-        "cs" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "S lidskou asistencí (v2)"
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Mit menschlicher Unterstützung (v2)"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Asistencia humana (v2)"
-          }
-        },
-        "es-MX" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Asistencia humana (v2)"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Assisté par un humain (v2)"
-          }
-        },
-        "fr-CA" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Assisté par un humain (v2)"
-          }
-        },
-        "he" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "בסיוע אנושי (v2)"
-          }
-        },
-        "hi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "इंसानी मदद के साथ (v2)"
-          }
-        },
-        "hu" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ember által segített (v2)"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Assistito dall'uomo (v2)"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "人間支援（v2）"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "인간 지원(v2)"
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Menselijk ondersteund (v2)"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Z pomocą człowieka (v2)"
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Assistido por humanos (v2)"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "С участием человека (v2)"
-          }
-        },
-        "uk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "За участю людини (v2)"
-          }
-        },
-        "ur" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "انسانی معاونت کے ساتھ (v2)"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "人工辅助（v2）"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "人工輔助（v2）"
           }
         }
       }
@@ -691536,134 +690886,134 @@
         }
       }
     },
-    "Keep Native tool calls on to use a downloaded model for Field Assist jobs. It lets Gemma 4 E2B (both kinds) and Qwen 3.5 4B (GGUF) call tools in their own format, look things up more than once in a turn, and use the job tools. Other downloaded models don't have the job tools yet.\n\nValues from the manual is for testing: on a downloaded model's job, the app reads out the vault's printed values itself, with any limits and safety notes printed with them, and answers other manual questions only from text it can check. Looking up a table also reads the vault's own tables, on every model. Check each value against the manual.\n\nBoth apply from the next question." : {
+    "Keep Native tool calls on to use a downloaded model for Field Assist jobs. It lets Gemma 4 E2B (both kinds) and Qwen 3.5 4B (GGUF) call tools in their own format, look things up more than once in a turn, and use the job tools. Other downloaded models don't have the job tools yet.\n\nValues from the manual: on a downloaded model's job, the app reads out the vault's printed values itself, with any limits and safety notes printed with them, and answers other manual questions only from text it can check. Looking up a table also reads the vault's own tables, on every model. Check each value against the manual.\n\nBoth apply from the next question." : {
       "comment" : "A longer description of the Field Assist section.",
       "isCommentAutoGenerated" : true,
       "localizations" : {
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "أبقِ استدعاءات الأدوات الأصلية مفعّلة لاستخدام نموذج تم تنزيله في مهام Field Assist. يتيح ذلك لـ Gemma 4 E2B (بنوعيه) وQwen 3.5 4B (GGUF) استدعاء الأدوات بتنسيقهما الخاص، والبحث أكثر من مرة في الدور الواحد، واستخدام أدوات المهام. لا تملك النماذج الأخرى التي تم تنزيلها أدوات المهام بعد.\n\nالقيم من الكتيب مخصص للاختبار: في مهمة على نموذج تم تنزيله، يقرأ التطبيق بنفسه القيم المطبوعة في الخزنة، مع أي حدود وملاحظات أمان مطبوعة معها، ولا يجيب عن أسئلة الكتيب الأخرى إلا من نص يمكنه التحقق منه. والبحث في جدول يقرأ أيضًا جداول الخزنة نفسها، على كل نموذج. تحقق من كل قيمة مقابل الكتيب.\n\nيسري كلاهما من السؤال التالي."
+            "value" : "أبقِ استدعاءات الأدوات الأصلية مفعّلة لاستخدام نموذج تم تنزيله في مهام Field Assist. يتيح ذلك لـ Gemma 4 E2B (بنوعيه) وQwen 3.5 4B (GGUF) استدعاء الأدوات بتنسيقهما الخاص، والبحث أكثر من مرة في الدور الواحد، واستخدام أدوات المهام. لا تملك النماذج الأخرى التي تم تنزيلها أدوات المهام بعد.\n\nالقيم من الكتيب: في مهمة على نموذج تم تنزيله، يقرأ التطبيق بنفسه القيم المطبوعة في الخزنة، مع أي حدود وملاحظات أمان مطبوعة معها، ولا يجيب عن أسئلة الكتيب الأخرى إلا من نص يمكنه التحقق منه. والبحث في جدول يقرأ أيضًا جداول الخزنة نفسها، على كل نموذج. تحقق من كل قيمة مقابل الكتيب.\n\nيسري كلاهما من السؤال التالي."
           }
         },
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pokud chcete stažený model používat pro zakázky ve Field Assist, nechte zapnutou volbu Nativní volání nástrojů. Modely Gemma 4 E2B (oba druhy) a Qwen 3.5 4B (GGUF) díky ní mohou volat nástroje ve vlastním formátu, vyhledávat během jedné odpovědi víckrát a používat nástroje pro zakázky. Ostatní stažené modely nástroje pro zakázky zatím nemají.\n\nVolba Hodnoty z příručky slouží k testování: u zakázky se staženým modelem aplikace sama předčítá hodnoty vytištěné v trezoru, i s limity a bezpečnostními poznámkami, které jsou u nich vytištěné, a na ostatní otázky k příručkám odpovídá jen z textu, který dokáže ověřit. Vyhledání tabulky čte i vlastní tabulky trezoru, a to u všech modelů. Každou hodnotu zkontrolujte podle příručky.\n\nObojí platí od další otázky."
+            "value" : "Pokud chcete stažený model používat pro zakázky ve Field Assist, nechte zapnutou volbu Nativní volání nástrojů. Modely Gemma 4 E2B (oba druhy) a Qwen 3.5 4B (GGUF) díky ní mohou volat nástroje ve vlastním formátu, vyhledávat během jedné odpovědi víckrát a používat nástroje pro zakázky. Ostatní stažené modely nástroje pro zakázky zatím nemají.\n\nVolba Hodnoty z příručky: u zakázky se staženým modelem aplikace sama předčítá hodnoty vytištěné v trezoru, i s limity a bezpečnostními poznámkami, které jsou u nich vytištěné, a na ostatní otázky k příručkám odpovídá jen z textu, který dokáže ověřit. Vyhledání tabulky čte i vlastní tabulky trezoru, a to u všech modelů. Každou hodnotu zkontrolujte podle příručky.\n\nObojí platí od další otázky."
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Lass „Native Tool-Aufrufe“ aktiviert, um ein heruntergeladenes Modell für Aufträge in Field Assist zu verwenden. Damit können Gemma 4 E2B (beide Arten) und Qwen 3.5 4B (GGUF) Tools in ihrem eigenen Format aufrufen, pro Anfrage mehrmals nachschlagen und die Auftragstools verwenden. Andere heruntergeladene Modelle haben die Auftragstools noch nicht.\n\n„Werte aus dem Handbuch“ ist zum Testen: Bei einem Auftrag mit einem heruntergeladenen Modell liest die App die gedruckten Werte des Tresors selbst vor, mit allen dazu gedruckten Grenzwerten und Sicherheitshinweisen, und beantwortet andere Fragen zum Handbuch nur aus Text, den sie prüfen kann. Beim Nachschlagen einer Tabelle werden bei jedem Modell auch die eigenen Tabellen des Tresors gelesen. Prüfe jeden Wert im Handbuch.\n\nBeides gilt ab der nächsten Frage."
+            "value" : "Lass „Native Tool-Aufrufe“ aktiviert, um ein heruntergeladenes Modell für Aufträge in Field Assist zu verwenden. Damit können Gemma 4 E2B (beide Arten) und Qwen 3.5 4B (GGUF) Tools in ihrem eigenen Format aufrufen, pro Anfrage mehrmals nachschlagen und die Auftragstools verwenden. Andere heruntergeladene Modelle haben die Auftragstools noch nicht.\n\n„Werte aus dem Handbuch“: Bei einem Auftrag mit einem heruntergeladenen Modell liest die App die gedruckten Werte des Tresors selbst vor, mit allen dazu gedruckten Grenzwerten und Sicherheitshinweisen, und beantwortet andere Fragen zum Handbuch nur aus Text, den sie prüfen kann. Beim Nachschlagen einer Tabelle werden bei jedem Modell auch die eigenen Tabellen des Tresors gelesen. Prüfe jeden Wert im Handbuch.\n\nBeides gilt ab der nächsten Frage."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mantén activado Llamadas a herramientas nativas para usar un modelo descargado en los trabajos de Field Assist. Permite que Gemma 4 E2B (ambos tipos) y Qwen 3.5 4B (GGUF) llamen herramientas en su propio formato, busquen información más de una vez en un turno y usen las herramientas de trabajo. Los demás modelos descargados todavía no tienen las herramientas de trabajo.\n\nValores del manual es para pruebas: en el trabajo de un modelo descargado, la app lee ella misma los valores impresos de la bóveda, con los límites y las notas de seguridad impresos junto a ellos, y responde otras preguntas sobre el manual solo con texto que puede verificar. Buscar una tabla también lee las propias tablas de la bóveda, con cualquier modelo. Compara cada valor con el manual.\n\nAmbos se aplican a partir de la próxima pregunta."
+            "value" : "Mantén activado Llamadas a herramientas nativas para usar un modelo descargado en los trabajos de Field Assist. Permite que Gemma 4 E2B (ambos tipos) y Qwen 3.5 4B (GGUF) llamen herramientas en su propio formato, busquen información más de una vez en un turno y usen las herramientas de trabajo. Los demás modelos descargados todavía no tienen las herramientas de trabajo.\n\nValores del manual: en el trabajo de un modelo descargado, la app lee ella misma los valores impresos de la bóveda, con los límites y las notas de seguridad impresos junto a ellos, y responde otras preguntas sobre el manual solo con texto que puede verificar. Buscar una tabla también lee las propias tablas de la bóveda, con cualquier modelo. Compara cada valor con el manual.\n\nAmbos se aplican a partir de la próxima pregunta."
           }
         },
         "es-MX" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mantén activado Llamadas a herramientas nativas para usar un modelo descargado en los trabajos de Field Assist. Permite que Gemma 4 E2B (ambos tipos) y Qwen 3.5 4B (GGUF) llamen herramientas en su propio formato, busquen información más de una vez en un turno y usen las herramientas de trabajo. Los demás modelos descargados todavía no tienen las herramientas de trabajo.\n\nValores del manual es para pruebas: en el trabajo de un modelo descargado, la app lee ella misma los valores impresos de la bóveda, con los límites y las notas de seguridad impresos junto a ellos, y responde otras preguntas sobre el manual solo con texto que puede verificar. Buscar una tabla también lee las propias tablas de la bóveda, con cualquier modelo. Compara cada valor con el manual.\n\nAmbos se aplican a partir de la próxima pregunta."
+            "value" : "Mantén activado Llamadas a herramientas nativas para usar un modelo descargado en los trabajos de Field Assist. Permite que Gemma 4 E2B (ambos tipos) y Qwen 3.5 4B (GGUF) llamen herramientas en su propio formato, busquen información más de una vez en un turno y usen las herramientas de trabajo. Los demás modelos descargados todavía no tienen las herramientas de trabajo.\n\nValores del manual: en el trabajo de un modelo descargado, la app lee ella misma los valores impresos de la bóveda, con los límites y las notas de seguridad impresos junto a ellos, y responde otras preguntas sobre el manual solo con texto que puede verificar. Buscar una tabla también lee las propias tablas de la bóveda, con cualquier modelo. Compara cada valor con el manual.\n\nAmbos se aplican a partir de la próxima pregunta."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Laissez Appels d’outils natifs activé pour utiliser un modèle téléchargé pour les interventions Field Assist. Cela permet à Gemma 4 E2B (les deux types) et à Qwen 3.5 4B (GGUF) d’appeler des outils dans leur propre format, d’effectuer plusieurs recherches par tour et d’utiliser les outils des interventions. Les autres modèles téléchargés n’ont pas encore ces outils.\n\nValeurs du manuel sert aux essais : sur une intervention traitée par un modèle téléchargé, l’app énonce elle-même les valeurs imprimées du coffre, avec les limites et les consignes de sécurité imprimées avec elles, et ne répond aux autres questions sur le manuel qu’à partir d’un texte qu’elle peut vérifier. La recherche dans un tableau lit aussi les tableaux propres au coffre, avec tous les modèles. Vérifiez chaque valeur dans le manuel.\n\nLes deux s’appliquent à partir de la prochaine question."
+            "value" : "Laissez Appels d’outils natifs activé pour utiliser un modèle téléchargé pour les interventions Field Assist. Cela permet à Gemma 4 E2B (les deux types) et à Qwen 3.5 4B (GGUF) d’appeler des outils dans leur propre format, d’effectuer plusieurs recherches par tour et d’utiliser les outils des interventions. Les autres modèles téléchargés n’ont pas encore ces outils.\n\nValeurs du manuel : sur une intervention traitée par un modèle téléchargé, l’app énonce elle-même les valeurs imprimées du coffre, avec les limites et les consignes de sécurité imprimées avec elles, et ne répond aux autres questions sur le manuel qu’à partir d’un texte qu’elle peut vérifier. La recherche dans un tableau lit aussi les tableaux propres au coffre, avec tous les modèles. Vérifiez chaque valeur dans le manuel.\n\nLes deux s’appliquent à partir de la prochaine question."
           }
         },
         "fr-CA" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Laissez Appels d’outils natifs activé pour utiliser un modèle téléchargé pour les travaux Field Assist. Cela permet à Gemma 4 E2B (les deux types) et à Qwen 3.5 4B (GGUF) d’appeler des outils dans leur propre format, de chercher de l’information plus d’une fois par tour et d’utiliser les outils de travail. Les autres modèles téléchargés n’ont pas encore les outils de travail.\n\nValeurs du manuel sert aux essais : pour le travail d’un modèle téléchargé, l’application lit elle-même les valeurs imprimées du coffre, avec les limites et les consignes de sécurité imprimées avec elles, et ne répond aux autres questions sur le manuel qu’à partir d’un texte qu’elle peut vérifier. La recherche dans un tableau lit aussi les tableaux propres au coffre, avec tous les modèles. Vérifiez chaque valeur dans le manuel.\n\nLes deux s’appliquent à partir de la prochaine question."
+            "value" : "Laissez Appels d’outils natifs activé pour utiliser un modèle téléchargé pour les travaux Field Assist. Cela permet à Gemma 4 E2B (les deux types) et à Qwen 3.5 4B (GGUF) d’appeler des outils dans leur propre format, de chercher de l’information plus d’une fois par tour et d’utiliser les outils de travail. Les autres modèles téléchargés n’ont pas encore les outils de travail.\n\nValeurs du manuel : pour le travail d’un modèle téléchargé, l’application lit elle-même les valeurs imprimées du coffre, avec les limites et les consignes de sécurité imprimées avec elles, et ne répond aux autres questions sur le manuel qu’à partir d’un texte qu’elle peut vérifier. La recherche dans un tableau lit aussi les tableaux propres au coffre, avec tous les modèles. Vérifiez chaque valeur dans le manuel.\n\nLes deux s’appliquent à partir de la prochaine question."
           }
         },
         "he" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "השאר את ״קריאות כלים מקוריות״ פועל כדי להשתמש במודל שהורדת לקריאות שירות של Field Assist. כך Gemma 4 E2B (שני הסוגים) ו-Qwen 3.5 4B (GGUF) יכולים לקרוא לכלים בפורמט שלהם, לחפש דברים יותר מפעם אחת בתור, ולהשתמש בכלי קריאות השירות. למודלים אחרים שהורדו אין עדיין כלי קריאות שירות.\n\n״ערכים מהמדריך״ נועד לבדיקה: בקריאת שירות עם מודל שהורד, האפליקציה מקריאה בעצמה את הערכים המודפסים שבכספת, עם כל המגבלות והערות הבטיחות שמודפסות לצדם, ועונה על שאלות אחרות מהמדריך רק מתוך טקסט שאפשר לבדוק. חיפוש בטבלה קורא גם את הטבלאות של הכספת עצמה, בכל מודל. בדוק כל ערך מול המדריך.\n\nשתי ההגדרות חלות מהשאלה הבאה."
+            "value" : "השאר את ״קריאות כלים מקוריות״ פועל כדי להשתמש במודל שהורדת לקריאות שירות של Field Assist. כך Gemma 4 E2B (שני הסוגים) ו-Qwen 3.5 4B (GGUF) יכולים לקרוא לכלים בפורמט שלהם, לחפש דברים יותר מפעם אחת בתור, ולהשתמש בכלי קריאות השירות. למודלים אחרים שהורדו אין עדיין כלי קריאות שירות.\n\n״ערכים מהמדריך״: בקריאת שירות עם מודל שהורד, האפליקציה מקריאה בעצמה את הערכים המודפסים שבכספת, עם כל המגבלות והערות הבטיחות שמודפסות לצדם, ועונה על שאלות אחרות מהמדריך רק מתוך טקסט שאפשר לבדוק. חיפוש בטבלה קורא גם את הטבלאות של הכספת עצמה, בכל מודל. בדוק כל ערך מול המדריך.\n\nשתי ההגדרות חלות מהשאלה הבאה."
           }
         },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Field Assist की जॉब के लिए डाउनलोड किया गया मॉडल इस्तेमाल करना हो, तो “नेटिव टूल कॉल” चालू रखें। इससे Gemma 4 E2B (दोनों प्रकार) और Qwen 3.5 4B (GGUF) अपने फ़ॉर्मैट में टूल इस्तेमाल कर सकते हैं, एक ही बारी में एक से ज़्यादा बार जानकारी खोज सकते हैं और जॉब के टूल इस्तेमाल कर सकते हैं। डाउनलोड किए गए दूसरे मॉडल में अभी जॉब के टूल नहीं हैं।\n\n“मैनुअल से लिए गए मान” टेस्टिंग के लिए है: डाउनलोड किए गए मॉडल वाली जॉब में ऐप वॉल्ट के छपे हुए मान ख़ुद पढ़कर सुनाता है, उनके साथ छपी सभी सीमाओं और सुरक्षा नोट्स सहित, और मैनुअल के दूसरे सवालों का जवाब सिर्फ़ उस टेक्स्ट से देता है जिसे वह जाँच सकता है। टेबल में खोजने पर वॉल्ट की अपनी टेबल भी पढ़ी जाती हैं, हर मॉडल पर। हर मान का मिलान मैनुअल से करें।\n\nदोनों अगले सवाल से लागू होते हैं।"
+            "value" : "Field Assist की जॉब के लिए डाउनलोड किया गया मॉडल इस्तेमाल करना हो, तो “नेटिव टूल कॉल” चालू रखें। इससे Gemma 4 E2B (दोनों प्रकार) और Qwen 3.5 4B (GGUF) अपने फ़ॉर्मैट में टूल इस्तेमाल कर सकते हैं, एक ही बारी में एक से ज़्यादा बार जानकारी खोज सकते हैं और जॉब के टूल इस्तेमाल कर सकते हैं। डाउनलोड किए गए दूसरे मॉडल में अभी जॉब के टूल नहीं हैं।\n\n“मैनुअल से लिए गए मान”: डाउनलोड किए गए मॉडल वाली जॉब में ऐप वॉल्ट के छपे हुए मान ख़ुद पढ़कर सुनाता है, उनके साथ छपी सभी सीमाओं और सुरक्षा नोट्स सहित, और मैनुअल के दूसरे सवालों का जवाब सिर्फ़ उस टेक्स्ट से देता है जिसे वह जाँच सकता है। टेबल में खोजने पर वॉल्ट की अपनी टेबल भी पढ़ी जाती हैं, हर मॉडल पर। हर मान का मिलान मैनुअल से करें।\n\nदोनों अगले सवाल से लागू होते हैं।"
           }
         },
         "hu" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "A Field Assist-munkákhoz letöltött modell használatához hagyja bekapcsolva a Natív eszközhívások beállítást. Ez lehetővé teszi, hogy a Gemma 4 E2B (mindkét változat) és a Qwen 3.5 4B (GGUF) a saját formátumukban hívjanak eszközöket, egy fordulóban többször is utánanézzenek dolgoknak, és használják a munkaeszközöket. A többi letöltött modell még nem rendelkezik a munkaeszközökkel.\n\nAz Értékek a kézikönyvből tesztelési célú: letöltött modellel végzett munkánál az alkalmazás maga olvassa fel a tárolóba nyomtatott értékeket, a velük együtt nyomtatott határértékekkel és biztonsági megjegyzésekkel együtt, a többi kézikönyves kérdésre pedig csak ellenőrizhető szövegből válaszol. Egy táblázat kikeresése minden modellnél a tároló saját táblázatait is beolvassa. Minden értéket vessen össze a kézikönyvvel.\n\nMindkettő a következő kérdéstől érvényes."
+            "value" : "A Field Assist-munkákhoz letöltött modell használatához hagyja bekapcsolva a Natív eszközhívások beállítást. Ez lehetővé teszi, hogy a Gemma 4 E2B (mindkét változat) és a Qwen 3.5 4B (GGUF) a saját formátumukban hívjanak eszközöket, egy fordulóban többször is utánanézzenek dolgoknak, és használják a munkaeszközöket. A többi letöltött modell még nem rendelkezik a munkaeszközökkel.\n\nÉrtékek a kézikönyvből: letöltött modellel végzett munkánál az alkalmazás maga olvassa fel a tárolóba nyomtatott értékeket, a velük együtt nyomtatott határértékekkel és biztonsági megjegyzésekkel együtt, a többi kézikönyves kérdésre pedig csak ellenőrizhető szövegből válaszol. Egy táblázat kikeresése minden modellnél a tároló saját táblázatait is beolvassa. Minden értéket vessen össze a kézikönyvvel.\n\nMindkettő a következő kérdéstől érvényes."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tieni attivo Chiamate native agli strumenti per usare un modello scaricato nei lavori di Field Assist. Consente a Gemma 4 E2B (entrambi i tipi) e a Qwen 3.5 4B (GGUF) di chiamare gli strumenti nel proprio formato, di cercare informazioni più di una volta in un turno e di usare gli strumenti del lavoro. Gli altri modelli scaricati non hanno ancora gli strumenti del lavoro.\n\nValori dal manuale serve per i test: nel lavoro di un modello scaricato, l’app legge direttamente i valori stampati del deposito, con eventuali limiti e note di sicurezza stampati insieme, e risponde alle altre domande sul manuale solo con testo che può verificare. Anche la consultazione di una tabella legge le tabelle proprie del deposito, con ogni modello. Verifica ogni valore sul manuale.\n\nEntrambi si applicano dalla prossima domanda."
+            "value" : "Tieni attivo Chiamate native agli strumenti per usare un modello scaricato nei lavori di Field Assist. Consente a Gemma 4 E2B (entrambi i tipi) e a Qwen 3.5 4B (GGUF) di chiamare gli strumenti nel proprio formato, di cercare informazioni più di una volta in un turno e di usare gli strumenti del lavoro. Gli altri modelli scaricati non hanno ancora gli strumenti del lavoro.\n\nValori dal manuale: nel lavoro di un modello scaricato, l’app legge direttamente i valori stampati del deposito, con eventuali limiti e note di sicurezza stampati insieme, e risponde alle altre domande sul manuale solo con testo che può verificare. Anche la consultazione di una tabella legge le tabelle proprie del deposito, con ogni modello. Verifica ogni valore sul manuale.\n\nEntrambi si applicano dalla prossima domanda."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Field Assistのジョブでダウンロード済みモデルを使うには、「ネイティブのツール呼び出し」をオンのままにしてください。これにより、Gemma 4 E2B（両方の種類）とQwen 3.5 4B（GGUF）が独自の形式でツールを呼び出し、1回のやり取りで複数回調べ、ジョブのツールを使えるようになります。ほかのダウンロード済みモデルには、まだジョブのツールがありません。\n\n「マニュアルの値」はテスト用です。ダウンロード済みモデルのジョブでは、ボールトに印刷された値を、一緒に印刷された制限や安全上の注意とともにアプリ自身が読み上げ、マニュアルに関するほかの質問には確認できるテキストからのみ回答します。表の参照では、どのモデルでもボールト自体の表も読み取ります。各値はマニュアルと照らし合わせて確認してください。\n\nどちらも次の質問から適用されます。"
+            "value" : "Field Assistのジョブでダウンロード済みモデルを使うには、「ネイティブのツール呼び出し」をオンのままにしてください。これにより、Gemma 4 E2B（両方の種類）とQwen 3.5 4B（GGUF）が独自の形式でツールを呼び出し、1回のやり取りで複数回調べ、ジョブのツールを使えるようになります。ほかのダウンロード済みモデルには、まだジョブのツールがありません。\n\n「マニュアルの値」：ダウンロード済みモデルのジョブでは、ボールトに印刷された値を、一緒に印刷された制限や安全上の注意とともにアプリ自身が読み上げ、マニュアルに関するほかの質問には確認できるテキストからのみ回答します。表の参照では、どのモデルでもボールト自体の表も読み取ります。各値はマニュアルと照らし合わせて確認してください。\n\nどちらも次の質問から適用されます。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Field Assist 작업에서 다운로드한 모델을 사용하려면 '네이티브 도구 호출'을 켜 두세요. 이를 통해 Gemma 4 E2B(두 종류 모두)와 Qwen 3.5 4B(GGUF)가 자체 형식으로 도구를 호출하고, 한 번의 대화에서 여러 번 찾아보며, 작업 도구를 사용할 수 있습니다. 다른 다운로드한 모델에는 아직 작업 도구가 없습니다.\n\n'매뉴얼의 값'은 테스트용입니다. 다운로드한 모델의 작업에서는 앱이 볼트에 인쇄된 값을 함께 인쇄된 제한 및 안전 참고 사항과 함께 직접 읽어 주며, 매뉴얼에 관한 다른 질문에는 확인할 수 있는 텍스트로만 답합니다. 표 조회는 모든 모델에서 볼트 자체의 표도 읽습니다. 각 값을 매뉴얼과 대조해 확인하세요.\n\n두 설정 모두 다음 질문부터 적용됩니다."
+            "value" : "Field Assist 작업에서 다운로드한 모델을 사용하려면 '네이티브 도구 호출'을 켜 두세요. 이를 통해 Gemma 4 E2B(두 종류 모두)와 Qwen 3.5 4B(GGUF)가 자체 형식으로 도구를 호출하고, 한 번의 대화에서 여러 번 찾아보며, 작업 도구를 사용할 수 있습니다. 다른 다운로드한 모델에는 아직 작업 도구가 없습니다.\n\n'매뉴얼의 값': 다운로드한 모델의 작업에서는 앱이 볼트에 인쇄된 값을 함께 인쇄된 제한 및 안전 참고 사항과 함께 직접 읽어 주며, 매뉴얼에 관한 다른 질문에는 확인할 수 있는 텍스트로만 답합니다. 표 조회는 모든 모델에서 볼트 자체의 표도 읽습니다. 각 값을 매뉴얼과 대조해 확인하세요.\n\n두 설정 모두 다음 질문부터 적용됩니다."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Laat Native gereedschapsaanroepen aan om een gedownload model te gebruiken voor Field Assist-taken. Hiermee kunnen Gemma 4 E2B (beide soorten) en Qwen 3.5 4B (GGUF) tools aanroepen in hun eigen formaat, meer dan eens per beurt iets opzoeken en de taaktools gebruiken. Andere gedownloade modellen hebben de taaktools nog niet.\n\nWaarden uit de handleiding is bedoeld om te testen: bij een taak met een gedownload model leest de app de gedrukte waarden uit de kluis zelf voor, met alle grenzen en veiligheidsopmerkingen die erbij staan gedrukt, en beantwoordt andere vragen over de handleiding alleen vanuit tekst die de app kan controleren. Het opzoeken van een tabel leest ook de eigen tabellen van de kluis, bij elk model. Controleer elke waarde in de handleiding.\n\nBeide gelden vanaf de volgende vraag."
+            "value" : "Laat Native gereedschapsaanroepen aan om een gedownload model te gebruiken voor Field Assist-taken. Hiermee kunnen Gemma 4 E2B (beide soorten) en Qwen 3.5 4B (GGUF) tools aanroepen in hun eigen formaat, meer dan eens per beurt iets opzoeken en de taaktools gebruiken. Andere gedownloade modellen hebben de taaktools nog niet.\n\nWaarden uit de handleiding: bij een taak met een gedownload model leest de app de gedrukte waarden uit de kluis zelf voor, met alle grenzen en veiligheidsopmerkingen die erbij staan gedrukt, en beantwoordt andere vragen over de handleiding alleen vanuit tekst die de app kan controleren. Het opzoeken van een tabel leest ook de eigen tabellen van de kluis, bij elk model. Controleer elke waarde in de handleiding.\n\nBeide gelden vanaf de volgende vraag."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nie wyłączaj opcji „Natywne wywołania narzędzi”, jeśli chcesz używać pobranego modelu do zleceń Field Assist. Dzięki niej modele Gemma 4 E2B (oba rodzaje) i Qwen 3.5 4B (GGUF) mogą wywoływać narzędzia we własnym formacie, wyszukiwać informacje więcej niż raz w jednej wypowiedzi i używać narzędzi do zleceń. Inne pobrane modele nie mają jeszcze narzędzi do zleceń.\n\nOpcja „Wartości z instrukcji” służy do testów: przy zleceniu na pobranym modelu aplikacja sama odczytuje wartości wydrukowane w materiałach z sejfu, razem z podanymi przy nich limitami i uwagami dotyczącymi bezpieczeństwa, a na inne pytania do instrukcji odpowiada tylko na podstawie tekstu, który może sprawdzić. Wyszukiwanie tabeli odczytuje też własne tabele sejfu, na każdym modelu. Każdą wartość porównaj z instrukcją.\n\nObie opcje działają od następnego pytania."
+            "value" : "Nie wyłączaj opcji „Natywne wywołania narzędzi”, jeśli chcesz używać pobranego modelu do zleceń Field Assist. Dzięki niej modele Gemma 4 E2B (oba rodzaje) i Qwen 3.5 4B (GGUF) mogą wywoływać narzędzia we własnym formacie, wyszukiwać informacje więcej niż raz w jednej wypowiedzi i używać narzędzi do zleceń. Inne pobrane modele nie mają jeszcze narzędzi do zleceń.\n\nOpcja „Wartości z instrukcji”: przy zleceniu na pobranym modelu aplikacja sama odczytuje wartości wydrukowane w materiałach z sejfu, razem z podanymi przy nich limitami i uwagami dotyczącymi bezpieczeństwa, a na inne pytania do instrukcji odpowiada tylko na podstawie tekstu, który może sprawdzić. Wyszukiwanie tabeli odczytuje też własne tabele sejfu, na każdym modelu. Każdą wartość porównaj z instrukcją.\n\nObie opcje działają od następnego pytania."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mantenha Chamadas de ferramentas nativas ligado para usar um modelo baixado nos trabalhos do Field Assist. Isso permite que o Gemma 4 E2B (os dois tipos) e o Qwen 3.5 4B (GGUF) chamem ferramentas no próprio formato, consultem informações mais de uma vez em um turno e usem as ferramentas de trabalho. Os outros modelos baixados ainda não têm as ferramentas de trabalho.\n\nValores do manual é para testes: no trabalho de um modelo baixado, o próprio app lê os valores impressos do cofre, com os limites e as notas de segurança impressos junto, e responde a outras perguntas sobre o manual apenas com texto que consegue verificar. Consultar uma tabela também lê as tabelas do próprio cofre, em qualquer modelo. Confira cada valor no manual.\n\nAmbos valem a partir da próxima pergunta."
+            "value" : "Mantenha Chamadas de ferramentas nativas ligado para usar um modelo baixado nos trabalhos do Field Assist. Isso permite que o Gemma 4 E2B (os dois tipos) e o Qwen 3.5 4B (GGUF) chamem ferramentas no próprio formato, consultem informações mais de uma vez em um turno e usem as ferramentas de trabalho. Os outros modelos baixados ainda não têm as ferramentas de trabalho.\n\nValores do manual: no trabalho de um modelo baixado, o próprio app lê os valores impressos do cofre, com os limites e as notas de segurança impressos junto, e responde a outras perguntas sobre o manual apenas com texto que consegue verificar. Consultar uma tabela também lê as tabelas do próprio cofre, em qualquer modelo. Confira cada valor no manual.\n\nAmbos valem a partir da próxima pergunta."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Не выключайте «Собственные вызовы инструментов», чтобы использовать загруженную модель для заданий Field Assist. Это позволяет Gemma 4 E2B (обоих видов) и Qwen 3.5 4B (GGUF) вызывать инструменты в собственном формате, искать информацию несколько раз за реплику и использовать инструменты заданий. У других загруженных моделей инструментов заданий пока нет.\n\n«Значения из руководства» — для тестирования: в задании на загруженной модели приложение само зачитывает напечатанные значения из хранилища вместе с напечатанными рядом с ними ограничениями и указаниями по безопасности, а на другие вопросы по руководству отвечает только по тексту, который может проверить. Поиск по таблице также читает собственные таблицы хранилища — на любой модели. Сверяйте каждое значение с руководством.\n\nОба параметра действуют со следующего вопроса."
+            "value" : "Не выключайте «Собственные вызовы инструментов», чтобы использовать загруженную модель для заданий Field Assist. Это позволяет Gemma 4 E2B (обоих видов) и Qwen 3.5 4B (GGUF) вызывать инструменты в собственном формате, искать информацию несколько раз за реплику и использовать инструменты заданий. У других загруженных моделей инструментов заданий пока нет.\n\n«Значения из руководства»: в задании на загруженной модели приложение само зачитывает напечатанные значения из хранилища вместе с напечатанными рядом с ними ограничениями и указаниями по безопасности, а на другие вопросы по руководству отвечает только по тексту, который может проверить. Поиск по таблице также читает собственные таблицы хранилища — на любой модели. Сверяйте каждое значение с руководством.\n\nОба параметра действуют со следующего вопроса."
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Не вимикайте «Нативні виклики інструментів», щоб використовувати завантажену модель для завдань Field Assist. Це дає змогу Gemma 4 E2B (обох видів) і Qwen 3.5 4B (GGUF) викликати інструменти у власному форматі, шукати інформацію кілька разів за репліку й використовувати інструменти завдань. Інші завантажені моделі поки не мають інструментів завдань.\n\n«Значення з посібника» — для тестування: у завданні на завантаженій моделі застосунок сам зачитує надруковані значення зі сховища разом із надрукованими поруч обмеженнями й застереженнями щодо безпеки, а на інші запитання про посібник відповідає лише за текстом, який може перевірити. Пошук у таблиці також читає власні таблиці сховища — на будь-якій моделі. Звіряйте кожне значення з посібником.\n\nОбидва параметри діють з наступного запитання."
+            "value" : "Не вимикайте «Нативні виклики інструментів», щоб використовувати завантажену модель для завдань Field Assist. Це дає змогу Gemma 4 E2B (обох видів) і Qwen 3.5 4B (GGUF) викликати інструменти у власному форматі, шукати інформацію кілька разів за репліку й використовувати інструменти завдань. Інші завантажені моделі поки не мають інструментів завдань.\n\n«Значення з посібника»: у завданні на завантаженій моделі застосунок сам зачитує надруковані значення зі сховища разом із надрукованими поруч обмеженнями й застереженнями щодо безпеки, а на інші запитання про посібник відповідає лише за текстом, який може перевірити. Пошук у таблиці також читає власні таблиці сховища — на будь-якій моделі. Звіряйте кожне значення з посібником.\n\nОбидва параметри діють з наступного запитання."
           }
         },
         "ur" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Field Assist جابز کے لیے ڈاؤن لوڈ شدہ ماڈل استعمال کرنے کے لیے مقامی ٹول کالز آن رکھیں۔ اس سے Gemma 4 E2B (دونوں اقسام) اور Qwen 3.5 4B (GGUF) اپنے فارمیٹ میں ٹولز کال کر سکتے ہیں، ایک باری میں ایک سے زیادہ بار چیزیں تلاش کر سکتے ہیں، اور جاب ٹولز استعمال کر سکتے ہیں۔ دیگر ڈاؤن لوڈ شدہ ماڈلز کے پاس ابھی جاب ٹولز نہیں ہیں۔\n\nمینوئل سے اقدار جانچ کے لیے ہے: ڈاؤن لوڈ شدہ ماڈل کی جاب پر، ایپ والٹ کی چھپی ہوئی اقدار خود پڑھ کر سناتی ہے، ان کے ساتھ چھپی ہوئی حدود اور حفاظتی نوٹس سمیت، اور مینوئل کے دیگر سوالات کا جواب صرف اس متن سے دیتی ہے جسے وہ جانچ سکے۔ ٹیبل تلاش کرنا ہر ماڈل پر والٹ کے اپنے ٹیبلز بھی پڑھتا ہے۔ ہر قدر کو مینوئل سے ملا کر چیک کریں۔\n\nدونوں اگلے سوال سے لاگو ہوتے ہیں۔"
+            "value" : "Field Assist جابز کے لیے ڈاؤن لوڈ شدہ ماڈل استعمال کرنے کے لیے مقامی ٹول کالز آن رکھیں۔ اس سے Gemma 4 E2B (دونوں اقسام) اور Qwen 3.5 4B (GGUF) اپنے فارمیٹ میں ٹولز کال کر سکتے ہیں، ایک باری میں ایک سے زیادہ بار چیزیں تلاش کر سکتے ہیں، اور جاب ٹولز استعمال کر سکتے ہیں۔ دیگر ڈاؤن لوڈ شدہ ماڈلز کے پاس ابھی جاب ٹولز نہیں ہیں۔\n\nمینوئل سے اقدار: ڈاؤن لوڈ شدہ ماڈل کی جاب پر، ایپ والٹ کی چھپی ہوئی اقدار خود پڑھ کر سناتی ہے، ان کے ساتھ چھپی ہوئی حدود اور حفاظتی نوٹس سمیت، اور مینوئل کے دیگر سوالات کا جواب صرف اس متن سے دیتی ہے جسے وہ جانچ سکے۔ ٹیبل تلاش کرنا ہر ماڈل پر والٹ کے اپنے ٹیبلز بھی پڑھتا ہے۔ ہر قدر کو مینوئل سے ملا کر چیک کریں۔\n\nدونوں اگلے سوال سے لاگو ہوتے ہیں۔"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "若要在 Field Assist 作业中使用已下载的模型，请保持“原生工具调用”开启。它让 Gemma 4 E2B（两种类型）和 Qwen 3.5 4B（GGUF）以各自的格式调用工具、在一轮对话中多次查找，并使用作业工具。其他已下载的模型尚无作业工具。\n\n“手册中的数值”用于测试：在使用已下载模型的作业中，应用会自行读出保险库中印刷的数值，以及与之一同印刷的限制和安全说明，并且只根据可核实的文本回答其他手册问题。查表时，在任何模型上也会读取保险库自身的表格。请对照手册核对每个数值。\n\n两者都从下一个问题开始生效。"
+            "value" : "若要在 Field Assist 作业中使用已下载的模型，请保持“原生工具调用”开启。它让 Gemma 4 E2B（两种类型）和 Qwen 3.5 4B（GGUF）以各自的格式调用工具、在一轮对话中多次查找，并使用作业工具。其他已下载的模型尚无作业工具。\n\n“手册中的数值”：在使用已下载模型的作业中，应用会自行读出保险库中印刷的数值，以及与之一同印刷的限制和安全说明，并且只根据可核实的文本回答其他手册问题。查表时，在任何模型上也会读取保险库自身的表格。请对照手册核对每个数值。\n\n两者都从下一个问题开始生效。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "若要在 Field Assist 工作中使用已下載的模型，請保持「原生工具呼叫」開啟。它讓 Gemma 4 E2B（兩種類型）和 Qwen 3.5 4B（GGUF）以各自的格式呼叫工具、在一輪對話中多次查詢，並使用工作工具。其他已下載的模型尚無工作工具。\n\n「手冊中的數值」用於測試：在使用已下載模型的工作中，App 會自行讀出保險庫中印刷的數值，以及與之一同印刷的限制和安全說明，並且只根據可核實的文字回答其他手冊問題。查表時，在任何模型上也會讀取保險庫本身的表格。請對照手冊核對每個數值。\n\n兩者都從下一個問題開始生效。"
+            "value" : "若要在 Field Assist 工作中使用已下載的模型，請保持「原生工具呼叫」開啟。它讓 Gemma 4 E2B（兩種類型）和 Qwen 3.5 4B（GGUF）以各自的格式呼叫工具、在一輪對話中多次查詢，並使用工作工具。其他已下載的模型尚無工作工具。\n\n「手冊中的數值」：在使用已下載模型的工作中，App 會自行讀出保險庫中印刷的數值，以及與之一同印刷的限制和安全說明，並且只根據可核實的文字回答其他手冊問題。查表時，在任何模型上也會讀取保險庫本身的表格。請對照手冊核對每個數值。\n\n兩者都從下一個問題開始生效。"
           }
         }
       }
@@ -736062,6 +735412,137 @@
         }
       }
     },
+    "Live watch modes" : {
+      "comment" : "Heading over the live modes that watch through the camera: Observation, Audio Description, Find Something and Silent. Not Apple Watch.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "أوضاع مباشرة تتابع عبر الكاميرا"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Živé režimy se sledováním kamerou"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Live-Modi, die zuschauen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Modos en vivo que observan"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Modos en vivo que observan"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Modes en direct qui observent"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Modes en direct qui observent"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "מצבים חיים שצופים"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "देखने वाले लाइव मोड"
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Figyelő élő módok"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Modalità live che osservano"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "カメラで見るライブモード"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "카메라로 지켜보는 라이브 모드"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Livemodi die meekijken"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tryby na żywo, które obserwują"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Modos ao vivo que observam"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Живые режимы с наблюдением"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Режими наживо зі спостереженням"
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "دیکھنے والے لائیو موڈ"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "观察类实时模式"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "觀察類即時模式"
+          }
+        }
+      }
+    },
     "live, Gemini Live, OpenAI Realtime, voice model" : {
       "comment" : "Settings search keywords, comma-separated",
       "localizations" : {
@@ -774744,133 +774225,264 @@
         }
       }
     },
-    "Meta AI hasn't approved %@ yet — glasses access is invite-only." : {
-      "comment" : "Glasses connection status. %@ is the app's name.",
+    "Meta AI didn't let %@ connect to your glasses. Check that they're connected in the Meta AI app, then try again. If it happens again, send us a report from Settings › Advanced & Support. You can use Developer Mode in the Meta AI app, but only with a verified Meta developer account." : {
+      "comment" : "Glasses connection failure. %@ is the app's name.",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "لم يوافق Meta AI على %@ بعد — الوصول إلى النظارات بالدعوة فقط."
+            "value" : "لم يسمح Meta AI لتطبيق %@ بالاتصال بنظاراتك. تأكد من أنها متصلة في تطبيق Meta AI، ثم حاول مرة أخرى. إذا تكرر ذلك، فأرسل إلينا تقريرًا من الإعدادات › خيارات متقدمة والدعم. يمكنك استخدام وضع المطور في تطبيق Meta AI، ولكن فقط بحساب مطور Meta تم التحقق منه."
           }
         },
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Meta AI zatím aplikaci %@ neschválila – přístup k brýlím je jen na pozvánku."
+            "value" : "Meta AI nedovolila aplikaci %@ připojit se k vašim brýlím. Zkontrolujte, že jsou připojené v aplikaci Meta AI, a zkuste to znovu. Pokud se to stane znovu, pošlete nám hlášení: Nastavení › Pokročilé a podpora. Můžete použít Režim pro vývojáře v aplikaci Meta AI, ale jen s ověřeným vývojářským účtem Meta."
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Meta AI hat %@ noch nicht genehmigt – Zugriff auf Brillen gibt es nur auf Einladung."
+            "value" : "Meta AI hat %@ nicht erlaubt, sich mit deiner Brille zu verbinden. Prüfe, ob sie in der Meta AI-App verbunden ist, und versuche es dann erneut. Wenn es wieder passiert, sende uns einen Bericht unter Einstellungen › Erweitert & Support. Du kannst den Entwicklermodus in der Meta AI-App verwenden, aber nur mit einem verifizierten Meta-Entwickleraccount."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Meta AI aún no aprobó %@: el acceso a las gafas es solo por invitación."
+            "value" : "Meta AI no permitió que %@ se conectara a tus gafas. Comprueba que estén conectadas en la app Meta AI e inténtalo de nuevo. Si vuelve a ocurrir, envíanos un informe desde Ajustes › Avanzado y soporte. Puedes usar el Modo de desarrollador de la app Meta AI, pero solo con una cuenta de desarrollador de Meta verificada."
           }
         },
         "es-MX" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Meta AI aún no aprobó %@: el acceso a los lentes es solo por invitación."
+            "value" : "Meta AI no permitió que %@ se conectara a tus lentes. Comprueba que estén conectados en la app Meta AI e inténtalo de nuevo. Si vuelve a ocurrir, envíanos un reporte desde Configuración › Avanzado y soporte. Puedes usar el Modo de desarrollador de la app Meta AI, pero solo con una cuenta de desarrollador de Meta verificada."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Meta AI n’a pas encore approuvé %@ — l’accès aux lunettes se fait sur invitation seulement."
+            "value" : "Meta AI n’a pas autorisé %@ à se connecter à vos lunettes. Vérifiez qu’elles sont connectées dans l’app Meta AI, puis réessayez. Si cela se reproduit, envoyez-nous un rapport depuis Réglages › Avancé et assistance. Vous pouvez utiliser le mode développeur de l’app Meta AI, mais seulement avec un compte de développeur Meta vérifié."
           }
         },
         "fr-CA" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Meta AI n’a pas encore approuvé %@ — l’accès aux lunettes se fait sur invitation seulement."
+            "value" : "Meta AI n’a pas autorisé %@ à se connecter à vos lunettes. Vérifiez qu’elles sont connectées dans l’application Meta AI, puis réessayez. Si cela se reproduit, envoyez-nous un rapport depuis Réglages › Avancé et support. Vous pouvez utiliser le mode développeur de l’application Meta AI, mais seulement avec un compte de développeur Meta vérifié."
           }
         },
         "he" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Meta AI עדיין לא אישר את %@ — הגישה למשקפיים היא בהזמנה בלבד."
+            "value" : "Meta AI לא אפשר ל-%@ להתחבר למשקפיים שלך. יש לוודא שהם מחוברים באפליקציית Meta AI ולנסות שוב. אם זה קורה שוב, אפשר לשלוח לנו דוח דרך הגדרות › מתקדם ותמיכה. אפשר להשתמש במצב מפתחים באפליקציית Meta AI, אבל רק עם חשבון מפתח מאומת של Meta."
           }
         },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Meta AI ने अभी %@ को मंज़ूरी नहीं दी है – चश्मे का ऐक्सेस सिर्फ़ आमंत्रण से मिलता है।"
+            "value" : "Meta AI ने %@ को आपके चश्मे से कनेक्ट नहीं होने दिया। देखें कि चश्मा Meta AI ऐप में कनेक्ट है, फिर दोबारा कोशिश करें। अगर ऐसा फिर हो, तो सेटिंग › ऐडवांस्ड और सपोर्ट से हमें रिपोर्ट भेजें। आप Meta AI ऐप का डेवलपर मोड इस्तेमाल कर सकते हैं, लेकिन सिर्फ़ सत्यापित Meta डेवलपर खाते के साथ।"
           }
         },
         "hu" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "A Meta AI még nem hagyta jóvá a(z) %@ alkalmazást — a szemüveghez csak meghívással lehet hozzáférni."
+            "value" : "A Meta AI nem engedte, hogy a(z) %@ csatlakozzon a szemüvegéhez. Ellenőrizze, hogy a szemüveg csatlakoztatva van-e a Meta AI alkalmazásban, majd próbálja újra. Ha ismét előfordul, küldjön nekünk jelentést itt: Beállítások › Haladó és támogatás. Használhatja a Meta AI alkalmazás fejlesztői módját, de csak ellenőrzött Meta-fejlesztői fiókkal."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Meta AI non ha ancora approvato %@: l'accesso agli occhiali è solo su invito."
+            "value" : "Meta AI non ha consentito a %@ di connettersi ai tuoi occhiali. Controlla che siano connessi nell'app Meta AI, poi riprova. Se succede di nuovo, inviaci un rapporto da Impostazioni › Avanzato e supporto. Puoi usare la Modalità sviluppatore nell'app Meta AI, ma solo con un account sviluppatore Meta verificato."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Meta AIはまだ%@を承認していません。メガネへのアクセスは招待制です。"
+            "value" : "Meta AIが%@のメガネへの接続を許可しませんでした。Meta AIアプリでメガネが接続されていることを確認してから、もう一度お試しください。再び起きる場合は、設定 › 高度な設定とサポートからレポートを送信してください。Meta AIアプリの開発者モードを使えますが、認証済みのMeta開発者アカウントが必要です。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Meta AI가 아직 %@을(를) 승인하지 않았습니다. 안경 접근은 초대받은 경우에만 가능합니다."
+            "value" : "Meta AI가 %@의 안경 연결을 허용하지 않았습니다. Meta AI 앱에서 안경이 연결되어 있는지 확인한 다음 다시 시도하세요. 다시 발생하면 설정 › 고급 및 지원에서 보고서를 보내 주세요. Meta AI 앱의 개발자 모드를 사용할 수 있지만, 인증된 Meta 개발자 계정이 있어야 합니다."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Meta AI heeft %@ nog niet goedgekeurd — toegang tot de bril is alleen op uitnodiging."
+            "value" : "Meta AI heeft %@ geen verbinding laten maken met uw bril. Controleer of de bril verbonden is in de Meta AI-app en probeer het opnieuw. Gebeurt het weer, stuur ons dan een rapport via Instellingen › Geavanceerd en ondersteuning. U kunt de ontwikkelaarsmodus in de Meta AI-app gebruiken, maar alleen met een geverifieerd Meta-ontwikkelaarsaccount."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Aplikacja %@ nie ma jeszcze zatwierdzenia w Meta AI – dostęp do okularów jest tylko na zaproszenie."
+            "value" : "Meta AI nie pozwoliła aplikacji %@ połączyć się z twoimi okularami. Sprawdź, czy są połączone w aplikacji Meta AI, i spróbuj ponownie. Jeśli to się powtórzy, wyślij nam raport: Ustawienia › Zaawansowane i pomoc techniczna. Możesz użyć trybu dewelopera w aplikacji Meta AI, ale tylko ze zweryfikowanym kontem dewelopera Meta."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "O Meta AI ainda não aprovou %@ — o acesso aos óculos é só por convite."
+            "value" : "O Meta AI não permitiu que %@ se conectasse aos seus óculos. Verifique se eles estão conectados no aplicativo Meta AI e tente novamente. Se acontecer de novo, envie um relatório para nós em Configurações › Avançado e suporte. Você pode usar o Modo de desenvolvedor no aplicativo Meta AI, mas só com uma conta de desenvolvedor da Meta verificada."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Meta AI ещё не одобрил %@ — доступ к очкам только по приглашению."
+            "value" : "Meta AI не разрешил %@ подключиться к вашим очкам. Проверьте, что они подключены в приложении Meta AI, и повторите попытку. Если это повторится, отправьте нам отчёт: Настройки › Дополнительно и поддержка. Можно использовать режим разработчика в приложении Meta AI, но только с подтверждённым аккаунтом разработчика Meta."
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Meta AI ще не схвалив %@ — доступ до окулярів лише за запрошенням."
+            "value" : "Meta AI не дозволив %@ підключитися до ваших окулярів. Перевірте, чи вони підключені в застосунку Meta AI, і спробуйте ще раз. Якщо це повториться, надішліть нам звіт: Налаштування › Додатково й підтримка. Можна скористатися режимом розробника в застосунку Meta AI, але лише з підтвердженим обліковим записом розробника Meta."
           }
         },
         "ur" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Meta AI نے ابھی تک %@ کو منظور نہیں کیا — عینک تک رسائی صرف دعوت پر ہے۔"
+            "value" : "Meta AI نے %@ کو آپ کی عینک سے منسلک نہیں ہونے دیا۔ دیکھیں کہ عینک Meta AI ایپ میں منسلک ہے، پھر دوبارہ کوشش کریں۔ اگر ایسا پھر ہو تو ترتیبات › ایڈوانسڈ اور سپورٹ سے ہمیں رپورٹ بھیجیں۔ آپ Meta AI ایپ کا ڈیولپر موڈ استعمال کر سکتے ہیں، لیکن صرف تصدیق شدہ Meta ڈیولپر اکاؤنٹ کے ساتھ۔"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Meta AI 尚未批准 %@ — 眼镜访问仅限受邀用户。"
+            "value" : "Meta AI 未允许 %@ 连接你的眼镜。请确认眼镜已在 Meta AI 应用中连接，然后重试。如果再次出现，请前往设置 › 高级与支持向我们发送报告。你可以使用 Meta AI 应用中的开发者模式，但必须有已验证的 Meta 开发者账号。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Meta AI 尚未核准 %@ — 眼鏡存取僅限受邀者。"
+            "value" : "Meta AI 未允許 %@ 連接你的眼鏡。請確認眼鏡已在 Meta AI 應用程式中連線，然後再試一次。如果再次發生，請前往設定 › 進階與支援向我們傳送報告。你可以使用 Meta AI 應用程式中的開發者模式，但必須有已驗證的 Meta 開發者帳號。"
+          }
+        }
+      }
+    },
+    "Meta AI hasn't approved %@ yet. Approve it in the Meta AI app." : {
+      "comment" : "Glasses connection status. %@ is the app's name.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "لم يوافق Meta AI على %@ بعد. وافق عليه في تطبيق Meta AI."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Meta AI zatím aplikaci %@ neschválila. Schvalte ji v aplikaci Meta AI."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Meta AI hat %@ noch nicht genehmigt. Genehmige es in der Meta AI-App."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Meta AI aún no aprobó %@. Apruébala en la app Meta AI."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Meta AI aún no aprobó %@. Apruébala en la app Meta AI."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Meta AI n’a pas encore approuvé %@. Approuvez-la dans l’app Meta AI."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Meta AI n’a pas encore approuvé %@. Approuvez-la dans l’application Meta AI."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Meta AI עדיין לא אישר את %@. יש לאשר אותה באפליקציית Meta AI."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Meta AI ने अभी %@ को मंज़ूरी नहीं दी है। इसे Meta AI ऐप में मंज़ूरी दें।"
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A Meta AI még nem hagyta jóvá a(z) %@ alkalmazást. Hagyja jóvá a Meta AI alkalmazásban."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Meta AI non ha ancora approvato %@. Approvala nell'app Meta AI."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Meta AIはまだ%@を承認していません。Meta AIアプリで承認してください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Meta AI가 아직 %@을(를) 승인하지 않았습니다. Meta AI 앱에서 승인하세요."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Meta AI heeft %@ nog niet goedgekeurd. Keur de app goed in de Meta AI-app."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aplikacja %@ nie ma jeszcze zatwierdzenia w Meta AI. Zatwierdź ją w aplikacji Meta AI."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O Meta AI ainda não aprovou %@. Aprove no aplicativo Meta AI."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Meta AI ещё не одобрил %@. Одобрите его в приложении Meta AI."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Meta AI ще не схвалив %@. Схваліть його в застосунку Meta AI."
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Meta AI نے ابھی تک %@ کو منظور نہیں کیا۔ اسے Meta AI ایپ میں منظور کریں۔"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Meta AI 尚未批准 %@。请在 Meta AI 应用中批准。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Meta AI 尚未核准 %@。請在 Meta AI 應用程式中核准。"
           }
         }
       }
@@ -775266,538 +774878,133 @@
         }
       }
     },
-    "Meta AI opens next to approve %@. Meta only completes this for testers invited to %@'s beta, or for verified Meta developers with Developer Mode turned on in Meta AI (Settings › App Info › tap the version number five times). An \"Internal error\" in Meta AI means neither applies yet." : {
+    "Meta AI opens next to approve %@. If it shows an \"Internal error\", Meta hasn't approved it for your account yet. Come back here and try again later. Verified Meta developers can turn on Developer Mode in Meta AI (Settings › App Info › tap the version number five times)." : {
       "comment" : "Glasses: shown before the Meta AI app opens to approve this app. Both %@ are the app's name; Settings › App Info is a path in the Meta AI app.",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "سيُفتح Meta AI بعد ذلك للموافقة على %1$@. لا تُكمل Meta ذلك إلا للمختبرين المدعوين إلى النسخة التجريبية من %2$@، أو لمطوري Meta الذين تم التحقق منهم عند تشغيل وضع المطور في Meta AI (الإعدادات › معلومات التطبيق › اضغط على رقم الإصدار خمس مرات). وتعني رسالة \"خطأ داخلي\" في Meta AI أن أيًّا من ذلك لا ينطبق بعد."
+            "value" : "سيُفتح Meta AI بعد ذلك للموافقة على %@. إذا ظهرت رسالة \"خطأ داخلي\"، فهذا يعني أن Meta لم توافق عليه لحسابك بعد. ارجع إلى هنا وحاول مرة أخرى لاحقًا. يمكن لمطوري Meta الذين تم التحقق منهم تشغيل وضع المطور في Meta AI (الإعدادات › معلومات التطبيق › اضغط على رقم الإصدار خمس مرات)."
           }
         },
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Teď se otevře Meta AI, kde aplikaci %1$@ schválíte. Meta to dokončí jen testerům pozvaným do beta verze aplikace %2$@ nebo ověřeným vývojářům Meta, kteří mají v Meta AI zapnutý Režim pro vývojáře (Nastavení › Informace o aplikaci › pětkrát klepněte na číslo verze). Chyba „Internal error“ v Meta AI znamená, že zatím neplatí ani jedno."
+            "value" : "Teď se otevře Meta AI, kde aplikaci %@ schválíte. Pokud se objeví chyba „Internal error“, Meta ji pro váš účet zatím neschválila. Vraťte se sem a zkuste to později znovu. Ověření vývojáři Meta mohou v Meta AI zapnout Režim pro vývojáře (Nastavení › Informace o aplikaci › pětkrát klepněte na číslo verze)."
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Als Nächstes öffnet sich Meta AI, damit du %1$@ genehmigen kannst. Meta schließt das nur bei Testern ab, die zur Beta von %2$@ eingeladen sind, oder bei verifizierten Meta-Entwicklern, die in Meta AI den Entwicklermodus aktiviert haben (Einstellungen › App-Info › fünfmal auf die Versionsnummer tippen). Erscheint in Meta AI „Internal error“, trifft beides noch nicht zu."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "Meta AI opens next to approve %1$@. Meta only completes this for testers invited to %2$@'s beta, or for verified Meta developers with Developer Mode turned on in Meta AI (Settings › App Info › tap the version number five times). An \"Internal error\" in Meta AI means neither applies yet."
+            "value" : "Als Nächstes öffnet sich Meta AI, damit du %@ genehmigen kannst. Erscheint dort „Internal error“, hat Meta die App für dein Konto noch nicht genehmigt. Komm hierher zurück und versuche es später erneut. Verifizierte Meta-Entwickler können in Meta AI den Entwicklermodus aktivieren (Einstellungen › App-Info › fünfmal auf die Versionsnummer tippen)."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Meta AI se abrirá a continuación para aprobar %1$@. Meta solo completa esto para testers invitados a la beta de %2$@, o para desarrolladores de Meta verificados con el Modo de desarrollador activado en Meta AI (Ajustes › Información de la app › toca cinco veces el número de versión). Un \"Error interno\" en Meta AI significa que todavía no se cumple ninguna de las dos cosas."
+            "value" : "Meta AI se abrirá a continuación para aprobar %@. Si muestra un \"Error interno\", Meta aún no la aprobó para tu cuenta. Vuelve aquí e inténtalo de nuevo más tarde. Los desarrolladores de Meta verificados pueden activar el Modo de desarrollador en Meta AI (Ajustes › Información de la app › toca cinco veces el número de versión)."
           }
         },
         "es-MX" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Meta AI se abrirá a continuación para aprobar %1$@. Meta solo completa esto para testers invitados a la beta de %2$@, o para desarrolladores de Meta verificados con el Modo de desarrollador activado en Meta AI (Configuración › Información de la app › toca cinco veces el número de versión). Un \"Error interno\" en Meta AI significa que todavía no se cumple ninguna de las dos cosas."
+            "value" : "Meta AI se abrirá a continuación para aprobar %@. Si muestra un \"Error interno\", Meta aún no la aprobó para tu cuenta. Vuelve aquí e inténtalo de nuevo más tarde. Los desarrolladores de Meta verificados pueden activar el Modo de desarrollador en Meta AI (Configuración › Información de la app › toca cinco veces el número de versión)."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Meta AI s’ouvre ensuite pour approuver %1$@. Meta ne termine cette étape que pour les testeurs invités à la bêta de %2$@, ou pour les développeurs Meta vérifiés dont le mode développeur est activé dans Meta AI (Réglages › Infos sur l’app › touchez cinq fois le numéro de version). Une « Erreur interne » dans Meta AI signifie qu’aucune de ces conditions n’est encore remplie."
+            "value" : "Meta AI s’ouvre ensuite pour approuver %@. Si une « Erreur interne » s’affiche, Meta n’a pas encore approuvé l’app pour votre compte. Revenez ici et réessayez plus tard. Les développeurs Meta vérifiés peuvent activer le mode développeur dans Meta AI (Réglages › Infos sur l’app › touchez cinq fois le numéro de version)."
           }
         },
         "fr-CA" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Meta AI s’ouvre ensuite pour approuver %1$@. Meta ne termine cette étape que pour les testeurs invités à la bêta de %2$@, ou pour les développeurs Meta vérifiés dont le mode développeur est activé dans Meta AI (Réglages › Infos sur l’application › touchez cinq fois le numéro de version). Une « Erreur interne » dans Meta AI signifie qu’aucune de ces conditions n’est encore remplie."
+            "value" : "Meta AI s’ouvre ensuite pour approuver %@. Si une « Erreur interne » s’affiche, Meta n’a pas encore approuvé l’application pour votre compte. Revenez ici et réessayez plus tard. Les développeurs Meta vérifiés peuvent activer le mode développeur dans Meta AI (Réglages › Infos sur l’application › touchez cinq fois le numéro de version)."
           }
         },
         "he" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Meta AI ייפתח עכשיו כדי לאשר את %1$@. Meta משלימה את האישור רק לבודקים שהוזמנו לגרסת הבטא של %2$@, או למפתחי Meta מאומתים שמצב מפתחים מופעל אצלם ב-Meta AI (הגדרות › פרטי האפליקציה › הקשה על מספר הגרסה חמש פעמים). ״Internal error״ ב-Meta AI פירושו שאף אחד מהתנאים עדיין לא מתקיים."
+            "value" : "Meta AI ייפתח עכשיו כדי לאשר את %@. אם מופיעה שם ״Internal error״, Meta עדיין לא אישרה את האפליקציה לחשבון שלך. אפשר לחזור לכאן ולנסות שוב מאוחר יותר. מפתחי Meta מאומתים יכולים להפעיל מצב מפתחים ב-Meta AI (הגדרות › פרטי האפליקציה › הקשה על מספר הגרסה חמש פעמים)."
           }
         },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "अब %1$@ को मंज़ूरी देने के लिए Meta AI खुलेगा। Meta यह मंज़ूरी सिर्फ़ उन टेस्टर को देता है जिन्हें %2$@ के बीटा में आमंत्रित किया गया है, या उन सत्यापित Meta डेवलपर को जिन्होंने Meta AI में डेवलपर मोड चालू किया है (Settings › App Info › संस्करण नंबर पर पाँच बार टैप करें)। Meta AI में “Internal error” दिखने का मतलब है कि अभी इनमें से कोई शर्त पूरी नहीं हुई है।"
+            "value" : "अब %@ को मंज़ूरी देने के लिए Meta AI खुलेगा। अगर उसमें “Internal error” दिखे, तो Meta ने अभी आपके खाते के लिए इसे मंज़ूरी नहीं दी है। यहाँ वापस आएँ और बाद में फिर कोशिश करें। सत्यापित Meta डेवलपर Meta AI में डेवलपर मोड चालू कर सकते हैं (Settings › App Info › संस्करण नंबर पर पाँच बार टैप करें)।"
           }
         },
         "hu" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ezután megnyílik a Meta AI a(z) %1$@ jóváhagyásához. A Meta ezt csak a(z) %2$@ bétájára meghívott tesztelőknek végzi el, vagy olyan ellenőrzött Meta-fejlesztőknek, akiknél a Meta AI-ban be van kapcsolva a fejlesztői mód (Beállítások › Alkalmazásinformáció › koppintson ötször a verziószámra). Ha a Meta AI „Belső hiba” üzenetet mutat, egyik feltétel sem teljesül még."
+            "value" : "Ezután megnyílik a Meta AI a(z) %@ jóváhagyásához. Ha „Belső hiba” üzenetet mutat, a Meta még nem hagyta jóvá az Ön fiókjához. Térjen vissza ide, és próbálja újra később. Az ellenőrzött Meta-fejlesztők bekapcsolhatják a fejlesztői módot a Meta AI-ban (Beállítások › Alkalmazásinformáció › koppintson ötször a verziószámra)."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Meta AI si apre subito dopo per approvare %1$@. Meta completa questa operazione solo per i tester invitati alla beta di %2$@, oppure per gli sviluppatori Meta verificati con la Modalità sviluppatore attivata in Meta AI (Impostazioni › Informazioni sull'app › tocca cinque volte il numero di versione). Un \"Errore interno\" in Meta AI significa che nessuna delle due condizioni vale ancora."
+            "value" : "Meta AI si apre subito dopo per approvare %@. Se mostra un \"Errore interno\", Meta non l'ha ancora approvata per il tuo account. Torna qui e riprova più tardi. Gli sviluppatori Meta verificati possono attivare la Modalità sviluppatore in Meta AI (Impostazioni › Informazioni sull'app › tocca cinque volte il numero di versione)."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "次にMeta AIが開き、%1$@を承認します。Metaがこれを完了するのは、%2$@のベータに招待されたテスターの場合か、認証済みのMeta開発者がMeta AIで開発者モードをオンにしている場合（設定 › アプリ情報 › バージョン番号を5回タップ）だけです。Meta AIで「内部エラー」と表示される場合は、まだどちらにも当てはまっていません。"
+            "value" : "次にMeta AIが開き、%@を承認します。「内部エラー」と表示される場合は、Metaがまだあなたのアカウントで承認していません。ここに戻って、後でもう一度お試しください。認証済みのMeta開発者は、Meta AIで開発者モードをオンにできます（設定 › アプリ情報 › バージョン番号を5回タップ）。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "다음으로 Meta AI가 열려 %1$@을(를) 승인합니다. Meta는 %2$@ 베타에 초대된 테스터이거나, 인증된 Meta 개발자가 Meta AI에서 개발자 모드를 켠 경우(설정 › 앱 정보 › 버전 번호를 다섯 번 탭)에만 이 과정을 완료합니다. Meta AI에 \"내부 오류\"가 표시되면 아직 둘 다 해당하지 않는다는 뜻입니다."
+            "value" : "다음으로 Meta AI가 열려 %@을(를) 승인합니다. \"내부 오류\"가 표시되면 Meta가 아직 사용자의 계정에 대해 승인하지 않은 것입니다. 여기로 돌아와 나중에 다시 시도하세요. 인증된 Meta 개발자는 Meta AI에서 개발자 모드를 켤 수 있습니다(설정 › 앱 정보 › 버전 번호를 다섯 번 탭)."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hierna opent Meta AI om %1$@ goed te keuren. Meta voltooit dit alleen voor testers die zijn uitgenodigd voor de bèta van %2$@, of voor geverifieerde Meta-ontwikkelaars met de ontwikkelaarsmodus ingeschakeld in Meta AI (Instellingen › App-info › tik vijf keer op het versienummer). Een \"Interne fout\" in Meta AI betekent dat geen van beide al van toepassing is."
+            "value" : "Hierna opent Meta AI om %@ goed te keuren. Als er een \"Interne fout\" verschijnt, heeft Meta de app nog niet goedgekeurd voor uw account. Kom hier terug en probeer het later opnieuw. Geverifieerde Meta-ontwikkelaars kunnen in Meta AI de ontwikkelaarsmodus inschakelen (Instellingen › App-info › tik vijf keer op het versienummer)."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Za chwilę otworzy się Meta AI, aby zatwierdzić aplikację %1$@. Meta kończy ten krok tylko dla testerów zaproszonych do bety aplikacji %2$@ albo dla zweryfikowanych deweloperów Meta z włączonym trybem dewelopera w Meta AI (Ustawienia › Informacje o aplikacji › stuknij pięć razy w numer wersji). „Błąd wewnętrzny” w Meta AI oznacza, że żaden z tych warunków nie jest jeszcze spełniony."
+            "value" : "Za chwilę otworzy się Meta AI, aby zatwierdzić aplikację %@. Jeśli pojawi się „Błąd wewnętrzny”, Meta nie zatwierdziła jeszcze aplikacji dla twojego konta. Wróć tutaj i spróbuj ponownie później. Zweryfikowani deweloperzy Meta mogą włączyć tryb dewelopera w Meta AI (Ustawienia › Informacje o aplikacji › stuknij pięć razy w numer wersji)."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Em seguida, o Meta AI abre para aprovar %1$@. A Meta só conclui isso para testadores convidados para o beta de %2$@, ou para desenvolvedores verificados da Meta com o Modo de desenvolvedor ativado no Meta AI (Configurações › Informações do app › toque cinco vezes no número da versão). Um \"Erro interno\" no Meta AI significa que nenhuma das duas condições se aplica ainda."
+            "value" : "Em seguida, o Meta AI abre para aprovar %@. Se aparecer um \"Erro interno\", a Meta ainda não aprovou o app para sua conta. Volte aqui e tente novamente mais tarde. Desenvolvedores verificados da Meta podem ativar o Modo de desenvolvedor no Meta AI (Configurações › Informações do app › toque cinco vezes no número da versão)."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Далее откроется Meta AI, чтобы одобрить %1$@. Meta завершает это только для тестировщиков, приглашённых в бета-версию %2$@, или для подтверждённых разработчиков Meta с включённым режимом разработчика в Meta AI («Настройки › О приложении» › коснитесь номера версии пять раз). «Внутренняя ошибка» в Meta AI означает, что ни то, ни другое пока не выполнено."
+            "value" : "Далее откроется Meta AI, чтобы одобрить %@. Если появится «Внутренняя ошибка», Meta ещё не одобрила приложение для вашего аккаунта. Вернитесь сюда и повторите попытку позже. Подтверждённые разработчики Meta могут включить режим разработчика в Meta AI («Настройки › О приложении» › коснитесь номера версии пять раз)."
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Далі відкриється Meta AI, щоб схвалити %1$@. Meta завершує це лише для тестувальників, запрошених до бета-версії %2$@, або для підтверджених розробників Meta з увімкненим режимом розробника в Meta AI (Налаштування › Про застосунок › торкніться номера версії п’ять разів). «Внутрішня помилка» в Meta AI означає, що жодна з цих умов поки не виконана."
+            "value" : "Далі відкриється Meta AI, щоб схвалити %@. Якщо з’явиться «Внутрішня помилка», Meta ще не схвалила застосунок для вашого облікового запису. Поверніться сюди й спробуйте ще раз пізніше. Підтверджені розробники Meta можуть увімкнути режим розробника в Meta AI (Налаштування › Про застосунок › торкніться номера версії п’ять разів)."
           }
         },
         "ur" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "اس کے بعد %1$@ کو منظور کرنے کے لیے Meta AI کھلے گا۔ Meta یہ صرف ان ٹیسٹرز کے لیے مکمل کرتا ہے جنہیں %2$@ کے بیٹا میں مدعو کیا گیا ہو، یا ان تصدیق شدہ Meta ڈیولپرز کے لیے جن کے Meta AI میں ڈیولپر موڈ آن ہو (ترتیبات › ایپ کی معلومات › ورژن نمبر پر پانچ بار تھپتھپائیں)۔ Meta AI میں \"اندرونی خرابی\" کا مطلب ہے کہ ابھی ان میں سے کوئی بھی شرط پوری نہیں ہوئی۔"
+            "value" : "اس کے بعد %@ کو منظور کرنے کے لیے Meta AI کھلے گا۔ اگر اس میں \"اندرونی خرابی\" نظر آئے تو Meta نے ابھی آپ کے اکاؤنٹ کے لیے اسے منظور نہیں کیا۔ یہاں واپس آئیں اور بعد میں دوبارہ کوشش کریں۔ تصدیق شدہ Meta ڈیولپرز Meta AI میں ڈیولپر موڈ آن کر سکتے ہیں (ترتیبات › ایپ کی معلومات › ورژن نمبر پر پانچ بار تھپتھپائیں)۔"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "接下来会打开 Meta AI 以批准 %1$@。只有受邀参加 %2$@ 测试版的测试者，或在 Meta AI 中开启了开发者模式的已验证 Meta 开发者（设置 › 应用信息 › 轻点版本号五次），Meta 才会完成此步骤。如果 Meta AI 显示“内部错误”，说明这两项都还不满足。"
+            "value" : "接下来会打开 Meta AI 以批准 %@。如果显示“内部错误”，说明 Meta 尚未为你的账号批准此应用。请返回此处，稍后再试。已验证的 Meta 开发者可以在 Meta AI 中开启开发者模式（设置 › 应用信息 › 轻点版本号五次）。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "接下來會開啟 Meta AI 以核准 %1$@。只有受邀參加 %2$@ 測試版的測試者，或在 Meta AI 中開啟了開發者模式的已驗證 Meta 開發者（設定 › 應用程式資訊 › 點一下版本號碼五次），Meta 才會完成此步驟。如果 Meta AI 顯示「內部錯誤」，表示這兩項都還不符合。"
-          }
-        }
-      }
-    },
-    "Meta AI opens next to approve %@. Meta only completes this for testers invited to %@'s beta, or with Developer Mode turned on in Meta AI (Settings › About › tap the version number five times). An \"Internal error\" in Meta AI means neither applies yet." : {
-      "comment" : "Glasses: shown before the Meta AI app opens to approve this app. Both %@ are the app's name; Settings › About is a path in the Meta AI app.",
-      "localizations" : {
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "سيُفتح Meta AI بعد ذلك للموافقة على %1$@. لا تُكمل Meta ذلك إلا للمختبرين المدعوين إلى النسخة التجريبية من %2$@، أو عند تشغيل وضع المطور في Meta AI (الإعدادات › حول › اضغط على رقم الإصدار خمس مرات). وتعني رسالة \"خطأ داخلي\" في Meta AI أن أيًّا من ذلك لا ينطبق بعد."
-          }
-        },
-        "cs" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Teď se otevře Meta AI, kde aplikaci %1$@ schválíte. Meta to dokončí jen testerům pozvaným do beta verze aplikace %2$@, nebo když je v Meta AI zapnutý Režim pro vývojáře (Nastavení › Informace › pětkrát klepněte na číslo verze). Chyba „Internal error“ v Meta AI znamená, že zatím neplatí ani jedno."
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Als Nächstes öffnet sich Meta AI, damit du %1$@ genehmigen kannst. Meta schließt das nur bei Testern ab, die zur Beta von %2$@ eingeladen sind, oder wenn in Meta AI der Entwicklermodus aktiviert ist (Einstellungen › Info › fünfmal auf die Versionsnummer tippen). Erscheint in Meta AI „Internal error“, trifft bisher keines von beidem zu."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "Meta AI opens next to approve %1$@. Meta only completes this for testers invited to %2$@'s beta, or with Developer Mode turned on in Meta AI (Settings › About › tap the version number five times). An \"Internal error\" in Meta AI means neither applies yet."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Meta AI se abrirá a continuación para aprobar %1$@. Meta solo completa esto para testers invitados a la beta de %2$@, o con el Modo de desarrollador activado en Meta AI (Ajustes › Información › toca cinco veces el número de versión). Un \"Error interno\" en Meta AI significa que todavía no se cumple ninguna de las dos cosas."
-          }
-        },
-        "es-MX" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Meta AI se abrirá a continuación para aprobar %1$@. Meta solo completa esto para testers invitados a la beta de %2$@, o con el Modo de desarrollador activado en Meta AI (Configuración › Información › toca cinco veces el número de versión). Un \"Error interno\" en Meta AI significa que todavía no se cumple ninguna de las dos cosas."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Meta AI s’ouvre ensuite pour approuver %1$@. Meta ne termine cette étape que pour les testeurs invités à la bêta de %2$@, ou si le mode développeur est activé dans Meta AI (Réglages › À propos › touchez cinq fois le numéro de version). Une « Erreur interne » dans Meta AI signifie qu’aucune de ces conditions n’est encore remplie."
-          }
-        },
-        "fr-CA" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Meta AI s’ouvre ensuite pour approuver %1$@. Meta ne termine cette étape que pour les testeurs invités à la bêta de %2$@, ou si le mode développeur est activé dans Meta AI (Réglages › À propos › touchez cinq fois le numéro de version). Une « Erreur interne » dans Meta AI signifie qu’aucune de ces conditions n’est encore remplie."
-          }
-        },
-        "he" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "עכשיו תיפתח Meta AI כדי לאשר את %1$@. Meta משלימה את זה רק לבודקים שהוזמנו לגרסת הבטא של %2$@, או כשמצב המפתחים מופעל ב-Meta AI (הגדרות › אודות › הקשה חמש פעמים על מספר הגרסה). ״Internal error״ ב-Meta AI פירושו שאף אחד מהתנאים עדיין לא מתקיים."
-          }
-        },
-        "hi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "अब %1$@ को मंज़ूरी देने के लिए Meta AI खुलेगा। Meta इसे सिर्फ़ %2$@ के बीटा में बुलाए गए टेस्टर के लिए पूरा करता है, या तब जब Meta AI में डेवलपर मोड चालू हो (सेटिंग › परिचय › संस्करण नंबर पर पाँच बार टैप करें)। Meta AI में “Internal error” दिखने का मतलब है कि अभी इनमें से कोई भी बात लागू नहीं है।"
-          }
-        },
-        "hu" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ezután megnyílik a Meta AI a(z) %1$@ jóváhagyásához. A Meta ezt csak a(z) %2$@ bétájára meghívott tesztelőknek végzi el, vagy ha a Meta AI-ban be van kapcsolva a fejlesztői mód (Beállítások › Névjegy › koppintson ötször a verziószámra). Ha a Meta AI „Belső hiba” üzenetet mutat, egyik feltétel sem teljesül még."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Meta AI si apre subito dopo per approvare %1$@. Meta completa questa operazione solo per i tester invitati alla beta di %2$@, oppure con la Modalità sviluppatore attivata in Meta AI (Impostazioni › Info › tocca cinque volte il numero di versione). Un \"Errore interno\" in Meta AI significa che nessuna delle due condizioni vale ancora."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "次にMeta AIが開き、%1$@を承認します。Metaがこれを完了するのは、%2$@のベータに招待されたテスターの場合か、Meta AIで開発者モードがオンになっている場合（設定 › 情報 › バージョン番号を5回タップ）だけです。Meta AIで「内部エラー」と表示される場合は、まだどちらにも当てはまっていません。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "다음으로 Meta AI가 열려 %1$@을(를) 승인합니다. Meta는 %2$@ 베타에 초대된 테스터이거나 Meta AI에서 개발자 모드를 켠 경우(설정 › 정보 › 버전 번호를 다섯 번 탭)에만 이 과정을 완료합니다. Meta AI에 \"내부 오류\"가 표시되면 아직 둘 다 해당하지 않는다는 뜻입니다."
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Hierna opent Meta AI om %1$@ goed te keuren. Meta voltooit dit alleen voor testers die zijn uitgenodigd voor de bèta van %2$@, of met de ontwikkelaarsmodus ingeschakeld in Meta AI (Instellingen › Over › tik vijf keer op het versienummer). Een \"Interne fout\" in Meta AI betekent dat geen van beide al van toepassing is."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Za chwilę otworzy się Meta AI, aby zatwierdzić aplikację %1$@. Meta kończy ten krok tylko dla testerów zaproszonych do bety aplikacji %2$@ albo z włączonym trybem dewelopera w Meta AI (Ustawienia › Informacje o aplikacji › stuknij pięć razy w numer wersji). „Błąd wewnętrzny” w Meta AI oznacza, że żaden z tych warunków nie jest jeszcze spełniony."
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Em seguida, o Meta AI abre para aprovar %1$@. A Meta só conclui isso para testadores convidados para o beta de %2$@, ou com o Modo de desenvolvedor ativado no Meta AI (Configurações › Sobre › toque cinco vezes no número da versão). Um \"Erro interno\" no Meta AI significa que nenhuma das duas condições se aplica ainda."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Далее откроется Meta AI, чтобы одобрить %1$@. Meta завершает это только для тестировщиков, приглашённых в бета-версию %2$@, или при включённом режиме разработчика в Meta AI («Настройки › О программе» › коснитесь номера версии пять раз). «Внутренняя ошибка» в Meta AI означает, что ни то, ни другое пока не выполнено."
-          }
-        },
-        "uk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Далі відкриється Meta AI, щоб схвалити %1$@. Meta завершує це лише для тестувальників, запрошених до бета-версії %2$@, або з увімкненим режимом розробника в Meta AI (Налаштування › Про програму › торкніться номера версії п’ять разів). «Внутрішня помилка» в Meta AI означає, що жодна з цих умов поки не виконана."
-          }
-        },
-        "ur" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "اس کے بعد %1$@ کو منظور کرنے کے لیے Meta AI کھلے گا۔ Meta یہ صرف ان ٹیسٹرز کے لیے مکمل کرتا ہے جنہیں %2$@ کے بیٹا میں مدعو کیا گیا ہو، یا جب Meta AI میں ڈیولپر موڈ آن ہو (ترتیبات › تعارف › ورژن نمبر پر پانچ بار تھپتھپائیں)۔ Meta AI میں \"اندرونی خرابی\" کا مطلب ہے کہ ابھی ان میں سے کوئی بھی شرط پوری نہیں ہوئی۔"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "接下来会打开 Meta AI 以批准 %1$@。只有受邀参加 %2$@ 测试版的测试者，或在 Meta AI 中开启了开发者模式（设置 › 关于 › 轻点版本号五次），Meta 才会完成此步骤。如果 Meta AI 显示“内部错误”，说明这两项都还不满足。"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "接下來會開啟 Meta AI 以核准 %1$@。只有受邀參加 %2$@ 測試版的測試者，或在 Meta AI 中開啟了開發者模式（設定 › 關於 › 點一下版本號碼五次），Meta 才會完成此步驟。如果 Meta AI 顯示「內部錯誤」，表示這兩項都還不符合。"
-          }
-        }
-      }
-    },
-    "Meta didn't approve %@ for your glasses. Glasses access is invite-only for now: ask to join the tester group, or turn on Developer Mode in the Meta AI app." : {
-      "comment" : "Glasses connection failure. %@ is the app's name.",
-      "localizations" : {
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "لم توافق Meta على %@ لنظاراتك. الوصول إلى النظارات بالدعوة فقط حاليًا: اطلب الانضمام إلى مجموعة المختبرين، أو شغّل وضع المطور في تطبيق Meta AI."
-          }
-        },
-        "cs" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Meta neschválila aplikaci %@ pro vaše brýle. Přístup k brýlím je zatím jen na pozvánku: požádejte o zařazení do skupiny testerů nebo v aplikaci Meta AI zapněte Režim pro vývojáře."
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Meta hat %@ für deine Brille nicht genehmigt. Der Zugriff auf die Brille ist vorerst nur auf Einladung möglich: Bitte um Aufnahme in die Testgruppe oder aktiviere den Entwicklermodus in der Meta AI-App."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Meta no aprobó %@ para tus gafas. Por ahora, el acceso a las gafas es solo por invitación: pide unirte al grupo de testers o activa el Modo de desarrollador en la app Meta AI."
-          }
-        },
-        "es-MX" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Meta no aprobó %@ para tus lentes. Por ahora, el acceso a los lentes es solo por invitación: pide unirte al grupo de testers o activa el Modo de desarrollador en la app Meta AI."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Meta n’a pas approuvé %@ pour vos lunettes. Pour l’instant, l’accès aux lunettes se fait sur invitation seulement : demandez à rejoindre le groupe de testeurs, ou activez le mode développeur dans l’app Meta AI."
-          }
-        },
-        "fr-CA" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Meta n’a pas approuvé %@ pour vos lunettes. Pour l’instant, l’accès aux lunettes se fait sur invitation seulement : demandez à rejoindre le groupe de testeurs, ou activez le mode développeur dans l’application Meta AI."
-          }
-        },
-        "he" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Meta לא אישרה את %@ למשקפיים שלך. הגישה למשקפיים היא כרגע בהזמנה בלבד: בקש להצטרף לקבוצת הבודקים, או הפעל את מצב המפתחים באפליקציית Meta AI."
-          }
-        },
-        "hi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Meta ने आपके चश्मे के लिए %@ को मंज़ूरी नहीं दी। चश्मे का ऐक्सेस अभी सिर्फ़ न्योते से मिलता है: टेस्टर समूह में शामिल होने के लिए कहें, या Meta AI ऐप में डेवलपर मोड चालू करें।"
-          }
-        },
-        "hu" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "A Meta nem hagyta jóvá a(z) %@ alkalmazást a szemüvegéhez. A szemüveghez egyelőre csak meghívással lehet hozzáférni: kérje felvételét a tesztelői csoportba, vagy kapcsolja be a fejlesztői módot a Meta AI alkalmazásban."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Meta non ha approvato %@ per i tuoi occhiali. Per ora l'accesso agli occhiali è solo su invito: chiedi di entrare nel gruppo di tester o attiva la Modalità sviluppatore nell'app Meta AI."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Metaはメガネでの%@の利用を承認しませんでした。メガネへのアクセスは現在招待制です。テスターグループへの参加を申請するか、Meta AIアプリで開発者モードをオンにしてください。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Meta가 안경에서 %@ 사용을 승인하지 않았습니다. 현재 안경 접근은 초대받은 경우에만 가능합니다. 테스터 그룹 참여를 요청하거나 Meta AI 앱에서 개발자 모드를 켜세요."
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Meta heeft %@ niet goedgekeurd voor uw bril. Toegang tot de bril is voorlopig alleen op uitnodiging: vraag om lid te worden van de testersgroep, of schakel de ontwikkelaarsmodus in de Meta AI-app in."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Meta nie zatwierdziła aplikacji %@ dla twoich okularów. Dostęp do okularów jest na razie tylko na zaproszenie: poproś o dołączenie do grupy testerów lub włącz tryb dewelopera w aplikacji Meta AI."
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "A Meta não aprovou %@ para seus óculos. Por enquanto, o acesso aos óculos é só por convite: peça para entrar no grupo de testadores ou ative o Modo de desenvolvedor no aplicativo Meta AI."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Meta не одобрила %@ для ваших очков. Доступ к очкам пока только по приглашению: попросите добавить вас в группу тестировщиков или включите режим разработчика в приложении Meta AI."
-          }
-        },
-        "uk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Meta не схвалила %@ для ваших окулярів. Доступ до окулярів поки лише за запрошенням: попросіть додати вас до групи тестувальників або ввімкніть режим розробника в застосунку Meta AI."
-          }
-        },
-        "ur" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Meta نے آپ کی عینک کے لیے %@ کو منظور نہیں کیا۔ فی الحال عینک تک رسائی صرف دعوت پر ہے: ٹیسٹر گروپ میں شامل ہونے کی درخواست کریں، یا Meta AI ایپ میں ڈیولپر موڈ آن کریں۔"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Meta 未批准 %@ 用于你的眼镜。眼镜访问目前仅限受邀用户：请申请加入测试者群组，或在 Meta AI 应用中开启开发者模式。"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Meta 未核准 %@ 用於你的眼鏡。眼鏡存取目前僅限受邀者：請申請加入測試者群組，或在 Meta AI 應用程式中開啟開發者模式。"
-          }
-        }
-      }
-    },
-    "Meta didn't approve %@ for your glasses. Glasses access is invite-only for now: ask to join the tester group. Developer Mode in the Meta AI app also works, but only with a verified Meta developer account." : {
-      "comment" : "Glasses connection failure. %@ is the app's name.",
-      "localizations" : {
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "لم توافق Meta على %@ لنظاراتك. الوصول إلى النظارات بالدعوة فقط حاليًا: اطلب الانضمام إلى مجموعة المختبرين. يمكن أيضًا استخدام وضع المطور في تطبيق Meta AI، ولكن فقط بحساب مطور Meta تم التحقق منه."
-          }
-        },
-        "cs" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Meta neschválila aplikaci %@ pro vaše brýle. Přístup k brýlím je zatím jen na pozvánku: požádejte o zařazení do skupiny testerů. Funguje i Režim pro vývojáře v aplikaci Meta AI, ale jen s ověřeným vývojářským účtem Meta."
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Meta hat %@ für deine Brille nicht genehmigt. Zugriff auf Brillen gibt es vorerst nur auf Einladung: Bitte um Aufnahme in die Testgruppe. Der Entwicklermodus in der Meta AI-App funktioniert auch, aber nur mit einem verifizierten Meta-Entwickleraccount."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Meta no aprobó %@ para tus gafas. Por ahora, el acceso a las gafas es solo por invitación: pide unirte al grupo de testers. El Modo de desarrollador de la app Meta AI también sirve, pero solo con una cuenta de desarrollador de Meta verificada."
-          }
-        },
-        "es-MX" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Meta no aprobó %@ para tus lentes. Por ahora, el acceso a los lentes es solo por invitación: pide unirte al grupo de testers. El Modo de desarrollador de la app Meta AI también sirve, pero solo con una cuenta de desarrollador de Meta verificada."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Meta n’a pas approuvé %@ pour vos lunettes. Pour l’instant, l’accès aux lunettes se fait sur invitation seulement : demandez à rejoindre le groupe de testeurs. Le mode développeur de l’app Meta AI fonctionne aussi, mais seulement avec un compte de développeur Meta vérifié."
-          }
-        },
-        "fr-CA" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Meta n’a pas approuvé %@ pour vos lunettes. Pour l’instant, l’accès aux lunettes se fait sur invitation seulement : demandez à rejoindre le groupe de testeurs. Le mode développeur de l’application Meta AI fonctionne aussi, mais seulement avec un compte de développeur Meta vérifié."
-          }
-        },
-        "he" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Meta לא אישרה את %@ עבור המשקפיים שלך. הגישה למשקפיים היא כרגע בהזמנה בלבד: בקש להצטרף לקבוצת הבודקים. אפשר גם להשתמש במצב מפתחים באפליקציית Meta AI, אבל רק עם חשבון מפתח מאומת של Meta."
-          }
-        },
-        "hi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Meta ने आपके चश्मे के लिए %@ को मंज़ूरी नहीं दी। चश्मे का ऐक्सेस फ़िलहाल सिर्फ़ आमंत्रण से मिलता है: टेस्टर समूह में शामिल होने का अनुरोध करें। Meta AI ऐप का डेवलपर मोड भी काम करता है, लेकिन सिर्फ़ सत्यापित Meta डेवलपर खाते के साथ।"
-          }
-        },
-        "hu" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "A Meta nem hagyta jóvá a(z) %@ alkalmazást a szemüvegéhez. A szemüveghez egyelőre csak meghívással lehet hozzáférni: kérje felvételét a tesztelői csoportba. A Meta AI alkalmazás fejlesztői módja is működik, de csak ellenőrzött Meta-fejlesztői fiókkal."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Meta non ha approvato %@ per i tuoi occhiali. Per ora l'accesso agli occhiali è solo su invito: chiedi di entrare nel gruppo di tester. Funziona anche la Modalità sviluppatore nell'app Meta AI, ma solo con un account sviluppatore Meta verificato."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Metaはメガネでの%@の利用を承認しませんでした。メガネへのアクセスは現在招待制です。テスターグループへの参加を申請してください。Meta AIアプリの開発者モードも使えますが、認証済みのMeta開発者アカウントが必要です。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Meta가 안경에서 %@ 사용을 승인하지 않았습니다. 현재 안경 접근은 초대받은 경우에만 가능합니다. 테스터 그룹 참여를 요청하세요. Meta AI 앱의 개발자 모드로도 가능하지만, 인증된 Meta 개발자 계정이 있어야 합니다."
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Meta heeft %@ niet goedgekeurd voor uw bril. Toegang tot de bril is voorlopig alleen op uitnodiging: vraag om lid te worden van de testersgroep. De ontwikkelaarsmodus in de Meta AI-app werkt ook, maar alleen met een geverifieerd Meta-ontwikkelaarsaccount."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Meta nie zatwierdziła aplikacji %@ dla twoich okularów. Dostęp do okularów jest na razie tylko na zaproszenie: poproś o dołączenie do grupy testerów. Tryb dewelopera w aplikacji Meta AI też działa, ale tylko ze zweryfikowanym kontem dewelopera Meta."
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "A Meta não aprovou %@ para seus óculos. Por enquanto, o acesso aos óculos é só por convite: peça para entrar no grupo de testadores. O Modo de desenvolvedor no aplicativo Meta AI também funciona, mas só com uma conta de desenvolvedor da Meta verificada."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Meta не одобрила %@ для ваших очков. Доступ к очкам пока только по приглашению: попросите добавить вас в группу тестировщиков. Режим разработчика в приложении Meta AI тоже подойдёт, но только с подтверждённым аккаунтом разработчика Meta."
-          }
-        },
-        "uk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Meta не схвалила %@ для ваших окулярів. Доступ до окулярів поки лише за запрошенням: попросіть додати вас до групи тестувальників. Режим розробника в застосунку Meta AI теж підійде, але лише з підтвердженим обліковим записом розробника Meta."
-          }
-        },
-        "ur" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Meta نے آپ کی عینک کے لیے %@ کو منظور نہیں کیا۔ فی الحال عینک تک رسائی صرف دعوت پر ہے: ٹیسٹر گروپ میں شامل ہونے کی درخواست کریں۔ Meta AI ایپ کا ڈیولپر موڈ بھی کام کرتا ہے، لیکن صرف تصدیق شدہ Meta ڈیولپر اکاؤنٹ کے ساتھ۔"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Meta 未批准 %@ 用于你的眼镜。眼镜访问目前仅限受邀用户：请申请加入测试者群组。也可以使用 Meta AI 应用中的开发者模式，但必须有已验证的 Meta 开发者账号。"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Meta 未核准 %@ 用於你的眼鏡。眼鏡存取目前僅限受邀者：請申請加入測試者群組。也可以使用 Meta AI 應用程式中的開發者模式，但必須有已驗證的 Meta 開發者帳號。"
+            "value" : "接下來會開啟 Meta AI 以核准 %@。如果顯示「內部錯誤」，表示 Meta 尚未為你的帳號核准此 App。請返回此處，稍後再試。已驗證的 Meta 開發者可以在 Meta AI 中開啟開發者模式（設定 › 應用程式資訊 › 點一下版本號碼五次）。"
           }
         }
       }
@@ -1550870,136 +1550077,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "生產版本中無法使用"
-          }
-        }
-      }
-    },
-    "Unavailable in production builds. Secure LAN pairing is not implemented yet; this cleartext server is limited to Debug development builds." : {
-      "localizations" : {
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "غير متاح في نسخ الإنتاج. مزامنة الشبكة المحلية الآمنة لم تُنفذ بعد؛ هذا الخادم النصي الصريح محدود لنسخ تطوير التصحيح."
-          }
-        },
-        "cs" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "V produkčních sestaveních nedostupné. Zabezpečené párování v síti LAN zatím není hotové; tento nešifrovaný server je omezený na vývojová sestavení Debug."
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "In Produktions-Builds nicht verfügbar. Eine sichere Kopplung im LAN ist noch nicht umgesetzt. Dieser unverschlüsselte Server ist auf Debug-Entwicklungs-Builds beschränkt."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "No disponible en compilaciones de producción. El enlace seguro por LAN aún no está implementado; este servidor de texto sin cifrar se limita a compilaciones de desarrollo Debug."
-          }
-        },
-        "es-MX" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "No disponible en compilaciones de producción. El enlace seguro por LAN aún no está implementado; este servidor de texto sin cifrar se limita a compilaciones de desarrollo Debug."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Indisponible dans les versions de production. Le jumelage sécurisé sur le réseau local n’est pas encore implémenté ; ce serveur, non chiffré, est limité aux versions de développement Debug."
-          }
-        },
-        "fr-CA" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Indisponible dans les versions de production. L'appariement sécurisé LAN n'est pas encore implémenté ; ce serveur en texte clair est limité aux versions de développement Debug."
-          }
-        },
-        "he" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "לא זמין בגרסאות ייצור. צימוד מאובטח ברשת המקומית עדיין לא מומש; השרת הזה, שאינו מוצפן, מוגבל לגרסאות פיתוח (Debug)."
-          }
-        },
-        "hi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "प्रोडक्शन बिल्ड में अनुपलब्ध। सुरक्षित LAN पेयरिंग अभी नहीं बनी है; बिना एंक्रिप्शन वाला यह सर्वर सिर्फ़ Debug डेवलपमेंट बिल्ड तक सीमित है।"
-          }
-        },
-        "hu" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Nem elérhető a gyártási verziókban. A biztonságos LAN-párosítás még nincs megvalósítva; ez a tisztán szöveges szerver csak a Debug fejlesztői verziókban használható."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Non disponibile nelle build di produzione. L'accoppiamento LAN sicuro non è ancora implementato; questo server in chiaro è limitato alle build di sviluppo di debug."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "製品版では利用不可。安全なLANペアリングはまだ実装されていません; この平文サーバーはデバッグ開発ビルドに限定されています。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "프로덕션 빌드에서는 사용할 수 없습니다. 보안 LAN 페어링은 아직 구현되지 않았습니다. 이 일반 텍스트 서버는 디버그 개발 빌드로 제한됩니다."
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Niet beschikbaar in productiebouw. Veilige LAN-koppeling is nog niet geïmplementeerd; deze heldere server is beperkt tot Debug-ontwikkelversies."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Niedostępne w wersjach produkcyjnych. Bezpieczne parowanie w sieci LAN nie jest jeszcze gotowe; ten nieszyfrowany serwer działa tylko w wersjach deweloperskich Debug."
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Indisponível em compilações de produção. O emparelhamento seguro de LAN ainda não foi implementado; este servidor de texto não criptografado é limitado a compilações de desenvolvimento de depuração."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Недоступно в производственных сборках. Защищённое сопряжение по локальной сети ещё не реализовано; этот нешифрованный сервер работает только в отладочных сборках для разработки."
-          }
-        },
-        "uk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Недоступно у виробничих збірках. Захищене створення пари через локальну мережу ще не реалізовано; цей нешифрований сервер доступний лише в налагоджувальних збірках для розробки."
-          }
-        },
-        "ur" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "پروڈکشن بلڈز میں دستیاب نہیں۔ محفوظ LAN پیئرنگ ابھی نافذ نہیں ہوئی؛ یہ غیر انکرپٹڈ سرور صرف Debug ڈیولپمنٹ بلڈز تک محدود ہے۔"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "生产版本中不可用。安全的局域网配对尚未实现；此明文服务器仅限调试开发版本。"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "生產版本中無法使用。安全的 LAN 配對尚未實現；此明文伺服器僅限於 Debug 開發版本。"
           }
         }
       }

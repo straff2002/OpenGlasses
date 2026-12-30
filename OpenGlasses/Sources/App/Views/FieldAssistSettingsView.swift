@@ -15,7 +15,6 @@ struct FieldAssistSettingsView: View {
     @ObservedObject private var jobVaults = JobVaults.shared
     @State private var choosingSessionVault = false
     @State private var vaultSheet: JobVaultSheet?
-    @AppStorage("fieldAssistDefaultMode") private var defaultMode: String = "ai_only"
     @AppStorage("fieldAssistBillingBasis") private var billingBasis: String = "minutes"
     @AppStorage("fieldAssistMinutesPerBillingUnit") private var minutesPerBillingUnit: Int = 15
     /// `Config.fieldAssistManualSearchModel` (Plan KQ P2): Standard, Smarter (the default) or
@@ -404,20 +403,6 @@ struct FieldAssistSettingsView: View {
                     Text("Work done without signal is saved on the device and syncs automatically when you're back online. Tap to see what's queued.")
                 }
 
-                // ──────────────── Session mode
-                Section {
-                    Picker("Mode", selection: $defaultMode) {
-                        Text("AI-Only").tag("ai_only")
-                        Text("Human-Assisted (v2)").tag("human_assisted").disabled(true)
-                    }
-                    .pickerStyle(.inline)
-                    .labelsHidden()
-                } header: {
-                    Text("Default Session Mode")
-                } footer: {
-                    Text("AI-Only uses the vault to ground responses. Human-Assisted brings a remote expert into the session — coming in v2.")
-                }
-
                 Section {
                     Picker("Billing basis", selection: $billingBasis) {
                         ForEach(FieldAssistBillingBasis.allCases, id: \.rawValue) { basis in
@@ -763,8 +748,7 @@ struct FieldAssistSettingsView: View {
     // ──────────────── Vaults (Plan NN)
 
     private func startDefaultSession(_ vaultId: String) {
-        let mode = FieldSession.Mode(rawValue: defaultMode) ?? .aiOnly
-        _ = try? sessionService.startSession(vaultId: vaultId, assetId: nil, mode: mode)
+        _ = try? sessionService.startSession(vaultId: vaultId, assetId: nil, mode: Config.fieldAssistStartingMode)
     }
 
     /// Why a vault in the Default Vault list is there, or in use, when that isn't plain.

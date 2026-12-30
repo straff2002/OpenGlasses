@@ -30,7 +30,8 @@ extension SettingsSearchConditions {
             metaExperimental: DATExperimentalPolicy.isCompiledIn,
             agentRelayPresent: AgentRelayAvailability.relay(host: Config.agentRelayHost,
                                                             testRelayOn: Config.agentRelayUsesOnPhoneTest) != nil,
-            ownAgentsOn: Config.agentAddressesEnabled)
+            ownAgentsOn: Config.agentAddressesEnabled,
+            localMCPServer: LocalServiceExposurePolicy.current.permitsListener(for: .mcpGlasses))
     }
 }
 

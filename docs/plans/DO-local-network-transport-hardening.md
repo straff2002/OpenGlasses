@@ -1,6 +1,6 @@
 # Plan DO — Local-Network Service Transport Hardening
 
-**Status:** 🚧 P0 production listener containment implemented (2026-09-05); Release/device verification and the remaining P0/P1–P3 controls are open. The browser HUD half (the Web HUD Mirror) was retired on 2026-11-23 with Plan [BP](BP-web-hud-mirror.md): the MCP server is the one LAN listener left
+**Status:** 🚧 P0 production listener containment implemented (2026-09-05); Release/device verification and the remaining P0/P1–P3 controls are open. The browser HUD half (the Web HUD Mirror) was retired on 2026-11-23 with Plan [BP](BP-web-hud-mirror.md): the MCP server is the one LAN listener left. Since 2026-12-30 (owner's decision) a release build no longer offers it at all: no row, no screen, no search result or pin. It stays in Debug builds; a computer is paired through Avenkin Desk (Plan [IC](IC-desk-coding-agent-bridge.md)) instead
 **Origin:** 2026-08-26 adversarial review finding 6 (High).
 **Priority:** Release blocker if LAN MCP/HUD modes are present in a production build.
 

@@ -9,8 +9,8 @@ struct LivePresetPicker: View {
     var body: some View {
         if choices.takesVideo {
             Picker("Live preset", selection: Binding(get: { choices.selection }, set: { choices.choose($0) })) {
-                ForEach(choices.offered) { preset in
-                    Label(preset.displayName, systemImage: preset.icon).tag(preset.id)
+                LiveModeOptions.rows(choices.offered) { preset in
+                    Label(preset.displayName, systemImage: preset.icon)
                 }
             }
         }

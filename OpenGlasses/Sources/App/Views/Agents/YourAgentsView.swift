@@ -42,7 +42,7 @@ struct OwnAgentsRows: View {
                         Text("Requests: \(relay.pendingAsks.count)", comment: "How many agents' requests are waiting for the wearer's answer.")
                     }
                 } label: {
-                    Text("Your agents")
+                    Text(verbatim: YourAgentsView.screenTitle)
                 }
             }
             NavigationLink {
@@ -53,7 +53,7 @@ struct OwnAgentsRows: View {
             NavigationLink {
                 YourComputerView(store: wiring.computers, client: wiring.computerClient, push: wiring.computerPush)
             } label: {
-                Text("Your computer")
+                Text(verbatim: YourComputerView.screenTitle)
             }
         }
     }
@@ -67,6 +67,8 @@ struct OwnAgentsRows: View {
 
 /// Settings › Agentic Features › Your agents.
 struct YourAgentsView: View {
+    static var screenTitle: String { BetaMark.name(String(localized: "Your agents")) }
+
     @ObservedObject var relay: AgentRelayCoordinator
     @State private var name = ""
     @State private var isMaking = false
@@ -87,7 +89,7 @@ struct YourAgentsView: View {
                 whatTheRelayGets
             }
         }
-        .navigationTitle("Your agents")
+        .navigationTitle(Text(verbatim: Self.screenTitle))
         .ogFormStyle()
         .watchesSignIn(of: signingInID, on: relay)
         .refreshable { await checkIn() }
