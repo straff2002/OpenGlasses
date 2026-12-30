@@ -330,23 +330,27 @@
         }
       },
       "set_alarm" : {
-        "description" : "Set an alarm for a specific time. Unlike a timer, an alarm fires at a clock time (e.g. '7:00 AM'). Supports 'tomorrow', specific dates, or today by default. The alarm rings on this iPhone like a Clock alarm — through silent mode and Focus, with a Stop button — but it belongs to this app: It is NOT an alarm in the iPhone's Clock app and never appears there. If the user asks where to see it, say the app's alarm list (ask me to list alarms); never say it is in the Clock app. This tool cannot make an alarm in the Clock app. If they want one there, use a Shortcut tool that makes Clock alarms if you have one; otherwise tell them to set it there or ask Siri.",
+        "description" : "Set an alarm for a specific time. Unlike a timer, an alarm fires at a clock time (e.g. '7:00 AM'). Supports 'tomorrow', specific dates, or today by default. The alarm rings on this iPhone like a Clock alarm — through silent mode and Focus, with a Stop button — but it belongs to this app: It is NOT an alarm in the iPhone's Clock app and never appears there. It rings once, or with 'repeat' on the days you name. If the user asks where to see it, say the app's alarm list (ask me to list alarms); never say it is in the Clock app. This tool cannot make an alarm in the Clock app. If they want one there, use a Shortcut tool that makes Clock alarms if you have one; otherwise tell them to set it there or ask Siri.",
         "parameters" : {
           "properties" : {
             "action" : {
-              "description" : "Action: 'set' to create alarm, 'list' to show pending alarms, 'cancel_all' to remove all alarms. Defaults to 'set'.",
+              "description" : "Action: 'set' to create alarm, 'list' to show pending alarms, 'cancel' to remove one alarm (give its time or label), 'cancel_all' to remove every alarm, only when the user asks for all of them. Defaults to 'set'.",
               "type" : "string"
             },
             "date" : {
-              "description" : "Date for the alarm: 'tomorrow', 'today', or 'YYYY-MM-DD'. Defaults to next occurrence of the time.",
+              "description" : "Date for the alarm: 'tomorrow', 'today', or 'YYYY-MM-DD'. Defaults to next occurrence of the time. Leave out with 'repeat'. With 'cancel', only if the user named one day.",
               "type" : "string"
             },
             "label" : {
               "description" : "Label for the alarm, e.g. 'Wake up', 'Take medicine'",
               "type" : "string"
             },
+            "repeat" : {
+              "description" : "Days it repeats on: 'every day', 'weekdays', 'weekends', or day names such as 'Monday, Wednesday'. Leave out for an alarm that rings once.",
+              "type" : "string"
+            },
             "time" : {
-              "description" : "The time for the alarm, e.g. '7:00 AM', '6:30', '22:00'",
+              "description" : "The time for the alarm, e.g. '7:00 AM', '6:30', '22:00'. With 'cancel', the time of the alarm to cancel.",
               "type" : "string"
             }
           },
@@ -504,14 +508,14 @@
     "apple.prompt.everyday" : "09470bc3130530862bde8ec8db7f74394145c5261ecc0b26dea8703ff9638622",
     "apple.prompt.fieldAssist" : "0d8c64d00352350d9b049abf8a1aa14cd9e92fd84820f5a482eb8a2811d3e23a",
     "apple.prompt.job" : "4e028e8f172be7ecf275e0da7339a81235dc3f6e56979ecbc605828322b02434",
-    "apple.tools.everyday" : "f8380dc6d38b1a387696bf9a93033c078599da51c309e5686217fc3e7803e529",
+    "apple.tools.everyday" : "fc8367a4d1a1bec3613d9d50b846ebe9ed6b6666c148f86bdd1884f2bd264e4c",
     "apple.tools.fieldAssist" : "4e6b35c1e51f1c85b2beecd1354e70abd86c56b7ebcbb66972a7bd2e2757e21c",
-    "apple.tools.offline" : "02aa4d8e255c64178b1b5d7c382bccf913a0600eade2eebddd9261c1248f53a8",
+    "apple.tools.offline" : "77de6c916c2eb744dfc81adaaf5c7eece25384bb7bc32869035967ee3eadc100",
     "cloud.prompt.directStable" : "dad7f65e4f92cf40a25dfa2d9b2bc55a6ddcaaef58eccda0d53cb791ccf6d5d7",
     "cloud.prompt.lean" : "68f2e70e79fbd540e16bbb0941de8c3055553f105d241e70aed479897da6d260",
-    "cloud.tools.anthropic" : "cad37aceddd742b249a8cc1cbeb69b2859d5384e585a4f85595abf90ff62c77a",
-    "cloud.tools.gemini" : "e2170846becf5f36dccbf129fe5a6a96826686e9b1759e08f039ba18a17d2b98",
-    "cloud.tools.openai" : "4028d19a6795313046de72dbe0935714ec2c46bf11ca225990b4d8514a456dc9",
+    "cloud.tools.anthropic" : "e48400b163354f70ea86183639380a26b8eeb60d25fd94dd2914067568d7b318",
+    "cloud.tools.gemini" : "4640f21b4b2ddc901a0eaa3e8f625058fe8755952f1806b77bc442f50281b5cb",
+    "cloud.tools.openai" : "0cc44c40687bb2bc6c9f11652a8ded853eccbf8c1800f727ed3970f9eb21b774",
     "local.qualificationFixture" : "f39f820e59ee706b99f4b150d5ea1780fb919961bbb5b56c6383ae21553851e2",
     "speaker.app" : "2b27b47e69cb420f609f754f88322e6ddb8e2973db1fa54b2ee64830f6d5ce66",
     "speaker.named" : "460459888245622204465c989cb831eb0736a95fe577684ad3d5ef7b7214601f"
