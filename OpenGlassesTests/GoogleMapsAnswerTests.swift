@@ -205,7 +205,11 @@ final class GoogleMapsAnswerTests: XCTestCase {
         for text in [GoogleMapsNotice.text, GoogleMapsNotice.lensLine] { XCTAssertTrue(text.contains("Google Maps"), text) }
     }
 
+#if !AVENKIN_PHONE_ONLY  // No glasses display there, so no answer card.
     func testTheLensSaysSoAtTheEndOfTheAnswerAndNotOnTheNext() {
+        let savedDisplayEnabled = Config.glassesDisplayEnabled
+        Config.setGlassesDisplayEnabled(true)
+        defer { Config.setGlassesDisplayEnabled(savedDisplayEnabled) }
         let display = GlassesDisplayService()
         display.testCapabilityOverride = true
         display.testRenderSink = { _ in }
@@ -222,8 +226,10 @@ final class GoogleMapsAnswerTests: XCTestCase {
         card.beginTurn(question: nil)
         card.absorb("It is noon.", streamed: false)
         card.endTurn()
+        XCTAssertTrue(shown().contains("noon"), shown())
         XCTAssertFalse(shown().contains("Google Maps"))
     }
+#endif
 
     // MARK: - The catalogue
 
