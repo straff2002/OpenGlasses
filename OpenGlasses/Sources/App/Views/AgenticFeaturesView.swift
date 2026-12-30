@@ -302,6 +302,21 @@ struct AgenticFeaturesView: View {
                     Text("A daily look at what's unread. You hear only about what needs you.")
                 }
 
+                // Notifications from the apps the wearer chose, said aloud; started by Shortcuts
+                Section {
+                    NavigationLink {
+                        ReadNotificationsView()
+                    } label: {
+                        Label {
+                            Text(verbatim: ReadNotificationsView.screenTitle)
+                        } icon: {
+                            Image(systemName: "bell.badge")
+                        }
+                    }
+                } footer: {
+                    Text("Hear notifications from the apps you choose in your glasses or headphones.")
+                }
+
                 // Scheduled tasks
                 Section {
                     NavigationLink {

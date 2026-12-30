@@ -44,7 +44,8 @@ enum SpeechSource: String, CaseIterable, Sendable {
     /// command about to run.
     case progress
     /// Something the app raised on its own: a calendar or place reminder, a briefing, a digest, a
-    /// memory nudge, what was held while the wearer was away, a chat line read back.
+    /// memory nudge, what was held while the wearer was away, a chat line read back, a notification
+    /// from an app the wearer chose.
     case alert
     /// The state of the glasses, the connection or a recording: an update requirement, a recording
     /// stopped, a broadcast or expert stream ended, the offline handoff, a sync conflict.
