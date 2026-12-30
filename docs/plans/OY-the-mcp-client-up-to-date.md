@@ -23,7 +23,8 @@ out of the editor; the run against real servers is owed (see "As built" under P4
 before that pull request. The specification was read on the web the same day;
 what could not be confirmed is listed under "Could not confirm".
 **Thirteen more entries (2026-12-31, at the owner's request)**: see "More entries" under P3. Five of
-them sign in, and nobody has signed in to any of them with Avenkin.
+them sign in, and nobody has signed in to any of them with Avenkin. **Google Maps, the same day**, with
+the sources, notices and limits its terms ask for: see "Google Maps" there. No real key has been used.
 **Track:** Every build that has outside tool servers (Settings › MCP Servers). Not the
 developer-only local server, and not the relay for outside agents.
 **Comes from:** the owner, 2026-12-26: should the older MCP piece be brought up to date? Yes, for
@@ -1167,10 +1168,6 @@ is **not met** by the five. Merging them is the owner's decision to set it aside
 
 **Left out, and why:**
 
-- **Google Maps.** It takes a pasted key in a header, so the entry itself is one row. Its terms ask
-  the app that shows its answers for more: a link to Google Maps for every place, right after the
-  text it supports; for an app that speaks, a notice at the time and a standing one in settings; and
-  that its content is not kept. Avenkin does none of these. It needs that work first.
 - **ClickUp, Dropbox, Atlassian.** They take only the apps on their own lists. Avenkin has to ask.
 - **Asana, HubSpot, Box.** They take only an app registered with them by hand.
 - **Supabase, Miro, Coda.** Their sign-in expects a secret, which an app on a phone cannot keep.
@@ -1182,6 +1179,33 @@ is **not met** by the five. Merging them is the owner's decision to set it aside
   descriptions read to it as a hidden instruction, and Parallel's `web_search` has our own tool's
   name. A one-tap entry should not arrive with a warning, and Exa and DeepWiki do the same jobs.
 - **Anything that trades, pays or moves money, and tools for running websites and servers.**
+
+#### Google Maps (2026-12-31)
+
+The owner asked for the source links and notices, so that it could go in. Read the same day: Google's
+attribution page for the Maps Experience agent tools and its service-specific terms. The rules go by
+the server's address (`GoogleMapsAnswer.host`), so a server added by hand gets them too.
+
+| What Google asks | What the app does |
+|---|---|
+| The sources directly after the answer, one tap away | `GoogleMapsUse` is saved with the reply and drawn first under it: "Google Maps", then **Sources (n)**, each with Google's title and link |
+| "Google Maps" not translated, recased or wrapped | `GoogleMapsCredit` |
+| A notice on the screen whenever it is used, or a spoken one the first time and every six months | Both: under the reply and as the last line of the lens card every time; spoken after the first reply and again after 150 days, counted only when heard to the end |
+| A standing explanation in settings | On the MCP Servers screen while such a server is there |
+| The assistant can say where an answer came from | A line on each of the server's tools, and a note with the reply when the conversation is replayed |
+| A written record of a spoken conversation, with the sources | Only a turn that is saved may ask (`GoogleMapsTurn`). Live voice, private conversations, tasks that run by themselves, photo questions and conversations with history off are refused before anything is sent |
+| Kept only in the wearer's own conversation, two years at most | Not passed to the memory of facts; refused while a job is open, because a job's record is handed on; the reply is deleted after 700 days with any summary written from it |
+
+**Not covered by code:**
+
+- **Google forbids models that train on what they are sent.** The app cannot see an account's terms
+  with its AI provider. The entry says to check.
+- **A later answer that draws on an earlier one** without asking Google Maps again has no sources of
+  its own. The model still knows where the first came from.
+- **The wearer asking for an answer to be saved elsewhere,** such as in a note. The model is told not
+  to; nothing stops it.
+
+**Owed:** a run with a real key (the owner's), on a phone and on glasses, spoken and typed.
 
 ### P5 — The pass on a phone
 

@@ -378,7 +378,7 @@ final class MCPCatalogTests: XCTestCase {
         XCTAssertEqual(catalog.version, 2)
         XCTAssertEqual(catalog.entries.map(\.id),
                        ["notion", "ticktick", "todoist", "granola", "fireflies", "airtable", "calcom", "github",
-                        "kiwi", "trivago", "exa", "semantic_scholar", "openstax",
+                        "google_maps", "kiwi", "trivago", "exa", "semantic_scholar", "openstax",
                         "microsoft_learn", "deepwiki", "home_assistant", "slack", "graph_memory"])
     }
 

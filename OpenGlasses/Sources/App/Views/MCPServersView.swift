@@ -121,6 +121,17 @@ private struct MCPServersList: View {
                 Text("MCP servers expose tools the AI can call. Tap a server to edit it (URL, token). Popular servers: Home Assistant, Notion, GitHub, Slack, and more.")
             }
 
+            // Google asks for this to be there whenever its Maps server is.
+            if servers.contains(where: { GoogleMapsAnswer.isGoogleMaps(serverURL: $0.url) }) {
+                Section {
+                    Text(GoogleMapsNotice.text)
+                        .font(.footnote)
+                        .foregroundStyle(.secondary)
+                } header: {
+                    Text(verbatim: GoogleMapsAnswer.name).textCase(nil)
+                }
+            }
+
             // MARK: Catalogue (Plan V) — one-tap install of vetted servers
             Section {
                 NavigationLink {

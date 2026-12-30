@@ -45,6 +45,10 @@ struct ConversationMessage: Codable, Identifiable, Sendable {
     /// it. Optional and nil for every ordinary reply, so threads saved before it decode unchanged.
     let recordingCitations: [RecordingCitation]?
 
+    /// This reply used Google Maps, with the sources shown under it. Optional and nil for every
+    /// ordinary reply, so threads saved before it decode unchanged.
+    let googleMaps: GoogleMapsUse?
+
     /// A message one of the wearer's own agents sent (Plan OB). Outside text: shown and searched on
     /// the phone, never sent to a model and never taken for the wearer's or the assistant's words.
     static let agentRole = "agent"
@@ -56,7 +60,8 @@ struct ConversationMessage: Codable, Identifiable, Sendable {
          toolNames: [String] = [], webSources: [WebSource] = [],
          searchSuggestions: SearchSuggestions? = nil, endedQuietly: Bool = false,
          heldActions: [String] = [], agentName: String? = nil,
-         recordingCitations: [RecordingCitation] = []) {
+         recordingCitations: [RecordingCitation] = [], googleMaps: GoogleMapsUse? = nil) {
+        self.googleMaps = googleMaps
         self.recordingCitations = recordingCitations.isEmpty ? nil : recordingCitations
         self.agentName = agentName
         self.id = UUID().uuidString
@@ -379,6 +384,7 @@ class ConversationStore: ObservableObject {
                        endedQuietly: Bool = false,
                        heldActions: [String] = [],
                        recordingCitations: [RecordingCitation] = [],
+                       googleMaps: GoogleMapsUse? = nil,
                        toThread threadId: String? = nil) -> String? {
         let target = threadId ?? activeThreadId
         guard let idx = threads.firstIndex(where: { $0.id == target }) else { return nil }
@@ -388,7 +394,7 @@ class ConversationStore: ObservableObject {
                                       searchSuggestions: searchSuggestions,
                                       endedQuietly: endedQuietly,
                                       heldActions: heldActions,
-                                      recordingCitations: recordingCitations)
+                                      recordingCitations: recordingCitations, googleMaps: googleMaps)
         threads[idx].messages.append(msg)
         threads[idx].updatedAt = msg.timestamp
         if role == "assistant" {
@@ -642,7 +648,9 @@ class ConversationStore: ObservableObject {
         }
         // A reply that held something says so to the model, which otherwise sees only the words.
         result.append(contentsOf: thread.messages.filter { !$0.isFromAgent }.map {
-            (role: $0.role, content: HeldActionNote.replayed($0.content, held: $0.held))
+            let content = HeldActionNote.replayed($0.content, held: $0.held)
+            return (role: $0.role,
+                    content: $0.googleMaps == nil ? content : content + "\n\n" + GoogleMapsAnswer.replayNote)
         })
         return result
     }
@@ -672,6 +680,35 @@ class ConversationStore: ObservableObject {
         guard !doomed.isEmpty else { return 0 }
         for thread in doomed { deleteThread(thread.id) }
         return doomed.count
+    }
+
+    /// Delete every reply that used Google Maps and was given before `cutoff`, and what was derived
+    /// from it: Google allows its information two years in a conversation and no longer. The rest of
+    /// the conversation stays. Returns how many went.
+    @discardableResult
+    func deleteGoogleMapsReplies(before cutoff: Date) -> Int {
+        guard !isLocked, !saveBlocked else { return 0 }
+        var removed = 0
+        var projectedIDs: [String] = []
+        for index in threads.indices {
+            let gone = threads[index].messages.filter { $0.googleMaps != nil && $0.timestamp < cutoff }.map(\.id)
+            guard !gone.isEmpty else { continue }
+            let messageIDs = threads[index].messages.map(\.id)
+            threads[index].messages.removeAll { gone.contains($0.id) }
+            if let timeline = threads[index].timeline {
+                let kept = TimelineInvalidation.afterRemoving(Set(gone), from: messageIDs, entries: timeline)
+                threads[index].timeline = kept.isEmpty ? nil : kept
+            }
+            threads[index].compressedSummary = nil
+            if let digest = threads[index].digest, !digest.isRedacted {
+                threads[index].digest = nil
+                projectedIDs.append(ConversationDigest.recallRowID(threadID: threads[index].id))
+            }
+            projectedIDs += gone
+            removed += gone.count
+        }
+        if removed > 0 { saveAndProject(.messageDelete(ids: projectedIDs)) }
+        return removed
     }
 
     /// Delete every thread.

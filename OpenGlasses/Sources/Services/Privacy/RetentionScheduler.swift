@@ -20,6 +20,8 @@ enum RetentionTargetID: String, CaseIterable, Codable, Sendable {
     case experienceAudio
     /// Contextual notes the wearer deleted, kept 7 days so that a delete can be undone.
     case deletedPlaceNotes
+    /// Replies that used Google Maps, which Google allows a conversation to keep for two years.
+    case googleMapsReplies
 }
 
 /// Why a sweep could not do its work. None of these is a success, and none of them is a reason to
@@ -447,6 +449,15 @@ extension RetentionScheduler {
                                 trigger: .maxAge(ContextualNoteStore.undoWindow),
                                 source: "fixed: a deleted note can be brought back for 7 days")) { cutoff in
                 notes.purgeDeleted(before: cutoff)
+            })
+        }
+        if let conversations = sources.conversations {
+            made.append(.rows(.googleMapsReplies, dataClass: .conversationContent,
+                              policyOverride: RetentionPolicy(
+                                dataClass: .conversationContent,
+                                trigger: .maxAge(GoogleMapsNotice.keptFor),
+                                source: "fixed: Google allows two years")) { cutoff in
+                conversations.deleteGoogleMapsReplies(before: cutoff)
             })
         }
         made.append(.rows(.conversationThreads, dataClass: .conversationContent) { cutoff in

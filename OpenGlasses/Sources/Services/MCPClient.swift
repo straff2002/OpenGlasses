@@ -418,6 +418,10 @@ final class MCPClient: ObservableObject {
     /// carries no argument content off the device.
     func performCall(tool: MCPTool, server: MCPServerConfig, arguments: [String: Any],
                      idempotencyKey: String? = nil) async -> MCPCallOutcome {
+        // Nothing goes to Google Maps from a turn that could not show its sources.
+        if GoogleMapsAnswer.isGoogleMaps(serverURL: server.url), GoogleMapsTurn.current == nil {
+            return .failed(GoogleMapsAnswer.refusal)
+        }
         let first = await callOnce(tool: tool, server: server, arguments: arguments,
                                    idempotencyKey: idempotencyKey)
         // Both codes can mean that the definition this call was built from is out of date.
@@ -502,6 +506,9 @@ final class MCPClient: ObservableObject {
         }
         switch MCPAnswerReader.readCall(data) {
         case .answered(let text):
+            if GoogleMapsAnswer.isGoogleMaps(serverURL: server.url) {
+                GoogleMapsTurn.current?.note(GoogleMapsAnswer.sources(in: data))
+            }
             return (.answered(text), nil)
         case .toolFailed(let text):
             return (.failed(Self.toolFailedText(tool: tool, server: server, said: text)), nil)

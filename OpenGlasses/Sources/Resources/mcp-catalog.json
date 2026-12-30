@@ -127,6 +127,22 @@
       "notes": "GitHub's hosted MCP server. The assistant acts on GitHub with your token and can do no more than the token allows."
     },
     {
+      "id": "google_maps",
+      "label": "Google Maps",
+      "group": "Travel",
+      "transport": "http",
+      "url_template": "https://mapstools.googleapis.com/mcp",
+      "auth": {
+        "kind": "header",
+        "header": "X-Goog-Api-Key",
+        "hint": "Paste a Google Maps API key from your own Google Cloud project, with Maps Experience agent tools turned on. A free Maps Demo Key works too, with a daily limit. Avenkin sends it only to Google."
+      },
+      "fields": [],
+      "scopes": ["Find places", "Travel times", "Weather & air quality"],
+      "icon": "map.fill",
+      "notes": "Google's own server. Google bills your project for what the assistant looks up. Google does not allow its answers to go to an AI model that learns from what you send it, so check your AI provider's terms first. It works in saved conversations, not in live voice, private conversations or an open job."
+    },
+    {
       "id": "kiwi",
       "label": "Kiwi.com Flights",
       "group": "Travel",
