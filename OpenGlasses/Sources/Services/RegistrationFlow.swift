@@ -80,7 +80,7 @@ enum RegistrationFlow {
     /// Developer Mode is said to need a verified Meta developer account, so nobody without one goes
     /// looking for it.
     static func notApprovedMessage(appName: String = RegistrationFlow.appName) -> String {
-        String(localized: "Meta AI didn't let \(appName) connect to your glasses. Check that they're connected in the Meta AI app, then try again. If it happens again, send us a report from Settings › Diagnostics & Support. You can use Developer Mode in the Meta AI app, but only with a verified Meta developer account.")
+        String(localized: "Meta AI didn't let \(appName) connect to your glasses. Check that they're connected in the Meta AI app, then try again. If it happens again, send us a report from Settings › Advanced & Support. You can use Developer Mode in the Meta AI app, but only with a verified Meta developer account.")
     }
 
     /// What to tell the wearer when Meta AI's callback reports a failure, or nil when the failure

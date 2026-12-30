@@ -36,7 +36,7 @@ final class RegistrationFlowTests: XCTestCase {
         XCTAssertTrue(copy.contains("hasn't approved"), "say what the refusal means")
         XCTAssertTrue(copy.contains("try again later"), "and what to do about it")
         XCTAssertTrue(copy.contains("Developer Mode"))
-        XCTAssertTrue(copy.contains("verified Meta developers"),
+        XCTAssertTrue(copy.contains("Verified Meta developers can turn on Developer Mode"),
                       "Meta switches Developer Mode on only for a verified developer account")
         XCTAssertTrue(copy.contains("five times"), "say how to reach Developer Mode")
         XCTAssertTrue(copy.contains("Settings › App Info"), "the path Meta's own guide gives")
@@ -238,7 +238,7 @@ final class RegistrationFlowTests: XCTestCase {
         XCTAssertTrue(message.contains("Avenkin"))
         XCTAssertTrue(message.contains("didn't let Avenkin connect"))
         XCTAssertTrue(message.contains("then try again"), "a next step for someone who isn't a developer")
-        XCTAssertTrue(message.contains("Settings › Diagnostics & Support"), "and one for when that doesn't help")
+        XCTAssertTrue(message.contains("Settings › Advanced & Support"), "and one for when that doesn't help")
         XCTAssertFalse(message.contains("invite"))
         XCTAssertFalse(message.contains("tester"))
         XCTAssertTrue(message.contains("Developer Mode"))

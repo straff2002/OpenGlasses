@@ -132,6 +132,12 @@ final class FieldSessionTool: NativeTool {
                 "type": "string",
                 "description": "On brief_more: which part of the brief — 'site', 'equipment', 'fault', 'crew' or 'parts'."
             ],
+            // Ignored: every job starts AI-only (`Config.fieldAssistStartingMode`). It stays here because the
+            // models were qualified on this exact description (`qualification-fixture.json`).
+            "mode": [
+                "type": "string",
+                "description": "Session mode: 'ai_only' (default) or 'human_assisted' (requires expert escalation infra; reserved)."
+            ],
             "outcome": [
                 "type": "string",
                 "description": "On 'end': 'resolved' (default) — fixed; 'unresolved' — the technician says the job failed, wasn't or couldn't be fixed, and closes it with no return visit and no handover; 'deferred' — not fixed, someone is coming back; 'escalated' — not fixed, handed on to someone else; or 'cancelled'. Use the outcome the technician said."

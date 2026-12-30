@@ -774225,133 +774225,133 @@
         }
       }
     },
-    "Meta AI didn't let %@ connect to your glasses. Check that they're connected in the Meta AI app, then try again. If it happens again, send us a report from Settings › Diagnostics & Support. You can use Developer Mode in the Meta AI app, but only with a verified Meta developer account." : {
+    "Meta AI didn't let %@ connect to your glasses. Check that they're connected in the Meta AI app, then try again. If it happens again, send us a report from Settings › Advanced & Support. You can use Developer Mode in the Meta AI app, but only with a verified Meta developer account." : {
       "comment" : "Glasses connection failure. %@ is the app's name.",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "لم يسمح Meta AI لتطبيق %@ بالاتصال بنظاراتك. تأكد من أنها متصلة في تطبيق Meta AI، ثم حاول مرة أخرى. إذا تكرر ذلك، فأرسل إلينا تقريرًا من الإعدادات › التشخيصات والدعم. يمكنك استخدام وضع المطور في تطبيق Meta AI، ولكن فقط بحساب مطور Meta تم التحقق منه."
+            "value" : "لم يسمح Meta AI لتطبيق %@ بالاتصال بنظاراتك. تأكد من أنها متصلة في تطبيق Meta AI، ثم حاول مرة أخرى. إذا تكرر ذلك، فأرسل إلينا تقريرًا من الإعدادات › خيارات متقدمة والدعم. يمكنك استخدام وضع المطور في تطبيق Meta AI، ولكن فقط بحساب مطور Meta تم التحقق منه."
           }
         },
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Meta AI nedovolila aplikaci %@ připojit se k vašim brýlím. Zkontrolujte, že jsou připojené v aplikaci Meta AI, a zkuste to znovu. Pokud se to stane znovu, pošlete nám hlášení: Nastavení › Diagnostika a podpora. Můžete použít Režim pro vývojáře v aplikaci Meta AI, ale jen s ověřeným vývojářským účtem Meta."
+            "value" : "Meta AI nedovolila aplikaci %@ připojit se k vašim brýlím. Zkontrolujte, že jsou připojené v aplikaci Meta AI, a zkuste to znovu. Pokud se to stane znovu, pošlete nám hlášení: Nastavení › Pokročilé a podpora. Můžete použít Režim pro vývojáře v aplikaci Meta AI, ale jen s ověřeným vývojářským účtem Meta."
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Meta AI hat %@ nicht erlaubt, sich mit deiner Brille zu verbinden. Prüfe, ob sie in der Meta AI-App verbunden ist, und versuche es dann erneut. Wenn es wieder passiert, sende uns einen Bericht unter Einstellungen › Diagnose & Support. Du kannst den Entwicklermodus in der Meta AI-App verwenden, aber nur mit einem verifizierten Meta-Entwickleraccount."
+            "value" : "Meta AI hat %@ nicht erlaubt, sich mit deiner Brille zu verbinden. Prüfe, ob sie in der Meta AI-App verbunden ist, und versuche es dann erneut. Wenn es wieder passiert, sende uns einen Bericht unter Einstellungen › Erweitert & Support. Du kannst den Entwicklermodus in der Meta AI-App verwenden, aber nur mit einem verifizierten Meta-Entwickleraccount."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Meta AI no permitió que %@ se conectara a tus gafas. Comprueba que estén conectadas en la app Meta AI e inténtalo de nuevo. Si vuelve a ocurrir, envíanos un informe desde Ajustes › Diagnóstico y soporte. Puedes usar el Modo de desarrollador de la app Meta AI, pero solo con una cuenta de desarrollador de Meta verificada."
+            "value" : "Meta AI no permitió que %@ se conectara a tus gafas. Comprueba que estén conectadas en la app Meta AI e inténtalo de nuevo. Si vuelve a ocurrir, envíanos un informe desde Ajustes › Avanzado y soporte. Puedes usar el Modo de desarrollador de la app Meta AI, pero solo con una cuenta de desarrollador de Meta verificada."
           }
         },
         "es-MX" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Meta AI no permitió que %@ se conectara a tus lentes. Comprueba que estén conectados en la app Meta AI e inténtalo de nuevo. Si vuelve a ocurrir, envíanos un reporte desde Configuración › Diagnóstico y soporte. Puedes usar el Modo de desarrollador de la app Meta AI, pero solo con una cuenta de desarrollador de Meta verificada."
+            "value" : "Meta AI no permitió que %@ se conectara a tus lentes. Comprueba que estén conectados en la app Meta AI e inténtalo de nuevo. Si vuelve a ocurrir, envíanos un reporte desde Configuración › Avanzado y soporte. Puedes usar el Modo de desarrollador de la app Meta AI, pero solo con una cuenta de desarrollador de Meta verificada."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Meta AI n’a pas autorisé %@ à se connecter à vos lunettes. Vérifiez qu’elles sont connectées dans l’app Meta AI, puis réessayez. Si cela se reproduit, envoyez-nous un rapport depuis Réglages › Diagnostics et assistance. Vous pouvez utiliser le mode développeur de l’app Meta AI, mais seulement avec un compte de développeur Meta vérifié."
+            "value" : "Meta AI n’a pas autorisé %@ à se connecter à vos lunettes. Vérifiez qu’elles sont connectées dans l’app Meta AI, puis réessayez. Si cela se reproduit, envoyez-nous un rapport depuis Réglages › Avancé et assistance. Vous pouvez utiliser le mode développeur de l’app Meta AI, mais seulement avec un compte de développeur Meta vérifié."
           }
         },
         "fr-CA" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Meta AI n’a pas autorisé %@ à se connecter à vos lunettes. Vérifiez qu’elles sont connectées dans l’application Meta AI, puis réessayez. Si cela se reproduit, envoyez-nous un rapport depuis Réglages › Diagnostics et support. Vous pouvez utiliser le mode développeur de l’application Meta AI, mais seulement avec un compte de développeur Meta vérifié."
+            "value" : "Meta AI n’a pas autorisé %@ à se connecter à vos lunettes. Vérifiez qu’elles sont connectées dans l’application Meta AI, puis réessayez. Si cela se reproduit, envoyez-nous un rapport depuis Réglages › Avancé et support. Vous pouvez utiliser le mode développeur de l’application Meta AI, mais seulement avec un compte de développeur Meta vérifié."
           }
         },
         "he" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Meta AI לא אפשר ל-%@ להתחבר למשקפיים שלך. יש לוודא שהם מחוברים באפליקציית Meta AI ולנסות שוב. אם זה קורה שוב, אפשר לשלוח לנו דוח דרך הגדרות › אבחון ותמיכה. אפשר להשתמש במצב מפתחים באפליקציית Meta AI, אבל רק עם חשבון מפתח מאומת של Meta."
+            "value" : "Meta AI לא אפשר ל-%@ להתחבר למשקפיים שלך. יש לוודא שהם מחוברים באפליקציית Meta AI ולנסות שוב. אם זה קורה שוב, אפשר לשלוח לנו דוח דרך הגדרות › מתקדם ותמיכה. אפשר להשתמש במצב מפתחים באפליקציית Meta AI, אבל רק עם חשבון מפתח מאומת של Meta."
           }
         },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Meta AI ने %@ को आपके चश्मे से कनेक्ट नहीं होने दिया। देखें कि चश्मा Meta AI ऐप में कनेक्ट है, फिर दोबारा कोशिश करें। अगर ऐसा फिर हो, तो सेटिंग › डायग्नॉस्टिक और सपोर्ट से हमें रिपोर्ट भेजें। आप Meta AI ऐप का डेवलपर मोड इस्तेमाल कर सकते हैं, लेकिन सिर्फ़ सत्यापित Meta डेवलपर खाते के साथ।"
+            "value" : "Meta AI ने %@ को आपके चश्मे से कनेक्ट नहीं होने दिया। देखें कि चश्मा Meta AI ऐप में कनेक्ट है, फिर दोबारा कोशिश करें। अगर ऐसा फिर हो, तो सेटिंग › ऐडवांस्ड और सपोर्ट से हमें रिपोर्ट भेजें। आप Meta AI ऐप का डेवलपर मोड इस्तेमाल कर सकते हैं, लेकिन सिर्फ़ सत्यापित Meta डेवलपर खाते के साथ।"
           }
         },
         "hu" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "A Meta AI nem engedte, hogy a(z) %@ csatlakozzon a szemüvegéhez. Ellenőrizze, hogy a szemüveg csatlakoztatva van-e a Meta AI alkalmazásban, majd próbálja újra. Ha ismét előfordul, küldjön nekünk jelentést itt: Beállítások › Diagnosztika és támogatás. Használhatja a Meta AI alkalmazás fejlesztői módját, de csak ellenőrzött Meta-fejlesztői fiókkal."
+            "value" : "A Meta AI nem engedte, hogy a(z) %@ csatlakozzon a szemüvegéhez. Ellenőrizze, hogy a szemüveg csatlakoztatva van-e a Meta AI alkalmazásban, majd próbálja újra. Ha ismét előfordul, küldjön nekünk jelentést itt: Beállítások › Haladó és támogatás. Használhatja a Meta AI alkalmazás fejlesztői módját, de csak ellenőrzött Meta-fejlesztői fiókkal."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Meta AI non ha consentito a %@ di connettersi ai tuoi occhiali. Controlla che siano connessi nell'app Meta AI, poi riprova. Se succede di nuovo, inviaci un rapporto da Impostazioni › Diagnostica e supporto. Puoi usare la Modalità sviluppatore nell'app Meta AI, ma solo con un account sviluppatore Meta verificato."
+            "value" : "Meta AI non ha consentito a %@ di connettersi ai tuoi occhiali. Controlla che siano connessi nell'app Meta AI, poi riprova. Se succede di nuovo, inviaci un rapporto da Impostazioni › Avanzato e supporto. Puoi usare la Modalità sviluppatore nell'app Meta AI, ma solo con un account sviluppatore Meta verificato."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Meta AIが%@のメガネへの接続を許可しませんでした。Meta AIアプリでメガネが接続されていることを確認してから、もう一度お試しください。再び起きる場合は、設定 › 診断とサポートからレポートを送信してください。Meta AIアプリの開発者モードを使えますが、認証済みのMeta開発者アカウントが必要です。"
+            "value" : "Meta AIが%@のメガネへの接続を許可しませんでした。Meta AIアプリでメガネが接続されていることを確認してから、もう一度お試しください。再び起きる場合は、設定 › 高度な設定とサポートからレポートを送信してください。Meta AIアプリの開発者モードを使えますが、認証済みのMeta開発者アカウントが必要です。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Meta AI가 %@의 안경 연결을 허용하지 않았습니다. Meta AI 앱에서 안경이 연결되어 있는지 확인한 다음 다시 시도하세요. 다시 발생하면 설정 › 진단 및 지원에서 보고서를 보내 주세요. Meta AI 앱의 개발자 모드를 사용할 수 있지만, 인증된 Meta 개발자 계정이 있어야 합니다."
+            "value" : "Meta AI가 %@의 안경 연결을 허용하지 않았습니다. Meta AI 앱에서 안경이 연결되어 있는지 확인한 다음 다시 시도하세요. 다시 발생하면 설정 › 고급 및 지원에서 보고서를 보내 주세요. Meta AI 앱의 개발자 모드를 사용할 수 있지만, 인증된 Meta 개발자 계정이 있어야 합니다."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Meta AI heeft %@ geen verbinding laten maken met uw bril. Controleer of de bril verbonden is in de Meta AI-app en probeer het opnieuw. Gebeurt het weer, stuur ons dan een rapport via Instellingen › Diagnostiek en ondersteuning. U kunt de ontwikkelaarsmodus in de Meta AI-app gebruiken, maar alleen met een geverifieerd Meta-ontwikkelaarsaccount."
+            "value" : "Meta AI heeft %@ geen verbinding laten maken met uw bril. Controleer of de bril verbonden is in de Meta AI-app en probeer het opnieuw. Gebeurt het weer, stuur ons dan een rapport via Instellingen › Geavanceerd en ondersteuning. U kunt de ontwikkelaarsmodus in de Meta AI-app gebruiken, maar alleen met een geverifieerd Meta-ontwikkelaarsaccount."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Meta AI nie pozwoliła aplikacji %@ połączyć się z twoimi okularami. Sprawdź, czy są połączone w aplikacji Meta AI, i spróbuj ponownie. Jeśli to się powtórzy, wyślij nam raport: Ustawienia › Diagnostyka i pomoc techniczna. Możesz użyć trybu dewelopera w aplikacji Meta AI, ale tylko ze zweryfikowanym kontem dewelopera Meta."
+            "value" : "Meta AI nie pozwoliła aplikacji %@ połączyć się z twoimi okularami. Sprawdź, czy są połączone w aplikacji Meta AI, i spróbuj ponownie. Jeśli to się powtórzy, wyślij nam raport: Ustawienia › Zaawansowane i pomoc techniczna. Możesz użyć trybu dewelopera w aplikacji Meta AI, ale tylko ze zweryfikowanym kontem dewelopera Meta."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "O Meta AI não permitiu que %@ se conectasse aos seus óculos. Verifique se eles estão conectados no aplicativo Meta AI e tente novamente. Se acontecer de novo, envie um relatório para nós em Configurações › Diagnóstico e suporte. Você pode usar o Modo de desenvolvedor no aplicativo Meta AI, mas só com uma conta de desenvolvedor da Meta verificada."
+            "value" : "O Meta AI não permitiu que %@ se conectasse aos seus óculos. Verifique se eles estão conectados no aplicativo Meta AI e tente novamente. Se acontecer de novo, envie um relatório para nós em Configurações › Avançado e suporte. Você pode usar o Modo de desenvolvedor no aplicativo Meta AI, mas só com uma conta de desenvolvedor da Meta verificada."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Meta AI не разрешил %@ подключиться к вашим очкам. Проверьте, что они подключены в приложении Meta AI, и повторите попытку. Если это повторится, отправьте нам отчёт: Настройки › Диагностика и поддержка. Можно использовать режим разработчика в приложении Meta AI, но только с подтверждённым аккаунтом разработчика Meta."
+            "value" : "Meta AI не разрешил %@ подключиться к вашим очкам. Проверьте, что они подключены в приложении Meta AI, и повторите попытку. Если это повторится, отправьте нам отчёт: Настройки › Дополнительно и поддержка. Можно использовать режим разработчика в приложении Meta AI, но только с подтверждённым аккаунтом разработчика Meta."
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Meta AI не дозволив %@ підключитися до ваших окулярів. Перевірте, чи вони підключені в застосунку Meta AI, і спробуйте ще раз. Якщо це повториться, надішліть нам звіт: Налаштування › Діагностика й підтримка. Можна скористатися режимом розробника в застосунку Meta AI, але лише з підтвердженим обліковим записом розробника Meta."
+            "value" : "Meta AI не дозволив %@ підключитися до ваших окулярів. Перевірте, чи вони підключені в застосунку Meta AI, і спробуйте ще раз. Якщо це повториться, надішліть нам звіт: Налаштування › Додатково й підтримка. Можна скористатися режимом розробника в застосунку Meta AI, але лише з підтвердженим обліковим записом розробника Meta."
           }
         },
         "ur" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Meta AI نے %@ کو آپ کی عینک سے منسلک نہیں ہونے دیا۔ دیکھیں کہ عینک Meta AI ایپ میں منسلک ہے، پھر دوبارہ کوشش کریں۔ اگر ایسا پھر ہو تو ترتیبات › تشخیص اور سپورٹ سے ہمیں رپورٹ بھیجیں۔ آپ Meta AI ایپ کا ڈیولپر موڈ استعمال کر سکتے ہیں، لیکن صرف تصدیق شدہ Meta ڈیولپر اکاؤنٹ کے ساتھ۔"
+            "value" : "Meta AI نے %@ کو آپ کی عینک سے منسلک نہیں ہونے دیا۔ دیکھیں کہ عینک Meta AI ایپ میں منسلک ہے، پھر دوبارہ کوشش کریں۔ اگر ایسا پھر ہو تو ترتیبات › ایڈوانسڈ اور سپورٹ سے ہمیں رپورٹ بھیجیں۔ آپ Meta AI ایپ کا ڈیولپر موڈ استعمال کر سکتے ہیں، لیکن صرف تصدیق شدہ Meta ڈیولپر اکاؤنٹ کے ساتھ۔"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Meta AI 未允许 %@ 连接你的眼镜。请确认眼镜已在 Meta AI 应用中连接，然后重试。如果再次出现，请前往设置 › 诊断与支持向我们发送报告。你可以使用 Meta AI 应用中的开发者模式，但必须有已验证的 Meta 开发者账号。"
+            "value" : "Meta AI 未允许 %@ 连接你的眼镜。请确认眼镜已在 Meta AI 应用中连接，然后重试。如果再次出现，请前往设置 › 高级与支持向我们发送报告。你可以使用 Meta AI 应用中的开发者模式，但必须有已验证的 Meta 开发者账号。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Meta AI 未允許 %@ 連接你的眼鏡。請確認眼鏡已在 Meta AI 應用程式中連線，然後再試一次。如果再次發生，請前往設定 › 診斷與支援向我們傳送報告。你可以使用 Meta AI 應用程式中的開發者模式，但必須有已驗證的 Meta 開發者帳號。"
+            "value" : "Meta AI 未允許 %@ 連接你的眼鏡。請確認眼鏡已在 Meta AI 應用程式中連線，然後再試一次。如果再次發生，請前往設定 › 進階與支援向我們傳送報告。你可以使用 Meta AI 應用程式中的開發者模式，但必須有已驗證的 Meta 開發者帳號。"
           }
         }
       }
