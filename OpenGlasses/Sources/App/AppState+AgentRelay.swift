@@ -17,6 +17,10 @@ extension AppState {
 
     func startAgentRelay() { agentRelayWiring.start() }
 
+    /// Whether something the wearer isn't waiting at the app for may be said now: by an agent's rules
+    /// for speaking, whether or not the wearer has any agents.
+    var maySpeakUnprompted: Bool { agentRelayWiring.maySpeakNow }
+
     /// Puts an agent's words on the conversation on screen and in History, under its name. Shown only:
     /// they are never sent to a model.
     func showAgentWords(_ text: String, from name: String) {
@@ -69,6 +73,12 @@ final class AgentRelayWiring {
     private weak var app: AppState?
     private let environment: LiveAgentRelayEnvironment
     private var watches = Set<AnyCancellable>()
+
+    /// The app can speak, not through the phone's own speaker, and nothing else is being said or heard.
+    var maySpeakNow: Bool {
+        environment.canSpeak && environment.routeAllowsSpeech && !environment.conversationBusy
+            && !environment.audioSettling
+    }
 
     init(appState: AppState) {
         app = appState

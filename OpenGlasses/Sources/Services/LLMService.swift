@@ -3164,93 +3164,127 @@ class LLMService: ObservableObject {
     func analyzeFrame(systemPrompt: String, userText: String, imageData: Data, maxTokens: Int = 200) async -> String? {
         guard let requestedModel = Config.activeModel,
               let modelConfig = try? medicalInferenceModel(requested: requestedModel) else { return nil }
-        let base64 = LLMImagePreparer.prepared(imageData).base64EncodedString()
-        let provider = modelConfig.llmProvider
-
         do {
-            switch provider {
-            case .anthropic:
-                return try await anthropicOneShotText(
-                    config: modelConfig, system: systemPrompt,
-                    userContent: [
-                        ["type": "image", "source": ["type": "base64", "media_type": "image/jpeg", "data": base64]],
-                        ["type": "text", "text": userText]
-                    ] as [[String: Any]],
-                    maxTokens: maxTokens, timeout: 20, detail: "analyzeFrame")
-
-            case .openai, .groq, .deepseek, .mistral, .zai, .qwen, .minimax, .xai, .openrouter, .custom:
-                var baseURL = modelConfig.baseURL.trimmingCharacters(in: .whitespacesAndNewlines)
-                if !baseURL.hasSuffix("/chat/completions") {
-                    baseURL += baseURL.hasSuffix("/") ? "chat/completions" : "/chat/completions"
-                }
-                guard let url = URL(string: baseURL) else { return nil }
-                var request = URLRequest(url: url)
-                request.httpMethod = "POST"
-                request.setValue("application/json", forHTTPHeaderField: "Content-Type")
-                let credential = await openAICompatibleCredential(modelConfig)
-                request.setValue("Bearer \(credential)", forHTTPHeaderField: "Authorization")
-                request.timeoutInterval = 20
-                var body: [String: Any] = [
-                    "model": modelConfig.model,
-                    "max_tokens": maxTokens,
-                    "messages": [
-                        ["role": "system", "content": systemPrompt],
-                        ["role": "user", "content": [
-                            ["type": "text", "text": userText],
-                            ["type": "image_url", "image_url": ["url": "data:image/jpeg;base64,\(base64)"]]
-                        ]]
-                    ]
-                ]
-                Self.applyQwenReasoning(to: &body, provider: provider, model: modelConfig.model, disableThinking: true)
-                Self.applyOneShotReasoning(to: &body, config: modelConfig)
-                Self.applyOpenAITokenLimitShape(to: &body, provider: provider, baseURL: baseURL)
-                request.httpBody = try JSONSerialization.data(withJSONObject: body)
-                let (data, response) = try await URLSession.shared.consentedData(for: request, scope: .conversation, consent: self.processingConsent)
-                guard let http = response as? HTTPURLResponse, http.statusCode == 200,
-                      let json = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
-                      let choices = json["choices"] as? [[String: Any]],
-                      let message = choices.first?["message"] as? [String: Any],
-                      let text = message["content"] as? String else { return nil }
-                return Self.stripThinkTags(text).spoken
-
-            case .gemini, .geminiVertex:
-                guard var request = try? await geminiRequest(for: modelConfig, timeout: 20) else { return nil }
-                let body: [String: Any] = [
-                    "system_instruction": ["parts": [["text": systemPrompt]]],
-                    "contents": [["role": "user", "parts": [
-                        ["text": userText],
-                        ["inlineData": ["mimeType": "image/jpeg", "data": base64]]
-                    ]]],
-                    "generationConfig": modelConfig.oneShotReasoningResolution()
-                        .geminiOneShotGenerationConfig(maxTokens: maxTokens)
-                ]
-                request.httpBody = try JSONSerialization.data(withJSONObject: body)
-                let (data, response) = try await URLSession.shared.consentedData(for: request, scope: .conversation, consent: self.processingConsent)
-                guard let http = response as? HTTPURLResponse, http.statusCode == 200,
-                      let json = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
-                      let candidates = json["candidates"] as? [[String: Any]],
-                      let content = candidates.first?["content"] as? [String: Any],
-                      let parts = content["parts"] as? [[String: Any]],
-                      let text = parts.first?["text"] as? String else { return nil }
-                return text
-
-            case .chatgpt:
-                guard let json = await chatgptStatelessResponse(
-                    model: modelConfig.model, instructions: systemPrompt,
-                    userContent: [
-                        ["type": "text", "text": userText],
-                        ["type": "image_url", "image_url": ["url": "data:image/jpeg;base64,\(base64)"]],
-                    ] as [[String: Any]],
-                    timeout: 20) else { return nil }
-                let text = ResponsesTranslator.parseOutput(json).text
-                return text.isEmpty ? nil : text
-
-            case .local, .appleOnDevice:
-                return nil
-            }
+            return try await oneShotPictureText(config: modelConfig, system: systemPrompt, userText: userText,
+                                                jpeg: LLMImagePreparer.prepared(imageData), maxTokens: maxTokens,
+                                                detail: "analyzeFrame")
         } catch {
             PrivacyLog.model(.requestFailed, detail: PrivacyToken("analyzeFrame"),
                              error: SafeErrorSummary(error))
+            return nil
+        }
+    }
+
+    /// `analyzeFrame` for a caller that has to say why there is no answer, and has made the picture
+    /// itself: `jpeg` is sent as it is, whatever the wearer's picture setting. The same stateless call,
+    /// with no tools and nothing added to the conversation.
+    func describePicture(systemPrompt: String, userText: String, jpeg: Data, maxTokens: Int) async throws -> String {
+        guard let model = statelessModel() else { throw PictureDescription.Failure.noModel }
+        if model.llmProvider == .local || model.llmProvider == .appleOnDevice {
+            throw PictureDescription.Failure.onDeviceModel
+        }
+        guard model.visionEnabled else { throw PictureDescription.Failure.modelTakesNoPictures }
+        do {
+            guard let text = try await oneShotPictureText(config: model, system: systemPrompt, userText: userText,
+                                                          jpeg: jpeg, maxTokens: maxTokens,
+                                                          detail: "describePicture")
+            else { throw PictureDescription.Failure.failed }
+            return text
+        } catch let failure as PictureDescription.Failure {
+            throw failure
+        } catch {
+            PrivacyLog.model(.requestFailed, detail: PrivacyToken("describePicture"),
+                             error: SafeErrorSummary(error))
+            throw error is CloudProcessingRefusal
+                ? PictureDescription.Failure.sharingNotAllowed : PictureDescription.Failure.failed
+        }
+    }
+
+    /// The one request `analyzeFrame` and `describePicture` both make. Nil when the provider answered
+    /// with nothing usable, and for a model on the iPhone.
+    private func oneShotPictureText(config modelConfig: ModelConfig, system systemPrompt: String, userText: String,
+                                    jpeg: Data, maxTokens: Int, detail: String) async throws -> String? {
+        let base64 = jpeg.base64EncodedString()
+        let provider = modelConfig.llmProvider
+
+        switch provider {
+        case .anthropic:
+            return try await anthropicOneShotText(
+                config: modelConfig, system: systemPrompt,
+                userContent: [
+                    ["type": "image", "source": ["type": "base64", "media_type": "image/jpeg", "data": base64]],
+                    ["type": "text", "text": userText]
+                ] as [[String: Any]],
+                maxTokens: maxTokens, timeout: 20, detail: detail)
+
+        case .openai, .groq, .deepseek, .mistral, .zai, .qwen, .minimax, .xai, .openrouter, .custom:
+            var baseURL = modelConfig.baseURL.trimmingCharacters(in: .whitespacesAndNewlines)
+            if !baseURL.hasSuffix("/chat/completions") {
+                baseURL += baseURL.hasSuffix("/") ? "chat/completions" : "/chat/completions"
+            }
+            guard let url = URL(string: baseURL) else { return nil }
+            var request = URLRequest(url: url)
+            request.httpMethod = "POST"
+            request.setValue("application/json", forHTTPHeaderField: "Content-Type")
+            let credential = await openAICompatibleCredential(modelConfig)
+            request.setValue("Bearer \(credential)", forHTTPHeaderField: "Authorization")
+            request.timeoutInterval = 20
+            var body: [String: Any] = [
+                "model": modelConfig.model,
+                "max_tokens": maxTokens,
+                "messages": [
+                    ["role": "system", "content": systemPrompt],
+                    ["role": "user", "content": [
+                        ["type": "text", "text": userText],
+                        ["type": "image_url", "image_url": ["url": "data:image/jpeg;base64,\(base64)"]]
+                    ]]
+                ]
+            ]
+            Self.applyQwenReasoning(to: &body, provider: provider, model: modelConfig.model, disableThinking: true)
+            Self.applyOneShotReasoning(to: &body, config: modelConfig)
+            Self.applyOpenAITokenLimitShape(to: &body, provider: provider, baseURL: baseURL)
+            request.httpBody = try JSONSerialization.data(withJSONObject: body)
+            let (data, response) = try await URLSession.shared.consentedData(for: request, scope: .conversation, consent: self.processingConsent)
+            guard let http = response as? HTTPURLResponse, http.statusCode == 200,
+                  let json = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
+                  let choices = json["choices"] as? [[String: Any]],
+                  let message = choices.first?["message"] as? [String: Any],
+                  let text = message["content"] as? String else { return nil }
+            return Self.stripThinkTags(text).spoken
+
+        case .gemini, .geminiVertex:
+            guard var request = try? await geminiRequest(for: modelConfig, timeout: 20) else { return nil }
+            let body: [String: Any] = [
+                "system_instruction": ["parts": [["text": systemPrompt]]],
+                "contents": [["role": "user", "parts": [
+                    ["text": userText],
+                    ["inlineData": ["mimeType": "image/jpeg", "data": base64]]
+                ]]],
+                "generationConfig": modelConfig.oneShotReasoningResolution()
+                    .geminiOneShotGenerationConfig(maxTokens: maxTokens)
+            ]
+            request.httpBody = try JSONSerialization.data(withJSONObject: body)
+            let (data, response) = try await URLSession.shared.consentedData(for: request, scope: .conversation, consent: self.processingConsent)
+            guard let http = response as? HTTPURLResponse, http.statusCode == 200,
+                  let json = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
+                  let candidates = json["candidates"] as? [[String: Any]],
+                  let content = candidates.first?["content"] as? [String: Any],
+                  let parts = content["parts"] as? [[String: Any]],
+                  let text = parts.first?["text"] as? String else { return nil }
+            return text
+
+        case .chatgpt:
+            guard let json = await chatgptStatelessResponse(
+                model: modelConfig.model, instructions: systemPrompt,
+                userContent: [
+                    ["type": "text", "text": userText],
+                    ["type": "image_url", "image_url": ["url": "data:image/jpeg;base64,\(base64)"]],
+                ] as [[String: Any]],
+                timeout: 20) else { return nil }
+            let text = ResponsesTranslator.parseOutput(json).text
+            return text.isEmpty ? nil : text
+
+        case .local, .appleOnDevice:
             return nil
         }
     }

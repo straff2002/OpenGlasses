@@ -372,6 +372,7 @@ final class OutboundFrameConsumerTests: XCTestCase {
     private static let sinkPatterns = [
         "analyzeFrame(",              // cloud model, free-text
         "analyzeFrameStructured(",    // cloud model, schema
+        "describePicture(",           // cloud model, a screenshot the wearer's Shortcut hands over
         "GlassesPhotoAlbum.save",     // the Photos library
         "IMAGE_CAPTURED",             // base64 image into a tool result → the model
         "attachPhoto(",               // a Field Assist session log on disk

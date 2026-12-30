@@ -235,6 +235,20 @@ struct AccessibilitySettingsView: View {
                 Text("Reminders to check one side — the left or right you choose — while you read or work at a table. Spoken or a gentle sound, on a timer you set, for a session that ends itself. No camera, and it never starts on its own.")
             }
 
+            Section {
+                NavigationLink {
+                    DescribeScreenshotsView()
+                } label: {
+                    Label {
+                        Text(verbatim: DescribeScreenshotsView.screenTitle)
+                    } icon: {
+                        Image(systemName: "camera.viewfinder")
+                    }
+                }
+            } footer: {
+                Text("Take a screenshot in any app and hear what is on the screen.")
+            }
+
             #if !AVENKIN_PHONE_ONLY
             Section {
                 NavigationLink {

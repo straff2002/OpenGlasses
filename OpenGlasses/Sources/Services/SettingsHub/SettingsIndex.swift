@@ -73,7 +73,7 @@ enum SettingsScreenID: String, CaseIterable, Sendable {
     case glasses, displayBackend, templeTaps, appleWatch, smartRing, hardwarePrivacy, insights, teleprompterOnPhone
     case healthFitness, medicalCompliance, cloudAISharing, processingSummary
     // Accessibility
-    case readinessCheck, scanAssist, fingerspelling
+    case readinessCheck, scanAssist, describeScreenshots, fingerspelling
     // Look & Feel
     case languages, character
     // Tools & Actions
@@ -707,6 +707,9 @@ enum SettingsIndex {
             screen("scan-assist", String(localized: "Scan Assist"),
                    String(localized: "left, right, reminders", comment: "Settings search keywords, comma-separated"),
                    in: .accessibility, opens: .screen(.scanAssist)),
+            screen("describe-screenshots", String(localized: "Describe Screenshots"),
+                   String(localized: "screenshot, screen, read aloud, VoiceOver, Shortcuts, automation", comment: "Settings search keywords, comma-separated"),
+                   in: .accessibility, opens: .screen(.describeScreenshots)),
             screen("fingerspelling", String(localized: "Fingerspelling"),
                    String(localized: "ASL, sign language", comment: "Settings search keywords, comma-separated"),
                    in: .accessibility, opens: .screen(.fingerspelling), gate: [.glassesBuild]),
