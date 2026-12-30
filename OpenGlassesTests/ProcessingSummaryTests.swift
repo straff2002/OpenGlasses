@@ -21,7 +21,7 @@ final class ProcessingSummaryTests: XCTestCase {
         let facts = ProcessingFacts(
             voiceEngine: .elevenLabs,
             modelKind: .onDevice,
-            modelProviderName: "Local (On-Device MLX)",
+            modelProviderName: "Local (On-Device)",
             modelAssetName: "Gemma 3n E2B",
             modelAssetPresent: true,
             speechRecognitionOnDevice: false,
@@ -60,7 +60,7 @@ final class ProcessingSummaryTests: XCTestCase {
         for (engine, vendor) in [(TTSEngine.openAI, "OpenAI"), (.xai, "xAI"), (.gemini, "Gemini"),
                                  (.elevenLabs, "ElevenLabs")] {
             let facts = ProcessingFacts(voiceEngine: engine, modelKind: .onDevice,
-                                        modelProviderName: "Local (On-Device MLX)",
+                                        modelProviderName: "Local (On-Device)",
                                         modelAssetName: "Gemma 3n E2B", modelAssetPresent: true,
                                         speechRecognitionOnDevice: true, kokoroInstalled: true)
             let composed = ProcessingSummary.compose(facts: facts)
@@ -75,7 +75,7 @@ final class ProcessingSummaryTests: XCTestCase {
         let facts = ProcessingFacts(
             voiceEngine: .kokoro,
             modelKind: .onDevice,
-            modelProviderName: "Local (On-Device MLX)",
+            modelProviderName: "Local (On-Device)",
             modelAssetName: "Gemma 3n E2B",
             modelAssetPresent: true,
             speechRecognitionOnDevice: true,
@@ -97,7 +97,7 @@ final class ProcessingSummaryTests: XCTestCase {
         let facts = ProcessingFacts(
             voiceEngine: .kokoro,
             modelKind: .onDevice,
-            modelProviderName: "Local (On-Device MLX)",
+            modelProviderName: "Local (On-Device)",
             modelAssetName: "Gemma 3n E2B",
             modelAssetPresent: false,
             speechRecognitionOnDevice: true,
@@ -174,7 +174,7 @@ final class ProcessingSummaryTests: XCTestCase {
     /// wearer has already left.
     func testChangingTheProviderRecomputesTheSummary() {
         var facts = ProcessingFacts(modelKind: .onDevice,
-                                    modelProviderName: "Local (On-Device MLX)",
+                                    modelProviderName: "Local (On-Device)",
                                     modelAssetName: "Gemma 3n E2B",
                                     modelAssetPresent: true,
                                     speechRecognitionOnDevice: true,

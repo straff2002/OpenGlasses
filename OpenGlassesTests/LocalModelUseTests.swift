@@ -28,6 +28,22 @@ final class LocalModelUseTests: XCTestCase {
         XCTAssertEqual(local.model, "", "never a GGUF id, and never a model that isn't on the phone")
     }
 
+    /// Local runs MLX and GGUF models, so its name in the provider list says neither, and the
+    /// messages that send someone to it use the name they will see there.
+    func testLocalIsNamedForBothRuntimes() throws {
+        let name = LLMProvider.local.displayName
+        XCTAssertFalse(name.contains("MLX"), name)
+        XCTAssertFalse(name.contains("GGUF"), name)
+        let messages = [LocalLLMError.modelNotLoaded.errorDescription,
+                        LocalInferenceError.notLoaded.errorDescription,
+                        LlamaBackendError.notLoaded.errorDescription,
+                        LlamaBackendError.runtimeDisabled.errorDescription]
+        for message in messages {
+            let message = try XCTUnwrap(message)
+            XCTAssertTrue(message.contains(name), message)
+        }
+    }
+
     func testAnMLXModelIsNamedInTheConfigurationAndAGGUFModelNeverIs() {
         let saved = [config("local", .local, model: "mlx-community/old-4bit")]
         XCTAssertEqual(using(mlx, .mlx, saved: saved, active: "x").saved[0].model, mlx.rawValue)
