@@ -44,7 +44,8 @@ struct WatchRecorderView: View {
             Task { await recorder.start() }
         } label: {
             Label {
-                Text("Record")
+                // Its own key: "Record" is also the button that writes a stock count down.
+                Text(LocalizedStringResource("Record (a meeting)", defaultValue: "Record"))
             } icon: {
                 if recorder.phase == .starting {
                     ProgressView().frame(width: 18, height: 18)
