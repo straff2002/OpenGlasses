@@ -44,6 +44,12 @@ struct SpokenReading: Codable, Equatable, Identifiable {
     /// procedure running, so such a reading stores exactly what it stored before.
     let procedureId: String?
     let procedureStepId: String?
+    /// For a size of something on the job (Plan PD §3): what it is a size of ("alcove"), which side,
+    /// and the exact length. `value` and `unit` still hold what was said. All nil, and not written,
+    /// for any other reading.
+    let subject: String?
+    let side: DimensionSide?
+    let nanometres: Int?
 
     /// The method recorded for a value read off a photographed instrument.
     static let instrumentReadingMethod = "instrument_reading"
@@ -52,7 +58,8 @@ struct SpokenReading: Codable, Equatable, Identifiable {
          unitScope: String = "initial", taskId: String? = nil, at: Date = Date(),
          supersedes: String? = nil, citation: String? = nil, method: String? = nil,
          photoId: String? = nil, refrigerant: String? = nil, refrigerantSource: String? = nil,
-         pictureMarks: [String]? = nil, procedureId: String? = nil, procedureStepId: String? = nil) {
+         pictureMarks: [String]? = nil, procedureId: String? = nil, procedureStepId: String? = nil,
+         subject: String? = nil, side: DimensionSide? = nil, nanometres: Int? = nil) {
         self.id = id
         self.quantity = quantity
         self.value = value
@@ -69,10 +76,14 @@ struct SpokenReading: Codable, Equatable, Identifiable {
         self.pictureMarks = pictureMarks?.isEmpty == true ? nil : pictureMarks
         self.procedureId = procedureId
         self.procedureStepId = procedureId == nil ? nil : procedureStepId
+        self.subject = subject
+        self.side = side
+        self.nanometres = nanometres
     }
 
     enum CodingKeys: String, CodingKey {
         case id, quantity, value, unit, at, supersedes, citation, method, refrigerant
+        case subject, side, nanometres
         case unitScope = "unit_scope"
         case taskId = "task_id"
         case photoId = "photo_id"
@@ -92,6 +103,19 @@ struct SpokenReading: Codable, Equatable, Identifiable {
     /// True when the value is a rule chain's read-back.
     var isRuleChain: Bool { method == Self.ruleChainMethod }
 
+    /// True for a size of something on the job. It belongs to the whole job, not to one unit: a room
+    /// doesn't change when the technician moves to the next machine.
+    var isDimension: Bool { subject != nil && side != nil && nanometres != nil }
+
+    /// The size, in the unit it was said in.
+    var dimensionLength: Length? {
+        guard isDimension, let nanometres else { return nil }
+        guard case .success(let said) = Length.parse(valueWithUnit) else {
+            return Length(nanometres: nanometres, unit: .millimeters)
+        }
+        return Length(nanometres: nanometres, unit: said.unit)
+    }
+
     /// True when a chain's read-back used a value read from a picture of a table (Plan JN P2).
     var readFromPicture: Bool { !(pictureMarks ?? []).isEmpty }
 
@@ -100,7 +124,8 @@ struct SpokenReading: Codable, Equatable, Identifiable {
         SpokenReading(id: id, quantity: quantity, value: value, unit: unit, unitScope: scope, taskId: taskId,
                       at: at, supersedes: supersedes, citation: citation, method: method, photoId: photoId,
                       refrigerant: refrigerant, refrigerantSource: refrigerantSource, pictureMarks: pictureMarks,
-                      procedureId: procedureId, procedureStepId: procedureStepId)
+                      procedureId: procedureId, procedureStepId: procedureStepId,
+                      subject: subject, side: side, nanometres: nanometres)
     }
 
     /// "140 °F", "0.28 inWC", "140". A value that already ends in its unit prints as it is (Plan KJ
@@ -169,8 +194,34 @@ enum SpokenReadingLedger {
 
     /// "Supply air 140 °F (corrected to 135 °F at 5:28 PM)".
     static func line(for chain: Chain, timeZone: TimeZone = .current) -> String {
-        let quantity = chain.original.quantity.prefix(1).uppercased() + chain.original.quantity.dropFirst()
-        var line = "\(quantity) \(chain.original.valueWithUnit)"
+        capitalised(chain.original.quantity) + " " + detail(for: chain, timeZone: timeZone)
+    }
+
+    /// The sizes on the job, a line for each thing: "Alcove: width 900 mm, depth 620 mm" (Plan PD P2).
+    static func dimensionLines(_ readings: [SpokenReading], timeZone: TimeZone = .current) -> [String] {
+        var order: [[String]] = []
+        var titles: [[String]: String] = [:]
+        var parts: [[String]: [String]] = [:]
+        for chain in chains(readings.filter(\.isDimension)) {
+            guard let subject = chain.original.subject, let side = chain.original.side else { continue }
+            let key = JobDimensions.words(subject)
+            if titles[key] == nil {
+                order.append(key)
+                titles[key] = subject
+            }
+            // "alcove top width" under "Alcove" is "top width".
+            let rest = JobDimensions.words(chain.original.quantity).filter { !key.contains($0) }
+            let name = rest.isEmpty ? side.rawValue : rest.joined(separator: " ")
+            parts[key, default: []].append(name + " " + detail(for: chain, timeZone: timeZone))
+        }
+        return order.map { capitalised(titles[$0] ?? "") + ": " + (parts[$0] ?? []).joined(separator: ", ") }
+    }
+
+    private static func capitalised(_ text: String) -> String { text.prefix(1).uppercased() + text.dropFirst() }
+
+    /// The value and what happened to it since, without what was measured.
+    private static func detail(for chain: Chain, timeZone: TimeZone) -> String {
+        var line = chain.original.valueWithUnit
         if !chain.corrections.isEmpty {
             let formatter = DateFormatter()
             formatter.locale = Locale(identifier: "en_US_POSIX")

@@ -22,6 +22,17 @@ struct Length: Equatable, Sendable {
             }
         }
 
+        /// As it is written after a number.
+        var symbol: String {
+            switch self {
+            case .millimeters: return "mm"
+            case .centimeters: return "cm"
+            case .meters: return "m"
+            case .inches: return "in"
+            case .feet: return "ft"
+            }
+        }
+
         var isMetric: Bool { self == .millimeters || self == .centimeters || self == .meters }
     }
 
@@ -85,7 +96,7 @@ struct Length: Equatable, Sendable {
         return .success(Length(nanometres: total, unit: said))
     }
 
-    private static func unit(named word: String) -> Unit? {
+    static func unit(named word: String) -> Unit? {
         switch word {
         case "mm", "mms", "millimeter", "millimeters", "millimetre", "millimetres": return .millimeters
         case "cm", "cms", "centimeter", "centimeters", "centimetre", "centimetres": return .centimeters

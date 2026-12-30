@@ -38,7 +38,7 @@ enum LLMProvider: String, CaseIterable {
         case .xai: return "xAI (Grok)"
         case .openrouter: return "OpenRouter (500+ models)"
         case .custom: return "Custom (OpenAI-compatible)"
-        case .local: return "Local (On-Device MLX)"
+        case .local: return "Local (On-Device)"
         case .appleOnDevice: return "Apple Intelligence"
         }
     }
@@ -6261,7 +6261,7 @@ class LLMService: ObservableObject {
         return blocks.contains { ($0["text"] as? String)?.contains("?") == true }
     }
 
-    // MARK: - Local (On-Device MLX)
+    // MARK: - Local (On-Device)
 
     // MARK: - Apple Foundation Models (On-Device)
 
@@ -6565,7 +6565,7 @@ class LLMService: ObservableObject {
                 return message
             }
             let readings = FieldSessionService.shared.activeSession.map { job in
-                job.spokenReadings.filter { !$0.isRuleChain && $0.unitScope == job.continuityScope }.map(\.quantity)
+                job.spokenReadings.filter { !$0.isRuleChain && job.belongsToCurrentEquipment($0) }.map(\.quantity)
             }
             switch AppleRecordCall.admit(name: name, arguments: made, turn: turn?.words ?? "", before: turn?.before,
                                          offered: turn?.offered ?? false, readings: readings,
@@ -7034,9 +7034,11 @@ class LLMService: ObservableObject {
         // skipped, so a Hermes-format model's call vanished; now the single shot runs one, as it
         // runs a call written in the text.
         var parsedCalls: [LocalToolCallEvent] = []
+        // The photo goes with the first generation, and with any later one that answers the question
+        // again: a model asked again without it says it can't see. Only the reply to a tool's result
+        // goes without, being about the result, and far cheaper. Nil once the model refused it.
+        var photo = imageData
         do {
-            // The image rides only the FIRST generation of the turn — tool-result follow-up
-            // regenerations below re-answer over text, which is correct and far cheaper.
             do {
                 let first = try await generateTurn(text, history, imageData, containedPreview, nil, nil)
                 response = first.text
@@ -7047,6 +7049,7 @@ class LLMService: ObservableObject {
                 // answering blind about a photo the model never saw is the failure both nets
                 // exist to prevent.
                 PrivacyLog.localModel(.imageRefused, model: PrivacyToken(modelName: selectedID.rawValue))
+                photo = nil
                 response = LocalLLMService.visionWeightsUnavailableMessage
             }
             if let onToken {
@@ -7078,6 +7081,27 @@ class LLMService: ObservableObject {
         // and, either way, the text that is safe to speak and store.
         var classification = LocalOutputPolicy.classify(response, parsedCalls: includeTools ? parsedCalls : [])
 
+        // A small model given a photo and the tool list can copy the list's example out as its whole
+        // answer (Qwen 3.5 0.8B, on a phone). There is no such tool to run, and asking for a reply to
+        // its error loses the photo, so the question is asked once more, with the photo and no tools.
+        if let photo, LocalOutputPolicy.isNoAnswer(classification, offered: toolNames) {
+            PrivacyLog.localModel(.malformedOutput, detail: PrivacyToken("photo-\(classification.kind.rawValue)"))
+            if !classification.text.isEmpty {
+                classification = LocalOutputPolicy.classify(classification.text)
+            } else {
+                var second = ""
+                do {
+                    second = try await generate(text, history, photo, nil, systemPrompt)
+                } catch is CancellationError {
+                    throw CancellationError()
+                } catch {
+                    PrivacyLog.localModel(.generationFailed, detail: PrivacyToken("photoAgain"),
+                                          error: SafeErrorSummary(error))
+                }
+                classification = LocalOutputPolicy.withoutCall(LocalOutputPolicy.classify(second))
+            }
+        }
+
         // Announce-without-action (live-traced failure): the model says "I'm looking that
         // up" without emitting the tool_call markup, and the single-shot path would accept
         // the announcement as the answer. One corrective re-generation demanding the call
@@ -7096,7 +7120,7 @@ class LLMService: ObservableObject {
             correctiveHistory.append((role: "assistant", content: classification.text))
             correctiveHistory.append((role: "user", content: correction))
             do {
-                let second = try await generateTurn(correction, correctiveHistory, nil, nil, nil, nil)
+                let second = try await generateTurn(correction, correctiveHistory, photo, nil, nil, nil)
                 response = second.text
                 classification = LocalOutputPolicy.classify(second.text, parsedCalls: second.toolCalls)
             } catch is CancellationError {
@@ -7261,7 +7285,7 @@ class LLMService: ObservableObject {
                         [], nil, nil,
                         "You rewrite follow-up questions into standalone web search queries. Output only the query.")
                 },
-                regenerate: { grounding in try await generate(grounding, history, nil, nil, nil) }
+                regenerate: { [photo] grounding in try await generate(grounding, history, photo, nil, nil) }
             )
             // The re-ask swallows every throw to fall back on the original answer, cancellation
             // included; a barge-in during it must still cancel the turn (BK P4).

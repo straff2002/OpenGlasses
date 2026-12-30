@@ -34,7 +34,7 @@ enum FieldSessionContextSnapshot {
             // (Plan GD2) moves the reading to its own unit and leaves the event's scope as it was.
             if event.kind == .readingRecorded || event.kind == .readingCorrected {
                 if includingReadings, let id = event.payload?["reading_id"]?.value as? String,
-                   let reading = readings[id], reading.unitScope == session.continuityScope {
+                   let reading = readings[id], session.belongsToCurrentEquipment(reading) {
                     result.append(Entry(id: id, text: recallText(for: reading, at: formatter.string(from: reading.at))))
                 }
                 continue
@@ -69,7 +69,7 @@ enum FieldSessionContextSnapshot {
 
     // MARK: Saved readings (Plan PD P0)
 
-    /// The readings that stand on the current unit, for the snapshot, oldest first: a corrected value
+    /// The readings that stand on the current unit, and the job's sizes, for the snapshot, oldest first: a corrected value
     /// is never listed, only what it was corrected to. A rule chain's read-back is left out, as the
     /// downloaded model's context leaves it out; `recall` has it. Empty when there are none, so a
     /// job without readings renders exactly as before.
@@ -79,7 +79,7 @@ enum FieldSessionContextSnapshot {
     static func readingLines(session: FieldSession) -> [String] {
         let superseded = Set(session.spokenReadings.compactMap(\.supersedes))
         let current = session.spokenReadings.filter {
-            !superseded.contains($0.id) && !$0.isRuleChain && $0.unitScope == session.continuityScope
+            !superseded.contains($0.id) && !$0.isRuleChain && session.belongsToCurrentEquipment($0)
         }
         guard !current.isEmpty else { return [] }
         var kept: [String] = []

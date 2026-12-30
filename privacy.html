@@ -65,7 +65,7 @@
 <main>
 
 <h1>Avenkin Privacy Policy</h1>
-<p class="meta">Effective 29 December 2026</p>
+<p class="meta">Effective 30 December 2026</p>
 
 <div class="summary">
 <p><strong>The short version</strong></p>
@@ -103,8 +103,8 @@
 </nav>
 
 <h2 id="who">1. Who we are</h2>
-<p>Avenkin is an iPhone app: a private AI assistant you use on your phone, from your watch, or with compatible smart glasses. It is made by SKUNKWORKS NZ LIMITED, a company in New Zealand ("we", "us"). Avenkin is source-available software, licensed under the Business Source License 1.1. This policy explains what the app does with personal information, and it applies to the iPhone app together with its Apple Watch app, widgets and share extension. <a href="#office">Section 7</a> covers Avenkin Office, our online service for organisations.</p>
-<p>We don't run an account system for the people who use the app, and when you use the app for yourself, no server of ours receives your conversations, recordings or usage data. We run two services, both for organisations. One is the licence service, which a phone talks to only when it uses an organisation's licence. The other is Avenkin Office, which receives job records from an organisation's paired phones. Section 3 describes the licence service, together with the other services the app can talk to, and section 7 describes Avenkin Office.</p>
+<p>Avenkin is an iPhone app: a private AI assistant you use on your phone, from your watch, or with compatible smart glasses. It is made by SKUNKWORKS NZ LIMITED, a company in New Zealand ("we", "us"). Avenkin is source-available software, licensed under the Business Source License 1.1. This policy explains what the app does with personal information, and it applies to the iPhone app together with its Apple Watch app, widgets and extensions. <a href="#office">Section 7</a> covers Avenkin Office, our online service for organisations.</p>
+<p>We don't run an account system for the people who use the app, and when you use the app for yourself, no server of ours receives your conversations, recordings or usage data. We run four services. Two are for organisations: the licence service, which a phone talks to only when it uses an organisation's licence, and Avenkin Office, which receives job records from an organisation's paired phones. The other two do nothing until you connect something of your own: the <a href="#connector">Avenkin connector</a>, and <a href="#desk-notifications">notifications from Avenkin Desk</a>. Section 3 describes all but Avenkin Office, together with the other services the app can talk to, and section 7 describes Avenkin Office.</p>
 
 <h2 id="device">2. What stays on your device</h2>
 <p>The following is stored in the app's own storage on your iPhone. None of it is sent to us.</p>
@@ -199,6 +199,11 @@
   <td>Avenkin connector (your own AI agents)</td>
   <td>We run this service at connector.avenkin.com. It passes messages from an AI agent you connect, such as Claude, to your phone, and a picture you choose to send back to that agent. See <a href="#connector">Avenkin connector</a>.</td>
   <td>Only in versions that offer Connect your own agents, and only after you add an agent.</td>
+</tr>
+<tr>
+  <td>Notifications from Avenkin Desk</td>
+  <td>We run this service at push.avenkin.com. Your computer tells it that something is waiting for you, and it asks Apple to show a notification on your phone. It never gets the words. See <a href="#desk-notifications">Notifications from Avenkin Desk</a>.</td>
+  <td>Only in versions that offer it, after you pair a computer and allow notifications, and until you turn them off under Your computer.</td>
 </tr>
 <tr>
   <td>Home Assistant and HomeKit</td>
@@ -311,6 +316,17 @@
 </ul>
 <p>We don't sell any of this, use it for advertising, or use it to train AI models. The connector can't be used in Medical Compliance mode. If you delete the app without deleting your agents first, what the connector holds is deleted after 60 days.</p>
 
+<h3 id="desk-notifications">Notifications from Avenkin Desk</h3>
+<p>Avenkin Desk is a program you can run on your own computer. When something there is waiting for you and Avenkin isn't open, your phone can show a notification. We run a service for this at push.avenkin.com, on Cloudflare.</p>
+<ul>
+  <li><strong>What your phone sends.</strong> The token Apple made for notifications to Avenkin on your phone, and whether it is one of Apple's development ones. The service gives back an address and two keys, one for your phone and one for your computer.</li>
+  <li><strong>What your computer sends.</strong> That address and its key, each time something is waiting. It doesn't say what, and nothing else in the call is read.</li>
+  <li><strong>What Apple gets.</strong> A fixed sentence saying that something is waiting, and the address. Your phone then gets the words straight from your computer, over your own network.</li>
+  <li><strong>How long it's kept.</strong> The service keeps the token, a scrambled form of the two keys, and when and how often the address was used. They are deleted when you turn notifications off or remove the computer in Avenkin, when Apple says the token no longer works, or 90 days after the address was last used. It doesn't keep a log of requests.</li>
+  <li><strong>IP addresses.</strong> We don't store them. To stop misuse, new addresses from one network are counted for a minute. Connections pass through Cloudflare, which receives the IP addresses of your phone and your computer.</li>
+</ul>
+<p>We use it for nothing else. It can't be used in Medical Compliance mode. If that mode keeps everything on your phone, the phone can't ask for the address to be deleted either, so it asks once you leave the mode. Until then it is deleted after 90 days without use, as above.</p>
+
 <h2 id="camera">4. Camera, microphone and people around you</h2>
 <p>The camera and microphone are used for the features you use. The app listens for its wake word. If you use Apple's speech recognition for this, the app asks for it to run on the device where your language supports it.</p>
 <p><strong>Bystander face blur.</strong> When you turn on "Blur Bystander Faces" in Settings (it's off by default), the app finds faces on your phone using Apple's Vision framework and blurs them before a camera image leaves the device. That covers images sent to an AI provider, video recordings, live broadcasts, browser streams and expert calls. One exception is deliberate:</p>
@@ -394,7 +410,7 @@
 <p>Information from these sources is only sent to an AI provider when it is part of answering your request.</p>
 
 <h2 id="children">9. Children</h2>
-<p>Avenkin is not directed at children under 13, and we don't knowingly collect personal information from children. Apart from the seat check of an organisation's licence and the <a href="#connector">Avenkin connector</a>, both described in section 3, and the job records Avenkin Office receives for an organisation, described in section 7, we don't collect personal information through the app from anyone. If you believe a child's information has reached us some other way, for example by email, contact us and we will delete it.</p>
+<p>Avenkin is not directed at children under 13, and we don't knowingly collect personal information from children. Apart from the seat check of an organisation's licence, the <a href="#connector">Avenkin connector</a> and <a href="#desk-notifications">notifications from Avenkin Desk</a>, all described in section 3, and the job records Avenkin Office receives for an organisation, described in section 7, we don't collect personal information through the app from anyone. If you believe a child's information has reached us some other way, for example by email, contact us and we will delete it.</p>
 
 <h2 id="retention">10. Retention and deletion</h2>
 <p>Because your data is on your phone, you control how long it's kept.</p>
@@ -406,7 +422,7 @@
   <li><strong>Deleting the app</strong> removes the data in the app's storage. iOS may keep Keychain items after an app is deleted, so remove your API keys and sign out in the app first if you want to be sure those are gone too.</li>
 </ul>
 <p>Records your organisation's Avenkin Office has received are kept as described in <a href="#office">section 7</a>. Deleting them from your phone doesn't delete them from the Office.</p>
-<p>What the connector for your own AI agents holds is deleted as described under <a href="#connector">Avenkin connector</a>.</p>
+<p>What the connector for your own AI agents holds is deleted as described under <a href="#connector">Avenkin connector</a>, and what the notification service holds as described under <a href="#desk-notifications">Notifications from Avenkin Desk</a>.</p>
 <p>Data you sent to a third-party service is kept under that service's policy. Contact the service to have it deleted.</p>
 
 <h2 id="security">11. Security</h2>
@@ -445,7 +461,7 @@
   <li><a href="https://www.meta.com/legal/privacy-policy/">Meta</a></li>
   <li><a href="https://global.rokid.com/policies/privacy-policy">Rokid</a> (the Hi Rokid app, when you use Rokid glasses)</li>
   <li><a href="https://www.apple.com/legal/privacy/">Apple</a></li>
-  <li><a href="https://www.cloudflare.com/privacypolicy/">Cloudflare</a> (runs the Avenkin connector, and carries connections to our licence service)</li>
+  <li><a href="https://www.cloudflare.com/privacypolicy/">Cloudflare</a> (runs the Avenkin connector and the notification service, and carries connections to our licence service)</li>
 </ul>
 <p>The companies that help us provide Avenkin Office may also process data outside New Zealand, or outside the country your organisation is in. See <a href="#office">section 7</a>.</p>
 <p>The aircraft, defibrillator and exchange-rate look-ups (adsb.fi, the Overpass API, Frankfurter and its fallback AllRatesToday) are public data services that receive only the look-up described in section 3. Servers you configure yourself (a self-hosted AI, an agent gateway, an MCP server, Home Assistant, a streaming server, a browser-streaming relay or your organisation's systems) are governed by whoever runs them.</p>
@@ -454,7 +470,7 @@
 <p>SKUNKWORKS NZ LIMITED is the company responsible for the personal information we handle (the "controller", in the words of the GDPR). The New Zealand Privacy Act 2020 applies to everyone who uses Avenkin. If you are in the European Union, the European Economic Area or the United Kingdom, the GDPR or the UK GDPR applies as well.</p>
 <p>For the app, we handle very little ourselves, because most of what it does happens on your phone or between your phone and a service you chose. Where the law asks what that rests on, these are the grounds we rely on:</p>
 <ul>
-  <li><strong>Your own decision.</strong> The app only uses a feature, and only sends anything to a service, because you turned the feature on, used it, or connected that service yourself. Nothing reaches us when you do, unless the service is one we run: your organisation's Avenkin Office, our licence service or the <a href="#connector">Avenkin connector</a>.</li>
+  <li><strong>Your own decision.</strong> The app only uses a feature, and only sends anything to a service, because you turned the feature on, used it, or connected that service yourself. Nothing reaches us when you do, unless the service is one we run: your organisation's Avenkin Office, our licence service, the <a href="#connector">Avenkin connector</a> or the <a href="#desk-notifications">notification service</a>.</li>
   <li><strong>The subscription you bought.</strong> We provide what you paid for. Purchases are handled by Apple, and the app checks what you're entitled to on your phone. If you connect your own AI agent, the <a href="#connector">Avenkin connector</a> checks it too.</li>
   <li><strong>The licence your organisation bought.</strong> To provide an organisation's licence, the licence service holds the organisation's name and billing contact, its invoices and payments, the sign-ins of the people who manage it in our portal (their email, a hashed password and an authenticator), the settings and vaults it publishes, the manuals it uploads, and the seat records described in section 3. A manual an organisation uploads is handled for that organisation, and is published encrypted so that only its phones can open it.</li>
   <li><strong>Our legitimate interest in fixing problems.</strong> When you choose to send us a report, or email us, we use it to look into the problem and answer you, and for nothing else.</li>
