@@ -82,10 +82,9 @@ final class VaultLinkScreenshotTests: AccessibilityAuditCase {
     private func openCustomVaults(_ app: XCUIApplication) {
         openTab("Settings", in: app)
         awaitScreen(app.navigationBars["Settings"], named: "The settings hub")
-        // The Connections row's page draws the tools sections after the connections ones, so
-        // Custom Vaults is below the fold, and a `Form` builds only the rows it has reached.
-        tapRow(startingWith: "Connections", in: app)
-        awaitScreen(app.navigationBars["Connections"], named: "Connections")
+        // Custom Vaults is in the second section of the Tools & Skills page, so it can be below the fold, and a `Form` builds only the rows it has reached.
+        tapRow(startingWith: "Tools & Skills", in: app)
+        awaitScreen(app.navigationBars["Tools & Skills"], named: "Tools & Skills")
         let vaults = app.buttons["Custom Vaults"]
         scrollClearOfTheBottomStrip(vaults, in: app)
         XCTAssertTrue(isClearOfTheBottomStrip(vaults, in: app),

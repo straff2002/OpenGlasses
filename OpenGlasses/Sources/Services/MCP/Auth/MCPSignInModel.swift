@@ -1,7 +1,7 @@
 import Combine
 import Foundation
 
-/// Signs the wearer in to their MCP servers and out of them, for the MCP Servers screen (Plan OY P2).
+/// Signs the wearer in to their MCP servers and out of them, for the Tool servers screen (Plan OY P2).
 ///
 /// This is the only thing in the app that can start a sign-in, and only a tap on that screen calls
 /// it. The screen owns it. The client, the transport and the tool router do not know it, so nothing

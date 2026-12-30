@@ -600,28 +600,10 @@ struct AIPersonalitySettingsScreen: View {
                             .foregroundStyle(.secondary)
                     }
                 }
-
-                // With Agent Mode pinned off, the page is its switch and nothing else (the rest of it
-                // needs Agent Mode on), so the technician is not given a link to an empty page.
-                if adminGate.presentation(.key(.agentModeEnabled)).isShown {
-                    NavigationLink {
-                        AgenticFeaturesView(agentDocs: appState.agentDocs, localLLM: appState.localLLMService)
-                            .environmentObject(appState)
-                    } label: {
-                        HStack {
-                            Label("Agentic Features", systemImage: "bolt.badge.automatic")
-                            Spacer()
-                            if Config.agentModeEnabled {
-                                Text("On")
-                                    .foregroundStyle(.secondary)
-                            }
-                        }
-                    }
-                }
             } header: {
                 Text("How It Behaves")
             } footer: {
-                Text("Smart Routing picks the right model for the task; Agentic Features let the AI take multi-step actions on its own.")
+                Text("Smart Routing picks the right model for the task.")
             }
 
             // Plan IU: on-demand tool definitions. Pinned by an organisation's profile, the row is
@@ -805,21 +787,19 @@ struct ToolsActionsSettingsScreen: View {
     }
 }
 
-/// The section itself, which Connections draws on its own page (Plan KH P2).
+/// The sections themselves, which the hub's Tools & Skills page draws first (Plan KH P2, Plan PL P3).
+/// Custom tools, the MCP server and suggested skills are in Automation & Agents › Run your own.
 struct ToolsActionsSections: View {
     @ObservedObject var appState: AppState
-    /// Plan HA C4: a page whose only control the organisation pinned is not linked.
-    @ObservedObject private var adminGate = AdminGate.shared
 
     var body: some View {
-        Section {
-            NavigationLink {
-                QuickActionsSettingsView()
-                    .environmentObject(appState)
-            } label: {
-                Label("Quick Actions", systemImage: "dial.high")
-            }
+        whatItCanDo
+        yourLibrary
+        skills
+    }
 
+    private var whatItCanDo: some View {
+        Section {
             NavigationLink {
                 ToolsSettingsView(appState: appState)
             } label: {
@@ -832,8 +812,27 @@ struct ToolsActionsSections: View {
                 Label("Always Allowed", systemImage: "checkmark.shield")
             }
 
-            // Field Assist moved to its own row on the hub (Plan HA).
+            NavigationLink {
+                QuickActionsSettingsView()
+                    .environmentObject(appState)
+            } label: {
+                Label("Quick Actions", systemImage: "dial.high")
+            }
 
+            NavigationLink {
+                SiriExposureView()
+            } label: {
+                Label("Siri & Search", systemImage: "mic.badge.plus")
+            }
+        } header: {
+            Text("What it can do")
+        } footer: {
+            Text("Tools are built in: camera, search, HomeKit, music and more. Quick Actions are shortcuts you can tap from the widget.")
+        }
+    }
+
+    private var yourLibrary: some View {
+        Section {
             NavigationLink {
                 VaultManagerView()
             } label: {
@@ -880,18 +879,15 @@ struct ToolsActionsSections: View {
                     }
                 }
             }
+        } header: {
+            Text("Your library")
+        } footer: {
+            Text("What you've given the assistant to look things up in.")
+        }
+    }
 
-            // Accessibility is its own row on the hub, pinned: assistive features are free
-            // forever and must never be reachable only through a category that Simple Mode
-            // hides outright, or an organisation locks.
-
-            NavigationLink {
-                CustomToolsView()
-                    .environmentObject(appState)
-            } label: {
-                Label("Custom Tools", systemImage: "hammer")
-            }
-
+    private var skills: some View {
+        Section {
             NavigationLink {
                 SkillPacksSettingsView()
                     .environmentObject(appState)
@@ -921,34 +917,15 @@ struct ToolsActionsSections: View {
             }
 
             NavigationLink {
-                SiriExposureView()
-            } label: {
-                Label("Siri & Search", systemImage: "mic.badge.plus")
-            }
-
-            #if !AVENKIN_PHONE_ONLY
-            if Config.agentModeEnabled, adminGate.presentation(.key(.mcpServerEnabled)).isShown {
-                NavigationLink {
-                    MCPServerSettingsView()
-                        .environmentObject(appState)
-                } label: {
-                    HStack {
-                        Label("MCP Server", systemImage: "macbook.and.iphone")
-                        Spacer()
-                        if !LocalServiceExposurePolicy.current.permitsListener(for: .mcpGlasses) {
-                            Text("Unavailable").foregroundStyle(.secondary)
-                        } else if MCPGlassesServer.shared.isRunning {
-                            Text("Running").foregroundStyle(.secondary)
-                        }
-                    }
-                }
-            }
-            #endif
-
-            NavigationLink {
                 PlaybooksSettingsView(store: appState.playbookStore)
             } label: {
                 Label("Playbooks", systemImage: "list.clipboard")
+            }
+
+            NavigationLink {
+                VoiceSkillsManagerView()
+            } label: {
+                Label("Voice Skills", systemImage: "waveform")
             }
 
             NavigationLink {
@@ -964,36 +941,10 @@ struct ToolsActionsSections: View {
                     }
                 }
             }
-
-            NavigationLink {
-                VoiceSkillsManagerView()
-            } label: {
-                Label("Voice Skills", systemImage: "waveform")
-            }
-
-            if Config.agentModeEnabled {
-                NavigationLink {
-                    SuggestedSkillsView()
-                        .environmentObject(appState)
-                } label: {
-                    HStack {
-                        Label("Suggested Skills", systemImage: "lightbulb.max")
-                        Spacer()
-                        let count = EvolvedSkillStore.shared.pending().count
-                        if count > 0 {
-                            Text("\(count)")
-                                .font(.caption.weight(.semibold))
-                                .foregroundStyle(OGTheme.onBadge)
-                                .padding(.horizontal, 7).padding(.vertical, 2)
-                                .background(Capsule().fill(OGTheme.badge))
-                        }
-                    }
-                }
-            }
         } header: {
-            Text("Tools the AI Can Use")
+            Text("Skills")
         } footer: {
-            Text("Quick Actions are shortcuts you can tap from the widget. Tools are built-in capabilities (camera, search, HomeKit, music…). Custom Tools and Playbooks let you script your own. The Skill Store adds community-built skills.")
+            Text("Skills and add-ons teach the assistant something new. Playbooks let you script your own. The Skill Store has skills made by the community.")
         }
     }
 }
@@ -1013,7 +964,7 @@ struct ConnectionsSettingsScreen: View {
     }
 }
 
-/// The sections themselves, drawn with Tools & Actions on the hub's Connections page (Plan KH P2).
+/// The sections themselves, drawn after Tools & Actions on the hub's Tools & Skills page (Plan KH P2).
 struct ConnectionsSections: View {
     @ObservedObject var appState: AppState
 
@@ -1036,31 +987,10 @@ struct ConnectionsSections: View {
             } label: {
                 Label("Services & Integrations", systemImage: "square.grid.2x2")
             }
-
-            NavigationLink {
-                GatewaySettingsView(appState: appState)
-            } label: {
-                HStack {
-                    Label("Gateways", systemImage: "server.rack")
-                    Spacer()
-                    let count = Config.enabledGateways.count
-                    if count > 0 {
-                        Text("\(count) active")
-                            .foregroundStyle(.secondary)
-                    }
-                }
-            }
-
-            NavigationLink {
-                MCPServersView()
-                    .environmentObject(appState)
-            } label: {
-                Label("MCP Servers", systemImage: "point.3.connected.trianglepath.dotted")
-            }
         } header: {
             Text("Connected Apps & Services")
         } footer: {
-            Text("Cloud voices (ElevenLabs, OpenAI, xAI), web search, broadcast targets, and live-streaming live under Services. Gateways connect the app to external agents — OpenClaw tool bridges and Hermes Agent. MCP Servers expose external tool servers the AI can call.")
+            Text("Cloud voices (ElevenLabs, OpenAI, xAI), web search, broadcast targets, and live-streaming live under Services.")
         }
     }
 }

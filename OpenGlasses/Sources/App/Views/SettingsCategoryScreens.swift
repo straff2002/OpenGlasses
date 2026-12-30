@@ -8,7 +8,7 @@ import SwiftUI
 
 // MARK: - Works with your iPhone
 
-/// The Apple-app integrations — Connections › Works with your iPhone (Plan HA). My Day and the AI
+/// The Apple-app integrations — Tools & Skills › Works with your iPhone (Plan HA). My Day and the AI
 /// access switches moved to Everyday (Plan KH P2).
 ///
 /// "Turn off the lights", "what's on my calendar", "remind me to…" are day-one

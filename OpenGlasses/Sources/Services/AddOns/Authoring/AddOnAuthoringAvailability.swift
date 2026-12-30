@@ -51,7 +51,7 @@ enum AddOnAuthoringAvailability {
     static func message(_ reason: Unavailable) -> String {
         switch reason {
         case .agentModeOff:
-            return String(localized: "Building add-ons needs Agent Mode, which is off.")
+            return String(localized: "Avenkin can't build add-ons until it may work on its own. Turn that on in Settings, Automation & Agents.")
         case .medicalCompliance:
             return String(localized: "I can't build add-ons while Medical Compliance is on.")
         case .addOnsOff:

@@ -101,7 +101,7 @@ enum CloudActionClaim {
     }
 
     private static let refusals: [String: [String]] = [
-        "code_agent": ["Agent Mode is off", "What should", "Which computer?", "There's no paired computer",
+        "code_agent": ["Avenkin isn't allowed to work on its own", "What should", "Which computer?", "There's no paired computer",
                        "The user chose to keep the running job", "The running job couldn't be stopped",
                        "A job is already running", "Couldn't start the agent", "No agent run is active",
                        "No agent is set up", "No remote agent is set up", "I can't stop a Claude task",

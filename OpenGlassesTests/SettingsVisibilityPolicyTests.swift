@@ -213,7 +213,7 @@ final class SettingsVisibilityPolicyTests: XCTestCase {
     func testTheHubSaysSomethingIsHiddenAndThePageNamesIt() {
         XCTAssertTrue(Policy.hidesSettings(in: technician()))
         XCTAssertEqual(Policy.hiddenSummary(in: technician()), [
-            "AI & Personality", "Voice & Triggers", "Everyday", "Parts of Devices & Privacy", "My Manuals", "Tools & Actions",
+            "AI & Personality", "Voice & Triggers", "Everyday", "Automation & Agents", "Parts of Devices & Privacy", "My Manuals", "Tools & Actions",
             "Connections", "Capture & Streaming", SettingsCatalog.category(.display).title, "Advanced",
             "Turning Field Assist off", "Simple Mode and Lock Settings",
         ])

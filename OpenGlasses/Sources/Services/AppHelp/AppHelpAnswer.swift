@@ -63,11 +63,11 @@ extension AppHelp {
         }
         if topic.id == "remote-agents" {
             if !context.agentModeOn {
-                parts.insert(String(localized: "Agentic Features is off."), at: 0)
+                parts.insert(String(localized: "Avenkin isn't allowed to work on its own yet."), at: 0)
             } else if !context.agentReady {
-                parts.insert(String(localized: "Agentic Features is on, but no remote agent is set up yet."), at: 0)
+                parts.insert(String(localized: "Avenkin may work on its own, but no remote agent is set up yet."), at: 0)
             } else {
-                parts.insert(String(localized: "Agentic Features is on and a remote agent is set up."), at: 0)
+                parts.insert(String(localized: "Avenkin may work on its own, and a remote agent is set up."), at: 0)
             }
         }
         if topic.settingsID != nil {

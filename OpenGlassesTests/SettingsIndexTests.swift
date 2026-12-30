@@ -161,8 +161,9 @@ final class SettingsIndexTests: XCTestCase {
 
     func testAPinnedKeyIsHiddenFromTheTechnicianUnlessItMustBeSeen() {
         let shown = ids(SettingsSearchConditions(context: Self.ceilingsOnly, agentMode: true))
-        XCTAssertFalse(shown.contains("agentic-features"), "a page whose only control is pinned is not linked")
-        XCTAssertFalse(shown.contains("let-agents-see"))
+        XCTAssertFalse(shown.contains("work-on-its-own"), "the pinned switch is not drawn")
+        for id in Self.needTheSwitch { XCTAssertFalse(shown.contains(id), id) }
+        XCTAssertTrue(shown.isSuperset(of: Self.stepOne), "step 1 never needs the switch")
         // Instant Replay pinned off is drawn read-only, so it is still found.
         XCTAssertTrue(shown.contains("instant-replay"))
         XCTAssertTrue(ids(SettingsSearchConditions(agentMode: true)).contains("let-agents-see"))
@@ -222,6 +223,50 @@ final class SettingsIndexTests: XCTestCase {
         XCTAssertTrue(ids(everythingOn).isSuperset(of: ["glasses", "display-backend", "glasses-display-hud"]))
     }
 
+    /// Automation & Agents: what is found whatever the switch says, and what is found only with it on.
+    static let stepOne: Set<String> = ["category-automation", "email-message-checks", "notification-digest"]
+    static let needTheSwitch: [String] = [
+        "agent-must-ask-first", "quick-questions-check-ins", "run-on-device-model", "coding-agents", "let-agents-see",
+        "gateways", "mcp-servers", "mcp-server", "custom-tools", "suggested-skills", "scheduled-tasks",
+        "ready-made-shortcuts", "connect-your-own-agents", "your-agents", "agent-activity", "your-computer",
+    ]
+
+    func testAutomationEntriesFollowTheSwitchAsThePageDoes() {
+        let off = ids(SettingsSearchConditions())
+        let on = ids(everythingOn)
+        XCTAssertTrue(off.isSuperset(of: Self.stepOne))
+        XCTAssertTrue(off.contains("work-on-its-own"))
+        for id in Self.needTheSwitch {
+            XCTAssertFalse(off.contains(id), id)
+            XCTAssertTrue(on.contains(id), id)
+        }
+    }
+
+    /// Plan PL P1: the page is a category now. A pin for the old entry opens it.
+    func testThePageThatBecameACategoryKeepsItsPins() {
+        XCTAssertEqual(SettingsIndex.replacements["agentic-features"], "category-automation")
+        XCTAssertEqual(SettingsIndex.entry("category-automation")?.title, "Automation & Agents")
+        XCTAssertNil(SettingsIndex.entry("agentic-features"))
+        XCTAssertEqual(SettingsPins(ids: ["agentic-features"]).visible(in: SettingsSearchConditions()).map(\.id),
+                       ["category-automation"])
+    }
+
+    /// Someone who knows a row by the name it had still finds it, and the switch is found by what it unlocks.
+    func testTheOldNamesAndWhatTheSwitchUnlocksFindTheirRows() {
+        let expected = ["agentic features": "category-automation", "agent mode": "work-on-its-own",
+                        "agent safety": "agent-must-ask-first", "remote agents": "coding-agents",
+                        "let agents see": "let-agents-see", "gateways": "gateways", "MCP": "mcp-servers",
+                        "custom tools": "custom-tools", "suggested skills": "suggested-skills",
+                        "chattiness": "quick-questions-check-ins"]
+        for (words, id) in expected {
+            XCTAssertTrue(SettingsSearch.results(for: words, in: everythingOn).map(\.id).contains(id), "\(words) → \(id)")
+        }
+        for words in ["scheduled tasks", "check-ins", "coding agents", "your computer", "agent server", "tool servers"] {
+            XCTAssertTrue(SettingsSearch.results(for: words, in: SettingsSearchConditions()).map(\.id)
+                .contains("work-on-its-own"), words)
+        }
+    }
+
     func testRuntimeSwitchesGateTheirScreens() {
         let off = ids(SettingsSearchConditions())
         let on = ids(everythingOn)
@@ -232,7 +277,7 @@ final class SettingsIndexTests: XCTestCase {
             XCTAssertFalse(off.contains(id), id)
             XCTAssertTrue(on.contains(id), id)
         }
-        XCTAssertTrue(off.contains("agentic-features"), "its own switch is on it")
+        XCTAssertTrue(off.contains("work-on-its-own"), "the switch itself")
         XCTAssertTrue(off.contains("enable-field-assist"))
     }
 
@@ -249,7 +294,7 @@ final class SettingsIndexTests: XCTestCase {
             XCTAssertEqual(ids(conditions).contains("connect-your-own-agents"), label == "switched off", label)
         }
         XCTAssertEqual(SettingsIndex.entry("your-agents").map { SettingsIndex.breadcrumb(for: $0, on: SettingsHubPhone(glassesSupported: true)) }?
-            .hasSuffix("Agentic Features"), true)
+            .hasSuffix("Automation & Agents"), true)
     }
 
     func testReadyMadeShortcutsAreFoundWithAgentModeAndNeedNoRelay() {
@@ -276,10 +321,9 @@ final class SettingsIndexTests: XCTestCase {
     static let pinnedIDs: [String] = [
         "category-intelligence", "ai-models", "realtime-models", "end-quiet-session", "personas",
         "system-prompt", "keep-talking-without-signal", "smart-routing", "auto-model-routing",
-        "model-fallback", "stuck-reply", "narrate-model-switches", "vision-images", "agentic-features",
-        "let-agents-see", "run-on-device-model", "look-up-tools", "openai-gpt-live-models", "scan-local-network",
+        "model-fallback", "stuck-reply", "narrate-model-switches", "vision-images",
+        "look-up-tools", "openai-gpt-live-models", "scan-local-network",
         "unasked-on-openai-realtime", "unasked-on-gemini-live",
-        "connect-your-own-agents", "ready-made-shortcuts", "your-agents", "agent-activity", "your-computer",
         "category-voice", "assistant-name",
         "listen-for-wake-phrase", "go-to-sleep", "wake-phrase", "push-to-talk", "siri-questions", "quiet-after-actions",
         "sounds", "thinking-sound", "connecting-cue", "pause-before-answering", "speaker-mode", "interrupt-when-you-speak", "one-question-at-a-time",
@@ -293,6 +337,10 @@ final class SettingsIndexTests: XCTestCase {
         "ai-messaging", "music-podcasts", "home-assistant", "translation", "health", "ai-health-vault",
         "health-summaries", "first-aid", "share-health", "private-conversations", "category-my-manuals",
         "try-other-wordings", "reword-spoken-questions",
+        "category-automation", "email-message-checks", "notification-digest", "work-on-its-own", "agent-must-ask-first",
+        "quick-questions-check-ins", "run-on-device-model", "coding-agents", "let-agents-see",
+        "connect-your-own-agents", "ready-made-shortcuts", "your-agents", "agent-activity", "your-computer",
+        "gateways", "mcp-servers", "mcp-server", "custom-tools", "suggested-skills",
         "category-devices", "glasses", "wake-listen-mic", "listen-when-glasses-connect", "reply-audio", "sleep-when-quiet",
         "update-glasses-app", "update-glasses-firmware", "instant-replay", "display-backend",
         "temple-taps", "pause-after-a-tap", "hey-meta-open-avenkin", "swipe-manual-pages", "twist-to-zoom",
@@ -308,9 +356,9 @@ final class SettingsIndexTests: XCTestCase {
         "time-billing", "experts", "expert-stream-transport", "category-assisting",
         "category-look-and-feel", "theme", "accent-colour", "languages", "character", "category-tools", "quick-actions",
         "tools", "always-allowed", "offline-mode", "custom-vaults", "personal-notes", "documents", "study-mode", "reading",
-        "health-vault", "custom-tools", "skill-packs", "add-ons", "siri-search", "mcp-server", "playbooks",
-        "skill-store", "voice-skills", "suggested-skills", "category-connections", "works-with-iphone",
-        "weather-data", "services", "gateways", "mcp-servers", "category-capture", "recordings",
+        "health-vault", "skill-packs", "add-ons", "siri-search", "playbooks",
+        "skill-store", "voice-skills", "category-connections", "works-with-iphone",
+        "weather-data", "services", "category-capture", "recordings",
         "meeting-records", "caption-sessions", "camera-recording-streaming", "category-display",
         "glasses-display-hud", "hud-choice-buttons", "lens-keeps-phone-mic", "display-busy-hint",
         "follow-ups-on-display", "answers-on-lens", "highlight-colour", "practise-band", "fit-check",
@@ -368,8 +416,15 @@ final class SettingsIndexTests: XCTestCase {
         XCTAssertEqual(try crumb("insights"), "Devices & Privacy › Hardware & Privacy")
         XCTAssertEqual(try crumb("display-backend"), "Devices & Privacy › Glasses")
         XCTAssertEqual(try crumb("glasses-display-hud"), "Devices & Privacy › Glasses › Display & HUD")
-        XCTAssertEqual(try crumb("weather-data"), "Connections › Works with your iPhone")
+        XCTAssertEqual(try crumb("weather-data"), "Tools & Skills › Works with your iPhone")
         XCTAssertEqual(try crumb("auto-model-routing"), "Assistant › Smart Routing")
+        // Plan PL: the page is the category, so nothing on it says its name twice.
+        XCTAssertEqual(try crumb("category-automation"), "Settings")
+        XCTAssertEqual(try crumb("work-on-its-own"), "Automation & Agents")
+        XCTAssertEqual(try crumb("coding-agents"), "Automation & Agents")
+        XCTAssertEqual(try crumb("your-computer"), "Automation & Agents")
+        XCTAssertEqual(try crumb("mcp-servers"), "Automation & Agents")
+        XCTAssertEqual(try crumb("run-on-device-model"), "Automation & Agents › Quick questions and check-ins")
     }
 
     // MARK: - The index stays complete
@@ -461,7 +516,9 @@ final class SettingsIndexTests: XCTestCase {
     static let expectedTypes: [SettingsScreenID: String] = [
         .realtimeModels: "RealtimeModelsView", .personas: "PersonasView", .systemPrompt: "PromptPresetsView",
         .smartRouting: "SmartRoutingView", .visionImages: "LLMImageSettingsView",
-        .agenticFeatures: "AgenticFeaturesView", .yourAgents: "YourAgentsView", .agentActivity: "AgentActivityView", .yourComputer: "YourComputerView",
+        .emailMessageChecks: "AutomationChecksView", .notificationDigest: "DigestSettingsView",
+        .mustAskFirst: "SafetyRulesView", .quickQuestions: "AgentQuickQuestionsView",
+        .codingAgents: "AgentHarnessSettingsView", .yourAgents: "YourAgentsView", .agentActivity: "AgentActivityView", .yourComputer: "YourComputerView",
         .readyMadeShortcuts: "ShortcutCatalogueView",
         .templeTaps: "TempleTapSettingsView",
         .buttonsAndGestures: "ButtonsAndGesturesView", .sounds: "SoundsSettingsView", .memory: "MemoryView",

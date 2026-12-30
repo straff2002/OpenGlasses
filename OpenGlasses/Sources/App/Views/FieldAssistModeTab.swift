@@ -421,7 +421,7 @@ private struct FieldAssistModeTabContent: View {
                 }
                 .accessibilityIdentifier("fieldAssist.addFirstManual")
             } else if all.isEmpty {
-                Text("No manuals yet. Add your manufacturers' manuals to a vault under Settings › Connections › Custom Vaults.")
+                Text("No manuals yet. Add your manufacturers' manuals to a vault under Settings › Tools & Skills › Custom Vaults.")
                     .font(.footnote)
                     .foregroundStyle(.secondary)
             }

@@ -10,7 +10,7 @@ struct YieldToHumanTool: NativeTool {
     let description = """
         Hand control to the human for tasks you cannot do: payments, logins, CAPTCHAs, \
         physical actions, or anything requiring human judgment. Explain what they need to do \
-        and wait for them to say "done" or "continue" before resuming. Only use in agentic mode.
+        and wait for them to say "done" or "continue" before resuming. Only use when the user lets this app work on its own.
         """
     let parametersSchema: [String: Any] = [
         "type": "object",
@@ -29,7 +29,7 @@ struct YieldToHumanTool: NativeTool {
 
     func execute(args: [String: Any]) async throws -> String {
         guard Config.agentModeEnabled else {
-            return "yield_to_human is only available in agentic mode. Enable it in Settings → Assistant → Agentic Features."
+            return "yield_to_human can't be used: Avenkin isn't allowed to work on its own yet. Turn that on in Settings, Automation & Agents."
         }
 
         let reason = args["reason"] as? String ?? "Human intervention needed"

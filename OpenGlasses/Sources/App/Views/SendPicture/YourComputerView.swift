@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// Settings › Agentic Features › Your computer: pairing with `avenkin-desk`, so a picture can go
+/// Settings › Automation & Agents › Your computer: pairing with `avenkin-desk`, so a picture can go
 /// straight to a computer on the wearer's own network (Plan IC).
 struct YourComputerView: View {
     @ObservedObject var store: PairedComputerStore

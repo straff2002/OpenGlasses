@@ -1,14 +1,16 @@
 import SwiftUI
 
-/// Settings view for the Agentic Features mode.
-/// When enabled, the agent uses soul.md/skills.md/memory.md instead of prompt presets.
+/// Automation & Agents (Plan PL): four steps, each giving the assistant a little more to do. Step 1
+/// needs nothing switched on; `AutomationStepsPolicy` says how the others are drawn.
+///
+/// The type keeps the name it had when the page was a list behind one switch.
 struct AgenticFeaturesView: View {
     @ObservedObject var agentDocs: AgentDocumentStore
     @ObservedObject var localLLM: LocalLLMService
     @EnvironmentObject var appState: AppState
-    @Environment(\.appAccent) private var accent
     /// Plan HA C4: Agent Mode pinned by the organisation is not shown to the technician.
     @ObservedObject private var adminGate = AdminGate.shared
+    @AppStorage("digestEnabled") private var digestEnabled = true
     @State private var enabled = Config.agentModeEnabled
     @State private var visionAttachment = Config.agentVisionAttachmentEnabled
     @State private var editingDocument: AgentDocumentStore.DocumentType?
@@ -17,358 +19,37 @@ struct AgenticFeaturesView: View {
     /// The staged archive currently on disk. Held so a screen the wearer leaves without sharing
     /// does not strand the single most concentrated copy of their data.
     @State private var exportLease: StagedExportLease?
-    @State private var agentModelReady = Config.agentModelDownloaded
-    @State private var agentDownloadError: String?
-    @State private var selectedAgentModelId = Config.agentModelId
-    @State private var downloadedModelIds: [String] = []
 
-    /// Combined picker entries: local downloaded models + configured cloud models.
-    private var allAgentModelOptions: [(id: String, label: String)] {
-        let local = downloadedModelIds.map { (id: $0, label: "📱 \(modelShortName($0))") }
-        let cloud = Config.savedModels
-            .filter { $0.llmProvider != .local && $0.llmProvider != .appleOnDevice }
-            .map { (id: $0.id, label: "☁️ \($0.name)") }
-        return local + cloud
+    private var steps: AutomationStepsPolicy {
+        AutomationStepsPolicy(switchOn: enabled,
+                              switchShown: adminGate.presentation(.key(.agentModeEnabled)).isShown)
     }
 
     var body: some View {
         List {
-            if adminGate.presentation(.key(.agentModeEnabled)).isShown {
-                Section {
-                    InfoToggle(
-                        title: "Agentic Features",
-                        isOn: $enabled,
-                        info: "Enables autonomous agent capabilities. The assistant can loop, branch, make decisions, and take multi-step actions without waiting for your input each time. Includes background tasks, a notification queue, scheduled actions, and persistent memory. Each persona can be an independent agent with its own soul, skills, and tools. Compatible with OpenClaw and NanoClaw gateways."
-                    )
-                    .disabled(PolicyEnvelope.isLocked(.agentModeEnabled))
-                    .onChange(of: enabled) { _, on in
-                        Config.setAgentModeEnabled(on)
-                        if on {
-                            appState.agentScheduler.start()
-                        } else {
-                            appState.agentScheduler.stop()
-                        }
-                    }
-                    ManagedSettingNote(key: .agentModeEnabled)
-                } header: {
-                    Text("Agentic Mode")
-                } footer: {
-                    Text("Off by default. Turn this on if you want the AI to act on its own — running background tasks, scheduling actions, looping through multi-step plans. Tap \(Image(systemName: "info.circle")) above for the full list of what it unlocks.")
-                }
+            Section {
+                Text("Four steps. Start with the first; each one gives the assistant a little more to do.")
+                    .font(.footnote)
+                    .foregroundStyle(.secondary)
             }
 
-            if enabled {
-                // Plan CN — a separate switch from Agent Mode itself, so camera frames can be
-                // withheld while text tasks still dispatch. It defaults on since Plan EH P1
-                // (`Config.agentVisionAttachmentEnabled`).
-                Section {
-                    InfoToggle(
-                        title: "Let Agents See",
-                        isOn: $visionAttachment,
-                        info: "On by default. A task you hand to a remote agent can carry one still from the camera, so the agent reads a label, serial plate or form directly instead of working from the assistant's description of it. Pin a frame first to choose exactly what it sees; otherwise the current view is used, and only when your request refers to something visible. The image is blurred for bystander faces if that setting is on, and never sent in HIPAA mode. Custom agent endpoints also need an image field named in their configuration."
-                    )
-                    .onChange(of: visionAttachment) { _, on in
-                        Config.setAgentVisionAttachmentEnabled(on)
-                    }
-                } footer: {
-                    Text("On by default. When a task you give an agent is about something in view, or you've pinned a frame, one still from the camera goes with it to the agent endpoint you've configured. Turn this off to send agents text only.")
-                }
+            hearWhatNeedsYou
 
-                // Safety supervisor (Plan S) — deterministic veto rules before any agent action.
-                Section {
-                    NavigationLink {
-                        SafetyRulesView()
-                    } label: {
-                        Label("Agent Safety", systemImage: "shield.lefthalf.filled")
-                    }
-                } footer: {
-                    Text("Deterministic rules that confirm or block risky actions before they run — voice approval, quiet hours, and an away-from-home geofence.")
-                }
-
-                // Remote Agent Harness (Plan N) — voice-drive a remote coding agent.
-                Section {
-                    NavigationLink {
-                        AgentHarnessSettingsView()
-                    } label: {
-                        Label("Remote Agents", systemImage: "terminal")
-                    }
-                } footer: {
-                    Text("Voice-control a remote coding agent (“have the agent fix the failing test”). Dispatches to OpenClaw or a custom endpoint; progress and a summary are spoken.")
-                }
-
-                // Agent Model
-                Section {
-                    // Picker: local downloaded + configured cloud models
-                    if allAgentModelOptions.isEmpty {
-                        Text("No models available. Download a local model or add a cloud provider below.")
-                            .font(.footnote)
-                            .foregroundStyle(.secondary)
-                    } else {
-                        Picker("Active Model", selection: $selectedAgentModelId) {
-                            ForEach(allAgentModelOptions, id: \.id) { option in
-                                Text(option.label).tag(option.id)
-                            }
-                        }
-                        .onChange(of: selectedAgentModelId) { _, newId in
-                            Config.setAgentModelId(newId)
-                            agentModelReady = localLLM.isModelDownloaded(newId)
-                                || Config.savedModels.contains(where: { $0.id == newId })
-                        }
-                    }
-
-                    // In-progress download row with cancel
-                    if localLLM.isDownloading, let dlId = localLLM.downloadingModelId {
-                        // Determinate only where the model's size is known (Plan FC P2): an
-                        // uncatalogued id has no total to divide by, and a bar drawn from a
-                        // per-file fraction is a number that means nothing.
-                        let phase = localLLM.preparation
-                        HStack {
-                            Label(modelShortName(dlId), systemImage: "arrow.down.circle")
-                            Spacer()
-                            Group {
-                                if let fraction = phase.determinateFraction {
-                                    ProgressView(value: fraction)
-                                } else {
-                                    ProgressView()
-                                }
-                            }
-                            .frame(width: 60)
-                            .accessibilityLabel(phase.spokenLabel)
-                            .accessibilityValue(phase.accessibilityPercent.map { String(localized: "\($0) percent") } ?? "")
-                            Text(phase.accessibilityPercent.map { "\($0)%" } ?? phase.displayLabel)
-                                .font(.caption)
-                                .foregroundStyle(.secondary)
-                                .frame(width: 80, alignment: .trailing)
-                            Button("Cancel") { localLLM.cancelDownload() }
-                                .font(.caption)
-                                .foregroundStyle(OGTheme.errorLabel)
-                        }
-                    }
-
-                    // Download recommended models not yet downloaded
-                    ForEach(LocalLLMService.recommendedModels.filter { !downloadedModelIds.contains($0.id) }) { model in
-                        switch LocalModelOfferRow.row(compatible: model.isCompatibleWithDevice,
-                                                      downloading: localLLM.isDownloading) {
-                        case .needsMemory:
-                            HStack {
-                                Label(model.name, systemImage: "memorychip")
-                                Spacer()
-                                Text("Needs \(Int(model.minimumRAMGB)) GB RAM")
-                                    .font(.caption)
-                                    .foregroundStyle(OGTheme.warnLabel)
-                            }
-                            .foregroundStyle(.secondary)
-                        case .download(let enabled):
-                            Button {
-                                downloadModel(model.id)
-                            } label: {
-                                HStack {
-                                    Label(model.name, systemImage: "arrow.down.circle")
-                                        .foregroundStyle(.primary)
-                                    Spacer()
-                                    Text(model.estimatedSize)
-                                        .font(.caption)
-                                        .foregroundStyle(.secondary)
-                                    Text("Download")
-                                        .foregroundStyle(accent)
-                                }
-                            }
-                            // Dimmed rather than taken away while another model downloads: the
-                            // row stays, so the list keeps its rows when a download starts or ends.
-                            .disabled(!enabled)
-                        }
-                    }
-
-                    if let error = agentDownloadError {
-                        Label(error, systemImage: "exclamationmark.triangle")
-                            .font(.caption)
-                            .foregroundStyle(OGTheme.errorLabel)
-                    }
-
-                    InfoToggle(
-                        title: "Run On-Device Model",
-                        isOn: Binding(
-                            get: { Config.localAgentEnabled },
-                            set: { Config.setLocalAgentEnabled($0) }
-                        ),
-                        info: "Answers short spoken questions and runs tools on this phone, offline, with the downloaded model picked here. When off, they stay on your assistant's model even if an on-device model is picked here, unless Auto Model Routing is on."
-                    )
-                } header: {
-                    Text("Agent Model")
-                } footer: {
-                    Text("Answers short spoken questions. If your assistant's model runs on this phone, a cloud model picked here isn't used. A downloaded model picked here is used only with the switch above on.")
-                }
-
-                // Chattiness
-                Section {
-                    Picker("Chattiness", selection: Binding(
-                        get: { Config.agentChattiness },
-                        set: { Config.setAgentChattiness($0) }
-                    )) {
-                        ForEach(Config.AgentChattiness.allCases) { level in
-                            Label(level.displayName, systemImage: level.icon).tag(level)
-                        }
-                    }
-                } header: {
-                    Text("Behavior")
-                } footer: {
-                    Text(Config.agentChattiness.description)
-                }
-
-                // Check intervals
-                Section {
-                    Stepper("Connected: every \(Config.agentConnectedInterval) min",
-                            value: Binding(
-                                get: { Config.agentConnectedInterval },
-                                set: { Config.setAgentConnectedInterval($0) }
-                            ), in: 1...60)
-                    Stepper("Disconnected: every \(Config.agentDisconnectedInterval) min",
-                            value: Binding(
-                                get: { Config.agentDisconnectedInterval },
-                                set: { Config.setAgentDisconnectedInterval($0) }
-                            ), in: 5...120)
-                } header: {
-                    Text("Check Frequency")
-                } footer: {
-                    #if AVENKIN_PHONE_ONLY
-                    Text("How often the agent checks for due tasks.")
-                    #else
-                    Text("How often the agent checks for due tasks. Faster when glasses are on, slower when off to save battery.")
-                    #endif
-                }
-                Section {
-                    ForEach(AgentDocumentStore.DocumentType.allCases) { type in
-                        Button {
-                            editingDocument = type
-                        } label: {
-                            HStack(spacing: 12) {
-                                Image(systemName: type.icon)
-                                    .font(.title3)
-                                    .foregroundStyle(.primary)
-                                    .frame(width: 28)
-                                VStack(alignment: .leading, spacing: 2) {
-                                    HStack(spacing: 6) {
-                                        Text(type.displayName)
-                                            .foregroundStyle(.primary)
-                                        Text(type.filename)
-                                            .font(.caption2)
-                                            .foregroundStyle(.secondary)
-                                            .padding(.horizontal, 6)
-                                            .padding(.vertical, 2)
-                                            .background(Color(.tertiarySystemFill), in: Capsule())
-                                    }
-                                    Text(type.description)
-                                        .font(.caption)
-                                        .foregroundStyle(.secondary)
-                                }
-                                Spacer()
-                                Text("\(agentDocs.content(for: type).count) chars")
-                                    .font(.caption2)
-                                    .foregroundStyle(.secondary)
-                                Image(systemName: "chevron.forward")
-                                    .font(.footnote)
-                                    .foregroundStyle(.secondary)
-                            }
-                        }
-                    }
-                } header: {
-                    Text("Meta Agent")
-                } footer: {
-                    Text("These follow the OpenClaw agent convention. The soul defines who the agent is, skills define what it can do, and memory stores what it learns. The agent can update its own memory but never modify code — that requires a connected OpenClaw.")
-                }
-
-                // Shortcuts the assistant can use. In the builds and for the people the unfinished
-                // features are for (`ShortcutEntryTool.isInBuild`), in a place of its own.
-                ExperimentalOnly {
-                    Section {
-                        ShortcutCatalogueLink()
-                    } footer: {
-                        Text("Shortcuts made for Avenkin. Add the ones you want, and the assistant can use them when you ask.")
-                    }
-                }
-
-                // Daily checks of mail and messages, which run in Shortcuts
-                Section {
-                    NavigationLink {
-                        AutomationChecksView()
-                    } label: {
-                        Label {
-                            Text(verbatim: AutomationChecksView.screenTitle)
-                        } icon: {
-                            Image(systemName: "envelope.badge")
-                        }
-                    }
-                } footer: {
-                    Text("A daily look at what's unread. You hear only about what needs you.")
-                }
-
-                // Scheduled tasks
-                Section {
-                    NavigationLink {
-                        ScheduledTasksView()
-                            .environmentObject(appState)
-                    } label: {
-                        HStack {
-                            Label("Scheduled Tasks", systemImage: "clock.arrow.2.circlepath")
-                            Spacer()
-                            let active = tasks.filter(\.enabled).count
-                            Text("\(active)/\(tasks.count) active")
-                                .font(.caption)
-                                .foregroundStyle(.secondary)
-                        }
-                    }
-                } footer: {
-                    Text("Background tasks that run automatically. Search, edit prompts, adjust schedules, and add new tasks.")
-                }
-
-                if !Config.agentOnboardingComplete {
-                    Section {
-                        Button {
-                            Config.setAgentOnboardingComplete(true)
-                        } label: {
-                            Label("Start Onboarding", systemImage: "person.crop.circle.badge.questionmark")
-                        }
-                    } footer: {
-                        Text("The agent will ask you questions to learn about you and customize its personality. Say \"\(Config.wakePhraseDisplayName)\" to begin.")
-                    }
-                }
-
-                Section {
-                    Button {
-                        exportData()
-                    } label: {
-                        Label("Export Agent Data", systemImage: "square.and.arrow.up")
-                    }
-                } footer: {
-                    Text("Export soul, skills, memory, conversations, and quick actions as a portable zip bundle. Compatible with OpenClaw/nanoclaw agent format.")
-                }
-
-                Section {
-                    Button(role: .destructive) {
-                        resetToDefaults()
-                    } label: {
-                        Label("Reset to Defaults", systemImage: "arrow.counterclockwise")
-                    }
-                } footer: {
-                    Text("Resets soul, skills, and memory to factory defaults. Your learned memories will be lost.")
-                }
-
+            if steps.workOnItsOwn != .hidden {
+                workOnItsOwn
+            }
+            if steps.connectAgents != .hidden {
+                connectAgents
                 ExperimentalSection(appState: appState, area: .agentMode)
             }
-        }
-        .navigationTitle("Agentic Features")
-        .ogFormStyle()
-        .onAppear {
-            downloadedModelIds = localLLM.downloadedModelIds()
-            let isCloud = Config.savedModels.contains(where: { $0.id == Config.agentModelId })
-            agentModelReady = isCloud || localLLM.isModelDownloaded(Config.agentModelId)
-            if agentModelReady { Config.setAgentModelDownloaded(true) }
-            // If saved agent model is no longer available, reset to first available option
-            if !agentModelReady, let first = allAgentModelOptions.first {
-                Config.setAgentModelId(first.id)
-                selectedAgentModelId = first.id
+            if steps.runYourOwn != .hidden {
+                runYourOwn
+                agentNotes
+                agentData
             }
         }
+        .navigationTitle("Automation & Agents")
+        .ogFormStyle()
         .sheet(item: $editingDocument) { type in
             AgentDocumentEditorView(type: type, store: agentDocs)
         }
@@ -378,28 +59,375 @@ struct AgenticFeaturesView: View {
         .onDisappear { releaseOutstandingExport() }
     }
 
-    private func modelShortName(_ id: String) -> String {
-        String(id.split(separator: "/").last ?? Substring(id))
+    // MARK: - Step 1
+
+    /// Never dimmed and never behind the switch: none of these needs it.
+    private var hearWhatNeedsYou: some View {
+        Section {
+            // Read Notifications Aloud goes here, first.
+            NavigationLink {
+                AutomationChecksView()
+            } label: {
+                SettingsLinkLabel(title: AutomationChecksView.screenTitle,
+                                  subtitle: String(localized: "A daily look at what's unread. You hear only about what needs you."),
+                                  icon: "envelope.badge")
+            }
+
+            NavigationLink {
+                DigestSettingsView()
+                    .environmentObject(appState)
+            } label: {
+                HStack {
+                    SettingsLinkLabel(title: String(localized: "Notification Digest"), subtitle: digestLine,
+                                      icon: "list.bullet.rectangle")
+                    Spacer()
+                    Text(digestEnabled ? "On" : "Off")
+                        .foregroundStyle(.secondary)
+                }
+            }
+
+            NavigationLink {
+                DescribeScreenshotsView()
+            } label: {
+                SettingsLinkLabel(title: DescribeScreenshotsView.screenTitle,
+                                  subtitle: String(localized: "Take a screenshot in any app and hear what is on the screen."),
+                                  icon: "camera.viewfinder")
+            }
+        } header: {
+            Text("1. Hear what needs you")
+        } footer: {
+            Text("Email and Message Checks and Describe Screenshots run from the Shortcuts app. Nothing here needs an agent, or step 2.")
+        }
     }
 
-    private func downloadModel(_ modelId: String) {
-        agentDownloadError = nil
-        Task {
-            do {
-                try await localLLM.downloadModel(modelId)
-                downloadedModelIds = localLLM.downloadedModelIds()
-                // Auto-select the newly downloaded model
-                selectedAgentModelId = modelId
-                Config.setAgentModelId(modelId)
-                Config.setAgentModelDownloaded(true)
-                agentModelReady = true
-            } catch {
-                if (error as? CancellationError) == nil {
-                    agentDownloadError = error.localizedDescription
+    private var digestLine: String {
+        #if AVENKIN_PHONE_ONLY
+        return String(localized: "\u{201C}What's new\u{201D} — one ranked glance of pending notifications, spoken.")
+        #else
+        return String(localized: "\u{201C}What's new\u{201D} — one ranked glance of pending notifications on the HUD or spoken.")
+        #endif
+    }
+
+    // MARK: - Step 2
+
+    private var workOnItsOwn: some View {
+        Section {
+            InfoToggle(
+                title: "Let Avenkin work on its own",
+                isOn: $enabled,
+                info: "The assistant can take several steps, and decide between them, without waiting for you each time. It can run tasks on a schedule, check in on your goals, hand jobs to coding agents and your computer, and use your own agent server and tool servers. Risky actions still wait for your yes. Off by default."
+            )
+            .disabled(PolicyEnvelope.isLocked(.agentModeEnabled))
+            .onChange(of: enabled) { _, on in
+                Config.setAgentModeEnabled(on)
+                if on {
+                    appState.agentScheduler.start()
+                } else {
+                    appState.agentScheduler.stop()
+                }
+            }
+            Text("Tasks on a schedule, check-ins on your goals, and jobs of more than one step, without asking you each time.")
+                .font(.footnote)
+                .foregroundStyle(.secondary)
+            ManagedSettingNote(key: .agentModeEnabled)
+
+            Group {
+                scheduledTasksLink
+                // Shortcuts the assistant can use. In the builds and for the people the unfinished
+                // features are for (`ShortcutEntryTool.isInBuild`), in a place of its own.
+                ExperimentalOnly {
+                    ShortcutCatalogueLink()
+                }
+                mustAskFirstLink
+                quickQuestionsLink
+            }
+            .disabled(steps.workOnItsOwn != .open)
+        } header: {
+            Text("2. Let Avenkin work on its own")
+        } footer: {
+            if steps.workOnItsOwn == .open {
+                Text("Risky actions still stop and wait for you. What it must ask first lists them.")
+            } else {
+                Text("Turn on the switch to use the rest of this step.")
+            }
+        }
+    }
+
+    private var scheduledTasksLink: some View {
+        NavigationLink {
+            ScheduledTasksView()
+                .environmentObject(appState)
+        } label: {
+            HStack {
+                Label("Scheduled Tasks", systemImage: "clock.arrow.2.circlepath")
+                Spacer()
+                let active = tasks.filter(\.enabled).count
+                Text("\(active)/\(tasks.count) active")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
+        }
+    }
+
+    /// Safety supervisor (Plan S): deterministic veto rules before any agent action.
+    private var mustAskFirstLink: some View {
+        NavigationLink {
+            SafetyRulesView()
+        } label: {
+            SettingsLinkLabel(title: String(localized: "What it must ask first"),
+                              subtitle: String(localized: "Risky actions, quiet hours, and being away from home."),
+                              icon: "shield.lefthalf.filled")
+        }
+    }
+
+    private var quickQuestionsLink: some View {
+        NavigationLink {
+            AgentQuickQuestionsView(localLLM: localLLM)
+        } label: {
+            SettingsLinkLabel(title: String(localized: "Quick questions and check-ins"),
+                              subtitle: String(localized: "The model for short questions, how much it speaks up, and how often it checks."),
+                              icon: "text.bubble")
+        }
+    }
+
+    // MARK: - Step 3
+
+    private var connectAgents: some View {
+        Section {
+            Group {
+                // Remote Agent Harness (Plan N): voice-drive a remote coding agent.
+                NavigationLink {
+                    AgentHarnessSettingsView()
+                } label: {
+                    SettingsLinkLabel(title: String(localized: "Coding agents"),
+                                      subtitle: String(localized: "OpenClaw, OpenAI Codex, Claude Code, or one of your own."),
+                                      icon: "terminal")
+                }
+
+                // Plan CN: a separate switch from Agent Mode itself, so camera frames can be
+                // withheld while text tasks still dispatch. It defaults on since Plan EH P1
+                // (`Config.agentVisionAttachmentEnabled`).
+                InfoToggle(
+                    title: "Send a picture with a task",
+                    isOn: $visionAttachment,
+                    info: "On by default. A task you hand to a remote agent can carry one still from the camera, so the agent reads a label, serial plate or form directly instead of working from the assistant's description of it. Pin a frame first to choose exactly what it sees; otherwise the current view is used, and only when your request refers to something visible. The image is blurred for bystander faces if that setting is on, and never sent in HIPAA mode. Custom agent endpoints also need an image field named in their configuration."
+                )
+                .onChange(of: visionAttachment) { _, on in
+                    Config.setAgentVisionAttachmentEnabled(on)
+                }
+            }
+            .disabled(steps.connectAgents != .open)
+        } header: {
+            Text("3. Connect your computer and agents")
+        } footer: {
+            if steps.connectAgents == .open {
+                Text("Ask a coding agent to do a job, by voice (“have the agent fix the failing test”), and hear how it went. When the job is about something in view, one still from the camera goes with it. Turn that off to send words only.")
+            } else {
+                turnOnStep2First
+            }
+        }
+    }
+
+    // MARK: - Step 4
+
+    private var runYourOwn: some View {
+        Section {
+            Group {
+                agentServerLink
+                toolServersLink
+                otherAppsLink
+                toolsYouMadeLink
+                suggestedSkillsLink
+            }
+            .disabled(steps.runYourOwn != .open)
+        } header: {
+            Text("4. Run your own")
+        } footer: {
+            if steps.runYourOwn == .open {
+                Text("For an agent server or tool servers you run yourself, and for tools and skills made for you.")
+            } else {
+                turnOnStep2First
+            }
+        }
+    }
+
+    private var agentServerLink: some View {
+        NavigationLink {
+            GatewaySettingsView(appState: appState)
+        } label: {
+            HStack {
+                SettingsLinkLabel(title: String(localized: "Your own agent server"),
+                                  subtitle: String(localized: "Connect to OpenClaw or Hermes Agent and use its tools."),
+                                  icon: "server.rack")
+                Spacer()
+                let count = Config.enabledGateways.count
+                if count > 0 {
+                    Text("\(count) active")
+                        .foregroundStyle(.secondary)
                 }
             }
         }
     }
+
+    private var toolServersLink: some View {
+        NavigationLink {
+            MCPServersView()
+                .environmentObject(appState)
+        } label: {
+            SettingsLinkLabel(title: String(localized: "Tool servers it can use"),
+                              subtitle: String(localized: "Give the assistant tools from other services (MCP)."),
+                              icon: "point.3.connected.trianglepath.dotted")
+        }
+    }
+
+    /// Not in the phone-only copy, and not shown where the organisation pinned it.
+    @ViewBuilder
+    private var otherAppsLink: some View {
+        #if !AVENKIN_PHONE_ONLY
+        if adminGate.presentation(.key(.mcpServerEnabled)).isShown {
+            NavigationLink {
+                MCPServerSettingsView()
+                    .environmentObject(appState)
+            } label: {
+                HStack {
+                    SettingsLinkLabel(title: String(localized: "Let other apps use this phone"),
+                                      subtitle: String(localized: "Other assistants on your network can see through the glasses and speak to you."),
+                                      icon: "macbook.and.iphone")
+                    Spacer()
+                    if !LocalServiceExposurePolicy.current.permitsListener(for: .mcpGlasses) {
+                        Text("Unavailable").foregroundStyle(.secondary)
+                    } else if MCPGlassesServer.shared.isRunning {
+                        Text("Running").foregroundStyle(.secondary)
+                    }
+                }
+            }
+        }
+        #endif
+    }
+
+    private var toolsYouMadeLink: some View {
+        NavigationLink {
+            CustomToolsView()
+                .environmentObject(appState)
+        } label: {
+            SettingsLinkLabel(title: String(localized: "Tools you made"),
+                              subtitle: String(localized: "Tools that run a Shortcut or open a link."),
+                              icon: "hammer")
+        }
+    }
+
+    private var suggestedSkillsLink: some View {
+        NavigationLink {
+            SuggestedSkillsView()
+                .environmentObject(appState)
+        } label: {
+            HStack {
+                SettingsLinkLabel(title: String(localized: "Skills it suggests"),
+                                  subtitle: String(localized: "Skills it has drafted for you to keep or turn down."),
+                                  icon: "lightbulb.max")
+                Spacer()
+                let count = EvolvedSkillStore.shared.pending().count
+                if count > 0 {
+                    Text("\(count)")
+                        .font(.caption.weight(.semibold))
+                        .foregroundStyle(OGTheme.onBadge)
+                        .padding(.horizontal, 7).padding(.vertical, 2)
+                        .background(Capsule().fill(OGTheme.badge))
+                }
+            }
+        }
+    }
+
+    private var agentNotes: some View {
+        Section {
+            Group {
+                ForEach(AgentDocumentStore.DocumentType.allCases) { type in
+                    Button {
+                        editingDocument = type
+                    } label: {
+                        HStack(spacing: 12) {
+                            Image(systemName: type.icon)
+                                .font(.title3)
+                                .foregroundStyle(.primary)
+                                .frame(width: 28)
+                            VStack(alignment: .leading, spacing: 2) {
+                                HStack(spacing: 6) {
+                                    Text(type.displayName)
+                                        .foregroundStyle(.primary)
+                                    Text(type.filename)
+                                        .font(.caption2)
+                                        .foregroundStyle(.secondary)
+                                        .padding(.horizontal, 6)
+                                        .padding(.vertical, 2)
+                                        .background(Color(.tertiarySystemFill), in: Capsule())
+                                }
+                                Text(type.description)
+                                    .font(.caption)
+                                    .foregroundStyle(.secondary)
+                            }
+                            Spacer()
+                            Text("\(agentDocs.content(for: type).count) chars")
+                                .font(.caption2)
+                                .foregroundStyle(.secondary)
+                            Image(systemName: "chevron.forward")
+                                .font(.footnote)
+                                .foregroundStyle(.secondary)
+                        }
+                    }
+                }
+            }
+            .disabled(steps.runYourOwn != .open)
+        } header: {
+            Text("The agent's own notes")
+        } footer: {
+            Text("The soul says who the agent is, skills say what it can do, and memory holds what it learns. It can change its own memory. The files follow the OpenClaw convention.")
+        }
+    }
+
+    @ViewBuilder
+    private var agentData: some View {
+        let dimmed = steps.runYourOwn != .open
+        if !Config.agentOnboardingComplete {
+            Section {
+                Button {
+                    Config.setAgentOnboardingComplete(true)
+                } label: {
+                    Label("Start Onboarding", systemImage: "person.crop.circle.badge.questionmark")
+                }
+                .disabled(dimmed)
+            } footer: {
+                Text("The agent will ask you questions to learn about you and customize its personality. Say \"\(Config.wakePhraseDisplayName)\" to begin.")
+            }
+        }
+
+        Section {
+            Button {
+                exportData()
+            } label: {
+                Label("Export Agent Data", systemImage: "square.and.arrow.up")
+            }
+            .disabled(dimmed)
+        } footer: {
+            Text("Export soul, skills, memory, conversations, and quick actions as a portable zip bundle. Compatible with OpenClaw/nanoclaw agent format.")
+        }
+
+        Section {
+            Button(role: .destructive) {
+                resetToDefaults()
+            } label: {
+                Label("Reset to Defaults", systemImage: "arrow.counterclockwise")
+            }
+            .disabled(dimmed)
+        } footer: {
+            Text("Resets soul, skills, and memory to factory defaults. Your learned memories will be lost.")
+        }
+    }
+
+    private var turnOnStep2First: some View {
+        Text("Turn on step 2 first.")
+    }
+
+    // MARK: - Actions
 
     private func resetToDefaults() {
         for type in AgentDocumentStore.DocumentType.allCases {
@@ -436,6 +464,249 @@ struct AgenticFeaturesView: View {
         if let exportLease {
             StagedExportCoordinator.agentArchive.release(exportLease)
             self.exportLease = nil
+        }
+    }
+}
+
+// MARK: - Quick questions and check-ins
+
+/// Step 2's sub-screen: the model that answers short questions, how much the assistant speaks up,
+/// and how often it checks for due tasks.
+struct AgentQuickQuestionsView: View {
+    @ObservedObject var localLLM: LocalLLMService
+    @Environment(\.appAccent) private var accent
+    @State private var agentModelReady = Config.agentModelDownloaded
+    @State private var agentDownloadError: String?
+    @State private var selectedAgentModelId = Config.agentModelId
+    @State private var downloadedModelIds: [String] = []
+    // Copies, so a row redraws as it is changed; each setter writes `Config` and reads it back.
+    @State private var answersOnPhone = Config.localAgentEnabled
+    @State private var chattiness = Config.agentChattiness
+    @State private var connectedInterval = Config.agentConnectedInterval
+    @State private var disconnectedInterval = Config.agentDisconnectedInterval
+
+    /// Combined picker entries: local downloaded models + configured cloud models.
+    private var allAgentModelOptions: [(id: String, label: String)] {
+        let local = downloadedModelIds.map { (id: $0, label: "📱 \(modelShortName($0))") }
+        let cloud = Config.savedModels
+            .filter { $0.llmProvider != .local && $0.llmProvider != .appleOnDevice }
+            .map { (id: $0.id, label: "☁️ \($0.name)") }
+        return local + cloud
+    }
+
+    var body: some View {
+        List {
+            modelSection
+            speaksUpSection
+            checksSection
+        }
+        .navigationTitle("Quick questions and check-ins")
+        .ogFormStyle()
+        .onAppear {
+            downloadedModelIds = localLLM.downloadedModelIds()
+            let isCloud = Config.savedModels.contains(where: { $0.id == Config.agentModelId })
+            agentModelReady = isCloud || localLLM.isModelDownloaded(Config.agentModelId)
+            if agentModelReady { Config.setAgentModelDownloaded(true) }
+            // If saved agent model is no longer available, reset to first available option
+            if !agentModelReady, let first = allAgentModelOptions.first {
+                Config.setAgentModelId(first.id)
+                selectedAgentModelId = first.id
+            }
+        }
+    }
+
+    private var modelSection: some View {
+        Section {
+            modelPicker
+            downloadProgressRow
+            recommendedModelRows
+
+            if let error = agentDownloadError {
+                Label(error, systemImage: "exclamationmark.triangle")
+                    .font(.caption)
+                    .foregroundStyle(OGTheme.errorLabel)
+            }
+
+            InfoToggle(
+                title: "Answer quick questions on this phone",
+                isOn: Binding(
+                    get: { answersOnPhone },
+                    set: { Config.setLocalAgentEnabled($0); answersOnPhone = Config.localAgentEnabled }
+                ),
+                info: "Answers short spoken questions and runs tools on this phone, offline, with the downloaded model picked here. When off, they stay on your assistant's model even if an on-device model is picked here, unless Auto Model Routing is on."
+            )
+        } header: {
+            Text("Model for quick questions")
+        } footer: {
+            Text("Answers short spoken questions. If your assistant's model runs on this phone, a cloud model picked here isn't used. A downloaded model picked here is used only with the switch above on.")
+        }
+    }
+
+    /// Local downloaded and configured cloud models.
+    @ViewBuilder
+    private var modelPicker: some View {
+        if allAgentModelOptions.isEmpty {
+            Text("No models available. Download a local model or add a cloud provider below.")
+                .font(.footnote)
+                .foregroundStyle(.secondary)
+        } else {
+            Picker("Active Model", selection: $selectedAgentModelId) {
+                ForEach(allAgentModelOptions, id: \.id) { option in
+                    Text(option.label).tag(option.id)
+                }
+            }
+            .onChange(of: selectedAgentModelId) { _, newId in
+                Config.setAgentModelId(newId)
+                agentModelReady = localLLM.isModelDownloaded(newId)
+                    || Config.savedModels.contains(where: { $0.id == newId })
+            }
+        }
+    }
+
+    /// In-progress download row with cancel.
+    @ViewBuilder
+    private var downloadProgressRow: some View {
+        if localLLM.isDownloading, let dlId = localLLM.downloadingModelId {
+            // Determinate only where the model's size is known (Plan FC P2): an
+            // uncatalogued id has no total to divide by, and a bar drawn from a
+            // per-file fraction is a number that means nothing.
+            let phase = localLLM.preparation
+            HStack {
+                Label(modelShortName(dlId), systemImage: "arrow.down.circle")
+                Spacer()
+                Group {
+                    if let fraction = phase.determinateFraction {
+                        ProgressView(value: fraction)
+                    } else {
+                        ProgressView()
+                    }
+                }
+                .frame(width: 60)
+                .accessibilityLabel(phase.spokenLabel)
+                .accessibilityValue(phase.accessibilityPercent.map { String(localized: "\($0) percent") } ?? "")
+                Text(phase.accessibilityPercent.map { "\($0)%" } ?? phase.displayLabel)
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                    .frame(width: 80, alignment: .trailing)
+                Button("Cancel") { localLLM.cancelDownload() }
+                    .font(.caption)
+                    .foregroundStyle(OGTheme.errorLabel)
+            }
+        }
+    }
+
+    /// Recommended models not yet downloaded.
+    private var recommendedModelRows: some View {
+        ForEach(LocalLLMService.recommendedModels.filter { !downloadedModelIds.contains($0.id) }) { model in
+            switch LocalModelOfferRow.row(compatible: model.isCompatibleWithDevice,
+                                          downloading: localLLM.isDownloading) {
+            case .needsMemory:
+                HStack {
+                    Label(model.name, systemImage: "memorychip")
+                    Spacer()
+                    Text("Needs \(Int(model.minimumRAMGB)) GB RAM")
+                        .font(.caption)
+                        .foregroundStyle(OGTheme.warnLabel)
+                }
+                .foregroundStyle(.secondary)
+            case .download(let enabled):
+                Button {
+                    downloadModel(model.id)
+                } label: {
+                    HStack {
+                        Label(model.name, systemImage: "arrow.down.circle")
+                            .foregroundStyle(.primary)
+                        Spacer()
+                        Text(model.estimatedSize)
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                        Text("Download")
+                            .foregroundStyle(accent)
+                    }
+                }
+                // Dimmed rather than taken away while another model downloads: the
+                // row stays, so the list keeps its rows when a download starts or ends.
+                .disabled(!enabled)
+            }
+        }
+    }
+
+    private var speaksUpSection: some View {
+        Section {
+            Picker("How much it speaks up", selection: Binding(
+                get: { chattiness },
+                set: { Config.setAgentChattiness($0); chattiness = Config.agentChattiness }
+            )) {
+                ForEach(Config.AgentChattiness.allCases) { level in
+                    Label(level.displayName, systemImage: level.icon).tag(level)
+                }
+            }
+        } header: {
+            Text("How much it speaks up")
+        } footer: {
+            Text(chattiness.description)
+        }
+    }
+
+    private var checksSection: some View {
+        Section {
+            Stepper(connectedLabel,
+                    value: Binding(
+                        get: { connectedInterval },
+                        set: { Config.setAgentConnectedInterval($0); connectedInterval = Config.agentConnectedInterval }
+                    ), in: 1...60)
+            Stepper(disconnectedLabel,
+                    value: Binding(
+                        get: { disconnectedInterval },
+                        set: { Config.setAgentDisconnectedInterval($0); disconnectedInterval = Config.agentDisconnectedInterval }
+                    ), in: 5...120)
+        } header: {
+            Text("How often it checks")
+        } footer: {
+            #if AVENKIN_PHONE_ONLY
+            Text("How often the agent checks for due tasks.")
+            #else
+            Text("How often the agent checks for due tasks. Faster when glasses are on, slower when off to save battery.")
+            #endif
+        }
+    }
+
+    private var connectedLabel: String {
+        #if AVENKIN_PHONE_ONLY
+        return String(localized: "Connected: every \(connectedInterval) min")
+        #else
+        return String(localized: "Check every \(connectedInterval) min with glasses on")
+        #endif
+    }
+
+    private var disconnectedLabel: String {
+        #if AVENKIN_PHONE_ONLY
+        return String(localized: "Disconnected: every \(disconnectedInterval) min")
+        #else
+        return String(localized: "Check every \(disconnectedInterval) min with glasses off")
+        #endif
+    }
+
+    private func modelShortName(_ id: String) -> String {
+        String(id.split(separator: "/").last ?? Substring(id))
+    }
+
+    private func downloadModel(_ modelId: String) {
+        agentDownloadError = nil
+        Task {
+            do {
+                try await localLLM.downloadModel(modelId)
+                downloadedModelIds = localLLM.downloadedModelIds()
+                // Auto-select the newly downloaded model
+                selectedAgentModelId = modelId
+                Config.setAgentModelId(modelId)
+                Config.setAgentModelDownloaded(true)
+                agentModelReady = true
+            } catch {
+                if (error as? CancellationError) == nil {
+                    agentDownloadError = error.localizedDescription
+                }
+            }
         }
     }
 }

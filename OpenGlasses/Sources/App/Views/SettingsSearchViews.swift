@@ -237,8 +237,18 @@ struct SettingsIndexDestinationScreen: View {
                                             modelConfigs: Config.savedModels))
         case .visionImages:
             return AnyView(LLMImageSettingsView())
-        case .agenticFeatures:
-            return AnyView(AgenticFeaturesView(agentDocs: appState.agentDocs, localLLM: appState.localLLMService)
+        // Automation & Agents
+        case .emailMessageChecks:
+            return AnyView(AutomationChecksView())
+        case .notificationDigest:
+            return AnyView(DigestSettingsView()
+                .environmentObject(appState))
+        case .mustAskFirst:
+            return AnyView(SafetyRulesView())
+        case .quickQuestions:
+            return AnyView(AgentQuickQuestionsView(localLLM: appState.localLLMService))
+        case .codingAgents:
+            return AnyView(AgentHarnessSettingsView()
                 .environmentObject(appState))
         case .yourAgents:
             return AnyView(YourAgentsView(relay: appState.agentRelay))

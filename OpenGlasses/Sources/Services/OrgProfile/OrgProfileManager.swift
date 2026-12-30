@@ -1708,7 +1708,7 @@ extension SettingKey {
         #else
         case .mcpServerEnabled: return String(localized: "The MCP glasses server is off")
         #endif
-        case .agentModeEnabled: return String(localized: "Agentic features are off")
+        case .agentModeEnabled: return String(localized: "Avenkin can't work on its own")
         case .aiConnectionCueEnabled: return String(localized: "Voice startup always says it is connecting to Avenkin AI")
         case .teamLearningReviewerDevice: return String(localized: "This phone can't approve team learnings")
         case .cloudDictationEnabled: return String(localized: "Cloud dictation is off")

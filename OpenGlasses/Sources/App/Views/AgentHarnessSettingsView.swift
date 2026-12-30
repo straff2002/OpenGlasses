@@ -1,7 +1,7 @@
 import SwiftUI
 
 /// Settings for the Remote Agent Harness (Plan N): pick the default backend and configure a Custom
-/// URL endpoint. Surfaced from Agentic Features, so it only appears when Agent Mode is on.
+/// URL endpoint. Step 3 of Automation & Agents, dimmed until Agent Mode is on.
 struct AgentHarnessSettingsView: View {
     @EnvironmentObject var appState: AppState
     @ObservedObject private var session = AgentSessionService.shared
@@ -178,7 +178,7 @@ struct AgentHarnessSettingsView: View {
                 Text("Stored securely in the Keychain. The token never leaves your device except to the endpoint you set.")
             }
         }
-        .navigationTitle("Remote Agents")
+        .navigationTitle("Coding agents")
         .navigationBarTitleDisplayMode(.inline)
         .ogFormStyle()
         .onAppear(perform: readReadiness)

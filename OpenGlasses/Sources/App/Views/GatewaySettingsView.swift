@@ -54,7 +54,7 @@ struct GatewaySettingsView: View {
                         save()
                     }
                 } header: {
-                    Text("Gateways")
+                    Text("Agent servers")
                 } footer: {
                     Text("Drag to reorder priority. The app tries gateways top-to-bottom until one responds.")
                 }
@@ -121,7 +121,7 @@ struct GatewaySettingsView: View {
             // Remote invoke (Plan BH): per-class consent for gateway-initiated device commands.
             remoteInvokeSection
         }
-        .navigationTitle("Gateways")
+        .navigationTitle("Your own agent server")
         .ogFormStyle()
         .sheet(isPresented: $showAddSheet) {
             AddGatewaySheet { newGateway in
@@ -149,7 +149,7 @@ struct GatewaySettingsView: View {
     private var remoteInvokeSection: some View {
         Section {
             if !Config.agentModeEnabled {
-                Label("Requires Agent Mode", systemImage: "lock.fill")
+                Label("Needs Avenkin to be allowed to work on its own", systemImage: "lock.fill")
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }
@@ -187,9 +187,9 @@ struct GatewaySettingsView: View {
             Text("Remote Invoke")
         } footer: {
             #if AVENKIN_PHONE_ONLY
-            Text("Lets a gateway agent ask Avenkin to act (speak, check status — and with capture enabled, take photos, record, or read back the recent transcript). Everything is denied while Agent Mode is off; capture always asks for confirmation and announces itself before a sensor starts or recorded speech is read back.")
+            Text("Lets a gateway agent ask Avenkin to act (speak, check status — and with capture enabled, take photos, record, or read back the recent transcript). Everything is denied while Avenkin isn't allowed to work on its own; capture always asks for confirmation and announces itself before a sensor starts or recorded speech is read back.")
             #else
-            Text("Lets a gateway agent ask Avenkin to act (speak, show text on the glasses, check status — and with capture enabled, take photos, record, or read back the recent transcript). Everything is denied while Agent Mode is off; capture always asks for confirmation and announces itself before a sensor starts or recorded speech is read back.")
+            Text("Lets a gateway agent ask Avenkin to act (speak, show text on the glasses, check status — and with capture enabled, take photos, record, or read back the recent transcript). Everything is denied while Avenkin isn't allowed to work on its own; capture always asks for confirmation and announces itself before a sensor starts or recorded speech is read back.")
             #endif
         }
     }
@@ -462,7 +462,7 @@ struct EditGatewaySheet: View {
         Section {
             // Pairing opens the gateway's event socket, which only runs with Agent Mode on.
             if !Config.agentModeEnabled {
-                Label("Requires Agent Mode", systemImage: "lock.fill")
+                Label("Needs Avenkin to be allowed to work on its own", systemImage: "lock.fill")
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }

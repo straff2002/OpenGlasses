@@ -24,8 +24,9 @@ final class GoalsTool: NativeTool {
     'complete', 'pause', 'resume' and 'abandon' (pass 'goal'); 'edit' (pass 'goal' and any of \
     'new_title', 'why', 'due', 'add_step', 'remove_step', 'check_in', or 'step' with 'new_title' \
     or 'step_action'). Never do a step's suggested action unasked: offer it, and only if the \
-    wearer says yes do it with its own tool. Goals don't need Agent Mode; a scheduled check on a \
-    step does. Not for a Field Assist job's tasks — a job keeps its own task list.
+    wearer says yes do it with its own tool. Goals need nothing switched on; \
+    a scheduled check on a step needs this app to be allowed to work on its own (Settings, Automation & \
+    Agents). Not for a Field Assist job's tasks — a job keeps its own task list.
     """
 
     var parametersSchema: [String: Any] {
@@ -91,7 +92,7 @@ final class GoalsTool: NativeTool {
     }
 
     static let agentModeRefusal =
-        "Checking on a step by itself is background work, and that needs Agent Mode, which is off."
+        "Checking on a step by itself is background work, and Avenkin isn't allowed to work on its own yet. Turn that on in Settings, Automation & Agents."
 
     // MARK: - Execute
 

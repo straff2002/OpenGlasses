@@ -39,7 +39,7 @@ struct MCPServerSettingsView: View {
                     } else if agentModeOn {
                         Text("Exposes the glasses camera and TTS to a Claude Code session on your network. Developer-only.")
                     } else {
-                        Text("Requires Agent Mode. Enable Agent Mode first, then turn this on.")
+                        Text("Avenkin has to be allowed to work on its own first. Turn that on in Settings, Automation & Agents, then turn this on.")
                     }
                 }
             }
@@ -76,7 +76,7 @@ struct MCPServerSettingsView: View {
                 }
             }
         }
-        .navigationTitle("MCP Server")
+        .navigationTitle("Let other apps use this phone")
         .navigationBarTitleDisplayMode(.inline)
         .ogFormStyle()
         .onAppear {

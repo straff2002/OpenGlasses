@@ -29,17 +29,31 @@ final class SettingsAccessibilityTests: AccessibilityAuditCase {
     }
 
     /// Every row the hub draws is reachable, whatever the phone has been used for. The hub draws
-    /// eight rows (`SettingsHub.rows(on:)`), each holding one or more categories; which category
+    /// nine rows (`SettingsHub.rows(on:)`), each holding one or more categories; which category
     /// sits under which row is asserted headlessly in `SettingsHubRowTests`.
     func testEveryCategoryIsARow() {
         let app = launch([.configured])
         openTab("Settings", in: app)
         awaitScreen(app.navigationBars["Settings"], named: "The settings hub")
-        for title in ["Assistant", "Everyday", "Devices & Privacy", "Connections",
+        for title in ["Assistant", "Everyday", "Automation & Agents", "Devices & Privacy", "Tools & Skills",
                       "Accessibility", "Field Assist", "Look & Feel", "Advanced & Support"] {
             XCTAssertTrue(scrollUntilFound(labelStartingWith: title, in: app).exists,
                           "\(title) is not a row on the settings hub")
         }
+    }
+
+    /// Plan PL: the page of four steps, with the switch off as a new phone has it. The checks in step
+    /// 1 are there to be opened; the rows of the later steps are drawn, dimmed.
+    func testAutomationAndAgentsPassesAccessibilityAudit() {
+        let app = launch([.configured])
+        openTab("Settings", in: app)
+        awaitScreen(app.navigationBars["Settings"], named: "The settings hub")
+        tapRow(startingWith: "Automation & Agents", in: app)
+        awaitScreen(app.navigationBars["Automation & Agents"], named: "Automation & Agents")
+        XCTAssertTrue(scrollUntilFound(labelStartingWith: "Email and Message Checks", in: app).exists)
+        XCTAssertTrue(scrollUntilFound(labelStartingWith: "What it must ask first", in: app).exists)
+        audit(app, screen: "Automation & Agents",
+              deferring: [.secondaryCopyContrast, .contentUnderTheTabBar(of: app)])
     }
 
     /// Pinned. The one category a user reaching for assistive features must be able to find.

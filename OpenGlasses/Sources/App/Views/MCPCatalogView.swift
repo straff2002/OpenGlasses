@@ -64,7 +64,7 @@ struct MCPCatalogView: View {
             VStack(alignment: .leading, spacing: 2) {
                 Text(entry.label)
                     .foregroundStyle(gated ? Color.secondary : Color(.label))
-                Text(gated ? "Requires Agent Mode"
+                Text(gated ? "Turn on step 2 in Automation & Agents first"
                            : "\(entry.transport.label) · \(entry.auth.kind.label)")
                     .font(.caption)
                     .foregroundStyle(.secondary)
@@ -72,7 +72,7 @@ struct MCPCatalogView: View {
         }
         .accessibilityElement(children: .combine)
         .accessibilityLabel(gated
-            ? "\(entry.label), requires Agent Mode"
+            ? "\(entry.label), turn on step 2 in Automation & Agents first"
             : "\(entry.label), \(entry.transport.label), \(entry.auth.kind.label)")
     }
 }
@@ -190,7 +190,7 @@ struct MCPCatalogInstallView: View {
                 .disabled(!canInstall)
             } footer: {
                 if blockedByAgentMode {
-                    Text("Requires Agent Mode. Enable Agent Mode first, then install this server.")
+                    Text("Avenkin has to be allowed to work on its own first. Turn that on in Settings, Automation & Agents, then install this server.")
                 } else {
                     Text("Installs on the safe \"Redact\" data policy. You can change it later under Safety & Trust.")
                 }

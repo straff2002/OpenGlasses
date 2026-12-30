@@ -5364,7 +5364,7 @@ struct Config {
     /// off. Glasses that do not report whether they are worn always follow the silence rule.
     @UserDefaultsBacked("sleepWhenQuietWhileWorn", default: false) static var sleepWhenQuietWhileWorn: Bool
 
-    // MARK: - Agentic Features Mode
+    // MARK: - Agent Mode
 
     /// When enabled, the agent uses soul.md/skills.md/memory.md instead of prompt presets.
     /// The agent has its own identity and learns about the user over time.
@@ -5388,7 +5388,7 @@ struct Config {
     /// nothing outside the phone can reach.
     @UserDefaultsBacked("agentRelayUsesOnPhoneTest", default: false) static var agentRelayUsesOnPhoneTest: Bool
 
-    /// Plan OB P2: whether the wearer's own agents may be connected. On until turned off; Agentic Features ›
+    /// Plan OB P2: whether the wearer's own agents may be connected. On until turned off; Automation & Agents ›
     /// Experimental, which needs Agent Mode. With no agent added nothing is sent. Off, nothing checks in and nothing is said (`AgentRelayAvailability.switchedOff`).
     static var agentAddressesEnabled: Bool {
         get { ExperimentalFeaturePolicy.isOn(.ownAgents) }

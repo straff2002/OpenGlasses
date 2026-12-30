@@ -43,7 +43,7 @@ struct ShortcutEntryTool: PreparingTool, ConditionallyOfferedTool {
         "This Shortcut's first run on this phone failed, so it has been taken off your tools and calling it "
             + "again will not work, whatever is said below. It may not be in the Shortcuts app, or not under its "
             + "own name, or the user chose Don't Allow. Tell the user, and that they can put it right in Avenkin under "
-            + "Agentic Features > Shortcuts."
+            + "Automation & Agents > Shortcuts."
 
     /// Goes after the words for a first run that was cancelled or never answered.
     static let firstRunUnfinishedMessage =
@@ -125,7 +125,7 @@ struct ShortcutEntryMergeReport: Equatable {
 
 extension ShortcutEntryTool {
     /// Whether this copy has the entries. The builds that have unfinished features have them: the
-    /// screen has its own place in Agentic Features, but the App Store build does not carry it yet.
+    /// screen has its own place in Automation & Agents, but the App Store build does not carry it yet.
     static var isInBuild: Bool { ExperimentalFeaturePolicy.isIncluded }
 
     /// The live rule for offering an entry, asked each time so that a change takes effect at once.

@@ -88,7 +88,7 @@ final class AgentSetupAnswerTests: XCTestCase {
             Config.setAgentModeEnabled(mode)
             let (outcome, asked) = await ask(start)
             XCTAssertFalse(asked, "asked to approve a start that couldn't happen, agent mode \(mode)")
-            XCTAssertTrue(outcome.text.contains(mode ? "No remote agent is set up" : "Agent Mode is off"), outcome.text)
+            XCTAssertTrue(outcome.text.contains(mode ? "No remote agent is set up" : "isn't allowed to work on its own yet"), outcome.text)
         }
     }
 
@@ -167,13 +167,13 @@ final class AgentSetupAnswerTests: XCTestCase {
         XCTAssertEqual(AppHelp.lookup("DocuSign"), .topic("remote-agents"))
         var context = AppHelpContext()
         func answer() -> String {
-            AppHelp.answer(.topic("remote-agents"), context: context, settingsPath: { _ in "Assistant › Agentic Features" })
+            AppHelp.answer(.topic("remote-agents"), context: context, settingsPath: { _ in "Automation & Agents" })
         }
         XCTAssertTrue(answer().contains("a remote agent is set up"))
         context.agentReady = false
         XCTAssertTrue(answer().contains("no remote agent is set up yet"))
         context.agentModeOn = false
-        XCTAssertTrue(answer().contains("Agentic Features is off."))
+        XCTAssertTrue(answer().contains("isn't allowed to work on its own yet."))
         XCTAssertTrue(answer().contains("connected to its own account"))
         XCTAssertFalse(answer().contains("Services & Integrations"))
     }

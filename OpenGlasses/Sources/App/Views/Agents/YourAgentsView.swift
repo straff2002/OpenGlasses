@@ -2,7 +2,7 @@ import SwiftUI
 import UIKit
 import UserNotifications
 
-// Plan OB P2, P2b — the agents the wearer connected: the rows in Agentic Features, the list, and
+// Plan OB P2, P2b — the agents the wearer connected: the rows in Automation & Agents, the list, and
 // adding one. The decisions are in `AgentRelayCoordinator` and
 // the words that depend on something in `AgentRelayWording`.
 
@@ -65,7 +65,7 @@ struct OwnAgentsRows: View {
     }
 }
 
-/// Settings › Agentic Features › Your agents.
+/// Settings › Automation & Agents › Your agents.
 struct YourAgentsView: View {
     @ObservedObject var relay: AgentRelayCoordinator
     @State private var name = ""

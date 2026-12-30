@@ -18,7 +18,7 @@ enum ExperimentalArea: String, CaseIterable, Identifiable, Sendable {
         case .myManuals: return String(localized: "My Manuals")
         case .lookAndFeel: return String(localized: "Look & Feel")
         case .models: return String(localized: "AI Models")
-        case .agentMode: return String(localized: "Agentic Features")
+        case .agentMode: return String(localized: "Automation & Agents")
         }
     }
 }
@@ -37,7 +37,7 @@ enum ExperimentalFeature: String, CaseIterable, Identifiable, Sendable {
     case ownCharacter
     // AI Models
     case openAIGPTLive, localNetworkScan, unaskedOnOpenAIRealtime, unaskedOnGeminiLive
-    // Agentic Features
+    // Automation & Agents
     case ownAgents
 
     var id: String { rawValue }

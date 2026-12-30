@@ -4,7 +4,7 @@
     Scripts/make-shortcut-relay.py                 write and sign it into the app's resources
     Scripts/make-shortcut-relay.py --unsigned DIR  write the unsigned file to DIR, to read or compare
 
-The wearer adds it from Agentic Features > Ready-made Shortcuts > Run in the Background and turns the
+The wearer adds it from Automation & Agents > Ready-made Shortcuts > Run in the Background and turns the
 automation on. After that Avenkin posts a quiet notification, the trigger starts the relay, and the
 relay asks Avenkin for one run at a time: run it, hand back the result, ask again, up to RUNS times.
 

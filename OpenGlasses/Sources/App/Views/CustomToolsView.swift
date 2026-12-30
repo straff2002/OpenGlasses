@@ -48,9 +48,9 @@ struct CustomToolsView: View {
                         saveAndReload()
                     }
                 } header: {
-                    Text("Custom Tools")
+                    Text("Tools you made")
                 } footer: {
-                    Text("These tools are available to the AI alongside built-in tools. Disable them in Settings → Connections → Tools.")
+                    Text("These tools are available to the AI alongside built-in tools. Disable them in Settings → Tools & Skills → Tools.")
                 }
             }
 
@@ -67,7 +67,7 @@ struct CustomToolsView: View {
                 }
             }
         }
-        .navigationTitle("Custom Tools")
+        .navigationTitle("Tools you made")
         .ogFormStyle()
         .toolbar {
             ToolbarItem(placement: .primaryAction) {

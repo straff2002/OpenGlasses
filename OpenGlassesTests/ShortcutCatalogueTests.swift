@@ -179,7 +179,7 @@ final class ShortcutCatalogueTests: XCTestCase {
 
     // MARK: - Where it is shown
 
-    /// The screen has a place of its own in Agentic Features, and is not among the unfinished
+    /// The screen has a place of its own in Automation & Agents, and is not among the unfinished
     /// features. Search finds it by its own words only.
     func testTheScreenIsNotListedAsExperimental() throws {
         XCTAssertFalse(ExperimentalFeature.allCases.map(\.indexID).contains("ready-made-shortcuts"))
@@ -190,6 +190,6 @@ final class ShortcutCatalogueTests: XCTestCase {
         XCTAssertTrue(SettingsSearch.results(for: entry.title, in: conditions).map(\.id).contains(entry.id))
         let source = try XCTUnwrap(SourceTree.appSource("App/Views/AgenticFeaturesView.swift"))
         let oneLine = source.text.split(whereSeparator: \.isWhitespace).joined(separator: " ")
-        XCTAssertTrue(oneLine.contains("ExperimentalOnly { Section { ShortcutCatalogueLink() }"))
+        XCTAssertTrue(oneLine.contains("ExperimentalOnly { ShortcutCatalogueLink() }"))
     }
 }

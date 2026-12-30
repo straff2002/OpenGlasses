@@ -42,16 +42,16 @@ final class MCPSignInFromACallTests: XCTestCase {
     private let expected: [(Error, String)] = [
         (MCPTransportError.http(status: 401, body: "who are you"),
          "'notes__add_note' was not called: 'Notes' needs the wearer to sign in. They can do that in the Avenkin app, "
-            + "under Settings › Connections › MCP Servers. Avenkin does not open a sign-in from a conversation."),
+            + "under Settings › Automation & Agents › Tool servers it can use. Avenkin does not open a sign-in from a conversation."),
         (MCPAuthError.signInEnded,
          "'notes__add_note' was not called: 'Notes' needs the wearer to sign in again. They can do that in the Avenkin app, "
-            + "under Settings › Connections › MCP Servers. Avenkin does not open a sign-in from a conversation."),
+            + "under Settings › Automation & Agents › Tool servers it can use. Avenkin does not open a sign-in from a conversation."),
         (MCPAuthError.tokenRefused,
          "'notes__add_note' was not called: 'Notes' needs the wearer to sign in again. They can do that in the Avenkin app, "
-            + "under Settings › Connections › MCP Servers. Avenkin does not open a sign-in from a conversation."),
+            + "under Settings › Automation & Agents › Tool servers it can use. Avenkin does not open a sign-in from a conversation."),
         (MCPAuthError.moreAccessNeeded,
          "'notes__add_note' was not called: 'Notes' asks for more access than the wearer granted. They can sign in again in "
-            + "the Avenkin app, under Settings › Connections › MCP Servers. Avenkin does not open a sign-in from a conversation."),
+            + "the Avenkin app, under Settings › Automation & Agents › Tool servers it can use. Avenkin does not open a sign-in from a conversation."),
         (MCPAuthError.renewalFailed,
          "'notes__add_note' was not called: Avenkin could not renew the sign-in to 'Notes' just now. Trying again later may work."),
     ]
@@ -72,9 +72,9 @@ final class MCPSignInFromACallTests: XCTestCase {
         let home = "http://192.0.2.10:8000/mcp"
         let key = ["Authorization": "Bearer pasted"]
         let refused = "'notes__add_note' was not called: 'Notes' did not accept the token or key saved for it. "
-            + "The wearer can check it in the Avenkin app, under Settings › Connections › MCP Servers."
+            + "The wearer can check it in the Avenkin app, under Settings › Automation & Agents › Tool servers it can use."
         let missing = "'notes__add_note' was not called: 'Notes' asks for a token or key, and none is saved for it. "
-            + "The wearer can add one in the Avenkin app, under Settings › Connections › MCP Servers."
+            + "The wearer can add one in the Avenkin app, under Settings › Automation & Agents › Tool servers it can use."
         let cases: [(MCPServerConfig, String)] = [
             (F.server(headers: key), refused),
             (F.server(url: home, headers: key), refused),

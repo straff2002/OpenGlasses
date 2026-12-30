@@ -174,7 +174,7 @@ final class FieldAssistModeTests: XCTestCase {
                                            personalLocked: true, surfaceFree: true),
                        .jobDay(showsPersonal: false))
         XCTAssertTrue(SettingsLockPolicy.lock(.connections, lockdown: .standard, restricted: true).isLocked,
-                      "the standard lockdown locks Connections, where My Day's switch lives")
+                      "the standard lockdown locks Connections (under Tools & Skills), where My Day's switch lives")
         XCTAssertFalse(SettingsLockPolicy.lock(.connections, lockdown: .standard, restricted: false).isLocked,
                        "an administrator session does not")
     }
