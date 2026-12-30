@@ -328,8 +328,19 @@ struct MyManualsPagePolicy: Equatable {
 private struct MyManualsPlanButtons: View {
     @ObservedObject var store: StoreKitService
     var onPurchased: (() -> Void)? = nil
+    @State private var showingStandard = false
+    /// Buying needs Standard (owner 2026-12-30). Using it does not: a subscription already held keeps
+    /// its manuals if Standard lapses.
+    private var hasBasePlan: Bool { AllowanceService.shared.hasBasePlan }
     var body: some View {
         if store.isLoadingProducts { ProgressView("Loading in-app plans…") }
+        if !hasBasePlan {
+            Text(MyManualsPaywallCopy.addOn)
+                .font(.footnote)
+                .foregroundStyle(.secondary)
+            Button("See Standard") { showingStandard = true }
+                .sheet(isPresented: $showingStandard) { StandardSubscriptionSheet() }
+        }
         if FieldAssistEntitlement.shared.has(.fieldWork) {
             // Owner rule 2026-12-03: both can be held; My Manuals never reaches a job.
             Text("This is separate from Field Assist, which keeps its own manuals for your jobs. My Manuals is for your own things, like home appliances or a car, and answers only when no job is open.")
@@ -349,7 +360,7 @@ private struct MyManualsPlanButtons: View {
                     .frame(maxWidth: .infinity)
             }
             .buttonStyle(.ogProminent)
-            .disabled(store.isPurchasing || store.isRestoring)
+            .disabled(!hasBasePlan || store.isPurchasing || store.isRestoring)
             if let terms = store.offerTerms(for: product) {
                 Text(terms.line())
                     .font(.footnote.weight(.semibold))

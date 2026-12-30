@@ -19,9 +19,7 @@ final class AllowanceExemptionTests: XCTestCase {
     func testEachExemptionAlone() {
         let cases: [(WritableKeyPath<AllowanceExemption.Inputs, Bool>, AllowanceExemption.Reason)] = [
             (\.standardActive, .paidTier),
-            (\.myManualsActive, .paidTier),
             (\.fieldAssistGranted, .paidTier),
-            (\.medicalActive, .paidTier),
             (\.organisationProfile, .paidTier),
             (\.purchasesUnread, .purchasesUnread),
             (\.quickHelpTurn, .quickHelp),
@@ -34,6 +32,24 @@ final class AllowanceExemptionTests: XCTestCase {
             XCTAssertTrue(AllowanceExemption.isExempt(inputs), "\(key)")
             XCTAssertEqual(AllowanceExemption.reasons(inputs), [reason], "\(key)")
         }
+    }
+
+    /// Owner 2026-12-30: My Manuals is an add-on and leaves the daily limit in place. Its subscription
+    /// is Field Assist evidence at the personal tier, so asking "is anything granted?" would lift it.
+    @MainActor
+    func testMyManualsAloneDoesNotCountAsFieldAssist() {
+        for product in StoreKitService.myManualsSubscriptionIds {
+            let previous = FieldAssistEntitlement.shared.provider
+            defer { FieldAssistEntitlement.shared.provider = previous }
+            FieldAssistEntitlement.shared.provider = StubEntitlementProvider(.init(evidence: [
+                .verifiedStoreProduct(productID: product, expiration: nil)
+            ]))
+            XCTAssertTrue(FieldAssistEntitlement.shared.isGranted, product)
+            XCTAssertFalse(AllowanceService.productionInputs().fieldAssistGranted, product)
+        }
+        let previous = EntitlementTestScope.grant(tier: .solo)
+        defer { EntitlementTestScope.restore(previous) }
+        XCTAssertTrue(AllowanceService.productionInputs().fieldAssistGranted)
     }
 
     func testTestFlightAndXcodeBuildsAreUnmeteredUnlessTheDeveloperSettingIsOn() {

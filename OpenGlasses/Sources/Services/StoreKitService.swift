@@ -28,15 +28,21 @@ class StoreKitService: ObservableObject {
     /// Field Assist (solo) monthly and annual auto-renewing subscriptions.
     nonisolated static let fieldAssistMonthlyId = "com.openglasses.field_assist_monthly"
     nonisolated static let fieldAssistAnnualId = "com.openglasses.field_assist_annual"
+
+    /// My Manuals is an add-on, held beside Standard (owner 2026-12-30), so it needs a subscription
+    /// group of its own. A product cannot change group in App Store Connect and the first one shares
+    /// a group with Standard, so the add-on is a new product.
+    nonisolated static let myManualsAddOnMonthlyId = "com.openglasses.my_manuals_addon_monthly"
+    /// No longer offered; still recognised for restore.
     nonisolated static let myManualsMonthlyId = "com.openglasses.my_manuals_monthly"
     nonisolated static let myManualsAnnualId = "com.openglasses.my_manuals_annual"
-    nonisolated static let myManualsSubscriptionIds: Set<String> = [myManualsMonthlyId, myManualsAnnualId]
-    /// Monthly is offered now; annual receipts remain recognised for restore.
-    nonisolated static let myManualsCatalogProductIds: Set<String> = [myManualsMonthlyId]
+    nonisolated static let myManualsSubscriptionIds: Set<String> = [myManualsAddOnMonthlyId, myManualsMonthlyId,
+                                                                    myManualsAnnualId]
+    nonisolated static let myManualsCatalogProductIds: Set<String> = [myManualsAddOnMonthlyId]
 
     /// Standard (Plan NH): no daily limit on the assistant. Both periods are offered,
-    /// each with a free first week from the App Store (decisions 12 and 13). Every paid tier above it
-    /// includes unlimited too; nothing here depends on which subscription group a product is in.
+    /// each with a free first week from the App Store (decisions 12 and 13). Field Assist
+    /// includes unlimited too; the add-ons, My Manuals and Medical Compliance, do not.
     nonisolated static let standardMonthlyId = "com.openglasses.standard_monthly"
     nonisolated static let standardAnnualId = "com.openglasses.standard_annual"
     nonisolated static let standardSubscriptionIds: Set<String> = [standardMonthlyId, standardAnnualId]
@@ -46,16 +52,15 @@ class StoreKitService: ObservableObject {
     /// licences. There is no one-time unlock: one was set up before release, never sold and retired
     /// (2026-12-03), so a receipt carrying its id grants nothing.
     nonisolated static let fieldAssistSubscriptionIds: Set<String> = [fieldAssistMonthlyId, fieldAssistAnnualId]
-    /// Only monthly is offered for new purchases. Annual remains a valid entitlement source, but is
-    /// excluded from the catalog and paywall.
-    nonisolated static let fieldAssistCatalogProductIds: Set<String> = [fieldAssistMonthlyId]
+    /// Both are offered (annual was withdrawn 2026-09-29 and is back by owner decision 2026-12-30).
+    nonisolated static let fieldAssistCatalogProductIds: Set<String> = fieldAssistSubscriptionIds
 
     /// Medical Compliance subscription products.
     private static let medicalProductIds: Set<String> = [medicalMonthlyId, medicalAnnualId]
 
     /// All known product identifiers (loaded from the App Store / .storekit).
     private static let allProductIds: Set<String> = medicalProductIds.union(fieldAssistCatalogProductIds)
-        .union(myManualsSubscriptionIds).union(standardCatalogProductIds)
+        .union(myManualsCatalogProductIds).union(standardCatalogProductIds)
 
     /// Subscription group name (must match App Store Connect).
     static let subscriptionGroupId = "medical_compliance"
@@ -242,9 +247,7 @@ class StoreKitService: ObservableObject {
     }
 
     var myManualsProducts: [Product] {
-        products.filter { Self.myManualsCatalogProductIds.contains($0.id) }.sorted {
-            ($0.id == Self.myManualsMonthlyId ? 0 : 1) < ($1.id == Self.myManualsMonthlyId ? 0 : 1)
-        }
+        products.filter { Self.myManualsCatalogProductIds.contains($0.id) }
     }
 
     /// The Standard plans, monthly first (Plan NH).
@@ -391,18 +394,25 @@ class StoreKitService: ObservableObject {
         do {
             try await synchronize()
             await checkSubscriptionStatus()
-            restoreMessage = myManualsSubscription != nil && fieldAssistSubscription == nil
-                ? String(localized: "My Manuals purchases restored.")
-                : isFieldAssistPurchased
-                ? String(localized: "Field Assist purchases restored.")
-                : standardSubscription != nil
-                ? String(localized: "Standard subscription restored.")
-                : String(localized: "No active Field Assist purchase was found for this App Store account.")
+            restoreMessage = restoredSummary
             return true
         } catch {
             purchaseError = String(localized: "Restore failed: \(error.localizedDescription)")
             return false
         }
+    }
+
+    /// What Restore found, named by what is held now.
+    private var restoredSummary: String {
+        var held: [String] = []
+        if isFieldAssistPurchased { held.append(String(localized: "Field Assist")) }
+        if standardSubscription != nil { held.append(String(localized: "Standard")) }
+        if myManualsSubscription != nil { held.append(String(localized: "My Manuals")) }
+        if isMedicalComplianceActive { held.append(String(localized: "Medical Compliance")) }
+        guard !held.isEmpty else {
+            return String(localized: "No active Field Assist purchase was found for this App Store account.")
+        }
+        return String(localized: "\(ListFormatter.localizedString(byJoining: held)) purchases restored.")
     }
 
     // MARK: - Transaction Listener
@@ -458,7 +468,13 @@ class StoreKitService: ObservableObject {
         products.first { $0.id == Self.fieldAssistMonthlyId }
     }
 
-    /// Whether the user can access Medical Compliance features.
+    /// The Field Assist annual subscription product.
+    var fieldAssistAnnualProduct: Product? {
+        products.first { $0.id == Self.fieldAssistAnnualId }
+    }
+
+    /// Whether the user can access Medical Compliance features. Turning the mode on also needs a plan
+    /// that includes Standard (`MedicalModePlanPolicy`).
     /// Requires an active verified subscription in every build configuration.
     var canAccessMedicalCompliance: Bool {
         return isMedicalComplianceActive

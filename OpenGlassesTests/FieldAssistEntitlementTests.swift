@@ -75,11 +75,11 @@ final class FieldAssistEntitlementTests: XCTestCase {
 
     // MARK: - Store evidence
 
-    func testStoreCatalogOffersOnlyMonthlyButRetiredAnnualStillEntitles() {
+    func testStoreCatalogOffersMonthlyAndAnnual() {
         XCTAssertEqual(StoreKitService.fieldAssistCatalogProductIds,
-                       [StoreKitService.fieldAssistMonthlyId])
-        XCTAssertTrue(StoreKitService.fieldAssistSubscriptionIds.contains(StoreKitService.fieldAssistAnnualId),
-                      "Existing annual subscribers must retain access after annual is withdrawn")
+                       [StoreKitService.fieldAssistMonthlyId, StoreKitService.fieldAssistAnnualId])
+        XCTAssertTrue(StoreKitService.fieldAssistCatalogProductIds.isSubset(of: StoreKitService.fieldAssistSubscriptionIds),
+                      "a plan on sale has to unlock Field Assist")
     }
 
     func testVerifiedStorePurchaseGrants() {

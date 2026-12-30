@@ -1407,6 +1407,7 @@ struct FieldAssistSettingsView: View {
 
         Section {
             purchaseRow(store.fieldAssistMonthlyProduct, title: String(localized: "Monthly"), subtitle: String(localized: "Cancel anytime"), period: String(localized: "/month"))
+            purchaseRow(store.fieldAssistAnnualProduct, title: String(localized: "Annual"), subtitle: String(localized: "Cancel anytime"), period: String(localized: "/year"))
             if !store.hasCheckedEntitlements {
                 ProgressView("Checking purchases…")
             }

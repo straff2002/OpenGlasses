@@ -183,10 +183,20 @@ final class AllowanceServiceTests: XCTestCase {
 
     // MARK: - An exempt user
 
+    /// What the add-ons (My Manuals, Medical Compliance) are bought on top of.
+    func testTheBasePlanIsStandardOrAPlanThatIncludesIt() {
+        let base = inputs!
+        XCTAssertFalse(service(used: 0).hasBasePlan, "no plan")
+        for plan in [\AllowanceExemption.Inputs.standardActive, \.fieldAssistGranted, \.organisationProfile] {
+            inputs = base
+            inputs[keyPath: plan] = true
+            XCTAssertTrue(service(used: 0).hasBasePlan, "\(plan)")
+        }
+    }
+
     func testAnExemptUserIsNeverCountedAndNeverSeesACounter() {
         let base = inputs!
-        for exempt in [\AllowanceExemption.Inputs.standardActive, \.myManualsActive, \.medicalActive,
-                       \.fieldAssistGranted, \.organisationProfile] {
+        for exempt in [\AllowanceExemption.Inputs.standardActive, \.fieldAssistGranted, \.organisationProfile] {
             inputs = base
             inputs[keyPath: exempt] = true
             workspace = FileManager.default.temporaryDirectory
