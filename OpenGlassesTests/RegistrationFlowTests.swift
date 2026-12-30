@@ -27,13 +27,14 @@ final class RegistrationFlowTests: XCTestCase {
     }
 
     /// Three testers on 2026-10-08 saw only Meta AI's "Internal error" and asked what it meant.
-    /// The pre-hand-off copy names the gate and both ways through it, and quotes the dialog so a
+    /// The pre-hand-off copy says what it means, and quotes the dialog so a
     /// wearer who meets it knows it was expected.
-    func testBeforeHandoffCopyNamesTheGateAndBothWaysThrough() {
+    func testBeforeHandoffCopySaysWhatARefusalMeans() {
         let copy = RegistrationFlow.beforeHandoffMessage(appName: "Avenkin")
         XCTAssertTrue(copy.contains("Meta AI opens next"), "say the app is about to leave")
-        XCTAssertTrue(copy.contains("invited"), "the release channel is one way through")
-        XCTAssertTrue(copy.contains("Developer Mode"), "Developer Mode is the other")
+        XCTAssertFalse(copy.contains("invite"), "no invite-only wording")
+        XCTAssertTrue(copy.contains("hasn't approved"), "say what the refusal means")
+        XCTAssertTrue(copy.contains("Developer Mode"))
         XCTAssertTrue(copy.contains("verified Meta developers"),
                       "Meta switches Developer Mode on only for a verified developer account")
         XCTAssertTrue(copy.contains("five times"), "say how to reach Developer Mode")
@@ -230,13 +231,13 @@ final class RegistrationFlowTests: XCTestCase {
 
     // MARK: - Refused registration (release-channel gate)
 
-    /// Outside Developer Mode Meta registers a distributed app only for invited testers. The
-    /// refused wearer has to learn both ways in from the message itself.
-    func testNotApprovedMessageNamesBothWaysIn() {
+    /// The refused wearer learns what happened, with no invite-only or tester wording.
+    func testNotApprovedMessageSaysWhatHappened() {
         let message = RegistrationFlow.notApprovedMessage(appName: "Avenkin")
         XCTAssertTrue(message.contains("Avenkin"))
-        XCTAssertTrue(message.contains("invite-only"))
-        XCTAssertTrue(message.contains("tester group"))
+        XCTAssertTrue(message.contains("didn't approve"))
+        XCTAssertFalse(message.contains("invite"))
+        XCTAssertFalse(message.contains("tester"))
         XCTAssertTrue(message.contains("Developer Mode"))
         XCTAssertTrue(message.contains("verified Meta developer account"),
                       "Developer Mode is not a way in for a wearer without one")
@@ -252,11 +253,12 @@ final class RegistrationFlowTests: XCTestCase {
         XCTAssertNil(RegistrationFlow.callbackFailureMessage(.unregistrationError))
     }
 
-    func testApprovalTimeoutStatusFitsTheCapsuleAndMentionsTheGate() {
+    func testApprovalTimeoutStatusFitsTheCapsuleAndSaysWhatIsMissing() {
         let status = RegistrationFlow.approvalTimedOutStatus(appName: "Avenkin")
         XCTAssertLessThanOrEqual(status.count, 80, "too long for the status capsule: \(status)")
         XCTAssertTrue(status.contains("Meta AI"))
-        XCTAssertTrue(status.contains("invite-only"))
+        XCTAssertTrue(status.contains("hasn't approved"))
+        XCTAssertFalse(status.contains("invite"))
     }
 
     func testStatusNamesTheApp() {

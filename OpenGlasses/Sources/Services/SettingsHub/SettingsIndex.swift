@@ -741,7 +741,6 @@ enum SettingsIndex {
             setting("field-sync", String(localized: "Field Sync"),
                     String(localized: "sync, offline, queue", comment: "Settings search keywords, comma-separated"),
                     in: .fieldAssist, gate: on),
-            setting("default-session-mode", String(localized: "Default Session Mode"), in: .fieldAssist, gate: on),
             setting("time-billing", String(localized: "Time Billing"),
                     String(localized: "billing, units", comment: "Settings search keywords, comma-separated"),
                     in: .fieldAssist, gate: on),

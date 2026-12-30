@@ -8,7 +8,8 @@ final class PlainWordingGuardTests: XCTestCase {
                                   "risk of instability", "supposed to work", "designed to work",
                                   "hasn't been confirmed on", "hasn't been validated", "is for testing:", "still being tested",
                                   "hasn't been tested", "not been tested", "hasn't been tried", "not been tried on",
-                                  "not tried on a", "not tested on"]
+                                  "not tried on a", "not tested on",
+                                  "less tested", "invite-only", "coming in v"]
 
     static func offences(in text: String) -> [(line: Int, phrase: String)] {
         let lowered = text.lowercased()

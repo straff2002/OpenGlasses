@@ -304,7 +304,7 @@ final class SettingsIndexTests: XCTestCase {
         "category-accessibility", "reading-accessibility", "scene-narration", "blind-assistant-on-open",
         "readiness-check", "requests-processed-accessibility", "spoken-cues", "scan-assist",
         "describe-screenshots", "fingerspelling", "category-field-assist", "enable-field-assist", "workiz", "stock-system", "supplier-stock",
-        "default-vault", "reference-files", "manual-search", "field-sync", "default-session-mode",
+        "default-vault", "reference-files", "manual-search", "field-sync",
         "time-billing", "experts", "expert-stream-transport", "category-assisting",
         "category-look-and-feel", "theme", "accent-colour", "languages", "character", "category-tools", "quick-actions",
         "tools", "always-allowed", "offline-mode", "custom-vaults", "personal-notes", "documents", "study-mode", "reading",

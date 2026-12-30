@@ -380,7 +380,7 @@ fraction, and its table is recorded in this plan.
 | Arabic script | ar, ur | `.arabicStem` (ar), `.prefixStem` (ur) |
 | CJK | ja, ko, zh-Hans, zh-Hant | `.bigram` |
 
-A group ships marked "less tested" (Developer panel and support report) until its set has been run.
+A group ships marked "less tested" (Developer panel and support report) until its set has been run. (The mark was removed from both on 2026-12-30, by the owner's decision; the measurements here stand.)
 
 **Built (2026-10-29).** Measured on the Mac runner (`Scripts/retrieval-eval`, now compiling the P0–P2
 sources and each document's own script model) with every interface language's contextual model. Sets,
