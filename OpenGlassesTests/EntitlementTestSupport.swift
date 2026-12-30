@@ -13,7 +13,7 @@ struct AlwaysGrantedEntitlementProvider: FieldAssistEntitlementProvider {
         switch tier {
         case .personal:
             return FieldAssistEntitlementEvidenceSet(evidence: [
-                .verifiedStoreProduct(productID: StoreKitService.myManualsMonthlyId, expiration: expiration)
+                .verifiedStoreProduct(productID: StoreKitService.myManualsAddOnMonthlyId, expiration: expiration)
             ])
         case .solo, .team, .enterprise:
             return FieldAssistEntitlementEvidenceSet(evidence: [

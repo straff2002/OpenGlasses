@@ -3,13 +3,13 @@ import SwiftUI
 
 // Plan NH — the Standard subscription: its paywall, opened from the exhausted line, the Home line
 // and the notification; and Settings › Subscription, with the current plan, today's minutes and the
-// plans above. Laid out like the My Manuals paywall.
+// add-on and plan beside it. Laid out like the My Manuals paywall.
 
 /// What the Standard paywall says it includes.
 enum StandardPaywallCopy {
     static var headline: String { String(localized: "No daily limit") }
     static var summary: String {
-        String(localized: "Standard removes the 5-minute daily limit on the assistant, on every model you use. Without a subscription, 5 minutes a day are free and come back at midnight. My Manuals, Field Assist and Medical Compliance include no daily limit too.")
+        String(localized: "Standard removes the 5-minute daily limit on the assistant, on every model you use. Without a subscription, 5 minutes a day are free and come back at midnight. Field Assist and Medical Compliance include no daily limit too. My Manuals is a separate add-on.")
     }
     /// Quick help seeing is free for everyone, so nobody subscribes to get it.
     static var alwaysFree: String {
@@ -99,7 +99,8 @@ struct StandardPaywallSection: View {
                     AllowanceService.shared.refresh()
                     if store.standardSubscription != nil { onAccess?() }
                     restoreNotice = store.purchaseError
-                        ?? (store.hasActivePaidPlan ? store.restoreMessage : StandardPaywallCopy.noneFound)
+                        ?? (store.hasUnlimitedPlan || store.myManualsSubscription != nil
+                            ? store.restoreMessage : StandardPaywallCopy.noneFound)
                 }
             }
             .disabled(store.isRestoring)
@@ -126,7 +127,7 @@ struct StandardSubscriptionSheet: View {
     }
 }
 
-/// Settings › Subscription: the current plan, today's minutes, and the plans above it.
+/// Settings › Subscription: the current plan, today's minutes, the My Manuals add-on and Field Assist.
 struct SubscriptionSettingsView: View {
     @ObservedObject var appState: AppState
     @ObservedObject private var store = StoreKitService.shared
@@ -147,11 +148,11 @@ struct SubscriptionSettingsView: View {
                             .foregroundStyle(status.isLow ? OGTheme.warnLabel : Color.secondary)
                     }
                 }
-                if store.standardSubscription != nil {
+                if store.standardSubscription != nil || store.myManualsSubscription != nil {
                     Button("Manage subscription") { Task { await store.showManageSubscription() } }
                 }
             }
-            if !store.hasActivePaidPlan {
+            if !store.hasUnlimitedPlan {
                 StandardPaywallSection(store: store)
             }
             Section {
@@ -160,6 +161,12 @@ struct SubscriptionSettingsView: View {
                 } label: {
                     SettingsLinkLabel(.myManuals)
                 }
+            } header: {
+                Text("Add-on")
+            } footer: {
+                Text("A separate subscription for your own manuals. It doesn't remove the daily limit.")
+            }
+            Section {
                 NavigationLink {
                     SettingsCategoryScreen(appState: appState, id: .fieldAssist)
                 } label: {
@@ -168,7 +175,7 @@ struct SubscriptionSettingsView: View {
             } header: {
                 Text("Plans above Standard")
             } footer: {
-                Text("Each includes no daily limit.")
+                Text("Includes no daily limit.")
             }
         }
         .ogFormStyle()
@@ -177,22 +184,31 @@ struct SubscriptionSettingsView: View {
         .task { if store.standardProducts.isEmpty { await store.loadProducts() } }
     }
 
+    /// The plan, and the My Manuals add-on when it is held beside one.
     private var currentPlan: String {
+        guard store.myManualsSubscription != nil else {
+            return basePlan ?? String(localized: "Free · 5 minutes a day")
+        }
+        guard let basePlan else { return String(localized: "My Manuals · 5 free minutes a day") }
+        return String(localized: "\(basePlan) and My Manuals")
+    }
+
+    /// The plan that lifts the daily limit, if any.
+    private var basePlan: String? {
         let fieldAssist = FieldAssistEntitlement.shared.decision()
         if fieldAssist.isGranted, let tier = fieldAssist.tier, tier >= .solo {
-            let name = String(localized: "Field Assist · \(tier.label)")
-            // Someone holding both uses both (My Manuals outside a job), so both are named.
-            return store.myManualsSubscription != nil ? String(localized: "\(name) and My Manuals") : name
+            return String(localized: "Field Assist · \(tier.label)")
         }
-        if store.myManualsSubscription != nil { return String(localized: "My Manuals") }
         if store.isMedicalComplianceActive { return String(localized: "Medical Compliance") }
         if let standard = store.standardSubscription {
-            return String(localized: "Standard · \(standard.planName)")
+            // "Standard and My Manuals", without the period in the middle.
+            return store.myManualsSubscription != nil ? String(localized: "Standard")
+                : String(localized: "Standard · \(standard.planName)")
         }
         if let organisation = PolicyEnvelope.organizationName {
             return String(localized: "Provided by \(organisation)")
         }
-        return String(localized: "Free · 5 minutes a day")
+        return nil
     }
 
     private var exemptNote: String {
@@ -229,10 +245,9 @@ struct AllowanceHomeLine: View {
 }
 
 extension StoreKitService {
-    /// Any store subscription that includes no daily limit (Plan NH decision 6). Licences and
-    /// organisation profiles are read by `AllowanceExemption`, not here.
-    var hasActivePaidPlan: Bool {
-        standardSubscription != nil || myManualsSubscription != nil || isFieldAssistPurchased
-            || isMedicalComplianceActive
+    /// Any store subscription that includes no daily limit (Plan NH decision 6). My Manuals is an
+    /// add-on and does not. Licences and organisation profiles are read by `AllowanceExemption`.
+    var hasUnlimitedPlan: Bool {
+        standardSubscription != nil || isFieldAssistPurchased || isMedicalComplianceActive
     }
 }

@@ -11,10 +11,8 @@ enum AllowanceExemption {
         // 1. A paid tier or licence (decision 6).
         /// The Standard subscription.
         var standardActive = false
-        /// The My Manuals subscription.
-        var myManualsActive = false
-        /// Field Assist at any tier: a store subscription, a licence code or an organisation's
-        /// licence (`FieldAssistEntitlement`).
+        /// Field Assist: a store subscription, a licence code or an organisation's licence. Not My
+        /// Manuals, an add-on that leaves the limit in place (owner 2026-12-30).
         var fieldAssistGranted = false
         /// Medical Compliance (`StoreKitService.isMedicalComplianceActive`).
         var medicalActive = false
@@ -53,7 +51,7 @@ enum AllowanceExemption {
     /// Every reason that applies, in a fixed order.
     static func reasons(_ inputs: Inputs) -> [Reason] {
         var reasons: [Reason] = []
-        if inputs.standardActive || inputs.myManualsActive || inputs.fieldAssistGranted
+        if inputs.standardActive || inputs.fieldAssistGranted
             || inputs.medicalActive || inputs.organisationProfile {
             reasons.append(.paidTier)
         }

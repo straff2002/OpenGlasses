@@ -185,7 +185,7 @@ final class AllowanceServiceTests: XCTestCase {
 
     func testAnExemptUserIsNeverCountedAndNeverSeesACounter() {
         let base = inputs!
-        for exempt in [\AllowanceExemption.Inputs.standardActive, \.myManualsActive, \.medicalActive,
+        for exempt in [\AllowanceExemption.Inputs.standardActive, \.medicalActive,
                        \.fieldAssistGranted, \.organisationProfile] {
             inputs = base
             inputs[keyPath: exempt] = true

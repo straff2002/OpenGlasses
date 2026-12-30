@@ -185,6 +185,8 @@ enum MyManualsPaywallCopy {
     static let title = "My Manuals"
     static let locked = "My Manuals needs an active subscription. Your files stay on this phone, and you can still remove them."
     static let summary = String(localized: "Keep your manuals. Ask by voice, hear the page cited, and open the source on your phone.")
+    /// Said before anyone buys it, unless their plan already lifts the limit.
+    static let addOn = String(localized: "My Manuals is an add-on. It doesn't remove the daily limit: without Standard, questions about your manuals count towards the 5 free minutes a day.")
     static var pageLimits: String {
         let entitlement = FieldAssistEntitlement.shared
         let limits = entitlement.manualLimits() ?? ManualLimits.personal
@@ -203,5 +205,5 @@ enum MyManualsPaywallCopy {
     }
     static let upgrade = String(localized: "Field Assist is a separate service for jobs, trade references and professional tools.")
     static let disclosure = String(localized: "Your manuals are indexed on this phone and excluded from library sharing and export. Selected passages and rendered page images may be sent to your chosen AI provider. Supported local models process content on this phone; available manual tools vary by model. A private record of which manuals you've added — fingerprints and dates, never the manual — syncs through your iCloud.")
-    static var all: [String] { [title, locked, summary, pageLimits, upgrade, disclosure] }
+    static var all: [String] { [title, locked, summary, addOn, pageLimits, upgrade, disclosure] }
 }

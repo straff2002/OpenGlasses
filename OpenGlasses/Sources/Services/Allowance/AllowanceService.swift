@@ -103,6 +103,11 @@ final class AllowanceService: ObservableObject {
         DailyAllowancePolicy.homeStatus(usedSeconds: usedTodaySeconds, exempt: isExempt)
     }
 
+    /// Whether a plan, licence or organisation profile lifts the limit, on any build.
+    var planLiftsLimit: Bool {
+        AllowanceExemption.reasons(exemptionInputs(utterance: nil)).contains(.paidTier)
+    }
+
     /// The exemption for a turn saying `utterance`.
     func exemptionInputs(utterance: String?) -> AllowanceExemption.Inputs {
         var current = inputs()
@@ -299,8 +304,8 @@ final class AllowanceService: ObservableObject {
         let store = StoreKitService.shared
         var inputs = AllowanceExemption.Inputs()
         inputs.standardActive = store.standardSubscription != nil
-        inputs.myManualsActive = store.myManualsSubscription != nil
-        inputs.fieldAssistGranted = FieldAssistEntitlement.shared.isGranted
+        // `.fieldWork`, never `isGranted`: a My Manuals subscription is granted at the personal tier.
+        inputs.fieldAssistGranted = FieldAssistEntitlement.shared.has(.fieldWork)
         inputs.medicalActive = store.isMedicalComplianceActive
         inputs.organisationProfile = PolicyEnvelope.isManaged
         inputs.purchasesUnread = !store.hasCheckedEntitlements
