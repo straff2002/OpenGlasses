@@ -143,12 +143,9 @@ protocol it was saved with (new ones start on the beta) and can choose either; p
 "OpenAI Realtime" for a server that follows OpenAI's current protocol. Both
 session-update payloads and the tool envelopes are covered by golden tests.
 
-## Verification status
+## Check your setup
 
-Qwen and Doubao adapters have documentation-derived contract fixtures and shared
-engine tests. These fixtures are not captured server traffic. **No authenticated
-Qwen or Doubao live session has been verified yet:** matching account credentials
-are not configured locally.
+The Qwen and Doubao live models are in beta.
 
 After supplying account settings, run Test Connection, then verify microphone
 input, streamed replies, input/output transcripts, interruption, tool execution,

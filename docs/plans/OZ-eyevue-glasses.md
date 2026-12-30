@@ -7,7 +7,7 @@ against published example frames. **Not run on glasses by us**: we own no pair. 
 translation catalog yet. Owed: a first pass on a real pair ([checklist](../eyevue-hardware-validation.md)).
 **Owner decision, 2026-12-26:** the plan, the voice link and small photos, as one PR. No photos over the
 glasses' Wi-Fi.
-**Track:** Glasses. TestFlight builds only; the phone-only store build has none of it.
+**Track:** Glasses. Every glasses build, the App Store version included; the phone-only build has none of it.
 **Comes from:** a user who could see their EYEVUE glasses in the HeyCyan scan and could go no further, and
 [Plan CQ](CQ-third-party-glasses-backends.md)'s amendment of 2026-12-13 (item 5), which recorded this second
 platform and left it unscheduled.

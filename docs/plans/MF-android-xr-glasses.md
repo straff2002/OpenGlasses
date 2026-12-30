@@ -7,7 +7,7 @@ plan now has a connector for each Meta seam (§ Connector map). P1a and P2a can 
 needs a pair, ours or a tester's running P1a's check; the device half of P1b follows P1; P2b waits
 for the SDK to be published; P3 is a decision about Plan [BA](BA-android-port.md), not a build.
 7 decisions open (2 and 3 were taken with P0).
-**Track:** every channel; P0 touches the phone-only store build as well as the glasses build.
+**Track:** every channel; P0 touches the phone-only build as well as the glasses build.
 **Builds on:**
 - Plan [CQ](CQ-third-party-glasses-backends.md) P0/P1: `GlassesTier` + `GlassesTierPolicy`, the
   data-only `MicRoutePolicy.glassesNameMarkers`, and the `GlassesCameraBackend` seam.
@@ -93,7 +93,7 @@ whose surface is unknown; every cell in that column is a slot, not a design.
 - **The session card.** It reads `GlassesReachabilityDiagnosis`, which is DAT-only. A wearer with only
   these glasses sees "no glasses added" and a Connect button that can never succeed for them. Ray-Ban
   Meta Audio, the camera-less pair DAT never lists, has the same problem today.
-- **The phone-only store build drops them if the name says "glasses".** That build's markers are just
+- **The phone-only build drops them if the name says "glasses".** That build's markers are just
   `["glasses"]` and it offers no Glasses mic route (`MicRoute.available`). The Headset route
   deliberately never takes a port that `looksLikeGlasses` (`preferredInputIndex`, so a Meta pair's
   hands-free link isn't opened by accident). So if the pair advertises a name containing "glasses",
@@ -192,7 +192,7 @@ recording, or anything about the tester. The tester sends it through the existin
 
 **Developer panel only, glasses build only: what the pair advertises.** A read-only Bluetooth LE scan
 that lists the advertised name and service UUIDs of a device whose name matches. It connects to
-nothing and writes nothing. The store build has no Bluetooth usage key (`prepare-phone-only-build.py`
+nothing and writes nothing. The phone-only build has no Bluetooth usage key (`prepare-phone-only-build.py`
 removes it), so the step is compiled out there.
 
 Tests (`GlassesCheckReportTests`, `GlassesCheckFlowTests`):

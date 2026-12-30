@@ -1,5 +1,9 @@
 # Plan IK — A Store Build Without the Glasses SDK (phone and earbuds on the App Store, glasses on TestFlight)
 
+> **Not the App Store version (owner, 2026-12-29).** The App Store version is the ordinary glasses build
+> without Meta's experimental features (Plan [OI](OI-experimental-sections-and-the-meta-review-build.md)).
+> The variant this plan built stays in the repository, and nothing below is owed for the launch.
+
 **Status:** 🚧 Core built 2026-11-03 (resumed 2026-11-01 for App Store remediation). `OPENGLASSES_PHONE_ONLY=1` (alias `OPENGLASSES_NO_GLASSES_SDK=1`) generates the phone-only variant: the Meta packages live in the `project.glasses-sdk.yml` overlay, `project.phone-only.yml` leaves them out, and `Scripts/check-phone-only-artifact.py` rejects an app or archive that links the SDK or carries Meta text. Cloud AI sharing is asked per service when it is set up (`CloudSharingReview`). Owed: a distribution-signed archive checked with `--require-signed`, a device pass of the phone-only build, and translations for its new strings. See [the build procedure](../app-store-phone-only-build.md). This replaces JE's receipt-based hardware availability rule because App Review also uses sandbox receipts. The historical investigation and proposals below remain for context.
 **Track:** Distribution (both the consumer app and Field Assist).
 **Related:** Plan [IL](IL-technician-app.md) (the licence-only technician app; since 2026-10-17 it

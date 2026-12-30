@@ -1,7 +1,7 @@
 # HeyCyan glasses: hardware check (tester checklist)
 
 For whoever holds a pair of HeyCyan-compatible glasses and a build of the app with the glasses features
-(not the phone-only store build). Nothing here has been run yet; every step is owed. The protocol is
+(not the phone-only build). Nothing here has been run yet; every step is owed. The protocol is
 described in `docs/heycyan-protocol.md` and the plan in `docs/plans/IG-heycyan-glasses-backend.md`.
 
 Work through the steps in order: each one depends on the one before. When a step does not give the

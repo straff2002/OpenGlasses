@@ -6,7 +6,7 @@ check*). Owed: the catalog strings and P2, the pass with real controllers. No re
 been tried yet. See *P0 as built* and *P1 as built*.
 Drafted 2026-12-18; all six decisions taken as recommended by the owner the same day (see *Decisions
 taken*).
-**Track:** Input and accessibility. Every build, including the phone-only store build: the controller
+**Track:** Input and accessibility. Every build, including the phone-only build: the controller
 lane uses Apple's public GameController framework and nothing from Meta's SDK.
 **Comes from:** the owner, 2026-12-18, after a survey of other smart-glasses platforms. Several of
 them treat small Bluetooth controllers (a thumb-sized gamepad, a ring, a watch) as first-class input,
@@ -271,7 +271,7 @@ differs from the design, or the design left a choice:
    [Plan OI](OI-experimental-sections-and-the-meta-review-build.md) has moved Temple Taps to Glasses › Experimental, so its rows
    appear on this screen only in a build with our experiments, and only where Advanced would be shown.
 5. **The default bindings are the ones in §4.**
-6. **The phone-only store build includes it.** It needs no glasses and uses a public framework.
+6. **The phone-only build includes it.** It needs no glasses and uses a public framework.
 
 ## Risks
 

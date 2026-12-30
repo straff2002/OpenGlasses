@@ -13,7 +13,7 @@ for everyone and everything else counts for everyone**, VoiceOver and Accessibil
 in App Store Connect. **Changed by the owner 2026-12-30:** My Manuals is an **add-on held beside Standard**, not a
 plan above it: it no longer lifts the daily limit, and it is a new product in a group of its own (§5). The same
 day **Medical Compliance became an add-on too**: it needs Standard to be turned on, and lifts no limit (§5).
-**Track:** Consumer pricing. The phone-only App Store build first; the glasses build gets the same rules.
+**Track:** Consumer pricing. Every build has the same rules; the App Store version is the glasses build without Meta's experimental features.
 **Builds on:** Plan [GB](GB-field-test-round-3.md) P5 (the spend cap: a pure policy and a gate in
 `LLMService` that answers a turn instead of sending it), Plan [JK](JK-my-manuals.md) (the My Manuals
 subscription and its paywall), Plan [MH](MH-app-store-compliance-gaps.md) P0 (the trial and price line on

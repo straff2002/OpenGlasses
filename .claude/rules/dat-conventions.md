@@ -362,8 +362,10 @@ around them.
 - **Ray-Ban Meta Audio (no camera) is not supported by DAT** in any release (ios #345): it never
   lists or connects. It is a plain Bluetooth headset.
 - **App Store review and DAT**: developers report that because the SDK links ExternalAccessory,
-  Apple asks for an MFi product id that Meta cannot issue (ios discussion #313). The store-bound
-  build is the phone-only variant (`OPENGLASSES_PHONE_ONLY=1`); glasses builds go through TestFlight.
+  Apple asks for an MFi product id that Meta cannot issue (ios discussion #313). **The App
+  Store version is still the glasses build, without Meta's experimental features** (owner decision
+  2026-12-29): the ordinary project, generated with no flags, whose archive reads `STORE-SAFE`. It is
+  not the phone-only variant (`OPENGLASSES_PHONE_ONLY=1`); don't propose that one.
 - Meta runs a docs MCP server at `https://mcp.developer.meta.com/wearables` (HTTP, no auth), useful
   for checking an API before trusting this file or memory.
 

@@ -334,4 +334,4 @@ Taken 2026-11-25: 1–8 and 10–14 as recommended. 9 changed (below). 15 became
   "not in this vault".
 - Applying a portal set never removes a phone-reviewed FP entry, and the reverse.
 - No app release is needed to add, change or remove a row. P1 needs one app release, the first store update
-  after the phone-only submission.
+  after the first submission.

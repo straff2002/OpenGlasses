@@ -10,7 +10,7 @@ and stricter flag), Plan [OD](OD-capture-button-to-talk.md) (capture button), Pl
 [GJ](GJ-remappable-temple-gestures.md) (temple taps), Plan
 [OF](OF-pocket-controller-and-one-input-map.md) (one Buttons and Gestures screen), Plan
 [OC](OC-glasses-family-choice.md) (HeyCyan glasses), Plan [IK](IK-store-build-without-glasses-sdk.md)
-(the phone-only store build), Plan [HA](HA-settings-hub-and-org-lockdown.md) (what a managed phone
+(the phone-only build), Plan [HA](HA-settings-hub-and-org-lockdown.md) (what a managed phone
 shows).
 
 ## Outcome
@@ -75,7 +75,7 @@ The word goes in the header only, so "(Experimental)" comes off the names.
 ## The flag
 
 - `./Scripts/generate-xcodeproj.sh` defines `AVENKIN_EXPERIMENTAL` and stamps the `Info.plist`, the way
-  Plan JV's flag does, unless `AVENKIN_EXPERIMENTAL=0` is set. The phone-only store product never has it,
+  Plan JV's flag does, unless `AVENKIN_EXPERIMENTAL=0` is set. The phone-only build never has it,
   and asking for both is refused.
 - `AVENKIN_DAT_EXPERIMENTAL=1` always includes it. The reverse is not true: our experiments never bring in
   Meta's experimental modules.
@@ -86,9 +86,9 @@ The word goes in the header only, so "(Experimental)" comes off the names.
 | Build | Our experiments | Meta's experimental APIs | Glasses SDK |
 |---|---|---|---|
 | Tester, everything | Yes | Yes | Yes |
-| **Meta review** (the ordinary build) | **Yes, switched off** | **No** | **Yes** |
+| **Meta review and the App Store** (the ordinary build) | **Yes, switched off** | **No** | **Yes** |
 | None at all (`AVENKIN_EXPERIMENTAL=0`) | No | No | Yes |
-| App Store, phone only | No | No | No |
+| Phone only (not the App Store version) | No | No | No |
 
 **Off means off.** The switches are saved on the phone and outlive an update. If a build only hid the
 section, somebody who had turned a feature on would keep running it with no switch to stop it. So every
@@ -170,7 +170,8 @@ declarations ask for "any information a reviewer needs to test the main flow".
 
 **What approval gives.** The version can go to Meta's Production channel, so people can connect without an
 invitation to our tester channel. It does not open the App Store: Meta's iOS guide still says publishing
-there is not supported with this SDK, so the store build stays phone-only.
+there is not supported with this SDK. **Owner, 2026-12-29:** the App Store version is this same glasses
+build, without Meta's experimental features. It is not phone-only.
 
 **Where it stands, 2026-12-30.** The owner confirms the organisation is verified, the name and both icons are
 in, and TestFlight builds have connected through Meta AI. Meta also requires a terms link: the site's terms
