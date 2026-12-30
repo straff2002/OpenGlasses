@@ -1,7 +1,7 @@
 import Foundation
 
 /// "And check in every 30 minutes", for something asked of the wearer's computer. The computer keeps the
-/// time (`Tools/avenkin-desk/checkin.go`); what it says arrives as a message from it.
+/// time (`checkin.go` in avenkin-desk); what it says arrives as a message from it.
 @MainActor
 final class ComputerCheckIn {
     /// The program's own limits, held here too.

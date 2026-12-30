@@ -148,6 +148,10 @@ wearer's words. A refusal names those it might be in `conversations`, each with 
 Each phone has its own key, sent as `Authorization: Bearer <key>`. It gets the key once, from `POST /v1/pair`
 with `{"code", "owner", "device"}`: the secret from the code it scanned, and, if known, its owner's name and a
 short word for what it is, such as "iPad". A code works once, for ten minutes.
+The phone adds `confirm=1` when it asks
+such a computer how a run is going: having read that it ended doesn't mean the wearer has the answer, and the
+phone says that itself, with the run's id in `POST /v1/messages/received`. Until then the computer may have the
+phone show a notification (Plan IC P8).
 
 **Identity is `(id, revision)`, and it decides what the wearer hears.** A question is surfaced once
 per identity: polling the same pending question every four seconds is not the agent asking again. A

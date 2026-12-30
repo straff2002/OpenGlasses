@@ -1,7 +1,7 @@
 import Foundation
 
 /// Something an agent on a paired computer is asking the wearer partway through its work, and is waiting
-/// to hear (`Tools/avenkin-desk/ask.go`).
+/// to hear (`ask.go` in avenkin-desk).
 struct ComputerQuestion: Equatable, Sendable {
     let id: String
     /// The agent's name, such as Claude Code.

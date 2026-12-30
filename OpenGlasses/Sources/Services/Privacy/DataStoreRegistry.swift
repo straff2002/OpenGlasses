@@ -187,6 +187,9 @@ enum SensitiveStore: String, CaseIterable {
     case standingApprovals
     /// The wearer's paired computers (Plan IC): one device-only Keychain item.
     case pairedComputers
+    /// Where each paired computer has this phone notified (Plan IC P8): one device-only Keychain item, shared with
+    /// the app's notification extension.
+    case computerNotifications
     case spotlightIndex
 
     // Skills
@@ -1652,6 +1655,17 @@ enum SensitiveStore: String, CaseIterable {
                           deleteSubject: .notSubjectLinked, owner: "PairedComputerStore",
                           ownerPaths: ["OpenGlasses/Sources/Services/SendPicture/PairedComputerStore.swift"],
                           location: "Keychain pairedComputers.v1: name, addresses, certificate fingerprint and key")
+
+        case .computerNotifications:
+            // For each paired computer: its address at the push service and that address's two keys, this
+            // phone's Apple token, and the name, addresses, fingerprint and key the notification extension
+            // needs to fetch the words. Emptied when notifications are turned off or the computer is removed.
+            return Record(store: self, dataClass: .credential, subjectLinkage: .wearer,
+                          protection: .keychainAfterFirstUnlockThisDeviceOnly, backupExcluded: true,
+                          retention: .none, deleteAll: .api("ComputerPushShelf.deleteAll()"),
+                          deleteSubject: .notSubjectLinked, owner: "ComputerPushShelf",
+                          ownerPaths: ["OpenGlasses/Sources/Shared/ComputerNotice.swift"],
+                          location: "Keychain computerNotifications.v1, in the App Group: push address, keys and Apple token")
 
         case .agentActivityLog:
             // Every call from every agent of the wearer's (Plan OB P2): the agent's name, the tool, how it was

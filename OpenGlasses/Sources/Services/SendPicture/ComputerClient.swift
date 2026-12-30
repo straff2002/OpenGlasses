@@ -23,13 +23,20 @@ struct ComputerCall: Equatable, Sendable {
     /// Asked over and over: the network list keeps only the latest, so it doesn't push the rest out.
     var isRoutine = false
     /// Keeps the request open until there is something newer than this, or `longestHold` has passed
-    /// (`Tools/avenkin-desk/hold.go`). The computer can't call the phone, so this is how it answers at once.
+    /// (`hold.go` in avenkin-desk). The computer can't call the phone, so this is how it answers at once.
     var since: ComputerChange?
 
     static let longestHold: TimeInterval = 25
 
-    /// The path with what the program reads from it.
-    var target: String { since.map { "\(path)?wait=\(Int(Self.longestHold))&since=\($0.name)" } ?? path }
+    /// The path with what the program reads from it. On a question it says that this phone tells the computer
+    /// itself when the wearer has the answer: one that iOS stopped as the answer arrived never does, and gets a
+    /// notification.
+    var target: String {
+        var asked: [String] = []
+        if let since { asked = ["wait=\(Int(Self.longestHold))", "since=\(since.name)"] }
+        if method == "GET", path.hasPrefix("/v1/runs/") { asked.append("confirm=1") }
+        return asked.isEmpty ? path : path + "?" + asked.joined(separator: "&")
+    }
 }
 
 /// The program's own name for what it last told the phone. An older program gives none, and is asked again
@@ -277,46 +284,5 @@ struct HTTPComputerClient: ComputerClient {
             if answered { throw CutOff() }
             throw pin.refusedCertificate ? ComputerClientError.pairAgain : ComputerClientError.unreachable
         }
-    }
-}
-
-extension HTTPComputerClient {
-    /// Trusts one certificate, by fingerprint, and follows no redirect: neither the key nor a pairing code
-    /// may follow one.
-    private final class CertificatePin: NSObject, URLSessionTaskDelegate, @unchecked Sendable {
-        private let fingerprint: String
-        private let lock = NSLock()
-        private var refused = false
-
-        init(fingerprint: String) { self.fingerprint = fingerprint }
-
-        var refusedCertificate: Bool { lock.withLock { refused } }
-
-        // Asked for the connection or for the request, depending on how the request was made. Both answer
-        // the same, and as callbacks: the `async` form was never asked for a request made with `bytes(for:)`.
-        func urlSession(_ session: URLSession, didReceive challenge: URLAuthenticationChallenge,
-                        completionHandler: @escaping (URLSession.AuthChallengeDisposition, URLCredential?) -> Void) {
-            answer(challenge, completionHandler)
-        }
-
-        func urlSession(_ session: URLSession, task: URLSessionTask, didReceive challenge: URLAuthenticationChallenge,
-                        completionHandler: @escaping (URLSession.AuthChallengeDisposition, URLCredential?) -> Void) {
-            answer(challenge, completionHandler)
-        }
-
-        private func answer(_ challenge: URLAuthenticationChallenge,
-                            _ reply: (URLSession.AuthChallengeDisposition, URLCredential?) -> Void) {
-            guard challenge.protectionSpace.authenticationMethod == NSURLAuthenticationMethodServerTrust,
-                  let trust = challenge.protectionSpace.serverTrust,
-                  let chain = SecTrustCopyCertificateChain(trust) as? [SecCertificate], let certificate = chain.first,
-                  PairedComputer.fingerprint(of: SecCertificateCopyData(certificate) as Data) == fingerprint else {
-                lock.withLock { refused = true }
-                return reply(.cancelAuthenticationChallenge, nil)
-            }
-            reply(.useCredential, URLCredential(trust: trust))
-        }
-
-        func urlSession(_ session: URLSession, task: URLSessionTask, willPerformHTTPRedirection response: HTTPURLResponse,
-                        newRequest request: URLRequest) async -> URLRequest? { nil }
     }
 }

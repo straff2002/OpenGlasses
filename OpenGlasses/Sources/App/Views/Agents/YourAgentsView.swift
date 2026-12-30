@@ -51,7 +51,7 @@ struct OwnAgentsRows: View {
                 Text("Agent activity")
             }
             NavigationLink {
-                YourComputerView(store: wiring.computers, client: wiring.computerClient)
+                YourComputerView(store: wiring.computers, client: wiring.computerClient, push: wiring.computerPush)
             } label: {
                 Text("Your computer")
             }

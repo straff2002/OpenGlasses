@@ -4,7 +4,7 @@
     python3 -I Scripts/sync-extension-catalogs.py            rewrite them from the app's catalog
     python3 -I Scripts/sync-extension-catalogs.py --check    report what would change, write nothing
 
-Each extension (the Home Screen widget and Live Activity, the watch app and the watch widget) runs
+Each extension (the Home Screen widget and Live Activity, the notification extension, the watch app and the watch widget) runs
 in its own bundle, and `String(localized:)` and `Text("…")` look there, not in the app's bundle. So
 each one carries a small `Localizable.xcstrings` with just the keys it shows. The app's catalog,
 OpenGlasses/Sources/Resources/Localizable.xcstrings, is still the one place translations are made,
@@ -29,6 +29,7 @@ ROOT = Path(__file__).resolve().parent.parent
 CATALOG = ROOT / "OpenGlasses/Sources/Resources/Localizable.xcstrings"
 EXTENSION_CATALOGS = (
     "GlassesActivityWidget/Localizable.xcstrings",
+    "OpenGlassesNotificationExtension/Localizable.xcstrings",
     "OpenGlassesWatch/Localizable.xcstrings",
     "OpenGlassesWatchWidget/Localizable.xcstrings",
 )

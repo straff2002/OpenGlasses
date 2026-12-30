@@ -100,7 +100,7 @@ final class DeepLinkSchemeTests: XCTestCase {
         let pattern = try NSRegularExpression(
             pattern: #"scheme[^\n]{0,40}==\s*"(open"# + "glasses" + #"|avenkin)""#, options: [.caseInsensitive])
         for directory in ["OpenGlasses/Sources", "GlassesActivityWidget", "OpenGlassesWatch",
-                          "OpenGlassesWatchWidget", "OpenGlassesShareExtension"] {
+                          "OpenGlassesWatchWidget", "OpenGlassesShareExtension", "OpenGlassesNotificationExtension"] {
             let base = Self.repoRoot.appendingPathComponent(directory)
             guard let walker = FileManager.default.enumerator(at: base, includingPropertiesForKeys: nil) else { continue }
             for case let file as URL in walker where file.pathExtension == "swift" {
