@@ -3760,10 +3760,13 @@ class AppState: ObservableObject, AppStateProtocol {
 
         // A calendar event with other people on it is changed only after the wearer is asked.
         if let calendarTool = nativeToolRegistry.tool(named: "calendar") as? CalendarTool {
-            calendarTool.confirm = { [weak self] summary in
+            calendarTool.confirm = { [weak self] question in
                 guard let self else { return .declined }
-                return await self.toolConfirmationCoordinator.requestConfirmation(toolName: "calendar",
-                                                                                 summary: summary)
+                let always = StandingApprovalPolicy.calendar(question.kind)
+                if self.nativeToolRouter.standingYesCoversQuestion(always) { return .approved }
+                return await self.toolConfirmationCoordinator.requestConfirmation(
+                    toolName: "calendar", summary: question.text, alwaysOptions: [always],
+                    answerWithin: question.answerWithin)
             }
         }
 

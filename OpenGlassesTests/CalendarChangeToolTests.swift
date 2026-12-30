@@ -94,6 +94,7 @@ final class CalendarChangeToolTests: XCTestCase {
     private var clock: Clock!
     private var tool: CalendarTool!
     private var asked: [String] = []
+    private var kinds: [CalendarQuestion.Kind] = []
     private var answer: ConfirmationOutcome = .approved
 
     override func setUp() async throws {
@@ -102,9 +103,11 @@ final class CalendarChangeToolTests: XCTestCase {
         self.clock = clock
         tool = CalendarTool(eventStore: store, calendar: calendar, now: { clock.now })
         asked = []
+        kinds = []
         answer = .approved
         tool.confirm = { [weak self] question in
-            self?.asked.append(question)
+            self?.asked.append(question.text)
+            self?.kinds.append(question.kind)
             return self?.answer ?? .declined
         }
     }
@@ -361,6 +364,35 @@ final class CalendarChangeToolTests: XCTestCase {
         let reply = try await run(["action": "delete", "search": "review"])
         XCTAssertTrue(reply.contains("changed while you were being asked"), reply)
         XCTAssertEqual(store.events.count, 1)
+    }
+
+    func testAYesGivenTooLateChangesNothing() async throws {
+        add("Review", date(8, 15)) { $0.hasGuests = true }
+        let clock = self.clock!
+        var given: TimeInterval?
+        tool.confirm = { question in
+            given = question.answerWithin
+            clock.now += CalendarTool.answerWithin
+            return .approved
+        }
+        let reply = try await run(["action": "delete", "search": "review"])
+        XCTAssertTrue(reply.contains("didn't answer in time"), reply)
+        XCTAssertEqual(store.writes, 0)
+        XCTAssertEqual(given, CalendarTool.answerWithin)
+        XCTAssertLessThan(CalendarTool.answerWithin, tool.executionSemantics.timeout.resolved(default: 30))
+    }
+
+    func testEachQuestionSaysWhatItsAlwaysCovers() async throws {
+        add("Review", date(8, 15)) { $0.hasGuests = true }
+        addStandup()
+        answer = .declined
+        _ = try await run(["action": "move", "search": "review", "date": "2027-01-11"])
+        _ = try await run(["action": "delete", "search": "review"])
+        _ = try await run(["action": "delete", "search": "standup", "scope": "future"])
+        XCTAssertEqual(kinds, [.changeWithGuests, .deleteWithGuests, .deleteLater])
+        let options = CalendarQuestion.Kind.allCases.map(StandingApprovalPolicy.calendar)
+        XCTAssertEqual(Set(options.map(\.key)).count, options.count)
+        XCTAssertEqual(Set(options.map(\.title)).count, options.count)
     }
 
     // MARK: - Clashes

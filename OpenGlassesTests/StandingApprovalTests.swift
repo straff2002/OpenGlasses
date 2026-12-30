@@ -288,6 +288,30 @@ final class StandingApprovalTests: XCTestCase {
         XCTAssertNil(heater.text)
     }
 
+    /// The calendar asks from inside its own call, so its question goes through the same store.
+    func testAlwaysOnAToolsOwnQuestionIsKeptAndRecognised() async {
+        let coordinator = ToolConfirmationCoordinator()
+        let router = makeRouter(coordinator)
+        let moving = StandingApprovalPolicy.calendar(.changeWithGuests)
+        XCTAssertFalse(router.standingYesCoversQuestion(moving))
+        let asking = Task {
+            await coordinator.requestConfirmation(toolName: "calendar", summary: "Move it?", alwaysOptions: [moving])
+        }
+        while coordinator.pending == nil { await Task.yield() }
+        XCTAssertTrue(coordinator.resolveByVoice("yes, always"))
+        let outcome = await asking.value
+        XCTAssertEqual(outcome, .approved)
+        XCTAssertTrue(router.standingYesCoversQuestion(moving))
+        XCTAssertFalse(router.standingYesCoversQuestion(StandingApprovalPolicy.calendar(.deleteWithGuests)))
+    }
+
+    func testAQuestionWithATimeLimitIsTakenAway() async {
+        let coordinator = ToolConfirmationCoordinator()
+        let outcome = await coordinator.requestConfirmation(toolName: "calendar", summary: "Move it?", answerWithin: 0.05)
+        XCTAssertEqual(outcome, .declined)
+        XCTAssertNil(coordinator.pending)
+    }
+
     func testTheWholeHomeStillAsksAboutADoor() async {
         let coordinator = ToolConfirmationCoordinator()
         var spoken: [String] = []

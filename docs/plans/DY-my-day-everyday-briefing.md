@@ -218,7 +218,10 @@ one of them shared, is owed.
   all-day event takes a day only. Nothing is moved into the past.
 - **Refused, with the reason:** a read-only calendar, and an event someone else organised.
 - **Other people.** Changing or deleting an event that has guests asks first through the app's confirmation, and
-  says the guests may be told. It asks each time; Always allow is not offered for it.
+  says the guests may be told. Deleting a repeating event and every later one asks too. **Always allow** is offered
+  on each kind of question (changing, deleting, deleting later ones), as the owner's 2026-12-29 rule has it; it does
+  not count on a turn that read outside text. The question is taken away after 50 seconds, inside the call's own
+  60, so a late yes never changes anything.
 - **Undo:** the last change made by voice, for 30 minutes, in memory only. An event changed since then is left
   alone. A deleted event comes back without its guests, and one deleted occurrence comes back on its own.
 - **Clashes:** after creating or moving, one overlapping event is named, with how many more.

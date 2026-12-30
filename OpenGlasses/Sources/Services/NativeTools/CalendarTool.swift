@@ -57,7 +57,12 @@ final class CalendarTool: NativeTool, @unchecked Sendable {
 
     /// Asks the wearer before a change that other people may be told about, or that can't be undone.
     /// Set by the app; without it those changes are refused.
-    var confirm: (@MainActor (String) async -> ConfirmationOutcome)?
+    var confirm: (@MainActor (CalendarQuestion) async -> ConfirmationOutcome)?
+
+    /// How long after the call began a yes still counts. Inside the call's own time limit
+    /// (`executionSemantics`): once that has passed the assistant has said it doesn't know what
+    /// happened, and nothing may happen after it.
+    static let answerWithin: TimeInterval = 50
 
     /// How far ahead an event is looked for.
     static let daysAhead = 90
@@ -85,6 +90,7 @@ final class CalendarTool: NativeTool, @unchecked Sendable {
 
     func execute(args: [String: Any]) async throws -> String {
         ActivityToolReporting.title("Didn't change your calendar")
+        let deadline = now().addingTimeInterval(Self.answerWithin)
         // Request calendar access
         let granted: Bool
         granted = try await eventStore.requestCalendarAccess()
@@ -112,13 +118,13 @@ final class CalendarTool: NativeTool, @unchecked Sendable {
             ActivityToolReporting.title("Didn't add an event to your calendar")
             return createEvent(args: args)
         case "move", "reschedule":
-            return await change(args, as: .move)
+            return await change(args, as: .move, by: deadline)
         case "update", "change", "edit", "rename":
-            return await change(args, as: .update)
+            return await change(args, as: .update, by: deadline)
         case "delete", "cancel", "remove":
-            return await delete(args)
+            return await delete(args, by: deadline)
         case "undo":
-            return await undo()
+            return await undo(by: deadline)
         default:
             return "Unknown action '\(action)'. Use: today, next, upcoming, tomorrow, create, move, update, delete, or undo."
         }
@@ -265,7 +271,7 @@ final class CalendarTool: NativeTool, @unchecked Sendable {
         case update
     }
 
-    private func change(_ args: [String: Any], as edit: Edit) async -> String {
+    private func change(_ args: [String: Any], as edit: Edit, by deadline: Date) async -> String {
         let wantedScope = Self.scope(args)
         let when: When
         switch readWhen(args) {
@@ -329,7 +335,7 @@ final class CalendarTool: NativeTool, @unchecked Sendable {
             } else {
                 question = String(localized: "Change “\(Self.short(event.title))” on \(spokenDay(event.startDate, allDay: event.isAllDay))? The people invited may be told.")
             }
-            if let stop = await ask(question, about: event) { return stop }
+            if let stop = await ask(question, .changeWithGuests, about: event, by: deadline) { return stop }
         }
 
         do {
@@ -359,7 +365,7 @@ final class CalendarTool: NativeTool, @unchecked Sendable {
 
     // MARK: - Deleting
 
-    private func delete(_ args: [String: Any]) async -> String {
+    private func delete(_ args: [String: Any], by deadline: Date) async -> String {
         let wantedScope = Self.scope(args)
         let event: CalendarEventDetails
         switch find(args, search: Self.words(args, "search") ?? Self.words(args, "title"), scope: wantedScope) {
@@ -370,7 +376,8 @@ final class CalendarTool: NativeTool, @unchecked Sendable {
 
         // One event of the wearer's own comes back whole with "undo"; anything else is asked about.
         let scope = Self.scope(wantedScope, for: event)
-        if let question = deletionQuestion(event, scope: scope), let stop = await ask(question, about: event) {
+        if let (question, kind) = deletionQuestion(event, scope: scope),
+           let stop = await ask(question, kind, about: event, by: deadline) {
             return stop
         }
         do {
@@ -394,18 +401,21 @@ final class CalendarTool: NativeTool, @unchecked Sendable {
         return reply
     }
 
-    private func deletionQuestion(_ event: CalendarEventDetails, scope: CalendarChangeScope) -> String? {
+    private func deletionQuestion(_ event: CalendarEventDetails, scope: CalendarChangeScope)
+        -> (text: String, kind: CalendarQuestion.Kind)? {
         let title = Self.short(event.title)
         let when = spokenDay(event.startDate, allDay: event.isAllDay)
         switch (scope, event.hasGuests) {
         case (.thisOccurrence, false):
             return nil
         case (.thisOccurrence, true):
-            return String(localized: "Delete “\(title)” on \(when)? The people invited may be told. Undoing it won't invite them again.")
+            return (String(localized: "Delete “\(title)” on \(when)? The people invited may be told. Undoing it won't invite them again."),
+                    .deleteWithGuests)
         case (.thisAndLater, false):
-            return String(localized: "Delete “\(title)” on \(when) and every later one? This can't be undone.")
+            return (String(localized: "Delete “\(title)” on \(when) and every later one? This can't be undone."), .deleteLater)
         case (.thisAndLater, true):
-            return String(localized: "Delete “\(title)” on \(when) and every later one? The people invited may be told, and this can't be undone.")
+            return (String(localized: "Delete “\(title)” on \(when) and every later one? The people invited may be told, and this can't be undone."),
+                    .deleteLaterWithGuests)
         }
     }
 
@@ -415,7 +425,7 @@ final class CalendarTool: NativeTool, @unchecked Sendable {
         lastChange = CalendarUndo(change: change, madeAt: now())
     }
 
-    private func undo() async -> String {
+    private func undo(by deadline: Date) async -> String {
         guard let last = lastChange, last.isLive(at: now()) else {
             return "Nothing was changed. There is no calendar change from the last 30 minutes to undo."
         }
@@ -427,7 +437,7 @@ final class CalendarTool: NativeTool, @unchecked Sendable {
             guard let event = current(created) else { return Self.changedSince(created) }
             if event.hasGuests {
                 let question = String(localized: "Delete “\(Self.short(event.title))” on \(spokenDay(event.startDate, allDay: event.isAllDay))? The people invited may be told.")
-                if let stop = await ask(question, about: event) { return stop }
+                if let stop = await ask(question, .deleteWithGuests, about: event, by: deadline) { return stop }
             }
             do { try eventStore.deleteEvent(event.occurrence, scope: .thisOccurrence) } catch {
                 return "Nothing was changed. The calendar didn't delete it: \(error.localizedDescription)"
@@ -439,7 +449,7 @@ final class CalendarTool: NativeTool, @unchecked Sendable {
             guard let event = current(after) else { return Self.changedSince(after) }
             if event.hasGuests {
                 let question = String(localized: "Put “\(Self.short(before.title))” back to \(spokenDay(before.startDate, allDay: before.isAllDay))? The people invited may be told.")
-                if let stop = await ask(question, about: event) { return stop }
+                if let stop = await ask(question, .changeWithGuests, about: event, by: deadline) { return stop }
             }
             do {
                 let restored = try eventStore.changeEvent(event.occurrence, to: CalendarEventChange(before), scope: scope)
@@ -554,15 +564,18 @@ final class CalendarTool: NativeTool, @unchecked Sendable {
     // MARK: - Asking
 
     /// The reply that ends the call, or nil when the wearer said yes and the event is as it was.
-    private func ask(_ question: String, about event: CalendarEventDetails) async -> String? {
+    private func ask(_ question: String, _ kind: CalendarQuestion.Kind, about event: CalendarEventDetails,
+                     by deadline: Date) async -> String? {
         guard let confirm else {
             return "Nothing was changed. That needs the user's confirmation, which isn't available right now."
         }
-        switch await confirm(question) {
-        case .approved: break
-        case .declined: return "Okay, nothing was changed."
-        case .busy: return ConfirmationOutcome.busyToolResult
+        let outcome = await confirm(CalendarQuestion(text: question, kind: kind,
+                                                     answerWithin: max(1, deadline.timeIntervalSince(now()))))
+        if outcome == .busy { return ConfirmationOutcome.busyToolResult }
+        guard now() < deadline else {
+            return "Nothing was changed. The user didn't answer in time. Ask whether they still want it."
         }
+        guard outcome.isApproved else { return "Okay, nothing was changed." }
         // The answer was about the event as it was read out.
         guard let current = eventStore.eventDetails(event.occurrence), current.isUnchanged(from: event) else {
             return "Nothing was changed. \(Self.quoted(event)) changed while you were being asked."
@@ -773,4 +786,17 @@ final class CalendarTool: NativeTool, @unchecked Sendable {
         }
         return nil
     }
+}
+
+/// What the calendar tool asks before it touches an event other people are on, or something that
+/// can't be put back.
+struct CalendarQuestion {
+    enum Kind: String, CaseIterable {
+        case changeWithGuests, deleteWithGuests, deleteLater, deleteLaterWithGuests
+    }
+
+    let text: String
+    let kind: Kind
+    /// Seconds after which the question is taken away unanswered.
+    let answerWithin: TimeInterval
 }

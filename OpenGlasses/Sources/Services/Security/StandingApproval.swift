@@ -123,7 +123,7 @@ enum StandingApprovalPolicy {
             return [option(call, [action, text("format") ?? ""],
                            String(localized: "sharing clinical data this way", comment: "Follows “Always allow:”."))]
 
-        // Which event it is comes from its words, so a yes to one says nothing about the next.
+        // The tool asks for itself once it has found the event, and offers `calendar(_:)` there.
         case "calendar" where action != "create" && action != "add": return []
 
         // The reason and the route are part of the job's record, so the person gives each one.
@@ -223,6 +223,25 @@ enum StandingApprovalPolicy {
         default:
             return []
         }
+    }
+
+    // MARK: - The calendar
+
+    /// What "always" covers on one of the calendar's own questions. By what is done rather than by
+    /// event: which event it is comes from its words, and the next one is always another.
+    static func calendar(_ kind: CalendarQuestion.Kind) -> StandingApprovalOption {
+        let title: String
+        switch kind {
+        case .changeWithGuests:
+            title = String(localized: "changing calendar events that other people are on", comment: "Follows “Always allow:”.")
+        case .deleteWithGuests:
+            title = String(localized: "deleting calendar events that other people are on", comment: "Follows “Always allow:”.")
+        case .deleteLater:
+            title = String(localized: "deleting a repeating event and every later one", comment: "Follows “Always allow:”.")
+        case .deleteLaterWithGuests:
+            title = String(localized: "deleting a repeating event that other people are on, and every later one", comment: "Follows “Always allow:”.")
+        }
+        return StandingApprovalOption(key: key(["native", "calendar", kind.rawValue]), title: title)
     }
 
     // MARK: - Written elsewhere
