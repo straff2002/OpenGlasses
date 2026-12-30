@@ -8,6 +8,12 @@ struct PairedComputerAgents {
     let store: () -> PairedComputerStore?
     let client: any ComputerClient
     let allowed: () -> Bool
+    /// Avenkin is open or listening, so an answer that arrives now is said or shown.
+    var isInUse: () -> Bool = { false }
+    private let ended = Ended()
+
+    /// Runs whose end this app has read since it was started.
+    @MainActor private final class Ended { var runs: Set<String> = [] }
 
     enum Choice {
         case one(AgentHarness)
@@ -101,8 +107,33 @@ struct PairedComputerAgents {
             checkIn?.readAnswer(answer.body)
             past?.readAnswer(answer.body)
         }
-        guard answer.status != 200 else { return answer.body }
+        guard answer.status != 200 else {
+            if method == "GET" { confirm(answer.body, on: computer) }
+            return answer.body
+        }
         throw Self.problem(answer, isStart: isStart, name: name)
+    }
+
+    /// Tells the computer that the wearer has this answer, so it isn't sent as a notification too.
+    private func confirm(_ body: Data, on computer: PairedComputer) {
+        struct Run: Decodable { let id: String, status: String }
+        guard let run = try? JSONDecoder().decode(Run.self, from: body),
+              ["completed", "failed", "cancelled"].contains(run.status) else { return }
+        ended.runs.insert(run.id)
+        if isInUse() { confirm(run.id, on: computer) }
+    }
+
+    /// The computer still lists this run as one nobody has heard the end of. Already read here, it isn't said
+    /// again: the computer is told once more, since the first time was lost or came with the app out of use.
+    func hasEnded(_ run: String, on computer: PairedComputer) -> Bool {
+        guard ended.runs.contains(run) else { return false }
+        confirm(run, on: computer)
+        return true
+    }
+
+    private func confirm(_ run: String, on computer: PairedComputer) {
+        guard let ids = try? JSONEncoder().encode(["ids": [run]]) else { return }
+        Task { _ = try? await client.call(ComputerCall(method: "POST", path: "/v1/messages/received", body: ids), on: computer) }
     }
 
     static func problem(_ answer: ComputerAnswer, isStart: Bool, name: String) -> AgentHarnessError {
@@ -121,6 +152,8 @@ struct PairedComputerAgents {
             return .transport("The session on \(name) has closed.")
         case "settled":
             return .questionSettled
+        case "needs_computer":
+            return .needsComputer
         default:
             // A program from before questions has no such address.
             return isStart && answer.status == 404

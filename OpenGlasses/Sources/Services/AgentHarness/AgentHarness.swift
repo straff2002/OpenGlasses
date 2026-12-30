@@ -126,6 +126,9 @@ enum AgentHarnessError: LocalizedError, Equatable {
     case runInFlight
     /// The question was answered somewhere else first, or has expired. Sending again can't help.
     case questionSettled
+    /// What would be allowed is too long to show in full on the phone, so only the computer can allow it.
+    /// The question is still open, and a decline is still taken.
+    case needsComputer
 
     var errorDescription: String? {
         switch self {
@@ -149,6 +152,8 @@ enum AgentHarnessError: LocalizedError, Equatable {
             }
         case .questionSettled:
             return "That was already answered, or has expired."
+        case .needsComputer:
+            return String(localized: "This one is too long to allow from your phone. It's waiting at your computer: allow it there, or say no here.", comment: "Spoken and shown when the wearer allows something a coding agent asked to do, but the phone couldn't show all of it. Nothing was allowed, and the request is still open.")
         case .uncertainDelivery:
             return String(localized: "I couldn't tell whether the agent received your answer.")
         case .startUncertain:

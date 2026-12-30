@@ -1,6 +1,6 @@
 import XCTest
 
-/// The widget, the watch app and the watch widget each run in their own bundle. A
+/// The widget, the notification extension, the watch app and the watch widget each run in their own bundle. A
 /// `String(localized:)` or `Text("…")` in them looks up that bundle's strings, not the app's, so
 /// each carries a small `Localizable.xcstrings` with the keys it shows. Without one, a phone set to
 /// Japanese gets a Japanese app and an English widget.
@@ -14,6 +14,7 @@ final class ExtensionCatalogGuardTests: XCTestCase {
     /// The extension catalogs, and the spec that bundles each one by including its whole folder.
     private static let extensionCatalogs: [(path: String, spec: String, folder: String)] = [
         ("GlassesActivityWidget/Localizable.xcstrings", "project.base.yml", "GlassesActivityWidget"),
+        ("OpenGlassesNotificationExtension/Localizable.xcstrings", "project.base.yml", "OpenGlassesNotificationExtension"),
         ("OpenGlassesWatch/Localizable.xcstrings", "project.watch.yml", "OpenGlassesWatch"),
         ("OpenGlassesWatchWidget/Localizable.xcstrings", "project.watch.yml", "OpenGlassesWatchWidget"),
     ]

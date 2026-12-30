@@ -36,10 +36,15 @@ targets:
   # because automatic signing fills the team in for you — so the gap only shows up in CI or in
   # a headless `xcodebuild -destination 'platform=iOS,...'`.
   #
-  # Unlike the app and the widget, these three keep the committed entitlements: their only
+  # Unlike the app and the widget, these four keep the committed entitlements: their only
   # capability is the shared app group, which any team can sign. There's no personal override
   # to copy, and none is needed.
   OpenGlassesShareExtension:
+    settings:
+      base:
+        DEVELOPMENT_TEAM: YOUR_APPLE_TEAM_ID
+
+  OpenGlassesNotificationExtension:
     settings:
       base:
         DEVELOPMENT_TEAM: YOUR_APPLE_TEAM_ID

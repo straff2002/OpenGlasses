@@ -167,7 +167,7 @@ struct AgentReply: Equatable {
 
 /// What became of the last reply we tried to send (Plan FE P1).
 ///
-/// Five outcomes, not two. "Sent" and "we have no idea" used to arrive at the same spoken line.
+/// Six outcomes, not two. "Sent" and "we have no idea" used to arrive at the same spoken line.
 enum AgentReplyOutcome: Equatable {
     /// The endpoint accepted it.
     case delivered
@@ -180,12 +180,14 @@ enum AgentReplyOutcome: Equatable {
     case uncertain
     /// The answer named a question that has been replaced, cancelled or expired.
     case stale
+    /// Only the computer can allow this one. The question stays pending, and a decline still goes through.
+    case needsComputer
 
     /// Whether re-sending the same reply is worth offering.
     var isRetryable: Bool {
         switch self {
         case .failed, .uncertain: return true
-        case .delivered, .unsupported, .stale: return false
+        case .delivered, .unsupported, .stale, .needsComputer: return false
         }
     }
 }

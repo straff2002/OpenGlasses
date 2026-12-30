@@ -157,7 +157,8 @@ final class WatchRecorder: ObservableObject {
         if let recording {
             if let writer { endPiece(of: recording, in: writer) }
             let kept = outbox.finish(recording)
-            message = reason ?? (kept ? nil : String(localized: "Nothing was recorded."))
+            message = reason ?? (kept ? nil : String(localized: "Nothing was recorded (sound)", defaultValue: "Nothing was recorded.",
+                                                             comment: "A watch recording that ended with no sound in it. The English is only the words Nothing was recorded."))
         }
         writer = nil
         recording = nil

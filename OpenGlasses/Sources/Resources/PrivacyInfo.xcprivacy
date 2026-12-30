@@ -23,7 +23,7 @@
     - Disk space (DeviceInfoTool, .systemFreeSize) -> E174.1
 
   NSPrivacyCollectedDataTypes reflect a source audit of what actually leaves the
-  device. Avenkin has no user account, and two developer-operated services. The first: a
+  device. Avenkin has no user account, and three developer-operated services. The first: a
   seat-checked organisation licence checks this phone's seat with the vendor's
   licence service about once a day (claim, renew, release), sending the enrolment
   id, a public key made for this phone, the app build and the profile id, and,
@@ -59,7 +59,14 @@
   agent asks for it; never a conversation, recording, location, any other photo or the
   wearer's name for the agent. A picture sent to a computer the wearer paired is
   blurred the same way and goes straight to it over their own network (Plan IC),
-  never through us. Declared below as PurchaseHistory, DeviceID,
+  never through us. The third has that computer's notifications shown (Plan IC P8,
+  push.avenkin.com): behind the same switches, only with a computer paired and
+  notifications from it on, the phone sends the token Apple made for its
+  notifications, whether that is a development one, and a key for each computer.
+  The computer then says that something is waiting, with no words, and Apple shows a
+  fixed notification; the words are fetched from the computer itself. Kept until the
+  switch is turned off or the computer removed, or 90 days after it was last used.
+  Declared below as PurchaseHistory, DeviceID,
   PhotosorVideos and OtherUserContent. Every other transmission is user-directed app functionality sent under
   the user's own API keys to third-party providers (Anthropic / OpenAI / Gemini / Groq / OpenRouter
   / etc. for LLM + vision, ElevenLabs / OpenAI / xAI / Gemini for TTS, Deepgram for diarized
@@ -239,7 +246,9 @@
 		     device model, vendor identifier or location; the service keeps no IP addresses.
 		     Only a phone holding a licence signed with seatCheck makes the call.
 		     Also the random mailbox id and public key made for each agent the wearer connects,
-		     sent to the agent relay only while that feature is on. -->
+		     sent to the agent relay only while that feature is on; and the token Apple made for this
+		     phone's notifications, sent to Avenkin's push service only while a computer is paired and
+		     notifications from it are on. -->
 		<dict>
 			<key>NSPrivacyCollectedDataType</key>
 			<string>NSPrivacyCollectedDataTypeDeviceID</string>

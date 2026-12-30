@@ -194,6 +194,16 @@ final class PairedComputerTests: XCTestCase {
         XCTAssertEqual(AgentRelayStubProtocol.seen.first?.request.value(forHTTPHeaderField: "Idempotency-Key"), "a-key-of-its-own")
     }
 
+    func testARefusedAllowComesBackWithItsReasonAndIsNotTriedElsewhere() async throws {
+        let refusal = Data(#"{"ok":false,"error":"needs_computer"}"#.utf8)
+        AgentRelayStubProtocol.answer(.response(status: 409, headers: [:], body: refusal))
+        let call = ComputerCall(method: "POST", path: "/v1/runs/r1/answer", body: Data(#"{"decision":"approve"}"#.utf8))
+        let answer = try await client().call(call, on: computer(hosts: ["192.168.1.20:8791", "10.0.0.2:8791"]))
+        XCTAssertEqual(answer.status, 409)
+        XCTAssertEqual(PairedComputerAgents.problem(answer, isStart: false, name: "Studio Mac"), .needsComputer)
+        XCTAssertEqual(AgentRelayStubProtocol.seen.count, 1)
+    }
+
     func testWhatTheComputerAnswersIsSaidPlainly() async {
         for (status, expected) in [(401, ComputerClientError.pairAgain), (400, .refused), (500, .refused), (302, .refused)] {
             reply(status)

@@ -115,7 +115,7 @@ final class BrandNameGuardTests: XCTestCase {
     // MARK: - The scan
 
     private static let swiftDirectories = [
-        "OpenGlasses/Sources", "GlassesActivityWidget", "OpenGlassesShareExtension",
+        "OpenGlasses/Sources", "GlassesActivityWidget", "OpenGlassesShareExtension", "OpenGlassesNotificationExtension",
         "OpenGlassesWatch", "OpenGlassesWatchWidget",
     ]
 

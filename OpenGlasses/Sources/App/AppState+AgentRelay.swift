@@ -57,6 +57,8 @@ final class AgentRelayWiring {
     let computerMessages: ComputerMessages
     /// What agents on those computers are waiting to hear from the wearer.
     let computerQuestions: ComputerQuestions
+    /// Notifications from those computers, for when Avenkin is neither open nor listening.
+    let computerPush: ComputerPush
 
     /// How often a background wake is asked for. iOS decides when one comes.
     static let backgroundInterval: TimeInterval = 30 * AgentRelayLimits.minute
@@ -82,7 +84,7 @@ final class AgentRelayWiring {
         computerMessages = ComputerMessages(
             store: computers, client: computerClient, environment: environment, actions: actions,
             isOn: { Self.computersAllowed && Config.computerMessagesEnabled },
-            mayFetch: { UIApplication.shared.applicationState == .active || environment.voiceSessionRunning })
+            mayFetch: { environment.inUse })
         computerQuestions = ComputerQuestions(
             store: computers, client: computerClient, environment: environment, actions: actions, asking: actions,
             isOn: { Self.computersAllowed && Config.computerMessagesEnabled },
@@ -90,13 +92,23 @@ final class AgentRelayWiring {
         computerMessages.questions = computerQuestions
         computerMessages.takeUp = { run, computer in
             let session = AgentSessionService.shared
-            guard let agents = session.computers else { return }
+            guard let agents = session.computers, !agents.hasEnded(run.id, on: computer) else { return }
             session.takeUp(AgentRun(id: run.id, harness: .computer, prompt: run.question,
                                     project: run.session.isEmpty ? nil : run.session, status: .running,
                                     startedAt: run.startedAt), on: agents.harness(for: computer))
         }
+        computerPush = ComputerPush(
+            store: computers, computers: computerClient,
+            isOn: { Self.computersAllowed && Config.computerNotificationsEnabled },
+            quiet: {
+                let settings = MyDayDeliverySettings.current
+                return settings.quietHoursEnabled ? (settings.quietStartMinutes, settings.quietEndMinutes) : nil
+            })
+        computerMessages.answered = { [weak computerPush] id in computerPush?.clearShown(from: id) }
         computerQuestions.answered = { [weak computerMessages] in computerMessages?.expectMore() }
     }
+
+    var isInUse: Bool { environment.inUse }
 
     /// Starts listening for what changes a decision. Called once at launch.
     func start() {
@@ -104,6 +116,7 @@ final class AgentRelayWiring {
         let coordinator = coordinator
         let computerMessages = computerMessages
         let computerQuestions = computerQuestions
+        let computerPush = computerPush
 
         // Before the signals below, so the decision they lead to already knows the audio is settling.
         environment.audioWillChange()
@@ -151,6 +164,25 @@ final class AgentRelayWiring {
             }
             .store(in: &watches)
 
+        // The switch and what it rests on, quiet hours, and the computers themselves.
+        let notificationSettings = {
+            [String(Self.computersAllowed), String(Config.computerNotificationsEnabled),
+             String(describing: MyDayDeliverySettings.current)]
+        }
+        NotificationCenter.default.publisher(for: UserDefaults.didChangeNotification)
+            .receive(on: DispatchQueue.main)
+            .map { _ in notificationSettings() }
+            .prepend(notificationSettings())
+            .removeDuplicates()
+            .dropFirst()
+            .debounce(for: .seconds(1), scheduler: DispatchQueue.main)
+            .sink { _ in Task { await computerPush.sync() } }
+            .store(in: &watches)
+        computers.$computers.map { $0.map(\.id) }.removeDuplicates().dropFirst()
+            .receive(on: DispatchQueue.main)
+            .sink { _ in Task { await computerPush.sync() } }
+            .store(in: &watches)
+
         NotificationCenter.default.publisher(for: UIApplication.didBecomeActiveNotification)
             .sink { [environment] _ in
                 environment.audioWillChange()
@@ -160,7 +192,10 @@ final class AgentRelayWiring {
                     await coordinator.environmentChanged()
                 }
                 computerMessages.startOver()
-                Task { await computerMessages.check() }
+                Task {
+                    await computerMessages.check()
+                    await computerPush.sync()
+                }
             }
             .store(in: &watches)
 
@@ -273,6 +308,9 @@ final class LiveAgentRelayEnvironment: AgentRelayEnvironment {
         return app.wakeWordService.isListening || app.inConversation
             || app.geminiLiveSession.isActive || app.openAIRealtimeSession.isActive
     }
+
+    /// In front or listening: what arrives now is said or shown.
+    var inUse: Bool { UIApplication.shared.applicationState == .active || voiceSessionRunning }
 
     /// Asleep, an agent's message goes to the list: the wearer has asked not to be spoken to.
     var canSpeak: Bool {

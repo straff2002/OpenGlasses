@@ -281,7 +281,8 @@ struct CustomAgentHarness: AgentHarness {
         case .unsupported:
             return .noStatusEndpoint       // no status URL template — polling can never work
         case .notConfigured, .transport, .unknownStatus, .agentModeOff,
-             .replyUnsupported, .uncertainDelivery, .startUncertain, .ackUnsupported, .runInFlight, .questionSettled:
+             .replyUnsupported, .uncertainDelivery, .startUncertain, .ackUnsupported, .runInFlight, .questionSettled,
+             .needsComputer:
             return nil                      // transient until the bounded retries run out
         }
     }

@@ -289,6 +289,7 @@ final class StorageIdentifierGuardTests: XCTestCase {
         for path in ["OpenGlasses/OpenGlasses.entitlements",
                      "GlassesActivityWidget/GlassesActivityWidget.entitlements",
                      "OpenGlassesShareExtension/OpenGlassesShareExtension.entitlements",
+                     "OpenGlassesNotificationExtension/OpenGlassesNotificationExtension.entitlements",
                      "OpenGlassesWatch/OpenGlassesWatch.entitlements",
                      "OpenGlassesWatchWidget/OpenGlassesWatchWidget.entitlements"] {
             let groups = try plist(path)["com.apple.security.application-groups"] as? [String]
@@ -320,7 +321,7 @@ final class StorageIdentifierGuardTests: XCTestCase {
     /// see, because each file still compiles. Every App Group literal in any target must agree.
     func testNoSwiftSourceNamesAnotherAppGroup() {
         let files = swiftFiles(under: ["OpenGlasses/Sources", "GlassesActivityWidget",
-                                       "OpenGlassesShareExtension", "OpenGlassesWatch",
+                                       "OpenGlassesShareExtension", "OpenGlassesNotificationExtension", "OpenGlassesWatch",
                                        "OpenGlassesWatchWidget"])
         XCTAssertFalse(files.isEmpty, "no Swift sources found — the repository anchor is wrong")
         let literal = try! NSRegularExpression(pattern: #""(group\.[A-Za-z0-9.\-]+)""#)

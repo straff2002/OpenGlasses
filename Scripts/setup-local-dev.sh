@@ -86,6 +86,11 @@ ${mwdat_block}
       base:
         DEVELOPMENT_TEAM: ${team}
 
+  OpenGlassesNotificationExtension:
+    settings:
+      base:
+        DEVELOPMENT_TEAM: ${team}
+
   OpenGlassesWatch:
     settings:
       base:
@@ -162,6 +167,12 @@ ensure_personal_capabilities() {
   if ! "$buddy" -c "Print :com.apple.developer.weatherkit" "$file" >/dev/null 2>&1; then
     "$buddy" -c "Add :com.apple.developer.weatherkit bool true" "$file"
     echo "  Added com.apple.developer.weatherkit to $file"
+  fi
+  # Push Notifications (Plan IC P8): without it Apple gives this phone no token, and a paired computer
+  # can't have it show a notification.
+  if ! "$buddy" -c "Print :aps-environment" "$file" >/dev/null 2>&1; then
+    "$buddy" -c "Add :aps-environment string development" "$file"
+    echo "  Added aps-environment to $file"
   fi
   # Associated Domains (Plan NS P5): a supplier's in-store code opens the app in one tap from the
   # iPhone Camera as a universal link on the licence host.
