@@ -400,13 +400,13 @@ enum SettingsIndex {
                                gate: agentic + [.agentMode, .experimental])
         let ownAgents = agentic + [.agentMode, .agentRelayPresent]
         let ownAgentScreens = [
-            screen("your-agents", String(localized: "Your agents"),
+            screen("your-agents", BetaMark.name(String(localized: "Your agents")),
                    String(localized: "connect an agent, connector, sign-in code, one-time code, Claude, ChatGPT, Codex", comment: "Settings search keywords, comma-separated"),
                    in: .intelligence, opens: .screen(.yourAgents), gate: ownAgents + [.experimental, .ownAgentsOn]),
             screen("agent-activity", String(localized: "Agent activity"),
                    String(localized: "what agents asked, agent history, agent log", comment: "Settings search keywords, comma-separated"),
                    in: .intelligence, opens: .screen(.agentActivity), gate: ownAgents + [.experimental, .ownAgentsOn]),
-            screen("your-computer", String(localized: "Your computer"),
+            screen("your-computer", BetaMark.name(String(localized: "Your computer")),
                    String(localized: "send a picture, Mac, Windows, Linux, Avenkin Desk, Codex, Claude Code, pair computer", comment: "Settings search keywords, comma-separated"),
                    in: .intelligence, opens: .screen(.yourComputer), gate: ownAgents + [.experimental, .ownAgentsOn]),
         ]
@@ -707,7 +707,7 @@ enum SettingsIndex {
             screen("scan-assist", String(localized: "Scan Assist"),
                    String(localized: "left, right, reminders", comment: "Settings search keywords, comma-separated"),
                    in: .accessibility, opens: .screen(.scanAssist)),
-            screen("describe-screenshots", String(localized: "Describe Screenshots"),
+            screen("describe-screenshots", BetaMark.name(String(localized: "Describe Screenshots")),
                    String(localized: "screenshot, screen, read aloud, VoiceOver, Shortcuts, automation", comment: "Settings search keywords, comma-separated"),
                    in: .accessibility, opens: .screen(.describeScreenshots)),
             screen("fingerspelling", String(localized: "Fingerspelling"),

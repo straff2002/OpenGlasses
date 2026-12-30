@@ -130,7 +130,7 @@ struct TempleTapSettingsView: View {
             return String(localized: "Hanging up and muting during a conversation aren't available on these glasses — taps don't reach Avenkin while it is talking. They still work between conversations.")
         }
         if usesSessionControl && !calibration.sessionControlConfirmed {
-            return String(localized: "Hanging up and muting during a conversation depend on your glasses sending taps while Avenkin is talking, which hasn't been confirmed on glasses yet. Photos only use the glasses camera — never the phone's.")
+            return String(localized: "Hanging up and muting during a conversation depend on your glasses sending taps while Avenkin is talking. Photos only use the glasses camera — never the phone's.")
         }
         return String(localized: "Photos only use the glasses camera — never the phone's.")
     }

@@ -182,7 +182,7 @@ struct RecordingsView: View {
                 ListDeletion.ids(at: offsets, in: arrivals).forEach(watchRecordings.discard)
             }
         } header: {
-            Text("From Your Watch")
+            Text(verbatim: BetaMark.name(String(localized: "From Your Watch")))
         } footer: {
             Text("Keep your watch near your iPhone, with Avenkin open on the watch, to finish sooner.")
         }

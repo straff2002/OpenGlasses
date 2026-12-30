@@ -37,7 +37,7 @@ struct NavigationSettingsView: View {
             }
 
             Section {
-                Toggle("Direction Sounds", isOn: $directionSounds)
+                Toggle(BetaMark.name(String(localized: "Direction Sounds")), isOn: $directionSounds)
                     .onChange(of: directionSounds) { _, newValue in
                         Config.navigationDirectionSounds = newValue
                     }

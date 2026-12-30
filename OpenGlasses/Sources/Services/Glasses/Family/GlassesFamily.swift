@@ -256,8 +256,8 @@ extension GlassesFamily {
         }
     }
 
-    /// A name with the mark. One phrase, so each language places it once.
-    static func beta(_ name: String) -> String { String(localized: "\(name) (Beta)") }
+    /// A name with the mark.
+    static func beta(_ name: String) -> String { BetaMark.name(name) }
 
     /// The name in the choice and on the glasses' own section.
     var displayName: String { isBeta ? Self.beta(plainName) : plainName }

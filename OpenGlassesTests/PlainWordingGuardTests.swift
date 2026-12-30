@@ -5,7 +5,10 @@ import XCTest
 final class PlainWordingGuardTests: XCTestCase {
 
     private static let phrases = ["early support", "not yet tested", "untested", "coming soon", "sign-in is coming",
-                                  "risk of instability", "supposed to work", "designed to work"]
+                                  "risk of instability", "supposed to work", "designed to work",
+                                  "hasn't been confirmed on", "hasn't been validated", "is for testing:", "still being tested",
+                                  "hasn't been tested", "not been tested", "hasn't been tried", "not been tried on",
+                                  "not tried on a", "not tested on"]
 
     static func offences(in text: String) -> [(line: Int, phrase: String)] {
         let lowered = text.lowercased()
@@ -19,8 +22,12 @@ final class PlainWordingGuardTests: XCTestCase {
 
     func testNoScreenSaysAFeatureIsUnfinishedOrUntested() throws {
         let root = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
-            .appendingPathComponent("OpenGlasses/Sources")
-        let paths = try FileManager.default.subpathsOfDirectory(atPath: root.path).filter { $0.hasSuffix(".swift") }
+        let folders = ["OpenGlasses/Sources", "OpenGlassesWatch", "OpenGlassesWatchWidget", "GlassesActivityWidget",
+                       "OpenGlassesNotificationExtension", "OpenGlassesShareExtension"]
+        let paths = try folders.flatMap { folder in
+            try FileManager.default.subpathsOfDirectory(atPath: root.appendingPathComponent(folder).path)
+                .filter { $0.hasSuffix(".swift") }.map { "\(folder)/\($0)" }
+        }
         XCTAssertGreaterThan(paths.count, 500, "sanity: the scan should be reading the app's sources")
         for path in paths {
             let text = try String(contentsOf: root.appendingPathComponent(path), encoding: .utf8)
