@@ -310,7 +310,10 @@ final class AllowanceService: ObservableObject {
         inputs.organisationProfile = PolicyEnvelope.isManaged
         inputs.purchasesUnread = !store.hasCheckedEntitlements
         inputs.firstAidSessionActive = FirstAidAssistService.shared.isActive
-        inputs.isStoreBuild = isStoreBuild
+        // Until StoreKit has read the purchases nobody is metered, whatever the build, so the channel
+        // is not asked for: that is during launch, when the answer can be slow
+        // (`AppBuildIdentity.current`).
+        inputs.isStoreBuild = inputs.purchasesUnread || isStoreBuild
         inputs.meterAsStoreBuild = Config.meterAsStoreBuild
         return inputs
     }

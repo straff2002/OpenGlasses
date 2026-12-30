@@ -199,8 +199,8 @@ struct ButtonsAndGesturesView: View {
         }
     }
 
-    private var captureButtonRuns: Bool { DATExperimentalPolicy.current(.captureButtonTalk) == .runs }
-    private var bandSwipesRun: Bool { DATExperimentalPolicy.current(.lensPageSwipes) == .runs }
+    private var captureButtonRuns: Bool { DATExperimentalPolicy.runs(.captureButtonTalk) }
+    private var bandSwipesRun: Bool { DATExperimentalPolicy.runs(.lensPageSwipes) }
 
     private var metaSection: some View {
         Section {

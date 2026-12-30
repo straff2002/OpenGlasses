@@ -30,12 +30,12 @@ enum DATExperimentalFeatures {
         guard voiceInvocations == nil else { return }
         // Plan OX: the camera asks for a full-size photo through this, and only while it is on.
         MetaCameraBackend.fullSizeShutter = MetaCameraBackend.FullSizeShutter(
-            isOn: { DATExperimentalPolicy.current(.fullSizePhotos) == .runs },
+            isOn: { DATExperimentalPolicy.runs(.fullSizePhotos) },
             open: { camera, sink in MetaFullSizePhotoChannel(camera: camera, sink: sink) })
         let service = GlassesVoiceInvocationService(
             source: MetaVoiceInvocationSource(),
             ledger: .shared,
-            isEnabled: { DATExperimentalPolicy.current(.voiceInvocation) == .runs },
+            isEnabled: { DATExperimentalPolicy.runs(.voiceInvocation) },
             arrival: {
                 let runState: VoiceInvocationArrival.RunState
                 switch UIApplication.shared.applicationState {
@@ -79,7 +79,7 @@ enum DATExperimentalFeatures {
                 wrist.handleBandInput(input)
                 // The drag stream is the clutch's alone; the page view never maps it.
                 if case .drag = input.kind { return }
-                guard DATExperimentalPolicy.current(.lensPageSwipes) == .runs else { return }
+                guard DATExperimentalPolicy.runs(.lensPageSwipes) else { return }
                 lensPage?.handleBand(input.kind)
             },
             onListening: { [weak lensPage] in lensPage?.noteBandListening() },
@@ -96,7 +96,7 @@ enum DATExperimentalFeatures {
         lensBandNav = bandNav
         let captureButton = CaptureButtonTalkService(
             source: MetaInputsSource(purpose: .captureButton),
-            isEnabled: { DATExperimentalPolicy.current(.captureButtonTalk) == .runs },
+            isEnabled: { DATExperimentalPolicy.runs(.captureButtonTalk) },
             ledger: .shared,
             sessionShared: { DeviceSessionCoordinator.shared.isShared },
             worn: { [weak appState] in appState?.glassesService.isWorn },
@@ -201,7 +201,7 @@ enum DATExperimentalFeatures {
     /// Whether the page view's band channel is wanted at all: the swipes' switch, or a wrist
     /// gesture's clutch, which rides on it.
     static func bandSwitchedOn() -> Bool {
-        DATExperimentalPolicy.current(.lensPageSwipes) == .runs || lensWrist?.wantsDrag == true
+        DATExperimentalPolicy.runs(.lensPageSwipes) || lensWrist?.wantsDrag == true
     }
 
     /// Plan OD decision 6: the capture button listens only while nobody ahead of it wants the
@@ -216,8 +216,8 @@ enum DATExperimentalFeatures {
     /// Plan NB §6: the wearer's wrist-gesture switches, as the gestures read them at each clutch.
     static func wristSwitches() -> LensWristGestures.Switches {
         LensWristGestures.Switches(
-            twist: DATExperimentalPolicy.current(.lensTwistZoom) == .runs,
-            pan: DATExperimentalPolicy.current(.lensArmPan) == .runs,
+            twist: DATExperimentalPolicy.runs(.lensTwistZoom),
+            pan: DATExperimentalPolicy.runs(.lensArmPan),
             direction: TwistDirection.current(reversed: DATExperimentalPolicy.isTwistReversed()))
     }
 

@@ -113,8 +113,10 @@ final class LensWristGestureService {
     }
 
     func refresh() {
-        let wanted = Self.canChange(view, switches: switches()) && !probeRunning && !yielding
-            && !heldOffForThisView && !connected.isEmpty
+        // The switches are asked for last: at launch the answer can be slow
+        // (`DATExperimentalPolicy.runs`).
+        let wanted = !connected.isEmpty && !probeRunning && !yielding && !heldOffForThisView
+            && Self.canChange(view, switches: switches())
         if !wanted {
             stop()
         } else if let deviceId, !connected.contains(deviceId) {

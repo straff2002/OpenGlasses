@@ -72,8 +72,19 @@ struct AppBuildIdentity: Equatable {
             .joined(separator: " · ")
     }
 
-    static var current: AppBuildIdentity {
-        let bundle = Bundle.main
+    /// This copy, read once: none of it can change while the app runs. The receipt's name comes from
+    /// iOS's app database, which can be slow to answer. Read afresh on every use, that lookup was
+    /// what the main thread was doing when iOS ended build 858 for not opening in time.
+    static let current = AppBuildIdentity.read(from: .main)
+
+    /// This copy's build number alone. It never asks for the receipt, so launch code uses this.
+    static var currentBuild: String { buildNumber(of: .main) }
+
+    private static func buildNumber(of bundle: Bundle) -> String {
+        bundle.object(forInfoDictionaryKey: "CFBundleVersion") as? String ?? "–"
+    }
+
+    private static func read(from bundle: Bundle) -> AppBuildIdentity {
         func info(_ key: String) -> String? { bundle.object(forInfoDictionaryKey: key) as? String }
         #if targetEnvironment(simulator)
         let isSimulator = true
@@ -82,7 +93,7 @@ struct AppBuildIdentity: Equatable {
         #endif
         return AppBuildIdentity(
             version: info("CFBundleShortVersionString") ?? "–",
-            build: info("CFBundleVersion") ?? "–",
+            build: buildNumber(of: bundle),
             commit: commit(fromInfoValue: info(commitKey)),
             channel: channel(
                 isSimulator: isSimulator,
