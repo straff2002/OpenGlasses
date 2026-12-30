@@ -146,7 +146,7 @@ def approvals(sheets):
     lines += ["    ]", ""]
     for code, (answers, unspaced) in sheets.items():
         lines.append(f"    private static let {NAMES[code].lower()} = ApprovalAnswers(")
-        fields = [f"        {key}: {array(answers[key], 8)}" for key in ("yes", "no", "always", "wholeHome", "around")]
+        fields = [f"        {key}: {array(answers[key], 8)}" for key in ("yes", "no", "always", "afterYes", "wholeHome", "around")]
         lines += [",\n".join(fields + ["        isUnspaced: true"] * unspaced) + ")", ""]
     lines[-1] = "}"
     return "\n".join(lines) + "\n"

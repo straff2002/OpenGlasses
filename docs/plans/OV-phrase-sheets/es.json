@@ -795,9 +795,10 @@
    "rechaza", "rechazo", "denegar", "no permitir", "no lo permitas", "no lo hagas", "detente"
   ],
   "always": [
-   "siempre", "permitir siempre", "siempre permitir", "permítelo siempre", "permite siempre",
-   "no vuelvas a preguntar", "no me vuelvas a preguntar", "no preguntes más", "no me preguntes más",
-   "deja de preguntar"
+   "siempre", "permitir siempre", "siempre permitir", "permítelo siempre", "permite siempre"
+  ],
+  "afterYes": [
+   "no vuelvas a preguntar", "no me vuelvas a preguntar", "no preguntes más", "no me preguntes más"
   ],
   "wholeHome": [
    "en toda la casa", "para toda la casa", "toda la casa", "en todo el hogar", "para todo el hogar",

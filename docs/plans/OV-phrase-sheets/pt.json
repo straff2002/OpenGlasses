@@ -846,9 +846,11 @@
    "deixa pra lá", "pare"
   ],
   "always": [
-   "sempre", "sempre permitir", "permitir sempre", "permita sempre", "sempre permita",
+   "sempre", "sempre permitir", "permitir sempre", "permita sempre", "sempre permita"
+  ],
+  "afterYes": [
    "não pergunte mais", "não me pergunte mais", "não pergunte de novo", "não perguntes mais",
-   "não me perguntes mais", "pare de perguntar", "para de perguntar"
+   "não me perguntes mais"
   ],
   "wholeHome": [
    "na casa toda", "para a casa toda", "pra casa toda", "a casa toda", "em toda a casa",

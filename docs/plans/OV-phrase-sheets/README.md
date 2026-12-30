@@ -49,7 +49,7 @@ row and its sheet differ, and English, which is written by hand in `CommandPhras
 | `groups.stepNext`, `groups.stepRepeat` | A running procedure's next step, and the step said again. "Back" is the lens's word. "Done" is left out: it can be an answer. |
 | `groups.whatWasThat` | Asks for the reply a quiet turn did not say, in the half minute after it. |
 | `lens` | What is said to the lens, each word once (below). |
-| `approval` | How an approval is answered: `yes`, `no`, `always`, and `wholeHome`, which is said with an `always`. An answer has to be everything that was said, bar the words in `around`. Leave out a yes that sounds like a no. `en.json` is a copy of `RemoteActionVoiceConsent`. |
+| `approval` | How an approval is answered: `yes`, `no`, `always`, `afterYes`, which means always only after a yes ("yes, don't ask again"), and `wholeHome`, which is said with an `always`. Leave out "stop asking": it can be a no. An answer has to be everything that was said, bar the words in `around`. Leave out a yes that sounds like a no. `en.json` is a copy of `RemoteActionVoiceConsent`. |
 | `modes` | What starts a shipped mode ("modo museu"), by the mode's id. Chinese keeps its own table in the app, which Cantonese hears too. |
 | `liveModes` | What each live mode is called in that gap, by the mode's id: its name in the app and the forms the language puts it in after "start". |
 

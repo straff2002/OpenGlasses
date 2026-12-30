@@ -897,7 +897,10 @@
   "always": [
    "always", "always yes", "always allow", "always approve", "always allow it", "always allow that",
    "always allow this", "always approve it", "always approve that", "always approve this", "allow always",
-   "approve always", "don't ask again", "don't ask me again", "stop asking", "stop asking me"
+   "approve always"
+  ],
+  "afterYes": [
+   "don't ask again", "don't ask me again"
   ],
   "wholeHome": [
    "the whole home", "the whole house", "my whole home", "my whole house", "whole home", "whole house",

@@ -650,8 +650,10 @@
    "non farlo", "lascia stare", "lascia perdere", "fermati", "negare"
   ],
   "always": [
-   "sempre", "consenti sempre", "sempre consentire", "autorizza sempre", "approva sempre",
-   "non chiedere più", "non chiedermelo più", "non chiedermi più", "smetti di chiedere"
+   "sempre", "consenti sempre", "sempre consentire", "autorizza sempre", "approva sempre"
+  ],
+  "afterYes": [
+   "non chiedere più", "non chiedermelo più", "non chiedermi più"
   ],
   "wholeHome": ["per tutta la casa", "in tutta la casa", "tutta la casa", "per l'intera casa", "in tutta casa"],
   "around": ["per favore", "per piacere", "grazie"]

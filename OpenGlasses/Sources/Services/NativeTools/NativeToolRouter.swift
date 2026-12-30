@@ -169,6 +169,9 @@ final class NativeToolRouter: ToolExecutionAuthority {
     /// Whether the HomeKit scene of this name would touch a lock, a door or an alarm; nil when the
     /// home can't be read, which is treated as yes. Wired by AppState.
     var sceneTouchesSecurity: @MainActor (String) -> Bool? = { _ in nil }
+    /// What the home calls the Home Assistant device a call names; nil when it isn't known, and then
+    /// the call asks. Wired by AppState.
+    var homeDeviceName: @MainActor (String) -> String? = { _ in nil }
     /// Whether a private conversation is open (Plan LU §4). A seam so the refusal is testable
     /// without one; the app reads the process-wide gate.
     var isPrivateConversation: @MainActor () -> Bool = { PrivateConversationGate.isActive }
@@ -852,6 +855,9 @@ final class NativeToolRouter: ToolExecutionAuthority {
         if case .ready(let input, _, _)? = preparation { asked.settledInput = input }
         if call.name == "smart_home", let scene = StandingApprovalPolicy.sceneName(in: args) {
             asked.sceneTouchesSecurity = sceneTouchesSecurity(scene)
+        }
+        if call.name == "home_assistant", let entity = args["entity_id"] as? String {
+            asked.homeDeviceName = homeDeviceName(entity)
         }
         return StandingApprovalPolicy.options(for: asked)
     }

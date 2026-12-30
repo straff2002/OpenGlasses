@@ -673,7 +673,9 @@ struct ModelFormView: View {
 
     private func chooseLocal(_ id: LocalModelID?) {
         guard let id else { return }
-        LocalModelSelection.store().select(id)
+        LocalModelUse.choose(id)
+        // The switch on this screen is what Save writes, so it follows the model too.
+        supportsVision = LocalModelUse.seesPhotos(LocalModelSelection.installation(for: id))
         if localOnPhone.mlx.contains(id) { model = id.rawValue }
         localSelectionSeen = .some(id)
         localChoice = id

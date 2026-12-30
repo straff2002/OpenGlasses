@@ -785,9 +785,11 @@
    "mach das nicht", "mach es nicht", "nicht machen", "lass das", "lass es", "stopp"
   ],
   "always": [
-   "immer", "immer erlauben", "immer genehmigen", "erlaube das immer", "frag nicht mehr",
-   "frag mich nicht mehr", "frag nicht noch mal", "frag nicht nochmal", "nicht mehr fragen",
-   "hör auf zu fragen"
+   "immer", "immer erlauben", "immer genehmigen", "erlaube das immer"
+  ],
+  "afterYes": [
+   "frag nicht mehr", "frag mich nicht mehr", "frag nicht noch mal", "frag nicht nochmal",
+   "nicht mehr fragen"
   ],
   "wholeHome": [
    "für das ganze haus", "fürs ganze haus", "im ganzen haus", "das ganze haus", "für die ganze wohnung",

@@ -68,9 +68,10 @@ struct DirectFactWriter {
         return fact.prefix(1).uppercased() + fact.dropFirst()
     }
 
-    /// "Remember to call Sam", or "to call Sam" when asked what to remember.
+    /// "Remember to call Sam". Not a bare "to …": that also begins an instruction worth keeping ("To
+    /// reset the boiler, hold the red button"), and in Polish and Czech "to" means "this".
     nonisolated static func asksForAReminder(_ words: String) -> Bool {
-        words.range(of: #"^\s*((please )?remember )?to "#, options: [.regularExpression, .caseInsensitive]) != nil
+        words.range(of: #"^\s*(please )?remember to "#, options: [.regularExpression, .caseInsensitive]) != nil
     }
 
     /// What the fact is about, for its heading in Memory: the words before "is" or "are", or the first few.

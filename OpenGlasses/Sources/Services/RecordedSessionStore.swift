@@ -144,6 +144,11 @@ final class RecordedSessionStore: ObservableObject {
             }
     }
 
+    /// The phone was unlocked: read a list that a launch with the phone locked could not.
+    func protectedDataDidBecomeAvailable() {
+        _ = catchUpWithDisk()
+    }
+
     /// Read a list that couldn't be opened at launch, keeping what was added since. False while it
     /// still can't be.
     private func catchUpWithDisk() -> Bool {

@@ -1,4 +1,5 @@
 import Foundation
+import os
 
 /// Caches Home Assistant entities and provides fuzzy matching.
 /// Fetches all entities from HA REST API and keeps them in memory
@@ -14,7 +15,12 @@ actor HomeAssistantEntityCache {
         let state: String
     }
 
-    private var entities: [CachedEntity] = []
+    /// Behind a lock as well as the actor, so an approval can read a device's name without waiting.
+    private let listed = OSAllocatedUnfairLock<[CachedEntity]>(initialState: [])
+    private var entities: [CachedEntity] {
+        get { listed.withLock { $0 } }
+        set { listed.withLock { $0 = newValue } }
+    }
     private var lastFetch: Date?
     private let staleness: TimeInterval = 300 // 5 min
 
@@ -88,18 +94,38 @@ actor HomeAssistantEntityCache {
         return entities
     }
 
+    /// What the home calls the device `raw` means, matched as the tool matches it. Nil when the
+    /// devices haven't been read or none fits.
+    nonisolated func deviceName(for raw: String) -> String? {
+        Self.device(for: raw, in: listed.withLock { $0 })?.friendlyName
+    }
+
+    static func device(for raw: String, in entities: [CachedEntity]) -> CachedEntity? {
+        entities.first { $0.entityId == raw } ?? bestMatch(raw, preferDomain: domain(of: raw), in: entities)
+    }
+
+    /// The part of an entity id before the dot, or nil for a plain name.
+    static func domain(of raw: String) -> String? {
+        raw.contains(".") ? String(raw.split(separator: ".").first ?? "") : nil
+    }
+
     /// Fuzzy match a user query against cached entities.
     /// Returns the best matching entity_id, or nil if no good match.
     func fuzzyMatch(_ query: String, preferDomain: String? = nil) -> String? {
-        guard !entities.isEmpty else { return nil }
-
-        let q = query.lowercased()
-            .replacingOccurrences(of: "_", with: " ")
-
         // Exact entity_id match
         if let exact = entities.first(where: { $0.entityId == query }) {
             return exact.entityId
         }
+        guard let best = Self.bestMatch(query, preferDomain: preferDomain, in: entities) else { return nil }
+        PrivacyLog.homeEntityResolved(.fuzzy)
+        return best.entityId
+    }
+
+    private static func bestMatch(_ query: String, preferDomain: String?, in entities: [CachedEntity]) -> CachedEntity? {
+        guard !entities.isEmpty else { return nil }
+
+        let q = query.lowercased()
+            .replacingOccurrences(of: "_", with: " ")
 
         // Score each entity
         var scored: [(entity: CachedEntity, score: Double)] = entities.map { entity in
@@ -139,9 +165,7 @@ actor HomeAssistantEntityCache {
         guard let best = scored.first, best.score >= 2.0 else {
             return nil
         }
-
-        PrivacyLog.homeEntityResolved(.fuzzy)
-        return best.entity.entityId
+        return best.entity
     }
 
     /// Build a compact device summary for injection into the LLM system prompt.

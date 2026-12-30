@@ -320,6 +320,9 @@ What approvals settled (2026-12-30, owner: "yes, no and always", in every langua
 - **An answer is everything that was said**, bar a "please" or "thanks". Talk with a yes in it approves
   nothing, and a yes beside a no ("да нет", 是不是) is no answer.
 - **A yes that sounds like a no is left out**: Japanese うん, beside ううん.
+- **"Don't ask again" is an always only after a yes, and "stop asking" is no answer** (2026-12-30). Said
+  alone, either can come from someone who has had enough, and it must not send the message. The first is
+  in each sheet under `afterYes`.
 - **No phrase can be read as two answers**, in its own language or as the English heard beside it. The
   sheets' checker and a test both hold this.
 - **The card's hints and its buttons are answers too.** Each hint quotes its own language's words, and a

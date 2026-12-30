@@ -27,9 +27,11 @@ final class StandingApprovalTests: XCTestCase {
     }
 
     private func options(_ tool: String, _ args: [String: Any], seam: ToolDispatchSeam = .native,
-                         digest: String = "d1", sceneTouchesSecurity: Bool? = nil) -> [StandingApprovalOption] {
+                         digest: String = "d1", sceneTouchesSecurity: Bool? = nil,
+                         homeDeviceName: String? = "Kitchen") -> [StandingApprovalOption] {
         var call = StandingApprovalCall(tool: tool, args: args, seam: seam, definitionDigest: digest)
         call.sceneTouchesSecurity = sceneTouchesSecurity
+        if tool == "home_assistant" { call.homeDeviceName = homeDeviceName }
         return StandingApprovalPolicy.options(for: call)
     }
 
@@ -80,6 +82,28 @@ final class StandingApprovalTests: XCTestCase {
         XCTAssertEqual(options("smart_home", args, sceneTouchesSecurity: true), [])
         XCTAssertEqual(options("smart_home", args, sceneTouchesSecurity: nil), [])
         XCTAssertEqual(options("smart_home", args, sceneTouchesSecurity: false).count, 2)
+    }
+
+    /// A smart switch's id says who made it. Only the name says it opens the garage.
+    func testAHomeAssistantDeviceIsJudgedByItsNameToo() {
+        let args: [String: Any] = ["action": "toggle", "entity_id": "switch.shelly_1"]
+        XCTAssertEqual(options("home_assistant", args, homeDeviceName: "Garage Door"), [])
+        XCTAssertEqual(options("home_assistant", args, homeDeviceName: "Haustür"), [])
+        XCTAssertEqual(options("home_assistant", args, homeDeviceName: nil), [], "not known, so it asks")
+        XCTAssertEqual(options("home_assistant", args, homeDeviceName: "Desk lamp").count, 2)
+    }
+
+    /// The name looked up is the device the tool would reach, a near miss included.
+    func testTheNameIsTheDeviceTheToolWouldReach() {
+        let devices = [("switch.shelly_1", "Garage Door"), ("light.desk", "Desk lamp")].map {
+            HomeAssistantEntityCache.CachedEntity(entityId: $0.0, friendlyName: $0.1, domain: "switch", state: "off")
+        }
+        func name(_ raw: String) -> String? { HomeAssistantEntityCache.device(for: raw, in: devices)?.friendlyName }
+        XCTAssertEqual(name("switch.shelly_1"), "Garage Door")
+        XCTAssertEqual(name("garage door"), "Garage Door")
+        XCTAssertEqual(name("desk lamp"), "Desk lamp")
+        XCTAssertNil(name("vacuum.robot"))
+        XCTAssertNil(HomeAssistantEntityCache.device(for: "switch.shelly_1", in: []))
     }
 
     // MARK: - What each yes covers
@@ -152,6 +176,15 @@ final class StandingApprovalTests: XCTestCase {
         }
     }
 
+    /// Said alone, these are as likely to come from someone tired of being asked.
+    func testStopAskingIsNotAYes() {
+        for said in ["stop asking", "Stop asking me!", "don't ask again", "don’t ask me again", "ok stop asking me",
+                     "okay don't ask again", "yes stop asking me", "stop asking for the whole home"] {
+            XCTAssertNil(RemoteActionVoiceConsent.interpretAlways(said), said)
+            XCTAssertNil(RemoteActionVoiceConsent.interpret(said), said)
+        }
+    }
+
     // MARK: - Kept, and taken back
 
     func testAPermissionSurvivesARestartAndIsGoneWhenTakenBack() throws {
@@ -203,7 +236,7 @@ final class StandingApprovalTests: XCTestCase {
 
     private func makeRouter(_ coordinator: ToolConfirmationCoordinator) -> NativeToolRouter {
         let registry = NativeToolRegistry(locationService: LocationService())
-        for name in ["smart_home", "send_message"] { registry.register(FakeTool(name: name)) }
+        for name in ["smart_home", "send_message", "home_assistant"] { registry.register(FakeTool(name: name)) }
         coordinator.standingApprovals = store
         let router = NativeToolRouter(registry: registry)
         router.confirmationCoordinator = coordinator
@@ -271,6 +304,19 @@ final class StandingApprovalTests: XCTestCase {
         let again = await run(router, coordinator, "smart_home", door)
         XCTAssertTrue(again.asked)
         XCTAssertEqual(store.rules.count, 1)
+    }
+
+    func testTheWholeHomeStillAsksAboutASwitchNamedGarageDoor() async throws {
+        store.allow(try XCTUnwrap(options("smart_home", ["action": "on", "device": "lamp"]).last))
+        let coordinator = ToolConfirmationCoordinator()
+        let router = makeRouter(coordinator)
+        router.homeDeviceName = { ["switch.shelly_1": "Garage Door", "switch.shelly_2": "Desk lamp"][$0] }
+        let garage = await run(router, coordinator, "home_assistant", ["action": "toggle", "entity_id": "switch.shelly_1"])
+        XCTAssertTrue(garage.asked)
+        let unknown = await run(router, coordinator, "home_assistant", ["action": "toggle", "entity_id": "switch.shelly_3"])
+        XCTAssertTrue(unknown.asked)
+        let lamp = await run(router, coordinator, "home_assistant", ["action": "toggle", "entity_id": "switch.shelly_2"])
+        XCTAssertFalse(lamp.asked)
     }
 
     func testAMessageStillAsksInQuietHoursAndAfterReadingTheWeb() async throws {

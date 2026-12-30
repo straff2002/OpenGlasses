@@ -579,6 +579,8 @@ struct OpenGlassesApp: App {
                     for: UIApplication.protectedDataDidBecomeAvailableNotification
                 )) { _ in
                     appState.conversationStore.protectedDataDidBecomeAvailable()
+                    // The list of recordings, if a locked launch could not read it.
+                    appState.recordedSessionStore.protectedDataDidBecomeAvailable()
                     // A watch recording that arrived in Medical Compliance mode with the phone locked.
                     appState.sessionRecorder.watchRecordings.refresh()
                     appState.privacyFilter.noteProtectedDataAvailable(true)   // W04.1
@@ -3632,6 +3634,7 @@ class AppState: ObservableObject, AppStateProtocol {
         nativeToolRouter.confirmationCoordinator = toolConfirmationCoordinator
         toolConfirmationCoordinator.standingApprovals = StandingApprovalStore.shared
         nativeToolRouter.sceneTouchesSecurity = { HomeKitTool.sceneTouchesSecurity(named: $0) }
+        nativeToolRouter.homeDeviceName = { HomeAssistantEntityCache.shared.deviceName(for: $0) }
         nativeToolRouter.approvalCardProvider = { [weak self] tool, args in self?.approvalCard(tool: tool, args: args) }
         nativeToolRouter.onChooseAnotherWay = { [weak self] tool in self?.chooseAnotherWay(for: tool) ?? "" }
         // Plan GV: with the glasses away a camera tool may wait on a phone photo; its budget grows.
