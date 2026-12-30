@@ -40,6 +40,8 @@ final class SpokenPhrasesInAppTextTests: XCTestCase {
         ("It can hear that it's your quiet hours", "\"not now\" is what an agent is told"),
         ("Goals stay on this iPhone", "asked of the assistant, in any words"),
         ("Where “play”, “pause” and “skip” go", "asked of the assistant, in any words"),
+        ("Avenkin says the question and listens", "\"skip it\" answers an agent's question, heard in English only"),
+        ("The glasses take upright photos", "a photo command with its shape inside it; the test below reads it"),
         ("Your display's busy. Say", "asked of the assistant, in any words"),
         ("While another app is using the in-lens display", "asked of the assistant, in any words"),
     ]
@@ -94,6 +96,36 @@ final class SpokenPhrasesInAppTextTests: XCTestCase {
                     for command in commands where !phrases(command, recogniser).contains(where: said.contains) {
                         XCTFail("\(language) names no phrase for \(command.name), in: \(text.prefix(120))")
                     }
+                }
+            }
+        }
+    }
+
+    /// The Photo Shape setting names a phrase for one landscape photo, and the app hears it as one.
+    func testEveryLanguageIsToldAPhraseForALandscapePhoto() throws {
+        let entry = try XCTUnwrap(try catalog().first { $0.key.hasPrefix("The glasses take upright photos") })
+        for (language, recogniser) in languages {
+            let text = try XCTUnwrap(entry.value[language], language)
+            let parser = VoiceCommandParser(language: recogniser)
+            XCTAssertTrue(quoted(text).contains { parser.isLandscapePhoto($0.joined(separator: " ")) },
+                          "\(language) names no landscape photo phrase, in: \(text)")
+        }
+    }
+
+    /// An approval is answered in English until a native reader has checked each language's words
+    /// (Plan OV, tier 3), so its hint quotes the English ones everywhere.
+    func testTheApprovalHintsQuoteTheWordsTheAppHears() throws {
+        let hints = ["Say \"yes\" or \"no\", or tap.": ["yes", "no"],
+                     "Say \"yes\", \"no\" or \"always\", or tap.": ["yes", "no", "always"],
+                     "Say \"yes\", \"no\", \"always\" or \"always for the whole home\", or tap.":
+                        ["yes", "no", "always", "always for the whole home"]]
+        let catalog = try catalog()
+        for (hint, words) in hints {
+            let values = try XCTUnwrap(catalog[hint], hint)
+            for language in languages.keys {
+                let said = quoted(try XCTUnwrap(values[language], "\(language): \(hint)"))
+                for word in words {
+                    XCTAssertTrue(said.contains(PhraseMatcher.tokenize(word)), "\(language) doesn't quote “\(word)”")
                 }
             }
         }
