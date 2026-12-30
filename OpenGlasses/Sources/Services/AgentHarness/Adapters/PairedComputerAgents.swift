@@ -152,6 +152,8 @@ struct PairedComputerAgents {
             return .transport("The session on \(name) has closed.")
         case "settled":
             return .questionSettled
+        case "needs_computer":
+            return .needsComputer
         default:
             // A program from before questions has no such address.
             return isStart && answer.status == 404
