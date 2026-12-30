@@ -927,7 +927,9 @@ struct ToolsActionsSections: View {
             }
 
             #if !AVENKIN_PHONE_ONLY
-            if Config.agentModeEnabled, adminGate.presentation(.key(.mcpServerEnabled)).isShown {
+            // Debug builds only: a release build can't run it, so it isn't offered there.
+            if LocalServiceExposurePolicy.current.permitsListener(for: .mcpGlasses), Config.agentModeEnabled,
+               adminGate.presentation(.key(.mcpServerEnabled)).isShown {
                 NavigationLink {
                     MCPServerSettingsView()
                         .environmentObject(appState)
@@ -935,9 +937,7 @@ struct ToolsActionsSections: View {
                     HStack {
                         Label("MCP Server", systemImage: "macbook.and.iphone")
                         Spacer()
-                        if !LocalServiceExposurePolicy.current.permitsListener(for: .mcpGlasses) {
-                            Text("Unavailable").foregroundStyle(.secondary)
-                        } else if MCPGlassesServer.shared.isRunning {
+                        if MCPGlassesServer.shared.isRunning {
                             Text("Running").foregroundStyle(.secondary)
                         }
                     }

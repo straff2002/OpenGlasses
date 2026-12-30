@@ -39,6 +39,9 @@ enum SettingsIndexGate: Hashable, Sendable {
     case metaExperimental
     /// Agentic Features is on.
     case agentMode
+    /// This build can run the developer server for a Claude Code session on the same network
+    /// (`LocalServiceExposurePolicy`). Never a release build.
+    case localMCPServer
     /// This copy has a relay for the wearer's own agents (`AgentRelayAvailability.relay`).
     case agentRelayPresent
     /// Connect your own agents is on.
@@ -147,13 +150,16 @@ struct SettingsSearchConditions: Equatable, Sendable {
     /// This copy has a relay for the wearer's own agents, and they are switched on.
     var agentRelayPresent: Bool
     var ownAgentsOn: Bool
+    /// This build can run the local MCP server: a Debug build only.
+    var localMCPServer: Bool
 
     init(simpleMode: Bool = false, context: ManagedSettingsContext = .unmanaged,
          phone: SettingsHubPhone = SettingsHubPhone(glassesSupported: true), phoneOnlyBuild: Bool = false,
          assistingPresent: Bool = false, agentMode: Bool = false, fieldAssistUnlocked: Bool = false,
          fieldAssistOn: Bool = false, watchInstalled: Bool = false, myDayOn: Bool = false,
          experimental: Bool = false, metaExperimental: Bool = false,
-         agentRelayPresent: Bool = false, ownAgentsOn: Bool = false) {
+         agentRelayPresent: Bool = false, ownAgentsOn: Bool = false,
+         localMCPServer: Bool = false) {
         self.simpleMode = simpleMode
         self.context = context
         self.phone = phone
@@ -168,6 +174,7 @@ struct SettingsSearchConditions: Equatable, Sendable {
         self.metaExperimental = metaExperimental
         self.agentRelayPresent = agentRelayPresent
         self.ownAgentsOn = ownAgentsOn
+        self.localMCPServer = localMCPServer
     }
 }
 
@@ -228,6 +235,7 @@ enum SettingsIndex {
         case .experimental: return conditions.experimental && categories.contains(.advanced)
         case .metaExperimental: return conditions.metaExperimental && categories.contains(.advanced)
         case .agentMode: return conditions.agentMode
+        case .localMCPServer: return conditions.localMCPServer
         case .agentRelayPresent: return conditions.agentRelayPresent
         case .ownAgentsOn: return conditions.ownAgentsOn
         case .fieldAssistUnlocked: return conditions.fieldAssistUnlocked
@@ -823,7 +831,7 @@ enum SettingsIndex {
             screen("mcp-server", String(localized: "MCP Server"),
                    String(localized: "Mac, server", comment: "Settings search keywords, comma-separated"),
                    in: .tools, opens: .screen(.mcpServer),
-                   gate: [.glassesBuild, .agentMode, .managed(.key(.mcpServerEnabled))]),
+                   gate: [.glassesBuild, .localMCPServer, .agentMode, .managed(.key(.mcpServerEnabled))]),
             screen("playbooks", String(localized: "Playbooks"),
                    String(localized: "routines, scripts, automation", comment: "Settings search keywords, comma-separated"),
                    in: .tools, opens: .screen(.playbooks)),
