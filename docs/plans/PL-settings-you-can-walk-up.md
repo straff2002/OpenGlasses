@@ -236,10 +236,11 @@ taps down and holds twenty sections of three different kinds.
 
 Where it differs from the text above, or settles something the text left open:
 
-- **The agent servers, tool servers and custom tools now wait for the switch.** Gateways, MCP Servers
-  and Custom Tools could be opened without it before. With it off their rows are dimmed and search
-  does not find them, so someone who had set one up must turn the switch on to change or remove it.
-  What they do is unchanged. This follows from step 4 being dimmed; it is the owner's to confirm.
+- **Three of step 4's rows are never dimmed.** Your own agent server, Tool servers it can use and
+  Tools you made could be opened without the switch where they were, so they can here: moving a row
+  takes nothing away. With the switch off, step 4's footer says "Tool servers and tools you made work
+  now. The rest needs step 2." Where a company pins the switch off, step 4 is drawn with those three
+  rows only. The agent server's own screen still says it needs the switch, as it did.
 - **The switch has a search entry of its own,** `work-on-its-own`. The page's entry carries the old
   names, and the switch's entry carries the names of what it unlocks.
 - **With the switch off, step 2's footer says "Turn on the switch to use the rest of this step."**
@@ -264,8 +265,8 @@ Where it differs from the text above, or settles something the text left open:
   nothing hidden leaks; the switch's keywords name what it unlocks.
 - `ManagedLockdownTests`: `automation` is locked by default, opens with `intelligence` unless the
   profile names it, and does not open with `connections` or `tools`.
-- New: every step is drawn with the switch off; steps 2 to 4 are not drawn when the company pins the
-  switch off; step 1's rows never depend on the switch.
+- New: every step is drawn with the switch off; steps 2 and 3 are not drawn when the company pins the
+  switch off; step 1's rows, and step 4's three that never needed the switch, never depend on it.
 - The licence tool's contract tests and the profile script know the new id.
 
 ## Decisions

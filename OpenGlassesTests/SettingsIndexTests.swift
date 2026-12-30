@@ -164,6 +164,7 @@ final class SettingsIndexTests: XCTestCase {
         XCTAssertFalse(shown.contains("work-on-its-own"), "the pinned switch is not drawn")
         for id in Self.needTheSwitch { XCTAssertFalse(shown.contains(id), id) }
         XCTAssertTrue(shown.isSuperset(of: Self.stepOne), "step 1 never needs the switch")
+        XCTAssertTrue(shown.isSuperset(of: Self.neverNeededTheSwitch), "nor do these, pinned switch or not")
         // Instant Replay pinned off is drawn read-only, so it is still found.
         XCTAssertTrue(shown.contains("instant-replay"))
         XCTAssertTrue(ids(SettingsSearchConditions(agentMode: true)).contains("let-agents-see"))
@@ -225,9 +226,11 @@ final class SettingsIndexTests: XCTestCase {
 
     /// Automation & Agents: what is found whatever the switch says, and what is found only with it on.
     static let stepOne: Set<String> = ["category-automation", "email-message-checks", "notification-digest"]
+    /// Step 4's rows that had no gate before they moved here, and have none now.
+    static let neverNeededTheSwitch: Set<String> = ["gateways", "mcp-servers", "custom-tools"]
     static let needTheSwitch: [String] = [
         "agent-must-ask-first", "quick-questions-check-ins", "run-on-device-model", "coding-agents", "let-agents-see",
-        "gateways", "mcp-servers", "mcp-server", "custom-tools", "suggested-skills", "scheduled-tasks",
+        "mcp-server", "suggested-skills", "scheduled-tasks",
         "ready-made-shortcuts", "connect-your-own-agents", "your-agents", "agent-activity", "your-computer",
     ]
 
@@ -235,6 +238,7 @@ final class SettingsIndexTests: XCTestCase {
         let off = ids(SettingsSearchConditions())
         let on = ids(everythingOn)
         XCTAssertTrue(off.isSuperset(of: Self.stepOne))
+        XCTAssertTrue(off.isSuperset(of: Self.neverNeededTheSwitch), "moving a row takes nothing away")
         XCTAssertTrue(off.contains("work-on-its-own"))
         for id in Self.needTheSwitch {
             XCTAssertFalse(off.contains(id), id)

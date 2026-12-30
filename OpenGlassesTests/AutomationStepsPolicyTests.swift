@@ -29,6 +29,16 @@ final class AutomationStepsPolicyTests: XCTestCase {
         }
     }
 
+    /// Your own agent server, tool servers and the tools you made were open before they moved here.
+    func testTheRowsThatNeverNeededTheSwitchAreOpenWhateverItSays() {
+        for on in [false, true] {
+            for shown in [false, true] {
+                XCTAssertEqual(AutomationStepsPolicy(switchOn: on, switchShown: shown).ownServersAndTools, .open,
+                               "on \(on), shown \(shown)")
+            }
+        }
+    }
+
     // MARK: - The page itself, read from its source
 
     private func page() throws -> String {
@@ -58,6 +68,26 @@ final class AutomationStepsPolicyTests: XCTestCase {
         let body = try XCTUnwrap(source.range(of: "var body: some View {"))
         let first = try XCTUnwrap(source.range(of: "hearWhatNeedsYou", range: body.upperBound..<source.endIndex))
         XCTAssertFalse(source[body.upperBound..<first.lowerBound].contains("if "), "drawn first, and always")
+    }
+
+    func testTheRowsThatNeverNeededTheSwitchAreDrawnOutsideItsCondition() throws {
+        let source = try page()
+        let rows = try property("ownServersAndToolsLinks", in: source)
+        for row in ["agentServerLink", "toolServersLink", "toolsYouMadeLink"] {
+            XCTAssertTrue(rows.contains(row), row)
+        }
+        for condition in ["if steps", "if enabled", ".disabled("] {
+            XCTAssertFalse(rows.contains(condition), condition)
+        }
+        let step = try property("runYourOwn", in: source)
+        let first = try XCTUnwrap(step.range(of: "ownServersAndToolsLinks"))
+        XCTAssertFalse(step[..<first.lowerBound].contains("if "), "drawn first in step 4, and always")
+        let body = try XCTUnwrap(source.range(of: "var body: some View {"))
+        let drawn = try XCTUnwrap(source.range(of: "            runYourOwn\n", range: body.upperBound..<source.endIndex))
+        let before = source[body.upperBound..<drawn.lowerBound]
+        // One brace is open there: the list's own.
+        XCTAssertEqual(before.components(separatedBy: "{").count - before.components(separatedBy: "}").count, 1,
+                       "step 4 is drawn outside every condition")
     }
 
     func testTheStepsAreDrawnInOrder() throws {

@@ -22,7 +22,13 @@ struct AutomationStepsPolicy: Equatable, Sendable {
     /// Step 2's rows below the switch. The switch itself is never dimmed by this.
     var workOnItsOwn: StepState { needsSwitch }
     var connectAgents: StepState { needsSwitch }
+    /// Step 4's rows that need the switch: letting other apps use this phone, the skills it suggests,
+    /// the agent's own notes and its data.
     var runYourOwn: StepState { needsSwitch }
+    /// Step 4's rows that never needed the switch: your own agent server, tool servers and the tools
+    /// you made. Moving them onto this page takes nothing away, so they are always drawn and never
+    /// dimmed, whatever the switch says and whoever pinned it.
+    var ownServersAndTools: StepState { .open }
 
     private var needsSwitch: StepState {
         guard switchShown else { return .hidden }

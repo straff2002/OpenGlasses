@@ -559,8 +559,9 @@ enum SettingsIndex {
     // MARK: Automation & Agents
 
     /// Plan PL. The page is the category's own screen, so nothing on it is a level below itself. Step
-    /// 1's entries have no gate: those rows never need the switch. The rest are found only while the
-    /// page lets them be opened, which is with the switch on (`AutomationStepsPolicy`).
+    /// 1's entries have no gate: those rows never need the switch. Nor have three of step 4's. The
+    /// rest are found only while the page lets them be opened, which is with the switch on
+    /// (`AutomationStepsPolicy`).
     private static var automation: [SettingsIndexEntry] {
         let shown: [SettingsIndexGate] = [.managed(.key(.agentModeEnabled))]
         let agentMode = shown + [.agentMode]
@@ -618,22 +619,23 @@ enum SettingsIndex {
         ]
     }
 
-    /// Step 4's agent servers, tools and skills.
+    /// Step 4's agent servers, tools and skills. The agent server, tool servers and the tools you made
+    /// had no gate where they were and have none here (`AutomationStepsPolicy.ownServersAndTools`).
     private static func automationServers(agentMode: [SettingsIndexGate]) -> [SettingsIndexEntry] {
         [
             screen("gateways", String(localized: "Your own agent server"),
                    String(localized: "gateway, gateways, OpenClaw, Hermes, agents", comment: "Settings search keywords, comma-separated"),
-                   in: .automation, opens: .screen(.gateways), gate: agentMode),
+                   in: .automation, opens: .screen(.gateways)),
             screen("mcp-servers", String(localized: "Tool servers it can use"),
                    String(localized: "MCP, MCP servers, tool servers, connectors", comment: "Settings search keywords, comma-separated"),
-                   in: .automation, opens: .screen(.mcpServers), gate: agentMode),
+                   in: .automation, opens: .screen(.mcpServers)),
             screen("mcp-server", String(localized: "Let other apps use this phone"),
                    String(localized: "MCP, MCP server, Mac, server", comment: "Settings search keywords, comma-separated"),
                    in: .automation, opens: .screen(.mcpServer),
                    gate: agentMode + [.glassesBuild, .managed(.key(.mcpServerEnabled))]),
             screen("custom-tools", String(localized: "Tools you made"),
                    String(localized: "custom tools, script, webhook", comment: "Settings search keywords, comma-separated"),
-                   in: .automation, opens: .screen(.customTools), gate: agentMode),
+                   in: .automation, opens: .screen(.customTools)),
             screen("suggested-skills", String(localized: "Skills it suggests"),
                    String(localized: "suggested skills, suggestions", comment: "Settings search keywords, comma-separated"),
                    in: .automation, opens: .screen(.suggestedSkills), gate: agentMode),

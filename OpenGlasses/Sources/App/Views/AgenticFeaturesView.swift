@@ -42,8 +42,8 @@ struct AgenticFeaturesView: View {
                 connectAgents
                 ExperimentalSection(appState: appState, area: .agentMode)
             }
+            runYourOwn
             if steps.runYourOwn != .hidden {
-                runYourOwn
                 agentNotes
                 agentData
             }
@@ -230,25 +230,34 @@ struct AgenticFeaturesView: View {
 
     // MARK: - Step 4
 
+    /// Always drawn: three of its rows never needed the switch (`ownServersAndTools`). The two that
+    /// do are dimmed with it off, and left out where an organisation hid it.
     private var runYourOwn: some View {
         Section {
-            Group {
-                agentServerLink
-                toolServersLink
-                otherAppsLink
-                toolsYouMadeLink
-                suggestedSkillsLink
+            ownServersAndToolsLinks
+            if steps.runYourOwn != .hidden {
+                Group {
+                    otherAppsLink
+                    suggestedSkillsLink
+                }
+                .disabled(steps.runYourOwn != .open)
             }
-            .disabled(steps.runYourOwn != .open)
         } header: {
             Text("4. Run your own")
         } footer: {
-            if steps.runYourOwn == .open {
-                Text("For an agent server or tool servers you run yourself, and for tools and skills made for you.")
+            if steps.runYourOwn == .dimmed {
+                Text("Tool servers and tools you made work now. The rest needs step 2.")
             } else {
-                turnOnStep2First
+                Text("For an agent server or tool servers you run yourself, and for tools and skills made for you.")
             }
         }
+    }
+
+    @ViewBuilder
+    private var ownServersAndToolsLinks: some View {
+        agentServerLink
+        toolServersLink
+        toolsYouMadeLink
     }
 
     private var agentServerLink: some View {
