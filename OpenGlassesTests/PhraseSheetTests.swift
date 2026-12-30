@@ -152,13 +152,14 @@ final class PhraseSheetTests: XCTestCase {
                 XCTAssertEqual(Set(written["yes"] ?? []), RemoteActionVoiceConsent.approvals)
                 XCTAssertEqual(Set(written["no"] ?? []), RemoteActionVoiceConsent.denials)
                 XCTAssertEqual(Set(written["always"] ?? []), RemoteActionVoiceConsent.alwaysPhrases)
+                XCTAssertEqual(Set(written["afterYes"] ?? []), RemoteActionVoiceConsent.afterYesPhrases)
                 XCTAssertEqual(written["wholeHome"], RemoteActionVoiceConsent.homePhrases)
                 XCTAssertEqual(Set(written["around"] ?? []), RemoteActionVoiceConsent.politeness)
                 continue
             }
             let row = try XCTUnwrap(ApprovalAnswerPhrases.byLanguage[sheet.language], sheet.language)
-            XCTAssertEqual(["yes": row.yes, "no": row.no, "always": row.always, "wholeHome": row.wholeHome,
-                            "around": row.around], written, sheet.language)
+            XCTAssertEqual(["yes": row.yes, "no": row.no, "always": row.always, "afterYes": row.afterYes,
+                            "wholeHome": row.wholeHome, "around": row.around], written, sheet.language)
             XCTAssertEqual(row.isUnspaced, sheet.isUnspaced, sheet.language)
         }
     }

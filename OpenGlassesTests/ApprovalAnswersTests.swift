@@ -11,9 +11,9 @@ final class ApprovalAnswersTests: XCTestCase {
         ("cs-CZ", "Ano, prosím.", "Ne, díky.", "Ano, vždy.", "Vždy pro celý dům."),
         ("de-DE", "Ja, bitte.", "Nein, danke.", "Ja, immer.", "Immer für das ganze Haus."),
         ("es-ES", "Sí, por favor.", "No, gracias.", "Sí, siempre.", "Siempre en toda la casa."),
-        ("es-MX", "Claro que sí", "Mejor no", "No vuelvas a preguntar", "Sí, siempre para toda la casa"),
+        ("es-MX", "Claro que sí", "Mejor no", "Sí, no vuelvas a preguntar", "Sí, siempre para toda la casa"),
         ("fr-FR", "Oui, s’il vous plaît.", "Non merci", "Oui, toujours.", "Toujours, pour toute la maison."),
-        ("fr-CA", "D’accord", "Pas question", "Ne me demande plus", "Toujours dans toute la maison"),
+        ("fr-CA", "D’accord", "Pas question", "Oui, ne me demande plus", "Toujours dans toute la maison"),
         ("he-IL", "כן, בבקשה", "לא, תודה", "כן, תמיד", "תמיד לכל הבית"),
         ("hi-IN", "जी हाँ", "जी नहीं", "हाँ, हमेशा", "हमेशा पूरे घर के लिए"),
         ("hu-HU", "Igen, kérem.", "Nem, köszönöm.", "Igen, mindig.", "Mindig az egész házban."),
@@ -70,6 +70,32 @@ final class ApprovalAnswersTests: XCTestCase {
             ("es-ES", ""), ("es-ES", "gracias"), ("es-ES", "toda la casa"), ("ja-JP", "家全体"),
         ] {
             XCTAssertNil(RemoteActionVoiceConsent.interpret(text, language: language), "\(language): \(text)")
+            XCTAssertNil(RemoteActionVoiceConsent.interpretAlways(text, language: language), "\(language): \(text)")
+        }
+    }
+
+    /// Said alone, these are as likely to come from someone tired of being asked.
+    func testNotAgainIsAnAlwaysOnlyAfterAYes() {
+        for (language, answers) in ApprovalAnswerPhrases.byLanguage {
+            for phrase in answers.afterYes {
+                for text in [phrase, "ok \(phrase)", "\(phrase) \(answers.around[0])", "\(phrase) \(answers.yes[0])",
+                             "\(answers.no[0]) \(phrase)", "\(phrase) \(answers.wholeHome[0])"] {
+                    XCTAssertNil(RemoteActionVoiceConsent.interpret(text, language: language), "\(language): \(text)")
+                    XCTAssertNil(RemoteActionVoiceConsent.interpretAlways(text, language: language), "\(language): \(text)")
+                }
+                XCTAssertEqual(answers.answer(in: "\(answers.yes[0]) \(phrase)"), .always(.thisOne), "\(language): \(phrase)")
+                XCTAssertEqual(answers.answer(in: "\(answers.yes[0]) \(phrase) \(answers.wholeHome[0])"),
+                               .always(.wholeHome), "\(language): \(phrase)")
+            }
+        }
+        for (language, text) in [
+            ("cs-CZ", "přestaň se ptát"), ("de-DE", "hör auf zu fragen"), ("es-ES", "deja de preguntar"),
+            ("fr-FR", "arrête de demander"), ("he-IL", "תפסיק לשאול"), ("hi-IN", "पूछना बंद करो"),
+            ("it-IT", "smetti di chiedere"), ("ko-KR", "그만 물어봐"), ("nl-NL", "stop met vragen"),
+            ("pl-PL", "przestań pytać"), ("pt-BR", "para de perguntar"), ("ru-RU", "хватит спрашивать"),
+            ("uk-UA", "досить питати"), ("ur-PK", "پوچھنا بند کرو"), ("fr-FR", "stop asking me"),
+        ] {
+            XCTAssertNotEqual(RemoteActionVoiceConsent.interpret(text, language: language), true, "\(language): \(text)")
             XCTAssertNil(RemoteActionVoiceConsent.interpretAlways(text, language: language), "\(language): \(text)")
         }
     }

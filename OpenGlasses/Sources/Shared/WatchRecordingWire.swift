@@ -24,12 +24,24 @@ enum WatchRecordingWire {
         let startedAt: Date
         /// From 0, with none left out.
         let number: Int
+
+        init(recording: UUID, startedAt: Date, number: Int) {
+            self.recording = recording
+            self.startedAt = WatchRecordingWire.toTheSecond(startedAt)
+            self.number = number
+        }
     }
 
     struct Finish: Hashable, Sendable {
         let recording: UUID
         let startedAt: Date
         let pieceCount: Int
+
+        init(recording: UUID, startedAt: Date, pieceCount: Int) {
+            self.recording = recording
+            self.startedAt = WatchRecordingWire.toTheSecond(startedAt)
+            self.pieceCount = pieceCount
+        }
     }
 
     enum Receipt: Equatable, Sendable {
@@ -95,6 +107,11 @@ enum WatchRecordingWire {
 
     // `Int64` by name: `Int` is 32 bits on Apple Watch Series 8 and earlier.
     private static func seconds(_ date: Date) -> Int64 { Int64(date.timeIntervalSince1970) }
+
+    /// As a message carries it, so one read back from a transfer is equal to the one that was sent.
+    private static func toTheSecond(_ date: Date) -> Date {
+        Date(timeIntervalSince1970: TimeInterval(seconds(date)))
+    }
 
     private static func recording(in message: [String: Any]) -> UUID? {
         (message[recordingKey] as? String).flatMap(UUID.init(uuidString:))

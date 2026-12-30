@@ -214,7 +214,8 @@ Saving a fact by voice, in the wearer's own words, with no model in between.
 - `RememberFactIntent` is the same thing in Shortcuts. It runs in the background and can have any name.
 - `DirectFactWriter` holds both to the memory switch, private conversations and `MemoryWriteGate`, and says
   why when it saves nothing. Two facts about one thing are both kept, since nothing decides which is the
-  correction. "Remember to…" is not saved: memory can't alert anyone.
+  correction. "Remember to…" is not saved: memory can't alert anyone. A bare "to…" is saved
+  (2026-12-30): it also begins instructions, and in Polish and Czech it means "this".
 
 **Owed on device:** both phrases, the question for the words, the Shortcuts action with the phone locked
 and with the app closed (it asks for the app to be opened). Taking "remember that" off the front, naming

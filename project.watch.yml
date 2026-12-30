@@ -31,6 +31,8 @@ targets:
       # the watch's store of the pieces it hasn't got yet. Foundation only.
       - path: OpenGlasses/Sources/Shared/WatchRecordingWire.swift
       - path: OpenGlasses/Sources/Shared/WatchRecordingOutbox.swift
+      # Shared with iOS app — the "(Beta)" mark on a feature's name. Foundation only.
+      - path: OpenGlasses/Sources/Shared/BetaMark.swift
     # The watch app writes listening/recording/connected state to the App Group suite and the
     # watch widget's complications read it back — two processes, so both need the group.
     entitlements:
@@ -46,7 +48,7 @@ targets:
         # project.local.yml when rebranding, or Watch install fails.
         WK_COMPANION_APP_BUNDLE_IDENTIFIER: com.openglasses.app
         MARKETING_VERSION: "2026.12"
-        CURRENT_PROJECT_VERSION: "969"
+        CURRENT_PROJECT_VERSION: "973"
         SWIFT_VERSION: "5.9"
         CODE_SIGN_STYLE: Automatic
         INFOPLIST_FILE: OpenGlassesWatch/Info.plist
@@ -83,7 +85,7 @@ targets:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.openglasses.app.watchkitapp.watchwidget
         MARKETING_VERSION: "2026.12"
-        CURRENT_PROJECT_VERSION: "969"
+        CURRENT_PROJECT_VERSION: "973"
         SWIFT_VERSION: "5.9"
         CODE_SIGN_STYLE: Automatic
         SKIP_INSTALL: "YES"

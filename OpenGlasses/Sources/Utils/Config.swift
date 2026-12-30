@@ -4361,11 +4361,15 @@ struct Config {
 
     // MARK: - Privacy Filter
 
+    static let privacyFilterKey = "privacyFilterEnabled"
+
+    /// Off until chosen, except that a new install in the EEA starts with it on
+    /// (`BystanderBlurRegionDefault`, which stores the value).
     static var privacyFilterEnabled: Bool {
-        get { PolicyEnvelope.bool(.privacyFilterEnabled, stored: UserDefaults.standard.object(forKey: "privacyFilterEnabled") as? Bool ?? false) }
+        get { PolicyEnvelope.bool(.privacyFilterEnabled, stored: UserDefaults.standard.object(forKey: privacyFilterKey) as? Bool ?? false) }
         set {
             guard !PolicyEnvelope.isLocked(.privacyFilterEnabled) else { return }
-            UserDefaults.standard.set(newValue, forKey: "privacyFilterEnabled")
+            UserDefaults.standard.set(newValue, forKey: privacyFilterKey)
         }
     }
 
@@ -5940,15 +5944,10 @@ struct Config {
         }
     }
 
-    /// Default session mode for Field Assist ("ai_only" or "human_assisted").
-    /// Human-assisted requires Phase 5 work to ship; UI should grey it out until then.
-    static var fieldAssistDefaultMode: String {
-        UserDefaults.standard.string(forKey: "fieldAssistDefaultMode") ?? "ai_only"
-    }
-
-    static func setFieldAssistDefaultMode(_ mode: String) {
-        UserDefaults.standard.set(mode, forKey: "fieldAssistDefaultMode")
-    }
+    /// The mode a new Field Assist job starts in, whatever `fieldAssistDefaultMode` holds. A phone or a
+    /// company profile may still say "human_assisted", which nothing carries out: starting in it would
+    /// tell the customer that a remote expert joined.
+    static let fieldAssistStartingMode = FieldSession.Mode.aiOnly
 
     /// Billing presentation captured by each new Field Assist job. The exact active duration is
     /// always retained; units are a rounded-up presentation derived from it.

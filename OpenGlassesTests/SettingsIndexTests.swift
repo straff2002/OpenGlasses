@@ -225,7 +225,7 @@ final class SettingsIndexTests: XCTestCase {
     }
 
     /// Automation & Agents: what is found whatever the switch says, and what is found only with it on.
-    static let stepOne: Set<String> = ["category-automation", "email-message-checks", "notification-digest"]
+    static let stepOne: Set<String> = ["category-automation", "email-message-checks", "read-notifications", "notification-digest"]
     /// Step 4's rows that had no gate before they moved here, and have none now.
     static let neverNeededTheSwitch: Set<String> = ["gateways", "mcp-servers", "custom-tools"]
     static let needTheSwitch: [String] = [
@@ -372,7 +372,7 @@ final class SettingsIndexTests: XCTestCase {
         "ai-messaging", "music-podcasts", "home-assistant", "translation", "health", "ai-health-vault",
         "health-summaries", "first-aid", "share-health", "private-conversations", "category-my-manuals",
         "try-other-wordings", "reword-spoken-questions",
-        "category-automation", "email-message-checks", "notification-digest", "work-on-its-own", "agent-must-ask-first",
+        "category-automation", "email-message-checks", "read-notifications", "notification-digest", "work-on-its-own", "agent-must-ask-first",
         "quick-questions-check-ins", "run-on-device-model", "your-computer", "coding-agents", "let-agents-see",
         "connect-your-own-agents", "ready-made-shortcuts", "your-agents", "agent-activity",
         "gateways", "mcp-servers", "custom-tools", "suggested-skills",
@@ -387,7 +387,7 @@ final class SettingsIndexTests: XCTestCase {
         "category-accessibility", "reading-accessibility", "scene-narration", "blind-assistant-on-open",
         "readiness-check", "requests-processed-accessibility", "spoken-cues", "scan-assist",
         "describe-screenshots", "fingerspelling", "category-field-assist", "enable-field-assist", "workiz", "stock-system", "supplier-stock",
-        "default-vault", "reference-files", "manual-search", "field-sync", "default-session-mode",
+        "default-vault", "reference-files", "manual-search", "field-sync",
         "time-billing", "experts", "expert-stream-transport", "category-assisting",
         "category-look-and-feel", "theme", "accent-colour", "languages", "character", "category-tools", "quick-actions",
         "tools", "always-allowed", "offline-mode", "custom-vaults", "personal-notes", "documents", "study-mode", "reading",
@@ -551,7 +551,8 @@ final class SettingsIndexTests: XCTestCase {
     static let expectedTypes: [SettingsScreenID: String] = [
         .realtimeModels: "RealtimeModelsView", .personas: "PersonasView", .systemPrompt: "PromptPresetsView",
         .smartRouting: "SmartRoutingView", .visionImages: "LLMImageSettingsView",
-        .emailMessageChecks: "AutomationChecksView", .notificationDigest: "DigestSettingsView",
+        .emailMessageChecks: "AutomationChecksView", .readNotifications: "ReadNotificationsView",
+        .notificationDigest: "DigestSettingsView",
         .mustAskFirst: "SafetyRulesView", .quickQuestions: "AgentQuickQuestionsView",
         .codingAgents: "AgentHarnessSettingsView", .yourAgents: "YourAgentsView", .agentActivity: "AgentActivityView", .yourComputer: "YourComputerView",
         .readyMadeShortcuts: "ShortcutCatalogueView",

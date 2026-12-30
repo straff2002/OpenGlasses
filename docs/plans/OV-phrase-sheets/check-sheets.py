@@ -156,7 +156,7 @@ def check_live_modes(sheet, english, errors, warnings):
             errors.append(f"liveModes.{mode}: nothing starts it")
 
 
-APPROVAL = ["yes", "no", "always", "wholeHome", "around"]
+APPROVAL = ["yes", "no", "always", "afterYes", "wholeHome", "around"]
 
 
 def tiled(parts, words):
@@ -186,8 +186,11 @@ def check_approval(sheet, english, errors):
 
     for source in [sheet] if sheet.get("language") == "en" else [sheet, english]:
         beside = said(sheet, "around") if source is sheet else []
-        for key, others in (("yes", ["no", "always", "wholeHome"]), ("no", ["yes", "always", "wholeHome"]),
-                            ("always", ["yes", "no", "wholeHome"]), ("wholeHome", ["yes", "no", "always"])):
+        for key, others in (("yes", ["no", "always", "afterYes", "wholeHome"]),
+                            ("no", ["yes", "always", "afterYes", "wholeHome"]),
+                            ("always", ["yes", "no", "afterYes", "wholeHome"]),
+                            ("afterYes", ["yes", "no", "always", "wholeHome"]),
+                            ("wholeHome", ["yes", "no", "always", "afterYes"])):
             for other in others:
                 # An "always" may hold a yes: "always yes". It is read after the plain yes.
                 for phrase in answers[key]:

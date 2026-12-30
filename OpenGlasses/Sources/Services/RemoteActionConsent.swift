@@ -178,18 +178,23 @@ enum RemoteActionVoiceConsent {
         let words = text.lowercased().replacingOccurrences(of: "’", with: "'")
             .split(whereSeparator: { !$0.isLetter && $0 != "'" }).map(String.init)
         var phrase = words.joined(separator: " ")
+        var saidYes = false
         for opening in ["yes ", "yeah ", "yep ", "ok ", "okay ", "sure "] where phrase.hasPrefix(opening) {
             phrase = String(phrase.dropFirst(opening.count))
+            saidYes = ["yes ", "yeah ", "yep "].contains(opening)
             break
+        }
+        func isAlways(_ words: String) -> Bool {
+            alwaysPhrases.contains(words) || (saidYes && afterYesPhrases.contains(words))
         }
         for closing in [" please", " thanks"] where phrase.hasSuffix(closing) {
             phrase = String(phrase.dropLast(closing.count))
         }
-        if alwaysPhrases.contains(phrase) { return .thisOne }
+        if isAlways(phrase) { return .thisOne }
         for home in homePhrases where phrase.hasSuffix(" " + home) {
             var rest = String(phrase.dropLast(home.count + 1))
             for link in [" for", " in"] where rest.hasSuffix(link) { rest = String(rest.dropLast(link.count)) }
-            if alwaysPhrases.contains(rest) { return .wholeHome }
+            if isAlways(rest) { return .wholeHome }
         }
         return nil
     }
@@ -206,8 +211,11 @@ enum RemoteActionVoiceConsent {
     static let alwaysPhrases: Set<String> = [
         "always", "always yes", "always allow", "always approve", "always allow it", "always allow that",
         "always allow this", "always approve it", "always approve that", "always approve this",
-        "allow always", "approve always", "don't ask again", "don't ask me again", "stop asking", "stop asking me",
+        "allow always", "approve always",
     ]
+    /// These say yes only after a yes. On their own they are as likely to be someone who has had
+    /// enough of being asked, and that must not send the message or open the door.
+    static let afterYesPhrases: Set<String> = ["don't ask again", "don't ask me again"]
     static let homePhrases: [String] = [
         "the whole home", "the whole house", "my whole home", "my whole house", "whole home", "whole house",
         "the entire home", "the entire house", "everything at home", "everything in the house",

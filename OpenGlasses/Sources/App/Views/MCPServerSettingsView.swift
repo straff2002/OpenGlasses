@@ -15,9 +15,6 @@ struct MCPServerSettingsView: View {
     @ObservedObject private var adminGate = AdminGate.shared
 
     private var agentModeOn: Bool { Config.agentModeEnabled }
-    private var legacyTransportAvailable: Bool {
-        LocalServiceExposurePolicy.current.permitsListener(for: .mcpGlasses)
-    }
 
     var body: some View {
         Form {
@@ -28,7 +25,7 @@ struct MCPServerSettingsView: View {
                     Toggle("Enable MCP Glasses Server",
                            isOn: PolicyEnvelope.isLocked(.mcpServerEnabled) ? .constant(Config.mcpServerEnabled) : $enabled)
                         .tint(AppAccent.color)
-                        .disabled(!agentModeOn || !legacyTransportAvailable || PolicyEnvelope.isLocked(.mcpServerEnabled))
+                        .disabled(!agentModeOn || PolicyEnvelope.isLocked(.mcpServerEnabled))
                     ManagedSettingNote(key: .mcpServerEnabled)
                         .onChange(of: enabled) { _, newValue in
                             if newValue && agentModeOn {
@@ -38,9 +35,7 @@ struct MCPServerSettingsView: View {
                             }
                         }
                 } footer: {
-                    if !legacyTransportAvailable {
-                        Text("Unavailable in production builds. Secure LAN pairing is not implemented yet; this cleartext server is limited to Debug development builds.")
-                    } else if agentModeOn {
+                    if agentModeOn {
                         Text("Exposes the glasses camera and TTS to a Claude Code session on your network. Developer-only.")
                     } else {
                         Text("Avenkin has to be allowed to work on its own first. Turn that on in Settings, Automation & Agents, then turn this on.")
@@ -83,11 +78,6 @@ struct MCPServerSettingsView: View {
         .navigationTitle("Let other apps use this phone")
         .navigationBarTitleDisplayMode(.inline)
         .ogFormStyle()
-        .onAppear {
-            // Clear a persisted opt-in when a Debug install is replaced by a production build.
-            // The server policy refuses it independently; this keeps the UI honest as well.
-            if !legacyTransportAvailable { enabled = false }
-        }
     }
 }
 #endif

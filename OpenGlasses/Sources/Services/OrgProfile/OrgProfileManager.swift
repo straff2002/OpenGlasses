@@ -1785,9 +1785,9 @@ extension SettingKey {
             return trades.isEmpty
                 ? String(localized: "Field Assist starts with no trade tiles")
                 : String(localized: "Field Assist starts with the \(trades.map(\.title).joined(separator: " and ")) tiles")
-        case (.fieldAssistDefaultMode, .string(let mode)):
-            return mode == FieldSession.Mode.humanAssisted.rawValue
-                ? String(localized: "Field Assist starts in human-assisted mode") : String(localized: "Field Assist starts in AI-only mode")
+        case (.fieldAssistDefaultMode, .string):
+            // Whatever the profile names (`Config.fieldAssistStartingMode`).
+            return String(localized: "Field Assist starts in AI-only mode")
         default: return rawValue
         }
     }

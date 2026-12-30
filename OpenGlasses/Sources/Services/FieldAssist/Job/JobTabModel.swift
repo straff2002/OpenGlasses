@@ -363,10 +363,7 @@ struct JobTabModel {
         /// What new jobs may start on (Plan NN), and why they can't when no vault is settled.
         var selection: () -> JobVaultPolicy.Selection = { JobVaults.shared.decision().selection }
         var refusal: (JobVaultPolicy.Selection) -> String = { JobVaults.shared.message(for: $0) }
-        var mode: () -> FieldSession.Mode = {
-            FieldSession.Mode(rawValue: UserDefaults.standard.string(forKey: "fieldAssistDefaultMode")
-                              ?? FieldSession.Mode.aiOnly.rawValue) ?? .aiOnly
-        }
+        var mode: () -> FieldSession.Mode = { Config.fieldAssistStartingMode }
         var vaultName: (String) -> String = { VaultRegistry.shared.manifest(id: $0)?.name ?? $0 }
         /// The vault's documented sites (Plan MD §2). Empty for a locked or missing vault.
         var siteDocuments: (String) -> [SiteSystemDocument] = { id in

@@ -174,7 +174,6 @@ final class SubjectErasureCoordinator {
         .brainGraph,
         .semanticMemory,
         .socialContext,
-        .speakerNames,
         .contextualNotes,
         .objectMemory,
         .evolvedSkills,
@@ -262,9 +261,6 @@ final class SubjectErasureCoordinator {
                 receipt = made
             case .socialContext:
                 receipt = eraseSocial(subject)
-            case .speakerNames:
-                receipt = .unsupported(store, "a diarization label is keyed by voice cluster id; "
-                                       + "the wearer renames or clears it from the captions screen")
             case .contextualNotes:
                 receipt = eraseContextualNotes(subject)
             case .objectMemory:

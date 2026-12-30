@@ -27,11 +27,11 @@ final class AutomationRowsPolicyTests: XCTestCase {
 
     // MARK: - The page itself, read from its source
 
-    /// Email and Message Checks, the digest and Describe Screenshots run without the switch. Your own
-    /// agent server, tool servers and the tools you made could be opened without it before they
-    /// moved here.
+    /// Email and Message Checks, Read Notifications Aloud, the digest and Describe Screenshots run
+    /// without the switch. Your own agent server, tool servers and the tools you made could be opened
+    /// without it before they moved here.
     private static let neverNeedTheSwitch = [
-        "emailChecksLink", "digestLink", "describeScreenshotsLink",
+        "emailChecksLink", "readNotificationsLink", "digestLink", "describeScreenshotsLink",
         "agentServerLink", "toolServersLink", "toolsYouMadeLink",
     ]
     private static let needTheSwitch = [

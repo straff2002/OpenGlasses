@@ -410,6 +410,8 @@ struct OnboardingView: View {
                         showsChevron: false
                     )
                 }
+
+                BystanderBlurSetupNote(filter: appState.privacyFilter)
             }
 
             pageFooter {
@@ -2046,6 +2048,8 @@ struct OnboardingView: View {
                 }
 
                 readyChoice
+
+                BystanderBlurSetupNote(filter: appState.privacyFilter)
 
                 // AI disclosure reminder
                 Text("AI responses may contain errors. Verify important information independently.")

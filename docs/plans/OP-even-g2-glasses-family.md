@@ -11,7 +11,7 @@ commands, a page the glasses closed, clearing the lens, a bounded reconnect; see
 tolerant" below): unit tests only, still not run on glasses.
 **Owner decision, 2026-12-24:** consumer pairs only. The vendor's enterprise programme (a signed
 licence for each serial number) is not pursued.
-**Track:** Glasses. TestFlight builds only; the phone-only store build has none of it.
+**Track:** Glasses. Every glasses build, the App Store version included; the phone-only build has none of it.
 **Comes from:** [Plan AH](even-display-backend.md), which built the display seam, the frame codec, the
 text renderer and a Bluetooth transport that ships dark, and [Plan OC](OC-glasses-family-choice.md),
 which made "which glasses do you have" one answer.

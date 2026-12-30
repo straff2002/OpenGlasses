@@ -259,6 +259,8 @@ struct SettingsIndexDestinationScreen: View {
                                              push: appState.agentRelayWiring.computerPush))
         case .readyMadeShortcuts:
             return AnyView(ShortcutCatalogueView())
+        case .readNotifications:
+            return AnyView(ReadNotificationsView())
         // Voice & Triggers
         case .buttonsAndGestures:
             return AnyView(ButtonsAndGesturesView(appState: appState))

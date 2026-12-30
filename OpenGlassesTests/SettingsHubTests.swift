@@ -117,6 +117,7 @@ final class SettingsHubTests: XCTestCase {
         // Plan PL: Automation & Agents is its own category, and its screen holds these.
         ("AgenticFeaturesView", .automation, []),
         ("AutomationChecksView", .automation, ["AgenticFeaturesView"]),
+        ("ReadNotificationsView", .automation, ["AgenticFeaturesView"]),
         ("DigestSettingsView", .automation, ["AgenticFeaturesView"]),
         ("DescribeScreenshotsView", .automation, ["AgenticFeaturesView"]),
         ("DescribeScreenshotsView", .accessibility, ["AccessibilitySettingsView"]),

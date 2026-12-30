@@ -111,9 +111,9 @@ enum AIFeature: String, CaseIterable {
                                                 setEnabled: { Config.diarizationEnabled = $0 },
                                                 preexisting: true),
                           toolNames: [],
-                          stores: [.speakerNames],
-                          dataRetainedWhenDisabled: "Names the wearer attached to voice clusters stay in preferences; they are cleared one speaker at a time.",
-                          erasure: .api("SpeakerRegistry.setName(nil, for:)"),
+                          stores: [],
+                          dataRetainedWhenDisabled: "Nothing retained by naming a speaker: the name is held in memory and forgotten when captions stop or pause. A caption session, recording or note the wearer keeps still carries the label its lines had.",
+                          erasure: .notSubjectLinked,
                           screeningNote: "Not biometric: the label is a name the wearer typed against the transcription service's per-session speaker cluster id, and no voiceprint, embedding or cross-session voice match exists.")
 
         case .assistiveSocial:

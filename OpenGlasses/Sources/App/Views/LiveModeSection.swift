@@ -12,9 +12,9 @@ struct LiveModeSection: View {
     var body: some View {
         Section {
             Picker("Live Mode", selection: Binding(get: { selectedID }, set: { choose($0) })) {
-                ForEach(LiveModeChoice.listed(selectedID: selectedID,
-                                              from: LiveModeOffer.modes(engine: live.engine))) { mode in
-                    Text(verbatim: mode.displayName).tag(mode.id)
+                LiveModeOptions.rows(LiveModeChoice.listed(selectedID: selectedID,
+                                                           from: LiveModeOffer.modes(engine: live.engine))) { mode in
+                    Text(verbatim: mode.displayName)
                 }
             }
             .pickerStyle(.menu)
@@ -25,6 +25,32 @@ struct LiveModeSection: View {
 
     private func choose(_ id: String) {
         AppStateProvider.shared?.chooseLiveMode(id)
+    }
+}
+
+/// The choices in a live mode picker. The modes that watch through the camera come last, under one
+/// heading that carries "(Beta)", so no row repeats it.
+enum LiveModeOptions {
+    @ViewBuilder
+    static func rows<Row: View>(_ modes: [LiveAIMode], @ViewBuilder row: @escaping (LiveAIMode) -> Row) -> some View {
+        let watching = modes.filter { WatchMode(liveModeID: $0.id) != nil }
+        ForEach(modes.filter { WatchMode(liveModeID: $0.id) == nil }) { mode in
+            row(mode).tag(mode.id)
+        }
+        if !watching.isEmpty {
+            Section {
+                ForEach(watching) { mode in
+                    row(mode).tag(mode.id)
+                }
+            } header: {
+                Text(verbatim: watchHeading)
+            }
+        }
+    }
+
+    static var watchHeading: String {
+        BetaMark.name(String(localized: "Live watch modes",
+                             comment: "Heading over the live modes that watch through the camera: Observation, Audio Description, Find Something and Silent. Not Apple Watch."))
     }
 }
 

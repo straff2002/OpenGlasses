@@ -104,6 +104,27 @@ final class RecordedSessionStoreTests: XCTestCase {
 
     /// Only the bare filename is persisted: an iOS sandbox's absolute container path changes
     /// between launches, so the audio URL must be rebuilt from the current Documents directory.
+    /// In Medical Compliance mode the list can't be opened by a launch with the phone locked.
+    func testAListThatCouldNotBeReadAtLaunchIsReadOnceThePhoneIsUnlocked() throws {
+        try withTemporaryDirectory { directory in
+            let session = makeSession()
+            RecordedSessionStore(documentsDirectory: directory).add(session)
+            let list = directory.appendingPathComponent(RecordedSessionStore.storageFileName).path
+            try FileManager.default.setAttributes([.posixPermissions: 0], ofItemAtPath: list)
+            let store = RecordedSessionStore(documentsDirectory: directory)
+            var told: [RecordedSessionChange] = []
+            store.onChange = { told.append($0) }
+            store.protectedDataDidBecomeAvailable()
+            XCTAssertTrue(store.sessions.isEmpty)
+
+            try FileManager.default.setAttributes([.posixPermissions: 0o600], ofItemAtPath: list)
+            store.protectedDataDidBecomeAvailable()
+            store.protectedDataDidBecomeAvailable()
+            XCTAssertEqual(store.sessions.map(\.id), [session.id])
+            XCTAssertEqual(told.count, 1, "recall is told, once")
+        }
+    }
+
     func testAudioURLUsesCurrentDocumentsDirectoryAndBareFileName() throws {
         try withTemporaryDirectory { firstDirectory in
             try withTemporaryDirectory { currentDirectory in

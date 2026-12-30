@@ -16,8 +16,8 @@ enum DescribeScreenshotShortcut {
 /// Adding the Shortcut that describes screenshots, and turning it on in Shortcuts.
 struct DescribeScreenshotsView: View {
     static var screenTitle: String {
-        String(localized: "Describe Screenshots",
-               comment: "Screen title: has Avenkin say what is on a screenshot, for someone who can't see the screen.")
+        BetaMark.name(String(localized: "Describe Screenshots",
+                             comment: "Screen title: has Avenkin say what is on a screenshot, for someone who can't see the screen."))
     }
 
     @State private var adding = ShortcutAdding()

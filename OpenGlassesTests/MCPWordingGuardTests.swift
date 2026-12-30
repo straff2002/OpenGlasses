@@ -72,12 +72,6 @@ enum MCPWordingGuard {
 /// ones only shown in a rare state, and a file that moves or can't be read fails the test.
 final class MCPWordingGuardTests: XCTestCase {
 
-    /// The developer-only local server's screen is outside this change. Its one sentence of this kind is
-    /// named here so it stays visible; nothing else in that file is excused.
-    static let knownExceptions: [String: [String]] = [
-        "App/Views/MCPServerSettingsView.swift": ["Secure LAN pairing is not implemented yet"],
-    ]
-
     private static let screens = [
         "App/Views/MCPServersView.swift",
         "App/Views/MCPCatalogView.swift",
@@ -244,24 +238,12 @@ final class MCPWordingGuardTests: XCTestCase {
             XCTAssertGreaterThan(text.count, 1_000, "\(path) is too short to be the real screen")
             XCTAssertTrue(text.contains("struct MCP"), "\(path) does not hold an MCP screen")
 
-            let excused = Self.knownExceptions[path] ?? []
-            for finding in MCPWordingGuard.findings(in: text)
-            where !excused.contains(where: { finding.excerpt.contains($0) }) {
+            for finding in MCPWordingGuard.findings(in: text) {
                 offending.append("\(path):\(finding.line)  \(finding.rule)  \(finding.excerpt)")
             }
         }
         XCTAssertTrue(offending.isEmpty,
                       "Say what the app does today:\n" + offending.joined(separator: "\n"))
-    }
-
-    func testKnownExceptionsAreStillNeeded() throws {
-        for (path, sentences) in Self.knownExceptions {
-            let findings = MCPWordingGuard.findings(in: try source(path))
-            for sentence in sentences {
-                XCTAssertTrue(findings.contains { $0.excerpt.contains(sentence) },
-                              "\(path) no longer says \"\(sentence)\": remove the exception")
-            }
-        }
     }
 
     /// The scan above reads the live text: the two rewritten sentences are in the files it reads.

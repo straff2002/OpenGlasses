@@ -64,7 +64,7 @@ each assistant. P5 not built.
 Decisions 9–12 taken 2026-12-21. P4 deferred. Drafted 2026-12-13, revised the same day
 to use the export's conversations (P2–P4). All eight decisions taken 2026-12-18 as recommended
 (§ Decisions for Greig).
-**Track:** consumer first. Phone only; nothing here needs the glasses, and it works in the phone-only store build.
+**Track:** consumer first. Phone only; nothing here needs the glasses, and it works in the phone-only build.
 **Builds on:**
 - `SemanticMemoryStore` (`Documents/semantic_memory.sqlite`): key/value facts about the wearer,
   shared or per persona, 20,000 characters for the shared set. Every write goes through
@@ -832,7 +832,7 @@ headless against a stub model, and the disclosure screen is in the UI test.
 | Gateway sync | Unchanged: a kept fact follows today's rule (a "local only" fact is never pushed; none is pushed in Medical Compliance mode). |
 | Medical Compliance (HIPAA) mode | Import refused while the mode is on (decision 4). |
 | Organisation profiles | A new `SettingKey.memoryImportAllowed`, which an organisation may pin **off** and never on (decision 4). |
-| Phone-only store build | Phone only by construction; no glasses type is named. |
+| Phone-only build | Phone only by construction; no glasses type is named. |
 | Camera and privacy filter | No camera pixels involved. |
 | Localisation | UI in all 19 languages. The survey's word lists are English first (decision 8); its structural signals carry no language. The paste parser reads structure, not words. `MemorySensitivity`'s word lists are English only (Plan LN decision 2), so in other languages the review screen, not the classifier, is what protects a private line: nothing is kept unseen. |
 | Licensed content | Fixtures are invented; the diff is scanned as usual. |

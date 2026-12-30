@@ -44,8 +44,9 @@ struct CaptionSession: Codable, Equatable, Identifiable {
 /// Collects a session's finished captions while captions run (Plan KP P5). Pure: the caption
 /// service hands it each final caption, and `finish` turns them into a `CaptionSession`.
 ///
-/// It keeps the speaker's *id*, not a name, until the end, so a voice named halfway through the
-/// session carries its name on every line it spoke.
+/// It keeps the speaker's *id*, not a name, until the connection that numbered the speakers ends
+/// (`settleSpeakers`), so somebody named halfway through carries the name on every line they spoke,
+/// and a number the next connection uses again never takes it.
 struct CaptionSessionRecorder {
 
     /// A session longer than this stops collecting; what it has is still kept. About eight hours
@@ -57,6 +58,8 @@ struct CaptionSessionRecorder {
         let text: String
         let original: String?
         let speaker: Int?
+        /// The speaker's label once the connection that numbered them ended.
+        var settledSpeakerLabel: String? = nil
     }
 
     let id: UUID
@@ -78,17 +81,25 @@ struct CaptionSessionRecorder {
                                speaker: speaker))
     }
 
+    /// Write each diarised line's label onto it, once.
+    mutating func settleSpeakers(_ label: (Int) -> String) {
+        for index in pending.indices where pending[index].settledSpeakerLabel == nil {
+            pending[index].settledSpeakerLabel = pending[index].speaker.map(label)
+        }
+    }
+
     /// The session as kept, or nil when nothing was said.
     func finish(at end: Date, speakerLabel: (Int) -> String) -> CaptionSession? {
         guard !pending.isEmpty else { return nil }
         let turns = pending.map { line -> CaptionSession.Turn in
+            let speaker = line.settledSpeakerLabel ?? line.speaker.map(speakerLabel)
             // A translated caption: the words as spoken first, what the wearer read under them.
             if let original = line.original {
                 return .init(at: line.at, said: original, translation: line.text,
-                             speaker: line.speaker.map(speakerLabel))
+                             speaker: speaker)
             }
             return .init(at: line.at, said: line.text, translation: nil,
-                         speaker: line.speaker.map(speakerLabel))
+                         speaker: speaker)
         }
         return CaptionSession(id: id, startedAt: startedAt, endedAt: max(end, startedAt), turns: turns)
     }

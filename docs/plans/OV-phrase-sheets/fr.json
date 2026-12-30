@@ -663,9 +663,10 @@
    "ne le faites pas", "arrête", "arrêtez"
   ],
   "always": [
-   "toujours", "toujours autoriser", "autoriser toujours", "toujours approuver", "ne demande plus",
-   "ne me demande plus", "ne demandez plus", "ne me demandez plus", "arrête de demander",
-   "arrêtez de demander"
+   "toujours", "toujours autoriser", "autoriser toujours", "toujours approuver"
+  ],
+  "afterYes": [
+   "ne demande plus", "ne me demande plus", "ne demandez plus", "ne me demandez plus"
   ],
   "wholeHome": [
    "pour toute la maison", "dans toute la maison", "toute la maison", "pour tout le domicile",

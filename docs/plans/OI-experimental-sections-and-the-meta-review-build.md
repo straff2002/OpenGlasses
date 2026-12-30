@@ -1,6 +1,6 @@
 # Plan OI — Experimental Features in Their Own Section, and a Build for Meta's Review
 
-**Status:** 🚧 P0 and P1 in draft [PR 1476](https://github.com/straff2002/OpenGlasses/pull/1476), 2026-12-20; the Release build and a look at the screens in the simulator are done, CI and a check on a phone are owed. P2 and P3 not started.
+**Status:** 🚧 P0 and P1 merged, [PR 1476](https://github.com/straff2002/OpenGlasses/pull/1476), 2026-12-21; a check on a phone is owed. P2 not started. P3 started 2026-12-30: decision 6 taken and built, an app terms page written, the declarations drafted for the owner to check; nothing submitted.
 **Origin:** the owner, 2026-12-20. Experimental features are hard to find in Advanced › Developer. They
 should sit under an Experimental header in the area they belong to, and a build should be possible with
 or without them. The first use is the build Meta reviews, so what is finished and what is not has to be
@@ -10,7 +10,7 @@ and stricter flag), Plan [OD](OD-capture-button-to-talk.md) (capture button), Pl
 [GJ](GJ-remappable-temple-gestures.md) (temple taps), Plan
 [OF](OF-pocket-controller-and-one-input-map.md) (one Buttons and Gestures screen), Plan
 [OC](OC-glasses-family-choice.md) (HeyCyan glasses), Plan [IK](IK-store-build-without-glasses-sdk.md)
-(the phone-only store build), Plan [HA](HA-settings-hub-and-org-lockdown.md) (what a managed phone
+(the phone-only build), Plan [HA](HA-settings-hub-and-org-lockdown.md) (what a managed phone
 shows).
 
 ## Outcome
@@ -75,7 +75,7 @@ The word goes in the header only, so "(Experimental)" comes off the names.
 ## The flag
 
 - `./Scripts/generate-xcodeproj.sh` defines `AVENKIN_EXPERIMENTAL` and stamps the `Info.plist`, the way
-  Plan JV's flag does, unless `AVENKIN_EXPERIMENTAL=0` is set. The phone-only store product never has it,
+  Plan JV's flag does, unless `AVENKIN_EXPERIMENTAL=0` is set. The phone-only build never has it,
   and asking for both is refused.
 - `AVENKIN_DAT_EXPERIMENTAL=1` always includes it. The reverse is not true: our experiments never bring in
   Meta's experimental modules.
@@ -86,9 +86,9 @@ The word goes in the header only, so "(Experimental)" comes off the names.
 | Build | Our experiments | Meta's experimental APIs | Glasses SDK |
 |---|---|---|---|
 | Tester, everything | Yes | Yes | Yes |
-| **Meta review** (the ordinary build) | **Yes, switched off** | **No** | **Yes** |
+| **Meta review and the App Store** (the ordinary build) | **Yes, switched off** | **No** | **Yes** |
 | None at all (`AVENKIN_EXPERIMENTAL=0`) | No | No | Yes |
-| App Store, phone only | No | No | No |
+| Phone only (not the App Store version) | No | No | No |
 
 **Off means off.** The switches are saved on the phone and outlive an update. If a build only hid the
 section, somebody who had turned a feature on would keep running it with no switch to stop it. So every
@@ -162,24 +162,34 @@ declarations ask for "any information a reviewer needs to test the main flow".
 | Meta asks about | In the app | Work before answering |
 |---|---|---|
 | What it does; data sent to others | Assistant on the wearer's chosen AI provider; consent is asked per service | List every recipient from `NetworkRouteRegistry` and the privacy manifest, with retention |
-| Identifying people | Face recognition was removed 2026-11-13 | Settle speaker names (decision 6) |
+| Identifying people | Face recognition was removed 2026-11-13; speaker names are not saved (decision 6) | Answer No |
 | Recording people nearby | Video and audio recording, ambient captions, Memory Rewind, Instant Replay | Say for each how people nearby can tell, and what is kept |
-| Sensitive places | Clinics and Medical Compliance | Say what medical mode turns off |
+| Sensitive places | Medical Compliance mode; clinic use is a planned test, not started (owner, 2026-12-30) | Say so, and what the mode turns off |
 | Live streaming | Broadcast, the browser viewer, expert calls | Declare it |
 | Content for over-18s | None known | Confirm |
 
 **What approval gives.** The version can go to Meta's Production channel, so people can connect without an
 invitation to our tester channel. It does not open the App Store: Meta's iOS guide still says publishing
-there is not supported with this SDK, so the store build stays phone-only.
+there is not supported with this SDK. **Owner, 2026-12-29:** the App Store version is this same glasses
+build, without Meta's experimental features. It is not phone-only.
+
+**Where it stands, 2026-12-30.** The owner confirms the organisation is verified, the name and both icons are
+in, and TestFlight builds have connected through Meta AI. Meta also requires a terms link: the site's terms
+covered only the website, so the app has its own page at `/terms/app/`. The review build waits for the open
+fix PRs. Left for the owner: the terms and privacy links on Product listing, experimental capabilities off in
+Configuration before the version is created, and the declarations, which lock on first submission. Our seven
+experiments that start on stay on in the review build unless the owner says otherwise.
 
 ## Decisions still needed
 
 6. **Speaker names in captions.** Diarization numbers the speakers, and a name typed for Speaker 1 is
    saved and given to Speaker 1 next time, whoever that is. The app does not recognise voices, but it can
    put the wrong person's name on somebody, and to a reviewer it looks like identification by voice, which
-   Meta forbids. *Recommended: forget the names when the session ends, in every build.*
+   Meta forbids. **Taken, owner 2026-12-30:** names are forgotten when captions stop or pause, in every
+   build, and are never saved. Lines already said keep their label (`settleSpeakerNames`), and names earlier
+   versions saved are removed at launch (`RetiredSpeakerNamesCleanup`).
 7. **The medical export screen says "Coming Soon"** for platforms that are not built. *Recommended: leave
-   those platforms out of the list until they are.*
+   those platforms out of the list until they are.* The text is no longer in the sources (2026-12-30).
 
 ## Order
 

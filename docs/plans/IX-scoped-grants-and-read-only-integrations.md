@@ -29,7 +29,9 @@ every time is what teaches people to say yes without listening.
 - **What always asks:** locks, doors, gates, garages, alarms, covers and Home Assistant groups; a
   HomeKit scene that touches one, or that can't be read; a procedure override, which is part of the
   job's record; a tool running inside another. A Home Assistant scene, script or automation is
-  judged by its name alone, because the app can't see inside one.
+  judged by its name alone, because the app can't see inside one. Any Home Assistant device is judged
+  by the name the home gives it as well as its id, and asks when that name isn't known (2026-12-30:
+  `switch.shelly_1` can be the garage door).
 - **What asks even when allowed:** an action that can't be undone, on a turn that read a web page,
   a message or something from the camera; a message in quiet hours with that rule on; a call that
   copies private data; a held call put back.
@@ -37,6 +39,8 @@ every time is what teaches people to say yes without listening.
 - A server's, custom or add-on tool asks again when its definition changes.
 - **By voice:** "always", "always for the whole home", in every language the app hears, as yes and no are
   ([Plan OV](OV-spoken-commands-in-your-language.md), 2026-12-30). Asked of a lock, it approves once and says it will keep asking.
+  "Don't ask again" counts only after a yes, and "stop asking" never does: said alone they are as
+  likely to mean no (2026-12-30).
 - **A long request can be approved by voice** (owner, same day; it was a tap only): the question
   says there is more on the phone than was read out.
 - **A light works with the phone locked.** A locked phone counts as away, and what acts on the home

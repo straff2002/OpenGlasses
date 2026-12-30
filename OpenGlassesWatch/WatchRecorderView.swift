@@ -45,7 +45,7 @@ struct WatchRecorderView: View {
         } label: {
             Label {
                 // Its own key: "Record" is also the button that writes a stock count down.
-                Text(LocalizedStringResource("Record (a meeting)", defaultValue: "Record"))
+                Text(verbatim: BetaMark.name(String(localized: "Record (a meeting)", defaultValue: "Record")))
             } icon: {
                 if recorder.phase == .starting {
                     ProgressView().frame(width: 18, height: 18)

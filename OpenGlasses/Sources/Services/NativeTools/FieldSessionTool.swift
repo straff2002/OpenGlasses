@@ -132,6 +132,8 @@ final class FieldSessionTool: NativeTool {
                 "type": "string",
                 "description": "On brief_more: which part of the brief — 'site', 'equipment', 'fault', 'crew' or 'parts'."
             ],
+            // Ignored: every job starts AI-only (`Config.fieldAssistStartingMode`). It stays here because the
+            // models were qualified on this exact description (`qualification-fixture.json`).
             "mode": [
                 "type": "string",
                 "description": "Session mode: 'ai_only' (default) or 'human_assisted' (requires expert escalation infra; reserved)."
@@ -239,8 +241,7 @@ final class FieldSessionTool: NativeTool {
             return "Could not start session: \(error.localizedDescription) No session was changed. \(vaultSummary()) Do not substitute another vault; ask the user to choose."
         }
         let assetId = args["asset_id"] as? String
-        let modeRaw = (args["mode"] as? String) ?? Config.fieldAssistDefaultMode
-        let mode = FieldSession.Mode(rawValue: modeRaw) ?? .aiOnly
+        let mode = Config.fieldAssistStartingMode
         // "Start job 1005" in one step (Plan FO P1). Absent, the app asks for the number itself —
         // and the result below says so, so the model neither asks nor supplies one.
         let jobReference = (args["job_reference"] as? String)?
@@ -259,10 +260,9 @@ final class FieldSessionTool: NativeTool {
             ActivityToolReporting.title("Started a job session")
             let vaultName = VaultRegistry.shared.manifest(id: vaultId)?.name ?? vaultId
             let asset = assetId.map { " on \($0)" } ?? ""
-            let modeLabel = mode == .aiOnly ? "AI-only" : "human-assisted"
             let job = session.jobReference.map { " Job \($0) is recorded." }
                 ?? " No job number yet — the app asks the technician for it directly, so do not ask for one, do not offer one, and do not infer one."
-            return "Started \(modeLabel) Field Assist session against the \(vaultName) vault\(asset). Session id: \(session.id.prefix(8)).\(job)"
+            return "Started AI-only Field Assist session against the \(vaultName) vault\(asset). Session id: \(session.id.prefix(8)).\(job)"
         } catch {
             return "Could not start session: \(error.localizedDescription)"
         }

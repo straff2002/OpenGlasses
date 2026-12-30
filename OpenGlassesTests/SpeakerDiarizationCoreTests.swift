@@ -60,8 +60,7 @@ final class SpeakerDiarizationCoreTests: XCTestCase {
     // MARK: - SpeakerRegistry
 
     private func freshRegistry() -> SpeakerRegistry {
-        let suite = UserDefaults(suiteName: "diarization.tests.\(UUID().uuidString)")!
-        return SpeakerRegistry(defaults: suite, storageKey: "names")
+        SpeakerRegistry()
     }
 
     func testDefaultDisplayLabels() {
@@ -98,12 +97,13 @@ final class SpeakerDiarizationCoreTests: XCTestCase {
         XCTAssertEqual(r.colorIndex(for: 3), r.colorIndex(for: 0))
     }
 
-    func testNamesPersistAcrossInstances() {
-        let suite = UserDefaults(suiteName: "diarization.tests.\(UUID().uuidString)")!
-        SpeakerRegistry(defaults: suite, storageKey: "names").setName("Carol", for: 1)
-        let reloaded = SpeakerRegistry(defaults: suite, storageKey: "names")
-        XCTAssertEqual(reloaded.displayLabel(for: 1), "Carol")
-        XCTAssertEqual(reloaded.namedSpeakerIds, [1])
+    func testForgettingLeavesNoNames() {
+        let r = freshRegistry()
+        r.setName("Carol", for: 1)
+        XCTAssertEqual(r.namedSpeakerIds, [1])
+        r.forgetAll()
+        XCTAssertEqual(r.displayLabel(for: 1), "Speaker 2")
+        XCTAssertEqual(r.namedSpeakerIds, [])
     }
 
     // MARK: - Speaker chips (BM P7)
@@ -123,21 +123,26 @@ final class SpeakerDiarizationCoreTests: XCTestCase {
     }
 
     func testChipRenameRoundTripsThroughRegistry() {
-        let suite = UserDefaults(suiteName: "diarization.tests.\(UUID().uuidString)")!
-        let r = SpeakerRegistry(defaults: suite, storageKey: "names")
+        let r = freshRegistry()
         XCTAssertEqual(SpeakerChipModel.chip(speaker: 0, registry: r)?.label, "Speaker 1")
 
         // The chip's tap-to-name action writes through the registry…
         r.setName("Alice", for: 0)
         XCTAssertEqual(SpeakerChipModel.chip(speaker: 0, registry: r)?.label, "Alice")
 
-        // …persists across a relaunch…
-        let reloaded = SpeakerRegistry(defaults: suite, storageKey: "names")
-        XCTAssertEqual(SpeakerChipModel.chip(speaker: 0, registry: reloaded)?.label, "Alice")
-
         // …and clearing reverts to the default label.
-        reloaded.setName(nil, for: 0)
-        XCTAssertEqual(SpeakerChipModel.chip(speaker: 0, registry: reloaded)?.label, "Speaker 1")
+        r.setName(nil, for: 0)
+        XCTAssertEqual(SpeakerChipModel.chip(speaker: 0, registry: r)?.label, "Speaker 1")
+    }
+
+    /// A line from an earlier connection keeps its label whatever its number means now, and can't
+    /// be used to name whoever has that number now.
+    func testASettledChipKeepsItsLabelAndCannotRename() {
+        let r = freshRegistry()
+        r.setName("Bob", for: 0)
+        let chip = SpeakerChipModel.chip(speaker: 0, settledLabel: "Alice", registry: r)
+        XCTAssertEqual(chip, SpeakerChip(speakerId: 0, label: "Alice", colorIndex: 0, canRename: false))
+        XCTAssertEqual(SpeakerChipModel.chip(speaker: 0, registry: r)?.canRename, true)
     }
 
     func testChipsMergeOnSameName() {

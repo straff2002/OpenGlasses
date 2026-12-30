@@ -247,6 +247,9 @@ struct HIPAASettingsView: View {
 
     @ObservedObject var hipaaService: HIPAAComplianceService
     @ObservedObject var exportService: MedicalExportService
+    /// Standard, or a plan that includes it: needed to turn the mode on (`MedicalModePlanPolicy`).
+    let hasBasePlan: Bool
+    @State private var showingStandard = false
 
     private let retentionOptions = [30, 60, 90, 180, 365, 0]
 
@@ -267,7 +270,8 @@ struct HIPAASettingsView: View {
             // MARK: - Master Toggle
             Section {
                 Toggle("Medical Compliance Mode", isOn: $complianceEnabled)
-                    .disabled(modeLocked)
+                    .disabled(!MedicalModePlanPolicy.switchEnabled(isOn: complianceEnabled, managed: modeLocked,
+                                                                   hasBasePlan: hasBasePlan))
                     .onChange(of: complianceEnabled) { _, newValue in
                         // A pinned mode is not the person's to change; the switch is disabled.
                         guard !modeLocked else { return }
@@ -279,6 +283,12 @@ struct HIPAASettingsView: View {
                     }
                 if modeLocked {
                     ManagedLockNote(organization: ManagedLockReason.organization)
+                }
+                if let note = MedicalModePlanPolicy.note(isOn: complianceEnabled, managed: modeLocked,
+                                                         hasBasePlan: hasBasePlan) {
+                    Text(note).font(.footnote)
+                    Button("See Standard") { showingStandard = true }
+                        .sheet(isPresented: $showingStandard) { StandardSubscriptionSheet() }
                 }
             } header: {
                 Label("Clinical Data Protection", systemImage: "cross.case.fill")

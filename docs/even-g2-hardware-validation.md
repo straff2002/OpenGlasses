@@ -1,7 +1,7 @@
 # Even G2 glasses: hardware check (tester checklist)
 
 For whoever holds a pair of Even G2 glasses and a build of the app with the glasses features (not the
-phone-only store build). Nothing here has been run yet; every step is owed. The protocol is described in
+phone-only build). Nothing here has been run yet; every step is owed. The protocol is described in
 `docs/even-g2-protocol.md` and the plan in `docs/plans/OP-even-g2-glasses-family.md`.
 
 Work through the steps in order: each one depends on the one before. When a step does not give the

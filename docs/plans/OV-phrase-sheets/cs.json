@@ -395,8 +395,10 @@
    "nepovolit", "nepovoluj", "nechci", "stop"
   ],
   "always": [
-   "vždy", "vždycky", "vždy povolit", "povolit vždy", "vždy povol", "vždycky povol", "už se neptej",
-   "už se mě neptej", "příště se neptej", "přestaň se ptát"
+   "vždy", "vždycky", "vždy povolit", "povolit vždy", "vždy povol", "vždycky povol"
+  ],
+  "afterYes": [
+   "už se neptej", "už se mě neptej", "příště se neptej"
   ],
   "wholeHome": [
    "pro celý dům", "v celém domě", "pro celou domácnost", "v celé domácnosti", "pro celý byt",

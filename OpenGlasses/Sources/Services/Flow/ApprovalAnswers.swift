@@ -9,8 +9,10 @@ import Foundation
 /// reader corrects them. English is `RemoteActionVoiceConsent`'s own, and is heard beside every other.
 struct ApprovalAnswers: Equatable, Sendable {
     let yes, no: [String]
-    /// "Always", "always allow", "don't ask again".
+    /// "Always", "always allow".
     let always: [String]
+    /// "Don't ask again": always, but only after a yes. Alone it is as likely to be a no.
+    let afterYes: [String]
     /// Said with one of `always`, on either side of it: "for the whole home".
     let wholeHome: [String]
     /// Words that may stand beside an answer and change nothing.
@@ -39,9 +41,13 @@ struct ApprovalAnswers: Equatable, Sendable {
         }
         if isAll(no, beside: around) { return .no }
         if isAll(agreed, beside: around) { return .yes }
-        if isAll(always, beside: agreed + around) { return .always(.thisOne) }
-        if isAll(always, beside: wholeHome + agreed + around),
-           isAll(wholeHome, beside: always + agreed + around) { return .always(.wholeHome) }
+        let saidYes = yes.contains { phrase in
+            PhraseMatcher.ranges(of: phrase, in: said, unspaced: isUnspaced).contains { $0.lowerBound == 0 }
+        }
+        let lasting = saidYes ? always + afterYes : always
+        if isAll(lasting, beside: agreed + around) { return .always(.thisOne) }
+        if isAll(lasting, beside: wholeHome + agreed + around),
+           isAll(wholeHome, beside: lasting + agreed + around) { return .always(.wholeHome) }
         return nil
     }
 

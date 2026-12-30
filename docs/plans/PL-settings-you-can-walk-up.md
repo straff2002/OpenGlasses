@@ -261,7 +261,7 @@ page is settings again, and the walk up is a guide laid over it.
 | Section | Rows | Needs the switch |
 |---|---|---|
 | (no header) | Let Avenkin work on its own | |
-| Runs for you | Scheduled Tasks; Email and Message Checks; Notification Digest; Describe Screenshots; Read Notifications Aloud when it lands | Scheduled Tasks only |
+| Runs for you | Scheduled Tasks; Email and Message Checks; Read Notifications Aloud (added when its own change merged, 2026-12-31); Notification Digest; Describe Screenshots | Scheduled Tasks only |
 | How it behaves | What it must ask first; Quick questions and check-ins; Send a picture with a task | all |
 | Connected | Your computer; Coding agents; Your own agent server; Tool servers it can use | Your computer and Coding agents |
 | Tools and skills | Tools you made; Skills it suggests; Shortcuts | all but Tools you made |
@@ -276,7 +276,7 @@ page is settings again, and the walk up is a guide laid over it.
   gone in every build, a pin for it opens Automation & Agents, and its screen is compiled into a
   Debug build only, with nothing that opens it. The server and its switch are unchanged: a
   development build can still turn it on by its saved setting.
-- **Nothing else about gates changed.** The rows that needed the switch still do, the six that never did
+- **Nothing else about gates changed.** The rows that needed the switch still do, the seven that never did
   still don't, and where a company hides the switch the rows that need it are left out.
 
 What "As built" says below about rows, gates, search and names still holds. What it says about step
@@ -326,7 +326,7 @@ Where it differs from the text above, or settles something the text left open:
   profile names it, and does not open with `connections` or `tools`.
 - `AutomationGuideTests`: a new wearer is walked up one thing at a time, one with the switch on is
   not sent back, "not now" is remembered, and nothing is suggested where it cannot be used.
-- `AutomationRowsPolicyTests`: the six rows that never needed the switch are drawn outside its
+- `AutomationRowsPolicyTests`: the seven rows that never needed the switch are drawn outside its
   condition and the rest only inside it; the page has no numbered header; the guide is on top.
 - New: Your computer leads Connected, is not in the relay's rows, is found by search with the switch
   on whatever the relay's switch says, and its rule does not read that switch.

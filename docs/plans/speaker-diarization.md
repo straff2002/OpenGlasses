@@ -97,7 +97,8 @@ protocol DiarizationProvider: AnyObject {
   mid-segment), distinguishes interim vs `is_final`, tolerates missing `speaker` fields. Pure
   function → heavily tested.
 - `SpeakerRegistry` — stable `Int` id → optional name + a deterministic display colour;
-  persists names; merges ids when two are named the same. Pure + persisted.
+  merges ids when two are named the same. Pure. (Names were persisted until 2026-12-30; now memory
+  only, and forgotten when captions stop or pause: Plan OI decision 6.)
 - `SpeakerSegmentMerger` — coalesces consecutive same-speaker finals into readable turns for
   the transcript/summary view. Pure.
 
@@ -122,7 +123,7 @@ no key / offline → SFSpeechRecognizer provider (today's single unlabeled strea
 ## Files
 New (`OpenGlasses/Sources/Services/Diarization/`):
 - `DiarizationModels.swift` — `DiarizedSegment`, `SpeakerLabel`, + `DeepgramResponseParser`.
-- `SpeakerRegistry.swift` — id → name/colour, persisted.
+- `SpeakerRegistry.swift` — id → name/colour, memory only.
 - `SpeakerSegmentMerger.swift` — same-speaker turn coalescing.
 - `DiarizationProvider.swift` — protocol + the `SFSpeechRecognizer` single-speaker adapter.
 - `DeepgramSTTService.swift` — streaming WS provider (live).

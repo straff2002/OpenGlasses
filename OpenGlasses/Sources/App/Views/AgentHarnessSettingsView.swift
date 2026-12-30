@@ -28,7 +28,7 @@ struct AgentHarnessSettingsView: View {
                                      client: appState.agentRelayWiring.computerClient,
                                      push: appState.agentRelayWiring.computerPush)
                 } label: {
-                    SettingsLinkLabel(title: String(localized: "Your computer"),
+                    SettingsLinkLabel(title: YourComputerView.screenTitle,
                                       subtitle: String(localized: "Pair with Avenkin Desk by scanning a code on your computer."),
                                       icon: "desktopcomputer")
                 }

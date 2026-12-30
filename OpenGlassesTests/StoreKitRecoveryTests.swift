@@ -68,7 +68,7 @@ final class StoreKitRecoveryTests: XCTestCase {
         var finishLoading: CheckedContinuation<[Product], Error>?
         let store = StoreKitService(startAutomatically: false, productLoader: { ids in
             XCTAssertTrue(ids.contains(StoreKitService.fieldAssistMonthlyId))
-            XCTAssertFalse(ids.contains(StoreKitService.fieldAssistAnnualId), "Annual is no longer offered")
+            XCTAssertTrue(ids.contains(StoreKitService.fieldAssistAnnualId))
             XCTAssertFalse(ids.contains("com.openglasses.field_assist"), "The retired one-time unlock is never offered")
             attempts += 1
             if attempts == 1 { throw Offline.unavailable }
@@ -111,7 +111,7 @@ final class StoreKitRecoveryTests: XCTestCase {
         await loading.value
     }
 
-    func testRetiredAnnualSubscriptionStillRestoresAccessWithoutCatalog() async {
+    func testAnnualSubscriptionRestoresAccessWithoutCatalog() async {
         let expiration = Date().addingTimeInterval(30 * 24 * 3600)
         let store = StoreKitService(startAutomatically: false,
             productLoader: { _ in throw Offline.unavailable }, synchronize: {}, entitlementLoader: {

@@ -18,8 +18,8 @@ P4 device pass. P3's Claude sign-in was removed from every build 2026-12-21 (dec
 started; P2's copyright line now uses the legal name, SKUNKWORKS NZ
 LIMITED. Decision 4 taken as recommended; decision 1 taken 2026-11-25 (convert the developer
 membership to an Organization for the company; requested, not yet complete); 3 decisions open.
-**Track:** the phone-only App Store build (`OPENGLASSES_PHONE_ONLY=1`). Every change also reaches the
-glasses build, where it does no harm.
+**Track:** the App Store build. Written for the phone-only variant; since 2026-12-29 (owner) the App Store
+version is the glasses build without Meta's experimental features, and every item here applies to it.
 **Builds on:**
 - `reports/app-store-2026.10/submission-checklist.md` (private),
   the evidence still owed against the exact archive. This plan adds to that list and does not
@@ -200,7 +200,7 @@ composer.
 
 ## P4 — device pass
 
-On the exact phone-only archive, with a sandbox account:
+On the exact archive to be submitted, with a sandbox account:
 - Check the trial line on each paywall for an account that is eligible, then confirm it disappears
   once the offer has been used.
 - File a report from a reply.
@@ -222,7 +222,7 @@ On the exact phone-only archive, with a sandbox account:
    *Recommendation:* email, through the existing report composer. **Taken as recommended
    2026-11-19 (P1).**
 5. **Claude subscription OAuth in the store build.** Keep it with written evidence, or compile it
-   out. *Recommendation:* compile it out of the phone-only build unless the evidence is in hand.
+   out. *Recommendation:* compile it out of the store build unless the evidence is in hand.
    **Taken 2026-12-21: removed from every build**, because the published terms rule it out (P3).
 6. **Trial wording when eligibility is unknown** (StoreKit has not answered yet). *Recommendation:*
    show nothing, as built, rather than "may include a free trial".

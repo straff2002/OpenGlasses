@@ -145,7 +145,7 @@ enum ExperimentalFeature: String, CaseIterable, Identifiable, Sendable {
         case .localNetworkScan: return String(localized: "Scan local network")
         case .unaskedOnOpenAIRealtime: return String(localized: "Unasked descriptions on OpenAI Realtime")
         case .unaskedOnGeminiLive: return String(localized: "Unasked descriptions on Gemini Live")
-        case .ownAgents: return String(localized: "Connect your own agents")
+        case .ownAgents: return BetaMark.name(String(localized: "Connect your own agents"))
         }
     }
 

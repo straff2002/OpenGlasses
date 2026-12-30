@@ -1,5 +1,10 @@
 # Plan JK — My Manuals (a personal tier: your own manuals, asked by voice, without Field Assist)
 
+> **Owner rule — 2026-12-30:** My Manuals is an add-on to Standard: buying it needs Standard, or a plan that
+> includes it. A subscription already held keeps its manuals if Standard lapses. It no longer
+> lifts the daily limit (Plan [NH](NH-daily-allowance-and-standard-subscription.md) §5), and it is sold as
+> `com.openglasses.my_manuals_addon_monthly` in a group of its own. The first two ids still restore.
+>
 > **Owner rule — 2026-12-03:** someone holding both subscriptions can use both, but My Manuals is
 > for home (or the vintage car) and never reaches a job. Until now My Manuals was off whenever Field
 > Assist was switched on. `ManualAuthority` now decides which library answers: the job's while a

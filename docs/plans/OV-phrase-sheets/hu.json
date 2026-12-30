@@ -570,7 +570,10 @@
   ],
   "always": [
    "mindig", "mindig engedélyezd", "engedélyezd mindig", "mindig engedélyezem", "mindig engedélyezés",
-   "ne kérdezd többet", "ne kérdezd újra", "ne kérdezz többet", "engedélyezés mindig"
+   "engedélyezés mindig"
+  ],
+  "afterYes": [
+   "ne kérdezd többet", "ne kérdezd újra", "ne kérdezz többet"
   ],
   "wholeHome": [
    "az egész házban", "az egész házra", "az egész otthonban", "az egész otthonra", "az egész lakásban",

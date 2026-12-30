@@ -688,7 +688,7 @@ final class DataStoreRegistryTests: XCTestCase {
         let exemptFromTheRule: Set<SensitiveStore> = [
             // Not file-backed by the app: an OS service and preference-backed stores, whose
             // exclusion is not the app's to set. Recorded here rather than quietly skipped.
-            .spotlightIndex, .speakerNames, .contextualNotes, .objectMemory,
+            .spotlightIndex, .contextualNotes, .objectMemory,
             // The wearer's own writing, deliberately left restorable; see the registry's note.
             .agentDocuments, .recordings, .capturedPhotos, .recordedSessions, .vaultLedger,
         ]

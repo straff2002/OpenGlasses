@@ -62,10 +62,22 @@ final class CarReminderService {
             // The notification always: with the phone in a pocket and the app not open, nothing may
             // be able to speak.
             notify(reminder)
-            show?(reminder.message)
-            if maySpeak() { speak?(reminder.message) }
+        }
+        if !due.isEmpty {
+            // Together: a second line would cut off the first, spoken or on the lens.
+            let line = Self.oneLine(due.map(\.message))
+            show?(line)
+            if maySpeak() { speak?(line) }
         }
         return due
+    }
+
+    /// Several reminders as one line, a sentence each. One on its own is left as it was said.
+    nonisolated static func oneLine(_ messages: [String]) -> String {
+        guard messages.count > 1 else { return messages.first ?? "" }
+        return messages.map { message in
+            message.last.map { ".!?…。！？".contains($0) } == true ? message : message + "."
+        }.joined(separator: " ")
     }
 
     /// Avenkin's CarPlay screen came or went. Asks iOS for the time the settling needs.

@@ -571,8 +571,10 @@
    "nie zezwalam", "nie pozwalam", "nie rób tego", "przestań"
   ],
   "always": [
-   "zawsze", "zawsze zezwalaj", "zezwalaj zawsze", "zawsze pozwalaj", "pozwalaj zawsze",
-   "nie pytaj więcej", "nie pytaj mnie więcej", "nie pytaj ponownie", "przestań pytać"
+   "zawsze", "zawsze zezwalaj", "zezwalaj zawsze", "zawsze pozwalaj", "pozwalaj zawsze"
+  ],
+  "afterYes": [
+   "nie pytaj więcej", "nie pytaj mnie więcej", "nie pytaj ponownie"
   ],
   "wholeHome": ["dla całego domu", "w całym domu", "cały dom", "dla całego mieszkania", "w całym mieszkaniu"],
   "around": ["proszę", "dzięki", "dziękuję"]

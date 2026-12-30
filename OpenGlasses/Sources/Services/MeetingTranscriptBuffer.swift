@@ -20,6 +20,8 @@ struct MeetingTranscriptBuffer: Equatable, Sendable {
         let timestamp: Date
         /// Diarized speaker id, nil on the unlabeled path.
         var speaker: Int? = nil
+        /// The speaker's label once the connection that numbered them ended.
+        var settledSpeakerLabel: String? = nil
         /// Source-language words when `text` is a translation.
         var original: String? = nil
         /// Detected source language of a translated caption.
@@ -50,6 +52,14 @@ struct MeetingTranscriptBuffer: Equatable, Sendable {
             let removing = lines.count - capacity
             lines.removeFirst(removing)
             dropped += removing
+        }
+    }
+
+    /// Write each diarized line's label onto it, once: its number means somebody else on the next
+    /// connection.
+    mutating func settleSpeakers(_ label: (Int) -> String) {
+        for index in lines.indices where lines[index].settledSpeakerLabel == nil {
+            lines[index].settledSpeakerLabel = lines[index].speaker.map(label)
         }
     }
 

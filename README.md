@@ -16,9 +16,9 @@ Ask about what you see, translate a conversation, remember the details, and get 
 
 ### See it. Understand it. Act on it.
 
-Read a sign, ask about a piece of equipment, or extract the details from a business card. Avenkin brings the camera into the conversation, with scene descriptions, text recognition, smart capture, and live visual coaching.
+Read a sign, ask about a piece of equipment, or extract the details from a business card. Avenkin brings the camera into the conversation, with scene descriptions, text recognition, smart capture, and live visual coaching. Give it the sizes and it works out whether something fits. It can also look up a product and watch its price.
 
-*“What am I looking at?” · “Save this card.” · “Log this receipt.”*
+*“What am I looking at?” · “Save this card.” · “Will a 900 mm fridge fit in a 920 mm gap?”*
 
 [Explore vision and capture →](docs/CAPABILITIES.md#see-and-capture)
 
@@ -28,11 +28,22 @@ Automatic “handle this” suggestions, native contact creation and a shared co
 
 Reading Assistant and Blind Assistant presets support spoken reading and descriptions. Accessibility features have no separate paid unlock; selected AI providers may still charge for usage. VoiceOver support, Siri and Action Button shortcuts provide ways to operate the app.
 
-Validation of complete independent setup and daily use with blind participants is still pending. Automatic offline takeover and reliable pocketed-phone local vision are not yet established. [See current capabilities and limits →](docs/CAPABILITIES.md#accessibility)
+With a live model that can see, four live watch modes (Beta) use the camera:
+
+- **Observation** speaks up when something you need to know comes into view.
+- **Audio Description** describes what is happening as it happens.
+- **Find Something** looks for the thing you name and says where it is.
+- **Silent** watches and waits for you to ask.
+
+On a walk, Direction Sounds (Beta) uses short tones to show which way the route goes. The Describe Screenshot Shortcut (Beta) says what is on a screenshot you take in any app.
+
+Descriptions can miss things or be wrong. Use them alongside your cane, guide dog or other mobility aid, never as a sign that it's safe to cross. [See current capabilities and limits →](docs/CAPABILITIES.md#accessibility)
 
 ### Keep the conversation flowing
 
 Ask a quick question or settle into a live voice conversation. Translate spoken language, follow along with captions, and switch between assistants with their own voices, models, and wake words. Start with your voice, Siri, or a tap.
+
+The app is in English and 21 other languages and regional versions, and understands everyday spoken commands in 20 languages.
 
 *“Start translating Spanish to English.” · “Hey Jarvis…”*
 
@@ -42,6 +53,10 @@ Ask a quick question or settle into a live voice conversation. Translate spoken 
 
 Save where you parked, keep notes about people and places, and turn captured conversations into meeting notes. With memory rewind enabled, catch up on what was just said. Your saved context becomes something you can ask about later.
 
+- **Recordings in one place.** Record on your phone or on Apple Watch (Beta), or bring in audio from another app. Search the transcripts, or ask, and the answer names the recording and the time.
+- **Bring what your old assistant knows.** Import memory from ChatGPT or Claude. You review it and choose what to keep.
+- **Trips and tours.** Build a tour from your own documents, keep flights and stays with it, get reminders in time, and send the tour to family as a file.
+
 *“Remember my car is in lot B, level 3.” · “What did they just say?”*
 
 [Explore memory and recall →](docs/CAPABILITIES.md#remember-and-recall)
@@ -50,9 +65,21 @@ Save where you parked, keep notes about people and places, and turn captured con
 
 Check your calendar, set a reminder, find directions, control your music, or turn on the lights. Connect Home Assistant, Siri Shortcuts, MCP tool servers, and OpenClaw to bring your own services into the conversation. Teach the assistant a routine, then call it by name.
 
+Set a reminder for when you get into or out of the car. Add ready-made Shortcuts for things an app can't do by itself, such as setting a Focus or finding a note. Use a small Bluetooth controller for the actions you choose.
+
 *“What's on my calendar?” · “Turn on the living room lights.”*
 
 [Explore actions and integrations →](docs/CAPABILITIES.md#take-action)
+
+### Reach your computer and your agents (Beta)
+
+[Avenkin Desk](https://avenkin.com/desk) links your phone to a coding agent on your Mac, Windows or Linux computer. Ask an open Claude Code or Codex session a question and hear the answer, send it a picture with faces blurred, or let it ask you something partway through. This goes over your own network, encrypted.
+
+You can also give an agent such as Claude its own private line to Avenkin, so it can leave you a message or a note. You choose what each agent may do.
+
+*“Ask my computer whether the tests passed.” · “Send this to my computer.”*
+
+[Get Avenkin Desk →](https://avenkin.com/desk)
 
 ### Share your point of view
 
@@ -68,7 +95,7 @@ Use a cloud model, run a model on your own server, or keep the voice loop on you
 
 Take your assistant beyond Wi-Fi and mobile coverage. Run compatible local models with **Apple MLX** or **llama.cpp**, including support for importing **GGUF** models. Pair them with **SenseVoice** speech recognition and **Kokoro** voices for an on-device voice conversation—no cloud API key required.
 
-Download the models once, select the local engines, and enable Offline Mode for tools. Model fit and performance depend on your iPhone; vision and tool calling depend on the selected model. Connected services still need a network.
+Download the models once, select the local engines, and enable Offline Mode for tools. Some of the models you can download also answer questions about photos. Model fit and performance depend on your iPhone; vision and tool calling depend on the selected model. Connected services still need a network.
 
 You also control which tools are enabled, inspect the context sent to the assistant, and review network activity.
 
@@ -89,9 +116,9 @@ Avenkin isn't tied to one maker of glasses. Say which kind you have in **Setting
 | **Even G2 glasses (Beta)** | Text in the lens, connected from Avenkin over Bluetooth while the app is open. No camera and no speaker: you talk and listen through the phone or earbuds, and photos and video use your iPhone's camera. |
 | **Other Bluetooth glasses** | Voice. You talk and listen through the glasses, and photos and video use your iPhone's camera. |
 
-We run Meta glasses ourselves. HeyCyan, EYEVUE, Rokid, Even G2 and other Bluetooth glasses have not been on hardware of our own yet, so a report from someone who owns a pair is how they get checked. The [HeyCyan checklist](docs/heycyan-hardware-validation.md), the [EYEVUE checklist](docs/eyevue-hardware-validation.md), the [Rokid checklist](docs/rokid-hardware-validation.md) and the [Even G2 checklist](docs/even-g2-hardware-validation.md) say what to try and what to send back.
+If you own a pair of the glasses marked (Beta), we'd like to hear how they work for you. The [HeyCyan checklist](docs/heycyan-hardware-validation.md), the [EYEVUE checklist](docs/eyevue-hardware-validation.md), the [Rokid checklist](docs/rokid-hardware-validation.md) and the [Even G2 checklist](docs/even-g2-hardware-validation.md) say what to try and what to send back.
 
-The choice of glasses is in the TestFlight beta. The App Store version is the [phone-only build](docs/app-store-phone-only-build.md), which has no glasses choice.
+The choice of glasses is in the TestFlight beta, and the App Store version will have it too. Glasses are optional: Avenkin also works with just your iPhone.
 
 [Compare devices and displays →](docs/CAPABILITIES.md#devices-and-displays)
 
@@ -118,7 +145,7 @@ Avenkin is in beta. The quickest way in is TestFlight, Apple's app for pre-relea
 
 Camera and display features depend on the device and SDK support. Ray-Ban Display, Rokid Glasses and Even G2 glasses have an in-lens display path. See [device notes](docs/CAPABILITIES.md#devices-and-displays) before choosing a setup.
 
-**Where it's available.** Avenkin is listed in every EU and EEA App Store storefront except France, and works the same in every region; see [Jurisdictions and legal basis](privacy.html#jurisdictions) in the privacy notice.
+**Where it's available.** The App Store version will be offered in every EU and EEA country except France, and works the same in every region, except that a new install there starts with face blurring on, which you can turn off; see [Jurisdictions and legal basis](privacy.html#jurisdictions) in the privacy notice.
 
 ## Go further
 

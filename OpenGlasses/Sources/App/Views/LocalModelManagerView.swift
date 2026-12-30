@@ -225,7 +225,7 @@ struct LocalModelManagerView: View {
         } header: {
             Text("Field Assist")
         } footer: {
-            Text("Keep Native tool calls on to use a downloaded model for Field Assist jobs. It lets Gemma 4 E2B (both kinds) and Qwen 3.5 4B (GGUF) call tools in their own format, look things up more than once in a turn, and use the job tools. Other downloaded models don't have the job tools yet.\n\nValues from the manual is for testing: on a downloaded model's job, the app reads out the vault's printed values itself, with any limits and safety notes printed with them, and answers other manual questions only from text it can check. Looking up a table also reads the vault's own tables, on every model. Check each value against the manual.\n\nBoth apply from the next question.")
+            Text("Keep Native tool calls on to use a downloaded model for Field Assist jobs. It lets Gemma 4 E2B (both kinds) and Qwen 3.5 4B (GGUF) call tools in their own format, look things up more than once in a turn, and use the job tools. Other downloaded models don't have the job tools yet.\n\nValues from the manual: on a downloaded model's job, the app reads out the vault's printed values itself, with any limits and safety notes printed with them, and answers other manual questions only from text it can check. Looking up a table also reads the vault's own tables, on every model. Check each value against the manual.\n\nBoth apply from the next question.")
         }
     }
 
@@ -749,8 +749,7 @@ struct LocalModelManagerView: View {
     /// Record the selection as a stable id, and keep the legacy string field in step.
     private func select(_ id: LocalModelID) {
         selectedModelId = id.rawValue
-        LocalModelSelection.store(repository: acquisition.repository).select(id)
-        LocalModelUse.refreshPhotos(repository: acquisition.repository)
+        LocalModelUse.choose(id, repository: acquisition.repository)
         appState.llmService.refreshActiveModel()
     }
 
@@ -799,12 +798,9 @@ struct LocalModelManagerView: View {
         incompatibilities[id] = nil
         // By what is stored, not by what this screen shows as chosen.
         let store = LocalModelSelection.store(repository: acquisition.repository)
-        if wasGGUF, store.selectedID() == id {
-            let saved = Config.savedModels
-            let updated = LocalModelUse.configurationsAfterRemovingGGUF(saved)
-            if updated != saved { Config.setSavedModels(updated) }
-        }
+        let wasChosen = store.selectedID() == id
         store.forget(id)
+        if wasGGUF, wasChosen { LocalModelUse.markPhotos(repository: acquisition.repository) }
         legacyDownloadedIds = localService?.downloadedModelIds() ?? []
         await acquisition.refresh()
         refreshSelection()

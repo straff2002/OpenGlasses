@@ -68,10 +68,16 @@ final class DirectFactWriterTests: XCTestCase {
     }
 
     func testSomethingToDoIsNotSavedAsAFact() {
-        for words in ["Remember to call Sam", "to call Sam", "please remember to call Sam"] {
+        for words in ["Remember to call Sam", "please remember to call Sam"] {
             XCTAssertTrue(save(words).contains("reminder"), words)
         }
         XCTAssertTrue(store.allEntries().isEmpty)
+    }
+
+    func testAFactThatBeginsWithToIsSaved() {
+        for words in ["To reset the boiler, hold the red button", "To jest kod do bramy", "To kolo je v garáži"] {
+            XCTAssertEqual(save(words), "Saved: \(words)")
+        }
     }
 
     func testNothingSaidAndTooMuchSaid() {

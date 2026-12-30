@@ -3,6 +3,8 @@ import SwiftUI
 /// Settings › Automation & Agents › Your computer: pairing with `avenkin-desk`, so a picture can go
 /// straight to a computer on the wearer's own network (Plan IC).
 struct YourComputerView: View {
+    static var screenTitle: String { BetaMark.name(String(localized: "Your computer")) }
+
     @ObservedObject var store: PairedComputerStore
     let client: any ComputerClient
     @ObservedObject var push: ComputerPush
@@ -85,7 +87,7 @@ struct YourComputerView: View {
                 Text("Questions from an agent")
             }
         }
-        .navigationTitle("Your computer")
+        .navigationTitle(Text(verbatim: Self.screenTitle))
         .ogFormStyle()
         .onAppear { store.load() }
         .task { await push.sync() }

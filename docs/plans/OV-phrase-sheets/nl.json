@@ -685,8 +685,10 @@
   ],
   "always": [
    "altijd", "altijd toestaan", "altijd goedkeuren", "sta altijd toe", "sta het altijd toe",
-   "sta dit altijd toe", "vraag het niet meer", "vraag het niet opnieuw", "vraag niet meer",
-   "niet meer vragen", "stop met vragen"
+   "sta dit altijd toe"
+  ],
+  "afterYes": [
+   "vraag het niet meer", "vraag het niet opnieuw", "vraag niet meer", "niet meer vragen"
   ],
   "wholeHome": [
    "voor het hele huis", "in het hele huis", "het hele huis", "voor heel het huis", "in heel het huis",

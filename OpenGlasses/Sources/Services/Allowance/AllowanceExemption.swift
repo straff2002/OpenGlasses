@@ -11,13 +11,9 @@ enum AllowanceExemption {
         // 1. A paid tier or licence (decision 6).
         /// The Standard subscription.
         var standardActive = false
-        /// The My Manuals subscription.
-        var myManualsActive = false
-        /// Field Assist at any tier: a store subscription, a licence code or an organisation's
-        /// licence (`FieldAssistEntitlement`).
+        /// Field Assist: a store subscription, a licence code or an organisation's licence. Not My
+        /// Manuals or Medical Compliance, add-ons that leave the limit in place (owner 2026-12-30).
         var fieldAssistGranted = false
-        /// Medical Compliance (`StoreKitService.isMedicalComplianceActive`).
-        var medicalActive = false
         /// An organisation profile is in force (`PolicyEnvelope.isManaged`).
         var organisationProfile = false
         /// StoreKit has not yet read this phone's purchases. Unknown is not "none": a subscriber is
@@ -53,8 +49,7 @@ enum AllowanceExemption {
     /// Every reason that applies, in a fixed order.
     static func reasons(_ inputs: Inputs) -> [Reason] {
         var reasons: [Reason] = []
-        if inputs.standardActive || inputs.myManualsActive || inputs.fieldAssistGranted
-            || inputs.medicalActive || inputs.organisationProfile {
+        if inputs.standardActive || inputs.fieldAssistGranted || inputs.organisationProfile {
             reasons.append(.paidTier)
         }
         if inputs.purchasesUnread { reasons.append(.purchasesUnread) }

@@ -21,6 +21,10 @@ class AmbientCaptionService: ObservableObject {
         /// Diarized speaker id (`nil` = unlabeled / single-speaker path). Resolve to a display
         /// name via `speakerRegistry`.
         var speaker: Int? = nil
+        /// The speaker's label as it stood when this line's connection ended. `speaker` is only a
+        /// number, and means somebody else on the next connection, so a settled line never asks the
+        /// registry again.
+        var settledSpeakerLabel: String? = nil
         /// Source-language transcript when `text` is a translation (BY P2) — the show-original
         /// ribbon. Nil on plain transcription paths.
         var original: String? = nil
@@ -33,8 +37,13 @@ class AmbientCaptionService: ObservableObject {
         /// the caption was not diarized. The chips already showed who was talking; the places that
         /// outlive the chips dropped it.
         func labeledText(registry: SpeakerRegistry) -> String {
-            guard let speaker else { return text }
-            return "\(registry.displayLabel(for: speaker)): \(text)"
+            speakerLabel(registry: registry).map { "\($0): \(text)" } ?? text
+        }
+
+        /// Who said it, as shown: the settled label, or the registry's for a live connection. Nil
+        /// when the caption was not diarized.
+        func speakerLabel(registry: SpeakerRegistry) -> String? {
+            settledSpeakerLabel ?? speaker.map { registry.displayLabel(for: $0) }
         }
     }
 
@@ -99,7 +108,8 @@ class AmbientCaptionService: ObservableObject {
     /// restarts call it again; the disclosure ledger is what keeps it to once.
     var onTranslationSessionStarted: (() -> Void)?
 
-    /// Maps diarization speaker ids to names/colours for the caption chips.
+    /// Maps diarization speaker ids to names/colours for the caption chips. Names last as long as the
+    /// connection that numbered the speakers (`settleSpeakerNames`).
     let speakerRegistry = SpeakerRegistry()
 
     /// Presence-suspended (Plan W v2): captions stay user-`isActive` but the recognition session is
@@ -749,7 +759,7 @@ class AmbientCaptionService: ObservableObject {
             .filter { !$0.text.hasPrefix("[Visual:") }
             .map { entry in
                 HUDCaptionBuilder.Final(text: entry.text, at: entry.timestamp,
-                                        speaker: entry.speaker.map { registry.displayLabel(for: $0) })
+                                        speaker: entry.speakerLabel(registry: registry))
             }
         guard let caption = HUDCaptionBuilder.caption(live: live, speaker: label, recent: recent,
                                                       now: Date(), listening: isTranscribing) else { return }
@@ -789,6 +799,25 @@ class AmbientCaptionService: ObservableObject {
         listeningFor = nil
         translationDirection = nil
         wakeWordService?.removeAudioBufferConsumer(id: Self.audioConsumerId)
+        settleSpeakerNames()
+    }
+
+    /// The connection that numbered the speakers is gone, and the next one numbers them afresh. Each
+    /// line already said keeps the label it had, on screen, in the meeting transcript and in the
+    /// session being kept; then every name is forgotten. Part of every teardown, so a pause, a mode
+    /// change and a stop all end the names the same way.
+    private func settleSpeakerNames() {
+        let registry = speakerRegistry
+        if captionHistory.contains(where: { $0.speaker != nil && $0.settledSpeakerLabel == nil }) {
+            captionHistory = captionHistory.map { entry in
+                var settled = entry
+                settled.settledSpeakerLabel = entry.speakerLabel(registry: registry)
+                return settled
+            }
+        }
+        meetingTranscript.settleSpeakers { registry.displayLabel(for: $0) }
+        sessionRecorder?.settleSpeakers { registry.displayLabel(for: $0) }
+        registry.forgetAll()
     }
 
     private func restartAfterDelay() {

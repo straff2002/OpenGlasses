@@ -190,8 +190,8 @@ struct AgenticFeaturesView: View {
             needingSwitch {
                 scheduledTasksLink
             }
-            // Read Notifications Aloud goes here, with the checks.
             emailChecksLink
+            readNotificationsLink
             digestLink
             describeScreenshotsLink
         } header: {
@@ -258,6 +258,18 @@ struct AgenticFeaturesView: View {
             SettingsLinkLabel(title: AutomationChecksView.screenTitle,
                               subtitle: String(localized: "A daily look at what's unread. You hear only about what needs you."),
                               icon: "envelope.badge")
+        }
+    }
+
+    /// Notifications from the apps the wearer chose, said aloud. Started by Shortcuts, so it needs
+    /// no switch.
+    private var readNotificationsLink: some View {
+        NavigationLink {
+            ReadNotificationsView()
+        } label: {
+            SettingsLinkLabel(title: ReadNotificationsView.screenTitle,
+                              subtitle: String(localized: "Hear notifications from the apps you choose in your glasses or headphones."),
+                              icon: "bell.badge")
         }
     }
 
@@ -355,7 +367,7 @@ struct AgenticFeaturesView: View {
         NavigationLink {
             yourComputerScreen
         } label: {
-            SettingsLinkLabel(title: String(localized: "Your computer"),
+            SettingsLinkLabel(title: YourComputerView.screenTitle,
                               subtitle: String(localized: "Pair with Avenkin Desk by scanning a code on your computer."),
                               icon: "desktopcomputer")
         }

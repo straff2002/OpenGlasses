@@ -59,7 +59,7 @@ struct AutomationPathView: View {
                         LabeledContent {
                             Text(computers.computers.isEmpty ? "Not paired" : "Paired")
                         } label: {
-                            Text("Your computer")
+                            Text(verbatim: YourComputerView.screenTitle)
                         }
                     }
                     .disabled(!switchOn)

@@ -69,7 +69,7 @@ enum SettingsScreenID: String, CaseIterable, Sendable {
     case memory, goals, activity, myDayContents, preparedCards, myDayDelivery, scheduledTasks, priceWatches
     case navigation, parking, music, homeAssistant, translation, health
     // Automation & Agents. The page itself is the category's own screen.
-    case emailMessageChecks, notificationDigest, mustAskFirst, readyMadeShortcuts, quickQuestions
+    case emailMessageChecks, readNotifications, notificationDigest, mustAskFirst, readyMadeShortcuts, quickQuestions
     case codingAgents, yourAgents, agentActivity, yourComputer
     case gateways, mcpServers, customTools, suggestedSkills
     // Devices & Privacy
@@ -572,7 +572,7 @@ enum SettingsIndex {
                                gate: agentMode + [.experimental])
         let ownAgents = agentMode + [.agentRelayPresent]
         let ownAgentScreens = [
-            screen("your-agents", String(localized: "Your agents"),
+            screen("your-agents", BetaMark.name(String(localized: "Your agents")),
                    String(localized: "connect an agent, connector, sign-in code, one-time code, Claude, ChatGPT, Codex", comment: "Settings search keywords, comma-separated"),
                    in: .automation, opens: .screen(.yourAgents), gate: ownAgents + [.experimental, .ownAgentsOn]),
             screen("agent-activity", String(localized: "Agent activity"),
@@ -592,6 +592,9 @@ enum SettingsIndex {
             screen("email-message-checks", String(localized: "Email and Message Checks", comment: "Screen title: daily checks of unread mail and messages."),
                    String(localized: "unread, mail, inbox, texts, daily check, Shortcuts", comment: "Settings search keywords, comma-separated"),
                    in: .automation, opens: .screen(.emailMessageChecks)),
+            screen("read-notifications", String(localized: "Read Notifications Aloud"),
+                   String(localized: "notification, notifications, speak, announce, Shortcuts, automation", comment: "Settings search keywords, comma-separated"),
+                   in: .automation, opens: .screen(.readNotifications)),
             screen("notification-digest", String(localized: "Notification Digest"),
                    String(localized: "what's new, digest, notifications, summary, glance", comment: "Settings search keywords, comma-separated"),
                    in: .automation, opens: .screen(.notificationDigest)),
@@ -607,7 +610,7 @@ enum SettingsIndex {
             setting("run-on-device-model", String(localized: "Answer quick questions on this phone"),
                     String(localized: "run on-device model, MLX, local, on-device", comment: "Settings search keywords, comma-separated"),
                     in: .automation, on: .screen(.quickQuestions), gate: agentMode),
-            screen("your-computer", String(localized: "Your computer"),
+            screen("your-computer", BetaMark.name(String(localized: "Your computer")),
                    String(localized: "send a picture, Mac, Windows, Linux, Avenkin Desk, Codex, Claude Code, pair computer, scan the code, QR code", comment: "Settings search keywords, comma-separated"),
                    in: .automation, opens: .screen(.yourComputer), gate: agentMode),
             screen("coding-agents", String(localized: "Coding agents"),
@@ -764,7 +767,7 @@ enum SettingsIndex {
             screen("scan-assist", String(localized: "Scan Assist"),
                    String(localized: "left, right, reminders", comment: "Settings search keywords, comma-separated"),
                    in: .accessibility, opens: .screen(.scanAssist)),
-            screen("describe-screenshots", String(localized: "Describe Screenshots"),
+            screen("describe-screenshots", BetaMark.name(String(localized: "Describe Screenshots")),
                    String(localized: "screenshot, screen, read aloud, VoiceOver, Shortcuts, automation", comment: "Settings search keywords, comma-separated"),
                    in: .accessibility, opens: .screen(.describeScreenshots)),
             screen("fingerspelling", String(localized: "Fingerspelling"),
@@ -798,7 +801,6 @@ enum SettingsIndex {
             setting("field-sync", String(localized: "Field Sync"),
                     String(localized: "sync, offline, queue", comment: "Settings search keywords, comma-separated"),
                     in: .fieldAssist, gate: on),
-            setting("default-session-mode", String(localized: "Default Session Mode"), in: .fieldAssist, gate: on),
             setting("time-billing", String(localized: "Time Billing"),
                     String(localized: "billing, units", comment: "Settings search keywords, comma-separated"),
                     in: .fieldAssist, gate: on),

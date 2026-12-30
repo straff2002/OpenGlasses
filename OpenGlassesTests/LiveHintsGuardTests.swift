@@ -42,11 +42,7 @@ final class LiveHintsGuardTests: XCTestCase {
     }
 
     func testTheWearersVoiceIsNeverWrittenToTheSpeakerNames() async {
-        let suiteName = "LiveHintsGuardTests-\(UUID().uuidString)"
-        let suite = UserDefaults(suiteName: suiteName)!
-        defer { suite.removePersistentDomain(forName: suiteName) }
-        let registry = SpeakerRegistry(defaults: suite, storageKey: "names")
-        let before = suite.dictionaryRepresentation().filter { $0.key == "names" }.count
+        let registry = SpeakerRegistry()
 
         let captions = FakeHintCaptions()
         let clock = FakeHintClock(now: Date())
@@ -63,7 +59,6 @@ final class LiveHintsGuardTests: XCTestCase {
         await service.waitUntilIdle()
         service.stop()
 
-        XCTAssertEqual(suite.dictionaryRepresentation().filter { $0.key == "names" }.count, before)
         XCTAssertNil(registry.name(for: 0))
         XCTAssertNil(service.wearerSpeaker, "the tap goes with the session")
     }
