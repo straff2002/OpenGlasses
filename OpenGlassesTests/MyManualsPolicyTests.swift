@@ -247,7 +247,10 @@ final class MyManualsStoreKitCatalogTests: XCTestCase {
         XCTAssertEqual(store.myManualsProducts.map(\.id), [StoreKitService.myManualsAddOnMonthlyId])
         let personal = try XCTUnwrap(store.myManualsProducts.first)
         XCTAssertGreaterThan(personal.price, 0)
-        let field = try XCTUnwrap(store.products.first { $0.id == StoreKitService.fieldAssistMonthlyId })
+        let field = try XCTUnwrap(store.fieldAssistMonthlyProduct)
+        let fieldAnnual = try XCTUnwrap(store.fieldAssistAnnualProduct)
+        XCTAssertEqual(field.subscription?.subscriptionGroupID, fieldAnnual.subscription?.subscriptionGroupID)
+        XCTAssertGreaterThan(fieldAnnual.price, field.price)
         // Owner rule 2026-12-03 (supersedes Plan NH decision 7): someone can hold both, so they are
         // in different groups — in one group, buying My Manuals replaced Field Assist at renewal.
         // App Store Connect has them apart ("My Manuals" and "field_assist").

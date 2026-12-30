@@ -52,9 +52,8 @@ class StoreKitService: ObservableObject {
     /// licences. There is no one-time unlock: one was set up before release, never sold and retired
     /// (2026-12-03), so a receipt carrying its id grants nothing.
     nonisolated static let fieldAssistSubscriptionIds: Set<String> = [fieldAssistMonthlyId, fieldAssistAnnualId]
-    /// Only monthly is offered for new purchases. Annual remains a valid entitlement source, but is
-    /// excluded from the catalog and paywall.
-    nonisolated static let fieldAssistCatalogProductIds: Set<String> = [fieldAssistMonthlyId]
+    /// Both are offered (annual was withdrawn 2026-09-29 and is back by owner decision 2026-12-30).
+    nonisolated static let fieldAssistCatalogProductIds: Set<String> = fieldAssistSubscriptionIds
 
     /// Medical Compliance subscription products.
     private static let medicalProductIds: Set<String> = [medicalMonthlyId, medicalAnnualId]
@@ -466,6 +465,11 @@ class StoreKitService: ObservableObject {
     /// The Field Assist monthly subscription product.
     var fieldAssistMonthlyProduct: Product? {
         products.first { $0.id == Self.fieldAssistMonthlyId }
+    }
+
+    /// The Field Assist annual subscription product.
+    var fieldAssistAnnualProduct: Product? {
+        products.first { $0.id == Self.fieldAssistAnnualId }
     }
 
     /// Whether the user can access Medical Compliance features.
