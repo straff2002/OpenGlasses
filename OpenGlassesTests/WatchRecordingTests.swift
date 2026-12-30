@@ -77,6 +77,20 @@ final class WatchRecordingTests: XCTestCase {
         return id
     }
 
+    /// The watch looks for a piece among the transfers already waiting. One that isn't equal to its
+    /// own copy there is sent again.
+    func testAPieceIsFoundAmongTheTransfersAlreadyWaiting() throws {
+        let outbox = WatchRecordingOutbox(directory: outboxFolder)
+        let id = try outbox.begin(at: startedAt.addingTimeInterval(0.73))
+        try Data([1]).write(to: outbox.openPieceURL(id, number: 0))
+        XCTAssertTrue(outbox.closePiece(id, number: 0))
+        XCTAssertTrue(outbox.finish(id))
+        let piece = try XCTUnwrap(outbox.unconfirmedPieces().first?.piece)
+        XCTAssertEqual(WatchRecordingWire.piece(from: WatchRecordingWire.message(piece)), piece)
+        let finish = try XCTUnwrap(outbox.unconfirmedFinishes().first)
+        XCTAssertEqual(WatchRecordingWire.finish(from: WatchRecordingWire.message(finish)), finish)
+    }
+
     func testAPieceLeavesTheWatchOnlyWhenThePhoneHasIt() throws {
         let outbox = WatchRecordingOutbox(directory: outboxFolder)
         let id = try record(2, in: outbox)

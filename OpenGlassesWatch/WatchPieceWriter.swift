@@ -62,10 +62,11 @@ final class WatchPieceWriter: @unchecked Sendable {
         if failed { onFailure() }
     }
 
-    /// End the piece being written, if there is one, and return its number. What is written after
-    /// this goes into the next.
+    /// End the piece being written and return the number of the last whole one, which may have ended
+    /// by itself a moment ago. Nil when nothing was written. What is written after this goes into the
+    /// next.
     func endPiece() -> Int? {
-        lock.withLock { closePiece() }
+        lock.withLock { closePiece() ?? (number > 0 ? number - 1 : nil) }
     }
 
     private func openPiece() throws -> AVAudioFile {

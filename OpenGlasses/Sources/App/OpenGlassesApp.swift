@@ -576,6 +576,8 @@ struct OpenGlassesApp: App {
                     for: UIApplication.protectedDataDidBecomeAvailableNotification
                 )) { _ in
                     appState.conversationStore.protectedDataDidBecomeAvailable()
+                    // The list of recordings, if a locked launch could not read it.
+                    appState.recordedSessionStore.protectedDataDidBecomeAvailable()
                     // A watch recording that arrived in Medical Compliance mode with the phone locked.
                     appState.sessionRecorder.watchRecordings.refresh()
                     appState.privacyFilter.noteProtectedDataAvailable(true)   // W04.1
