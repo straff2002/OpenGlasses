@@ -2,14 +2,11 @@ import SwiftUI
 
 /// Settings for speaker diarization ("who said what"). Off by default — it sends audio to
 /// Deepgram's cloud, so it requires an explicit opt-in + key and is unavailable under HIPAA mode.
+/// Speakers are named on the captions themselves; a name is never saved, so none are listed here.
 struct DiarizationSettingsView: View {
     @State private var enabled = Config.diarizationEnabled
     @State private var keyInput = Config.deepgramAPIKey
     @State private var model = Config.diarizationModel
-
-    /// Renamed in the captions view by tapping a speaker chip; listed here for editing.
-    private let registry = SpeakerRegistry()
-    @State private var names: [Int: String] = [:]
 
     private let models = ["nova-3", "nova-2", "nova-2-meeting"]
 
@@ -75,44 +72,8 @@ struct DiarizationSettingsView: View {
             } footer: {
                 Text("nova-3 has the strongest diarization. Streaming is billed per minute of audio.")
             }
-
-            Section {
-                if names.isEmpty {
-                    Text("No named speakers yet. Tap a speaker chip on a caption to name them.")
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
-                } else {
-                    ForEach(names.keys.sorted(), id: \.self) { id in
-                        HStack {
-                            Text("Speaker \(id + 1)").foregroundStyle(.secondary)
-                            Spacer()
-                            TextField("Name", text: bindingForName(id))
-                                .multilineTextAlignment(.trailing)
-                        }
-                    }
-                }
-            } header: {
-                Text("Speakers")
-            }
         }
         .navigationTitle("Diarization")
         .ogFormStyle()
-        .onAppear { reloadNames() }
-    }
-
-    private func reloadNames() {
-        names = Dictionary(uniqueKeysWithValues: registry.namedSpeakerIds.compactMap { id in
-            registry.name(for: id).map { (id, $0) }
-        })
-    }
-
-    private func bindingForName(_ id: Int) -> Binding<String> {
-        Binding(
-            get: { names[id] ?? "" },
-            set: { newValue in
-                names[id] = newValue
-                registry.setName(newValue, for: id)
-            }
-        )
     }
 }

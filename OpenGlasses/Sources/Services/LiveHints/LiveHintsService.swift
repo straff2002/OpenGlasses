@@ -472,7 +472,8 @@ final class LiveHintsService: ObservableObject {
     private func noteHeard(_ entry: AmbientCaptionService.CaptionEntry) {
         if let speaker = entry.speaker, !heardSpeakers.contains(speaker) { heardSpeakers.append(speaker) }
         guard settings.talkNote, !entry.text.hasPrefix("[Visual:") else { return }
-        noteLines.append(LiveHintsTalkNote.line(entry.text, speakerLabel: entry.speaker.flatMap(speakerLabel)))
+        noteLines.append(LiveHintsTalkNote.line(
+            entry.text, speakerLabel: entry.settledSpeakerLabel ?? entry.speaker.flatMap(speakerLabel)))
         if noteLines.count > LiveHintsTalkNote.maximumLines { noteLines.removeFirst() }
     }
 

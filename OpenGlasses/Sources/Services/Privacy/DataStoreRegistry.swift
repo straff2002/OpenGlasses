@@ -46,7 +46,6 @@ enum SensitiveStore: String, CaseIterable {
 
     // People
     case socialContext
-    case speakerNames
 
     // Wearer-authored notes and places
     case savedNotes
@@ -437,15 +436,6 @@ enum SensitiveStore: String, CaseIterable {
                           owner: "SocialContextStore",
                           ownerPaths: ["OpenGlasses/Sources/Services/NativeTools/SocialContextTool.swift"],
                           location: "Documents/social_context.json")
-
-        case .speakerNames:
-            return Record(store: self, dataClass: .biometric, subjectLinkage: .thirdPartySubject,
-                          protection: .platformDefault, backupExcluded: false, retention: .none,
-                          deleteAll: .unavailable("names are cleared per speaker"),
-                          deleteSubject: .api("SpeakerRegistry.setName(nil, for:)"),
-                          owner: "SpeakerRegistry",
-                          ownerPaths: ["OpenGlasses/Sources/Services/Diarization/SpeakerRegistry.swift"],
-                          location: "preferences key `diarizationSpeakerNames`")
 
         case .savedNotes:
             return Record(store: self, dataClass: .personalMemory, subjectLinkage: .wearer,

@@ -59,13 +59,15 @@ struct MeetingSummaryTool: NativeTool {
         }
 
         // The whole session's transcript, oldest first (not the screen's capped history), with each
-        // diarized line named as the registry names it now, and the model's window for the budget.
+        // diarized line named as it was when its connection ended, or as the registry names it now, and
+        // the model's window for the budget.
         let override = notesServiceOverride
         let snapshot = await MainActor.run { () -> (transcript: MeetingTranscriptBuffer, labeled: [String], budget: Int, notes: MeetingNotesService) in
             let transcript = service.meetingTranscript
             let registry = service.speakerRegistry
             let labeled = transcript.lines.map { line in
-                line.speaker.map { "\(registry.displayLabel(for: $0)): \(line.text)" } ?? line.text
+                (line.settledSpeakerLabel ?? line.speaker.map { registry.displayLabel(for: $0) })
+                    .map { "\($0): \(line.text)" } ?? line.text
             }
             return (transcript, labeled, Self.excerptBudget(), override ?? MeetingNotesService.shared)
         }
