@@ -57,6 +57,12 @@ typedef enum OGLlamaStatus {
     OGLlamaStatusParseFailed         = 12,
     /// The family's grammar or its triggers could not be built for this vocabulary.
     OGLlamaStatusGrammarFailed       = 13,
+    /// The vision file could not be opened or read (Plan PG P3).
+    OGLlamaStatusVisionLoadFailed    = 14,
+    /// The vision file is of a kind this build has no encoder for, or belongs to another model.
+    OGLlamaStatusVisionUnsupported   = 15,
+    /// The picture could not be prepared or encoded.
+    OGLlamaStatusPictureFailed       = 16,
 } OGLlamaStatus;
 
 #pragma mark - Handles
@@ -109,6 +115,10 @@ typedef struct OGLlamaModelOptions {
     bool vocab_only;
     /// Validate tensor data while loading. Slower; catches a corrupt download.
     bool check_tensors;
+    /// Never touch the GPU: no Metal device is given to the model, so none of its work, nor any
+    /// context's made from it, can reach one. iOS ends a process that uses Metal in the background,
+    /// and `n_gpu_layers = 0` alone still hands the GPU large batches. Overrides `n_gpu_layers`.
+    bool cpu_only;
 } OGLlamaModelOptions;
 
 /// Conservative defaults: all layers on the GPU, mmap, full load, no tensor validation.
@@ -398,6 +408,85 @@ OGLlamaStatus og_llama_sampler_set_chat_grammar(OGLlamaSampler *sampler,
                                                 const OGLlamaModel *model,
                                                 const char *render_json);
 void og_llama_sampler_clear_grammar(OGLlamaSampler *sampler);
+
+#pragma mark - Pictures (Plan PG P3)
+
+// llama.cpp's picture library (`tools/mtmd`, the part Vendor/LlamaCpp/vision builds), implemented in
+// LlamaCppVision.mm. The app decodes a photo itself and hands over RGB bytes. One photo turn is:
+// load the vision file, build the prompt from the rendered text and the pictures, decode its text
+// chunks with `og_llama_decode` and its picture chunks with the two calls below, sample as for any
+// turn, and free prompt then vision. `og_llama_context_set_cancelled` stops all of it.
+
+typedef struct OGLlamaVision       OGLlamaVision;
+typedef struct OGLlamaVisionPrompt OGLlamaVisionPrompt;
+
+typedef struct OGLlamaVisionOptions {
+    /// Off keeps the encoder on the CPU. Must be off for a model loaded with `cpu_only`.
+    bool use_gpu;
+    /// 0 keeps the library's default.
+    int32_t n_threads;
+    /// The most tokens one picture may become; the library shrinks the picture to fit. 0 keeps the
+    /// model's own limit, which can be more than a phone's whole context.
+    int32_t max_picture_tokens;
+    /// The text in a prompt that stands for the next picture. NULL keeps the library's default. The
+    /// app passes one no message can contain.
+    const char *marker;
+} OGLlamaVisionOptions;
+
+typedef struct OGLlamaPicture {
+    uint32_t width;
+    uint32_t height;
+    /// `width * height * 3` bytes, RGBRGB…, rows from the top, no padding.
+    const uint8_t *rgb;
+} OGLlamaPicture;
+
+/// The projector type a vision file names ("qwen3vl_merger", "gemma4v"), read from its header alone.
+/// The buffer convention is the metadata calls'. `OG_LLAMA_NOT_FOUND` when the file cannot be read
+/// or carries no vision encoder.
+int32_t og_llama_vision_projector_type(const char *path, char *buffer, int32_t capacity);
+
+/// Whether this build has the encoder for a projector type.
+bool og_llama_vision_supports_projector(const char *projector_type);
+
+/// Bytes the vision file will hold once loaded and working, weights and compute buffers, without
+/// loading it. 0 when it cannot be told.
+int64_t og_llama_vision_memory_bytes(const char *path, const OGLlamaVisionOptions *options);
+
+/// Loads a vision file for `context`'s model. Refuses, without loading, a projector this build has
+/// no encoder for. The context must outlive the handle: its cancel flag is the handle's.
+OGLlamaStatus og_llama_vision_load(const char *path,
+                                   OGLlamaContext *context,
+                                   const OGLlamaVisionOptions *options,
+                                   OGLlamaVision **out_vision);
+void og_llama_vision_free(OGLlamaVision *vision);
+
+/// Splits a rendered prompt at its markers into text and picture chunks. The library adds the
+/// model's own begin and end tokens around each picture. `OGLlamaStatusInvalidArgument` when the
+/// markers and the pictures do not match in number.
+OGLlamaStatus og_llama_vision_prompt_create(const OGLlamaVision *vision,
+                                            const char *text, int32_t length,
+                                            bool add_special,
+                                            const OGLlamaPicture *pictures, int32_t picture_count,
+                                            OGLlamaVisionPrompt **out_prompt);
+void og_llama_vision_prompt_free(OGLlamaVisionPrompt *prompt);
+
+int32_t og_llama_vision_prompt_chunk_count(const OGLlamaVisionPrompt *prompt);
+bool    og_llama_vision_prompt_chunk_is_picture(const OGLlamaVisionPrompt *prompt, int32_t index);
+/// Cells the chunk takes in the cache.
+int32_t og_llama_vision_prompt_chunk_token_count(const OGLlamaVisionPrompt *prompt, int32_t index);
+/// Positions the chunk advances by: fewer than its tokens for a picture on Qwen, the same elsewhere.
+int32_t og_llama_vision_prompt_chunk_position_count(const OGLlamaVisionPrompt *prompt, int32_t index);
+/// A text chunk's tokens; the buffer convention is `og_llama_tokenize`'s.
+int32_t og_llama_vision_prompt_chunk_tokens(const OGLlamaVisionPrompt *prompt, int32_t index,
+                                            OGLlamaToken *buffer, int32_t capacity);
+
+/// Runs the encoder over a picture chunk. The result is held by the vision handle until the next.
+OGLlamaStatus og_llama_vision_encode(OGLlamaVision *vision, const OGLlamaVisionPrompt *prompt,
+                                     int32_t index);
+
+/// Decodes the picture just encoded into the context at `position`, a batch at a time.
+OGLlamaStatus og_llama_vision_decode(OGLlamaVision *vision, const OGLlamaVisionPrompt *prompt,
+                                     int32_t index, int32_t position);
 
 #ifdef __cplusplus
 }

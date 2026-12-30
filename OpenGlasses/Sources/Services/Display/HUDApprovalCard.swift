@@ -87,8 +87,8 @@ final class HUDApprovalCard {
 
     private func show(_ pending: PendingToolConfirmation) {
         // A text-reply ask is answered in words, never by Approve: it keeps the line.
-        // Neither is one the lens can't show whole: Approve is on the phone only.
-        guard !pending.reply.isText, !pending.onPhoneOnly, display.acceptsApprovalCard else {
+        // Nor does one the lens can't show whole: it is answered by voice or on the phone.
+        guard !pending.reply.isText, !pending.hasMoreOnPhone, display.acceptsApprovalCard else {
             showLine(for: pending)
             return
         }
@@ -108,9 +108,9 @@ final class HUDApprovalCard {
 
     /// Today's lens half for an ask the card does not take: the ten-second line.
     private func showLine(for pending: PendingToolConfirmation) {
-        let prompt = pending.onPhoneOnly
-            ? String(localized: "Check it on your phone.", comment: "Glasses: an approval that can only be given on the phone.")
-            : RemoteActionConsentRequest(source: pending.source, summary: pending.summary).spokenPrompt
+        let prompt = pending.hasMoreOnPhone
+            ? String(localized: "All of it is on your phone. Say yes or no.", comment: "Glasses: an approval too long to show here.")
+            : pending.question ?? RemoteActionConsentRequest(source: pending.source, summary: pending.summary).spokenPrompt
         display.showNotification(title: HUDApprovalCardBuilder.genericHeading, body: prompt, icon: .info, duration: 10)
     }
 

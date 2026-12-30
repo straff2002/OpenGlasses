@@ -50,6 +50,8 @@ class WatchConnectivityService: NSObject, ObservableObject {
     /// While private, the reply to a request made on this watch, the one reply the wrist still shows.
     /// Dropped when the private conversation ends.
     @Published var privateReply: String?
+    /// Told what the phone has received of the watch's own recordings, and when it can send more.
+    weak var recorder: WatchRecorder?
 
     /// The reply line to draw: `WatchPrivateWire.shownReply`.
     var shownReply: String {
@@ -359,6 +361,7 @@ extension WatchConnectivityService: WCSessionDelegate {
             if !lastContext.isEmpty { self.apply(lastContext) }
             self.updateReachability(session.isReachable)
             self.flushPendingComplication()
+            self.recorder?.sendWhatIsWaiting()
         }
     }
 
@@ -374,7 +377,21 @@ extension WatchConnectivityService: WCSessionDelegate {
         DispatchQueue.main.async {
             self.updateReachability(session.isReachable)
             self.flushPendingComplication()
+            if session.isReachable { self.recorder?.sendWhatIsWaiting() }
         }
+    }
+
+    /// The system has handed a piece of a recording over, or given up on it. Handed over is not
+    /// yet stored: the phone's receipt says that, and only then does the piece go.
+    func session(_ session: WCSession, didFinish fileTransfer: WCSessionFileTransfer, error: Error?) {
+        guard error != nil, let piece = WatchRecordingWire.piece(from: fileTransfer.file.metadata) else { return }
+        DispatchQueue.main.async { self.recorder?.transferFailed(piece) }
+    }
+
+    /// The phone's receipt for part of a recording.
+    func session(_ session: WCSession, didReceiveUserInfo userInfo: [String: Any] = [:]) {
+        guard let receipt = WatchRecordingWire.receipt(from: userInfo) else { return }
+        DispatchQueue.main.async { self.recorder?.received(receipt) }
     }
 
     func session(_ session: WCSession, didReceiveApplicationContext applicationContext: [String: Any]) {

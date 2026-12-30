@@ -16,6 +16,9 @@ import Foundation
 ///   from its name or its unit. More than one match is refused. Kinds are read in English only: in
 ///   another language the name has to be the same.
 /// - **Neither** picks the latest reading on the current unit ("no, 135").
+///
+/// A size of something on the job (Plan PD) counts on every unit. Its name may leave out words, as
+/// long as it says the side and only one size has them all: "alcove width" for "alcove top width".
 enum ReadingCorrection {
 
     /// Why nothing was changed.
@@ -30,6 +33,8 @@ enum ReadingCorrection {
         /// The id is for a reading of something else.
         case idIsForAnother(String)
         case noValue
+        /// What was given can't be a size, and the reading is one. The question to ask.
+        case notASize(String)
 
         /// What the tool says. The model reads it, and a downloaded model's loop can say it aloud
         /// (`LocalToolLoop.spokenResult(of:)`). It never opens as a save does. It names other
@@ -56,6 +61,8 @@ enum ReadingCorrection {
                     + "Ask which reading to change."
             case .noValue:
                 return "Say the corrected value."
+            case .notASize(let question):
+                return question
             }
         }
 
@@ -86,9 +93,30 @@ enum ReadingCorrection {
         }
         // A value already corrected is not another reading it could be.
         let superseded = Set(readings.compactMap(\.supersedes))
-        let standing = said.filter { $0.unitScope == scope && !superseded.contains($0.id) }
-        if let name { return match(name, unit: unit, in: standing) }
+        let standing = said.filter { ($0.unitScope == scope || $0.isDimension) && !superseded.contains($0.id) }
+        if let name {
+            let found = match(name, unit: unit, in: standing)
+            guard case .failure(.notFound) = found else { return found }
+            return dimension(name, in: standing) ?? found
+        }
         guard let latest = standing.last else { return .failure(.noneOnThisUnit(elsewhere: !said.isEmpty)) }
+        return .success(latest)
+    }
+
+    /// The one size whose name holds every word of `name`, which has to say a side. Nil when none does.
+    private static func dimension(_ name: String, in readings: [SpokenReading]) -> Result<SpokenReading, Refusal>? {
+        func plain(_ name: String) -> Set<String> {
+            Set(JobDimensions.words(name).filter { !["of", "the"].contains($0) }
+                .map { DimensionSide(said: $0)?.rawValue ?? $0 })
+        }
+        let wanted = plain(name)
+        guard let side = wanted.lazy.compactMap(DimensionSide.init(rawValue:)).first else { return nil }
+        let matches = readings.filter { $0.isDimension && $0.side == side && wanted.isSubset(of: plain($0.quantity)) }
+        guard let latest = matches.last else { return nil }
+        // Measured twice under one name, the latest is meant, as for any reading.
+        guard Set(matches.map { plain($0.quantity) }).count == 1 else {
+            return .failure(.several(name, matches.reversed().map { "\($0.quantity) \($0.valueWithUnit)" }))
+        }
         return .success(latest)
     }
 
@@ -152,7 +180,7 @@ enum ReadingCorrection {
     /// Lowercased words. A hyphen inside one splits it ("supply-air"). Any other sign is kept, so
     /// "+24V rail" and "-24V rail" stay apart. So is "a", which names a phase, and so are accents,
     /// which can be all that tells two names apart.
-    private static func words(in name: String) -> [String] {
+    static func words(in name: String) -> [String] {
         let around = CharacterSet(charactersIn: ".,:;!?()[]\"'\u{201C}\u{201D}\u{2018}\u{2019}")
         return name.folding(options: [.caseInsensitive, .widthInsensitive], locale: Locale(identifier: "en_US_POSIX"))
             .replacingOccurrences(of: #"(?<=[\p{L}\p{N}])[-_\x{2010}-\x{2013}](?=[\p{L}\p{N}])"#, with: " ",

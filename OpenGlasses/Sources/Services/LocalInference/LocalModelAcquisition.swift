@@ -114,6 +114,7 @@ final class LocalModelAcquisition: ObservableObject {
     /// Restore after a relaunch and finish anything that was mid-install.
     func restore() async {
         _ = await manager.restore()
+        LocalModelUse.refreshPhotos(repository: repository)
         await refresh()
     }
 
@@ -165,6 +166,43 @@ final class LocalModelAcquisition: ObservableObject {
         }
     }
 
+    /// The vision file the catalog lists for an installed model that hasn't got one (Plan PG P3).
+    func missingVisionFile(for installation: InstalledLocalModel) -> LocalModelFile? {
+        catalogDescriptor(installation.id)?.visionFile(missingFrom: installation)
+    }
+
+    private func catalogDescriptor(_ id: LocalModelID) -> LocalModelDescriptor? {
+        LocalModelCatalog.bundledGGUFEntries().first { $0.id == id }?.descriptor
+    }
+
+    /// Download only the vision file of an installed model. Its weights stay as they are.
+    func addVisionFile(to id: LocalModelID) async {
+        guard !isWorking, let installation = repository.installation(for: id),
+              let descriptor = catalogDescriptor(id),
+              let file = descriptor.visionFile(missingFrom: installation) else { return }
+        isWorking = true
+        errorMessage = nil
+        defer { isWorking = false }
+        let fit = LocalModelFitReport.make(.init(
+            descriptor: descriptor,
+            availableStorageBytes: OfflineModelOffer.freeDiskBytes(),
+            availableProcessBytes: MemoryHeadroom.availableBytes(),
+            acceptedLicenseRevision: installation.acceptedLicenseRevision,
+            filesToFetch: [file]))
+        do {
+            let plan = try await manager.createVisionFilePlan(descriptor: descriptor, fit: fit)
+            _ = try await manager.grantConsent(planID: plan.id,
+                                               acceptedLicenseRevision: installation.acceptedLicenseRevision)
+            announcers[id] = LocalModelProgressAnnouncer(modelName: descriptor.displayName)
+            await refreshPlans()
+            run(planID: plan.id, modelID: id)
+        } catch let error as LocalModelDownloadManager.ManagerError {
+            errorMessage = Self.message(for: error)
+        } catch {
+            errorMessage = String(localized: "The download couldn't be started.")
+        }
+    }
+
     private func run(planID: UUID, modelID: LocalModelID) {
         runTask?.cancel()
         runTask = Task { [weak self] in
@@ -179,6 +217,7 @@ final class LocalModelAcquisition: ObservableObject {
         guard let plan else { return }
         switch plan.state {
         case .installed:
+            LocalModelUse.refreshPhotos(repository: repository)
             announce(.completed, for: modelID)
         case .cancelled:
             announce(.cancelled, for: modelID)

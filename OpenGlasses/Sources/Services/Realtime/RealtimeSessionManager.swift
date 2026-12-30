@@ -1715,6 +1715,8 @@ class RealtimeSessionManager: ObservableObject {
             prompt += "\n\n\(recoveredContext)"
         }
 
+        if let always = StandingApprovalStore.shared.promptLine { prompt += "\n\n" + always }
+
         // Security baseline: untrusted-content / prompt-injection policy (mirrors Direct Mode).
         prompt += PromptInjectionPolicy.systemPromptPolicy
 

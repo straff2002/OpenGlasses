@@ -21,12 +21,20 @@ enum LlamaBackendError: LocalizedError, Equatable {
     /// Refused *before* decode. Counts only — never the prompt.
     case promptTooLong(promptTokens: Int, reserveTokens: Int, contextTokens: Int)
     case tokenizationFailed
+    /// The picture handed over is not one that can be opened (Plan PG P3).
+    case photoUnreadable
+    /// The model's vision file is missing, damaged, or not for this model.
+    case visionFileUnusable
+    /// No room to load the vision file beside the model.
+    case insufficientMemoryForPhoto(neededBytes: Int64, availableBytes: Int64)
+    /// The picture could not be encoded.
+    case photoFailed
     case engine(LlamaEngineError)
 
     var errorDescription: String? {
         switch self {
         case .runtimeDisabled:
-            return String(localized: "GGUF models are turned off. In Settings → Assistant → AI Models, edit or add a Local (On-Device MLX) model and open Download & Manage Models to pick a different on-device model.")
+            return String(localized: "GGUF models are turned off. In Settings → Assistant → AI Models, edit or add a Local (On-Device) model and open Download & Manage Models to pick a different on-device model.")
         case .installationIncomplete(let id):
             return String(localized: "The installed files for \(id.rawValue) are incomplete. Download the model again.")
         case .weightsMissing(let id):
@@ -41,13 +49,22 @@ enum LlamaBackendError: LocalizedError, Equatable {
             let gb = { (bytes: Int64) in String(format: "%.1f", Double(bytes) / 1_073_741_824) }
             return String(localized: "Not enough memory to load the on-device model — it needs about \(gb(needed)) GB but only \(gb(available)) GB is available. Free up memory by closing other apps, or switch to a cloud model.")
         case .notLoaded:
-            return String(localized: "No local model is loaded. In Settings → Assistant → AI Models, edit or add a Local (On-Device MLX) model, then open Download & Manage Models.")
+            return String(localized: "No local model is loaded. In Settings → Assistant → AI Models, edit or add a Local (On-Device) model, then open Download & Manage Models.")
         case .alreadyGenerating:
             return String(localized: "The on-device model is already generating a response. Wait for it to finish.")
         case .promptTooLong(let prompt, let reserve, let context):
             return String(localized: "This conversation is too long for the on-device model (\(prompt) tokens plus \(reserve) for the reply; the limit is \(context)). Start a new conversation, or switch to a cloud model.")
         case .tokenizationFailed:
             return String(localized: "The on-device model couldn't read that prompt.")
+        case .photoUnreadable:
+            return String(localized: "Couldn't decode the photo.")
+        case .visionFileUnusable:
+            return String(localized: "The on-device model's file for photos can't be opened. Delete the model and download it again, or switch to a cloud model.")
+        case .insufficientMemoryForPhoto(let needed, let available):
+            let gb = { (bytes: Int64) in String(format: "%.1f", Double(bytes) / 1_073_741_824) }
+            return String(localized: "Not enough memory for the on-device model to look at a photo. It needs about \(gb(needed)) GB more and \(gb(available)) GB is available. Close other apps, or switch to a cloud model.")
+        case .photoFailed:
+            return String(localized: "The on-device model couldn't look at that photo. Try again, or switch to a cloud model.")
         case .engine:
             return String(localized: "The on-device model failed while generating. Try again, or switch to a cloud model.")
         }
@@ -84,6 +101,14 @@ actor LlamaCppLocalInferenceBackend: LocalInferenceBackend {
     /// before. A snapshot is the sequence's KV cells plus a hybrid model's recurrent state, so it
     /// grows with the stable start; Qwen 3.5 4B's is estimated at about 100–150 MB for ~3,000 tokens.
     static let maximumSnapshotBytes = 512 * 1024 * 1024
+    /// The most tokens one photo may take (Plan PG P3), about 830 × 620 pixels on Qwen. The models'
+    /// own limits run to 4,096, a phone's whole context window here, and the encoder's time and
+    /// memory grow with it.
+    static let maximumPhotoTokens = 512
+    /// Kept free beyond what the vision file itself needs when a photo turn is let through.
+    static let photoReserveBytes: Int64 = 256 * 1024 * 1024
+    /// The encoder's working memory, when the engine cannot measure it.
+    static let assumedVisionWorkingBytes: Int64 = 384 * 1024 * 1024
 
     // MARK: - Injected environment
 
@@ -106,7 +131,9 @@ actor LlamaCppLocalInferenceBackend: LocalInferenceBackend {
 
     /// Everything a loaded model owns. Created model → context → sampler; destroyed in reverse.
     private struct Resources {
-        let installation: InstalledLocalModel
+        var installation: InstalledLocalModel
+        /// The model's vision file (Plan PG P3), or nil: no photo turns. Opened only when a photo comes.
+        var visionURL: URL?
         let model: LlamaModelHandle
         let context: LlamaContextHandle
         /// Rebuilt when a request asks for sampling the resident chain was not built for — a
@@ -128,7 +155,7 @@ actor LlamaCppLocalInferenceBackend: LocalInferenceBackend {
         /// False for a recurrent or hybrid model (Qwen 3.5): the cache cannot be cut back to a shared
         /// prefix, so the prompt's stable start is carried by a state snapshot instead (Plan MQ).
         let memoryCanTrim: Bool
-        let loaded: LocalLoadedModel
+        var loaded: LocalLoadedModel
         /// Headroom at the moment the load finished, so a generation can report the delta.
         let headroomAfterLoadBytes: Int64
     }
@@ -196,8 +223,17 @@ actor LlamaCppLocalInferenceBackend: LocalInferenceBackend {
         }
         // Idempotent for the resident model: tearing down a working model to rebuild it identically
         // is a multi-gigabyte round trip for no change.
-        if let resources, resources.installation.id == installation.id {
-            return resources.loaded
+        if let resources, resources.installation.id == installation.id,
+           resources.loaded.runsOnCPU == configuration.cpuOnly {
+            // A vision file downloaded (or removed) since the load needs no second one: the file is
+            // opened when a photo comes.
+            let loaded = Self.loadedModel(installation, contextLength: resources.contextTokens,
+                                          seesPhotos: visionFileURL(installation) != nil,
+                                          cpuOnly: configuration.cpuOnly)
+            self.resources?.installation = installation
+            self.resources?.visionURL = visionFileURL(installation)
+            self.resources?.loaded = loaded
+            return loaded
         }
         // A *different* model resident here means the caller bypassed the coordinator, which
         // normally evicts first. Releasing it before allocating the next one is the same invariant
@@ -231,7 +267,7 @@ actor LlamaCppLocalInferenceBackend: LocalInferenceBackend {
         do {
             // 3. Load the file and read what it says about itself. No filename is parsed anywhere
             //    on this path.
-            let model = try engine.loadModel(atPath: weightsURL.path, options: LlamaModelOptions())
+            let model = try engine.loadModel(atPath: weightsURL.path, options: LlamaModelOptions(cpuOnly: configuration.cpuOnly))
             partial.model = model
 
             let metadataResult = GGUFMetadataValidator.metadata { key in
@@ -268,6 +304,8 @@ actor LlamaCppLocalInferenceBackend: LocalInferenceBackend {
             }
 
             // 5. Clamp to the smallest known ceiling.
+            //    The vision file takes nothing here: a photo turn checks for its own room, so having
+            //    one never shortens the conversation.
             let memoryBudgetTokens = GGUFMetadataValidator.affordableContextTokens(
                 bytes: contextBudgetBytes(available: available, installation: installation),
                 metadata: metadata)
@@ -276,6 +314,7 @@ actor LlamaCppLocalInferenceBackend: LocalInferenceBackend {
                 modelCapability: engine.trainingContextTokens(model),
                 descriptorPolicy: installation.descriptor.contextLength,
                 memoryBudgetTokens: memoryBudgetTokens)
+            let visionURL = visionFileURL(installation)
             guard plan.isViable else {
                 throw LlamaBackendError.contextTooSmall(tokens: plan.contextTokens)
             }
@@ -286,7 +325,8 @@ actor LlamaCppLocalInferenceBackend: LocalInferenceBackend {
             let context = try engine.createContext(model, options: LlamaContextOptions(
                 contextTokens: plan.contextTokens,
                 batchTokens: min(requestedBatch, plan.contextTokens),
-                physicalBatchTokens: configuration.physicalBatchSize.map { min($0, plan.contextTokens) }))
+                physicalBatchTokens: configuration.physicalBatchSize.map { min($0, plan.contextTokens) },
+                offloadKVCache: !configuration.cpuOnly))
             partial.context = context
 
             let samplerOptions = LlamaSamplerOptions(.conservative)
@@ -297,18 +337,14 @@ actor LlamaCppLocalInferenceBackend: LocalInferenceBackend {
             let actualContext = max(1, engine.contextTokens(context))
             let actualBatch = max(1, engine.batchTokens(context))
 
-            var capabilities: Set<LocalModelCapability> = [.text]
-            // Text-only phase: vision is never advertised, whatever the descriptor claims.
-            if installation.descriptor.supportsTools { capabilities.insert(.toolFriendly) }
-
-            let loaded = LocalLoadedModel(id: installation.id,
-                                          runtime: .llamaCpp,
-                                          contextLength: actualContext,
-                                          capabilities: capabilities)
+            // Vision is what is on the phone, not what the descriptor claims.
+            let loaded = Self.loadedModel(installation, contextLength: actualContext,
+                                          seesPhotos: visionURL != nil, cpuOnly: configuration.cpuOnly)
             cachedTokens = []
             prefixSnapshot = nil
             chatFormatLogged = nil
             resources = Resources(installation: installation,
+                                  visionURL: visionURL,
                                   model: model,
                                   context: context,
                                   sampler: sampler,
@@ -326,11 +362,11 @@ actor LlamaCppLocalInferenceBackend: LocalInferenceBackend {
             let loadMilliseconds = milliseconds(since: startedAt)
             PrivacyLog.localModel(.loaded,
                                   model: PrivacyToken(modelName: installation.id.rawValue),
-                                  vision: false,
+                                  vision: loaded.supportsVision,
                                   tokens: actualContext,
                                   footprintMegabytes: megabytes(appFootprintBytes()),
                                   headroomMegabytes: megabytes(availableProcessBytes()),
-                                  detail: PrivacyToken("gguf-\(plan.binding.rawValue)"),
+                                  detail: PrivacyToken("gguf-\(plan.binding.rawValue)\(configuration.cpuOnly ? "-cpu" : "")"),
                                   milliseconds: loadMilliseconds,
                                   state: thermalToken())
             // Same numbers, second sink: the card can say what the context came out at before the
@@ -445,6 +481,10 @@ actor LlamaCppLocalInferenceBackend: LocalInferenceBackend {
     /// A prompt ready to decode, and how its completion is read.
     private struct PreparedPrompt {
         let tokens: [LlamaToken]
+        /// The rendered text the tokens came from, and whether the engine was to add the model's own
+        /// start token: what a photo turn splits at its pictures (Plan PG P3).
+        let text: String
+        let addSpecial: Bool
         /// The tool turn's render (Plan MQ P2): its completion is parsed by `common/chat` and its
         /// lazy grammar goes on the sampler. Nil on the fixed-list path.
         let chat: PreparedChat?
@@ -480,16 +520,35 @@ actor LlamaCppLocalInferenceBackend: LocalInferenceBackend {
             output.finish(LlamaBackendError.alreadyGenerating)
             return
         }
-        // 1. Text-only phase.
-        guard request.images.isEmpty else {
-            output.finish(LocalInferenceError.visionNotAvailable)
-            return
+        let promptStartedAt = monotonicNanoseconds()
+        // 1. A photo turn loads the vision file now, and only now (Plan PG P3). It is this
+        //    generation's until the decode loop takes it, so any way out of here gives it back.
+        var photo: PhotoTurn?
+        defer { photo?.close() }
+        var request = request
+        if !request.images.isEmpty {
+            // The photo goes with the words asked about it; a tool loop's later rounds are text only.
+            guard let visionURL = resources.visionURL, request.toolTurn == nil else {
+                output.finish(LocalInferenceError.visionNotAvailable)
+                return
+            }
+            do {
+                photo = try beginPhotoTurn(request.images, visionURL: visionURL, resources: resources)
+            } catch {
+                failPhoto(error, resources: resources, output: output)
+                return
+            }
+            // The file took a moment to load, on this actor, where a cancel could not reach it.
+            if Task.isCancelled {
+                output.finish(CancellationError())
+                return
+            }
+            request = Self.marked(request, with: photo?.marker ?? "")
         }
 
-        let promptStartedAt = monotonicNanoseconds()
         let requested = request.maxOutputTokens > 0 ? request.maxOutputTokens : Self.defaultOutputTokens
         let reserveTokens = max(1, min(requested, resources.contextTokens - 1))
-        let budget = max(1, resources.contextTokens - reserveTokens)
+        let budget = max(1, resources.contextTokens - reserveTokens - (photo?.pictureTokens ?? 0))
 
         // 2–3. The prompt: rendered by `common/chat` for a tool turn (and for every turn of a model
         //      only it can render), by the fixed-list template otherwise; tokenized with the
@@ -497,10 +556,16 @@ actor LlamaCppLocalInferenceBackend: LocalInferenceBackend {
         //      batches so its start stays put (Plan MQ H3).
         let prepared: PreparedPrompt
         do {
-            prepared = try preparePrompt(request, resources: resources, budget: budget)
+            do {
+                prepared = try preparePrompt(request, resources: resources, budget: budget)
+            } catch is PromptOverflow where photo != nil {
+                // As MLX does: the photo and the question over a short system prompt, before giving up.
+                prepared = try preparePrompt(Self.compacted(request), resources: resources, budget: budget)
+            }
+            try photo?.split(prepared.text, addSpecial: prepared.addSpecial)
         } catch let overflow as PromptOverflow {
             // 4. Refuse before decode, with counts and never the prompt.
-            let admission = LlamaPromptAdmission(promptTokens: overflow.promptTokens,
+            let admission = LlamaPromptAdmission(promptTokens: overflow.promptTokens + (photo?.pictureTokens ?? 0),
                                                  reserveTokens: reserveTokens,
                                                  contextTokens: resources.contextTokens)
             PrivacyLog.localModel(.generationFailed,
@@ -514,20 +579,27 @@ actor LlamaCppLocalInferenceBackend: LocalInferenceBackend {
                                                           contextTokens: admission.contextTokens))
             return
         } catch let error as LlamaEngineError {
-            output.finish(LlamaBackendError.engine(error))
+            if photo != nil {
+                failPhoto(error, resources: resources, output: output)
+            } else {
+                output.finish(LlamaBackendError.engine(error))
+            }
             return
         } catch {
             output.finish(LlamaBackendError.tokenizationFailed)
             return
         }
 
-        guard !prepared.tokens.isEmpty else {
+        // A photo turn's prompt is its text up to the first picture, then the rest in order: only the
+        // text before a picture can be shared with another turn.
+        let promptTokens = photo.map { $0.leading } ?? prepared.tokens
+        guard !promptTokens.isEmpty else {
             output.finish(LlamaBackendError.tokenizationFailed)
             return
         }
 
         // 4. Refuse before decode, with counts and never the prompt.
-        let admission = LlamaPromptAdmission(promptTokens: prepared.tokens.count,
+        let admission = LlamaPromptAdmission(promptTokens: photo?.totalTokens ?? prepared.tokens.count,
                                              reserveTokens: reserveTokens,
                                              contextTokens: resources.contextTokens)
         guard admission.fits else {
@@ -594,7 +666,8 @@ actor LlamaCppLocalInferenceBackend: LocalInferenceBackend {
         PrivacyLog.localModel(.generationStarted,
                               model: PrivacyToken(modelName: resources.installation.id.rawValue),
                               tokens: admission.promptTokens,
-                              detail: PrivacyToken(prepared.chat == nil ? "gguf" : "gguf-chat"),
+                              detail: PrivacyToken((prepared.chat == nil ? "gguf" : "gguf-chat")
+                                                   + (photo == nil ? "" : "-photo")),
                               state: thermalToken())
 
         let plan = GenerationPlan(installationID: resources.installation.id,
@@ -602,7 +675,9 @@ actor LlamaCppLocalInferenceBackend: LocalInferenceBackend {
                                   model: resources.model,
                                   context: resources.context,
                                   sampler: sampler,
-                                  promptTokens: prepared.tokens,
+                                  promptTokens: promptTokens,
+                                  totalPromptTokens: admission.promptTokens,
+                                  photo: photo,
                                   cachedTokens: cachedTokens,
                                   memoryCanTrim: resources.memoryCanTrim,
                                   snapshot: prefixSnapshot,
@@ -616,6 +691,8 @@ actor LlamaCppLocalInferenceBackend: LocalInferenceBackend {
                                   fit: prepared.fit,
                                   headroomAfterLoadBytes: resources.headroomAfterLoadBytes,
                                   promptStartedAt: promptStartedAt)
+        // The decode loop closes the photo from here on.
+        photo = nil
         // What the cache holds is unknown until this generation reports back, and the snapshot is
         // the loop's until then.
         cachedTokens = []
@@ -656,6 +733,165 @@ actor LlamaCppLocalInferenceBackend: LocalInferenceBackend {
         chatFormatLogged = format
         PrivacyLog.localModel(.toolFormat, model: PrivacyToken(modelName: model.rawValue),
                               detail: PrivacyToken("gguf-\(format)"))
+    }
+
+    // MARK: - Photos (Plan PG P3)
+
+    /// One photo turn's vision file and split prompt. Closed exactly once, by whichever of
+    /// `startGeneration` and the decode loop holds it when the turn ends; the two never overlap.
+    private final class PhotoTurn: @unchecked Sendable {
+        let engine: any LlamaEngine
+        let vision: LlamaVisionHandle
+        let pictures: [LlamaPicture]
+        /// Stands for a picture in the prompt. Random, so nothing anyone writes can be taken for one.
+        let marker: String
+        /// What the pictures and the markers around them take of the context.
+        let pictureTokens: Int
+        private(set) var prompt: LlamaVisionPromptHandle?
+        private(set) var chunks: [LlamaVisionChunk] = []
+        private var isClosed = false
+
+        init(engine: any LlamaEngine, vision: LlamaVisionHandle, pictures: [LlamaPicture], marker: String,
+             pictureTokens: Int) {
+            self.engine = engine
+            self.vision = vision
+            self.pictures = pictures
+            self.marker = marker
+            self.pictureTokens = pictureTokens
+        }
+
+        /// The prompt's text before its first picture.
+        var leading: [LlamaToken] {
+            if case .text(let tokens)? = chunks.first { return tokens }
+            return []
+        }
+
+        /// Everything after `leading`.
+        var rest: ArraySlice<LlamaVisionChunk> { chunks.dropFirst() }
+        var totalTokens: Int { chunks.reduce(0) { $0 + $1.tokenCount } }
+
+        /// Splits the rendered prompt. The last chunk has to be text: the first word of the reply is
+        /// drawn from the token before it.
+        func split(_ text: String, addSpecial: Bool) throws {
+            let handle = try engine.createVisionPrompt(vision, text: text, addSpecial: addSpecial, pictures: pictures)
+            prompt = handle
+            chunks = engine.visionPromptChunks(handle)
+            let seen = chunks.filter { if case .picture = $0 { return true } else { return false } }.count
+            guard seen >= pictures.count, case .text(let last)? = chunks.last, !last.isEmpty else {
+                throw LlamaEngineError.pictureFailed
+            }
+        }
+
+        func close() {
+            guard !isClosed else { return }
+            isClosed = true
+            if let prompt { engine.freeVisionPrompt(prompt) }
+            engine.freeVision(vision)
+        }
+    }
+
+    /// Opens the pictures, checks there is room, loads the vision file and measures what the pictures
+    /// take. Everything it made is freed when it throws.
+    private func beginPhotoTurn(_ images: [LocalImageInput], visionURL: URL, resources: Resources) throws -> PhotoTurn {
+        let pictures = try images.map { image -> LlamaPicture in
+            guard let picture = LlamaPicture.decode(image.data) else { throw LlamaBackendError.photoUnreadable }
+            return picture
+        }
+        let marker = "<__photo_\(UUID().uuidString)__>"
+        let options = LlamaVisionOptions(useGPU: !resources.loaded.runsOnCPU,
+                                         maxPictureTokens: Self.maximumPhotoTokens, marker: marker)
+        let available = availableProcessBytes()
+        if available > 0 {
+            let measured = engine.visionMemoryBytes(atPath: visionURL.path, options: options)
+            let needed = Self.photoBytes(measured: measured,
+                                         fileBytes: resources.installation.visionFile?.byteCount ?? 0)
+            guard needed <= available else {
+                throw LlamaBackendError.insufficientMemoryForPhoto(neededBytes: needed, availableBytes: available)
+            }
+        }
+        let vision = try engine.loadVision(atPath: visionURL.path, context: resources.context, options: options)
+        do {
+            let alone = String(repeating: marker, count: pictures.count)
+            let measure = try engine.createVisionPrompt(vision, text: alone, addSpecial: false, pictures: pictures)
+            let tokens = engine.visionPromptChunks(measure).reduce(0) { $0 + $1.tokenCount }
+            engine.freeVisionPrompt(measure)
+            return PhotoTurn(engine: engine, vision: vision, pictures: pictures, marker: marker, pictureTokens: tokens)
+        } catch {
+            engine.freeVision(vision)
+            throw error
+        }
+    }
+
+    /// What a photo turn needs free: what the engine measured (or the file and an allowance for the
+    /// encoder's work), and a reserve for the rest of the app.
+    static func photoBytes(measured: Int64, fileBytes: Int64) -> Int64 {
+        (measured > 0 ? measured : fileBytes + assumedVisionWorkingBytes) + photoReserveBytes
+    }
+
+    /// The request with a marker for each picture in front of the question, where these models were
+    /// taught to expect the picture.
+    static func marked(_ request: LocalGenerationRequest, with marker: String) -> LocalGenerationRequest {
+        var messages = request.messages
+        let markers = String(repeating: marker, count: request.images.count)
+        if let last = messages.lastIndex(where: { $0.role == .user }) {
+            messages[last] = .user(markers + messages[last].content)
+        } else {
+            messages.append(.user(markers))
+        }
+        return replacing(messages, in: request)
+    }
+
+    /// The question and its photo alone, over the short system prompt MLX's photo turns fall back to.
+    static func compacted(_ request: LocalGenerationRequest) -> LocalGenerationRequest {
+        let question = request.messages.last { $0.role == .user }
+        return replacing([.system(Config.compactVisionTurnPrompt(from: systemText(request.messages)))]
+                         + (question.map { [$0] } ?? []), in: request)
+    }
+
+    private static func replacing(_ messages: [LocalChatMessage],
+                                  in request: LocalGenerationRequest) -> LocalGenerationRequest {
+        LocalGenerationRequest(messages: messages, images: request.images,
+                               maxOutputTokens: request.maxOutputTokens, sampling: request.sampling,
+                               stopSequences: request.stopSequences, previewSink: request.previewSink,
+                               toolTurn: request.toolTurn)
+    }
+
+    private func failPhoto(_ error: Error, resources: Resources, output: Output) {
+        let typed = Self.photoError(error)
+        PrivacyLog.localModel(.generationFailed,
+                              model: PrivacyToken(modelName: resources.installation.id.rawValue),
+                              detail: PrivacyToken("gguf-photo"),
+                              error: SafeErrorSummary(typed))
+        output.finish(typed)
+    }
+
+    /// An engine fault on a photo turn, in words the wearer can act on.
+    static func photoError(_ error: Error) -> Error {
+        guard let fault = error as? LlamaEngineError else { return error }
+        switch fault {
+        case .cancelled: return CancellationError()
+        case .visionLoadFailed, .visionUnsupported: return LlamaBackendError.visionFileUnusable
+        case .pictureFailed, .invalidArgument: return LlamaBackendError.photoFailed
+        default: return LlamaBackendError.engine(fault)
+        }
+    }
+
+    private static func loadedModel(_ installation: InstalledLocalModel, contextLength: Int,
+                                    seesPhotos: Bool, cpuOnly: Bool) -> LocalLoadedModel {
+        var capabilities: Set<LocalModelCapability> = [.text]
+        if seesPhotos { capabilities.insert(.vision) }
+        if installation.descriptor.supportsTools { capabilities.insert(.toolFriendly) }
+        return LocalLoadedModel(id: installation.id, runtime: .llamaCpp, contextLength: contextLength,
+                                capabilities: capabilities, runsOnCPU: cpuOnly)
+    }
+
+    /// The vision file on disk, whole, or nil. A damaged one leaves a model that answers over text.
+    private func visionFileURL(_ installation: InstalledLocalModel) -> URL? {
+        guard let file = installation.visionFile,
+              let url = LocalModelPath.resolve(file.relativePath, under: directoryForInstallation(installation)),
+              let attributes = try? fileManager.attributesOfItem(atPath: url.path),
+              (attributes[.size] as? NSNumber)?.int64Value == file.byteCount else { return nil }
+        return url
     }
 
     // MARK: - Prompt
@@ -715,7 +951,7 @@ actor LlamaCppLocalInferenceBackend: LocalInferenceBackend {
         let rest = Array(messages.dropFirst(leadingSystem.count))
         let current = Array(rest.suffix(1))
         let history = Array(rest.dropLast())
-        func tokens(_ kept: [LocalChatMessage]) throws -> [LlamaToken] {
+        func rendered(_ kept: [LocalChatMessage]) throws -> (text: String, addSpecial: Bool, tokens: [LlamaToken]) {
             let turns = LlamaCppChatTemplate.turns(
                 from: Array(leadingSystem) + kept + current,
                 mergingSystemIntoFirstUser: profile.mergesSystemIntoFirstUser)
@@ -725,17 +961,20 @@ actor LlamaCppLocalInferenceBackend: LocalInferenceBackend {
                 + (profile.thinkingOffOpener ?? "")
             let addSpecial = LlamaCppChatTemplate.shouldAddSpecialTokens(
                 rendered: rendered, bosPiece: resources.bosPiece, vocabularyAddsBOS: resources.vocabularyAddsBOS)
-            return try engine.tokenize(resources.model, text: rendered, addSpecial: addSpecial, parseSpecial: true)
+            return (rendered, addSpecial,
+                    try engine.tokenize(resources.model, text: rendered, addSpecial: addSpecial, parseSpecial: true))
         }
         guard let kept = try LocalModelBudget.historyFittingBudgetInBatches(
             history: history, budget: budget, startsExchange: { $0.role == .user },
-            tokenCount: { try tokens($0).count }) else {
-            throw PromptOverflow(promptTokens: try tokens([]).count)
+            tokenCount: { try rendered($0).tokens.count }) else {
+            throw PromptOverflow(promptTokens: try rendered([]).tokens.count)
         }
         if kept.count < history.count {
             PrivacyLog.localModel(.historyTrimmed, count: kept.count, total: history.count, tokens: budget)
         }
-        var prepared = PreparedPrompt(tokens: try tokens(kept), chat: nil, fit: fit)
+        let final = try rendered(kept)
+        var prepared = PreparedPrompt(tokens: final.tokens, text: final.text, addSpecial: final.addSpecial,
+                                      chat: nil, fit: fit)
         if !resources.memoryCanTrim {
             // The same system prompt over the probe alone: where the conversation's words begin.
             let probeTurns = LlamaCppChatTemplate.turns(
@@ -759,7 +998,7 @@ actor LlamaCppLocalInferenceBackend: LocalInferenceBackend {
                              budget: Int) throws -> PreparedPrompt {
         func rendered(_ messages: [LocalToolLoop.Message],
                       tools: [[String: Any]]) throws -> (request: String, json: String, render: LlamaToolChat.Render,
-                                                        tokens: [LlamaToken]) {
+                                                        addSpecial: Bool, tokens: [LlamaToken]) {
             let request = LlamaToolChat.requestJSON(
                 system: system, messages: messages, tools: tools, thinkingOff: toolTurn?.thinkingOff ?? true)
             let json = try engine.renderChat(templates, requestJSON: request)
@@ -768,7 +1007,7 @@ actor LlamaCppLocalInferenceBackend: LocalInferenceBackend {
                 rendered: render.prompt, bosPiece: resources.bosPiece, vocabularyAddsBOS: resources.vocabularyAddsBOS)
             let tokens = try engine.tokenize(resources.model, text: render.prompt,
                                              addSpecial: addSpecial, parseSpecial: true)
-            return (request, json, render, tokens)
+            return (request, json, render, addSpecial, tokens)
         }
 
         // The definitions first, measured with no history (`LocalToolFit`, as MLX).
@@ -799,7 +1038,7 @@ actor LlamaCppLocalInferenceBackend: LocalInferenceBackend {
             let ids = (try? engine.tokenize(resources.model, text: piece, addSpecial: false, parseSpecial: true)) ?? []
             if ids.count == 1 { preserved.insert(ids[0]) }
         }
-        var prepared = PreparedPrompt(tokens: final.tokens,
+        var prepared = PreparedPrompt(tokens: final.tokens, text: final.render.prompt, addSpecial: final.addSpecial,
                                       chat: PreparedChat(requestJSON: final.request, renderJSON: final.json,
                                                          render: final.render, preserved: preserved),
                                       fit: fit)
@@ -875,7 +1114,12 @@ actor LlamaCppLocalInferenceBackend: LocalInferenceBackend {
         let model: LlamaModelHandle
         let context: LlamaContextHandle
         let sampler: LlamaSamplerHandle
+        /// The prompt; on a photo turn, its text before the first picture (Plan PG P3).
         let promptTokens: [LlamaToken]
+        /// The whole prompt's length, pictures included.
+        let totalPromptTokens: Int
+        /// The photo turn's vision file and the rest of its prompt. The loop closes it.
+        let photo: PhotoTurn?
         /// What the KV cache held when this generation was planned (Plan MQ H3).
         let cachedTokens: [LlamaToken]
         /// The cache can be cut back (the trim path, H3); false: the snapshot path (Plan MQ).
@@ -899,7 +1143,10 @@ actor LlamaCppLocalInferenceBackend: LocalInferenceBackend {
     private nonisolated func runLoop(_ plan: GenerationPlan,
                                      preview: ((String) -> Void)?,
                                      output: Output) async -> (LoopResult, Error?) {
-        defer { if let parser = plan.chat?.parser { engine.freeChatParser(parser) } }
+        defer {
+            if let parser = plan.chat?.parser { engine.freeChatParser(parser) }
+            plan.photo?.close()
+        }
         let model = PrivacyToken(plan.installationID.rawValue)
         // 5. Where the prompt is read from. A cache that can be cut back keeps its shared prefix and
         //    drops the rest (Plan MQ H3): a turn that starts as the last one did prefills only from
@@ -947,6 +1194,10 @@ actor LlamaCppLocalInferenceBackend: LocalInferenceBackend {
         var accumulator = LlamaUTF8Accumulator()
         var matcher = LlamaStopSequenceMatcher(stopSequences: plan.stopSequences)
         var position = kept
+        // What the context holds. The same as the position, except after a picture on a model that
+        // places its parts by row and column: it takes more room than it moves the position on.
+        var occupied = kept
+        var photoSeconds = 0.0
         var generated = 0
         var firstTokenAt: UInt64?
         var decoded = plan.promptTokens
@@ -991,8 +1242,9 @@ actor LlamaCppLocalInferenceBackend: LocalInferenceBackend {
                 try engine.decode(plan.context,
                                   tokens: chunk,
                                   position: position,
-                                  wantsLogitsForLast: end == plan.promptTokens.count)
+                                  wantsLogitsForLast: end == plan.promptTokens.count && plan.photo == nil)
                 position += chunk.count
+                occupied += chunk.count
                 offset = end
                 if let target = saveAt, offset == target {
                     saveAt = nil
@@ -1012,14 +1264,21 @@ actor LlamaCppLocalInferenceBackend: LocalInferenceBackend {
                     }
                 }
             }
+            if let photo = plan.photo {
+                (position, photoSeconds) = try decodeRest(of: photo, plan: plan, from: position)
+                occupied += photo.totalTokens - plan.promptTokens.count
+                // The vision file is as big as a small model: given back before the reply, not after it.
+                engine.synchronize(plan.context)
+                photo.close()
+            }
             let promptDecodedAt = monotonicNanoseconds()
-            let decodedPromptTokens = plan.promptTokens.count - kept
+            let decodedPromptTokens = plan.totalPromptTokens - kept
             PrivacyLog.localModel(.promptDecoded,
                                   model: PrivacyToken(modelName: plan.installationID.rawValue),
                                   count: (decodedPromptTokens + plan.batchTokens - 1) / plan.batchTokens,
                                   total: kept,
-                                  tokens: plan.promptTokens.count,
-                                  detail: PrivacyToken("gguf"),
+                                  tokens: plan.totalPromptTokens,
+                                  detail: PrivacyToken(plan.photo == nil ? "gguf" : "gguf-photo"),
                                   milliseconds: Int((promptDecodedAt &- plan.promptStartedAt)
                                                     / 1_000_000))
 
@@ -1039,11 +1298,14 @@ actor LlamaCppLocalInferenceBackend: LocalInferenceBackend {
                 if emit(accumulator.append(engine.tokenBytes(plan.model, token: token,
                                                              renderSpecial: special))) { break }
 
-                guard position < plan.contextTokens else { break }
+                guard occupied < plan.contextTokens else { break }
                 try engine.decode(plan.context, tokens: [token], position: position,
                                   wantsLogitsForLast: true)
-                decoded.append(token)
+                // After a picture the cache is not a run of tokens, so only the text before it can be
+                // shared with the next turn.
+                if plan.photo == nil { decoded.append(token) }
                 position += 1
+                occupied += 1
             }
 
             if !matcher.hasStopped {
@@ -1093,9 +1355,13 @@ actor LlamaCppLocalInferenceBackend: LocalInferenceBackend {
             stats.promptSource = source
             stats.reusedPromptTokens = kept
             stats.snapshotBytes = savedBytes
+            if let photo = plan.photo {
+                stats.photoTokens = photo.pictureTokens
+                stats.photoSeconds = photoSeconds
+            }
             output.event(.stats(stats))
             recordCompletion(plan, generated: generated, firstTokenAt: firstTokenAt,
-                             position: position)
+                             occupied: occupied)
             return (LoopResult(cached: decoded, snapshot: snapshot), nil)
         } catch is CancellationError {
             engine.synchronize(plan.context)
@@ -1108,8 +1374,14 @@ actor LlamaCppLocalInferenceBackend: LocalInferenceBackend {
         } catch let error as LlamaEngineError {
             engine.synchronize(plan.context)
             forgetSnapshot()
-            let mapped: Error = error == .cancelled ? CancellationError()
-                                                    : LlamaBackendError.engine(error)
+            let mapped: Error
+            if plan.photo != nil {
+                mapped = Self.photoError(error)
+            } else if error == .cancelled {
+                mapped = CancellationError()
+            } else {
+                mapped = LlamaBackendError.engine(error)
+            }
             PrivacyLog.localModel(.generationFailed,
                                   model: PrivacyToken(modelName: plan.installationID.rawValue),
                                   count: generated,
@@ -1123,12 +1395,46 @@ actor LlamaCppLocalInferenceBackend: LocalInferenceBackend {
         }
     }
 
+    /// A photo turn's prompt after its opening text: each picture through the encoder and into the
+    /// context, and the text between and after them. Returns the position reached and the seconds the
+    /// encoder took.
+    private nonisolated func decodeRest(of photo: PhotoTurn, plan: GenerationPlan,
+                                        from start: Int) throws -> (position: Int, encodeSeconds: Double) {
+        guard let prompt = photo.prompt else { throw LlamaEngineError.pictureFailed }
+        var position = start
+        var encodeSeconds = 0.0
+        for (offset, chunk) in photo.rest.enumerated() {
+            let isLast = offset == photo.rest.count - 1
+            switch chunk {
+            case .picture(let index, _, let positions):
+                if Task.isCancelled { throw CancellationError() }
+                let startedAt = monotonicNanoseconds()
+                try engine.encodePicture(photo.vision, prompt: prompt, index: index)
+                encodeSeconds += Double(monotonicNanoseconds() &- startedAt) / 1_000_000_000
+                if Task.isCancelled { throw CancellationError() }
+                try engine.decodePicture(photo.vision, prompt: prompt, index: index, position: position)
+                position += positions
+            case .text(let tokens):
+                var read = 0
+                while read < tokens.count {
+                    if Task.isCancelled { throw CancellationError() }
+                    let end = min(read + plan.batchTokens, tokens.count)
+                    try engine.decode(plan.context, tokens: Array(tokens[read..<end]), position: position,
+                                      wantsLogitsForLast: isLast && end == tokens.count)
+                    position += end - read
+                    read = end
+                }
+            }
+        }
+        return (position, encodeSeconds)
+    }
+
     /// The runtime's report for the qualification record (Plan MQ P3): time to first token as the
     /// prompt time (render, tokenize and the prefill the cache did not save), and the decode after it.
     private static func stats(_ plan: GenerationPlan, generated: Int, firstTokenAt: UInt64?,
                               finishedAt: UInt64) -> LocalGenerationStats {
         let first = firstTokenAt ?? finishedAt
-        return LocalGenerationStats(promptTokens: plan.promptTokens.count,
+        return LocalGenerationStats(promptTokens: plan.totalPromptTokens,
                                     generatedTokens: generated,
                                     promptSeconds: Double(first &- plan.promptStartedAt) / 1_000_000_000,
                                     generateSeconds: Double(finishedAt &- first) / 1_000_000_000,
@@ -1142,9 +1448,9 @@ actor LlamaCppLocalInferenceBackend: LocalInferenceBackend {
     private nonisolated func recordCompletion(_ plan: GenerationPlan,
                                               generated: Int,
                                               firstTokenAt: UInt64?,
-                                              position: Int) {
+                                              occupied: Int) {
         let headroomNow = availableProcessBytes()
-        let usage = plan.contextTokens > 0 ? (position * 100) / plan.contextTokens : 0
+        let usage = plan.contextTokens > 0 ? (occupied * 100) / plan.contextTokens : 0
         let totalMilliseconds = milliseconds(since: plan.promptStartedAt)
         let firstTokenMilliseconds = firstTokenAt.map {
             Int(($0 &- plan.promptStartedAt) / 1_000_000)
@@ -1153,7 +1459,7 @@ actor LlamaCppLocalInferenceBackend: LocalInferenceBackend {
                               model: PrivacyToken(modelName: plan.installationID.rawValue),
                               count: generated,
                               total: plan.contextTokens,
-                              tokens: plan.promptTokens.count,
+                              tokens: plan.totalPromptTokens,
                               footprintMegabytes: megabytes(appFootprintBytes()),
                               headroomMegabytes: megabytes(headroomNow - plan.headroomAfterLoadBytes),
                               detail: PrivacyToken("gguf"),
@@ -1169,7 +1475,7 @@ actor LlamaCppLocalInferenceBackend: LocalInferenceBackend {
             runtime: .llamaCpp,
             modelRevision: plan.modelRevision,
             contextTokens: plan.contextTokens,
-            promptTokens: plan.promptTokens.count,
+            promptTokens: plan.totalPromptTokens,
             generatedTokens: generated,
             firstTokenMilliseconds: firstTokenMilliseconds,
             totalMilliseconds: totalMilliseconds,

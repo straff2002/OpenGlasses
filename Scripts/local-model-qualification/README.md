@@ -60,7 +60,8 @@ xcrun devicectl device process launch --device <device-id> --terminate-existing 
 
 Arguments: `--model <id>`, `--apple`, `--gguf <id>`, `--repeats <n>` (3), `--groups fieldAssist,everyday` or
 `all`, `--limit <n>`, `--settle <s>` (120), `--cap <s>` (1200), `--allow-battery`,
-`--cancel-probes <n>` (6), `--fresh`, `--gguf-batch <n>` (a GGUF run only; below).
+`--cancel-probes <n>` (6), `--fresh`, `--gguf-batch <n>` (a GGUF run only; below), `--photo-turns <n>`,
+`--cpu` (a GGUF photo run only; below).
 
 ### Many photos in a row (Plan PG)
 
@@ -74,6 +75,21 @@ the app's memory, so after a crash the last line names the turn. Run 60 for each
 ```sh
 xcrun devicectl device process launch --device <device-id> --terminate-existing \
   com.openglasses.localmodelqualification --model prism-ml/Ternary-Bonsai-2-4B-mlx-2bit --photo-turns 60
+```
+
+With `--gguf <catalog id>` the photo turns run on the GGUF runtime instead (Plan PG P3). Copy both of
+the entry's files, the weights and the `mmproj` vision file, into `Documents/gguf/` (next section).
+The lines then also say how many tokens the photo took and how long encoding it, reading the prompt
+and writing the reply each lasted.
+
+`--cpu` keeps all of a GGUF photo run off the GPU, so it may go on in the background: start it, then
+lock the phone. The app plays silence meanwhile, or iOS would suspend it. Each line says whether the
+app was in the background when it was written. Without `--cpu`, locking the phone stops the run.
+
+```sh
+xcrun devicectl device process launch --device <device-id> --terminate-existing \
+  com.openglasses.localmodelqualification --gguf "ggml-org/Qwen3.5-0.8B-GGUF#Qwen3.5-0.8B-Q4_0.gguf" \
+  --photo-turns 10 --cpu
 ```
 
 ### A GGUF model (Plan MQ P2)

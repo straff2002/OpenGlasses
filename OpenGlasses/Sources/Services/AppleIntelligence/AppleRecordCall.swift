@@ -216,6 +216,16 @@ struct AppleRecordCall {
             return .refuse(.notAsked, unsaid: [])
         }
 
+        // A size can come as what it is of and which way ("alcove", "width") with no name of its own.
+        // Named as the job names it, it is held to the same rules as any other reading.
+        if name == "reading", !text(arguments["subject"]).isEmpty,
+           text(arguments["quantity"]).isEmpty || action(arguments) == "correct_reading",
+           case .dimension(_, _, let size) = JobDimensions.naming(
+            quantity: text(arguments["quantity"]), subject: text(arguments["subject"]), side: text(arguments["side"]),
+            isLength: true) {
+            arguments["quantity"] = size
+        }
+
         // With the number or what was measured missing, nothing would be saved: the tool asks for it.
         let hasReading = !text(arguments["value"]).isEmpty
             && (!text(arguments["quantity"]).isEmpty || action(arguments) == "correct_reading")
@@ -439,7 +449,9 @@ struct AppleRecordCall {
     private static func isBareValue(_ text: String) -> Bool {
         let filler: Set<String> = ["it", "s", "is", "that", "reads", "reading", "says", "shows", "got", "i", "ve", "now",
                                    "at", "about", "a", "degrees", "degree", "fahrenheit", "celsius", "f", "c", "volts",
-                                   "v", "amps", "ohms", "psi", "inches", "wc", "inwc"]
+                                   "v", "amps", "ohms", "psi", "inches", "wc", "inwc", "mm", "millimeters",
+                                   "millimetres", "cm", "centimeters", "centimetres", "m", "meters", "metres", "ft",
+                                   "foot", "feet"]
         return Said.words(in: text).allSatisfy {
             filler.contains($0) || $0.contains(where: \.isNumber) || LocalToolLoop.numberWords.contains($0)
         }
@@ -541,6 +553,7 @@ extension AppleRecordCall {
         private let numbers: LocalArgumentGrounding.Grounding
         let words: Set<String>
         private let units: Set<String>
+        private let lengths: [Length.Unit]
 
         init(_ texts: [String]) {
             messages = texts.map { text in
@@ -559,6 +572,7 @@ extension AppleRecordCall {
             numbers = LocalArgumentGrounding.Grounding(texts)
             words = messages.reduce(into: []) { $0.formUnion($1.tokens) }
             units = Set(texts.flatMap(Self.unitWords))
+            lengths = texts.flatMap(Self.lengthUnits)
         }
 
         /// Letters and digits, lowercased and unaccented, split at everything else.
@@ -608,6 +622,10 @@ extension AppleRecordCall {
             case ("reading", "value"): return holdsNumbers(text)
             case ("reading", "quantity"): return holdsQuantity(text)
             case ("reading", "unit"): return holdsUnit(text)
+            case ("reading", "subject"):
+                let content = Self.words(in: text).filter { !["the", "a", "an", "of"].contains($0) }
+                return !content.isEmpty && content.allSatisfy(holdsWord)
+            case ("reading", "side"): return holdsSide(text)
             case (_, "quantity"):
                 // One is said as "a". A parts request for one is what the tool asks for anyway.
                 if Double(text) == 1, tool == "parts_request" || !words.isDisjoint(with: ["a", "an", "one", "another"]) {
@@ -643,10 +661,16 @@ extension AppleRecordCall {
         private func holdsQuantity(_ text: String) -> Bool {
             let tokens = Self.words(in: text).filter { !["the", "a", "at", "in", "of", "on"].contains($0) }
             let which = tokens.filter { !Self.kinds.contains($0) }
-            if !which.isEmpty { return which.allSatisfy(holdsWord) }
+            if !which.isEmpty { return which.allSatisfy { holdsWord($0) || holdsSide($0) } }
             return tokens.contains { token in
                 holdsWord(token) || !(Self.kindUnits[token] ?? []).isDisjoint(with: words.union(units))
             }
+        }
+
+        /// Whether which way a size was measured was said. "900 wide" says the width.
+        private func holdsSide(_ side: String) -> Bool {
+            guard let wanted = DimensionSide(said: side) else { return false }
+            return words.contains { DimensionSide(said: $0) == wanted }
         }
 
         static let kinds: Set<String> = [
@@ -677,12 +701,32 @@ extension AppleRecordCall {
         // MARK: Units
 
         func holdsUnit(_ unit: String) -> Bool {
+            if let length = Length.unit(named: unit.lowercased().trimmingCharacters(in: .whitespaces)) {
+                if lengths.contains(length) { return true }
+                // "900 wide in the kitchen" says no inches.
+                if unit.lowercased() == "in" { return false }
+            }
             let wanted = Self.unitName(unit)
             return units.contains { Self.unitName($0) == wanted }
         }
 
         private static let unitPattern = try! NSRegularExpression(
             pattern: #"\d\s?([a-z°%µμω]+(?:\s(?:f|c)\b)?)|([a-z°%µμω]{2,}(?:\s?(?:f|c|fahrenheit|celsius)\b)?)"#)
+
+        private static let lengthPattern = try! NSRegularExpression(
+            pattern: #"(?:\d|\bhalf|\bquarter)\s?(in(?!\s+(?:the|a|an|my|this|that|here|there)\b)|m|ft|mm|cm|["'])(?![a-z])"#
+                + #"|\b(mms?|cms?|(?:milli|centi)?met(?:er|re)s?|inch(?:es)?|ft|foot|feet)\b"#)
+
+        /// The units of length said. "In" and "m" count only straight after a number.
+        private static func lengthUnits(in text: String) -> [Length.Unit] {
+            var lowered = text.lowercased()
+            for (mark, plain) in ["″": "\"", "”": "\"", "′": "'", "’": "'"] {
+                lowered = lowered.replacingOccurrences(of: mark, with: plain)
+            }
+            return lengthPattern.matches(in: lowered, range: NSRange(lowered.startIndex..., in: lowered)).flatMap { match in
+                (1...2).compactMap { Range(match.range(at: $0), in: lowered).flatMap { Length.unit(named: String(lowered[$0])) } }
+            }
+        }
 
         /// The words that could be a unit: anything straight after a number ("115V"), and any word
         /// of two letters or more. "A" on its own is an article.

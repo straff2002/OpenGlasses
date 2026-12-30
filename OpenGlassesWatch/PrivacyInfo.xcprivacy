@@ -18,9 +18,15 @@
   this app collects, so NSPrivacyCollectedDataTypes stays empty and tracking is
   false.
 
-  The only required-reason API is app-group UserDefaults access
-  (WatchConnectivityService.swift), covered by 1C8F.1 (data shared within the
-  same App Group); CA92.1 also covers app-only defaults where used.
+  Record (Plan PH) uses the watch's microphone when the wearer taps it. The audio
+  is kept on the watch until the paired iPhone has it, goes there over
+  WatchConnectivity, and is sent nowhere else, so it is not collected either.
+
+  Two required-reason APIs are used. App-group UserDefaults access
+  (WatchConnectivityService.swift) is covered by 1C8F.1 (data shared within the
+  same App Group); CA92.1 also covers app-only defaults where used. Free space is
+  read before and during a recording (WatchRecorder.swift), to refuse or end one
+  there is no room for: E174.1.
 -->
 <plist version="1.0">
 <dict>
@@ -39,6 +45,14 @@
 			<array>
 				<string>CA92.1</string>
 				<string>1C8F.1</string>
+			</array>
+		</dict>
+		<dict>
+			<key>NSPrivacyAccessedAPIType</key>
+			<string>NSPrivacyAccessedAPICategoryDiskSpace</string>
+			<key>NSPrivacyAccessedAPITypeReasons</key>
+			<array>
+				<string>E174.1</string>
 			</array>
 		</dict>
 	</array>

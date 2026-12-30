@@ -23,9 +23,9 @@ enum SafetyRuleKind: String, CaseIterable, Identifiable, Codable {
 
     var detail: String {
         switch self {
-        case .needsVoiceApproval: return String(localized: "Sending messages, calling, smart-home, shortcuts and exports ask for a spoken “confirm” first.")
-        case .irreversibleGuard:  return String(localized: "Exports and phone calls always require approval, even if other rules are off.")
-        case .timeOfDay:          return String(localized: "During quiet hours, confirm before sending any message.")
+        case .needsVoiceApproval: return String(localized: "Sending messages, calling, smart-home, shortcuts and exports ask first, unless you chose Always allow.")
+        case .irreversibleGuard:  return String(localized: "Exports and phone calls need approval even if other rules are off, unless you chose Always allow.")
+        case .timeOfDay:          return String(localized: "During quiet hours, confirm before sending any message, even one you always allow.")
         case .geofence:           return String(localized: "Smart-home and Home Assistant actuation is blocked when you're away from your home region.")
         }
     }

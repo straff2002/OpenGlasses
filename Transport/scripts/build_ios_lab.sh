@@ -4,12 +4,12 @@ set -eu
 transport_root=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
 go_binary=${AVENKIN_GO_BINARY:-"$transport_root/.tools/go/bin/go"}
 if [ ! -x "$go_binary" ]; then
-  echo "Set AVENKIN_GO_BINARY to a Go 1.27.1 executable." >&2
+  echo "Set AVENKIN_GO_BINARY to a Go 1.27.5 executable." >&2
   exit 1
 fi
 case "$("$go_binary" version)" in
-  "go version go1.27.1 "*) ;;
-  *) echo "The recorded iPhone lab toolchain is Go 1.27.1." >&2; exit 1 ;;
+  "go version go1.27.5 "*) ;;
+  *) echo "The recorded iPhone lab toolchain is Go 1.27.5." >&2; exit 1 ;;
 esac
 export PATH="$(dirname -- "$go_binary"):$transport_root/.tools/bin:$PATH"
 export GOMODCACHE="$transport_root/.tools/gomod"

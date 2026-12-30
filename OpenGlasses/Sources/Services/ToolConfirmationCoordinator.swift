@@ -23,6 +23,8 @@ enum ConfirmationAnswer: Equatable {
     case text(String)
     /// "Choose another way…" on a card that offers one. Never an approval.
     case alternative
+    /// A yes to this one, and to later ones the option covers.
+    case always(StandingApprovalOption)
 }
 
 /// How an approve/deny request came back.
@@ -68,19 +70,27 @@ struct PendingToolConfirmation: Identifiable {
     let reversibility: ApprovalReversibility
     /// All of what is being approved, under the summary.
     let detail: String?
-    /// Only a tap on the phone's card approves this one. A no is taken anywhere.
-    let onPhoneOnly: Bool
+    /// The card has more on it than was read out. Voice still answers it.
+    let hasMoreOnPhone: Bool
+    /// What the wearer can say "always" to, narrowest first. Empty where the app always asks.
+    let alwaysOptions: [StandingApprovalOption]
+    /// The whole line a question for the wearer's words is asked with ("Claude Code asks: …").
+    /// It is a question put to them, not something wanting approval, and is worded as one.
+    let question: String?
     fileprivate let continuation: CheckedContinuation<ConfirmationAnswer, Never>
 
     fileprivate init(toolName: String, summary: String, source: RemoteActionSource,
                      reply: ConfirmationReplyKind = .approval, card: ApprovalCard? = nil,
                      reversibility: ApprovalReversibility = .irreversible,
-                     detail: String? = nil, onPhoneOnly: Bool = false,
+                     detail: String? = nil, hasMoreOnPhone: Bool = false,
+                     alwaysOptions: [StandingApprovalOption] = [], question: String? = nil,
                      continuation: CheckedContinuation<ConfirmationAnswer, Never>) {
+        self.question = question
         self.card = card
         self.reversibility = reversibility
         self.detail = detail
-        self.onPhoneOnly = onPhoneOnly
+        self.hasMoreOnPhone = hasMoreOnPhone
+        self.alwaysOptions = alwaysOptions
         self.toolName = toolName
         self.summary = summary
         self.source = source
@@ -134,6 +144,9 @@ final class ToolConfirmationCoordinator: ObservableObject {
     /// the wearer is asked.
     var consentStore: ConsentStore?
 
+    /// What the wearer always allows. Nil keeps "always" off every card.
+    var standingApprovals: StandingApprovalStore?
+
     /// `approvalGrants` is optional rather than defaulted to a fresh store because a default
     /// argument is evaluated at the call site, which is not always on the main actor.
     init(approvalGrants: ApprovalGrantStore? = nil, consentStore: ConsentStore? = nil) {
@@ -150,12 +163,12 @@ final class ToolConfirmationCoordinator: ObservableObject {
     func requestConfirmation(toolName: String, summary: String, source: RemoteActionSource = .assistant,
                              spokenPrompt: String? = nil,
                              reversibility: ApprovalReversibility = .irreversible,
-                             detail: String? = nil, onPhoneOnly: Bool = false) async -> ConfirmationOutcome {
+                             detail: String? = nil, hasMoreOnPhone: Bool = false) async -> ConfirmationOutcome {
         switch await ask(toolName: toolName, summary: summary, source: source, reply: .approval,
                          spokenPrompt: spokenPrompt, reversibility: reversibility,
-                         detail: detail, onPhoneOnly: onPhoneOnly) {
+                         detail: detail, hasMoreOnPhone: hasMoreOnPhone) {
         case .busy: return .busy
-        case .answered(.approved): return .approved
+        case .answered(.approved), .answered(.always): return .approved
         case .answered(.denied), .answered(.text), .answered(.alternative): return .declined
         }
     }
@@ -173,9 +186,33 @@ final class ToolConfirmationCoordinator: ObservableObject {
                          reply: .text(prefill: prefill)) {
         case .busy: return .busy
         case .answered(.text(let confirmed)): return .answered(confirmed)
-        case .answered(.approved), .answered(.denied), .answered(.alternative): return .declined
+        case .answered(.approved), .answered(.denied), .answered(.alternative), .answered(.always): return .declined
         }
     }
+
+    /// Put a question to the wearer that they answer in their own words, typed on the card or, once
+    /// `takeSpokenWords()` is called, said. `aloud` false shows the card and says nothing.
+    func requestAnswer(toolName: String, text: String, line: String, source: RemoteActionSource,
+                       aloud: Bool) async -> TextAnswerOutcome {
+        switch await ask(toolName: toolName, summary: text, source: source, reply: .text(prefill: ""),
+                         spokenPrompt: aloud ? line : nil, question: line) {
+        case .busy: return .busy
+        case .answered(.text(let words)): return .answered(words)
+        case .answered(.approved), .answered(.denied), .answered(.alternative), .answered(.always): return .declined
+        }
+    }
+
+    /// The question whose answer the microphone is open for.
+    private var listeningFor: UUID?
+
+    /// The next thing the wearer says is the answer to the question on the card. Only for a question
+    /// asked with `requestAnswer`, and only until the microphone closes.
+    func takeSpokenWords() {
+        guard let pending, pending.question != nil else { return }
+        listeningFor = pending.id
+    }
+
+    func stopTakingSpokenWords() { listeningFor = nil }
 
     /// What `ask` came back with: the wearer's answer, or nothing asked because the surface was busy.
     private enum AskResult {
@@ -190,14 +227,19 @@ final class ToolConfirmationCoordinator: ObservableObject {
                      reply: ConfirmationReplyKind, spokenPrompt: String? = nil,
                      card: ApprovalCard? = nil,
                      reversibility: ApprovalReversibility = .irreversible,
-                     detail: String? = nil, onPhoneOnly: Bool = false) async -> AskResult {
+                     detail: String? = nil, hasMoreOnPhone: Bool = false,
+                     alwaysOptions: [StandingApprovalOption] = [],
+                     question: String? = nil) async -> AskResult {
         // Never stack prompts, and never report this as the wearer's no: they were not asked.
         if pending != nil { return .busy }
-        onSpeakPrompt?(spokenPrompt ?? card?.spoken ?? RemoteActionConsentRequest(source: source, summary: summary).spokenPrompt)
+        if question == nil || spokenPrompt != nil {
+            onSpeakPrompt?(spokenPrompt ?? card?.spoken ?? RemoteActionConsentRequest(source: source, summary: summary).spokenPrompt)
+        }
         let answer = await withCheckedContinuation { (continuation: CheckedContinuation<ConfirmationAnswer, Never>) in
             pending = PendingToolConfirmation(toolName: toolName, summary: summary, source: source,
                                               reply: reply, card: card, reversibility: reversibility,
-                                              detail: detail, onPhoneOnly: onPhoneOnly,
+                                              detail: detail, hasMoreOnPhone: hasMoreOnPhone,
+                                              alwaysOptions: alwaysOptions, question: question,
                                               continuation: continuation)
         }
         return .answered(answer)
@@ -215,6 +257,7 @@ final class ToolConfirmationCoordinator: ObservableObject {
                          binding: ApprovalBinding,
                          card: ApprovalCard? = nil,
                          reversibility: ApprovalReversibility = .irreversible,
+                         alwaysOptions: [StandingApprovalOption] = [],
                          at now: Date = Date(),
                          ttl: TimeInterval = ApprovalGrant.defaultTTL) async -> ApprovalDecision {
         let consent = consentDecision(for: source, at: now)
@@ -225,9 +268,11 @@ final class ToolConfirmationCoordinator: ObservableObject {
         guard pending == nil else { return .busy }
         let asked = consent.promptPrefix.map { "\($0) \(summary)" } ?? summary
         switch await ask(toolName: toolName, summary: asked, source: source, reply: .approval, card: card,
-                         reversibility: reversibility) {
+                         reversibility: reversibility,
+                         alwaysOptions: standingApprovals == nil ? [] : alwaysOptions) {
         case .busy: return .busy
         case .answered(.approved): break
+        case .answered(.always): break   // already kept, by resolveAlways
         case .answered(.alternative): return .chooseAnother
         case .answered(.denied), .answered(.text): return .denied
         }
@@ -297,6 +342,25 @@ final class ToolConfirmationCoordinator: ObservableObject {
         p.continuation.resume(returning: approved ? .approved : .denied)
     }
 
+    /// Whether something the wearer always allows covers one of `options`. Never for an assistant
+    /// whose consent has been withdrawn, or not yet given.
+    func standingYesCovers(_ options: [StandingApprovalOption], at now: Date = Date()) -> Bool {
+        let consent = consentDecision(for: .assistant, at: now)
+        guard consent.allowsPrompt, consent.promptPrefix == nil else { return false }
+        return standingApprovals?.rule(covering: options) != nil
+    }
+
+    /// Approve this one, and later ones `option` covers. Only an option the pending card offered.
+    /// False when it could not be kept: this one still runs, and the next one asks.
+    @discardableResult
+    func resolveAlways(_ option: StandingApprovalOption) -> Bool {
+        guard let p = pending, p.alwaysOptions.contains(option) else { return false }
+        let kept = standingApprovals?.allow(option) ?? false
+        pending = nil
+        p.continuation.resume(returning: .always(option))
+        return kept
+    }
+
     /// The wearer chose the card's other way. Only a card that offers one can be answered so.
     func resolveAlternative() {
         guard let p = pending, p.card?.alternative != nil else { return }
@@ -312,7 +376,14 @@ final class ToolConfirmationCoordinator: ObservableObject {
         p.continuation.resume(returning: .text(text))
     }
 
-    static let phoneOnlyLine = "That one has more to it than I can read out. Check it on your phone and tap Approve there, or say no."
+    /// Said when "always" is asked of something that has no such answer: a lock, a door, or a
+    /// question that is only ever about one thing. It is approved this once.
+    static var asksEveryTimeLine: String { String(localized: "Approved this time. I'll keep asking about that one.") }
+
+    static func alwaysLine(_ option: StandingApprovalOption) -> String {
+        String(localized: "OK. I won't ask again about \(option.title). You can change that in Settings, under Always Allowed.",
+               comment: "Spoken. The value is what is now allowed, such as: messages to Mom.")
+    }
 
     /// Voice half of the shared consent surface (BN P1): interpret a wearer utterance as an
     /// answer to the pending prompt. Returns `true` when the utterance was consumed (the prompt
@@ -320,14 +391,35 @@ final class ToolConfirmationCoordinator: ObservableObject {
     /// pipeline. Never resolves on an ambiguous phrase.
     @discardableResult
     func resolveByVoice(_ text: String) -> Bool {
-        // Only an approve/deny prompt: "yes" is not an answer to "which files should I change?".
-        guard let pending, !pending.reply.isText,
-              let approved = RemoteActionVoiceConsent.interpret(text) else { return false }
-        if approved, pending.onPhoneOnly {
-            onSpeakPrompt?(Self.phoneOnlyLine)
+        if let pending, pending.id == listeningFor {
+            guard !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { return false }
+            listeningFor = nil
+            // "No" is an answer here. Only words that can't be one leave it unanswered.
+            if RemoteActionVoiceConsent.leavesUnanswered(text) { resolve(false) } else { resolveText(text) }
             return true
         }
+        // Only an approve/deny prompt: "yes" is not an answer to "which files should I change?".
+        guard let pending, !pending.reply.isText else { return false }
+        if let always = RemoteActionVoiceConsent.interpretAlways(text) { return resolveAlways(always, for: pending) }
+        guard let approved = RemoteActionVoiceConsent.interpret(text) else { return false }
         resolve(approved)
+        return true
+    }
+
+    /// A plain "always" takes the narrowest answer the card offers. "The whole home" is taken only
+    /// where the card offers it, and never read as a smaller yes.
+    private func resolveAlways(_ always: RemoteActionVoiceConsent.Always, for pending: PendingToolConfirmation) -> Bool {
+        let option: StandingApprovalOption?
+        switch always {
+        case .thisOne: option = pending.alwaysOptions.first
+        case .wholeHome: option = pending.alwaysOptions.first(where: \.isWholeHome)
+        }
+        if let option {
+            onSpeakPrompt?(resolveAlways(option) ? Self.alwaysLine(option) : Self.asksEveryTimeLine)
+        } else {
+            resolve(true)
+            onSpeakPrompt?(Self.asksEveryTimeLine)
+        }
         return true
     }
 }

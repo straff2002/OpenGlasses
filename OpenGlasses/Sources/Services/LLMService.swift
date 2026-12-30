@@ -38,7 +38,7 @@ enum LLMProvider: String, CaseIterable {
         case .xai: return "xAI (Grok)"
         case .openrouter: return "OpenRouter (500+ models)"
         case .custom: return "Custom (OpenAI-compatible)"
-        case .local: return "Local (On-Device MLX)"
+        case .local: return "Local (On-Device)"
         case .appleOnDevice: return "Apple Intelligence"
         }
     }
@@ -1104,6 +1104,8 @@ class LLMService: ObservableObject {
             prompt += "\n\n" + clause
         }
         closeBlock("follow-ups")
+        if let always = StandingApprovalStore.shared.promptLine { prompt += "\n\n" + always }
+        closeBlock("always allowed")
         // Always append the prompt-injection / untrusted-content policy. This is a security
         // baseline — it is never stripped by the classifier and applies in every mode. A
         // downloaded model gets its short form, which keeps every rule (Plan MQ P1).
@@ -1504,13 +1506,18 @@ class LLMService: ObservableObject {
         // (live-traced: described a cup that was never photographed). Refuse instead.
         // Demotion-aware when the service is in hand: a Gemma whose VLM load fell back to the
         // text factory would silently drop the image despite its architectural vision claim.
+        // A chosen GGUF model answers for itself: `modelConfig.model` never names one (Plan PG P3).
+        let ggufSeesPhotos = isOnDevice && imageData != nil && provider != .appleOnDevice
+            ? chosenGGUFModelSeesPhotos(for: modelConfig) : nil
         if isOnDevice, imageData != nil,
            provider == .appleOnDevice
-               || !(localLLMService?.isVisionUsable(modelId: modelConfig.model)
+               || !(ggufSeesPhotos
+                    ?? localLLMService?.isVisionUsable(modelId: modelConfig.model)
                     ?? LocalLLMService.isVisionCapable(modelId: modelConfig.model)) {
             // Don't recommend the very model being refused: a demoted Gemma is architecturally
             // vision-capable but this build's vision weights wouldn't load on this device.
-            if provider != .appleOnDevice, LocalLLMService.isVisionCapable(modelId: modelConfig.model) {
+            if provider != .appleOnDevice, ggufSeesPhotos == nil,
+               LocalLLMService.isVisionCapable(modelId: modelConfig.model) {
                 return LocalLLMService.visionWeightsUnavailableMessage
             }
             return "I can't look at photos with the current on-device model. Switch to a vision-capable local model like SmolVLM2, or a cloud model, and try again."
@@ -6254,7 +6261,7 @@ class LLMService: ObservableObject {
         return blocks.contains { ($0["text"] as? String)?.contains("?") == true }
     }
 
-    // MARK: - Local (On-Device MLX)
+    // MARK: - Local (On-Device)
 
     // MARK: - Apple Foundation Models (On-Device)
 
@@ -6558,7 +6565,7 @@ class LLMService: ObservableObject {
                 return message
             }
             let readings = FieldSessionService.shared.activeSession.map { job in
-                job.spokenReadings.filter { !$0.isRuleChain && $0.unitScope == job.continuityScope }.map(\.quantity)
+                job.spokenReadings.filter { !$0.isRuleChain && job.belongsToCurrentEquipment($0) }.map(\.quantity)
             }
             switch AppleRecordCall.admit(name: name, arguments: made, turn: turn?.words ?? "", before: turn?.before,
                                          offered: turn?.offered ?? false, readings: readings,
@@ -6716,6 +6723,14 @@ class LLMService: ObservableObject {
             throw LLMError.invalidConfiguration(String(localized: "The local model you chose isn't on this phone. Choose or download one in Local Models."))
         }
         return id
+    }
+
+    /// Whether the GGUF model a turn on `config` runs has its vision file on the phone; nil when the
+    /// turn runs an MLX model (or none), which answers by its own checkpoint.
+    private func chosenGGUFModelSeesPhotos(for config: ModelConfig) -> Bool? {
+        guard let id = try? localModelID(for: config) else { return nil }
+        let installation = localTurnOverridesForTesting?.installation ?? LocalModelSelection.installation(for: id)
+        return installation.runtime == .llamaCpp ? LocalModelUse.seesPhotos(installation) : nil
     }
 
     // Unlike the cloud providers, the on-device path is deliberately NOT on the shared `runToolLoop`
@@ -7019,9 +7034,11 @@ class LLMService: ObservableObject {
         // skipped, so a Hermes-format model's call vanished; now the single shot runs one, as it
         // runs a call written in the text.
         var parsedCalls: [LocalToolCallEvent] = []
+        // The photo goes with the first generation, and with any later one that answers the question
+        // again: a model asked again without it says it can't see. Only the reply to a tool's result
+        // goes without, being about the result, and far cheaper. Nil once the model refused it.
+        var photo = imageData
         do {
-            // The image rides only the FIRST generation of the turn — tool-result follow-up
-            // regenerations below re-answer over text, which is correct and far cheaper.
             do {
                 let first = try await generateTurn(text, history, imageData, containedPreview, nil, nil)
                 response = first.text
@@ -7032,6 +7049,7 @@ class LLMService: ObservableObject {
                 // answering blind about a photo the model never saw is the failure both nets
                 // exist to prevent.
                 PrivacyLog.localModel(.imageRefused, model: PrivacyToken(modelName: selectedID.rawValue))
+                photo = nil
                 response = LocalLLMService.visionWeightsUnavailableMessage
             }
             if let onToken {
@@ -7063,6 +7081,27 @@ class LLMService: ObservableObject {
         // and, either way, the text that is safe to speak and store.
         var classification = LocalOutputPolicy.classify(response, parsedCalls: includeTools ? parsedCalls : [])
 
+        // A small model given a photo and the tool list can copy the list's example out as its whole
+        // answer (Qwen 3.5 0.8B, on a phone). There is no such tool to run, and asking for a reply to
+        // its error loses the photo, so the question is asked once more, with the photo and no tools.
+        if let photo, LocalOutputPolicy.isNoAnswer(classification, offered: toolNames) {
+            PrivacyLog.localModel(.malformedOutput, detail: PrivacyToken("photo-\(classification.kind.rawValue)"))
+            if !classification.text.isEmpty {
+                classification = LocalOutputPolicy.classify(classification.text)
+            } else {
+                var second = ""
+                do {
+                    second = try await generate(text, history, photo, nil, systemPrompt)
+                } catch is CancellationError {
+                    throw CancellationError()
+                } catch {
+                    PrivacyLog.localModel(.generationFailed, detail: PrivacyToken("photoAgain"),
+                                          error: SafeErrorSummary(error))
+                }
+                classification = LocalOutputPolicy.withoutCall(LocalOutputPolicy.classify(second))
+            }
+        }
+
         // Announce-without-action (live-traced failure): the model says "I'm looking that
         // up" without emitting the tool_call markup, and the single-shot path would accept
         // the announcement as the answer. One corrective re-generation demanding the call
@@ -7081,7 +7120,7 @@ class LLMService: ObservableObject {
             correctiveHistory.append((role: "assistant", content: classification.text))
             correctiveHistory.append((role: "user", content: correction))
             do {
-                let second = try await generateTurn(correction, correctiveHistory, nil, nil, nil, nil)
+                let second = try await generateTurn(correction, correctiveHistory, photo, nil, nil, nil)
                 response = second.text
                 classification = LocalOutputPolicy.classify(second.text, parsedCalls: second.toolCalls)
             } catch is CancellationError {
@@ -7246,7 +7285,7 @@ class LLMService: ObservableObject {
                         [], nil, nil,
                         "You rewrite follow-up questions into standalone web search queries. Output only the query.")
                 },
-                regenerate: { grounding in try await generate(grounding, history, nil, nil, nil) }
+                regenerate: { [photo] grounding in try await generate(grounding, history, photo, nil, nil) }
             )
             // The re-ask swallows every throw to fall back on the original answer, cancellation
             // included; a barge-in during it must still cancel the turn (BK P4).

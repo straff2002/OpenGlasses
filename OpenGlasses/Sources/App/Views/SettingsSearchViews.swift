@@ -360,6 +360,8 @@ struct SettingsIndexDestinationScreen: View {
                 .environmentObject(appState))
         case .tools:
             return AnyView(ToolsSettingsView(appState: appState))
+        case .alwaysAllowed:
+            return AnyView(AlwaysAllowedView())
         case .customVaults:
             return AnyView(VaultManagerView())
         case .personalNotes:

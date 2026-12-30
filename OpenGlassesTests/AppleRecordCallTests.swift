@@ -527,13 +527,61 @@ final class AppleRecordToolWordingTests: XCTestCase {
         XCTAssertEqual(evidence.effects, [.evidence: .notSaved], evidence.result)
     }
 
+    /// A size is said as "900 wide" and saved as a width, so the side has its own rule (Plan PD P2).
+    func testASizeIsHeldToWhatWasSaid() {
+        func outcome(_ arguments: [String: Any], turn: String, before: String? = nil,
+                     readings: [String]? = nil) -> (kept: [String: Any]?, unsaid: [String]) {
+            let call = ["action": "record_reading"].merging(arguments) { _, new in new }
+            switch AppleRecordCall.admit(name: "reading", arguments: call, turn: turn, before: before, readings: readings) {
+            case .run(let kept, let unsaid): return (kept, unsaid)
+            case .refuse(_, let unsaid): return (nil, unsaid)
+            }
+        }
+        let alcove: [String: Any] = ["quantity": "alcove width", "subject": "alcove", "side": "width", "value": "900"]
+        let whole = outcome(alcove, turn: "The alcove is 900 wide")
+        XCTAssertEqual(whole.kept?["side"] as? String, "width")
+        XCTAssertEqual(whole.kept?["subject"] as? String, "alcove")
+        XCTAssertEqual(whole.unsaid, [])
+        XCTAssertNil(outcome(alcove, turn: "The alcove is 900 high").kept, "another side")
+        XCTAssertNil(outcome(alcove, turn: "The cupboard is 900 wide").kept, "another thing")
+
+        // Without a name, the thing and the number still have to be said together.
+        let unnamed: [String: Any] = ["subject": "alcove", "side": "width", "value": "900"]
+        XCTAssertEqual(outcome(unnamed, turn: "The alcove is 900 wide").kept?["quantity"] as? String, "alcove width")
+        XCTAssertNil(outcome(unnamed, turn: "The cupboard is 900 wide", before: "The alcove is 600 wide").kept)
+
+        // A side nobody said is left off, and the tool asks for it.
+        let guessed = outcome(["quantity": "alcove", "subject": "alcove", "side": "width", "value": "900"],
+                              turn: "The alcove is 900")
+        XCTAssertNil(guessed.kept?["side"])
+        XCTAssertEqual(guessed.unsaid, ["side"])
+
+        // Units, in either spelling. One nobody said is left off.
+        func unit(_ unit: String, turn: String) -> String? {
+            outcome(alcove.merging(["unit": unit]) { _, new in new }, turn: turn).kept?["unit"] as? String
+        }
+        XCTAssertEqual(unit("mm", turn: "The alcove is 900 millimetres wide"), "mm")
+        XCTAssertEqual(unit("inches", turn: "The alcove is 900\" wide"), "inches")
+        XCTAssertEqual(unit("in", turn: "The alcove is 900 inches wide"), "in")
+        XCTAssertNil(unit("mm", turn: "The alcove is 900 wide"))
+        XCTAssertNil(unit("in", turn: "The alcove is 900 wide in the kitchen"))
+        XCTAssertNil(unit("in", turn: "Wide, the alcove is 900 in the kitchen"))
+
+        // A correction names the size, not whichever reading came last.
+        let fix: [String: Any] = ["action": "correct_reading", "subject": "alcove", "side": "width", "value": "895"]
+        let names = ["alcove width", "supply air"]
+        XCTAssertEqual(outcome(fix, turn: "The alcove is 895 wide, not 900", readings: names).kept?["quantity"] as? String,
+                       "alcove width")
+        XCTAssertNil(outcome(fix, turn: "The alcove is 895 wide, not 900", readings: ["supply air"]).kept)
+    }
+
     /// A value with no rule of its own has to be the technician's words, so a new choice or id
     /// added to one of these tools has to be listed, or its calls would stop working.
     func testEveryArgumentOfARecordToolHasARule() throws {
         let fromWords: Set<String> = [
             "quantity", "value", "unit", "job_reference", "asset_id", "name", "customer", "address", "contact",
             "fault_report", "model", "serial", "test_result", "part", "answer", "lot", "staff_code", "items",
-            "cartons", "doses_per_carton",
+            "cartons", "doses_per_carton", "subject", "side",
         ]
         let known = fromWords.union(AppleRecordCall.Said.choiceKeys).union(AppleRecordCall.Said.rewordedKeys)
             .union(AppleRecordCall.Said.switchWords.keys)

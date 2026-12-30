@@ -20,7 +20,12 @@ struct LocalModelDownloadPlan: Codable, Equatable, Sendable, Identifiable {
     /// Bumped when the plan's *meaning* changes. A plan written by a newer build and found by an
     /// older one is discarded rather than half-understood: a resumed download is not worth the
     /// risk of misreading which files were already validated.
-    static let currentPlanVersion = 1
+    ///
+    /// 2 is a plan that adds a file to an installed model (`addsToInstallation`). An older build would
+    /// read it as a whole model and put the one file in place of the weights, so it must not resume it.
+    /// A plan for a whole model is still written as 1.
+    static let currentPlanVersion = 2
+    private static let wholeModelPlanVersion = 1
     static let fileName = "download-plan.json"
     /// Subdirectory of the plan directory holding the partial and completed files. Separate from
     /// the plan file itself so the install step can move the *files* into place and leave the plan
@@ -156,8 +161,29 @@ struct LocalModelDownloadPlan: Codable, Equatable, Sendable, Identifiable {
     var updatedAt: Date
     /// Licence revision the user accepted, recorded before the download is allowed to start.
     var acceptedLicenseRevision: String?
+    /// The files join a model already on the phone instead of replacing it (Plan PG P3).
+    let addsToInstallation: Bool
 
     // MARK: - Construction
+
+    /// A plan for the vision file an installed model lacks (Plan PG P3): that file alone, so its
+    /// weights are neither downloaded again nor touched. Nil when there is nothing to add.
+    init?(addingVisionFileFrom descriptor: LocalModelDescriptor, to installation: InstalledLocalModel,
+          id: UUID = UUID(), now: Date = Date()) {
+        guard descriptor.installationFaults().isEmpty,
+              let file = descriptor.visionFile(missingFrom: installation) else { return nil }
+        self.planVersion = Self.currentPlanVersion
+        self.id = id
+        self.descriptor = descriptor
+        self.origin = .curatedCatalog
+        self.files = [PlannedFile(relativePath: file.relativePath, byteCount: file.byteCount,
+                                  sha256: file.sha256.lowercased(), role: file.role)]
+        self.state = .planned
+        self.createdAt = now
+        self.updatedAt = now
+        self.acceptedLicenseRevision = installation.acceptedLicenseRevision
+        self.addsToInstallation = true
+    }
 
     /// Build a plan from a descriptor. Returns nil when the descriptor is not installable — an
     /// unpinned revision, a missing digest, a path that escapes the model root. That refusal is the
@@ -169,7 +195,8 @@ struct LocalModelDownloadPlan: Codable, Equatable, Sendable, Identifiable {
           now: Date = Date()) {
         guard descriptor.installationFaults().isEmpty else { return nil }
         guard !descriptor.files.isEmpty else { return nil }
-        self.planVersion = Self.currentPlanVersion
+        self.planVersion = Self.wholeModelPlanVersion
+        self.addsToInstallation = false
         self.id = id
         self.descriptor = descriptor
         self.origin = origin
@@ -320,7 +347,7 @@ struct LocalModelDownloadPlan: Codable, Equatable, Sendable, Identifiable {
 
     private enum CodingKeys: String, CodingKey {
         case planVersion, id, descriptor, origin, files, state, createdAt, updatedAt
-        case acceptedLicenseRevision
+        case acceptedLicenseRevision, addsToInstallation
     }
 
     private struct StoredState: Codable, Equatable {
@@ -340,6 +367,7 @@ struct LocalModelDownloadPlan: Codable, Equatable, Sendable, Identifiable {
         createdAt = (try? container.decode(Date.self, forKey: .createdAt)) ?? Date(timeIntervalSince1970: 0)
         updatedAt = (try? container.decode(Date.self, forKey: .updatedAt)) ?? createdAt
         acceptedLicenseRevision = try? container.decode(String.self, forKey: .acceptedLicenseRevision)
+        addsToInstallation = (try? container.decode(Bool.self, forKey: .addsToInstallation)) ?? false
 
         let stored = try container.decode(StoredState.self, forKey: .state)
         state = Self.state(from: stored)
@@ -355,6 +383,7 @@ struct LocalModelDownloadPlan: Codable, Equatable, Sendable, Identifiable {
         try container.encode(createdAt, forKey: .createdAt)
         try container.encode(updatedAt, forKey: .updatedAt)
         try container.encodeIfPresent(acceptedLicenseRevision, forKey: .acceptedLicenseRevision)
+        if addsToInstallation { try container.encode(true, forKey: .addsToInstallation) }
         try container.encode(Self.stored(from: state), forKey: .state)
     }
 

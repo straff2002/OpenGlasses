@@ -40,6 +40,7 @@ final class SubjectErasureTests: XCTestCase {
     private var goals: GoalStore!
     private var activity: ActivityStore!
     private var agentActivity: AgentActivityLog!
+    private var standingApprovals: StandingApprovalStore!
     private var captionSessions: CaptionSessionStore!
     private var preparedCards: PreparedCardStore!
     private var writingStyle: WritingStyleStore!
@@ -72,6 +73,7 @@ final class SubjectErasureTests: XCTestCase {
         goals = GoalStore(directory: workspace, hipaaRetentionDays: { nil })
         activity = ActivityStore(directory: workspace, hipaaMode: { false }, hipaaRetentionDays: { nil })
         agentActivity = AgentActivityLog(backing: AgentActivityLog.device(directory: workspace.appendingPathComponent("AgentRelay", isDirectory: true)))
+        standingApprovals = StandingApprovalStore(directory: workspace.appendingPathComponent("StandingApprovals", isDirectory: true))
         captionSessions = makeCaptionSessions()
         preparedCards = PreparedCardStore(directory: workspace.appendingPathComponent("PreparedCards", isDirectory: true))
         writingStyle = WritingStyleStore(directory: workspace.appendingPathComponent("PreparedCards", isDirectory: true))
@@ -125,6 +127,7 @@ final class SubjectErasureTests: XCTestCase {
         stores.goals = goals
         stores.activity = activity
         stores.agentActivity = agentActivity
+        stores.standingApprovals = standingApprovals
         stores.captionSessions = captionSessions
         stores.preparedCards = preparedCards
         stores.writingStyle = writingStyle
@@ -144,6 +147,11 @@ final class SubjectErasureTests: XCTestCase {
                                             content: "met \(canary) at the depot",
                                             tags: [], latitude: nil, longitude: nil,
                                             locationName: nil, createdAt: Date()))
+        // One the wearer deleted, which could still be brought back.
+        let deleted = ContextualNote(id: UUID().uuidString, content: "\(canary) parks by the gate", tags: [],
+                                     latitude: nil, longitude: nil, locationName: nil, createdAt: Date())
+        contextualNotes.save(deleted)
+        _ = contextualNotes.delete(id: deleted.id)
         objectMemory.save(ObjectMemoryEntry(id: UUID().uuidString, objectName: "spare key",
                                             locationDescription: "\(canary)'s desk drawer",
                                             latitude: nil, longitude: nil, savedAt: Date()))
@@ -234,6 +242,7 @@ final class SubjectErasureTests: XCTestCase {
         agentActivity.append(AgentActivityEntry(at: Date(), addressID: UUID(), addressName: "desk",
                                                 tool: "tell_wearer", decision: .allowed,
                                                 input: "\(canary) is waiting at the depot", result: .said))
+        standingApprovals.allow(StandingApprovalOption(key: "native|send_message|\(canary)", title: "messages to \(canary)"))
     }
 
     /// Everything a store will say about the subject after it is supposed to be gone.
@@ -251,6 +260,7 @@ final class SubjectErasureTests: XCTestCase {
         note("social.people", social.allPeople().joined(separator: ","))
         note("social.prompt", social.promptContext())
         note("contextualNotes", contextualNotes.all().map(\.content).joined(separator: ","))
+        note("contextualNotes.deleted", contextualNotes.recentlyDeleted().map(\.content).joined(separator: ","))
         note("contextualNotes.search", contextualNotes.search(canary).map(\.content).joined(separator: ","))
         note("objectMemory", objectMemory.all().map { "\($0.objectName)@\($0.locationDescription)" }
             .joined(separator: ","))
@@ -267,6 +277,7 @@ final class SubjectErasureTests: XCTestCase {
         note("goals", goals.goals.map { "\($0.title) \($0.steps.map(\.title))" }.joined(separator: ","))
         note("activityTrail", activity.entries.map { "\($0.title) \($0.detail ?? "")" }.joined(separator: ","))
         note("agentActivityLog", agentActivity.entries.compactMap(\.input).joined(separator: ","))
+        note("standingApprovals", standingApprovals.rules.map { "\($0.key) \($0.title)" }.joined(separator: ","))
         note("recallIndex", recallIndex.search(phrase: canary, limit: 50).map(\.text).joined(separator: ","))
         note("conversationDigest", conversations.threads.compactMap { $0.digest?.searchableText }
             .joined(separator: ","))
@@ -300,6 +311,7 @@ final class SubjectErasureTests: XCTestCase {
         goals = GoalStore(directory: workspace, hipaaRetentionDays: { nil })
         activity = ActivityStore(directory: workspace, hipaaMode: { false }, hipaaRetentionDays: { nil })
         agentActivity = AgentActivityLog(backing: AgentActivityLog.device(directory: workspace.appendingPathComponent("AgentRelay", isDirectory: true)))
+        standingApprovals = StandingApprovalStore(directory: workspace.appendingPathComponent("StandingApprovals", isDirectory: true))
         captionSessions = makeCaptionSessions()
         preparedCards = PreparedCardStore(directory: workspace.appendingPathComponent("PreparedCards", isDirectory: true))
         writingStyle = WritingStyleStore(directory: workspace.appendingPathComponent("PreparedCards", isDirectory: true))

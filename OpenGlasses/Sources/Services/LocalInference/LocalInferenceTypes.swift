@@ -136,6 +136,20 @@ struct LocalModelDescriptor: Codable, Hashable, Sendable {
     var supportsVision: Bool { capabilities.contains(.vision) }
     var supportsTools: Bool { capabilities.contains(.toolFriendly) }
 
+    /// The separate vision file a GGUF model lists (its mmproj, Plan PG P3).
+    var visionFile: LocalModelFile? {
+        runtime == .llamaCpp ? files.first { $0.role == .projector } : nil
+    }
+
+    /// The vision file this descriptor lists and `installation` has not got, when it can simply be
+    /// added: the same model at the same revision, with the very weights the file was made for.
+    func visionFile(missingFrom installation: InstalledLocalModel) -> LocalModelFile? {
+        guard installation.id == id, installation.runtime == runtime, installation.visionFile == nil,
+              isRevisionPinned, installation.descriptor.revision == revision,
+              files.filter({ $0.role == .weights }).allSatisfy(installation.validatedFiles.contains) else { return nil }
+        return visionFile
+    }
+
     // MARK: Legacy-safe decoding
     //
     // Every field added after PR1 must be optional here, decoded with a default, exactly as
@@ -370,6 +384,14 @@ struct InstalledLocalModel: Codable, Hashable, Sendable {
 
     var id: LocalModelID { descriptor.id }
     var runtime: LocalModelRuntime { descriptor.runtime }
+
+    /// The separate vision file this GGUF installation holds (its mmproj, Plan PG P3), or nil: a model
+    /// without one answers over text only. From the files that were checked when installed, never the
+    /// catalogue's list, which can name a file this phone has not got.
+    var visionFile: LocalModelFile? {
+        guard runtime == .llamaCpp else { return nil }
+        return validatedFiles.first { $0.role == .projector }
+    }
 
     init(descriptor: LocalModelDescriptor,
          storage: Storage,
@@ -750,6 +772,9 @@ struct LocalGenerationStats: Equatable, Sendable {
     /// Where the prompt was read from, and how many of its tokens that saved (Plan MQ).
     var promptSource: LocalPromptSource = .fromStart
     var reusedPromptTokens = 0
+    /// Tokens the turn's photos took, and the seconds their encoder ran (GGUF, Plan PG P3); nil with none.
+    var photoTokens: Int?
+    var photoSeconds: Double?
     /// Bytes of a prefix snapshot this generation saved, when it saved one (GGUF, Plan MQ).
     var snapshotBytes: Int?
 
@@ -796,8 +821,13 @@ struct LocalLoadConfiguration: Hashable, Sendable {
     let physicalBatchSize: Int?
     /// Whether the caller wants the multimodal path attached, when the model has one.
     let wantsVision: Bool
+    /// Keep a GGUF model off the GPU (Plan PG P3), so it may run while the app is in the background,
+    /// where iOS ends an app that uses Metal. Slower. MLX has no such mode and ignores it.
+    let cpuOnly: Bool
 
-    init(contextLength: Int, batchSize: Int = 512, physicalBatchSize: Int? = nil, wantsVision: Bool = false) {
+    init(contextLength: Int, batchSize: Int = 512, physicalBatchSize: Int? = nil, wantsVision: Bool = false,
+         cpuOnly: Bool = false) {
+        self.cpuOnly = cpuOnly
         self.contextLength = contextLength
         self.batchSize = batchSize
         self.physicalBatchSize = physicalBatchSize
@@ -813,6 +843,8 @@ struct LocalLoadedModel: Hashable, Sendable {
     let runtime: LocalModelRuntime
     let contextLength: Int
     let capabilities: Set<LocalModelCapability>
+    /// Loaded with nothing on the GPU, so it may run in the background (Plan PG P3).
+    var runsOnCPU = false
 
     var supportsVision: Bool { capabilities.contains(.vision) }
 }
@@ -844,7 +876,7 @@ enum LocalInferenceError: LocalizedError, Equatable {
         case .transitionInProgress:
             return String(localized: "The on-device model is still loading or unloading. Try again in a moment.")
         case .notLoaded:
-            return String(localized: "No local model is loaded. In Settings → Assistant → AI Models, edit or add a Local (On-Device MLX) model, then open Download & Manage Models.")
+            return String(localized: "No local model is loaded. In Settings → Assistant → AI Models, edit or add a Local (On-Device) model, then open Download & Manage Models.")
         case .wrongModelResident(let expected, let resident):
             return String(localized: "The on-device model \(resident.rawValue) is loaded, but this request needs \(expected.rawValue).")
         case .backgrounded:

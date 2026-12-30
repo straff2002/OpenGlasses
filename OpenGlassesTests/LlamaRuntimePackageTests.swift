@@ -239,6 +239,29 @@ final class LlamaRuntimePackageTests: XCTestCase {
                       "a rebuild that only runs when someone remembers is not a guarantee")
         XCTAssertTrue(workflow.contains("Vendor/LlamaCpp/REVISION"),
                       "changing the pin must trigger the rebuild that proves the new bytes")
+        XCTAssertTrue(workflow.contains("Vendor/LlamaCpp/vision/"),
+                      "changing what is compiled of the picture library must trigger it too")
+    }
+
+    // MARK: - The picture library (Plan PG P3)
+
+    func testTheRecordedFrameworkHasThePictureLibraryInBothSlices() throws {
+        let paths = try packageText("SHA256SUMS").split(separator: "\n")
+            .compactMap { $0.components(separatedBy: "  ").last }
+        XCTAssertEqual(paths.filter { $0.hasSuffix("/Headers/llama-vision/mtmd.h") }.count, 2,
+                       "the header ships in the device slice and the simulator slice")
+    }
+
+    /// Only what a photo needs is compiled: no audio, no video, and none of the file decoders that
+    /// come with upstream's helper.
+    func testOnlyThePicturePartOfTheLibraryIsCompiled() throws {
+        let list = try packageText("vision/CMakeLists.txt").split(separator: "\n")
+            .filter { !$0.trimmingCharacters(in: .whitespaces).hasPrefix("#") }.joined(separator: "\n")
+        XCTAssertTrue(list.contains("mtmd.cpp"))
+        for leftOut in ["mtmd-audio", "mtmd-helper", "mtmd-tts", "miniaudio", "stb_image", "sheredom"] {
+            XCTAssertFalse(list.contains(leftOut), "\(leftOut) is not needed for a photo")
+        }
+        XCTAssertTrue(try packageText("NOTICES.md").contains("### The picture library"))
     }
 
     // MARK: - Helpers

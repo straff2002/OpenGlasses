@@ -48,10 +48,22 @@ enum PromptInjectionPolicy {
     /// and train the wearer to approve reflexively, weakening the one prompt that matters. See
     /// [[ToolConfirmationCoordinator]].
     static func isHighImpact(toolName: String, args: [String: Any]) -> Bool {
+        if isHomeRead(toolName: toolName, args: args) { return false }
         if highImpactTools.contains(toolName) { return true }
         if toolName == "code_agent" { return isDispatchingAgentRun(args) }
         if toolName == "openclaw_skills" { return mayPromptGatewayAgent(args) }
         return false
+    }
+
+    /// Whether a home call only looks: the devices, the scenes, or one device's state. Asking before
+    /// one of those would be a question about nothing. A missing action is read as the worst case.
+    static func isHomeRead(toolName: String, args: [String: Any]) -> Bool {
+        let action = (args["action"] as? String)?.trimmingCharacters(in: .whitespaces).lowercased() ?? ""
+        switch toolName {
+        case "smart_home": return ["list", "list_scenes"].contains(action)
+        case "home_assistant": return ["get_state", "list_entities", "list"].contains(action)
+        default: return false
+        }
     }
 
     /// Whether an `openclaw_skills` call can put the model's own words to the gateway's agent:
@@ -119,8 +131,10 @@ enum PromptInjectionPolicy {
             // Only `start` reaches a confirmation prompt (see `isDispatchingAgentRun`).
             let task = preview(str("prompt") ?? compactArgs(args))
             // With "computer" it goes to a session on the wearer's own computer, or nowhere.
-            if str("computer") != nil {
-                return "Ask your computer\(str("project").map { ", in \($0)" } ?? ""): \(task)"
+            let past = str("conversation").map { ", in the past conversation about “\(preview($0))”" }
+            if str("computer") != nil || past != nil {
+                let checkIn = ComputerCheckIn.minutes(in: args).map { ", checking in \(ComputerCheckIn.every($0))" } ?? ""
+                return "Ask your computer\(past ?? str("project").map { ", in \($0)" } ?? "")\(checkIn): \(task)"
             }
             return "Start a coding-agent run\(str("project").map { " on \($0)" } ?? ""): \(task)"
         case "deliver_report":

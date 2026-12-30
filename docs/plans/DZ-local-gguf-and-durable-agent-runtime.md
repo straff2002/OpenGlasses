@@ -107,7 +107,8 @@ Honest caveats on the exit criteria:
   there at all. `--sim-archs arm64` trades Intel Mac support for NEON.
 - **`LLAMA_BUILD_MTMD=OFF`.** The multimodal projector is not built, matching the text-only
   invariant. The vision phase flips the option and re-pins; it is not a silent capability sitting
-  in the binary.
+  in the binary. (As built 2026-12-29, [PG](PG-smaller-offline-photo-models.md) P3 leaves the option off
+  and compiles only the picture part, as a list of its own.)
 - **No module map ships inside the xcframework.** Xcode copies a static xcframework's headers into
   `$BUILT_PRODUCTS_DIR/include`, so a second vendored xcframework carrying one collides with
   sherpa-onnx's ("Multiple commands produce …/include/module.modulemap"). The wrapper only needs

@@ -197,6 +197,11 @@ struct FieldSession: Codable, Identifiable, Equatable {
             || spokenReadings.contains { $0.unitScope == continuityScope }
     }
 
+    /// A reading taken on the current unit, or a size, which belongs to the whole job (Plan PD §3).
+    func belongsToCurrentEquipment(_ reading: SpokenReading) -> Bool {
+        reading.isDimension || reading.unitScope == continuityScope
+    }
+
     func belongsToCurrentEquipment(_ task: Task) -> Bool {
         (taskEquipmentScopes[task.id] ?? "initial") == continuityScope
     }

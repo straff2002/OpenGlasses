@@ -14,6 +14,8 @@ struct PairedComputer: Codable, Equatable, Identifiable, Sendable, CustomStringC
     /// trusted by.
     let fingerprint: String
     let key: String
+    /// Ids of messages said or listed here that the computer couldn't be told about (`ComputerMessages`).
+    var unconfirmedMessages: [String]?
 
     var description: String { "PairedComputer(<redacted>)" }
     var debugDescription: String { description }
@@ -34,8 +36,9 @@ struct PairedComputer: Codable, Equatable, Identifiable, Sendable, CustomStringC
         }
     }
 
-    /// Reads `avenkin-desk://pair?v=1&h=<host:port>&f=<fingerprint>&t=<key>&n=<name>`.
-    static func read(code: String, id: UUID = UUID()) throws -> PairedComputer {
+    /// Reads `avenkin-desk://pair?v=2&h=<host:port>&f=<fingerprint>&c=<one-time code>&n=<name>`, or an
+    /// older program's `v=1`, which has the key itself as `t` in place of `c`.
+    static func read(code: String) throws -> PairingCode {
         let text = code.trimmingCharacters(in: .whitespacesAndNewlines)
         // Go writes a space in a query as "+", and base64url has none of its own.
         guard text.count <= 1_000,
@@ -43,15 +46,21 @@ struct PairedComputer: Codable, Equatable, Identifiable, Sendable, CustomStringC
               parts.scheme?.lowercased() == "avenkin-desk", parts.host == "pair" else { throw CodeError.notACode }
         func values(_ key: String) -> [String] { (parts.queryItems ?? []).filter { $0.name == key }.compactMap(\.value) }
         guard let version = values("v").first.flatMap(Int.init) else { throw CodeError.notACode }
-        guard version == 1 else { throw CodeError.newerVersion }
+        guard version == 1 || version == 2 else { throw CodeError.newerVersion }
         let hosts = values("h")
         guard let print = values("f").first, AgentRelayBase64URL.decode(print)?.count == SHA256.byteCount,
-              let key = values("t").first, (16...200).contains(key.count),
-              key.utf8.allSatisfy({ $0 > 0x20 && $0 < 0x7f }),
+              let secret = values(version == 1 ? "t" : "c").first, isSecret(secret),
               (1...maxHosts).contains(hosts.count), hosts.allSatisfy(isOwnNetwork) else { throw CodeError.notACode }
         let name = AgentRelayAddress.claimedName(values("n").first).map { String($0.prefix(maxNameLength)) }
-        return PairedComputer(id: id, name: name ?? String(localized: "My computer", comment: "Name for a paired computer that gave none."),
-                              hosts: hosts, fingerprint: print, key: key)
+            ?? String(localized: "My computer", comment: "Name for a paired computer that gave none.")
+        return version == 1
+            ? .computer(PairedComputer(id: UUID(), name: name, hosts: hosts, fingerprint: print, key: secret))
+            : .invitation(PairingInvitation(name: name, hosts: hosts, fingerprint: print, secret: secret))
+    }
+
+    /// The shape of a key or a one-time code: 16 to 200 printable ASCII characters, no spaces.
+    static func isSecret(_ text: String) -> Bool {
+        (16...200).contains(text.count) && text.utf8.allSatisfy { $0 > 0x20 && $0 < 0x7f }
     }
 
     /// An IPv4 address on a private network or a tailnet, with a port. The same ranges the computer
@@ -70,6 +79,30 @@ struct PairedComputer: Codable, Equatable, Identifiable, Sendable, CustomStringC
 
     /// Whether a certificate, as the computer sent it (DER), is this computer's.
     func shows(certificate der: Data) -> Bool {
-        AgentRelayBase64URL.encode(Data(SHA256.hash(data: der))) == fingerprint
+        Self.fingerprint(of: der) == fingerprint
     }
+
+    static func fingerprint(of der: Data) -> String {
+        AgentRelayBase64URL.encode(Data(SHA256.hash(data: der)))
+    }
+}
+
+/// What a scanned or pasted code holds.
+enum PairingCode: Equatable, Sendable {
+    /// From Avenkin Desk before 0.6.0: the key is in the code.
+    case computer(PairedComputer)
+    /// Swapped for a key of this phone's own (`ComputerClient.claim`).
+    case invitation(PairingInvitation)
+}
+
+/// A code that works once, for ten minutes. The secret is never kept or printed.
+struct PairingInvitation: Equatable, Sendable, CustomStringConvertible, CustomDebugStringConvertible, CustomReflectable {
+    let name: String
+    let hosts: [String]
+    let fingerprint: String
+    let secret: String
+
+    var description: String { "PairingInvitation(<redacted>)" }
+    var debugDescription: String { description }
+    var customMirror: Mirror { Mirror(self, children: [], displayStyle: .struct) }
 }

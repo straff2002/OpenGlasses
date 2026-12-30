@@ -12,11 +12,52 @@ struct ReplyAttachmentsView: View {
                 if !attachments.sources.isEmpty {
                     WebSourcesButton(sources: attachments.sources)
                 }
+                RecordingCitationsView(citations: attachments.recordings)
                 if let suggestions = attachments.suggestions {
                     SearchSuggestionsView(suggestions: suggestions)
                 }
             }
         }
+    }
+}
+
+/// The recordings an answer came from, each opened at the time it came from (Plan PH P2).
+struct RecordingCitationsView: View {
+    let citations: [RecordingCitation]
+    @Environment(\.citationOpener) private var opener
+
+    var body: some View {
+        ForEach(citations) { citation in
+            if let title = opener.recordingTitle(citation.recording) {
+                Button {
+                    opener.openRecording(citation)
+                } label: {
+                    Label {
+                        Text(verbatim: Self.label(title: title, time: citation.time))
+                            .multilineTextAlignment(.leading)
+                    } icon: {
+                        Image(systemName: "waveform")
+                    }
+                    .font(.caption)
+                    .frame(minHeight: OGMetrics.minTouchTarget)
+                    .contentShape(Rectangle())
+                }
+                .buttonStyle(.borderless)
+                .accessibilityLabel(Text(verbatim: Self.spokenLabel(title: title, time: citation.time)))
+                .accessibilityHint("Opens the recording this answer came from")
+            }
+        }
+    }
+
+    static func label(title: String, time: TimeInterval?) -> String {
+        guard let time else { return title }
+        return "\(title), \(RecordingTimeFormatter.string(from: time))"
+    }
+
+    static func spokenLabel(title: String, time: TimeInterval?) -> String {
+        guard let time else { return String(localized: "Open \(title)") }
+        return String(localized: "Open \(title) at \(RecordingTimeFormatter.spoken(from: time))",
+                      comment: "Opens a recording at a time in it: the recording's title, then the time in words.")
     }
 }
 

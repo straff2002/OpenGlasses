@@ -1,6 +1,6 @@
 # Plan PD — Job Dimensions and a Size Check (sizes kept on the job, and "will it fit?" worked out by the app)
 
-**Status:** 🚧 Drafted 2026-12-28. P1 is merged, P0 is built and in a PR; P2–P4 are not built. **All eight decisions taken
+**Status:** 🚧 Drafted 2026-12-28. P0 and P1 are merged, P2 is built and in a PR; P3 and P4 are not built. **All eight decisions taken
 2026-12-28 as recommended.**
 **Track:** the size check is a free tool for everyone. Dimensions on a job are Field Assist.
 **Builds on:**
@@ -124,16 +124,26 @@ these fields stores exactly what it stores today.
 
 - **Taking one:** the `reading` tool gains `subject` and `side`. The reply is the size as the app
   understood it, so a misheard number is heard at once. "No, 890" corrects it, as now.
+- **When the model leaves the fields out:** "alcove width, 900 mm" is still taken as a dimension,
+  because the name ends in a side and the unit is a length. Downloaded models' router only knows a
+  quantity.
+- **The job's unit** is the last size's. Feet are not carried over ("30" after "6 ft" can be inches),
+  nor is a unit that would make the size longer than 20 m: both are asked again.
 - **When unsure, it asks before saving:** no unit, or no way to tell which side.
 - **Several of the same side:** walls are rarely square, so "top 902, bottom 897" keeps both. A check
   uses the smallest for a space and the largest for an item, and says which.
 - **They belong to the job, not to one machine.** Readings are shown per unit
   (`belongsToCurrentEquipment`, `unitScope`). A room does not change when the technician moves to the
   next unit, so dimensions are listed for the whole job.
-- **Same name, two things:** the check asks which. It never picks.
-- **In the record:** a "Dimensions" block grouped by subject, apart from the other readings. The
-  office report contract does not describe readings today, so P2 checks what the office does with
-  them before adding the new fields there.
+- **Same name, two things:** the check asks which. It never picks. "Cupboard" with a left and a right
+  one on the job is asked about, and so are two sizes of one side more than a tenth apart, which are
+  taken for two things and not one uneven wall (a starting figure).
+- **A size given with the question comes first.** A saved one only fills a side nobody gave, and the
+  answer says so.
+- **In the record:** a "Dimensions" block grouped by subject, apart from the other readings. Avenkin
+  Office reads the record's readings and ignores fields it doesn't know, so it lists a size as an
+  ordinary reading ("alcove width 900 mm") under the unit it was taken on (code checked 2026-12-29).
+  Grouping sizes there is a change to the office, not part of P2.
 - **Source:** said, typed, or read from a photo today. JX §3 can add an instrument without changing
   the shape. GZ or a later plan can point a line on a photo at a reading's id.
 
@@ -148,9 +158,9 @@ later ones through the tool's result.
 
 | Phase | What | Status |
 |---|---|---|
-| P0 | Current readings in `promptContext` and `recall`, for every reading. Ships alone | [PR 1667](https://github.com/straff2002/OpenGlasses/pull/1667), 2026-12-28 |
+| P0 | Current readings in `promptContext` and `recall`, for every reading. Ships alone | Merged, [PR 1667](https://github.com/straff2002/OpenGlasses/pull/1667), 2026-12-29 |
 | P1 | `Length`, the parser, `size_check` with typed-in sizes, free, no job needed | Merged, [PR 1668](https://github.com/straff2002/OpenGlasses/pull/1668), 2026-12-29 |
-| P2 | `subject`, `side` and `nanometres` on a reading; the `reading` tool; the record's block; `size_check` by name | Not built |
+| P2 | `subject`, `side` and `nanometres` on a reading; the `reading` tool; the record's block; `size_check` by name | [PR 1710](https://github.com/straff2002/OpenGlasses/pull/1710), 2026-12-29 |
 | P3 | Dimensions listed on the Job tab, added and corrected by hand; catalog sync | Not built |
 | P4 | Device pass, below | Not built |
 

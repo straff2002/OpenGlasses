@@ -1,4 +1,5 @@
 import CryptoKit
+import UIKit
 import XCTest
 @testable import OpenGlasses
 
@@ -21,6 +22,21 @@ final class PairedComputerTests: XCTestCase {
         return "avenkin-desk://pair?" + parts.map { "\($0.0)=\($0.1)" }.joined(separator: "&")
     }
 
+    private let secret = "one-time_code-22-chars"
+
+    /// The same code from Avenkin Desk 0.6.0 on: a one-time secret in place of the key.
+    private func onceCode(_ change: (inout [(String, String)]) -> Void = { _ in }) -> String {
+        code { parts in
+            parts[0].1 = "2"
+            parts[4] = ("c", secret)
+            change(&parts)
+        }
+    }
+
+    private func invitation(hosts: [String] = ["192.168.1.20:8791", "10.0.0.2:8791"]) -> PairingInvitation {
+        PairingInvitation(name: "Studio Mac", hosts: hosts, fingerprint: fingerprint, secret: secret)
+    }
+
     private func computer(hosts: [String] = ["192.168.1.20:8791"], name: String = "Studio Mac") -> PairedComputer {
         PairedComputer(id: UUID(), name: name, hosts: hosts, fingerprint: fingerprint, key: key)
     }
@@ -28,12 +44,22 @@ final class PairedComputerTests: XCTestCase {
     // MARK: - The code
 
     func testACodeIsRead() throws {
-        let read = try PairedComputer.read(code: "  " + code() + "\n")
+        guard case .computer(let read) = try PairedComputer.read(code: "  " + code() + "\n") else {
+            return XCTFail("a code with a key in it is a computer")
+        }
         XCTAssertEqual(read.name, "Studio Mac")
         XCTAssertEqual(read.hosts, ["192.168.1.20:8791", "100.101.2.3:8791"])
         XCTAssertEqual(read.key, key)
         XCTAssertTrue(read.shows(certificate: certificate))
         XCTAssertFalse(read.shows(certificate: Data("another".utf8)))
+    }
+
+    func testAOneTimeCodeIsReadAsAnInvitationInAnyOrder() throws {
+        let expected = PairingInvitation(name: "Studio Mac", hosts: ["192.168.1.20:8791", "100.101.2.3:8791"],
+                                         fingerprint: fingerprint, secret: secret)
+        XCTAssertEqual(try PairedComputer.read(code: onceCode()), .invitation(expected))
+        XCTAssertEqual(try PairedComputer.read(code: onceCode { $0.sort { $0.0 < $1.0 } }), .invitation(
+            PairingInvitation(name: expected.name, hosts: expected.hosts, fingerprint: fingerprint, secret: secret)))
     }
 
     func testACodeThatCouldPointAnywhereElseIsRefused() {
@@ -48,11 +74,16 @@ final class PairedComputerTests: XCTestCase {
             code { $0 += (0..<4).map { ("h", "10.0.0.\($0):8791") } },
             code { $0[3].1 = "c2hvcnQ" },
             code { $0[4].1 = "short" },
+            onceCode { $0.append(("h", "8.8.8.8:8791")) },
+            onceCode { $0.remove(at: 4) },
+            onceCode { $0[4].0 = "t" },
+            onceCode { $0[4].1 = "one+time+code+with+spaces" },
+            onceCode { $0 += (0..<3).map { ("h", "10.0.0.\($0):8791") } },
         ]
         for text in bad {
             XCTAssertThrowsError(try PairedComputer.read(code: text), text) { XCTAssertEqual($0 as? PairedComputer.CodeError, .notACode, text) }
         }
-        XCTAssertThrowsError(try PairedComputer.read(code: code { $0[0].1 = "2" })) {
+        XCTAssertThrowsError(try PairedComputer.read(code: code { $0[0].1 = "3" })) {
             XCTAssertEqual($0 as? PairedComputer.CodeError, .newerVersion)
         }
     }
@@ -71,6 +102,13 @@ final class PairedComputerTests: XCTestCase {
         let computer = computer()
         for text in ["\(computer)", String(reflecting: computer), "\([computer])"] {
             XCTAssertFalse(text.contains(key) || text.contains(fingerprint) || text.contains("192.168"), text)
+        }
+    }
+
+    func testPrintingAnInvitationNamesNothing() {
+        let invitation = invitation()
+        for text in ["\(invitation)", String(reflecting: invitation), "\([invitation])", "\(PairingCode.invitation(invitation))"] {
+            XCTAssertFalse(text.contains(secret) || text.contains(fingerprint) || text.contains("192.168"), text)
         }
     }
 
@@ -136,6 +174,17 @@ final class PairedComputerTests: XCTestCase {
         XCTAssertEqual(body, ["id": picture.id.uuidString.lowercased(), "note": "the error", "jpeg": "/9j/"])
     }
 
+    func testTheComputerIsToldWhosePhoneItIsOnlyWhenANameWasTyped() async throws {
+        let kept = Config.computerOwnerName
+        defer { Config.computerOwnerName = kept }
+        reply(200)
+        Config.computerOwnerName = "  "
+        _ = try await client().hello(computer())
+        Config.computerOwnerName = "Zoë B"
+        _ = try await client().hello(computer())
+        XCTAssertEqual(AgentRelayStubProtocol.seen.map { $0.request.value(forHTTPHeaderField: "Avenkin-Owner") }, [nil, "Zo%C3%AB%20B"])
+    }
+
     func testAQuestionsAnswerComesBackWithItsStatus() async throws {
         AgentRelayStubProtocol.answer(.response(status: 409, headers: [:], body: Data(#"{"error":"busy"}"#.utf8)))
         let call = ComputerCall(method: "POST", path: "/v1/runs", body: Data("{}".utf8), key: "a-key-of-its-own")
@@ -172,6 +221,117 @@ final class PairedComputerTests: XCTestCase {
             _ = try await client().hello(computer())
             XCTFail("sent in local-only mode")
         } catch { XCTAssertTrue(error is MedicalEgressRefusal) }
+        XCTAssertTrue(AgentRelayStubProtocol.seen.isEmpty)
+    }
+
+    // MARK: - Swapping a one-time code for a key
+
+    private func response(_ status: Int, _ body: String, headers: [String: String] = [:]) -> AgentRelayStubProtocol.Reply {
+        .response(status: status, headers: headers, body: Data(body.utf8))
+    }
+
+    private func newKey() -> String { "0123456789abcdef." + key }
+
+    func testAOneTimeCodeIsSwappedForAKeyThatLaterCallsCarry() async throws {
+        let kept = Config.computerOwnerName
+        defer { Config.computerOwnerName = kept }
+        Config.computerOwnerName = " Zoë B "
+        AgentRelayStubProtocol.answer(response(200, #"{"ok":true,"key":"\#(newKey())","name":"Another name"}"#))
+        let paired = try await client().claim(invitation())
+        XCTAssertEqual(paired.key, newKey())
+        XCTAssertEqual(paired.name, "Studio Mac")
+        XCTAssertEqual(paired.hosts, invitation().hosts)
+        XCTAssertEqual(paired.fingerprint, fingerprint)
+
+        XCTAssertEqual(AgentRelayStubProtocol.seen.count, 1)
+        let sent = try XCTUnwrap(AgentRelayStubProtocol.seen.first)
+        XCTAssertEqual(sent.request.httpMethod, "POST")
+        XCTAssertEqual(sent.request.url?.absoluteString, "https://192.168.1.20:8791/v1/pair")
+        XCTAssertNil(sent.request.value(forHTTPHeaderField: "Authorization"))
+        let body = try XCTUnwrap(try JSONSerialization.jsonObject(with: sent.body) as? [String: String])
+        let device = String(UIDevice.current.model.prefix(20))
+        XCTAssertEqual(body, ["code": secret, "owner": "Zoë B", "device": device])
+
+        reply(200)
+        _ = try await client().hello(paired)
+        XCTAssertEqual(AgentRelayStubProtocol.seen.first?.request.value(forHTTPHeaderField: "Authorization"), "Bearer " + newKey())
+    }
+
+    func testAnyAnswerButAKeyEndsThePairingAtThatAddress() async {
+        let answers: [(AgentRelayStubProtocol.Reply, ComputerClientError)] = [
+            (response(403, #"{"ok":false,"error":"wrong_code"}"#), .codeUsedOrOld),
+            (response(403, #"{"ok":false,"error":"too_many_phones"}"#), .computerIsFull),
+            (response(403, #"{"ok":false,"error":"not_allowed"}"#), .refused),
+            (response(401, #"{"ok":false,"error":"wrong_key"}"#), .refused),
+            (response(500, #"{"ok":false,"error":"not_saved"}"#), .refused),
+            (response(302, "", headers: ["Location": "https://10.0.0.9:8791/v1/pair"]), .refused),
+            (response(200, #"{"ok":true,"name":"Studio Mac"}"#), .refused),
+            (response(200, #"{"ok":true,"key":"a key with spaces in it"}"#), .refused),
+            (response(200, "not JSON"), .refused),
+        ]
+        for (answer, expected) in answers {
+            AgentRelayStubProtocol.answer(answer)
+            do {
+                _ = try await client().claim(invitation())
+                XCTFail("\(expected) was taken for a yes")
+            } catch { XCTAssertEqual(error as? ComputerClientError, expected) }
+            XCTAssertEqual(AgentRelayStubProtocol.seen.compactMap { $0.request.url?.host }, ["192.168.1.20"], "\(expected)")
+        }
+    }
+
+    func testTheNextAddressIsTriedOnlyWhenOneCannotBeReached() async throws {
+        AgentRelayStubProtocol.answer(response(200, #"{"ok":true,"key":"\#(newKey())"}"#),
+                                      hosts: ["192.168.1.20": .failure(URLError(.cannotConnectToHost))])
+        let paired = try await client().claim(invitation())
+        XCTAssertEqual(paired.key, newKey())
+        XCTAssertEqual(AgentRelayStubProtocol.seen.compactMap { $0.request.url?.host }, ["192.168.1.20", "10.0.0.2"])
+
+        AgentRelayStubProtocol.answer(.failure(URLError(.cannotConnectToHost)))
+        do {
+            _ = try await client().claim(invitation())
+            XCTFail("nothing answered")
+        } catch { XCTAssertEqual(error as? ComputerClientError, .unreachable) }
+    }
+
+    func testMedicalComplianceSendsNoCode() async {
+        MedicalEgressGuard.currentMode = { .localOnly }
+        reply(200)
+        do {
+            _ = try await client().claim(invitation())
+            XCTFail("sent in local-only mode")
+        } catch { XCTAssertTrue(error is MedicalEgressRefusal) }
+        XCTAssertTrue(AgentRelayStubProtocol.seen.isEmpty)
+    }
+
+    func testACodeIsNotSpentWhenThereIsNoRoomToKeepTheComputer() async throws {
+        let memory = Memory(), store = PairedComputerStore(backing: memory.backing)
+        for number in 0..<PairedComputerStore.maxComputers {
+            try store.add(PairedComputer(id: UUID(), name: "Mac \(number)", hosts: ["10.0.0.5:8791"], fingerprint: "f\(number)", key: key))
+        }
+        AgentRelayStubProtocol.answer(response(200, #"{"ok":true,"key":"\#(newKey())"}"#))
+        do {
+            _ = try await store.pair(invitation(), through: client())
+            XCTFail("an eleventh computer was paired")
+        } catch { XCTAssertEqual(error as? PairedComputerStore.StoreError, .full) }
+        XCTAssertTrue(AgentRelayStubProtocol.seen.isEmpty)
+
+        // Pairing one of the ten again needs no room.
+        try store.remove(try XCTUnwrap(store.computers.first).id)
+        try store.add(computer())
+        _ = try await store.pair(invitation(), through: client())
+        XCTAssertEqual(store.computers.count, PairedComputerStore.maxComputers)
+        XCTAssertEqual(store.computers.last?.key, newKey())
+    }
+
+    func testACodeIsNotSpentWhileThePhoneIsLocked() async {
+        let memory = Memory()
+        memory.locked = true
+        let store = PairedComputerStore(backing: memory.backing)
+        reply(200)
+        do {
+            _ = try await store.pair(invitation(), through: client())
+            XCTFail("paired with nowhere to keep it")
+        } catch { XCTAssertEqual(error as? PairedComputerStore.StoreError, .locked) }
         XCTAssertTrue(AgentRelayStubProtocol.seen.isEmpty)
     }
 

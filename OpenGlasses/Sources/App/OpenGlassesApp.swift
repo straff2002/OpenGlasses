@@ -571,6 +571,8 @@ struct OpenGlassesApp: App {
                     for: UIApplication.protectedDataDidBecomeAvailableNotification
                 )) { _ in
                     appState.conversationStore.protectedDataDidBecomeAvailable()
+                    // A watch recording that arrived in Medical Compliance mode with the phone locked.
+                    appState.sessionRecorder.watchRecordings.refresh()
                     appState.privacyFilter.noteProtectedDataAvailable(true)   // W04.1
                     appState.cameraService.notePresence(protectedDataAvailable: true)   // Plan HJ P1
                     // The app event log's earlier runs, if a locked launch could not read them.
@@ -617,6 +619,11 @@ struct OpenGlassesApp: App {
                     // review; the wearer chooses the tour and what to keep.
                     if BookingIntake.isBookingFile(url) {
                         Task { @MainActor in appState.bookingFiles.open(url) }
+                        return
+                    }
+                    // An audio file shared to the app: added to Recordings (Plan PH P1).
+                    if RecordingImporter.isAudioFile(url) {
+                        Task { @MainActor in await appState.openAudioFile(url) }
                         return
                     }
                     // An `.ogcase` (Plan KM P1–P3). A job handover sent to this phone's owner as
@@ -1673,7 +1680,7 @@ class AppState: ObservableObject, AppStateProtocol {
         wakeTap: wakeWordService,
         standalone: StandaloneMicTapService()
     )
-    /// Lazy: depends on the services above; first touched from the Recordings UI.
+    /// Lazy: depends on the services above. Made at launch, where `audioRecorder` is wired.
     lazy var sessionRecorder = SessionRecorderController(
         audioRecorder: audioRecorder,
         wakeWordService: wakeWordService,
@@ -3294,6 +3301,7 @@ class AppState: ObservableObject, AppStateProtocol {
         erasure.goals = GoalStore.shared
         erasure.activity = ActivityStore.shared
         erasure.agentActivity = agentRelay.activity
+        erasure.standingApprovals = StandingApprovalStore.shared
         // Plan KT P1: a card's kept draft can name the person it is to.
         erasure.preparedCards = PreparedCardStore.shared
         erasure.writingStyle = WritingStyleStore.shared
@@ -3614,6 +3622,8 @@ class AppState: ObservableObject, AppStateProtocol {
         // Wire the high-impact action confirmation gate (prompt-injection backstop) and have it
         // speak the prompt aloud so the user hears what they're approving while wearing the glasses.
         nativeToolRouter.confirmationCoordinator = toolConfirmationCoordinator
+        toolConfirmationCoordinator.standingApprovals = StandingApprovalStore.shared
+        nativeToolRouter.sceneTouchesSecurity = { HomeKitTool.sceneTouchesSecurity(named: $0) }
         nativeToolRouter.approvalCardProvider = { [weak self] tool, args in self?.approvalCard(tool: tool, args: args) }
         nativeToolRouter.onChooseAnotherWay = { [weak self] tool in self?.chooseAnotherWay(for: tool) ?? "" }
         // Plan GV: with the glasses away a camera tool may wait on a phone photo; its budget grows.
@@ -3707,6 +3717,16 @@ class AppState: ObservableObject, AppStateProtocol {
             MemoryHandOffNotifier.post()
         }
         nativeToolRegistry.register(myMemory)
+
+        // A contextual note is deleted only after the wearer is asked, in the note's own words.
+        if var noteTool = nativeToolRegistry.tool(named: "contextual_note") as? ContextualNoteTool {
+            noteTool.confirm = { [weak self] summary in
+                guard let self else { return .declined }
+                return await self.toolConfirmationCoordinator.requestConfirmation(toolName: "contextual_note",
+                                                                                 summary: summary)
+            }
+            nativeToolRegistry.register(noteTool)
+        }
 
         // "Where are my keys?" looks through the same facts, for a place told as "remember that…".
         if var objectMemory = nativeToolRegistry.tool(named: "object_memory") as? ObjectMemoryTool {
@@ -3887,7 +3907,8 @@ class AppState: ObservableObject, AppStateProtocol {
             return ComplianceFileProtection.Locations(
                 recordingsDirectories: [self.videoRecorder.recordingsDirectory,
                                         AudioRecordingService.recordingsDirectory,
-                                        self.recordedSessionStore.recordingsDirectoryURL],
+                                        self.recordedSessionStore.recordingsDirectoryURL,
+                                        self.recordedSessionStore.watchInbox.directory],
                 transcriptsDirectory: HIPAAComplianceService.defaultTranscriptsDirectory,
                 recordedSessionsFile: self.recordedSessionStore.storageURL)
         }
@@ -3910,6 +3931,15 @@ class AppState: ObservableObject, AppStateProtocol {
             // Off-turn for the same reason as `videoRecorder.llmClosure` above.
             return try await TurnRecorder.offTurn { try await self.llmService.sendMessage(prompt) }
         }
+        // Made now, not when a screen first needs it: it lists every recording that stops, and one
+        // can be started and stopped by voice before any screen is shown.
+        _ = sessionRecorder
+        recordedSessionStore.addUnlistedRecordings()
+        sessionRecorder.watchRecordings.onUnplayable = {
+            NoticeCenter.shared.post(String(localized: "A recording from your watch had no sound that could be played, so it wasn't added."),
+                                     severity: .advisory, source: .app)
+        }
+        sessionRecorder.watchRecordings.refresh()
         medicalExportService.hipaaService = hipaaService
 
         // W03.3: retention now runs whatever the mode, because a clinic that turned compliance
@@ -3927,6 +3957,8 @@ class AppState: ObservableObject, AppStateProtocol {
         // Plan IM decision 2: experience-recording audio goes 30 days after it was recorded, on the
         // scheduler's cadence as well as at launch and when the recorder opens.
         retentionSources.experienceRecordings = ExperienceRecordingStore.shared
+        // Contextual notes the wearer deleted, once they can no longer be brought back.
+        retentionSources.contextualNotes = ContextualNoteStore.shared
         let scheduler = RetentionScheduler(
             targets: RetentionScheduler.targets(sources: retentionSources),
             audit: hipaaService)
@@ -3960,6 +3992,7 @@ class AppState: ObservableObject, AppStateProtocol {
             erasureStores.goals = GoalStore.shared
             erasureStores.activity = ActivityStore.shared
             erasureStores.agentActivity = agentRelay.activity
+            erasureStores.standingApprovals = StandingApprovalStore.shared
             erasureStores.preparedCards = PreparedCardStore.shared
             erasureStores.writingStyle = WritingStyleStore.shared
             erasureStores.tableChecks = TableCheckStore()
@@ -4437,7 +4470,7 @@ class AppState: ObservableObject, AppStateProtocol {
             guard let self else { return .declined }
             return await self.toolConfirmationCoordinator.requestConfirmation(
                 toolName: "code_agent", summary: request.summary, source: request.source,
-                spokenPrompt: request.spokenOverride, detail: request.detail, onPhoneOnly: request.onPhoneOnly)
+                spokenPrompt: request.spokenOverride, detail: request.detail, hasMoreOnPhone: request.hasMoreOnPhone)
         }
         // Plan FE P1: the free-text half of the same boundary — the card shows the answer, the
         // wearer can edit it, and only what they confirm is forwarded to the agent.
@@ -4632,6 +4665,10 @@ class AppState: ObservableObject, AppStateProtocol {
         // DK — remove the former durable plaintext index, then build a disposable recall projection
         // only while the authoritative conversation store is unlocked.
         conversationStore.recallCoordinator = conversationRecallCoordinator
+        // Plan PH P2: what the recordings say is found the same way, and only while it is unlocked.
+        conversationRecallCoordinator.recordings = { [weak self] in self?.recordedSessionStore.sessions ?? [] }
+        recordedSessionStore.onChange = { [weak self] in self?.conversationRecallCoordinator.apply($0) }
+        RecallService.shared.recordingTitle = { [weak self] in self?.recordedSessionStore.title(of: $0) }
         conversationRecallCoordinator.start(
             threads: conversationStore.threads,
             isLocked: conversationStore.isLocked,
@@ -4660,10 +4697,11 @@ class AppState: ObservableObject, AppStateProtocol {
             completeNote: { record, notes in MeetingSummaryTool.completeSavedNote(record, with: notes) }))
 
         RecallService.shared.configure(coordinator: conversationRecallCoordinator) { [weak self] question, hits in
-            guard let self else { return RecallService.fallbackSummary(hits) }
-            let prompt = RecallService.summarizationPrompt(question: question, hits: hits)
+            let recordingTitle = RecallService.shared.recordingTitle
+            guard let self else { return RecallService.fallbackSummary(hits, recordingTitle: recordingTitle) }
+            let prompt = RecallService.summarizationPrompt(question: question, hits: hits, recordingTitle: recordingTitle)
             return (try? await self.llmService.completeStateless(prompt.user, system: prompt.system))
-                ?? RecallService.fallbackSummary(hits)
+                ?? RecallService.fallbackSummary(hits, recordingTitle: recordingTitle)
         }
 
         // Memory & Recall Phase 3 — the self-improving loop: nudge (or, in Agent Mode, silently
@@ -5852,10 +5890,11 @@ class AppState: ObservableObject, AppStateProtocol {
 
         // Car reminders (Plan PC): spoken like a place alert, and the car's screen is one of the two
         // things that report the car.
+        CarReminderService.shared.show = { [weak self] message in
+            self?.glassesDisplay.showNotification(title: String(localized: "Car Reminder"), body: message)
+        }
         CarReminderService.shared.speak = { [weak self] message in
-            guard let self else { return }
-            self.glassesDisplay.showNotification(title: String(localized: "Car Reminder"), body: message)
-            Task { await self.speechService.speak(message, source: .alert, urgency: .medium, mirrorToHUD: false) }
+            Task { await self?.speechService.speak(message, source: .alert, urgency: .medium, mirrorToHUD: false) }
         }
         cancellables.append($carPlayConnected
             .removeDuplicates()
@@ -7303,11 +7342,40 @@ class AppState: ObservableObject, AppStateProtocol {
 
     @Published var vaultFileRequest: VaultFileRequest?
 
+    /// A recording to show, and the time in it to show it at.
+    struct RecordingRequest: Identifiable, Equatable {
+        let sessionID: UUID
+        var time: TimeInterval? = nil
+        var id: String { "\(sessionID.uuidString)@\(time ?? -1)" }
+    }
+
+    /// The recording open over whichever tab is showing (`RecordingSheetHost`).
+    @Published var recordingRequest: RecordingRequest?
+
+    /// Open a recording at a time in it. Does nothing when it has been deleted.
+    func openRecording(_ sessionID: UUID, at time: TimeInterval? = nil) {
+        guard recordedSessionStore.sessions.contains(where: { $0.id == sessionID }) else { return }
+        recordingRequest = RecordingRequest(sessionID: sessionID, time: time)
+    }
+
+    /// An audio file shared to the app or opened in it: added to Recordings and shown there, or the
+    /// reason it couldn't be.
+    func openAudioFile(_ url: URL) async {
+        defer { OpenedFileCopy.discard(url) }
+        do {
+            openRecording(try await sessionRecorder.importRecording(from: url).id)
+        } catch {
+            NoticeCenter.shared.post(error.localizedDescription, severity: .advisory, source: .app)
+        }
+    }
+
     /// How the chat surfaces open a citation. Handed down the view tree rather than reached for,
     /// so a message bubble stays ignorant of vaults.
     var citationOpener: CitationOpener {
         CitationOpener(canOpen: { [weak self] in self?.canOpenCitation($0) ?? false },
-                       open: { [weak self] in self?.openCitation($0) })
+                       open: { [weak self] in self?.openCitation($0) },
+                       recordingTitle: { [weak self] in self?.recordedSessionStore.title(of: $0) },
+                       openRecording: { [weak self] in self?.openRecording($0.recording, at: $0.time) })
     }
 
     /// Whether this vault can put the page behind a citation on screen. Deliberately cheap — it is
@@ -10753,6 +10821,7 @@ class AppState: ObservableObject, AppStateProtocol {
         // active one; this applies the chosen route's side effects.
         didNarrateModelSwitchThisTurn = false   // BK P2c: fresh per-turn narration budget
         _ = nativeToolRouter.takeTurnToolNames()  // a cancelled or failed prior turn's tools are not this turn's
+        _ = RecallService.shared.takeReplyRecordings()
         // The turn's model is borrowed and handed back in `finish`. Nothing is stored, so the
         // wearer's choice survives a turn that never gets there.
         var turnModelBorrow: BorrowedModels.Token?
@@ -11053,6 +11122,7 @@ class AppState: ObservableObject, AppStateProtocol {
                             searchSuggestions: attachments.suggestions,
                             endedQuietly: quietEnding.verdict?.isQuiet == true,
                             heldActions: heldActions,
+                            recordingCitations: RecallService.shared.takeReplyRecordings(),
                             toThread: turnThreadId)
                     }
 
@@ -11310,6 +11380,7 @@ class AppState: ObservableObject, AppStateProtocol {
         isProcessing = true
         didNarrateModelSwitchThisTurn = false   // BK P2c: fresh per-turn narration budget
         _ = nativeToolRouter.takeTurnToolNames()  // a cancelled or failed prior turn's tools are not this turn's
+        _ = RecallService.shared.takeReplyRecordings()
         speechService.startThinkingSound()
 
         // Live-stream the reply into the Chat thread (where the provider supports it). A private
@@ -11413,6 +11484,7 @@ class AppState: ObservableObject, AppStateProtocol {
                             webSources: attachments.sources,
                             searchSuggestions: attachments.suggestions,
                             heldActions: heldActions,
+                            recordingCitations: RecallService.shared.takeReplyRecordings(),
                             toThread: turnThreadId)
                     }
 
@@ -12263,6 +12335,8 @@ class AppState: ObservableObject, AppStateProtocol {
 
         isListening = false
         inConversation = false
+        // Whatever is said after this isn't the answer to a question the microphone was opened for.
+        toolConfirmationCoordinator.stopTakingSpokenWords()
         // No mode, or the one the wearer had before a result's reply borrowed this conversation.
         activePersona = agentNotificationQueue.noticeMode.modeAfterConversation
         manuallyTriggered = false

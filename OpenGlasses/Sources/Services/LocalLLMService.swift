@@ -1516,7 +1516,7 @@ enum LocalLLMError: LocalizedError {
     var errorDescription: String? {
         switch self {
         case .modelNotLoaded:
-            return String(localized: "No local model is loaded. In Settings → Assistant → AI Models, edit or add a Local (On-Device MLX) model, then open Download & Manage Models.")
+            return String(localized: "No local model is loaded. In Settings → Assistant → AI Models, edit or add a Local (On-Device) model, then open Download & Manage Models.")
         case .generationFailed(let reason):
             return String(localized: "Local model generation failed: \(reason)", comment: "The value is what went wrong.")
         case .backgrounded:

@@ -193,6 +193,20 @@ enum LocalOutputPolicy {
                               invocations: found.sorted { $0.at < $1.at }.map(\.call))
     }
 
+    /// Whether a photo turn's output asked for nothing this turn can do: a call to a tool it was not
+    /// offered, or protocol with no call in it and no words around it.
+    static func isNoAnswer(_ output: Classification, offered: [String]) -> Bool {
+        if let call = output.invocation { return !offered.contains(call.name) }
+        return output.carriesProtocol && output.text.isEmpty
+    }
+
+    /// The output of a generation that was offered no tools: a call in it is protocol to remove, not
+    /// one to run. With no words left it still carries protocol, so the turn is a miss and says so.
+    static func withoutCall(_ output: Classification) -> Classification {
+        if !output.text.isEmpty { return classify(output.text) }
+        return Classification(kind: .malformedCall, text: "", invocation: nil)
+    }
+
     /// The speakable text of a completion, with no classification. Convenience for boundaries that
     /// only need the cleanup (history sanitation).
     static func speakableText(_ raw: String) -> String { classify(raw).text }

@@ -136,7 +136,7 @@ struct LocalModelImportSheet: View {
         } header: {
             Text("Vision files in this repository")
         } footer: {
-            Text("This repository also publishes vision projector files. This version of the app runs on-device models as text only, so they aren't installed.")
+            Text("This repository also publishes vision projector files. A model you import answers over text only, so they aren't installed.")
         }
     }
 

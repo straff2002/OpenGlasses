@@ -6,5 +6,10 @@
 	     stamps it (Scripts/generate-xcodeproj.sh exports AVENKIN_SOURCE_COMMIT); the record names it. -->
 	<key>AvenkinSourceCommit</key>
 	<string>$(AVENKIN_SOURCE_COMMIT)</string>
+	<!-- A `--cpu` photo run plays silence so that it goes on with the phone locked. -->
+	<key>UIBackgroundModes</key>
+	<array>
+		<string>audio</string>
+	</array>
 </dict>
 </plist>

@@ -154,6 +154,7 @@ final class SettingsHubTests: XCTestCase {
         // Tools & Actions.
         ("QuickActionsSettingsView", .tools, ["ToolsActionsSettingsScreen", "ToolsActionsSections"]),
         ("ToolsSettingsView", .tools, ["ToolsActionsSettingsScreen", "ToolsActionsSections"]),
+        ("AlwaysAllowedView", .tools, ["ToolsActionsSettingsScreen", "ToolsActionsSections"]),
         ("VaultManagerView", .tools, ["ToolsActionsSettingsScreen", "ToolsActionsSections"]),
         ("VaultFilesEditorView", .tools, ["ToolsActionsSettingsScreen", "ToolsActionsSections"]),
         ("DocumentsView", .tools, ["ToolsActionsSettingsScreen", "ToolsActionsSections"]),
