@@ -1,7 +1,8 @@
 # Plan PL — Settings You Can Walk Up (Automation & Agents on the hub in four steps, names that say what a thing does, and Help apart from Advanced)
 
-**Status:** 🚧 P1–P3 built 2026-12-30, headless, in the same PR as this plan. Not compiled or tested
-locally. P4–P6 are not started. Nothing has been seen on a phone.
+**Status:** 🚧 P1–P3 built 2026-12-30, in the same PR as this plan, and on a phone as a signed
+Release build. Your computer moved to the top of step 3 on 2026-12-31, after the owner looked for
+Avenkin Desk's pairing on that phone and could not find it. P4–P6 are not started.
 **Related:** Plan [HA](HA-settings-hub-and-org-lockdown.md) (one list, the company lock), Plan
 [KH](KH-from-capabilities-to-use.md) (the eight hub rows, Everyday), Plan
 [NE](NE-settings-search-and-pins.md) (search and pins), Plan
@@ -73,7 +74,7 @@ there, as before.
 |---|---|---|
 | 1. Hear what needs you | Runs from Shortcuts. No agent, nothing to switch on here. | Read Notifications Aloud (lands with its own PR), Email and Message Checks, Notification Digest, a link to Describe Screenshots |
 | 2. Let Avenkin work on its own | Tasks on a schedule, check-ins on your goals, and jobs of more than one step, without asking each time. | The switch; Scheduled Tasks; Shortcuts it can run; What it must ask first; Quick questions and check-ins |
-| 3. Connect your computer and agents | Hand a job, or a picture, to an agent on your computer or in the cloud. | Coding agents; Send a picture with a task; then the Experimental section: Connect your own agents, Your agents, Agent activity, Your computer |
+| 3. Connect your computer and agents | Hand a job, or a picture, to an agent on your computer or in the cloud. | Your computer (pair with Avenkin Desk by a code on its screen); Coding agents; Send a picture with a task; then the Experimental section: Connect your own agents, Your agents, Agent activity |
 | 4. Run your own | Your own agent server and tool servers, and the agent's own files. | Your own agent server; Tool servers it can use; Let other apps use this phone; Tools you made; Skills it suggests; The agent's own notes; onboarding, export, reset |
 
 Read Notifications Aloud lives in step 1. Describe Screenshots stays in Accessibility, because that
@@ -123,7 +124,8 @@ Left where it is unless it is in this table.
 | Notification Digest | Connections › Services | Step 1 | P2 |
 | Describe Screenshots | Accessibility | Accessibility, and a link in step 1 | P2 |
 | Remote Agents | Agentic Features | Step 3, as Coding agents | P2 |
-| Your agents, Agent activity, Your computer | Agentic Features › Experimental | Step 3 › Experimental | P2 |
+| Your agents, Agent activity | Agentic Features › Experimental | Step 3 › Experimental | P2 |
+| Your computer | Agentic Features › Experimental, behind Connect your own agents | Step 3, first row, needing step 2 only | P2 |
 | Gateways (with its bridge and its remote log) | Connections | Step 4 | P3 |
 | MCP Servers | Connections | Step 4 | P3 |
 | MCP Server, Custom Tools, Suggested Skills | Tools the AI Can Use | Step 4 | P3 |
@@ -248,6 +250,15 @@ Where it differs from the text above, or settles something the text left open:
 - **The Shortcuts row keeps the title of the screen it opens,** not "Shortcuts it can run".
 - **The Experimental section is drawn only with the switch on,** a relay and a build that has it, as
   before. It is not dimmed.
+- **Your computer is the first row of step 3 and needs step 2 only** (owner, 2026-12-31). It was
+  the third row to appear after Connect your own agents was turned on, in a section most wearers
+  never open, while Coding agents led with tokens to paste. The rule that lets a paired computer
+  be used no longer reads that switch, which is the relay's: a computer is paired by its own code
+  and reached over the wearer's network. It still needs step 2 and is still off in Medical
+  Compliance. So a build with no Experimental section has it too, and the privacy text says what a
+  paired computer is sent in such a build. A wearer who paired a computer and later turned Connect
+  your own agents off has that computer working again. Coding agents opens with a row to the same
+  screen, and says to choose Your computer as the backend once it is paired.
 - **The fix-up of a missing quick-question model** runs when Quick questions and check-ins is opened,
   not when the page is.
 - **The phone-only copy keeps "Connected / Disconnected: every N min"**, because it has no glasses to
@@ -265,6 +276,8 @@ Where it differs from the text above, or settles something the text left open:
   nothing hidden leaks; the switch's keywords name what it unlocks.
 - `ManagedLockdownTests`: `automation` is locked by default, opens with `intelligence` unless the
   profile names it, and does not open with `connections` or `tools`.
+- New: Your computer leads step 3, is not in the relay's rows, is found by search with the switch
+  on whatever the relay's switch says, and its rule does not read that switch.
 - New: every step is drawn with the switch off; steps 2 and 3 are not drawn when the company pins the
   switch off; step 1's rows, and step 4's three that never needed the switch, never depend on it.
 - The licence tool's contract tests and the profile script know the new id.

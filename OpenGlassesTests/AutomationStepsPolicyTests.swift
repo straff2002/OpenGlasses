@@ -90,6 +90,25 @@ final class AutomationStepsPolicyTests: XCTestCase {
                        "step 4 is drawn outside every condition")
     }
 
+    /// Pairing with a computer is the way in that needs nothing pasted, so it leads step 3, and it is
+    /// not behind the switch for agents that come through the relay.
+    func testYourComputerLeadsStepThreeAndIsNotBehindTheRelaysSwitch() throws {
+        let step = try property("connectAgents", in: try page())
+        let computer = try XCTUnwrap(step.range(of: "YourComputerView("))
+        let coding = try XCTUnwrap(step.range(of: "AgentHarnessSettingsView("))
+        XCTAssertLessThan(computer.lowerBound, coding.lowerBound)
+
+        let relayRows = try XCTUnwrap(SourceTree.appSource("App/Views/Agents/YourAgentsView.swift")).text
+        XCTAssertFalse(relayRows.contains("YourComputerView("))
+        let codingAgents = try XCTUnwrap(SourceTree.appSource("App/Views/AgentHarnessSettingsView.swift")).text
+        XCTAssertTrue(codingAgents.contains("YourComputerView("), "Coding agents says where pairing is")
+
+        let wiring = try XCTUnwrap(SourceTree.appSource("App/AppState+AgentRelay.swift")).text
+        let line = try XCTUnwrap(wiring.components(separatedBy: "\n").first { $0.contains("static var computersAllowed") })
+        XCTAssertTrue(line.contains("agentModeEnabled") && line.contains("hipaaMode"), line)
+        XCTAssertFalse(line.contains("agentAddressesEnabled"), line)
+    }
+
     func testTheStepsAreDrawnInOrder() throws {
         let source = try page()
         let headers = ["1. Hear what needs you", "2. Let Avenkin work on its own",

@@ -108,7 +108,7 @@ struct ExperimentalRows: View {
                 }
                 .accessibilityElement(children: .combine)
             case .ownAgents:
-                OwnAgentsRows(feature: feature, relay: appState.agentRelay, wiring: appState.agentRelayWiring)
+                OwnAgentsRows(feature: feature, relay: appState.agentRelay)
             default:
                 ExperimentalFeatureToggle(appState: appState, feature: feature)
             }

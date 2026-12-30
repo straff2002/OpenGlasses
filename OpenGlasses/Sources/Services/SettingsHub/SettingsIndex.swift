@@ -578,9 +578,6 @@ enum SettingsIndex {
             screen("agent-activity", String(localized: "Agent activity"),
                    String(localized: "what agents asked, agent history, agent log", comment: "Settings search keywords, comma-separated"),
                    in: .automation, opens: .screen(.agentActivity), gate: ownAgents + [.experimental, .ownAgentsOn]),
-            screen("your-computer", String(localized: "Your computer"),
-                   String(localized: "send a picture, Mac, Windows, Linux, Avenkin Desk, Codex, Claude Code, pair computer", comment: "Settings search keywords, comma-separated"),
-                   in: .automation, opens: .screen(.yourComputer), gate: ownAgents + [.experimental, .ownAgentsOn]),
         ]
         return automationSteps(shown: shown, agentMode: agentMode)
             + experimental(.agentMode, in: .automation, gate: ownAgents)
@@ -610,6 +607,9 @@ enum SettingsIndex {
             setting("run-on-device-model", String(localized: "Answer quick questions on this phone"),
                     String(localized: "run on-device model, MLX, local, on-device", comment: "Settings search keywords, comma-separated"),
                     in: .automation, on: .screen(.quickQuestions), gate: agentMode),
+            screen("your-computer", String(localized: "Your computer"),
+                   String(localized: "send a picture, Mac, Windows, Linux, Avenkin Desk, Codex, Claude Code, pair computer, scan the code, QR code", comment: "Settings search keywords, comma-separated"),
+                   in: .automation, opens: .screen(.yourComputer), gate: agentMode),
             screen("coding-agents", String(localized: "Coding agents"),
                    String(localized: "remote agents, OpenClaw, Codex, Claude Code, coding agent", comment: "Settings search keywords, comma-separated"),
                    in: .automation, opens: .screen(.codingAgents), gate: agentMode),

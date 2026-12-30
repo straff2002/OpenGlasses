@@ -195,6 +195,18 @@ struct AgenticFeaturesView: View {
     private var connectAgents: some View {
         Section {
             Group {
+                // First, because it is the one way in that needs nothing pasted: a code on the
+                // computer's screen, scanned here.
+                NavigationLink {
+                    YourComputerView(store: appState.agentRelayWiring.computers,
+                                     client: appState.agentRelayWiring.computerClient,
+                                     push: appState.agentRelayWiring.computerPush)
+                } label: {
+                    SettingsLinkLabel(title: String(localized: "Your computer"),
+                                      subtitle: String(localized: "Pair with Avenkin Desk by scanning a code on your computer."),
+                                      icon: "desktopcomputer")
+                }
+
                 // Remote Agent Harness (Plan N): voice-drive a remote coding agent.
                 NavigationLink {
                     AgentHarnessSettingsView()
@@ -221,7 +233,7 @@ struct AgenticFeaturesView: View {
             Text("3. Connect your computer and agents")
         } footer: {
             if steps.connectAgents == .open {
-                Text("Ask a coding agent to do a job, by voice (“have the agent fix the failing test”), and hear how it went. When the job is about something in view, one still from the camera goes with it. Turn that off to send words only.")
+                Text("Pair your computer to send it a picture or ask Claude Code on it. Ask a coding agent to do a job, by voice (“have the agent fix the failing test”), and hear how it went. When the job is about something in view, one still from the camera goes with it. Turn that off to send words only.")
             } else {
                 turnOnStep2First
             }

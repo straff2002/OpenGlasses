@@ -285,10 +285,28 @@ final class SettingsIndexTests: XCTestCase {
         XCTAssertTrue(off.contains("enable-field-assist"))
     }
 
+    /// Your computer is the first row of step 3. It needs step 2 and nothing else: no relay, no
+    /// "Connect your own agents", and a build with no unfinished features has it too.
+    func testYourComputerNeedsOnlyTheSwitch() {
+        for (label, change) in [("no relay", { $0.agentRelayPresent = false }), ("switched off", { $0.ownAgentsOn = false }),
+                                ("not in the build", { $0.experimental = false })]
+            as [(String, (inout SettingsSearchConditions) -> Void)] {
+            var conditions = everythingOn
+            change(&conditions)
+            XCTAssertTrue(ids(conditions).contains("your-computer"), label)
+        }
+        var noAgentMode = everythingOn
+        noAgentMode.agentMode = false
+        XCTAssertFalse(ids(noAgentMode).contains("your-computer"))
+        for words in ["Avenkin Desk", "QR code", "scan the code", "pair computer"] {
+            XCTAssertTrue(SettingsSearch.results(for: words, in: everythingOn).map(\.id).contains("your-computer"), words)
+        }
+    }
+
     /// The two screens are found only where their rows are: Agent Mode, a relay, the switch, and a
     /// build that has unfinished features. The switch itself needs all but the switch.
     func testTheWearersOwnAgentsAreFoundOnlyWhereTheirRowsAre() {
-        let screens: Set<String> = ["your-agents", "agent-activity", "your-computer"]
+        let screens: Set<String> = ["your-agents", "agent-activity"]
         for (label, change) in [("no Agent Mode", { $0.agentMode = false }), ("no relay", { $0.agentRelayPresent = false }),
                                 ("switched off", { $0.ownAgentsOn = false }), ("not in the build", { $0.experimental = false })]
             as [(String, (inout SettingsSearchConditions) -> Void)] {
@@ -342,8 +360,8 @@ final class SettingsIndexTests: XCTestCase {
         "health-summaries", "first-aid", "share-health", "private-conversations", "category-my-manuals",
         "try-other-wordings", "reword-spoken-questions",
         "category-automation", "email-message-checks", "notification-digest", "work-on-its-own", "agent-must-ask-first",
-        "quick-questions-check-ins", "run-on-device-model", "coding-agents", "let-agents-see",
-        "connect-your-own-agents", "ready-made-shortcuts", "your-agents", "agent-activity", "your-computer",
+        "quick-questions-check-ins", "run-on-device-model", "your-computer", "coding-agents", "let-agents-see",
+        "connect-your-own-agents", "ready-made-shortcuts", "your-agents", "agent-activity",
         "gateways", "mcp-servers", "mcp-server", "custom-tools", "suggested-skills",
         "category-devices", "glasses", "wake-listen-mic", "listen-when-glasses-connect", "reply-audio", "sleep-when-quiet",
         "update-glasses-app", "update-glasses-firmware", "instant-replay", "display-backend",

@@ -16,17 +16,16 @@ extension AgentRelayPlacement {
     }
 }
 
-/// The switch, and while it is on, the two screens. Drawn by `ExperimentalRows`.
+/// The switch, and while it is on, the two screens. Drawn by `ExperimentalRows`. Your computer is not
+/// here: it is the first row of step 3 and needs only step 2.
 struct OwnAgentsRows: View {
     let feature: ExperimentalFeature
     @ObservedObject var relay: AgentRelayCoordinator
-    let wiring: AgentRelayWiring
     @State private var isOn: Bool
 
-    init(feature: ExperimentalFeature, relay: AgentRelayCoordinator, wiring: AgentRelayWiring) {
+    init(feature: ExperimentalFeature, relay: AgentRelayCoordinator) {
         self.feature = feature
         self.relay = relay
-        self.wiring = wiring
         _isOn = State(initialValue: ExperimentalFeaturePolicy.isOn(feature))
     }
 
@@ -49,11 +48,6 @@ struct OwnAgentsRows: View {
                 AgentActivityView(log: relay.activity)
             } label: {
                 Text("Agent activity")
-            }
-            NavigationLink {
-                YourComputerView(store: wiring.computers, client: wiring.computerClient, push: wiring.computerPush)
-            } label: {
-                Text("Your computer")
             }
         }
     }

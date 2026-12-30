@@ -23,6 +23,19 @@ struct AgentHarnessSettingsView: View {
     var body: some View {
         Form {
             Section {
+                NavigationLink {
+                    YourComputerView(store: appState.agentRelayWiring.computers,
+                                     client: appState.agentRelayWiring.computerClient,
+                                     push: appState.agentRelayWiring.computerPush)
+                } label: {
+                    SettingsLinkLabel(title: String(localized: "Your computer"),
+                                      subtitle: String(localized: "Pair with Avenkin Desk by scanning a code on your computer."),
+                                      icon: "desktopcomputer")
+                }
+            } footer: {
+                Text("For Claude Code on your own computer, run Avenkin Desk there and scan its code. There is nothing to paste. Then choose Your computer below. The other backends are for agents that run somewhere else.")
+            }
+            Section {
                 Picker("Default backend", selection: $defaultKind) {
                     ForEach(AgentHarnessKind.allCases) { kind in
                         Text(kind.displayName).tag(kind)

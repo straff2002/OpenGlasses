@@ -45,7 +45,7 @@ final class PictureSender: PictureSending {
     private let relay: AgentRelayCoordinator
     private let computers: PairedComputerStore
     private let client: any ComputerClient
-    /// Agent Mode and "Connect your own agents" on, and not Medical Compliance.
+    /// Agent Mode on, and not Medical Compliance.
     private let computersAllowed: () -> Bool
 
     init(relay: AgentRelayCoordinator, computers: PairedComputerStore, client: any ComputerClient,
