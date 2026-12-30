@@ -185,8 +185,8 @@ enum MyManualsPaywallCopy {
     static let title = "My Manuals"
     static let locked = "My Manuals needs an active subscription. Your files stay on this phone, and you can still remove them."
     static let summary = String(localized: "Keep your manuals. Ask by voice, hear the page cited, and open the source on your phone.")
-    /// Said before anyone buys it, unless their plan already lifts the limit.
-    static let addOn = String(localized: "My Manuals is an add-on. It doesn't remove the daily limit: without Standard, questions about your manuals count towards the 5 free minutes a day.")
+    /// Said in place of buying it, to someone without Standard or a plan that includes it.
+    static let addOn = String(localized: "My Manuals is an add-on to Standard. Subscribe to Standard first, then add My Manuals here.")
     static var pageLimits: String {
         let entitlement = FieldAssistEntitlement.shared
         let limits = entitlement.manualLimits() ?? ManualLimits.personal

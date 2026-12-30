@@ -41,8 +41,8 @@ class StoreKitService: ObservableObject {
     nonisolated static let myManualsCatalogProductIds: Set<String> = [myManualsAddOnMonthlyId]
 
     /// Standard (Plan NH): no daily limit on the assistant. Both periods are offered,
-    /// each with a free first week from the App Store (decisions 12 and 13). Field Assist and Medical
-    /// Compliance include unlimited too; My Manuals does not.
+    /// each with a free first week from the App Store (decisions 12 and 13). Field Assist
+    /// includes unlimited too; the add-ons, My Manuals and Medical Compliance, do not.
     nonisolated static let standardMonthlyId = "com.openglasses.standard_monthly"
     nonisolated static let standardAnnualId = "com.openglasses.standard_annual"
     nonisolated static let standardSubscriptionIds: Set<String> = [standardMonthlyId, standardAnnualId]
@@ -404,14 +404,15 @@ class StoreKitService: ObservableObject {
 
     /// What Restore found, named by what is held now.
     private var restoredSummary: String {
-        if myManualsSubscription != nil, fieldAssistSubscription == nil {
-            return standardSubscription != nil
-                ? String(localized: "Standard and My Manuals purchases restored.")
-                : String(localized: "My Manuals purchases restored.")
+        var held: [String] = []
+        if isFieldAssistPurchased { held.append(String(localized: "Field Assist")) }
+        if standardSubscription != nil { held.append(String(localized: "Standard")) }
+        if myManualsSubscription != nil { held.append(String(localized: "My Manuals")) }
+        if isMedicalComplianceActive { held.append(String(localized: "Medical Compliance")) }
+        guard !held.isEmpty else {
+            return String(localized: "No active Field Assist purchase was found for this App Store account.")
         }
-        if isFieldAssistPurchased { return String(localized: "Field Assist purchases restored.") }
-        if standardSubscription != nil { return String(localized: "Standard subscription restored.") }
-        return String(localized: "No active Field Assist purchase was found for this App Store account.")
+        return String(localized: "\(ListFormatter.localizedString(byJoining: held)) purchases restored.")
     }
 
     // MARK: - Transaction Listener
@@ -472,7 +473,8 @@ class StoreKitService: ObservableObject {
         products.first { $0.id == Self.fieldAssistAnnualId }
     }
 
-    /// Whether the user can access Medical Compliance features.
+    /// Whether the user can access Medical Compliance features. Turning the mode on also needs a plan
+    /// that includes Standard (`MedicalModePlanPolicy`).
     /// Requires an active verified subscription in every build configuration.
     var canAccessMedicalCompliance: Bool {
         return isMedicalComplianceActive

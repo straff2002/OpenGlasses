@@ -9,7 +9,7 @@ import SwiftUI
 enum StandardPaywallCopy {
     static var headline: String { String(localized: "No daily limit") }
     static var summary: String {
-        String(localized: "Standard removes the 5-minute daily limit on the assistant, on every model you use. Without a subscription, 5 minutes a day are free and come back at midnight. Field Assist and Medical Compliance include no daily limit too. My Manuals is a separate add-on.")
+        String(localized: "Standard removes the 5-minute daily limit on the assistant, on every model you use. Without a subscription, 5 minutes a day are free and come back at midnight. Field Assist includes no daily limit too. My Manuals and Medical Compliance are separate add-ons.")
     }
     /// Quick help seeing is free for everyone, so nobody subscribes to get it.
     static var alwaysFree: String {
@@ -99,7 +99,7 @@ struct StandardPaywallSection: View {
                     AllowanceService.shared.refresh()
                     if store.standardSubscription != nil { onAccess?() }
                     restoreNotice = store.purchaseError
-                        ?? (store.hasUnlimitedPlan || store.myManualsSubscription != nil
+                        ?? (store.hasUnlimitedPlan || store.hasAddOn
                             ? store.restoreMessage : StandardPaywallCopy.noneFound)
                 }
             }
@@ -127,7 +127,7 @@ struct StandardSubscriptionSheet: View {
     }
 }
 
-/// Settings › Subscription: the current plan, today's minutes, the My Manuals add-on and Field Assist.
+/// Settings › Subscription: the current plan, today's minutes, the add-ons and Field Assist.
 struct SubscriptionSettingsView: View {
     @ObservedObject var appState: AppState
     @ObservedObject private var store = StoreKitService.shared
@@ -148,7 +148,7 @@ struct SubscriptionSettingsView: View {
                             .foregroundStyle(status.isLow ? OGTheme.warnLabel : Color.secondary)
                     }
                 }
-                if store.standardSubscription != nil || store.myManualsSubscription != nil {
+                if store.standardSubscription != nil || store.hasAddOn {
                     Button("Manage subscription") { Task { await store.showManageSubscription() } }
                 }
             }
@@ -161,10 +161,16 @@ struct SubscriptionSettingsView: View {
                 } label: {
                     SettingsLinkLabel(.myManuals)
                 }
+                NavigationLink {
+                    MedicalCompliancePaywallView(hipaaService: appState.hipaaService,
+                                                 exportService: appState.medicalExportService)
+                } label: {
+                    Label("Medical Compliance", systemImage: "cross.case.fill")
+                }
             } header: {
-                Text("Add-on")
+                Text("Add-ons")
             } footer: {
-                Text("A separate subscription for your own manuals. It doesn't remove the daily limit.")
+                Text("Separate subscriptions. They need Standard, and don't remove the daily limit themselves.")
             }
             Section {
                 NavigationLink {
@@ -184,13 +190,14 @@ struct SubscriptionSettingsView: View {
         .task { if store.standardProducts.isEmpty { await store.loadProducts() } }
     }
 
-    /// The plan, and the My Manuals add-on when it is held beside one.
+    /// The plan, then the add-ons held beside it.
     private var currentPlan: String {
-        guard store.myManualsSubscription != nil else {
-            return basePlan ?? String(localized: "Free · 5 minutes a day")
-        }
-        guard let basePlan else { return String(localized: "My Manuals · 5 free minutes a day") }
-        return String(localized: "\(basePlan) and My Manuals")
+        var addOns: [String] = []
+        if store.myManualsSubscription != nil { addOns.append(String(localized: "My Manuals")) }
+        if store.isMedicalComplianceActive { addOns.append(String(localized: "Medical Compliance")) }
+        if let basePlan { return ListFormatter.localizedString(byJoining: [basePlan] + addOns) }
+        guard !addOns.isEmpty else { return String(localized: "Free · 5 minutes a day") }
+        return String(localized: "\(ListFormatter.localizedString(byJoining: addOns)) · 5 free minutes a day")
     }
 
     /// The plan that lifts the daily limit, if any.
@@ -199,10 +206,9 @@ struct SubscriptionSettingsView: View {
         if fieldAssist.isGranted, let tier = fieldAssist.tier, tier >= .solo {
             return String(localized: "Field Assist · \(tier.label)")
         }
-        if store.isMedicalComplianceActive { return String(localized: "Medical Compliance") }
         if let standard = store.standardSubscription {
             // "Standard and My Manuals", without the period in the middle.
-            return store.myManualsSubscription != nil ? String(localized: "Standard")
+            return store.hasAddOn ? String(localized: "Standard")
                 : String(localized: "Standard · \(standard.planName)")
         }
         if let organisation = PolicyEnvelope.organizationName {
@@ -245,9 +251,12 @@ struct AllowanceHomeLine: View {
 }
 
 extension StoreKitService {
-    /// Any store subscription that includes no daily limit (Plan NH decision 6). My Manuals is an
-    /// add-on and does not. Licences and organisation profiles are read by `AllowanceExemption`.
+    /// My Manuals or Medical Compliance: held beside a plan, and neither lifts the daily limit.
+    var hasAddOn: Bool { myManualsSubscription != nil || isMedicalComplianceActive }
+
+    /// Any store subscription that includes no daily limit (Plan NH decision 6). Licences
+    /// and organisation profiles are read by `AllowanceExemption`.
     var hasUnlimitedPlan: Bool {
-        standardSubscription != nil || isFieldAssistPurchased || isMedicalComplianceActive
+        standardSubscription != nil || isFieldAssistPurchased
     }
 }

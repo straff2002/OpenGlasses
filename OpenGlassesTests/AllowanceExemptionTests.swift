@@ -20,7 +20,6 @@ final class AllowanceExemptionTests: XCTestCase {
         let cases: [(WritableKeyPath<AllowanceExemption.Inputs, Bool>, AllowanceExemption.Reason)] = [
             (\.standardActive, .paidTier),
             (\.fieldAssistGranted, .paidTier),
-            (\.medicalActive, .paidTier),
             (\.organisationProfile, .paidTier),
             (\.purchasesUnread, .purchasesUnread),
             (\.quickHelpTurn, .quickHelp),

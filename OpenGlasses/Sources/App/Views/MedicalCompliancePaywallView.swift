@@ -10,12 +10,15 @@ struct MedicalCompliancePaywallView: View {
     @ObservedObject var exportService: MedicalExportService
     @State private var selectedProduct: Product?
     @State private var showRestoreAlert = false
+    @State private var showingStandard = false
+    /// Standard, or a plan that includes it. Read here so a purchase, which changes `storeKit`, redraws.
+    private var hasBasePlan: Bool { AllowanceService.shared.hasBasePlan }
     @ScaledMetric(relativeTo: .largeTitle) private var heroGlyph: CGFloat = 56
     @Environment(\.appAccent) private var accent
 
     var body: some View {
         if storeKit.canAccessMedicalCompliance {
-            HIPAASettingsView(hipaaService: hipaaService, exportService: exportService)
+            HIPAASettingsView(hipaaService: hipaaService, exportService: exportService, hasBasePlan: hasBasePlan)
         } else {
             paywallContent
         }
@@ -90,7 +93,16 @@ struct MedicalCompliancePaywallView: View {
                 .padding(.horizontal, 20)
 
                 // Purchase Button
-                if let product = selectedProduct ?? storeKit.annualProduct ?? storeKit.monthlyProduct {
+                if !hasBasePlan {
+                    Text(MedicalModePlanPolicy.purchaseNote)
+                        .font(.footnote)
+                        .foregroundStyle(.secondary)
+                        .padding(.horizontal, 24)
+                    Button("See Standard") { showingStandard = true }
+                        .buttonStyle(.ogProminent)
+                        .padding(.horizontal, 24)
+                        .sheet(isPresented: $showingStandard) { StandardSubscriptionSheet() }
+                } else if let product = selectedProduct ?? storeKit.annualProduct ?? storeKit.monthlyProduct {
                     Button {
                         Task { await storeKit.purchase(product) }
                     } label: {

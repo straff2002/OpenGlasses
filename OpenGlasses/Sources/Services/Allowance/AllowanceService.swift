@@ -103,8 +103,9 @@ final class AllowanceService: ObservableObject {
         DailyAllowancePolicy.homeStatus(usedSeconds: usedTodaySeconds, exempt: isExempt)
     }
 
-    /// Whether a plan, licence or organisation profile lifts the limit, on any build.
-    var planLiftsLimit: Bool {
+    /// Whether Standard is held, or a plan, licence or organisation profile that includes it, on any
+    /// build. It lifts the daily limit, and the add-ons (My Manuals, Medical Compliance) are bought on top of it.
+    var hasBasePlan: Bool {
         AllowanceExemption.reasons(exemptionInputs(utterance: nil)).contains(.paidTier)
     }
 
@@ -306,7 +307,6 @@ final class AllowanceService: ObservableObject {
         inputs.standardActive = store.standardSubscription != nil
         // `.fieldWork`, never `isGranted`: a My Manuals subscription is granted at the personal tier.
         inputs.fieldAssistGranted = FieldAssistEntitlement.shared.has(.fieldWork)
-        inputs.medicalActive = store.isMedicalComplianceActive
         inputs.organisationProfile = PolicyEnvelope.isManaged
         inputs.purchasesUnread = !store.hasCheckedEntitlements
         inputs.firstAidSessionActive = FirstAidAssistService.shared.isActive
