@@ -6565,7 +6565,7 @@ class LLMService: ObservableObject {
                 return message
             }
             let readings = FieldSessionService.shared.activeSession.map { job in
-                job.spokenReadings.filter { !$0.isRuleChain && $0.unitScope == job.continuityScope }.map(\.quantity)
+                job.spokenReadings.filter { !$0.isRuleChain && job.belongsToCurrentEquipment($0) }.map(\.quantity)
             }
             switch AppleRecordCall.admit(name: name, arguments: made, turn: turn?.words ?? "", before: turn?.before,
                                          offered: turn?.offered ?? false, readings: readings,

@@ -13,7 +13,8 @@ final class ReadingTool: NativeTool {
     pressure 0.28") with 'record_reading', or correct one they gave earlier ("135, not 140") with \
     'correct_reading' — a correction replaces the earlier value on the record; never record it as a \
     new reading or a task. Pass 'quantity' (what was measured), 'value' as the number alone, and \
-    'unit' when said. Pass 'page' only for a manual page the technician confirmed. Readings are recorded as \
+    'unit' when said. A size on the job ("the alcove is 900 wide") is a reading too: also pass \
+    'subject' and 'side', and leave out a unit nobody said. Pass 'page' only for a manual page the technician confirmed. Readings are recorded as \
     the technician's report, not as verified. Requires an active session.
     """
     let parametersSchema: [String: Any] = [
@@ -30,6 +31,12 @@ final class ReadingTool: NativeTool {
             ],
             "value": ["type": "string", "description": "The number alone, without the unit, e.g. '140', '0.28'."],
             "unit": ["type": "string", "description": "The unit as said, e.g. '°F', 'inWC', 'volts'."],
+            "subject": ["type": "string", "description": "For a size: what it is a size of, e.g. 'alcove', 'left cupboard'."],
+            "side": [
+                "type": "string",
+                "enum": DimensionSide.allCases.map(\.rawValue),
+                "description": "For a size: which way it was measured."
+            ],
             "reading_id": ["type": "string", "description": "On correct_reading: the reading to correct, when known."],
             "page": ["type": "string", "description": "A manual page the technician confirmed this against."]
         ],
@@ -67,6 +74,7 @@ final class ReadingTool: NativeTool {
         let page = args["page"] as? String
         switch (args["action"] as? String)?.lowercased() {
         case "record_reading":
+            if let reply = dimensionReply(args, value: value, unit: unit, page: page) { return reply }
             guard let quantity = args["quantity"] as? String,
                   let reading = session.recordReading(quantity: quantity, value: value, unit: unit, page: page) else {
                 return "Say what was measured and the value."
@@ -81,17 +89,67 @@ final class ReadingTool: NativeTool {
             }
             return recorded
         case "correct_reading":
-            switch session.correctReading(id: Self.text(args["reading_id"]), quantity: Self.text(args["quantity"]),
+            switch session.correctReading(id: Self.text(args["reading_id"]), quantity: Self.correctedName(args),
                                           value: value, unit: unit, page: page) {
             case .success(let corrected):
-                return "Corrected \(corrected.quantity) to \(corrected.valueWithUnit). The earlier value stays "
+                let size = corrected.dimensionLength?.text ?? corrected.valueWithUnit
+                let reply = "Corrected \(corrected.quantity) to \(size). The earlier value stays "
                     + "on the record as corrected; it is not a second reading."
                     + citationNote(asked: page, kept: corrected.citation)
+                if corrected.isDimension { ExactToolReply.record(ManualReply(reply), isRequired: true) }
+                return reply
             case .failure(let refusal):
                 return refusal.message
             }
         default:
             return "Use record_reading or correct_reading."
+        }
+    }
+
+    /// Records a size of something on the job (Plan PD P2), or asks for what is missing before it
+    /// saves anything. Nil when the call is an ordinary reading. The size is said back as the app
+    /// understood it, so a misheard one is heard at once.
+    private func dimensionReply(_ args: [String: Any], value: String, unit: String?, page: String?) -> String? {
+        guard !value.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { return nil }
+        let saidWithUnit = JobDimensions.read(value: value, unit: unit, assuming: nil)
+        let isLength = (try? saidWithUnit.get()) != nil
+        switch JobDimensions.naming(quantity: Self.text(args["quantity"]), subject: Self.text(args["subject"]),
+                                    side: Self.text(args["side"]), isLength: isLength) {
+        case .ordinary:
+            return nil
+        case .missingSide(let subject):
+            return "Could not tell which side of the \(subject.prefix(48)) that is, so nothing was saved. "
+                + "Ask if it is the width, depth, height, length or diameter."
+        case .missingSubject(let side):
+            return "Say what the \(side.rawValue) is of. Nothing was saved."
+        case .dimension(let subject, let side, let quantity):
+            switch JobDimensions.read(value: value, unit: unit, assuming: session.jobDimensions?.assumedUnit) {
+            case .failure(let why):
+                return JobDimensions.refusal(why, name: quantity, value: value)
+            case .success(let read):
+                let entry = JobDimensions.Entry(subject: subject, side: side, quantity: quantity,
+                                                value: read.value, unit: read.unit, length: read.length)
+                guard let reading = session.recordDimension(entry, page: page) else {
+                    return "Say what was measured and the value."
+                }
+                let reply = "Recorded \(reading.quantity) \(read.length.text), as the technician reported it."
+                    + (session.jobDimensions?.alsoHeld(beside: reading) ?? "")
+                    + citationNote(asked: page, kept: reading.citation)
+                ExactToolReply.record(ManualReply(reply), isRequired: true)
+                return reply
+            }
+        }
+    }
+
+    /// What a correction names: the quantity, or a size's subject and side.
+    private static func correctedName(_ args: [String: Any]) -> String? {
+        let quantity = text(args["quantity"])
+        guard text(args["subject"]) != nil || text(args["side"]) != nil else { return quantity }
+        switch JobDimensions.naming(quantity: quantity, subject: text(args["subject"]), side: text(args["side"]),
+                                    isLength: false) {
+        case .dimension(_, _, let name): return name
+        case .missingSubject(let side): return side.rawValue
+        case .ordinary, .missingSide: return quantity ?? text(args["subject"])
         }
     }
 

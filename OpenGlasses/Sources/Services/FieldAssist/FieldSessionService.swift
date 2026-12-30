@@ -2343,7 +2343,7 @@ final class FieldSessionService: ObservableObject {
         if !toolPutUpPageThisTurn { stageFigure(nil) }
         let superseded = Set(session.spokenReadings.compactMap(\.supersedes))
         let readings = session.spokenReadings
-            .filter { !superseded.contains($0.id) && !$0.isRuleChain && $0.unitScope == session.continuityScope }
+            .filter { !superseded.contains($0.id) && !$0.isRuleChain && session.belongsToCurrentEquipment($0) }
             .map { [$0.quantity, $0.value, $0.unit].compactMap { $0 }.filter { !$0.isEmpty }.joined(separator: " ") }
         let procedure = runner?.promptContext()
         let chain = activeChain == nil ? nil : chainPromptContext()
@@ -4535,7 +4535,7 @@ final class FieldSessionService: ObservableObject {
     /// technician verified that page (Decision 2); speech is the technician's report (FM).
     @discardableResult
     func recordReading(quantity: String, value: String, unit: String?, page: String? = nil,
-                       at: Date = Date()) -> SpokenReading? {
+                       dimension: JobDimensions.Entry? = nil, at: Date = Date()) -> SpokenReading? {
         let quantity = quantity.trimmingCharacters(in: .whitespacesAndNewlines)
         let value = value.trimmingCharacters(in: .whitespacesAndNewlines)
         guard let session = activeSession, !quantity.isEmpty, !value.isEmpty else { return nil }
@@ -4545,13 +4545,29 @@ final class FieldSessionService: ObservableObject {
                                     unitScope: session.continuityScope,
                                     taskId: session.activeTask?.id, at: at,
                                     citation: verifiedCitation(page),
-                                    procedureId: step?.procedureId, procedureStepId: step?.stepId)
+                                    procedureId: step?.procedureId, procedureStepId: step?.stepId,
+                                    subject: dimension?.subject, side: dimension?.side,
+                                    nanometres: dimension?.length.nanometres)
         mutateSession { $0.spokenReadings.append(reading) }
         attachEvidence { evidence in
             if !evidence.readings.contains(reading.id) { evidence.readings.append(reading.id) }
         }
         logReading(reading, kind: .readingRecorded)
         return reading
+    }
+
+    /// Record a size of something on the job (Plan PD P2): a reading that also has a subject, a side
+    /// and an exact length.
+    @discardableResult
+    func recordDimension(_ entry: JobDimensions.Entry, page: String? = nil, at: Date = Date()) -> SpokenReading? {
+        recordReading(quantity: entry.quantity, value: entry.value, unit: entry.unit, page: page,
+                      dimension: entry, at: at)
+    }
+
+    /// The sizes on the open job, or nil with no job open or no access to field work.
+    var jobDimensions: JobDimensions? {
+        guard hasCurrentWorkAccess, let session = activeSession else { return nil }
+        return JobDimensions(readings: session.spokenReadings)
     }
 
     /// Record a value read off a photographed instrument (Plan IS P1): the same shape as a spoken
@@ -4633,8 +4649,19 @@ final class FieldSessionService: ObservableObject {
         }
         let value = value.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !value.isEmpty else { return .failure(.noValue) }
-        let correction = SpokenReading(quantity: target.quantity, value: value,
-                                       unit: SpokenReading.normalisedUnit(unit) ?? target.unit,
+        var newValue = value
+        var newUnit = SpokenReading.normalisedUnit(unit) ?? target.unit
+        var length: Length?
+        if target.isDimension {
+            // A size stays a size: the new value has to be one too, in the old one's unit if none is said.
+            switch JobDimensions.read(value: value, unit: unit, assuming: target.dimensionLength?.unit) {
+            case .success(let read): (length, newValue, newUnit) = (read.length, read.value, read.unit)
+            case .failure(let why):
+                return .failure(.notASize(JobDimensions.refusal(why, name: target.quantity, value: value)))
+            }
+        }
+        let correction = SpokenReading(quantity: target.quantity, value: newValue,
+                                       unit: newUnit,
                                        unitScope: target.unitScope, taskId: target.taskId, at: at,
                                        supersedes: target.id,
                                        citation: verifiedCitation(page) ?? target.citation,
@@ -4642,7 +4669,9 @@ final class FieldSessionService: ObservableObject {
                                        // and against the same procedure step (Plan KM P3).
                                        refrigerant: target.refrigerant,
                                        refrigerantSource: target.refrigerantSource,
-                                       procedureId: target.procedureId, procedureStepId: target.procedureStepId)
+                                       procedureId: target.procedureId, procedureStepId: target.procedureStepId,
+                                       subject: target.subject, side: target.side,
+                                       nanometres: length?.nanometres)
         mutateSession { $0.spokenReadings.append(correction) }
         logReading(correction, kind: .readingCorrected)
         return .success(correction)
@@ -4673,6 +4702,9 @@ final class FieldSessionService: ObservableObject {
         if let supersedes = reading.supersedes { payload["supersedes"] = AnyCodable(supersedes) }
         if let citation = reading.citation { payload["citation"] = AnyCodable(citation) }
         if let marks = reading.pictureMarks { payload["picture_marks"] = AnyCodable(marks) }
+        if let subject = reading.subject { payload["subject"] = AnyCodable(subject) }
+        if let side = reading.side { payload["side"] = AnyCodable(side.rawValue) }
+        if let nanometres = reading.nanometres { payload["nanometres"] = AnyCodable(nanometres) }
         logger?.append(.init(timestamp: reading.at, kind: kind,
                              text: "\(reading.quantity) \(reading.valueWithUnit)", payload: payload))
     }
