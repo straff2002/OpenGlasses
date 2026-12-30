@@ -1,6 +1,6 @@
 # Plan OI — Experimental Features in Their Own Section, and a Build for Meta's Review
 
-**Status:** 🚧 P0 and P1 in draft [PR 1476](https://github.com/straff2002/OpenGlasses/pull/1476), 2026-12-20; the Release build and a look at the screens in the simulator are done, CI and a check on a phone are owed. P2 and P3 not started.
+**Status:** 🚧 P0 and P1 merged, [PR 1476](https://github.com/straff2002/OpenGlasses/pull/1476), 2026-12-21; a check on a phone is owed. P2 not started. P3 started 2026-12-30: decision 6 taken and built, an app terms page written, the declarations drafted for the owner to check; nothing submitted.
 **Origin:** the owner, 2026-12-20. Experimental features are hard to find in Advanced › Developer. They
 should sit under an Experimental header in the area they belong to, and a build should be possible with
 or without them. The first use is the build Meta reviews, so what is finished and what is not has to be
@@ -162,9 +162,9 @@ declarations ask for "any information a reviewer needs to test the main flow".
 | Meta asks about | In the app | Work before answering |
 |---|---|---|
 | What it does; data sent to others | Assistant on the wearer's chosen AI provider; consent is asked per service | List every recipient from `NetworkRouteRegistry` and the privacy manifest, with retention |
-| Identifying people | Face recognition was removed 2026-11-13 | Settle speaker names (decision 6) |
+| Identifying people | Face recognition was removed 2026-11-13; speaker names are not saved (decision 6) | Answer No |
 | Recording people nearby | Video and audio recording, ambient captions, Memory Rewind, Instant Replay | Say for each how people nearby can tell, and what is kept |
-| Sensitive places | Clinics and Medical Compliance | Say what medical mode turns off |
+| Sensitive places | Medical Compliance mode; clinic use is a planned test, not started (owner, 2026-12-30) | Say so, and what the mode turns off |
 | Live streaming | Broadcast, the browser viewer, expert calls | Declare it |
 | Content for over-18s | None known | Confirm |
 
@@ -172,14 +172,23 @@ declarations ask for "any information a reviewer needs to test the main flow".
 invitation to our tester channel. It does not open the App Store: Meta's iOS guide still says publishing
 there is not supported with this SDK, so the store build stays phone-only.
 
+**Where it stands, 2026-12-30.** The owner confirms the organisation is verified, the name and both icons are
+in, and TestFlight builds have connected through Meta AI. Meta also requires a terms link: the site's terms
+covered only the website, so the app has its own page at `/terms/app/`. The review build waits for the open
+fix PRs. Left for the owner: the terms and privacy links on Product listing, experimental capabilities off in
+Configuration before the version is created, and the declarations, which lock on first submission. Our seven
+experiments that start on stay on in the review build unless the owner says otherwise.
+
 ## Decisions still needed
 
 6. **Speaker names in captions.** Diarization numbers the speakers, and a name typed for Speaker 1 is
    saved and given to Speaker 1 next time, whoever that is. The app does not recognise voices, but it can
    put the wrong person's name on somebody, and to a reviewer it looks like identification by voice, which
-   Meta forbids. *Recommended: forget the names when the session ends, in every build.*
+   Meta forbids. **Taken, owner 2026-12-30:** names are forgotten when captions stop or pause, in every
+   build, and are never saved. Lines already said keep their label (`settleSpeakerNames`), and names earlier
+   versions saved are removed at launch (`RetiredSpeakerNamesCleanup`).
 7. **The medical export screen says "Coming Soon"** for platforms that are not built. *Recommended: leave
-   those platforms out of the list until they are.*
+   those platforms out of the list until they are.* The text is no longer in the sources (2026-12-30).
 
 ## Order
 

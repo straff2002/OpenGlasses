@@ -134,6 +134,8 @@ Position: a half-day of engineering (recording marker, medical export provenance
 
 ### 3.7 🟢 Speaker diarization and naming is not biometric identification
 
+> **Update, 30 December 2026:** a typed name is no longer saved. It is held in memory, forgotten when captions stop or pause, and never re-attached to a later speaker; lines already said keep their label. Names earlier versions saved are removed at launch.
+
 Deepgram returns per-session cluster ids; the app maps an id to a typed name in UserDefaults. There is no voiceprint, no embedding, no cross-session voice matching. A name attached to "Speaker 1" simply re-attaches to whatever Deepgram labels id 0 next time. That is outside Annex III 1(a). Two hygiene points: `AIFeatureRegistry` tags it `.biometric`, which overstates it and would mislead a classification file; and `RecordingTranscriber.swift:30` uploads saved recordings to Deepgram batch whenever a key is present, even with the diarization toggle off. Bystander audio to Deepgram is a GDPR matter and the settings copy handles it honestly.
 
 ### 3.8 🟢 Business deployment today, 🟠 the designs on the shelf
