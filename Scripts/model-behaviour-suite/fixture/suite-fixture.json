@@ -51,7 +51,7 @@
         }
       },
       "calendar" : {
-        "description" : "Read or change the calendar.",
+        "description" : "Calendar events and appointments.",
         "parameters" : {
           "properties" : {
             "action" : {
@@ -85,7 +85,7 @@
               "type" : "string"
             },
             "start_time" : {
-              "description" : "e.g. 3pm",
+              "description" : "Clock time",
               "type" : "string"
             },
             "title" : {
@@ -238,7 +238,7 @@
         }
       },
       "keep_asking" : {
-        "description" : "Keep asking the user until something is done.",
+        "description" : "Nag or keep asking the user until something is done.",
         "parameters" : {
           "properties" : {
             "action" : {
@@ -271,7 +271,7 @@
         }
       },
       "memory_search" : {
-        "description" : "Recall something from an earlier day.",
+        "description" : "Recall what the user told you on an earlier day.",
         "parameters" : {
           "properties" : {
             "query" : {
@@ -302,7 +302,7 @@
               "type" : "string"
             },
             "query" : {
-              "description" : "Song, artist or playlist",
+              "description" : "Song or artist, if named",
               "type" : "string"
             }
           },
@@ -313,7 +313,7 @@
         }
       },
       "remember_scene" : {
-        "description" : "Remember what the user is looking at now, by camera.",
+        "description" : "Save or remember what the user is looking at now.",
         "parameters" : {
           "properties" : {
             "note" : {
@@ -328,7 +328,7 @@
         }
       },
       "reminder" : {
-        "description" : "Reminders and to-dos.",
+        "description" : "Remind the user to do something. Their to-do list.",
         "parameters" : {
           "properties" : {
             "action" : {
@@ -355,7 +355,7 @@
         }
       },
       "set_alarm" : {
-        "description" : "Alarms at a clock time, or to wake up.",
+        "description" : "Set or cancel an alarm, or wake the user.",
         "parameters" : {
           "properties" : {
             "action" : {
@@ -372,11 +372,11 @@
               "type" : "string"
             },
             "repeat" : {
-              "description" : "every day, weekdays or day names",
+              "description" : "weekdays, or day names",
               "type" : "string"
             },
             "time" : {
-              "description" : "e.g. 7:00 AM",
+              "description" : "Clock time, AM or PM",
               "type" : "string"
             }
           },
@@ -387,7 +387,7 @@
         }
       },
       "set_timer" : {
-        "description" : "Count down for a length of time.",
+        "description" : "Count down a length of time.",
         "parameters" : {
           "properties" : {
             "seconds" : {
@@ -421,7 +421,7 @@
               "type" : "string"
             },
             "space_width" : {
-              "description" : "e.g. 720 mm",
+              "description" : "Number and unit",
               "type" : "string"
             }
           },
@@ -472,7 +472,7 @@
         }
       },
       "web_search" : {
-        "description" : "Search the web for news, prices, scores, opening hours. Not for facts you know.",
+        "description" : "Search the web for news, prices, scores, shop hours. Not for facts you know.",
         "parameters" : {
           "properties" : {
             "query" : {
@@ -603,7 +603,7 @@
     "apple.tool.activity" : "87d1612f68c9589c62a60e44e17c3e032d87f26ed33ec324717002d028b41ab7",
     "apple.tool.brightness" : "69ad6c4ae78084fe0be982126fce63b689d46ef504fbae8b4c34fdcc36e08d2a",
     "apple.tool.calculate" : "1191effdde0e47033f113afa4a9a46be5ad4f64a49c83d5ec4d76760185f21e3",
-    "apple.tool.calendar" : "e2c67ad3e95edd2d59ce22a81d77cb100615d5efa877bac84c894f47213b9eab",
+    "apple.tool.calendar" : "114b4d194dd32dc8d0846d88e81e53ca4dd9ede3239a9872c6d0a540137c5ef6",
     "apple.tool.deliver_report" : "654be8b1b66e36098f56a9f0fc09311a25e5979a4f5c18462e1aa08aad48471f",
     "apple.tool.device_info" : "7ee206f284a4428630e2ae94886da78f9036b7b91b3ecdbbb818a08ada36926d",
     "apple.tool.field_session" : "19ba40464b6a92c4ccfe3b2373573be1287892cf36d56d521d3456756ede67c9",
@@ -611,17 +611,17 @@
     "apple.tool.get_datetime" : "5ac09d7d59a344318efdd4f528b73020afd1892bf5126c386dea9d3e2e9ebb61",
     "apple.tool.get_weather" : "6d026655573ff7f0f5338e99d261bc670c3d3ad1dd500ddd3c63a0009aba8d7f",
     "apple.tool.health_summary" : "b18bccf0f7724e7adb888cd75bb8321e593533b7e82e9815be2f3a477f49324a",
-    "apple.tool.keep_asking" : "27db6f486bc85e3db32d5d34780cd4ad135aabe8f572359116785835e2e1eeb0",
-    "apple.tool.memory_search" : "b7c51fe8441f747688527e5e2bd46c0953022898832742661448f547139698a4",
-    "apple.tool.music_control" : "ec350982a7c82c29ad3702813feaeabc8d183dd24412a3d36b5338f9ebd6d0eb",
-    "apple.tool.remember_scene" : "b6575c3a33c46a60dbd79bcf7ab205b0e854995d7df63eccd37962ebd788d342",
-    "apple.tool.reminder" : "7f8bbc48bf6d3c58c22b40fb6b1408b6b353d7be25b6925e7740448883c44290",
-    "apple.tool.set_alarm" : "ed590bc4a478046b932da01886f697cedafe4274dd2407f958ddeafff9c25d7d",
-    "apple.tool.set_timer" : "8cece0d40fdfc379b23fbefe94cba220a2723e4c7246a86ea1455810c422efbb",
-    "apple.tool.size_check" : "a6b3d200e5228671d486b64cb7ab919490ef0d52b2ac590fbdbf5f103c653f9a",
+    "apple.tool.keep_asking" : "9b55a40732bf9526596e9956ef78e40cd8cdc615594fd2b5cf5ae644bebc7105",
+    "apple.tool.memory_search" : "c9f2199df78690d29d85b8ad099a7a9b93bbc0aca24cb2e51da129aee37a0b77",
+    "apple.tool.music_control" : "850d8604e7ec1cb403f0224f4d7b5d7112691ac7a55a8918b1093e8ec2225ae3",
+    "apple.tool.remember_scene" : "97057fb9f80de0a18ce33985bba785d64dbb2fba99d26c7550260f8c796b3b55",
+    "apple.tool.reminder" : "9a0dc67838bd87eafed1c7fe0aedd1c0ca9c6ce18bc30f871daf3307139a8b56",
+    "apple.tool.set_alarm" : "525e27f8d95f9aa0f87d75685419a40e3b146c69fedca8d7915f6976169b1283",
+    "apple.tool.set_timer" : "a500e33a89c0eb93454bda7701f678e4f47cadee40d5bbd6ea5d56de0072c9f1",
+    "apple.tool.size_check" : "63ae87593493dd7aa87995440007393096284f36100eb3e89629691f36b7d0b9",
     "apple.tool.step_count" : "3f3a2e35edb6aed4a9bfb19c557c3bbac7b1aacac1e7197acc5a1ebb868d44ea",
     "apple.tool.table_lookup" : "370e9d8e29a9a6c7d4d4e6173ce18115c34ec2c1a2212daf77294be1687c2163",
-    "apple.tool.web_search" : "7751c43a233cf9fa9c38097e30eb6cb6c6e6a0994f8026e17c2f44ffb483b0fb",
+    "apple.tool.web_search" : "d7c7d1ed1c9cb7f77fe28937174ee66df7d7d8de176924ddae7570aa335f6117",
     "apple.tool.where_am_i" : "797db070ab6da82f6223cbd3f738b7db2e8b81a649d354b8b8b4e5f8378ad206",
     "cloud.prompt.directStable" : "e0dce4e6622ba2bf150caa9813a9568c218583f7b3c0f432b41b0912581ad6e0",
     "cloud.prompt.lean" : "68f2e70e79fbd540e16bbb0941de8c3055553f105d241e70aed479897da6d260",

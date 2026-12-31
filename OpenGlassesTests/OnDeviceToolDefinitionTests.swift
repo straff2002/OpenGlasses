@@ -162,6 +162,18 @@ final class OnDeviceToolDefinitionTests: XCTestCase {
         }
     }
 
+    /// The model copies an example into an argument it has no value for, so none is a size or a time.
+    func testNoExampleCouldBeTakenForWhatTheUserSaid() {
+        var examples = Set<String>()
+        for (name, short) in OnDeviceToolDefinitions.all {
+            for argument in short.arguments where argument.description?.contains("e.g.") == true {
+                examples.insert("\(name).\(argument.name)")
+            }
+        }
+        XCTAssertEqual(examples, ["get_datetime.timezone", "calculate.expression"],
+                       "an example a model could copy as the answer: say what goes there instead")
+    }
+
     /// The owner's decision of 2026-12-02 is held by the call's own check too; the model isn't shown
     /// a way to save to the job either.
     func testTheJobToolOnlyStartsPausesResumesAndEnds() throws {

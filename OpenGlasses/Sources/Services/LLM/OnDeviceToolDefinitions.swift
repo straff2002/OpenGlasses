@@ -62,6 +62,9 @@ struct OnDeviceToolDefinition: Sendable {
 /// text, so a number would be ignored. `OnDeviceToolDefinitionTests` holds each one to its tool, and
 /// lists what it leaves out. The words are chosen by trying them on Apple's model, so try a change
 /// there too (Plan PO).
+///
+/// No example gives a size, a time or a number the user might have meant: the model fills a gap with
+/// it. "e.g. 720 mm" came back as the width of a gap the user had said was 2 m.
 enum OnDeviceToolDefinitions {
 
     /// What a small model is shown for a tool: its short definition, or the full one for a tool that
@@ -81,29 +84,29 @@ enum OnDeviceToolDefinitions {
             .text("location", "Place, only if named"),
         ]),
         "where_am_i": .init("The user's street address or suburb."),
-        "calendar": .init("Read or change the calendar.", [
+        "calendar": .init("Calendar events and appointments.", [
             .choice("action", ["today", "tomorrow", "next", "upcoming", "create", "move", "update", "delete", "undo"],
                     "upcoming: next 7 days", required: true),
             .text("title", "New event's title"),
             .text("search", "To change one: its title"),
             .text("current_date", "Day that one is on now"),
             .text("date", "New day: tomorrow, Friday or YYYY-MM-DD"),
-            .text("start_time", "e.g. 3pm"),
+            .text("start_time", "Clock time"),
             .integer("duration_minutes"),
         ]),
-        "reminder": .init("Reminders and to-dos.", [
+        "reminder": .init("Remind the user to do something. Their to-do list.", [
             .choice("action", ["create", "list", "complete"], required: true),
             .text("title", "What to remember"),
             .text("due_at", "ISO 8601, if said"),
         ]),
-        "set_timer": .init("Count down for a length of time.", [
+        "set_timer": .init("Count down a length of time.", [
             .integer("seconds", "10 minutes is 600", required: true),
         ]),
-        "set_alarm": .init("Alarms at a clock time, or to wake up.", [
+        "set_alarm": .init("Set or cancel an alarm, or wake the user.", [
             .choice("action", ["set", "list", "cancel", "cancel_all"]),
-            .text("time", "e.g. 7:00 AM"),
+            .text("time", "Clock time, AM or PM"),
             .text("date", "tomorrow or YYYY-MM-DD"),
-            .text("repeat", "every day, weekdays or day names"),
+            .text("repeat", "weekdays, or day names"),
         ]),
         "calculate": .init("Work out a sum or percentage.", [
             .text("expression", "e.g. 240 * 0.18", required: true),
@@ -117,7 +120,7 @@ enum OnDeviceToolDefinitions {
         "music_control": .init("Play, pause or skip music.", [
             .choice("action", ["play", "pause", "next", "previous", "now_playing", "volume_up", "volume_down"], "next: skip",
                     required: true),
-            .text("query", "Song, artist or playlist"),
+            .text("query", "Song or artist, if named"),
         ]),
         "step_count": .init("Steps, distance walked and floors climbed today."),
         "health_summary": .init("The user's heart rate, or last night's sleep.", [
@@ -127,28 +130,28 @@ enum OnDeviceToolDefinitions {
         "activity": .init("Jobs this assistant did, will do, or needs the user for.", [
             .choice("action", ["today", "next", "waiting"], required: true),
         ]),
-        "remember_scene": .init("Remember what the user is looking at now, by camera.", [
+        "remember_scene": .init("Save or remember what the user is looking at now.", [
             .text("note", "The user's own words for it"),
         ]),
-        "memory_search": .init("Recall something from an earlier day.", [
+        "memory_search": .init("Recall what the user told you on an earlier day.", [
             .text("query", required: true),
         ]),
         "size_check": .init("Work out if an item fits a gap or doorway. Only sizes the user said, with units.", [
-            .text("space_width", "e.g. 720 mm"),
+            .text("space_width", "Number and unit"),
             .text("space_height"),
             .text("space_depth"),
             .text("item_width"),
             .text("item_height"),
             .text("item_depth"),
         ]),
-        "keep_asking": .init("Keep asking the user until something is done.", [
+        "keep_asking": .init("Nag or keep asking the user until something is done.", [
             .choice("action", ["add", "list", "done", "stop_today", "remove"], "add to start",
                     required: true),
             .text("title", "What to ask about"),
             .text("first_ask", "Start time, if said"),
             .integer("interval_minutes"),
         ]),
-        "web_search": .init("Search the web for news, prices, scores, opening hours. Not for facts you know.", [
+        "web_search": .init("Search the web for news, prices, scores, shop hours. Not for facts you know.", [
             .text("query", required: true),
         ]),
 
@@ -170,7 +173,7 @@ enum OnDeviceToolDefinitions {
 
         // MARK: Manuals
         "manual_figure": .init("Open a figure, table or page of a manual by its number.", [
-            .text("figure", "e.g. Figure 58"),
+            .text("figure", "Its number, as said"),
             .text("printed_page", "Page number"),
             .text("document", "Manual, if named"),
         ]),
