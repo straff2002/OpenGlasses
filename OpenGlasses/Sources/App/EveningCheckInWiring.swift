@@ -71,12 +71,12 @@ extension AppState {
     }
 
     /// §5: the wearer tapped the check-in's notification. My Day opens on the Waiting on you section,
-    /// and the delivery policy runs: inside the window, and outside quiet hours, the check-in is said
-    /// if tonight's has not been; otherwise the list is on the page.
+    /// and the check-in is said if scheduled briefings are spoken, inside the window and outside quiet
+    /// hours; otherwise the list is on the page.
     func openCheckInFromNotification(dayKey: String) {
         requestedTab = .voice
         myDayPageRequested = true
-        Task { @MainActor [weak self] in await self?.myDayDelivery.evaluate() }
+        Task { @MainActor [weak self] in await self?.myDayDelivery.openTapped(.checkIn, dayKey: dayKey) }
     }
 
     /// §8: the scheduled check-in, spoken, also goes on the lens as one card through the answer
