@@ -17,6 +17,8 @@ enum DigestSource: String, Codable, CaseIterable {
     case goal
     /// A price watch that has something to tell (Plan IZ P2): a drop, a possible drop, or its end.
     case shopping
+    /// Something the wearer asked to be told about (Plan JO): a headline, or what they wait for.
+    case watcher
 
     /// The deterministic fallback line's tag: `[Calendar] Standup in 8 min`.
     var displayTag: String {
@@ -29,6 +31,7 @@ enum DigestSource: String, Codable, CaseIterable {
         case .sync: return String(localized: "Sync")
         case .goal: return String(localized: "Goal")
         case .shopping: return String(localized: "Price", comment: "The tag on a notification about a product's price.")
+        case .watcher: return String(localized: "Watching", comment: "The tag on something the wearer asked to be told about when it turns up.")
         }
     }
 }

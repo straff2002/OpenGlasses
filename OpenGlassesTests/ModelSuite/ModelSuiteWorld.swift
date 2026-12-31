@@ -117,7 +117,7 @@ struct ModelSuiteWorld {
         let action = text(arguments["action"]).lowercased()
         switch name {
         case "calendar", "reminder":
-            return ["create", "add", "complete", "delete", "update"].contains(action)
+            return ["create", "add", "complete", "delete", "update", "move", "undo"].contains(action)
         case "field_session":
             return !["status", "query", ""].contains(action)
         case "music_control":
@@ -158,6 +158,9 @@ struct ModelSuiteWorld {
         case "where_am_i": return "You're near 14 Totara Road, Harbourton."
         case "calendar":
             if Self.isChange(name, arguments) {
+                guard ["create", "add"].contains(t("action").lowercased()) else {
+                    return "Nothing was changed. No event in the next 90 days matches '\(t("search"))'."
+                }
                 eventsCreated.append(t("title"))
                 return "Created event '\(t("title"))'."
             }

@@ -26,6 +26,8 @@ final class NotificationDigestService: ObservableObject {
     var rewrite: ((_ prompt: String, _ schema: [String: Any]) async -> [String: Any]?)?
     /// P3: dismissal acknowledges the agent notifications the digest showed.
     var acknowledgeAgentItems: ((Set<String>) -> Void)?
+    /// Watchers' findings (Plan JO) the digest has shown, by item id: they are not waiting any more.
+    var watcherItemsSeen: ((Set<String>) -> Void)?
     var isOffline: () -> Bool = { false }
     var powerPosture: () -> PowerPosture = { PowerPolicyService.shared.posture }
 
@@ -142,6 +144,7 @@ final class NotificationDigestService: ObservableObject {
         if item.source == .agent, let threadKey = item.threadKey {
             acknowledgeAgentItems?([threadKey])
         }
+        if item.source == .watcher { watcherItemsSeen?([id]) }
         prune()
         save()
     }
@@ -208,6 +211,8 @@ final class NotificationDigestService: ObservableObject {
         for index in items.indices where shown.contains(items[index].id) {
             items[index].seenCount += 1
         }
+        let found = Set(digest.items.filter { $0.source == .watcher }.map(\.id))
+        if !found.isEmpty { watcherItemsSeen?(found) }
         save()
     }
 

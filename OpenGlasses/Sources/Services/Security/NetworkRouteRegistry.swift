@@ -610,7 +610,7 @@ extension NetworkRoute {
         case .connectivityProbe: return ["ConnectivityProbe"]
         case .webSearch: return ["WebSearchTool"]
         case .weatherAttributionMark: return ["WeatherAttributionMarkLoader"]
-        case .newsHeadlines: return ["NewsTool"]
+        case .newsHeadlines: return ["NewsTool", "NewsWatchSource"]
         case .podcastDirectory: return ["AppleLookupPodcastDirectory"]
         case .currencyRates: return ["CurrencyTool"]
         case .aircraftOverhead: return ["AircraftOverheadTool"]

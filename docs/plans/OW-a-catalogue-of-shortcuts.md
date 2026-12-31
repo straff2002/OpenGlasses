@@ -856,7 +856,8 @@ ready-made Shortcuts on a screen called Email and Message Checks, in every build
 makes them. Each finds what is unread from the last day, 25 at most, and hands the start of each to
 `ReviewEmailIntent` or `ReviewMessagesIntent`. Junk, unknown senders and what looks like a sign-in code are left
 out before Avenkin sees them, and with nothing left Avenkin is not called. What the phone doesn't clearly call
-read counts as unread.
+read counts as unread. `Scripts/make-shortcut-run-checks.py` makes a third in the same way, Avenkin Run Checks
+(2026-12-31, Plan [LM](LM-background-and-notification-foundation.md) P5), offered on the Watching screen.
 
 The daily time is inside the file as a `WFTimeOfDayTrigger`, at 8:00 until the wearer changes it. On a Mac,
 Shortcuts' own code reads it as that time, switched off, run without asking and without a notice. The repeat is

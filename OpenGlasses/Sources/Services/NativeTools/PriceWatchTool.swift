@@ -16,7 +16,7 @@ final class PriceWatchTool: NativeTool {
     Watches a product's price and tells the wearer when it drops. 'set' starts a watch on the \
     product named in 'product': under the price in 'below', or under what it costs now when \
     'below' is left out. 'list' says what is being watched. 'stop' ends the watch named in \
-    'product'. A watch is checked by web search twice a day while the app is open, for 30 days. \
+    'product'. A watch is checked by web search twice a day for 30 days, later if the app is closed. \
     Find out what a product is first, then pass its brand, name and size.
     """
 

@@ -33,15 +33,15 @@ struct MusicControlTool: NativeTool {
             ],
             "query": [
                 "type": "string",
-                "description": "What to play, search for or add: a song, artist, album, playlist or station name, optionally 'by <artist>'",
+                "description": "A song, artist, album, playlist or station to play, find or add, optionally 'by <artist>'",
             ],
             "device": [
                 "type": "string",
-                "description": "A Home Assistant speaker's name, when the wearer names one ('kitchen', 'living room')",
+                "description": "A Home Assistant speaker, when the wearer names one ('kitchen')",
             ],
             "provider": [
                 "type": "string",
-                "description": "Only when the wearer names a service: 'apple_music', 'home_assistant', or the service they said (e.g. 'spotify')",
+                "description": "Only when the wearer names one: 'apple_music', 'home_assistant', or the service they said ('spotify')",
             ],
             "level": [
                 "type": "number",
