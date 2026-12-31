@@ -41,6 +41,10 @@ Taken while building:
   rules rewrite every digit; they are now used only for a mostly Chinese text. "er" was dropped from every
   word ("doctor" as "doct"), because the model file's own English setting uses a sound the model lacks; the
   language is now named as `en`. Checked with the same library and model, by speech recognition of ten sentences.
+- The model is told the app's language as the fallback for the reply's, when the app is not in English: for a turn
+  with nothing said, one too short to tell, and translations. What the user speaks still decides. A photo request
+  the app writes itself (the photo button, a Shortcut, a tile) names that language too, since its English is not
+  the user's. A voice that cannot say the app's language is not asked to.
 - Everyday › Getting Around no longer says walking directions are "on the HUD": they are spoken, and shown as
   well on glasses with a display.
 
