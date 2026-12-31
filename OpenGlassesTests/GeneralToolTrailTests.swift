@@ -228,11 +228,15 @@ final class GeneralToolTrailTests: XCTestCase {
                      ["time": "7:00 AM"])
         await expect("Set a notification alarm for you", AlarmTool(realAlarm: nil, fallback: notice, now: { now }),
                      ["time": "7:00 AM"])
-        let tool = AlarmTool(realAlarm: real, fallback: notice, now: { now })
+        let tool = AlarmTool(realAlarm: real, fallback: notice, now: { now }, pause: {})
         await expect(nil, tool, ["action": "show"])
-        await expect("Didn't cancel an alarm", tool, ["action": "cancel"], "there were none")
-        real.cancelledCount = 2
+        await expect("Set an alarm for you", tool, ["time": "8:00 AM"])
+        await expect("Didn't cancel an alarm", tool, ["action": "cancel"], "two match, so it asks which")
+        await expect("Didn't cancel an alarm", tool, ["action": "cancel", "time": "3:00 AM"], "none matches")
         await expect("Cancelled your alarms", tool, ["action": "clear"])
+        await expect("Didn't cancel an alarm", tool, ["action": "clear"], "there were none")
+        await expect("Set an alarm for you", tool, ["time": "7:00 AM"])
+        await expect("Cancelled an alarm", tool, ["action": "cancel", "time": "7:00 AM"])
     }
 
     func testTimersAndFocus() async {
