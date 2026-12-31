@@ -67,6 +67,8 @@ final class ApprovalReversibilityTests: XCTestCase {
         assert(.reversible, "calendar", ["action": "create"])
         assert(.reversible, "keep_asking", ["action": "add"])
         assert(.irreversible, "keep_asking", ["action": "remove"])
+        assert(.reversible, "watch", ["action": "add"])
+        assert(.irreversible, "watch", ["action": "remove"])
     }
 
     func testAnythingUnnamedIsIrreversible() {

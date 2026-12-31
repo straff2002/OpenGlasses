@@ -175,6 +175,7 @@ enum OfflineToolPolicy {
         "vision_assess": .needsNetwork,
         "web_search": .needsNetwork,
         "product_lookup": .needsNetwork,   // the search is the answer; scan_code reads a barcode offline
+        "watch": .degraded,                // the list and the calendar are local; news is checked once back online
         "price_watch": .degraded,          // listing and stopping are local; a new watch can't see today's price
     ]
 

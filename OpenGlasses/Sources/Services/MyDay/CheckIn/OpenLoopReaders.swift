@@ -149,6 +149,31 @@ final class KeepAskingLoopReader: OpenLoopSourceReading {
     }
 }
 
+/// Watchers' findings nobody heard (Plan JO). Nil from `watchers` means the file could not be read.
+@MainActor
+final class WatcherLoopReader: OpenLoopSourceReading {
+    let sources: [OpenLoopSource] = [.watcherFinding]
+    private let watchers: @MainActor () -> [Watcher]?
+
+    init(watchers: @escaping @MainActor () -> [Watcher]?) {
+        self.watchers = watchers
+    }
+
+    /// The production reader.
+    convenience init(store: @escaping @MainActor () -> WatcherStore) {
+        self.init(watchers: {
+            let kept = store()
+            if kept.isUnreadable { kept.reload() }
+            return kept.isUnreadable ? nil : kept.watchers
+        })
+    }
+
+    func readOpenLoops(now: Date, calendar: Calendar) async -> OpenLoopReading {
+        guard let watchers = watchers() else { return .unavailable }
+        return .read(OpenLoopWatchers.loops(watchers, now: now))
+    }
+}
+
 /// The five §10 rows, over the field sessions and the send queue together. With Field Assist off
 /// there is no job to read and the rows are empty, not unreadable. Nil from `facts` means the
 /// job records could not be gathered.

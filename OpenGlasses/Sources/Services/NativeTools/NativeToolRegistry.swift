@@ -59,6 +59,7 @@ final class NativeToolRegistry {
             ReminderLoopReader(source: eventKitStore),
             GoalStepLoopReader(store: { GoalStore.shared }, reminders: eventKitStore),
             KeepAskingLoopReader(service: { KeepAskingService.shared }),
+            WatcherLoopReader(store: { WatcherStore.shared }),
         ])
         self.eveningCheckIn = eveningCheckIn
 
@@ -162,6 +163,7 @@ final class NativeToolRegistry {
         register(GeofenceTool(locationService: locationService))
         register(CarReminderTool())
         register(KeepAskingTool())
+        register(WatchTool())
         register(MultiChannelMessageTool())
         if let captions = ambientCaptionService {
             register(MeetingSummaryTool(captionService: captions))

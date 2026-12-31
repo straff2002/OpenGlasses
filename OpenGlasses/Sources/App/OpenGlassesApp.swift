@@ -107,6 +107,8 @@ final class OpenGlassesAppDelegate: NSObject, UIApplicationDelegate {
         // refill needs no more than they do.
         KeepAskingService.shared.registerActions(on: .shared)
         BackgroundRefreshCoordinator.shared.add(KeepAskingService.shared.backgroundParticipant())
+        // Plan JO: so do the watchers. A finding made with nobody there is a notification.
+        BackgroundRefreshCoordinator.shared.add(WatchRunner.shared.backgroundParticipant())
         LaunchNotificationDelegate.shared.install()
         #if !AVENKIN_PHONE_ONLY
         // Plan MZ: iOS relaunched the app for the ring's link. The ring's central is made again
@@ -3323,6 +3325,7 @@ class AppState: ObservableObject, AppStateProtocol {
         // Plan IW P1: goals and the activity trail can name a person; forgetting them reaches both.
         erasure.goals = GoalStore.shared
         erasure.keepAsking = KeepAskingStore.shared
+        erasure.watchers = WatcherStore.shared
         erasure.activity = ActivityStore.shared
         erasure.agentActivity = agentRelay.activity
         erasure.standingApprovals = StandingApprovalStore.shared
@@ -4033,6 +4036,7 @@ class AppState: ObservableObject, AppStateProtocol {
             erasureStores.companyExperience = CompanyExperienceStore.shared
             erasureStores.goals = GoalStore.shared
             erasureStores.keepAsking = KeepAskingStore.shared
+            erasureStores.watchers = WatcherStore.shared
             erasureStores.activity = ActivityStore.shared
             erasureStores.agentActivity = agentRelay.activity
             erasureStores.standingApprovals = StandingApprovalStore.shared
@@ -5849,6 +5853,7 @@ class AppState: ObservableObject, AppStateProtocol {
         // Plan LE P1: the Evening Check-in's readers, content and motion reading.
         wireEveningCheckIn()
         wireKeepAsking()
+        wireWatching()
         myDayDelivery.onDelivery = { [weak self] slot, text, shouldSpeak, identifier in
             guard let self else { return }
             self.lastResponse = text

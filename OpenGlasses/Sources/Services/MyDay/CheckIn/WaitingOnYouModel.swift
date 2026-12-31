@@ -245,7 +245,9 @@ enum WaitingOnYouText {
             return jobLabel(loop.job)
         case .askAgain:
             return String(localized: "Not confirmed", comment: "My Day, Waiting on you: under a reminder that kept asking and was never answered.")
-        case .draft, .waitingOnOthers, .watcherFinding:
+        case .watcherFinding:
+            return String(localized: "Found something you haven't seen", comment: "My Day, Waiting on you: under the words of something the wearer asked to be told about.")
+        case .draft, .waitingOnOthers:
             return loop.subject
         }
     }

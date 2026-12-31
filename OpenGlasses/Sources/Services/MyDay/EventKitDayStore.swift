@@ -45,6 +45,10 @@ final class EventKitDayStore {
         EKEventStore.authorizationStatus(for: .event) == .fullAccess
     }
 
+    var hasRemindersAccess: Bool {
+        EKEventStore.authorizationStatus(for: .reminder) == .fullAccess
+    }
+
     /// Scheduled My Day must never trigger a first-use permission sheet. A denied/restricted
     /// source is still resolved: its adapter can report an honest partial-availability state.
     var calendarAuthorizationIsResolved: Bool {

@@ -522,6 +522,7 @@ struct ConversationClassifier {
         "set a timer", "set timer", "set an alarm", "alarm",
         "remind me", "reminder", "calendar", "schedule",
         "keep asking", "keep reminding", "nag me", "stop asking",
+        "watching", "watch for", "waiting on", "waiting for", "tell me when", "tell me if",
         "weather", "forecast", "search for", "look up",
         "call", "text", "message", "send", "calculate",
         "convert", "translate", "define", "news",

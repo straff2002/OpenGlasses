@@ -201,6 +201,7 @@ enum ToolEffectClassifier {
         // `PriceWatchTool`: "list" says what is watched; "set" and "stop" change the list.
         "price_watch": ["list"],
         "keep_asking": ["list", "show"],
+        "watch": ["list", "show", "why"],
     ]
 
     /// Whether this call of a tool declared by its strongest (writing) action only reads — the

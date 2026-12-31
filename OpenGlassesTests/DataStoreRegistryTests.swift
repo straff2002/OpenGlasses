@@ -397,6 +397,7 @@ final class DataStoreRegistryTests: XCTestCase {
             (.stagedStockUse, StagedStockUseStore.fileProtection),
             (.goals, GoalStore.fileProtection),
             (.keepAsking, KeepAskingStore.fileProtection),
+            (.watchers, WatcherStore.fileProtection),
             (.preparedCards, PreparedCardStore.fileProtection),
             (.writingStyle, WritingStyleStore.fileProtection),
             (.characterStickers, CharacterStore.fileProtection),
@@ -489,6 +490,13 @@ final class DataStoreRegistryTests: XCTestCase {
                                                               days: .weekly(weekdays: KeepAskingDays.everyDay, except: []),
                                                               createdAt: Date())]))
         try assertAttributes(of: workspace.appendingPathComponent("keep-asking.json"), match: .keepAsking)
+    }
+
+    @MainActor
+    func testWatcherStoreAttributesMatchTheRegistry() throws {
+        let store = WatcherStore(directory: workspace)
+        XCTAssertTrue(store.replace(with: [Watcher(kind: .topic, words: "Registry probe", createdAt: Date())]))
+        try assertAttributes(of: workspace.appendingPathComponent("watchers.json"), match: .watchers)
     }
 
     @MainActor

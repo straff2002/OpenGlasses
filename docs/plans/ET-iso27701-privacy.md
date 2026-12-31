@@ -186,6 +186,7 @@ subject column distinguishes the wearer from a third party who never installed t
 | vaultLedger | `VaultDocumentLedger` | derivedIndex | wearer | platformDefault | no | none | `VaultDocumentLedger.clear(in:)` | `VaultDocumentLedger.forget(documentId:in:)` |
 | vaultLinkStaging | `VaultLinkStagingStore` | documentCorpus | none | complete | yes | deleted when the install finishes, fails or is dismissed; a directory found at launch belonged to an approval that no longer exists and is swept | `VaultLinkStagingStore.removeAbandonedSessions()` | n/a — no subject linkage |
 | voiceSkills | `VoiceSkillStore` | skillDefinition | wearer | platformDefault | no | none | none — skills are removed individually by name | n/a — no subject linkage |
+| watchers | `WatcherStore` | personalMemory | wearer | completeUntilFirstUserAuthentication | yes | at most 20, kept until the wearer removes them; the newest 20 findings of each | `WatcherStore.deleteAll()` | `WatcherStore.forget(matching:)` |
 | workizConnection | `WorkizConnection` | credential | wearer | keychainAfterFirstUnlockThisDeviceOnly | yes | none | `WorkizConnection.remove()` | n/a — no subject linkage |
 | writingStyle | `WritingStyleStore` | personalMemory | wearer | completeUntilFirstUserAuthentication | yes | until the wearer changes it; counts reset when a suggestion is taken or ignored | `WritingStyleStore.deleteAll()` | `WritingStyleStore.forget(matching:)` |
 <!-- END GENERATED: data-lifecycle-matrix -->

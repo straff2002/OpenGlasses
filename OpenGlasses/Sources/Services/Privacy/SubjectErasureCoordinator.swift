@@ -134,6 +134,8 @@ final class SubjectErasureCoordinator {
         var goals: GoalStore?
         /// What the wearer is asked about until it is done (Plan LG).
         var keepAsking: KeepAskingStore?
+        /// What the wearer asked to be told about when it turns up (Plan JO).
+        var watchers: WatcherStore?
         var activity: ActivityStore?
         /// What the wearer's agents asked for (Plan OB P2).
         var agentActivity: AgentActivityLog?
@@ -193,6 +195,7 @@ final class SubjectErasureCoordinator {
         .standingApprovals,
         .goals,
         .keepAsking,
+        .watchers,
         .preparedCards,
         .writingStyle,
         .recordings,
@@ -298,6 +301,8 @@ final class SubjectErasureCoordinator {
                 receipt = eraseGoals(subject)
             case .keepAsking:
                 receipt = eraseKeepAsking(subject)
+            case .watchers:
+                receipt = eraseWatchers(subject)
             case .preparedCards:
                 receipt = erasePreparedCards(subject)
             case .writingStyle:
@@ -849,6 +854,18 @@ final class SubjectErasureCoordinator {
             return .unsupported(.keepAsking, "the keep-asking file could not be opened; nothing in it was changed")
         }
         return .complete(.keepAsking, removed: asking.forget(matching: subject.searchToken))
+    }
+
+    /// Watchers on the person, whole, and from the others what they found about them (Plan JO).
+    private func eraseWatchers(_ subject: ErasureSubject) -> ErasureReceipt {
+        guard let watchers = stores.watchers else {
+            return .unsupported(.watchers, "no watcher store was supplied")
+        }
+        guard case .person = subject else { return .complete(.watchers) }
+        guard !watchers.isUnreadable else {
+            return .unsupported(.watchers, "the watchers file could not be opened; nothing in it was changed")
+        }
+        return .complete(.watchers, removed: watchers.forget(matching: subject.searchToken))
     }
 
     private func erasePreparedCards(_ subject: ErasureSubject) -> ErasureReceipt {

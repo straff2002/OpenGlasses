@@ -311,6 +311,22 @@ final class GeneralToolTrailTests: XCTestCase {
         await expect("Didn't change what I keep asking about", tool, ["action": "remove"], "nothing there")
     }
 
+    func testWatch() async {
+        let world = WatchWorld()
+        var tool = WatchTool()
+        tool.runner = world.runner
+        await expect("Didn't change what I'm watching for", tool, ["action": "add"], "nothing to watch for")
+        await expect(nil, tool, ["action": "list"])
+        await expect("Started watching for something", tool, ["action": "add", "waiting_for": "council letter"])
+        await expect("Didn't change what I'm watching for", tool, ["action": "add", "waiting_for": "council letter"], "already there")
+        await expect("Paused something I was watching for", tool, ["action": "pause", "name": "letter"])
+        await expect("Didn't change what I'm watching for", tool, ["action": "pause", "name": "letter"], "already paused")
+        await expect("Went back to watching for something", tool, ["action": "resume", "name": "letter"])
+        await expect(nil, tool, ["action": "why"])
+        await expect("Stopped watching for something", tool, ["action": "remove", "name": "letter"])
+        await expect("Didn't change what I'm watching for", tool, ["action": "remove", "name": "letter"], "nothing there")
+    }
+
     func testParking() async {
         let store = ParkingStore(directory: root, keepHistory: { false })
         var fails = false

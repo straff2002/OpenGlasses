@@ -313,6 +313,12 @@ struct EverydaySettingsScreen: View {
             } label: {
                 Label("Keep Asking", systemImage: "bell.and.waves.left.and.right")
             }
+        case .watching:
+            NavigationLink {
+                WatchingSettingsView()
+            } label: {
+                Label("Watching", systemImage: "eye")
+            }
         case .parking:
             NavigationLink {
                 ParkingSettingsView(appState: appState)

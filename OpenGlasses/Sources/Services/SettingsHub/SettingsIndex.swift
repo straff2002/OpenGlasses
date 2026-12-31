@@ -70,7 +70,7 @@ enum SettingsScreenID: String, CaseIterable, Sendable {
     // Voice & Triggers
     case buttonsAndGestures, sounds
     // Everyday
-    case memory, goals, activity, myDayContents, preparedCards, myDayDelivery, scheduledTasks, priceWatches, keepAsking
+    case memory, goals, activity, myDayContents, preparedCards, myDayDelivery, scheduledTasks, priceWatches, keepAsking, watching
     case navigation, parking, music, homeAssistant, translation, health
     // Devices & Privacy
     case glasses, displayBackend, templeTaps, appleWatch, smartRing, hardwarePrivacy, insights, teleprompterOnPhone
@@ -547,6 +547,9 @@ enum SettingsIndex {
             screen("keep-asking", String(localized: "Keep Asking"),
                    String(localized: "reminder, tablets, nag, repeat, until done", comment: "Settings search keywords, comma-separated"),
                    in: .everyday, opens: .screen(.keepAsking), gate: member(.keepAsking)),
+            screen("watching", String(localized: "Watching"),
+                   String(localized: "news, tell me when, waiting for, alerts, background checks, shortcut", comment: "Settings search keywords, comma-separated"),
+                   in: .everyday, opens: .screen(.watching), gate: member(.watching)),
             // Getting Around
             screen("walking-navigation", String(localized: "Walking Navigation"),
                    String(localized: "directions, maps, walking, route, turn by turn", comment: "Settings search keywords, comma-separated"),

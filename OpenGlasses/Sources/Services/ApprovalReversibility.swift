@@ -23,6 +23,7 @@ enum ApprovalReversibility: Equatable, Sendable {
         "contextual_note": ["save", "note", "remember"],
         "reminder": ["create", "add", "set"],
         "keep_asking": ["add", "create", "set"],
+        "watch": ["add", "create", "set", "pause", "resume"],
         // Only a new event: moving or deleting one that has other people on it tells them.
         "calendar": ["create", "add"],
         "music_control": ["play", "resume", "pause", "stop", "toggle", "play_pause", "next", "skip",

@@ -208,6 +208,10 @@ enum ActivityTitler {
             "stop_today": "Tried to stop asking for the day",
             "remove": "Tried to stop asking about something for good",
         ], reads: ["list", "show"]),
+        "watch": .init("Tried to change what I'm watching for", actions: [
+            "add": "Tried to start watching for something", "pause": "Tried to pause something I was watching for",
+            "resume": "Tried to go back to watching for something", "remove": "Tried to stop watching for something",
+        ], reads: ["list", "show", "why"]),
         "parking": .init("Tried to save where you parked", actions: [
             "update": "Tried to correct where you parked", "correct": "Tried to correct where you parked",
             "fix": "Tried to correct where you parked",

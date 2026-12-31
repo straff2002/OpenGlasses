@@ -49,6 +49,7 @@ enum SettingsGroupMemberID: String, CaseIterable, Sendable {
     case scheduledTasks
     case priceWatches
     case keepAsking
+    case watching
     case navigation
     case parking
     case music
@@ -141,6 +142,8 @@ enum SettingsGroupCatalog {
                 .init(id: .priceWatches, title: String(localized: "Price Watches"), kind: .link),
                 // Plan LG: answered by voice or on the notification; this is the list.
                 .init(id: .keepAsking, title: String(localized: "Keep Asking"), kind: .link),
+                // Plan JO: news on a topic, and what the wearer is waiting for.
+                .init(id: .watching, title: String(localized: "Watching"), kind: .link),
             ])
         case .gettingAround:
             return SettingsGroup(id: id, title: String(localized: "Getting Around"), members: [
