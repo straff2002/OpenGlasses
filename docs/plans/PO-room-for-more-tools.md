@@ -1,7 +1,7 @@
 # Plan PO — Room for More Tools (every tool counted properly, a short description for the small models, and a test that says when one is dropped)
 
-**Status:** 📝 Drafted 2026-12-31. Nothing here is built. The seven decisions at the end are open,
-each with a recommended answer.
+**Status:** 📝 Drafted 2026-12-31. Nothing here is built. The owner took the recommended answer to
+all seven decisions the same day.
 **Track:** Assistant core. On-device models first; cloud and live models after.
 **Builds on:** [Plan JD](JD-apple-intelligence-tools.md) (tools on Apple's model; its P1 "per-tool
 on-device descriptions" and "measured budget" are taken over here),
@@ -364,6 +364,8 @@ Later, and only if P4 shows a need: the providers' own tool search in place of o
 Ours works with every provider, and the chat keeps its cache.
 
 ## Decisions
+
+**All seven settled 2026-12-31: the owner took the recommended answer, in italics, to each.**
 
 1. **A second, short description for on-device tools.** *Yes, written by hand for every tool those
    models are offered.* Or: slim only the largest four.
