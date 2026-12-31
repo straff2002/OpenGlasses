@@ -102,6 +102,14 @@ final class OpenGlassesAppDelegate: NSObject, UIApplicationDelegate {
     func application(_ application: UIApplication,
                      didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?) -> Bool {
         BackgroundRefreshCoordinator.shared.registerWithSystem()
+        // Plan LG: Done and Stop for today work when the press is what launched the app, so their
+        // handler and a delegate to receive it are in place before launch finishes. The background
+        // refill needs no more than they do.
+        KeepAskingService.shared.registerActions(on: .shared)
+        BackgroundRefreshCoordinator.shared.add(KeepAskingService.shared.backgroundParticipant())
+        // Plan JO: so do the watchers. A finding made with nobody there is a notification.
+        BackgroundRefreshCoordinator.shared.add(WatchRunner.shared.backgroundParticipant())
+        LaunchNotificationDelegate.shared.install()
         #if !AVENKIN_PHONE_ONLY
         // Plan MZ: iOS relaunched the app for the ring's link. The ring's central is made again
         // when `AppState` starts the ring service, and iOS hands the link back to it then.
@@ -1821,7 +1829,7 @@ class AppState: ObservableObject, AppStateProtocol {
     let notificationDigest = NotificationDigestService()
     /// My Day owns its own opt-in schedule; it does not depend on Agent Mode or an LLM.
     lazy var myDayDelivery = MyDayScheduledDeliveryService(myDayService: myDayService)
-    /// Checks the price watches twice a day while the app runs (Plan IZ P2).
+    /// Checks the price watches twice a day (Plan IZ P2), in the shared background wake too.
     lazy var priceChecks: PriceCheckService = makePriceCheckService()
     /// My Day's Waiting on you section (Plan LE P1), over the Evening Check-in.
     lazy var waitingOnYou: WaitingOnYouScreenModel = makeWaitingOnYouModel()
@@ -2689,6 +2697,10 @@ class AppState: ObservableObject, AppStateProtocol {
         // Plan OK P2: a tap on a trip reminder opens its tour.
         jobSendNotificationRouter?.openTour = { [weak self] id in self?.bookingReminders.openTour(id: id) }
         UNUserNotificationCenter.current().delegate = jobSendNotificationRouter
+        if let router = jobSendNotificationRouter {
+            // On the next turn: a tap that launched the app opens its screen once there is an app to open.
+            Task { @MainActor in LaunchNotificationDelegate.shared.handOver(to: router) }
+        }
         // Plan LM P2: the app's notification buttons, registered once, beside the one delegate that
         // routes their presses.
         NotificationActionCatalog.register()
@@ -3312,6 +3324,8 @@ class AppState: ObservableObject, AppStateProtocol {
         erasure.companyExperience = CompanyExperienceStore.shared
         // Plan IW P1: goals and the activity trail can name a person; forgetting them reaches both.
         erasure.goals = GoalStore.shared
+        erasure.keepAsking = KeepAskingStore.shared
+        erasure.watchers = WatcherStore.shared
         erasure.activity = ActivityStore.shared
         erasure.agentActivity = agentRelay.activity
         erasure.standingApprovals = StandingApprovalStore.shared
@@ -3476,6 +3490,7 @@ class AppState: ObservableObject, AppStateProtocol {
     var inConversation: Bool = false {
         didSet {
             guard inConversation != oldValue else { return }
+            assistantAskedLast = false
             if inConversation {
                 recentConversation.began()
                 agentNotificationQueue.noticeMode.conversationBegan()
@@ -3487,6 +3502,10 @@ class AppState: ObservableObject, AppStateProtocol {
             }
         }
     }
+
+    /// The turn just finished ended on a question, so the next words are its answer (Plan LG). Only
+    /// for the conversation it was asked in.
+    private(set) var assistantAskedLast = false
 
     /// When the wearer last took part in a conversation (Plan GE). Not `lastInteractionAt`, which
     /// starts at launch and moves on a wake word heard by mistake.
@@ -3740,6 +3759,18 @@ class AppState: ObservableObject, AppStateProtocol {
                                                                                  summary: summary)
             }
             nativeToolRegistry.register(noteTool)
+        }
+
+        // A calendar event with other people on it is changed only after the wearer is asked.
+        if let calendarTool = nativeToolRegistry.tool(named: "calendar") as? CalendarTool {
+            calendarTool.confirm = { [weak self] question in
+                guard let self else { return .declined }
+                let always = StandingApprovalPolicy.calendar(question.kind)
+                if self.nativeToolRouter.standingYesCoversQuestion(always) { return .approved }
+                return await self.toolConfirmationCoordinator.requestConfirmation(
+                    toolName: "calendar", summary: question.text, alwaysOptions: [always],
+                    answerWithin: question.answerWithin)
+            }
         }
 
         // "Where are my keys?" looks through the same facts, for a place told as "remember that…".
@@ -4004,6 +4035,8 @@ class AppState: ObservableObject, AppStateProtocol {
             erasureStores.learningEntries = LearningEntryStore.shared
             erasureStores.companyExperience = CompanyExperienceStore.shared
             erasureStores.goals = GoalStore.shared
+            erasureStores.keepAsking = KeepAskingStore.shared
+            erasureStores.watchers = WatcherStore.shared
             erasureStores.activity = ActivityStore.shared
             erasureStores.agentActivity = agentRelay.activity
             erasureStores.standingApprovals = StandingApprovalStore.shared
@@ -4388,6 +4421,8 @@ class AppState: ObservableObject, AppStateProtocol {
         // no model call and so go first in a short wake).
         BackgroundRefreshCoordinator.shared.add(agentScheduler.promptTaskBackgroundParticipant())
         BackgroundRefreshCoordinator.shared.add(agentRelayBackgroundParticipant())
+        // Plan LM P5: the price watches after them, one web search each.
+        BackgroundRefreshCoordinator.shared.add(priceChecks.backgroundParticipant())
 
         setupServiceCallbacks()
 
@@ -5817,6 +5852,8 @@ class AppState: ObservableObject, AppStateProtocol {
         }
         // Plan LE P1: the Evening Check-in's readers, content and motion reading.
         wireEveningCheckIn()
+        wireKeepAsking()
+        wireWatching()
         myDayDelivery.onDelivery = { [weak self] slot, text, shouldSpeak, identifier in
             guard let self else { return }
             self.lastResponse = text
@@ -8938,7 +8975,8 @@ class AppState: ObservableObject, AppStateProtocol {
 
     /// What a check found, filed in the digest: one item per watch, so a later notice replaces the
     /// earlier one. A firm drop is also shown on the lens and said aloud, but only to someone who
-    /// is there, outside quiet hours and not mid-turn; otherwise the digest and My Day carry it.
+    /// is there, outside quiet hours and not mid-turn. Found with the app out of sight, it is one
+    /// notification; otherwise the digest and My Day carry it.
     private func deliverPriceNotice(_ notice: PriceWatchPhraser.Notice, for watch: PriceWatch) {
         let id = "price-watch-\(watch.id.uuidString)"
         // The shop's name was read off a web page, so the line is shown as it is and no model
@@ -8948,15 +8986,15 @@ class AppState: ObservableObject, AppStateProtocol {
                                   isOutsideText: true)
         guard notice.isDrop else { return }
         glassesDisplay.showNotification(title: nil, body: notice.text, icon: .info, duration: 8)
-        let quiet = MyDayDeliveryPolicy.isQuiet(at: Date(), calendar: .current, settings: .current)
-        let busy = isProcessing || isListening || speechService.isSpeaking
-        guard presenceMonitor.mode != .away, !quiet, !busy, !assistantAsleep else { return }
-        let line = notice.text
-        Task { [speechService] in
-            await AgentSpeechRoute.say(orPost: AgentMessageNotification.request(
-                id: id, from: String(localized: "The price dropped"), message: line)) {
-                await speechService.speak(line, source: .alert, mirrorToHUD: false)
-            }
+        func request(sound: Bool) -> UNNotificationRequest {
+            AgentMessageNotification.request(id: id, from: String(localized: "The price dropped"),
+                                             message: notice.text, sound: sound)
+        }
+        switch FindingDelivery.decide(canBeHeard: canBeHeardUnprompted,
+                                      inFront: UIApplication.shared.applicationState == .active, quiet: isQuietNow) {
+        case .say: Task { await sayUnprompted(notice.text, orPost: request(sound: true), mirrorToHUD: false) }
+        case .notify(let sound): AgentMessageNotification.postToCenter(request(sound: sound))
+        case .none: break
         }
     }
 
@@ -9307,6 +9345,7 @@ class AppState: ObservableObject, AppStateProtocol {
         let answerOwed = FinishStagePolicy.answerOwed(lastSpoken: speechService.lastSpokenText,
                                                       appAskedQuestion: appAskedQuestion,
                                                       handsFreeModeRunning: teleprompterService.isActive)
+        assistantAskedLast = answerOwed
         if FinishStagePolicy.action(listeningEnabled: listeningEnabled,
                                     inConversation: inConversation,
                                     singleQuestion: singleQuestion,
@@ -9445,6 +9484,15 @@ class AppState: ObservableObject, AppStateProtocol {
             VoiceCommandHandler(label: "hud-launcher-select") { [weak self] text in
                 guard let self, self.hudLauncher.handleVoiceSelection(text) else { return false }
                 PrivacyLog.app(.voiceCommandHandled, detail: PrivacyToken("hudLauncherSelect"))
+                await self.resumeListeningOrReturnToWakeWord()
+                return true
+            },
+            // Plan LG: "done" or "not today" in the ten minutes after a reminder asked. After every
+            // question of the app's own and the task card, whose "done" these words would also be, and
+            // never while a job is open. Whole utterances only; anything else goes on.
+            VoiceCommandHandler(label: "keep-asking") { [weak self] text in
+                guard let self, await self.handleKeepAskingVoice(text) else { return false }
+                PrivacyLog.app(.voiceCommandHandled, detail: PrivacyToken("keepAsking"))
                 await self.resumeListeningOrReturnToWakeWord()
                 return true
             },

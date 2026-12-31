@@ -170,6 +170,12 @@ enum ActivityTitler {
         "calendar": .init("Tried to change your calendar", actions: [
             "create": "Tried to add an event to your calendar",
             "add": "Tried to add an event to your calendar",
+            "move": "Tried to move an event on your calendar",
+            "reschedule": "Tried to move an event on your calendar",
+            "delete": "Tried to delete an event from your calendar",
+            "cancel": "Tried to delete an event from your calendar",
+            "remove": "Tried to delete an event from your calendar",
+            "undo": "Tried to undo your last calendar change",
         ], reads: ["today", "schedule", "next", "upcoming", "week", "this_week", "tomorrow"]),
         "reminder": .init("Tried to set a reminder for you", actions: [
             "complete": "Tried to complete a reminder", "done": "Tried to complete a reminder",
@@ -197,6 +203,16 @@ enum ActivityTitler {
         "car_reminder": .init("Tried to set a car reminder", actions: [
             "delete": "Tried to remove a car reminder", "clear": "Tried to remove your car reminders",
         ], reads: ["list"]),
+        "keep_asking": .init("Tried to change what I keep asking about", actions: [
+            "add": "Tried to set something to keep asking about",
+            "done": "Tried to mark something done and stop asking",
+            "stop_today": "Tried to stop asking for the day",
+            "remove": "Tried to stop asking about something for good",
+        ], reads: ["list", "show"]),
+        "watch": .init("Tried to change what I'm watching for", actions: [
+            "add": "Tried to start watching for something", "pause": "Tried to pause something I was watching for",
+            "resume": "Tried to go back to watching for something", "remove": "Tried to stop watching for something",
+        ], reads: ["list", "show", "why"]),
         "parking": .init("Tried to save where you parked", actions: [
             "update": "Tried to correct where you parked", "correct": "Tried to correct where you parked",
             "fix": "Tried to correct where you parked",

@@ -65,8 +65,9 @@ enum AppleEverydayAction {
     private static let hints: [(String, NSRegularExpression)] = [
         ("set_alarm", regex(#"\balarms?\b|\bwake me\b"#)),
         ("set_timer", regex(#"\btimers?\b|\bcount ?down\b"#)),
+        ("keep_asking", regex(#"\bkeep (?:on )?(?:asking|reminding|nagging)\b|\bnag me\b|\bstop asking\b"#)),
         ("reminder", regex(#"\bremind(?:er|ers)?\b|\bto-?do\b"#)),
-        ("calendar", regex(#"\bcalendar\b|\bappointments?\b|\bmeetings?\b|\bschedule\b|\bevents?\b|\bdiary\b"#)),
+        ("calendar", regex(#"\bcalendar\b|\bappointments?\b|\bmeetings?\b|\b(?:re)?schedule\b|\bevents?\b|\bdiary\b|\bpostpone\b"#)),
         ("flashlight", regex(#"\btorch\b|\bflash ?light\b"#)),
         ("brightness", regex(#"\bbrightness\b|\bbrighter\b|\bdimmer\b|\bdim the\b|\bscreen\b"#)),
         ("music_control", regex(#"\bmusic\b|\bsongs?\b|\bplaylist\b|\btracks?\b|\bplay\b|\bpause\b|\bskip\b|\bwhat's playing\b"#)),
@@ -91,11 +92,17 @@ enum AppleEverydayAction {
                           noun: #"alarms?"#, notDone: "No alarm was set."),
         "set_timer": kind(["set_timer"], asks: #"\btimers?\b|\bcount ?down\b|\b\d+\s*(?:sec(?:ond)?s?|min(?:ute)?s?|hours?)\b"#,
                           noun: #"timers?"#, notDone: "No timer was set."),
-        "reminder": kind(["reminder"], asks: #"\bremind(?:er|ers)?\b|\bto-?do\b|\btick (?:it|that) off\b|\bmark (?:it|that) (?:as )?done\b"#,
+        // Its answers name nothing: "done", "not today".
+        "keep_asking": kind(["keep_asking"], asks: #"\bkeep (?:on )?(?:asking|reminding|nagging)\b|\bnag\b|\bstop asking\b|\bdone\b|\b(?:not|skip it|stop for) today\b|"#
+                                + #"\bi(?:'ve| have)\s+(?:done|sent|taken|finished)\b|\bi\s+(?:did|sent|took|finished)\b"#,
+                            noun: #"keep[- ]asking"#, notDone: "I'm not set to keep asking."),
+        "reminder": kind(["reminder", "keep_asking"], asks: #"\bremind(?:er|ers)?\b|\bto-?do\b|\btick (?:it|that) off\b|\bmark (?:it|that) (?:as )?done\b"#,
                          noun: #"reminders?"#, notDone: "No reminder was changed.",
                          extra: [#"\b(?:i'll|i will|i'm going to)\s+remind you\b(?![^.!?]*\b(?:if|once|when)\b)"#,
                                  #"\byou(?:'ve| have)\s+been\s+reminded\b"#]),
-        "calendar": kind(["calendar"], asks: #"\bcalendar\b|\bappointments?\b|\bmeetings?\b|\bschedule\b|\bevents?\b|\bdiary\b|\bbook\b"#,
+        // "Move my dentist to Friday" names no calendar, so the verbs ask for a change too.
+        "calendar": kind(["calendar"], asks: #"\bcalendar\b|\bappointments?\b|\bmeetings?\b|\b(?:re)?schedule\b|\bevents?\b|\bdiary\b|\bbook\b|"#
+                            + #"\bpostpone\b|\bundo\b|\b(?:move|cancel|delete|push|shift|rename)\s+(?:my|the|that|this|it)\b"#,
                          noun: #"(?:calendar|events?|appointments?|meetings?)"#, notDone: "Your calendar wasn't changed.",
                          extra: [#"\b(?:i've|i have|i)\s+(?:just\s+)?(?:added|put|scheduled|booked)\b[^.!?]{0,60}\bcalendar\b"#]),
         "flashlight": kind(["flashlight"], asks: #"\btorch\b|\bflash ?light\b|\blight\b"#,

@@ -15,11 +15,16 @@ final class AutomationChecksTests: XCTestCase {
         }
     }
 
+    func testTheShortcutThatRunsTheChecksIsInTheAppAndSigned() throws {
+        let file = try XCTUnwrap(RunChecksShortcut.file())
+        XCTAssertEqual(try Data(contentsOf: file).prefix(4), Data("AEA1".utf8))
+    }
+
     /// Two of the app's Shortcuts with one name would be one file in the app and "… 2" in Shortcuts.
     func testNoOtherShortcutInTheAppHasACheckName() {
         let others = ShortcutEntryLibrary.shared.entries.map(\.shortcutName) + [AutomationShortcutRelay.shortcutName]
         let checks = AutomationCheck.allCases.map(\.shortcutName)
-            + [DescribeScreenshotShortcut.name, ReadNotificationsShortcut.name]
+            + [DescribeScreenshotShortcut.name, ReadNotificationsShortcut.name, RunChecksShortcut.name]
         XCTAssertEqual(Set(checks).count, checks.count)
         for name in checks {
             XCTAssertFalse(others.contains(name), name)

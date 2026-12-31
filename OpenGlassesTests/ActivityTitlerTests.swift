@@ -72,6 +72,10 @@ final class ActivityTitlerTests: XCTestCase {
             ("calendar", "create", .write, "Tried to add an event to your calendar"),
             ("calendar", " Add ", .write, "Tried to add an event to your calendar"),
             ("calendar", nil, .write, "Tried to change your calendar"),
+            ("calendar", "update", .write, "Tried to change your calendar"),
+            ("calendar", "reschedule", .write, "Tried to move an event on your calendar"),
+            ("calendar", "cancel", .write, "Tried to delete an event from your calendar"),
+            ("calendar", "undo", .write, "Tried to undo your last calendar change"),
             ("reminder", "create", .write, "Tried to set a reminder for you"),
             // Before the tool says what its call did, nothing is claimed (`VanStockTrailTests`).
             ("van_stock", "use", .write, "Tried to update your stock"),

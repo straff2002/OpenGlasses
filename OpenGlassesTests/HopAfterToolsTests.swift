@@ -112,7 +112,7 @@ final class HopAfterToolsTests: XCTestCase {
     }
 
     func testEveryWriteActionStaysAChange() {
-        for action in ["create", "add"] {
+        for action in ["create", "add", "move", "update", "delete", "undo"] {
             XCTAssertFalse(ToolEffectClassifier.isReadAction(tool: "calendar", args: ["action": action, "title": "x"]), action)
         }
         for action in ["create", "add", "set", "complete", "done", "finish"] {

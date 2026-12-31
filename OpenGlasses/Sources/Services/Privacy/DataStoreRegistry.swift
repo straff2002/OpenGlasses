@@ -68,6 +68,10 @@ enum SensitiveStore: String, CaseIterable {
     case goals
     /// The products whose price the wearer asked to be told about (Plan IZ P2).
     case priceWatches
+    /// What the wearer asked to be asked about until it's done (Plan LG).
+    case keepAsking
+    /// What the wearer asked to be told about when it turns up (Plan JO).
+    case watchers
     /// The My Day cards' state and the wearer's edits of their drafts (Plan KT P1).
     case preparedCards
     /// The wearer's style note for drafts and the edit learner's counts (Plan KT P2).
@@ -621,6 +625,37 @@ enum SensitiveStore: String, CaseIterable {
                           owner: "GoalStore",
                           ownerPaths: ["OpenGlasses/Sources/Services/Goals/GoalStore.swift"],
                           location: "Application Support/Goals/goals.json")
+
+        case .keepAsking:
+            // What the wearer asked to be asked about until it's done (Plan LG): their words, the
+            // days and times, and how each recent day ended. Written from a notification button on a
+            // locked phone, so first-unlock. A title can name a person ("send Sam the form"), and
+            // forgetting them removes it and its pending notifications.
+            return Record(store: self, dataClass: .personalMemory, subjectLinkage: .wearer,
+                          protection: .completeUntilFirstUserAuthentication, backupExcluded: true,
+                          retention: .policy("at most \(KeepAskingPlanner.mostReminders); each day's outcome kept "
+                                             + "\(KeepAskingReminder.outcomeDays) days; a one-off goes two days after its day"),
+                          deleteAll: .api("KeepAskingStore.deleteAll()"),
+                          deleteSubject: .api("KeepAskingStore.forget(matching:)"),
+                          owner: "KeepAskingStore",
+                          ownerPaths: ["OpenGlasses/Sources/Services/KeepAsking/KeepAskingStore.swift"],
+                          location: "Application Support/KeepAsking/keep-asking.json")
+
+        case .watchers:
+            // What the wearer asked to be told about (Plan JO): their words, and what was found: a
+            // headline and who published it, or a calendar entry's or a reminder's title. Checked
+            // with the phone locked, so first-unlock. Either can name a person: forgetting them
+            // removes the watchers on them, and what the others found about them. Calendar entries
+            // that were met and not told are kept as digests of their words, not as text.
+            return Record(store: self, dataClass: .personalMemory, subjectLinkage: .wearer,
+                          protection: .completeUntilFirstUserAuthentication, backupExcluded: true,
+                          retention: .policy("at most \(Watcher.limit), kept until the wearer removes them; "
+                                             + "the newest \(Watcher.findingLimit) findings of each"),
+                          deleteAll: .api("WatcherStore.deleteAll()"),
+                          deleteSubject: .api("WatcherStore.forget(matching:)"),
+                          owner: "WatcherStore",
+                          ownerPaths: ["OpenGlasses/Sources/Services/Watching/WatcherStore.swift"],
+                          location: "Application Support/Watching/watchers.json")
 
         case .preparedCards:
             // What the wearer did with each My Day card (Plan KT §3.5): its state, their edit of

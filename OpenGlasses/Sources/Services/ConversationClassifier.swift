@@ -308,7 +308,8 @@ struct ConversationClassifier {
         let calendarNouns = ["calendar", "schedule", "agenda", "appointments", "meetings", "meeting"]
         guard calendarNouns.contains(where: text.contains) else { return nil }
         let createVerbs = ["add", "create", "schedule a", "schedule an", "put ", "book", "set up",
-                           "new event", "move ", "cancel", "delete", "remind"]
+                           "new event", "move ", "cancel", "delete", "remind", "reschedule",
+                           "postpone", "push ", "change", "update", "rename", "remove", "undo"]
         guard !createVerbs.contains(where: text.contains) else { return nil }
         let inspectionShapes = ["do i have", "have i got", "anything in", "anything on", "anything for",
                                 "what's in", "whats in", "what's on", "whats on", "what is on",
@@ -520,6 +521,8 @@ struct ConversationClassifier {
     private let toolTriggerPatterns = [
         "set a timer", "set timer", "set an alarm", "alarm",
         "remind me", "reminder", "calendar", "schedule",
+        "keep asking", "keep reminding", "nag me", "stop asking",
+        "watching", "watch for", "waiting on", "waiting for", "tell me when", "tell me if",
         "weather", "forecast", "search for", "look up",
         "call", "text", "message", "send", "calculate",
         "convert", "translate", "define", "news",

@@ -52,6 +52,10 @@ enum MyDayDigestPolicy {
             // A price that dropped under what the wearer asked for (Plan IZ P2). A possible drop
             // and an ended watch stay in the digest.
             item.priority == .high
+        case .watcher:
+            // What the wearer is waiting for (Plan JO). A headline, and what might be it, stay in
+            // the digest.
+            item.priority == .high
         }
     }
 

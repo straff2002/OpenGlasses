@@ -876,11 +876,22 @@ final class NativeToolRouter: ToolExecutionAuthority {
             || SafetySupervisor.messagingTools.contains(call.name)
         if sends, Config.agentModeEnabled, safetyContext.enabledRules.contains(.timeOfDay),
            SafetySupervisor.isQuietHour(safetyContext) { return false }
-        let ledger = turnLedger()
-        let readOutside = TurnWebExposure.turnReadWeb
-            || (ledger?.hasCallInFlight(tool: nil) == true && ledger?.readExternalUntrusted == true)
-        return !readOutside
+        return !turnReadOutsideText
             || ApprovalReversibility.classify(toolName: call.name, args: call.arguments.rawValues) == .reversible
+    }
+
+    /// Whether this turn read a web page, a sign or a message, whose words may be what is asking.
+    private var turnReadOutsideText: Bool {
+        let ledger = turnLedger()
+        return TurnWebExposure.turnReadWeb
+            || (ledger?.hasCallInFlight(tool: nil) == true && ledger?.readExternalUntrusted == true)
+    }
+
+    /// The same for a question a running tool asks by itself, about something that can't be undone:
+    /// never on a turn that read outside text, and never for a held call put back.
+    func standingYesCoversQuestion(_ option: StandingApprovalOption) -> Bool {
+        !HeldCallReplay.asksFirst && !turnReadOutsideText
+            && confirmationCoordinator?.standingYesCovers([option]) == true
     }
 
     /// What a held home call would get if the wearer were at the phone, when they always allow it.

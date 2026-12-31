@@ -3,7 +3,8 @@
 **Status:** 🚧 P0, P1 and P2 built 2026-12-25 (see "P0 as built", "P1 as built" and "P2 as
 built"). `product_lookup` names the product in front of the camera from its barcode or its pack and
 gives what shops charge with each shop named. `price_watch` keeps a watch on a named product, and
-the app checks each watch twice a day while it runs. Not yet run on a phone or glasses: the device
+the app checks each watch twice a day, in the background too since 2026-12-31 (Plan
+[LM](LM-background-and-notification-foundation.md) P5, headless). Not yet run on a phone or glasses: the device
 pass at the end of P2 is owed.
 **Extends:** `BarcodeScannerTool` (`scan_code`), `WebSearchTool` (`web_search`), the structured-vision
 pattern (`StructuredVisionService` / `AssessmentSchema`), `AgentScheduler` (background checks).
@@ -305,6 +306,10 @@ by `PriceWatchStore` (`Application Support/Shopping/price-watches.json`, registe
   first opened at two makes the morning's check then. Ten searches a day, five to a slot, the
   longest-unchecked watches first; a watch checked in the last four hours waits for the next slot.
   The day's count is three plain values in `UserDefaults`.
+- **In the background wake (2026-12-31).** The service joins the shared wake (Plan
+  [LM](LM-background-and-notification-foundation.md) P5) at its next open slot. It looks at the time left before
+  each search. A pass cut short counts the searches it made and leaves the slot open: the rest are checked next
+  time, and none twice. A firm drop found with nobody there is also one notification, silent in quiet hours.
 - **Held, not skipped.** Offline or in reserve power the slot stays due and runs when the phone is
   back. Checks never run with the switch off, with the `price_watch` tool switched off, or in
   Medical Compliance mode (where the tool that stops a watch is off too).
@@ -345,8 +350,8 @@ finds `price_watch` through `lookup_tools`.
 - **Provider terms.** Shopping queries at scale on free tiers (Tavily keyless, DuckDuckGo) may be
   rate-limited; the daily budget and twice-a-day cadence keep it small. No scraping of retailer
   pages in v1 (that is why `BoundedHTTPClient` is not used here).
-- **Background reality.** Checks run only while the app is alive; a wearer who never opens the
-  app gets checks only when they do. Stated in the Settings copy; DZ PR6 / GN decide more.
+- **Background reality.** With the app closed, checks run only when iOS allows a background wake, or when
+  the wearer's own Shortcut starts one (since 2026-12-31; before that, only while the app was alive).
 - **Region.** Currency symbols are ambiguous (`$`); the wearer's currency is assumed and said when
   it matters ("twelve dollars, if that's New Zealand dollars").
 

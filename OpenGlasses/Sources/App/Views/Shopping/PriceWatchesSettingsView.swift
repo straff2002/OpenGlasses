@@ -38,7 +38,7 @@ struct PriceWatchesSettingsView: View {
             Toggle("Check Prices Twice a Day", isOn: $checksOn)
                 .onChange(of: checksOn) { _, value in Config.priceChecksEnabled = value }
         } footer: {
-            Text("Each watch is one web search, in the morning and in the evening, while Avenkin is running. At most \(PriceCheckPlanner.dailyBudget) searches a day. Checks wait while the phone is offline or saving power, and never run in Medical Compliance mode.")
+            Text("Each watch is one web search, in the morning and in the evening. If Avenkin is closed, your phone decides when, so it can be late. At most \(PriceCheckPlanner.dailyBudget) searches a day. Checks wait while the phone is offline or saving power, and never run in Medical Compliance mode.")
         }
     }
 

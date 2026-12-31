@@ -22,7 +22,8 @@ final class PriceWatchPhraserTests: XCTestCase {
     func testSettingAWatchSaysWhatIsWatchedForAndWhatItCostsNow() {
         XCTAssertEqual(PriceWatchPhraser.set(watch(best: seen(Decimal(string: "6.29")!, "Paknsave")), homeCurrency: "NZD"),
                        "Watching Whittaker's Dark Ghana 250g for a price under $6. The best price found now is $6.29 at Paknsave. "
-                       + "It is checked twice a day while the app is open, for 30 days, and the wearer is told when it drops. "
+                       + "It is checked twice a day for 30 days, and the wearer is told when it drops. "
+                       + "With the app closed the phone decides when, so a check can be late. "
                        + "Say that; don't promise more.")
         XCTAssertTrue(PriceWatchPhraser.set(watch(), homeCurrency: "NZD").contains("No price was found just now."))
     }
