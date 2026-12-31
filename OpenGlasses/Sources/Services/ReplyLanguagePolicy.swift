@@ -43,6 +43,8 @@ enum ReplyLanguagePolicy {
     ///   multilingual; only an English-only model would limit it.
     /// - OpenAI, xAI and Gemini: their speech models read the text in whatever language it is in
     ///   (the xAI request says `"language": "auto"`, the Gemini model detects it).
+    /// - Inworld detects the language too. Murf's voices each read a list; a reply in a language the
+    ///   chosen one does not read goes to the next voice (`MurfVoiceLanguage`), so it limits nothing.
     /// - Kokoro: the languages of the bundle's lexicons.
     static func languages(of voice: Voice,
                           elevenLabsModel: String = TextToSpeechService.elevenLabsModelID,
@@ -52,7 +54,7 @@ enum ReplyLanguagePolicy {
             return .any
         case .engine(let engine):
             switch engine {
-            case .system, .openAI, .xai, .gemini:
+            case .system, .openAI, .xai, .gemini, .murf, .inworld:
                 return .any
             case .elevenLabs:
                 let model = elevenLabsModel.lowercased()
@@ -85,7 +87,7 @@ enum ReplyLanguagePolicy {
     static func expectedEngine(preference: TTSEnginePreference, configuredCloudVoices: [TTSEngine],
                                kokoroReady: Bool) -> TTSEngine {
         switch preference {
-        case .elevenLabs, .openAI, .xai, .gemini:
+        case .elevenLabs, .murf, .inworld, .openAI, .xai, .gemini:
             return preference.cloudEngine ?? .system
         case .kokoro:
             return kokoroReady ? .kokoro : .system
@@ -102,6 +104,8 @@ enum ReplyLanguagePolicy {
         let saved = Config.savedModels
         var configured: [TTSEngine] = []
         if !Config.elevenLabsAPIKey.isEmpty { configured.append(.elevenLabs) }
+        if !Config.murfAPIKey.isEmpty { configured.append(.murf) }
+        if !Config.inworldAPIKey.isEmpty { configured.append(.inworld) }
         if !CloudVoiceCredentials.openAIKey(savedModels: saved, legacyKey: Config.openAIAPIKey).isEmpty {
             configured.append(.openAI)
         }

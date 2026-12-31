@@ -55,6 +55,7 @@ struct Config {
         values.append(contentsOf: savedModels.map(\.apiKey))
         values.append(contentsOf: savedRealtimeModels.map(\.apiKey))
         values.append(compatibleRealtimeConfiguration.apiKey)
+        values.append(contentsOf: [murfAPIKey, inworldAPIKey])
         values.append(contentsOf: [codexAgentToken, claudeRemoteToken, claudeTaskFireURL])
         if let data = KeychainService.data(for: WorkizConnection.keychainAccount),
            let credential = try? JSONDecoder().decode(WorkizCredential.self, from: data) { values.append(credential.key) }
@@ -2476,6 +2477,56 @@ struct Config {
 
     static func setElevenLabsVoiceId(_ voiceId: String) {
         UserDefaults.standard.set(voiceId, forKey: "elevenLabsVoiceId")
+    }
+
+    // MARK: - Murf and Inworld voices (Plan PN)
+
+    /// The Murf voice's key. Stored in the Keychain.
+    static var murfAPIKey: String { KeychainService.string(for: "murfAPIKey") ?? "" }
+
+    static func setMurfAPIKey(_ key: String) {
+        KeychainService.setString(key.trimmingCharacters(in: .whitespacesAndNewlines), for: "murfAPIKey")
+    }
+
+    /// The Inworld voice's key. Stored in the Keychain.
+    static var inworldAPIKey: String { KeychainService.string(for: "inworldAPIKey") ?? "" }
+
+    static func setInworldAPIKey(_ key: String) {
+        KeychainService.setString(key.trimmingCharacters(in: .whitespacesAndNewlines), for: "inworldAPIKey")
+    }
+
+    /// The Murf voice with the languages its list gave it, which decide how a reply is asked for
+    /// (`MurfVoiceLanguage`). A voice id typed by hand has none. Nil until one is chosen.
+    static var chosenMurfVoice: ListedCloudVoice? {
+        let defaults = UserDefaults.standard
+        guard let id = defaults.string(forKey: "murfTTSVoice"), !id.isEmpty else { return nil }
+        return ListedCloudVoice(id: id, name: "", locale: defaults.string(forKey: "murfTTSVoiceLocale") ?? "",
+                                locales: defaults.stringArray(forKey: "murfTTSVoiceLocales") ?? [])
+    }
+
+    /// The Murf voice in use: the chosen one, else the default.
+    static var murfTTSVoice: ListedCloudVoice {
+        chosenMurfVoice ?? ListedCloudVoice(id: KeyedVoiceRequests.defaultMurfVoice, name: "",
+                                            locale: KeyedVoiceRequests.defaultMurfLocale, locales: [])
+    }
+
+    static func setMurfTTSVoice(_ voice: ListedCloudVoice) {
+        let defaults = UserDefaults.standard
+        defaults.set(voice.id.trimmingCharacters(in: .whitespacesAndNewlines), forKey: "murfTTSVoice")
+        defaults.set(voice.locale, forKey: "murfTTSVoiceLocale")
+        defaults.set(voice.locales, forKey: "murfTTSVoiceLocales")
+    }
+
+    /// The Inworld voice id chosen from the list or typed. Nil until one is.
+    static var chosenInworldVoice: String? {
+        UserDefaults.standard.string(forKey: "inworldTTSVoice").flatMap { $0.isEmpty ? nil : $0 }
+    }
+
+    /// The Inworld voice in use: the chosen one, else the default.
+    static var inworldTTSVoice: String { chosenInworldVoice ?? KeyedVoiceRequests.defaultInworldVoice }
+
+    static func setInworldTTSVoice(_ voice: String) {
+        UserDefaults.standard.set(voice.trimmingCharacters(in: .whitespacesAndNewlines), forKey: "inworldTTSVoice")
     }
 
     // MARK: - OpenAI, xAI and Gemini voices (Plan ID item 5, Plan JZ)

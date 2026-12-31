@@ -228,6 +228,8 @@ struct SettingsIndexDestinationScreen: View {
         // AI & Personality
         case .realtimeModels:
             return AnyView(RealtimeModelsView())
+        case .assistantVoice:
+            return AnyView(ModelRolePickerScreen(appState: appState, role: .voice))
         case .personas:
             return AnyView(PersonasView())
         case .systemPrompt:

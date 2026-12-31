@@ -354,7 +354,7 @@ final class SettingsIndexTests: XCTestCase {
 
     /// Pins store these. A changed id loses someone's pin, so the whole list is written down.
     static let pinnedIDs: [String] = [
-        "category-intelligence", "ai-models", "realtime-models", "end-quiet-session", "personas",
+        "category-intelligence", "ai-models", "realtime-models", "assistant-voice", "end-quiet-session", "personas",
         "system-prompt", "keep-talking-without-signal", "smart-routing", "auto-model-routing",
         "model-fallback", "stuck-reply", "narrate-model-switches", "vision-images",
         "look-up-tools", "openai-gpt-live-models", "scan-local-network",
@@ -549,7 +549,7 @@ final class SettingsIndexTests: XCTestCase {
 
     /// Each screen is built as the screen that links to it builds it.
     static let expectedTypes: [SettingsScreenID: String] = [
-        .realtimeModels: "RealtimeModelsView", .personas: "PersonasView", .systemPrompt: "PromptPresetsView",
+        .realtimeModels: "RealtimeModelsView", .assistantVoice: "ModelRolePickerScreen", .personas: "PersonasView", .systemPrompt: "PromptPresetsView",
         .smartRouting: "SmartRoutingView", .visionImages: "LLMImageSettingsView",
         .emailMessageChecks: "AutomationChecksView", .readNotifications: "ReadNotificationsView",
         .notificationDigest: "DigestSettingsView",

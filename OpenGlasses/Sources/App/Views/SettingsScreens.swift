@@ -990,7 +990,7 @@ struct ConnectionsSections: View {
         } header: {
             Text("Connected Apps & Services")
         } footer: {
-            Text("Cloud voices (ElevenLabs, OpenAI, xAI), web search, broadcast targets, and live-streaming live under Services.")
+            Text("Web search, broadcast targets, and live-streaming live under Services.")
         }
     }
 }

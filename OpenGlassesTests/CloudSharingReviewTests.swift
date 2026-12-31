@@ -296,6 +296,8 @@ final class CloudServiceCatalogTests: XCTestCase {
         let voices: [(TTSEngine, URL)] = [(.openAI, CloudVoiceRequests.openAISpeechURL),
                                           (.xai, CloudVoiceRequests.xaiSpeechURL),
                                           (.gemini, CloudVoiceRequests.geminiModelsURL),
+                                          (.murf, KeyedVoiceRequests.murfSpeechURL),
+                                          (.inworld, KeyedVoiceRequests.inworldSpeechURL),
                                           (.elevenLabs, URL(string: "https://api.elevenlabs.io/v1/voices")!)]
         for (engine, request) in voices {
             let route = try XCTUnwrap(CloudServiceCatalog.voiceRoute(for: engine))

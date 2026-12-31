@@ -400,7 +400,7 @@ struct EverydaySettingsScreen: View {
             #if AVENKIN_PHONE_ONLY
             Text("Turn-by-turn pedestrian directions — \u{201C}navigate to\u{2026}\u{201D}. \u{201C}Where did I park?\u{201D} — the level, space and a way back, saved by voice, from a sign photo, or when a drive ends.")
             #else
-            Text("Turn-by-turn pedestrian directions on the HUD — \u{201C}navigate to\u{2026}\u{201D}. \u{201C}Where did I park?\u{201D} — the level, space and a way back, saved by voice, from a sign photo, or when a drive ends.")
+            Text("Walking directions are spoken as you go, and shown too if your glasses have a display — \u{201C}navigate to\u{2026}\u{201D}. \u{201C}Where did I park?\u{201D} — the level, space and a way back, saved by voice, from a sign photo, or when a drive ends.")
             #endif
         case .homeMusicMessages:
             Text("Apple Music or a Home Assistant speaker — \u{201C}play Rumours on the kitchen speaker.\u{201D}")

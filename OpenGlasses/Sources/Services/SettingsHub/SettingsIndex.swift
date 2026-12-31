@@ -62,7 +62,7 @@ enum SettingsIndexGate: Hashable, Sendable {
 /// compile without a screen.
 enum SettingsScreenID: String, CaseIterable, Sendable {
     // AI & Personality
-    case realtimeModels, personas, systemPrompt, smartRouting, visionImages
+    case realtimeModels, assistantVoice, personas, systemPrompt, smartRouting, visionImages
     // Voice & Triggers
     case buttonsAndGestures, sounds
     // Everyday
@@ -355,6 +355,9 @@ enum SettingsIndex {
             screen("realtime-models", String(localized: "Realtime Models"),
                    String(localized: "live, Gemini Live, OpenAI Realtime, voice model", comment: "Settings search keywords, comma-separated"),
                    in: .intelligence, opens: .screen(.realtimeModels)),
+            screen("assistant-voice", ModelRole.voice.title,
+                   String(localized: "voice engine, speaking voice, spoken replies, text to speech, TTS, ElevenLabs, Murf, Inworld, OpenAI, xAI, Gemini, Kokoro, on-device voice, iOS voice", comment: "Settings search keywords, comma-separated"),
+                   in: .intelligence, opens: .screen(.assistantVoice)),
             setting("end-quiet-session", String(localized: "End a quiet session"),
                     String(localized: "idle, timeout, live session", comment: "Settings search keywords, comma-separated"),
                     in: .intelligence),
@@ -899,7 +902,7 @@ enum SettingsIndex {
                    String(localized: "weather", comment: "Settings search keywords, comma-separated"),
                    in: .connections, opens: .screen(.weatherData)),
             screen("services", String(localized: "Services & Integrations"),
-                   String(localized: "ElevenLabs, voices, web search, Perplexity", comment: "Settings search keywords, comma-separated"),
+                   String(localized: "web search, Perplexity, speech recognition, dictation, streaming, camera", comment: "Settings search keywords, comma-separated"),
                    in: .connections, opens: .screen(.services)),
         ]
     }

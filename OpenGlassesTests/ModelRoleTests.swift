@@ -141,6 +141,9 @@ final class ModelRoleTests: XCTestCase {
         XCTAssertEqual(choices(.voice, none), [.voice(.auto), .voice(.kokoro), .voice(.system)])
         let withGemini = ModelRoleInputs(savedModels: [gemini], voiceCredentials: [.gemini])
         XCTAssertEqual(choices(.voice, withGemini), [.voice(.auto), .voice(.gemini), .voice(.kokoro), .voice(.system)])
+        let withOwnKeys = ModelRoleInputs(savedModels: [claude], voiceCredentials: [.murf, .inworld])
+        XCTAssertEqual(choices(.voice, withOwnKeys),
+                       [.voice(.auto), .voice(.murf), .voice(.inworld), .voice(.kokoro), .voice(.system)])
     }
 
     func testLiveListsSavedLiveModelsThenKeysThatCanRunLive() throws {
