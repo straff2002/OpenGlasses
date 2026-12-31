@@ -646,7 +646,8 @@ enum SensitiveStore: String, CaseIterable {
             // headline and who published it, or a calendar entry's or a reminder's title. Checked
             // with the phone locked, so first-unlock. Either can name a person: forgetting them
             // removes the watchers on them, and what the others found about them. Calendar entries
-            // that were met and not told are kept as digests of their words, not as text.
+            // that were met and not told are kept as digests of their words, not as text. Of an email
+            // or a notification only that it matched, and when, is kept: no words and no digest.
             return Record(store: self, dataClass: .personalMemory, subjectLinkage: .wearer,
                           protection: .completeUntilFirstUserAuthentication, backupExcluded: true,
                           retention: .policy("at most \(Watcher.limit), kept until the wearer removes them; "

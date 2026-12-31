@@ -171,6 +171,32 @@ final class WatchRunner {
         return deadline.timeIntervalSince(seams.now()) >= Self.checkTime
     }
 
+    // MARK: - What a Shortcut hands over
+
+    /// Look for what is awaited in emails or a notification, on the phone. What is found is one
+    /// notification, which is the only place its words go, and a line without them in the digest.
+    /// Never said: another app's words don't go to a voice service, and a notification may be being
+    /// read out right now.
+    func look(in messages: [WatchMessage], from source: WatchSource) {
+        guard !messages.isEmpty, seams.conditions().enabled else { return }
+        if store.isUnreadable { store.reload() }
+        let now = seams.now(), calendar = seams.calendar()
+        for watcher in store.watchers {
+            guard let found = WatchMatcher.look(for: watcher, in: messages, from: source, now: now, calendar: calendar) else { continue }
+            guard store.update(watcher.id, { $0 = found.watcher }) else { return }
+            seams.post(AgentMessageNotification.request(
+                id: Self.identifier(found.finding), from: WatchPhraser.heading(watcher),
+                message: WatchPhraser.message(found.finding, shown: found.shown), sound: !seams.isQuiet()))
+            file(found.finding, of: found.watcher)
+            seams.record(false, now)
+        }
+    }
+
+    /// The email the daily check hands over.
+    func look(inEmails text: String) {
+        look(in: WatchMessage.emails(in: text, now: seams.now(), timeZone: seams.calendar().timeZone), from: .email)
+    }
+
     // MARK: - Telling
 
     private func tell(_ finding: WatchFinding, of watcher: Watcher) async {

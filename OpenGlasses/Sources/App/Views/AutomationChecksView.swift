@@ -110,7 +110,10 @@ struct AutomationChecksView: View {
         } header: {
             Text("Set Up")
         } footer: {
-            Text("What it finds goes to the AI model you use in Avenkin, which can only sort it: it can't answer, move or delete anything. A model that runs on your iPhone can't do this in the background. To stop a check, turn it off or delete it in Shortcuts.")
+            VStack(alignment: .leading, spacing: 8) {
+                Text("What it finds goes to the AI model you use in Avenkin, which can only sort it: it can't answer, move or delete anything. A model that runs on your iPhone can't do this in the background. To stop a check, turn it off or delete it in Shortcuts.")
+                Text("If you've told Avenkin you're waiting on something, Check Email looks for it too, on your iPhone. When it finds it you get a notification, and only when it was found is kept.")
+            }
         }
     }
 }
