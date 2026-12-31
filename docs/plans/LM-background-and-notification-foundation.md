@@ -215,7 +215,8 @@ no server. It is already how the email and message checks run.
 - **`RunChecksIntent`** ("Run Avenkin's Checks"), in the background, never opening the app. It waits
   briefly for `AppState` and runs the same pass as a background refresh through
   `BackgroundRefreshCoordinator`, under a third trigger, `shortcut`: same participants, same order,
-  same 25 seconds, same "only what is due", same record. A pass already in flight is left alone. It
+  same "only what is due", same record, in 20 seconds and not 25, because waiting for the app takes some
+  of the thirty iOS gives an action. A pass already in flight is left alone. It
   returns nothing and never fails, because Shortcuts reports each failure to the wearer.
 - **A ready-made Shortcut, "Avenkin Run Checks"**, made and signed by a script like the email check's,
   with a daily time inside and nothing else in it. It arrives switched off. The wearer adds more times

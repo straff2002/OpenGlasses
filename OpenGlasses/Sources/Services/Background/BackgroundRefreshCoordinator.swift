@@ -126,13 +126,13 @@ final class BackgroundRefreshCoordinator {
 
     /// The same pass started by something other than iOS: the Developer panel's Run now (`manual`) or
     /// the wearer's own Shortcut (`shortcut`). A pass already in flight is left alone.
-    func runNow(trigger: BackgroundRunTrigger = .manual) async {
+    func runNow(trigger: BackgroundRunTrigger = .manual, budget: TimeInterval = BackgroundRefreshPolicy.budget) async {
         guard !passInFlight else { return }
         let progress = BackgroundRunProgress(startedAt: Date(), trigger: trigger, requestedEarliest: nil)
         PrivacyLog.agent(.background, .backgroundWake, reason: PrivacyToken.caseName(of: trigger),
                          count: participants.count)
         passInFlight = true
-        await BackgroundWorkRunner.run(participants, progress: progress)
+        await BackgroundWorkRunner.run(participants, progress: progress, budget: budget)
         // Shortcuts cancels an action that takes too long; the record says so, as for iOS's own wake.
         finish(progress, expired: Task.isCancelled, task: nil)
     }

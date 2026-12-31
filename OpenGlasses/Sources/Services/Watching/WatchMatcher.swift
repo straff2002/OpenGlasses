@@ -87,8 +87,8 @@ enum WatchMatcher {
         let gone = watcher.seen.filter { !current.contains($0) }
         watcher.seen = gone.suffix(max(0, Watcher.seenLimit - current.count)) + current
 
-        // `max` takes the last of equals, so the first in the calendar's own order wins.
-        guard let best = met.reversed().max(by: { $0.found < $1.found }) else { return (watcher, nil) }
+        // `max(by:)` keeps the first of equals: the soonest in the calendar's own order.
+        guard let best = met.max(by: { $0.found < $1.found }) else { return (watcher, nil) }
         let finding = WatchFinding(id: UUID(), at: now, source: best.source, text: best.entry.title, date: best.entry.date,
                                    hasTime: best.entry.hasTime, others: met.count - 1,
                                    isCertain: best.found == words.count)

@@ -106,6 +106,15 @@ final class WatchMatcherTests: XCTestCase {
         XCTAssertEqual(found.watcher.findings.count, 1)
     }
 
+    /// Two that match equally well: the calendar gives them in order of time.
+    func testOfTwoAsGoodTheSoonestIsTold() {
+        let found = WatchMatcher.check(waiting("council letter"), entries: [
+            .calendar: [WatchEntry(title: "Council letter due", date: at(3, 9)), WatchEntry(title: "Council letter reply", date: at(8, 9))],
+        ], now: at(2, 9))
+        XCTAssertEqual(found.finding?.text, "Council letter due")
+        XCTAssertEqual(found.finding?.others, 1)
+    }
+
     /// Reminders refused at first and allowed later: what was in it all along is not news.
     func testASourceReadForTheFirstTimeLaterOnlyStartsThen() {
         let watcher = waiting("council letter", with: [.calendar: []])
