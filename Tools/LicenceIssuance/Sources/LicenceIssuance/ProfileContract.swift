@@ -220,6 +220,8 @@ public enum ProfileContract {
         "organizationAllowsSupplierCards": "owned:bool",
         // Plan OG: a company phone may add a tour somebody sends unless this is false.
         "organizationAllowsReceivedTours": "owned:bool",
+        // Plan PO: a company phone may use the on-device NeuTTS voice only when this is true.
+        "organizationAllowsNeuTTS": "owned:bool",
         // Organisation policy — tighten only
         "organizationAllowsUnsignedVaults": "ceiling:false",
         "organizationRequiresSignedJobFiles": "ceiling:true",
@@ -293,7 +295,7 @@ public enum ProfileContract {
         "organizationStockPlace", "organizationStockClinical", "stockSystemEnabled", "stockSystemConnector",
         "stockSystemSendBack", "stockSystemAdjustmentReason", "workizEnabled", "workizReportFieldName",
         "workizClientNotes", "organizationTeamLearningsInPortal", "organizationAllowsSupplierCards",
-        "organizationAllowsReceivedTours",
+        "organizationAllowsReceivedTours", "organizationAllowsNeuTTS",
     ]
 
     /// The top-level profile fields an administrator's edit may change, besides `settings` (checked key by key

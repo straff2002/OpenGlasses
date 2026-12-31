@@ -75,6 +75,10 @@ enum SettingKey: String, CaseIterable, Codable, Sendable {
     /// absent or true, they may; false, a tour file is refused and says so. Sending is not covered.
     /// Written only by a profile; the administrator may set it in the portal.
     case organizationAllowsReceivedTours
+    /// Whether a company phone may use the on-device NeuTTS voice (Plan PO): only when true. Its
+    /// licence is free below a revenue limit, so a company chooses it knowingly. Written only by a
+    /// profile; the administrator may set it in the portal.
+    case organizationAllowsNeuTTS
 
     // Organisation policy — tighten only.
     case organizationAllowsUnsignedVaults
@@ -233,7 +237,8 @@ enum SettingKey: String, CaseIterable, Codable, Sendable {
              .expertHandoverTranscript, .expertHandoverRetentionDays, .organizationStockPlace:
             return .profileOwned(.string)
         case .expertHandoverIncludesAddress, .customerReportShowsExpertTime, .organizationStockClinical,
-             .organizationTeamLearningsInPortal, .organizationAllowsSupplierCards, .organizationAllowsReceivedTours:
+             .organizationTeamLearningsInPortal, .organizationAllowsSupplierCards, .organizationAllowsReceivedTours,
+             .organizationAllowsNeuTTS:
             return .profileOwned(.bool)
         case .organizationReportRecipients:
             return .profileOwned(.strings)

@@ -663,7 +663,7 @@ extension NetworkRoute {
         case .localizationCatalogDownload: return ["LocalizationManager"]
         case .localModelRepositoryMetadata: return ["LocalModelRepositoryClient"]
         case .localModelDownload: return ["LocalModelBackgroundTransfer"]
-        case .ttsVoiceModelDownload: return ["HuggingFaceModelInstaller"]
+        case .ttsVoiceModelDownload: return ["HuggingFaceModelInstaller", "NeuTTSModelBundle"]
         case .asrModelDownload: return ["ASRModelBundle"]
         case .fingerspellingModelDownload: return ["FingerspellingModelBundle"]
         case .searchModelDownload: return ["HuggingFaceModelInstaller"]

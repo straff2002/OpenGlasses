@@ -93,7 +93,7 @@ Use a cloud model, run a model on your own server, or keep the voice loop on you
 
 ### Offline AI, right on your iPhone
 
-Take your assistant beyond Wi-Fi and mobile coverage. Run compatible local models with **Apple MLX** or **llama.cpp**, including support for importing **GGUF** models. Pair them with **SenseVoice** speech recognition and **Kokoro** voices for an on-device voice conversation—no cloud API key required.
+Take your assistant beyond Wi-Fi and mobile coverage. Run compatible local models with **Apple MLX** or **llama.cpp**, including support for importing **GGUF** models. Pair them with **SenseVoice** speech recognition and **NeuTTS** or **Kokoro** voices for an on-device voice conversation—no cloud API key required.
 
 Download the models once, select the local engines, and enable Offline Mode for tools. Some of the models you can download also answer questions about photos. Model fit and performance depend on your iPhone; vision and tool calling depend on the selected model. Connected services still need a network.
 

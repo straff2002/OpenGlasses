@@ -41,7 +41,7 @@ enum ManualSearchModel: String, CaseIterable, Sendable {
 /// The search-trained model's files, hosted unpacked on HuggingFace (Plan KQ P2). Apache 2.0,
 /// converted by `Scripts/kq-embedder/convert.py`: the text encoder only, int8 weights, float32
 /// compute, with the tokenizer files beside it.
-struct SearchModelBundle: DownloadableModelBundle {
+struct SearchModelBundle: HuggingFaceModelBundle {
     let id: String
     let displayName: String
     let directoryName: String

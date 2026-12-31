@@ -274,6 +274,11 @@ final class FieldAssistEntitlement: @unchecked Sendable {
         return set.evidence.compactMap(\.expiration).filter { $0 > now }.min()
     }
 
+    /// Whether this phone holds an organisation's licence, in date or not: it belongs to a business.
+    var hasOrganizationLicence: Bool {
+        read().0.evidence.contains { if case .verifiedOrganizationLicense = $0 { return true } else { return false } }
+    }
+
     /// Vault packs every live licence includes (Plan EG).
     func grantedPacks() -> Set<String> {
         lock.lock()

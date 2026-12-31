@@ -27,7 +27,7 @@ extension ModelStore where Bundle == KokoroModelBundle {
 /// plain per-file fetch — no `.tar.bz2`/bzip2 decoding needed. The `model.int8.onnx` alone is ~114 MB
 /// and `voices.bin` ~54 MB, so the full bundle is ~185 MB: downloaded on first enable rather than
 /// bundled, which is the whole rationale for the on-device tier.
-struct KokoroModelBundle: DownloadableModelBundle {
+struct KokoroModelBundle: HuggingFaceModelBundle {
 
     /// Stable identifier, also the extracted folder name upstream.
     let id: String

@@ -26,7 +26,7 @@ final class ProcessingSummaryTests: XCTestCase {
             modelAssetPresent: true,
             speechRecognitionOnDevice: false,
             speechRecognitionProviderName: "Apple's speech recognition",
-            kokoroInstalled: true)
+            onDeviceVoiceInstalled: true)
 
         let composed = ProcessingSummary.compose(facts: facts)
 
@@ -45,7 +45,7 @@ final class ProcessingSummaryTests: XCTestCase {
             modelKind: .cloud,
             modelProviderName: "Anthropic (Claude)",
             speechRecognitionOnDevice: true,
-            kokoroInstalled: true)
+            onDeviceVoiceInstalled: true)
 
         let composed = ProcessingSummary.compose(facts: facts)
 
@@ -62,7 +62,7 @@ final class ProcessingSummaryTests: XCTestCase {
             let facts = ProcessingFacts(voiceEngine: engine, modelKind: .onDevice,
                                         modelProviderName: "Local (On-Device)",
                                         modelAssetName: "Gemma 3n E2B", modelAssetPresent: true,
-                                        speechRecognitionOnDevice: true, kokoroInstalled: true)
+                                        speechRecognitionOnDevice: true, onDeviceVoiceInstalled: true)
             let composed = ProcessingSummary.compose(facts: facts)
             XCTAssertEqual(destination(composed, .spokenVoice), .cloud(provider: vendor), "\(engine)")
             XCTAssertEqual(composed.verdict.token, "mixed", "a cloud voice is never fully on-device")
@@ -80,7 +80,7 @@ final class ProcessingSummaryTests: XCTestCase {
             modelAssetPresent: true,
             speechRecognitionOnDevice: true,
             speechRecognitionAssetPresent: true,
-            kokoroInstalled: true,
+            onDeviceVoiceInstalled: true,
             remoteToolsEnabled: false)
 
         let composed = ProcessingSummary.compose(facts: facts)
@@ -102,7 +102,7 @@ final class ProcessingSummaryTests: XCTestCase {
             modelAssetPresent: false,
             speechRecognitionOnDevice: true,
             speechRecognitionAssetPresent: true,
-            kokoroInstalled: true)
+            onDeviceVoiceInstalled: true)
 
         let composed = ProcessingSummary.compose(facts: facts)
 
@@ -129,8 +129,8 @@ final class ProcessingSummaryTests: XCTestCase {
             modelAssetPresent: true,
             speechRecognitionOnDevice: true,
             speechRecognitionAssetPresent: true,
-            kokoroInstalled: false,
-            kokoroAssetName: "the on-device voice")
+            onDeviceVoiceInstalled: false,
+            onDeviceVoiceAssetName: "the on-device voice")
 
         let composed = ProcessingSummary.compose(facts: facts)
 
@@ -178,7 +178,7 @@ final class ProcessingSummaryTests: XCTestCase {
                                     modelAssetName: "Gemma 3n E2B",
                                     modelAssetPresent: true,
                                     speechRecognitionOnDevice: true,
-                                    kokoroInstalled: true,
+                                    onDeviceVoiceInstalled: true,
                                     remoteToolsEnabled: false)
         facts.voiceEngine = .kokoro
         let model = ProcessingSummaryModel { facts }

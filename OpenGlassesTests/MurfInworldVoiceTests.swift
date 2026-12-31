@@ -285,7 +285,7 @@ final class MurfInworldVoiceTests: XCTestCase {
     }
 
     func testSearchingForAVoiceSettingFindsTheVoicePage() throws {
-        for query in ["voice engine", "Murf", "inworld", "elevenlabs", "Kokoro", "text to speech"] {
+        for query in ["voice engine", "Murf", "inworld", "elevenlabs", "NeuTTS", "Kokoro", "text to speech"] {
             let results = SettingsSearch.results(for: query, in: SettingsSearchConditions())
             XCTAssertTrue(results.contains { $0.id == "assistant-voice" }, query)
         }

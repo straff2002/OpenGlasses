@@ -2529,6 +2529,17 @@ struct Config {
         UserDefaults.standard.set(voice.trimmingCharacters(in: .whitespacesAndNewlines), forKey: "inworldTTSVoice")
     }
 
+    // MARK: - NeuTTS voices (Plan PO)
+
+    /// The voice chosen for each language, by ISO 639-1 code. A language not here uses its default.
+    static var neuTTSVoices: [String: String] {
+        UserDefaults.standard.dictionary(forKey: "neuTTSVoices") as? [String: String] ?? [:]
+    }
+
+    static func setNeuTTSVoice(_ id: String, for language: String) {
+        UserDefaults.standard.set(neuTTSVoices.merging([language: id]) { $1 }, forKey: "neuTTSVoices")
+    }
+
     // MARK: - OpenAI, xAI and Gemini voices (Plan ID item 5, Plan JZ)
 
     /// The OpenAI speech voice, from its fixed list. The key is the OpenAI model's own
@@ -3355,6 +3366,14 @@ struct Config {
         guard PolicyEnvelope.isLocked(.organizationAllowsReceivedTours) else { return true }
         return PolicyEnvelope.bool(.organizationAllowsReceivedTours,
                                    stored: UserDefaults.standard.object(forKey: "organizationAllowsReceivedTours") as? Bool ?? true)
+    }
+
+    /// Whether this phone may use the on-device NeuTTS voice (Plan PO). A personal phone always may.
+    /// A phone with an organisation's profile or licence may only when the profile says so.
+    static var neuTTSAllowed: Bool {
+        guard PolicyEnvelope.isManaged || FieldAssistEntitlement.shared.hasOrganizationLicence else { return true }
+        guard PolicyEnvelope.isLocked(.organizationAllowsNeuTTS) else { return false }
+        return PolicyEnvelope.bool(.organizationAllowsNeuTTS, stored: false)
     }
 
     /// Whether the organisation's profile says the stock list is a clinic's (Plan MY §9): doses

@@ -261,7 +261,7 @@ Local inference includes MLX and a llama.cpp path for compatible GGUF models. Us
 
 1. Download a compatible local AI model and select it.
 2. Select the on-device speech recognizer and download its SenseVoice assets.
-3. Select a local voice engine, such as Kokoro with downloaded assets or the system voice.
+3. Select a local voice engine, such as NeuTTS or Kokoro with downloaded assets or the system voice.
 4. Enable **Offline Mode** in tool settings to disable internet-dependent tools.
 5. Try a voice request with the network disconnected before relying on the setup away from coverage.
 

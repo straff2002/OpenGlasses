@@ -1,7 +1,7 @@
 import Foundation
 
-/// One of the TTS engines OpenGlasses can speak through: six cloud voices, the on-device neural
-/// Kokoro, and the built-in AVSpeechSynthesizer.
+/// One of the TTS engines OpenGlasses can speak through: six cloud voices, two on-device neural
+/// voices, and the built-in AVSpeechSynthesizer.
 enum TTSEngine: String, CaseIterable, Equatable {
     /// ElevenLabs cloud TTS — best quality, paid, needs a key + network.
     case elevenLabs
@@ -16,6 +16,8 @@ enum TTSEngine: String, CaseIterable, Equatable {
     /// Google's Gemini speech model — the key saved with the Gemini model, spending its quota
     /// (Plan JZ).
     case gemini
+    /// NeuTTS on-device neural TTS (Plan PO) — free, offline, runs backgrounded, eight languages.
+    case neutts
     /// Kokoro on-device neural TTS (sherpa-onnx / ONNX-CPU) — free, offline, runs backgrounded.
     case kokoro
     /// iOS `AVSpeechSynthesizer` — robotic but always available (no key, no model, no network).
@@ -25,6 +27,9 @@ enum TTSEngine: String, CaseIterable, Equatable {
     /// first (Plan PN): someone who added one wants it, while the OpenAI, xAI and Gemini keys were
     /// saved for chat. Gemini comes last (Plan JZ). Each is tried only with its key saved.
     static let cloudVoices: [TTSEngine] = [.elevenLabs, .murf, .inworld, .openAI, .xai, .gemini]
+
+    /// The neural voices that run on this phone, best first.
+    static let onDeviceNeuralVoices: [TTSEngine] = [.neutts, .kokoro]
 
     /// Whether this voice's key is typed in the voice settings, rather than saved with a chat model.
     var hasOwnKey: Bool { [.elevenLabs, .murf, .inworld].contains(self) }
@@ -41,7 +46,7 @@ enum TTSEngine: String, CaseIterable, Equatable {
         case .openAI: return "OpenAI"
         case .xai: return "xAI"
         case .gemini: return "Gemini"
-        case .kokoro, .system: return nil
+        case .neutts, .kokoro, .system: return nil
         }
     }
 
@@ -54,7 +59,7 @@ enum TTSEngine: String, CaseIterable, Equatable {
         case .openAI: return .openAISpeechSynthesis
         case .xai: return .xaiSpeechSynthesis
         case .gemini: return .geminiSpeechSynthesis
-        case .kokoro, .system: return nil
+        case .neutts, .kokoro, .system: return nil
         }
     }
 }
@@ -62,7 +67,7 @@ enum TTSEngine: String, CaseIterable, Equatable {
 /// The user's TTS-engine preference (Additional Capabilities #1). Persisted as a raw string in
 /// `Config.ttsEnginePreference`; drives `TTSEngineSelector`.
 enum TTSEnginePreference: String, CaseIterable, Identifiable, Codable {
-    /// Best available given what's configured — the historical behaviour, plus Kokoro inserted
+    /// Best available given what's configured — the historical behaviour, plus the on-device voices inserted
     /// between the cloud voices and the system voice.
     case auto
     /// Prefer the ElevenLabs cloud voice (graceful fallback to Kokoro then system).
@@ -77,6 +82,8 @@ enum TTSEnginePreference: String, CaseIterable, Identifiable, Codable {
     case xai
     /// Prefer the Gemini cloud voice (graceful fallback to Kokoro then system).
     case gemini
+    /// Prefer the on-device NeuTTS voice; never silently fall back to the *paid* cloud.
+    case neutts
     /// Prefer the on-device Kokoro voice; never silently fall back to the *paid* cloud.
     case kokoro
     /// Always use the built-in iOS voice.
@@ -93,6 +100,7 @@ enum TTSEnginePreference: String, CaseIterable, Identifiable, Codable {
         case .openAI: return String(localized: "Cloud (OpenAI)")
         case .xai: return String(localized: "Cloud (xAI)")
         case .gemini: return String(localized: "Cloud (Gemini)")
+        case .neutts: return String(localized: "On-Device (NeuTTS)")
         case .kokoro: return String(localized: "On-Device (Kokoro)")
         case .system: return String(localized: "System (iOS)")
         }
@@ -103,7 +111,7 @@ enum TTSEnginePreference: String, CaseIterable, Identifiable, Codable {
 
     func detail(now: Date) -> String {
         switch self {
-        case .auto: return String(localized: "Use the best voice available: a cloud voice if one is set up (ElevenLabs, then Murf, Inworld, OpenAI, xAI and Gemini), then on-device Kokoro, then the iOS voice.")
+        case .auto: return String(localized: "Use the best voice available: a cloud voice if one is set up (ElevenLabs, then Murf, Inworld, OpenAI, xAI and Gemini), then an on-device voice (NeuTTS, then Kokoro), then the iOS voice.")
         case .elevenLabs: return String(localized: "Prefer ElevenLabs cloud voices. Falls back to on-device or the iOS voice when unavailable.")
         case .murf: return String(localized: "Prefer the Murf cloud voice. Falls back to on-device or the iOS voice when unavailable — never another paid cloud.")
         case .inworld: return String(localized: "Prefer the Inworld cloud voice. Falls back to on-device or the iOS voice when unavailable — never another paid cloud.")
@@ -112,6 +120,7 @@ enum TTSEnginePreference: String, CaseIterable, Identifiable, Codable {
             return OpenAIVoiceRetirement.pickerNote(now: now).map { "\(detail) \($0)" } ?? detail
         case .xai: return String(localized: "Prefer the xAI cloud voice, using your xAI key or sign-in. Falls back to on-device or the iOS voice when unavailable — never another paid cloud.")
         case .gemini: return String(localized: "Prefer the Gemini cloud voice, using the API key saved with your Gemini model. Spoken replies use that key's quota, separately from chat. Falls back to on-device or the iOS voice when unavailable — never another paid cloud.")
+        case .neutts: return String(localized: "Prefer the free on-device NeuTTS voice, which works offline. Falls back to the iOS voice for a language it does not speak — never the paid cloud.")
         case .kokoro: return String(localized: "Prefer the offline, free on-device neural voice. Falls back to the iOS voice — never the paid cloud.")
         case .system: return String(localized: "Always use the built-in iOS voice.")
         }
@@ -126,7 +135,7 @@ enum TTSEnginePreference: String, CaseIterable, Identifiable, Codable {
         case .openAI: return .openAI
         case .xai: return .xai
         case .gemini: return .gemini
-        case .auto, .kokoro, .system: return nil
+        case .auto, .neutts, .kokoro, .system: return nil
         }
     }
 }
@@ -134,7 +143,7 @@ enum TTSEnginePreference: String, CaseIterable, Identifiable, Codable {
 /// Pure engine-selection policy for `TextToSpeechService` (Additional Capabilities #1 — the headline
 /// Kokoro tier). Given what's *available* (each cloud voice's credential + online, Kokoro model
 /// present), the user's preference, and the utterance urgency, it produces the ordered fallback chain
-/// the service walks (`ElevenLabs → Murf → Inworld → OpenAI → xAI → Gemini → Kokoro → AVSpeech` at most), trying each engine
+/// the service walks (`ElevenLabs → Murf → Inworld → OpenAI → xAI → Gemini → NeuTTS → Kokoro → AVSpeech` at most), trying each engine
 /// until one succeeds.
 ///
 /// No `TextToSpeechService` / SDK / audio state is touched here — it's a value computation, so the
@@ -149,6 +158,8 @@ enum TTSEngineSelector {
         var elevenLabsReady: Bool
         /// Kokoro model files present **and** the engine is compiled into this build.
         var kokoroReady: Bool
+        /// NeuTTS model files present **and** the engine is in this build **and** the phone may use it.
+        var neuTTSReady: Bool
         /// OpenAI API key present **and** online **and** not quota-exhausted.
         var openAIReady: Bool
         /// xAI key or signed-in account present **and** online **and** not quota-exhausted.
@@ -162,7 +173,7 @@ enum TTSEngineSelector {
 
         init(elevenLabsReady: Bool, kokoroReady: Bool,
              openAIReady: Bool = false, xaiReady: Bool = false, geminiReady: Bool = false,
-             murfReady: Bool = false, inworldReady: Bool = false) {
+             murfReady: Bool = false, inworldReady: Bool = false, neuTTSReady: Bool = false) {
             self.elevenLabsReady = elevenLabsReady
             self.kokoroReady = kokoroReady
             self.openAIReady = openAIReady
@@ -170,6 +181,7 @@ enum TTSEngineSelector {
             self.geminiReady = geminiReady
             self.murfReady = murfReady
             self.inworldReady = inworldReady
+            self.neuTTSReady = neuTTSReady
         }
 
         func isReady(_ engine: TTSEngine) -> Bool {
@@ -180,6 +192,7 @@ enum TTSEngineSelector {
             case .openAI: return openAIReady
             case .xai: return xaiReady
             case .gemini: return geminiReady
+            case .neutts: return neuTTSReady
             case .kokoro: return kokoroReady
             case .system: return true
             }
@@ -211,11 +224,13 @@ enum TTSEngineSelector {
         var order: [TTSEngine]
         switch preference {
         case .auto:
-            order = TTSEngine.cloudVoices + [.kokoro, .system]
+            order = TTSEngine.cloudVoices + TTSEngine.onDeviceNeuralVoices + [.system]
         case .elevenLabs, .murf, .inworld, .openAI, .xai, .gemini:
             // A chosen cloud voice falls back to the phone, never to a different paid cloud: the
             // wearer picked whose account pays for the voice.
-            order = [preference.cloudEngine ?? .elevenLabs, .kokoro, .system]
+            order = [preference.cloudEngine ?? .elevenLabs] + TTSEngine.onDeviceNeuralVoices + [.system]
+        case .neutts:
+            order = [.neutts, .kokoro, .system]
         case .kokoro:
             // Explicit on-device choice: never silently fall back to the *paid* cloud.
             order = [.kokoro, .system]
@@ -224,15 +239,13 @@ enum TTSEngineSelector {
         }
 
         // 2. Urgency adjustment. A high-urgency utterance (e.g. a Navigation Assist hazard alert)
-        //    shouldn't wait on a network round-trip, so promote a *ready* on-device neural engine
-        //    (Kokoro) ahead of every network engine. We never downgrade to the robotic system voice
-        //    purely for speed — quality still matters for an alert — so System is left where it is.
-        if urgency == .high, availability.kokoroReady,
-           let firstCloudIdx = order.firstIndex(where: \.isCloud),
-           let kokoroIdx = order.firstIndex(of: .kokoro),
-           kokoroIdx > firstCloudIdx {
-            order.remove(at: kokoroIdx)
-            order.insert(.kokoro, at: firstCloudIdx)
+        //    shouldn't wait on a network round-trip, so promote every *ready* on-device neural engine
+        //    ahead of the network engines. We never downgrade to the robotic system voice purely for
+        //    speed — quality still matters for an alert — so System is left where it is.
+        if urgency == .high, let firstCloudIdx = order.firstIndex(where: \.isCloud) {
+            let promoted = TTSEngine.onDeviceNeuralVoices.filter { order.contains($0) && availability.isReady($0) }
+            order.removeAll(where: promoted.contains)
+            order.insert(contentsOf: promoted, at: firstCloudIdx)
         }
 
         // 3. Drop engines that aren't available; keep `.system` as the guaranteed terminal.

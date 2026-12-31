@@ -1749,6 +1749,7 @@ extension SettingKey {
         case .organizationTeamLearningsInPortal: return String(localized: "Whether team learnings go to your company's administrator in the portal")
         case .organizationAllowsSupplierCards: return String(localized: "Whether a supplier's stock list may be added from the supplier's code on this phone")
         case .organizationAllowsReceivedTours: return String(localized: "Whether a tour somebody sends may be added on this phone")
+        case .organizationAllowsNeuTTS: return String(localized: "Whether the on-device NeuTTS voice may be used on this phone")
         case .stockSystemEnabled: return String(localized: "Whether this phone connects to the business's stock system")
         case .stockSystemConnector: return String(localized: "Which stock system the business uses")
         case .stockSystemSendBack: return String(localized: "Whether parts used are sent back to the stock system")
