@@ -943,7 +943,9 @@ connected. **This has not been run on a phone either.**
 The screen lists each app Avenkin was handed a notification from, with a switch and how its last one went: said,
 cut short, or not said and why. An app that is switched off is skipped and nothing is recorded for it. Swiping a
 row away forgets the app. Kept on the phone: the app's name, its switch, the time and the result, for 40 apps at
-most. Never the words, their length or anything made from them. A repeat is not recorded, and neither is a
+most. Never the words, their length or anything made from them. What the wearer told Avenkin they are
+waiting on is looked for in the words as they pass, and only that it was found, and when, is kept (Plan
+[JO](JO-watchers.md)). A repeat is not recorded, and neither is a
 notification that came without its app's name.
 
 Still owed for it, on a phone:

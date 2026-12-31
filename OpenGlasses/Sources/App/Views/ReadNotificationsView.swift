@@ -94,7 +94,10 @@ struct ReadNotificationsView: View {
         } header: {
             Text("Set Up")
         } footer: {
-            Text("A voice on your iPhone says the words. They are not sent to any AI model or voice service and are never kept: only the app's name, and when and whether its last notification was said, stay on your iPhone. People near you may hear them, so choose apps with that in mind. A notification that looks like a sign-in code is skipped. While Avenkin is asleep, talking or listening to you, a notification is skipped too, and it stays on your iPhone as usual.")
+            VStack(alignment: .leading, spacing: 8) {
+                Text("A voice on your iPhone says the words. They are not sent to any AI model or voice service and are never kept: only the app's name, and when and whether its last notification was said, stay on your iPhone. People near you may hear them, so choose apps with that in mind. A notification that looks like a sign-in code is skipped. While Avenkin is asleep, talking or listening to you, a notification is skipped too, and it stays on your iPhone as usual.")
+                Text("If you've told Avenkin you're waiting on something, it looks for it in these notifications too, on your iPhone. When it finds it you get a notification, and only when it was found is kept.")
+            }
         }
     }
 }
