@@ -86,6 +86,7 @@ final class MorningBriefingNotificationPolicyTests: XCTestCase {
             mornings + evenings + KeepAskingPlanner.budget + BookingReminderSchedule.waitingLimit, 64)
     }
 
+    @MainActor
     func testTheNotificationNamesNothing() {
         XCTAssertEqual(Policy.title, "My Day")
         XCTAssertEqual(Policy.body, "Your morning briefing is ready.")
