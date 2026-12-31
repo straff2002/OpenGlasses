@@ -57,6 +57,12 @@ final class AppleToolBridgeTests: XCTestCase {
                                             parameters: tool.parametersSchema) { _, _ in "" },
                 "\(tool.name) has a schema the framework rejects")
         }
+        for (name, short) in OnDeviceToolDefinitions.all {
+            XCTAssertNoThrow(
+                try AppleToolBridge.adapter(name: name, description: short.description,
+                                            parameters: short.parameters) { _, _ in "" },
+                "\(name)'s short definition has a schema the framework rejects")
+        }
     }
 
     func testACallFromTheModelReachesTheToolWithItsArguments() async throws {

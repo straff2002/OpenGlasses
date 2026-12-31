@@ -138,12 +138,14 @@ final class ModelRoleTests: XCTestCase {
 
     func testVoiceListsCloudVoicesOnlyWithTheirCredentials() {
         let none = ModelRoleInputs(savedModels: [claude])
-        XCTAssertEqual(choices(.voice, none), [.voice(.auto), .voice(.kokoro), .voice(.system)])
+        XCTAssertEqual(choices(.voice, none), [.voice(.auto), .voice(.neutts), .voice(.kokoro), .voice(.system)])
         let withGemini = ModelRoleInputs(savedModels: [gemini], voiceCredentials: [.gemini])
-        XCTAssertEqual(choices(.voice, withGemini), [.voice(.auto), .voice(.gemini), .voice(.kokoro), .voice(.system)])
+        XCTAssertEqual(choices(.voice, withGemini),
+                       [.voice(.auto), .voice(.gemini), .voice(.neutts), .voice(.kokoro), .voice(.system)])
         let withOwnKeys = ModelRoleInputs(savedModels: [claude], voiceCredentials: [.murf, .inworld])
         XCTAssertEqual(choices(.voice, withOwnKeys),
-                       [.voice(.auto), .voice(.murf), .voice(.inworld), .voice(.kokoro), .voice(.system)])
+                       [.voice(.auto), .voice(.murf), .voice(.inworld), .voice(.neutts), .voice(.kokoro),
+                        .voice(.system)])
     }
 
     func testLiveListsSavedLiveModelsThenKeysThatCanRunLive() throws {
@@ -179,7 +181,7 @@ final class ModelRoleTests: XCTestCase {
         XCTAssertEqual(ModelRoleCatalog.availability(of: .live, inputs: inputs), .offUnderLocalOnly)
         XCTAssertEqual(ModelRoleCatalog.summary(of: .live, state: .init(assistantId: "gem", liveModelId: "l"),
                                                 inputs: inputs), "Off")
-        XCTAssertEqual(choices(.voice, inputs), [.voice(.kokoro), .voice(.system)])
+        XCTAssertEqual(choices(.voice, inputs), [.voice(.neutts), .voice(.kokoro), .voice(.system)])
         XCTAssertEqual(choices(.dictation, inputs), [.dictation(.auto), .dictation(.onDevice), .dictation(.appleSpeech)])
         XCTAssertEqual(choices(.assistant, inputs), [.model(configId: Config.appleIntelligenceDefault.id)])
         XCTAssertEqual(ModelRoleCatalog.availability(of: .voice, inputs: inputs), .available)

@@ -149,11 +149,14 @@ final class PublicSiteGuardTests: XCTestCase {
         "githubusercontent.com/" + "straff2002/" + "Open" + "Glasses",
     ]
 
-    /// The one line allowed to name the repository: the downloadable translations, which are read
-    /// from the repository rather than the published site, so they do not move with its domain.
+    /// The lines allowed to name the repository, because they read from it rather than from the
+    /// published site, so they do not move with its domain: the downloadable translations, and the
+    /// on-device voice model attached to one of its releases.
     private static let allowedLines: [(file: String, contains: String)] = [
         ("OpenGlasses/Sources/Services/LocalizationManager.swift",
          "raw.githubusercontent.com/" + "straff2002/" + "Open" + "Glasses/main/"),
+        ("OpenGlasses/Sources/Services/TTS/NeuTTSModelBundle.swift",
+         "github.com/" + "straff2002/" + "Open" + "Glasses/releases/download/neutts-mini-1/"),
     ]
 
     /// A comment line (`//`, `///`, or a line inside a block comment) documents; it does not
@@ -197,13 +200,13 @@ final class PublicSiteGuardTests: XCTestCase {
                       + "PublicSite (Utils/PublicSite.swift) instead: " + findings.joined(separator: ", "))
     }
 
-    /// The allowlist is not a loophole: its one entry is still there, and still the only kind of
-    /// address it lets through.
-    func testTheAllowlistStillMatchesTheTranslationsAddress() throws {
-        let entry = try XCTUnwrap(Self.allowedLines.first)
-        let text = try String(contentsOf: Self.repoRoot.appendingPathComponent(entry.file), encoding: .utf8)
-        XCTAssertTrue(text.contains(entry.contains),
-                      "\(entry.file) no longer reads the translations from the repository; drop the allowlist entry")
-        XCTAssertEqual(Self.allowedLines.count, 1)
+    /// The allowlist is not a loophole: each entry is still used, and there are only these two.
+    func testTheAllowlistStillMatchesTheAddressesItLetsThrough() throws {
+        for entry in Self.allowedLines {
+            let text = try String(contentsOf: Self.repoRoot.appendingPathComponent(entry.file), encoding: .utf8)
+            XCTAssertTrue(text.contains(entry.contains),
+                          "\(entry.file) no longer reads that address from the repository; drop the allowlist entry")
+        }
+        XCTAssertEqual(Self.allowedLines.count, 2)
     }
 }

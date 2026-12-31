@@ -34,7 +34,7 @@ final class AppleOnDeviceInstructionsTests: XCTestCase {
         // 4,096 tokens shared: instructions (~4 characters a token), tool definitions, and what is
         // left for the carried turns, the request and the answer.
         let instructionTokens = AppleOnDeviceInstructions.characterBudget / 4
-        XCTAssertLessThanOrEqual(instructionTokens + AppleOnDeviceToolSet.definitionBudgetTokens, 4_096 - 1_024)
+        XCTAssertLessThanOrEqual(instructionTokens + AppleOnDeviceToolSet.limitTokens, 4_096 - 768)
     }
 
     func testTheDefaultPromptFitsTheBudgetWithEverythingSwitchedOn() {

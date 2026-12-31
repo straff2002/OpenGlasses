@@ -356,7 +356,7 @@ enum SettingsIndex {
                    String(localized: "live, Gemini Live, OpenAI Realtime, voice model", comment: "Settings search keywords, comma-separated"),
                    in: .intelligence, opens: .screen(.realtimeModels)),
             screen("assistant-voice", ModelRole.voice.title,
-                   String(localized: "voice engine, speaking voice, spoken replies, text to speech, TTS, ElevenLabs, Murf, Inworld, OpenAI, xAI, Gemini, Kokoro, on-device voice, iOS voice", comment: "Settings search keywords, comma-separated"),
+                   String(localized: "voice engine, speaking voice, spoken replies, text to speech, TTS, ElevenLabs, Murf, Inworld, OpenAI, xAI, Gemini, NeuTTS, Kokoro, on-device voice, iOS voice", comment: "Settings search keywords, comma-separated"),
                    in: .intelligence, opens: .screen(.assistantVoice)),
             setting("end-quiet-session", String(localized: "End a quiet session"),
                     String(localized: "idle, timeout, live session", comment: "Settings search keywords, comma-separated"),

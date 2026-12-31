@@ -3,7 +3,7 @@ import Foundation
 /// The instructions Apple's on-device model is given for a turn, built to fit its window.
 ///
 /// The model has 4,096 tokens for its instructions, its tool definitions (up to
-/// `AppleOnDeviceToolSet.definitionBudgetTokens`, 1,500) and the conversation and answer together.
+/// `AppleOnDeviceToolSet.limitTokens`, 2,100) and the conversation and answer together.
 /// The prompt the other on-device path uses is the full persona plus the app guide, the safety
 /// policy and every context block — a field report measured 7,164 characters before the tools, and
 /// with a Field Assist job open the job and manual passages added 28,000 more. That cannot fit, so

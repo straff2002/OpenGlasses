@@ -1,0 +1,19 @@
+# Pins for the vendored NeuTTS iOS framework (Plan PP). `key=value`, `#` comments ignored, the same
+# shape as Vendor/LlamaCpp/REVISION. Read by Scripts/build-neutts-framework.sh and
+# Scripts/generate-sbom.sh. The framework is committed; SHA256SUMS lists its files.
+
+neutts_version=2.1.0
+neutts_commit=dfd1c3c88297c190f69ca6b7f7b3431373a211fa
+neutts_license=LicenseRef-NeuTTS-Open-License-1.1
+neutts_url=https://codeload.github.com/neuphonic/neutts/tar.gz/dfd1c3c88297c190f69ca6b7f7b3431373a211fa
+neutts_sha256=d8c2c17e17c9654a75598278c92441dec6032494f749dca22ce5856e055ca622
+ggml_commit=d9fe7bff3d2bf4d077e25c654486d02c321734aa
+ggml_license=MIT
+ggml_url=https://github.com/ggml-org/ggml/archive/d9fe7bff3d2bf4d077e25c654486d02c321734aa.tar.gz
+ggml_sha256=e75d2393c50ff10cdce96a0843d05b1ff85cde19376f0cd1a96c4bcf0545aab6
+icu_version=78.3
+icu_license=Unicode-3.0
+icu_sources_url=https://github.com/unicode-org/icu/releases/download/release-78.3/icu4c-78.3-sources.tgz
+icu_sources_sha256=3a2e7a47604ba702f345878308e6fefeca612ee895cf4a5f222e7955fabfe0c0
+icu_data_url=https://github.com/unicode-org/icu/releases/download/release-78.3/icu4c-78.3-data.zip
+icu_data_sha256=9d8b3899096aeb83e4e21ef8a40fec9e03b28db18c48452efac882ce25a91e27

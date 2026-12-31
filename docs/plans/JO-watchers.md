@@ -5,7 +5,8 @@ a topic, and something awaited in the calendar and Reminders, checked with the a
 What is awaited is also looked for in the [email and notifications](#email-and-notifications-2026-12-31) the
 wearer's own Shortcuts hand over. Its
 [device pass](#as-built-2026-12-31) is owed. Scores, shows, local news, alerts, suggestions, errands and location
-wakes are not built. Drafted 2026-10-21; owner decisions taken the same day,
+wakes are not built. A [score provider](#scores-the-provider-proposed-2027-01-01) was proposed 2027-01-01 and
+waits for the owner. Drafted 2026-10-21; owner decisions taken the same day,
 see [Decisions](#decisions-for-the-owner-taken-2026-10-21). Errands and the leaving-home offer added
 2026-10-31 as P4; their decisions are still [open](#errand-decisions-open).
 **Builds on:** `AgentScheduler` (typed tasks, as Plan [IW](IW-goals-and-activity-trail.md) P2's goal
@@ -363,6 +364,78 @@ them, `WatchMatcher.look` decides and `WatchRunner.look` tells.
 
 **Owed on a phone:** an awaited email found by the daily check with the phone locked, and one found in a real
 notification with Avenkin closed.
+
+## Scores: the provider, proposed (2027-01-01)
+
+Not built. This is the terms-and-coverage check decision 2 asked for, New Zealand first. Prices, terms and scores were
+read on 2027-01-01. It needs the owner's yes, and one reply from the provider, before any code.
+
+**Proposal: TheSportsDB, on its Small Business plan ($20 a month).** Its terms are the only ones read that clearly
+allow a paid App Store app:
+
+- A Premium or Business subscription may be used commercially, including in an app sold on an app store. The free key
+  may not be used in a published app.
+- Results may be kept in our own store. There is no limit on how many people use the app, only on requests: 120 a minute
+  for the whole app on this plan.
+- Crediting them is welcome and not required. Team badges need a licence each, so none are shown.
+- The API may not be resold, "including by ... charging others to access our API through a proxy".
+
+| Provider | Price | Why or why not |
+|---|---|---|
+| **TheSportsDB** | $9 or $20 a month | Terms allow it. Covers the New Zealand competitions below. Its scores are entered by volunteers. |
+| Goalserve | Rugby $150 a month; all sports $800 a month | Lists Super Rugby and the NRL. Its terms don't mention apps, showing scores or keeping them. |
+| Sportmonks | Cricket from €29 a month | Terms allow only personal, non-commercial use without written consent. |
+| API-Sports | Not read | Its site refused the check. Lists the NPC and Super Rugby Aupiki in search results. |
+
+**What was there on the day**, from its public test key, which shows home games only:
+
+| Team or competition | Last result found | Score |
+|---|---|---|
+| All Blacks | 10 October 2026, Australia | 50–19 |
+| Warriors (NRL) | 20 September 2026, Knights | 10–12 |
+| NPC | 26 October 2026 | Yes |
+| Super Rugby | 20 June 2026 | Yes. Next season starts 12 February 2027 |
+| A-League | 31 December 2026 | 2–5 |
+| Netball, ANZ Premiership | 14 June 2026, Steel v Tactix | 56–54 |
+| Super Smash | 30 December 2026 | 160–224 |
+| **Black Caps** | 26 November 2026, India | **None, and no "finished" mark** |
+| **Silver Ferns** | No team found | **None** |
+
+So rugby, league, football and netball clubs can be offered. Black Caps and Silver Ferns can't be promised from this
+source.
+
+**How it would work.** The phone never calls the provider. A small service of ours reads each league every five minutes
+while it has games on, and publishes one file a league: fixtures and final scores, nothing else.
+
+- The provider's key never ships in the app, where anyone could read it out.
+- The phone fetches a whole league, so neither the provider nor our service learns which team someone follows.
+- Requests depend on the number of leagues, not the number of people. Twenty leagues every five minutes is 4 a minute.
+
+**Final scores only.** The live scores it sells are listed for football, American football, basketball, baseball and ice
+hockey, not rugby, league or netball. Half-time scores come out of the first version.
+
+**A wrong score is worse than a late one.** A score is told only when the game is marked finished and both numbers are
+there, and are the same on two readings ten minutes apart. If it isn't there three hours after the start, asking gets "I
+don't have the score yet", and nothing is guessed from headlines.
+
+**Children's games.** No provider has them. The team's own calendar gives the time and when to leave, which My Day and
+reminders already do. Scores would come from the team app's notifications, through Read Notifications Aloud. The
+app never offers to watch for one.
+
+**Before paying:**
+
+1. Ask the provider in writing whether a service that passes cached results to our own app's customers is allowed. The
+   proxy sentence above is about reselling, but it is close enough to ask.
+2. Measure how long after full time a score appears, for ten games. The A-League and Super Smash are being played now;
+   rugby and league start in February.
+3. Confirm with a paid key that away games come through.
+
+**Decisions (open):**
+
+- **S1. This provider, at $20 a month, if those three checks pass?** Recommend yes.
+- **S2. Our own service in between?** Recommend yes, for the key and for privacy.
+- **S3. Which competitions first?** Recommend Super Rugby, NRL, NPC, All Blacks tests, the A-League and the ANZ Premiership.
+- **S4. Other countries?** Recommend none until New Zealand has worked through one season's start.
 
 ## Phases (one PR each)
 

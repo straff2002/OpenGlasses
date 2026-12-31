@@ -25,7 +25,7 @@ enum AppleOnDeviceToolSet {
     /// `table_lookup` is (Plan JJ P1, decision 7): one cell with its headers, notes and page is a
     /// few hundred characters, which the window holds.
     ///
-    /// `manual_figure` is not offered either (budget): a page, figure or table asked for by number
+    /// `manual_figure` is not offered either: a page, figure or table asked for by number
     /// is opened in code before the model runs (`ApplePageRoute`), and any other manual question
     /// is answered with the app's own line (`AppleManualAsk`).
     ///
@@ -46,7 +46,7 @@ enum AppleOnDeviceToolSet {
         "set_alarm", "calculate", "flashlight", "brightness", "music_control", "step_count",
         "health_summary", "device_info", "activity",
         "remember_scene", "memory_search",
-        // Last of these: big definitions, moved up when the turn's words ask for one.
+        // Last of these: asked for least, and moved up when the turn's words ask for one.
         "size_check", "keep_asking",
     ]
 
@@ -54,10 +54,14 @@ enum AppleOnDeviceToolSet {
     /// which the uncertainty re-ask (Plan BI) only ever approximated on this backend.
     static let networkPriority: [String] = ["web_search"]
 
-    /// The budget for every tool definition together, in `estimatedTokens`, which read low. By
-    /// Apple's own count a list that fills it takes about 2,200 tokens, over half of the 4,096
-    /// (`AppleToolSize`, Plan PO).
-    static let definitionBudgetTokens = 1_500
+    /// The most of the 4,096-token window tool definitions may take, by Apple's own count, and how
+    /// much of that is kept free for the next tools (owner decision, 2026-12-31).
+    static let limitTokens = 2_100
+    static let reserveTokens = 250
+
+    /// What the definitions themselves may add up to (`AppleToolSize.tokens`): the limit, less the
+    /// reserve and the part paid once for having tools at all. All the everyday tools fit in it.
+    static let definitionBudgetTokens = limitTokens - reserveTokens - AppleToolSize.sharedTokens
 
     struct Candidate: Equatable {
         let name: String
@@ -70,9 +74,10 @@ enum AppleOnDeviceToolSet {
     /// network set. Only names in `registered` survive. An offline-handoff turn drops what needs
     /// the network.
     ///
-    /// The hinted tools lead because the budget cuts from the end: on an iOS 27.3 phone run
-    /// `web_search`, last, was never offered, and every news, price and opening-hours question was
-    /// answered "I can't access that".
+    /// The hinted tools lead because the budget cuts from the end, which it does with Field Assist
+    /// on or manuals loaded. When it did so everywhere, on an iOS 27.3 phone run, `web_search`, last,
+    /// was never offered, and every news, price and opening-hours question was answered "I can't
+    /// access that".
     static func priorityNames(registered: [String], fieldAssistActive: Bool,
                               offlineHandoff: Bool, libraryHasManuals: Bool = false,
                               hinted: [String] = []) -> [String] {

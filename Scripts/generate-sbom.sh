@@ -240,6 +240,45 @@ for name, version_key, license_key, url in [
             {"name": "openglasses:git-tree", "value": "Vendor/SherpaOnnx/Frameworks=%s" % sherpa_tree})
     add(component)
 
+# NeuTTS (Plan PP): a committed framework built from three pinned sources.
+neutts = key_values(read("Vendor/NeuTTS/REVISION"))
+neutts_sums_text = read("Vendor/NeuTTS/SHA256SUMS")
+neutts_lib = [line.split()[0] for line in neutts_sums_text.splitlines()
+              if line.endswith("ios-arm64/NeuTTS.framework/NeuTTS")]
+if not neutts_lib:
+    die("Vendor/NeuTTS/SHA256SUMS has no device library entry")
+add({
+    "type": "library",
+    "bom-ref": "vendor/neutts",
+    "name": "NeuTTS",
+    "version": neutts["neutts_version"],
+    "licenses": [{"license": {"name": "NeuTTS Open License 1.1"}}],
+    "externalReferences": [{"type": "distribution", "url": neutts["neutts_url"]}],
+    "hashes": [{"alg": "SHA-256", "content": neutts_lib[0]}],
+    "properties": [
+        {"name": "openglasses:revision", "value": neutts["neutts_commit"]},
+        {"name": "openglasses:acquisition", "value": "built from source without usage reporting; committed"},
+        {"name": "openglasses:source-sha256", "value": neutts["neutts_sha256"]},
+        {"name": "openglasses:source", "value": "Vendor/NeuTTS/REVISION"},
+    ],
+})
+for name, version, license_id, prefix in [
+    ("ggml (inside NeuTTS)", neutts["ggml_commit"], neutts["ggml_license"], "ggml"),
+    ("ICU (inside NeuTTS)", neutts["icu_version"], neutts["icu_license"], "icu_sources"),
+]:
+    add({
+        "type": "library",
+        "bom-ref": "vendor/neutts/%s" % prefix,
+        "name": name,
+        "version": version,
+        "licenses": [{"license": {"id": license_id}}],
+        "externalReferences": [{"type": "distribution", "url": neutts[prefix + "_url"]}],
+        "properties": [
+            {"name": "openglasses:acquisition", "value": "compiled into Vendor/NeuTTS"},
+            {"name": "openglasses:source-sha256", "value": neutts[prefix + "_sha256"]},
+        ],
+    })
+
 # MediaPipe Tasks: fetched, not committed. The two distribution archives and their sha256 are the
 # pin, and they live in the fetch script — the only place they exist.
 mediapipe = read("Scripts/fetch-mediapipe-frameworks.sh")
@@ -411,6 +450,25 @@ add({
         {"name": "openglasses:source", "value": "OpenGlasses/Sources/Services/ASR/ASRModelBundle.swift"},
     ],
 })
+
+# The NeuTTS voice model (Plan PP), from this repository's own release, each file pinned by digest.
+neutts_bundle = read("OpenGlasses/Sources/Services/TTS/NeuTTSModelBundle.swift")
+neutts_release = one(r'releaseURL:\s*URL\(string:\s*"([^"]+)"', neutts_bundle,
+                     "releaseURL in NeuTTSModelBundle.swift")[0]
+neutts_digests = re.findall(r'File\(name: (?:backboneFile|decoderFile), bytes: [\d_]+, sha256: "([0-9a-f]{64})"',
+                            neutts_bundle)
+if len(neutts_digests) != 2:
+    die("NeuTTSModelBundle.swift does not pin its two model files")
+for part, digest in zip(("backbone", "decoder"), neutts_digests):
+    add({
+        "type": "machine-learning-model",
+        "bom-ref": "model/tts/neutts-mini-1/%s" % part,
+        "name": "NeuTTS Mini 1 (%s)" % part,
+        "description": "NeuTTS on-device text-to-speech.",
+        "licenses": [{"license": {"name": "NeuTTS Open License 1.1"}}],
+        "externalReferences": [{"type": "distribution", "url": neutts_release}],
+        "hashes": [{"alg": "SHA-256", "content": digest}],
+    })
 
 kokoro = read("OpenGlasses/Sources/Services/TTS/KokoroModelBundle.swift")
 kokoro_repo = one(r'huggingFaceRepo:\s*"([^"]+)"', kokoro, "huggingFaceRepo in KokoroModelBundle.swift")[0]

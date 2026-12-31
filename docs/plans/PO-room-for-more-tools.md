@@ -1,8 +1,8 @@
 # Plan PO — Room for More Tools (every tool counted properly, a short description for the small models, and a test that says when one is dropped)
 
 **Status:** 🚧 Drafted 2026-12-31; the owner took the recommended answer to all seven decisions the
-same day. P0 (count and guard) built 2026-12-31, headless, not merged. Its count has not run on a
-phone. See [As built](#p0-as-built).
+same day. P0 (count and guard) and P1 (short definitions) built 2026-12-31, headless; P0 merged.
+Neither has run on a phone. See [P0](#p0-as-built) and [P1](#p1-as-built).
 **Track:** Assistant core. On-device models first; cloud and live models after.
 **Builds on:** [Plan JD](JD-apple-intelligence-tools.md) (tools on Apple's model; its P1 "per-tool
 on-device descriptions" and "measured budget" are taken over here),
@@ -383,6 +383,69 @@ Ours works with every provider, and the chat keeps its cache.
   of calling it agreement.
 - **The "e.g." fix** shortens `table_lookup` for Apple's model, so with Field Assist on `calculate` now
   fits where `step_count` did. On downloaded models a few cut descriptions keep their example.
+
+## P1 as built
+
+- **`OnDeviceToolDefinitions`** holds a short definition for each of the 25 tools Apple's model can be
+  offered. The full ones, and what the cloud and downloaded models see, are unchanged.
+- **All 20 everyday tools are offered, in 1,831 tokens** by Apple's own count on the Mac. Twelve took
+  2,225 before.
+- **The choice now uses the real count** (`AppleToolSize`): 2,100, with 250 of it kept free.
+
+| State | Offered | Left out until the turn's words ask |
+|---|---|---|
+| Everyday | all 20 | none |
+| Offline | all 18 | none |
+| Field Assist on | 20 of 23, was 8 | `size_check`, `keep_asking`, `web_search` |
+| Field Assist on, offline | 19 of 20 | `keep_asking` |
+| My Manuals | 21 of 23 | `size_check`, `keep_asking` |
+| My Manuals, offline | 20 of 21 | `size_check` |
+| Field Assist with My Manuals | 20 of 25 | `remember_scene`, `memory_search`, `size_check`, `keep_asking`, `web_search` |
+
+- With Field Assist on, everything decision 3 names is always there, the calendar, reminders and alarms
+  included. **P2 may not be needed yet.** It is for when these lists outgrow the limit.
+- `activity`, `remember_scene` and `memory_search` have words that bring them forward, in English only.
+- **Left out on purpose**, listed tool by tool in `OnDeviceToolDefinitionTests`: a place or a repeat
+  scope for a calendar event, alarm and timer labels, shuffle and playing by album, and every
+  `field_session` action but start, pause, resume, end and status. A new argument or action fails
+  there until someone says whether this model is shown it.
+- **No example is a size or a time.** Told "e.g. 720 mm", the model gave 720 as the width of a gap the
+  user had said was 2 m. A test holds that.
+
+- **The model suite's fixture** lists 18 everyday tools, not 20: its bare registry has no camera or
+  memory, so `remember_scene` and `memory_search` aren't in it. `AppleToolBudgetTests` adds them.
+
+### The wording, tried on the Mac's model
+
+The 54 phrases above were used to choose the wording. Another 95 were written to judge it. Early results
+for 21 of those had been seen while the wording still changed, so they are counted apart; the
+other 74 were not run on any short wording until it was settled. Each phrase ran once a wording.
+
+| Phrases | Need a tool | Right tool, today | Right tool, short | Details right too, today | Details right too, short |
+|---|---|---|---|---|---|
+| Used to choose the wording | 46 | 29 | 40 | 21 | 37 |
+| Seen early | 21 | 16 | 16 | 13 | 13 |
+| **Held out** | **60** | **42** | **50** | **35** | **41** |
+
+- **The gain is the tools that were missing.** Of the 10 held-out phrases gained, 7 needed a tool
+  today's list leaves out. Where today's list had the right tool (51 of the 60), the short wording chose
+  it 43 times and today's 42. Two phrases were lost.
+- **It reaches for a tool more often when none is needed**: 5 of the 14 held-out phrases, against 1.
+  "Give me an idea for dinner" searched the web, "Tell me about the French Revolution" searched memory.
+  Each run stopped at the call, so what the answer would then have been isn't known. This is the
+  first thing to look at on the phone.
+- **Still mixed up:** the calendar with reminders ("I need to remember to pay the rent on Friday") and
+  with alarms ("What alarms have I got?"), and remembering a scene with searching memory.
+- **After those runs** four arguments lost their example values, for the 720 mm reason above, and all the
+  phrases ran again. Those are the words that ship: 42 of 46, 18 of 21 and 49 of 60 for the right tool,
+  with the details right too for 39, 15 and 42, and 3 of the 14 that need none. The 2 m gap came back
+  as 2.
+- **Sizes are still weak.** The model passes them without the unit, and once added a width and a height
+  nobody gave. The tool asks for a missing unit instead of answering, so none of these would have
+  been called a fit.
+
+As before: one run of each phrase, one author, English, a Mac. The Field Assist list was counted and
+not run.
 
 ## Decisions
 

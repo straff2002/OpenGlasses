@@ -57,8 +57,8 @@ struct ProcessingFacts: Equatable {
     var diarizationProviderName: String?
 
     // The voice you hear
-    var kokoroInstalled: Bool
-    var kokoroAssetName: String
+    var onDeviceVoiceInstalled: Bool
+    var onDeviceVoiceAssetName: String
 
     // Tools on other machines
     var remoteToolsEnabled: Bool
@@ -86,8 +86,8 @@ struct ProcessingFacts: Equatable {
          speechRecognitionAssetPresent: Bool = true,
          diarizationEnabled: Bool = false,
          diarizationProviderName: String? = nil,
-         kokoroInstalled: Bool = false,
-         kokoroAssetName: String = String(localized: "the on-device voice"),
+         onDeviceVoiceInstalled: Bool = false,
+         onDeviceVoiceAssetName: String = String(localized: "the on-device voice"),
          remoteToolsEnabled: Bool = false,
          remoteToolProviderName: String = String(localized: "the agent gateway"),
          remoteToolHost: String? = nil,
@@ -107,8 +107,8 @@ struct ProcessingFacts: Equatable {
         self.speechRecognitionAssetPresent = speechRecognitionAssetPresent
         self.diarizationEnabled = diarizationEnabled
         self.diarizationProviderName = diarizationProviderName
-        self.kokoroInstalled = kokoroInstalled
-        self.kokoroAssetName = kokoroAssetName
+        self.onDeviceVoiceInstalled = onDeviceVoiceInstalled
+        self.onDeviceVoiceAssetName = onDeviceVoiceAssetName
         self.remoteToolsEnabled = remoteToolsEnabled
         self.remoteToolProviderName = remoteToolProviderName
         self.remoteToolHost = remoteToolHost
@@ -203,14 +203,17 @@ enum ProcessingFactsProvider {
         facts.diarizationProviderName = facts.diarizationEnabled ? "Deepgram" : nil
 
         // The voice you hear.
-        facts.kokoroInstalled = KokoroTTSEngine().isReady
-        facts.kokoroAssetName = KokoroModelBundle.active.displayName
+        let kokoroReady = KokoroTTSEngine().isReady
+        let neuTTSReady = NeuTTSEngine.isOffered && NeuTTSModelStore.shared.isModelPresent
+        facts.onDeviceVoiceInstalled = kokoroReady || neuTTSReady
+        facts.onDeviceVoiceAssetName = NeuTTSEngine.isOffered
+            ? NeuTTSModelBundle.active.displayName : KokoroModelBundle.active.displayName
         facts.voiceEngine = TTSEngineSelector.select(
             preference: Config.ttsEnginePreference,
             availability: TTSEngineSelector.Availability(
                 elevenLabsReady: !Config.elevenLabsAPIKey
                     .trimmingCharacters(in: .whitespacesAndNewlines).isEmpty,
-                kokoroReady: facts.kokoroInstalled,
+                kokoroReady: kokoroReady,
                 openAIReady: !CloudVoiceCredentials.openAIKey(
                     savedModels: Config.savedModels, legacyKey: Config.openAIAPIKey).isEmpty,
                 xaiReady: CloudVoiceCredentials.xaiSource(
@@ -218,7 +221,8 @@ enum ProcessingFactsProvider {
                     accountConnected: XAIOAuthService.shared.isConnected) != .none,
                 geminiReady: !CloudVoiceCredentials.geminiKey(savedModels: Config.savedModels).isEmpty,
                 murfReady: !Config.murfAPIKey.isEmpty,
-                inworldReady: !Config.inworldAPIKey.isEmpty))
+                inworldReady: !Config.inworldAPIKey.isEmpty,
+                neuTTSReady: neuTTSReady))
 
         // Tools on other machines. Gated by Agent Mode like every other autonomous capability, so
         // a configured gateway with Agent Mode off reads as switched off — which is what it is.
