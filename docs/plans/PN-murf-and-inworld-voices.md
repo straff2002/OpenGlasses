@@ -37,6 +37,10 @@ Taken while building:
   download directly under the choice, and its progress survives leaving the page.
 - "Voice engine" and every voice's name are found by Settings search. App help, the assistant's prompt and the
   spoken and written failure notices name the new place.
+- Kokoro (`KokoroTextRules`): numbers were read in Chinese inside English replies, because the bundle's number
+  rules rewrite every digit; they are now used only for a mostly Chinese text. "er" was dropped from every
+  word ("doctor" as "doct"), because the model file's own English setting uses a sound the model lacks; the
+  language is now named as `en`. Checked with the same library and model, by speech recognition of ten sentences.
 - Everyday › Getting Around no longer says walking directions are "on the HUD": they are spoken, and shown as
   well on glasses with a display.
 

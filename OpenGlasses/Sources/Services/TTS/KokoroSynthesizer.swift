@@ -11,6 +11,8 @@ final class KokoroSynthesizer: @unchecked Sendable {
     private let modelDirectory: URL
     private let queue = DispatchQueue(label: "com.openglasses.kokoro.synthesizer")
     private var tts: OpaquePointer?   // const SherpaOnnxOfflineTts *
+    /// Whether `tts` was built with the Chinese number rules, which are fixed when it is created.
+    private var hasChineseRules = false
 
     init(modelDirectory: URL) {
         self.modelDirectory = modelDirectory
@@ -23,7 +25,7 @@ final class KokoroSynthesizer: @unchecked Sendable {
     /// Synthesize `text` to a 16-bit PCM mono WAV. Blocking — call off the main thread.
     func synthesizeWAV(_ text: String, speakerId: Int32 = 0, speed: Float = 1.0) throws -> Data {
         try queue.sync {
-            let engine = try ttsHandle()
+            let engine = try ttsHandle(chineseRules: KokoroTextRules.readsNumbersInChinese(text))
             // Advanced config API (SherpaOnnxOfflineTtsGenerate — the sid/speed shorthand — is
             // deprecated). Zero-initialised, then only sid + speed set; the create config already
             // caps generation at one sentence, so inter-sentence `silence_scale` (0) is irrelevant.
@@ -42,15 +44,20 @@ final class KokoroSynthesizer: @unchecked Sendable {
         }
     }
 
-    /// Build (once) and return the OfflineTts engine, configured for the multilingual Kokoro bundle.
-    private func ttsHandle() throws -> OpaquePointer {
-        if let tts { return tts }
+    /// The OfflineTts engine, configured for the multilingual Kokoro bundle. Built once, and again
+    /// only when a text needs the other number rules (`KokoroTextRules`): one is held at a time.
+    private func ttsHandle(chineseRules: Bool) throws -> OpaquePointer {
+        if let tts {
+            if hasChineseRules == chineseRules { return tts }
+            SherpaOnnxDestroyOfflineTts(tts)
+            self.tts = nil
+        }
 
         func path(_ name: String) -> String { modelDirectory.appendingPathComponent(name).path }
         let lexicon = ["lexicon-us-en.txt", "lexicon-gb-en.txt", "lexicon-zh.txt"]
             .map(path).joined(separator: ",")
-        let ruleFsts = ["date-zh.fst", "number-zh.fst", "phone-zh.fst"]
-            .map(path).joined(separator: ",")
+        let ruleFsts = chineseRules
+            ? ["date-zh.fst", "number-zh.fst", "phone-zh.fst"].map(path).joined(separator: ",") : ""
 
         // sherpa-onnx copies the config strings, so they only need to outlive the create call —
         // hence the nested `withCString` scopes.
@@ -61,21 +68,24 @@ final class KokoroSynthesizer: @unchecked Sendable {
                         path("dict").withCString { dictDir in
                             lexicon.withCString { lex in
                                 ruleFsts.withCString { rules in
-                                    "cpu".withCString { provider in
-                                        var config = SherpaOnnxOfflineTtsConfig()
-                                        config.model.kokoro.model = model
-                                        config.model.kokoro.voices = voices
-                                        config.model.kokoro.tokens = tokens
-                                        config.model.kokoro.data_dir = dataDir
-                                        config.model.kokoro.dict_dir = dictDir
-                                        config.model.kokoro.lexicon = lex
-                                        config.model.kokoro.length_scale = 1.0
-                                        config.model.num_threads = 2
-                                        config.model.provider = provider
-                                        config.model.debug = 0
-                                        config.rule_fsts = rules
-                                        config.max_num_sentences = 1
-                                        return SherpaOnnxCreateOfflineTts(&config)
+                                    KokoroTextRules.englishLanguage.withCString { language in
+                                        "cpu".withCString { provider in
+                                            var config = SherpaOnnxOfflineTtsConfig()
+                                            config.model.kokoro.model = model
+                                            config.model.kokoro.voices = voices
+                                            config.model.kokoro.tokens = tokens
+                                            config.model.kokoro.data_dir = dataDir
+                                            config.model.kokoro.dict_dir = dictDir
+                                            config.model.kokoro.lexicon = lex
+                                            config.model.kokoro.lang = language
+                                            config.model.kokoro.length_scale = 1.0
+                                            config.model.num_threads = 2
+                                            config.model.provider = provider
+                                            config.model.debug = 0
+                                            config.rule_fsts = rules
+                                            config.max_num_sentences = 1
+                                            return SherpaOnnxCreateOfflineTts(&config)
+                                        }
                                     }
                                 }
                             }
@@ -87,6 +97,7 @@ final class KokoroSynthesizer: @unchecked Sendable {
 
         guard let handle else { throw KokoroError.modelLoadFailed }
         tts = handle
+        hasChineseRules = chineseRules
         return handle
     }
 
