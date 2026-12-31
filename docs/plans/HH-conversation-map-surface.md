@@ -211,7 +211,7 @@ the device check supports it.
   it on back.
 - **Promising 3D** where there is none; the wording never does.
 
-## Decisions for Greig
+## Decisions for the owner
 
 1. **How the map opens:** card always, full-bleed on tap or by voice, automatic only when guidance
    starts (*recommended*) — or full-bleed for every spatial answer.

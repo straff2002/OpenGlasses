@@ -230,7 +230,7 @@ P0–P2 are one PR per the house rhythm; P3–P4 another; P5 is a device report.
 
 ---
 
-## Decisions for Greig
+## Decisions for the owner
 
 1. **Manual pictures by reference only** (recommended): a step points at a region of an installed
    manual and the phone renders it, so an export never carries the manufacturer's artwork. The

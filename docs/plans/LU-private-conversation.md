@@ -3,7 +3,7 @@
 **Status:** 🚧 P0–P1 built (headless + one UI test), 2026-11-15; P2 device pass owed; catalog sync
 owed. The pure core, see [As built (P0)](#as-built-p0); the wiring, see [As built (P1a)](#as-built-p1a);
 the phone, watch and Settings surfaces, see [As built (P1b)](#as-built-p1b). All six
-[decisions](#decisions-for-greig-taken) taken 2026-11-14 as recommended.
+[decisions](#decisions-for-the-owner-taken) taken 2026-11-14 as recommended.
 **Track:** Everyday assistant: privacy. Every way a conversation starts (wake word, Chat tab, watch
 dictation, photo turns, live modes), the conversation store and everything fed from it, memory writers,
 diagnostics, the watch, the Live Activity, the gateway bridges.
@@ -306,7 +306,7 @@ is found by a grep in P0 and changed the same way. `PrivacyLogTests` gains a che
 The app going to the background doesn't end it: the wearer may be using the glasses with the phone
 locked.
 
-## Decisions for Greig (taken)
+## Decisions for the owner (taken)
 
 All six taken as recommended, 2026-11-14.
 

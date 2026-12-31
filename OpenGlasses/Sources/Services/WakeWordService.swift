@@ -828,7 +828,7 @@ class WakeWordService: NSObject, ObservableObject {
         PrivacyLog.audio(.wakeWord, .idlePlanSelected, route: PrivacyToken(Self.token(for: plan.listen)),
                          detail: PrivacyToken(plan.speechGate ? (plan.strictGate ? "gateStrict" : "gate") : "noGate"))
 
-        // Port *types* only. A port name is the wearer's own device name — "Greig's Ray-Ban
+        // Port *types* only. A port name is the wearer's own device name — "Sam's Ray-Ban
         // Meta" — and naming both ends of the route would say who they are and what they own.
         let route = audioSession.currentRoute
         PrivacyLog.audio(.wakeWord, .sessionConfigured,

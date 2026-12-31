@@ -69,7 +69,7 @@
 <p>For Windows 10 or later. There is a <a href="https://github.com/straff2002/avenkin-desk/releases/download/v0.7.2/Avenkin-Desk-0.7.2-windows-arm64.zip">separate download for Arm computers</a>.</p>
 <ol>
   <li>Unzip the download and move its folder somewhere it can stay.</li>
-  <li>Open <code>Avenkin Desk.exe</code>. Its icon appears in the system tray, beside the clock; Windows may keep it behind the small arrow there. Click it for the menu. The program isn't signed for Windows, so Windows may warn you about it. <a href="#check">Check the download</a> first if you want to be sure of it.</li>
+  <li>Open <code>Avenkin Desk.exe</code>. Its icon appears in the system tray, beside the clock; Windows may keep it behind the small arrow there. Click it for the menu. The program isn't signed for Windows, so Windows may warn you about it.</li>
   <li>If Windows Firewall asks, allow it on private networks, so that your phone can reach it.</li>
 </ol>
 <h3>Linux</h3>
@@ -105,20 +105,6 @@ avenkin-desk</code></pre>
 
 <h2 id="remove">Remove it</h2>
 <p>Remove the computer in Avenkin, under Your computer, and the phone in Avenkin Desk, under <strong>Paired Phones</strong>. In a desktop app, remove the tool in its settings. For the others, use <code>codex mcp remove avenkin-desk</code> or <code>claude mcp remove avenkin-desk</code>. Then quit Avenkin Desk and delete it.</p>
-
-<h2 id="check">Check the download</h2>
-<p>The Mac app is signed with Developer ID Application: Greig Strafford (B9L8ANZQZX) and notarised by Apple. For any download, compare its SHA-256 with the one in <a href="https://github.com/straff2002/avenkin-desk/releases/download/v0.7.2/SHA256SUMS">SHA256SUMS</a>:</p>
-<div class="table-scroll">
-<table>
-  <tr><td>Mac</td><td><code>shasum -a 256</code> and the file's name, in Terminal</td></tr>
-  <tr><td>Windows</td><td><code>Get-FileHash</code> and the file's name, in PowerShell</td></tr>
-  <tr><td>Linux</td><td><code>sha256sum</code> and the file's name</td></tr>
-</table>
-</div>
-<p>The source is <a href="https://github.com/straff2002/avenkin-desk">public</a>, so you can also build it yourself.</p>
-
-<h2 id="help">Get help</h2>
-<p>Email <a href="mailto:g@skunkworks.kiwi">g@skunkworks.kiwi</a>. Avenkin is made by SKUNKWORKS NZ LIMITED and is independent of Anthropic and OpenAI.</p>
 </div>
 </main>
 <footer class="site-footer">

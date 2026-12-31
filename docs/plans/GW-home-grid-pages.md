@@ -54,7 +54,7 @@ height), Plan [GT](GT-weatherkit.md) (My Day's weather source), the My Day servi
 
 ## Trigger
 
-Greig, after living with #601's home grid:
+The owner, after living with #601's home grid:
 
 1. The layout editor is a page of the dock's pager, so a swipe onward from the grid lands in it by
    accident. The cog is the way in; a swipe should never be.

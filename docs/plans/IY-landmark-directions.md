@@ -178,7 +178,7 @@ right at a four-way intersection, and the cost in time of the prefetch at route 
 - **Cue length.** "In 60 metres, turn right opposite the church, onto Queen Street" is long for a
   moving wearer; the ≤ 3-word street rule and the imminent cue's brevity are the control.
 
-## Decisions for Greig
+## Decisions for the owner
 
 1. **Noun by default, name on request** (recommended), or the place name whenever it is short?
 2. **Blind Assistant default** of *Only when there is no street name* with the street always

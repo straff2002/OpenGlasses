@@ -23,7 +23,7 @@ decisions this extends), Plan [FY](FY-rename-to-avenkin.md) P2 (the device card,
 
 ## Trigger
 
-Greig, 2026-10-02, after living with the hub:
+The owner, 2026-10-02, after living with the hub:
 
 1. **"The suggestions always being there looks crap."** The Discover shelf of folded categories,
    their pitches and the "Show everything" switch sit at the bottom of Settings on every phone. He
@@ -181,7 +181,7 @@ link's state as its value, and open even on a locked phone.
 
 ## C4 — Locked is hidden from the technician (2026-10-04)
 
-**Trigger.** Greig, after using an enrolled phone: *"You should also hide those settings that
+**Trigger.** The owner, after using an enrolled phone: *"You should also hide those settings that
 operators aren't allowed"*, and *"Why can I remove the Profile from the top of the settings?"*.
 C2's "locked is visible" put screens of greyed-out switches in front of a technician who could use
 none of them.
@@ -224,7 +224,7 @@ none of them.
 
 ## C5 — The technician is not the administrator (2026-10-04)
 
-**Trigger.** Greig, on the same phone: *"the user can also unlock administrator settings."* A profile
+**Trigger.** The owner, on the same phone: *"the user can also unlock administrator settings."* A profile
 with the edition but neither an admin card nor a passcode (`AdminCredentials.Method.deviceOwner`)
 opened administrator settings with the device owner's Face ID or passcode — which the technician
 carrying the phone passes. Every hidden category, Simple Mode and Lock Settings came back.
@@ -253,7 +253,7 @@ locked, not hidden), `AIPersonalitySettingsWordingTests` (moved), `BrandNameGuar
 `DataStoreRegistryTests` updated for the moved and removed files. UI tests that seeded
 "Show everything" or audited the Discover shelf were rewritten for the single list.
 
-## Decisions (made 2026-10-02 with Greig away)
+## Decisions (made 2026-10-02 with the owner away)
 
 1. Connecting counts as attached for the hero card; paused does too.
 2. "Works with your iPhone" → Connections; Field Assist leaves Tools & Actions; the Connected Glasses

@@ -407,7 +407,7 @@ P0–P2 are one PR, under the house rhythm. P3 is the catalog PR. P4 is a report
   both read back as set by the list; "Office" and "Base" both read back as set by base, so a store's
   export imported straight back changes no standard's owner.
 
-## Decisions for Greig
+## Decisions for the owner
 
 **All ten taken 2026-11-19 as recommended** (owner: "1. yes, 2, yes, 3, yes, 4, yes, 5, yes, 6,
 yes", "8 and 9 yes"). 7 was reworked on the owner's question ("a store could want to search

@@ -266,7 +266,7 @@ profile names a tier and an identifier, never a voice file.
 - **Audition in the wrong tier.** Pinning previews to their tier is what makes a kept voice the
   voice that was heard.
 
-## Decisions for Greig
+## Decisions for the owner
 
 1. **Tool by voice in P1** (recommended: that is the glasses-first value), or settings-only first?
 2. **Per-persona voice** in scope (P2) or a later plan?

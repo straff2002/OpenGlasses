@@ -1,6 +1,6 @@
 # Plan NX — Ask About Any Day (dated questions in every language, a whole week answered day by day, and the meeting notes the wearer kept)
 
-**Status:** 📝 Drafted 2026-12-07. Nothing built. Five decisions open (§ Decisions for Greig).
+**Status:** 📝 Drafted 2026-12-07. Nothing built. Five decisions open (§ Decisions for the owner).
 **Track:** consumer and Field Assist alike. Phone first; nothing here needs the glasses.
 **Builds on:**
 - `RecallService` + `ConversationRecallCoordinator` + `ConversationIndex`: an in-memory FTS5 index
@@ -156,7 +156,7 @@ The catalog sync for any new spoken or on-screen line goes in its own PR.
 
 ---
 
-## Decisions for Greig
+## Decisions for the owner
 
 1. **Dates from the model, the table, or both?** *Recommended: both* (P1): the model passes dates,
    and the table checks it and covers models that pass none. Table only: no dependence on the

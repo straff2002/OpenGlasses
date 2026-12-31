@@ -1,7 +1,7 @@
 # Plan LQ — What We Talked About (a short note of each finished conversation, kept with memory, one tap back to it)
 
 **Status:** 🚧 Built 2026-11-14: P0–P3 in one branch (headless). P4 device pass owed; string-catalog
-sync owed (new copy is in Swift only). All nine [decisions](#decisions-for-greig-taken) taken as
+sync owed (new copy is in Swift only). All nine [decisions](#decisions-for-the-owner-taken) taken as
 recommended 2026-11-12. See [As built](#as-built-2026-11-14) for where the build differs from the design.
 **Track:** Everyday assistant — memory and recall. Every mode that saves a conversation thread (voice, Chat
 tab, live modes that write to the store), the Memory screen, `session_search` and the recall index.
@@ -150,7 +150,7 @@ A thread qualifies when (pure, `ConversationDigestEligibility`):
   rewrite, from the old note plus the new turns);
 - `redacted` is not set;
 - no Field Assist session, open or ended, names it as its `conversationThreadId`, and it is not the debrief
-  thread ([decision 2](#decisions-for-greig-taken)). `jobTitle` is not enough: `applyThreadTitle` sets it only
+  thread ([decision 2](#decisions-for-the-owner-taken)). `jobTitle` is not enough: `applyThreadTitle` sets it only
   once the job has a reference, and `applyJobTitle` leaves it nil on a thread the technician renamed. A
   normal job end calls `endThread`, so `onThreadLeft` does fire for a job's thread. Only the
   access-withdrawal path deletes the thread without it. This check, rather than the seam, is what keeps
@@ -160,7 +160,7 @@ A thread qualifies when (pure, `ConversationDigestEligibility`):
 while backgrounded, a spend cap) is picked up by `ConversationDigestBacklog` (pure): eligible, not active,
 quiet for at least `conversationIdleGap`, newest first, at most 20 a day. It runs when the app comes to the
 foreground, one thread at a time. Only threads left after the feature ships are picked up
-([decision 7](#decisions-for-greig-taken)).
+([decision 7](#decisions-for-the-owner-taken)).
 
 ### 3 · What the model is given (no second copy of the timeline)
 
@@ -201,7 +201,7 @@ In order, each refusal named from a closed set that is safe to log:
 1. **No organisation profile pins it off** (`orgPinnedOff`, §9). Checked first and named on its own, so a
    log reader can tell a company's choice from the wearer's.
 2. **The setting is on.** `Config.conversationDigestsEnabled`, default on, beside the timeline switch in
-   `EverydaySettingsScreen`. Not behind Agent Mode ([decision 1](#decisions-for-greig-taken)): it sends the wearer's
+   `EverydaySettingsScreen`. Not behind Agent Mode ([decision 1](#decisions-for-the-owner-taken)): it sends the wearer's
    words to the model those words already went to, once per conversation, like the timeline.
 3. **HIPAA mode is off.** No note at all under HIPAA, on-device included. A medical conversation's note needs
    its own review (KK decision 3's reasoning).
@@ -209,10 +209,10 @@ In order, each refusal named from a closed set that is safe to log:
 5. **The destination is the same.** The active provider is the one that answered the thread's last turn
    (new `ConversationThread.lastAnswerProvider: String?`, written when a reply is saved). A wearer who
    switched provider since then gets no note for that thread (`providerChanged`;
-   [decision 4](#decisions-for-greig-taken)).
+   [decision 4](#decisions-for-the-owner-taken)).
 6. **An on-device model runs only in the foreground.** `RelationEnrichmentPolicy.isOnDevice(provider)` while
    backgrounded → `deferred`, which leaves the thread in the backlog. It is not a refusal
-   ([decision 3](#decisions-for-greig-taken)).
+   ([decision 3](#decisions-for-the-owner-taken)).
 7. **The store is open and writable**, and the thread still exists.
 8. **No pass is running for the thread**, and it is not backing off (`TimelinePassBackoff`, reused).
 9. **No spend cap is reached** (`TimelinePassPolicy.isAtSpendCap`, reused; never moves to a cheaper model,
@@ -231,7 +231,7 @@ closure so tests never touch the network.
   `.threadDelete` removes it). A recall hit on a digest names its thread, as a turn hit does. Rebuilt on
   unlock like the rest of the index, never on disk.
 - **No standing block.** Notes are not added to every prompt. LN's manners hold: a past conversation comes
-  up when the wearer asks or a tool finds it ([decision 5](#decisions-for-greig-taken)).
+  up when the wearer asks or a tool finds it ([decision 5](#decisions-for-the-owner-taken)).
 - **Chat list, watch, Siri** show `digest.headline` when there is one, `summary` otherwise. `summary` is still
   written, so a thread with no note (HIPAA, short, no model) looks the same as today.
 
@@ -256,7 +256,7 @@ fact came from would quietly make a week-old conversation the one the next voice
 
 **Conversations group.** `ConversationDigestFactSource` lists threads with a digest as `MemoryFact`s (store
 `.conversationDigest`, kind `.conversationDigest`, origin `.inferred`, text = headline). They sit in a new
-`MemoryFactGroup.conversations`, collapsed by default, newest first ([decision 6](#decisions-for-greig-taken)).
+`MemoryFactGroup.conversations`, collapsed by default, newest first ([decision 6](#decisions-for-the-owner-taken)).
 The detail view shows the points and **Open the conversation**. Capabilities: forget, but no correct, because
 the note is derived and an edited note would no longer describe the thread. Forget clears the digest's text,
 sets `redacted` and keeps `coversThroughMessageID`, so it is not written again. Then the existing "Delete that
@@ -291,14 +291,14 @@ While pinned off:
 - The backlog does not run. A pin that arrives (`.orgPolicyDidChange`) while it is running stops it before
   the next thread, because each call is decided afresh. A call already in flight finishes, and its note is
   still put through the same check before it is saved, so it is dropped.
-- Notes that already exist stay, in Memory and in recall ([decision 9](#decisions-for-greig-taken)). A pin never
+- Notes that already exist stay, in Memory and in recall ([decision 9](#decisions-for-the-owner-taken)). A pin never
   deletes anything: clamp on read is the rule, so removing the profile changes nothing but the switch.
 
 This is independent of the job-thread rule (§2). Job threads never get notes, managed or not. The pin is for
 an organisation that wants no notes at all on its phones, including the technician's own chats in the van.
 Pinning the timeline switch is not part of this plan.
 
-## Decisions for Greig (taken)
+## Decisions for the owner (taken)
 
 All nine taken as recommended, 2026-11-12.
 

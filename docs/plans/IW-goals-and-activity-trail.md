@@ -588,7 +588,7 @@ today or tomorrow, as reminders are kept to the day.
   plan does not merge them.
 - **Store sprawl.** Two new stores with the registry's full ceremony; both are small and capped.
 
-## Decisions for Greig (all five taken 2026-10-19 — see P0 as built)
+## Decisions for the owner (all five taken 2026-10-19 — see P0 as built)
 
 1. **Goals without Agent Mode** (recommended: a goal is the wearer's list; only the background
    check-ins are agentic), or gate the whole feature?

@@ -176,7 +176,7 @@ over-midnight venue, a phone-locked question in a pocket (location and network f
 - **Holidays.** The biggest source of wrong answers; hedged, not solved (see Decisions).
 - **Public-instance policy** (next section) — the main operational risk.
 
-## Decisions for Greig
+## Decisions for the owner
 
 1. **Overpass endpoint for a paid App Store app.** The OSM wiki's Overpass page asks commercial use
    to go to self-hosted or paid servers, asks apps to identify themselves with a `User-Agent` or

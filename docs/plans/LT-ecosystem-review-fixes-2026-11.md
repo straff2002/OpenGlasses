@@ -1,7 +1,7 @@
 # Plan LT — Fixes from the November 2026 Ecosystem Review (our own defects, found by looking at adjacent work)
 
 **Status:** 🚧 P0 built 2026-11-14 (items 1–7, headless; see [As built](#as-built)); the P1 device checks owed,
-then a short follow-up PR settling the defaults of items 4 and 6. All four [decisions](#decisions-for-greig)
+then a short follow-up PR settling the defaults of items 4 and 6. All four [decisions](#decisions-for-the-owner)
 taken 2026-11-14 as recommended.
 **Track:** Hardening. Privacy, the watch, temple taps, wake word, Gemini Live audio and vision, glasses
 lifecycle, the web mirror.
@@ -412,7 +412,7 @@ of the right size, manifest content, the page head). `LiveInjectionTests` loses 
 assertion in the pair-window test fixed and its two classes re-run, 58 tests, 0 failures), then the full unit suite
 (16,948 tests, 16 skipped, 0 failures) and a Release build for the simulator, both green. **P0 exit met.**
 
-## Decisions for Greig
+## Decisions for the owner
 
 1. **What the preview does when the screen is captured with the blur on.** *Taken 2026-11-14 as recommended:* show the filtered
    frames (blank only if none arrive in 500 ms). *Alternative:* always blank while captured, simpler and certain,

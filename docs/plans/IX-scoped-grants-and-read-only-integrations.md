@@ -250,7 +250,7 @@ sentence and the model does not retry.
   need a sentence telling it read-only refusals are final.
 - **Consent ledger size.** 500-record cap exists; standing grants add few.
 
-## Decisions for Greig
+## Decisions for the owner
 
 1. **Which scopes in v1:** `job` and `timeBounded` (recommended), or `session` too?
 2. **Repeatable messaging-class tools:** `parts_request` and `deliver_report` eligible for a job

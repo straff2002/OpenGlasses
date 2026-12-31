@@ -412,7 +412,7 @@ measured, since a photo's perspective and lighting make the document reading's r
 new route, with its size shown first, like the search model. The privacy copy says what it does; it
 sends nothing anywhere.
 
-## Decisions for Greig
+## Decisions for the owner
 
 1. **The second reader.** *Recommended:* run it on the Mac only, pinned, offline after the one-time
    model download, never in the app, CI or the service; shelve it if fewer than one in four triaged

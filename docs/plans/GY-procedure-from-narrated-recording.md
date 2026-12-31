@@ -232,7 +232,7 @@ the phone and then run with `procedure_runner`; Deepgram and on-device transcrip
 - **Bystanders and customer premises** in keyframes when the blur is off. Drafts stay on the phone,
   never in Photos, and expire.
 
-## Open decisions for Greig
+## Open decisions for the owner
 
 1. **Who may approve?** Recommended: anyone with Field Assist on the device, name recorded (as
    overlay edits are today); an organisation-profile reviewer role later with Plan FP's decision.

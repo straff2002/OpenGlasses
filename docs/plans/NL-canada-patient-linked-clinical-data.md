@@ -106,7 +106,7 @@ with a destruction log. Size: 2–3 days.
 - Train its staff and collect their pledges (SK Reg s.5, MB Reg ss.6–7).
 - Keep a written retention schedule (NS s.50, SK s.17).
 
-## Decisions for Greig (only if a clinic asks)
+## Decisions for the owner (only if a clinic asks)
 
 1. **Whether to offer patient linkage at all.** *Recommend:* not for the first clinic. The EMR
    already holds the patient-to-lot link. *Alternative:* offer it on the clinic's own Canadian

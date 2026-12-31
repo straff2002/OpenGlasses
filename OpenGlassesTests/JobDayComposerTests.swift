@@ -395,7 +395,7 @@ final class JobDayComposerTests: XCTestCase {
 
     // MARK: - The summary line
 
-    func testTheSummaryLineGreigDescribed() {
+    func testTheSummaryLineAsDescribed() {
         let day = JobDayComposer.compose(inputs(
             upcoming: [upcoming("u1", ref: "1006", customer: "Smith & Co", at: at(day: 2, hour: 10, minute: 30)),
                        upcoming("u2", ref: "1007", customer: "Harbour", at: at(day: 2, hour: 14))],

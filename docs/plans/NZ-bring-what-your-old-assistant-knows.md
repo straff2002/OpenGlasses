@@ -63,7 +63,7 @@ the largest size. **Owed for P6:** a phone pass with VoiceOver, and a join from 
 each assistant. P5 not built.
 Decisions 9–12 taken 2026-12-21. P4 deferred. Drafted 2026-12-13, revised the same day
 to use the export's conversations (P2–P4). All eight decisions taken 2026-12-18 as recommended
-(§ Decisions for Greig).
+(§ Decisions for the owner).
 **Track:** consumer first. Phone only; nothing here needs the glasses, and it works in the phone-only build.
 **Builds on:**
 - `SemanticMemoryStore` (`Documents/semantic_memory.sqlite`): key/value facts about the wearer,
@@ -859,7 +859,7 @@ a name outside the invented cast, so a real export cannot be dropped in by mista
   the review gains two short lists.
 - P6: one PR, medium. A tour's import record, the match, and the review's two paths.
 
-## Decisions for Greig
+## Decisions for the owner
 
 All eight taken 2026-12-18, each as recommended.
 

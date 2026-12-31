@@ -2,7 +2,7 @@
 
 **Status:** 🚧 Built 2026-11-09, headless (one PR, with the Simple Mode split below); P2 device pass owed.
 Drafted the same day from the owner's questions, and built at the owner's word ("do KW as part of this PR")
-with every [decision](#decisions-for-greig-taken) taken as recommended. See [as built](#as-built-2026-11-09)
+with every [decision](#decisions-for-the-owner-taken) taken as recommended. See [as built](#as-built-2026-11-09)
 for where the build differs from the draft.
 **Track:** Settings and Home placement. Field Assist only for the inviting side (§4); the expert's side needs no
 Field Assist, as in KM.
@@ -207,7 +207,7 @@ Assisting card on Home; any podcast wording on the Music screen.
   people look for them.
 - Renaming the Home, Music & Messages group.
 
-## Decisions for Greig (taken)
+## Decisions for the owner (taken)
 
 1. **The invite as a file, sent from Field Assist › Experts.** Recommended. A link would need a domain and a
    server; the file goes by the same Messages, Mail or AirDrop routes as an `.ogcase`.
