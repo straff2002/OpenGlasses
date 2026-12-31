@@ -85,8 +85,8 @@ final class MurfInworldVoiceTests: XCTestCase {
     }
 
     func testTheLanguageMurfIsAskedFor() {
-        func decide(_ text: String = "text", _ language: String?, _ native: String,
-                    _ locales: [String]) -> MurfVoiceLanguage {
+        func decide(_ language: String?, _ native: String, _ locales: [String],
+                    text: String = "text") -> MurfVoiceLanguage {
             .decide(text: text, language: language, native: native, locales: locales)
         }
         XCTAssertEqual(decide("en", "en-UK", ["en-UK", "en-US"]), .read(locale: "en-UK"), "its own accent first")
@@ -96,9 +96,9 @@ final class MurfInworldVoiceTests: XCTestCase {
         XCTAssertEqual(decide(nil, "en-US", ["en-US"]), .read(locale: "en-US"), "too short to tell")
         XCTAssertEqual(decide("de", "en-US", []), .read(locale: nil), "the voice's languages aren't known")
         XCTAssertEqual(decide(nil, "", []), .read(locale: nil), "a voice id typed by hand")
-        XCTAssertEqual(decide("שלום", nil, "en-US", ["en-US"]), .notSpoken)
-        XCTAssertEqual(decide("Привіт", nil, "en-US", []), .notSpoken)
-        XCTAssertEqual(decide("The Hebrew for hello is שלום.", "en", "en-US", []), .read(locale: "en-US"))
+        XCTAssertEqual(decide(nil, "en-US", ["en-US"], text: "שלום"), .notSpoken)
+        XCTAssertEqual(decide(nil, "en-US", [], text: "Привіт"), .notSpoken)
+        XCTAssertEqual(decide("en", "en-US", [], text: "The Hebrew for hello is שלום."), .read(locale: "en-US"))
     }
 
     func testMurfsOlderKeysAreNamed() {
