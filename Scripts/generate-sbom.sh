@@ -451,6 +451,25 @@ add({
     ],
 })
 
+# The NeuTTS voice model (Plan PO), from this repository's own release, each file pinned by digest.
+neutts_bundle = read("OpenGlasses/Sources/Services/TTS/NeuTTSModelBundle.swift")
+neutts_release = one(r'releaseURL:\s*URL\(string:\s*"([^"]+)"', neutts_bundle,
+                     "releaseURL in NeuTTSModelBundle.swift")[0]
+neutts_digests = re.findall(r'File\(name: (?:backboneFile|decoderFile), bytes: [\d_]+, sha256: "([0-9a-f]{64})"',
+                            neutts_bundle)
+if len(neutts_digests) != 2:
+    die("NeuTTSModelBundle.swift does not pin its two model files")
+for part, digest in zip(("backbone", "decoder"), neutts_digests):
+    add({
+        "type": "machine-learning-model",
+        "bom-ref": "model/tts/neutts-mini-1/%s" % part,
+        "name": "NeuTTS Mini 1 (%s)" % part,
+        "description": "NeuTTS on-device text-to-speech.",
+        "licenses": [{"license": {"name": "NeuTTS Open License 1.1"}}],
+        "externalReferences": [{"type": "distribution", "url": neutts_release}],
+        "hashes": [{"alg": "SHA-256", "content": digest}],
+    })
+
 kokoro = read("OpenGlasses/Sources/Services/TTS/KokoroModelBundle.swift")
 kokoro_repo = one(r'huggingFaceRepo:\s*"([^"]+)"', kokoro, "huggingFaceRepo in KokoroModelBundle.swift")[0]
 kokoro_archive = one(r'gitHubArchiveURL:\s*URL\(string:\s*"([^"]+)"',
