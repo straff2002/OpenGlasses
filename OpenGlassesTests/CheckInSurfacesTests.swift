@@ -27,17 +27,17 @@ private enum P2 {
 
 /// The notification centre, faked: what is pending and delivered, and whether the phone allows it.
 @MainActor
-private final class FakeCheckInCenter: CheckInNotificationCentering {
-    var pending: [String: CheckInNotificationRequest] = [:]
+final class FakeMyDayCenter: MyDayNotificationCentering {
+    var pending: [String: MyDayNotificationRequest] = [:]
     var otherPending: [String] = []
     var delivered: [String] = []
     var allowed = true
     private(set) var askedWith: [Bool] = []
-    private(set) var postedNow: [CheckInNotificationRequest] = []
+    private(set) var postedNow: [MyDayNotificationRequest] = []
 
     func pendingIdentifiers() async -> [String] { Array(pending.keys).sorted() + otherPending }
     func deliveredIdentifiers() async -> [String] { delivered }
-    func add(_ request: CheckInNotificationRequest, immediately: Bool) async {
+    func add(_ request: MyDayNotificationRequest, immediately: Bool) async {
         if immediately {
             postedNow.append(request)
             pending[request.identifier] = nil
@@ -64,14 +64,14 @@ final class CheckInNotificationPolicyTests: XCTestCase {
 
     func testOffOrMyDayOffWantsNothing() {
         XCTAssertEqual(CheckInNotificationPolicy.wanted(now: F.at(16), calendar: F.calendar,
-                                                        settings: P2.settings(checkIn: false), lastCheckInDayKey: ""), [])
+                                                        settings: P2.settings(checkIn: false), lastDayKey: ""), [])
         XCTAssertEqual(CheckInNotificationPolicy.wanted(now: F.at(16), calendar: F.calendar,
-                                                        settings: P2.settings(myDay: false), lastCheckInDayKey: ""), [])
+                                                        settings: P2.settings(myDay: false), lastDayKey: ""), [])
     }
 
     func testOnItWantsOneNotificationAnEveningForAWeek() {
         let wanted = CheckInNotificationPolicy.wanted(now: F.at(16), calendar: F.calendar,
-                                                      settings: P2.settings(), lastCheckInDayKey: "")
+                                                      settings: P2.settings(), lastDayKey: "")
         XCTAssertEqual(wanted.count, CheckInNotificationPolicy.daysAhead)
         XCTAssertEqual(wanted.first?.dayKey, "2026-11-14")
         XCTAssertEqual(wanted.first?.identifier, "my-day.check-in.2026-11-14.1260")
@@ -84,35 +84,35 @@ final class CheckInNotificationPolicyTests: XCTestCase {
 
     func testTonightIsLeftOutOnceItsTimeHasGoneOrTheCheckInHasRun() {
         let late = CheckInNotificationPolicy.wanted(now: F.at(21, 5), calendar: F.calendar,
-                                                    settings: P2.settings(), lastCheckInDayKey: "")
+                                                    settings: P2.settings(), lastDayKey: "")
         XCTAssertEqual(late.first?.dayKey, "2026-11-15")
         let ran = CheckInNotificationPolicy.wanted(now: F.at(20), calendar: F.calendar,
-                                                   settings: P2.settings(), lastCheckInDayKey: "2026-11-14")
+                                                   settings: P2.settings(), lastDayKey: "2026-11-14")
         XCTAssertEqual(ran.first?.dayKey, "2026-11-15", "the check-in already ran tonight while the app was alive")
     }
 
     func testWithFieldAssistTheDefaultIsFivePmAndAChosenTimeIsKept() {
         let field = CheckInNotificationPolicy.wanted(now: F.at(9), calendar: F.calendar,
                                                      settings: P2.settings(checkInMinutes: nil, fieldAssist: true),
-                                                     lastCheckInDayKey: "")
+                                                     lastDayKey: "")
         XCTAssertEqual(field.first?.fireAt.hour, 17)
         XCTAssertEqual(field.first?.identifier, "my-day.check-in.2026-11-14.1020")
         let chosen = CheckInNotificationPolicy.wanted(now: F.at(9), calendar: F.calendar,
                                                       settings: P2.settings(checkInMinutes: 20 * 60, fieldAssist: true),
-                                                      lastCheckInDayKey: "")
+                                                      lastDayKey: "")
         XCTAssertEqual(chosen.first?.fireAt.hour, 20)
     }
 
     func testNothingIsScheduledInsideQuietHours() {
         let wanted = CheckInNotificationPolicy.wanted(now: F.at(9), calendar: F.calendar,
                                                       settings: P2.settings(quiet: true, quietStart: 20 * 60),
-                                                      lastCheckInDayKey: "")
+                                                      lastDayKey: "")
         XCTAssertEqual(wanted, [])
     }
 
     func testReconcileAddsWhatIsMissingAndRemovesOnlyItsOwnStaleOnes() {
         let wanted = CheckInNotificationPolicy.wanted(now: F.at(16), calendar: F.calendar,
-                                                      settings: P2.settings(), lastCheckInDayKey: "")
+                                                      settings: P2.settings(), lastDayKey: "")
         let stale = "my-day.check-in.2026-11-13.1260"
         let (add, remove) = CheckInNotificationPolicy.reconcile(
             wanted: wanted, pending: [stale, "field-assist.staged-sends", wanted[0].identifier])
@@ -122,9 +122,9 @@ final class CheckInNotificationPolicyTests: XCTestCase {
 
     func testAChangedTimeReplacesEveryEvening() {
         let before = CheckInNotificationPolicy.wanted(now: F.at(9), calendar: F.calendar,
-                                                      settings: P2.settings(), lastCheckInDayKey: "")
+                                                      settings: P2.settings(), lastDayKey: "")
         let after = CheckInNotificationPolicy.wanted(now: F.at(9), calendar: F.calendar,
-                                                     settings: P2.settings(checkInMinutes: 20 * 60), lastCheckInDayKey: "")
+                                                     settings: P2.settings(checkInMinutes: 20 * 60), lastDayKey: "")
         let (add, remove) = CheckInNotificationPolicy.reconcile(wanted: after, pending: before.map(\.identifier))
         XCTAssertEqual(add, after)
         XCTAssertEqual(Set(remove), Set(before.map(\.identifier)))
@@ -145,6 +145,12 @@ final class CheckInNotificationPolicyTests: XCTestCase {
         XCTAssertEqual(CheckInNotificationPolicy.afterRun(dayKey: "2026-11-14", minutes: 1260, delivered: true,
                                                           spoke: false, known: []),
                        .postNow(identifier: tonight, dayKey: "2026-11-14"))
+    }
+
+    /// One alert an evening: a run after the notification went off doesn't ring again.
+    func testARunAfterTheNotificationWentOffLeavesItAlone() {
+        XCTAssertEqual(CheckInNotificationPolicy.afterRun(dayKey: "2026-11-14", minutes: 1260, delivered: true,
+                                                          spoke: false, wentOff: true, known: []), .leave)
     }
 
     func testIdentifiersCarryOnlyTheDayAndTheTime() {
@@ -179,12 +185,12 @@ final class CheckInNotificationPolicyTests: XCTestCase {
 final class CheckInNotificationSchedulerTests: XCTestCase {
     private typealias F = OpenLoopFixture
 
-    private func scheduler(_ center: FakeCheckInCenter, settings: MyDayDeliverySettings = P2.settings(),
+    private func scheduler(_ center: FakeMyDayCenter, settings: MyDayDeliverySettings = P2.settings(),
                            lastDay: String = "", at now: Date = OpenLoopFixture.at(16),
-                           mayAsk: Bool = false) -> CheckInNotificationScheduler {
-        let scheduler = CheckInNotificationScheduler(center: center)
+                           mayAsk: Bool = false) -> MyDayNotificationScheduler {
+        let scheduler = MyDayNotificationScheduler(rules: CheckInNotificationPolicy.self, center: center,
+                                                   lastDayKey: { lastDay })
         scheduler.settings = { settings }
-        scheduler.lastCheckInDayKey = { lastDay }
         scheduler.calendar = { F.calendar }
         scheduler.now = { now }
         scheduler.mayAsk = { mayAsk }
@@ -192,7 +198,7 @@ final class CheckInNotificationSchedulerTests: XCTestCase {
     }
 
     func testTurnedOnItSchedulesTheWeekOnceAndAgainChangesNothing() async {
-        let center = FakeCheckInCenter()
+        let center = FakeMyDayCenter()
         let scheduler = scheduler(center)
         let changed = await scheduler.reconcile()
         XCTAssertTrue(changed)
@@ -203,7 +209,7 @@ final class CheckInNotificationSchedulerTests: XCTestCase {
     }
 
     func testTurnedOffItLeavesNoneOfItsOwnPendingOrDelivered() async {
-        let center = FakeCheckInCenter()
+        let center = FakeMyDayCenter()
         _ = await scheduler(center).reconcile()
         center.delivered = ["my-day.check-in.2026-11-13.1260", "my-day.card.x"]
         center.otherPending = ["field-assist.staged-sends"]
@@ -214,7 +220,7 @@ final class CheckInNotificationSchedulerTests: XCTestCase {
     }
 
     func testWithoutPermissionNothingIsAddedAndItAsksOnlyWhenSwitchedOnInTheForeground() async {
-        let center = FakeCheckInCenter()
+        let center = FakeMyDayCenter()
         center.allowed = false
         _ = await scheduler(center, mayAsk: true).reconcile()
         XCTAssertTrue(center.pending.isEmpty)
@@ -238,11 +244,11 @@ final class CheckInNotificationSchedulerTests: XCTestCase {
     }
 
     func testARunThatWasSpokenTakesTonightsAway() async {
-        let center = FakeCheckInCenter()
+        let center = FakeMyDayCenter()
         let scheduler = scheduler(center)
         _ = await scheduler.reconcile()
         center.delivered = ["my-day.check-in.2026-11-14.1260"]
-        await scheduler.checkInRan(dayKey: "2026-11-14", delivered: true, spoke: true)
+        await scheduler.ran(dayKey: "2026-11-14", delivered: true, spoke: true)
         XCTAssertNil(center.pending["my-day.check-in.2026-11-14.1260"])
         XCTAssertNotNil(center.pending["my-day.check-in.2026-11-15.1260"], "tomorrow's stays")
         XCTAssertEqual(center.delivered, [])
@@ -250,22 +256,22 @@ final class CheckInNotificationSchedulerTests: XCTestCase {
     }
 
     func testARunShownButNotSpokenLeavesOneNotificationInTonightsPlace() async {
-        let center = FakeCheckInCenter()
+        let center = FakeMyDayCenter()
         let scheduler = scheduler(center)
         _ = await scheduler.reconcile()
-        await scheduler.checkInRan(dayKey: "2026-11-14", delivered: true, spoke: false)
+        await scheduler.ran(dayKey: "2026-11-14", delivered: true, spoke: false)
         XCTAssertEqual(center.postedNow.map(\.identifier), ["my-day.check-in.2026-11-14.1260"])
         XCTAssertNil(center.pending["my-day.check-in.2026-11-14.1260"], "replaced, not added beside")
         XCTAssertEqual(center.askedWith.last, false, "never asks for permission after a run")
     }
 
     func testTheBackgroundWakeTopsTheWindowUpOnlyWhileTheCheckInIsOn() async {
-        let off = scheduler(FakeCheckInCenter(), settings: P2.settings(checkIn: false))
+        let off = scheduler(FakeMyDayCenter(), settings: P2.settings(checkIn: false))
         XCTAssertNil(off.nextBackgroundWake(now: F.at(16)))
         let offOutcome = await off.backgroundParticipant().run(F.at(17))
         XCTAssertEqual(offOutcome, .notDue)
 
-        let center = FakeCheckInCenter()
+        let center = FakeMyDayCenter()
         let on = scheduler(center)
         XCTAssertEqual(on.nextBackgroundWake(now: F.at(16)), F.at(16), "never looked: due now")
         let first = await on.backgroundParticipant().run(F.at(17))
@@ -273,7 +279,7 @@ final class CheckInNotificationSchedulerTests: XCTestCase {
         XCTAssertEqual(on.nextBackgroundWake(now: F.at(16)), F.at(16).addingTimeInterval(24 * 3600))
         let second = await on.backgroundParticipant().run(F.at(17))
         XCTAssertEqual(second, .nothingToDo)
-        XCTAssertEqual(CheckInNotificationScheduler.backgroundID, "check-in-notifications")
+        XCTAssertEqual(CheckInNotificationPolicy.backgroundID, "check-in-notifications")
     }
 }
 

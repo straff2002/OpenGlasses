@@ -55,7 +55,7 @@ extension AppState {
         // §5: tonight's notification, settled whenever the check-in runs with the app alive.
         let notifications = checkInNotifications
         myDayDelivery.onCheckInRan = { dayKey, delivered, spoke in
-            Task { @MainActor in await notifications.checkInRan(dayKey: dayKey, delivered: delivered, spoke: spoke) }
+            Task { @MainActor in await notifications.ran(dayKey: dayKey, delivered: delivered, spoke: spoke) }
         }
         notifications.start()
         BackgroundRefreshCoordinator.shared.add(notifications.backgroundParticipant())
@@ -160,14 +160,14 @@ extension AppState {
     }
 
     /// The notification a scheduled delivery leaves on the phone. Content-free: it names the slot,
-    /// never what is in it. The check-in's own is posted by `CheckInNotificationScheduler` (P2), with
-    /// the same words.
+    /// never what is in it. The check-in's and the morning's own are posted by their
+    /// `MyDayNotificationScheduler`, with the same words.
     static func myDayDeliveryNotificationBody(_ slot: MyDayDeliverySlot) -> String {
         switch slot {
         case .checkIn:
             return CheckInNotificationPolicy.body
         case .morning:
-            return String(localized: "Your morning briefing is ready.")
+            return MorningBriefingNotificationPolicy.body
         case .evening:
             return String(localized: "Your evening briefing is ready.")
         }
