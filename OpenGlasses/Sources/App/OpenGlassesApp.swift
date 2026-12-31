@@ -2690,6 +2690,10 @@ class AppState: ObservableObject, AppStateProtocol {
         jobSendNotificationRouter?.openStagedCard = { [weak self] id in self?.openStagedCard(id) }
         // Plan LE §5: a tap on the check-in's notification opens My Day and runs it if still owed.
         jobSendNotificationRouter?.openCheckIn = { [weak self] dayKey in self?.openCheckInFromNotification(dayKey: dayKey) }
+        // Plan PS P0: a tap on the morning briefing's opens My Day and says it.
+        jobSendNotificationRouter?.openMorningBriefing = { [weak self] dayKey in
+            self?.openMorningBriefingFromNotification(dayKey: dayKey)
+        }
         // Plan NH: a tap on the allowance's notification opens the subscription sheet.
         jobSendNotificationRouter?.openSubscription = { [weak self] in self?.subscriptionSheetPresented = true }
         // Plan MY §6: a tap on the weekly count reminder opens the stock screen's count sheet.
@@ -5852,22 +5856,27 @@ class AppState: ObservableObject, AppStateProtocol {
         }
         // Plan LE P1: the Evening Check-in's readers, content and motion reading.
         wireEveningCheckIn()
+        // Plan PS P0: the morning briefing's notifications.
+        wireMorningBriefing()
         wireKeepAsking()
         wireWatching()
         myDayDelivery.onDelivery = { [weak self] slot, text, shouldSpeak, identifier in
             guard let self else { return }
             self.lastResponse = text
 
-            // Plan LE P2: the check-in's notification belongs to `checkInNotifications`
-            // (`onCheckInRan`), so the same evening never has two.
-            if slot != .checkIn {
+            // The check-in's notification belongs to `checkInNotifications` (Plan LE P2) and the
+            // morning's to `morningNotifications` (Plan PS P0), so the same day never has two.
+            switch slot {
+            case .morning:
+                break
+            case .evening:
                 let content = UNMutableNotificationContent()
                 content.title = String(localized: "My Day")
                 content.body = Self.myDayDeliveryNotificationBody(slot)
                 content.sound = shouldSpeak ? nil : .default
                 let request = UNNotificationRequest(identifier: identifier, content: content, trigger: nil)
                 UNUserNotificationCenter.current().add(request)
-            } else {
+            case .checkIn:
                 self.showCheckInOnLens(spoke: shouldSpeak)
             }
 
@@ -6979,7 +6988,15 @@ class AppState: ObservableObject, AppStateProtocol {
     /// Posts a card's one notification when it becomes immediate (Plan KT §5.3).
     let preparedCardNotifier = PreparedCardNotifier()
     /// The Evening Check-in's notifications: one per evening, content-free (Plan LE §5, P2).
-    lazy var checkInNotifications = CheckInNotificationScheduler(center: SystemCheckInNotificationCenter())
+    lazy var checkInNotifications = MyDayNotificationScheduler(
+        rules: CheckInNotificationPolicy.self,
+        center: SystemMyDayNotificationCenter(rules: CheckInNotificationPolicy.self),
+        lastDayKey: { Config.myDayLastCheckInDeliveryDay })
+    /// The morning briefing's notifications: one per morning, content-free (Plan PS P0).
+    lazy var morningNotifications = MyDayNotificationScheduler(
+        rules: MorningBriefingNotificationPolicy.self,
+        center: SystemMyDayNotificationCenter(rules: MorningBriefingNotificationPolicy.self),
+        lastDayKey: { Config.myDayLastMorningDeliveryDay })
     /// The tours' booking reminders: check-in, the airport and stays (Plan OK P2).
     lazy var bookingReminders = BookingReminderScheduler(center: SystemBookingReminderCenter())
     /// The model asked, a document at a time and only when pressed, about bookings no reader found

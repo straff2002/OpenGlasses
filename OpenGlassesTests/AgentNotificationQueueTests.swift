@@ -170,7 +170,8 @@ final class AgentNotificationQueueTests: XCTestCase {
     /// A reminder that isn't said has only its notification, so the open app shows it.
     func testARemindersNotificationShowsWithTheAppOpenOnlyWhenItIsNotSaid() {
         for id in [ProactiveAlertService.notificationPrefix + "a", GeofenceTool.notificationPrefix + "a",
-                   MyDayScheduledDeliveryService.notificationPrefix + "morning-2026-12-28",
+                   MyDayScheduledDeliveryService.notificationPrefix + "evening-2026-12-28",
+                   MorningBriefingNotificationPolicy.identifier(dayKey: "2026-12-28", minutes: 480),
                    CheckInNotificationPolicy.identifier(dayKey: "2026-12-28", minutes: 1260),
                    CarReminderService.notificationPrefix + "a"] {
             XCTAssertEqual(JobSendNotificationRouter.presentation(identifier: id, remindersAreSaid: false),
