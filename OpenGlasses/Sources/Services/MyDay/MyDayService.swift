@@ -52,6 +52,8 @@ final class MyDayService: ObservableObject {
     /// EventKit and the content-bearing snapshot are not touched while iOS protected data is
     /// unavailable. AppState replaces this default with UIApplication's live lock-state signal.
     var protectedDataAvailable: () -> Bool = { true }
+    /// The stretch My Day covers for a wearer who works shifts (Plan PS); nil without a pattern.
+    var shiftSpan: (Date, Calendar) -> MyDaySpan? = { MyDaySpan.current(at: $0, calendar: $1) }
 
     init(
         calendarSource: any CalendarDaySource,
@@ -102,6 +104,7 @@ final class MyDayService: ObservableObject {
             locale: composer.locale,
             maxItems: composer.maxItems
         )
+        let span = shiftSpan(now, calendar)
         let start = calendar.startOfDay(for: now)
         let end = calendar.date(byAdding: .day, value: 2, to: start) ?? now
         // Calendar and Reminders can each show a first-use system permission sheet. Keep those in
@@ -116,7 +119,7 @@ final class MyDayService: ObservableObject {
                     weather: nil,
                     sourceStates: lockedSourceStates(for: selection)
                 ),
-                now: now
+                now: now, span: span
             )
             gathered = MyDayGathered(generatedAt: now, locked: true,
                                      calendarIncluded: selection.calendar, events: [],
@@ -155,9 +158,9 @@ final class MyDayService: ObservableObject {
             digestUpdates: digest?.value ?? [],
             goalSteps: goals?.value ?? [],
             sourceStates: sourceStates,
-            dismissals: dismissals.active(on: now)
+            dismissals: dismissals.active(on: Self.dismissalDate(now, span))
         )
-        let snapshot = refreshComposer.compose(inputs: inputs, now: now)
+        let snapshot = refreshComposer.compose(inputs: inputs, now: now, span: span)
         gathered = MyDayGathered(generatedAt: now, locked: false,
                                  calendarIncluded: selection.calendar, events: events?.value ?? [],
                                  calendarState: events?.state, weatherIncluded: selection.weather,
@@ -218,9 +221,15 @@ final class MyDayService: ObservableObject {
         if item.id.source == .digest {
             digestSource?.dismissDigestItem(id: item.id.rawValue)
         } else {
-            dismissals.dismiss(item, on: now)
+            dismissals.dismiss(item, on: Self.dismissalDate(now, shiftSpan(now, calendarProvider())))
         }
         return await refresh(now: now, channel: nil)
+    }
+
+    /// The day a cleared row stays cleared for: the waking day, so midnight in the middle of a night
+    /// shift doesn't bring it back.
+    private static func dismissalDate(_ now: Date, _ span: MyDaySpan?) -> Date {
+        span?.startOfDay.addingTimeInterval(12 * 60 * 60) ?? now
     }
 
     @discardableResult

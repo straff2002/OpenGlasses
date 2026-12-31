@@ -8,6 +8,7 @@ import Foundation
 
 enum MorningBriefingNotificationPolicy: MyDayNotificationRules {
 
+    static let slot = MyDayDeliverySlot.morning
     static let identifierPrefix = "my-day.morning."
     static let dayKeyInfoKey = "og_morning_briefing_day"
     static let backgroundID = "morning-briefing-notifications"

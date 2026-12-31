@@ -65,8 +65,7 @@ enum WatchTodayWaitingBuilder {
                      settings: MyDayDeliverySettings, redacted: Bool) -> WatchTodayWaiting? {
         guard settings.myDayEnabled, let readAt, calendar.isDate(readAt, inSameDayAs: now),
               !collection.loops.isEmpty,
-              WaitingOnYouSection.isVisible(checkInEnabled: settings.checkInEnabled, isEmpty: false, now: now,
-                                            calendar: calendar, checkInMinutes: settings.resolvedCheckInMinutes)
+              WaitingOnYouSection.isVisible(settings: settings, isEmpty: false, now: now, calendar: calendar)
         else { return nil }
         let first = redacted ? nil : collection.loops.first.flatMap {
             WatchTodayBuilder.shortened(WaitingOnYouText.title($0), limit: WatchTodayBuilder.titleLimit)

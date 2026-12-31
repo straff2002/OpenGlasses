@@ -25,6 +25,7 @@ import Foundation
 
 enum CheckInNotificationPolicy: MyDayNotificationRules {
 
+    static let slot = MyDayDeliverySlot.checkIn
     static let identifierPrefix = "my-day.check-in."
     static let dayKeyInfoKey = "og_check_in_day"
     static let backgroundID = "check-in-notifications"
