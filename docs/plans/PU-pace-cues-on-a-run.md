@@ -1,6 +1,7 @@
 # Plan PU — Pace Cues on a Run (a short spoken nudge when you drift out of your range)
 
-**Status:** 📝 Drafted 2027-01-01. Nothing built. Five decisions open.
+**Status:** 📝 Drafted 2027-01-01. Nothing built. The owner took the recommended answer to all
+five decisions the same day; building waits for the App Store launch, though P0 can go in sooner.
 **Track:** Everyday use. Behind the launch work.
 **Builds on:** `FitnessCoachingTool` (`fitness_coach`), [Plan MZ](MZ-smart-ring.md) §5 (the ring's live
 heart rate), [Plan FB](FB-scan-assist.md) (`ScanAssistCueGate`, which waits its turn to speak).
@@ -72,7 +73,7 @@ Readings and the time go in; a cue, a tone or nothing comes out. No model is inv
 | Steps too slow | "Quicker, shorter steps." |
 | Steps too fast | "Slow your steps a little." |
 | Heart rate too high | "Ease off." |
-| Heart rate too low | nothing (decision 3) |
+| Heart rate too low | "Pick it up a little." only if the wearer set a lower limit; otherwise nothing |
 | Readings stop for 60 s | once: "I've lost your heart rate." or "I can't count your steps." |
 
 Cues go in the catalog like any other text, so they are spoken in the wearer's language. They carry
@@ -130,16 +131,14 @@ If check 1 fails, stop and come back to the owner; the rest is not worth shippin
 lens while out of range. The sound stays the cue, because the lens sleeps and we have not confirmed
 that a new card wakes it.
 
-## Decisions for the owner
+## Decisions (settled by the owner, 2027-01-01)
 
-1. **Which first, steps or heart rate?** *Recommend both in P1:* the rules are shared, but only ring
-   wearers get heart rate.
-2. **Listening off with the phone locked:** warn at the start, or turn listening on for the run?
-   *Recommend warn.*
-3. **Say something when heart rate is too low?** *Recommend no,* unless the wearer gave a lower limit.
-4. **Podcasts:** pause for each cue, as other alerts do, or only play a tone? *Recommend pause;* a cue
-   is about two seconds and at most one a minute.
-5. **When?** *Recommend after the App Store launch.* P0 is small and can go in at any time.
+1. **Steps and heart rate both ship in P1.** The rules are shared; only ring wearers get heart rate.
+2. **Listening off with the phone locked:** warn at the start. The app does not turn listening on.
+3. **Heart rate too low:** say nothing, unless the wearer set a lower limit.
+4. **Podcasts pause for each cue,** as they do for other alerts. A cue is about two seconds, at most
+   one a minute.
+5. **Built after the App Store launch.** P0 is small and can go in at any time.
 
 ## Out of scope
 
