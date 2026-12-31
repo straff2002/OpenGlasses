@@ -168,11 +168,18 @@ enum OnDeviceToolSchema {
             let character = characters[index]
             if character == "." || character == "!" || character == "?" {
                 // A mark counts as a sentence end when it is followed by a space or ends the text.
-                // "e.g." and "1.5" have a letter or digit after the mark and are skipped.
+                // "1.5" has a digit after the mark and is skipped.
                 if index == characters.count - 1 || characters[index + 1] == " " {
                     // Not a decimal point or an abbreviation of the form "x." inside a word.
                     if index > 0, characters[index - 1].isNumber, index + 1 < characters.count,
                        characters[index + 1].isNumber {
+                        index -= 1
+                        continue
+                    }
+                    // "e.g. 7:00 AM" and "i.e. today" go on: cut there, the text promises an
+                    // example and gives none.
+                    if character == ".", index + 1 < characters.count, index >= 3,
+                       ["e.g", "i.e"].contains(String(characters[(index - 3)..<index]).lowercased()) {
                         index -= 1
                         continue
                     }
@@ -188,8 +195,16 @@ enum OnDeviceToolSchema {
 
     /// A rough token count for one converted tool: name, description, and every property's name,
     /// description, type and choices, at four characters a token plus a per-field overhead for the
-    /// framework's rendering. Deliberately pessimistic — the budget it feeds is a ceiling.
+    /// framework's rendering. **Too low** for Apple's model: its own count is about 30 % higher for
+    /// a middling tool (`AppleToolSize`, Plan PO). It still chooses the tools, with a budget set
+    /// against it, until the short definitions arrive.
     static func estimatedTokens(name: String, description: String, root: Node) -> Int {
+        let size = size(name: name, description: description, root: root)
+        return size.characters / 4 + size.fields * 6
+    }
+
+    /// The characters and fields (the tool itself, and every property) one converted tool holds.
+    static func size(name: String, description: String, root: Node) -> (characters: Int, fields: Int) {
         var characters = name.count + description.count
         var fields = 1
         func walk(_ node: Node) {
@@ -210,7 +225,7 @@ enum OnDeviceToolSchema {
             }
         }
         walk(root)
-        return characters / 4 + fields * 6
+        return (characters, fields)
     }
 }
 
