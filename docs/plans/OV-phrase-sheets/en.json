@@ -148,6 +148,20 @@
   "photoLandscape": {
    "phrases": ["landscape photo", "landscape picture", "in landscape", "landscape mode"]
   },
+  "photoSave": {
+   "phrases": [
+    "save", "save it", "save that", "save this", "save the photo", "save the picture", "store it",
+    "store the photo", "keep it"
+   ],
+   "around": [
+    "and", "then", "just", "only", "can you", "could you", "will you", "would you", "with my glasses",
+    "with the glasses", "with the camera", "using my glasses", "using the glasses", "from my glasses",
+    "on my glasses", "for me", "for later", "of this", "of that", "of it", "of me", "of us", "locally",
+    "to my phone", "to the phone", "on my phone", "on the phone", "to my iphone", "on my iphone",
+    "to my photos", "to photos", "in my photos", "in photos", "to my camera roll", "to the camera roll",
+    "in my camera roll", "to my gallery", "in my gallery", "to my library", "to my photo library"
+   ]
+  },
   "newTopic": {
    "phrases": [
     "new topic",
@@ -923,6 +937,7 @@
   "silent": ["silent"]
  },
  "notes": [
+  {"group": "photoSave", "note": "2027-01-01: added. A photo command made only of the photo phrases, these and the words in `around` is saved and not described. Anything else in it, such as a question, and the photo is described as well. Written by a machine; no native speaker has read them."},
   {"group": "photoLandscape", "note": "2026-12-29: added in the words of the glasses' new landscape photo. A photo command that also holds one of these is a landscape photo. They are never a command alone, and the word for scenery is left out by itself, so that a photo of the landscape stays an ordinary photo."}],
  "uncertain": []
 }

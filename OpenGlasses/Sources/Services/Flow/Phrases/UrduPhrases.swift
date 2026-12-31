@@ -21,6 +21,7 @@ enum UrduPhrases {
             .goodbye: goodbye,
             .photo: photo,
             .photoLandscape: photoLandscape,
+            .photoSave: photoSave,
             .newTopic: newTopic,
             .narrationStopNarrating: narrationStopNarrating,
             .narrationStop: narrationStop,
@@ -195,6 +196,17 @@ enum UrduPhrases {
         phrases: [
             "لینڈ اسکیپ تصویر", "لینڈ اسکیپ فوٹو", "لینڈ اسکیپ میں", "لینڈ اسکیپ موڈ", "لینڈاسکیپ تصویر",
             "لینڈاسکیپ فوٹو", "لینڈاسکیپ میں", "لینڈاسکیپ موڈ", "افقی تصویر",
+        ])
+
+    private static let photoSave = PhraseSet(
+        phrases: [
+            "محفوظ کرو", "محفوظ کریں", "محفوظ کر لو", "محفوظ کر لیں", "محفوظ کر دو", "محفوظ کر دیں",
+            "سیو کرو", "سیو کریں", "سیو کر لو", "سیو کر لیں", "سیو کر دو", "سیو کر دیں",
+        ],
+        around: [
+            "اور", "اور پھر", "پھر", "بس", "صرف", "اسے", "اس کو", "عینک سے", "میری عینک سے", "چشمے سے",
+            "میرے چشمے سے", "فون میں", "میرے فون میں", "فون پر", "میرے فون پر", "گیلری میں",
+            "میری گیلری میں", "تصاویر میں", "میری تصاویر میں", "ایک", "میرے لیے",
         ])
 
     private static let newTopic = PhraseSet(

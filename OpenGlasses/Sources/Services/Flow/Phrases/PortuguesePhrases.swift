@@ -21,6 +21,7 @@ enum PortuguesePhrases {
             .goodbye: goodbye,
             .photo: photo,
             .photoLandscape: photoLandscape,
+            .photoSave: photoSave,
             .newTopic: newTopic,
             .narrationStopNarrating: narrationStopNarrating,
             .narrationStop: narrationStop,
@@ -254,6 +255,19 @@ enum PortuguesePhrases {
         phrases: [
             "na horizontal", "foto horizontal", "fotografia horizontal", "em modo paisagem",
             "no modo paisagem", "em formato paisagem",
+        ])
+
+    private static let photoSave = PhraseSet(
+        phrases: [
+            "salva", "salve", "salva ela", "salva a foto", "salve a foto", "salvar", "salvá la", "guarda",
+            "guarde", "guarda a", "guarde a", "guarda a foto", "guarde a foto", "guardar", "guardá la",
+        ],
+        around: [
+            "e", "e depois", "depois", "só", "somente", "apenas", "com meus óculos", "com os meus óculos",
+            "com os óculos", "usando meus óculos", "usando os meus óculos", "usando os óculos", "disso",
+            "localmente", "no meu celular", "no celular", "no meu telefone", "no telefone",
+            "no meu telemóvel", "no telemóvel", "nas minhas fotos", "nas fotos", "na minha galeria",
+            "na galeria", "no rolo da câmera", "pra mim", "para mim",
         ])
 
     private static let newTopic = PhraseSet(

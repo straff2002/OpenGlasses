@@ -643,7 +643,7 @@ class LLMService: ObservableObject {
     /// summary of an open job instead of its manuals, memory, the date and time and the location.
     /// Records its own blocks for the support report, so "sent:" names what this model was sent.
     static func appleOnDevicePrompt(locationContext: String?, memoryContext: String?,
-                                    weatherContext: String? = nil,
+                                    weatherContext: String? = nil, hasImage: Bool = false,
                                     device: AssistantIdentity.Device = .phone) -> String {
         let built = AppleOnDeviceInstructions.build(.init(
             persona: Config.systemPrompt(device: device),
@@ -659,6 +659,7 @@ class LLMService: ObservableObject {
             fieldAssistActive: Config.fieldAssistActive,
             personalLibraryInUse: !ManualAuthority.isWork && PersonalManualLibrary.permitted,
             modelSettingsPath: "Settings > \(SettingsHub.path(to: .intelligence))",
+            photo: hasImage ? leanVisionBlock : nil,
             tripActive: ProjectContextService.shared.tourActive,
             speakerLine: SpeakerLine.current(device: device, route: .onDevice)))
         if built.memoryDroppedCharacters > 0, let memory = memoryContext {
@@ -1514,8 +1515,9 @@ class LLMService: ObservableObject {
         let ggufSeesPhotos = isOnDevice && imageData != nil && provider != .appleOnDevice
             ? chosenGGUFModelSeesPhotos(for: modelConfig) : nil
         if isOnDevice, imageData != nil,
-           provider == .appleOnDevice
-               || !(ggufSeesPhotos
+           !(provider == .appleOnDevice
+                ? ApplePictureSupport.seesPictures
+                : ggufSeesPhotos
                     ?? localLLMService?.isVisionUsable(modelId: modelConfig.model)
                     ?? LocalLLMService.isVisionCapable(modelId: modelConfig.model)) {
             // Don't recommend the very model being refused: a demoted Gemma is architecturally
@@ -1566,8 +1568,8 @@ class LLMService: ObservableObject {
         // in flight keeps the mode it started with. Only where machine-readable schemas ride along.
         var exposureTurn: ToolExposureTurn?
         if provider == .appleOnDevice {
-            fullPrompt = Self.appleOnDevicePrompt(locationContext: locationContext,
-                                                  memoryContext: memoryContext, device: device)
+            fullPrompt = Self.appleOnDevicePrompt(locationContext: locationContext, memoryContext: memoryContext,
+                                                  hasImage: imageData != nil, device: device)
         } else if isOnDevice {
             fullPrompt = await Self.leanOnDevicePrompt(
                 locationContext: locationContext, memoryContext: memoryContext,
@@ -1741,7 +1743,8 @@ class LLMService: ObservableObject {
                     return try await sendLocal(text, systemPrompt: promptForTurn, config: modelConfig, includeTools: includeTools, imageData: turnImage, onToken: onToken)
                 case .appleOnDevice:
                     return try await sendAppleOnDevice(text, systemPrompt: promptForTurn,
-                                                       includeTools: hasNativeTools, carryHistory: true)
+                                                       includeTools: hasNativeTools, carryHistory: true,
+                                                       imageData: turnImage)
                 case .openai, .groq, .deepseek, .mistral, .zai, .qwen, .minimax, .xai, .openrouter, .custom:
                     return try await sendOpenAICompatible(text, systemPrompt: promptForTurn, volatileTail: tailForTurn, config: modelConfig, includeTools: effectiveIncludeTools, imageData: turnImage, smallContext: smallContext, onToken: onToken, onStreamReset: onStreamReset)
                 }
@@ -6303,14 +6306,14 @@ class LLMService: ObservableObject {
 
     // MARK: - Apple Foundation Models (On-Device)
 
-    private func sendAppleOnDevice(_ text: String, systemPrompt: String,
-                                   includeTools: Bool, carryHistory: Bool) async throws -> String {
+    private func sendAppleOnDevice(_ text: String, systemPrompt: String, includeTools: Bool,
+                                   carryHistory: Bool, imageData: Data? = nil) async throws -> String {
         #if canImport(FoundationModels)
         guard #available(iOS 26.0, *) else {
             throw LLMError.missingAPIKey(String(localized: "Apple Intelligence requires iOS 26+"))
         }
-        return try await sendAppleOnDeviceImpl(text, systemPrompt: systemPrompt,
-                                               includeTools: includeTools, carryHistory: carryHistory)
+        return try await sendAppleOnDeviceImpl(text, systemPrompt: systemPrompt, includeTools: includeTools,
+                                               carryHistory: carryHistory, imageData: imageData)
         #else
         throw LLMError.missingAPIKey(String(localized: "Apple Foundation Models requires iOS 26+"))
         #endif
@@ -6330,8 +6333,8 @@ class LLMService: ObservableObject {
     /// actor and `NativeToolRouter.executeRoot`, and folds the result into the same turn. A window
     /// the model reports as full is retried with a shorter carry, then none.
     @available(iOS 26.0, *)
-    private func sendAppleOnDeviceImpl(_ text: String, systemPrompt: String,
-                                       includeTools: Bool, carryHistory: Bool) async throws -> String {
+    private func sendAppleOnDeviceImpl(_ text: String, systemPrompt: String, includeTools: Bool,
+                                       carryHistory: Bool, imageData: Data?) async throws -> String {
         let availability = SystemLanguageModel.default.availability
         guard case .available = availability else {
             switch availability {
@@ -6350,6 +6353,15 @@ class LLMService: ObservableObject {
             default:
                 throw LLMError.onDeviceUnavailable(reason: "unknown", message: String(localized: "Apple Intelligence unavailable"))
             }
+        }
+
+        // Never answered without its picture: the model would describe one it was not given.
+        var picture: CGImage?
+        if let imageData {
+            guard let readable = ApplePictureSupport.picture(from: imageData) else {
+                throw LLMError.invalidResponse("Apple Intelligence")
+            }
+            picture = readable
         }
 
         let history = carryHistory
@@ -6377,8 +6389,9 @@ class LLMService: ObservableObject {
         if includeTools { appleTurn = turn }
         defer { if appleTurn === turn { appleTurn = nil } }
         // The turn's own words pick its tools first, so the budget drops what nobody asked for.
-        let tools = includeTools
-            ? appleTools(hinted: AppleEverydayAction.hintedTools(turn: turn.words, before: turn.before)) : []
+        let tools = !includeTools ? [] : picture == nil
+            ? appleTools(hinted: AppleEverydayAction.hintedTools(turn: turn.words, before: turn.before))
+            : applePictureTools(turn: turn.words)
         if carryHistory { lastLocalTurnMissed = false }
 
         // A page, figure or table asked for by number opens in code: with Field Assist on this model
@@ -6405,7 +6418,7 @@ class LLMService: ObservableObject {
         // session — a session that has thrown for size holds the oversize transcript. The carry
         // starts at what the history actually holds, so a new conversation never "retries".
         let (session, firstAnswer) = try await appleRespond(
-            to: text, instructions: systemPrompt, tools: tools, history: carried,
+            to: text, picture: picture, instructions: systemPrompt, tools: tools, history: carried,
             carry: AppleSessionPolicy.initialCarry(
                 requested: carryHistory ? AppleSessionPolicy.carriedEntryLimit : 0, available: carried.count))
         countAppleWindow(instructions: systemPrompt, tools: tools)
@@ -6419,6 +6432,7 @@ class LLMService: ObservableObject {
                hipaaMode: Config.hipaaMode, localOnly: Config.hipaaLocalOnly),
            Config.localWebSearchFallbackEnabled,
            !offlineHandoffTurn,
+           picture == nil,   // the web knows nothing about what the camera saw
            UncertaintyDetector.assess(question: text, answer: answer).shouldSearch {
             let recent = recentTupleHistory(6, stripToolMarkup: false)
             let reaskSession = session
@@ -6438,7 +6452,8 @@ class LLMService: ObservableObject {
         if carryHistory {
             // Before anything is said or kept: never a save no call made, nor a repeat as an answer.
             let checked = AppleReplyCheck.check(.init(
-                reply: answer, turn: turn.words, history: history, calls: turn.calls,
+                // Two photos of the same thing are described the same way: not a repeat.
+                reply: answer, turn: turn.words, history: picture == nil ? history : [], calls: turn.calls,
                 job: FieldSessionService.shared.activeSession.map(AppleOnDeviceInstructions.JobSummary.init(session:)),
                 fieldAssistActive: Config.fieldAssistActive,
                 cantSaveLine: AppleOnDeviceToolSet.jobRecordIsReadOnly
@@ -6479,7 +6494,7 @@ class LLMService: ObservableObject {
     /// did not fit, which no retry can fix. A rebuilt session's tool calls replay the first run's
     /// results (`appleToolResults`) rather than running again.
     @available(iOS 26.0, *)
-    private func appleRespond(to text: String, instructions: String, tools: [any Tool],
+    private func appleRespond(to text: String, picture: CGImage?, instructions: String, tools: [any Tool],
                               history: [(role: String, content: String)],
                               carry initialCarry: Int) async throws -> (LanguageModelSession, String) {
         var carry = initialCarry
@@ -6489,7 +6504,7 @@ class LLMService: ObservableObject {
                 transcript: AppleToolBridge.transcript(instructions: instructions, tools: tools,
                                                        history: history, carry: carry))
             do {
-                let answer = try await session.respond(to: text).content
+                let answer = try await Self.appleAnswer(from: session, to: text, picture: picture)
                 return (session, answer)
             } catch is CancellationError {
                 throw CancellationError()
@@ -6529,6 +6544,22 @@ class LLMService: ObservableObject {
                 carry = shorter
             }
         }
+    }
+
+    /// The model's reply to the words, with the picture when the turn has one.
+    @available(iOS 26.0, *)
+    private static func appleAnswer(from session: LanguageModelSession, to text: String,
+                                    picture: CGImage?) async throws -> String {
+        guard let picture else { return try await session.respond(to: text).content }
+        #if compiler(>=6.4)
+        if #available(iOS 27.0, *) {
+            return try await session.respond {
+                text
+                Attachment(picture)
+            }.content
+        }
+        #endif
+        throw LLMError.noVisionModel
     }
 
     /// The Apple adapters for this turn's tool names, rebuilt only when the names change. A tool
@@ -6579,6 +6610,17 @@ class LLMService: ObservableObject {
         }
         appleToolCache = (names, signature, tools)
         return tools
+    }
+
+    /// The tools offered beside a picture: only those the turn's own words ask for. Offered the whole
+    /// set, the model called `remember_scene` for "What am I looking at?" and "Take a picture", and
+    /// answered that it had remembered the scene. With none, "set a timer" said over a live camera
+    /// frame would have nothing to set one with.
+    @available(iOS 26.0, *)
+    private func applePictureTools(turn: String) -> [any Tool] {
+        let asked = AppleEverydayAction.hintedTools(turn: turn)
+        guard !asked.isEmpty else { return [] }
+        return appleTools(hinted: asked).filter { asked.contains($0.name) }
     }
 
     /// Logs what the framework counts for this turn's instructions and tools, once for each list of
@@ -8270,6 +8312,9 @@ enum LLMError: LocalizedError {
     /// ends the candidate the same way; the build 737 report called an iPhone 13's Apple model
     /// `missingAPIKey`.
     case onDeviceUnavailable(reason: String, message: String)
+    /// The turn carries a picture and none of the saved models can look at one. Not a key: a report
+    /// from a phone with only Apple's model called it `missingAPIKey` (build 858).
+    case noVisionModel
     case invalidResponse(String)
     case invalidConfiguration(String)
     /// `rejection` is what the provider's answer classified as (Plan IE P0): its error type, its
@@ -8304,6 +8349,8 @@ enum LLMError: LocalizedError {
         switch self {
         case .missingAPIKey(let msg): return msg
         case .onDeviceUnavailable(_, let msg): return msg
+        case .noVisionModel:
+            return String(localized: "None of your AI models can look at pictures — add one that can in Settings → Assistant → AI Models")
         case .invalidResponse(let provider): return String(localized: "Invalid response from \(provider)")
         case .invalidConfiguration(let msg): return msg
         case .apiError(let provider, let code, let msg, _):

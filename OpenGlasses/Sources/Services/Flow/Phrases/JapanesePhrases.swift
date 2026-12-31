@@ -19,6 +19,7 @@ enum JapanesePhrases {
             .goodbye: goodbye,
             .photo: photo,
             .photoLandscape: photoLandscape,
+            .photoSave: photoSave,
             .newTopic: newTopic,
             .narrationStopNarrating: narrationStopNarrating,
             .narrationStop: narrationStop,
@@ -165,6 +166,13 @@ enum JapanesePhrases {
 
     private static let photoLandscape = PhraseSet(
         phrases: ["横向きで", "横向きに撮", "横長で", "横向きの写真", "横長の写真"])
+
+    private static let photoSave = PhraseSet(
+        phrases: ["保存して", "保存しておいて", "保存しといて", "保存", "セーブして", "残しておいて"],
+        around: [
+            "メガネで", "眼鏡で", "めがねで", "スマートグラスで", "グラスで", "スマホに", "携帯に", "iphoneに", "電話に", "端末に", "本体に",
+            "ローカルに", "アルバムに", "カメラロールに", "写真アプリに", "それを", "その写真を", "そして", "それから", "だけ", "で", "おいて",
+        ])
 
     private static let newTopic = PhraseSet(
         phrases: [

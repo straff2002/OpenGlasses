@@ -23,6 +23,7 @@ enum ItalianPhrases {
             .goodbye: goodbye,
             .photo: photo,
             .photoLandscape: photoLandscape,
+            .photoSave: photoSave,
             .newTopic: newTopic,
             .narrationStopNarrating: narrationStopNarrating,
             .narrationStop: narrationStop,
@@ -245,6 +246,18 @@ enum ItalianPhrases {
     private static let photoLandscape = PhraseSet(
         phrases: [
             "in orizzontale", "foto orizzontale", "fotografia orizzontale", "in modalità paesaggio",
+        ])
+
+    private static let photoSave = PhraseSet(
+        phrases: [
+            "salvala", "salvalo", "salvamela", "salva", "salva la foto", "salva l'immagine", "salvarla",
+            "salvare", "salvi la foto", "la salvi",
+        ],
+        around: [
+            "e", "e poi", "poi", "solo", "soltanto", "con i miei occhiali", "con gli occhiali",
+            "usando i miei occhiali", "usando gli occhiali", "di questo", "in locale", "localmente",
+            "sul telefono", "sul mio telefono", "nel telefono", "nel mio telefono", "nelle foto",
+            "nelle mie foto", "in foto", "nella galleria", "nel rullino", "per me", "puoi",
         ])
 
     private static let newTopic = PhraseSet(

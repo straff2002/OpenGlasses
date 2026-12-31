@@ -22,12 +22,20 @@ enum SpokenErrorPolicy {
     /// answer about it — you're not signed in to ChatGPT."
     /// `perMinute` is what the turn knows about a refusal over the account's per-minute
     /// allowance (Plan KL P1), passed on to `exhaustionReason`.
+    /// `photoSaved` is whether Photos has the picture. It is said only where nothing else is left to
+    /// do for the wearer: no model of theirs can look at pictures.
     static func photoFailureLine(for error: Error, photoCaptured: Bool, narrateModelFailures: Bool,
-                                 gap: CredentialGap? = nil, perMinute: PerMinuteNotice? = nil) -> String? {
+                                 gap: CredentialGap? = nil, perMinute: PerMinuteNotice? = nil,
+                                 photoSaved: Bool = false) -> String? {
         if isCancellation(error) { return nil }
         // Plan PF: the photo was taken and no model was asked; the reason is the whole sentence.
         if let problem = error as? PictureProblem { return problem.localizedDescription }
         guard photoCaptured else { return String(localized: "Sorry, I couldn't take a photo. \(spokenReason(for: error))") }
+        if case LLMError.noVisionModel = error {
+            return photoSaved
+                ? String(localized: "The photo is saved, but none of your AI models can look at pictures. You can add one that can in Settings, under Assistant.")
+                : String(localized: "I took the photo, but none of your AI models can look at pictures. You can add one that can in Settings, under Assistant.")
+        }
         guard narrateModelFailures else {
             return String(localized: "I took the photo, but couldn't get an answer about it. \(spokenReason(for: error))")
         }

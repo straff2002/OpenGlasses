@@ -11,8 +11,8 @@ import Foundation
 /// to read.
 extension AppState {
 
-    /// Direct mode before the first answer of the launch, and both live modes as a session
-    /// connects: "Connecting to Avenkin AI." — or, on the install's first conversation ever, the
+    /// Both live modes as a session connects (Direct mode says the same line alongside its first
+    /// turn, `announceConversationCueIfDue`): "Connecting to Avenkin AI." — or, on the install's first conversation ever, the
     /// longer introduction, whatever the switch says.
     func speakConversationCueIfDue() async {
         guard let line = AIDisclosureLedger.shared.consume(

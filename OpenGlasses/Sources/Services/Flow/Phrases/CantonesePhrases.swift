@@ -24,6 +24,7 @@ enum CantonesePhrases {
             .goodbye: goodbye,
             .photo: photo,
             .photoLandscape: photoLandscape,
+            .photoSave: photoSave,
             .newTopic: newTopic,
             .narrationStopNarrating: narrationStopNarrating,
             .narrationStop: narrationStop,
@@ -227,12 +228,21 @@ enum CantonesePhrases {
         phrases: [
             "影張相", "影张相", "影幅相", "影一張相", "影一张相", "影一幅相", "影返張相", "影返张相", "影番張相", "影番张相", "影個相", "影个相",
             "幫我影相", "帮我影相", "幫我影張", "帮我影张", "同我影相", "影低佢", "影低呢", "即刻影相", "而家影相", "拍張照", "拍张照", "拍張相",
-            "拍张相", "拍低呢", "打橫影", "打横影", "影張橫相", "影张横相", "影張打橫嘅", "影张打横嘅",
+            "拍张相", "拍低呢", "打橫影", "打横影", "影張橫相", "影张横相", "影張打橫嘅", "影张打横嘅", "影相儲存", "影相储存", "影相保存", "影相並儲存",
+            "影相并储存", "影相save低", "影相save",
         ],
         whole: ["影相", "影啦", "拍照"])
 
     private static let photoLandscape = PhraseSet(
         phrases: ["打橫影", "打横影", "影張橫相", "影张横相", "影張打橫嘅", "影张打横嘅", "橫向", "横向"])
+
+    private static let photoSave = PhraseSet(
+        phrases: ["儲存", "储存", "保存", "存低", "存起", "儲起", "储起", "save低", "save"],
+        around: [
+            "然後", "然后", "跟住", "再", "同埋", "並", "并", "就", "淨係", "净系", "只係", "只系", "用眼鏡", "用眼镜", "用我嘅眼鏡",
+            "用我嘅眼镜", "用我副眼鏡", "用我副眼镜", "喺手機", "喺手机", "落手機", "落手机", "去手機", "去手机", "到手機", "到手机", "喺相簿",
+            "入相簿", "落相簿", "去相簿", "佢", "張相", "张相", "本機", "本机", "度",
+        ])
 
     private static let newTopic = PhraseSet(
         phrases: [

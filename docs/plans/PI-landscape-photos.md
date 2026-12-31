@@ -1,6 +1,7 @@
 # Plan PI — Landscape Photos (the wide part of the upright photo, with the whole one kept)
 
-**Status:** 🚧 P0 built 2026-12-29 (one PR). The device pass (P1) and the catalog sync are owed.
+**Status:** 🚧 P0 built 2026-12-29 (one PR). "Take a photo and save it" built 2027-01-01 (below). The device
+pass (P1) and the catalog sync are owed.
 **Track:** Glasses. Every build that supports glasses.
 **Comes from:** wearers asking for landscape photos and video; the owner chose photos, by a setting and
 by voice (2026-12-29).
@@ -67,6 +68,28 @@ Photos took the edit and held one item, shown at 3024 × 2268 with the 3024 × 4
 reverting gave 3024 × 4032 again. It also saves with permission only to add photos. The app's own save,
 a real photo and the Revert button in Photos are for the device pass.
 
+## Take a photo and save it (2027-01-01)
+
+From a report on build 858: "take a photo and save it" was treated as a photo to describe. The photo was
+saved, but the phone's only model could not look at pictures, so the wearer heard that no working
+credentials were found.
+
+- **Nothing but a photo to save** (`VoiceCommandParser.isPhotoToSave`, the sheets' `photoSave` group, all
+  twenty languages): the photo is taken and saved, "Photo saved." is the whole reply, and no model is asked.
+  Any other word in the request, and it is described as before.
+- **The reply is the save's own result** (`SavedPhotoReply`, `CameraService.captureAndSavePhoto`): no access
+  to Photos and a failed save each say so. While iOS is asking about Photos for the first time, the reply
+  doesn't wait for the answer.
+- With a job open the photo goes on the job too. In a private conversation it is saved, as any photo asked
+  for by name is.
+- **A described photo with no model that can look at it** is `LLMError.noVisionModel`, not a missing key. The
+  line says none of the AI models can look at pictures, and that the photo is saved only when Photos has it.
+- **The camera starts first.** The launch's "Connecting to Avenkin AI" line plays while the photo is taken
+  ([Plan KL](KL-say-why-and-keep-the-tools.md) P4).
+
+Owed on a phone: a photo saved by voice from the glasses, the first question about Photos, and the
+introduction playing over the camera.
+
 ## P1 — the device pass
 
 1. Set Photo Shape to Landscape and take a photo with the Photo button. In Photos: landscape, right way
@@ -83,7 +106,7 @@ a real photo and the Revert button in Photos are for the device pass.
 - Catalog sync for the setting's two new strings, in its own PR. The note quotes "take a landscape
   photo", so it needs a line in `SpokenPhrasesInAppTextTests` when it goes in, and each translation has to
   quote a phrase from that language's sheet.
-- A native read of the `photoLandscape` phrases, with the rest of Plan OV's.
+- A native read of the `photoLandscape` and `photoSave` phrases, with the rest of Plan OV's.
 
 ## Not in this plan
 

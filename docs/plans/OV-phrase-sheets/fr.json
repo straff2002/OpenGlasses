@@ -301,6 +301,20 @@
     "photo horizontale"
    ]
   },
+  "photoSave": {
+   "phrases": [
+    "enregistre la", "enregistre le", "enregistre", "enregistre la photo", "enregistre cette photo",
+    "enregistrez la", "enregistrez la photo", "enregistrer", "l'enregistrer", "sauvegarde la",
+    "sauvegarde", "sauvegarde la photo", "sauvegarder", "la sauvegarder", "garde la"
+   ],
+   "around": [
+    "et", "et puis", "puis", "ensuite", "juste", "simplement", "seulement", "avec mes lunettes",
+    "avec les lunettes", "en utilisant mes lunettes", "de ça", "localement", "en local",
+    "sur mon téléphone", "sur le téléphone", "sur mon cellulaire", "sur mon iphone", "dans mes photos",
+    "dans photos", "dans la galerie", "dans ma galerie", "dans la pellicule", "dans ma pellicule",
+    "pour moi", "tu peux", "peux tu"
+   ]
+  },
   "newTopic": {
    "phrases": [
     "nouveau sujet",
@@ -706,6 +720,7 @@
   "mode-feynman": ["mode recherche", "mode chercheur"]
  },
  "notes": [
+  {"group": "photoSave", "note": "2027-01-01: added. A photo command made only of the photo phrases, these and the words in `around` is saved and not described. Anything else in it, such as a question, and the photo is described as well. Written by a machine; no native speaker has read them."},
   {"group": "photoLandscape", "note": "2026-12-29: added in the words of the glasses' new landscape photo. A photo command that also holds one of these is a landscape photo. They are never a command alone, and the word for scenery is left out by itself, so that a photo of the landscape stays an ordinary photo."},
   {"group": "all", "note": "2026-12-26, when these phrases went into the app: `whole` lists the words that count only as everything that was said, `longestUtterance`, `questionOpenings` and `notBefore` are matching rules, `newTopic.around` is the words allowed beside a new topic, and `modes` is what starts a shipped mode. The same machine wrote them. Where a note below says a phrase is left out and it is now listed, whole-word matching or `whole` is what made it safe."},
   {"group": "all", "phrase": "'", "note": "Written with the straight apostrophe. A recogniser may write the typographic one (U+2019: qu’est-ce que c’est, c’est tout, j’ai fini); the app must fold it to ' before comparing or most of these phrases never match."},

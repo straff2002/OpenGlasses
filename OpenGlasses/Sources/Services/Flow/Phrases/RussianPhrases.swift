@@ -23,6 +23,7 @@ enum RussianPhrases {
             .goodbye: goodbye,
             .photo: photo,
             .photoLandscape: photoLandscape,
+            .photoSave: photoSave,
             .newTopic: newTopic,
             .narrationStopNarrating: narrationStopNarrating,
             .narrationStop: narrationStop,
@@ -232,6 +233,18 @@ enum RussianPhrases {
         phrases: [
             "горизонтальное фото", "горизонтальный снимок", "горизонтальную фотографию", "горизонтально",
             "в альбомной ориентации", "в горизонтальной ориентации",
+        ])
+
+    private static let photoSave = PhraseSet(
+        phrases: [
+            "сохрани", "сохрани его", "сохрани её", "сохрани это", "сохрани фото", "сохрани снимок",
+            "сохраните", "сохраните его", "сохранить", "сохранить его",
+        ],
+        around: [
+            "и", "а потом", "потом", "и потом", "затем", "только", "просто", "очками", "моими очками",
+            "с очков", "через очки", "с помощью очков", "локально", "на телефон", "на телефоне",
+            "в телефон", "в телефоне", "в фото", "в фотографии", "в галерею", "в галерее", "мне",
+            "для меня",
         ])
 
     private static let newTopic = PhraseSet(

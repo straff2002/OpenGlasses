@@ -23,6 +23,7 @@ enum HindiPhrases {
             .goodbye: goodbye,
             .photo: photo,
             .photoLandscape: photoLandscape,
+            .photoSave: photoSave,
             .newTopic: newTopic,
             .narrationStopNarrating: narrationStopNarrating,
             .narrationStop: narrationStop,
@@ -270,6 +271,18 @@ enum HindiPhrases {
         phrases: [
             "लैंडस्केप फ़ोटो", "लैंडस्केप तस्वीर", "लैंडस्केप में", "लैंडस्केप मोड", "आड़ी फ़ोटो",
             "आड़ी तस्वीर",
+        ])
+
+    private static let photoSave = PhraseSet(
+        phrases: [
+            "सेव करो", "सेव करें", "सेव कर लो", "सेव कर लें", "सेव कर दो", "सेव कर दें", "सेव कीजिए",
+            "save करो", "save करें", "save कर लो", "save कर दो", "सहेजो", "सहेजें", "सहेज लो", "सहेज लें",
+            "सहेज दो",
+        ],
+        around: [
+            "और", "और फिर", "फिर", "बस", "सिर्फ़", "इसे", "उसे", "इसको", "चश्मे से", "मेरे चश्मे से",
+            "अपने चश्मे से", "फ़ोन में", "मेरे फ़ोन में", "फ़ोन पर", "मेरे फ़ोन पर", "गैलरी में",
+            "मेरी गैलरी में", "मेरी फ़ोटो में", "लोकली", "एक", "मेरे लिए",
         ])
 
     private static let newTopic = PhraseSet(

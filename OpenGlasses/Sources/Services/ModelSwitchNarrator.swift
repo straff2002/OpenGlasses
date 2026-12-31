@@ -155,7 +155,7 @@ enum ModelSwitchNarrator {
         let reason: String
         switch ModelFallbackChain.classify(lastError) {
         case .visionUnavailable:
-            reason = String(localized: "no model could analyze the picture")
+            reason = String(localized: "none of your AI models can look at pictures")
         case .needsBiggerWindow:
             reason = String(localized: "that was too long for all of them")
         case .retryOtherModel:

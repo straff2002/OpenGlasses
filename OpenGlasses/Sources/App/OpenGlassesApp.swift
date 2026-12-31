@@ -7739,6 +7739,7 @@ class AppState: ObservableObject, AppStateProtocol {
             result = photoCaptured ? .modelFailed : .captureFailed
             let generator = UINotificationFeedbackGenerator()
             generator.notificationOccurred(.error)
+            let photoSaved = photoCaptured ? await cameraService.lastPhotoIsSaved() : false
             // A tap or a quick action has no screen in view on the glasses: say it, as the voice
             // photo turn does. Never after a cancellation — the wearer stopped it.
             if !Task.isCancelled,
@@ -7746,7 +7747,8 @@ class AppState: ObservableObject, AppStateProtocol {
                    for: error, photoCaptured: photoCaptured,
                    narrateModelFailures: Config.narrateModelSwitchesEnabled,
                    gap: llmService.credentialGap(behind: error),
-                   perMinute: llmService.perMinuteNotice(behind: error)) {
+                   perMinute: llmService.perMinuteNotice(behind: error),
+                   photoSaved: photoSaved) {
                 await turnAnnouncement.waitUntilSpoken()
                 await speechService.speak(line, source: .errorLine)
             }
@@ -8122,6 +8124,7 @@ class AppState: ObservableObject, AppStateProtocol {
             result = photoCaptured ? .modelFailed : .captureFailed
             let generator = UINotificationFeedbackGenerator()
             generator.notificationOccurred(.error)
+            let photoSaved = photoCaptured ? await cameraService.lastPhotoIsSaved() : false
             // A tap or a quick action has no screen in view on the glasses: say it, as the voice
             // photo turn does. Never after a cancellation — the wearer stopped it.
             if !Task.isCancelled,
@@ -8129,7 +8132,8 @@ class AppState: ObservableObject, AppStateProtocol {
                    for: error, photoCaptured: photoCaptured,
                    narrateModelFailures: Config.narrateModelSwitchesEnabled,
                    gap: llmService.credentialGap(behind: error),
-                   perMinute: llmService.perMinuteNotice(behind: error)) {
+                   perMinute: llmService.perMinuteNotice(behind: error),
+                   photoSaved: photoSaved) {
                 await turnAnnouncement.waitUntilSpoken()
                 await speechService.speak(line, source: .errorLine)
             }
@@ -9642,15 +9646,19 @@ class AppState: ObservableObject, AppStateProtocol {
                 guard let self, talksAboutView || self.isPhotoCommand(text) else { return false }
                 PrivacyLog.app(.voiceCommandHandled, detail: PrivacyToken(talksAboutView ? "talkAboutView" : "photo"))
                 self.isProcessing = true
-                // Plan HP P2 item 10: the first answer of the launch is preceded by "Connecting to
-                // Avenkin AI." — before the shutter tone and the thinking sound, not after.
-                await self.speakConversationCueIfDue()
                 guard self.spokenTurnGate.ownsRouting(admissionID) else { return true }
                 // Start capture immediately — play the shutter tone, no spoken "taking a picture".
                 // Plan OD decision 5: a "talk about what I see" turn adds no tone; the thinking
                 // sound says the question went.
                 if !talksAboutView { self.speechService.playShutterTone() }
-                self.speechService.startThinkingSound()
+                // "Take a photo and save it" and nothing more: no model is asked.
+                let saveOnly = !talksAboutView && self.voiceCommandParser.isPhotoToSave(query)
+                // Plan HP P2 item 10: the first answer of the launch is preceded by "Connecting to
+                // Avenkin AI." It plays while the camera works and the reply waits for it
+                // (`waitForAnnouncement`): said first, the longer introduction held the shutter for
+                // seven seconds. A photo that is only saved uses no AI, so it leaves the line unsaid.
+                if !saveOnly { self.announceConversationCueIfDue() }
+                if !self.turnAnnouncement.isPending { self.speechService.startThinkingSound() }
                 // Plan OD: the wearer's own words are the prompt either way; this says whether the
                 // still went with them.
                 let prompt = talksAboutView ? TalkAboutViewTurn.prompt(for: query) : query
@@ -9667,6 +9675,8 @@ class AppState: ObservableObject, AppStateProtocol {
                 var photoCaptured = false
                 var devicePhoto: Data?
                 var photoFilingLine: String?
+                var savedReply: String?
+                var devicePhotoFiled = false
                 let photoTurnWasPrivate = PrivateConversationGate.skips(.photoTurnToLibrary)
                 self.didNarrateModelSwitchThisTurn = false
 
@@ -9679,6 +9689,16 @@ class AppState: ObservableObject, AppStateProtocol {
                             if talksAboutView {
                                 // The glasses camera or nothing, as for every tap photo.
                                 photoData = try await self.talkAboutViewStill()
+                            } else if saveOnly, self.cameraService.hasPhotoLink {
+                                let taken = try await PhotoShapeScope.$asked.withValue(landscapeAsked ? .landscape : nil) {
+                                    try await self.cameraService.captureAndSavePhoto()
+                                }
+                                photoData = taken.photo.original
+                                if FieldSessionService.shared.activeSession != nil {
+                                    let result = self.jobPhotoEvidence.attach(imageData: taken.photo.original, origin: .photoLog)
+                                    photoFilingLine = result.problem ?? String(localized: "The photo is on the job.")
+                                }
+                                savedReply = SavedPhotoReply.reply(for: taken.save, jobLine: photoFilingLine)
                             } else if self.cameraService.hasPhotoLink {
                                 // Plan OX: "take a picture" is the wearer's own photo, so it may be full size.
                                 let photo = try await WearersPhotoScope.$isActive.withValue(true) {
@@ -9704,11 +9724,17 @@ class AppState: ObservableObject, AppStateProtocol {
                                     let result = self.jobPhotoEvidence.attach(imageData: captured, origin: .photoLog)
                                     photoFilingLine = result.problem ?? String(localized: "The photo is on the job.")
                                 }
+                                if saveOnly {
+                                    devicePhotoFiled = true
+                                    let save = await self.cameraService.savePhotoReporting(ShapedPhoto(original: captured))
+                                    savedReply = SavedPhotoReply.reply(for: save, jobLine: photoFilingLine)
+                                }
                             }
                             TurnRecorder.addFrameGrabTime(since: grabStartedAt)
                             try Task.checkCancellation()
                             // Restore audio for wake word after camera capture (camera reconfigures for Bluetooth)
                             self.cameraService.restoreAudioForWakeWord()
+                            if let savedReply { return savedReply }
                             if let photoData {
                                 photoCaptured = true
                                 // Plan PF. Not a photo framed on the phone's own screen: the wearer
@@ -9737,6 +9763,12 @@ class AppState: ObservableObject, AppStateProtocol {
                             }
                         },
                         postProcess: { rawResponse in
+                            // The app's own words, not a model's: nothing to screen or remember.
+                            if savedReply != nil {
+                                return devicePhoto == nil && GlassesSupportPolicy.isSupported
+                                    && self.cameraService.lastCaptureSource == .phone
+                                    ? "From the phone camera — the glasses weren't available. " + rawResponse : rawResponse
+                            }
                             var response = Config.userMemoryEnabled ? self.userMemory.parseAndExecuteCommands(in: rawResponse, userUtterance: query, threadID: self.conversationStore.activeThreadId, readUntrustedOutput: self.llmService.turnToolLedger.readUntrustedOutput) : rawResponse
                             // Plan NN §5: the model's own words, before the app's notices are added.
                             response = self.screenDirectReply(response, question: query, noManualOnly: true)
@@ -9768,7 +9800,7 @@ class AppState: ObservableObject, AppStateProtocol {
 
                             // If an audio or video recording is active, inject the description
                             // into the caption history so the meeting assistant has visual context.
-                            if self.audioRecorder.isRecording || self.videoRecorder.isRecording {
+                            if savedReply == nil, self.audioRecorder.isRecording || self.videoRecorder.isRecording {
                                 self.ambientCaptions.insertVisualNote(response)
                             }
                         },
@@ -9788,11 +9820,18 @@ class AppState: ObservableObject, AppStateProtocol {
                             // Speak a human sentence; raw error internals (DecodingError
                             // paths, model module trees) go to the log only — live-traced:
                             // TTS once read out "keyNotFound(path: [language_model…".
+                            // Filed here rather than in `finish`, so the line can say it is saved.
+                            if let devicePhoto, !devicePhotoFiled {
+                                devicePhotoFiled = true
+                                self.cameraService.fileCaptureToLibrary(devicePhoto, fromPrivateTurn: photoTurnWasPrivate)
+                            }
+                            let photoSaved = photoCaptured ? await self.cameraService.lastPhotoIsSaved() : false
                             let line = (error as? PhonePhotoError)?.outcome.userNotice ?? SpokenErrorPolicy.photoFailureLine(
                                 for: error, photoCaptured: photoCaptured,
                                 narrateModelFailures: Config.narrateModelSwitchesEnabled,
                                 gap: self.llmService.credentialGap(behind: error),
-                                perMinute: self.llmService.perMinuteNotice(behind: error))
+                                perMinute: self.llmService.perMinuteNotice(behind: error),
+                                photoSaved: photoSaved)
                             if photoCaptured {
                                 self.lastResponse = String(localized: "Photo analysis failed: \(error.localizedDescription)")
                             } else {
@@ -9809,7 +9848,7 @@ class AppState: ObservableObject, AppStateProtocol {
                             self.turnBackgroundTime.turnEnded()
                             await self.resumeListeningOrReturnToWakeWord(ensureEngine: true)
                             // Ask for Photos access after this turn's camera and model have finished.
-                            if let devicePhoto {
+                            if let devicePhoto, !devicePhotoFiled {
                                 self.cameraService.fileCaptureToLibrary(devicePhoto, fromPrivateTurn: photoTurnWasPrivate)
                             }
                         },
@@ -10209,9 +10248,9 @@ class AppState: ObservableObject, AppStateProtocol {
 
     /// Plan KL P4 — a voice turn's conversation cue (`speakConversationCueIfDue`'s line), started
     /// through `turnAnnouncement` instead of awaited, so the turn is classified and its model
-    /// started while the line plays. The photo command and the realtime sessions still await
-    /// `speakConversationCueIfDue`: the photo's line comes before its shutter tone by design, and
-    /// a realtime session must not open its own audio over it.
+    /// started while the line plays. The photo command does the same, so the camera is not held up
+    /// by it. Only the realtime sessions still await `speakConversationCueIfDue`: one must not open
+    /// its own audio over the line.
     func announceConversationCueIfDue() {
         AIDisclosureLedger.shared.announceConversationCue(cueEnabled: Config.aiConnectionCueEnabled,
                                                           through: turnAnnouncement)

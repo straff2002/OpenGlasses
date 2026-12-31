@@ -171,6 +171,17 @@
     "в альбомной ориентации", "в горизонтальной ориентации"
    ]
   },
+  "photoSave": {
+   "phrases": [
+    "сохрани", "сохрани его", "сохрани её", "сохрани это", "сохрани фото", "сохрани снимок", "сохраните",
+    "сохраните его", "сохранить", "сохранить его"
+   ],
+   "around": [
+    "и", "а потом", "потом", "и потом", "затем", "только", "просто", "очками", "моими очками", "с очков",
+    "через очки", "с помощью очков", "локально", "на телефон", "на телефоне", "в телефон", "в телефоне",
+    "в фото", "в фотографии", "в галерею", "в галерее", "мне", "для меня"
+   ]
+  },
   "newTopic": {
    "phrases": [
     "новая тема", "новый разговор", "новый чат", "новый диалог", "начни новый разговор",
@@ -429,6 +440,7 @@
   "mode-feynman": ["режим исследования", "режим исследователя"]
  },
  "notes": [
+  {"group": "photoSave", "note": "2027-01-01: added. A photo command made only of the photo phrases, these and the words in `around` is saved and not described. Anything else in it, such as a question, and the photo is described as well. Written by a machine; no native speaker has read them."},
   {"group": "photoLandscape", "note": "2026-12-29: added in the words of the glasses' new landscape photo. A photo command that also holds one of these is a landscape photo. They are never a command alone, and the word for scenery is left out by itself, so that a photo of the landscape stays an ordinary photo."},
   {"group": "all", "note": "2026-12-26, when these phrases went into the app: `whole` lists the words that count only as everything that was said, `longestUtterance`, `questionOpenings` and `notBefore` are matching rules, `newTopic.around` is the words allowed beside a new topic, and `modes` is what starts a shipped mode. The same machine wrote them. Where a note below says a phrase is left out and it is now listed, whole-word matching or `whole` is what made it safe."},
   {"group": "all", "phrase": "ё", "note": "The app does not fold ё to е (PhraseMatcher.tokenize only lowercases). Recognisers often write е, so both are listed wherever a phrase has ё: всё/все, начнём/начнем, пошёл/пошел, произойдёт/произойдет, почём/почем."},

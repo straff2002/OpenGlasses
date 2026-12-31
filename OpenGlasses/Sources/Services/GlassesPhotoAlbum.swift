@@ -92,7 +92,7 @@ enum GlassesPhotoAlbumPolicy {
 /// Three outcomes rather than a Bool, because "it didn't save" is not one thing: a library the
 /// wearer has never been asked about, one they said no to, and a change request that failed all
 /// need to be told apart — the first two are answered in Settings and the third is not.
-enum PhotoLibrarySaveResult: Equatable {
+enum PhotoLibrarySaveResult: Equatable, Sendable {
     case saved
     /// Authorization does not allow adding — carries the status seen so the caller can say which.
     case notPermitted(PHAuthorizationStatus)

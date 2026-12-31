@@ -207,10 +207,11 @@ final class CommandPhrasesTests: XCTestCase {
         return command == Group.cameraQuestion.name
     }
 
-    /// A landscape photo is a photo command that also says landscape, and is only looked for in one
-    /// (`VoiceCommandParser.isLandscapePhoto`), so the two share whole phrases on purpose.
+    /// A landscape photo is a photo command that also says landscape, and one to save also says save.
+    /// Both are only looked for in a photo command (`VoiceCommandParser.isLandscapePhoto`,
+    /// `isPhotoToSave`), so they share whole phrases on purpose.
     private func areOnePhoto(_ command: String, _ other: String) -> Bool {
-        Set([command, other]) == [Group.photo.name, Group.photoLandscape.name]
+        [Group.photo, .photoLandscape, .photoSave].map(\.name).filter { $0 == command || $0 == other }.count == 2
     }
 
     /// Nothing else in the table needs an exception.

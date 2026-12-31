@@ -303,6 +303,18 @@
   "photoLandscape": {
    "phrases": ["liggende foto", "horizontale foto", "in liggend formaat", "in landschapsmodus", "in landscape"]
   },
+  "photoSave": {
+   "phrases": [
+    "sla hem op", "sla het op", "sla die op", "sla 'm op", "sla op", "sla de foto op",
+    "sla hem lokaal op", "sla het lokaal op", "opslaan", "bewaar hem", "bewaar het", "bewaar die",
+    "bewaar 'm", "bewaar de foto", "bewaar", "bewaren"
+   ],
+   "around": [
+    "en", "en dan", "dan", "daarna", "alleen", "gewoon", "met mijn bril", "met de bril", "hiervan",
+    "daarvan", "lokaal", "op mijn telefoon", "op de telefoon", "op mijn iphone", "in mijn foto's",
+    "bij mijn foto's", "in foto's", "in mijn galerij", "in de galerij", "voor mij"
+   ]
+  },
   "newTopic": {
    "phrases": [
     "nieuw onderwerp",
@@ -728,6 +740,7 @@
   "mode-feynman": ["onderzoeksmodus", "onderzoeker modus"]
  },
  "notes": [
+  {"group": "photoSave", "note": "2027-01-01: added. A photo command made only of the photo phrases, these and the words in `around` is saved and not described. Anything else in it, such as a question, and the photo is described as well. Written by a machine; no native speaker has read them."},
   {"group": "photoLandscape", "note": "2026-12-29: added in the words of the glasses' new landscape photo. A photo command that also holds one of these is a landscape photo. They are never a command alone, and the word for scenery is left out by itself, so that a photo of the landscape stays an ordinary photo."},
   {"group": "all", "note": "2026-12-26, when these phrases went into the app: `whole` lists the words that count only as everything that was said, `longestUtterance`, `questionOpenings` and `notBefore` are matching rules, `newTopic.around` is the words allowed beside a new topic, and `modes` is what starts a shipped mode. The same machine wrote them. Where a note below says a phrase is left out and it is now listed, whole-word matching or `whole` is what made it safe."},
   {

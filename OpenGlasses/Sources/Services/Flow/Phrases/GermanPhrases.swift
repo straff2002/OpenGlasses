@@ -23,6 +23,7 @@ enum GermanPhrases {
             .goodbye: goodbye,
             .photo: photo,
             .photoLandscape: photoLandscape,
+            .photoSave: photoSave,
             .newTopic: newTopic,
             .narrationStopNarrating: narrationStopNarrating,
             .narrationStop: narrationStop,
@@ -454,6 +455,20 @@ enum GermanPhrases {
 
     private static let photoLandscape = PhraseSet(
         phrases: ["im querformat", "in querformat", "querformatfoto", "querformataufnahme"])
+
+    private static let photoSave = PhraseSet(
+        phrases: [
+            "speichere es", "speicher es", "speichere das", "speicher das", "speichere sie",
+            "speicher sie", "speichere das foto", "speicher das foto", "speichere das bild",
+            "speicher das bild", "speichere", "speicher", "speichern", "es speichern", "speichern sie es",
+            "speichern sie das foto",
+        ],
+        around: [
+            "und", "und dann", "dann", "danach", "nur", "einfach", "mit meiner brille", "mit der brille",
+            "davon", "hiervon", "lokal", "ab", "mir", "auf meinem handy", "auf dem handy",
+            "auf meinem telefon", "auf dem telefon", "auf meinem iphone", "in meinen fotos",
+            "in den fotos", "in fotos", "in meiner galerie", "in der galerie", "für mich",
+        ])
 
     private static let newTopic = PhraseSet(
         phrases: [

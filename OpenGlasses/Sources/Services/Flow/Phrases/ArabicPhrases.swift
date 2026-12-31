@@ -23,6 +23,7 @@ enum ArabicPhrases {
             .goodbye: goodbye,
             .photo: photo,
             .photoLandscape: photoLandscape,
+            .photoSave: photoSave,
             .newTopic: newTopic,
             .narrationStopNarrating: narrationStopNarrating,
             .narrationStop: narrationStop,
@@ -206,6 +207,18 @@ enum ArabicPhrases {
         phrases: [
             "صورة أفقية", "صورة افقية", "صوره افقيه", "صورة عرضية", "صورة بالعرض", "بشكل أفقي",
             "بشكل افقي", "بالوضع الأفقي", "بالوضع الافقي",
+        ])
+
+    private static let photoSave = PhraseSet(
+        phrases: [
+            "احفظها", "واحفظها", "احفظيها", "واحفظيها", "احفظه", "واحفظه", "وحفظها", "خزنها", "وخزنها",
+            "احفظ الصورة", "واحفظ الصورة", "احفظ", "واحفظ", "سيفها", "وسيفها",
+        ],
+        around: [
+            "ثم", "و", "بعدين", "وبعدين", "فقط", "بس", "لي", "بنظارتي", "بالنظارة", "باستخدام نظارتي",
+            "باستخدام النظارة", "محليا", "على هاتفي", "في هاتفي", "على الهاتف", "في الهاتف", "على جوالي",
+            "في جوالي", "على الجوال", "في الجوال", "على الموبايل", "في الموبايل", "على الجهاز", "في الصور",
+            "في صوري", "في المعرض", "في الاستوديو",
         ])
 
     private static let newTopic = PhraseSet(

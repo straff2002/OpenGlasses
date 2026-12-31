@@ -5,7 +5,7 @@
 27.3 and the full-window retry worked on the fourth run; its own last fixes weren't rerun on a phone ·
 read-only on a job merged 2026-12-03 (PR 1337, owner decision 2026-12-02), not yet on a phone ·
 manual questions get the honest line and "show page N" is routed in code, built 2026-12-03, not yet
-on a phone · everyday tools picked by the turn's words, changes nobody asked for refused and unbacked change claims replaced, built 2026-12-03 (see [Everyday turns](#everyday-turns-phone-run-of-2026-12-02)), not yet on a phone · device pass owed · P1 planned
+on a phone · everyday tools picked by the turn's words, changes nobody asked for refused and unbacked change claims replaced, built 2026-12-03 (see [Everyday turns](#everyday-turns-phone-run-of-2026-12-02)), not yet on a phone · pictures on iOS 27, built 2027-01-01 (see [Pictures](#pictures-2027-01-01)), not yet on a phone · device pass owed · P1 planned
 
 **Field report (2026-11-30, build 808, iOS 26.5.2).** A Field Assist job with no signal ran on this
 model. See [False claims](#false-claims-field-report-of-2026-11-30).
@@ -544,6 +544,24 @@ Airplane mode, Apple's model, Field Assist on, starting with no job open:
   an error line; a refusal is spoken as a decline. Measure the real token cost of the chosen
   definitions against the 1,500 estimate.
 
+## Pictures (2027-01-01)
+
+From iOS 27 Apple's model takes images, so a photo turn can be answered on the phone with nothing to
+download. The app asks the model itself (`ApplePictureSupport`, `capabilities`), so iOS 26 is as it was.
+
+- A saved model's Vision switch no longer applies to Apple's: what the model says decides.
+- As a fallback it comes after the cloud models and before a downloaded one. Chosen as the assistant, it
+  answers first.
+- **Only the tools the words ask for are offered beside a picture.** Measured on a Mac (macOS 27.4) with ten
+  tools offered, the model called `remember_scene` on five of seven picture questions, "What am I looking at?"
+  among them. "Set a timer" and "remind me" still get theirs, because a live frame goes with every turn.
+- A picture cost 135 to 199 of the 4,096 tokens at every size tried, 360 × 640 to 3024 × 4032. It is sent
+  upright, 1,536 pixels on the long side.
+- The web re-ask and the repeated-reply check don't apply: two photos of one thing are described alike.
+- `analyzeFrame` and `describePicture` (tools that read a picture themselves) still need another model.
+
+Owed: real photos from the glasses, on an iPhone with iOS 27.
+
 ## P1 — planned
 
 The first two are taken over by [Plan PO](PO-room-for-more-tools.md) (drafted 2026-12-31), which has the
@@ -559,6 +577,6 @@ counts from Apple's tokenizer.
 
 ## Non-goals
 
-- Vision on the Apple path (the system model is text-only; the existing refusal stands).
+- Vision on the Apple path before iOS 27 (that system model is text-only; the existing refusal stands).
 - Carrying tool calls and outputs between sessions — the answer that followed them is carried.
 - Offering every registered tool. The window is the constraint; the priority list is the design.

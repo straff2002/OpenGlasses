@@ -32,10 +32,13 @@ final class SelectedPhotoModelTests: XCTestCase {
         Config.setAgentModeEnabled(false)
         Config.dailySpendCapUSD = 0
         Config.monthlySpendCapUSD = 0
+        // Apple's model is always on the saved list, and whether it sees here depends on the Mac.
+        ApplePictureSupport.setForTesting(false)
         RecordingQueueProtocol.reset()
     }
 
     override func tearDown() {
+        ApplePictureSupport.setForTesting(nil)
         Config.setSavedModels(savedModels)
         Config.setActiveModelId(activeID)
         Config.modelCascadeEnabled = cascade
@@ -173,8 +176,7 @@ final class SelectedPhotoModelTests: XCTestCase {
         do {
             _ = try await service().sendMessageCascading("Describe this", imageData: photo)
             XCTFail("must report that no vision model exists")
-        } catch let LLMError.missingAPIKey(message) {
-            XCTAssertTrue(message.contains("vision-capable"))
+        } catch LLMError.noVisionModel {
         } catch { XCTFail("Unexpected error: \(error)") }
         XCTAssertTrue(RecordingQueueProtocol.requests.isEmpty)
         XCTAssertEqual(Config.activeModelId, "selected")

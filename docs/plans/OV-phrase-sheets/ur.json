@@ -299,6 +299,17 @@
     "لینڈاسکیپ فوٹو", "لینڈاسکیپ میں", "لینڈاسکیپ موڈ", "افقی تصویر"
    ]
   },
+  "photoSave": {
+   "phrases": [
+    "محفوظ کرو", "محفوظ کریں", "محفوظ کر لو", "محفوظ کر لیں", "محفوظ کر دو", "محفوظ کر دیں", "سیو کرو",
+    "سیو کریں", "سیو کر لو", "سیو کر لیں", "سیو کر دو", "سیو کر دیں"
+   ],
+   "around": [
+    "اور", "اور پھر", "پھر", "بس", "صرف", "اسے", "اس کو", "عینک سے", "میری عینک سے", "چشمے سے",
+    "میرے چشمے سے", "فون میں", "میرے فون میں", "فون پر", "میرے فون پر", "گیلری میں", "میری گیلری میں",
+    "تصاویر میں", "میری تصاویر میں", "ایک", "میرے لیے"
+   ]
+  },
   "newTopic": {
    "phrases": [
     "نیا موضوع",
@@ -716,6 +727,7 @@
   "mode-feynman": ["ریسرچ موڈ", "تحقیق موڈ"]
  },
  "notes": [
+  {"group": "photoSave", "note": "2027-01-01: added. A photo command made only of the photo phrases, these and the words in `around` is saved and not described. Anything else in it, such as a question, and the photo is described as well. Written by a machine; no native speaker has read them."},
   {"group": "photoLandscape", "note": "2026-12-29: added in the words of the glasses' new landscape photo. A photo command that also holds one of these is a landscape photo. They are never a command alone, and the word for scenery is left out by itself, so that a photo of the landscape stays an ordinary photo."},
   {"group": "all", "note": "2026-12-26, when these phrases went into the app: `whole` lists the words that count only as everything that was said, `longestUtterance`, `questionOpenings` and `notBefore` are matching rules, `newTopic.around` is the words allowed beside a new topic, and `modes` is what starts a shipped mode. The same machine wrote them. Where a note below says a phrase is left out and it is now listed, whole-word matching or `whole` is what made it safe."},
   {

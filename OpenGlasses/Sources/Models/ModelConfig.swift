@@ -36,7 +36,10 @@ struct ModelConfig: Codable, Identifiable, Equatable {
 
     /// Whether this model should receive image input when the app has an image available.
     var visionEnabled: Bool {
-        supportsVision ?? Self.inferredSupportsVision(provider: llmProvider, model: model, baseURL: baseURL)
+        // Apple's model answers for itself: a saved "off" was the editor's default from before it
+        // could take pictures, and a saved "on" can't make an iOS 26 one see.
+        if llmProvider == .appleOnDevice { return ApplePictureSupport.seesPictures }
+        return supportsVision ?? Self.inferredSupportsVision(provider: llmProvider, model: model, baseURL: baseURL)
     }
 
     /// Whether turns to this model use the lean prompt. False for configs from before the field.
@@ -89,8 +92,10 @@ struct ModelConfig: Codable, Identifiable, Equatable {
             return ChatGPTImageInput.accepts(model)
         case .groq:
             return groqVisionModels.contains(model.lowercased().trimmingCharacters(in: .whitespaces))
-        case .local, .appleOnDevice:
+        case .local:
             return false
+        case .appleOnDevice:
+            return ApplePictureSupport.seesPictures
         case .deepseek:
             // V4.1-Flash (`deepseek-flash`) accepts images, and the legacy `deepseek-v4-flash` /
             // `deepseek-v4-flash-vision-exp` IDs route to it. `deepseek-v4-pro` is its own

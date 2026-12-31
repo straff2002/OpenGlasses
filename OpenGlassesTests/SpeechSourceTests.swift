@@ -158,6 +158,11 @@ final class SpeechSourceTests: XCTestCase {
         XCTAssertTrue(turn.contains("announceConversationCueIfDue()"))
         XCTAssertFalse(turn.contains("await speakConversationCueIfDue()"),
                        "the voice turn awaits the cue again: the introduction holds the turn ~6 s")
+        // The photo command too: awaited there, the introduction held the shutter for seven seconds.
+        let photo = try body(of: "VoiceCommandHandler(label: \"photo\")")
+        XCTAssertTrue(photo.contains("announceConversationCueIfDue()"))
+        XCTAssertFalse(photo.contains("speakConversationCueIfDue()"), "the camera waits for the introduction again")
+        XCTAssertTrue(photo.contains("waitForAnnouncement: { await self.turnAnnouncement.waitUntilSpoken() }"))
         // After the cue: the reset, the tier-0 answer, the phone's own answer and the agent all
         // wait on the announcement before they speak.
         let afterCue = try XCTUnwrap(turn.range(of: "announceConversationCueIfDue()"))

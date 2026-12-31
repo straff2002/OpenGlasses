@@ -41,6 +41,9 @@ struct CommandPhrases: Equatable, Sendable {
         /// landscape". Never a command by themselves, and never the bare word where it also means
         /// scenery: "take a photo of the landscape".
         static let photoLandscape = Group(name: "photo-landscape", tier: .everyday)
+        /// "…and save it" in a photo command. When nothing else is asked, the photo is saved and no
+        /// model is involved (`savesPhotoOnly(_:language:)`). Never a command by itself.
+        static let photoSave = Group(name: "photo-save", tier: .everyday)
         /// Start the conversation afresh. The whole command, once the words around it are taken off:
         /// inside a longer sentence "new topic" is content, and the reset cannot be undone.
         static let newTopic = Group(name: "new-topic", tier: .everyday)
@@ -296,6 +299,23 @@ struct CommandPhrases: Equatable, Sendable {
         return languages.compactMap { own(group, language: $0) }
     }
 
+    /// Whether a photo command also says to save the photo and asks for nothing else: "take a photo
+    /// with my glasses and save it to my phone". It has to be made of one language's photo and save
+    /// phrases and the words allowed around them, whole, so "take a photo, tell me what it says and
+    /// save it" and "take a photo but don't save it" are not. Asked only of a photo command.
+    func savesPhotoOnly(_ text: String, language identifier: String) -> Bool {
+        let languages = Self.languageCode(identifier) == "en" ? ["en"] : [identifier, "en"]
+        return languages.contains { language in
+            guard let save = own(.photoSave, language: language), save.isSaid(in: text) else { return false }
+            let shot = [Group.photo, .photoLandscape].compactMap { own($0, language: language)?.set }
+            return PhraseMatcher.consists(
+                PhraseMatcher.units(text, unspaced: save.isUnspaced),
+                of: shot.flatMap { $0.phrases + $0.whole } + save.set.phrases + save.set.around
+                    + save.wordsBefore + save.wordsAfter,
+                unspaced: save.isUnspaced)
+        }
+    }
+
     /// The groups a parser listens for, each with what it means there.
     typealias Commands<Command> = [(group: Group, command: Command)]
 
@@ -369,6 +389,17 @@ struct CommandPhrases: Equatable, Sendable {
                           "take landscape photo", "snap a landscape photo"]),
             .photoLandscape: PhraseSet(
                 phrases: ["landscape photo", "landscape picture", "in landscape", "landscape mode"]),
+            .photoSave: PhraseSet(
+                phrases: ["save", "save it", "save that", "save this", "save the photo",
+                          "save the picture", "store it", "store the photo", "keep it"],
+                around: ["and", "then", "just", "only", "can you", "could you", "will you", "would you",
+                         "with my glasses", "with the glasses", "with the camera", "using my glasses",
+                         "using the glasses", "from my glasses", "on my glasses", "for me", "for later",
+                         "of this", "of that", "of it", "of me", "of us", "locally", "to my phone",
+                         "to the phone", "on my phone", "on the phone", "to my iphone", "on my iphone",
+                         "to my photos", "to photos", "in my photos", "in photos", "to my camera roll",
+                         "to the camera roll", "in my camera roll", "to my gallery", "in my gallery",
+                         "to my library", "to my photo library"]),
             .newTopic: PhraseSet(
                 phrases: ["new topic", "new conversation", "start over", "start fresh",
                           "start again", "clear the conversation", "clear conversation",

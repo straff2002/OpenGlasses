@@ -397,6 +397,17 @@
     "लैंडस्केप फ़ोटो", "लैंडस्केप तस्वीर", "लैंडस्केप में", "लैंडस्केप मोड", "आड़ी फ़ोटो", "आड़ी तस्वीर"
    ]
   },
+  "photoSave": {
+   "phrases": [
+    "सेव करो", "सेव करें", "सेव कर लो", "सेव कर लें", "सेव कर दो", "सेव कर दें", "सेव कीजिए", "save करो",
+    "save करें", "save कर लो", "save कर दो", "सहेजो", "सहेजें", "सहेज लो", "सहेज लें", "सहेज दो"
+   ],
+   "around": [
+    "और", "और फिर", "फिर", "बस", "सिर्फ़", "इसे", "उसे", "इसको", "चश्मे से", "मेरे चश्मे से",
+    "अपने चश्मे से", "फ़ोन में", "मेरे फ़ोन में", "फ़ोन पर", "मेरे फ़ोन पर", "गैलरी में",
+    "मेरी गैलरी में", "मेरी फ़ोटो में", "लोकली", "एक", "मेरे लिए"
+   ]
+  },
   "newTopic": {
    "phrases": [
     "नया विषय",
@@ -976,6 +987,7 @@
   ]
  },
  "notes": [
+  {"group": "photoSave", "note": "2027-01-01: added. A photo command made only of the photo phrases, these and the words in `around` is saved and not described. Anything else in it, such as a question, and the photo is described as well. Written by a machine; no native speaker has read them."},
   {"group": "photoLandscape", "note": "2026-12-29: added in the words of the glasses' new landscape photo. A photo command that also holds one of these is a landscape photo. They are never a command alone, and the word for scenery is left out by itself, so that a photo of the landscape stays an ordinary photo."},
   {
    "group": "all",

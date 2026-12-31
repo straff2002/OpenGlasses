@@ -1,6 +1,7 @@
 import AVFoundation
 import Combine
 import Foundation
+import Photos
 import UIKit
 
 /// Backend-neutral camera coordinator.
@@ -456,6 +457,32 @@ class CameraService: ObservableObject, FilteredStillProviding {
     /// `capturePhoto`, with the landscape version too when the wearer's photos are saved that way or
     /// they asked for this one so (Plan PI).
     func captureShapedPhoto(allowPhoneFallback: Bool = true) async throws -> ShapedPhoto {
+        let photo = try await takeShapedPhoto(allowPhoneFallback: allowPhoneFallback)
+        fileCaptureToLibrary(photo)
+        return photo
+    }
+
+    /// "Take a photo and save it": the wearer's own photo, and whether Photos has it, for the reply
+    /// that says so. An explicit photo is filed in a private conversation too (Plan LU decision 3).
+    func captureAndSavePhoto() async throws -> (photo: ShapedPhoto, save: PhotoLibrarySaveResult) {
+        let photo = try await CaptureLibraryScope.$explicitPhoto.withValue(true) {
+            try await takeShapedPhoto(allowPhoneFallback: true)
+        }
+        return (photo, await savePhotoReporting(photo))
+    }
+
+    /// Save a photo the wearer asked to have saved, and say how it went. The first save of all waits
+    /// on the system's question, on a phone that may be in a pocket: the save goes on by itself, and
+    /// this answers `.notPermitted(.notDetermined)` at once rather than hold the turn open.
+    func savePhotoReporting(_ photo: ShapedPhoto) async -> PhotoLibrarySaveResult {
+        guard photoLibraryStatus() != .notDetermined else {
+            saveToPhotoLibrary(photo)
+            return .notPermitted(.notDetermined)
+        }
+        return await writeToPhotoLibrary(photo)
+    }
+
+    private func takeShapedPhoto(allowPhoneFallback: Bool) async throws -> ShapedPhoto {
         // When the glasses camera is offline / not connected (link down) / not registered, capture from the
         // iPhone back camera instead so the vision tools keep working without glasses. This is
         // also what lets them work on a device (or simulator) where the glasses SDK never came up.
@@ -494,9 +521,7 @@ class CameraService: ObservableObject, FilteredStillProviding {
         let shape = PhotoShapePolicy.shape(isWearersPhoto: Self.isWearersPhoto,
                                            isFromGlasses: lastCaptureSource == .glasses,
                                            asked: PhotoShapeScope.asked, setting: Config.photoShape)
-        let photo = await LandscapePhotoCutter.shaped(data, as: shape)
-        fileCaptureToLibrary(photo)
-        return photo
+        return await LandscapePhotoCutter.shaped(data, as: shape)
     }
 
     /// Whether the capture in flight is a photo the wearer took and keeps. One that a private
@@ -528,6 +553,7 @@ class CameraService: ObservableObject, FilteredStillProviding {
     /// Apply the Photos policy to an immediate or deferred capture. A deferred save carries
     /// the privacy decision from its turn because that conversation may have ended by now.
     func fileCaptureToLibrary(_ photo: ShapedPhoto, fromPrivateTurn: Bool = false) {
+        lastFiling = nil
         if Self.filesCaptureToLibrary(explicitPhoto: CaptureLibraryScope.explicitPhoto,
                                       skipsPhotoTurn: fromPrivateTurn || PrivateConversationGate.skips(.photoTurnToLibrary)) {
             captureLibrarySink(photo)
@@ -782,16 +808,38 @@ class CameraService: ObservableObject, FilteredStillProviding {
 
     /// The same, with the landscape version shown and the uncut photo under it.
     func saveToPhotoLibrary(_ photo: ShapedPhoto) {
-        guard let image = UIImage(data: photo.original) else { return }
-        Task {
-            let result = await GlassesPhotoAlbum.savePhoto(photo, decoded: image)
-            if case .notPermitted(let status) = result {
-                // Not an error to swallow: on a fresh install this is the whole reason a capture
-                // is nowhere to be found afterwards.
-                PrivacyLog.camera(.glasses, .photoNotSaved,
-                                  state: GlassesPhotoAlbumPolicy.statusToken(status))
-            }
+        lastFiling = Task { await writeToPhotoLibrary(photo) }
+    }
+
+    /// The save of the last photo filed, nil when it was not filed at all.
+    private var lastFiling: Task<PhotoLibrarySaveResult, Never>?
+
+    /// Whether Photos has the last photo taken, for a line that says so. False, at once, while the
+    /// system's first question about Photos is still open.
+    func lastPhotoIsSaved() async -> Bool {
+        guard let lastFiling, photoLibraryStatus() != .notDetermined else { return false }
+        return await lastFiling.value.didSave
+    }
+
+    /// The library's answer about access, and the write itself. Replaceable for tests only, for the
+    /// reason `captureLibrarySink` is.
+    lazy var photoLibraryStatus: () -> PHAuthorizationStatus = {
+        PHPhotoLibrary.authorizationStatus(for: .readWrite)
+    }
+    lazy var photoLibraryWriter: (ShapedPhoto) async -> PhotoLibrarySaveResult = { photo in
+        guard let image = UIImage(data: photo.original) else { return .failed }
+        return await GlassesPhotoAlbum.savePhoto(photo, decoded: image)
+    }
+
+    private func writeToPhotoLibrary(_ photo: ShapedPhoto) async -> PhotoLibrarySaveResult {
+        let result = await photoLibraryWriter(photo)
+        if case .notPermitted(let status) = result {
+            // Not an error to swallow: on a fresh install this is the whole reason a capture
+            // is nowhere to be found afterwards.
+            PrivacyLog.camera(.glasses, .photoNotSaved,
+                              state: GlassesPhotoAlbumPolicy.statusToken(status))
         }
+        return result
     }
 
     // MARK: - Filtered stills (W04.1)

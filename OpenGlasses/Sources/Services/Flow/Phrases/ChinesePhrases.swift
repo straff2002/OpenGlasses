@@ -20,6 +20,7 @@ enum ChinesePhrases {
             .goodbye: goodbye,
             .photo: photo,
             .photoLandscape: photoLandscape,
+            .photoSave: photoSave,
             .newTopic: newTopic,
             .narrationStopNarrating: narrationStopNarrating,
             .narrationStop: narrationStop,
@@ -178,12 +179,21 @@ enum ChinesePhrases {
         phrases: [
             "拍张照", "拍張照", "拍一张照", "拍一張照", "拍个照", "拍個照", "拍一张", "拍一張", "照张相", "照張相", "照个相", "照個相", "帮我拍照",
             "幫我拍照", "请拍照", "請拍照", "现在拍照", "現在拍照", "把这个拍下来", "把這個拍下來", "横着拍一张", "橫著拍一張", "拍张横版照片", "拍張橫版照片",
-            "拍一张横的", "拍一張橫的",
+            "拍一张横的", "拍一張橫的", "拍照保存", "拍照并保存", "拍照並保存", "拍照然后保存", "拍照然後保存", "拍照储存", "拍照儲存", "拍照并储存",
+            "拍照並儲存",
         ],
         whole: ["拍照"])
 
     private static let photoLandscape = PhraseSet(
         phrases: ["横着拍", "橫著拍", "横版", "橫版", "横向", "橫向", "一张横的", "一張橫的"])
+
+    private static let photoSave = PhraseSet(
+        phrases: ["保存", "儲存", "储存", "存到", "存在", "存下来", "存下來", "存起来", "存起來", "存一下", "存"],
+        around: [
+            "并", "並", "并且", "並且", "然后", "然後", "再", "就", "只", "用眼镜", "用眼鏡", "用我的眼镜", "用我的眼鏡", "用智能眼镜",
+            "用智慧眼鏡", "到", "在", "手机", "手機", "我的手机", "我的手機", "里", "裡", "上", "本地", "相册", "相簿", "照片", "片",
+            "把它", "将它", "將它", "它", "下来", "下來", "起来", "起來", "给我", "給我",
+        ])
 
     private static let newTopic = PhraseSet(
         phrases: [

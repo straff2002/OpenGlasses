@@ -138,6 +138,13 @@
   "photoLandscape": {
    "phrases": ["横向きで", "横向きに撮", "横長で", "横向きの写真", "横長の写真"]
   },
+  "photoSave": {
+   "phrases": ["保存して", "保存しておいて", "保存しといて", "保存", "セーブして", "残しておいて"],
+   "around": [
+    "メガネで", "眼鏡で", "めがねで", "スマートグラスで", "グラスで", "スマホに", "携帯に", "iphoneに", "電話に", "端末に", "本体に", "ローカルに",
+    "アルバムに", "カメラロールに", "写真アプリに", "それを", "その写真を", "そして", "それから", "だけ", "で", "おいて"
+   ]
+  },
   "newTopic": {
    "phrases": [
     "新しい話題", "別の話題", "話題を変えて", "話題を変えよう", "話を変えよう", "新しい会話", "新しい会話を始めて", "新しいチャット",
@@ -344,6 +351,7 @@
   "mode-feynman": ["リサーチモード", "研究モード"]
  },
  "notes": [
+  {"group": "photoSave", "note": "2027-01-01: added. A photo command made only of the photo phrases, these and the words in `around` is saved and not described. Anything else in it, such as a question, and the photo is described as well. Written by a machine; no native speaker has read them."},
   {"group": "photoLandscape", "note": "2026-12-29: added in the words of the glasses' new landscape photo. A photo command that also holds one of these is a landscape photo. They are never a command alone, and the word for scenery is left out by itself, so that a photo of the landscape stays an ordinary photo."},
   {"group": "all", "note": "2026-12-26, when these phrases went into the app: `whole` lists the words that count only as everything that was said, `longestUtterance`, `questionOpenings` and `notBefore` are matching rules, `newTopic.around` is the words allowed beside a new topic, and `modes` is what starts a shipped mode. The same machine wrote them. Where a note below says a phrase is left out and it is now listed, whole-word matching or `whole` is what made it safe."},
   {"group": "stop", "phrase": "joinedEndings", "note": "Empty: the language is matched by character, so a glued ending already matches at the start of what was said."},
