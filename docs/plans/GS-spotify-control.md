@@ -179,7 +179,7 @@ ambient sound.
 
 ## Design — Apple Music catalogue through MusicKit (P2a, added 2026-10-01)
 
-Greig asked for Apple Music access; the MusicKit App Service is enabled on the App ID
+The owner asked for Apple Music access; the MusicKit App Service is enabled on the App ID
 `com.openglasses.app`. MusicKit is a system framework: no SDK is linked, the developer token comes
 from the App Service, and no key ships. API shapes were checked against the iOS 27 SDK
 `MusicKit.swiftinterface`.
@@ -300,7 +300,7 @@ MusicKit phase adds an Apple egress, disclosed as above.
 - **HA dependency.** The HA route helps only HA users; everyone else keeps temple controls and the
   Spotify app itself.
 
-## Decisions (Greig, 2026-10-01)
+## Decisions (the owner, 2026-10-01)
 
 1. **Accepted:** no Spotify Platform integration in the App Store build. A personal Development Mode
    build is still a voice-enabled SDA under section III, so it is not a loophole.

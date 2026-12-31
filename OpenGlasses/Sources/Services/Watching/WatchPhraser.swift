@@ -32,6 +32,18 @@ enum WatchPhraser {
                          comment: "The values are what the wearer is waiting for, and a reminder. Reminders is Apple's app.")
                 : String(localized: "You're waiting on \(words). This might be it, in Reminders: “\(entry(finding, now, calendar, locale))”",
                          comment: "The values are what the wearer is waiting for, and a reminder. Reminders is Apple's app.")
+        case .email:
+            line = finding.isCertain
+                ? String(localized: "You're waiting on \(words). It looks like it came in an email.",
+                         comment: "The value is what the wearer is waiting for, e.g. a letter from the council.")
+                : String(localized: "You're waiting on \(words). An email might be it.",
+                         comment: "The value is what the wearer is waiting for, e.g. a letter from the council.")
+        case .notification:
+            line = finding.isCertain
+                ? String(localized: "You're waiting on \(words). It looks like it came in a notification.",
+                         comment: "The value is what the wearer is waiting for. The notification is another app's.")
+                : String(localized: "You're waiting on \(words). A notification might be it.",
+                         comment: "The value is what the wearer is waiting for. The notification is another app's.")
         }
         if finding.others > 0 {
             line += " " + String(localized: "And \(finding.others) more.", comment: "After one thing that was found: how many others there are.")
@@ -68,6 +80,33 @@ enum WatchPhraser {
             line = finding.isCertain
                 ? String(localized: "In Reminders: \(found)", comment: "Under what the wearer is waiting for. The value is a reminder. Reminders is Apple's app.")
                 : String(localized: "This might be it, in Reminders: \(found)", comment: "Under what the wearer is waiting for. The value is a reminder. Reminders is Apple's app.")
+        case .email:
+            line = finding.isCertain
+                ? String(localized: "In an email", comment: "Under what the wearer is waiting for: where it was found.")
+                : String(localized: "This might be it, in an email", comment: "Under what the wearer is waiting for: where something like it was found.")
+        case .notification:
+            line = finding.isCertain
+                ? String(localized: "In a notification", comment: "Under what the wearer is waiting for: where it was found. The notification is another app's.")
+                : String(localized: "This might be it, in a notification", comment: "Under what the wearer is waiting for: where something like it was found. The notification is another app's.")
+        }
+        if finding.others > 0 {
+            line += " " + String(localized: "And \(finding.others) more.", comment: "After one thing that was found: how many others there are.")
+        }
+        return line
+    }
+
+    /// The one time an email's or a notification's words are shown: in the notification that tells of
+    /// it. They are kept nowhere, so nothing else can hold them.
+    static func message(_ finding: WatchFinding, shown: String) -> String {
+        var line: String
+        if finding.source == .email {
+            line = finding.isCertain
+                ? String(localized: "In an email: \(shown)", comment: "Under what the wearer is waiting for. The value is who the email is from and its subject.")
+                : String(localized: "This might be it, in an email: \(shown)", comment: "Under what the wearer is waiting for. The value is who the email is from and its subject.")
+        } else {
+            line = finding.isCertain
+                ? String(localized: "In a notification: \(shown)", comment: "Under what the wearer is waiting for. The value is another app's notification.")
+                : String(localized: "This might be it, in a notification: \(shown)", comment: "Under what the wearer is waiting for. The value is another app's notification.")
         }
         if finding.others > 0 {
             line += " " + String(localized: "And \(finding.others) more.", comment: "After one thing that was found: how many others there are.")

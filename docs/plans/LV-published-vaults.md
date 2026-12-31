@@ -22,7 +22,7 @@ AES-GCM, 60 bytes of base64), the manual row's optional `shared` and its checks 
 phone unwraps the key before downloading, checks and opens the one file, and lays the manual in as a company manual;
 a rotation at the same revision keeps the installed manual and downloads nothing, a new revision replaces it.
 Decisions 8–10 built as recommended, to be confirmed with the partner (all service-side). **The service's S4 is next.**
-P2 device pass owed; catalog sync of the new strings owed. All six [decisions](#decisions-for-greig) taken: 1–3 by the owner while discussing, 4–6 as
+P2 device pass owed; catalog sync of the new strings owed. All six [decisions](#decisions-for-the-owner) taken: 1–3 by the owner while discussing, 4–6 as
 recommended (2026-11-15). Manual matching treats one-sided evidence as no difference: an edition or revision known on only one side is
 not a difference.
 **Track:** Field Assist — fleet and publishing. Company vaults, the vault store, manuals, answers.
@@ -144,7 +144,7 @@ Reading order, last one wins: **publisher baseline → company layer → technic
   update and a company update never replace each other.
 - `VaultStore`'s merge takes the layers in that order. A pure `VaultLayerMerge` decides what each file resolves
   to and is tested headless.
-- The company layer may **add** files and add prompt rules ([decision 4](#decisions-for-greig)). A file the
+- The company layer may **add** files and add prompt rules ([decision 4](#decisions-for-the-owner)). A file the
   company layer adds is listed in the merged manifest like any other.
 - The technician's overlay keeps working as today. Removing the company layer leaves the publisher's vault and
   the technician's edits.
@@ -219,7 +219,7 @@ is encrypted **once** and only its key is given to each company (envelope encryp
 - **The company's own copy wins:** a company that uploaded its own copy of the same manual (same `revision`)
   keeps its copy; the service writes no `shared` row for it there.
 
-## Decisions for Greig
+## Decisions for the owner
 
 **Taken while this was discussed, 2026-11-15:**
 

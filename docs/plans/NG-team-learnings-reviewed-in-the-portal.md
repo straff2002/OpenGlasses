@@ -12,7 +12,7 @@ value, on unless false) in the profile contract. **P1:** `DeviceSeatServer.sendL
 foreground with its paging, the job's status line (refusals named via `send_refusal`), the route choice
 (`TeamLearningRoute`), and the new egress disclosed (route `teamLearningPortal`, manifest, both Privacy
 footers). **P2:** the four new strings (the sync label, the profile switch, both Privacy footers) in all 13 languages, add-only. **P0b** merged 2026-11-27 (PR 1254, build 779; [below](#p0b--the-core-holds-what-the-portal-publishes-headless-found-2026-11-27-starting-s1)). **S1** (the portal) merged 2026-11-27 in the private service repository (its PR 30). Not built: P3 (device pass). Drafted 2026-11-25. All 10
-[decisions](#decisions-for-greig) taken as recommended the same day.
+[decisions](#decisions-for-the-owner) taken as recommended the same day.
 **Track:** Field Assist — company knowledge. The licence portal, device seats, the team-learning corpus.
 **Builds on:** Plan [FP](FP-team-learnings.md) P1–P3 (the candidate filed on the job, its statuses, the merge
 that counts confirming jobs), Plan [NF](NF-crew-experience-sheet.md) (the portal's review preview and the sealed
@@ -177,7 +177,7 @@ Two phones in one portal company. File a learning on phone A in airplane mode, t
 portal. Approve it: phone B answers with it on its next foreground. Mark one "same as" a sheet row: the citation
 changes on both phones. Not take one up: phone A's job shows the reason.
 
-## Decisions for Greig
+## Decisions for the owner
 
 Taken 2026-11-25: all 10 as recommended.
 

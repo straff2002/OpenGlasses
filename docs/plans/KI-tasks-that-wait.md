@@ -13,7 +13,7 @@
 
 ## Why
 
-Greig, 2026-10-31, on booking a dentist. You rarely pick a time; the practice offers one. So the real
+The owner, 2026-10-31, on booking a dentist. You rarely pick a time; the practice offers one. So the real
 sequence is: review the contact; look up the practice and check it with you, looping until it is right;
 update the contact so it need not search again; email asking for an available slot soon; receive the
 reply; check it against the calendar; confirm with you, flagging nearby appointments; respond to your

@@ -399,7 +399,7 @@ P0–P2 are one PR, per the house rhythm. P3 is another, and P4 is a device repo
 
 ---
 
-## Decisions for Greig
+## Decisions for the owner
 
 **Taken 2026-11-20: all eight as recommended.** The recommended option in each item below is the
 one the build follows.

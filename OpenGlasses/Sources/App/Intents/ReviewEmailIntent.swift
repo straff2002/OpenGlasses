@@ -9,6 +9,9 @@ import AppIntents
 /// returns the same lines so the automation can use them too. Otherwise it returns an empty value
 /// and posts nothing.
 ///
+/// What the wearer told Avenkin they are waiting on is looked for in the email too, on the phone
+/// (`WatchRunner.look`, Plan JO).
+///
 /// Nothing here asks for approval, and nothing is held while the wearer is away. The wearer
 /// started this from their own automation, and the review can't act: it has no tools to call,
 /// and the email text reaches the model only as framed, untrusted data.
@@ -30,6 +33,8 @@ struct ReviewEmailIntent: AppIntent {
 
     @MainActor
     func perform() async throws -> some IntentResult & ReturnsValue<String> {
+        // First, and by itself: it needs no model, so it works when the review can't.
+        WatchRunner.shared.look(inEmails: emails)
         do {
             return .result(value: try await AutomationReviewRun.run(EmailReview.review, on: emails))
         } catch AutomationReviewRun.Failure.onDeviceModelInBackground {

@@ -2,7 +2,7 @@ import Foundation
 
 // Plan HA C4 — what a managed phone shows the person holding it.
 //
-// Greig, 2026-10-04, after using an enrolled phone: "hide those settings that operators aren't
+// The owner, 2026-10-04, after using an enrolled phone: "hide those settings that operators aren't
 // allowed." C2 drew every locked setting greyed out with "Set by ⟨org⟩"; a technician scrolled past
 // screens of switches they could not use. The one rule now:
 //

@@ -639,7 +639,7 @@ platform all refused.
 
 ---
 
-## Open questions for Greig
+## Open questions for the owner
 
 1. **Mac App Store now or later?** Recommendation: later, as a second channel, once the sandbox, the
    background service and the licence-key rules (2.4.5(i), (iii), (vi), (vii)) are cheap to meet.

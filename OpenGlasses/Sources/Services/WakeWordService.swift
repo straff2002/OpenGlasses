@@ -154,6 +154,7 @@ class WakeWordService: NSObject, ObservableObject {
     /// - Returns: whether anything was running, and so has to be let go of first.
     @discardableResult
     func handOverToLive() -> Bool {
+        lineSession = nil
         let wasRunning = audioEngine != nil || recognitionTask != nil || inFlightStart != nil
         stopListening()
         audioSessionConfigured = false
@@ -330,6 +331,8 @@ class WakeWordService: NSObject, ObservableObject {
     /// A turn is not this: it stands the listener down (`.sharedEngine`), and `turnOwnsCapture`
     /// answers for it.
     private var spokenLineHoldsSession: Bool {
+        // One with no microphone gives way to whoever needs one: a turn, or a recording.
+        if let lineSession { return lineSession.holdsMicrophone }
         guard pauseHoldCount > 0, deliberatePause != .sharedEngine,
               case .speaking? = assistantSpeechContext?() else { return false }
         return true
@@ -337,12 +340,21 @@ class WakeWordService: NSObject, ObservableObject {
     /// The listener, or its session, was wanted while a spoken line held the session. The end of the
     /// line's hold brings it back, on the idle plan of that moment.
     private var listenerOwedAfterLine = false
+    /// The session an unprompted line took, while it has it.
+    private(set) var lineSession: SpokenLineSession?
+    /// Whether sound now comes out of the phone's own loudspeaker. Replaced in tests.
+    var playsOnPhoneSpeaker: @MainActor () -> Bool = {
+        MicRoutePolicy.isOpenSpeaker(AVAudioSession.sharedInstance().currentRoute.outputs.map(\.portType))
+    }
 
     /// Plan GU §2 — the first hold also asks for the **conversation** mic: non-mixable (other audio
     /// pauses, as before), the conversation route's options, and that route's port preferred. The
     /// route chosen here is provisional; `handOffMic()` waits for it to be live and falls back to
     /// the phone when it is not.
-    func pauseOtherAudio() async {
+    ///
+    /// `forUnpromptedLine`: a notification, a reminder or an agent's message is about to be said. It
+    /// takes no conversation mic when the session is free for that (`takeLineSession`).
+    func pauseOtherAudio(forUnpromptedLine: Bool = false) async {
         guard !carPlayMode else { return }
         // Never interrupt an active phone or FaceTime call
         let callObserver = CXCallObserver()
@@ -354,10 +366,14 @@ class WakeWordService: NSObject, ObservableObject {
         // BJ PR2: mutate the refcount synchronously *before* the first await, so nested
         // beginPause/endPause still nest cleanly across the suspension point below.
         pauseHoldCount += 1
-        guard pauseHoldCount == 1 else {
+        // A turn that begins under an unprompted line still needs its conversation mic.
+        let turnUnderLine = lineSession != nil && !forUnpromptedLine
+        guard pauseHoldCount == 1 || turnUnderLine else {
             PrivacyLog.audio(.wakeWord, .otherAudioHeld, count: pauseHoldCount)
             return
         }
+        if forUnpromptedLine, await takeLineSession() { return }
+        lineSession = nil
         let sessionSwitch = await applyConversationRoute()
         // A kept idle session, or one activated afresh in the background, is mixable: nothing was
         // paused, and its own line says so.
@@ -365,6 +381,74 @@ class WakeWordService: NSObject, ObservableObject {
         let session = AVAudioSession.sharedInstance()
         PrivacyLog.audio(.wakeWord, .otherAudioPaused,
                          route: PrivacyToken(session.currentRoute.outputs.first?.portType.rawValue ?? "none"))
+    }
+
+    /// Take the session for an unprompted line (`SpokenLineSession`): handed back, then activated afresh,
+    /// because a podcast is paused only as a session goes active and iOS refuses to re-tune a live one
+    /// from the background. The listener is started again at once and runs through the line: iOS doesn't
+    /// start a microphone from the background for an app that has been without one.
+    ///
+    /// False leaves the line to the conversation route: something else rides the session or owns it, iOS
+    /// refused, or the sound went to the phone's loudspeaker.
+    private func takeLineSession() async -> Bool {
+        guard turnMicRoute == nil, !turnOwnsCapture, !conversationReleaseInProgress, !liveHoldsMicrophone(),
+              audioBufferForwarders.isEmpty, sessionFreeToHandBack() else { return false }
+        let idle = currentIdlePlan()
+        let line = SpokenLineSession.session(idle: idle, appInForeground: appInForeground())
+        let wasOnPhoneSpeaker = playsOnPhoneSpeaker()
+        let listenerWasUp = isListening || recognitionTask != nil || inFlightStart != nil
+            || deliberatePause == .speechGateClosed
+        let generation = routeSwitch.begin()
+        defer { routeSwitch.end(generation, at: Date()) }
+        // Set before the first await, so nothing re-tunes the session under the switch.
+        lineSession = line
+        listenerOwedAfterLine = listenerOwedAfterLine || listenerWasUp
+        // A start still climbing would build its engine on the session being handed back.
+        startGeneration.recordPause()
+        deliberatePause = nil
+        // Deactivating with running I/O fails.
+        cleanupAudioGraph()
+        audioSessionConfigured = false
+        appliedIdlePlan = nil
+        guard await sessionCoordinator().handBack(sessionLease, sharedConsumersActive: false) == .deactivate else {
+            lineSession = nil
+            return false
+        }
+        // Cut off, or a turn or a live session began, during the switch: nothing is left to take it for.
+        guard lineSession != nil else { return true }
+        sessionLease = sessionCoordinator().assumeOwnership(.wakeWord)
+        do {
+            try await sessionCoordinator().reconfigure(category: line.category, mode: line.mode, options: line.options)
+        } catch {
+            PrivacyLog.audio(.wakeWord, .sessionConfigureFailed, detail: PrivacyToken("spokenLine"),
+                             error: SafeErrorSummary(error))
+            lineSession = nil
+            return false
+        }
+        guard lineSession != nil else { return true }
+        guard wasOnPhoneSpeaker || !playsOnPhoneSpeaker() else {
+            lineSession = nil
+            return false
+        }
+        PrivacyLog.audio(.wakeWord, .otherAudioPaused, detail: PrivacyToken("spokenLine"))
+        guard idle.holdsSession else { return true }
+        switch idle.preferredInput {
+        case .phone?: preferBuiltInMic(AVAudioSession.sharedInstance())
+        case let route?: preferConfiguredMicIfAvailable(AVAudioSession.sharedInstance(), route: route)
+        case nil: break
+        }
+        audioSessionConfigured = true
+        appliedIdlePlan = idle
+        if listenerOwedAfterLine, startGeneration.wantsListening, mayAutoRestart() {
+            // Not awaited: the line doesn't wait for the recognizer.
+            Task {
+                // One overtaken by the switch would only answer for itself.
+                if let overtaken = inFlightStart { try? await overtaken.value }
+                guard lineSession != nil else { return }
+                try? await autoStartListening()
+            }
+        }
+        return true
     }
 
     /// Reconfigure for the conversation mic and prefer its port. Shared by the first pause hold and
@@ -553,6 +637,13 @@ class WakeWordService: NSObject, ObservableObject {
             return
         }
         guard !conversationReleaseInProgress else { return }
+        if lineSession != nil, let start = inFlightStart {
+            // The listener's start under a short line: it must not build an engine on a session that
+            // has been handed back.
+            startGeneration.recordPause()
+            try? await start.value
+            guard pauseHoldCount == 0 else { return }
+        }
         let owed = listenerOwedAfterLine
         listenerOwedAfterLine = false
         let wasListening = owed || isListening || recognitionTask != nil
@@ -584,6 +675,7 @@ class WakeWordService: NSObject, ObservableObject {
     /// session is left alone. Otherwise: engine down, lease released, session deactivated with
     /// notify, and the next configure activates the idle plan afresh.
     private func handBackSession() async {
+        lineSession = nil
         let consumers = sharedConsumersActive
         if !consumers {
             // Deactivating with running I/O fails; the recognizer goes with the engine.
@@ -736,7 +828,7 @@ class WakeWordService: NSObject, ObservableObject {
         PrivacyLog.audio(.wakeWord, .idlePlanSelected, route: PrivacyToken(Self.token(for: plan.listen)),
                          detail: PrivacyToken(plan.speechGate ? (plan.strictGate ? "gateStrict" : "gate") : "noGate"))
 
-        // Port *types* only. A port name is the wearer's own device name — "Greig's Ray-Ban
+        // Port *types* only. A port name is the wearer's own device name — "Sam's Ray-Ban
         // Meta" — and naming both ends of the route would say who they are and what they own.
         let route = audioSession.currentRoute
         PrivacyLog.audio(.wakeWord, .sessionConfigured,

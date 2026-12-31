@@ -448,7 +448,7 @@ The house rhythm puts P0–P3 in one PR, with the device-only edges named as owe
   - `van_stock`'s schema has no patient-like parameter.
   - `check-privacy-logging.sh` passes.
 
-## Decisions for Greig
+## Decisions for the owner
 
 1. **Patient identity.** *Recommend:* none in the app. The check against the EMR is by vaccine, lot
    and day (§8). *Alternative:* an opaque encounter or appointment number from the EMR on each dose,

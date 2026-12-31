@@ -347,6 +347,7 @@ final class TechnicalDetailsTests: XCTestCase {
             "LLMService.swift|detail|modelConfig.model": "filtered",
             "LLMService.swift|detail|refused.model": "filtered",
             "LLMService.swift|detail|name": "filtered",
+            "LLMService.swift|detail|candidate.name": "a name from AppleOnDeviceToolSet's own lists",
             "OpenClawBridge.swift|detail|hello.role": "filtered",
             "OpenClawEventClient.swift|detail|hello.role": "filtered",
             "OpenGlassesApp.swift|action|url.lastPathComponent": "filtered",

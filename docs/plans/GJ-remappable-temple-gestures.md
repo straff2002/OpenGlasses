@@ -180,7 +180,7 @@ standby claim style keeps receiving taps after the wake word reconfigures the se
 - **Accidental taps** (adjusting the glasses) on a destructive mapping: hang-up is harmless;
   recording start is confirmed by an earcon and shows on the phone.
 
-## Decisions for Greig
+## Decisions for the owner
 
 1. Defaults as briefed (1 talk, 2 hang up, 3 mute) — but today's users know **double-tap = talk**.
    *Recommend the briefed defaults for new users, and keep double-tap = talk for anyone who had the
@@ -191,7 +191,7 @@ standby claim style keeps receiving taps after the wake word reconfigures the se
 
 ## As built (2026-10-01)
 
-Decisions taken (Greig: proceed with the recommendations): briefed defaults for new wearers, and
+Decisions taken (the owner: proceed with the recommendations): briefed defaults for new wearers, and
 double tap = start talking (one and three taps unassigned, exactly as before) for anyone who had the
 old switch on — `TempleGestureSettingsMigration`, once, behind a flag, never over a saved map; the
 setting lives under Hardware & Privacy (the plan's "Glasses & Privacy" is that screen) with a link

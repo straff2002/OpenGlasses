@@ -15,14 +15,15 @@ import XCTest
 /// - **Cloud**: the lean cloud prompt, the stable part of the full Direct prompt for the suite's
 ///   tools, and the Anthropic, OpenAI and Gemini declarations of those tools.
 ///
-/// Each is recorded with its SHA-256 in `digests`; every results file carries the digests it ran
-/// against. A prompt, a tool description, the tool fitting or the routing changing without the
+/// Each is recorded with its SHA-256 in `digests`, a tool at a time (Plan PO P0): a digest over a
+/// whole set made any two branches that changed any two tools conflict. The names offered in each
+/// state have one of their own. Every results file carries the digests it ran against. A prompt, a tool description, the tool fitting or the routing changing without the
 /// fixture fails here, and the test writes the fresh file in place, as the qualification fixture
 /// does: review the diff and commit it. The date line is a placeholder.
 @MainActor
 final class ModelSuiteFixtureTests: XCTestCase {
 
-    static let fixtureVersion = 1
+    static let fixtureVersion = 2
     static let fileName = "suite-fixture.json"
 
     private static var fixtureURL: URL {
@@ -87,6 +88,20 @@ final class ModelSuiteFixtureTests: XCTestCase {
         (try? JSONSerialization.data(withJSONObject: object, options: [.sortedKeys, .withoutEscapingSlashes])) ?? Data()
     }
 
+    /// Each tool as the three providers are sent it, by name.
+    static func declaredByTool(anthropic: [[String: Any]], openAI: [[String: Any]],
+                               gemini: [[String: Any]]) -> [String: [String: Any]] {
+        var byTool: [String: [String: Any]] = [:]
+        for tool in anthropic { if let name = tool["name"] as? String { byTool[name, default: [:]]["anthropic"] = tool } }
+        for tool in openAI {
+            if let name = (tool["function"] as? [String: Any])?["name"] as? String { byTool[name, default: [:]]["openai"] = tool }
+        }
+        for tool in gemini.flatMap({ $0["functionDeclarations"] as? [[String: Any]] ?? [] }) {
+            if let name = tool["name"] as? String { byTool[name, default: [:]]["gemini"] = tool }
+        }
+        return byTool
+    }
+
     /// Every tool a case calls, forbids or expects.
     private static func suiteToolNames() throws -> [String] {
         var names = Set<String>()
@@ -127,9 +142,9 @@ final class ModelSuiteFixtureTests: XCTestCase {
         ]
         for (key, prompt) in applePrompts { digests["apple.prompt.\(key)"] = ModelSuite.sha256(prompt) }
         for (key, names) in appleToolSets {
-            let declared: [Any] = names.compactMap { definitions[$0] }
-            digests["apple.tools.\(key)"] = ModelSuite.sha256(Self.json(["names": names, "declared": declared] as [String: Any]))
+            digests["apple.offered.\(key)"] = ModelSuite.sha256(names.joined(separator: "\n"))
         }
+        for (name, definition) in definitions { digests["apple.tool.\(name)"] = ModelSuite.sha256(Self.json(definition)) }
         for (key, line) in speakerLines { digests["speaker.\(key)"] = ModelSuite.sha256(line) }
 
         // Downloaded models: their prompts and tools are the qualification fixture's.
@@ -149,9 +164,10 @@ final class ModelSuiteFixtureTests: XCTestCase {
         let gemini = ToolDeclarations.geminiRESTTools(registry: registry, includeOpenClaw: false, declaring: declaring)
         digests["cloud.prompt.lean"] = ModelSuite.sha256(lean)
         digests["cloud.prompt.directStable"] = ModelSuite.sha256(directStable)
-        digests["cloud.tools.anthropic"] = ModelSuite.sha256(Self.json(anthropic))
-        digests["cloud.tools.openai"] = ModelSuite.sha256(Self.json(openAI))
-        digests["cloud.tools.gemini"] = ModelSuite.sha256(Self.json(gemini))
+        for (name, declared) in Self.declaredByTool(anthropic: anthropic, openAI: openAI, gemini: gemini) {
+            XCTAssertEqual(declared.count, 3, "\(name) is declared to every provider")
+            digests["cloud.tool.\(name)"] = ModelSuite.sha256(Self.json(declared))
+        }
 
         let object: [String: Any] = [
             "version": Self.fixtureVersion,

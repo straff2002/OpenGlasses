@@ -131,7 +131,7 @@ without CarPlay and "I drive" on; a multi-storey car park (GPS drift, level read
 - **Indoor GPS** is poor in car parks; the level/space and photo matter more than the pin.
 - **Always location** is a big ask for one feature; the CarPlay path works without it.
 
-## Decisions for Greig
+## Decisions for the owner
 
 1. Location strategy for locked-phone capture: request Always (a) or last-known fix only (b).
    *Recommend (b) first, (a) as an opt-in if P3 shows (b) is too stale.*

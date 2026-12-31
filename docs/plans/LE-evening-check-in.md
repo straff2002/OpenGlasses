@@ -10,7 +10,7 @@ notification (one per evening for a week ahead, removed when the check-in ran wi
 opens My Day and runs it), "Want to deal with the first one now?" (a pending offer taken by `activity`
 `deal_with_first`, which replays the held call through its own confirmation), the card on the Display, the
 line on the watch's Today and two things-to-try scenarios. See [As built](#as-built). Drafted 2026-11-11.
-All eight [decisions](#decisions-for-greig-taken-2026-11-12) taken as recommended on 2026-11-12. Whether the
+All eight [decisions](#decisions-for-the-owner-taken-2026-11-12) taken as recommended on 2026-11-12. Whether the
 "check-in is ready" notification carries Plan [LM](LM-background-and-notification-foundation.md)'s buttons
 (drafted before LM existed) waits for LM's device pass; P2 posts it without a category. **Amended
 2026-11-14:** the owner asked whether it would help a Field Assist technician at the end of the day; it
@@ -252,7 +252,7 @@ keeps each of them on the phone; the check-in reads them as five more sources be
 - **Privacy.** Job titles and customer names stay on the phone and in speech, never in the notification,
   which stays content-free. A Medical Local Only profile changes nothing, as nothing leaves the phone.
 
-## Decisions for Greig (taken 2026-11-12)
+## Decisions for the owner (taken 2026-11-12)
 
 All eight taken as recommended.
 

@@ -1,6 +1,6 @@
 # Plan LI — Where Things Are Kept (a household inventory you speak to: location codes, rooms, and a photo of each shelf)
 
-**Status:** 📝 Drafted 2026-11-11. Nothing built. The [decisions](#decisions-for-greig-open) are
+**Status:** 📝 Drafted 2026-11-11. Nothing built. The [decisions](#decisions-for-the-owner-open) are
 recommendations and are still open.
 **Track:** Everyday assistant. Free. No Field Assist dependency: the van-stock code it borrows from stays
 Field Assist's.
@@ -212,7 +212,7 @@ is its own decision). Stock counts, reorder points and barcodes on household ite
 job). Valuations and insurance inventories. Automatic filing from passive camera frames: nothing is filed
 from what the camera happens to see. Room maps or floor plans drawn by the app; a place's photo is the map.
 
-## Decisions for Greig (open)
+## Decisions for the owner (open)
 
 Recommendations first.
 

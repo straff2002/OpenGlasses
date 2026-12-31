@@ -313,7 +313,7 @@ final class JobAheadTests: XCTestCase {
         XCTAssertTrue(documents.contains {
             ($0["LSItemContentTypes"] as? [String])?.contains(OfficeSetupPackage.typeIdentifier) == true
         })
-        XCTAssertTrue(OfficeSetupPackage.isSetupFile(URL(fileURLWithPath: "/tmp/Strafford.AvenkinSetup")))
+        XCTAssertTrue(OfficeSetupPackage.isSetupFile(URL(fileURLWithPath: "/tmp/Example.AvenkinSetup")))
         XCTAssertFalse(OfficeSetupPackage.isSetupFile(URL(fileURLWithPath: "/tmp/avenkin-setup.json")))
         XCTAssertFalse(OfficeSetupPackage.isSetupFile(URL(string: "https://example.com/a.avenkinsetup")!))
     }

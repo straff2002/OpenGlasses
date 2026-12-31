@@ -41,7 +41,7 @@ rows), Plan [DY](DY-my-day-everyday-briefing.md) (My Day). Plans
 
 ## Trigger
 
-Greig, 2026-10-02:
+The owner, 2026-10-02:
 
 1. "Give the user a shortcut on Modes to Settings › Field Assist. Once Field Assist is enabled, the
    mode changes to Field Assist and the Field Assist logo appears in the bottom bar. Show scenarios

@@ -234,7 +234,7 @@ applications).
 - `OfflineQueue` tests for the new `OpKind`, and every existing stock, network-route,
   medical-egress, org-profile and catalog guard class; the full suite and a Release build.
 
-## Decisions for Greig
+## Decisions for the owner
 
 1. **App registration.** *Recommend:* one multi-tenant registration of ours, consented to by the
    clinic's administrator. It is one step for the clinic, and still no server of ours.

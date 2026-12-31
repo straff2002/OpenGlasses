@@ -1,6 +1,6 @@
 # Plan LJ — Tell Me When It's for Sale (an announced product that isn't listed yet, and deals that meet your rules)
 
-**Status:** 📝 Drafted 2026-11-11. Nothing built. The [decisions](#decisions-for-greig-open) are recommendations and
+**Status:** 📝 Drafted 2026-11-11. Nothing built. The [decisions](#decisions-for-the-owner-open) are recommendations and
 are still open.
 **Track:** Everyday assistant. Off until the wearer makes a watch.
 **Builds on:** Plan [IZ](IZ-product-lookup-and-price-alerts.md) (`product_lookup`, `ProductQuery`,
@@ -228,7 +228,7 @@ Depends on Plan LL P2.
   announced only (should stay silent), and a deal watch at a named retailer. Record each provider's hit rate for
   stock and seller text, and what happens with the phone locked overnight (expected: checked on unlock).
 
-## Decisions for Greig (open)
+## Decisions for the owner (open)
 
 Recommendations first.
 

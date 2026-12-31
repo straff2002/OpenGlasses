@@ -1660,7 +1660,7 @@ enum PrivacyLog {
     // Route, format and interruption events are public operation class, and this app's audio
     // graph is genuinely hard to diagnose without them — half the hard-won behaviour in the
     // capture path was found by reading these lines off a device. Port *names* are the exception:
-    // "Greig's Ray-Ban Meta" names a person and their hardware, so a device is a fingerprint
+    // "Sam's Ray-Ban Meta" names a person and their hardware, so a device is a fingerprint
     // while its port *type* (`BluetoothLE`, `BuiltInMic`) is a token.
 
     enum AudioSubsystem: String {
@@ -1797,6 +1797,10 @@ enum PrivacyLog {
         case dailyAllowance
         // Plan GD3 — the field-mode tool profile trimmed the declared tools: counts and a digest.
         case toolProfileApplied
+        // Plan PO — Apple's on-device model. A tool on its list that didn't fit, by name (each once a
+        // launch), and what the framework counts for a set of tools: how many, their tokens, the
+        // instructions and tools together (`total`) and the window (`limit`).
+        case appleToolNotOffered, appleWindowCounted
         // Plan IU — how much of the tool set a turn declared in full (`full`/`core`) and why
         // (`setting`/`contextShare`/`default`/`onDevice`), or tools added mid-conversation (`added`,
         // reason `lookup`/`undeclaredCall`). Counts and estimated tokens only, never a tool name.

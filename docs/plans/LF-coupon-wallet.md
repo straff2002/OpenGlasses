@@ -1,6 +1,6 @@
 # Plan LF — The Coupon Wallet (photograph a coupon, show its barcode at the till)
 
-**Status:** 📝 Drafted 2026-11-11. Nothing built. The [decisions](#decisions-for-greig-open) are
+**Status:** 📝 Drafted 2026-11-11. Nothing built. The [decisions](#decisions-for-the-owner-open) are
 recommendations and are still open.
 **Track:** Everyday assistant. No Field Assist dependency, no paid unlock.
 **Origin:** an example list of routines a cloud personal agent runs, which the owner shared on 2026-11-11.
@@ -216,7 +216,7 @@ same shape, and could join later, decision 8). Payment cards, gift-card balances
 a stored value. Apple Wallet passes (decision 4). Defeating single-use: the app shows the wearer's own coupon
 and marks it used when told, nothing more. Sharing coupons with another person.
 
-## Decisions for Greig (open)
+## Decisions for the owner (open)
 
 Recommendations first.
 

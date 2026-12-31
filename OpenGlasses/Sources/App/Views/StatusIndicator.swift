@@ -488,7 +488,7 @@ struct StatusIndicator: View {
 
     /// `SessionCardGlassesPill.Action` → what actually happens. A tap while the glasses are merely
     /// away used to run `AppState.connectGlasses()` — a 15 s wait ending in the SDK's own error
-    /// text, for a tap Greig made by accident. It now posts a plain, transient hint instead
+    /// text, for a tap the owner made by accident. It now posts a plain, transient hint instead
     /// (`NoticeCenter`, the same surface every other glasses condition already posts to) and never
     /// starts that wait. The hint says why the glasses are away (Plan HX P3). `connectGlasses()`
     /// stays reserved for the connect rows: onboarding's, and Devices & Privacy › Glasses.

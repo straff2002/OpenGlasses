@@ -7,7 +7,7 @@ import Foundation
 /// Not running means iOS launched the app in the background for this action alone. There is no window,
 /// so there is no `AppState`, and none is made: that would start the whole app.
 ///
-/// It never posts, sounds or fails: the phone already shows the notification itself, and a failure
+/// It never posts the notification again, sounds or fails: the phone already shows it, and a failure
 /// would have Shortcuts post one of its own each time. How it went is kept for the app's row in
 /// Read Notifications Aloud (`NotificationReadoutApps`), without the words.
 @MainActor
@@ -27,6 +27,10 @@ enum ReadNotificationRun {
         guard let line = NotificationReadout.spoken(text: text, app: name) else {
             apps.record(.noWordsOrCode, for: name)
             return skipped(PrivacyToken("readNotificationEmptyOrCode"))
+        }
+        // Whether or not it can be said: something the wearer is waiting on may be in it (Plan JO).
+        if let message = WatchMessage.notification(line, app: name) {
+            WatchRunner.shared.look(in: [message], from: .notification)
         }
         // Not long: every notification waits this out when Avenkin isn't running.
         let app = try? await IntentSupport.awaitConnectedAppState(timeout: .seconds(1))

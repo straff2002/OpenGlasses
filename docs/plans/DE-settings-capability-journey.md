@@ -193,7 +193,7 @@ the meaning and VoiceOver reads the same thing the eye does.
 ## Open
 
 - Rename Simple Mode (e.g. "Handoff Mode") so "simple" is free for the default experience —
-  leaning yes; needs Greig's call, and it's a rendered-string change so it rides its own commit.
+  leaning yes; needs the owner's call, and it's a rendered-string change so it rides its own commit.
   Deliberately **not** taken in this build.
 - ~~Exact tier placement of HUD and translation~~ — **resolved above**: HUD is Power (with a
   Display & HUD category to hold it), translation is Everyday with captions and gains no category

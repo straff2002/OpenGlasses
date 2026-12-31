@@ -282,7 +282,7 @@ then removed by removing the profile.
 - **Review load.** A reviewed community shelf is a commitment to read submissions. It starts
   small, and an entry that changes its permissions is a new review.
 
-## Decisions for Greig
+## Decisions for the owner
 
 1. Category list: is the closed set above right, and does "accessibility" as a category (never
    gated) suffice, or should the flag be separate so an accessibility add-on can also sit under

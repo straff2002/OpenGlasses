@@ -180,7 +180,7 @@ The review sheet shows the recipient before Send, as it does for every report; o
 layer it says what is in it and offers no way to widen it. A crash is rare and the banner offers
 each one once, so this does not reopen the flood the general rule closed.
 
-## Decisions for Greig
+## Decisions for the owner
 
 **All five decisions taken 2026-11-26 as recommended.** A sixth, on where the crash report goes,
 was taken by the owner the same day (6 below).

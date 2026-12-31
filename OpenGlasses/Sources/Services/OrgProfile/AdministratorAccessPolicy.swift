@@ -2,7 +2,7 @@ import Foundation
 
 /// Plan HA C5 — the person holding a managed phone is not its administrator.
 ///
-/// Greig, 2026-10-04, on an enrolled phone: "the user can also unlock administrator settings." A
+/// The owner, 2026-10-04, on an enrolled phone: "the user can also unlock administrator settings." A
 /// profile with the Field Assist edition but neither an admin card nor a passcode fell back to the
 /// device owner's Face ID or passcode — which the technician who carries the phone passes. The rule
 /// now:

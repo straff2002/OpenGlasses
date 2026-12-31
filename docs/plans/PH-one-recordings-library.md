@@ -152,7 +152,7 @@ minutes? Apple's documentation describes the audio background mode for playback.
 battery used per hour over a working day, and what happens after a call, Siri, a workout and charging.
 If a full day isn't practical, P4 ships with a time limit that it states.
 
-## Decisions for Greig
+## Decisions for the owner
 
 1. **What Automatic means.** *Recommended: records through the day once turned on.* The other reading is
    that manual recordings are sent to the phone by themselves; P3 does that anyway.

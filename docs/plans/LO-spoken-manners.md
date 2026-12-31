@@ -1,6 +1,6 @@
 # Plan LO — Spoken Manners (end on the answer, say it again differently, answer in their language)
 
-**Status:** 🚧 Built 2026-11-12 (P0–P1); P2 device pass owed. The three [decisions](#decisions-for-greig-taken-2026-11-12-as-recommended)
+**Status:** 🚧 Built 2026-11-12 (P0–P1); P2 device pass owed. The three [decisions](#decisions-for-the-owner-taken-2026-11-12-as-recommended)
 were taken 2026-11-12, as recommended. See [As built](#as-built-2026-11-12).
 **Track:** Everyday assistant — how a spoken reply is shaped. Direct mode, Gemini Live and OpenAI Realtime.
 **Builds on:** `SystemPromptBuilder` (`appGuide`, `routingRules`, the shared head both `LLMService.buildSystemPrompt`
@@ -41,7 +41,7 @@ several of them, because the default prompt was written for a chat window:
 - "What time does the pharmacy close?" … "What time does the pharmacy close?" → "Six tonight." The second
   answer is shorter, not "As I said, …".
 - A question asked in Spanish → answered in Spanish, by a Spanish voice where one is set up
-  ([decision 2](#decisions-for-greig-taken-2026-11-12-as-recommended)).
+  ([decision 2](#decisions-for-the-owner-taken-2026-11-12-as-recommended)).
 - "What's 18.5 percent of 2,340?" → `calculate`, then the number.
 - "Who won the match last night?" → a search with a recency hint, then "Canterbury, 24 to 19, according to
   Stuff." One source, said in words.
@@ -125,7 +125,7 @@ The VISION blocks say "what you're looking at" rather than "the image", and add:
 mean, say so and give one specific guess, rather than describing everything in view. The `hasImage` block
 (`LLMService.swift`, "This turn includes an image…") and the realtime vision instruction get the same line.
 
-## Decisions for Greig (taken 2026-11-12, as recommended)
+## Decisions for the owner (taken 2026-11-12, as recommended)
 
 1. **Where §1 lives.** *Taken 2026-11-12:* beside `appGuide`. *Recommended:* beside `appGuide`, so it applies to custom presets too, as the app guide
    does. Alternative: shipped presets only, leaving a wearer's own prompt untouched.
