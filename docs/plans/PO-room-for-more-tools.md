@@ -1,7 +1,8 @@
 # Plan PO — Room for More Tools (every tool counted properly, a short description for the small models, and a test that says when one is dropped)
 
-**Status:** 📝 Drafted 2026-12-31. Nothing here is built. The owner took the recommended answer to
-all seven decisions the same day.
+**Status:** 🚧 Drafted 2026-12-31; the owner took the recommended answer to all seven decisions the
+same day. P0 (count and guard) built 2026-12-31, headless, not merged. Its count has not run on a
+phone. See [As built](#p0-as-built).
 **Track:** Assistant core. On-device models first; cloud and live models after.
 **Builds on:** [Plan JD](JD-apple-intelligence-tools.md) (tools on Apple's model; its P1 "per-tool
 on-device descriptions" and "measured budget" are taken over here),
@@ -74,8 +75,8 @@ The code says the tools take "a little more than a third of the window" and call
 - A better rule for tests, where Apple's counter isn't available:
   `characters ÷ 3.94 + 14.5 × parameters + 10.8` a tool, plus the 193 once. It is within 13 tokens a
   tool on average. Today's is `characters ÷ 4 + 6 × parameters`.
-- All 20 everyday tools with today's wording would take 4,070 tokens, which is the whole window. With
-  the three field tools they take 5,433.
+- All 20 everyday tools with today's wording would take about 4,180 tokens, more than the whole
+  window. With the three field tools they take about 5,500.
 - Holding today's wording to a real 1,500 would leave 8 everyday tools, and 4 with Field Assist on.
   So the limit can't simply be corrected. The definitions have to get smaller first.
 
@@ -102,6 +103,7 @@ sentence, and only the parameters this model needs.
 | `get_weather` | 163 | 185 | 62 |
 | `health_summary` | 133 | 176 | 80 |
 | `memory_search` | 160 | 176 | 59 |
+| `device_info` | 134 | 160 | 41 |
 | `remember_scene` | 121 | 124 | 68 |
 | `where_am_i` | 83 | 111 | 42 |
 | `brightness` | 72 | 110 | 58 |
@@ -109,7 +111,6 @@ sentence, and only the parameters this model needs.
 | `calculate` | 56 | 86 | 65 |
 | `get_datetime` | 62 | 85 | 36 |
 | `flashlight` | 43 | 68 | 65 |
-| `device_info` | 32 | 46 | 41 |
 | `step_count` | 26 | 44 | 36 |
 
 `field_session` describes 21 parameters. Most belong to actions this model is refused, because
@@ -191,6 +192,10 @@ and every way of offering tools got some wrong. "Keep asking me until I've taken
 as already done. A reminder came back dated a year ago. The draft wording made a new one: told to
 read the calendar first, the model read it and stopped for "Add a meeting with Priya". The short
 definitions have to be tested one by one, not only counted.
+
+Some of the plain phrases never reach a model in the app. "What time is it?", "Skip this song" and a
+bare battery or weather question are answered by the app's own word matching first. The test sent all
+of them to the model, so the gain on plain phrases will be smaller in use.
 
 What this can't say: it is one run of phrases one person made up, in English, on a Mac that was busy
 with other work. A difference of two or three phrases means nothing. Eight or more, in the same
@@ -335,10 +340,9 @@ beside it: six of its `digests` are one hash over a whole set of tools. Any two 
 any two tools change the same six lines, and four merges in the last three days had to
 combine them by hand.
 
-- Replace the six with one hash a tool (`digests.tools.set_alarm`), one line each in name order, and
-  store the offered names as a list, one name a line.
-- The combined hash is still worth having in a results file. The runner works it out when it runs;
-  nobody commits it.
+- Replace the six with one hash a tool (`apple.tool.set_alarm`, `cloud.tool.set_alarm`), one line each
+  in name order, and one for the names each state offers.
+- A results file carries them all, so a report can name the tool that changed.
 - Two branches then conflict only when they change the same tool, or both change what is offered.
   Those are real conflicts. Two new tools that sort next to each other can still touch; keeping
   both lines is the whole fix.
@@ -362,6 +366,23 @@ that lowers the number of right calls doesn't go out**, whatever it saves.
 
 Later, and only if P4 shows a need: the providers' own tool search in place of our `lookup_tools`.
 Ours works with every provider, and the chat keeps its cache.
+
+## P0 as built
+
+- **`AppleToolSize`** holds the corrected rule: 13 tokens out on average over 136 tools.
+- **The choice of tools is unchanged.** It still uses the old estimate and its 1,500. Held to the real
+  count, today's wording would lose a third of the everyday tools, so the switch waits for P1.
+- **`AppleToolBudgetTests`** says by hand what seven states offer and leave out, and names any tool
+  that moves. A second test stops any state taking more than 2,260 real tokens, which is where they
+  are today. P1 turns that into the 1,850 and the reserve. A third holds the never-offered list at
+  the three it is.
+- **On the phone** (iOS 26.4 and later) the framework counts the instructions and tools after an
+  answer, once for each list a launch sees: `appleWindowCounted`. A tool that didn't fit is logged
+  once a launch by name: `appleToolNotOffered`.
+- **The fixture** has one hash a tool. `report.py` says when a digest is missing from a file instead
+  of calling it agreement.
+- **The "e.g." fix** shortens `table_lookup` for Apple's model, so with Field Assist on `calculate` now
+  fits where `step_count` did. On downloaded models a few cut descriptions keep their example.
 
 ## Decisions
 

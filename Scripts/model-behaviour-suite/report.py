@@ -135,12 +135,24 @@ def meets_bar(column, side):
     return critical == 0 and high_share < HIGH_BAR, critical, high_share
 
 
-def digests_agree(columns):
-    seen = defaultdict(set)
+def digests_line(columns):
+    """Whether the columns saw the same prompts and tools. A digest only some of them carry says
+    nothing about the others, so it is never counted as agreement."""
+    seen = defaultdict(list)
     for column in columns:
         for key, value in (column.header.get("fixtureDigests") or {}).items():
-            seen[key].add(value)
-    return [key for key, values in seen.items() if len(values) > 1]
+            seen[key].append(value)
+    differ = sorted(key for key, values in seen.items() if len(set(values)) > 1)
+    partial = sorted(key for key, values in seen.items() if len(values) < len(columns))
+    if len(columns) > 1 and not seen:
+        return "none recorded, so these columns can't be compared"
+    parts = []
+    if differ:
+        parts.append("differ for " + ", ".join(differ))
+    if partial:
+        shown = ", ".join(partial[:5]) + (f" and {len(partial) - 5} more" if len(partial) > 5 else "")
+        parts.append(f"can't be compared for {shown} (not in every file)")
+    return "; ".join(parts) or "agree"
 
 
 def escape(text):
@@ -154,8 +166,7 @@ def report(columns, baseline=None):
     out.append("")
     out.append(f"Suite version: {', '.join(str(v) for v in versions)}"
                + (" (different versions: these columns did not run the same cases)" if len(versions) > 1 else ""))
-    disagree = digests_agree(columns)
-    out.append("Fixture digests: " + ("agree" if not disagree else "differ for " + ", ".join(sorted(disagree))))
+    out.append("Fixture digests: " + digests_line(columns))
     out.append("Bar: no critical failure in any round; high-risk failures under 5 % of graded turns. "
                "Live runs inform and never block a pull request.")
     out.append("")

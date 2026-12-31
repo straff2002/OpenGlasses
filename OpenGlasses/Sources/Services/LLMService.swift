@@ -400,6 +400,9 @@ class LLMService: ObservableObject {
         get { _appleToolCache.flatMap { cache in (cache.tools as? [any Tool]).map { (cache.names, cache.signature, $0) } } }
         set { _appleToolCache = newValue.map { ($0.names, $0.signature, $0.tools as Any) } }
     }
+    /// Tools already logged as not fitting, and lists already counted, this launch (Plan PO P0).
+    private var appleToolsNotOffered: Set<String> = []
+    private var appleToolListsCounted: Set<String> = []
     #endif
 
     /// What one request path writes as it runs: the history it reads and appends to, and the
@@ -6405,6 +6408,7 @@ class LLMService: ObservableObject {
             to: text, instructions: systemPrompt, tools: tools, history: carried,
             carry: AppleSessionPolicy.initialCarry(
                 requested: carryHistory ? AppleSessionPolicy.carriedEntryLimit : 0, available: carried.count))
+        countAppleWindow(instructions: systemPrompt, tools: tools)
         var answer = firstAnswer
 
         // Uncertainty gate (Plan BI): with `web_search` now a real tool on this path, the re-ask is
@@ -6567,8 +6571,35 @@ class LLMService: ObservableObject {
         let tools: [any Tool] = candidates.filter { kept.contains($0.0.name) }.map(\.1)
         PrivacyLog.model(.toolProfileApplied, provider: PrivacyToken("appleOnDevice"),
                          count: tools.count, total: names.count)
+        for candidate in candidates.map(\.0) where !kept.contains(candidate.name) {
+            guard appleToolsNotOffered.insert(candidate.name).inserted else { continue }
+            PrivacyLog.model(.appleToolNotOffered, provider: PrivacyToken("appleOnDevice"),
+                             tokens: candidate.estimatedTokens, detail: PrivacyToken(candidate.name))
+        }
         appleToolCache = (names, signature, tools)
         return tools
+    }
+
+    /// Logs what the framework counts for this turn's instructions and tools, once for each list of
+    /// tools a launch sees (Plan PO P0). Our own figures come from a rule fitted on a Mac; this is
+    /// what checks them. It runs after the answer and never holds one up.
+    @available(iOS 26.0, *)
+    private func countAppleWindow(instructions: String, tools: [any Tool]) {
+        guard #available(iOS 26.4, *), !tools.isEmpty,
+              appleToolListsCounted.insert(tools.map(\.name).joined(separator: " ")).inserted else { return }
+        Task(priority: .utility) {
+            let model = SystemLanguageModel.default
+            do {
+                let toolTokens = try await model.tokenCount(for: tools)
+                let instructionTokens = try await model.tokenCount(for: Instructions(instructions))
+                PrivacyLog.model(.appleWindowCounted, provider: PrivacyToken("appleOnDevice"),
+                                 count: tools.count, total: instructionTokens + toolTokens,
+                                 tokens: toolTokens, limit: model.contextSize)
+            } catch {
+                PrivacyLog.model(.appleWindowCounted, provider: PrivacyToken("appleOnDevice"),
+                                 count: tools.count, success: false, error: SafeErrorSummary(error))
+            }
+        }
     }
 
     /// One tool call from the on-device model, through the same authority as every other caller.

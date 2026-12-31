@@ -54,9 +54,9 @@ enum AppleOnDeviceToolSet {
     /// which the uncertainty re-ask (Plan BI) only ever approximated on this backend.
     static let networkPriority: [String] = ["web_search"]
 
-    /// The token budget for every tool definition together. The lean on-device prompt is around a
-    /// thousand tokens and the conversation needs room to breathe inside 4,096, so the definitions
-    /// get a little more than a third of the window.
+    /// The budget for every tool definition together, in `estimatedTokens`, which read low. By
+    /// Apple's own count a list that fills it takes about 2,200 tokens, over half of the 4,096
+    /// (`AppleToolSize`, Plan PO).
     static let definitionBudgetTokens = 1_500
 
     struct Candidate: Equatable {
