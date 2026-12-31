@@ -27,6 +27,7 @@ MAKERS = {
     "ShortcutDescribe": "make-shortcut-describe.py",
     "ShortcutNotifications": "make-shortcut-notifications.py",
     "ShortcutRelay": "make-shortcut-relay.py",
+    "ShortcutRunChecks": "make-shortcut-run-checks.py",
 }
 ACTIONS, NAME, GIVEN = "WFWorkflowActions", "WFWorkflowActionIdentifier", "WFWorkflowActionParameters"
 START, END = 0, 2
