@@ -219,10 +219,16 @@ struct ListedCloudVoice: Identifiable, Hashable {
     /// The list with the voices native in `language` first, then by label.
     static func ordered(_ voices: [ListedCloudVoice], language: String) -> [ListedCloudVoice] {
         let wanted = MurfVoiceLanguage.code(language)
-        return voices.map { (voice: $0, other: MurfVoiceLanguage.code($0.locale) == wanted ? 0 : 1, label: $0.label) }
-            .sorted { $0.other != $1.other ? $0.other < $1.other
-                : $0.label.localizedStandardCompare($1.label) == .orderedAscending }
-            .map(\.voice)
+        func byLabel(_ list: [ListedCloudVoice]) -> [ListedCloudVoice] {
+            let labelled: [(voice: ListedCloudVoice, label: String)] = list.map { ($0, $0.label) }
+            let sorted = labelled.sorted { left, right in
+                left.label.localizedStandardCompare(right.label) == .orderedAscending
+            }
+            return sorted.map(\.voice)
+        }
+        let native = voices.filter { MurfVoiceLanguage.code($0.locale) == wanted }
+        let others = voices.filter { MurfVoiceLanguage.code($0.locale) != wanted }
+        return byLabel(native) + byLabel(others)
     }
 
     /// The voice to start with when none has been chosen: the default when it is listed and native
