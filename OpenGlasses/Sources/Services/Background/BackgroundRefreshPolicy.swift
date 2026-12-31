@@ -66,6 +66,17 @@ enum BackgroundRunTrigger: String, Codable, Equatable, Sendable {
     case systemRefresh
     /// The Developer panel's Run now — the same pass, in the foreground.
     case manual
+    /// The wearer's own Shortcut, at a time they chose (`RunChecksIntent`, Plan LM P5).
+    case shortcut
+
+    /// How the Developer panel names it.
+    var label: String {
+        switch self {
+        case .systemRefresh: return "system"
+        case .manual: return "manual"
+        case .shortcut: return "shortcut"
+        }
+    }
 }
 
 /// One participant's line in a wake's record.
@@ -136,7 +147,7 @@ enum BackgroundRunSummary {
 
     /// `2026-11-11 21:04 · system · 2h 05m late · goal-check-ins didWork 0.4s · 0.5s`
     static func line(_ record: BackgroundRunRecord, calendar: Calendar = .current) -> String {
-        var parts = [stamp(record.startedAt, calendar: calendar), record.trigger == .manual ? "manual" : "system"]
+        var parts = [stamp(record.startedAt, calendar: calendar), record.trigger.label]
         if record.trigger == .systemRefresh, let asked = record.requestedEarliest {
             parts.append(lateness(record.startedAt.timeIntervalSince(asked)))
         }

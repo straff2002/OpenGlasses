@@ -22,6 +22,10 @@ enum ApprovalReversibility: Equatable, Sendable {
         "project_note": ["save", "add", "note"],
         "contextual_note": ["save", "note", "remember"],
         "reminder": ["create", "add", "set"],
+        "keep_asking": ["add", "create", "set"],
+        "watch": ["add", "create", "set", "pause", "resume"],
+        // Only a new event: moving or deleting one that has other people on it tells them.
+        "calendar": ["create", "add"],
         "music_control": ["play", "resume", "pause", "stop", "toggle", "play_pause", "next", "skip",
                           "previous", "prev", "back", "shuffle", "volume_up", "volume_down", "volume_set"],
         // HomeKit's on/off reaches lights, switches, fans and outlets only; a scene can do anything.

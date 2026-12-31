@@ -219,6 +219,22 @@ final class GeneralToolTrailTests: XCTestCase {
         await expect("Deleted a scheduled task", tool, ["action": "delete", "task_id": id])
     }
 
+    func testCalendarChanges() async {
+        let store = CalendarChangeToolTests.FakeCalendar()
+        let tool = CalendarTool(eventStore: store)
+        await expect(nil, tool, ["action": "today"])
+        await expect("Added an event to your calendar", tool,
+                     ["action": "create", "title": "Tide pools", "date": "tomorrow", "start_time": "09:00"])
+        await expect("Didn't change your calendar", tool, ["action": "move", "search": "kelp", "start_time": "10:00"])
+        await expect("Moved an event on your calendar", tool,
+                     ["action": "move", "search": "tide pools", "start_time": "10:00"])
+        await expect("Changed an event on your calendar", tool,
+                     ["action": "update", "search": "tide pools", "title": "Rock pools"])
+        await expect("Undid your last calendar change", tool, ["action": "undo"])
+        await expect("Didn't change your calendar", tool, ["action": "undo"], "only one is kept")
+        await expect("Deleted an event from your calendar", tool, ["action": "delete", "search": "tide pools"])
+    }
+
     func testAlarms() async {
         let real = AlarmToolTests.FakeScheduler(authorization: .authorized)
         let notice = AlarmToolTests.FakeScheduler(authorization: .authorized)
@@ -282,6 +298,37 @@ final class GeneralToolTrailTests: XCTestCase {
         await expect("Didn't change your car reminders", tool, parcel, "already set")
         await expect("Removed a car reminder", tool, ["action": "delete", "message": "parcel"])
         await expect("Didn't change your car reminders", tool, ["action": "clear"], "there were none")
+    }
+
+    func testKeepAsking() async {
+        let world = KeepAskingWorld()
+        let tool = KeepAskingTool(service: world.service)
+        let tablets: [String: Any] = ["action": "add", "title": "Take your tablets", "first_ask": "7:15", "days": "weekdays"]
+        await expect("Didn't change what I keep asking about", tool, ["action": "add"], "nothing to ask about")
+        await expect(nil, tool, ["action": "list"])
+        await expect("Set something to keep asking about", tool, tablets)
+        world.now = KeepAskingFx.at("2026-03-05", 7, 16)
+        await expect("Stopped asking for the day", tool, ["action": "stop_today"])
+        await expect("Marked something done and stopped asking", tool, ["action": "done"])
+        await expect("Didn't change what I keep asking about", tool, ["action": "done"], "already done")
+        await expect("Stopped asking about something for good", tool, ["action": "remove", "title": "tablets"])
+        await expect("Didn't change what I keep asking about", tool, ["action": "remove"], "nothing there")
+    }
+
+    func testWatch() async {
+        let world = WatchWorld()
+        var tool = WatchTool()
+        tool.runner = world.runner
+        await expect("Didn't change what I'm watching for", tool, ["action": "add"], "nothing to watch for")
+        await expect(nil, tool, ["action": "list"])
+        await expect("Started watching for something", tool, ["action": "add", "waiting_for": "council letter"])
+        await expect("Didn't change what I'm watching for", tool, ["action": "add", "waiting_for": "council letter"], "already there")
+        await expect("Paused something I was watching for", tool, ["action": "pause", "name": "letter"])
+        await expect("Didn't change what I'm watching for", tool, ["action": "pause", "name": "letter"], "already paused")
+        await expect("Went back to watching for something", tool, ["action": "resume", "name": "letter"])
+        await expect(nil, tool, ["action": "why"])
+        await expect("Stopped watching for something", tool, ["action": "remove", "name": "letter"])
+        await expect("Didn't change what I'm watching for", tool, ["action": "remove", "name": "letter"], "nothing there")
     }
 
     func testParking() async {

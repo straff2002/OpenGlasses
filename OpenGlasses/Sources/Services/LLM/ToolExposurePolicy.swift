@@ -271,13 +271,16 @@ enum ToolExposureCore {
     ///
     /// - Parameter tourActive: a tour is the active project (`ProjectContextService.tourActive`).
     /// - Parameter agentReady: Agent Mode is on and an agent or a paired computer can take a task.
+    /// - Parameter keepsAsking: something is set to be asked about until it's done (Plan LG), whose
+    ///   answers ("I took them", "no more today", in any language) name no tool.
     static func names(fieldJobActive: Bool, accessibilityMode: Bool, vaultOnly: Bool = false,
-                      tourActive: Bool = false, agentReady: Bool = false) -> Set<String> {
+                      tourActive: Bool = false, agentReady: Bool = false, keepsAsking: Bool = false) -> Set<String> {
         var names = everyday
         if fieldJobActive { names.formUnion(FieldToolProfile.names) }
         if accessibilityMode { names.formUnion(accessibility) }
         if tourActive { names.formUnion(travel) }
         if agentReady { names.insert("code_agent") }
+        if keepsAsking { names.insert("keep_asking") }
         return vaultOnly ? names.filter { !VaultOnlyPolicy.isSealed(tool: $0) } : names
     }
 }

@@ -78,8 +78,11 @@ enum PriceCheckPlanner {
 
         let remaining = budget - today.searches
         guard remaining > 0 else { return .hold(.budgetSpent) }
-        // Half the day's budget to each slot, so the evening is never left with nothing.
-        let allowance = min(remaining, max(1, (budget + 1) / PriceCheckSlot.allCases.count))
+        // Half the day's budget to each slot, so the evening is never left with nothing. A morning cut
+        // short and taken up again has the rest of its half, not another one.
+        let half = max(1, (budget + 1) / PriceCheckSlot.allCases.count)
+        let allowance = min(remaining, slot == .morning ? half - today.searches : half)
+        guard allowance > 0 else { return .hold(.budgetSpent) }
         let due = rested.sorted { a, b in
             switch (a.lastChecked, b.lastChecked) {
             case (nil, nil): return a.createdAt < b.createdAt
@@ -89,6 +92,38 @@ enum PriceCheckPlanner {
             }
         }
         return .run(slot: slot, watches: Array(due.prefix(allowance)), ledger: today)
+    }
+
+    /// When there is next something to do: a check, or a watch whose thirty days are up. `now` when it
+    /// is due already, nil when it never is (switched off, Local Only, no watch running). Being offline
+    /// or saving power passes, so neither is counted here; the check itself waits for them.
+    static func nextDue(now: Date, calendar: Calendar, ledger: PriceCheckLedger, watches: [PriceWatch],
+                        conditions: Conditions, budget: Int = dailyBudget) -> Date? {
+        guard conditions.enabled, !conditions.localOnly else { return nil }
+        let running = PriceWatchBook.active(watches)
+        guard let ending = running.map(\.expiresAt).min() else { return nil }
+        guard ending > now else { return now }
+
+        var moments = [now] + running.compactMap { $0.lastChecked?.addingTimeInterval(minimumGap) }
+        for days in 0...2 {
+            guard let day = calendar.date(byAdding: .day, value: days, to: now) else { continue }
+            moments += PriceCheckSlot.allCases.compactMap {
+                calendar.date(bySettingHour: $0.startHour, minute: 0, second: 0, of: day)
+            }
+        }
+        let check = moments.filter { $0 >= now }.sorted().first { moment in
+            if case .run = plan(now: moment, calendar: calendar, ledger: ledger, watches: watches,
+                                conditions: Conditions(), budget: budget) { return true }
+            return false
+        }
+        return min(check ?? ending, ending)
+    }
+
+    /// The ledger part way through a run. The slot stays open: a run that ends early is finished later.
+    static func recording(searches: Int, in ledger: PriceCheckLedger) -> PriceCheckLedger {
+        var updated = ledger
+        updated.searches += searches
+        return updated
     }
 
     /// The ledger after a run: the slot and every earlier one are done, and the searches counted.

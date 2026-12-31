@@ -81,6 +81,9 @@ enum PrivateSpanCheck {
         "lookup_contact": .contacts,
         "calendar": .calendar,
         "reminder": .reminders,
+        "keep_asking": .reminders,
+        // What the wearer waits for, and the calendar entry or reminder it was found in.
+        "watch": .reminders,
         "field_session": .jobDetails,
     ]
 

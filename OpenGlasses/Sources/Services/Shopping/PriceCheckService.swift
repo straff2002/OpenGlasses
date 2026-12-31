@@ -5,8 +5,9 @@ import Foundation
 /// It is a timer, not an agent: no model turn is made. Each pass asks `PriceCheckPlanner` whether
 /// anything is due, makes one web search per due watch over `web_search`'s own route, lets
 /// `PriceWatchChecker` decide what each search shows, and hands the wearer a notice when a price
-/// has dropped. It runs only while the app is running, so a phone left locked all day makes its
-/// morning check when it is next opened.
+/// has dropped. Between the app's own times it joins the shared background wake (Plan LM P5), which
+/// has seconds to give: a pass stops before a search it has no time for, and the slot stays open, so
+/// the watches it didn't reach are checked next time and the ones it did are not.
 ///
 /// Everything it reaches is a seam, so a test drives a whole day with a fake clock and no network.
 @MainActor
@@ -37,7 +38,14 @@ final class PriceCheckService {
         /// refusal is met once, not once a minute.
         case refused(searches: Int)
         case checked(slot: PriceCheckSlot, searches: Int, notices: Int)
+        /// The time ran out with watches still to check. The slot stays open for them.
+        case cutShort(slot: PriceCheckSlot, searches: Int, notices: Int)
     }
+
+    /// The participant id in the shared background wake. A literal: it is logged.
+    static let backgroundID = "price-checks"
+    /// The time one search is given. With less than this left, it is not started.
+    static let searchTime: TimeInterval = 6
 
     /// How often the planner is asked. It answers "not due" in microseconds; a minute keeps a
     /// slot that opens at five from waiting long.
@@ -70,8 +78,9 @@ final class PriceCheckService {
 
     // MARK: - One pass
 
+    /// `deadline` is when a background wake must be finished with. The app's own timer has none.
     @discardableResult
-    func tick() async -> Pass {
+    func tick(deadline: Date? = nil) async -> Pass {
         guard !isChecking else { return .busy }
         isChecking = true
         defer { isChecking = false }
@@ -101,8 +110,15 @@ final class PriceCheckService {
         var notices = 0
         for watch in due {
             guard let phrase = watch.query.priceSearchPhrase else { continue }
+            guard hasTime(before: deadline) else { return .cutShort(slot: slot, searches: searches, notices: notices) }
             let observations: [PriceObservation]
-            switch await seams.search(phrase) {
+            let outcome = await seams.search(phrase)
+            // A search the wake ended comes back empty or refused, which says nothing about the price.
+            if Task.isCancelled, !Self.found(outcome) {
+                seams.saveLedger(PriceCheckPlanner.recording(searches: searches + 1, in: ledger))
+                return .cutShort(slot: slot, searches: searches + 1, notices: notices)
+            }
+            switch outcome {
             case .refused:
                 seams.saveLedger(PriceCheckPlanner.recording(slot: slot, searches: searches, in: ledger))
                 return .refused(searches: searches)
@@ -112,6 +128,8 @@ final class PriceCheckService {
                 observations = PriceExtractor.observations(in: results, homeCurrency: home, now: now)
             }
             searches += 1
+            // Counted as it is made: the app may be ended before the pass is.
+            seams.saveLedger(PriceCheckPlanner.recording(searches: searches, in: ledger))
 
             // The list is read again: the wearer may have stopped this watch while the search ran.
             let current = seams.watches()
@@ -125,5 +143,54 @@ final class PriceCheckService {
         }
         seams.saveLedger(PriceCheckPlanner.recording(slot: slot, searches: searches, in: ledger))
         return .checked(slot: slot, searches: searches, notices: notices)
+    }
+
+    private static func found(_ outcome: WebSearchTool.StructuredOutcome) -> Bool {
+        if case .results = outcome { return true }
+        return false
+    }
+
+    private func hasTime(before deadline: Date?) -> Bool {
+        guard !Task.isCancelled else { return false }
+        guard let deadline else { return true }
+        return deadline.timeIntervalSince(seams.now()) >= Self.searchTime
+    }
+
+    // MARK: - The shared background wake
+
+    func nextBackgroundWake(now: Date) -> Date? {
+        PriceCheckPlanner.nextDue(now: now, calendar: seams.calendar(), ledger: seams.ledger(),
+                                  watches: seams.watches(), conditions: seams.conditions())
+    }
+
+    func backgroundParticipant() -> BackgroundWorkParticipant {
+        BackgroundWorkParticipant(
+            id: Self.backgroundID,
+            minimumSeconds: Self.searchTime,
+            nextWake: { [weak self] now in self?.nextBackgroundWake(now: now) },
+            run: { [weak self] deadline in
+                guard let self else { return .nothingToDo }
+                let pass = await self.tick(deadline: deadline)
+                // The timer got there first. The wake is held for it, or the phone would sleep in the
+                // middle of its search.
+                if pass == .busy { await self.waitWhileChecking(until: deadline) }
+                return Self.outcome(of: pass)
+            })
+    }
+
+    private func waitWhileChecking(until deadline: Date) async {
+        while isChecking, !Task.isCancelled, Date() < deadline {
+            try? await Task.sleep(nanoseconds: 200_000_000)
+        }
+    }
+
+    static func outcome(of pass: Pass) -> BackgroundWorkOutcome {
+        switch pass {
+        case .held(.offline), .held(.reservePower), .busy: return .deferred
+        case .held: return .nothingToDo
+        case .refused: return .failed
+        case .checked(_, let searches, _): return searches > 0 ? .didWork : .nothingToDo
+        case .cutShort(_, let searches, _): return searches > 0 ? .didWork : .deferred
+        }
     }
 }

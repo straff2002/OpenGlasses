@@ -124,15 +124,17 @@ final class BackgroundRefreshCoordinator {
         }
     }
 
-    /// The Developer panel's Run now: the same pass in the foreground, recorded as `manual`.
-    func runNow() async {
+    /// The same pass started by something other than iOS: the Developer panel's Run now (`manual`) or
+    /// the wearer's own Shortcut (`shortcut`). A pass already in flight is left alone.
+    func runNow(trigger: BackgroundRunTrigger = .manual, budget: TimeInterval = BackgroundRefreshPolicy.budget) async {
         guard !passInFlight else { return }
-        let progress = BackgroundRunProgress(startedAt: Date(), trigger: .manual, requestedEarliest: nil)
-        PrivacyLog.agent(.background, .backgroundWake, reason: PrivacyToken("manual"),
+        let progress = BackgroundRunProgress(startedAt: Date(), trigger: trigger, requestedEarliest: nil)
+        PrivacyLog.agent(.background, .backgroundWake, reason: PrivacyToken.caseName(of: trigger),
                          count: participants.count)
         passInFlight = true
-        await BackgroundWorkRunner.run(participants, progress: progress)
-        finish(progress, expired: false, task: nil)
+        await BackgroundWorkRunner.run(participants, progress: progress, budget: budget)
+        // Shortcuts cancels an action that takes too long; the record says so, as for iOS's own wake.
+        finish(progress, expired: Task.isCancelled, task: nil)
     }
 
     /// Write the record once — whichever of completion and expiry comes first — complete the task
@@ -146,6 +148,7 @@ final class BackgroundRefreshCoordinator {
         PrivacyLog.agent(.background, expired ? .backgroundExpired : .backgroundCompleted,
                          count: ran, seconds: record.seconds)
         task?.setTaskCompleted(success: !expired)
-        if !expired { scheduleNext() }
+        // iOS's own wake asked for the next one before it started.
+        if !expired || task == nil { scheduleNext() }
     }
 }

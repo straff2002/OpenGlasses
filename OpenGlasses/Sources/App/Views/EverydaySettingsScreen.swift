@@ -311,6 +311,18 @@ struct EverydaySettingsScreen: View {
             } label: {
                 Label("Price Watches", systemImage: "tag")
             }
+        case .keepAsking:
+            NavigationLink {
+                KeepAskingSettingsView()
+            } label: {
+                Label("Keep Asking", systemImage: "bell.and.waves.left.and.right")
+            }
+        case .watching:
+            NavigationLink {
+                WatchingSettingsView()
+            } label: {
+                Label("Watching", systemImage: "eye")
+            }
         case .parking:
             NavigationLink {
                 ParkingSettingsView(appState: appState)

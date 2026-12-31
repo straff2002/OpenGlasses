@@ -106,6 +106,36 @@ final class PriceCheckPlannerTests: XCTestCase {
         XCTAssertEqual(plan(at(8), [watch("Met", state: .met), watch("Stopped", state: .stopped)]), .hold(.nothingToCheck))
     }
 
+    // MARK: - When it is next due (Plan LM P5)
+
+    private func nextDue(_ now: Date, ledger: PriceCheckLedger = .empty, _ watches: [PriceWatch],
+                         _ conditions: PriceCheckPlanner.Conditions = .init()) -> Date? {
+        PriceCheckPlanner.nextDue(now: now, calendar: calendar, ledger: ledger, watches: watches, conditions: conditions)
+    }
+
+    func testTheNextCheckIsTheNextSlotNotYetRun() {
+        let milk = watch("Milk")
+        XCTAssertEqual(nextDue(at(5), [milk]), at(7))
+        XCTAssertEqual(nextDue(at(9), [milk]), at(9), "the morning's has not been made")
+        let morningDone = PriceCheckLedger(day: "2026-12-25", searches: 1, slotsRun: [.morning])
+        XCTAssertEqual(nextDue(at(9), ledger: morningDone, [milk]), at(17))
+        let bothDone = PriceCheckLedger(day: "2026-12-25", searches: 2, slotsRun: [.morning, .evening])
+        XCTAssertEqual(nextDue(at(18), ledger: bothDone, [milk]), at(7, day: 26))
+        XCTAssertEqual(nextDue(at(17), ledger: morningDone, [watch("Milk", lastChecked: at(16))]), at(20),
+                       "one checked an hour ago waits out its four hours")
+    }
+
+    func testAWakeIsWantedToEndAWatchAndNeverForNothing() {
+        let ending = watch("Milk", created: at(12, day: 25).addingTimeInterval(-PriceWatch.lifetime))
+        let morningDone = PriceCheckLedger(day: "2026-12-25", searches: 1, slotsRun: [.morning])
+        XCTAssertEqual(nextDue(at(9), ledger: morningDone, [ending]), at(12))
+        XCTAssertEqual(nextDue(at(13), ledger: morningDone, [ending]), at(13), "it is over and has not been told")
+        XCTAssertNil(nextDue(at(9), []))
+        XCTAssertNil(nextDue(at(9), [watch("Met", state: .met)]))
+        XCTAssertNil(nextDue(at(9), [watch("Milk")], .init(enabled: false)))
+        XCTAssertNil(nextDue(at(9), [watch("Milk")], .init(localOnly: true)))
+    }
+
     func testTheDayIsTheWearersOwn() {
         // 11:30 UTC on the 24th is half past midnight on the 25th in Auckland.
         let utc = Date(timeIntervalSince1970: 1_798_111_800)

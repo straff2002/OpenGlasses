@@ -18,23 +18,23 @@ struct AlarmTool: NativeTool {
         "properties": [
             "time": [
                 "type": "string",
-                "description": "The time for the alarm, e.g. '7:00 AM', '6:30', '22:00'. With 'cancel', the time of the alarm to cancel."
+                "description": "e.g. '7:00 AM', '6:30', '22:00'. With 'cancel', which alarm."
             ],
             "date": [
                 "type": "string",
-                "description": "Date for the alarm: 'tomorrow', 'today', or 'YYYY-MM-DD'. Defaults to next occurrence of the time. Leave out with 'repeat'. With 'cancel', only if the user named one day."
+                "description": "'tomorrow', 'today' or 'YYYY-MM-DD'. Default: its next time. Leave out with 'repeat'. With 'cancel', only a day the user named."
             ],
             "repeat": [
                 "type": "string",
-                "description": "Days it repeats on: 'every day', 'weekdays', 'weekends', or day names such as 'Monday, Wednesday'. Leave out for an alarm that rings once."
+                "description": "'every day', 'weekdays', 'weekends' or 'Monday, Wednesday'. Leave out to ring once."
             ],
             "label": [
                 "type": "string",
-                "description": "Label for the alarm, e.g. 'Wake up', 'Take medicine'"
+                "description": "e.g. 'Wake up', 'Take medicine'"
             ],
             "action": [
                 "type": "string",
-                "description": "Action: 'set' to create alarm, 'list' to show pending alarms, 'cancel' to remove one alarm (give its time or label), 'cancel_all' to remove every alarm, only when the user asks for all of them. Defaults to 'set'."
+                "description": "set (default), list, cancel (one alarm: give its time or label), or cancel_all, only when the user asks for all of them."
             ]
         ],
         "required": [] as [String]

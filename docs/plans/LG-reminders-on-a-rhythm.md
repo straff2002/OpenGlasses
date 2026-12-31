@@ -1,7 +1,7 @@
 # Plan LG — Reminders on a Rhythm (every four to five weeks, quiet while one is booked; and keep asking until I say it's done)
 
-**Status:** 📝 Drafted 2026-11-11. Nothing built. The [decisions](#decisions-for-greig-open) below are
-recommendations and are still open.
+**Status:** 🚧 Keep asking built 2026-12-31 (P0's keep-asking half and P2, headless); its device pass (P3) is
+owed. The rhythm half (P1, decisions 1–3) is not built. Decisions 4–8 are taken as recommended; 1–3 are open.
 **Track:** Everyday assistant. Phone, lock screen and spoken audio.
 **Builds on:** Plan [DV](DV-reminders-tool.md) and Plan [DY](DY-my-day-everyday-briefing.md) P0 (`EventKitDayStore`,
 `AppleRemindersTool`), Plan [JH](JH-alarmkit-alarms.md) (`AlarmScheduling`, and why an alarm is not a nag), Plan
@@ -107,20 +107,21 @@ struct RhythmReminder: Codable, Identifiable, Equatable, Sendable {
     var state: RhythmState            // .active / .paused / .ended
 }
 
-struct KeepAskingReminder: Codable, Identifiable, Equatable, Sendable {
+struct KeepAskingReminder: Codable, Identifiable, Equatable, Sendable {   // as built
     let id: UUID
-    var title: String                 // "Text the after-school programme"
-    var firstAskMinutes: Int          // 07:15
-    var intervalMinutes: Int          // 10
-    var deadlineMinutes: Int          // 08:15
-    var days: KeepAskingDays          // .once(date) / .weekdays(exceptions) / .daysOfWeek([..])
-    var occurrence: KeepAskingOccurrence? // today's: asks sent, confirmedAt, stoppedAt
-    var createdBy: KeepAskingOrigin   // .wearer / .routine(planRef) e.g. LH
+    let title: String                 // "Text the after-school programme"
+    let firstAsk: Int                 // 07:15, minutes after midnight
+    let interval: Int                 // 10
+    let deadline: Int                 // 08:15
+    var days: KeepAskingDays          // .once(day:) / .weekly(weekdays:, except: days)
+    let createdAt: Date
+    var outcomes: [KeepAskingOutcome] // how each recent day ended: done, stopped or missed
 }
 ```
 
-One JSON store with the strict-decode and unreadable-means-never-write rules the digest store uses. Every
-item is listed in Settings › Reminders on a Rhythm, editable and removable, and readable by voice.
+Each kind has a store of its own: one JSON file with strict decode, and unreadable means never written over.
+Keep-asking reminders are listed in Settings › Everyday › Keep Asking, removable there, and readable by voice.
+To change one, ask for it again with its new times and remove the old one.
 
 ### 2 · The rhythm (`RhythmJudge`, pure)
 
@@ -160,48 +161,62 @@ Inputs: the reminder, today's date, the clock, the occurrence so far. Output: th
 whether today is a day at all.
 
 - Ask times are `firstAsk, firstAsk + interval, …` up to `deadline`, at most 12 (decision 4).
-- On setup and each morning, the app schedules today's remaining asks as **local notifications** with the
-  identifier `keepasking.<id>.<day>.<n>`, in a new notification category `KEEP_ASKING` with two actions,
-  **Done** and **Stop for today**. iOS allows 64 pending notifications; LG reserves at most 24 and refuses a
-  new keep-asking reminder that would exceed that, saying why.
-- **When the app is alive and the wearer can hear** (`AgentNotificationQueue.canDeliverImmediately`, glasses
-  on, not busy, not in quiet hours), the ask is spoken instead and that slot's notification is removed. When
-  the wearer cannot hear, the notification does the work.
-- **Confirmation** ends it: the Done action, completing a mirrored reminder (decision 6), or a spoken "done",
-  "I've done it", "I've sent it", "sent", "yes, done". **Stop words** end today only: "stop asking", "not
-  today", "skip it today", and the Stop for today action. Either removes all of today's pending asks.
-- **"Done" is ambiguous.** A spoken "done" counts for keep-asking only within 10 minutes after an ask was
-  heard or shown, and never while a Field Assist job is open (`TaskTool` owns "done" there). Outside that
-  window the assistant asks "Do you mean the text to the after-school programme?"
-- **At the deadline** with no confirmation: stop, write `KeepAskingOccurrence.missed`, and hand LE an open
-  loop. Nothing carries over to the next day except through LE.
+- **The window.** Asks are **local notifications** with the identifier `keepasking.<id>.<day>.<n>`, in Plan
+  [LM](LM-background-and-notification-foundation.md)'s category `avenkin.ask-until-done` (**Done**, **Stop for
+  today**). They carry an opaque subject, never the title. iOS holds 64 pending notifications for an app; LG
+  uses at most 24, and plans ahead rather than each morning, because the app may not run in the morning: first
+  the first ask of each of the next 7 days a reminder asks on, then the remaining slots soonest first.
+- **Refilling it.** On launch, on foreground, at midnight and on a time change, after every change to the list,
+  and in the shared background wake (a participant every 12 hours). A phone whose app is never opened still
+  asks at least once on each of the next days that fit.
+- **Refusing.** A new reminder is refused, with the reason, when on its first day it or any other reminder that
+  asks that day would not have all its asks in the window by its own first ask. Ten reminders at most.
+- **The buttons work with the app killed.** Their handler is registered in
+  `application(_:didFinishLaunchingWithOptions:)` with a notification delegate of its own
+  (`LaunchNotificationDelegate`), and needs only the store, which is readable after first unlock. A press removes
+  that day's pending and delivered asks before it returns. Later days still ask.
+- **When the app is alive and the wearer can hear** (the price notice's conditions: someone is there, not
+  quiet hours, nothing being said or heard, the assistant not asleep), the ask is spoken instead and that slot's
+  notification is removed first. The notification comes 20 seconds after the minute to leave room for that. When
+  it cannot be said, or was not heard, the notification does the work.
+- **Confirmation** ends the day: the Done action, the tool's `done` (any language, through the model), or a
+  whole utterance in English such as "done", "I've done it", "I've sent it", "yes, done". **Stop words** end
+  today only: "stop asking", "not today", "skip it today", and the Stop for today action.
+- **"Done" is ambiguous.** The English words count without the model only within 10 minutes after an ask,
+  never while a Field Assist job is open (`TaskTool` owns "done" there), and never while another question is
+  open. When two reminders asked in that window it asks which. Anything else goes to the assistant.
+- **At the deadline** with no confirmation: stop, record the day as missed once (10 minutes after the deadline,
+  when an answer is no longer expected), and hand LE an open loop for a day. Nothing else carries over.
 
 **Not an alarm.** AlarmKit rings through silent mode and Focus with a full-screen alert. Repeating that every
 10 minutes is a siren, not a reminder. Keep-asking uses ordinary notifications that follow the wearer's
 Focus and notification settings (decision 7).
 
-### 4 · The tool
+### 4 · The tools
 
-A new native tool, `rhythm_reminder`, rather than more parameters on `reminder`, so that the plain reminder
-stays simple and its description stays short:
+Two tools rather than more parameters on `reminder`, so that the plain reminder stays simple.
 
-- `add_rhythm` (`title`, `match_words`, `min_days`, `max_days`, `time`, `last_done`)
-- `add_keep_asking` (`title`, `first_ask`, `interval_minutes`, `deadline`, `days`)
-- `list`, `done` (`id` or `title`), `booked` (records a booking the calendar doesn't show), `stop_today`,
-  `pause`, `resume`, `remove`
+**`keep_asking`** (built): `add` (`title`, `first_ask`, `interval_minutes`, `deadline`, `days`, `date`,
+`except`), `list`, `done`, `stop_today`, `remove`. The interval is 10 minutes unless asked for, and at least 5.
+`reminder` points to it. With a reminder set, its definition goes to a cloud model on every turn, because "I took
+them" names no tool.
+
+**`rhythm_reminder`** (not built): `add` (`title`, `match_words`, `min_days`, `max_days`, `time`, `last_done`),
+`list`, `done`, `booked` (records a booking the calendar doesn't show), `pause`, `resume`, `remove`.
 
 Every write is a `localMutation`. A routine from another plan (LH) creates keep-asking reminders through the
 same `KeepAskingStore` API, never by calling the model, and is listed as their creator.
 
 ### 5 · Records and surfaces
 
-- **Activity trail:** "Added the rhythm reminder 'Book a haircut'", "Asked you 3 times; you said done at
-  7:42", "Stood down: haircut booked for 9 December".
-- **My Day:** the owned reminder appears as any reminder does. A keep-asking reminder pending today appears
-  as one row with its next ask time.
+- **Activity trail:** a row for each change made by asking, as every tool has ("Set something to keep asking
+  about"), without the title. A button press, a spoken "done" taken without the model and a missed day add none.
+  For a rhythm: "Stood down: haircut booked for 9 December".
+- **My Day:** a rhythm's owned reminder appears as any reminder does. Keep-asking has no row of its own there
+  until a day is missed.
 - **LE:** a missed keep-asking occurrence is an `OpenLoop` of source `.askAgain`.
-- **Display and watch:** the spoken ask is mirrored as a one-line card with Done; the watch gets the
-  notification as iOS forwards it. No new watch code in v1.
+- **Display and watch:** the spoken ask is mirrored to the lens as any spoken line is, without a Done button; the
+  watch gets the notification as iOS forwards it. No new watch code in v1.
 
 ### 6 · Privacy and cost
 
@@ -210,7 +225,8 @@ on any check. Notification text is the wearer's own title, and follows iOS's pre
 
 ## Decisions for Greig (open)
 
-Recommendations first.
+Recommendations first. **4–8 were taken as recommended for keep asking (2026-12-31).** 1–3 belong to the rhythm
+and are open.
 
 1. **A rhythm's nudge is an Apple reminder LG owns**, not an Avenkin-only notification. It fires on time
    without the app and shows wherever the wearer already looks.
@@ -228,7 +244,7 @@ Recommendations first.
 
 ## Phases (one PR each)
 
-### P0 — the pure core (headless)
+### P0 — the pure core (headless) — keep-asking half ✅ 2026-12-31, rhythm half not built
 
 - `RhythmReminder`, `KeepAskingReminder`, the store and its codecs.
 - `RhythmJudge` (the six rules), the word matcher, `KeepAskingPlanner`, the confirmation and stop-word
@@ -240,17 +256,19 @@ Recommendations first.
   does not; "not today" stops today and tomorrow still asks; a weekday exception skips that day; the 24-slot
   budget refuses the next reminder.
 
-### P1 — the rhythm, wired (headless)
+### P1 — the rhythm, wired (headless) — not built
 
 - `EventKitDayStore` gains reminder notes, the returned identifier and a due-date update.
 - `rhythm_reminder` with the rhythm actions; re-evaluation on launch, foreground, `.EKEventStoreChanged`
   and hourly while alive; the activity trail entries; Settings › Reminders on a Rhythm.
 
-### P2 — keep asking, wired (headless)
+### P2 — keep asking, wired (headless) — ✅ 2026-12-31
 
-- The `KEEP_ASKING` notification category with Done and Stop for today, registered at launch; scheduling and
-  removal; spoken asks through the notification queue when the wearer can hear; the keep-asking actions on
-  the tool; the API LH calls; the LE source; the Display card.
+- The window of notifications and its refills, the two buttons with the app killed, spoken asks, `keep_asking`,
+  the spoken answer before the model, the LE source, Settings › Everyday › Keep Asking, the store in the data
+  registry and the person-erasure walk.
+- Not built: a Display card with its own Done button, and the API for Plan LH's routines (LH has no caller yet;
+  `KeepAskingService.add` is what it would use).
 
 ### P3 — device pass (owed)
 
@@ -258,6 +276,8 @@ Recommendations first.
   change with the app in the foreground, and on next launch with it killed.
 - A keep-asking morning with the phone locked in a pocket (notifications with Done), then with glasses on
   (spoken), confirming by voice and by the button; Focus on; the deadline passing and the line in LE.
+- Done pressed with the app killed: the rest of that day's asks go, and the next day still asks.
+- The app left closed for several days: the first ask still comes each day.
 
 ## Risks
 

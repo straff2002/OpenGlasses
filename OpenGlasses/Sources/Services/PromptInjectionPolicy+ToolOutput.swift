@@ -41,6 +41,8 @@ extension PromptInjectionPolicy {
         "tour",
         // A saved note may be one that an agent sent to the wearer's address (Plan OB P2).
         "list_notes",
+        // "Why did you tell me that?" quotes the headline or the calendar entry (Plan JO).
+        "watch",
     ]
 
     /// How the name of every ready-made Shortcut's tool begins. Written here because this file is

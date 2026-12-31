@@ -391,6 +391,15 @@ final class ToolExposurePolicyTests: XCTestCase {
                        "a job held to its own manuals still seals it")
     }
 
+    /// "I took them" names no tool, so once something keeps asking its tool is declared.
+    func testSomethingThatKeepsAskingHasItsToolDeclared() {
+        XCTAssertFalse(ToolExposureCore.names(fieldJobActive: false, accessibilityMode: false).contains("keep_asking"))
+        XCTAssertTrue(ToolExposureCore.names(fieldJobActive: false, accessibilityMode: false, vaultOnly: true,
+                                             keepsAsking: true).contains("keep_asking"))
+        // Until then the way in is the reminder tool, which is always declared and says where to go.
+        XCTAssertTrue(AppleRemindersTool().description.contains("keep_asking"))
+    }
+
     func testTheOnDemandBlockIsSmallerThanTheSchemasItReplaces() {
         let registry = NativeToolRegistry(locationService: LocationService())
         let block = SystemPromptBuilder.onDemandToolGuide(
