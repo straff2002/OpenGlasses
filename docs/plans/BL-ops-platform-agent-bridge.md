@@ -237,7 +237,7 @@ only on the LAN (`en0`, `MCPGlassesServer.swift:132`). A remote MCP client can't
      the See toggle via the agent. And a capture inside a *granted* turn still fires the Plan BH
      confirm→announce→act flow; the agent wrapper never bypasses per-call consent.
 3. **Reachability for a remote peer.** The peer is off-LAN, so the default surface binds/advertises over
-   the wearer's private mesh network (Greig runs Tailscale — [[user_greig]]) rather than opening `:8765`
+   the wearer's private mesh network (for example Tailscale) rather than opening `:8765`
    to the public internet. The server keeps the bearer token on top of the private-network boundary; no
    port-forward, no public exposure. **Both reachability modes are offered:** mesh (default, for remote)
    **and an explicit LAN grant** (opt-in toggle, for on-site use where the peer is on the same network);

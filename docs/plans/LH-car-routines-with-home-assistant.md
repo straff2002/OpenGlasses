@@ -1,6 +1,6 @@
 # Plan LH — Car Routines with Home Assistant (office day or school run, the car warm on time, switched off if you didn't leave)
 
-**Status:** 📝 Drafted 2026-11-11. Nothing built. The [decisions](#decisions-for-greig-open) are
+**Status:** 📝 Drafted 2026-11-11. Nothing built. The [decisions](#decisions-for-the-owner-open) are
 recommendations and are still open.
 **Track:** Everyday assistant (home and car). No Field Assist dependency.
 **Builds on:** `VehicleTool` (`vehicle_status`) and its planned entity-override follow-up
@@ -193,7 +193,7 @@ small native tool, separate from `vehicle_status` so the read stays read-only:
   named when setting it up), which repeats at its interval until the wearer says done. The routine stores only the link, never the
   reminder's text.
 
-## Decisions for Greig (open)
+## Decisions for the owner (open)
 
 Recommendations first.
 

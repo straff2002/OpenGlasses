@@ -1,6 +1,6 @@
 # Plan LD — Home Cameras Through Home Assistant (is the garage shut, is there a parcel, is anything left on the lawn, frost on the car)
 
-**Status:** 📝 Drafted 2026-11-11. Nothing built. The [decisions](#decisions-for-greig-open) are
+**Status:** 📝 Drafted 2026-11-11. Nothing built. The [decisions](#decisions-for-the-owner-open) are
 recommendations and are still open.
 **Track:** Everyday assistant (home). No Field Assist dependency.
 **Builds on:** `HomeAssistantTool` and `HomeAssistantRESTClient` (the configured URL and token, `EndpointPolicy`
@@ -209,7 +209,7 @@ after a wake word, and (when JO P2 lands) from background refresh, which iOS tim
   Home Assistant and tells the phone. LD's checks are written so that host can run them unchanged (pure kinds,
   typed results).
 
-## Decisions for Greig (open)
+## Decisions for the owner (open)
 
 Recommendations first.
 

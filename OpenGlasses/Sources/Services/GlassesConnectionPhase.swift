@@ -311,7 +311,7 @@ struct GlassesUse: Equatable, Sendable {
 /// listener **holding the glasses' hands-free mic** open. The link itself costs the app nothing.
 /// Since Plan GU the idle listener waits on the phone's own mic by default (`WakeListenPolicy`),
 /// so in the default setup there is nothing on the glasses to release, and none of the rules
-/// below run (Greig, 2026-10-01: glasses off the face with the link up keep the wake word
+/// below run (the owner, 2026-10-01: glasses off the face with the link up keep the wake word
 /// listening on the phone, replies to the phone speaker). The wearer's own Disconnect still
 /// closes voice input — that is `GlassesUse`, not this policy.
 ///

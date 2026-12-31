@@ -338,7 +338,7 @@ location routes cover the border case.
 - **Provider cost and terms** scale with drivers and refresh rate.
 - **Background location** raises App Review questions and battery cost; on only while guiding.
 
-## Decisions for Greig
+## Decisions for the owner
 
 1. **Data provider(s) and keys** (P3/P4 only — no longer blocks P0–P2): TomTom or another for
    incidents; the camera source; a shipped key vs a wearer-supplied one. *Open — needs quotes and

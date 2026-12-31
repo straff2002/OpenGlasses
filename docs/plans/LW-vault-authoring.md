@@ -5,7 +5,7 @@ kits and the paste parser in the core package; the row check, the three proposal
 scoring and `expects` in the export on the phone. **P1 built 2026-11-16** (the screens, headless tests and a UI
 test on the simulator; [as built](#p1--the-screens-headless-plus-a-ui-test-on-the-simulator)). P2 Automotive;
 P3 device pass owed; the P1 strings' catalog sync owed (a separate PR).
-[Decisions](#decisions-for-greig) taken 2026-11-16: 1, 3, 4 and 5 as recommended; 2 replaced by the owner's own
+[Decisions](#decisions-for-the-owner) taken 2026-11-16: 1, 3, 4 and 5 as recommended; 2 replaced by the owner's own
 call (bring your own model by copy and paste, §4a); 6 investigated (the gap is unreachable in production).
 **Track:** Field Assist — your own vaults. Custom Vaults, manual import, the vault editor, export.
 **Builds on:**
@@ -68,7 +68,7 @@ written by hand today:
 - `FieldAssistCapability`: a Field Assist store subscription grants `.fieldWork, .bundledVaults, .ownVaults`; a
   My Manuals subscription grants only `.personalManuals`. **An org licence at `.solo` grants `.fieldWork,
   .bundledVaults` without `.ownVaults`**, so a solo operator on a licence code cannot build a vault at all
-  ([decision 6](#decisions-for-greig)).
+  ([decision 6](#decisions-for-the-owner)).
 - `PersonalManualLibrary.addPrepared` builds a vault behind the scenes (`id: "my-manuals"`, documents only,
   `gating.iap = "my_manuals"`) and installs it with `origin: .personalPDF`. `ManualQuota` holds the personal
   limits (5 manuals, page caps, additions per 30 days).
@@ -133,7 +133,7 @@ templates are written, ideally with an author in that trade.
   existing import path as user-imported, so it is editable and exportable like a hand-built one.
 - **Add manual** on a vault the subscriber owns reuses `ManualFileUpload` and the upload sheet from My Manuals
   (file, publisher link, photographed pages). The limits are the per-file caps only, with no `ManualQuota`
-  ([decision 3](#decisions-for-greig)).
+  ([decision 3](#decisions-for-the-owner)).
 - Each added manual records its `revision` (content hash) and `edition` (from the author, or proposed from the
   cover page), using Plan LV's `VaultDocument.revision`.
 
@@ -157,7 +157,7 @@ review screen does, on *Keep*.
   beside each row. *Keep all* exists per card, never per vault.
 
 The builders above are deterministic and on the phone. The app never drafts with a language model of its own
-([decision 2](#decisions-for-greig)); an author who wants one brings it, by copy and paste (§4a). Proposals and
+([decision 2](#decisions-for-the-owner)); an author who wants one brings it, by copy and paste (§4a). Proposals and
 pasted rows are the same row types, so the review screen and the check below are shared.
 
 ### 4a · Paste and check (bring your own model)
@@ -233,16 +233,16 @@ app, which is out of scope.
 
 When `.ownVaults` arrives on a phone holding `my-manuals`, a one-time card offers *"Move your manuals into a
 vault"*: New Vault with those manuals already in it, then the personal library is emptied
-([decision 5](#decisions-for-greig)).
+([decision 5](#decisions-for-the-owner)).
 
 ### 9 · Where the work runs
 
-On the phone, for the solo subscriber and the partner alike ([decision 1](#decisions-for-greig)). The table
+On the phone, for the solo subscriber and the partner alike ([decision 1](#decisions-for-the-owner)). The table
 reading needs PDFKit, which the Linux service doesn't have, and keeping the manuals on the phone means the
 service never reads one. The portal's part is publishing (Plan LV and the service plan), plus at most a
 plain editor for the Markdown files later.
 
-## Decisions for Greig
+## Decisions for the owner
 
 1. **Where drafting runs.** ✅ *Taken as recommended, 2026-11-16.* *Recommended:* on the phone, for partners too. The partner authors on their own
    phone with their own copies and uploads the export. The service never reads a manual, so nothing about

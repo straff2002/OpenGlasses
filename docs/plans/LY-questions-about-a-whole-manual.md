@@ -212,7 +212,7 @@ KK's timeline and LQ's conversation notes stay exactly as decided. KK writes not
 own requests, where a citation adds nothing the model uses. LQ decided the note reads the timeline and
 never the whole transcript again. This plan doesn't reopen either.
 
-## Decisions for Greig
+## Decisions for the owner
 
 1. **Asked for, or detected?** *Recommended:* it runs only when asked for (or the offer is accepted);
    a detected all-of question gets the offer after the normal answer. *Alternative:* start

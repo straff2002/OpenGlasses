@@ -6,7 +6,7 @@ What is awaited is also looked for in the [email and notifications](#email-and-n
 wearer's own Shortcuts hand over. Its
 [device pass](#as-built-2026-12-31) is owed. Scores, shows, local news, alerts, suggestions, errands and location
 wakes are not built. Drafted 2026-10-21; owner decisions taken the same day,
-see [Decisions](#decisions-for-greig-taken-2026-10-21). Errands and the leaving-home offer added
+see [Decisions](#decisions-for-the-owner-taken-2026-10-21). Errands and the leaving-home offer added
 2026-10-31 as P4; their decisions are still [open](#errand-decisions-open).
 **Builds on:** `AgentScheduler` (typed tasks, as Plan [IW](IW-goals-and-activity-trail.md) P2's goal
 check-ins), `AgentNotificationQueue`, Plan [BZ](BZ-notification-digest.md) (digest, `NotificationPriority`),
@@ -415,7 +415,7 @@ phone tier, never a prerequisite for it — every watcher in this plan works pho
   area only, and keep the watcher list on the device.
 - **Expectation false positives.** A weak match is said as "might be"; a match always names where.
 
-## Decisions for Greig (taken 2026-10-21)
+## Decisions for the owner (taken 2026-10-21)
 
 1. **Agent Mode gate — none.** Watchers, suggestions and expectations all work without Agent Mode.
    Suggestions keep their own switch ("suggest things to watch") so they can be turned off alone.

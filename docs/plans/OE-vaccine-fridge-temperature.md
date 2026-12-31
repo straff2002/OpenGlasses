@@ -213,7 +213,7 @@ its data through §1's other way in.
 **Rough size:** P0 3–4 days. P1 1–1.5 weeks. P2 2–3 days. P3 3–4 days. P4 is two weeks of
 elapsed time. P1 is usable without P2 and P3: the clinic gets alarms and history in the office first.
 
-## Decisions for Greig
+## Decisions for the owner
 
 1. **The broker.** *Recommend:* Mosquitto, self-hosted in the office's Compose project, in the
    Canadian region. *Alternative:* a managed MQTT service (one more third party, its own region

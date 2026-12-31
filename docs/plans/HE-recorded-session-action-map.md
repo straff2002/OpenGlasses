@@ -27,7 +27,7 @@ rest of P3, and P4. No bundle is known to have left a physical phone. **Held ite
 (2026-12-01):** an item the phone knows can't be sent no longer holds recordings back; everything
 else still does (Plan [T](T-offline-field-queue-and-sync.md)). Drafted 2026-10-02 and
 **revised the same day:**
-Greig moved the video analysis and the review surface to Avenkin Office. This plan is now the
+The owner moved the video analysis and the review surface to Avenkin Office. This plan is now the
 phone half — record, timeline, bundle, sync; the office half is specified in
 [`Contracts/recorded-session.md`](../../Contracts/recorded-session.md).
 **Track:** Field Assist (B2B).
@@ -46,7 +46,7 @@ policy), Plan [BV](BV-power-policy.md), Plan [GU](GU-wake-word-audio-and-power.m
 
 ## Trigger
 
-Greig, 2026-10-02: start a recorded session — video recorded while the technician keeps talking to
+The owner, 2026-10-02: start a recorded session — video recorded while the technician keeps talking to
 Avenkin — and, if a procedure is found in the transcript, have a model map the actions in the
 video, tie them to the transcript, and cross-reference them. Later the same day: the analysis and
 the review belong in the office app; the phone records and delivers.
@@ -879,7 +879,7 @@ its on-phone drafting now overlap the office's — see open question 4; GY is no
   trim after acknowledgement — and it is a change in posture that the consent sheet must state.
 - **Storage.** An hour of video is large; the caps and the refusal wording matter.
 
-## Answered by Greig (2026-10-02)
+## Answered by the owner (2026-10-02)
 
 1. **Caps and retention defaults:** 2 GB a session, 8 GB unsynced in total, media trimmed 7 days
    after acknowledgement, expiry prompt at 30 days; nothing unacknowledged is ever deleted
@@ -892,7 +892,7 @@ its on-phone drafting now overlap the office's — see open question 4; GY is no
 5. **Ownership of the five FX items (§4):** FX owns the transport and the outbound guard; this plan
    owns the bundle contract and the phone's sync state machine.
 
-## Answered by Greig (2026-10-05)
+## Answered by the owner (2026-10-05)
 
 On the open points raised as the phases were built: **keep each as built.**
 

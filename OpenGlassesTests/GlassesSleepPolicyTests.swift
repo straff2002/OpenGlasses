@@ -32,7 +32,7 @@ final class GlassesSleepPolicyTests: XCTestCase {
         }
     }
 
-    // MARK: - Idle listening on the phone (Plan GU, Greig's answer 2)
+    // MARK: - Idle listening on the phone (Plan GU, the owner's answer 2)
 
     func testTheListenerHoldsTheGlassesMicOnlyWhenItWaitsOnThem() {
         XCTAssertTrue(GlassesSleepPolicy.holdsGlassesMic(alwaysOnListening: true, idleListensOnGlasses: true))

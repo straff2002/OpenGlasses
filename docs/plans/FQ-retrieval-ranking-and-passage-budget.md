@@ -259,7 +259,7 @@ or whose copy of one is the OCR-recognised one carrying the provenance note.
 sources is not corroboration to a listener, it is repetition — and it costs a slot out of four that a
 genuinely different passage could have used.
 
-**Decision (Greig, 2026-09-21): exempt cross-manual token hits.** A verbatim
+**Decision (the owner, 2026-09-21): exempt cross-manual token hits.** A verbatim
 code match is the strongest evidence the retriever has and it is exactly the case where the same row
 legitimately appears twice; the prose group is where near-duplicates are noise rather than a second
 door. Concretely: MMR runs unconditionally on the non-token group, and on the token-hit group only

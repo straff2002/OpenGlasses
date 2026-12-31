@@ -154,7 +154,7 @@ locked phone in a pocket; toggling share on/off mid-conversation; VoiceOver on t
   numbers, which is itself health data on disk (protected, not backed up, clearable).
 - **App Review 5.1.3**: speak-direct keeps cloud disclosure opt-in, matching the existing toggle.
 
-## Decisions for Greig
+## Decisions for the owner
 
 1. Confirm the missing HealthKit entitlement is a bug to fix now (P0), independent of the rest.
 2. Cache summary numbers for locked-phone answers (recommended) or answer only when unlocked.

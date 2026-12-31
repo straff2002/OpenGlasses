@@ -48,7 +48,7 @@
           <tr><td>Version</td><td>0.5.0, built 6 October 2026</td></tr>
           <tr><td>Runs on</td><td>macOS 13 Ventura or later, on an Apple silicon Mac (M1 and later). Intel Macs and Windows are not supported by this build.</td></tr>
           <tr><td>File</td><td><code>Avenkin-Office-0.5.0-arm64.dmg</code>, 31 MB</td></tr>
-          <tr><td>Signed by</td><td>Developer ID Application: Greig Strafford (B9L8ANZQZX), notarised by Apple and stapled, so it opens without a Gatekeeper warning</td></tr>
+          <tr><td>Signed</td><td>Signed and notarised by Apple, so it opens without a Gatekeeper warning</td></tr>
           <tr><td>Licence</td><td>One per organisation, <a href="mailto:g@skunkworks.kiwi">arranged with us directly</a>. The app runs without one, but cannot pair phones until it is activated.</td></tr>
           <tr><td>Also in the release</td><td>The <a href="https://github.com/straff2002/avenkin-office-releases/releases/download/v0.5.0/Avenkin-Office-Guide.pdf">user guide</a> (PDF) and a <a href="https://github.com/straff2002/avenkin-office-releases/releases/download/v0.5.0/SHA256SUMS"><code>SHA256SUMS</code></a> file, on the <a href="https://github.com/straff2002/avenkin-office-releases/releases/tag/v0.5.0">release page</a></td></tr>
         </table>
@@ -81,7 +81,7 @@
         </table>
       </div>
       <div class="note">
-        <p><strong>In Terminal, from your Downloads folder.</strong> The checksum: <code>shasum -a 256 Avenkin-Office-0.5.0-arm64.dmg</code>. Apple's notarisation of the disk image: <code>spctl -a -vv -t open --context context:primary-signature Avenkin-Office-0.5.0-arm64.dmg</code>, which should report <em>Notarized Developer ID</em> and the signer above. The stapled ticket: <code>xcrun stapler validate Avenkin-Office-0.5.0-arm64.dmg</code>.</p>
+        <p><strong>In Terminal, from your Downloads folder.</strong> The checksum: <code>shasum -a 256 Avenkin-Office-0.5.0-arm64.dmg</code>. Apple's notarisation of the disk image: <code>spctl -a -vv -t open --context context:primary-signature Avenkin-Office-0.5.0-arm64.dmg</code>, which should report <em>Notarized Developer ID</em>. The stapled ticket: <code>xcrun stapler validate Avenkin-Office-0.5.0-arm64.dmg</code>.</p>
       </div>
     </section>
 

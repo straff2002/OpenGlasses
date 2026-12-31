@@ -2,7 +2,7 @@
 
 **Status:** 🔨 P0 built and merged 2026-11-14 (PR 1051, build 681; headless; see [As built](#as-built)). P1 built
 and deployed 2026-11-14 in the private repository: the licence host answers `/a/` to the contract, and every key
-already on the public site answers there too. All six [decisions](#decisions-for-greig) taken 2026-11-14 as
+already on the public site answers there too. All six [decisions](#decisions-for-the-owner) taken 2026-11-14 as
 recommended. Owed: the P2 device pass; decision 1's step once build 681 or later is on the App Store and
 TestFlight; P3 when decision 3's condition is met.
 **Track:** Field Assist — fleet. Activation, the licence host, the public site.
@@ -105,7 +105,7 @@ Three rules matter to the phone:
   vault files and the profiles already use when the host is down) answers `/a/` like a profile: the host first,
   the copy only when the host cannot answer, and a `5xx`, never a `404`, when neither can say.
 - **The path is permanent.** Once a build reads `/a/`, the path must answer for as long as that build is in use,
-  the same rule as the profile addresses inside every code. Decision [5](#decisions-for-greig) names it.
+  the same rule as the profile addresses inside every code. Decision [5](#decisions-for-the-owner) names it.
 
 The contract goes into `Contracts/activation-lookup.md`, written for the service the way LR's
 `Contracts/company-vaults.md` is.
@@ -177,7 +177,7 @@ It has other costs:
 - Retiring a key removes its file from the site, not from the repository's history. Anyone holding a rotated key
   can still fetch its old file from history. On the licence host a withdrawn file is gone (`410`).
 
-Once new keys stop going to the repository ([decision 1](#decisions-for-greig)), the host needs no GitHub
+Once new keys stop going to the repository ([decision 1](#decisions-for-the-owner)), the host needs no GitHub
 credential at all. The job is removed, the owner signs the host out of GitHub, and that token is revoked. It sat
 on an internet-facing machine, so it is not reused. Nothing else on the host uses GitHub. Keys that are already
 on the public site stay there without any credential: serving them is static. Withdrawing one of those during
@@ -223,7 +223,7 @@ both.
   works on the P0 build and on the previous App Store build. A withdrawn key is refused at once on the P0 build.
 - **P3 — retire the public-site copy (later, on decision 3).** The single PR described above.
 
-## Decisions for Greig
+## Decisions for the owner
 
 1. **When new keys stop going to the public repository, and the host signs out of GitHub.** *Taken 2026-11-14 as recommended:* the day
    the P0 build is live on the App Store and on TestFlight. Before that day, keep both, so a key works on any build

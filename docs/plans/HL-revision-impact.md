@@ -14,7 +14,7 @@ Plan [EL](EL-equipment-identity.md) (`VaultModelIndex`), Plan [EM](EM-work-recor
 
 ## Trigger
 
-Greig, 2026-10-03: knowing a manual was replaced is half of change control. The other half is
+The owner, 2026-10-03: knowing a manual was replaced is half of change control. The other half is
 knowing what the replaced one already touched — the job booked for tomorrow on that model, the job
 finished last week that followed the old torque figure — before the next job starts, not after.
 

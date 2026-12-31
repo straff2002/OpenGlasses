@@ -1,7 +1,7 @@
 # Plan LN — Memory Manners (what it never keeps, and how it brings up what it does)
 
 **Status:** 🚧 Built 2026-11-12 — P0–P2 in one PR; P3 device pass owed; catalog sync owed (the new
-strings are listed under [As built](#as-built-2026-11-12)). The [decisions](#decisions-for-greig-taken-2026-11-12)
+strings are listed under [As built](#as-built-2026-11-12)). The [decisions](#decisions-for-the-owner-taken-2026-11-12)
 were all taken as recommended.
 **Track:** Everyday assistant — memory. Every mode that writes memory (Direct, the periodic memory review,
 Agent Mode, the people tool, the brain), and the prompts that tell the model how to use it.
@@ -39,7 +39,7 @@ and treat saved memory as data in the prompt. What we don't have:
 - The periodic memory review, after a conversation where the wearer mentioned their therapist → nothing saved
   about it. The review only keeps sensitive facts the wearer asked it to keep.
 - "Remember I'm allergic to penicillin." → saved, in the Health group, as today. A sensitive fact about the
-  wearer that the wearer asked to keep is the wearer's choice ([decision 1](#decisions-for-greig-taken-2026-11-12)). It
+  wearer that the wearer asked to keep is the wearer's choice ([decision 1](#decisions-for-the-owner-taken-2026-11-12)). It
   never goes to the gateway.
 - "What's a good place for lunch?" → an answer. The wearer's knee is not mentioned. Their stated vegetarianism
   is, because it changes the answer.
@@ -96,7 +96,7 @@ and treat saved memory as data in the prompt. What we don't have:
 | `legalOrHarm` | arrests, convictions, being a victim, abuse, self-harm | word lists |
 | `minor` | the wearer stating they are under 18 or at school | narrow patterns on first-person statements only |
 
-Word lists live in one table, English first ([decision 2](#decisions-for-greig-taken-2026-11-12)). The classifier errs
+Word lists live in one table, English first ([decision 2](#decisions-for-the-owner-taken-2026-11-12)). The classifier errs
 towards matching: a false refusal costs one unsaved fact, which the wearer can say again more plainly; a
 missed one keeps something that should never have been kept.
 
@@ -168,9 +168,9 @@ review and Agent Mode get the never-keep list too. The prompt is the first layer
 
 A one-time, read-only pass classifies existing facts with §1 and shows "N saved facts look sensitive — review"
 on the Memory screen, filtered to them. Nothing is deleted or moved without the wearer
-([decision 3](#decisions-for-greig-taken-2026-11-12)).
+([decision 3](#decisions-for-the-owner-taken-2026-11-12)).
 
-## Decisions for Greig (taken 2026-11-12)
+## Decisions for the owner (taken 2026-11-12)
 
 All four taken as recommended.
 

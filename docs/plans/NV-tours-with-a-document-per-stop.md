@@ -117,7 +117,7 @@ default; it uses the location permission the app already asks for.
 the voice moves, the Home card, battery and data use over two hours, and a live session's camera
 answers with the stop's documents in view. Recorded as a phone check with a support report.
 
-## Decisions for Greig
+## Decisions for the owner
 
 **All six taken 2026-12-06 as recommended** (owner: "Take all six NV decisions as recommended").
 

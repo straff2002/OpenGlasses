@@ -196,7 +196,7 @@ was cleared. A caption under the stored-credential row says where the credential
 Clear asks for and removes. Clinical identifiers are not cleared: they are edited in place on the
 same screen. Still owed: item 3 (device share matrix) and item 4's public privacy page.
 
-**Decision, 2026-10-16 (Greig): Clear stays fail-closed.** On a phone with no passcode, "Clear FHIR
+**Decision, 2026-10-16 (the owner): Clear stays fail-closed.** On a phone with no passcode, "Clear FHIR
 credentials" refuses and says a passcode is needed, as the audit-log clear does. This is a
 confirmed product decision, not a gap to relax: a phone that cannot prove its owner cannot clear
 the credential.

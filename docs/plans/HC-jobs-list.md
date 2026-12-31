@@ -14,7 +14,7 @@ flow, the send queue, sign-off, debriefs, jobs ahead), Plan [HB](HB-field-assist
 
 ## Trigger
 
-Greig, 2026-10-02:
+The owner, 2026-10-02:
 
 1. Under the Jobs tab, a **list of jobs** with an **Add new job** action. Selecting a job opens it,
    with a clear way back to the list. Add new job opens a new job exactly as the tab does today.

@@ -5,7 +5,7 @@
 the Live gate and one-second meter in `RealtimeSessionManager` with backstops at each socket's `connect()`,
 the Standard products in `StoreKitService` and one subscription group in the `.storekit`, the paywall,
 Settings › Subscription, the Home line, the developer setting "Meter as a store build" and the review-notes
-line; owed: P3 sandbox/device pass. All 13 [decisions](#decisions-for-greig) taken as recommended on
+line; owed: P3 sandbox/device pass. All 13 [decisions](#decisions-for-the-owner) taken as recommended on
 2026-11-25. **Changed by the owner 2026-12-26:** the free allowance is **5 minutes a day**, was 15, and
 Standard has a **free first week** through an App Store introductory offer (decision 13 reversed). The Home
 line now turns amber below 1 minute, was 3. The same day decision 4 was replaced: **quick help seeing is free
@@ -223,7 +223,7 @@ On the phone-only archive with a sandbox account:
 - run Live to zero: one warning, then a clean close;
 - ask Siri at zero: the line is spoken and the notification opens the sheet.
 
-## Decisions for Greig
+## Decisions for the owner
 
 Taken 2026-11-25: all 13 as recommended.
 

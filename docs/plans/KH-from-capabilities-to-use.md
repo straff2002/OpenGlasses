@@ -14,7 +14,7 @@ someone).
 
 ## Why
 
-Greig, 2026-10-31: people get connected and then ask what they can do with it. "We've all these
+The owner, 2026-10-31: people get connected and then ask what they can do with it. "We've all these
 capabilities, how do we turn them into features?" And on settings: "there's so much detail in the
 settings, and tbh, they aren't grouped together well."
 

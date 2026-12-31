@@ -355,7 +355,7 @@ finds `price_watch` through `lookup_tools`.
 - **Region.** Currency symbols are ambiguous (`$`); the wearer's currency is assumed and said when
   it matters ("twelve dollars, if that's New Zealand dollars").
 
-## Decisions for Greig
+## Decisions for the owner
 
 1. **Not a GF recipe.** The price extractor and watch checker are the value and must be tested
    native code; GF has no extraction logic yet. *Recommend native.* (A GF add-on could later add a

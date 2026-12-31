@@ -17,7 +17,7 @@
 
 ## Trigger
 
-Greig, 2026-10-03: organisations that build or service complex equipment run on one rule — everyone
+The owner, 2026-10-03: organisations that build or service complex equipment run on one rule — everyone
 works from the approved revision, and a replaced one is withdrawn everywhere it was sent. A field
 assistant that answers from manuals has to keep that rule or it cannot be trusted with them.
 

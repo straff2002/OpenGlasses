@@ -24,7 +24,7 @@ final class TurnMicHandoffTests: XCTestCase {
                                              routePortAvailable: true), .phone, "stood down")
         XCTAssertEqual(TurnMicHandoff.target(micRoute: .glasses, glassesStoodDown: false, glassesWorn: false,
                                              routePortAvailable: true), .phone,
-                       "off the face with the link up: the phone (Greig, answer 2)")
+                       "off the face with the link up: the phone (the owner, answer 2)")
         XCTAssertEqual(TurnMicHandoff.target(micRoute: .glasses, glassesStoodDown: false, glassesWorn: true,
                                              routePortAvailable: false), .phone, "port not there")
         XCTAssertEqual(TurnMicHandoff.target(micRoute: .headset, glassesStoodDown: false, glassesWorn: nil,

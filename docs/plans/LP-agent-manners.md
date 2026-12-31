@@ -1,6 +1,6 @@
 # Plan LP — Agent Manners (ask once before a plan, say what's happening, don't start over by accident)
 
-**Status:** 🚧 Built 2026-11-13 (P0–P1); P2 device pass owed. The four [decisions](#decisions-for-greig)
+**Status:** 🚧 Built 2026-11-13 (P0–P1); P2 device pass owed. The four [decisions](#decisions-for-the-owner)
 were taken 2026-11-13, as recommended. What was built, and every deviation, is under [As built](#as-built).
 **Track:** Agent Mode and the remote agents — how multi-step work asks, talks and stops. Spoken first; the lens
 and the phone already show more.
@@ -146,7 +146,7 @@ body only.
   are made distinct: `session_search` finds a conversation by topic words; `brain recall` answers a question about
   what was said, including "yesterday" and "last week".
 
-## Decisions for Greig
+## Decisions for the owner
 
 Taken 2026-11-13, as recommended (1–4 below). Decision 1's grant lifetime is "as long as the plan runs",
 capped at five minutes (`PlanApproval.grantLifetimeCeiling`), with every unspent grant revoked when the plan

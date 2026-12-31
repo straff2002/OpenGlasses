@@ -252,7 +252,7 @@ four dietary samples per meal.
   cannot.
 - **Background.** Until P3 the honest product is time-based coaching; the plan says so in copy.
 
-## Decisions for Greig
+## Decisions for the owner
 
 1. **Time-based first (P1) and distance in the background at P3** (recommended), or wait for GL P2
    and ship distance from the start?

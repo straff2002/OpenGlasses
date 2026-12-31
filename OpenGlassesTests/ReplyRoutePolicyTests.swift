@@ -101,12 +101,12 @@ final class ReplyRoutePolicyTests: XCTestCase {
 
     func testRoundTripsAndKeysAreOpaque() throws {
         var ledger = SwitchTimeLedger()
-        ledger.record(0.6, device: SwitchTimeLedger.deviceKey(portUID: "Greig's Ray-Ban Meta-uid"))
+        ledger.record(0.6, device: SwitchTimeLedger.deviceKey(portUID: "Sam's Ray-Ban Meta-uid"))
         let decoded = try JSONDecoder().decode(SwitchTimeLedger.self, from: JSONEncoder().encode(ledger))
         XCTAssertEqual(decoded, ledger)
-        let key = SwitchTimeLedger.deviceKey(portUID: "Greig's Ray-Ban Meta-uid")
-        XCTAssertFalse(key.lowercased().contains("greig"), "never the wearer's device name")
-        XCTAssertEqual(key, SwitchTimeLedger.deviceKey(portUID: "Greig's Ray-Ban Meta-uid"), "stable")
+        let key = SwitchTimeLedger.deviceKey(portUID: "Sam's Ray-Ban Meta-uid")
+        XCTAssertFalse(key.lowercased().contains("sam"), "never the wearer's device name")
+        XCTAssertEqual(key, SwitchTimeLedger.deviceKey(portUID: "Sam's Ray-Ban Meta-uid"), "stable")
         XCTAssertNotEqual(key, SwitchTimeLedger.deviceKey(portUID: "other"))
     }
 }

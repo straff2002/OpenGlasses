@@ -20,7 +20,7 @@ is still the open job"), Plan [HC](HC-jobs-list.md) (the Jobs list and links int
 
 ## Trigger
 
-Greig, 2026-10-03, after a paused job adopted an unrelated conversation on his phone (fixed
+The owner, 2026-10-03, after a paused job adopted an unrelated conversation on his phone (fixed
 separately: a paused job now claims nothing until it is resumed, and an open job is shown on the
 session card). The follow-on questions were the real ones:
 
@@ -141,7 +141,7 @@ without softening the rule.
   Confirming switches (§1), marks the update opened, and shows it — and, in a voice session, reads
   it out.
 - The confirmation is the guard against a clock started by accident. There is no "peek" that reads
-  the update without switching: Greig's decision is that reading an update is work on that job.
+  the update without switching: the owner's decision is that reading an update is work on that job.
 - An interval that began from an update and ended within a short threshold with nothing said or
   done is kept in the record but marked so, and the job's page offers to discard it. The rule is
   not weakened; an obvious mis-tap is cheap to undo.
@@ -225,7 +225,7 @@ P0 and P1 are useful with no office and should ship on their own.
 
 Not part of this plan; recorded here because it came up with it and shapes §6.
 
-Greig, 2026-10-03: seniors who support many technicians will move to the office application, and
+The owner, 2026-10-03: seniors who support many technicians will move to the office application, and
 it would be useful for that to run on an iPad. That is a different thing from the office an
 administrator runs:
 

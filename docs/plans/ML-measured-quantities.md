@@ -337,7 +337,7 @@ the build PR, after MK's. P4 is the catalog PR. P5 is a report.
   line's `quantityScale` is 3, and each `each`/`pack` line's `quantityScaled` is a multiple of
   1,000.
 
-## Decisions for Greig
+## Decisions for the owner
 
 **All nine taken 2026-11-19 as recommended** (owner: "1-9 yes, build it").
 

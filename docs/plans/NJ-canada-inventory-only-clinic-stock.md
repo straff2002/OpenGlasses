@@ -356,7 +356,7 @@ weeks for an inventory-only pilot.
 - Every existing stock, org-profile, settings-visibility, catalog and brand guard class, the
   security-regression classes, the full suite and a Release build.
 
-## Decisions for Greig
+## Decisions for the owner
 
 1. **Shared granularity.** *Recommend:* per day, line, lot, kind and reason (§2). *Alternative:*
    per week, which is safer for a small clinic but too coarse for the daily check against the EMR.
