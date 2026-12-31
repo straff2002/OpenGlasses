@@ -401,7 +401,7 @@ final class MessageAndDeviceTrailTests: XCTestCase {
         }
         let tool = AgentControlTool()
         Config.setAgentModeEnabled(false)
-        await expect("Didn't start a coding-agent run", tool, ["action": "start", "prompt": "Tidy the tests"], "Agent Mode is off")
+        await expect("Didn't start a coding-agent run", tool, ["action": "start", "prompt": "Tidy the tests"], "isn't allowed to work on its own yet")
         Config.setAgentModeEnabled(true)
         shared.speak = { _ in }
         shared.setHarness(Agent())

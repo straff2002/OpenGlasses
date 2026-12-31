@@ -82,7 +82,7 @@ final class SystemPromptBuilderTests: XCTestCase {
 
     func testTheGuideSaysWhereTheVoiceIsChangedInTheHubsOwnWords() {
         let guide = SystemPromptBuilder.appGuide(appName: "Avenkin")
-        let connections = SettingsCatalog.category(.connections).title
+        let connections = SettingsHub.path(to: .connections)
         XCTAssertTrue(guide.contains("Your voice"))
         XCTAssertTrue(guide.contains("Settings > \(connections) > Services & Integrations"))
         XCTAssertTrue(guide.contains("Avenkin app"))
@@ -90,12 +90,11 @@ final class SystemPromptBuilderTests: XCTestCase {
 
     func testTheGuideNamesOnlyCategoriesTheHubDraws() {
         let guide = SystemPromptBuilder.appGuide(appName: "Avenkin")
-        for id in [SettingsCategoryID.voice, .intelligence, .tools, .devices, .lookAndFeel] {
+        for id in [SettingsCategoryID.voice, .intelligence, .automation, .tools, .devices, .lookAndFeel] {
             XCTAssertTrue(guide.contains("Settings > \(SettingsHub.path(to: id))"), id.rawValue)
         }
         XCTAssertTrue(guide.contains("Settings > Assistant > Voice & Triggers"))
-        XCTAssertTrue(guide.contains("Settings > Assistant > Agentic Features"))
-        for gone in ["AI & Personality", "Tools & Actions"] {
+        for gone in ["AI & Personality", "Tools & Actions", "Agentic Features", "Settings > Connections"] {
             XCTAssertFalse(guide.contains(gone), gone)
             XCTAssertFalse(SystemPromptBuilder.onDeviceAppGuide(appName: "Avenkin").contains(gone), gone)
         }

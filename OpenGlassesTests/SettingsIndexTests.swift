@@ -55,8 +55,7 @@ final class SettingsIndexTests: XCTestCase {
                                             agentMode: switches, fieldAssistUnlocked: switches,
                                             fieldAssistOn: switches, watchInstalled: switches, myDayOn: switches,
                                             experimental: switches, metaExperimental: switches,
-                                            agentRelayPresent: switches, ownAgentsOn: switches,
-                                            localMCPServer: switches)))
+                                            agentRelayPresent: switches, ownAgentsOn: switches)))
                         }
                     }
                 }
@@ -73,7 +72,7 @@ final class SettingsIndexTests: XCTestCase {
                                                         fieldAssistUnlocked: true, fieldAssistOn: true,
                                                         watchInstalled: true, myDayOn: true,
                                                         experimental: true, metaExperimental: true,
-                                                        agentRelayPresent: true, ownAgentsOn: true, localMCPServer: true)
+                                                        agentRelayPresent: true, ownAgentsOn: true)
 
     // MARK: - Nothing hidden leaks
 
@@ -100,7 +99,6 @@ final class SettingsIndexTests: XCTestCase {
                     case .glassesSupported: XCTAssertTrue(conditions.phone.glassesSupported, "\(entry.id) — \(name)")
                     case .notSimpleMode: XCTAssertFalse(conditions.simpleMode, "\(entry.id) — \(name)")
                     case .agentMode: XCTAssertTrue(conditions.agentMode, "\(entry.id) — \(name)")
-                    case .localMCPServer: XCTAssertTrue(conditions.localMCPServer, "\(entry.id) — \(name)")
                     case .experimental:
                         XCTAssertTrue(conditions.experimental && categories.contains(.advanced), "\(entry.id) — \(name)")
                     case .metaExperimental:
@@ -163,8 +161,10 @@ final class SettingsIndexTests: XCTestCase {
 
     func testAPinnedKeyIsHiddenFromTheTechnicianUnlessItMustBeSeen() {
         let shown = ids(SettingsSearchConditions(context: Self.ceilingsOnly, agentMode: true))
-        XCTAssertFalse(shown.contains("agentic-features"), "a page whose only control is pinned is not linked")
-        XCTAssertFalse(shown.contains("let-agents-see"))
+        XCTAssertFalse(shown.contains("work-on-its-own"), "the pinned switch is not drawn")
+        for id in Self.needTheSwitch { XCTAssertFalse(shown.contains(id), id) }
+        XCTAssertTrue(shown.isSuperset(of: Self.stepOne), "step 1 never needs the switch")
+        XCTAssertTrue(shown.isSuperset(of: Self.neverNeededTheSwitch), "nor do these, pinned switch or not")
         // Instant Replay pinned off is drawn read-only, so it is still found.
         XCTAssertTrue(shown.contains("instant-replay"))
         XCTAssertTrue(ids(SettingsSearchConditions(agentMode: true)).contains("let-agents-see"))
@@ -194,7 +194,7 @@ final class SettingsIndexTests: XCTestCase {
 
     func testThePhoneOnlyBuildOffersNoGlassesScreen() {
         let glassesOnly: Set<SettingsScreenID> = [.glasses, .displayBackend, .smartRing, .templeTaps, .reading,
-                                                  .mcpServer, .bandPractice, .lensFitCheck, .hudMirror,
+                                                  .bandPractice, .lensFitCheck, .hudMirror,
                                                   .fingerspelling]
         var phoneOnly = everythingOn
         phoneOnly.phoneOnlyBuild = true
@@ -224,38 +224,102 @@ final class SettingsIndexTests: XCTestCase {
         XCTAssertTrue(ids(everythingOn).isSuperset(of: ["glasses", "display-backend", "glasses-display-hud"]))
     }
 
-    func testRuntimeSwitchesGateTheirScreens() {
+    /// Automation & Agents: what is found whatever the switch says, and what is found only with it on.
+    static let stepOne: Set<String> = ["category-automation", "email-message-checks", "read-notifications", "notification-digest"]
+    /// Step 4's rows that had no gate before they moved here, and have none now.
+    static let neverNeededTheSwitch: Set<String> = ["gateways", "mcp-servers", "custom-tools"]
+    static let needTheSwitch: [String] = [
+        "agent-must-ask-first", "quick-questions-check-ins", "run-on-device-model", "coding-agents", "let-agents-see",
+        "suggested-skills", "scheduled-tasks",
+        "ready-made-shortcuts", "connect-your-own-agents", "your-agents", "agent-activity", "your-computer",
+    ]
+
+    func testAutomationEntriesFollowTheSwitchAsThePageDoes() {
         let off = ids(SettingsSearchConditions())
         let on = ids(everythingOn)
-        for id in ["scheduled-tasks", "suggested-skills", "mcp-server", "let-agents-see", "run-on-device-model",
-                   "my-day-contents", "scheduled-delivery", "my-day-on-home", "apple-watch", "field-sync",
-                   "experts", "workiz", "category-assisting", "connect-your-own-agents", "your-agents",
-                   "agent-activity", "your-computer", "ready-made-shortcuts", "read-notifications"] {
+        XCTAssertTrue(off.isSuperset(of: Self.stepOne))
+        XCTAssertTrue(off.isSuperset(of: Self.neverNeededTheSwitch), "moving a row takes nothing away")
+        XCTAssertTrue(off.contains("work-on-its-own"))
+        for id in Self.needTheSwitch {
             XCTAssertFalse(off.contains(id), id)
             XCTAssertTrue(on.contains(id), id)
         }
-        XCTAssertTrue(off.contains("agentic-features"), "its own switch is on it")
+    }
+
+    /// Plan PL P1: the page is a category now. A pin for the old entry opens it.
+    func testThePageThatBecameACategoryKeepsItsPins() {
+        XCTAssertEqual(SettingsIndex.replacements["agentic-features"], "category-automation")
+        XCTAssertEqual(SettingsIndex.entry("category-automation")?.title, "Automation & Agents")
+        XCTAssertNil(SettingsIndex.entry("agentic-features"))
+        XCTAssertEqual(SettingsPins(ids: ["agentic-features"]).visible(in: SettingsSearchConditions()).map(\.id),
+                       ["category-automation"])
+    }
+
+    /// The phone's own tool server runs in a development build only, so it has no row and no search
+    /// entry in any build. A pin for its screen opens the page it was on.
+    func testThePhonesOwnToolServerIsNotFoundAndItsPinOpensThePage() {
+        XCTAssertNil(SettingsIndex.entry("mcp-server"))
+        XCTAssertFalse(ids(everythingOn).contains("mcp-server"))
+        XCTAssertEqual(SettingsIndex.replacements["mcp-server"], "category-automation")
+        XCTAssertEqual(SettingsPins(ids: ["mcp-server"]).visible(in: everythingOn).map(\.id), ["category-automation"])
+        for words in ["Let other apps use this phone", "MCP server"] {
+            let found = SettingsSearch.results(for: words, in: everythingOn).map(\.entry.title)
+            XCTAssertFalse(found.contains("Let other apps use this phone"), words)
+        }
+    }
+
+    /// Someone who knows a row by the name it had still finds it, and the switch is found by what it unlocks.
+    func testTheOldNamesAndWhatTheSwitchUnlocksFindTheirRows() {
+        let expected = ["agentic features": "category-automation", "agent mode": "work-on-its-own",
+                        "agent safety": "agent-must-ask-first", "remote agents": "coding-agents",
+                        "let agents see": "let-agents-see", "gateways": "gateways", "MCP": "mcp-servers",
+                        "custom tools": "custom-tools", "suggested skills": "suggested-skills",
+                        "chattiness": "quick-questions-check-ins"]
+        for (words, id) in expected {
+            XCTAssertTrue(SettingsSearch.results(for: words, in: everythingOn).map(\.id).contains(id), "\(words) → \(id)")
+        }
+        for words in ["scheduled tasks", "check-ins", "coding agents", "your computer", "agent server", "tool servers"] {
+            XCTAssertTrue(SettingsSearch.results(for: words, in: SettingsSearchConditions()).map(\.id)
+                .contains("work-on-its-own"), words)
+        }
+    }
+
+    func testRuntimeSwitchesGateTheirScreens() {
+        let off = ids(SettingsSearchConditions())
+        let on = ids(everythingOn)
+        for id in ["scheduled-tasks", "suggested-skills", "let-agents-see", "run-on-device-model",
+                   "my-day-contents", "scheduled-delivery", "my-day-on-home", "apple-watch", "field-sync",
+                   "experts", "workiz", "category-assisting", "connect-your-own-agents", "your-agents",
+                   "agent-activity", "your-computer", "ready-made-shortcuts"] {
+            XCTAssertFalse(off.contains(id), id)
+            XCTAssertTrue(on.contains(id), id)
+        }
+        XCTAssertTrue(off.contains("work-on-its-own"), "the switch itself")
         XCTAssertTrue(off.contains("enable-field-assist"))
     }
 
-    /// A release build can't run the local MCP server, so nothing there finds, pins or opens its screen.
-    func testAReleaseBuildNeverOffersTheLocalMCPServer() throws {
-        var release = everythingOn
-        release.localMCPServer = LocalServiceExposurePolicy(buildFlavor: .release).permitsListener(for: .mcpGlasses)
-        XCTAssertFalse(ids(release).contains("mcp-server"))
-        XCTAssertFalse(SettingsIndex.opens(.screen(.mcpServer), in: release))
-        XCTAssertTrue(SettingsPins(ids: ["mcp-server"]).visible(in: release).isEmpty)
-        XCTAssertTrue(ids(release).contains("mcp-servers"), "the servers Avenkin connects to are still offered")
-
-        let tools = try XCTUnwrap(Self.viewSources.first { $0.file == "SettingsScreens.swift" }?.text)
-        XCTAssertTrue(tools.contains("if LocalServiceExposurePolicy.current.permitsListener(for: .mcpGlasses), Config.agentModeEnabled,"),
-                      "the row follows the same rule")
+    /// Your computer is the first row of step 3. It needs step 2 and nothing else: no relay, no
+    /// "Connect your own agents", and a build with no unfinished features has it too.
+    func testYourComputerNeedsOnlyTheSwitch() {
+        for (label, change) in [("no relay", { $0.agentRelayPresent = false }), ("switched off", { $0.ownAgentsOn = false }),
+                                ("not in the build", { $0.experimental = false })]
+            as [(String, (inout SettingsSearchConditions) -> Void)] {
+            var conditions = everythingOn
+            change(&conditions)
+            XCTAssertTrue(ids(conditions).contains("your-computer"), label)
+        }
+        var noAgentMode = everythingOn
+        noAgentMode.agentMode = false
+        XCTAssertFalse(ids(noAgentMode).contains("your-computer"))
+        for words in ["Avenkin Desk", "QR code", "scan the code", "pair computer"] {
+            XCTAssertTrue(SettingsSearch.results(for: words, in: everythingOn).map(\.id).contains("your-computer"), words)
+        }
     }
 
     /// The two screens are found only where their rows are: Agent Mode, a relay, the switch, and a
     /// build that has unfinished features. The switch itself needs all but the switch.
     func testTheWearersOwnAgentsAreFoundOnlyWhereTheirRowsAre() {
-        let screens: Set<String> = ["your-agents", "agent-activity", "your-computer"]
+        let screens: Set<String> = ["your-agents", "agent-activity"]
         for (label, change) in [("no Agent Mode", { $0.agentMode = false }), ("no relay", { $0.agentRelayPresent = false }),
                                 ("switched off", { $0.ownAgentsOn = false }), ("not in the build", { $0.experimental = false })]
             as [(String, (inout SettingsSearchConditions) -> Void)] {
@@ -265,7 +329,7 @@ final class SettingsIndexTests: XCTestCase {
             XCTAssertEqual(ids(conditions).contains("connect-your-own-agents"), label == "switched off", label)
         }
         XCTAssertEqual(SettingsIndex.entry("your-agents").map { SettingsIndex.breadcrumb(for: $0, on: SettingsHubPhone(glassesSupported: true)) }?
-            .hasSuffix("Agentic Features"), true)
+            .hasSuffix("Automation & Agents"), true)
     }
 
     func testReadyMadeShortcutsAreFoundWithAgentModeAndNeedNoRelay() {
@@ -292,10 +356,9 @@ final class SettingsIndexTests: XCTestCase {
     static let pinnedIDs: [String] = [
         "category-intelligence", "ai-models", "realtime-models", "end-quiet-session", "personas",
         "system-prompt", "keep-talking-without-signal", "smart-routing", "auto-model-routing",
-        "model-fallback", "stuck-reply", "narrate-model-switches", "vision-images", "agentic-features",
-        "let-agents-see", "run-on-device-model", "look-up-tools", "openai-gpt-live-models", "scan-local-network",
+        "model-fallback", "stuck-reply", "narrate-model-switches", "vision-images",
+        "look-up-tools", "openai-gpt-live-models", "scan-local-network",
         "unasked-on-openai-realtime", "unasked-on-gemini-live",
-        "connect-your-own-agents", "ready-made-shortcuts", "read-notifications", "your-agents", "agent-activity", "your-computer",
         "category-voice", "assistant-name",
         "listen-for-wake-phrase", "go-to-sleep", "wake-phrase", "push-to-talk", "siri-questions", "quiet-after-actions",
         "sounds", "thinking-sound", "connecting-cue", "pause-before-answering", "speaker-mode", "interrupt-when-you-speak", "one-question-at-a-time",
@@ -305,10 +368,14 @@ final class SettingsIndexTests: XCTestCase {
         "category-everyday", "user-memory", "what-avenkin-remembers", "conversation-history",
         "remember-earlier", "conversation-notes", "memory-suggestions", "goals", "activity",
         "memory-enrichment", "my-day", "my-day-on-home", "my-day-contents", "ready-to-send-cards",
-        "scheduled-delivery", "scheduled-tasks", "price-watches", "walking-navigation", "parking", "smart-home-control",
+        "scheduled-delivery", "scheduled-tasks", "price-watches", "keep-asking", "walking-navigation", "parking", "smart-home-control",
         "ai-messaging", "music-podcasts", "home-assistant", "translation", "health", "ai-health-vault",
         "health-summaries", "first-aid", "share-health", "private-conversations", "category-my-manuals",
         "try-other-wordings", "reword-spoken-questions",
+        "category-automation", "email-message-checks", "read-notifications", "notification-digest", "work-on-its-own", "agent-must-ask-first",
+        "quick-questions-check-ins", "run-on-device-model", "your-computer", "coding-agents", "let-agents-see",
+        "connect-your-own-agents", "ready-made-shortcuts", "your-agents", "agent-activity",
+        "gateways", "mcp-servers", "custom-tools", "suggested-skills",
         "category-devices", "glasses", "wake-listen-mic", "listen-when-glasses-connect", "reply-audio", "sleep-when-quiet",
         "update-glasses-app", "update-glasses-firmware", "instant-replay", "display-backend",
         "temple-taps", "pause-after-a-tap", "hey-meta-open-avenkin", "swipe-manual-pages", "twist-to-zoom",
@@ -324,9 +391,9 @@ final class SettingsIndexTests: XCTestCase {
         "time-billing", "experts", "expert-stream-transport", "category-assisting",
         "category-look-and-feel", "theme", "accent-colour", "languages", "character", "category-tools", "quick-actions",
         "tools", "always-allowed", "offline-mode", "custom-vaults", "personal-notes", "documents", "study-mode", "reading",
-        "health-vault", "custom-tools", "skill-packs", "add-ons", "siri-search", "mcp-server", "playbooks",
-        "skill-store", "voice-skills", "suggested-skills", "category-connections", "works-with-iphone",
-        "weather-data", "services", "gateways", "mcp-servers", "category-capture", "recordings",
+        "health-vault", "skill-packs", "add-ons", "siri-search", "playbooks",
+        "skill-store", "voice-skills", "category-connections", "works-with-iphone",
+        "weather-data", "services", "category-capture", "recordings",
         "meeting-records", "caption-sessions", "camera-recording-streaming", "category-display",
         "glasses-display-hud", "hud-choice-buttons", "lens-keeps-phone-mic", "display-busy-hint",
         "follow-ups-on-display", "answers-on-lens", "highlight-colour", "practise-band", "fit-check",
@@ -384,8 +451,15 @@ final class SettingsIndexTests: XCTestCase {
         XCTAssertEqual(try crumb("insights"), "Devices & Privacy › Hardware & Privacy")
         XCTAssertEqual(try crumb("display-backend"), "Devices & Privacy › Glasses")
         XCTAssertEqual(try crumb("glasses-display-hud"), "Devices & Privacy › Glasses › Display & HUD")
-        XCTAssertEqual(try crumb("weather-data"), "Connections › Works with your iPhone")
+        XCTAssertEqual(try crumb("weather-data"), "Tools & Skills › Works with your iPhone")
         XCTAssertEqual(try crumb("auto-model-routing"), "Assistant › Smart Routing")
+        // Plan PL: the page is the category, so nothing on it says its name twice.
+        XCTAssertEqual(try crumb("category-automation"), "Settings")
+        XCTAssertEqual(try crumb("work-on-its-own"), "Automation & Agents")
+        XCTAssertEqual(try crumb("coding-agents"), "Automation & Agents")
+        XCTAssertEqual(try crumb("your-computer"), "Automation & Agents")
+        XCTAssertEqual(try crumb("mcp-servers"), "Automation & Agents")
+        XCTAssertEqual(try crumb("run-on-device-model"), "Automation & Agents › Quick questions and check-ins")
     }
 
     // MARK: - The index stays complete
@@ -477,8 +551,11 @@ final class SettingsIndexTests: XCTestCase {
     static let expectedTypes: [SettingsScreenID: String] = [
         .realtimeModels: "RealtimeModelsView", .personas: "PersonasView", .systemPrompt: "PromptPresetsView",
         .smartRouting: "SmartRoutingView", .visionImages: "LLMImageSettingsView",
-        .agenticFeatures: "AgenticFeaturesView", .yourAgents: "YourAgentsView", .agentActivity: "AgentActivityView", .yourComputer: "YourComputerView",
-        .readyMadeShortcuts: "ShortcutCatalogueView", .readNotifications: "ReadNotificationsView",
+        .emailMessageChecks: "AutomationChecksView", .readNotifications: "ReadNotificationsView",
+        .notificationDigest: "DigestSettingsView",
+        .mustAskFirst: "SafetyRulesView", .quickQuestions: "AgentQuickQuestionsView",
+        .codingAgents: "AgentHarnessSettingsView", .yourAgents: "YourAgentsView", .agentActivity: "AgentActivityView", .yourComputer: "YourComputerView",
+        .readyMadeShortcuts: "ShortcutCatalogueView",
         .templeTaps: "TempleTapSettingsView",
         .buttonsAndGestures: "ButtonsAndGesturesView", .sounds: "SoundsSettingsView", .memory: "MemoryView",
         .goals: "GoalsView", .activity: "ActivityView", .myDayContents: "MyDayContentsSettingsView",
@@ -500,7 +577,7 @@ final class SettingsIndexTests: XCTestCase {
         .customVaults: "VaultManagerView", .personalNotes: "VaultFilesEditorView", .studyMode: "DeckListView",
         .reading: "ReadingStatsView", .healthVault: "HealthVaultEditorView", .customTools: "CustomToolsView",
         .skillPacks: "SkillPacksSettingsView", .addOns: "AddOnsSettingsView", .siriSearch: "SiriExposureView",
-        .mcpServer: "MCPServerSettingsView", .playbooks: "PlaybooksSettingsView", .skillStore: "ClawHubBrowserView",
+        .playbooks: "PlaybooksSettingsView", .skillStore: "ClawHubBrowserView",
         .voiceSkills: "VoiceSkillsManagerView", .suggestedSkills: "SuggestedSkillsView",
         .appleIntegrations: "AppleIntegrationsSettingsScreen", .weatherData: "WeatherDataAboutView",
         .services: "ServicesSettingsView", .gateways: "GatewaySettingsView", .mcpServers: "MCPServersView",

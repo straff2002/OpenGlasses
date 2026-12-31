@@ -179,7 +179,7 @@ final class GoalsScreenModel: ObservableObject {
 
     static func blockedReason(_ action: StepAction, agentModeEnabled: Bool) -> String {
         if action.needsAgentMode && !agentModeEnabled {
-            return String(localized: "Needs Agentic Features, which is off.",
+            return String(localized: "Needs Avenkin to be allowed to work on its own. Turn that on in Settings, Automation & Agents.",
                           comment: "Goals screen: why a step's scheduled check cannot be set up.")
         }
         return String(localized: "The tool this needs is switched off.",
@@ -190,7 +190,7 @@ final class GoalsScreenModel: ObservableObject {
     func checkInNote(for goalID: UUID) -> String? {
         guard let goal = store.goal(id: goalID), goal.checkIn != .none else { return nil }
         if !environment.agentModeEnabled() {
-            return String(localized: "Check-ins are paused while Agentic Features is off. Your goal stays as it is.",
+            return String(localized: "Check-ins are paused while Avenkin isn't allowed to work on its own. Your goal stays as it is.",
                           comment: "Goals screen: check-ins need Agent Mode.")
         }
         if goal.state == .paused {

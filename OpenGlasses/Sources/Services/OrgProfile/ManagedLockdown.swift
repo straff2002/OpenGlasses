@@ -49,6 +49,12 @@ struct ManagedLockdown: Equatable, Sendable {
             .subtracting(Self.openByDefault)
         locked.formUnion(locking.subtracting(Self.pinnedOpen))
         locked.subtract(opening)
+        // Plan PL P1: Automation & Agents was a page inside AI & Personality. A profile written
+        // before it became a category still means it by `intelligence`; one that names it either way
+        // is taken at its word. This is the only such rule.
+        if opening.contains(.intelligence), !opening.contains(.automation), !locking.contains(.automation) {
+            locked.remove(.automation)
+        }
         lockedCategories = locked
         self.closedTools = closedTools
     }

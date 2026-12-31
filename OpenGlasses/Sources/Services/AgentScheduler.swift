@@ -4,7 +4,7 @@ import UserNotifications
 
 /// Scheduled background tasks for the agent personality mode.
 /// Runs periodic agent prompts (calendar checks, awareness, self-reflection)
-/// only when Agentic Features is enabled.
+/// only while the assistant may work on its own (`Config.agentModeEnabled`).
 @MainActor
 class AgentScheduler: ObservableObject {
     @Published var isRunning = false

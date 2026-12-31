@@ -108,7 +108,7 @@ struct SkillPackToolWrapper: NativeTool {
         case .gateway(let task):
             // Standing rule: gateway/autonomous features are inert without Agent Mode.
             guard Config.agentModeEnabled else {
-                return "This skill delegates to the remote agent, and Agent Mode is off. Enable Agent Mode in Settings to use it."
+                return "This skill hands the task to the remote agent, and Avenkin isn't allowed to work on its own yet. Turn that on in Settings, Automation & Agents."
             }
             let filled = Self.substitute(template: task, args: args, settings: settingsValues)
             guard let bridge = AppStateProvider.shared?.openClawBridge else {

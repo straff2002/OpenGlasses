@@ -63,6 +63,8 @@ enum SensitiveStore: String, CaseIterable {
     case agentSchedule
     case agentNotificationQueue
     case notificationDigest
+    /// The apps whose notifications are said aloud (Plan OW): names, switches and how the last one went.
+    case notificationReadoutApps
     case goals
     /// The products whose price the wearer asked to be told about (Plan IZ P2).
     case priceWatches
@@ -578,6 +580,21 @@ enum SensitiveStore: String, CaseIterable {
                           owner: "NotificationDigestService",
                           ownerPaths: ["OpenGlasses/Sources/Services/Digest/NotificationDigestService.swift"],
                           location: "Documents/notification_digest.json")
+
+        case .notificationReadoutApps:
+            // Read Notifications Aloud (Plan OW): the names of apps on the wearer's own phone, each
+            // app's switch, and when and how its last notification went. Never a notification's
+            // words, their length or a hash of them. Backed up like other preferences, because an app
+            // the wearer switched off should stay off on a new phone.
+            return Record(store: self, dataClass: .preference, subjectLinkage: .wearer,
+                          protection: .platformDefault, backupExcluded: false,
+                          retention: .policy("at most \(NotificationReadoutApps.limit) apps; the one heard from "
+                                             + "longest ago that is switched on is dropped"),
+                          deleteAll: .api("NotificationReadoutApps.deleteAll()"),
+                          deleteSubject: .notSubjectLinked,
+                          owner: "NotificationReadoutApps",
+                          ownerPaths: ["OpenGlasses/Sources/Services/Notifications/NotificationReadoutApps.swift"],
+                          location: "preferences key `notificationReadoutApps`")
 
         case .priceWatches:
             // Price watches (Plan IZ P2): a product's name, the price asked for, and the best price

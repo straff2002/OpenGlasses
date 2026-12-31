@@ -37,11 +37,8 @@ enum SettingsIndexGate: Hashable, Sendable {
     case experimental
     /// As `experimental`, for Meta's experimental glasses features, which have a flag of their own.
     case metaExperimental
-    /// Agentic Features is on.
+    /// The assistant may work on its own (`Config.agentModeEnabled`).
     case agentMode
-    /// This build can run the developer server for a Claude Code session on the same network
-    /// (`LocalServiceExposurePolicy`). Never a release build.
-    case localMCPServer
     /// This copy has a relay for the wearer's own agents (`AgentRelayAvailability.relay`).
     case agentRelayPresent
     /// Connect your own agents is on.
@@ -65,13 +62,16 @@ enum SettingsIndexGate: Hashable, Sendable {
 /// compile without a screen.
 enum SettingsScreenID: String, CaseIterable, Sendable {
     // AI & Personality
-    case realtimeModels, personas, systemPrompt, smartRouting, visionImages, agenticFeatures
-    case yourAgents, agentActivity, yourComputer, readyMadeShortcuts, readNotifications
+    case realtimeModels, personas, systemPrompt, smartRouting, visionImages
     // Voice & Triggers
     case buttonsAndGestures, sounds
     // Everyday
     case memory, goals, activity, myDayContents, preparedCards, myDayDelivery, scheduledTasks, priceWatches, keepAsking, watching
     case navigation, parking, music, homeAssistant, translation, health
+    // Automation & Agents. The page itself is the category's own screen.
+    case emailMessageChecks, readNotifications, notificationDigest, mustAskFirst, readyMadeShortcuts, quickQuestions
+    case codingAgents, yourAgents, agentActivity, yourComputer
+    case gateways, mcpServers, customTools, suggestedSkills
     // Devices & Privacy
     case glasses, displayBackend, templeTaps, appleWatch, smartRing, hardwarePrivacy, insights, teleprompterOnPhone
     case healthFitness, medicalCompliance, cloudAISharing, processingSummary
@@ -80,10 +80,10 @@ enum SettingsScreenID: String, CaseIterable, Sendable {
     // Look & Feel
     case languages, character
     // Tools & Actions
-    case quickActions, tools, alwaysAllowed, customVaults, personalNotes, studyMode, reading, healthVault, customTools
-    case skillPacks, addOns, siriSearch, mcpServer, playbooks, skillStore, voiceSkills, suggestedSkills
+    case quickActions, tools, alwaysAllowed, customVaults, personalNotes, studyMode, reading, healthVault
+    case skillPacks, addOns, siriSearch, playbooks, skillStore, voiceSkills
     // Connections
-    case appleIntegrations, weatherData, services, gateways, mcpServers
+    case appleIntegrations, weatherData, services
     // Capture & Streaming
     case recordings, meetingRecords, captionSessions
     // Display & HUD
@@ -100,7 +100,6 @@ enum SettingsScreenID: String, CaseIterable, Sendable {
         case .weatherData: return .appleIntegrations
         case .insights, .teleprompterOnPhone: return .hardwarePrivacy
         case .displayBackend, .templeTaps: return .glasses
-        case .yourAgents, .agentActivity, .yourComputer, .readyMadeShortcuts, .readNotifications: return .agenticFeatures
         default: return nil
         }
     }
@@ -150,16 +149,13 @@ struct SettingsSearchConditions: Equatable, Sendable {
     /// This copy has a relay for the wearer's own agents, and they are switched on.
     var agentRelayPresent: Bool
     var ownAgentsOn: Bool
-    /// This build can run the local MCP server: a Debug build only.
-    var localMCPServer: Bool
 
     init(simpleMode: Bool = false, context: ManagedSettingsContext = .unmanaged,
          phone: SettingsHubPhone = SettingsHubPhone(glassesSupported: true), phoneOnlyBuild: Bool = false,
          assistingPresent: Bool = false, agentMode: Bool = false, fieldAssistUnlocked: Bool = false,
          fieldAssistOn: Bool = false, watchInstalled: Bool = false, myDayOn: Bool = false,
          experimental: Bool = false, metaExperimental: Bool = false,
-         agentRelayPresent: Bool = false, ownAgentsOn: Bool = false,
-         localMCPServer: Bool = false) {
+         agentRelayPresent: Bool = false, ownAgentsOn: Bool = false) {
         self.simpleMode = simpleMode
         self.context = context
         self.phone = phone
@@ -174,7 +170,6 @@ struct SettingsSearchConditions: Equatable, Sendable {
         self.metaExperimental = metaExperimental
         self.agentRelayPresent = agentRelayPresent
         self.ownAgentsOn = ownAgentsOn
-        self.localMCPServer = localMCPServer
     }
 }
 
@@ -209,8 +204,8 @@ enum SettingsIndex {
 
     /// Whether `destination` may be opened now: a screen entry for it is visible. What an opened
     /// result re-checks on every draw. It asks about the screen rather than the setting, so a switch
-    /// moved on that very screen (Agentic Features off, say) does not take the screen away under
-    /// the person, while a lock, Simple Mode or a profile still does.
+    /// moved on that very screen does not take the screen away under the person, while a lock, Simple
+    /// Mode or a profile still does.
     static func opens(_ destination: SettingsDestination, in conditions: SettingsSearchConditions) -> Bool {
         visible(in: conditions).contains { $0.kind == .screen && $0.destination == destination }
     }
@@ -235,7 +230,6 @@ enum SettingsIndex {
         case .experimental: return conditions.experimental && categories.contains(.advanced)
         case .metaExperimental: return conditions.metaExperimental && categories.contains(.advanced)
         case .agentMode: return conditions.agentMode
-        case .localMCPServer: return conditions.localMCPServer
         case .agentRelayPresent: return conditions.agentRelayPresent
         case .ownAgentsOn: return conditions.ownAgentsOn
         case .fieldAssistUnlocked: return conditions.fieldAssistUnlocked
@@ -290,8 +284,9 @@ enum SettingsIndex {
     /// The whole index, in hub order. Built on demand so titles follow the language. Dynamic rows —
     /// one per vault, per handover, per add-on, per model — are not indexed; their screen is.
     static var entries: [SettingsIndexEntry] {
-        intelligence + voice + everyday + devices + accessibility + fieldAssist + assisting
-            + lookAndFeel + tools + connections + capture + display + advanced + diagnostics
+        let first: [SettingsIndexEntry] = intelligence + voice + everyday + automation + devices + accessibility
+        let rest: [SettingsIndexEntry] = fieldAssist + assisting + lookAndFeel + tools + connections
+        return first + rest + capture + display + advanced + diagnostics
     }
 
     private static func screen(_ id: String, _ title: String, _ keywords: String = "",
@@ -352,7 +347,6 @@ enum SettingsIndex {
     // MARK: AI & Personality
 
     private static var intelligence: [SettingsIndexEntry] {
-        let agentic: [SettingsIndexGate] = [.managed(.key(.agentModeEnabled))]
         let entries: [SettingsIndexEntry] = [
             categoryScreen(.intelligence, String(localized: "model, models, AI, persona, prompt, behaviour, behavior", comment: "Settings search keywords, comma-separated")),
             setting("ai-models", String(localized: "AI Models"),
@@ -389,41 +383,11 @@ enum SettingsIndex {
             screen("vision-images", String(localized: "Vision Images"),
                    String(localized: "photo, image, resolution, camera", comment: "Settings search keywords, comma-separated"),
                    in: .intelligence, opens: .screen(.visionImages)),
-            screen("agentic-features", String(localized: "Agentic Features"),
-                   String(localized: "agent, agent mode, autonomous, background tasks", comment: "Settings search keywords, comma-separated"),
-                   in: .intelligence, opens: .screen(.agenticFeatures), gate: agentic),
-            setting("let-agents-see", String(localized: "Let Agents See"), in: .intelligence,
-                    on: .screen(.agenticFeatures), gate: agentic + [.agentMode]),
-            setting("run-on-device-model", String(localized: "Run On-Device Model"),
-                    String(localized: "MLX, local, on-device", comment: "Settings search keywords, comma-separated"),
-                    in: .intelligence, on: .screen(.agenticFeatures), gate: agentic + [.agentMode]),
             setting("look-up-tools", String(localized: "Look Up Tools on Demand"),
                     String(localized: "tool definitions, context", comment: "Settings search keywords, comma-separated"),
                     in: .intelligence, gate: [.managed(.key(.organizationToolDefinitionsMode))]),
         ]
-        // Drawn by `ExperimentalOnly`, so found where that shows it.
-        let shortcuts = screen("ready-made-shortcuts", ShortcutEntryWording.screenTitle,
-                               String(localized: "Siri Shortcuts, add a Shortcut, Focus, Do Not Disturb, Low Power Mode", comment: "Settings search keywords, comma-separated"),
-                               in: .intelligence, opens: .screen(.readyMadeShortcuts),
-                               gate: agentic + [.agentMode, .experimental])
-        let notifications = screen("read-notifications", String(localized: "Read Notifications Aloud"),
-                                   String(localized: "notification, notifications, speak, announce, Shortcuts, automation", comment: "Settings search keywords, comma-separated"),
-                                   in: .intelligence, opens: .screen(.readNotifications), gate: agentic + [.agentMode])
-        let ownAgents = agentic + [.agentMode, .agentRelayPresent]
-        let ownAgentScreens = [
-            screen("your-agents", BetaMark.name(String(localized: "Your agents")),
-                   String(localized: "connect an agent, connector, sign-in code, one-time code, Claude, ChatGPT, Codex", comment: "Settings search keywords, comma-separated"),
-                   in: .intelligence, opens: .screen(.yourAgents), gate: ownAgents + [.experimental, .ownAgentsOn]),
-            screen("agent-activity", String(localized: "Agent activity"),
-                   String(localized: "what agents asked, agent history, agent log", comment: "Settings search keywords, comma-separated"),
-                   in: .intelligence, opens: .screen(.agentActivity), gate: ownAgents + [.experimental, .ownAgentsOn]),
-            screen("your-computer", BetaMark.name(String(localized: "Your computer")),
-                   String(localized: "send a picture, Mac, Windows, Linux, Avenkin Desk, Codex, Claude Code, pair computer", comment: "Settings search keywords, comma-separated"),
-                   in: .intelligence, opens: .screen(.yourComputer), gate: ownAgents + [.experimental, .ownAgentsOn]),
-        ]
         return entries + experimental(.models, in: .intelligence)
-            + experimental(.agentMode, in: .intelligence, on: .screen(.agenticFeatures), gate: ownAgents)
-            + [shortcuts, notifications] + ownAgentScreens
     }
 
     // MARK: Voice & Triggers
@@ -596,6 +560,91 @@ enum SettingsIndex {
             categoryScreen(.myManuals, String(localized: "manuals, PDF, documents, guides", comment: "Settings search keywords, comma-separated")),
         ]
         return entries + experimental(.myManuals, in: .myManuals)
+    }
+
+    // MARK: Automation & Agents
+
+    /// Plan PL. The page is the category's own screen, so nothing on it is a level below itself. The
+    /// checks, the digest, the agent server, tool servers and the tools you made have no gate: those
+    /// rows never need the switch. The rest are found only while the page lets them be opened, which
+    /// is with the switch on (`AutomationRowsPolicy`).
+    private static var automation: [SettingsIndexEntry] {
+        let shown: [SettingsIndexGate] = [.managed(.key(.agentModeEnabled))]
+        let agentMode = shown + [.agentMode]
+        // Drawn by `ExperimentalOnly`, so found where that shows it.
+        let shortcuts = screen("ready-made-shortcuts", ShortcutEntryWording.screenTitle,
+                               String(localized: "Siri Shortcuts, add a Shortcut, Focus, Do Not Disturb, Low Power Mode", comment: "Settings search keywords, comma-separated"),
+                               in: .automation, opens: .screen(.readyMadeShortcuts),
+                               gate: agentMode + [.experimental])
+        let ownAgents = agentMode + [.agentRelayPresent]
+        let ownAgentScreens = [
+            screen("your-agents", BetaMark.name(String(localized: "Your agents")),
+                   String(localized: "connect an agent, connector, sign-in code, one-time code, Claude, ChatGPT, Codex", comment: "Settings search keywords, comma-separated"),
+                   in: .automation, opens: .screen(.yourAgents), gate: ownAgents + [.experimental, .ownAgentsOn]),
+            screen("agent-activity", String(localized: "Agent activity"),
+                   String(localized: "what agents asked, agent history, agent log", comment: "Settings search keywords, comma-separated"),
+                   in: .automation, opens: .screen(.agentActivity), gate: ownAgents + [.experimental, .ownAgentsOn]),
+        ]
+        return automationSteps(shown: shown, agentMode: agentMode)
+            + experimental(.agentMode, in: .automation, gate: ownAgents)
+            + [shortcuts] + ownAgentScreens + automationServers(agentMode: agentMode)
+    }
+
+    /// The page, and its rows down to the coding agents.
+    private static func automationSteps(shown: [SettingsIndexGate],
+                                        agentMode: [SettingsIndexGate]) -> [SettingsIndexEntry] {
+        [
+            categoryScreen(.automation, String(localized: "agentic features, agentic mode, agent mode, agent, autonomous, background tasks, automation", comment: "Settings search keywords, comma-separated")),
+            screen("email-message-checks", String(localized: "Email and Message Checks", comment: "Screen title: daily checks of unread mail and messages."),
+                   String(localized: "unread, mail, inbox, texts, daily check, Shortcuts", comment: "Settings search keywords, comma-separated"),
+                   in: .automation, opens: .screen(.emailMessageChecks)),
+            screen("read-notifications", String(localized: "Read Notifications Aloud"),
+                   String(localized: "notification, notifications, speak, announce, Shortcuts, automation", comment: "Settings search keywords, comma-separated"),
+                   in: .automation, opens: .screen(.readNotifications)),
+            screen("notification-digest", String(localized: "Notification Digest"),
+                   String(localized: "what's new, digest, notifications, summary, glance", comment: "Settings search keywords, comma-separated"),
+                   in: .automation, opens: .screen(.notificationDigest)),
+            setting("work-on-its-own", String(localized: "Let Avenkin work on its own"),
+                    String(localized: "agentic features, agentic mode, agent mode, scheduled tasks, check-ins, goals, coding agents, your computer, agent server, tool servers, autonomous", comment: "Settings search keywords, comma-separated"),
+                    in: .automation, gate: shown),
+            screen("agent-must-ask-first", String(localized: "What it must ask first"),
+                   String(localized: "agent safety, safety rules, approval, quiet hours, geofence", comment: "Settings search keywords, comma-separated"),
+                   in: .automation, opens: .screen(.mustAskFirst), gate: agentMode),
+            screen("quick-questions-check-ins", String(localized: "Quick questions and check-ins"),
+                   String(localized: "agent model, chattiness, behaviour, behavior, check frequency, how often, speaks up", comment: "Settings search keywords, comma-separated"),
+                   in: .automation, opens: .screen(.quickQuestions), gate: agentMode),
+            setting("run-on-device-model", String(localized: "Answer quick questions on this phone"),
+                    String(localized: "run on-device model, MLX, local, on-device", comment: "Settings search keywords, comma-separated"),
+                    in: .automation, on: .screen(.quickQuestions), gate: agentMode),
+            screen("your-computer", BetaMark.name(String(localized: "Your computer")),
+                   String(localized: "send a picture, Mac, Windows, Linux, Avenkin Desk, Codex, Claude Code, pair computer, scan the code, QR code", comment: "Settings search keywords, comma-separated"),
+                   in: .automation, opens: .screen(.yourComputer), gate: agentMode),
+            screen("coding-agents", String(localized: "Coding agents"),
+                   String(localized: "remote agents, OpenClaw, Codex, Claude Code, coding agent", comment: "Settings search keywords, comma-separated"),
+                   in: .automation, opens: .screen(.codingAgents), gate: agentMode),
+            setting("let-agents-see", String(localized: "Send a picture with a task"),
+                    String(localized: "let agents see, camera, photo, picture", comment: "Settings search keywords, comma-separated"),
+                    in: .automation, gate: agentMode),
+        ]
+    }
+
+    /// Agent servers, tools and skills. The agent server, tool servers and the tools you made had no
+    /// gate where they were and have none here (`AutomationRowsPolicy.neverNeedingSwitch`).
+    private static func automationServers(agentMode: [SettingsIndexGate]) -> [SettingsIndexEntry] {
+        [
+            screen("gateways", String(localized: "Your own agent server"),
+                   String(localized: "gateway, gateways, OpenClaw, Hermes, agents", comment: "Settings search keywords, comma-separated"),
+                   in: .automation, opens: .screen(.gateways)),
+            screen("mcp-servers", String(localized: "Tool servers it can use"),
+                   String(localized: "MCP, MCP servers, tool servers, connectors", comment: "Settings search keywords, comma-separated"),
+                   in: .automation, opens: .screen(.mcpServers)),
+            screen("custom-tools", String(localized: "Tools you made"),
+                   String(localized: "custom tools, script, webhook", comment: "Settings search keywords, comma-separated"),
+                   in: .automation, opens: .screen(.customTools)),
+            screen("suggested-skills", String(localized: "Skills it suggests"),
+                   String(localized: "suggested skills, suggestions", comment: "Settings search keywords, comma-separated"),
+                   in: .automation, opens: .screen(.suggestedSkills), gate: agentMode),
+        ]
     }
 
     // MARK: Devices & Privacy
@@ -798,7 +847,7 @@ enum SettingsIndex {
 
     private static var tools: [SettingsIndexEntry] {
         [
-            categoryScreen(.tools, String(localized: "tools, actions, skills, playbooks", comment: "Settings search keywords, comma-separated")),
+            categoryScreen(.tools, String(localized: "tools, actions, skills, library, playbooks", comment: "Settings search keywords, comma-separated")),
             screen("quick-actions", String(localized: "Quick Actions"),
                    String(localized: "widget, shortcuts", comment: "Settings search keywords, comma-separated"),
                    in: .tools, opens: .screen(.quickActions)),
@@ -827,9 +876,6 @@ enum SettingsIndex {
             screen("health-vault", String(localized: "Health Vault"),
                    String(localized: "medical records, medications", comment: "Settings search keywords, comma-separated"),
                    in: .tools, opens: .screen(.healthVault)),
-            screen("custom-tools", String(localized: "Custom Tools"),
-                   String(localized: "script, webhook", comment: "Settings search keywords, comma-separated"),
-                   in: .tools, opens: .screen(.customTools)),
             screen("skill-packs", String(localized: "Skill Packs"), in: .tools, opens: .screen(.skillPacks)),
             screen("add-ons", String(localized: "Add-ons"),
                    String(localized: "plugins, extensions", comment: "Settings search keywords, comma-separated"),
@@ -837,10 +883,6 @@ enum SettingsIndex {
             screen("siri-search", String(localized: "Siri & Search"),
                    String(localized: "Siri, Shortcuts, Spotlight", comment: "Settings search keywords, comma-separated"),
                    in: .tools, opens: .screen(.siriSearch)),
-            screen("mcp-server", String(localized: "MCP Server"),
-                   String(localized: "Mac, server", comment: "Settings search keywords, comma-separated"),
-                   in: .tools, opens: .screen(.mcpServer),
-                   gate: [.glassesBuild, .localMCPServer, .agentMode, .managed(.key(.mcpServerEnabled))]),
             screen("playbooks", String(localized: "Playbooks"),
                    String(localized: "routines, scripts, automation", comment: "Settings search keywords, comma-separated"),
                    in: .tools, opens: .screen(.playbooks)),
@@ -848,8 +890,6 @@ enum SettingsIndex {
                    String(localized: "ClawHub, skills, community", comment: "Settings search keywords, comma-separated"),
                    in: .tools, opens: .screen(.skillStore)),
             screen("voice-skills", String(localized: "Voice Skills"), in: .tools, opens: .screen(.voiceSkills)),
-            screen("suggested-skills", String(localized: "Suggested Skills"), in: .tools,
-                   opens: .screen(.suggestedSkills), gate: [.agentMode]),
         ]
     }
 
@@ -857,7 +897,7 @@ enum SettingsIndex {
 
     private static var connections: [SettingsIndexEntry] {
         [
-            categoryScreen(.connections, String(localized: "apps, services, integrations, gateways, MCP", comment: "Settings search keywords, comma-separated")),
+            categoryScreen(.connections, String(localized: "connections, apps, services, integrations", comment: "Settings search keywords, comma-separated")),
             screen("works-with-iphone", String(localized: "Works with your iPhone"),
                    String(localized: "Calendar, Reminders, Contacts, HomeKit, Alarms, Maps, Apple apps", comment: "Settings search keywords, comma-separated"),
                    in: .connections, opens: .screen(.appleIntegrations)),
@@ -867,12 +907,6 @@ enum SettingsIndex {
             screen("services", String(localized: "Services & Integrations"),
                    String(localized: "ElevenLabs, voices, web search, Perplexity", comment: "Settings search keywords, comma-separated"),
                    in: .connections, opens: .screen(.services)),
-            screen("gateways", String(localized: "Gateways"),
-                   String(localized: "OpenClaw, Hermes, agents", comment: "Settings search keywords, comma-separated"),
-                   in: .connections, opens: .screen(.gateways)),
-            screen("mcp-servers", String(localized: "MCP Servers"),
-                   String(localized: "tool servers", comment: "Settings search keywords, comma-separated"),
-                   in: .connections, opens: .screen(.mcpServers)),
         ]
     }
 
@@ -966,6 +1000,11 @@ enum SettingsIndex {
         "send-todays-activity": "send-a-report",
         "report-a-problem": "send-a-report",
         "export-diagnostics": "send-a-report",
+        // Plan PL P1: the page became a category of its own.
+        "agentic-features": "category-automation",
+        // The phone's own tool server has no row: it runs in a development build only. A pin for
+        // its screen opens the page it was on.
+        "mcp-server": "category-automation",
     ]
 
     /// The names of the six rows *Send a Report* replaced (Plan NO), so they still find it, and the

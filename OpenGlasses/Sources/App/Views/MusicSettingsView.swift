@@ -20,14 +20,14 @@ struct MusicSettingsView: View {
 
     var body: some View {
         Form {
-            // Plan KW §1: the same switches as Connections › Works with your iPhone, here because
+            // Plan KW §1: the same switches as Tools & Skills › Works with your iPhone, here because
             // this is where people look for them.
             Section {
                 ToolSwitchRows(integrations: AppleIntegration.voicePlayback)
             } header: {
                 Text("By Voice")
             } footer: {
-                Text("Podcasts open in Apple Podcasts; there's nothing to sign in to. These are the same switches as in Connections › Works with your iPhone.")
+                Text("Podcasts open in Apple Podcasts; there's nothing to sign in to. These are the same switches as in Tools & Skills › Works with your iPhone.")
             }
             defaultSection
             appleMusicSection

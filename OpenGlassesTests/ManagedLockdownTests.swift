@@ -12,7 +12,7 @@ final class ManagedLockdownTests: XCTestCase {
 
     func testTheStandardSetLocksEverythingButTheBasicsAndFieldAssist() {
         XCTAssertEqual(ManagedLockdown.standard.lockedCategories,
-                       [.intelligence, .voice, .everyday, .devices, .myManuals, .tools, .connections, .capture, .display, .advanced])
+                       [.intelligence, .voice, .everyday, .automation, .devices, .myManuals, .tools, .connections, .capture, .display, .advanced])
         XCTAssertTrue(ManagedLockdown.standard.closedTools.isEmpty)
     }
 
@@ -80,10 +80,30 @@ final class ManagedLockdownTests: XCTestCase {
         XCTAssertEqual(everything.count, SettingsCategoryID.allCases.count)
         XCTAssertEqual(everything.filter { SettingsLockPolicy.lock($0.id, lockdown: .standard, restricted: true) == .locked }
                            .map(\.id),
-                       [.intelligence, .voice, .everyday, .myManuals, .tools, .connections, .capture, .display, .advanced])
+                       [.intelligence, .voice, .everyday, .automation, .myManuals, .tools, .connections, .capture, .display, .advanced])
         XCTAssertEqual(everything.filter { SettingsLockPolicy.lock($0.id, lockdown: .standard, restricted: true).isLocked }
                            .map(\.id),
-                       [.intelligence, .voice, .everyday, .devices, .myManuals, .tools, .connections, .capture, .display, .advanced])
+                       [.intelligence, .voice, .everyday, .automation, .devices, .myManuals, .tools, .connections, .capture, .display, .advanced])
+    }
+
+    // MARK: - Automation & Agents (Plan PL)
+
+    /// It was a page of AI & Personality, so a profile written before it had a name opens it with that.
+    func testAutomationOpensWithTheAssistantAndWithNothingElse() {
+        func locked(open: [String]? = nil, lock: [String]? = nil) -> Bool {
+            ManagedLockdown.resolve(.init(open: open, lock: lock)).0.lockedCategories.contains(.automation)
+        }
+        XCTAssertTrue(ManagedLockdown.standard.lockedCategories.contains(.automation), "locked by default")
+        XCTAssertFalse(locked(open: ["intelligence"]))
+        XCTAssertTrue(locked(open: ["intelligence"], lock: ["automation"]), "a profile that names it decides")
+        XCTAssertFalse(locked(open: ["automation"]))
+        XCTAssertTrue(locked(open: ["connections"]))
+        XCTAssertTrue(locked(open: ["tools"]))
+        XCTAssertTrue(locked(open: ["connections", "tools", "everyday"]))
+        XCTAssertTrue(ManagedLockdown.resolve(.init(open: ["automation"])).0.lockedCategories.contains(.intelligence),
+                      "the rule runs one way")
+        XCTAssertFalse(ManagedLockdown.pinnedOpen.contains(.automation))
+        XCTAssertFalse(ManagedLockdown.openByDefault.contains(.automation))
     }
 
     // MARK: - The profile's adjustments

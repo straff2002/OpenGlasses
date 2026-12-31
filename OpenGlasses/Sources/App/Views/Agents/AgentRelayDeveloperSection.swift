@@ -14,7 +14,7 @@ struct AgentRelayDeveloperSection: View {
     var body: some View {
         OGSection(
             header: "Agent Relay",
-            footer: "Nothing outside this phone can reach the test relay, and agents added on it stop working when the app is relaunched. With a relay, Agentic Features shows Connect your own agents."
+            footer: "Nothing outside this phone can reach the test relay, and agents added on it stop working when the app is relaunched. With a relay, Automation & Agents shows Connect your own agents."
         ) {
             OGRow("On-phone test relay", isOn: $usesOnPhoneTest, icon: "point.3.connected.trianglepath.dotted")
             OGDivider()

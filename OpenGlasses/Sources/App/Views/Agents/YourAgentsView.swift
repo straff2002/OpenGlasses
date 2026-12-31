@@ -2,7 +2,7 @@ import SwiftUI
 import UIKit
 import UserNotifications
 
-// Plan OB P2, P2b — the agents the wearer connected: the rows in Agentic Features, the list, and
+// Plan OB P2, P2b — the agents the wearer connected: the rows in Automation & Agents, the list, and
 // adding one. The decisions are in `AgentRelayCoordinator` and
 // the words that depend on something in `AgentRelayWording`.
 
@@ -16,17 +16,16 @@ extension AgentRelayPlacement {
     }
 }
 
-/// The switch, and while it is on, the two screens. Drawn by `ExperimentalRows`.
+/// The switch, and while it is on, the two screens. Drawn by `ExperimentalRows`. Your computer is not
+/// here: it is the first row under Connected and needs only the switch.
 struct OwnAgentsRows: View {
     let feature: ExperimentalFeature
     @ObservedObject var relay: AgentRelayCoordinator
-    let wiring: AgentRelayWiring
     @State private var isOn: Bool
 
-    init(feature: ExperimentalFeature, relay: AgentRelayCoordinator, wiring: AgentRelayWiring) {
+    init(feature: ExperimentalFeature, relay: AgentRelayCoordinator) {
         self.feature = feature
         self.relay = relay
-        self.wiring = wiring
         _isOn = State(initialValue: ExperimentalFeaturePolicy.isOn(feature))
     }
 
@@ -50,11 +49,6 @@ struct OwnAgentsRows: View {
             } label: {
                 Text("Agent activity")
             }
-            NavigationLink {
-                YourComputerView(store: wiring.computers, client: wiring.computerClient, push: wiring.computerPush)
-            } label: {
-                Text(verbatim: YourComputerView.screenTitle)
-            }
         }
     }
 
@@ -65,7 +59,7 @@ struct OwnAgentsRows: View {
     }
 }
 
-/// Settings › Agentic Features › Your agents.
+/// Settings › Automation & Agents › Your agents.
 struct YourAgentsView: View {
     static var screenTitle: String { BetaMark.name(String(localized: "Your agents")) }
 

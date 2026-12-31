@@ -4,7 +4,7 @@
     Scripts/make-shortcut-checks.py                 write and sign both into the app's resources
     Scripts/make-shortcut-checks.py --unsigned DIR  write unsigned files to DIR, to read or compare
 
-The wearer adds them from Agentic Features > Email and Message Checks, sets the time and turns the
+The wearer adds them from Automation & Agents > Email and Message Checks, sets the time and turns the
 automation on. Each finds what is unread from the last day and hands it to Avenkin's own review action,
 which leaves a quiet notification when something needs the wearer. With nothing to hand over, Avenkin is
 not called.

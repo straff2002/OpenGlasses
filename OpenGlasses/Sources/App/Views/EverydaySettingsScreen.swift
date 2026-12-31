@@ -232,7 +232,7 @@ struct EverydaySettingsScreen: View {
             InfoToggle(
                 title: "Memory Suggestions",
                 isOn: binding(.memorySuggestions, in: group),
-                info: "After you state a durable fact (\"my daughter's name is Mia\") or repeat a multi-step request, the assistant offers a spoken nudge to remember it or save it as a skill — you confirm by voice. With Agentic Features on, these are saved automatically instead of nudged. Off by default."
+                info: "After you state a durable fact (\"my daughter's name is Mia\") or repeat a multi-step request, the assistant offers a spoken nudge to remember it or save it as a skill — you confirm by voice. When Avenkin may work on its own, these are saved automatically instead of nudged. Off by default."
             )
         case .goals:
             NavigationLink {
@@ -251,7 +251,7 @@ struct EverydaySettingsScreen: View {
             InfoToggle(
                 title: "Memory Enrichment",
                 isOn: binding(.memoryEnrichment, in: group),
-                info: "Sends the text of your turns to your configured AI provider so it can spot relationships the on-device patterns miss (who works where, who lives where, who knows whom). What it finds is filed as unconfirmed until you say it again in another conversation. Needs Agentic Features on and a cloud model \u{2014} it never runs in HIPAA mode, and never on an on-device model. Off by default."
+                info: "Sends the text of your turns to your configured AI provider so it can spot relationships the on-device patterns miss (who works where, who lives where, who knows whom). What it finds is filed as unconfirmed until you say it again in another conversation. Needs Avenkin to be allowed to work on its own (Automation & Agents), and a cloud model \u{2014} it never runs in HIPAA mode, and never on an on-device model. Off by default."
             )
         case .myDay:
             Toggle("My Day", isOn: binding(.myDay, in: group))
@@ -279,7 +279,8 @@ struct EverydaySettingsScreen: View {
                 }
             }
         case .scheduledTasks:
-            // Still gated by Agentic Features, which stays on the Assistant page, on its own.
+            // The switch in Automation & Agents turns these on. Until then the row goes there (Plan PL P1);
+            // it is drawn only where that category is (`reachesInto`).
             if Config.agentModeEnabled {
                 NavigationLink {
                     ScheduledTasksView()
@@ -288,12 +289,15 @@ struct EverydaySettingsScreen: View {
                     Label("Scheduled Tasks", systemImage: "clock.arrow.2.circlepath")
                 }
             } else {
-                LabeledContent {
-                    Text("Needs Agentic Features")
+                NavigationLink {
+                    SettingsCategoryScreen(appState: appState, id: .automation)
                 } label: {
-                    Label("Scheduled Tasks", systemImage: "clock.arrow.2.circlepath")
+                    SettingsLinkLabel(title: String(localized: "Scheduled Tasks"),
+                                      subtitle: String(localized: "Off. Turn on Let Avenkin work on its own, in Automation & Agents, to use these."),
+                                      icon: "clock.arrow.2.circlepath")
+                        .foregroundStyle(.secondary)
                 }
-                .accessibilityHint("Turn on Agentic Features under Assistant to use this.")
+                .accessibilityHint("Opens Automation & Agents.")
             }
         case .navigation:
             NavigationLink {

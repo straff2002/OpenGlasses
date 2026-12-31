@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// Settings › Agentic Features › Agent activity (Plan OB P2): what each agent sent, and what came of
+/// Settings › Automation & Agents › Agent activity (Plan OB P2): what each agent sent, and what came of
 /// it. The agents' words are text to read, never a link or a button.
 struct AgentActivityView: View {
     @ObservedObject var log: AgentActivityLog

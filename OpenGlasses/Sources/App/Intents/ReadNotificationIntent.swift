@@ -3,7 +3,11 @@ import AppIntents
 /// "Read Notification with Avenkin": the end of the Avenkin Read Notifications Shortcut, which starts
 /// when a notification arrives from an app the wearer chose. Its words are said in the wearer's glasses
 /// or headphones, or nothing happens (`ReadNotificationRun`). No model is involved.
-struct ReadNotificationIntent: AppIntent {
+///
+/// `AudioPlaybackIntent` tells iOS that it plays sound with the app in the background. Not
+/// `AudioRecordingIntent`: it opens no microphone, and iOS ends an app whose recording action returns
+/// with audio running and no Live Activity.
+struct ReadNotificationIntent: AudioPlaybackIntent {
     static var title: LocalizedStringResource = "Read Notification with Avenkin"
     static var description = IntentDescription(
         "Give Avenkin a notification's words to say in your glasses or headphones. When it can't, it stays silent."

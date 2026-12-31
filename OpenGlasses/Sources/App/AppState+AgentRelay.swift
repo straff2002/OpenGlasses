@@ -21,6 +21,15 @@ extension AppState {
     /// for speaking, whether or not the wearer has any agents.
     var maySpeakUnprompted: Bool { agentRelayWiring.maySpeakNow }
 
+    /// Why a notification may not be said aloud now, or nil. The wearer chose the app it came from, so
+    /// unlike `maySpeakUnprompted` it is said with Avenkin in the background and not listening.
+    func notificationRefusal(sayingAnother: Bool) -> NotificationReadout.Refusal? {
+        agentRelayWiring.notificationRefusal(asleep: assistantAsleep, sayingAnother: sayingAnother)
+    }
+
+    /// In front, or a voice session is running.
+    var isInFrontOrListening: Bool { agentRelayWiring.isInUse }
+
     /// Puts an agent's words on the conversation on screen and in History, under its name. Shown only:
     /// they are never sent to a model.
     func showAgentWords(_ text: String, from name: String) {
@@ -67,8 +76,9 @@ final class AgentRelayWiring {
     /// How often a background wake is asked for. iOS decides when one comes.
     static let backgroundInterval: TimeInterval = 30 * AgentRelayLimits.minute
 
-    /// Agent Mode and "Connect your own agents" on, and not Medical Compliance.
-    static var computersAllowed: Bool { Config.agentModeEnabled && !Config.hipaaMode && Config.agentAddressesEnabled }
+    /// Agent Mode on, and not Medical Compliance. "Connect your own agents" is the relay's switch and
+    /// no part of this: a computer is paired by its own code and reached over the wearer's network.
+    static var computersAllowed: Bool { Config.agentModeEnabled && !Config.hipaaMode }
 
     private weak var app: AppState?
     private let environment: LiveAgentRelayEnvironment
@@ -78,6 +88,13 @@ final class AgentRelayWiring {
     var maySpeakNow: Bool {
         environment.canSpeak && environment.routeAllowsSpeech && !environment.conversationBusy
             && !environment.audioSettling
+    }
+
+    /// See `AppState.notificationRefusal(sayingAnother:)`.
+    func notificationRefusal(asleep: Bool, sayingAnother: Bool) -> NotificationReadout.Refusal? {
+        NotificationReadout.refusal(asleep: asleep, routeAllowsSpeech: environment.routeAllowsSpeech,
+                                    sayingAnother: sayingAnother, busy: environment.conversationBusy,
+                                    settling: environment.audioSettling)
     }
 
     init(appState: AppState) {

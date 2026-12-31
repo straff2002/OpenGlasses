@@ -45,7 +45,7 @@ final class SendPictureTool: NativeTool, ConditionallyOfferedTool {
     func execute(args: [String: Any]) async throws -> String {
         ActivityToolReporting.title("Didn't send a picture")
         guard let sender = sender(), !sender.destinations.isEmpty else {
-            return "Nothing was sent. There is nowhere to send a picture yet. In Settings, Agentic Features, the user can open Your agents, "
+            return "Nothing was sent. There is nowhere to send a picture yet. In Settings, Automation & Agents, the user can open Your agents, "
                 + "choose one and set 'See pictures you send it' to Always, or open Your computer and add one."
         }
         let destination: PictureDestination
@@ -94,7 +94,7 @@ final class SendPictureTool: NativeTool, ConditionallyOfferedTool {
                 + "for example 'look at the picture from my glasses'. It is kept there for a day."
         case .notAllowed: return "Nothing was sent. Pictures can't go to \(name) now."
         case .pairAgain:
-            return "Nothing was sent. The computer that answered doesn't know this phone. The user can pair it again in Settings, Agentic Features, Your computer."
+            return "Nothing was sent. The computer that answered doesn't know this phone. The user can pair it again in Settings, Automation & Agents, Your computer."
         case .unreachable, .nobodyThere, .paused:
             return "The picture may not have been sent: there was no answer from \(name). Avenkin Desk has to be running on it, on the same network as the phone."
         case .refused: return "Nothing was sent. \(name) didn't keep the picture. The user can try again in a moment."
@@ -107,7 +107,7 @@ final class SendPictureTool: NativeTool, ConditionallyOfferedTool {
             return "The picture was sent to \(name), with any faces blurred. \(name) sees it when the user asks it to look, "
                 + "for example 'look at the picture I sent'. It is kept for a day, or until the next one."
         case .notAllowed: return "Nothing was sent. \(name) may not see pictures now."
-        case .nobodyThere: return "Nothing was sent. \(name) isn't signed in. The user can sign it in again in Settings, Agentic Features, Your agents."
+        case .nobodyThere: return "Nothing was sent. \(name) isn't signed in. The user can sign it in again in Settings, Automation & Agents, Your agents."
         case .paused: return "Nothing was sent. The user's subscription has ended, so their agents are paused."
         case .unreachable: return "The picture may not have been sent: there was no answer. The user can try again."
         case .refused, .pairAgain: return "Nothing was sent. The relay didn't take the picture. The user can try again in a moment."
