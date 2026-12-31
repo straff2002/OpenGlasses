@@ -927,7 +927,7 @@ app's name arrived, and it was said with Avenkin open. With Avenkin in the backg
 followed the rule for an agent's message, which needs Avenkin open or listening for its wake phrase. It now has a
 rule of its own. It is said unless Avenkin is asleep, the sound would come out of the phone's own speaker with
 Speaker Mode off, something is being said or heard, another notification is being said, or the audio is still
-connecting. Open or listening, it speaks as before. Otherwise it takes an audio session for the length of the
+connecting. Open or listening, it speaks as below ("Pauses a podcast"). Otherwise it takes an audio session for the length of the
 line, playback only, with no microphone, which lowers other apps' sound and gives it back after. If something of
 Avenkin's already holds the audio, the line is said over that. **Speaking from the background has not yet been run
 on a phone.**
@@ -939,6 +939,16 @@ the phone, as the wearer set it, over the same short audio session. With sound s
 silent and the app's row says Avenkin wasn't running, because only the running app knows whether the glasses are
 connected. **This has not been run on a phone either.**
 
+**Pauses a podcast (2026-12-31).** On a phone, with Avenkin listening, a notification was said over a podcast that
+kept playing, and the glasses dropped to call quality. The line took the conversation's session: the glasses' hands-free
+microphone, which it has no use for, and from the background a session that only mixes. A line nobody asked for
+(`SpeechSource.isUnprompted`: notifications, reminders and other alerts, agents' messages) now takes a session of
+its own (`SpokenLineSession`). It keeps the microphone and Bluetooth mode the listener already had, asks iOS to pause
+spoken audio, and gives the session back after the line, which is what lets a podcast go on. The listener is stopped
+only for the switch at each end, because iOS doesn't start a microphone from the background for an app that has been
+without one. In the background iOS pauses only apps that mark their sound as spoken; music is lowered. In front,
+everything is paused, as before. A line said during a conversation, a recording or captions is unchanged. **Not yet run on a phone.**
+
 The screen lists each app Avenkin was handed a notification from, with a switch and how its last one went: said,
 cut short, or not said and why. An app that is switched off is skipped and nothing is recorded for it. Swiping a
 row away forgets the app. Kept on the phone: the app's name, its switch, the time and the result, for 40 apps at
@@ -949,6 +959,9 @@ Still owed for it, on a phone:
 
 - a real notification with Avenkin in the background and not listening: that it is heard in the glasses, that
   music comes back to full volume after, and the same with the phone locked and with Avenkin closed;
+- a podcast playing, the phone locked and Avenkin listening: that the podcast stops for a notification, a reminder and
+  an agent's message and goes on after each, that the sound keeps its quality, and that the wake phrase still works
+  afterwards;
 - whether Title and Subtitle arrive, and what each says;
 - whether several apps can be chosen in one automation;
 - whether one notification runs it more than once, and that the repeat is dropped;
