@@ -1,6 +1,7 @@
 # Plan PS — A Briefing That Follows Your Shifts ("four on, four off, nights from Monday")
 
-**Status:** 📝 Drafted 2027-01-01. Nothing built. The seven [decisions](#decisions-for-the-owner-open) are open.
+**Status:** 🚧 P0 merged 2027-01-01 (#1747), and a tap on the evening check-in is now said too (#1749). Both are owed a
+run on a phone. P1–P4 not started. Six of the seven [decisions](#decisions-for-the-owner-open) are open.
 **Track:** Everyday assistant. Phone and spoken audio. Field Assist and clinic staff get the same thing.
 **Builds on:** Plan [DY](DY-my-day-everyday-briefing.md) (`MyDayDeliveryPolicy`, `MyDayScheduledDeliveryService`),
 Plan [LE](LE-evening-check-in.md) (the check-in, and its notification for when the app is closed), Plan
@@ -108,7 +109,8 @@ shifts. A company profile can close the tool; it cannot read the pattern.
 ## Phases
 
 **P0 — The briefing arrives with the app closed.** For everyone, shifts or not. The notification window, taken from
-the check-in's, with the shared count test. Worth shipping by itself.
+the check-in's, with the shared count test. Merged 2027-01-01 (#1747): a week of mornings ahead, moved to the end of
+quiet hours when they cover the time, and a tap that says the briefing.
 
 **P1 — The pattern and the waking day.** `ShiftPattern`, `ShiftResolver`, `WakingDay`, the store, and
 `MyDayDeliveryPolicy`, the composer and both quiet-hours readers moved onto them. No screen yet. Tests: every row of
@@ -127,7 +129,7 @@ nights to days, and what the notifications look like on the lock screen.
 1. **How long before a shift?** Recommend 90 minutes, with a setting.
 2. **Do quiet hours move by themselves?** Recommend yes, with one switch to keep them fixed.
 3. **Alarms.** Recommend that this never sets or moves one. "Wake me for my shift" can come later.
-4. **P0 by itself first?** Recommend yes. It fixes something for everyone.
+4. **P0 by itself first?** Settled 2027-01-01: yes. Merged as #1747.
 5. **Field Assist's check-in** is at 17:00 today. Recommend that a pattern replaces it with the end of the shift.
 6. **Does a company give its staff their pattern?** Recommend no in this plan. It is personal, and rosters
    change weekly.
