@@ -464,7 +464,7 @@ enum NeuTTSVoiceDownload {
     static let shared = NeuTTSModelDownloader()
 }
 
-/// The NeuTTS voice: which voice speaks the app's language, then the download (Plan PO).
+/// The NeuTTS voice: which voice speaks the app's language, then the download (Plan PP).
 private struct NeuTTSVoiceSection: View {
     let speech: TextToSpeechService
     @ObservedObject private var downloader = NeuTTSVoiceDownload.shared

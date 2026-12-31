@@ -1,6 +1,6 @@
 import Foundation
 
-/// One of the voices NeuTTS speaks in (Plan PO): a small recording-derived file in the app and the
+/// One of the voices NeuTTS speaks in (Plan PP): a small recording-derived file in the app and the
 /// words said in that recording, which the engine needs beside it.
 struct NeuTTSVoice: Codable, Equatable, Identifiable, Sendable {
     /// The file's name without its extension, and what a choice is saved as.

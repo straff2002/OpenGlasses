@@ -159,14 +159,19 @@ final class ToolConfirmationCoordinator: ObservableObject {
     /// rather than stacking prompts; the caller says so, and the model can retry after the user
     /// has dealt with the first one. `source` attributes the ask on the card and in the spoken
     /// prompt (BN P1). `reversibility` is irreversible unless the caller knows better: these asks
-    /// carry no arguments to read it from.
+    /// carry no arguments to read it from. `answerWithin`: the card is taken away after that many
+    /// seconds, as a no, for a caller that will not act on a later yes.
     func requestConfirmation(toolName: String, summary: String, source: RemoteActionSource = .assistant,
                              spokenPrompt: String? = nil,
                              reversibility: ApprovalReversibility = .irreversible,
-                             detail: String? = nil, hasMoreOnPhone: Bool = false) async -> ConfirmationOutcome {
+                             detail: String? = nil, hasMoreOnPhone: Bool = false,
+                             alwaysOptions: [StandingApprovalOption] = [],
+                             answerWithin: TimeInterval? = nil) async -> ConfirmationOutcome {
         switch await ask(toolName: toolName, summary: summary, source: source, reply: .approval,
                          spokenPrompt: spokenPrompt, reversibility: reversibility,
-                         detail: detail, hasMoreOnPhone: hasMoreOnPhone) {
+                         detail: detail, hasMoreOnPhone: hasMoreOnPhone,
+                         alwaysOptions: standingApprovals == nil ? [] : alwaysOptions,
+                         answerWithin: answerWithin) {
         case .busy: return .busy
         case .answered(.approved), .answered(.always): return .approved
         case .answered(.denied), .answered(.text), .answered(.alternative): return .declined
@@ -229,7 +234,7 @@ final class ToolConfirmationCoordinator: ObservableObject {
                      reversibility: ApprovalReversibility = .irreversible,
                      detail: String? = nil, hasMoreOnPhone: Bool = false,
                      alwaysOptions: [StandingApprovalOption] = [],
-                     question: String? = nil) async -> AskResult {
+                     question: String? = nil, answerWithin: TimeInterval? = nil) async -> AskResult {
         // Never stack prompts, and never report this as the wearer's no: they were not asked.
         if pending != nil { return .busy }
         if question == nil || spokenPrompt != nil {
@@ -241,8 +246,18 @@ final class ToolConfirmationCoordinator: ObservableObject {
                                               detail: detail, hasMoreOnPhone: hasMoreOnPhone,
                                               alwaysOptions: alwaysOptions, question: question,
                                               continuation: continuation)
+            if let answerWithin, let id = pending?.id { withdraw(id, after: answerWithin) }
         }
         return .answered(answer)
+    }
+
+    /// Take the question away if it is still the one on screen by then.
+    private func withdraw(_ id: UUID, after seconds: TimeInterval) {
+        Task { @MainActor [weak self] in
+            try? await Task.sleep(nanoseconds: UInt64(seconds * 1_000_000_000))
+            guard let self, self.pending?.id == id else { return }
+            self.resolve(false)
+        }
     }
 
     /// Ask for an approval that is *bound* to one call, and hand back a single-use nonce for it.
@@ -417,7 +432,9 @@ final class ToolConfirmationCoordinator: ObservableObject {
         case .wholeHome: option = pending.alwaysOptions.first(where: \.isWholeHome)
         }
         if let option {
-            onSpeakPrompt?(resolveAlways(option) ? Self.alwaysLine(option) : Self.asksEveryTimeLine)
+            // Answered first, on its own line: inside the call it would be skipped with nobody to speak.
+            let kept = resolveAlways(option)
+            onSpeakPrompt?(kept ? Self.alwaysLine(option) : Self.asksEveryTimeLine)
         } else {
             resolve(true)
             onSpeakPrompt?(Self.asksEveryTimeLine)

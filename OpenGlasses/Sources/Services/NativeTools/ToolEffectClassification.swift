@@ -115,8 +115,13 @@ extension DocumentRAGTool { var executionSemantics: ToolExecutionSemantics { .lo
 extension SaveLocationTool { var executionSemantics: ToolExecutionSemantics { .local() } }
 extension GeofenceTool { var executionSemantics: ToolExecutionSemantics { .local() } }
 extension CarReminderTool { var executionSemantics: ToolExecutionSemantics { .local() } }
+/// Adding the first one can put iOS's own question about notifications in front of the wearer.
+extension KeepAskingTool { var executionSemantics: ToolExecutionSemantics { .local(timeout: .seconds(60)) } }
+/// Files a watcher on the phone. The first one can put iOS's questions in front of the wearer (Plan JO).
+extension WatchTool { var executionSemantics: ToolExecutionSemantics { .local(timeout: .seconds(60)) } }
 extension TourTool { var executionSemantics: ToolExecutionSemantics { .local() } }
-extension CalendarTool { var executionSemantics: ToolExecutionSemantics { .local() } }
+/// Changing an event with guests, or deleting one, waits for the wearer to answer, hence the longer time.
+extension CalendarTool { var executionSemantics: ToolExecutionSemantics { .local(timeout: .seconds(60)) } }
 extension AppleRemindersTool { var executionSemantics: ToolExecutionSemantics { .local() } }
 extension AlarmTool { var executionSemantics: ToolExecutionSemantics { .local(.bestEffort) } }
 extension FitnessCoachingTool { var executionSemantics: ToolExecutionSemantics { .local() } }

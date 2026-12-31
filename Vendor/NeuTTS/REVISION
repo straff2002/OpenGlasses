@@ -1,4 +1,4 @@
-# Pins for the vendored NeuTTS iOS framework (Plan PO). `key=value`, `#` comments ignored, the same
+# Pins for the vendored NeuTTS iOS framework (Plan PP). `key=value`, `#` comments ignored, the same
 # shape as Vendor/LlamaCpp/REVISION. Read by Scripts/build-neutts-framework.sh and
 # Scripts/generate-sbom.sh. The framework is committed; SHA256SUMS lists its files.
 

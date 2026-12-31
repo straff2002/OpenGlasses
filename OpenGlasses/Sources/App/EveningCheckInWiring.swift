@@ -127,7 +127,10 @@ extension AppState {
         handlers.markHeard = { [weak self] place in
             guard let self else { return }
             switch place {
-            case .digestItem(let id): self.notificationDigest.dismissItem(id: id)
+            case .digestItem(let id):
+                self.notificationDigest.dismissItem(id: id)
+                // A finding stays in its own list after the digest has let it go (Plan JO).
+                WatchRunner.shared.markSeen([id])
             case .agentResult(let id): self.agentNotificationQueue.markDelivered(ids: [id])
             case .job, .card, .goal: break
             }

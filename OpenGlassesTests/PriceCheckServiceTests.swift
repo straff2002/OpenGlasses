@@ -201,4 +201,65 @@ final class PriceCheckServiceTests: XCTestCase {
         XCTAssertEqual(world.searches.count, 1)
         XCTAssertNil(world.watches.first?.lastChecked)
     }
+
+    // MARK: - In a background wake (Plan LM P5)
+
+    /// Seven watches, and a wake with time for only some of them.
+    private func seven() -> [PriceWatch] {
+        (1...7).map { watch("Product \($0)", created: at(9, day: 1).addingTimeInterval(TimeInterval($0))) }
+    }
+
+    func testAWakeCutShortCountsItsSearchesAndFinishesTheRestLater() async {
+        world.watches = Array(seven().prefix(4))
+        world.duringSearch = { [world] in world.now += 8 }
+        world.now = at(8)
+        let service = service()
+
+        let first = await service.tick(deadline: at(8).addingTimeInterval(20))
+        XCTAssertEqual(first, .cutShort(slot: .morning, searches: 2, notices: 0),
+                       "with four seconds left a third search is not started")
+        XCTAssertEqual(world.ledger, PriceCheckLedger(day: "2026-12-25", searches: 2, slotsRun: []))
+        XCTAssertEqual(service.nextBackgroundWake(now: world.now), world.now, "the rest are still due")
+
+        world.now = at(8, 30)
+        let second = await service.tick(deadline: at(8, 30).addingTimeInterval(20))
+        XCTAssertEqual(second, .checked(slot: .morning, searches: 2, notices: 0))
+        XCTAssertEqual(Set(world.searches).count, 4)
+        XCTAssertEqual(world.searches.count, 4, "none was checked twice")
+        XCTAssertEqual(world.ledger, PriceCheckLedger(day: "2026-12-25", searches: 4, slotsRun: [.morning]))
+    }
+
+    func testAMorningInPiecesStillLeavesTheEveningItsHalf() async {
+        world.watches = seven()
+        world.duringSearch = { [world] in world.now += 15 }
+        let service = service()
+        for minute in stride(from: 0, to: 120, by: 15) {
+            world.now = at(8, minute)
+            _ = await service.tick(deadline: at(8, minute).addingTimeInterval(20))
+        }
+        XCTAssertEqual(world.searches.count, 5)
+        XCTAssertEqual(service.nextBackgroundWake(now: at(11)), at(17))
+        world.now = at(17)
+        let evening = await service.tick()
+        XCTAssertEqual(evening, .checked(slot: .evening, searches: 5, notices: 0))
+    }
+
+    func testASearchTheWakeEndedIsCountedButTheWatchIsNotTakenAsChecked() async {
+        world.watches = [watch("Milk 2L")]
+        world.now = at(8)
+        world.duringSearch = { withUnsafeCurrentTask { $0?.cancel() } }
+        let service = service()
+        let pass = await Task { @MainActor in await service.tick(deadline: at(8).addingTimeInterval(20)) }.value
+        XCTAssertEqual(pass, .cutShort(slot: .morning, searches: 1, notices: 0))
+        XCTAssertNil(world.watches.first?.lastChecked)
+        XCTAssertEqual(world.ledger, PriceCheckLedger(day: "2026-12-25", searches: 1, slotsRun: []))
+    }
+
+    func testTheWakeSaysHowItWent() {
+        XCTAssertEqual(PriceCheckService.outcome(of: .held(.notDue)), .nothingToDo)
+        XCTAssertEqual(PriceCheckService.outcome(of: .held(.offline)), .deferred)
+        XCTAssertEqual(PriceCheckService.outcome(of: .refused(searches: 0)), .failed)
+        XCTAssertEqual(PriceCheckService.outcome(of: .checked(slot: .morning, searches: 1, notices: 0)), .didWork)
+        XCTAssertEqual(PriceCheckService.outcome(of: .cutShort(slot: .morning, searches: 0, notices: 0)), .deferred)
+    }
 }

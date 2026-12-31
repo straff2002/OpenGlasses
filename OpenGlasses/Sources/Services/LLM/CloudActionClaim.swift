@@ -49,7 +49,7 @@ enum CloudActionClaim {
                 return ToolEffectClassifier.messagingTools
                     .union(["code_agent", "send_picture", "ring", "medical_export"])
             case .reminder, .timer, .alarm:
-                return ["reminder", "set_timer", "set_alarm", "calendar", "geofence", "car_reminder", "contextual_note",
+                return ["reminder", "set_timer", "set_alarm", "calendar", "geofence", "car_reminder", "keep_asking", "watch", "contextual_note",
                         "parking", "pomodoro", "goals", "manage_schedule", "smart_home", "home_assistant"]
             }
         }
@@ -110,6 +110,15 @@ enum CloudActionClaim {
                          "Couldn't compose", "Messages didn't open"],
         "reminder": ["Reminders access denied", "Unknown action", "No reminder text", "The due_at value",
                      "That due date is in the past"],
+        "calendar": ["Calendar access denied", "Unknown action", "No event title", "Couldn't create event",
+                     "Nothing was added", "Nothing was changed", "Okay, nothing was changed",
+                     "The user wasn't asked"],
+        "keep_asking": ["Not set", "What should I keep", "What time should I", "I couldn't read", "It's too late in the day",
+                        "The deadline has to", "Every one of those days", "That time has already passed",
+                        "The keep-asking list can't", "There is nothing it keeps", "No reminder has that id",
+                        "None of them has", "Which one? Nothing was changed", "Not removed", "Unknown action"],
+        "watch": ["Not set", "Not changed", "The list of what", "Nothing is being watched", "Nothing watched has",
+                  "Which one? Nothing was changed", "Unknown action"],
         "set_timer": ["Missing timer duration", "Timer must be"],
         "set_alarm": ["No time provided", "Couldn't parse time", "Couldn't set", "Nothing was cancelled", "No alarms to cancel"],
     ]

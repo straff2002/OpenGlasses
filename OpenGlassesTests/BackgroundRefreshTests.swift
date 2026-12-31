@@ -74,10 +74,20 @@ final class BackgroundRefreshTests: XCTestCase {
         XCTAssertEqual(decoded, original)
     }
 
+    /// A ledger written before a Shortcut could start a pass still reads.
+    func testOlderRecordsStillDecode() throws {
+        let older = Data(#"[{"startedAt":0,"trigger":"systemRefresh","results":[],"seconds":0.5,"expired":false},"#.utf8)
+            + Data(#"{"startedAt":60,"trigger":"manual","results":[{"id":"goal-check-ins","outcome":"notDue","seconds":0}],"seconds":0,"expired":false}]"#.utf8)
+        let records = try JSONDecoder().decode([BackgroundRunRecord].self, from: older)
+        XCTAssertEqual(records.map(\.trigger), [.systemRefresh, .manual])
+        XCTAssertEqual(BackgroundRunTrigger.shortcut.rawValue, "shortcut", "the ledger's own word for it")
+    }
+
     func testSummaryLines() {
         let line = BackgroundRunSummary.line(record(at: t0, asked: t0.addingTimeInterval(-7500)), calendar: utc)
         XCTAssertEqual(line, "2027-01-15 08:00 · system · 2h 05m late · goal-check-ins didWork 0.4s · 0.5s")
         XCTAssertTrue(BackgroundRunSummary.line(record(at: t0, trigger: .manual), calendar: utc).contains("· manual ·"))
+        XCTAssertTrue(BackgroundRunSummary.line(record(at: t0, trigger: .shortcut), calendar: utc).contains("· shortcut ·"))
         XCTAssertTrue(BackgroundRunSummary.line(record(at: t0, expired: true), calendar: utc).hasSuffix("· EXPIRED"))
         let empty = BackgroundRunRecord(startedAt: t0, trigger: .systemRefresh, requestedEarliest: nil,
                                         results: [], seconds: 0, expired: false)
@@ -208,6 +218,57 @@ final class BackgroundRefreshTests: XCTestCase {
         XCTAssertEqual(coordinator.participants.map(\.id), ["x", "y"])
         coordinator.remove(id: "x")
         XCTAssertEqual(coordinator.participants.map(\.id), ["y"])
+    }
+
+    private func coordinator() throws -> BackgroundRefreshCoordinator {
+        let suite = "BackgroundRefreshTests.\(UUID().uuidString)"
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
+        addTeardownBlock { defaults.removePersistentDomain(forName: suite) }
+        return BackgroundRefreshCoordinator(ledger: BackgroundRunLedger(defaults: defaults))
+    }
+
+    func testAShortcutRunsOnlyWhatIsDueAndIsRecordedAsOne() async throws {
+        let coordinator = try coordinator()
+        var ran: [String] = []
+        coordinator.add(participant("due", next: .distantPast, onRun: { ran.append("due") }))
+        coordinator.add(participant("later", next: .distantFuture, onRun: { ran.append("later") }))
+        await coordinator.runNow(trigger: .shortcut)
+        XCTAssertEqual(ran, ["due"])
+        XCTAssertEqual(coordinator.ledger.records.map(\.trigger), [.shortcut])
+        XCTAssertEqual(coordinator.ledger.records.first?.results.map(\.outcome), [.didWork, .notDue])
+    }
+
+    func testAPassInFlightIsLeftAlone() async throws {
+        let coordinator = try coordinator()
+        var runs = 0
+        coordinator.add(BackgroundWorkParticipant(id: "slow", minimumSeconds: 1, nextWake: { _ in .distantPast }, run: { _ in
+            runs += 1
+            await coordinator.runNow(trigger: .shortcut)
+            return .didWork
+        }))
+        await coordinator.runNow()
+        XCTAssertEqual(runs, 1)
+        XCTAssertEqual(coordinator.ledger.records.map(\.trigger), [.manual], "the second one made no record")
+    }
+
+    func testAShortcutCutShortIsRecordedAsThat() async throws {
+        let coordinator = try coordinator()
+        coordinator.add(participant("a", next: .distantPast))
+        let task = Task { @MainActor in
+            withUnsafeCurrentTask { $0?.cancel() }
+            await coordinator.runNow(trigger: .shortcut)
+        }
+        await task.value
+        XCTAssertEqual(coordinator.ledger.records.first?.expired, true)
+        XCTAssertEqual(coordinator.ledger.records.first?.results.map(\.outcome), [.cancelled])
+    }
+
+    /// What the wearer's automation needs of the action: no app opened, and nothing asked for while
+    /// the phone is locked.
+    func testTheShortcutsActionRunsLockedAndInTheBackground() {
+        XCTAssertFalse(RunChecksIntent.openAppWhenRun)
+        XCTAssertEqual(RunChecksIntent.authenticationPolicy, .alwaysAllowed)
+        XCTAssertTrue(RunChecksIntent.isDiscoverable)
     }
 
     // MARK: - Goal check-ins as the first participant

@@ -248,6 +248,16 @@ enum ActivityFeed {
                       refs: [.goal(goalID.uuidString.lowercased())])
     }
 
+    /// Something a watcher found and told (Plan JO). A fixed sentence: neither the wearer's words
+    /// nor the headline is on the trail.
+    static func watchFinding(said: Bool, id: UUID = UUID(), at: Date) -> ActivityEntry {
+        ActivityEntry(id: id, at: at, kind: .scheduledRun,
+                      title: String(localized: "Told you about something you're watching for", comment: "Activity screen: something the assistant did."),
+                      detail: said ? String(localized: "Said it out loud", comment: "Activity screen: how the assistant passed on a goal's check-in.")
+                          : String(localized: "Sent you a notification", comment: "Activity screen: how the assistant passed on something it found."),
+                      authorisation: .scheduled, origin: .scheduled, outcome: .done)
+    }
+
     /// Something spoken to the wearer straight away, which therefore never reached the digest.
     static func toldYou(message: String, source: String, id: UUID = UUID(), at: Date) -> ActivityEntry {
         let origin = notificationOrigin(source)

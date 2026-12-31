@@ -414,7 +414,7 @@ class TextToSpeechService: NSObject, ObservableObject, AVSpeechSynthesizerDelega
     /// *and* the `KOKORO_ENABLED` binary is compiled in, so in the shipped build `isReady` is false
     /// and the selector falls through to ElevenLabs/AVSpeech exactly as before.
     let kokoroEngine = KokoroTTSEngine()
-    /// The NeuTTS on-device voice (Plan PO). Not ready until its model is downloaded.
+    /// The NeuTTS on-device voice (Plan PP). Not ready until its model is downloaded.
     let neuTTSEngine = NeuTTSEngine()
 
     /// Coexisting hold with the audio-session coordinator for the span of TTS playback. TTS is an

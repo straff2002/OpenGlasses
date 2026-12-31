@@ -22,7 +22,7 @@ enum NeuTTSError: LocalizedError, Equatable {
     }
 }
 
-/// The NeuTTS voice (Plan PO): free, offline and spoken on this phone's processor, so it works with
+/// The NeuTTS voice (Plan PP): free, offline and spoken on this phone's processor, so it works with
 /// the app in the background. Eight languages; anything else goes to the next voice.
 ///
 /// The engine is linked behind `NEUTTS_ENABLED` (`Vendor/NeuTTS`). Without it, before the model is

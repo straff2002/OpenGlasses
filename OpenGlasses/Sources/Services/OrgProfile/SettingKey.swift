@@ -75,7 +75,7 @@ enum SettingKey: String, CaseIterable, Codable, Sendable {
     /// absent or true, they may; false, a tour file is refused and says so. Sending is not covered.
     /// Written only by a profile; the administrator may set it in the portal.
     case organizationAllowsReceivedTours
-    /// Whether a company phone may use the on-device NeuTTS voice (Plan PO): only when true. Its
+    /// Whether a company phone may use the on-device NeuTTS voice (Plan PP): only when true. Its
     /// licence is free below a revenue limit, so a company chooses it knowingly. Written only by a
     /// profile; the administrator may set it in the portal.
     case organizationAllowsNeuTTS

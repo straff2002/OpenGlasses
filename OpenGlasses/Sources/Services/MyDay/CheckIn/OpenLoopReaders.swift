@@ -122,6 +122,58 @@ final class AgentResultLoopReader: OpenLoopSourceReading {
     }
 }
 
+/// Reminders that keep asking and were never answered (Plan LG). Nil from `reminders` means the file
+/// could not be read.
+@MainActor
+final class KeepAskingLoopReader: OpenLoopSourceReading {
+    let sources: [OpenLoopSource] = [.askAgain]
+    private let reminders: @MainActor () -> [KeepAskingReminder]?
+
+    init(reminders: @escaping @MainActor () -> [KeepAskingReminder]?) {
+        self.reminders = reminders
+    }
+
+    /// The production reader. A day that ended while the app was closed is recorded first.
+    convenience init(service: @escaping @MainActor () -> KeepAskingService) {
+        self.init(reminders: {
+            let asking = service()
+            if asking.store.isUnreadable { asking.store.reload() }
+            asking.closeMissed()
+            return asking.store.isUnreadable ? nil : asking.store.reminders
+        })
+    }
+
+    func readOpenLoops(now: Date, calendar: Calendar) async -> OpenLoopReading {
+        guard let reminders = reminders() else { return .unavailable }
+        return .read(OpenLoopKeepAsking.loops(reminders, now: now))
+    }
+}
+
+/// Watchers' findings nobody heard (Plan JO). Nil from `watchers` means the file could not be read.
+@MainActor
+final class WatcherLoopReader: OpenLoopSourceReading {
+    let sources: [OpenLoopSource] = [.watcherFinding]
+    private let watchers: @MainActor () -> [Watcher]?
+
+    init(watchers: @escaping @MainActor () -> [Watcher]?) {
+        self.watchers = watchers
+    }
+
+    /// The production reader.
+    convenience init(store: @escaping @MainActor () -> WatcherStore) {
+        self.init(watchers: {
+            let kept = store()
+            if kept.isUnreadable { kept.reload() }
+            return kept.isUnreadable ? nil : kept.watchers
+        })
+    }
+
+    func readOpenLoops(now: Date, calendar: Calendar) async -> OpenLoopReading {
+        guard let watchers = watchers() else { return .unavailable }
+        return .read(OpenLoopWatchers.loops(watchers, now: now))
+    }
+}
+
 /// The five §10 rows, over the field sessions and the send queue together. With Field Assist off
 /// there is no job to read and the rows are empty, not unreadable. Nil from `facts` means the
 /// job records could not be gathered.

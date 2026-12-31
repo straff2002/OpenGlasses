@@ -68,15 +68,15 @@ enum OpenLoopGoalSteps {
     }
 }
 
-/// The digest: `actionable` or higher, never seen, not dismissed. Calendar, reminder and goal
-/// items have their own rows (as on My Day, `MyDayDigestPolicy`), and a location transition only
+/// The digest: `actionable` or higher, never seen, not dismissed. Calendar, reminder, goal and
+/// watcher items have their own rows (as on My Day, `MyDayDigestPolicy`), and a location transition only
 /// mattered at the moment it happened. An agent result in the digest stands for the same result
 /// still in the queue (rule 3), so it is said once.
 enum OpenLoopDigest {
 
     static func id(for itemID: String) -> String { "digest:\(itemID)" }
 
-    static let excludedSources: Set<DigestSource> = [.calendar, .reminder, .goal, .geofence]
+    static let excludedSources: Set<DigestSource> = [.calendar, .reminder, .goal, .geofence, .watcher]
 
     static func loops(_ items: [DigestItem], now: Date) -> [OpenLoop] {
         // `compose` drops what is retired or stale and collapses repeats, as the glance does.
@@ -105,6 +105,39 @@ enum OpenLoopAgentResults {
             return OpenLoop(id: id(for: notification.id), source: .agentResult,
                             title: OpenLoopText.lead(notification.message), since: notification.createdAt,
                             action: .open(.agentResult(id: notification.id)))
+        }
+    }
+}
+
+/// Reminders that keep asking (Plan LG): one for each whose deadline passed with no answer in the
+/// last day. Nothing else of it carries over, and one said to be done since is not waiting.
+enum OpenLoopKeepAsking {
+
+    static func id(for reminderID: UUID, day: String) -> String { "asking:\(reminderID.uuidString.lowercased()):\(day)" }
+
+    static func loops(_ reminders: [KeepAskingReminder], now: Date) -> [OpenLoop] {
+        let since = now.addingTimeInterval(-24 * 60 * 60)
+        return reminders.flatMap { reminder in
+            reminder.outcomes.filter { $0.kind == .missed && $0.at > since && $0.at <= now }.map { missed in
+                OpenLoop(id: id(for: reminder.id, day: missed.day), source: .askAgain, title: reminder.title,
+                         since: missed.at, action: .dismiss)
+            }
+        }
+    }
+}
+
+/// What watchers found in the last day and the wearer hasn't heard or seen (Plan JO): one row for
+/// each watcher, named by the wearer's own words. What was found is not read out here.
+enum OpenLoopWatchers {
+
+    static func loops(_ watchers: [Watcher], now: Date) -> [OpenLoop] {
+        let since = now.addingTimeInterval(-24 * 60 * 60)
+        return watchers.compactMap { watcher in
+            guard let finding = watcher.findings.last(where: { $0.at > since && $0.at <= now && !$0.isStillWaiting }),
+                  !finding.wasHeard, !finding.wasSeen else { return nil }
+            let id = WatchRunner.identifier(finding)
+            return OpenLoop(id: id, source: .watcherFinding, title: OpenLoopText.lead(watcher.words), since: finding.at,
+                            action: .open(.digestItem(id: id)))
         }
     }
 }

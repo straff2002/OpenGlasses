@@ -1141,7 +1141,8 @@ class LLMService: ObservableObject {
                                accessibilityMode: Config.accessibilityModeEnabled,
                                vaultOnly: VaultOnlyPolicy.jobIsSealed,
                                tourActive: ProjectContextService.shared.tourActive,
-                               agentReady: agentReady)
+                               agentReady: agentReady,
+                               keepsAsking: !KeepAskingService.shared.store.reminders.isEmpty)
     }
 
     /// Agent Mode is on and an agent or a paired computer can take a task.
@@ -6678,6 +6679,8 @@ class LLMService: ObservableObject {
         "where_am_i", "health_summary",
         // Plan PD P1: sums on sizes given in the call.
         "size_check",
+        // Plan LG: the phone's own list; the times are in the words.
+        "keep_asking",
         // Explicit scene capture can save on-device OCR even without a vision model.
         "remember_scene", "memory_search",
         // Plan IW P1: reads the phone's own trail, goals and schedule; nothing to supply.

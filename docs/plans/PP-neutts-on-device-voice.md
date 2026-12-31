@@ -1,4 +1,4 @@
-# Plan PO — NeuTTS, a Better Voice on the Phone
+# Plan PP — NeuTTS, a Better Voice on the Phone
 
 **Status:** 🚧 P0 built 2026-12-31 (one PR), headless. Hearing it on a phone, its speed and battery use there,
 the portal's preset and the catalog sync are owed. P1 not started.

@@ -1,5 +1,5 @@
 #!/bin/bash
-# Builds Vendor/NeuTTS/Frameworks/NeuTTS.xcframework (Plan PO) from the sources pinned in
+# Builds Vendor/NeuTTS/Frameworks/NeuTTS.xcframework (Plan PP) from the sources pinned in
 # Vendor/NeuTTS/REVISION. The result is committed, so a clone or CI never runs this.
 #
 # What differs from an upstream build:

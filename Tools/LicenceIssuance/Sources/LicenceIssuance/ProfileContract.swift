@@ -220,7 +220,7 @@ public enum ProfileContract {
         "organizationAllowsSupplierCards": "owned:bool",
         // Plan OG: a company phone may add a tour somebody sends unless this is false.
         "organizationAllowsReceivedTours": "owned:bool",
-        // Plan PO: a company phone may use the on-device NeuTTS voice only when this is true.
+        // Plan PP: a company phone may use the on-device NeuTTS voice only when this is true.
         "organizationAllowsNeuTTS": "owned:bool",
         // Organisation policy — tighten only
         "organizationAllowsUnsignedVaults": "ceiling:false",

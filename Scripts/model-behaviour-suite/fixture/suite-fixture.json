@@ -32,31 +32,50 @@
         }
       },
       "calendar" : {
-        "description" : "View today's calendar events, check upcoming meetings, or create new events. Can answer 'what's my next meeting?', 'what's on my schedule today?', or 'add a meeting at 3pm tomorrow'.",
+        "description" : "The user's iPhone calendar: read what's on, and add, move, change or delete events, or undo the last change. To change one, give words from its title in 'search'. If several fit, nothing changes and you get their ids. A task to be reminded of is 'reminder'.",
         "parameters" : {
           "properties" : {
             "action" : {
-              "description" : "Action: 'today' for today's events, 'next' for next upcoming event, 'upcoming' for next 7 days, 'create' to add a new event.",
+              "description" : "today, tomorrow, next, upcoming, create, move (day or time), update (title, place, length), delete or undo.",
+              "type" : "string"
+            },
+            "current_date" : {
+              "description" : "Day that event is on now, to narrow search. Never the new day.",
               "type" : "string"
             },
             "date" : {
-              "description" : "Date string for create, e.g. '2025-03-18' or 'tomorrow'. Defaults to today.",
+              "description" : "New event's day, or the day to move to: '2026-03-18', 'tomorrow' or a weekday.",
               "type" : "string"
             },
             "duration_minutes" : {
-              "description" : "Duration in minutes for create. Defaults to 60.",
+              "description" : "60 if not given for a new event.",
               "type" : "integer"
             },
+            "event_id" : {
+              "description" : "An id you were given.",
+              "type" : "string"
+            },
             "location" : {
-              "description" : "Location for the event (optional, for create)",
+              "type" : "string"
+            },
+            "scope" : {
+              "description" : "Repeating event: this one (default), or it and later ones.",
+              "enum" : [
+                "this",
+                "future"
+              ],
+              "type" : "string"
+            },
+            "search" : {
+              "description" : "Event to change: words from its title now.",
               "type" : "string"
             },
             "start_time" : {
-              "description" : "Start time for create, e.g. '15:00' or '3pm'",
+              "description" : "Start, or new start: '15:00' or '3pm'.",
               "type" : "string"
             },
             "title" : {
-              "description" : "Event title (required for 'create')",
+              "description" : "A new event's title, or the new title.",
               "type" : "string"
             }
           },
@@ -272,7 +291,7 @@
               "type" : "string"
             },
             "device" : {
-              "description" : "A Home Assistant speaker's name, when the wearer names one ('kitchen', 'living room')",
+              "description" : "A Home Assistant speaker, when the wearer names one ('kitchen')",
               "type" : "string"
             },
             "level" : {
@@ -280,11 +299,11 @@
               "type" : "number"
             },
             "provider" : {
-              "description" : "Only when the wearer names a service: 'apple_music', 'home_assistant', or the service they said (e.g. 'spotify')",
+              "description" : "Only when the wearer names one: 'apple_music', 'home_assistant', or the service they said ('spotify')",
               "type" : "string"
             },
             "query" : {
-              "description" : "What to play, search for or add: a song, artist, album, playlist or station name, optionally 'by <artist>'",
+              "description" : "A song, artist, album, playlist or station to play, find or add, optionally 'by <artist>'",
               "type" : "string"
             }
           },
@@ -295,7 +314,7 @@
         }
       },
       "reminder" : {
-        "description" : "Create, list, or complete Apple Reminders. Creation accepts an absolute ISO-8601 due_at value; completion can target an exact reminder ID or an unambiguous title. For 'when I get in or out of the car', use car_reminder instead.",
+        "description" : "Create, list, or complete Apple Reminders. Completion takes an exact reminder id or an unambiguous title. In or out of the car: use car_reminder. To ask again until done: use keep_asking.",
         "parameters" : {
           "properties" : {
             "action" : {
@@ -303,19 +322,19 @@
               "type" : "string"
             },
             "due_at" : {
-              "description" : "Optional absolute ISO-8601 due date/time for create, e.g. '2026-08-30T17:00:00+12:00'. Convert the user's words to this absolute value before calling the tool.",
+              "description" : "For create: an absolute ISO-8601 time, from the user's words, e.g. '2026-08-30T17:00:00+12:00'.",
               "type" : "string"
             },
             "id" : {
-              "description" : "Stable reminder ID for exact completion.",
+              "description" : "The reminder's id, for complete.",
               "type" : "string"
             },
             "offset" : {
-              "description" : "For list: how many reminders to skip, when the previous reply said there are more.",
+              "description" : "For list: how many to skip, when the last reply said there are more.",
               "type" : "integer"
             },
             "search" : {
-              "description" : "Title to resolve for complete when no stable ID is available.",
+              "description" : "For complete without an id: the title.",
               "type" : "string"
             },
             "title" : {
@@ -334,23 +353,23 @@
         "parameters" : {
           "properties" : {
             "action" : {
-              "description" : "Action: 'set' to create alarm, 'list' to show pending alarms, 'cancel' to remove one alarm (give its time or label), 'cancel_all' to remove every alarm, only when the user asks for all of them. Defaults to 'set'.",
+              "description" : "set (default), list, cancel (one alarm: give its time or label), or cancel_all, only when the user asks for all of them.",
               "type" : "string"
             },
             "date" : {
-              "description" : "Date for the alarm: 'tomorrow', 'today', or 'YYYY-MM-DD'. Defaults to next occurrence of the time. Leave out with 'repeat'. With 'cancel', only if the user named one day.",
+              "description" : "'tomorrow', 'today' or 'YYYY-MM-DD'. Default: its next time. Leave out with 'repeat'. With 'cancel', only a day the user named.",
               "type" : "string"
             },
             "label" : {
-              "description" : "Label for the alarm, e.g. 'Wake up', 'Take medicine'",
+              "description" : "e.g. 'Wake up', 'Take medicine'",
               "type" : "string"
             },
             "repeat" : {
-              "description" : "Days it repeats on: 'every day', 'weekdays', 'weekends', or day names such as 'Monday, Wednesday'. Leave out for an alarm that rings once.",
+              "description" : "'every day', 'weekdays', 'weekends' or 'Monday, Wednesday'. Leave out to ring once.",
               "type" : "string"
             },
             "time" : {
-              "description" : "The time for the alarm, e.g. '7:00 AM', '6:30', '22:00'. With 'cancel', the time of the alarm to cancel.",
+              "description" : "e.g. '7:00 AM', '6:30', '22:00'. With 'cancel', which alarm.",
               "type" : "string"
             }
           },
@@ -508,14 +527,14 @@
     "apple.prompt.everyday" : "ec87d91b5e18872f049b98d76e8172b461e9de98386b38356eb570d4ec913112",
     "apple.prompt.fieldAssist" : "6e9cada2a99452aa8cc47789ba32c09fffec838bcea8e71541d85aded5830f04",
     "apple.prompt.job" : "8f8818764d9021136b48a956b2ffb80c0fef07c4ed7a8115a258292d149371c0",
-    "apple.tools.everyday" : "fc8367a4d1a1bec3613d9d50b846ebe9ed6b6666c148f86bdd1884f2bd264e4c",
+    "apple.tools.everyday" : "69a3ccb7eabeb9d439cb016fb2f77ed3ab7bff780d877c663c01fa7946f79e29",
     "apple.tools.fieldAssist" : "4e6b35c1e51f1c85b2beecd1354e70abd86c56b7ebcbb66972a7bd2e2757e21c",
-    "apple.tools.offline" : "77de6c916c2eb744dfc81adaaf5c7eece25384bb7bc32869035967ee3eadc100",
+    "apple.tools.offline" : "7203cf14fd19fb3f0c34f46ef7e858df8dca8387803cd0f0ba233ab205aa4b58",
     "cloud.prompt.directStable" : "45dcfe30c67f8a4e223509e22eaa5000b24e631e65a597fd9185a06c09f85888",
     "cloud.prompt.lean" : "68f2e70e79fbd540e16bbb0941de8c3055553f105d241e70aed479897da6d260",
-    "cloud.tools.anthropic" : "e48400b163354f70ea86183639380a26b8eeb60d25fd94dd2914067568d7b318",
-    "cloud.tools.gemini" : "4640f21b4b2ddc901a0eaa3e8f625058fe8755952f1806b77bc442f50281b5cb",
-    "cloud.tools.openai" : "0cc44c40687bb2bc6c9f11652a8ded853eccbf8c1800f727ed3970f9eb21b774",
+    "cloud.tools.anthropic" : "8051c0ffbfe5bd8e9ac608019f1de3f832735627462e53dff464d6e19136f58b",
+    "cloud.tools.gemini" : "a6973cb963c27d572bf1516d13e3d7a45308fec04de140983c692e2a8877ddb8",
+    "cloud.tools.openai" : "096516e142b0107ff54d7a3df7527be481c3f0abeb4c2d41989bca38f9dc5497",
     "local.qualificationFixture" : "bae57229493613779fe9d5d8bc3ec7e1ad4c49ed0b9b3e84ff7afdfe2f97960f",
     "speaker.app" : "2b27b47e69cb420f609f754f88322e6ddb8e2973db1fa54b2ee64830f6d5ce66",
     "speaker.named" : "460459888245622204465c989cb831eb0736a95fe577684ad3d5ef7b7214601f"

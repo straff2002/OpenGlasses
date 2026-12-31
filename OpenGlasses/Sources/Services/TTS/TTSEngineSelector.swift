@@ -16,7 +16,7 @@ enum TTSEngine: String, CaseIterable, Equatable {
     /// Google's Gemini speech model — the key saved with the Gemini model, spending its quota
     /// (Plan JZ).
     case gemini
-    /// NeuTTS on-device neural TTS (Plan PO) — free, offline, runs backgrounded, eight languages.
+    /// NeuTTS on-device neural TTS (Plan PP) — free, offline, runs backgrounded, eight languages.
     case neutts
     /// Kokoro on-device neural TTS (sherpa-onnx / ONNX-CPU) — free, offline, runs backgrounded.
     case kokoro

@@ -109,7 +109,7 @@ struct ModelRoleInputs: Equatable {
     var realtimeModels: [RealtimeModelConfig] = []
     /// Cloud voices whose key or sign-in is saved.
     var voiceCredentials: Set<TTSEngine> = []
-    /// Whether this phone may use the NeuTTS voice: off for an organisation that has not switched it on (Plan PO).
+    /// Whether this phone may use the NeuTTS voice: off for an organisation that has not switched it on (Plan PP).
     var neuTTSOffered: Bool = true
     /// Cloud recognisers whose key is saved.
     var dictationCredentials: Set<CloudDictationProvider> = []

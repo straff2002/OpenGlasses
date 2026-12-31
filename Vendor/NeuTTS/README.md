@@ -1,6 +1,6 @@
 # NeuTTS
 
-The on-device NeuTTS voice's library (Plan PO), made by Neuphonic. The framework is committed;
+The on-device NeuTTS voice's library (Plan PP), made by Neuphonic. The framework is committed;
 `SHA256SUMS` lists its files and `REVISION` pins the sources it was built from.
 
 Rebuild it with `Scripts/build-neutts-framework.sh <empty work folder>`.

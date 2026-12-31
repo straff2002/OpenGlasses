@@ -240,7 +240,7 @@ for name, version_key, license_key, url in [
             {"name": "openglasses:git-tree", "value": "Vendor/SherpaOnnx/Frameworks=%s" % sherpa_tree})
     add(component)
 
-# NeuTTS (Plan PO): a committed framework built from three pinned sources.
+# NeuTTS (Plan PP): a committed framework built from three pinned sources.
 neutts = key_values(read("Vendor/NeuTTS/REVISION"))
 neutts_sums_text = read("Vendor/NeuTTS/SHA256SUMS")
 neutts_lib = [line.split()[0] for line in neutts_sums_text.splitlines()
@@ -451,7 +451,7 @@ add({
     ],
 })
 
-# The NeuTTS voice model (Plan PO), from this repository's own release, each file pinned by digest.
+# The NeuTTS voice model (Plan PP), from this repository's own release, each file pinned by digest.
 neutts_bundle = read("OpenGlasses/Sources/Services/TTS/NeuTTSModelBundle.swift")
 neutts_release = one(r'releaseURL:\s*URL\(string:\s*"([^"]+)"', neutts_bundle,
                      "releaseURL in NeuTTSModelBundle.swift")[0]

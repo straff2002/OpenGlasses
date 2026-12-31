@@ -111,7 +111,7 @@ packages:
   # tier (Additional Capabilities #1). Local package; binaries under Vendor/SherpaOnnx/Frameworks.
   SherpaOnnx:
     path: Vendor/SherpaOnnx
-  # Vendored NeuTTS library for the on-device NeuTTS voice (Plan PO). Local package; the binary is
+  # Vendored NeuTTS library for the on-device NeuTTS voice (Plan PP). Local package; the binary is
   # committed under Vendor/NeuTTS/Frameworks, built by Scripts/build-neutts-framework.sh from the
   # pins in Vendor/NeuTTS/REVISION, without usage reporting.
   NeuTTS:
@@ -242,7 +242,7 @@ targets:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.openglasses.app
         MARKETING_VERSION: "2026.12"
-        CURRENT_PROJECT_VERSION: "975"
+        CURRENT_PROJECT_VERSION: "976"
         # The commit the project was generated at, for support reports (AppBuildIdentity).
         # Scripts/generate-xcodeproj.sh exports it; the Info.plist reads it as $(...). Stamped at
         # generation, not by a build phase: script sandboxing keeps a phase out of .git.
@@ -272,7 +272,7 @@ targets:
         # Compiles the real on-device sherpa-onnx inference paths — Kokoro TTS (Additional
         # Capabilities #1, `#if KOKORO_ENABLED`) and SenseVoice ASR (#8, `#if SHERPA_ONNX_ENABLED`).
         # The vendored sherpa-onnx binary (Vendor/SherpaOnnx) provides the C API for both.
-        # NEUTTS_ENABLED does the same for the NeuTTS voice (Plan PO), from Vendor/NeuTTS.
+        # NEUTTS_ENABLED does the same for the NeuTTS voice (Plan PP), from Vendor/NeuTTS.
         OTHER_SWIFT_FLAGS: "$(inherited) -D KOKORO_ENABLED -D NEUTTS_ENABLED -D SHERPA_ONNX_ENABLED $(AVENKIN_OFFICE_TRANSPORT_FLAGS) $(AVENKIN_ROKID_FLAGS) $(AVENKIN_EXPERIMENTAL_FLAGS)"
         SKIP_INSTALL: "NO"
       configs:
@@ -360,7 +360,7 @@ targets:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.openglasses.app.GlassesActivityWidget
         MARKETING_VERSION: "2026.12"
-        CURRENT_PROJECT_VERSION: "975"
+        CURRENT_PROJECT_VERSION: "976"
         SWIFT_VERSION: "5.9"
         SKIP_INSTALL: "YES"
         CODE_SIGN_STYLE: Automatic
@@ -398,7 +398,7 @@ targets:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.openglasses.app.ShareExtension
         MARKETING_VERSION: "2026.12"
-        CURRENT_PROJECT_VERSION: "975"
+        CURRENT_PROJECT_VERSION: "976"
         SWIFT_VERSION: "5.9"
         SKIP_INSTALL: "YES"
         CODE_SIGN_STYLE: Automatic
@@ -442,7 +442,7 @@ targets:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.openglasses.app.NotificationExtension
         MARKETING_VERSION: "2026.12"
-        CURRENT_PROJECT_VERSION: "975"
+        CURRENT_PROJECT_VERSION: "976"
         SWIFT_VERSION: "5.9"
         SKIP_INSTALL: "YES"
         CODE_SIGN_STYLE: Automatic

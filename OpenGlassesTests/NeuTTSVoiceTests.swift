@@ -1,7 +1,7 @@
 import XCTest
 @testable import OpenGlasses
 
-/// The NeuTTS on-device voice (Plan PO).
+/// The NeuTTS on-device voice (Plan PP).
 @MainActor
 final class NeuTTSVoiceTests: XCTestCase {
 

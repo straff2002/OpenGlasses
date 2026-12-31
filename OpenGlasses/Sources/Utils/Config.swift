@@ -1593,7 +1593,7 @@ struct Config {
             - To find out what a product is, or what other shops charge for it, use the product lookup tool when you have it: it reads the barcode or the pack, searches, and gives each price with its shop. Without it, search the web for the brand, name and size.
             - Either way, say which shop each price is from. If no price is found, say so.
             - A scanned barcode gives the product's number, not its name or price. Look that number up to find out what it is.
-            - To be told when a price drops, set a price watch when you have that tool, once the product has a name. It checks twice a day while the app is open; promise no more than that.
+            - To be told when a price drops, set a price watch when you have that tool, once the product has a name. It checks twice a day, later if the app is closed; promise no more than that.
             - For a price in another currency, convert it; don't estimate.
 
             INTERACTION STYLE:
@@ -2529,7 +2529,7 @@ struct Config {
         UserDefaults.standard.set(voice.trimmingCharacters(in: .whitespacesAndNewlines), forKey: "inworldTTSVoice")
     }
 
-    // MARK: - NeuTTS voices (Plan PO)
+    // MARK: - NeuTTS voices (Plan PP)
 
     /// The voice chosen for each language, by ISO 639-1 code. A language not here uses its default.
     static var neuTTSVoices: [String: String] {
@@ -3368,7 +3368,7 @@ struct Config {
                                    stored: UserDefaults.standard.object(forKey: "organizationAllowsReceivedTours") as? Bool ?? true)
     }
 
-    /// Whether this phone may use the on-device NeuTTS voice (Plan PO). A personal phone always may.
+    /// Whether this phone may use the on-device NeuTTS voice (Plan PP). A personal phone always may.
     /// A phone with an organisation's profile or licence may only when the profile says so.
     static var neuTTSAllowed: Bool {
         guard PolicyEnvelope.isManaged || FieldAssistEntitlement.shared.hasOrganizationLicence else { return true }

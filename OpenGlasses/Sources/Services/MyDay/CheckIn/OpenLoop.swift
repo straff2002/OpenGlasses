@@ -27,9 +27,9 @@ enum OpenLoopSource: String, CaseIterable, Equatable, Hashable, Sendable {
     case draft
     /// A task step waiting on someone else past the threshold (Plan KI, decision 5). No producer yet.
     case waitingOnOthers
-    /// A watcher finding filed to the digest and never heard (Plan JO). No producer yet.
+    /// A watcher finding filed to the digest and never heard (Plan JO).
     case watcherFinding
-    /// A keep-asking reminder still not confirmed (Plan LG). No producer yet.
+    /// A keep-asking reminder whose deadline passed with no answer (Plan LG).
     case askAgain
 
     // §10 — the job's loose ends, in the order decision 11 ranks them.
@@ -67,12 +67,12 @@ enum OpenLoopSource: String, CaseIterable, Equatable, Hashable, Sendable {
 
     var isJobLooseEnd: Bool { jobOrder != nil }
 
-    /// Whether anything in the app produces this source's records yet. The four other plans'
+    /// Whether anything in the app produces this source's records yet. The two other plans'
     /// sources are defined so the collector and phraser are ready for them; until those plans
     /// land, no reader reports them.
     var hasProducer: Bool {
         switch self {
-        case .draft, .waitingOnOthers, .watcherFinding, .askAgain: return false
+        case .draft, .waitingOnOthers: return false
         default: return true
         }
     }

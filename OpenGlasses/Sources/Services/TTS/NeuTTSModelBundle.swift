@@ -9,7 +9,7 @@ extension ModelStore where Bundle == NeuTTSModelBundle {
     static var shared: NeuTTSModelStore { NeuTTSModelStore() }
 }
 
-/// The NeuTTS model's download (Plan PO): two model files and their licence, from this app's own
+/// The NeuTTS model's download (Plan PP): two model files and their licence, from this app's own
 /// GitHub release. Upstream asks for a signed-in account, so it cannot be fetched from there. Each
 /// file is checked against the digest here before it is installed.
 struct NeuTTSModelBundle: DownloadableModelBundle {

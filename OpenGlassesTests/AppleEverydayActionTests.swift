@@ -57,6 +57,10 @@ final class AppleEverydayActionTests: XCTestCase {
         XCTAssertTrue(AppleEverydayAction.isAsked(tool: "set_timer", isRead: false, turn: "Give me 5 minutes"))
         XCTAssertTrue(AppleEverydayAction.isAsked(tool: "reminder", isRead: false, turn: "Remind me to buy filters tomorrow at 9"))
         XCTAssertTrue(AppleEverydayAction.isAsked(tool: "flashlight", isRead: false, turn: "Turn on the torch"))
+        for turn in ["Move my dentist to Friday", "Reschedule lunch with Sam", "Cancel the site visit", "Undo that",
+                     "Postpone the review"] {
+            XCTAssertTrue(AppleEverydayAction.isAsked(tool: "calendar", isRead: false, turn: turn), turn)
+        }
     }
 
     func testAYesToTheModelsOwnOfferRuns() {

@@ -24,7 +24,7 @@ final class NeuTTSSynthesizer: @unchecked Sendable {
         if let model { neutts_model_close(model) }
     }
 
-    /// Whether the linked library could send usage reports. False: it is built without (Plan PO), and a test holds it there.
+    /// Whether the linked library could send usage reports. False: it is built without (Plan PP), and a test holds it there.
     static var canReportUsage: Bool {
         neutts_telemetry_enabled() != 0 || !String(cString: neutts_telemetry_url()).isEmpty
     }
@@ -80,7 +80,7 @@ final class NeuTTSSynthesizer: @unchecked Sendable {
         guard let data = Self.frontEndData else { throw NeuTTSError.modelLoadFailed }
         var options = neutts_options_default()
         options.neural_engine = Int32(NEUTTS_NEURAL_ENGINE_OFF.rawValue)
-        // Built without anywhere to report to; said here as well (Plan PO).
+        // Built without anywhere to report to; said here as well (Plan PP).
         options.telemetry = 0
         var opened: OpaquePointer?
         let status = data.path.withCString { directory in
