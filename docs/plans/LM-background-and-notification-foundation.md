@@ -1,6 +1,6 @@
 # Plan LM — The Background and Notification Foundation (one background wake for every plan, buttons on a notification, and a record of what really ran)
 
-**Status:** 🚧 P0–P2 built 2026-11-12: written 2026-11-11 in a container with no Swift toolchain, then compiled and tested on a Mac the next day (rebased onto main, one compile fix, Debug tests and a Release simulator build green). P3 (Plan DZ PR6) built 2026-11-12, headless; the P4 device pass is owed; the Developer panel gained a notification-button test for its check 5 the same day. The four new UI strings were synced into the catalog with translations the same day. Drafted the same day
+**Status:** 🚧 P5 (a wake at a set time, price checks in the wake) built 2026-12-31, headless; its phone checks are owed. P0–P2 built 2026-11-12: written 2026-11-11 in a container with no Swift toolchain, then compiled and tested on a Mac the next day (rebased onto main, one compile fix, Debug tests and a Release simulator build green). P3 (Plan DZ PR6) built 2026-11-12, headless; the P4 device pass is owed; the Developer panel gained a notification-button test for its check 5 the same day. The four new UI strings were synced into the catalog with translations the same day. Drafted the same day
 after the owner asked what plans and intentions exist for background refresh and said "sure, then
 build it".
 **Track:** App-wide infrastructure. Nothing here is a feature a wearer asks for by name.
@@ -207,7 +207,7 @@ and the last five runs; **Run now** goes through the same run and record (it use
 prompt as a conversation turn). Prompt tasks on a cloud model are the second participant
 (`prompt-tasks`, 15 s minimum), after the check-ins; a run still going at the deadline is cancelled.
 
-**P5 — A wake at a set time, and price checks in the wake** (added 2026-12-31, owner: "do what we need
+**P5 — A wake at a set time, and price checks in the wake** ✅ built 2026-12-31, headless (added the same day, owner: "do what we need
 for persistence"). iOS decides when background refresh runs, and may not run it at all overnight. A
 Shortcuts automation is the one thing on the phone that starts the app at a time the wearer picks, with
 no server. It is already how the email and message checks run.
@@ -228,6 +228,10 @@ no server. It is already how the email and message checks run.
 - **What a check finds must reach a wearer who isn't there.** A price drop found with the app away was
   filed in the digest and nowhere else. A finding worth telling, found while the app isn't in front and
   can't be heard, is now one notification. In quiet hours it makes no sound.
+
+As built: the intent runs the pass even when `AppState` never comes, because Keep Asking and the watchers
+don't need it; price watches and goal check-ins do, and join when it is there. A participant whose own timer got
+there first holds the wake until that pass ends, so that the phone doesn't sleep in the middle of a search.
 
 Owed on a phone: the pass on a locked phone at its set time, with the app closed; how long iOS gives
 an intent there; and what the ledger shows after a week of both kinds of wake, side by side.

@@ -1,6 +1,9 @@
 # Plan JO — Watchers ("tell me the score", "tell me when they announce a show near here", "I'm waiting on a letter")
 
-**Status:** 📝 Drafted (not scheduled), 2026-10-21 — nothing built. Owner decisions taken the same day,
+**Status:** 🚧 The [first build](#first-build-what-goes-in-it-2026-12-31) built 2026-12-31, headless: news on
+a topic, and something awaited in the calendar and Reminders, checked with the app open or closed. Its
+[device pass](#as-built-2026-12-31) is owed. Scores, shows, local news, alerts, suggestions, errands and location
+wakes are not built. Drafted 2026-10-21; owner decisions taken the same day,
 see [Decisions](#decisions-for-greig-taken-2026-10-21). Errands and the leaving-home offer added
 2026-10-31 as P4; their decisions are still [open](#errand-decisions-open).
 **Builds on:** `AgentScheduler` (typed tasks, as Plan [IW](IW-goals-and-activity-trail.md) P2's goal
@@ -304,9 +307,39 @@ Avenkin unread mail once a day and, for apps the wearer picks, each notification
 expectation could be matched against both on the phone and stored from neither. That is where most awaited
 things turn up. Decision 5 below left mail out, so neither is in this build.
 
+### As built (2026-12-31)
+
+`Services/Watching/`: `Watcher`, `WatchMatcher`, `WatchPlanner`, `WatchPhraser` and `NewsFeedParser` are pure;
+`WatcherStore` keeps the list; `WatchRunner` runs a pass, with its phone parts in `WatchRunner+Phone`. The
+`watch` tool sets, lists, pauses, resumes, removes and says why. Settings › Everyday › Watching shows each one,
+when it was last checked and what it last found, and offers "Avenkin Run Checks".
+
+What the design left open:
+
+- **How often.** A topic every four hours, and not again until tomorrow once it has told something. The
+  calendar and Reminders every hour. Half as often when saving power, not at all on a nearly empty phone. A
+  check that could not be made is tried again in half an hour.
+- **"Might be."** At least half the telling words must be there; small words such as "the" and "from" don't
+  count. An entry's title and its place or list are read, never its notes. Several matches in one check are
+  one finding with a count.
+- **A meeting** is a calendar event going on now that has other people in it. Live captions count as one.
+- **Nobody there.** `AppState` may not exist in a wake, so the runner needs only the store, the feed, the
+  calendar and the notification centre. What it finds then is put in the digest when the app is next open.
+- **What reaches a model.** `list` says that something was found and never what. `why`, which the wearer asks,
+  quotes it, marked as outside text. The digest never has a line of it rewritten by a model.
+- **Medical Compliance** refuses a new topic and holds the ones there are; what is awaited is still looked for.
+  A company profile can switch the tool off, which holds everything. A vault-only job seals the tool.
+- **Not in the on-device model's tool set.** There is no room for it: that set is at its token budget.
+- **The news feed's own terms** say it is for personal feed readers. `get_news` uses the same feed. Whether that
+  covers a check that runs by itself is a question for the owner.
+
+**Device pass, owed:** a topic found with the phone locked and the app closed; the notification in quiet hours;
+an awaited thing added to the calendar on another device; the first question for the calendar and Reminders;
+"why did you tell me that?"; and what a week of hourly calendar checks costs in battery.
+
 ## Phases (one PR each)
 
-**P0 — Watcher core (headless).** `Watcher`/`WatcherKind`/`Observation`/`Finding`, `WatcherStore`
+**P0 — Watcher core (headless).** ✅ for `.topic`, 2026-12-31, on its own timer rather than a scheduler task. `Watcher`/`WatcherKind`/`Observation`/`Finding`, `WatcherStore`
 (+ `DataStoreRegistry`), `WatchMatcher`, `WatchCadence`, `WatchDeliveryPolicy`, `WatchPhraser`,
 `WatchRunner` with an injected clock and fake sources; the `watch` tool (add / list / pause / remove /
 "why did you tell me"); the alive-only typed scheduler task; activity-trail entries. First real
@@ -320,12 +353,12 @@ in Settings with honest timing copy. `WatchSourceCatalog` with the New Zealand e
 generic fallback for every other country, and the alert entries seeded from the WMO register;
 providers chosen per decisions 2–4; privacy copy + manifest.
 
-**P2 — Background.** `BackgroundRefreshCoordinator` (`BGAppRefreshTask`, `fetch` mode,
+**P2 — Background.** 🚧 The coordinator is Plan LM's, and watchers joined it 2026-12-31. Location wakes are not built. `BackgroundRefreshCoordinator` (`BGAppRefreshTask`, `fetch` mode,
 `BGTaskSchedulerPermittedIdentifiers`), significant-location-change wakes, foreground/wake-word
 catch-up. Pure budget/cancellation logic tested headless; **device pass owed** (a fixture's final
 score heard after a locked evening; a show watcher firing on a morning unlock).
 
-**P3 — Suggestions and expectations.** `WatchSuggester` (repeated asks, memory facts, library play
+**P3 — Suggestions and expectations.** 🚧 Expectations over the calendar and Reminders built 2026-12-31; the rest is not. `WatchSuggester` (repeated asks, memory facts, library play
 counts), the 90-day decline memory, `Expectation` over calendar, reminders and gateway events, IW
 "waiting" steps, and on-demand digging over those sources.
 

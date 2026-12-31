@@ -147,7 +147,7 @@ Only things waiting on the **wearer**, plus one narrow exception.
 | Agent result | queued and not delivered | built |
 | Draft (KT) | a prepared card with a draft the wearer opened and did not send | when KT lands |
 | Waiting on others (KI) | a task step waiting on someone for longer than the threshold (decision 5) | when KI lands |
-| Watcher finding (JO) | filed to the digest and never heard | when JO lands |
+| Watcher finding (JO) | found in the last day, never heard or seen | built 2026-12-31 |
 | Ask again (LG) | a keep-asking reminder whose deadline passed in the last day with no answer | ✅ LG (2026-12-31) |
 | Job report (Field Assist, §10) | a staged report in the delivery queue that was never sent, or whose send failed | built |
 | Job close held (§10) | a job whose close is held, such as for the customer's sign-off | built |
@@ -453,7 +453,7 @@ job twice.
 - **KT is built** (P0–P4, P5 device pass owed). Its draft row has a record: a card whose
   `PreparedCardMemory.state` is `.handedOff(result: .cancelled or .unknown)` — the composer was opened
   and the card did not close. KT's producer exists, so the draft source can get a reader in P1 or later;
-  `hasProducer` stays false until it does. KI and JO are still unbuilt; LG's asks came 2026-12-31 (`KeepAskingLoopReader`).
+  `hasProducer` stays false until it does. KI is still unbuilt; JO's findings came 2026-12-31 (`WatcherLoopReader`: found in the last day and neither heard nor seen); LG's asks came 2026-12-31 (`KeepAskingLoopReader`).
 - **"`ActivityRecorder` writes a `.held` entry"** is loose: the entry is built by `ActivityFeed.toolCall`
   (in `ActivityRecorder.swift`) and written from `NativeToolRouter`, only for a Plan W ceiling hold.
 

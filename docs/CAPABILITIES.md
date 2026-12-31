@@ -44,7 +44,7 @@ Camera-assisted questions use a captured image or a stream frame. A vision-capab
 | “Tell me when it drops below $80” | Watch a product's price |
 | “Will a 900 mm fridge fit in a 920 mm gap?” | Work out whether something fits, from the sizes you give |
 
-**Prices** come from a web search and are said with the shop's name. A watched price is checked twice a day while the app is open, for 30 days. See the list in **Settings → Everyday → Price Watches**.
+**Prices** come from a web search and are said with the shop's name. A watched price is checked twice a day for 30 days. If Avenkin is closed, your phone decides when, so a check can be late. A drop found while you're away is a notification. See the list in **Settings → Everyday → Price Watches**.
 
 **Sizes** need a unit, and Avenkin asks when one is missing. It uses the sizes you say, or ones it reads from a label and says back to you; it doesn't judge a size by eye. It can also work out a floor's area. On an open Field Assist job it can use sizes you saved by name.
 
@@ -201,6 +201,18 @@ For a repeating event it changes that one only, unless you say “and all the la
 | “What are you set to keep asking about?” | Lists them and when each next asks |
 
 It asks aloud when the app is running and you can hear it. Otherwise it's a notification with **Done** and **Stop for today** buttons, which come even when the app is closed. If you don't answer by the deadline it stops, and the evening check-in mentions it. See the list in **Settings → Everyday → Keep Asking**.
+
+**Watch for something:** Avenkin can look out for news on a topic, or for something you're waiting on, and tell you when it turns up.
+
+| Try saying | What it does |
+|---|---|
+| “Tell me when there's news about the ferry strike” | Tells you of new headlines, at most once a day |
+| “I'm waiting on a letter from the council” | Tells you when it turns up in your calendar or Reminders |
+| “What are you watching for?” | Lists them and when each was last checked |
+| “Why did you tell me that?” | Says what you asked for and where it was found |
+| “Stop watching the ferry news” | Removes it |
+
+It doesn't look in your email or messages. It checks a few times a day; if Avenkin is closed, your phone decides when, so it can be late. For a check at a set time, add the **Avenkin Run Checks** Shortcut from **Settings → Everyday → Watching**. News isn't watched in Medical Compliance mode.
 
 **Car reminders:** try “When I get out of the car, remind me to take the parcel in.” The first time, set up one automation in Apple's Shortcuts app for CarPlay or your car's Bluetooth; Avenkin tells you which.
 
