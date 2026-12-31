@@ -342,7 +342,7 @@ final class AgentSessionTests: XCTestCase {
         defer { Config.setAgentModeEnabled(prior) }
         Config.setAgentModeEnabled(false)
         let out = try await AgentControlTool().execute(args: ["action": "start", "prompt": "x"])
-        XCTAssertTrue(out.contains("Agent Mode is off"))
+        XCTAssertTrue(out.contains("isn't allowed to work on its own yet"))
     }
 
     func testToolStartRequiresPrompt() async throws {

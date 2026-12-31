@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// Settings → Connections → Gateways → Hermes Agent (Plan CL P5, Plan JP): route conversation turns through a
+/// Settings → Automation & Agents → Your own agent server → Hermes Agent (Plan CL P5, Plan JP): route conversation turns through a
 /// Hermes agent on the wearer's network — over Hermes Agent's own API server, or over the separate
 /// glasses bridge script. Gateway-class feature, so it only takes effect while Agent Mode is on.
 struct HermesBridgeSettingsView: View {
@@ -26,7 +26,7 @@ struct HermesBridgeSettingsView: View {
                     }
             } footer: {
                 if !Config.agentModeEnabled {
-                    Text("Requires Agent Mode (Settings → Assistant → Agentic Features). Until it's on, turns keep using the normal model path.")
+                    Text("Avenkin has to be allowed to work on its own first (Settings → Automation & Agents). Until then, turns keep using the normal model path.")
                 } else {
                     Text("When on, Hermes answers your questions with its own tools and memory; the app still transcribes and speaks on-device. If Hermes can't be reached, the turn falls back to the normal model path automatically.")
                 }

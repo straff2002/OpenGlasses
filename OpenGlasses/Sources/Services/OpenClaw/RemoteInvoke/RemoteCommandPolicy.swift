@@ -97,7 +97,7 @@ enum RemoteCommandPolicy {
         var message: String {
             switch self {
             case .agentModeOff:
-                return "Agent Mode is off on this device; remote invoke is disabled."
+                return "Avenkin isn't allowed to work on its own on this phone, so remote requests are refused."
             case .classDisabled(let c):
                 return "The user has not enabled remote \(c.rawValue) commands."
             case .rateLimited(let c):

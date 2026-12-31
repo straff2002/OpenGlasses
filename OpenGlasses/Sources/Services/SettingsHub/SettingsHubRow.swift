@@ -1,6 +1,6 @@
 import Foundation
 
-// The settings hub's rows (Plan KH P2): eight, and a ninth, Assisting, only on an expert's phone
+// The settings hub's rows (Plan KH P2): nine, and a tenth, Assisting, only on an expert's phone
 // (Plan KW). A drawing layer on top of `SettingsCategoryID`, and
 // nothing else: pure data and pure functions, like `SettingsCatalog`.
 //
@@ -20,6 +20,8 @@ import Foundation
 enum SettingsHubRowID: String, CaseIterable, Sendable {
     case assistant
     case everyday
+    /// Plan PL P1.
+    case automation
     case devicesPrivacy
     case connections
     case accessibility
@@ -67,6 +69,8 @@ enum SettingsHub {
             return SettingsHubRow(
                 id: id, title: everyday.title, icon: everyday.icon, mutedIcon: false, subtitle: everyday.subtitle,
                 children: [.everyday, .myManuals])
+        case .automation:
+            return single(id, .automation)
         case .devicesPrivacy:
             let devices = SettingsCatalog.category(.devices)
             return SettingsHubRow(
@@ -76,11 +80,13 @@ enum SettingsHub {
                     : String(localized: "Hardware, privacy, recordings, and going live"),
                 children: [.devices, .capture, .display])
         case .connections:
-            let connections = SettingsCatalog.category(.connections)
+            // Plan PL P3: named for what is on it. The row's id, and the two categories' ids and
+            // titles, are unchanged.
             return SettingsHubRow(
-                id: id, title: connections.title, icon: connections.icon, mutedIcon: false,
-                subtitle: String(localized: "Your apps, services, tools, and skills"),
-                children: [.connections, .tools])
+                id: id, title: String(localized: "Tools & Skills"),
+                icon: SettingsCatalog.category(.tools).icon, mutedIcon: false,
+                subtitle: String(localized: "What it can do, your library, skills, and services"),
+                children: [.tools, .connections])
         case .accessibility:
             return single(id, .accessibility)
         case .fieldAssist:
@@ -185,7 +191,7 @@ enum SettingsHub {
         guard let first = children.first else { return .merged([]) }
         guard children.count > 1 else { return .category(first) }
         switch row {
-        case .everyday, .fieldAssist, .assisting, .accessibility, .lookAndFeel: return .category(first)
+        case .everyday, .automation, .fieldAssist, .assisting, .accessibility, .lookAndFeel: return .category(first)
         case .assistant, .devicesPrivacy, .connections, .advancedSupport: return .merged(children)
         }
     }

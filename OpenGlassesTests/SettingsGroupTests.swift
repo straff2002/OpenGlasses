@@ -330,7 +330,7 @@ final class SettingsGroupTests: XCTestCase {
     }
 
     /// Everyday open must not be a way into a category that stayed locked.
-    func testScheduledTasksStaysBehindAgenticFeaturesOnAManagedPhone() throws {
+    func testScheduledTasksStaysBehindAutomationOnAManagedPhone() throws {
         let open = ManagedLockdown(opening: [.everyday], locking: [], closedTools: [])
         XCTAssertEqual(SettingsGroupCatalog.presentation(of: try member(.scheduledTasks), in: technician(open)), .hidden)
         let both = ManagedLockdown(opening: [.everyday, .intelligence], locking: [], closedTools: [])

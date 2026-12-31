@@ -128,6 +128,7 @@ subject column distinguishes the wearer from a third party who never installed t
 | mcpSignIn | `MCPTokenStore` | credential | wearer | keychainAfterFirstUnlockThisDeviceOnly | yes | none | `MCPTokenStore.removeAll()` | n/a — no subject linkage |
 | medicalExports | `MedicalExportFileStore` | exportArtifact | thirdPartySubject | complete | yes | TTL sweep | `MedicalExportFileStore.revokeAll()` | none — an export is a lease, released rather than searched |
 | notificationDigest | `NotificationDigestService` | personalMemory | wearer | platformDefault | no | none | none — the digest is rebuilt from the current window | n/a — no subject linkage |
+| notificationReadoutApps | `NotificationReadoutApps` | preference | wearer | platformDefault | no | at most 40 apps; the one heard from longest ago that is switched on is dropped | `NotificationReadoutApps.deleteAll()` | n/a — no subject linkage |
 | objectMemory | `ObjectMemoryStore` | personalMemory | wearer | platformDefault | no | none | none — entries are removed one object at a time | `ObjectMemoryStore.delete(_:)` |
 | officeCheckIn | `OfficeCheckInService` | operationalAudit | none | completeUntilFirstUserAuthentication | no | one check-in at a time; forgotten on renewal or when its challenge expires | none — holds no content; a check-in is forgotten when it is answered | n/a — no subject linkage |
 | officeDayRuns | `OfficeDayRunService` | operationalAudit | wearer | completeUntilFirstUserAuthentication | yes | cap 60 | `OfficeDayRunService.removeAll()` | n/a — no subject linkage |

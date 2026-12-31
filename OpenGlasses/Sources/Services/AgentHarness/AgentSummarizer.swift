@@ -12,12 +12,12 @@ enum AgentSummarizer {
 
     /// A run handed to an agent that reports nothing back (Plan PJ). None of these says it is working,
     /// finished or stopped, because nobody here knows.
-    static let handedOverLine = "Claude has the task. I can't follow it from here. You can open it from Remote Agents on your phone."
-    static let handedOverCancelLine = "I can't stop a Claude task from here. Open it from Remote Agents on your phone and stop it in Claude."
+    static let handedOverLine = "Claude has the task. I can't follow it from here. You can open it from Coding agents on your phone."
+    static let handedOverCancelLine = "I can't stop a Claude task from here. Open it from Coding agents on your phone and stop it in Claude."
     static let startUncertainLine = "I couldn't tell whether Claude got the task, so it may have started. Check in Claude before sending it again."
 
     static func handedOverStatus(at time: String) -> String {
-        "I handed the task to Claude at \(time). I can't see how it went. You can open it from Remote Agents on your phone."
+        "I handed the task to Claude at \(time). I can't see how it went. You can open it from Coding agents on your phone."
     }
 
     /// Who stopped a cancelled run. We cancelled it on the wearer's instruction, or it stopped at

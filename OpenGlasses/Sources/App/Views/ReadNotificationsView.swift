@@ -19,14 +19,17 @@ struct ReadNotificationsView: View {
                comment: "Screen title: has Avenkin say notifications from other apps in the glasses or headphones.")
     }
 
+    @Environment(\.scenePhase) private var scenePhase
     @State private var adding = ShortcutAdding()
+    @State private var apps: [NotificationReadoutApp] = []
+
+    private let store = NotificationReadoutApps()
 
     var body: some View {
         List {
             Section {
                 Text("When a notification arrives from an app you choose, Avenkin says it in your glasses or headphones. It is never said through your iPhone's own speaker unless Speaker Mode is on.",
                      comment: "“Speaker Mode” is a setting in this app. Use the same words as there.")
-                Text("Avenkin can say it only while it is open or listening for its wake phrase.")
                 if #available(iOS 27, *) {
                     Button("Add") { adding.add(ReadNotificationsShortcut.file()) }
                         .accessibilityLabel(Text("Add \(ReadNotificationsShortcut.name)",
@@ -36,11 +39,49 @@ struct ReadNotificationsView: View {
                     Text("This needs iOS 27 or later.")
                 }
             }
+            if !apps.isEmpty { appsHeard }
             if #available(iOS 27, *) { setUp }
+        }
+        .onAppear { apps = store.all }
+        // One may have been read while Avenkin was in the background.
+        .onChange(of: scenePhase) { _, phase in
+            if phase == .active { apps = store.all }
         }
         .navigationTitle(Text(verbatim: Self.screenTitle))
         .ogFormStyle()
         .addsShortcuts($adding)
+    }
+
+    private var appsHeard: some View {
+        Section {
+            ForEach(apps) { app in
+                Toggle(isOn: isOn(app)) {
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(verbatim: app.name)
+                        Text(verbatim: app.lastResultLine)
+                            .font(.footnote)
+                            .foregroundStyle(.secondary)
+                    }
+                }
+            }
+            .onDelete { [apps] offsets in
+                let ids = ListDeletion.ids(at: offsets, in: apps)
+                for app in apps where ids.contains(app.id) { store.forget(app) }
+                // Only the swiped rows go: a fresh read could bring a new app in the same update.
+                self.apps.removeAll { ids.contains($0.id) }
+            }
+        } header: {
+            Text("Apps", comment: "Heading over the apps whose notifications Avenkin says aloud, each with a switch.")
+        }
+    }
+
+    private func isOn(_ app: NotificationReadoutApp) -> Binding<Bool> {
+        Binding {
+            app.isOn
+        } set: { isOn in
+            store.setOn(isOn, for: app)
+            if let index = apps.firstIndex(where: { $0.id == app.id }) { apps[index].isOn = isOn }
+        }
     }
 
     private var setUp: some View {
@@ -53,7 +94,45 @@ struct ReadNotificationsView: View {
         } header: {
             Text("Set Up")
         } footer: {
-            Text("A voice on your iPhone says the words. They are not sent to any AI model or voice service, and nothing is kept. People near you may hear them, so choose apps with that in mind. A notification that looks like a sign-in code is skipped. While Avenkin is asleep, talking or listening to you, a notification is skipped too, and it stays on your iPhone as usual.")
+            Text("A voice on your iPhone says the words. They are not sent to any AI model or voice service and are never kept: only the app's name, and when and whether its last notification was said, stay on your iPhone. People near you may hear them, so choose apps with that in mind. A notification that looks like a sign-in code is skipped. While Avenkin is asleep, talking or listening to you, a notification is skipped too, and it stays on your iPhone as usual.")
+        }
+    }
+}
+
+extension NotificationReadoutApp {
+    /// How its last notification went, and when. A whole sentence each, so it can be translated.
+    var lastResultLine: String {
+        // With its date once it is no longer today's, so an old result isn't taken for a new one.
+        let time = lastAt.formatted(date: Calendar.current.isDateInToday(lastAt) ? .omitted : .abbreviated,
+                                    time: .shortened)
+        switch lastResult {
+        case .said:
+            return String(localized: "Said, \(time)",
+                          comment: "“%@” is a time, such as 11:22, with its date when that is not today. The app's last notification was said aloud.")
+        case .cutShort:
+            return String(localized: "Cut short, \(time)",
+                          comment: "“%@” is a time, such as 11:22, with its date when that is not today. Avenkin began to say the app's last notification and was stopped.")
+        case .voiceFailed:
+            return String(localized: "Not said, \(time): the voice could not start",
+                          comment: "“%@” is a time, such as 11:22, with its date when that is not today. Why the app's last notification was not said aloud.")
+        case .asleep:
+            return String(localized: "Not said, \(time): Avenkin was asleep",
+                          comment: "“%@” is a time, such as 11:22, with its date when that is not today. Why the app's last notification was not said aloud.")
+        case .phoneSpeaker:
+            return String(localized: "Not said, \(time): no glasses or headphones connected",
+                          comment: "“%@” is a time, such as 11:22, with its date when that is not today. Why the app's last notification was not said aloud.")
+        case .busy:
+            return String(localized: "Not said, \(time): Avenkin was in a conversation",
+                          comment: "“%@” is a time, such as 11:22, with its date when that is not today. Why the app's last notification was not said aloud.")
+        case .settling:
+            return String(localized: "Not said, \(time): the audio was still connecting",
+                          comment: "“%@” is a time, such as 11:22, with its date when that is not today. Why the app's last notification was not said aloud.")
+        case .noWordsOrCode:
+            return String(localized: "Not said, \(time): no words, or a sign-in code",
+                          comment: "“%@” is a time, such as 11:22, with its date when that is not today. Why the app's last notification was not said aloud.")
+        case .appNotRunning:
+            return String(localized: "Not said, \(time): Avenkin wasn't running",
+                          comment: "“%@” is a time, such as 11:22, with its date when that is not today. Why the app's last notification was not said aloud.")
         }
     }
 }

@@ -405,7 +405,7 @@ struct PersonaDetailView: View {
                 } header: {
                     Text("Personality")
                 } footer: {
-                    Text("Custom soul for this persona. Leave empty to use the global soul.md. This overrides the system prompt personality when agentic mode is on.")
+                    Text("Custom soul for this persona. Leave empty to use the global soul.md. This overrides the system prompt personality while Avenkin may work on its own.")
                 }
 
                 // MARK: System Prompt Preview

@@ -96,7 +96,7 @@ enum TempleIgnoreReason: String, Equatable, CaseIterable {
         case .unassigned, .nothingToEnd, .alreadyListening, .busy, .noAnswerCard, .noCards:
             return nil
         case .agentModeOff:
-            return String(localized: "Agent Mode is off.")
+            return String(localized: "Avenkin isn't allowed to work on its own yet. Turn that on in Settings, Automation & Agents.")
         case .agentNotConfigured:
             return String(localized: "Your agent isn't set up.")
         case .noGlassesCamera:

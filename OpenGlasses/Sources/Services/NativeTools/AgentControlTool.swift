@@ -20,8 +20,8 @@ struct AgentControlTool: PreparingTool {
     open on the user's own computer ("ask my computer whether the tests pass"), use "start" with \
     "computer" and the question as "prompt". When they also want to hear how it goes ("fix the tests and \
     check in every 30 minutes"), add "check_in_minutes". For a past Claude Code conversation there, named by what it is about ("in the \
-    tea conversation, add a green one"), add "conversation". Only available when Agent Mode \
-    is enabled in Settings. The result is spoken; the agent narrates progress and a final summary.
+    tea conversation, add a green one"), add "conversation". Only available when the user \
+    lets this app work on its own (Settings, Automation & Agents). The result is spoken; the agent narrates progress and a final summary.
     """
 
     var parametersSchema: [String: Any] {
@@ -84,7 +84,7 @@ struct AgentControlTool: PreparingTool {
     }
 
     static let agentModeOffLine =
-        "Agent Mode is off. Turn it on in Settings → Assistant → Agentic Features to dispatch or control a remote coding agent."
+        "Avenkin isn't allowed to work on its own yet. The user can turn that on in Settings, Automation & Agents, and then ask a coding agent."
 
     /// Settles whether a `start` can start anything before the wearer is asked to approve it: they
     /// used to say yes and only then hear that Agent Mode was off, or that no agent was set up.
@@ -115,12 +115,12 @@ struct AgentControlTool: PreparingTool {
     /// error used to name OpenClaw, the default, to a wearer who had asked for Claude.
     static func noAgentLine(chosen: AgentHarnessKind, computerPaired: Bool) -> String {
         if computerPaired {
-            return "No agent is set up under Remote Agents, so nothing was started. A computer is paired: to ask the "
+            return "No agent is set up under Coding agents, so nothing was started. A computer is paired: to ask the "
                 + "Claude Code session open on it, use action \"start\" again with \"computer\"."
         }
         let picked = chosen == .openclaw ? "" : " \(chosen.displayName) is chosen there, but its details aren't saved."
         return "No remote agent is set up, so nothing was started.\(picked) The user sets one up in Settings → "
-            + "Assistant → Agentic Features → Remote Agents: OpenClaw, OpenAI Codex, Claude Code or a custom endpoint. "
+            + "Automation & Agents → Coding agents: OpenClaw, OpenAI Codex, Claude Code or a custom endpoint. "
             + "Any one is enough, and the others aren't needed. The AI model that answers in this app is separate "
             + "and doesn't count as one, even when it is Claude or ChatGPT."
     }
@@ -159,7 +159,7 @@ struct AgentControlTool: PreparingTool {
                 case .one(let computer): target = computer
                 case .ask(let names): return "Which computer? \(names.joined(separator: ", "))."
                 case .none:
-                    return "There's no paired computer by that name. Computers are added in Settings, Agentic Features, Your computer."
+                    return "There's no paired computer by that name. Computers are added in Settings, Automation & Agents, Your computer."
                 }
             } else if let past {
                 // Only a computer has them, so it is one even when none was named.
@@ -167,7 +167,7 @@ struct AgentControlTool: PreparingTool {
                 case .one(let computer): target = computer
                 case .ask(let names): return "Which computer? \(names.joined(separator: ", "))."
                 case .none:
-                    return "Past conversations are on the user's own computer, and none is paired. Computers are added in Settings, Agentic Features, Your computer."
+                    return "Past conversations are on the user's own computer, and none is paired. Computers are added in Settings, Automation & Agents, Your computer."
                 }
             } else if Config.defaultAgentHarness == .computer, case .ask(let names)? = session.computers?.find(nil) {
                 return "Which computer? \(names.joined(separator: ", "))."
@@ -259,8 +259,8 @@ struct AgentControlTool: PreparingTool {
                 return "Which agent backend? Options: \(options)."
             }
             guard session.isReady(kind) else {
-                if kind == .computer { return "No computer is paired. Add one in Settings, Agentic Features, Your computer." }
-                return "\(kind.displayName) isn't configured. Set it up in Settings → Assistant → Agentic Features → Remote Agents."
+                if kind == .computer { return "No computer is paired. Add one in Settings, Automation & Agents, Your computer." }
+                return "\(kind.displayName) isn't configured. Set it up in Settings → Automation & Agents → Coding agents."
             }
             Config.setDefaultAgentHarness(kind)
             ActivityToolReporting.title("Switched your coding agent")

@@ -519,7 +519,7 @@ final class MCPClient: ObservableObject {
     }
 
     /// Where the wearer signs in, in the app's own screen titles.
-    nonisolated static let signInPath = "Settings › Connections › MCP Servers"
+    nonisolated static let signInPath = "Settings › Automation & Agents › Tool servers it can use"
 
     /// What the model is told when a call stopped for want of a sign-in, or of a token or key the
     /// server accepts, so nothing was run. Nil for

@@ -1,7 +1,7 @@
 import Foundation
 
-// The settings categories (Plan HA C1), which the hub draws as eight rows (`SettingsHub`, Plan KH
-// P2). Pure data and pure functions — no `Config`, no `UserDefaults`, no views — so the order, the
+// The settings categories (Plan HA C1), which the hub draws as nine rows (`SettingsHub`, Plan KH
+// P2, Plan PL P1). Pure data and pure functions — no `Config`, no `UserDefaults`, no views — so the order, the
 // Simple Mode subset and the guarantees below are asserted headlessly.
 //
 // There is no folding, no Discover shelf and no "Show everything": the hub reaches the whole
@@ -26,6 +26,10 @@ enum SettingsCategoryID: String, CaseIterable, Codable, Sendable {
     /// Plan KH P2: settings by what you want done. Locked on a managed phone unless a profile opens
     /// it, because `ManagedLockdown` locks whatever is not listed as open.
     case everyday
+    /// Plan PL P1: what the app tells the wearer by itself, and what the assistant may do on its own.
+    /// Locked on a managed phone unless a profile opens it; opening `intelligence`, where this page
+    /// used to be, opens it too (`ManagedLockdown`).
+    case automation
     case devices
     case accessibility
     case fieldAssist = "field-assist"
@@ -118,6 +122,10 @@ enum SettingsCatalog {
             return .category(id, title: String(localized: "Everyday"), icon: "sun.max",
                              subtitle: String(localized: "Memory, your day, getting around, home, translation, and health"),
                              shownInSimpleMode: false)
+        case .automation:
+            return .category(id, title: String(localized: "Automation & Agents"), icon: "clock.arrow.2.circlepath",
+                             subtitle: String(localized: "What it tells you by itself, and what it may do on its own"),
+                             shownInSimpleMode: false)
         case .devices:
             // Glasses settings live here, under Glasses — never in a general category.
             #if AVENKIN_PHONE_ONLY
@@ -150,11 +158,11 @@ enum SettingsCatalog {
                              shownInSimpleMode: true)
         case .tools:
             return .category(id, title: String(localized: "Tools & Actions"), icon: "wrench.and.screwdriver",
-                             subtitle: String(localized: "Quick actions, tools, skills, and playbooks"),
+                             subtitle: String(localized: "Tools, your library, and skills"),
                              shownInSimpleMode: false)
         case .connections:
             return .category(id, title: String(localized: "Connections"), icon: "point.3.connected.trianglepath.dotted",
-                             subtitle: String(localized: "Your iPhone's apps, services, gateways, and MCP servers"),
+                             subtitle: String(localized: "Your iPhone's apps and services"),
                              shownInSimpleMode: false)
         case .capture:
             return .category(id, title: String(localized: "Capture & Streaming"), icon: "video",

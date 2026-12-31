@@ -30,8 +30,7 @@ extension SettingsSearchConditions {
             metaExperimental: DATExperimentalPolicy.isCompiledIn,
             agentRelayPresent: AgentRelayAvailability.relay(host: Config.agentRelayHost,
                                                             testRelayOn: Config.agentRelayUsesOnPhoneTest) != nil,
-            ownAgentsOn: Config.agentAddressesEnabled,
-            localMCPServer: LocalServiceExposurePolicy.current.permitsListener(for: .mcpGlasses))
+            ownAgentsOn: Config.agentAddressesEnabled)
     }
 }
 
@@ -238,8 +237,18 @@ struct SettingsIndexDestinationScreen: View {
                                             modelConfigs: Config.savedModels))
         case .visionImages:
             return AnyView(LLMImageSettingsView())
-        case .agenticFeatures:
-            return AnyView(AgenticFeaturesView(agentDocs: appState.agentDocs, localLLM: appState.localLLMService)
+        // Automation & Agents
+        case .emailMessageChecks:
+            return AnyView(AutomationChecksView())
+        case .notificationDigest:
+            return AnyView(DigestSettingsView()
+                .environmentObject(appState))
+        case .mustAskFirst:
+            return AnyView(SafetyRulesView())
+        case .quickQuestions:
+            return AnyView(AgentQuickQuestionsView(localLLM: appState.localLLMService))
+        case .codingAgents:
+            return AnyView(AgentHarnessSettingsView()
                 .environmentObject(appState))
         case .yourAgents:
             return AnyView(YourAgentsView(relay: appState.agentRelay))
@@ -395,13 +404,6 @@ struct SettingsIndexDestinationScreen: View {
                 .environmentObject(appState))
         case .siriSearch:
             return AnyView(SiriExposureView())
-        case .mcpServer:
-            #if AVENKIN_PHONE_ONLY
-            return hidden
-            #else
-            return AnyView(MCPServerSettingsView()
-                .environmentObject(appState))
-            #endif
         case .playbooks:
             return AnyView(PlaybooksSettingsView(store: appState.playbookStore))
         case .skillStore:

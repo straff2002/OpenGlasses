@@ -115,7 +115,7 @@ final class GoalsScreenModelTests: XCTestCase {
         XCTAssertEqual(rows[1].status, "Due tomorrow")
         XCTAssertEqual(rows[1].offer, .runnable("Search for it"))
         XCTAssertEqual(rows[2].offer, .runnable("Draft it"))
-        XCTAssertEqual(rows[3].offer, .blocked("Set up the check", reason: "Needs Agentic Features, which is off."))
+        XCTAssertEqual(rows[3].offer, .blocked("Set up the check", reason: "Needs Avenkin to be allowed to work on its own. Turn that on in Settings, Automation & Agents."))
         XCTAssertEqual(rows[4].offer, .none)
         XCTAssertEqual(rows[4].question, "Is the depot open Sundays?")
         XCTAssertEqual(rows[5].status, "Skipped")
@@ -164,7 +164,7 @@ final class GoalsScreenModelTests: XCTestCase {
         let screen = model()
         await screen.doIt(Fx.uuid(104), of: Fx.uuid(1))
         XCTAssertTrue(toolCalls.isEmpty)
-        XCTAssertEqual(screen.runResult, "Needs Agentic Features, which is off.")
+        XCTAssertEqual(screen.runResult, "Needs Avenkin to be allowed to work on its own. Turn that on in Settings, Automation & Agents.")
 
         agentMode = true
         await screen.doIt(Fx.uuid(104), of: Fx.uuid(1))
@@ -283,7 +283,7 @@ final class GoalsScreenModelTests: XCTestCase {
         XCTAssertNil(screen.checkInNote(for: Fx.uuid(1)))
         agentMode = false
         XCTAssertEqual(screen.checkInNote(for: Fx.uuid(1)),
-                       "Check-ins are paused while Agentic Features is off. Your goal stays as it is.")
+                       "Check-ins are paused while Avenkin isn't allowed to work on its own. Your goal stays as it is.")
         XCTAssertEqual(GoalsScreenModel.cadenceLabel(.beforeDue(days: 1)), "The day before it's due")
         XCTAssertEqual(GoalsScreenModel.cadenceLabel(.beforeDue(days: 3)), "3 days before it's due")
 

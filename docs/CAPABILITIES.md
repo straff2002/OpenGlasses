@@ -16,7 +16,7 @@ Prompt presets adjust the response style. Model routing can assign requests to y
 
 ### Siri and shortcuts
 
-Try “Hey Siri, ask Avenkin a question.” Siri prompts for the question, then returns the answer. Configure built-in actions and opt your own capabilities into **Settings → Connections → Siri & Search**. Photo and video actions are also available in Shortcuts, including for the Action button.
+Try “Hey Siri, ask Avenkin a question.” Siri prompts for the question, then returns the answer. Configure built-in actions and opt your own capabilities into **Settings → Tools & Skills → Siri & Search**. Photo and video actions are also available in Shortcuts, including for the Action button.
 
 If Siri reports that the app is not running, enable **Settings → Assistant → Voice & Triggers → Open App for Siri Questions**. Available Siri phrasing depends on iOS and your language settings.
 
@@ -208,7 +208,7 @@ It asks aloud when the app is running and you can hear it. Otherwise it's a noti
 
 ### Your computer and your agents (Beta)
 
-Turn on **Settings → Assistant → Agentic Features**, then **Connect your own agents** at the end of that screen.
+Turn on **Settings → Automation & Agents → Let Avenkin work on its own**. **Your computer** is then under Connected on that screen. For **Your agents**, also turn on **Connect your own agents** at the end of it.
 
 **Your computer:** install [Avenkin Desk](https://avenkin.com/desk) on a Mac, Windows or Linux computer on the same network, and pair it under **Your computer** with the code it shows.
 
@@ -225,7 +225,7 @@ An agent on the computer can also ask you something partway through its work, an
 
 ### Ready-made Shortcuts
 
-**Settings → Assistant → Agentic Features → Shortcuts** has Shortcuts made for Avenkin, for things an app can't do by itself, such as setting a Focus or finding a note. Add one, and the assistant can use it when you ask.
+**Settings → Automation & Agents → Shortcuts** has Shortcuts made for Avenkin, for things an app can't do by itself, such as setting a Focus or finding a note. Add one, and the assistant can use it when you ask.
 
 ### Connect your services
 

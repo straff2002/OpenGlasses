@@ -78,7 +78,7 @@ struct ClaudeTaskTrigger: Equatable {
     static func refusal(status: Int, retryAfter: String?) -> String {
         switch status {
         case 400: return "Claude didn't take the task. It may be paused."
-        case 401: return "The token doesn't match the Claude task. Make a new one there and paste it in Remote Agents."
+        case 401: return "The token doesn't match the Claude task. Make a new one there and paste it in Coding agents."
         case 403: return "That Claude account can't start tasks from another app."
         case 404: return "That Claude task no longer exists."
         case 429:

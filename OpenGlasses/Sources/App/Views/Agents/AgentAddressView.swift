@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// Settings › Agentic Features › Your agents › one agent (Plan OB P2, P2b).
+/// Settings › Automation & Agents › Your agents › one agent (Plan OB P2, P2b).
 struct AgentAddressView: View {
     @ObservedObject var relay: AgentRelayCoordinator
     let id: UUID
